@@ -5,6 +5,16 @@
  */
 export { applyStyle, type ApplyOptions } from './apply'
 export { composeStyle, type OptionFile } from './compose'
+export {
+  applyItems,
+  designOf,
+  DESIGN_ITEMS,
+  type DesignItem,
+  type DesignRecord,
+  type ItemChoice,
+  type ItemOptions,
+  type ItemValues,
+} from './items'
 export { DATA_HASH, optionPath, stylePath } from './paths'
 export { styleRoleOf, type StyleRole } from './roles'
 export { deckTheme } from './theme'

@@ -2490,39 +2490,73 @@ to English`, `every build has the picker service, its data loaded only when aske
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without
-  `doc.style`. **Change style** opens the picker on the current page; under it, with a
+  `doc.style`; its pictures have the magnifier of the cards (Picker, below), without
+  "Choose this style". **Change style** opens the picker on the current page; under it, with a
   picture library, the checkbox "Also change pictures" (Pictures for a style). Under it the eleven
   items, each with its option's name; an item the user tuned (its option differs from the
   style's default, `resolve(id)` without items) is marked. **Fine-tune** an item: its
   options from `optionsFor(item, current)`, best fit first, each previewed on the current
   page; choosing one runs `editor.applyStyle(id, { ...doc.style.items, [item]: option })`,
-  one undo step. **Save as my style** (when an item is tuned) stores the style id and its
-  tuned items under the viewer's styles. Without `doc.style` only Change style shows.
+  one undo step. **Add to favorites** keeps the current style with its tuned items (none
+  when nothing is tuned) among the viewer's favourites; on a style already there it reads
+  **Remove from favorites** and takes it out. There is no separate "My styles" list (owner
+  decision, 2026-10-20: it confused next to Favourites). Without `doc.style` only Change
+  style shows.
   Reset to style stays a command (Applying a style).
 - **Picker** (`StylePicker.svelte`, loaded on demand: a chunk of its own, never in the
   editor's or gallery's first load). A dialog (full screen on phones) with:
+  - **As designed**, a choice above the lists (beside the tabs), marked when there is no
+    style (`current` undefined). Choosing it calls `onPick(undefined)`. In the gallery it
+    clears the chosen style: the cards are drawn as designed again. In the editors the
+    engine cannot take a style off, so the document goes back to the template it was made
+    from: when it knows that template (`ArtboardDocument.template`, template-semantics.md,
+    Visual styles) and the host has the template library, the template is applied again
+    keeping the content (Keeping content, every page, as the Templates panel's "Apply to
+    every page"), and in the same commit `doc.style` is removed (and a deck's `theme`, which
+    the style wrote; templates carry none): one undo step. A template that cannot be loaded
+    leaves the document as it is, with a notice. When the template is unknown (a blank
+    document, an opened file, a PowerPoint deck) or there is no library, the choice is shown
+    disabled (`aria-disabled`) with a tooltip that says why; on an unstyled document it is
+    the current choice and only closes the picker;
   - **lists** as tabs: Recommended (`recommend({ docKind, current, n: 18 })`), All styles,
-    Favourites, Recently used, My styles; a category or facet filter shows All styles;
+    Favourites, Recently used; a category or facet filter shows All styles;
   - **search** over `searchDocs(locale)`, fetched and indexed on the first keystroke with
     the template search's tokenizer (`indexTokens`: CJK unigrams and bigrams, Thai and
     other unspaced scripts by `Intl.Segmenter`, diacritics folded), prefix and fuzzy
-    matching as the template search; results keep the facet filters;
-  - **category tree** (two levels) and **facets**: era, region, use, complexity (at most
+    matching as the template search; results keep the facet filters. Search as you type:
+    before the index's hits come the styles whose name in the user's language (a search
+    doc's first term), case and diacritics folded, starts with the query (shortest name
+    first), then those whose name's words start with the query's words in order, for any
+    word length and any word ("de s" finds De Stijl, "b" Bauhaus, a Chinese name its
+    first characters);
+  - **category tree** (two levels; a child's id is its own segment, so the filter is
+    `<parent id>/<child id>`, the form of a card's `category`) and **facets**: era, region,
+    use, complexity (at most
     1–5), and the eight temperament axes as sliders −2…2, where 0 is no filter and ±n keeps
     the styles at least n towards that pole;
   - **cards**: the localized name, the still and scene thumbnails, and the person thumbnail
     where there is one. Every style picture is drawn whole at 3:2 (`object-fit: contain`
     in a 3:2 box): a person picture is never cropped to a square (IMAGES.md, Style
-    pictures). Each card has a favourite star and **More like this** (`similar(id, 24)`,
-    a list with a way back). Only the rows near the viewport are in the DOM (a virtual
-    grid of fixed row height, `stylepicker/virtual.ts`);
+    pictures). Each picture has a small **magnifier** button at its bottom-right corner,
+    shown on hover or focus (always on touch screens and coarse pointers), that opens the
+    **lightbox**: the style's name as its title, the full-size picture (`pictureUrl(name)`,
+    1200×800, drawn whole at 3:2), previous and next across that style's pictures (buttons
+    and the arrow keys), Escape, the close button or a click outside it closes it (the
+    picker stays open), and **Choose this style** picks the card's style. A click elsewhere
+    on the card still chooses the style. Each card has a favourite star and **More like
+    this** (`similar(id, 24)`, a list with a way back). Only the rows near the viewport are
+    in the DOM (a virtual grid of fixed row height, `stylepicker/virtual.ts`);
   - **Not sure?**: rounds from `startSession(seed)`, each `round()` a choice between two
     `<style>--still` pictures (and the temperament axis it asks), then `result(12)` as a
     list;
   - **per viewer** (localStorage, every access in try/catch, so a blocked storage only
     forgets): favourites `gladoffice-style-favourites`, recently used
-    `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats), my styles
-    `gladoffice-style-mine` (`{ key, name, id, items }`).
+    `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats). A favourite
+    is a style id (the star), or a tuned one `{ key, id, items, name? }` (Add to favorites
+    in the Style panel); a tuned favourite's card has a small **Tuned** badge (its tooltip
+    names the tuned options), applies with its items, and its star removes it. The old
+    "My styles" entries (`gladoffice-style-mine`, `{ key, name, id, items }`) move into the
+    favourites when the lists are first read, and the old key is removed.
     In the editors every card shows the user's **current page** in that style (Live
     previews); hovering a card shows it larger. Choosing applies the style to the whole
     document (`editor.applyStyle(id, items)`, one undo step) and records it as recently used.
@@ -2558,20 +2592,30 @@ to English`, `every build has the picker service, its data loaded only when aske
   catalogue index: the picker, the panel's fine-tune list and stylepick's data load on
   demand (quality.md, Budgets: stylepick picker chunks).
 - **Acceptance:** `style search finds styles by name and keyword in any language`,
-  `style search matches CJK names by part of a word`, `favourites, recent and my styles
+  `style search matches CJK names by part of a word`, `a style name matches as it is
+typed, before the index`, `style names match as they are typed, before the keyword index`
+  (apps/web, real data), `favourites and recent lists
 survive a storage that throws`, `recently used keeps the last 24, newest first, without
-repeats`, `facet filters keep styles of the category, era, region, use, complexity and
+repeats`, `tuned favourites keep their items and old my styles move into favourites`,
+  `every leaf category of the real browse data shows its styles` (apps/web),
+  `a sub-category of the tree filters by its full path`, `facet filters keep styles of the category, era, region, use, complexity and
 temperament`, `the preview worker answers each request with the asked pages in order`,
   `a cancelled preview request is never applied`, `a document is sent to the worker once`,
   `only the rows near the viewport render`, `person pictures are never square-cropped`,
   `the Style panel is hidden without a picker service`, `the Style panel shows the current
 style and its eleven items`, `fine-tune applies an option to the current style in one undo
-step`, `choosing a style in the picker applies it to the whole document`, `layout fit
+step`, `choosing a style in the picker applies it to the whole document`, `as designed
+re-applies the source template keeping content in one undo step`, `as designed is disabled
+without a source template`, `a document made from a template records its id`, `the
+magnifier opens the full-size pictures without choosing the style`, `layout fit
 orders templates closest to the style layout first`, `a template opened with a style
 starts in that style`, `the picker service loads the browse chunk once per locale and
 search on first use` (apps/web), `picture URLs resolve in dev servers` (templates),
   `picker chunks stay within their gzip budgets` and `stub modules never enter a build
-without the stub flag` (tools). End to end (Chromium, stub build): `e2e/web/style-picker.spec.ts`.
+without the stub flag` (tools). End to end (Chromium): `e2e/web/style-picker.spec.ts`,
+  besides the two flows above `as designed returns a styled document to its template`, `the
+magnifier shows a style's pictures full size` and `a tuned style added to favourites is
+listed with its badge`.
 
 ### Pictures for a style (stylepick step 6, Design and Slides)
 

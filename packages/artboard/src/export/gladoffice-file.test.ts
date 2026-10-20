@@ -3,7 +3,15 @@
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-file'
 import { pageToSvg } from './svg'
-import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+  docFromTemplate,
+} from '../utils/factory'
+import { takeTemplate } from '../utils/take-template'
 import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
 import type { ImageElement, LineElement, ShapeElement, TableElement, TextElement } from '../types'
@@ -557,6 +565,32 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
       .elements as ImageElement[]
     expect(kept!.picture).toBe('woodcut--still.webp')
     expect(dropped!.picture).toBeUndefined()
+  })
+
+  it('a document made from a template records its id', () => {
+    const template = {
+      id: 'poster-bold',
+      name: 'Bold poster',
+      category: 'poster',
+      tags: [],
+      palette: [],
+      width: 800,
+      height: 1000,
+      pages: [{ id: 'p', background: '#fff', elements: [createText({ text: 'Hi' })] }],
+    }
+    const doc = docFromTemplate(template)
+    expect(doc.template).toBe('poster-bold')
+    // a .glad file keeps it and drops a malformed one
+    expect(parseGladOfficeFile(serializeDoc(doc)).template).toBe('poster-bold')
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.template = 3
+    expect(parseGladOfficeFile(JSON.stringify(raw)).template).toBeUndefined()
+    raw.template = ''
+    expect(parseGladOfficeFile(JSON.stringify(raw)).template).toBeUndefined()
+    // taking a template whole records it too
+    const blank = createDocument({ width: 800, height: 1000 })
+    takeTemplate(blank, { ...template, id: 'poster-calm' })
+    expect(blank.template).toBe('poster-calm')
   })
 
   it('malformed style fields are dropped on load', () => {

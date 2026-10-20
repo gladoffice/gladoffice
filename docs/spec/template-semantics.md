@@ -124,6 +124,12 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   included), the style data's version, and whether photos take the style's colour.
   Absent: "As designed", the template's own values. A template's `styles` (Styles,
   above) is a different thing.
+- **Document field `template`** (optional, a string): the id of the template the document
+  was made from (`docFromTemplate`), or whose design it last took whole (Use the
+  template's sample content, Apply to every page keeping content, the AI's
+  `apply_template`); a template applied to one page or added as pages leaves it. The
+  picker's "As designed" re-applies it (editors.md, Style panel and picker). A `.glad` file
+  keeps it and drops one that is not a non-empty string; PPTX export leaves it out.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
   `deco`: `ground`, `accent`, `card`, `divider`, `border`, `ornament-line`, `connector`,
   `ornament`, `texture` or `drawing` (part of an illustration: chart strokes, icon strokes,
