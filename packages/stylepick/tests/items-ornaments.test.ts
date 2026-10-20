@@ -7,11 +7,9 @@ import { harvestOrnaments, roleColours } from '../tools/items/harvest-ornaments'
 import { checkOrnaments } from '../tools/lib/item-checks'
 
 const el = (o: object) => ({ id: 'e', x: 0, y: 0, width: 40, height: 40, ...o })
-const template = (styles: string[], elements: object[]) => ({
-  id: 't',
-  styles,
-  pages: [{ elements }],
-})
+type Templates = Parameters<typeof harvestOrnaments>[0]
+const template = (styles: string[], elements: object[]) =>
+  ({ id: 't', styles, pages: [{ elements }] }) as unknown as Templates[number]
 const assets: Record<string, string> = {
   'leafy.svg':
     '<svg viewBox="0 0 10 10"><path d="M0 0L10 10" fill="#cc3311" stroke="#FFFFFF"/></svg>',
