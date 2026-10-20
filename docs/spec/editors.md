@@ -881,8 +881,9 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     in [pptx-mapping.md](pptx-mapping.md)); `.glad` stays the lossless format. A deck's
     Export dialog starts on PowerPoint. Export writes the slide size and order,
     backgrounds, text boxes with every run's style, pictures with crop, flips and
-    rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
-    (presets, or custom geometry from the shape's path), lines with their arrowheads,
+    rotation (webp re-encoded as PNG; SVG rasterised by the browser, with the SVG itself
+    beside it as `asvg:svgBlip`), library shapes (presets, or custom geometry from the
+    shape's path), lines with their arrowheads,
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
@@ -1457,9 +1458,9 @@ weights, filled and duotone among them), for the stylepick icon item (stylepick.
   outside its list, an `accent` that is not a plain colour and a `viewBox` that is not
   four numbers are dropped.
 - **Exports:** the canvas, thumbnails, PNG, PDF, SVG and HTML draw `src`. PowerPoint
-  gets the picture rasterised to PNG at 2× (pptx-mapping.md, as every SVG picture), so a
-  Phosphor icon and its duotone layer look as they do in the editor; import brings back
-  a picture.
+  gets the picture rasterised to PNG at 2× with the SVG itself as `asvg:svgBlip`
+  (pptx-mapping.md, as every SVG picture), so a Phosphor icon and its duotone layer look
+  as they do in the editor; import brings back a picture of the icon's SVG.
 - **Acceptance:** `a phosphor icon draws filled in its colour with its viewBox`, `the
 duotone layer takes the accent colour or the icon colour at 0.2`, `a lucide icon draws
 as before`, `iconMarkup returns lucide and phosphor geometry for every weight`,
