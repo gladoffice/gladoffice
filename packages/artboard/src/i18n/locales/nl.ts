@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Dupliceren',
   'Copy style': 'Stijl kopiëren',
   'Paste style': 'Stijl plakken',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Vooraan plaatsen',
   'Bring forward': 'Naar voren halen',
   'Send backward': 'Naar achteren sturen',

@@ -22,6 +22,8 @@ export default {
   Duplicate: 'تكرار',
   'Copy style': 'نسخ النمط',
   'Paste style': 'لصق النمط',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'إحضار إلى المقدمة',
   'Bring forward': 'تقديم',
   'Send backward': 'تأخير',

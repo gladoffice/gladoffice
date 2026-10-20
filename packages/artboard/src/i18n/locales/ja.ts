@@ -21,6 +21,8 @@ export default {
   Duplicate: '複製',
   'Copy style': 'スタイルをコピー',
   'Paste style': 'スタイルを貼り付け',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': '最前面へ移動',
   'Bring forward': '前面へ移動',
   'Send backward': '背面へ移動',

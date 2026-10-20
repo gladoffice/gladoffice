@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Duplikat',
   'Copy style': 'Salin gaya',
   'Paste style': 'Tempel gaya',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Bawa ke paling depan',
   'Bring forward': 'Majukan',
   'Send backward': 'Mundurkan',

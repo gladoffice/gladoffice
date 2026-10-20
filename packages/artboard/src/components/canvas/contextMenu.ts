@@ -10,6 +10,7 @@ import {
   deletePageWithUndo,
   deleteWithUndo,
   pasteStyleAction,
+  resetToStyleAction,
 } from '../actions'
 import { resolveKind } from '../../export/html/kind'
 import { layoutsOf, nextLayout } from '../../layouts/layouts'
@@ -141,6 +142,16 @@ export function openCanvasMenu(
       disabled: !editor.copiedStyle || locked,
       onClick: pasteStyleAction,
     },
+    // greyed without a document style ("As designed"): there is nothing to return to
+    ...(editor.styleService
+      ? [
+          {
+            label: t('Reset to style'),
+            disabled: !editor.canResetToStyle,
+            onClick: resetToStyleAction,
+          },
+        ]
+      : []),
     {
       label: t('Duplicate'),
       shortcut: `${MOD}D`,

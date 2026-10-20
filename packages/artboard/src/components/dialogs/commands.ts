@@ -13,6 +13,7 @@ import {
   designScale,
   insertElements,
   pasteStyleAction,
+  resetToStyleAction,
 } from '../actions'
 import { ui } from '../uiState.svelte'
 
@@ -247,6 +248,14 @@ export function buildCommands(): Command[] {
       when: () => hasSelection() && !!editor.copiedStyle,
       keywords: 'format painter',
       run: pasteStyleAction,
+    },
+    {
+      id: 'resetstyle',
+      label: 'Reset to style',
+      group: 'Edit',
+      when: () => editor.canResetToStyle,
+      keywords: 'visual style custom',
+      run: resetToStyleAction,
     },
     {
       id: 'group',

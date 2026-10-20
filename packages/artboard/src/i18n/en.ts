@@ -39,6 +39,8 @@ export const en = {
   Duplicate: 'Duplicate',
   'Copy style': 'Copy style',
   'Paste style': 'Paste style',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Bring to front',
   'Bring forward': 'Bring forward',
   'Send backward': 'Send backward',

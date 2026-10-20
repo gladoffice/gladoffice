@@ -22,6 +22,8 @@ export default {
   Duplicate: 'डुप्लिकेट करें',
   'Copy style': 'स्टाइल कॉपी करें',
   'Paste style': 'स्टाइल पेस्ट करें',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'सबसे आगे लाएँ',
   'Bring forward': 'आगे लाएँ',
   'Send backward': 'पीछे भेजें',

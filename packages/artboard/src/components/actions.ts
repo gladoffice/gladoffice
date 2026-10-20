@@ -106,6 +106,11 @@ export function pasteStyleAction() {
   editor.pasteStyle()
 }
 
+/** Reset to style (docs/spec/editors.md, Applying a style): one undo step */
+export function resetToStyleAction() {
+  editor.resetToStyle().catch(() => toast(t('The style could not be applied.')))
+}
+
 export function deletePageWithUndo(index: number) {
   if (editor.doc.pages.length <= 1) return
   editor.deletePage(index)

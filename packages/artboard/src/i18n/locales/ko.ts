@@ -22,6 +22,8 @@ export default {
   Duplicate: '복제',
   'Copy style': '스타일 복사',
   'Paste style': '스타일 붙여넣기',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': '맨 앞으로 가져오기',
   'Bring forward': '앞으로 가져오기',
   'Send backward': '뒤로 보내기',

@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Duplikovat',
   'Copy style': 'Kopírovat styl',
   'Paste style': 'Vložit styl',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Přenést do popředí',
   'Bring forward': 'Přenést blíže',
   'Send backward': 'Odsunout dále',
