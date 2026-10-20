@@ -15,11 +15,6 @@ import lexiconLangs from './lexicon-langs.json'
 import { resolveAssetRefs } from './assets'
 import { filesBase, pictureUrl } from './pictures'
 import {
-  decodeLayoutFeatures,
-  type LayoutFeatures,
-  type LayoutFeaturesRow,
-} from '../scripts/layout-features.mjs'
-import {
   applyTranslation,
   CATALOGUE_NAME_LANGS,
   shardOf,
@@ -196,31 +191,6 @@ export function loadSearchResources(category: string): Promise<SearchResources> 
   return pending
 }
 
-export type { LayoutAlign, LayoutFeatures } from '../scripts/layout-features.mjs'
-
-const layouts = new Map<string, Promise<Record<string, LayoutFeatures>>>()
-
-/**
- * The layout features of one category's templates (`layout/<category>.json`; docs/spec/
- * template-semantics.md, Layout features), template id → features, fetched once.
- */
-export function loadLayoutFeatures(category: string): Promise<Record<string, LayoutFeatures>> {
-  let pending = layouts.get(category)
-  if (!pending) {
-    pending = (
-      import.meta.env.GLADOFFICE_TEMPLATES_URL
-        ? readCategoryFile<Record<string, LayoutFeaturesRow>>(`layout/${category}.json`)
-        : import('./catalog-bundled').then((m) => m.layout(category))
-    ).then((rows) =>
-      Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, decodeLayoutFeatures(row)])),
-    )
-    layouts.set(category, pending)
-    // a failed fetch must not stick: the next call tries again
-    void pending.catch(() => layouts.delete(category))
-  }
-  return pending
-}
-
 const lookNames = new Map<string, Promise<Record<string, string>>>()
 
 /** look id → name in one language's file (`search/looks.<lang>.json`), or nothing. */
@@ -277,6 +247,5 @@ export const templateLibrary: TemplateLibrary = {
   loadNames,
   lexiconLangs: LEXICON_LANGS,
   loadLexicon,
-  loadLayoutFeatures,
   pictures,
 }

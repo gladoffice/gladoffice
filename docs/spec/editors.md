@@ -2491,8 +2491,7 @@ worker once`, `a design look previews one item through applyItems`.
 "Choose a style" is only the template gallery's Style filter (owner decision, 2026-10-20;
 shell.md, Home › Templates › Gallery filters): it lists the styles the templates in scope
 have and never restyles anything. The editors do not open it (Design panel above); the
-gallery shows every template as designed (no styled cards, layout-fit order, "Blank with
-this style" or documents created in a style).
+gallery shows every template as designed.
 
 - **Services.** Artboard never imports stylepick. The host passes a `StylePickerService`
   (the gallery's `stylePicker` prop, and `ArtboardEditorContext.stylePicker` for the

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picker's pure parts (docs/spec/editors.md, Style picker): search,
-// the viewer's lists, facet filters, the virtual grid, the preview protocol, layout fit.
+// the viewer's lists, facet filters, the virtual grid and the preview protocol.
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import { createText } from '../utils/factory'
 import type { PreviewEngine } from './previews'
 import type { ArtboardDocument } from '../types'
 import { categoryId, filterCards, isFiltering } from './filter'
-import { layoutFit, orderByLayoutFit, type LayoutFeatures } from './layoutFit'
 import {
   createStylePreviews,
   serveStylePreviews,
@@ -343,75 +342,5 @@ describe('preview worker', () => {
     await previews.apply(doc, look('d'), [0])
     expect(sent.filter((m) => m.type === 'doc')).toHaveLength(PREVIEW_DOCS + 2)
     previews.dispose()
-  })
-})
-
-describe('layout fit', () => {
-  const f = (over: Partial<LayoutFeatures>): LayoutFeatures => ({
-    density: 5,
-    textDensity: 100,
-    align: 'left',
-    whitespace: 0.5,
-    grid: 0.5,
-    pictureShare: 0.3,
-    ...over,
-  })
-
-  it('layout fit orders templates closest to the style layout first', () => {
-    const templates = {
-      busy: f({ density: 30, whitespace: 0.15, grid: 0.9, pictureShare: 0.2 }),
-      airy: f({ density: 2, whitespace: 0.85, align: 'center', grid: 0.4 }),
-      photo: f({ density: 6, whitespace: 0.3, pictureShare: 0.95, grid: 0.1 }),
-      plain: f({}),
-    }
-    const ids = Object.keys(templates) as (keyof typeof templates)[]
-    const order = (layout: Parameters<typeof layoutFit>[1]) =>
-      orderByLayoutFit(ids, (id) => templates[id], layout)
-    expect(
-      order({
-        density: 'sparse',
-        align: 'center',
-        whitespace: 0.85,
-        grid: 'loose',
-        pictureShare: 0.3,
-      })[0],
-    ).toBe('airy')
-    expect(
-      order({
-        density: 'dense',
-        align: 'left',
-        whitespace: 0.2,
-        grid: 'strict',
-        pictureShare: 0.2,
-      })[0],
-    ).toBe('busy')
-    expect(
-      order({
-        density: 'sparse',
-        align: 'left',
-        whitespace: 0.35,
-        grid: 'free',
-        pictureShare: 0.95,
-      })[0],
-    ).toBe('photo')
-    // scores are 0–1; templates without features keep their order after the others
-    const scores = layoutFit(Object.values(templates), {
-      density: 'medium',
-      align: 'mixed',
-      whitespace: 0.5,
-      grid: 'loose',
-      pictureShare: 0.4,
-    })
-    for (const s of scores) expect(s).toBeGreaterThanOrEqual(0)
-    for (const s of scores) expect(s).toBeLessThanOrEqual(1)
-    expect(
-      orderByLayoutFit(['x', 'busy', 'y'], (id) => templates[id as 'busy'], {
-        density: 'dense',
-        align: 'left',
-        whitespace: 0.2,
-        grid: 'strict',
-        pictureShare: 0.2,
-      }),
-    ).toEqual(['busy', 'x', 'y'])
   })
 })

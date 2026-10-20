@@ -167,26 +167,6 @@ it("a picture's name gives its picture site", () => {
   expect(pictureSite('img01-sea.webp')).toBe(0)
 })
 
-it("loads a category's layout features from the template files", async () => {
-  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
-  const { loadLayoutFeatures } = await import('./index')
-  const fetch = vi.fn(async (_url: URL) => new Response('{"poster-x":[4.5,81.3,1,0.356,0.4,0.25]}'))
-  vi.stubGlobal('fetch', fetch)
-  const expected = {
-    'poster-x': {
-      density: 4.5,
-      textDensity: 81.3,
-      align: 'center',
-      whitespace: 0.356,
-      grid: 0.4,
-      pictureShare: 0.25,
-    },
-  }
-  expect(await loadLayoutFeatures('poster')).toEqual(expected)
-  expect(await loadLayoutFeatures('poster')).toEqual(expected)
-  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}layout/poster.json`])
-})
-
 it('picture URLs resolve in dev servers', async () => {
   // no template files and no picture site: the package's own pictures and thumbnails
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', '')

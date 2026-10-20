@@ -5,7 +5,6 @@ import { createContext } from 'svelte'
 import type { ArtboardDocument, DocKind, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 import type { SemanticRequest } from '../export/semantic'
-import type { LayoutFeatures } from '../stylepicker/layoutFit'
 
 /**
  * Where templates come from. `@gladoffice/templates` exports a ready-made one
@@ -46,11 +45,6 @@ export interface TemplateLibrary {
    * (`searchCatalog`); without it, `loadSearchResources` carries the whole lexicon
    */
   loadLexicon?: (lang: string) => Promise<Record<string, string[]>>
-  /**
-   * template id → layout features for one category, for ranking templates by a style's
-   * layout (template-semantics.md, Layout features)
-   */
-  loadLayoutFeatures?: (category: string) => Promise<Record<string, LayoutFeatures>>
   /**
    * the picture library: pictures ranked for a style (docs/spec/editors.md, Pictures for a
    * style), loaded on first use; templates keep their pictures without it

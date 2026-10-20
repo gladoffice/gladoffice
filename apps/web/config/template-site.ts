@@ -26,7 +26,7 @@ export function templateSiteBase(url: string): string {
  * `img/thumb/<name>` for every thumbnail (unless
  * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
  * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
- * translations plugin), the catalogue, search, layout and picture index files into `outDir`: the
+ * translations plugin), the catalogue, search and picture index files into `outDir`: the
  * template site, or the main site's own `templates/` folder. Returns the number of files.
  */
 export function writeTemplateFiles(
@@ -59,7 +59,7 @@ export function writeTemplateFiles(
         files++
       }
     }
-  for (const folder of ['catalog', 'search', 'layout', 'library']) {
+  for (const folder of ['catalog', 'search', 'library']) {
     mkdirSync(resolve(outDir, folder), { recursive: true })
     for (const name of readdirSync(resolve(templatesPackage, 'src', folder))) {
       cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, folder, name))

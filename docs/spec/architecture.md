@@ -403,10 +403,9 @@ the build check`), and when a build without the variable has no `dist/templates/
     in one shard per language, `search/lexicon.<lang>.json`, each fetched once when a
     search needs that language (quality.md, Template catalogue); the Looks filter's names
     in `search/looks.<lang>.json`, fetched when it first opens (template-semantics.md,
-    Styles and looks); each template's layout features in `layout/<category>.json`
-    (template-semantics.md, Layout features; `loadLayoutFeatures`, without a caller since
-    the gallery stopped restyling). All are served alongside
-    templates in either build mode and cached by the template service worker on use.
+    Styles and looks). All are served alongside templates in either build mode and cached
+    by the template service worker on use. Acceptance (`apps/web/tests/template-site.test.ts`):
+    `writes category catalogues, search data and the picture index in either build mode`.
     Home reads no category catalogue or search data until the user browses or searches.
     A category gallery or editor panel loads only its scope; choosing All explicitly
     loads all categories in that scope. Search resources load only for a nonempty query,

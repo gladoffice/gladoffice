@@ -70,7 +70,7 @@ const STEPS = [
   ['lang', 'language detection; und listed for a model'],
   ['restyle', 'old-standard checks: path lines, deco gaps, subjects, report lists'],
   ['library', 'picture library records (scripts/build-library.mjs)'],
-  ['index', 'build-index: catalogue, search, layout features, lexicon check'],
+  ['index', 'build-index: catalogue, search, lexicon check'],
   ['check', 'the whole validator (and the template tests with --tests)'],
   ['report', 'REPORT.md and model-work.json'],
 ]

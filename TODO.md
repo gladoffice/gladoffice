@@ -195,7 +195,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 需要你决定
 
 - 【2026-10-20，`feat/template-looks`】screen-print 按 stylepick 的映射改写成 gig-poster 后，这些模板的风格名「Screen-printed gig poster」带 poster，搜「复古海报」「affiche rétro」会多出贺卡、作业纸等非海报模板。可选：映射改为别的版画风格，或给 gig-poster 的搜索名去掉 poster。
-- 【2026-10-20，`feat/template-looks`】模板的版式特征（`layout/<category>.json`、`loadLayoutFeatures`、artboard 的 `stylepicker/layoutFit.ts`）原来只给画廊按风格排序用，现在没有调用者。stylepick 规格 §4 的版式项还写着「按版式给模板排序」。要删就连数据生成一起删。
+- [x] 删除画廊布局匹配死代码（2026-10-20，`codex/dead-layoutfit`）：移除 artboard 评分器、模板特征加载和生成、31 个分类特征文件及其测试、构建检查和过时规格。保留 Dot 导入、目录/搜索/图片生成、角色和装饰推断及相关测试；`packages/stylepick` 零改动。templates、artboard、web 单测、全仓类型检查、模板校验、lint/格式/英文注释/主题检查、生产构建和预算检查通过；4219 端口 Chromium 7 项通过、2 项独立资源站模式用例按条件跳过。两条无关单测超时，单独复跑通过（偶发）。
 - 【2026-10-20，`feat/template-looks`】模板站模式的本地预览里，画廊「风格」挑选框里的风格图片加载失败（`net::ERR_FAILED`，图片地址 `http://127.0.0.1:<模板站>/img/thumb/…` 直接访问是 200）；普通构建正常。没有查，可能只是本地两个端口的问题，部署前要在模板站上看一眼。
 
 - [x] PDF：保存后仍能撤销保存前的文字和图片编辑（2026-10-15）。未签名文件保存时不再重新打开写出的文件，编辑器和它的撤销历史原样保留，只记下保存点；撤销后再保存写出撤销后的内容。已签名文件照旧（增量保存保证原字节不变，文字和图片的撤销历史重新开始），并在丢掉撤销记录时提示用户。页面、表单、批注、装饰和 AI 编辑的撤销本来就能跨保存。决定写在 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」‡；新提示由 Codex Astra 翻译。验证：单元测试 `tests/app/save-undo.test.tsx`，E2E `pdf-acceptance-undo` 新用例（Chromium、Firefox、WebKit）。

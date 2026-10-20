@@ -105,7 +105,7 @@ suits, and its PPTX fallback. Overview (sizes are first targets):
 | Font pairing      | Heading, body and accent family and weights; a family per script (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK) from `packages/fonts`                      | about 300                                                                 |
 | Lines and borders | Pattern, width rhythm, caps; for drawn kinds the wobble, pressure and texture parameters (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon, double, dotted, dashed…) | about 40                                                                  |
 | Shapes and frames | Corner radius, shadow, outline, picture mask and border                                                                                                                     | about 30                                                                  |
-| Layout            | Density, alignment, whitespace ratio, grid tendency; ranks templates, never moves elements by itself                                                                        | about 12                                                                  |
+| Layout            | Density, alignment, whitespace ratio, grid tendency; descriptive values, never moves elements by itself                                                                     | about 12                                                                  |
 | Motion            | Entrance, emphasis and page transition sets, with a reduced-motion version                                                                                                  | about 15                                                                  |
 | Texture           | Page grounds such as paper, cloth, grain, halftone, with strength                                                                                                           | about 30                                                                  |
 | Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                             |
@@ -163,9 +163,8 @@ imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, ro
   on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`. Starts from the nine byeskills shapes.
 - **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
 whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. It never
-  moves elements: it ranks templates against per-template layout features (density,
-  alignment, whitespace, grid regularity, picture area), which the template build computes
-  (contract addendum, §5.7).
+  moves elements. The values and the package's standalone layout scorer remain in
+  stylepick; the gallery does not use them to rank templates or build per-template features.
 - **Motion**: `{ entrance: { heading, text, picture, other }, duration: { heading, text,
 picture, other } (ms), stagger, emphasis?,
 transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced` the same
@@ -286,7 +285,7 @@ kinds instead of path-drawn workarounds.
 
 ### 5.5 Changing layout
 
-"Change layout" picks from templates whose layout option fits, and reuses keeping content
+"Change layout" opens the Templates panel and reuses keeping content
 (`packages/artboard/src/keep/`, template-semantics.md › Keeping content). Today a picture
 keeps its source and crop focus but its zoom (`cropScale`) is reset, and the user's own
 element animations and photo filters and recolour are not carried over. Carrying them over
@@ -363,13 +362,6 @@ style?: { id: string; items: Record<StyleItem, string>; version: number; photoCo
     `fontSize?` (px at the chart's own size, before any scaling) and `marker?: 'none' |
 'circle' | 'square' | 'diamond'` (line, scatter, radar). PPTX: `lineWidth` → `a:ln w`,
     `marker` → `c:marker`, `gridColor` → the major gridlines' `spPr`, `fontSize` → `txPr`.
-  - Layout features per template, computed by build-index and written as one lazily
-    loaded JSON per category next to the catalogue (outside the index budget):
-    `{ density, textDensity, align: 'left' | 'center' | 'mixed', whitespace, grid,
-pictureShare }`, the area-weighted mean over the template's pages (websites over each
-    page's full height, decks over all slides). `density` is elements per 1,000 × 1,000 px
-    of page area and `textDensity` text characters per the same area; `whitespace`, `grid`
-    (regularity) and `pictureShare` are 0–1. Exact formulas in template-semantics.md.
 
 **Stylepick API** (pure, no DOM):
 
@@ -824,10 +816,8 @@ follow.
 **In the template gallery** the picker is a filter (owner decision, 2026-10-20): it lists
 the styles the templates in scope have, with their counts, and "Any style" (the default)
 clears it; the templates stay as designed. A style card shows the style's still life,
-landscape and, where it exists, its person picture. The gallery's earlier style bar (cards
-rendered live in the chosen style, reordered by layout fit, documents and blanks created in
-it) is removed; in the editors a document changes one design item at a time (editors.md,
-Design panel).
+landscape and, where it exists, its person picture. In the editors a document changes
+one design item at a time (editors.md, Design panel).
 
 **While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
 eight design items, each with options previewed on the current page; choosing one changes only
@@ -912,13 +902,14 @@ GladOffice calls only the user's own AI.
   `briefPath(id, lang)` and `styleBrief(file, id, lang)` from the picker entry.
 - The AI writes content by role (`write_content`); styling is the engine's job.
 - The system prompt carries no style brief (2026-10-20). `restyle_design {items?, palette?,
-  mode?, font?}` changes design items. `gladoffice guide style <style-id>` prints a style's
+mode?, font?}` changes design items. `gladoffice guide style <style-id>` prints a style's
   brief.
 
 ### 8.1 Style prompts (Tom, 2026-10-20)
 
 The style data lives on to feed prompts: a reference for an AI that makes something in a
 style, never a rigid spec. It has three audiences, and each prompt is worded for one of them:
+
 - **`template`**: maintainers and Dot, making at least one template per style. It is the
   fullest version, with a plan per document kind and the picture-prompt pattern.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
@@ -935,6 +926,7 @@ stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck'
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
 words it with `PromptStrings` in six languages (`src/prompt/strings*.ts`, translated by Sol,
 punctuation per language). Other languages get English plus "Answer in the user's language."
+
 - **Look:** the definition's summary and "how it works".
 - **Copy voice:** from the strongest temperament pole other than luminance; the luminance
   shows through the palette instead.
@@ -958,11 +950,12 @@ contradicts the definition (for example "two or three strong colours" for a blac
 record label).
 
 **Quality.**
+
 - Prompts expose bad defaults, so every style's defaults are audited against its definition:
   - phase 1 covered 50 styles;
   - phase 2 covers the rest, plus the layout item and its alternatives, in Codex shards
     checked by script.
-  The results go to `data/default-overrides.json`, whose entries can carry `alts`.
+    The results go to `data/default-overrides.json`, whose entries can carry `alts`.
 - Dark-led styles keep the darkest colour they name, and colourless styles keep a neutral
   dark set. This is an exception to 4.2's "dark sets with colour", which was a restyling
   concern.
