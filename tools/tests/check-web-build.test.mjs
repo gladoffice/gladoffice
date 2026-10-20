@@ -13,6 +13,7 @@ import {
   PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
+  PROMPT_GZIP,
   engineChecks,
   ENGINE_GZIP,
   PICKER_BROWSE_GZIP,
@@ -338,4 +339,15 @@ test('the engine chunk is one file shared with the preview worker, within its gz
   )
   // a worker with its own copy is an error
   assert.match(engineChecks(build(1, true)).errors.join(), /worker:assets\/previews\.js bundles/)
+})
+
+test('prompt chunks stay within their gzip budget', () => {
+  const build = (gzip, initial = false) => ({
+    initialJavaScript: initial ? [{ file: 'assets/stylepick-prompt.js' }] : [],
+    sizes: [{ file: 'assets/stylepick-prompt.js', gzip }],
+    modules: { 'assets/stylepick-prompt.js': ['/repo/packages/stylepick/src/prompt/index.ts'] },
+  })
+  assert.deepEqual(pickerErrors(build(PROMPT_GZIP)), [])
+  assert.match(pickerErrors(build(PROMPT_GZIP + 1)).join(), /prompt.*budget of 20 KB/)
+  assert.match(pickerErrors(build(1, true)).join(), /entered the initial shell/)
 })

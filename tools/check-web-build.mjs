@@ -32,6 +32,8 @@ const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
 export const PICKER_BROWSE_GZIP = 80 * 1024
 export const PICKER_SEARCH_GZIP = 120 * 1024
 export const PICKER_GZIP = 20 * 1024
+export const PROMPT_GZIP = 20 * 1024
+const promptModule = /packages\/stylepick\/src\/prompt\//
 const pickerModule = /packages\/stylepick\/src\/picker\//
 // stylepick itself, and the picker dialog with the modules only it uses (loaded on demand)
 const stylepickOrPicker =
@@ -57,6 +59,10 @@ export function pickerErrors(report) {
     if (ids.some((id) => pickerModule.test(id)) && size !== undefined && size > PICKER_GZIP)
       errors.push(
         `${chunk} (stylepick's picker) is ${size} bytes gzip, over its budget of ${PICKER_GZIP / 1024} KB.`,
+      )
+    if (ids.some((id) => promptModule.test(id)) && size !== undefined && size > PROMPT_GZIP)
+      errors.push(
+        `${chunk} (stylepick's prompt) is ${size} bytes gzip, over its budget of ${PROMPT_GZIP / 1024} KB.`,
       )
     const styled = ids.find((id) => stylepickOrPicker.test(id))
     if (styled && initial.has(chunk))

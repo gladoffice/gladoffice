@@ -10,6 +10,8 @@
     SlidersHorizontal,
     X,
   } from 'lucide'
+  import OverlayHost from '../components/OverlayHost.svelte'
+  import { toast } from '../components/overlays.svelte'
   import Icon from '../components/ui/Icon.svelte'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -25,6 +27,7 @@
     type StyleCard,
     type StyleChoice,
     type StylePickerService,
+    type StylePromptKind,
     type StyleSession,
   } from './types'
   import { gridLayout, visibleRows } from './virtual'
@@ -39,6 +42,7 @@
     service,
     locale,
     docKind,
+    promptKind,
     current,
     lists = new StyleLists(),
     counts,
@@ -49,6 +53,8 @@
     locale: string
     /** the document kind recommendations are for */
     docKind: string
+    /** the gallery category mapped to the prompt format, when it has one */
+    promptKind?: StylePromptKind
     /** the chosen style, marked and used for recommendations */
     current?: StyleChoice
     lists?: StyleLists
@@ -61,6 +67,32 @@
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
   } = $props()
+
+  let copying = $state(false)
+  async function copyPrompt(style: string) {
+    copying = true
+    try {
+      let text: string
+      try {
+        text = await service.prompt(style, {
+          lang: locale,
+          purpose: 'user',
+          ...(promptKind ? { kind: promptKind } : {}),
+        })
+      } catch {
+        toast(t('The prompt could not be loaded. Try again.'))
+        return
+      }
+      try {
+        await navigator.clipboard.writeText(text)
+        toast(t('Copied — paste it anywhere'))
+      } catch {
+        toast(t('Could not copy. Allow clipboard access and try again.'))
+      }
+    } finally {
+      copying = false
+    }
+  }
 
   type Tab = 'recommended' | 'all' | 'favourites' | 'recent'
   const TABS: { id: Tab; label: string }[] = [
@@ -199,7 +231,7 @@
     gridLayout(gridWidth, entries.length, {
       minCard: 168,
       gap: GAP,
-      cardHeight: (w) => 14 + (w - 14) / 3 + 38,
+      cardHeight: (w) => 14 + (w - 14) / 3 + 56,
     }),
   )
   const range = $derived(visibleRows(scrollTop, viewport, layout.rowHeight, layout.rows))
@@ -649,6 +681,8 @@
                           current={isCurrent(entry)}
                           count={count(entry.card.id)}
                           onPick={pick}
+                          {copying}
+                          onCopy={() => copyPrompt(entry.card.id)}
                           onFavourite={() => lists.toggleFavourite(entry.card.id)}
                           onZoom={(index) => (zoom = { entry, index })}
                           onSimilar={(card) => {
@@ -684,7 +718,10 @@
         zoom = null
         pick(entry.choice)
       }}
+      {copying}
+      onCopy={() => copyPrompt(entry.card.id)}
       onClose={() => (zoom = null)}
     />
   {/each}
+  <OverlayHost />
 </div>

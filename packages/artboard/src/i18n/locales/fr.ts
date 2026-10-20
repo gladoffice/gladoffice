@@ -2,6 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
+  'Copy prompt': 'Copy prompt',
+  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Could not copy. Allow clipboard access and try again.':
+    'Could not copy. Allow clipboard access and try again.',
   // ── animation
   none: 'aucune',
   // ── canvas

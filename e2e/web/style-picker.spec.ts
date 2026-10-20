@@ -81,3 +81,42 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   await expect(picker).toHaveCount(0)
   await expect(gallery.locator('[data-filter-chip="style"]')).toContainText(name!)
 })
+
+test('Copy prompt copies Markdown from a style card and its lightbox', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Clipboard permissions are granted in Chromium')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const prompts: string[] = []
+  page.on('request', (request) => {
+    if (/\/prompt\/[^/]+\/\d+\.json/.test(request.url())) prompts.push(request.url())
+  })
+  const { gallery, picker } = await galleryPicker(page)
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
+  const card = picker.locator('[data-style-card="woodcut"]')
+  await expect(card).toBeVisible()
+  expect(prompts).toEqual([])
+  const copy = card.getByRole('button', { name: 'Copy prompt', exact: true })
+  const cardBox = (await card.boundingBox())!
+  const copyBox = (await copy.boundingBox())!
+  expect(copyBox.y + copyBox.height).toBeLessThanOrEqual(cardBox.y + cardBox.height)
+  await copy.click()
+  await expect(gallery.getByRole('status')).toHaveText('Copied — paste it anywhere')
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain('# Linocut and woodcut')
+  expect(text).toContain('## Palette')
+  expect(text).toContain('{subject}')
+  expect(text).not.toContain('For Chinese')
+  expect(prompts.some((url) => /\/prompt\/en\//.test(url))).toBe(true)
+  await expect(picker).toBeVisible()
+  await expect(gallery.locator('[data-filter-chip="style"]')).toHaveCount(0)
+  await page.evaluate(() => navigator.clipboard.writeText(''))
+  await card.hover()
+  await card.locator('[data-zoom="scene"]').click()
+  const lightbox = gallery.locator('[data-style-lightbox]')
+  await lightbox.getByRole('button', { name: 'Copy prompt', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text)
+  await expect(lightbox).toBeVisible()
+})

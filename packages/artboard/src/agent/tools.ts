@@ -2,6 +2,7 @@
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
 import { designGuideTopics, designOpCatalogBody } from './design-ops'
+import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
@@ -23,6 +24,8 @@ function tool(
 
 interface ArtboardTools {
   common: AgentToolCapability[]
+  /** with the same picker data as the gallery Style filter */
+  styles: AgentToolCapability[]
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
@@ -171,6 +174,24 @@ export function artboardTools(): ArtboardTools {
       effect: 'edit',
     },
   ]
-  cache = { common, slides, templates }
+  const styles: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'style_prompt',
+        'Read a visual style reference in the interface language before designing in that style. style is a style id (for example woodcut or bauhaus); kind optionally tailors the composition advice. Returns Markdown, without changing the document.',
+        {
+          type: 'object',
+          properties: {
+            style: { type: 'string', description: 'the style id' },
+            kind: { type: 'string', enum: [...STYLE_PROMPT_KINDS] },
+          },
+          required: ['style'],
+          additionalProperties: false,
+        },
+      ),
+      effect: 'read',
+    },
+  ]
+  cache = { common, slides, templates, styles }
   return cache
 }

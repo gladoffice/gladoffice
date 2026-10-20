@@ -2503,6 +2503,10 @@ this style" or documents created in a style).
     browse(locale: string): Promise<StyleBrowse> // §7.1 browse data of that language
     searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
+    prompt(
+      style: string,
+      options: { lang: string; purpose: 'user' | 'ai'; kind?: StylePromptKind },
+    ): Promise<string>
     previews?(): StylePreviewService // live previews of design options; created on first use
   }
   ```
@@ -2531,6 +2535,27 @@ English`, `every build has the picker service, its data loaded only when asked`.
   style's pictures, the magnifier and lightbox, More like this, Not sure?, and the
   per-viewer favourites and recently used lists (localStorage, every access in try/catch).
   Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
+- **Copy prompt.** Every style card and its picture lightbox offer **Copy prompt**.
+  The virtual card height contains both its title row and the copy action.
+  It copies the style's Markdown with purpose `user`, the live interface language and
+  the gallery category mapped to a prompt kind: presentation → deck; website → site;
+  poster/flyer → poster; social-post/social-story/youtube-thumbnail/quote/announcement
+  → social; business-card/invitation/card → card; resume/letterhead/certificate/menu/
+  newsletter/planner/calendar/brochure/doc/worksheet → doc. Other categories and All
+  templates omit the kind. Copying keeps the picker and its filter unchanged. The
+  existing toast shows a short confirmation; loading and clipboard errors offer a retry
+  (clipboard errors also ask the user to allow clipboard access).
+  `StylePickerService.prompt(style, { lang, purpose: 'user' | 'ai', kind? })` is the
+  shared host adapter. `apps/web/src/stylepick-prompt.ts` loads through
+  `stylepick-entries.ts` only on the first request, reads `promptPath(style, lang)` from
+  the same static data folder and returns `stylePrompt` (stylepick.md §8.1). Unsupported
+  languages use the entry's English fallback and language note; missing styles fail.
+  Acceptance: `the prompt adapter reads the requested language, purpose and kind`,
+  `the prompt adapter uses English with a language note and rejects missing prompts`,
+  `gallery categories map to prompt kinds without guessing unsupported categories`,
+  `copy prompt uses the live language and category and keeps the picker open`,
+  `copy prompt reports loading and clipboard failures and can be retried`,
+  `Copy prompt copies Markdown from a style card and its lightbox` (Chromium, real clipboard).
 - **Acceptance:** `style search finds styles by name and keyword in any language`, `style
 search matches CJK names by part of a word`, `a style name matches as it is typed, before
 the index` (apps/web, real data), `favourites and recent lists survive a storage that

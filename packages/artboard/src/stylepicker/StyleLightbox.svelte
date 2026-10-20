@@ -15,6 +15,8 @@
     start = 0,
     url,
     onChoose,
+    onCopy,
+    copying = false,
     onClose,
   }: {
     /** the style's name, the title */
@@ -27,6 +29,8 @@
     url: (name: string) => string
     /** Choose this style (none: no button) */
     onChoose?: () => void
+    onCopy?: () => void
+    copying?: boolean
     onClose: () => void
   } = $props()
 
@@ -120,7 +124,7 @@
       <div
         class="overflow-hidden rounded-lg bg-ink-100"
         style:aspect-ratio="3 / 2"
-        style:width="min(100%, 1200px, calc((100dvh - {onChoose ? 9.5 : 6.5}rem) * 1.5))"
+        style:width="min(100%, 1200px, calc((100dvh - {onChoose || onCopy ? 9.5 : 6.5}rem) * 1.5))"
       >
         {#if pictures[index]}
           <img
@@ -156,16 +160,27 @@
       {/if}
     </div>
 
-    {#if onChoose}
-      <div class="flex justify-end">
-        <button
-          type="button"
-          onclick={onChoose}
-          class="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-brand hover:bg-brand-700"
-          data-lightbox-choose
-        >
-          {t('Choose this style')}
-        </button>
+    {#if onChoose || onCopy}
+      <div class="flex justify-end gap-2">
+        {#if onCopy}
+          <button
+            type="button"
+            onclick={onCopy}
+            disabled={copying}
+            class="rounded-lg border border-ink-200 px-4 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100 disabled:opacity-50"
+            >{t('Copy prompt')}</button
+          >
+        {/if}
+        {#if onChoose}
+          <button
+            type="button"
+            onclick={onChoose}
+            class="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-brand hover:bg-brand-700"
+            data-lightbox-choose
+          >
+            {t('Choose this style')}
+          </button>
+        {/if}
       </div>
     {/if}
   </div>

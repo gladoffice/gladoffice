@@ -46,7 +46,10 @@ describe('the visual-style service', () => {
       }),
     }
     const load = vi.fn(async () => picker)
-    const service = lazyPickerService(load, { pictureUrl: (name) => `/${name}.webp` })
+    const service = lazyPickerService(load, {
+      pictureUrl: (name) => `/${name}.webp`,
+      prompt: vi.fn(),
+    })
     // nothing loads until the picker asks
     expect(load).not.toHaveBeenCalled()
     await Promise.all([service.browse('fr'), service.browse('fr')])
