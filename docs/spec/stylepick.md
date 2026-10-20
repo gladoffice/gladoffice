@@ -286,6 +286,12 @@ follow.
   "picture subjects" lists Dot delivers for pictures without one, and from model labelling
   for the rest, checked by script; styles from the template's `styles` and the stimuli
   plan; colours, aspect and text side are measured from the pictures.
+- **Growing with the templates**: records are built incrementally, like the template
+  index: every template import (Dot delivers new templates daily) adds records for its new
+  pictures, so new pictures join the library without extra work; pictures with a "Subject:"
+  sentence need no model labelling.
+- **Not in the library**: pictures with the role `logo`, `icon` or `qr`, empty photo frames,
+  and pictures listed in step 4 as having decoration or texture baked in.
 - **Template slots**: each picture slot of a template gets a subject, from its picture's
   record and the element role.
 - **Filling at creation**, for each slot, candidates are ranked: same subject and style;
