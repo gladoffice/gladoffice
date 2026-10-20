@@ -118,7 +118,7 @@ suits, and its PPTX fallback. Overview (sizes are first targets):
 interface ItemOption<V> {
   id: string
   name: Record<string, string> // interface languages; zh-TW generated
-  suits: { temperament?: Partial<Record<Axis, number>>; categories?: string[] } // -2…2, level-1 or level-2 ids
+  suits: { temperament?: Partial<Record<Axis, number>>; categories?: string[]; avoid?: string[] } // -2…2; level-1 or level-2 ids it suits / stays away from
   values: V // per item, below
 }
 ```

@@ -4,7 +4,7 @@
  * library on a small specimen, for Tom's review (docs/spec/stylepick.md 4.4). Written to
  * packages/stylepick/review/ (not committed).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import * as lucide from 'lucide'
@@ -16,6 +16,7 @@ import type { OrnamentValues } from '../../src/items/ornaments'
 import { textureTile, type TextureValues } from '../../src/items/texture'
 import { ITEMS, type ColourRole, type Item, type ItemOption } from '../../src/items/types'
 import { ROOT, readJson } from '../lib/data'
+import { colourFromStyle } from '../lib/colour'
 import { loadItem } from '../lib/items'
 
 const esc = (s: string) =>
@@ -38,7 +39,7 @@ const ITEM_NAMES: Record<Item, string> = {
 
 // One sample palette colours every specimen that is not about colour.
 const colours = loadItem<ColourValues>('colour', ROOT)!
-const SAMPLE = (colours.find((o) => o.id === 'indigo-dye') ?? colours[0]!).values.light
+let SAMPLE = (colours.find((o) => o.id === 'indigo-dye') ?? colours[0]!).values.light
 const role = (r: ColourRole | undefined) => SAMPLE[r ?? 'text']
 
 // Which styles use an option (as default first), by Chinese name.
@@ -372,40 +373,95 @@ function chartSpecimen(v: {
 }
 
 // ── page ─────────────────────────────────────────────────────────────────────────
+function specimen(item: Item, o: ItemOption<unknown>): { html: string; wide?: boolean } {
+  const v = o.values as never
+  switch (item) {
+    case 'colour':
+      return { html: colourSpecimen(v) }
+    case 'fonts':
+      return { html: fontSpecimen(v) }
+    case 'lines':
+      return { html: lineSpecimen(v) }
+    case 'shapes':
+      return { html: shapeSpecimen(o.id, v) }
+    case 'photos':
+      return { html: photoSpecimen(o.id, v), wide: true }
+    case 'motion':
+      return { html: motionSpecimen(v) }
+    case 'texture':
+      return { html: textureSpecimen(v) }
+    case 'layout':
+      return { html: layoutSpecimen(v) }
+    case 'ornaments':
+      return { html: ornamentSpecimen(v), wide: true }
+    case 'icons':
+      return { html: `<div class="icons">${iconSpecimen(v)}</div>` }
+    case 'charts':
+      return { html: chartSpecimen(v) }
+  }
+}
+
 function section(item: Item): string {
   const options = loadItem<unknown>(item, ROOT)
   if (!options) return ''
   const cards = options.map((o) => {
-    const v = o.values as never
-    switch (item) {
-      case 'colour':
-        return card(item, o, colourSpecimen(v))
-      case 'fonts':
-        return card(item, o, fontSpecimen(v))
-      case 'lines':
-        return card(item, o, lineSpecimen(v))
-      case 'shapes':
-        return card(item, o, shapeSpecimen(o.id, v))
-      case 'photos':
-        return card(item, o, photoSpecimen(o.id, v), true)
-      case 'motion':
-        return card(item, o, motionSpecimen(v))
-      case 'texture':
-        return card(item, o, textureSpecimen(v))
-      case 'layout':
-        return card(item, o, layoutSpecimen(v))
-      case 'ornaments':
-        return card(item, o, ornamentSpecimen(v), true)
-      case 'icons':
-        return card(item, o, `<div class="icons">${iconSpecimen(v)}</div>`)
-      case 'charts':
-        return card(item, o, chartSpecimen(v))
-    }
+    const { html, wide } = specimen(item, o)
+    return card(item, o, html, wide)
   })
   return `<section id="${item}"><h2>${ITEM_NAMES[item]}<span>${options.length} 个选项</span></h2><div class="grid grid-${item}">${cards.join('')}</div></section>`
 }
 
-const sections = ITEMS.map(section).join('')
+// ── spot check: the whole default bundle of the most used styles, in their own colours ──
+const SPOT_ITEMS: Item[] = [
+  'fonts',
+  'lines',
+  'shapes',
+  'texture',
+  'ornaments',
+  'icons',
+  'charts',
+  'layout',
+]
+function spotCheck(n: number): string {
+  const uses = new Map<string, number>()
+  const dir = join(ROOT, '../templates/templates')
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')))
+    for (const st of (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { styles?: string[] })
+      .styles ?? [])
+      uses.set(st, (uses.get(st) ?? 0) + 1)
+  const top = [...uses]
+    .filter(([id]) => defaults[id])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+  const byItem = new Map(
+    ITEMS.map((i) => [i, new Map((loadItem<unknown>(i, ROOT) ?? []).map((o) => [o.id, o]))]),
+  )
+  const sample = SAMPLE
+  const rows = top.map(([id, count]) => {
+    const own = colourFromStyle(id, ROOT).values.light
+    SAMPLE = own
+    const d = defaults[id] ?? {}
+    const vars = Object.entries(own)
+      .map(([k, v]) => `--role-${k}:${v}`)
+      .join(';')
+    const cell = (item: Item) => {
+      const o = byItem.get(item)!.get(d[item]?.[0] ?? '')
+      return o
+        ? `<figure class="cell"><div class="specimen" style="background:${own.ground};color:${own.text};${vars}">${specimen(item, o).html}</div><figcaption>${ITEM_NAMES[item]}：${esc(label(o))}</figcaption></figure>`
+        : ''
+    }
+    const motion = byItem.get('motion')!.get(d.motion?.[0] ?? '')
+    const photo = byItem.get('photos')!.get(d.photos?.[0] ?? '')
+    const swatches = (['ground', 'surface', 'text', 'primary', 'accent', 'accent2'] as const)
+      .map((r) => `<i style="background:${own[r]}"></i>`)
+      .join('')
+    return `<article class="bundle"><h3>${esc(styles.get(id) ?? id)}<code>${esc(id)}</code><small>${count} 个模板</small></h3><div class="sw">${swatches}<span>动画：${esc(motion ? label(motion) : '—')} · 照片：${esc(photo ? label(photo) : '—')}</span></div><div class="cells">${SPOT_ITEMS.map(cell).join('')}</div></article>`
+  })
+  SAMPLE = sample
+  return `<section id="spot"><h2>风格抽查<span>模板里最常用的 ${n} 个风格的整套默认搭配，用各自的配色</span></h2>${rows.join('')}</section>`
+}
+
+const sections = spotCheck(20) + ITEMS.map(section).join('')
 const families = [...fontFaces].sort(([a], [b]) => (a < b ? -1 : 1))
 const text = encodeURIComponent(
   'Harbour Lights A quiet room by the water, open daily.秋日展览秋の展覧会가을 전시',
@@ -465,6 +521,11 @@ figcaption small{color:var(--muted);font-size:.75rem;line-height:1.4}
 .icons svg{width:100%;height:auto}
 .motion{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:6px;background:${SAMPLE.ground};padding:8px;border-radius:4px;height:70px}
 .m{border-radius:2px}.mh{background:${SAMPLE.text};height:12px}.mt{background:${SAMPLE.muted};height:22px}.mp{background:${SAMPLE.primary};grid-row:1/3;grid-column:2}
+.bundle{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px;margin-bottom:14px}
+.bundle h3{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 8px;font-size:1rem}
+.bundle h3 code{font-family:var(--mono);font-size:.72rem;color:var(--muted)}.bundle h3 small{color:var(--muted);font-weight:400;font-size:.78rem}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:.8rem;color:var(--muted)}.sw i{width:18px;height:18px;border-radius:3px;outline:1px solid var(--rule)}.sw span{margin-left:6px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.cell{margin:0;min-width:0}.cell .specimen{border-radius:4px;padding:6px;min-height:90px}.cell .fontspec,.cell .orn,.cell .icons{background:transparent;color:inherit}.cell figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}
 .play{align-self:flex-start;font:inherit;font-size:.8rem;padding:3px 10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:4px;cursor:pointer}
 .play:focus-visible{outline:2px solid var(--accent)}
 .run [data-effect]{animation-duration:var(--d);animation-delay:var(--delay);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
@@ -473,7 +534,7 @@ figcaption small{color:var(--muted);font-size:.75rem;line-height:1.4}
 @media (prefers-reduced-motion: reduce){.run [data-effect]{animation-name:fade!important}}
 </style>
 <header><h1>风格选项审阅</h1><p>GladOffice 风格系统第 2 步的 11 个选项库。每张卡片是一个选项的小样，下方注明它是哪些风格的默认或备选。配色以外的小样都用同一套示例配色“${esc(label(colours.find((o) => o.id === 'indigo-dye') ?? colours[0]!))}”。</p></header>
-<nav>${ITEMS.map((i) => `<a href="#${i}">${ITEM_NAMES[i]}</a>`).join('')}</nav>
+<nav><a href="#spot">风格抽查</a>${ITEMS.map((i) => `<a href="#${i}">${ITEM_NAMES[i]}</a>`).join('')}</nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="pic0" href="${pictures()[0]}" width="150" height="100" preserveAspectRatio="xMidYMid slice"/></defs>${duoFilters}</svg>
 ${sections}
 <script>
