@@ -969,18 +969,6 @@ export interface DocDesign {
   photoColour?: true
 }
 
-/**
- * the whole visual style older documents carried; `.glad` load turns it into `design`
- * (`parseGladOfficeFile`). Kept only while stylepick's whole-style `applyStyle` still
- * writes it; delete with that
- */
-export interface DocStyle {
-  id: string
-  items: Record<StyleItem, string>
-  version: number
-  photoColour?: boolean
-}
-
 export interface ArtboardDocument {
   /** schema version of the .glad file */
   schema: 3
@@ -1011,8 +999,6 @@ export interface ArtboardDocument {
    * Absent: "As designed", the template's own values
    */
   design?: DocDesign
-  /** @deprecated the old whole style; `.glad` load turns it into `design` (DocStyle) */
-  style?: DocStyle
   /**
    * the id of the template the document was made from, or whose design it last took
    * whole (docs/spec/template-semantics.md, Visual styles): the Design panel's "Back to

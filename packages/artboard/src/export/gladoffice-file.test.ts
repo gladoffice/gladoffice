@@ -527,7 +527,11 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
 
   it('deco, ornament kinds, custom properties, drawn lines and the design survive saving', () => {
     const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
-    doc.design = { items: { colour: 'ink-paper', fonts: 'serif-classic' }, version: 1, photoColour: true }
+    doc.design = {
+      items: { colour: 'ink-paper', fonts: 'serif-classic' },
+      version: 1,
+      photoColour: true,
+    }
     const page = doc.pages[0]
     page.transition = { effect: 'fade', duration: 600 }
     page.custom = ['transition']
@@ -561,14 +565,14 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     const back = parseGladOfficeFile(JSON.stringify(raw))
     const { texture: _t, ornaments: _o, layout: _l, ...kept } = items
     expect(back.design).toEqual({ items: kept, version: 4, photoColour: true })
-    expect(back.style).toBeUndefined()
+    expect('style' in back).toBe(false)
     expect('stylePictures' in back).toBe(false)
     // without photo colour, and a malformed old record is only dropped
     raw.style = { id: 'ukiyo-e', items, version: 4, photoColour: false }
     expect(parseGladOfficeFile(JSON.stringify(raw)).design).toEqual({ items: kept, version: 4 })
     raw.style = { id: 'ukiyo-e', items: { colour: 3 }, version: 4 }
     const dropped = parseGladOfficeFile(JSON.stringify(raw))
-    expect([dropped.design, dropped.style]).toEqual([undefined, undefined])
+    expect([dropped.design, 'style' in dropped]).toEqual([undefined, false])
     // a file with both keeps its design
     raw.style = { id: 'ukiyo-e', items, version: 4 }
     raw.design = { items: { fonts: 'serif-classic' }, version: 5 }

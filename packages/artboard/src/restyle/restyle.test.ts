@@ -211,7 +211,7 @@ describe('changing design items in the editor', () => {
     expect(editor.doc.design?.items).toEqual({ fonts: 'wide', colour: 'blue' })
     // the colour change left the fonts alone
     expect(el<TextElement>('grow').fontFamily).toBe('Wide Sans')
-    expect(editor.doc.style).toBeUndefined()
+    expect('style' in editor.doc).toBe(false)
   })
 
   it('choosing a photo treatment turns photo colour on', async () => {

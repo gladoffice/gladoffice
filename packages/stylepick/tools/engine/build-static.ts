@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * bun tools/engine/build-static.ts — the static style data the app fetches (docs/spec/stylepick.md
- * 5.8.11): `dist/static/<hash>/style/<id>.json` (a style's default values) and
- * `dist/static/<hash>/option/<item>/<id>.json` (each option), the picker's
+ * 5.8.11): `dist/static/<hash>/option/<item>/<id>.json` (each option), the picker's
  * `dist/static/<hash>/picker/{browse,search}-<lang>.json`, `dist/static/files.txt`, and
  * `src/engine/data-hash.ts`. The hash covers every file, so new data never meets an old cache.
  */
@@ -10,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { defaultsOf } from '../../src/engine/data'
-import { optionValues, resolveStyle } from '../../src/engine/resolve'
+import { optionValues } from '../../src/engine/resolve'
 import { LANGS } from '@gladoffice/i18n'
 import { ITEMS } from '../../src/items/types'
 import { packBrowse, packSearch } from '../../src/picker/pack'
@@ -38,8 +37,6 @@ export function dataHash(files: Map<string, string>): string {
 /** Every static file, keyed by `<hash>/…`. */
 export function staticFiles(): Map<string, string> {
   const plain = new Map<string, string>()
-  for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
-    if (defaultsOf(id)) plain.set(`style/${id}.json`, JSON.stringify(resolveStyle(id)))
   for (const item of ITEMS) {
     const ids = (loadItem<unknown>(item, ROOT) ?? []).map((o) => o.id)
     if (item === 'colour')

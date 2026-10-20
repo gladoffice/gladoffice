@@ -27,13 +27,14 @@ import {
 } from './scheme'
 import { writeTexture } from './texture'
 import { writeCopy, writeTable, writeText, type WriteCtx } from './text'
+import { DESIGN_ITEMS, designOf } from './design'
 import { deckTheme } from './theme'
 
 export interface ApplyOptions {
   photoColour?: boolean
   /** 0-based: only these pages (masters skipped); out of range ignored */
   pages?: number[]
-  /** the values of the colour option the document had (`doc.style.items.colour`) */
+  /** the values of the colour option the document had (`doc.design.items.colour`) */
   previousColour?: ColourValues
 }
 
@@ -161,12 +162,12 @@ export function applyStyle(
   style: ResolvedStyle,
   options: ApplyOptions = {},
 ): { doc: ArtboardDocument; refit: string[]; reicon: string[] } {
-  const photoColour = options.photoColour ?? input.style?.photoColour ?? false
+  const photoColour = options.photoColour ?? designOf(input).photoColour ?? false
   const { doc, refit, reicon, sets } = writePages(input, style, { ...options, photoColour })
   const colour = style.values.colour
-  doc.style = {
-    id: style.id,
-    items: { ...style.items },
+  // the same record applyItems keeps: the design items of the style
+  doc.design = {
+    items: Object.fromEntries(DESIGN_ITEMS.map((item) => [item, style.items[item]])),
     version: style.version,
     ...(photoColour ? { photoColour: true } : {}),
   }

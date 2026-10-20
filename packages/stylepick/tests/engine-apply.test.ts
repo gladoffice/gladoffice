@@ -14,6 +14,7 @@ import { mastersOf } from '../../artboard/src/masters/masters'
 import { createDocument, createPage } from '../../artboard/src/utils/factory'
 import { clonePageWithNewIds } from '../../artboard/src/utils/resize'
 import { createRng } from '../src/core/prng'
+import { DESIGN_ITEMS } from '../src/engine/design'
 import { resolveStyle, restyle } from '../src/engine/resolve'
 import { hexToOklch } from '../src/core/color'
 import { rolesOf } from '../src/engine/scheme'
@@ -100,13 +101,12 @@ describe('applyStyle', () => {
     expect(JSON.stringify(restyle(doc, bauhaus))).toBe(JSON.stringify(a))
   })
 
-  it('records the style, with photo colour only when on', () => {
-    expect(restyle(doc, bauhaus).doc.style).toEqual({
-      id: 'bauhaus',
-      items: bauhaus.items,
+  it('records the style as design items, with photo colour only when on', () => {
+    expect(restyle(doc, bauhaus).doc.design).toEqual({
+      items: Object.fromEntries(DESIGN_ITEMS.map((item) => [item, bauhaus.items[item]])),
       version: bauhaus.version,
     })
-    expect(restyle(doc, bauhaus, { photoColour: true }).doc.style?.photoColour).toBe(true)
+    expect(restyle(doc, bauhaus, { photoColour: true }).doc.design?.photoColour).toBe(true)
   })
 
   it('writes the deck theme from the set most pages use', () => {
@@ -145,7 +145,7 @@ describe('applyStyle', () => {
     expect(out.pages[0]).toEqual(deck.pages[0])
     expect(out.pages[1]).not.toEqual(deck.pages[1])
     expect(out.masters).toEqual(deck.masters)
-    expect(out.style?.id).toBe('bauhaus')
+    expect(out.design?.items.colour).toBe(bauhaus.items.colour)
     expect(out.theme).toBeDefined()
   })
 

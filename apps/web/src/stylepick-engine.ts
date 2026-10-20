@@ -10,16 +10,15 @@ import {
   applyItems,
   designOf,
   optionPath,
+  type ColourValues,
   type DesignItem,
   type ItemChoice,
   type ItemOptions,
   type OptionFile,
-  type ResolvedStyle,
 } from '@gladoffice/stylepick/engine'
 import { fetchData, type ReadData } from './stylepick-data'
 
-type Item = keyof ResolvedStyle['items']
-type ColourValues = ResolvedStyle['values']['colour']
+type Item = DesignItem
 
 // the preview worker reads the data with the same reader
 export { fetchData, type ReadData }

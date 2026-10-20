@@ -8,7 +8,7 @@ import type {
   Page,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { applyStyle } from '../src/engine'
+import { applyStyle } from '../src/engine/apply'
 import { writeMotion } from '../src/engine/motion'
 import { resolveStyle } from '../src/engine/resolve'
 import { rolesOf } from '../src/engine/scheme'
