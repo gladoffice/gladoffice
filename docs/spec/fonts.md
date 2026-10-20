@@ -502,6 +502,24 @@ Acceptance:
 
 - **PNG/JPG** (Design, Slides): GladOffice fonts are inlined as now; device fonts draw
   from the machine, no bytes needed.
+- **Page pictures** (Design and Slides PNG/JPG, PDF page pictures, DOCX pictures,
+  thumbnails and AI renders; the Sheets PDF page picture): a picture is a foreignObject
+  SVG drawn from a data URL, which sees no document fonts, so the faces it draws are
+  inlined. `pictureFonts` (`@gladoffice/fonts/picture`) inlines only the `@font-face`
+  rules that can draw the page: of the families it names, the faces of the weights it
+  asks for (or, without one, the nearest lighter and heavier faces), and of each face
+  the rule each character draws in (the last declared one whose unicode-range covers
+  it, as the browser picks). The characters are the page's text in both cases, its
+  non-ASCII attribute values, digits and ASCII punctuation. Each file is fetched once
+  per export. modern-screenshot alone inlines every slice of every family the page
+  names: a page with four Chinese families took 52 MB (2,716 rules; now 3 MB and 57
+  rules), past WebKit's limit for a data URL (it refuses the picture; the limit lies
+  between 32 and 64 MB). A Blob URL is no way out: a
+  foreignObject SVG loaded from one taints the canvas in every engine. Docs builds its
+  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). Acceptance:
+  `a page picture inlines only the font slices its characters use`,
+  `Simplified Chinese fonts apply from the picker and export subset PDF text and PPTX
+names` (E2E, Chromium, Firefox and WebKit).
 - **HTML and SVG** (Design, Slides): GladOffice fonts are embedded as now (the WOFF2 files
   the text needs). A device font is embedded when access is granted and its license
   allows embedding: `sfntBytes` reads `FontData.blob()` and cuts the face (also one

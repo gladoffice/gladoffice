@@ -4,10 +4,19 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyDesignOps } from '../agent/design-ops'
 import { setTransition, transitionToAll } from '../animation/effects'
+import { createChart } from '../chart/data'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { styleRange } from '../text/runs'
-import type { ArtboardDocument, CanvasElement, GroupElement, TextElement } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ChartElement,
+  GroupElement,
+  TableElement,
+  TextElement,
+} from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from './factory'
+import { createTable, insertRow } from './table'
 import { applyTheme, THEMES } from './theme'
 
 const el = (id: string): CanvasElement => findElement(editor.doc.pages[0]!, id)!
@@ -75,6 +84,68 @@ describe('custom properties in the editor', () => {
       }
     })
     expect(el(pic.id).custom).toEqual(['animation', 'filters', 'recolor'])
+  })
+
+  it('a hand-set icon, chart, table cell or shape adjustment is custom', () => {
+    const icon = createImage({
+      generated: {
+        kind: 'icon',
+        name: 'star',
+        markup: '<path d="M0 0"/>',
+        color: '#000000',
+        strokeWidth: 2,
+      },
+    })
+    const chart = createChart()
+    const table = createTable({ rows: 2, cols: 2 })
+    const shape = createShape({ shapeId: 'rounded-rect' })
+    editor.addElements([icon, chart, table, shape])
+    editor.updateElements([icon.id], (e) => {
+      if (e.type === 'image' && e.generated) e.generated = { ...e.generated, color: '#ff0000' }
+    })
+    editor.updateElements([chart.id], (e) => {
+      if (e.type === 'chart') e.chart.series[0]!.color = '#ff0000'
+    })
+    // a cell's formatting goes through the cell's text box
+    editor.updateElements([`${table.id}:0:1`], { color: '#ff0000' })
+    editor.updateElements(
+      [shape.id],
+      (e) => {
+        if (e.type === 'shape') e.adjust = { adj: 30000 }
+      },
+      { transient: true },
+    )
+    expect(el(icon.id).custom).toEqual(['generated'])
+    expect(el(chart.id).custom).toEqual(['chart'])
+    expect(el(table.id).custom).toEqual(['rows'])
+    expect(el(shape.id).custom).toEqual(['adjust'])
+    // a cell's fill set in the table's own controls
+    editor.updateElements([table.id], { custom: undefined })
+    editor.updateElements([table.id], (e) => {
+      if (e.type === 'table') e.rows[1]!.cells[0]!.fill = '#00ff00'
+    })
+    expect(el(table.id).custom).toEqual(['rows'])
+  })
+
+  it('a chart’s data and a table’s text and rows record nothing', () => {
+    const chart = createChart()
+    const table = createTable({ rows: 2, cols: 2 })
+    editor.addElements([chart, table])
+    editor.updateElements([chart.id], (e) => {
+      if (e.type !== 'chart') return
+      e.chart.categories.push('Extra')
+      e.chart.series.push({ name: 'Added', values: [1, 2, 3, 4, 5] })
+      e.chart.series[0]!.values[0] = 99
+      e.chart.title = 'Revenue'
+    })
+    editor.setEditedText(`${table.id}:0:0`, [{ runs: [{ text: 'Region' }] }])
+    editor.updateElements([table.id], (e) => {
+      if (e.type === 'table') insertRow(e, 0, 'below')
+    })
+    expect((el(chart.id) as ChartElement).chart.title).toBe('Revenue')
+    expect((el(table.id) as TableElement).rows[0]!.cells[0]!.text).toBe('Region')
+    expect(el(chart.id).custom).toBeUndefined()
+    expect(el(table.id).custom).toBeUndefined()
   })
 
   it('a look pasted on a group marks its children', () => {
@@ -187,5 +258,40 @@ describe('custom marks on pages', () => {
     const out = applyDesignOps(fresh, [{ op: 'setTransition', page: 0, effect: 'wipe' }])
     if ('failure' in out) throw new Error(out.failure.error)
     expect(out.doc.pages[0]!.custom).toEqual(['transition'])
+  })
+
+  it('a page background set by hand is custom', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    doc.pages.push(
+      { id: 'p2', background: '#ffffff', elements: [] },
+      {
+        id: 'p3',
+        background: '#ffffff',
+        elements: [],
+      },
+    )
+    editor.loadDoc(doc)
+    const page = (i: number) => editor.doc.pages[i]!
+    editor.setPageBackground('#123456', { transient: true })
+    expect(page(0).custom).toEqual(['background'])
+    editor.setPageIndex(1)
+    editor.setPageBackgroundImage({ src: 'data:image/png;base64,AAAA', mode: 'stretch' })
+    expect(page(1).custom).toEqual(['background'])
+    expect(page(2).custom).toBeUndefined()
+    // Apply to All makes every page's background the user's own
+    editor.applyBackgroundToAll()
+    expect(page(2).custom).toEqual(['background'])
+    // Reset gives the page back to the template and the style
+    editor.resetPageBackground()
+    expect(page(1).custom).toBeUndefined()
+    // through the AI
+    const fresh = createDocument({ width: 1000, height: 800 })
+    fresh.pages.push({ id: 'p2', background: '#ffffff', elements: [] })
+    const out = applyDesignOps(fresh, [
+      { op: 'setFill', page: 0, fill: '#ff0000' },
+      { op: 'setBackground', page: 1, fill: '#00ff00' },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    expect(out.doc.pages.map((p) => p.custom)).toEqual([['background'], ['background']])
   })
 })

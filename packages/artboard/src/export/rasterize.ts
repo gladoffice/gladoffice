@@ -5,6 +5,7 @@ import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '../chart/render'
+import { pictureFonts } from '@gladoffice/fonts/picture'
 
 // modern-screenshot is only needed when the user actually exports —
 // loading it lazily keeps it out of the editor's initial bundle
@@ -28,8 +29,12 @@ export interface RasterizeOptions {
 }
 
 // Never modern-screenshot's backgroundColor: it is set on the page's own node with
-// !important, so it would cover the page's background (docs/spec/editors.md, Exports)
-const captureOptions = (opts: RasterizeOptions): Options => ({ scale: opts.scale ?? 2 })
+// !important, so it would cover the page's background (docs/spec/editors.md, Exports).
+// Only the font slices the page draws go into the picture (docs/spec/fonts.md, Exports).
+const captureOptions = async (node: HTMLElement, opts: RasterizeOptions): Promise<Options> => ({
+  scale: opts.scale ?? 2,
+  font: await pictureFonts()(node),
+})
 
 /**
  * A capture as a file. JPEG has no alpha channel: what the page leaves see-through is
@@ -115,7 +120,7 @@ export async function rasterizePage(
     page,
     width,
     height,
-    async (node) => encode(await domToCanvas(node, captureOptions(opts)), opts),
+    async (node) => encode(await domToCanvas(node, await captureOptions(node, opts)), opts),
     opts.number,
   )
 }
@@ -132,7 +137,7 @@ export async function rasterizePageToCanvas(
     page,
     width,
     height,
-    (node) => domToCanvas(node, captureOptions(opts)),
+    async (node) => domToCanvas(node, await captureOptions(node, opts)),
     opts.number,
   )
 }
@@ -149,7 +154,7 @@ export async function rasterizePageToDataUrl(
     page,
     width,
     height,
-    (node) => domToPng(node, captureOptions(opts)),
+    async (node) => domToPng(node, await captureOptions(node, opts)),
     opts.number,
   )
 }

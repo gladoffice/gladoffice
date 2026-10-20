@@ -54,7 +54,10 @@ the listed values`, `a collection holds items`.
   with a `deco` kind gets no role. A calendar's or planner's grid (ten or more short texts
   in the page's usual size) gives each day number from 1 to 31 `date`, each hour
   `time` and each other cell `label`; a time at the top of an app screen (its status bar) is a `time`; a text of
-  underscores only is a `blank`.
+  underscores only is a `blank`. A phone's status bar and home indicator are chrome and
+  get no role: an id naming the status bar, battery, signal, Wi-Fi, notch or home bar,
+  or saying `status` or `indicator` on an app screen's top or bottom edge. Anywhere else
+  a `status` in the id names a status badge ("Shipped", "Queued"), a `label`.
   Markerless lists need at least three short, independently started lines that leave
   room in the text box; wrapped prose and display headlines remain reading text or
   titles. A prominent headline beside a large figure is chosen before the figure's
@@ -75,7 +78,8 @@ headline beside a big figure and labels the figure`, `classifies app screens fro
 headings and content without using navigation labels`, `recognizes event locations
 without treating prose or contacts as venues`, `refreshes inferred roles while keeping
 authored roles and all other bytes`, `gives a calendar grid, a status-bar clock and
-write-in lines their roles, and decorated elements none`.
+write-in lines their roles, and decorated elements none`, `labels a status badge and
+skips only a phone's status bar`.
 
 ## Styles
 
@@ -122,7 +126,9 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   above) is a different thing.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
   `deco`: `ground`, `accent`, `card`, `divider`, `border`, `ornament-line`, `connector`,
-  `ornament` or `texture`. An ornament piece says its kind with `ornamentKind`
+  `ornament`, `texture` or `drawing` (part of an illustration: chart strokes, icon strokes,
+  seams drawn as lines; a style never restyles it, so every part of one drawing carries it,
+  axes and dots included). An ornament piece says its kind with `ornamentKind`
   (`corner`, `divider`, `sticker`, `edge`, `frame`), only with `deco: 'ornament'`. A
   texture is a full-bleed element with `deco: 'texture'` at the bottom of the page (no
   page field). An element never has both `role` and `deco`; one with `deco` is still
@@ -141,20 +147,29 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   a style leaves them as they are. A property joins the list, once, when an edit changes
   its value; the look counts (`LOOK_KEYS` in `utils/custom.ts`: colours, fills, outlines
   and drawn lines, opacity, fonts and text formatting, corners, masks, shadows and
-  effects, animations, photo filters and recolour), never place, size, text, picture
-  source or crop. It is recorded where the editor commits element edits (every panel,
-  toolbar, keyboard command and Format Painter goes through the store's
-  `updateElements`, and the in-place text editor through `setEditedText`), and for each
+  effects, animations, photo filters and recolour, a shape's adjustments (`adjust`), an
+  icon (`generated`: any change to it, so later styles leave that icon alone entirely),
+  a chart's look (`chart`: its options and series colours, not its data or titles) and
+  its cells' look in a table (`rows`: fills, borders, vertical alignment and text
+  formatting, not text, sizes or added rows and columns)), never place, size, text,
+  picture source or crop. It is recorded where the editor commits element edits (every
+  panel, toolbar, keyboard command, adjustment handle and Format Painter goes through the
+  store's `updateElements`, a table cell's text box included, which marks the table's
+  `rows`, and the in-place text editor through `setEditedText`), and for each
   element an AI design op (`design_apply`, `gladoffice design apply`) names. Applying a
   template, keeping content, themes (also the AI's `applyTheme` and `restyle_design`),
   Recolor, Animate All and new elements record nothing. What a PowerPoint deck brings
   was set by hand in PowerPoint: its import marks `animation`, `animations`, `filters`
   (other than neutral) and `recolor` on the elements that have them.
-- **Page `custom`** lists what the user set on a page by hand; its only key so far is
-  `transition`, recorded when they set a transition, its duration or Apply to All in
-  the Animate panel or through the AI's `setTransition` op (`setTransition` and
-  `transitionToAll` in `animation/effects.ts`), and on import when a PowerPoint slide
-  has one. Keeping content carries a page's transition only with this mark.
+- **Page `custom`** lists what the user set on a page by hand: `transition`, recorded
+  when they set a transition, its duration or Apply to All in the Animate panel or
+  through the AI's `setTransition` op (`setTransition` and `transitionToAll` in
+  `animation/effects.ts`), and on import when a PowerPoint slide has one; and
+  `background`, recorded when they set the page's fill or picture or Apply to All in
+  Format Background, or through the AI's `setFill` (with `page`) and `setBackground`
+  ops (`setBackgroundFill`, `setBackgroundPicture` and `copyBackground` in
+  `utils/background.ts`). Reset Background takes `background` off again. Keeping content
+  carries a page's transition only with this mark.
 - A template never carries `custom` on an element or a page (the validator rejects it;
   Save as template drops it).
 - **Files:** a `.glad` file keeps all these fields and drops malformed ones on load. They
@@ -167,6 +182,12 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   lists of names and its `style` has an id, an option for every item and a version; a
   template carries no `custom` (`validate-core.mjs`). A line's `strokeStyle` is `solid`,
   `dashed`, `dotted` or `dash-dot`.
+- **For the style engine:** the DOM-free entry `@gladoffice/artboard/model`
+  (`packages/artboard/src/model.ts`) exports, besides the types and the lists above,
+  `ELEMENT_ROLES` and `ElementRole` (`roles.ts`), `NEUTRAL_FILTERS` (`types.ts`),
+  `LOOK_KEYS` (`utils/custom.ts`) and `LUCIDE_STROKE` (`icons/lucide-stroke.ts`, a module
+  without runtime imports that the icon loader re-exports). Acceptance: `model entry
+carries what the style engine reads` (`packages/artboard/src/model.test.ts`).
 - Acceptance: `deco, ornament kinds, custom properties, drawn lines and the style survive
 saving`, `malformed style fields are dropped on load`
   (`packages/artboard/src/export/gladoffice-file.test.ts`), `a drawn line kind draws its
@@ -177,7 +198,9 @@ and photo filters and recolour set by hand are custom`, `a look pasted on a grou
 its children`, `a template, a theme or Recolor records nothing`, `duplicating, copying,
 grouping and ungrouping keep the style fields`, `an AI design edit counts as an edit by
 hand`, `an AI theme records nothing, nor does a new element`, `a page transition set
-by hand is custom`
+by hand is custom`, `a hand-set icon, chart, table cell or shape adjustment is custom`,
+  `a chart's data and a table's text and rows record nothing`, `a page background set by
+hand is custom`
   (`packages/artboard/src/utils/custom.test.ts`), `decoration kinds take the listed
 values, an ornament kind only on an ornament`, `an element with a role has no decoration
 kind`, `drawn lines and compound lines on shapes and lines`, `custom properties never
@@ -220,9 +243,10 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
     `sticker`, less sure.
   - **Lines:** an arrow cap or a bound connector makes a `connector`, so does an id naming
     a route, rail, link or leader, a line whose two ends meet two different elements (not
-    text), or a straight rail with three or more like nodes centred on it; any other line
-    is a `divider` (unsure when slanted). A pen stroke from the Draw tab (`ink`) gets
-    nothing.
+    text), or a straight rail with three or more like nodes centred on it; a slanted line
+    with an end on an end of another slanted line (a polyline drawn in segments: a chart
+    line, a tick, a fold) is a `drawing`; any other line is a `divider` (unsure when
+    slanted). A pen stroke from the Draw tab (`ink`) gets nothing.
   - **Shapes:** a filled shape covering the page (97 % of it, or 85 % touching three
     edges) is the `ground`, and so is a translucent or gradient shape over most of a
     picture holding no content (a scrim). `frame-border` is a `border`. An open drawn
@@ -257,13 +281,14 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
 - Acceptance (`packages/templates/src/infer-deco.test.ts`,
   `packages/artboard/src/utils/deco.test.ts`): `a page-filling shape is the ground and a
 translucent shape over a picture is a scrim`, `a shape behind content is a card and
-behind one short text an accent`, `lines are dividers, connectors or rails`, `outlines
-are borders and open paths ornament lines`, `ornament shapes, signs and pictures get
-their ornament kind`, `a full-page texture picture at the bottom is the texture`, `text
-and groups holding content get no decoration kind`, `writes decoration kinds into either
-file layout without changing anything else`, `keeps authored kinds and applies reviewed
-decisions`, `refreshes inferred kinds while keeping authored ones`, `an import gets only
-confident decoration kinds and keeps its own`.
+behind one short text an accent`, `lines are dividers, connectors or rails`, `slanted
+lines joined end to end are a drawing`, `outlines are borders and open paths ornament
+lines`, `ornament shapes, signs and pictures get their ornament kind`, `a full-page
+texture picture at the bottom is the texture`, `text and groups holding content get no
+decoration kind`, `writes decoration kinds into either file layout without changing
+anything else`, `keeps authored kinds and applies reviewed decisions`, `refreshes
+inferred kinds while keeping authored ones`, `an import gets only confident decoration
+kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`.
 
 ## Layout features
 
@@ -403,6 +428,22 @@ Website & App share it.
   page without roles; a text of digits or signs only (a calendar's day numbers, an
   ampersand) stays decoration. On a template page, elements without a role are
   decoration.
+- **Text copies** (2026-10-20): a shadow or outline of a text is drawn as a second text
+  box with the same words a few pixels off. A text without a role (and not a
+  placeholder) is a copy of a text with one when, at page coordinates, both have the same
+  words (trimmed) and the copy is offset from it by less than 3 % of the page and less
+  than half the larger box, on each axis (infer-roles' rule, which gives the role to one
+  of the two; with several such texts the nearest one is the original). Either may be in
+  front: in many templates the role is on the shadow behind. `textCopies(page, size)`
+  (`keep/copies.ts`, exported from `@gladoffice/artboard/model`) maps each copy to its
+  original, so that applying a style (Visual styles) can give a copy its original's
+  font. On the user's page a
+  copy is not content: it is not carried as a text box of its own. On a template page a
+  copy follows its original: it takes the original's new text in its own style, keeps
+  its offset from the original and the original's change of height and fit (`autoHeight`,
+  `autofit`, `fontScale`, `lnSpcReduction`), and is removed with an unused original.
+  An unused layout placeholder's copy is emptied with it. Copies inside a collection's
+  items are not followed (no template has one).
 - **Choosing a layout:** for each page (a slide, a design page, a website page, an app
   screen), the template page with the same page role when both roles are the pages'
   own (a site's `contact` page takes the template's `contact` page); otherwise the template page that best holds its
@@ -469,13 +510,18 @@ Website & App share it.
   pause. Other tiles show the template's first page.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
+  `packages/templates/src/keep-copies.integration.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a write-in line stays the
 template's design`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
 no slot`, `a text box added to a page with
-roles is kept`, `a design with content is asked whether to keep it`, `applying a
+roles is kept`, `a text copy is matched to the original with the same words nearby`,
+  `a copy on the user's page is not content`, `a copy takes its original's new text and
+keeps its own style and offset`, `a copy shrinks and grows with its original`, `a copy
+goes with its unused original`, `a template's title shadows follow the user's title`
+  (real templates), `every text copy in the templates has an original`, `a design with content is asked whether to keep it`, `applying a
 template to one page of a design is one undo step`, `a button keeps its backing when
 its text is filled`, `a tile draws the template with the
 page's own content`, `applying a design template keeps a design's content` (E2E),

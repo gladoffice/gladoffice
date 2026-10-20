@@ -341,8 +341,10 @@ every page.
 **Decoration kinds** (optional for now; will become required for decoration): an element
 without a role may say what decoration it is with `"deco"`: `ground` (a page-filling
 background shape), `accent`, `card` (a panel behind content), `divider`, `border`,
-`ornament-line`, `connector`, `ornament` or `texture` (a full-bleed texture at the bottom
-of the page). An ornament says its kind with `"ornamentKind"`: `corner`, `divider`,
+`ornament-line`, `connector`, `ornament`, `texture` (a full-bleed texture at the bottom
+of the page) or `drawing` (part of an illustration, never restyled: the strokes of a chart,
+an icon or a diagram drawn from lines and shapes; tag every part of it, axes and dots
+included, so a style never restyles half a drawing). An ornament says its kind with `"ornamentKind"`: `corner`, `divider`,
 `sticker`, `edge` or `frame`, only with `"deco": "ornament"`. Never put `deco` on an element
 with a role. Visual styles restyle elements by these kinds
 (docs/spec/template-semantics.md, Visual styles). `node tools/infer-deco.mjs <slug> --write`
@@ -504,7 +506,11 @@ Roboto Mono (100,200,300,400,500,600,700) | JetBrains Mono (100,200,300,400,500,
 
 ### Chinese Simplified
 
-Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400)
+Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400) | GladOffice WenKai GB (400,500) | GladOffice Joy Sans (400) | Zhuque Fangsong (400) | Resource Han Rounded CN (400,700)
+
+GladOffice WenKai GB is a kaishu hand, GladOffice Joy Sans a slanted display sans (one
+oblique face), Zhuque Fangsong a fangsong serif and Resource Han Rounded CN a rounded sans.
+All four draw mainland glyph forms: set Traditional Chinese in a family from the next list.
 
 ### Chinese Traditional
 

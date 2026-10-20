@@ -91,6 +91,7 @@ export const DECO_KINDS = [
   'connector',
   'ornament',
   'texture',
+  'drawing',
 ]
 export const ORNAMENT_KINDS = ['corner', 'divider', 'sticker', 'edge', 'frame']
 export const STROKE_KINDS = ['hand-drawn', 'yarn', 'stitch', 'chalk', 'woodcut', 'brush', 'crayon']

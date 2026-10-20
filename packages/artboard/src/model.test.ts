@@ -27,4 +27,13 @@ describe('model entry', () => {
     visit(resolve(dirname(fileURLToPath(import.meta.url)), 'model.ts'))
     expect(seen.size).toBeGreaterThan(3)
   })
+
+  it('model entry carries what the style engine reads', () => {
+    // docs/spec/stylepick.md, 5.7 and 5.8
+    expect(model.NEUTRAL_FILTERS.brightness).toBeDefined()
+    expect(model.LOOK_KEYS).toContain('generated')
+    expect(model.LUCIDE_STROKE.bold).toBe(2.75)
+    expect(model.ELEMENT_ROLES).toContain('title')
+    expect(model.DECO_KINDS).toContain('drawing')
+  })
 })

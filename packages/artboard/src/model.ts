@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The artboard document model without the editor: types, `.glad` files, rich-text
-// runs, templates as documents, crop geometry and ids. No Svelte, so PPTX import and
-// export and other tools can use it outside the editor.
+// runs, templates as documents, crop geometry and ids, and what the visual-style engine
+// reads (roles, look keys, Lucide line weights). No Svelte, so PPTX import and export,
+// the style engine and other tools can use it outside the editor.
 export * from './types'
 export { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
 export { normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
@@ -34,7 +35,9 @@ export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
 export { absoluteCommands, scalePath } from './utils/pathCommands'
 export { drawnGeometry, simplifyDrawn, type DrawnGeometry } from './utils/drawn'
 export { cropGeometry } from './utils/crop'
-export { markImported } from './utils/custom'
+export { LOOK_KEYS, markImported } from './utils/custom'
+export { LUCIDE_STROKE } from './icons/lucide-stroke'
+export { ELEMENT_ROLES, type ElementRole } from './roles'
 export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
@@ -51,3 +54,4 @@ export {
 export { textureFill } from './utils/textures'
 export { warpDrawn, warpGlyphwise } from './text/warp'
 export { applyTheme, THEMES } from './utils/theme'
+export { textCopies } from './keep/copies'
