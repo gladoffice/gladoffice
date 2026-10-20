@@ -121,10 +121,14 @@ async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement> {
   )
   if (floats.length) {
     // loaded only when a render shows a chart or picture
-    const { domToCanvas } = await import('modern-screenshot')
+    const [{ domToCanvas }, { pictureFonts }] = await Promise.all([
+      import('modern-screenshot'),
+      import('@gladoffice/fonts/picture'),
+    ])
+    const pictureFont = pictureFonts()
     for (const node of floats) {
       const box = node.getBoundingClientRect()
-      const picture = await domToCanvas(node, { scale: ratio })
+      const picture = await domToCanvas(node, { scale: ratio, font: await pictureFont(node) })
       context.drawImage(
         picture,
         (box.left - bounds.left) * ratio,
@@ -160,11 +164,13 @@ async function printedPages(
       error instanceof Error ? error.message : 'The sheet could not be laid out.',
     )
   }
-  const [{ preparePictureFrame }, { domToForeignObjectSvg }, { pagePicture }] = await Promise.all([
-    import('../../web/print-pages'),
-    import('modern-screenshot'),
-    import('@gladoffice/pdf-text'),
-  ])
+  const [{ preparePictureFrame }, { domToForeignObjectSvg }, { pagePicture }, { pictureFonts }] =
+    await Promise.all([
+      import('../../web/print-pages'),
+      import('modern-screenshot'),
+      import('@gladoffice/pdf-text'),
+      import('@gladoffice/fonts/picture'),
+    ])
   // its own frame: a print the user started keeps the shared print frame
   const frame = await preparePictureFrame(payload)
   try {
@@ -172,12 +178,13 @@ async function printedPages(
       frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
     )
     const images: AgentImage[] = []
+    const pictureFont = pictureFonts()
     for (const page of pages.slice(0, MAX_RENDER_PAGES)) {
       const { width, height } = page.getBoundingClientRect()
       // the sandboxed frame decodes no pictures itself: pagePicture draws here
       const jpeg = await pagePicture(
         page,
-        await domToForeignObjectSvg(page),
+        await domToForeignObjectSvg(page, { font: await pictureFont(page) }),
         renderRatio(width, height, scale),
       )
       images.push(bytesImage(jpeg, 'image/jpeg'))

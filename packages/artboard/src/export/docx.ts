@@ -18,6 +18,7 @@ import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../type
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
 import { withRenderedPage } from './rasterize'
+import { pictureFonts } from '@gladoffice/fonts/picture'
 import {
   boxToPt,
   buildChar,
@@ -100,6 +101,8 @@ export async function readDocxPages(
   const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
+  // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
+  const pictureFont = pictureFonts()
   const pages: ExtractedPage[] = []
   const renders: (PageRender | null)[] = []
   let done = 0
@@ -110,7 +113,11 @@ export async function readDocxPages(
       page,
       w,
       h,
-      (node) => readPage(node, page, pages.length, w, h, scale, domToCanvas),
+      async (node) => {
+        const font = await pictureFont(node)
+        const capture: Capture = (n, o) => domToCanvas(n, { ...o, font })
+        return readPage(node, page, pages.length, w, h, scale, capture)
+      },
       i + 1,
     )
     pages.push(read.page)

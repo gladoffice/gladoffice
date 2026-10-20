@@ -330,12 +330,14 @@ export async function pagesToPdf(
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
-    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { pdfFaces }] = await Promise.all([
-      import('modern-screenshot'),
-      import('pdf-lib'),
-      import('@gladoffice/pdf-text'),
-      import('./pdf-fonts'),
-    ])
+    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { pdfFaces }, { pictureFonts }] =
+      await Promise.all([
+        import('modern-screenshot'),
+        import('pdf-lib'),
+        import('@gladoffice/pdf-text'),
+        import('./pdf-fonts'),
+        import('@gladoffice/fonts/picture'),
+      ])
     const { paper } = geometry(request)
     const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
     const pdf = await PDFDocument.create()
@@ -348,12 +350,13 @@ export async function pagesToPdf(
       pages,
       frame.contentDocument?.documentElement.lang ?? '',
     )
+    // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
+    const pictureFont = pictureFonts()
     const drawn = []
     for (const page of pages) {
       const words = await text.readWords(page, choose, load)
-      const jpeg = await pdf.embedJpg(
-        await text.pagePicture(page, await domToForeignObjectSvg(page)),
-      )
+      const svg = await domToForeignObjectSvg(page, { font: await pictureFont(page) })
+      const jpeg = await pdf.embedJpg(await text.pagePicture(page, svg))
       const out = pdf.addPage(size)
       out.drawImage(jpeg, { x: 0, y: 0, width: size[0], height: size[1] })
       drawn.push({ out, words, pxToPt: size[0] / page.getBoundingClientRect().width })

@@ -32,6 +32,7 @@ vi.mock('../src/web/print-pages', () => ({
   },
 }))
 vi.mock('modern-screenshot', () => ({ domToForeignObjectSvg: async () => ({}) }))
+vi.mock('@gladoffice/fonts/picture', () => ({ pictureFonts: () => async () => false }))
 vi.mock('@gladoffice/pdf-text', () => ({
   pagePicture: async (_page: unknown, _svg: unknown, scale: number) =>
     new TextEncoder().encode(`jpeg@${scale.toFixed(3)}`),

@@ -4,6 +4,7 @@ import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { withRenderedPage } from './rasterize'
 import { pageHeight } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
+import { pictureFonts } from '@gladoffice/fonts/picture'
 
 /** PDF points per page px: 144 px to the inch, as PowerPoint's slides (pptx-artboard). */
 const PX_TO_PT = 0.5
@@ -43,6 +44,8 @@ export async function exportPdf(
   const fonts = await pdfFonts(indexes.map((i) => doc.pages[i]!))
   opts.onMissingFonts?.(fonts.missing)
   const load = text.faceLoader(async (url) => fonts.bytes.get(url) ?? (await fetchFace(url)))
+  // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
+  const pictureFont = pictureFonts()
   const drawn = []
   let done = 0
   for (const i of indexes) {
@@ -55,7 +58,7 @@ export async function exportPdf(
       async (node) => {
         const links = linkBoxes(page, node)
         const words = await text.readWords(node, fonts.choose, load)
-        const svg = await domToForeignObjectSvg(node)
+        const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
         return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
       },
       i + 1,
