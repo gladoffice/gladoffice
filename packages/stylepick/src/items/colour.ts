@@ -52,10 +52,36 @@ function setFrom(p: Palette, set: 'light' | 'dark'): ColourSet {
   }
 }
 
-const fromPalette = (p: Palette): ColourValues => ({
-  light: setFrom(p, 'light'),
-  dark: setFrom(p, 'dark'),
-})
+/**
+ * The dark set with colour: where the core derived a near-black ground (L 0.19, chroma ≤ 0.02)
+ * it becomes a deep tone of the primary's hue (a red style goes wine or brick, not black), and
+ * the inks are made readable on it again. A palette designed dark keeps its own set.
+ */
+function richDark(light: ColourSet, dark: ColourSet): ColourSet {
+  const [l, c0] = hexToOklch(dark.ground)
+  if (l >= 0.23 || c0 > 0.021) return dark
+  const [, cp, hue] = hexToOklch(light.primary)
+  const c = Math.min(0.1, Math.max(0.025, cp * 0.7))
+  const ground = oklchToHex([0.3, c, hue])
+  const surface = oklchToHex([0.36, c * 0.85, hue])
+  const ink = oklchToHex([0.95, Math.min(0.02, c), hue])
+  const text = readableOn(readableOn(ink, surface, 4.5), ground, 4.5)
+  return {
+    ground,
+    surface,
+    text,
+    muted: readableOn(dark.muted, ground, 3),
+    primary: readableOn(dark.primary, ground, 3),
+    accent: readableOn(dark.accent, ground, 3),
+    accent2: readableOn(dark.accent2, ground, 3),
+    line: mix(ground, text, 0.18),
+  }
+}
+
+const fromPalette = (p: Palette): ColourValues => {
+  const light = setFrom(p, 'light')
+  return { light, dark: richDark(light, setFrom(p, 'dark')) }
+}
 
 export function rolesFromPalette(colours: PaletteColours, scheme: string): ColourValues {
   return fromPalette(derivePalette({ kind: 'source', scheme, palette: colours }))

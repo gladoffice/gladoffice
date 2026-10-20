@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, test } from 'vitest'
-import { contrast } from '../src/core/color'
+import { contrast, hexToOklch, luminance } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
 import { colourFromStyle, styleSwatches } from '../tools/lib/colour'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
@@ -101,5 +101,49 @@ describe('coloursFromStyles', () => {
     expect(colourFromStyle('s', root)).toEqual(before)
     expect(styleSwatches(root).get('s')).toEqual(['#204060', '#E0D0B0'])
     rmSync(root, { recursive: true })
+  })
+})
+
+describe('dark sets with colour', () => {
+  const all = [...options, ...readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')]
+  test('no dark ground is the old near-black (designed dark palettes keep theirs)', () => {
+    const designed = new Set(
+      readJson<{ palettes: { id: string; mode: string }[] }>('data/palettes.json')
+        .palettes.filter((p) => p.mode === 'dark')
+        .map((p) => p.id),
+    )
+    const grey = (hex: string) => hexToOklch(hex)[0] < 0.28 && hexToOklch(hex)[1] <= 0.021
+    expect(
+      all.filter((o) => !designed.has(o.id) && grey(o.values.dark.ground)).map((o) => o.id),
+    ).toEqual([])
+  })
+
+  test('a red palette goes wine or brick, not black', () => {
+    const red = rolesFromPalette(
+      {
+        ground: '#FBF5F3',
+        panel: '#F3E3DF',
+        text: '#2E2422',
+        primary: '#B23A2B',
+        secondary: '#E0A33C',
+      },
+      'complementary',
+    )
+    const [, c, h] = hexToOklch(red.dark.ground)
+    const [, , hp] = hexToOklch(red.light.primary)
+    expect(c).toBeGreaterThanOrEqual(0.05)
+    expect(Math.min(Math.abs(h - hp), 360 - Math.abs(h - hp))).toBeLessThan(25)
+  })
+
+  test('dark sets stay readable on ground and surface, and still read as dark', () => {
+    const bad = all.filter(
+      ({ values: { dark: d } }) =>
+        contrast(d.text, d.ground) < 4.5 ||
+        contrast(d.text, d.surface) < 4.5 ||
+        contrast(d.muted, d.ground) < 3 ||
+        contrast(d.primary, d.ground) < 3 ||
+        luminance(d.ground) >= 0.179,
+    )
+    expect(bad.map((o) => o.id)).toEqual([])
   })
 })

@@ -41,14 +41,14 @@
     "line": "#D5CECB"
    },
    "dark": {
-    "ground": "#1C1013",
-    "surface": "#2A1E20",
-    "text": "#F5E7EA",
+    "ground": "#4B1B29",
+    "surface": "#592E39",
+    "text": "#FBE9ED",
     "muted": "#887E80",
     "primary": "#CF7B8F",
     "accent": "#7EA571",
-    "accent2": "#5B7327",
-    "line": "#3D3033"
+    "accent2": "#667F34",
+    "line": "#6A3D48"
    }
   }
  },
@@ -94,14 +94,14 @@
     "line": "#CED1C3"
    },
    "dark": {
-    "ground": "#10160D",
-    "surface": "#1D241A",
-    "text": "#E7EEE4",
+    "ground": "#173700",
+    "surface": "#274715",
+    "text": "#E9F2E5",
     "muted": "#7E837C",
     "primary": "#6EAC4B",
     "accent": "#BD9117",
-    "accent2": "#2568BA",
-    "line": "#30372D"
+    "accent2": "#387ACE",
+    "line": "#39562A"
    }
   }
  },
@@ -148,14 +148,14 @@
     "line": "#CEC5BA"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E3",
+    "ground": "#511900",
+    "surface": "#602C17",
+    "text": "#FBEAE4",
     "muted": "#887F7B",
     "primary": "#DE7850",
     "accent": "#90A15F",
-    "accent2": "#007D54",
-    "line": "#3D312D"
+    "accent2": "#1D895F",
+    "line": "#6F3C29"
    }
   }
  },
@@ -200,14 +200,14 @@
     "line": "#C8CDD3"
    },
    "dark": {
-    "ground": "#0C151C",
-    "surface": "#1A232B",
-    "text": "#E4ECF5",
+    "ground": "#183045",
+    "surface": "#2B3F52",
+    "text": "#E4F0FC",
     "muted": "#7C8288",
     "primary": "#759DC2",
     "accent": "#829CB0",
-    "accent2": "#945260",
-    "line": "#2C363D"
+    "accent2": "#A76371",
+    "line": "#394F63"
    }
   }
  },
@@ -254,14 +254,14 @@
     "line": "#C0C7C5"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#162523",
-    "text": "#E1EFEC",
+    "ground": "#0A3531",
+    "surface": "#234440",
+    "text": "#E0F3F0",
     "muted": "#7A8482",
     "primary": "#67A69E",
     "accent": "#7FA383",
-    "accent2": "#765B92",
-    "line": "#293835"
+    "accent2": "#886CA5",
+    "line": "#30544F"
    }
   }
  },
@@ -307,14 +307,14 @@
     "line": "#D2C4B6"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E3",
+    "ground": "#511900",
+    "surface": "#602C17",
+    "text": "#FBEAE4",
     "muted": "#887F7B",
     "primary": "#DE784F",
     "accent": "#B986A5",
-    "accent2": "#007D54",
-    "line": "#3D312D"
+    "accent2": "#1D895F",
+    "line": "#6F3C29"
    }
   }
  },
@@ -361,14 +361,14 @@
     "line": "#C6D0D0"
    },
    "dark": {
-    "ground": "#091619",
-    "surface": "#162428",
-    "text": "#E1EEF1",
+    "ground": "#00343E",
+    "surface": "#17444D",
+    "text": "#E0F2F7",
     "muted": "#7A8385",
     "primary": "#52A6B9",
     "accent": "#BC921A",
-    "accent2": "#88547E",
-    "line": "#29373A"
+    "accent2": "#A16B96",
+    "line": "#2B535C"
    }
   }
  },
@@ -414,14 +414,14 @@
     "line": "#D9CEC6"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1C",
-    "text": "#F5E8E5",
+    "ground": "#551207",
+    "surface": "#62291E",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#EA6D55",
     "accent": "#2BADAC",
-    "accent2": "#007E40",
-    "line": "#3D312E"
+    "accent2": "#1C8A4B",
+    "line": "#73382D"
    }
   }
  },
@@ -468,14 +468,14 @@
     "line": "#C2CABE"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE6",
+    "ground": "#05381C",
+    "surface": "#21462E",
+    "text": "#E5F3E8",
     "muted": "#7C837D",
     "primary": "#62AB7A",
     "accent": "#C58C20",
-    "accent2": "#5664A4",
-    "line": "#2D3730"
+    "accent2": "#6776B7",
+    "line": "#2F563C"
    }
   }
  },
@@ -520,14 +520,14 @@
     "line": "#C7C6C4"
    },
    "dark": {
-    "ground": "#11150F",
-    "surface": "#1E231D",
-    "text": "#E7EEE5",
+    "ground": "#283125",
+    "surface": "#384035",
+    "text": "#E8F2E5",
     "muted": "#7E837C",
     "primary": "#8F9D8B",
     "accent": "#D77D5E",
-    "accent2": "#48699C",
-    "line": "#31362F"
+    "accent2": "#597BAF",
+    "line": "#465043"
    }
   }
  },
@@ -574,14 +574,14 @@
     "line": "#CFCAD4"
    },
    "dark": {
-    "ground": "#14121C",
-    "surface": "#22202A",
-    "text": "#EBE9F4",
+    "ground": "#312352",
+    "surface": "#40355E",
+    "text": "#EFECFB",
     "muted": "#817F87",
     "primary": "#9E89D9",
     "accent": "#B8941F",
-    "accent2": "#9B5317",
-    "line": "#34323D"
+    "accent2": "#AE652D",
+    "line": "#4F446F"
    }
   }
  },
@@ -627,14 +627,14 @@
     "line": "#D3CDBF"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272117",
-    "text": "#F1EAE0",
+    "ground": "#3E2900",
+    "surface": "#523700",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#C38D26",
     "accent": "#83A474",
-    "accent2": "#00787C",
-    "line": "#3A3329"
+    "accent2": "#1C8488",
+    "line": "#5C4828"
    }
   }
  },
@@ -680,14 +680,14 @@
     "line": "#D6C8C5"
    },
    "dark": {
-    "ground": "#1C1010",
-    "surface": "#2B1E1E",
-    "text": "#F5E7E7",
+    "ground": "#55101A",
+    "surface": "#62282C",
+    "text": "#FCE9E9",
     "muted": "#887E7E",
     "primary": "#F1626F",
     "accent": "#7AA765",
-    "accent2": "#347C00",
-    "line": "#3D3030"
+    "accent2": "#408819",
+    "line": "#74373A"
    }
   }
  },
@@ -789,14 +789,14 @@
     "line": "#CFC6C4"
    },
    "dark": {
-    "ground": "#1E1B1A",
-    "surface": "#3A3330",
-    "text": "#F0E9E4",
+    "ground": "#551301",
+    "surface": "#622A1B",
+    "text": "#FBEAE5",
     "muted": "#898481",
     "primary": "#D9481C",
     "accent": "#8A8279",
-    "accent2": "#007D49",
-    "line": "#3E3A39"
+    "accent2": "#1C8954",
+    "line": "#733929"
    }
   }
  },
@@ -896,14 +896,14 @@
     "line": "#D5CBC4"
    },
    "dark": {
-    "ground": "#1C100E",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#501912",
+    "surface": "#5D2D26",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#D87A6B",
     "accent": "#9192CA",
-    "accent2": "#277C42",
-    "line": "#3D302E"
+    "accent2": "#35884D",
+    "line": "#6F3C34"
    }
   }
  },
@@ -949,14 +949,14 @@
     "line": "#D7CDBD"
    },
    "dark": {
-    "ground": "#1B120B",
-    "surface": "#291F18",
-    "text": "#F3E9E1",
+    "ground": "#472300",
+    "surface": "#5D3000",
+    "text": "#F9ECE2",
     "muted": "#87807A",
     "primary": "#DC7D18",
     "accent": "#DE775E",
-    "accent2": "#007A6A",
-    "line": "#3C322B"
+    "accent2": "#1C8676",
+    "line": "#654428"
    }
   }
  },
@@ -1110,14 +1110,14 @@
     "line": "#C4C6C7"
    },
    "dark": {
-    "ground": "#0F1419",
-    "surface": "#1D2227",
-    "text": "#E5ECF3",
+    "ground": "#242F3A",
+    "surface": "#353E48",
+    "text": "#E4F0FC",
     "muted": "#7C8186",
     "primary": "#8C9AA8",
     "accent": "#BB8D71",
-    "accent2": "#95525F",
-    "line": "#2F343A"
+    "accent2": "#A86370",
+    "line": "#424E59"
    }
   }
  },
@@ -1216,14 +1216,14 @@
     "line": "#D3D1CA"
    },
    "dark": {
-    "ground": "#181309",
-    "surface": "#262117",
-    "text": "#F0EBE0",
+    "ground": "#3C2B00",
+    "surface": "#4E3900",
+    "text": "#F5EEE0",
     "muted": "#848179",
     "primary": "#BE9112",
     "accent": "#4EA0DD",
-    "accent2": "#007782",
-    "line": "#393329"
+    "accent2": "#1C838E",
+    "line": "#5A4A28"
    }
   }
  },
@@ -1268,14 +1268,14 @@
     "line": "#CDCECB"
    },
    "dark": {
-    "ground": "#101512",
-    "surface": "#1E2320",
-    "text": "#E6EDE8",
+    "ground": "#243229",
+    "surface": "#344139",
+    "text": "#E4F3E9",
     "muted": "#7D827F",
     "primary": "#909C94",
     "accent": "#AB947D",
-    "accent2": "#5C649C",
-    "line": "#303532"
+    "accent2": "#6D76AF",
+    "line": "#425147"
    }
   }
  },
@@ -1374,14 +1374,14 @@
     "line": "#D7C8C0"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E5",
+    "ground": "#551304",
+    "surface": "#622A1D",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#EE6A4D",
     "accent": "#A587D3",
-    "accent2": "#007E44",
-    "line": "#3D312E"
+    "accent2": "#1C8A4F",
+    "line": "#73392B"
    }
   }
  },
@@ -1426,14 +1426,14 @@
     "line": "#C8CECB"
    },
    "dark": {
-    "ground": "#091617",
-    "surface": "#172425",
-    "text": "#E0EEEF",
+    "ground": "#163335",
+    "surface": "#2A4244",
+    "text": "#E0F3F4",
     "muted": "#798384",
     "primary": "#74A2A5",
     "accent": "#A9966C",
-    "accent2": "#815788",
-    "line": "#293738"
+    "accent2": "#93689A",
+    "line": "#375254"
    }
   }
  },
@@ -1480,14 +1480,14 @@
     "line": "#D2C9C7"
    },
    "dark": {
-    "ground": "#1C1010",
-    "surface": "#2B1E1D",
-    "text": "#F5E7E7",
+    "ground": "#551017",
+    "surface": "#622829",
+    "text": "#FCEAE9",
     "muted": "#887E7E",
     "primary": "#E76D6F",
     "accent": "#8A99B2",
-    "accent2": "#2C7D1D",
-    "line": "#3D3030"
+    "accent2": "#39892B",
+    "line": "#743738"
    }
   }
  },
@@ -1533,14 +1533,14 @@
     "line": "#CCD0D2"
    },
    "dark": {
-    "ground": "#181309",
-    "surface": "#262117",
-    "text": "#F0EBE0",
+    "ground": "#3C2B00",
+    "surface": "#4F3900",
+    "text": "#F5EEE0",
     "muted": "#848179",
     "primary": "#BD911A",
     "accent": "#7B9CBC",
-    "accent2": "#007781",
-    "line": "#393329"
+    "accent2": "#1C838D",
+    "line": "#5A4A28"
    }
   }
  },
@@ -1586,14 +1586,14 @@
     "line": "#CBC6BF"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1C",
-    "text": "#F5E8E5",
+    "ground": "#551206",
+    "surface": "#62291E",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#F1674C",
     "accent": "#999895",
-    "accent2": "#007E40",
-    "line": "#3D312E"
+    "accent2": "#1C8A4B",
+    "line": "#73382D"
    }
   }
  },
@@ -1694,14 +1694,14 @@
     "line": "#CFCABB"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#282017",
-    "text": "#F2EAE1",
+    "ground": "#432700",
+    "surface": "#513719",
+    "text": "#F8ECE1",
     "muted": "#86807A",
     "primary": "#BF8D53",
     "accent": "#DB7A59",
-    "accent2": "#007973",
-    "line": "#3B322A"
+    "accent2": "#1C857F",
+    "line": "#614728"
    }
   }
  },
@@ -1748,14 +1748,14 @@
     "line": "#CFC5BD"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110F",
+    "surface": "#622924",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#E86D62",
     "accent": "#C08F23",
-    "accent2": "#007F2B",
-    "line": "#3D302F"
+    "accent2": "#118531",
+    "line": "#743832"
    }
   }
  },
@@ -1800,14 +1800,14 @@
     "line": "#C8CDC4"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE7",
+    "ground": "#1D3424",
+    "surface": "#2F4335",
+    "text": "#E5F3E8",
     "muted": "#7C837E",
     "primary": "#7DA388",
     "accent": "#BA8F5F",
-    "accent2": "#58659D",
-    "line": "#2D3730"
+    "accent2": "#6977B0",
+    "line": "#3D5343"
    }
   }
  },
@@ -1854,14 +1854,14 @@
     "line": "#C5CBD3"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1C222B",
-    "text": "#E6EBF6",
+    "ground": "#162C57",
+    "surface": "#283C62",
+    "text": "#E7EFFC",
     "muted": "#7D8189",
     "primary": "#7097E2",
     "accent": "#8599BA",
-    "accent2": "#A34948",
-    "line": "#2F343E"
+    "accent2": "#B75B59",
+    "line": "#374C73"
    }
   }
  },
@@ -1906,14 +1906,14 @@
     "line": "#D0CACE"
    },
    "dark": {
-    "ground": "#191017",
-    "surface": "#281E25",
-    "text": "#F2E8EF",
+    "ground": "#3B2536",
+    "surface": "#493645",
+    "text": "#F8EAF4",
     "muted": "#857E83",
     "primary": "#B18AA8",
     "accent": "#8F9A9F",
-    "accent2": "#796823",
-    "line": "#3A3038"
+    "accent2": "#857430",
+    "line": "#5A4454"
    }
   }
  },
@@ -1959,14 +1959,14 @@
     "line": "#D5CEBC"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272117",
-    "text": "#F1EAE0",
+    "ground": "#3E2900",
+    "surface": "#523700",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#C58D16",
     "accent": "#6AA698",
-    "accent2": "#00787C",
-    "line": "#3A3329"
+    "accent2": "#1C8488",
+    "line": "#5C4828"
    }
   }
  },
@@ -2013,14 +2013,14 @@
     "line": "#CCC1AD"
    },
    "dark": {
-    "ground": "#1B110B",
-    "surface": "#2A1F19",
-    "text": "#F4E9E2",
+    "ground": "#4B2000",
+    "surface": "#5B3115",
+    "text": "#FAEBE3",
     "muted": "#877F7A",
     "primary": "#D3814C",
     "accent": "#65A69F",
-    "accent2": "#007B62",
-    "line": "#3C312B"
+    "accent2": "#1C876D",
+    "line": "#694129"
    }
   }
  },
@@ -2066,14 +2066,14 @@
     "line": "#D2CBC0"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120C",
+    "surface": "#622922",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#FF5546",
     "accent": "#4DB06F",
-    "accent2": "#007F34",
-    "line": "#3D302F"
+    "accent2": "#11853A",
+    "line": "#733830"
    }
   }
  },
@@ -2118,14 +2118,14 @@
     "line": "#CCCAC4"
    },
    "dark": {
-    "ground": "#161314",
-    "surface": "#242021",
-    "text": "#EFE9EB",
+    "ground": "#39292D",
+    "surface": "#47393D",
+    "text": "#FBE9EE",
     "muted": "#848081",
     "primary": "#989898",
     "accent": "#E27361",
-    "accent2": "#627031",
-    "line": "#373334"
+    "accent2": "#6D7C3D",
+    "line": "#58474B"
    }
   }
  },
@@ -2172,14 +2172,14 @@
     "line": "#C4C9D1"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1C222B",
-    "text": "#E6EBF6",
+    "ground": "#1B2D4F",
+    "surface": "#2C3D5B",
+    "text": "#E7EFFC",
     "muted": "#7D8189",
     "primary": "#7898D4",
     "accent": "#8C99AF",
-    "accent2": "#99514F",
-    "line": "#2F343E"
+    "accent2": "#AC6260",
+    "line": "#3B4C6C"
    }
   }
  },
@@ -2225,14 +2225,14 @@
     "line": "#D6CCCC"
    },
    "dark": {
-    "ground": "#1C1012",
-    "surface": "#2A1E20",
-    "text": "#F5E7E9",
+    "ground": "#452128",
+    "surface": "#533238",
+    "text": "#FBE9EC",
     "muted": "#887E7F",
     "primary": "#C4838E",
     "accent": "#85A372",
-    "accent2": "#597338",
-    "line": "#3D3032"
+    "accent2": "#647F44",
+    "line": "#644147"
    }
   }
  },
@@ -2279,14 +2279,14 @@
     "line": "#CCCEC2"
    },
    "dark": {
-    "ground": "#12150C",
-    "surface": "#1F2319",
-    "text": "#E8EDE2",
+    "ground": "#243400",
+    "surface": "#344319",
+    "text": "#EBF1E3",
     "muted": "#7F827A",
     "primary": "#87A553",
     "accent": "#B39356",
-    "accent2": "#236EA6",
-    "line": "#32352C"
+    "accent2": "#3780B9",
+    "line": "#435329"
    }
   }
  },
@@ -2386,14 +2386,14 @@
     "line": "#C8C6C3"
    },
    "dark": {
-    "ground": "#1C100E",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120A",
+    "surface": "#622920",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#F75F4B",
     "accent": "#9C9891",
-    "accent2": "#007E3A",
-    "line": "#3D302E"
+    "accent2": "#1C8A45",
+    "line": "#73382F"
    }
   }
  },
@@ -2440,14 +2440,14 @@
     "line": "#C6CFC8"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE7",
+    "ground": "#02381C",
+    "surface": "#1F472E",
+    "text": "#E5F3E8",
     "muted": "#7C837E",
     "primary": "#5FAB7A",
     "accent": "#B7941E",
-    "accent2": "#5763A5",
-    "line": "#2D3730"
+    "accent2": "#6875B8",
+    "line": "#2E563C"
    }
   }
  },
@@ -2494,14 +2494,14 @@
     "line": "#CEC9D1"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F29",
-    "text": "#EDE9F3",
+    "ground": "#352547",
+    "surface": "#443654",
+    "text": "#F2EBFA",
     "muted": "#828087",
     "primary": "#A68AC5",
     "accent": "#B49447",
-    "accent2": "#8C5D2B",
-    "line": "#36323C"
+    "accent2": "#9F6E3D",
+    "line": "#534565"
    }
   }
  },
@@ -2547,14 +2547,14 @@
     "line": "#CECBC6"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110F",
+    "surface": "#622924",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#F75E54",
     "accent": "#5B9BE9",
-    "accent2": "#007F2D",
-    "line": "#3D302F"
+    "accent2": "#118533",
+    "line": "#743832"
    }
   }
  },
@@ -2601,14 +2601,14 @@
     "line": "#CCC7BF"
    },
    "dark": {
-    "ground": "#1A120B",
-    "surface": "#292018",
-    "text": "#F3E9E1",
+    "ground": "#3B2A1A",
+    "surface": "#493A2C",
+    "text": "#F9ECE1",
     "muted": "#877F7A",
     "primary": "#B19177",
     "accent": "#82A190",
-    "accent2": "#0E7A6D",
-    "line": "#3B322B"
+    "accent2": "#238679",
+    "line": "#5A4939"
    }
   }
  },
@@ -2655,14 +2655,14 @@
     "line": "#CBC6CF"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F2A",
-    "text": "#EDE9F4",
+    "ground": "#37224D",
+    "surface": "#453459",
+    "text": "#F1EBFA",
     "muted": "#828087",
     "primary": "#A886D0",
     "accent": "#C38D28",
-    "accent2": "#95590C",
-    "line": "#36323C"
+    "accent2": "#A86B26",
+    "line": "#55436A"
    }
   }
  },
@@ -2709,14 +2709,14 @@
     "line": "#C8D2D5"
    },
    "dark": {
-    "ground": "#0D151C",
-    "surface": "#1A232B",
-    "text": "#E4ECF5",
+    "ground": "#002F55",
+    "surface": "#183F63",
+    "text": "#E5F0FC",
     "muted": "#7C8288",
     "primary": "#529DE4",
     "accent": "#C58D16",
-    "accent2": "#A44459",
-    "line": "#2D353D"
+    "accent2": "#BF5C70",
+    "line": "#2B4F72"
    }
   }
  },
@@ -2763,14 +2763,14 @@
     "line": "#CCCCC8"
    },
    "dark": {
-    "ground": "#0D151C",
-    "surface": "#1A232A",
-    "text": "#E3ECF5",
+    "ground": "#1E303F",
+    "surface": "#303F4C",
+    "text": "#E4F0FB",
     "muted": "#7B8288",
     "primary": "#7E9CB6",
     "accent": "#CA865C",
-    "accent2": "#945262",
-    "line": "#2D353D"
+    "accent2": "#A76373",
+    "line": "#3D4F5E"
    }
   }
  },
@@ -2816,14 +2816,14 @@
     "line": "#D1C7BA"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E5",
+    "ground": "#551306",
+    "surface": "#62291E",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#EB6C52",
     "accent": "#59A3C3",
-    "accent2": "#007E41",
-    "line": "#3D312E"
+    "accent2": "#1C8A4C",
+    "line": "#73392D"
    }
   }
  },
@@ -2869,14 +2869,14 @@
     "line": "#D2C9BE"
    },
    "dark": {
-    "ground": "#1C1012",
-    "surface": "#2A1E20",
-    "text": "#F5E7E9",
+    "ground": "#540F23",
+    "surface": "#612734",
+    "text": "#FBE9EB",
     "muted": "#887E7F",
     "primary": "#FA527D",
     "accent": "#39AE9A",
-    "accent2": "#4F7700",
-    "line": "#3D3032"
+    "accent2": "#5A8318",
+    "line": "#733642"
    }
   }
  },
@@ -2922,14 +2922,14 @@
     "line": "#D4C9BA"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#551301",
+    "surface": "#622A1B",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#F5633B",
     "accent": "#D16CCB",
-    "accent2": "#007D49",
-    "line": "#3D312E"
+    "accent2": "#1C8954",
+    "line": "#733929"
    }
   }
  },
@@ -2976,14 +2976,14 @@
     "line": "#D4CDC1"
    },
    "dark": {
-    "ground": "#0E141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF6",
+    "ground": "#0D2C5B",
+    "surface": "#233D66",
+    "text": "#E7EFFC",
     "muted": "#7C8189",
     "primary": "#6598E9",
     "accent": "#C48D15",
-    "accent2": "#A7444A",
-    "line": "#2E353E"
+    "accent2": "#BB565B",
+    "line": "#314C77"
    }
   }
  },
@@ -3030,14 +3030,14 @@
     "line": "#D2CEC6"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#231F2A",
-    "text": "#EDE9F4",
+    "ground": "#342549",
+    "surface": "#423656",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#A28BC9",
     "accent": "#B8941A",
-    "accent2": "#905B2A",
-    "line": "#35323C"
+    "accent2": "#A36C3C",
+    "line": "#524566"
    }
   }
  },
@@ -3084,14 +3084,14 @@
     "line": "#C9C6BF"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE7",
+    "ground": "#193523",
+    "surface": "#2C4434",
+    "text": "#E5F3E9",
     "muted": "#7C837E",
     "primary": "#77A586",
     "accent": "#EA6A68",
-    "accent2": "#59649D",
-    "line": "#2D3730"
+    "accent2": "#6A76B0",
+    "line": "#3A5442"
    }
   }
  },
@@ -3137,14 +3137,14 @@
     "line": "#D7D2C6"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#162523",
-    "text": "#E1EFED",
+    "ground": "#003633",
+    "surface": "#004743",
+    "text": "#E0F3F1",
     "muted": "#7A8482",
     "primary": "#28AEA5",
     "accent": "#ED6A49",
-    "accent2": "#7A5699",
-    "line": "#2A3835"
+    "accent2": "#926DB2",
+    "line": "#2C5551"
    }
   }
  },
@@ -3190,14 +3190,14 @@
     "line": "#CEC6B4"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#292018",
-    "text": "#F3E9E1",
+    "ground": "#452500",
+    "surface": "#593308",
+    "text": "#F9ECE1",
     "muted": "#877F7A",
     "primary": "#D08538",
     "accent": "#8FA16B",
-    "accent2": "#007A6E",
-    "line": "#3B322A"
+    "accent2": "#1C867A",
+    "line": "#634528"
    }
   }
  },
@@ -3243,14 +3243,14 @@
     "line": "#D1C6B9"
    },
    "dark": {
-    "ground": "#1C1012",
-    "surface": "#2A1E20",
-    "text": "#F5E7EA",
+    "ground": "#531027",
+    "surface": "#612737",
+    "text": "#FBE9EC",
     "muted": "#887E80",
     "primary": "#F45988",
     "accent": "#54AD84",
-    "accent2": "#577500",
-    "line": "#3D3032"
+    "accent2": "#628118",
+    "line": "#723646"
    }
   }
  },
@@ -3297,14 +3297,14 @@
     "line": "#C4C8CA"
    },
    "dark": {
-    "ground": "#0B1619",
-    "surface": "#182428",
-    "text": "#E1EEF2",
+    "ground": "#1B3139",
+    "surface": "#2D4147",
+    "text": "#E1F2F8",
     "muted": "#7A8386",
     "primary": "#7A9FAD",
     "accent": "#E1764F",
-    "accent2": "#8C5377",
-    "line": "#2B373A"
+    "accent2": "#9F6489",
+    "line": "#3B5058"
    }
   }
  },
@@ -3351,14 +3351,14 @@
     "line": "#D1CABE"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F1A",
-    "text": "#F4E8E3",
+    "ground": "#4D1E02",
+    "surface": "#5A311C",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#D28058",
     "accent": "#91A061",
-    "accent2": "#007C5B",
-    "line": "#3C312C"
+    "accent2": "#1C8866",
+    "line": "#6B402A"
    }
   }
  },
@@ -3404,14 +3404,14 @@
     "line": "#CBD1D7"
    },
    "dark": {
-    "ground": "#0E141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF5",
+    "ground": "#082B5F",
+    "surface": "#203D69",
+    "text": "#E7EFFC",
     "muted": "#7C8188",
     "primary": "#5296FF",
     "accent": "#F057A0",
-    "accent2": "#B63040",
-    "line": "#2E343E"
+    "accent2": "#D24B56",
+    "line": "#2E4C7B"
    }
   }
  },
@@ -3458,14 +3458,14 @@
     "line": "#CFCCC0"
    },
    "dark": {
-    "ground": "#0A161B",
-    "surface": "#172429",
-    "text": "#E1EDF3",
+    "ground": "#003345",
+    "surface": "#1B4253",
+    "text": "#E1F1F9",
     "muted": "#7A8287",
     "primary": "#59A3C3",
     "accent": "#EF6A3F",
-    "accent2": "#8F5272",
-    "line": "#2A373C"
+    "accent2": "#A8698A",
+    "line": "#2B5263"
    }
   }
  },
@@ -3511,14 +3511,14 @@
     "line": "#D0CDC8"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#F66054",
     "accent": "#6C9DCF",
-    "accent2": "#007F30",
-    "line": "#3D302F"
+    "accent2": "#118536",
+    "line": "#743831"
    }
   }
  },
@@ -3565,14 +3565,14 @@
     "line": "#C9C2B9"
    },
    "dark": {
-    "ground": "#1C1011",
-    "surface": "#2A1E1F",
-    "text": "#F5E7E8",
+    "ground": "#4C1B24",
+    "surface": "#5A2E34",
+    "text": "#FCE9EB",
     "muted": "#887E7F",
     "primary": "#D17B87",
     "accent": "#81A18C",
-    "accent2": "#52752E",
-    "line": "#3D3031"
+    "accent2": "#5D813A",
+    "line": "#6B3D43"
    }
   }
  },
@@ -3618,14 +3618,14 @@
     "line": "#CCC9C2"
    },
    "dark": {
-    "ground": "#14181F",
-    "surface": "#22303A",
-    "text": "#F2EBDD",
+    "ground": "#3C2B00",
+    "surface": "#4E3A08",
+    "text": "#F5EEE0",
     "muted": "#888379",
     "primary": "#C9A14A",
-    "accent": "#2E7A70",
-    "accent2": "#007781",
-    "line": "#333841"
+    "accent": "#3B867C",
+    "accent2": "#1C838D",
+    "line": "#5A4A28"
    }
   }
  },
@@ -3670,14 +3670,14 @@
     "line": "#D2CEC5"
    },
    "dark": {
-    "ground": "#081717",
-    "surface": "#162525",
-    "text": "#E0EFEE",
+    "ground": "#003636",
+    "surface": "#034747",
+    "text": "#E0F3F2",
     "muted": "#798483",
     "primary": "#37ACAB",
     "accent": "#E96F43",
-    "accent2": "#7F5691",
-    "line": "#293838"
+    "accent2": "#976DAA",
+    "line": "#2C5554"
    }
   }
  },
@@ -3723,14 +3723,14 @@
     "line": "#CDCDCB"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E5",
+    "ground": "#551304",
+    "surface": "#622A1D",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#F6613E",
     "accent": "#5E99EB",
-    "accent2": "#007E45",
-    "line": "#3D312E"
+    "accent2": "#1C8A50",
+    "line": "#73392B"
    }
   }
  },
@@ -3776,14 +3776,14 @@
     "line": "#D7C6A6"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EB",
+    "ground": "#52102E",
+    "surface": "#5F273E",
+    "text": "#FBE9EE",
     "muted": "#877E81",
     "primary": "#FB489A",
     "accent": "#68AE2B",
-    "accent2": "#657100",
-    "line": "#3C3034"
+    "accent2": "#707D18",
+    "line": "#71364C"
    }
   }
  },
@@ -3829,14 +3829,14 @@
     "line": "#D0C5B2"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E8E3",
+    "ground": "#4D1E00",
+    "surface": "#5F2E10",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#DC7B45",
     "accent": "#93A155",
-    "accent2": "#007C5D",
-    "line": "#3C312C"
+    "accent2": "#1C8868",
+    "line": "#6B4029"
    }
   }
  },
@@ -3937,14 +3937,14 @@
     "line": "#D6CEC7"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#162523",
-    "text": "#E1EFEC",
+    "ground": "#003632",
+    "surface": "#1A4541",
+    "text": "#E0F3F0",
     "muted": "#7A8482",
     "primary": "#57A9A0",
     "accent": "#9D8AD4",
-    "accent2": "#765B92",
-    "line": "#293835"
+    "accent2": "#886CA5",
+    "line": "#2C5550"
    }
   }
  },
@@ -3991,14 +3991,14 @@
     "line": "#BFBBB2"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#282017",
-    "text": "#F2EAE1",
+    "ground": "#3C2A15",
+    "surface": "#4A3A28",
+    "text": "#F8ECE1",
     "muted": "#86807A",
     "primary": "#B29270",
     "accent": "#91A06D",
-    "accent2": "#027972",
-    "line": "#3B322A"
+    "accent2": "#1D857E",
+    "line": "#5A4935"
    }
   }
  },
@@ -4044,14 +4044,14 @@
     "line": "#B2B2B2"
    },
    "dark": {
-    "ground": "#10141D",
-    "surface": "#1D212B",
-    "text": "#E6EBF6",
+    "ground": "#17295F",
+    "surface": "#293A6A",
+    "text": "#E8EEFC",
     "muted": "#7D8189",
     "primary": "#6991FF",
     "accent": "#FF515F",
-    "accent2": "#B6322E",
-    "line": "#30343E"
+    "accent2": "#D24D45",
+    "line": "#374A7B"
    }
   }
  },
@@ -4097,14 +4097,14 @@
     "line": "#C5CAD3"
    },
    "dark": {
-    "ground": "#10131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#1A285F",
+    "surface": "#2B3A69",
+    "text": "#E9EEFC",
     "muted": "#7E8188",
     "primary": "#7392F4",
     "accent": "#DB69B6",
-    "accent2": "#AE3E32",
-    "line": "#30333E"
+    "accent2": "#C35143",
+    "line": "#39497B"
    }
   }
  },
@@ -4150,14 +4150,14 @@
     "line": "#CCCED3"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1A241D",
-    "text": "#E4EEE6",
+    "ground": "#003819",
+    "surface": "#0D4926",
+    "text": "#E5F3E8",
     "muted": "#7C837D",
     "primary": "#30B365",
     "accent": "#F95D4B",
-    "accent2": "#4C5DC3",
-    "line": "#2D372F"
+    "accent2": "#6176DE",
+    "line": "#2D573A"
    }
   }
  },
@@ -4202,14 +4202,14 @@
     "line": "#CECCC9"
    },
    "dark": {
-    "ground": "#0E1612",
-    "surface": "#1B241F",
-    "text": "#E3EEE8",
+    "ground": "#22322A",
+    "surface": "#33413A",
+    "text": "#E3F3EB",
     "muted": "#7B837F",
     "primary": "#869F92",
     "accent": "#C18970",
-    "accent2": "#61629B",
-    "line": "#2E3732"
+    "accent2": "#7274AE",
+    "line": "#405148"
    }
   }
  },
@@ -4255,14 +4255,14 @@
     "line": "#CCC7BD"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E9E2",
+    "ground": "#4C1F00",
+    "surface": "#5F2D0B",
+    "text": "#FAEBE3",
     "muted": "#877F7A",
     "primary": "#E07935",
     "accent": "#67A4AA",
-    "accent2": "#007B60",
-    "line": "#3C312C"
+    "accent2": "#1C876B",
+    "line": "#6A4129"
    }
   }
  },
@@ -4307,14 +4307,14 @@
     "line": "#CECAD2"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF6",
+    "ground": "#192D4F",
+    "surface": "#2B3D5B",
+    "text": "#E7EFFC",
     "muted": "#7D8289",
     "primary": "#7599D4",
     "accent": "#C18F1F",
-    "accent2": "#995151",
-    "line": "#2F343E"
+    "accent2": "#AC6262",
+    "line": "#394C6C"
    }
   }
  },
@@ -4360,14 +4360,14 @@
     "line": "#D4C7B7"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#FF544A",
     "accent": "#5496FF",
-    "accent2": "#007F2F",
-    "line": "#3D302F"
+    "accent2": "#118535",
+    "line": "#743831"
    }
   }
  },
@@ -4413,14 +4413,14 @@
     "line": "#C8C7C3"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120C",
+    "surface": "#622922",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#FF5546",
     "accent": "#6198EF",
-    "accent2": "#007F34",
-    "line": "#3D302F"
+    "accent2": "#11853A",
+    "line": "#733830"
    }
   }
  },
@@ -4466,14 +4466,14 @@
     "line": "#C5C1B9"
    },
    "dark": {
-    "ground": "#1C100E",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120B",
+    "surface": "#622921",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#FA5B48",
     "accent": "#6D96EB",
-    "accent2": "#007F38",
-    "line": "#3D302E"
+    "accent2": "#11853E",
+    "line": "#733830"
    }
   }
  },
@@ -4519,14 +4519,14 @@
     "line": "#C2BBAF"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120C",
+    "surface": "#622922",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#F95D4D",
     "accent": "#989898",
-    "accent2": "#007F34",
-    "line": "#3D302F"
+    "accent2": "#11853A",
+    "line": "#733830"
    }
   }
  },
@@ -4572,14 +4572,14 @@
     "line": "#CEC9BC"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1D",
-    "text": "#F5E8E6",
+    "ground": "#551110",
+    "surface": "#622824",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#FF544E",
     "accent": "#5296FF",
-    "accent2": "#007F29",
-    "line": "#3D302F"
+    "accent2": "#1C8B36",
+    "line": "#743833"
    }
   }
  },
@@ -4626,14 +4626,14 @@
     "line": "#CAC2B1"
    },
    "dark": {
-    "ground": "#0E141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF6",
+    "ground": "#182D50",
+    "surface": "#2A3D5B",
+    "text": "#E7EFFC",
     "muted": "#7C8189",
     "primary": "#7499D4",
     "accent": "#E86F50",
-    "accent2": "#995052",
-    "line": "#2E353E"
+    "accent2": "#AC6163",
+    "line": "#394C6D"
    }
   }
  },
@@ -4678,14 +4678,14 @@
     "line": "#CBC7B9"
    },
    "dark": {
-    "ground": "#12150B",
-    "surface": "#202318",
-    "text": "#E9EDE2",
+    "ground": "#293209",
+    "surface": "#394120",
+    "text": "#ECF1E2",
     "muted": "#7F827A",
     "primary": "#90A161",
     "accent": "#BC9044",
-    "accent2": "#326F98",
-    "line": "#32362B"
+    "accent2": "#4481AB",
+    "line": "#47512E"
    }
   }
  },
@@ -4733,14 +4733,14 @@
     "line": "#D5CDCB"
    },
    "dark": {
-    "ground": "#0D151B",
-    "surface": "#1A2329",
-    "text": "#E3EDF4",
+    "ground": "#1F303C",
+    "surface": "#313F49",
+    "text": "#E3F1FB",
     "muted": "#7B8287",
     "primary": "#809DB1",
     "accent": "#BC9043",
-    "accent2": "#935267",
-    "line": "#2D363C"
+    "accent2": "#A66378",
+    "line": "#3E4F5B"
    }
   }
  },
@@ -4787,14 +4787,14 @@
     "line": "#CFC6C5"
    },
    "dark": {
-    "ground": "#16110F",
-    "surface": "#2E221C",
-    "text": "#F1E6D8",
+    "ground": "#551113",
+    "surface": "#622827",
+    "text": "#FCEAE8",
     "muted": "#857D73",
-    "primary": "#AC3D3D",
+    "primary": "#C0504E",
     "accent": "#C99A3E",
-    "accent2": "#257D29",
-    "line": "#38302E"
+    "accent2": "#338936",
+    "line": "#743835"
    }
   }
  },
@@ -4840,14 +4840,14 @@
     "line": "#C9BEA9"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#F95D51",
     "accent": "#7397E0",
-    "accent2": "#007F2F",
-    "line": "#3D302F"
+    "accent2": "#118535",
+    "line": "#743831"
    }
   }
  },
@@ -4893,14 +4893,14 @@
     "line": "#D1CBC3"
    },
    "dark": {
-    "ground": "#081619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#00353C",
+    "surface": "#00464E",
+    "text": "#E0F3F6",
     "muted": "#798385",
     "primary": "#22ABBD",
     "accent": "#B7941B",
-    "accent2": "#8B5088",
-    "line": "#28373A"
+    "accent2": "#A467A1",
+    "line": "#2C545A"
    }
   }
  },
@@ -4946,14 +4946,14 @@
     "line": "#D7C4D0"
    },
    "dark": {
-    "ground": "#1A1016",
-    "surface": "#291E24",
-    "text": "#F3E7EE",
+    "ground": "#4D133B",
+    "surface": "#5B2949",
+    "text": "#F9E9F2",
     "muted": "#867E83",
     "primary": "#E75BB8",
     "accent": "#29A7CD",
-    "accent2": "#756B00",
-    "line": "#3B3037"
+    "accent2": "#817718",
+    "line": "#6B3859"
    }
   }
  },
@@ -4999,14 +4999,14 @@
     "line": "#D1D1C4"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EC",
+    "ground": "#511132",
+    "surface": "#5E2841",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#FB4BA5",
     "accent": "#6F95EC",
-    "accent2": "#696F00",
-    "line": "#3C3034"
+    "accent2": "#747B18",
+    "line": "#6F3750"
    }
   }
  },
@@ -5053,14 +5053,14 @@
     "line": "#CEC3B9"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E3",
+    "ground": "#511900",
+    "surface": "#5F2D19",
+    "text": "#FBEAE4",
     "muted": "#887F7B",
     "primary": "#DC7952",
     "accent": "#8D9F7D",
-    "accent2": "#007D54",
-    "line": "#3D312D"
+    "accent2": "#1D895F",
+    "line": "#6F3C29"
    }
   }
  },
@@ -5105,14 +5105,14 @@
     "line": "#C0BFBB"
    },
    "dark": {
-    "ground": "#121417",
-    "surface": "#202225",
-    "text": "#E8EBF0",
+    "ground": "#282E3B",
+    "surface": "#383D49",
+    "text": "#E8EFFC",
     "muted": "#7F8184",
     "primary": "#96989C",
     "accent": "#E4743E",
-    "accent2": "#96534F",
-    "line": "#323438"
+    "accent2": "#A96460",
+    "line": "#464D5A"
    }
   }
  },
@@ -5159,14 +5159,14 @@
     "line": "#CAC3B9"
    },
    "dark": {
-    "ground": "#1B110B",
-    "surface": "#291F18",
-    "text": "#F4E9E2",
+    "ground": "#402715",
+    "surface": "#4E3828",
+    "text": "#FAEBE2",
     "muted": "#877F7A",
     "primary": "#BA8E70",
     "accent": "#909E81",
-    "accent2": "#1A7A66",
-    "line": "#3C312B"
+    "accent2": "#2B8671",
+    "line": "#5F4636"
    }
   }
  },
@@ -5213,14 +5213,14 @@
     "line": "#C6C9C3"
    },
    "dark": {
-    "ground": "#0A1713",
-    "surface": "#182521",
-    "text": "#E2EFEA",
+    "ground": "#00372B",
+    "surface": "#1C463B",
+    "text": "#E2F3ED",
     "muted": "#7A8480",
     "primary": "#5BAA94",
     "accent": "#C38C4C",
-    "accent2": "#6B5E98",
-    "line": "#2A3833"
+    "accent2": "#8275B1",
+    "line": "#2C554A"
    }
   }
  },
@@ -5267,14 +5267,14 @@
     "line": "#C1C7CE"
    },
    "dark": {
-    "ground": "#0E141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF5",
+    "ground": "#1A2E4D",
+    "surface": "#2C3E59",
+    "text": "#E7EFFC",
     "muted": "#7C8188",
     "primary": "#779ACF",
     "accent": "#B7915B",
-    "accent2": "#965254",
-    "line": "#2E343E"
+    "accent2": "#A96365",
+    "line": "#3A4D6A"
    }
   }
  },
@@ -5319,14 +5319,14 @@
     "line": "#CDC9C1"
    },
    "dark": {
-    "ground": "#18130C",
-    "surface": "#262119",
-    "text": "#F1EAE0",
+    "ground": "#352C1F",
+    "surface": "#443C30",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#A5967E",
     "accent": "#829EA7",
-    "accent2": "#00787C",
-    "line": "#39332B"
+    "accent2": "#1C8488",
+    "line": "#544A3D"
    }
   }
  },
@@ -5371,14 +5371,14 @@
     "line": "#CECDCB"
    },
    "dark": {
-    "ground": "#161310",
-    "surface": "#24211E",
-    "text": "#EFEAE6",
+    "ground": "#362C20",
+    "surface": "#453B31",
+    "text": "#F8ECE1",
     "muted": "#84807D",
     "primary": "#9B9793",
     "accent": "#75A397",
-    "accent2": "#037972",
-    "line": "#373330"
+    "accent2": "#1E857E",
+    "line": "#554A3E"
    }
   }
  },
@@ -5425,14 +5425,14 @@
     "line": "#BDC0C2"
    },
    "dark": {
-    "ground": "#101419",
-    "surface": "#1D2227",
-    "text": "#E5ECF3",
+    "ground": "#242F3A",
+    "surface": "#353E48",
+    "text": "#E4F0FC",
     "muted": "#7C8186",
     "primary": "#8E9AA6",
     "accent": "#C78A38",
-    "accent2": "#95525F",
-    "line": "#30343A"
+    "accent2": "#A86370",
+    "line": "#424E59"
    }
   }
  },
@@ -5478,14 +5478,14 @@
     "line": "#CFC7C3"
    },
    "dark": {
-    "ground": "#1E1A18",
-    "surface": "#3A2E28",
-    "text": "#F3E8DF",
+    "ground": "#4B1F00",
+    "surface": "#5B3016",
+    "text": "#FAEBE3",
     "muted": "#8B837D",
     "primary": "#C2703D",
     "accent": "#6E9C8E",
-    "accent2": "#007B61",
-    "line": "#3F3937"
+    "accent2": "#1C876C",
+    "line": "#694028"
    }
   }
  },
@@ -5532,14 +5532,14 @@
     "line": "#CAC0B4"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F1A",
-    "text": "#F4E8E3",
+    "ground": "#48220F",
+    "surface": "#553324",
+    "text": "#FBEBE4",
     "muted": "#877F7B",
     "primary": "#C98667",
     "accent": "#8F9D8E",
-    "accent2": "#267A5B",
-    "line": "#3C312C"
+    "accent2": "#348666",
+    "line": "#664232"
    }
   }
  },
@@ -5640,14 +5640,14 @@
     "line": "#CDD1D4"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1C222B",
-    "text": "#E6EBF6",
+    "ground": "#182C54",
+    "surface": "#2B3D5F",
+    "text": "#E7EFFC",
     "muted": "#7D8189",
     "primary": "#7498DC",
     "accent": "#B09278",
-    "accent2": "#9E4D4B",
-    "line": "#2F343E"
+    "accent2": "#B25F5C",
+    "line": "#384C71"
    }
   }
  },
@@ -5694,14 +5694,14 @@
     "line": "#C7BEB5"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#521806",
+    "surface": "#5F2D1E",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#DB795C",
     "accent": "#8B9C9E",
-    "accent2": "#007D4C",
-    "line": "#3D312D"
+    "accent2": "#1C8957",
+    "line": "#703C2D"
    }
   }
  },
@@ -5802,14 +5802,14 @@
     "line": "#C9C1BA"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E8E3",
+    "ground": "#422516",
+    "surface": "#503629",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#BE8B71",
     "accent": "#C88948",
-    "accent2": "#26795F",
-    "line": "#3C312C"
+    "accent2": "#34856A",
+    "line": "#614436"
    }
   }
  },
@@ -5855,14 +5855,14 @@
     "line": "#CECCC1"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1F2319",
-    "text": "#E8EDE3",
+    "ground": "#233400",
+    "surface": "#334417",
+    "text": "#EBF1E3",
     "muted": "#7F827B",
     "primary": "#84A651",
     "accent": "#B6906C",
-    "accent2": "#216DA9",
-    "line": "#31362C"
+    "accent2": "#367FBC",
+    "line": "#425329"
    }
   }
  },
@@ -5908,14 +5908,14 @@
     "line": "#D5CFC2"
    },
    "dark": {
-    "ground": "#19120A",
-    "surface": "#282017",
-    "text": "#F1EAE0",
+    "ground": "#412800",
+    "surface": "#553600",
+    "text": "#F7EDE0",
     "muted": "#858079",
     "primary": "#CC8811",
     "accent": "#54AF62",
-    "accent2": "#007977",
-    "line": "#3A322A"
+    "accent2": "#1C8583",
+    "line": "#5F4828"
    }
   }
  },
@@ -5962,14 +5962,14 @@
     "line": "#D3C5CA"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EC",
+    "ground": "#511130",
+    "surface": "#5E283F",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#DB709D",
     "accent": "#7395E7",
-    "accent2": "#687000",
-    "line": "#3C3034"
+    "accent2": "#737C18",
+    "line": "#70374E"
    }
   }
  },
@@ -6015,14 +6015,14 @@
     "line": "#D8C9D1"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EB",
+    "ground": "#52102E",
+    "surface": "#5F273D",
+    "text": "#FBE9EE",
     "muted": "#877E81",
     "primary": "#F45499",
     "accent": "#23AABE",
-    "accent2": "#647100",
-    "line": "#3C3034"
+    "accent2": "#6F7D18",
+    "line": "#71364C"
    }
   }
  },
@@ -6068,14 +6068,14 @@
     "line": "#D0C5B7"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E4",
+    "ground": "#521800",
+    "surface": "#612B16",
+    "text": "#FBEAE4",
     "muted": "#887F7C",
     "primary": "#E4744A",
     "accent": "#B4944B",
-    "accent2": "#007D52",
-    "line": "#3D312D"
+    "accent2": "#1C895D",
+    "line": "#703C29"
    }
   }
  },
@@ -6122,14 +6122,14 @@
     "line": "#CFC6C8"
    },
    "dark": {
-    "ground": "#1F1518",
-    "surface": "#3A242A",
-    "text": "#F2E6E4",
+    "ground": "#521421",
+    "surface": "#5F2A32",
+    "text": "#FCE9EB",
     "muted": "#89807F",
-    "primary": "#A94657",
+    "primary": "#BD5868",
     "accent": "#B8955A",
-    "accent2": "#4B781A",
-    "line": "#403538"
+    "accent2": "#568429",
+    "line": "#713940"
    }
   }
  },
@@ -6175,14 +6175,14 @@
     "line": "#D5CDBB"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272117",
-    "text": "#F1EAE0",
+    "ground": "#3F2900",
+    "surface": "#533700",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#C78B14",
     "accent": "#B49265",
-    "accent2": "#00787B",
-    "line": "#3A3329"
+    "accent2": "#1C8487",
+    "line": "#5D4828"
    }
   }
  },
@@ -6228,14 +6228,14 @@
     "line": "#C7D5D1"
    },
    "dark": {
-    "ground": "#0A1713",
-    "surface": "#182520",
-    "text": "#E2EFEA",
+    "ground": "#00372A",
+    "surface": "#004939",
+    "text": "#E2F3ED",
     "muted": "#7A8480",
     "primary": "#2DB08F",
     "accent": "#D77496",
-    "accent2": "#6B5AA8",
-    "line": "#2A3833"
+    "accent2": "#8272C2",
+    "line": "#2C5549"
    }
   }
  },
@@ -6282,14 +6282,14 @@
     "line": "#C8BEB6"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E4",
+    "ground": "#42251B",
+    "surface": "#50362D",
+    "text": "#FBEAE4",
     "muted": "#887F7C",
     "primary": "#BD8B78",
     "accent": "#C28E26",
-    "accent2": "#317958",
-    "line": "#3D312D"
+    "accent2": "#3E8563",
+    "line": "#61443B"
    }
   }
  },
@@ -6335,14 +6335,14 @@
     "line": "#D8CEC7"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#551400",
+    "surface": "#622A1A",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#E37353",
     "accent": "#7BA93F",
-    "accent2": "#007D4B",
-    "line": "#3D312D"
+    "accent2": "#1C8956",
+    "line": "#733A29"
    }
   }
  },
@@ -6389,14 +6389,14 @@
     "line": "#CECCBE"
    },
    "dark": {
-    "ground": "#13150B",
-    "surface": "#212318",
-    "text": "#EAEDE2",
+    "ground": "#2B3200",
+    "surface": "#3A4212",
+    "text": "#EDF1E2",
     "muted": "#80827A",
     "primary": "#93A247",
     "accent": "#B99326",
-    "accent2": "#0071A2",
-    "line": "#33362B"
+    "accent2": "#2483B5",
+    "line": "#495129"
    }
   }
  },
@@ -6441,14 +6441,14 @@
     "line": "#C9CECC"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#172522",
-    "text": "#E1EFEC",
+    "ground": "#153430",
+    "surface": "#29433F",
+    "text": "#E1F3F0",
     "muted": "#7A8482",
     "primary": "#72A49B",
     "accent": "#899BAB",
-    "accent2": "#745C93",
-    "line": "#293835"
+    "accent2": "#866DA6",
+    "line": "#37534E"
    }
   }
  },
@@ -6494,14 +6494,14 @@
     "line": "#D3CBC2"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#541400",
+    "surface": "#622A1A",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#FE591F",
     "accent": "#4599FF",
-    "accent2": "#007D4C",
-    "line": "#3D312D"
+    "accent2": "#1C8957",
+    "line": "#723A29"
    }
   }
  },
@@ -6547,14 +6547,14 @@
     "line": "#D7D0C1"
    },
    "dark": {
-    "ground": "#1B1013",
-    "surface": "#2A1E21",
-    "text": "#F4E7EB",
+    "ground": "#52102C",
+    "surface": "#60273B",
+    "text": "#FBE9EE",
     "muted": "#877E81",
     "primary": "#ED5F94",
     "accent": "#24AF9F",
-    "accent2": "#607200",
-    "line": "#3C3033"
+    "accent2": "#6B7E18",
+    "line": "#71364B"
    }
   }
  },
@@ -6601,14 +6601,14 @@
     "line": "#C8C8CF"
    },
    "dark": {
-    "ground": "#15161F",
-    "surface": "#262A3A",
-    "text": "#E9E7F2",
+    "ground": "#2C225C",
+    "surface": "#3A3567",
+    "text": "#EDEDFC",
     "muted": "#828088",
-    "primary": "#6D5BD0",
+    "primary": "#7867DE",
     "accent": "#4FB3A9",
-    "accent2": "#A94700",
-    "line": "#353640"
+    "accent2": "#BD5920",
+    "line": "#494478"
    }
   }
  },
@@ -6654,14 +6654,14 @@
     "line": "#D7C9C9"
    },
    "dark": {
-    "ground": "#1C1013",
-    "surface": "#2A1E20",
-    "text": "#F5E7EA",
+    "ground": "#531027",
+    "surface": "#612737",
+    "text": "#FBE9EC",
     "muted": "#887E80",
     "primary": "#E8678B",
     "accent": "#A887CC",
-    "accent2": "#587500",
-    "line": "#3D3033"
+    "accent2": "#638118",
+    "line": "#723646"
    }
   }
  },
@@ -6708,14 +6708,14 @@
     "line": "#C2C7CD"
    },
    "dark": {
-    "ground": "#0E141C",
-    "surface": "#1C222A",
-    "text": "#E5ECF5",
+    "ground": "#222F3F",
+    "surface": "#333E4C",
+    "text": "#E6EFFC",
     "muted": "#7C8188",
     "primary": "#859AB7",
     "accent": "#A49684",
-    "accent2": "#965257",
-    "line": "#2E343D"
+    "accent2": "#A96368",
+    "line": "#414E5E"
    }
   }
  },
@@ -6762,14 +6762,14 @@
     "line": "#CFC7BC"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E8E3",
+    "ground": "#4E1D00",
+    "surface": "#5D2F17",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#D87D50",
     "accent": "#8EA079",
-    "accent2": "#007C5B",
-    "line": "#3C312C"
+    "accent2": "#1C8866",
+    "line": "#6C3F29"
    }
   }
  },
@@ -6816,14 +6816,14 @@
     "line": "#CACED0"
    },
    "dark": {
-    "ground": "#0C151C",
-    "surface": "#19232B",
-    "text": "#E3EDF5",
+    "ground": "#00314F",
+    "surface": "#18415D",
+    "text": "#E3F0FB",
     "muted": "#7B8288",
     "primary": "#53A0D8",
     "accent": "#8D9BA3",
-    "accent2": "#9D4A63",
-    "line": "#2C363D"
+    "accent2": "#B7617A",
+    "line": "#2B506C"
    }
   }
  },
@@ -6871,14 +6871,14 @@
     "line": "#C3CBC8"
    },
    "dark": {
-    "ground": "#121417",
-    "surface": "#1F252B",
-    "text": "#F0EEE9",
+    "ground": "#0E362B",
+    "surface": "#25443B",
+    "text": "#E2F3ED",
     "muted": "#84827F",
-    "primary": "#326E5D",
+    "primary": "#4A8674",
     "accent": "#B9C2C9",
-    "accent2": "#6A5F98",
-    "line": "#323538"
+    "accent2": "#7B70AB",
+    "line": "#33544A"
    }
   }
  },
@@ -6925,14 +6925,14 @@
     "line": "#CFC6C5"
    },
    "dark": {
-    "ground": "#141414",
-    "surface": "#2A2A2A",
-    "text": "#F2F2F2",
+    "ground": "#55120B",
+    "surface": "#622921",
+    "text": "#FCEAE7",
     "muted": "#848484",
-    "primary": "#E10600",
+    "primary": "#E81A0F",
     "accent": "#F2E205",
-    "accent2": "#007F36",
-    "line": "#353535"
+    "accent2": "#11853C",
+    "line": "#733830"
    }
   }
  },
@@ -6979,14 +6979,14 @@
     "line": "#CAC2B3"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E8E3",
+    "ground": "#48220B",
+    "surface": "#553422",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#C98663",
     "accent": "#809FA5",
-    "accent2": "#1C7A5E",
-    "line": "#3C312C"
+    "accent2": "#2C8669",
+    "line": "#66422F"
    }
   }
  },
@@ -7032,14 +7032,14 @@
     "line": "#D0CBD8"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#332549",
+    "surface": "#423656",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#A18BC9",
     "accent": "#61A4B1",
-    "accent2": "#8F5B2C",
-    "line": "#35323C"
+    "accent2": "#A26C3E",
+    "line": "#514567"
    }
   }
  },
@@ -7087,14 +7087,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#1A1C1A",
-    "surface": "#2E332E",
-    "text": "#E6E8DF",
+    "ground": "#2A3200",
+    "surface": "#394211",
+    "text": "#EDF1E2",
     "muted": "#83847E",
     "primary": "#7A8C2E",
-    "accent": "#AA4A43",
-    "accent2": "#0070A5",
-    "line": "#393B39"
+    "accent": "#BE5C54",
+    "accent2": "#2482B8",
+    "line": "#485129"
    }
   }
  },
@@ -7140,14 +7140,14 @@
     "line": "#D4D0C3"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272017",
-    "text": "#F1EAE0",
+    "ground": "#3F2900",
+    "surface": "#533700",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#C88B12",
     "accent": "#FC594C",
-    "accent2": "#00787A",
-    "line": "#3A3329"
+    "accent2": "#1C8486",
+    "line": "#5D4828"
    }
   }
  },
@@ -7193,14 +7193,14 @@
     "line": "#D2D1CB"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#FC584D",
     "accent": "#4B99FA",
-    "accent2": "#007F2F",
-    "line": "#3D302F"
+    "accent2": "#118535",
+    "line": "#743831"
    }
   }
  },
@@ -7246,14 +7246,14 @@
     "line": "#CBCBC7"
    },
    "dark": {
-    "ground": "#1C1010",
-    "surface": "#2B1E1D",
-    "text": "#F5E7E7",
+    "ground": "#551015",
+    "surface": "#622828",
+    "text": "#FCEAE8",
     "muted": "#887E7E",
     "primary": "#FF525A",
     "accent": "#4A98FE",
-    "accent2": "#127F0C",
-    "line": "#3D3030"
+    "accent2": "#1C8517",
+    "line": "#743736"
    }
   }
  },
@@ -7299,14 +7299,14 @@
     "line": "#D8C8D0"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EB",
+    "ground": "#511030",
+    "surface": "#5F283F",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#F5519D",
     "accent": "#4CA4C8",
-    "accent2": "#667000",
-    "line": "#3C3034"
+    "accent2": "#717C18",
+    "line": "#70364E"
    }
   }
  },
@@ -7352,14 +7352,14 @@
     "line": "#D7CEC4"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E3",
+    "ground": "#501B00",
+    "surface": "#5E2D17",
+    "text": "#FBEBE4",
     "muted": "#887F7B",
     "primary": "#DB7B51",
     "accent": "#67AF26",
-    "accent2": "#007C57",
-    "line": "#3D312D"
+    "accent2": "#1C8862",
+    "line": "#6E3E29"
    }
   }
  },
@@ -7405,14 +7405,14 @@
     "line": "#D5D3C6"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F1A",
-    "text": "#F4E8E3",
+    "ground": "#4F1C00",
+    "surface": "#602C12",
+    "text": "#FBEBE4",
     "muted": "#877F7B",
     "primary": "#EC6E2A",
     "accent": "#39A2DF",
-    "accent2": "#007C59",
-    "line": "#3C312C"
+    "accent2": "#1C8864",
+    "line": "#6D3F29"
    }
   }
  },
@@ -7458,14 +7458,14 @@
     "line": "#CFCFC7"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E6",
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
     "muted": "#887E7D",
     "primary": "#FF544A",
     "accent": "#6493FF",
-    "accent2": "#007F2E",
-    "line": "#3D302F"
+    "accent2": "#118534",
+    "line": "#743831"
    }
   }
  },
@@ -7511,14 +7511,14 @@
     "line": "#D6CAC5"
    },
    "dark": {
-    "ground": "#1C1011",
-    "surface": "#2B1E1F",
-    "text": "#F5E7E8",
+    "ground": "#55101D",
+    "surface": "#62272F",
+    "text": "#FCE9EA",
     "muted": "#887E7F",
     "primary": "#FF4F6E",
     "accent": "#36B179",
-    "accent2": "#3F7A00",
-    "line": "#3D3031"
+    "accent2": "#4B8618",
+    "line": "#74373D"
    }
   }
  },
@@ -7564,14 +7564,14 @@
     "line": "#D2CDC3"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#531706",
+    "surface": "#602C1E",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#DD785C",
     "accent": "#58A5B8",
-    "accent2": "#007E49",
-    "line": "#3D312E"
+    "accent2": "#1D8A54",
+    "line": "#713B2D"
    }
   }
  },
@@ -7617,14 +7617,14 @@
     "line": "#CBD1D7"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1D",
-    "text": "#F5E8E6",
+    "ground": "#551113",
+    "surface": "#622826",
+    "text": "#FCEAE8",
     "muted": "#887E7D",
     "primary": "#FB5959",
     "accent": "#4F9BF1",
-    "accent2": "#008017",
-    "line": "#3D302F"
+    "accent2": "#11861F",
+    "line": "#743835"
    }
   }
  },
@@ -7670,14 +7670,14 @@
     "line": "#D3D0C9"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E4",
+    "ground": "#531600",
+    "surface": "#612B18",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#F8642D",
     "accent": "#9183FF",
-    "accent2": "#007D4F",
-    "line": "#3D312D"
+    "accent2": "#1C895A",
+    "line": "#713B29"
    }
   }
  },
@@ -7724,14 +7724,14 @@
     "line": "#CFC6C6"
    },
    "dark": {
-    "ground": "#121012",
-    "surface": "#2A1F24",
-    "text": "#EEE6E6",
+    "ground": "#551019",
+    "surface": "#62282B",
+    "text": "#FCE9E9",
     "muted": "#827C7C",
-    "primary": "#A93C45",
-    "accent": "#6E6A75",
-    "accent2": "#377B1F",
-    "line": "#323032"
+    "primary": "#C4555B",
+    "accent": "#7A7681",
+    "accent2": "#43872D",
+    "line": "#74373A"
    }
   }
  },
@@ -7777,14 +7777,14 @@
     "line": "#CFC6C9"
    },
    "dark": {
-    "ground": "#151515",
-    "surface": "#2B2B2B",
-    "text": "#EDEDED",
+    "ground": "#39292D",
+    "surface": "#47393D",
+    "text": "#FBE9EE",
     "muted": "#838383",
     "primary": "#8A8A8A",
     "accent": "#C9A227",
-    "accent2": "#627031",
-    "line": "#353535"
+    "accent2": "#6D7C3D",
+    "line": "#58474B"
    }
   }
  },
@@ -7830,14 +7830,14 @@
     "line": "#C5CBC5"
    },
    "dark": {
-    "ground": "#0F1714",
-    "surface": "#1F2E28",
-    "text": "#E5EFE6",
+    "ground": "#07380F",
+    "surface": "#214724",
+    "text": "#E7F2E7",
     "muted": "#7D847E",
     "primary": "#7BC47F",
-    "accent": "#78568C",
-    "accent2": "#4665AF",
-    "line": "#2F3834"
+    "accent": "#906DA5",
+    "accent2": "#5777C3",
+    "line": "#305633"
    }
   }
  },
@@ -8047,14 +8047,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#141712",
-    "surface": "#262C20",
-    "text": "#F0F5E6",
+    "ground": "#263300",
+    "surface": "#344405",
+    "text": "#ECF1E3",
     "muted": "#84887D",
     "primary": "#B8E62E",
-    "accent": "#9737BA",
-    "accent2": "#006FAC",
-    "line": "#353932"
+    "accent": "#B052D5",
+    "accent2": "#2481BF",
+    "line": "#455229"
    }
   }
  },
@@ -8102,14 +8102,14 @@
     "line": "#C4CACF"
    },
    "dark": {
-    "ground": "#070B12",
-    "surface": "#121B2A",
-    "text": "#DDE6F2",
+    "ground": "#0E2F4F",
+    "surface": "#243F5B",
+    "text": "#E5F0FC",
     "muted": "#7E858D",
-    "primary": "#2D6092",
+    "primary": "#4A7EB2",
     "accent": "#8C9FB8",
-    "accent2": "#984F5C",
-    "line": "#262B34"
+    "accent2": "#AB606D",
+    "line": "#324E6C"
    }
   }
  },
@@ -8155,14 +8155,14 @@
     "line": "#CDC8C2"
    },
    "dark": {
-    "ground": "#17110D",
-    "surface": "#2D2119",
-    "text": "#F3E6D3",
+    "ground": "#412800",
+    "surface": "#553600",
+    "text": "#F7EDE0",
     "muted": "#867D6F",
     "primary": "#E09F3E",
-    "accent": "#9A4B3D",
-    "accent2": "#007977",
-    "line": "#39302B"
+    "accent": "#B46253",
+    "accent2": "#1C8583",
+    "line": "#5F4828"
    }
   }
  },
@@ -8209,14 +8209,14 @@
     "line": "#CFC7C4"
    },
    "dark": {
-    "ground": "#0E0E12",
-    "surface": "#1E1E26",
-    "text": "#F2EEE6",
+    "ground": "#4D1D00",
+    "surface": "#602D0F",
+    "text": "#FBEBE3",
     "muted": "#827F79",
     "primary": "#D96C2C",
-    "accent": "#5D5D72",
-    "accent2": "#007C5C",
-    "line": "#2F2F34"
+    "accent": "#74748A",
+    "accent2": "#1C8867",
+    "line": "#6B3F28"
    }
   }
  },
@@ -8263,14 +8263,14 @@
     "line": "#CFC6CA"
    },
    "dark": {
-    "ground": "#14191A",
-    "surface": "#243033",
-    "text": "#EAF0EC",
+    "ground": "#501134",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#828683",
-    "primary": "#A94178",
+    "primary": "#BD538A",
     "accent": "#4E9A6A",
-    "accent2": "#6D6E00",
-    "line": "#343A3B"
+    "accent2": "#787A18",
+    "line": "#6F3752"
    }
   }
  },
@@ -8317,14 +8317,14 @@
     "line": "#CFC6C6"
    },
    "dark": {
-    "ground": "#160F14",
-    "surface": "#2E1A26",
-    "text": "#F3E9EE",
+    "ground": "#551016",
+    "surface": "#622829",
+    "text": "#FCEAE8",
     "muted": "#857E81",
-    "primary": "#D6283C",
+    "primary": "#DD3142",
     "accent": "#E6B23A",
-    "accent2": "#177F07",
-    "line": "#372F35"
+    "accent2": "#208513",
+    "line": "#743737"
    }
   }
  },
@@ -8372,14 +8372,14 @@
     "line": "#CFC6C9"
    },
    "dark": {
-    "ground": "#0D0B14",
-    "surface": "#1C1730",
-    "text": "#EDEBFF",
+    "ground": "#53102A",
+    "surface": "#60273A",
+    "text": "#FBE9ED",
     "muted": "#7D7C8A",
     "primary": "#FF2E88",
     "accent": "#19E3E0",
-    "accent2": "#5E7300",
-    "line": "#2E2C37"
+    "accent2": "#697F18",
+    "line": "#723749"
    }
   }
  },
@@ -8425,14 +8425,14 @@
     "line": "#CCD1C3"
    },
    "dark": {
-    "ground": "#0E160F",
-    "surface": "#1B241C",
-    "text": "#E5EEE5",
+    "ground": "#00390F",
+    "surface": "#184921",
+    "text": "#E6F2E7",
     "muted": "#7C837C",
     "primary": "#54AF62",
     "accent": "#C18F18",
-    "accent2": "#4462BA",
-    "line": "#2E372F"
+    "accent2": "#5A7AD5",
+    "line": "#2D5733"
    }
   }
  },
@@ -8479,14 +8479,14 @@
     "line": "#CACED0"
    },
    "dark": {
-    "ground": "#0B151C",
-    "surface": "#19232A",
-    "text": "#E3EDF4",
+    "ground": "#00314D",
+    "surface": "#104160",
+    "text": "#E3F1FB",
     "muted": "#7B8287",
     "primary": "#46A1DC",
     "accent": "#26B094",
-    "accent2": "#A04665",
-    "line": "#2B363D"
+    "accent2": "#BB5E7C",
+    "line": "#2B506A"
    }
   }
  },
@@ -8532,14 +8532,14 @@
     "line": "#C3C6C9"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1F1A",
-    "text": "#F5E8E3",
+    "ground": "#501A00",
+    "surface": "#612C13",
+    "text": "#FBEBE4",
     "muted": "#887F7B",
     "primary": "#EC6D31",
     "accent": "#7B9BC4",
-    "accent2": "#007C56",
-    "line": "#3D312D"
+    "accent2": "#1C8861",
+    "line": "#6E3D29"
    }
   }
  },
@@ -8585,14 +8585,14 @@
     "line": "#C8CBD4"
    },
    "dark": {
-    "ground": "#10131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#1B295B",
+    "surface": "#2C3A66",
+    "text": "#E9EEFC",
     "muted": "#7E8188",
     "primary": "#7794E9",
     "accent": "#D472AC",
-    "accent2": "#A7463B",
-    "line": "#30333E"
+    "accent2": "#BB584C",
+    "line": "#3A4A77"
    }
   }
  },
@@ -8639,14 +8639,14 @@
     "line": "#C4CBC5"
    },
    "dark": {
-    "ground": "#0C1210",
-    "surface": "#16221D",
-    "text": "#D8F5E0",
+    "ground": "#003819",
+    "surface": "#0D4926",
+    "text": "#E5F3E8",
     "muted": "#718677",
     "primary": "#3FD47B",
     "accent": "#E5C04A",
-    "accent2": "#4C5DC4",
-    "line": "#293430"
+    "accent2": "#6176DF",
+    "line": "#2D573A"
    }
   }
  },
@@ -8692,14 +8692,14 @@
     "line": "#D5CDC1"
    },
    "dark": {
-    "ground": "#1C110E",
-    "surface": "#2A1E1B",
-    "text": "#F5E8E5",
+    "ground": "#551305",
+    "surface": "#622A1D",
+    "text": "#FCEAE6",
     "muted": "#887F7D",
     "primary": "#F26648",
     "accent": "#4BA7B6",
-    "accent2": "#007E43",
-    "line": "#3D312E"
+    "accent2": "#1C8A4E",
+    "line": "#73392C"
    }
   }
  },
@@ -8906,14 +8906,14 @@
     "line": "#C9C9C8"
    },
    "dark": {
-    "ground": "#161314",
-    "surface": "#242021",
-    "text": "#EFE9EB",
+    "ground": "#39292D",
+    "surface": "#47393D",
+    "text": "#FBE9EE",
     "muted": "#848081",
     "primary": "#989898",
     "accent": "#989898",
-    "accent2": "#627031",
-    "line": "#373334"
+    "accent2": "#6D7C3D",
+    "line": "#58474B"
    }
   }
  },
@@ -8960,14 +8960,14 @@
     "line": "#CBC2B3"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#292018",
-    "text": "#F3E9E1",
+    "ground": "#3F2812",
+    "surface": "#4C3926",
+    "text": "#F9ECE1",
     "muted": "#877F7A",
     "primary": "#B7906C",
     "accent": "#B1936A",
-    "accent2": "#0B796E",
-    "line": "#3B322A"
+    "accent2": "#22857A",
+    "line": "#5E4733"
    }
   }
  },
@@ -9014,14 +9014,14 @@
     "line": "#C3CEDC"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1C222B",
-    "text": "#E5ECF6",
+    "ground": "#0D2B5D",
+    "surface": "#233C67",
+    "text": "#E7EFFC",
     "muted": "#7D8289",
     "primary": "#6598EB",
     "accent": "#749BCE",
-    "accent2": "#A94247",
-    "line": "#2F343E"
+    "accent2": "#BD5458",
+    "line": "#314C79"
    }
   }
  },
@@ -9068,14 +9068,14 @@
     "line": "#C5C3BC"
    },
    "dark": {
-    "ground": "#161314",
-    "surface": "#242021",
-    "text": "#EFE9EB",
+    "ground": "#39292D",
+    "surface": "#47393D",
+    "text": "#FBE9EE",
     "muted": "#848081",
     "primary": "#989898",
     "accent": "#E96D5D",
-    "accent2": "#627031",
-    "line": "#373334"
+    "accent2": "#6D7C3D",
+    "line": "#58474B"
    }
   }
  },
@@ -9229,14 +9229,14 @@
     "line": "#C9C7C2"
    },
    "dark": {
-    "ground": "#1C100F",
-    "surface": "#2B1E1C",
-    "text": "#F5E8E5",
+    "ground": "#55120C",
+    "surface": "#622922",
+    "text": "#FCEAE7",
     "muted": "#887E7C",
     "primary": "#FA5B4B",
     "accent": "#989898",
-    "accent2": "#007F35",
-    "line": "#3D302F"
+    "accent2": "#11853B",
+    "line": "#733830"
    }
   }
  },
@@ -9283,14 +9283,14 @@
     "line": "#C7CED9"
    },
    "dark": {
-    "ground": "#0F141D",
-    "surface": "#1D222B",
-    "text": "#E6EBF6",
+    "ground": "#172B59",
+    "surface": "#293C64",
+    "text": "#E8EFFC",
     "muted": "#7D8189",
     "primary": "#7196E5",
     "accent": "#8499BC",
-    "accent2": "#A44745",
-    "line": "#2F343E"
+    "accent2": "#B85956",
+    "line": "#384B75"
    }
   }
  },
@@ -9337,14 +9337,14 @@
     "line": "#C9CBC1"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE7",
+    "ground": "#0F371F",
+    "surface": "#264530",
+    "text": "#E5F3E8",
     "muted": "#7C837E",
     "primary": "#6CA87F",
     "accent": "#A79771",
-    "accent2": "#58659D",
-    "line": "#2D3730"
+    "accent2": "#6977B0",
+    "line": "#34553F"
    }
   }
  },
@@ -9390,14 +9390,14 @@
     "line": "#D3D3C4"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EC",
+    "ground": "#511132",
+    "surface": "#5E2841",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#FB4BA5",
     "accent": "#6F95EC",
-    "accent2": "#696F00",
-    "line": "#3C3034"
+    "accent2": "#747B18",
+    "line": "#6F3750"
    }
   }
  },
@@ -9443,14 +9443,14 @@
     "line": "#D5CCC2"
    },
    "dark": {
-    "ground": "#1C110D",
-    "surface": "#2A1E1A",
-    "text": "#F5E8E4",
+    "ground": "#521700",
+    "surface": "#612B17",
+    "text": "#FBEAE5",
     "muted": "#887F7C",
     "primary": "#F16935",
     "accent": "#7298DE",
-    "accent2": "#007D51",
-    "line": "#3D312D"
+    "accent2": "#1C895C",
+    "line": "#703B29"
    }
   }
  },
@@ -9497,14 +9497,14 @@
     "line": "#C5CFC7"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE6",
+    "ground": "#00381A",
+    "surface": "#1B482B",
+    "text": "#E5F3E8",
     "muted": "#7C837D",
     "primary": "#58AD75",
     "accent": "#6FA784",
-    "accent2": "#5362AC",
-    "line": "#2D3730"
+    "accent2": "#6474C0",
+    "line": "#2D573B"
    }
   }
  },
@@ -9659,14 +9659,14 @@
     "line": "#C2CEC8"
    },
    "dark": {
-    "ground": "#0A1713",
-    "surface": "#172521",
-    "text": "#E1EFEA",
+    "ground": "#02372C",
+    "surface": "#1F453C",
+    "text": "#E1F3EE",
     "muted": "#7A8480",
     "primary": "#60A896",
     "accent": "#B5934C",
-    "accent2": "#6D5E97",
-    "line": "#2A3833"
+    "accent2": "#8475B0",
+    "line": "#2D554A"
    }
   }
  },
@@ -9767,14 +9767,14 @@
     "line": "#C4CBC7"
    },
    "dark": {
-    "ground": "#0D1914",
-    "surface": "#13261E",
-    "text": "#DFECE1",
+    "ground": "#0C3626",
+    "surface": "#244536",
+    "text": "#E3F3EB",
     "muted": "#7A847C",
     "primary": "#6CAC8F",
     "accent": "#C4BBA3",
-    "accent2": "#63619B",
-    "line": "#2C3933"
+    "accent2": "#7473AE",
+    "line": "#325445"
    }
   }
  },
@@ -9820,14 +9820,14 @@
     "line": "#D2CEBC"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252217",
-    "text": "#EEEBE0",
+    "ground": "#382D00",
+    "surface": "#493C00",
+    "text": "#F2EFE0",
     "muted": "#838179",
     "primary": "#B29619",
     "accent": "#5E9AE7",
-    "accent2": "#00768A",
-    "line": "#373429"
+    "accent2": "#1C8296",
+    "line": "#564C28"
    }
   }
  },
@@ -9873,14 +9873,14 @@
     "line": "#CEC8D5"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#371E57",
+    "surface": "#453163",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#AA7CF0",
     "accent": "#B289AC",
-    "accent2": "#9A5500",
-    "line": "#35323C"
+    "accent2": "#AD6720",
+    "line": "#544073"
    }
   }
  },
@@ -9926,14 +9926,14 @@
     "line": "#D6C8CD"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#501135",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#ED58AA",
     "accent": "#4AAE87",
-    "accent2": "#6E6E00",
-    "line": "#3C3035"
+    "accent2": "#797A18",
+    "line": "#6E3753"
    }
   }
  },
@@ -9980,14 +9980,14 @@
     "line": "#C2CAC4"
    },
    "dark": {
-    "ground": "#0D1611",
-    "surface": "#1B241F",
-    "text": "#E3EEE8",
+    "ground": "#203328",
+    "surface": "#314238",
+    "text": "#E4F3EA",
     "muted": "#7B837F",
     "primary": "#81A18E",
     "accent": "#CA874D",
-    "accent2": "#5E639C",
-    "line": "#2D3731"
+    "accent2": "#6F75AF",
+    "line": "#3F5246"
    }
   }
  },
@@ -10032,14 +10032,14 @@
     "line": "#C0CECB"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#172523",
-    "text": "#E1EFEC",
+    "ground": "#0B3530",
+    "surface": "#24443F",
+    "text": "#E1F3F0",
     "muted": "#7A8482",
     "primary": "#68A69D",
     "accent": "#C18A6C",
-    "accent2": "#745B93",
-    "line": "#293835"
+    "accent2": "#866CA6",
+    "line": "#31544E"
    }
   }
  },
@@ -10085,14 +10085,14 @@
     "line": "#D3CDBE"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#392C00",
+    "surface": "#4B3B00",
+    "text": "#F3EEE0",
     "muted": "#848179",
     "primary": "#B69419",
     "accent": "#6D9BD5",
-    "accent2": "#007687",
-    "line": "#373429"
+    "accent2": "#1C8293",
+    "line": "#574B28"
    }
   }
  },
@@ -10138,14 +10138,14 @@
     "line": "#D5C8CC"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EB",
+    "ground": "#511130",
+    "surface": "#5E283F",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#E6659D",
     "accent": "#939F66",
-    "accent2": "#677000",
-    "line": "#3C3034"
+    "accent2": "#727C18",
+    "line": "#70374E"
    }
   }
  },
@@ -10192,14 +10192,14 @@
     "line": "#CACCBF"
    },
    "dark": {
-    "ground": "#13150B",
-    "surface": "#202318",
-    "text": "#EAEDE2",
+    "ground": "#2A3207",
+    "surface": "#3A4120",
+    "text": "#EDF1E2",
     "muted": "#80827A",
     "primary": "#91A160",
     "accent": "#CF7F7F",
-    "accent2": "#306F97",
-    "line": "#33362B"
+    "accent2": "#4381AA",
+    "line": "#48512D"
    }
   }
  },
@@ -10246,14 +10246,14 @@
     "line": "#C4C9D3"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1E212B",
-    "text": "#E8EBF6",
+    "ground": "#20265F",
+    "surface": "#303869",
+    "text": "#EAEEFC",
     "muted": "#7F8189",
     "primary": "#798DFF",
     "accent": "#C38D37",
-    "accent2": "#B63519",
-    "line": "#31333E"
+    "accent2": "#CB492E",
+    "line": "#3E487B"
    }
   }
  },
@@ -10300,14 +10300,14 @@
     "line": "#C5C8CC"
    },
    "dark": {
-    "ground": "#10131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#262D41",
+    "surface": "#363C4F",
+    "text": "#E9EEFC",
     "muted": "#7E8188",
     "primary": "#8B97BB",
     "accent": "#AF9466",
-    "accent2": "#965449",
-    "line": "#30333E"
+    "accent2": "#A9655A",
+    "line": "#444C5F"
    }
   }
  },
@@ -10354,14 +10354,14 @@
     "line": "#C9C5BB"
    },
    "dark": {
-    "ground": "#16140B",
-    "surface": "#242218",
-    "text": "#EEEBE0",
+    "ground": "#332E1B",
+    "surface": "#423D2D",
+    "text": "#F3EFE0",
     "muted": "#838179",
     "primary": "#A19878",
     "accent": "#63AA85",
-    "accent2": "#067688",
-    "line": "#36342B"
+    "accent2": "#1F8294",
+    "line": "#514D3A"
    }
   }
  },
@@ -10572,14 +10572,14 @@
     "line": "#CECCC1"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1B241D",
-    "text": "#E4EEE6",
+    "ground": "#003915",
+    "surface": "#144924",
+    "text": "#E6F3E8",
     "muted": "#7C837D",
     "primary": "#4DB068",
     "accent": "#DE6D9D",
-    "accent2": "#4A61B9",
-    "line": "#2D372F"
+    "accent2": "#6079D4",
+    "line": "#2D5737"
    }
   }
  },
@@ -10625,14 +10625,14 @@
     "line": "#D2CEC3"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252217",
-    "text": "#EEEBE0",
+    "ground": "#372D00",
+    "surface": "#493C00",
+    "text": "#F2EFE0",
     "muted": "#838179",
     "primary": "#B29718",
     "accent": "#F05B94",
-    "accent2": "#00768A",
-    "line": "#373429"
+    "accent2": "#1C8296",
+    "line": "#554C28"
    }
   }
  },
@@ -10678,14 +10678,14 @@
     "line": "#C1CFD2"
    },
    "dark": {
-    "ground": "#09161B",
-    "surface": "#172429",
-    "text": "#E1EEF3",
+    "ground": "#003343",
+    "surface": "#004458",
+    "text": "#E1F2F9",
     "muted": "#7A8387",
     "primary": "#24A7D1",
     "accent": "#6BAB5C",
-    "accent2": "#984978",
-    "line": "#29373C"
+    "accent2": "#B26090",
+    "line": "#2B5261"
    }
   }
  },
@@ -10895,14 +10895,14 @@
     "line": "#C7C6BB"
    },
    "dark": {
-    "ground": "#12150D",
-    "surface": "#20231A",
-    "text": "#E9EDE2",
+    "ground": "#2A311F",
+    "surface": "#3A4030",
+    "text": "#EBF1E3",
     "muted": "#7F827A",
     "primary": "#929E7F",
     "accent": "#D97972",
-    "accent2": "#376E99",
-    "line": "#32362D"
+    "accent2": "#4980AC",
+    "line": "#48503E"
    }
   }
  },
@@ -10947,14 +10947,14 @@
     "line": "#CEC7D0"
    },
    "dark": {
-    "ground": "#191118",
-    "surface": "#271E27",
-    "text": "#F1E8F0",
+    "ground": "#3A2539",
+    "surface": "#493648",
+    "text": "#F6EAF5",
     "muted": "#857F84",
     "primary": "#AF8AAD",
     "accent": "#8CA079",
-    "accent2": "#7E6622",
-    "line": "#3A3139"
+    "accent2": "#8A722F",
+    "line": "#594457"
    }
   }
  },
@@ -11001,14 +11001,14 @@
     "line": "#BDCCC8"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#172523",
-    "text": "#E1EFEC",
+    "ground": "#023631",
+    "surface": "#1F4540",
+    "text": "#E1F3F0",
     "muted": "#7A8482",
     "primary": "#5FA89E",
     "accent": "#BD8E58",
-    "accent2": "#755B93",
-    "line": "#293835"
+    "accent2": "#876CA6",
+    "line": "#2D554F"
    }
   }
  },
@@ -11055,14 +11055,14 @@
     "line": "#CBC9D5"
    },
    "dark": {
-    "ground": "#15121C",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#351F58",
+    "surface": "#433264",
+    "text": "#F0ECFB",
     "muted": "#827F87",
     "primary": "#A57FED",
     "accent": "#6FAA62",
-    "accent2": "#9C5300",
-    "line": "#35323D"
+    "accent2": "#AF6520",
+    "line": "#524174"
    }
   }
  },
@@ -11217,14 +11217,14 @@
     "line": "#CEC8C2"
    },
    "dark": {
-    "ground": "#0F171F",
-    "surface": "#192532",
-    "text": "#F7E9D6",
+    "ground": "#422700",
+    "surface": "#573500",
+    "text": "#F7EDE0",
     "muted": "#8B8173",
     "primary": "#F7A224",
     "accent": "#4989A7",
-    "accent2": "#007974",
-    "line": "#2E3741"
+    "accent2": "#1C8580",
+    "line": "#604728"
    }
   }
  },
@@ -11376,14 +11376,14 @@
     "line": "#C8CFD0"
    },
    "dark": {
-    "ground": "#091618",
-    "surface": "#172426",
-    "text": "#E0EEF0",
+    "ground": "#173336",
+    "surface": "#2A4245",
+    "text": "#E0F3F5",
     "muted": "#798384",
     "primary": "#74A1A8",
     "accent": "#B49073",
-    "accent2": "#845684",
-    "line": "#293739"
+    "accent2": "#9D6D9C",
+    "line": "#385255"
    }
   }
  },
@@ -11430,14 +11430,14 @@
     "line": "#C9C3C9"
    },
    "dark": {
-    "ground": "#16121A",
-    "surface": "#241F28",
-    "text": "#EEE9F3",
+    "ground": "#33293B",
+    "surface": "#423949",
+    "text": "#F2EBF9",
     "muted": "#837F87",
     "primary": "#A191AF",
     "accent": "#D18063",
-    "accent2": "#8A5F28",
-    "line": "#37323B"
+    "accent2": "#9D703A",
+    "line": "#51485A"
    }
   }
  },
@@ -11483,14 +11483,14 @@
     "line": "#C2CEC0"
    },
    "dark": {
-    "ground": "#0E160F",
-    "surface": "#1B241C",
-    "text": "#E5EEE6",
+    "ground": "#003912",
+    "surface": "#164922",
+    "text": "#E6F2E7",
     "muted": "#7C837D",
     "primary": "#4BB161",
     "accent": "#AC991E",
-    "accent2": "#4561BE",
-    "line": "#2E372F"
+    "accent2": "#5B79D9",
+    "line": "#2D5735"
    }
   }
  },
@@ -11536,14 +11536,14 @@
     "line": "#CED2C5"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1F2419",
-    "text": "#E8EDE3",
+    "ground": "#223500",
+    "surface": "#30450B",
+    "text": "#EAF1E3",
     "muted": "#7F827B",
     "primary": "#7AAB1F",
     "accent": "#5AA0CF",
-    "accent2": "#006CB5",
-    "line": "#31362C"
+    "accent2": "#237EC9",
+    "line": "#415429"
    }
   }
  },
@@ -11589,14 +11589,14 @@
     "line": "#C1D1D2"
    },
    "dark": {
-    "ground": "#091619",
-    "surface": "#162428",
-    "text": "#E1EEF1",
+    "ground": "#00343E",
+    "surface": "#004552",
+    "text": "#E0F2F7",
     "muted": "#7A8385",
     "primary": "#23A9C4",
     "accent": "#B29619",
-    "accent2": "#904E83",
-    "line": "#29373A"
+    "accent2": "#A9659B",
+    "line": "#2B535C"
    }
   }
  },
@@ -11642,14 +11642,14 @@
     "line": "#C9CED4"
    },
    "dark": {
-    "ground": "#0E141D",
-    "surface": "#1B222B",
-    "text": "#E5ECF5",
+    "ground": "#002D5D",
+    "surface": "#1B3E69",
+    "text": "#E6EFFC",
     "muted": "#7C8188",
     "primary": "#4C99F8",
     "accent": "#56A7AB",
-    "accent2": "#B2354A",
-    "line": "#2E343E"
+    "accent2": "#CE4F60",
+    "line": "#2A4E79"
    }
   }
  },
@@ -11696,14 +11696,14 @@
     "line": "#CDC9BA"
    },
    "dark": {
-    "ground": "#0F160E",
-    "surface": "#1D241B",
-    "text": "#E6EEE4",
+    "ground": "#1D3518",
+    "surface": "#2F432B",
+    "text": "#E8F2E5",
     "muted": "#7D837C",
     "primary": "#7DA575",
     "accent": "#B884B2",
-    "accent2": "#4A699D",
-    "line": "#2F372E"
+    "accent2": "#5B7BB0",
+    "line": "#3D5339"
    }
   }
  },
@@ -11750,14 +11750,14 @@
     "line": "#BFC6C3"
    },
    "dark": {
-    "ground": "#0B151A",
-    "surface": "#192328",
-    "text": "#E1EDF3",
+    "ground": "#1C313B",
+    "surface": "#2E4048",
+    "text": "#E1F1F9",
     "muted": "#798286",
     "primary": "#7B9EAF",
     "accent": "#DD747C",
-    "accent2": "#8F5272",
-    "line": "#2B363B"
+    "accent2": "#A8698A",
+    "line": "#3B505A"
    }
   }
  },
@@ -11804,14 +11804,14 @@
     "line": "#C7C4B6"
    },
    "dark": {
-    "ground": "#12150E",
-    "surface": "#1F231B",
-    "text": "#E8EDE3",
+    "ground": "#2A3022",
+    "surface": "#3A3F33",
+    "text": "#EBF1E3",
     "muted": "#7F827B",
     "primary": "#929D84",
     "accent": "#879CA9",
-    "accent2": "#3B6D9A",
-    "line": "#32352E"
+    "accent2": "#4C7FAD",
+    "line": "#484F40"
    }
   }
  },
@@ -12023,14 +12023,14 @@
     "line": "#C0D1D5"
    },
    "dark": {
-    "ground": "#09161A",
-    "surface": "#172428",
-    "text": "#E1EEF2",
+    "ground": "#003441",
+    "surface": "#004556",
+    "text": "#E1F2F8",
     "muted": "#7A8386",
     "primary": "#22A8CB",
     "accent": "#75AC23",
-    "accent2": "#954B7D",
-    "line": "#29373B"
+    "accent2": "#AF6295",
+    "line": "#2C535F"
    }
   }
  },
@@ -12184,14 +12184,14 @@
     "line": "#CBC3B2"
    },
    "dark": {
-    "ground": "#10141D",
-    "surface": "#1D212B",
-    "text": "#E7EBF6",
+    "ground": "#19285F",
+    "surface": "#2A3A69",
+    "text": "#E9EEFC",
     "muted": "#7E8189",
     "primary": "#7192F4",
     "accent": "#BA9233",
-    "accent2": "#AF3D34",
-    "line": "#30343E"
+    "accent2": "#C45045",
+    "line": "#38497B"
    }
   }
  },
@@ -12509,14 +12509,14 @@
     "line": "#CBC4B6"
    },
    "dark": {
-    "ground": "#11131C",
-    "surface": "#1F212A",
-    "text": "#E8EBF6",
+    "ground": "#292D3F",
+    "surface": "#383C4D",
+    "text": "#EAEEFC",
     "muted": "#7E8188",
     "primary": "#8F97B7",
     "accent": "#C8885A",
-    "accent2": "#955545",
-    "line": "#31333D"
+    "accent2": "#A86656",
+    "line": "#474C5E"
    }
   }
  },
@@ -12672,14 +12672,14 @@
     "line": "#BFCDD3"
    },
    "dark": {
-    "ground": "#09161A",
-    "surface": "#172429",
-    "text": "#E1EEF3",
+    "ground": "#003343",
+    "surface": "#124354",
+    "text": "#E1F2F9",
     "muted": "#7A8386",
     "primary": "#4AA5C5",
     "accent": "#D58219",
-    "accent2": "#905177",
-    "line": "#29373B"
+    "accent2": "#A36289",
+    "line": "#2B5261"
    }
   }
  },
@@ -12725,14 +12725,14 @@
     "line": "#CDC6B9"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F3E7ED",
+    "ground": "#4F1237",
+    "surface": "#5C2845",
+    "text": "#FAE9F1",
     "muted": "#877E82",
     "primary": "#E95DAD",
     "accent": "#B49521",
-    "accent2": "#706D00",
-    "line": "#3C3035"
+    "accent2": "#7C7918",
+    "line": "#6E3755"
    }
   }
  },
@@ -12779,14 +12779,14 @@
     "line": "#C3CBBE"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1B241D",
-    "text": "#E4EEE6",
+    "ground": "#013818",
+    "surface": "#1E472B",
+    "text": "#E5F3E8",
     "muted": "#7C837D",
     "primary": "#5FAC75",
     "accent": "#EB6196",
-    "accent2": "#5263A9",
-    "line": "#2D372F"
+    "accent2": "#6375BC",
+    "line": "#2D5739"
    }
   }
  },
@@ -12832,14 +12832,14 @@
     "line": "#C6CCC2"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1F2419",
-    "text": "#E8EDE3",
+    "ground": "#223500",
+    "surface": "#30450B",
+    "text": "#EBF1E3",
     "muted": "#7F827B",
     "primary": "#7BAA2B",
     "accent": "#DB7A58",
-    "accent2": "#006CB4",
-    "line": "#31362C"
+    "accent2": "#237EC8",
+    "line": "#41542A"
    }
   }
  },
@@ -12938,14 +12938,14 @@
     "line": "#CFC4B7"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#501133",
+    "surface": "#5D2842",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#EF58A6",
     "accent": "#63A991",
-    "accent2": "#6B6F00",
-    "line": "#3C3035"
+    "accent2": "#767B18",
+    "line": "#6F3751"
    }
   }
  },
@@ -12992,14 +12992,14 @@
     "line": "#C8C2B3"
    },
    "dark": {
-    "ground": "#16140A",
-    "surface": "#232218",
-    "text": "#EDECE0",
+    "ground": "#322E19",
+    "surface": "#403E2B",
+    "text": "#F1EFE0",
     "muted": "#828179",
     "primary": "#9F9A76",
     "accent": "#54A2CE",
-    "accent2": "#14748D",
-    "line": "#37342A"
+    "accent2": "#268099",
+    "line": "#504D38"
    }
   }
  },
@@ -13046,14 +13046,14 @@
     "line": "#BECCCD"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#172522",
-    "text": "#E1EFEC",
+    "ground": "#003630",
+    "surface": "#1C453F",
+    "text": "#E1F3F0",
     "muted": "#7A8482",
     "primary": "#5AA99D",
     "accent": "#EE6951",
-    "accent2": "#735C94",
-    "line": "#293835"
+    "accent2": "#856DA7",
+    "line": "#2C554E"
    }
   }
  },
@@ -13100,14 +13100,14 @@
     "line": "#D2C2BC"
    },
    "dark": {
-    "ground": "#16121A",
-    "surface": "#241F29",
-    "text": "#EEE9F3",
+    "ground": "#33293B",
+    "surface": "#413949",
+    "text": "#F2EBF9",
     "muted": "#837F87",
     "primary": "#A190B0",
     "accent": "#D28326",
-    "accent2": "#8B5E29",
-    "line": "#37323B"
+    "accent2": "#9E6F3B",
+    "line": "#51485A"
    }
   }
  },
@@ -13153,14 +13153,14 @@
     "line": "#CDC5B7"
    },
    "dark": {
-    "ground": "#19120A",
-    "surface": "#272017",
-    "text": "#F1EAE0",
+    "ground": "#402800",
+    "surface": "#553600",
+    "text": "#F7EDE0",
     "muted": "#858079",
     "primary": "#C98A1F",
     "accent": "#7BA671",
-    "accent2": "#007978",
-    "line": "#3A322A"
+    "accent2": "#1C8584",
+    "line": "#5E4828"
    }
   }
  },
@@ -13207,14 +13207,14 @@
     "line": "#C8C8B8"
    },
    "dark": {
-    "ground": "#13150B",
-    "surface": "#202318",
-    "text": "#EAEDE2",
+    "ground": "#2A3208",
+    "surface": "#394120",
+    "text": "#ECF1E2",
     "muted": "#80827A",
     "primary": "#91A160",
     "accent": "#DC747E",
-    "accent2": "#316F97",
-    "line": "#33362B"
+    "accent2": "#4381AA",
+    "line": "#48512E"
    }
   }
  },
@@ -13316,14 +13316,14 @@
     "line": "#C5CDD2"
    },
    "dark": {
-    "ground": "#0C151C",
-    "surface": "#19232A",
-    "text": "#E3EDF5",
+    "ground": "#00314E",
+    "surface": "#1A415B",
+    "text": "#E3F1FB",
     "muted": "#7B8288",
     "primary": "#57A0D4",
     "accent": "#ED58A9",
-    "accent2": "#9A4C64",
-    "line": "#2C363D"
+    "accent2": "#B4637B",
+    "line": "#2B506B"
    }
   }
  },
@@ -13370,14 +13370,14 @@
     "line": "#CFC3B3"
    },
    "dark": {
-    "ground": "#081619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#00353C",
+    "surface": "#15444C",
+    "text": "#E0F2F6",
     "muted": "#798385",
     "primary": "#4FA7B6",
     "accent": "#B29623",
-    "accent2": "#865582",
-    "line": "#28373A"
+    "accent2": "#9F6C9A",
+    "line": "#2C545A"
    }
   }
  },
@@ -13533,14 +13533,14 @@
     "line": "#C8C0B5"
    },
    "dark": {
-    "ground": "#19120B",
-    "surface": "#272018",
-    "text": "#F2EAE1",
+    "ground": "#392B1A",
+    "surface": "#473B2C",
+    "text": "#F7EDE0",
     "muted": "#868079",
     "primary": "#AC9477",
     "accent": "#BF8F34",
-    "accent2": "#007976",
-    "line": "#3A322B"
+    "accent2": "#1C8582",
+    "line": "#584A39"
    }
   }
  },
@@ -13586,14 +13586,14 @@
     "line": "#CDC9BC"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1B241D",
-    "text": "#E4EEE6",
+    "ground": "#003915",
+    "surface": "#124924",
+    "text": "#E6F3E8",
     "muted": "#7C837D",
     "primary": "#2EB45C",
     "accent": "#B2971D",
-    "accent2": "#455DC9",
-    "line": "#2D372F"
+    "accent2": "#5A76E4",
+    "line": "#2D5737"
    }
   }
  },
@@ -13640,14 +13640,14 @@
     "line": "#C9C2B1"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#392C00",
+    "surface": "#483C14",
+    "text": "#F3EEE0",
     "muted": "#848179",
     "primary": "#AF964A",
     "accent": "#BA8C7C",
-    "accent2": "#007687",
-    "line": "#373429"
+    "accent2": "#1C8293",
+    "line": "#574B28"
    }
   }
  },
@@ -13746,14 +13746,14 @@
     "line": "#D0C4B8"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272117",
-    "text": "#F1EAE0",
+    "ground": "#3F2900",
+    "surface": "#523700",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#C58C1E",
     "accent": "#CE816E",
-    "accent2": "#00787B",
-    "line": "#3A3329"
+    "accent2": "#1C8487",
+    "line": "#5D4828"
    }
   }
  },
@@ -13963,14 +13963,14 @@
     "line": "#CBC9C5"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#1E275E",
+    "surface": "#2E3968",
+    "text": "#E9EEFC",
     "muted": "#7E8189",
     "primary": "#7A91EE",
     "accent": "#B29619",
-    "accent2": "#AA4331",
-    "line": "#31333E"
+    "accent2": "#BE5542",
+    "line": "#3C487A"
    }
   }
  },
@@ -14017,14 +14017,14 @@
     "line": "#C2C9CC"
    },
    "dark": {
-    "ground": "#0B1619",
-    "surface": "#182427",
-    "text": "#E1EEF2",
+    "ground": "#1A3238",
+    "surface": "#2D4146",
+    "text": "#E0F2F7",
     "muted": "#7A8386",
     "primary": "#79A0AA",
     "accent": "#CF7F7F",
-    "accent2": "#8A547C",
-    "line": "#2B373A"
+    "accent2": "#9D658E",
+    "line": "#3A5157"
    }
   }
  },
@@ -14070,14 +14070,14 @@
     "line": "#D1C3B9"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E8E3",
+    "ground": "#4D1E00",
+    "surface": "#602D0E",
+    "text": "#FBEBE3",
     "muted": "#877F7B",
     "primary": "#E57431",
     "accent": "#5B9DDF",
-    "accent2": "#007C5D",
-    "line": "#3C312C"
+    "accent2": "#1C8868",
+    "line": "#6B4029"
    }
   }
  },
@@ -14123,14 +14123,14 @@
     "line": "#D0C6CA"
    },
    "dark": {
-    "ground": "#1B1014",
-    "surface": "#2A1E22",
-    "text": "#F4E7EC",
+    "ground": "#511130",
+    "surface": "#5E283F",
+    "text": "#FAE9EF",
     "muted": "#877E81",
     "primary": "#ED5C9E",
     "accent": "#91A067",
-    "accent2": "#677000",
-    "line": "#3C3034"
+    "accent2": "#727C18",
+    "line": "#70374E"
    }
   }
  },
@@ -14175,14 +14175,14 @@
     "line": "#C2C8CC"
    },
    "dark": {
-    "ground": "#0A1619",
-    "surface": "#182427",
-    "text": "#E1EEF2",
+    "ground": "#183239",
+    "surface": "#2B4147",
+    "text": "#E0F2F7",
     "muted": "#7A8386",
     "primary": "#76A0AD",
     "accent": "#D57F57",
-    "accent2": "#8A547B",
-    "line": "#2A373A"
+    "accent2": "#9D658D",
+    "line": "#385158"
    }
   }
  },
@@ -14228,14 +14228,14 @@
     "line": "#C4CBC2"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#1E275F",
+    "surface": "#2E3969",
+    "text": "#EAEEFC",
     "muted": "#7E8189",
     "primary": "#758EFF",
     "accent": "#6BAC5C",
-    "accent2": "#B6341F",
-    "line": "#31333E"
+    "accent2": "#D24F39",
+    "line": "#3C487B"
    }
   }
  },
@@ -14282,14 +14282,14 @@
     "line": "#C9C4C0"
    },
    "dark": {
-    "ground": "#0D1610",
-    "surface": "#1B241E",
-    "text": "#E4EEE7",
+    "ground": "#1F3326",
+    "surface": "#314236",
+    "text": "#E5F3E9",
     "muted": "#7C837E",
     "primary": "#80A28A",
     "accent": "#D77C64",
-    "accent2": "#5A649D",
-    "line": "#2D3730"
+    "accent2": "#6B76B0",
+    "line": "#3E5245"
    }
   }
  },
@@ -14335,14 +14335,14 @@
     "line": "#CCCBC2"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#501135",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#F153AA",
     "accent": "#54B05A",
-    "accent2": "#6D6E00",
-    "line": "#3C3035"
+    "accent2": "#787A18",
+    "line": "#6E3753"
    }
   }
  },
@@ -14389,14 +14389,14 @@
     "line": "#C4CBD3"
    },
    "dark": {
-    "ground": "#0D151D",
-    "surface": "#1A222B",
-    "text": "#E4ECF5",
+    "ground": "#0C2F50",
+    "surface": "#233F5C",
+    "text": "#E5F0FC",
     "muted": "#7C8288",
     "primary": "#669DD6",
     "accent": "#BA9231",
-    "accent2": "#9A4E5B",
-    "line": "#2D353E"
+    "accent2": "#AD5F6C",
+    "line": "#314E6D"
    }
   }
  },
@@ -14444,14 +14444,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#13150B",
-    "surface": "#202413",
-    "text": "#ECEDDE",
+    "ground": "#283300",
+    "surface": "#364403",
+    "text": "#ECF1E2",
     "muted": "#818277",
     "primary": "#C1EC00",
     "accent": "#DD3858",
-    "accent2": "#006FA9",
-    "line": "#33362A"
+    "accent2": "#2481BC",
+    "line": "#475229"
    }
   }
  },
@@ -14498,14 +14498,14 @@
     "line": "#CFC6CA"
    },
    "dark": {
-    "ground": "#150F15",
-    "surface": "#261B25",
-    "text": "#F4EEE4",
+    "ground": "#501135",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#858179",
     "primary": "#ED46A5",
     "accent": "#688CDE",
-    "accent2": "#6E6E00",
-    "line": "#373037"
+    "accent2": "#797A18",
+    "line": "#6E3753"
    }
   }
  },
@@ -14607,14 +14607,14 @@
     "line": "#C9C6B7"
    },
    "dark": {
-    "ground": "#0B1614",
-    "surface": "#192422",
-    "text": "#E1EFEC",
+    "ground": "#1B332F",
+    "surface": "#2E423E",
+    "text": "#E1F3EF",
     "muted": "#798381",
     "primary": "#7AA29A",
     "accent": "#C58584",
-    "accent2": "#725C95",
-    "line": "#2B3734"
+    "accent2": "#846DA8",
+    "line": "#3B524D"
    }
   }
  },
@@ -14716,14 +14716,14 @@
     "line": "#BAC5C5"
    },
    "dark": {
-    "ground": "#0D151C",
-    "surface": "#1A232A",
-    "text": "#E3ECF5",
+    "ground": "#1F303F",
+    "surface": "#303F4C",
+    "text": "#E4F0FB",
     "muted": "#7B8288",
     "primary": "#7F9CB6",
     "accent": "#84A562",
-    "accent2": "#945261",
-    "line": "#2D353D"
+    "accent2": "#A76372",
+    "line": "#3E4F5E"
    }
   }
  },
@@ -14769,14 +14769,14 @@
     "line": "#CDC9B9"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#392C00",
+    "surface": "#4B3B00",
+    "text": "#F3EEE0",
     "muted": "#848179",
     "primary": "#B5951E",
     "accent": "#529FDD",
-    "accent2": "#007687",
-    "line": "#373429"
+    "accent2": "#1C8293",
+    "line": "#574B28"
    }
   }
  },
@@ -14822,14 +14822,14 @@
     "line": "#CAC6D1"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#231F2A",
-    "text": "#EDE9F4",
+    "ground": "#381D56",
+    "surface": "#463162",
+    "text": "#F1ECFA",
     "muted": "#827F87",
     "primary": "#B173FD",
     "accent": "#38ABB1",
-    "accent2": "#985600",
-    "line": "#35323C"
+    "accent2": "#AB6820",
+    "line": "#554072"
    }
   }
  },
@@ -14876,14 +14876,14 @@
     "line": "#BEC8C2"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1B241D",
-    "text": "#E4EEE6",
+    "ground": "#063817",
+    "surface": "#21472A",
+    "text": "#E6F3E8",
     "muted": "#7C837D",
     "primary": "#63AB74",
     "accent": "#DD7B2B",
-    "accent2": "#5064A8",
-    "line": "#2D372F"
+    "accent2": "#6176BB",
+    "line": "#305738"
    }
   }
  },
@@ -14930,14 +14930,14 @@
     "line": "#BECECE"
    },
    "dark": {
-    "ground": "#0C151C",
-    "surface": "#19232A",
-    "text": "#E3EDF5",
+    "ground": "#02314D",
+    "surface": "#1E4159",
+    "text": "#E3F1FB",
     "muted": "#7B8288",
     "primary": "#5DA0D0",
     "accent": "#DD7667",
-    "accent2": "#974F65",
-    "line": "#2C363D"
+    "accent2": "#B1667C",
+    "line": "#2C506A"
    }
   }
  },
@@ -15144,14 +15144,14 @@
     "line": "#C2CAD3"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252217",
-    "text": "#EEEBE0",
+    "ground": "#372D00",
+    "surface": "#493C00",
+    "text": "#F2EFE0",
     "muted": "#838179",
     "primary": "#B2971D",
     "accent": "#EE675B",
-    "accent2": "#00768A",
-    "line": "#373429"
+    "accent2": "#1C8296",
+    "line": "#554C28"
    }
   }
  },
@@ -15196,14 +15196,14 @@
     "line": "#C9CBD3"
    },
    "dark": {
-    "ground": "#15121C",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#312940",
+    "surface": "#40394D",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#9E90B8",
     "accent": "#D77787",
-    "accent2": "#8F5B2F",
-    "line": "#35323D"
+    "accent2": "#A26C41",
+    "line": "#4F485E"
    }
   }
  },
@@ -15250,14 +15250,14 @@
     "line": "#CDCAC1"
    },
    "dark": {
-    "ground": "#09161A",
-    "surface": "#172428",
-    "text": "#E1EEF2",
+    "ground": "#003441",
+    "surface": "#174351",
+    "text": "#E1F2F8",
     "muted": "#7A8386",
     "primary": "#51A5BF",
     "accent": "#C78950",
-    "accent2": "#8B5379",
-    "line": "#29373B"
+    "accent2": "#A46A91",
+    "line": "#2C535F"
    }
   }
  },
@@ -15303,14 +15303,14 @@
     "line": "#D2C6C1"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1E241A",
-    "text": "#E8EDE3",
+    "ground": "#1F3500",
+    "surface": "#2E460E",
+    "text": "#EAF1E4",
     "muted": "#7F827B",
     "primary": "#74AC24",
     "accent": "#6A94F4",
-    "accent2": "#006BBA",
-    "line": "#31362C"
+    "accent2": "#237DCE",
+    "line": "#3F542A"
    }
   }
  },
@@ -15357,14 +15357,14 @@
     "line": "#BECCCF"
    },
    "dark": {
-    "ground": "#091619",
-    "surface": "#162428",
-    "text": "#E1EEF1",
+    "ground": "#02343E",
+    "surface": "#1F434B",
+    "text": "#E0F2F7",
     "muted": "#7A8385",
     "primary": "#5FA4B5",
     "accent": "#84A562",
-    "accent2": "#88547E",
-    "line": "#29373A"
+    "accent2": "#A16B96",
+    "line": "#2D535C"
    }
   }
  },
@@ -15409,14 +15409,14 @@
     "line": "#C5C8BC"
    },
    "dark": {
-    "ground": "#0B1713",
-    "surface": "#182521",
-    "text": "#E1EFEA",
+    "ground": "#1A342D",
+    "surface": "#2C423C",
+    "text": "#E2F3EE",
     "muted": "#7A8480",
     "primary": "#78A396",
     "accent": "#B19722",
-    "accent2": "#6D5E97",
-    "line": "#2B3833"
+    "accent2": "#7E6FAA",
+    "line": "#3A534B"
    }
   }
  },
@@ -15462,14 +15462,14 @@
     "line": "#BECCCC"
    },
    "dark": {
-    "ground": "#15121C",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#351F58",
+    "surface": "#433263",
+    "text": "#F0ECFB",
     "muted": "#827F87",
     "primary": "#A67DF2",
     "accent": "#38ABAB",
-    "accent2": "#9C5300",
-    "line": "#35323D"
+    "accent2": "#AF6520",
+    "line": "#524174"
    }
   }
  },
@@ -15515,14 +15515,14 @@
     "line": "#BAC9C6"
    },
    "dark": {
-    "ground": "#19120A",
-    "surface": "#282017",
-    "text": "#F2EAE1",
+    "ground": "#412700",
+    "surface": "#563500",
+    "text": "#F7EDE0",
     "muted": "#868079",
     "primary": "#CC881E",
     "accent": "#3BACA6",
-    "accent2": "#007976",
-    "line": "#3A322A"
+    "accent2": "#1C8582",
+    "line": "#5F4728"
    }
   }
  },
@@ -15568,14 +15568,14 @@
     "line": "#CCC7BE"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1F212B",
-    "text": "#E8EBF6",
+    "ground": "#21265F",
+    "surface": "#313869",
+    "text": "#EAEEFC",
     "muted": "#7F8189",
     "primary": "#7C8CFF",
     "accent": "#C98A18",
-    "accent2": "#B63613",
-    "line": "#31333E"
+    "accent2": "#CB4A2A",
+    "line": "#3F487B"
    }
   }
  },
@@ -15622,14 +15622,14 @@
     "line": "#D3C2BA"
    },
    "dark": {
-    "ground": "#0C1610",
-    "surface": "#1A251D",
-    "text": "#E4EEE7",
+    "ground": "#05381E",
+    "surface": "#21462F",
+    "text": "#E5F3E9",
     "muted": "#7C837E",
     "primary": "#63AB7D",
     "accent": "#2EACAC",
-    "accent2": "#5963A2",
-    "line": "#2C3730"
+    "accent2": "#6A75B5",
+    "line": "#2F563E"
    }
   }
  },
@@ -15675,14 +15675,14 @@
     "line": "#C8CABE"
    },
    "dark": {
-    "ground": "#12150B",
-    "surface": "#1F2319",
-    "text": "#E9EDE2",
+    "ground": "#253400",
+    "surface": "#334407",
+    "text": "#EBF1E3",
     "muted": "#7F827A",
     "primary": "#82A824",
     "accent": "#42A4CF",
-    "accent2": "#006EAE",
-    "line": "#32362B"
+    "accent2": "#2380C2",
+    "line": "#445329"
    }
   }
  },
@@ -15729,14 +15729,14 @@
     "line": "#CEC8C2"
    },
    "dark": {
-    "ground": "#13161A",
-    "surface": "#22272C",
-    "text": "#EEEBE5",
+    "ground": "#412700",
+    "surface": "#563500",
+    "text": "#F7EDE0",
     "muted": "#84827E",
     "primary": "#DF9200",
     "accent": "#73AEC6",
-    "accent2": "#007976",
-    "line": "#33363B"
+    "accent2": "#1C8582",
+    "line": "#5F4728"
    }
   }
  },
@@ -15838,14 +15838,14 @@
     "line": "#CCC8BC"
    },
    "dark": {
-    "ground": "#081619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#00353C",
+    "surface": "#12454D",
+    "text": "#E0F2F6",
     "muted": "#798385",
     "primary": "#4BA7B7",
     "accent": "#96A143",
-    "accent2": "#865582",
-    "line": "#28373A"
+    "accent2": "#9F6C9A",
+    "line": "#2C545A"
    }
   }
  },
@@ -15892,14 +15892,14 @@
     "line": "#BFC4CE"
    },
    "dark": {
-    "ground": "#12131D",
-    "surface": "#1F212B",
-    "text": "#E8EAF5",
+    "ground": "#24265A",
+    "surface": "#343865",
+    "text": "#EBEEFC",
     "muted": "#7F8088",
     "primary": "#868FE7",
     "accent": "#2DACB2",
-    "accent2": "#A6492C",
-    "line": "#32333E"
+    "accent2": "#BA5B3E",
+    "line": "#424776"
    }
   }
  },
@@ -15946,14 +15946,14 @@
     "line": "#CBC7CE"
    },
    "dark": {
-    "ground": "#0F171F",
-    "surface": "#1E2735",
-    "text": "#E6ECF2",
+    "ground": "#3D1B52",
+    "surface": "#4B2F5E",
+    "text": "#F3EBF9",
     "muted": "#7F8387",
     "primary": "#AF6DDB",
     "accent": "#3BB693",
-    "accent2": "#915B00",
-    "line": "#2F3740"
+    "accent2": "#A46D20",
+    "line": "#5B3E6F"
    }
   }
  },
@@ -16000,14 +16000,14 @@
     "line": "#BDC9C0"
    },
    "dark": {
-    "ground": "#0A1713",
-    "surface": "#172521",
-    "text": "#E1EFEA",
+    "ground": "#02372C",
+    "surface": "#1F453C",
+    "text": "#E1F3EE",
     "muted": "#7A8480",
     "primary": "#60A996",
     "accent": "#F15F7F",
-    "accent2": "#6D5E97",
-    "line": "#2A3833"
+    "accent2": "#8475B0",
+    "line": "#2D554A"
    }
   }
  },
@@ -16054,14 +16054,14 @@
     "line": "#CCC1B2"
    },
    "dark": {
-    "ground": "#1B110C",
-    "surface": "#2A1F19",
-    "text": "#F4E9E2",
+    "ground": "#492108",
+    "surface": "#56331F",
+    "text": "#FAEBE3",
     "muted": "#877F7A",
     "primary": "#CA855F",
     "accent": "#B48E81",
-    "accent2": "#0D7B5F",
-    "line": "#3C312C"
+    "accent2": "#23876A",
+    "line": "#67422D"
    }
   }
  },
@@ -16107,14 +16107,14 @@
     "line": "#CDCBC0"
    },
    "dark": {
-    "ground": "#091619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#00343D",
+    "surface": "#004550",
+    "text": "#E0F2F6",
     "muted": "#798385",
     "primary": "#28AAC0",
     "accent": "#DD7B2C",
-    "accent2": "#8D4F84",
-    "line": "#29373A"
+    "accent2": "#A6669C",
+    "line": "#2B535B"
    }
   }
  },
@@ -16159,14 +16159,14 @@
     "line": "#C6C1B9"
    },
    "dark": {
-    "ground": "#191309",
-    "surface": "#272117",
-    "text": "#F0EAE0",
+    "ground": "#3A2B11",
+    "surface": "#483B25",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#AE946A",
     "accent": "#899BAA",
-    "accent2": "#00787D",
-    "line": "#3A3329"
+    "accent2": "#1C8489",
+    "line": "#584A32"
    }
   }
  },
@@ -16214,14 +16214,14 @@
     "line": "#CAC9C2"
    },
    "dark": {
-    "ground": "#12131D",
-    "surface": "#212232",
-    "text": "#EEEBE4",
+    "ground": "#362E00",
+    "surface": "#483D00",
+    "text": "#F2EFE0",
     "muted": "#83817C",
     "primary": "#F4D400",
     "accent": "#ED4B40",
-    "accent2": "#00758D",
-    "line": "#32333E"
+    "accent2": "#1C8199",
+    "line": "#544D29"
    }
   }
  },
@@ -16268,14 +16268,14 @@
     "line": "#D2D0D0"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1F212B",
-    "text": "#E8EBF6",
+    "ground": "#23275B",
+    "surface": "#323865",
+    "text": "#EAEEFC",
     "muted": "#7F8189",
     "primary": "#8390E8",
     "accent": "#ED695E",
-    "accent2": "#A6482F",
-    "line": "#31333E"
+    "accent2": "#BA5A41",
+    "line": "#414877"
    }
   }
  },
@@ -16323,14 +16323,14 @@
     "line": "#CCC6CC"
    },
    "dark": {
-    "ground": "#121016",
-    "surface": "#25222C",
-    "text": "#F2F1F5",
+    "ground": "#481645",
+    "surface": "#552B52",
+    "text": "#F7EAF5",
     "muted": "#838285",
     "primary": "#FF41F7",
     "accent": "#49D9B9",
-    "accent2": "#816500",
-    "line": "#333138"
+    "accent2": "#8D7118",
+    "line": "#663A62"
    }
   }
  },
@@ -16377,14 +16377,14 @@
     "line": "#C7C3B8"
    },
    "dark": {
-    "ground": "#091714",
-    "surface": "#172521",
-    "text": "#E1EFEB",
+    "ground": "#01372D",
+    "surface": "#1F453D",
+    "text": "#E1F3EE",
     "muted": "#7A8481",
     "primary": "#5FA898",
     "accent": "#E07655",
-    "accent2": "#6F5D96",
-    "line": "#293834"
+    "accent2": "#8674AF",
+    "line": "#2D554B"
    }
   }
  },
@@ -16484,14 +16484,14 @@
     "line": "#C9C8C6"
    },
    "dark": {
-    "ground": "#091616",
-    "surface": "#172524",
-    "text": "#E1EFED",
+    "ground": "#163332",
+    "surface": "#2A4241",
+    "text": "#E0F3F2",
     "muted": "#798382",
     "primary": "#74A39F",
     "accent": "#D87D4C",
-    "accent2": "#79598F",
-    "line": "#293737"
+    "accent2": "#8B6AA2",
+    "line": "#375250"
    }
   }
  },
@@ -16538,14 +16538,14 @@
     "line": "#B8BFC3"
    },
    "dark": {
-    "ground": "#0E151B",
-    "surface": "#1B2329",
-    "text": "#E4ECF5",
+    "ground": "#212F3D",
+    "surface": "#323F4A",
+    "text": "#E4F0FC",
     "muted": "#7C8288",
     "primary": "#839BB3",
     "accent": "#DD7949",
-    "accent2": "#945260",
-    "line": "#2E353C"
+    "accent2": "#A76371",
+    "line": "#404E5C"
    }
   }
  },
@@ -16590,14 +16590,14 @@
     "line": "#BDCACC"
    },
    "dark": {
-    "ground": "#081618",
-    "surface": "#162426",
-    "text": "#E0EEF0",
+    "ground": "#0F3439",
+    "surface": "#254347",
+    "text": "#E0F3F5",
     "muted": "#798384",
     "primary": "#6BA3AB",
     "accent": "#79A582",
-    "accent2": "#845684",
-    "line": "#283739"
+    "accent2": "#9D6D9C",
+    "line": "#335357"
    }
   }
  },
@@ -16644,14 +16644,14 @@
     "line": "#CDC9BF"
    },
    "dark": {
-    "ground": "#081717",
-    "surface": "#162525",
-    "text": "#E0EEEF",
+    "ground": "#003538",
+    "surface": "#064649",
+    "text": "#E0F3F4",
     "muted": "#798384",
     "primary": "#3BAAB0",
     "accent": "#EE6856",
-    "accent2": "#82558C",
-    "line": "#293837"
+    "accent2": "#9A6CA5",
+    "line": "#2C5456"
    }
   }
  },
@@ -16699,14 +16699,14 @@
     "line": "#CCC9C2"
    },
    "dark": {
-    "ground": "#121A16",
-    "surface": "#273631",
-    "text": "#F1EBDC",
+    "ground": "#3F2900",
+    "surface": "#513805",
+    "text": "#F6EDE0",
     "muted": "#878378",
     "primary": "#BA882E",
     "accent": "#8CAD9E",
-    "accent2": "#00787B",
-    "line": "#313B36"
+    "accent2": "#1C8487",
+    "line": "#5D4828"
    }
   }
  },
@@ -16806,14 +16806,14 @@
     "line": "#CEC6BC"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#282018",
-    "text": "#F3E9E1",
+    "ground": "#3F2811",
+    "surface": "#4C3925",
+    "text": "#F8ECE1",
     "muted": "#877F7A",
     "primary": "#B7906A",
     "accent": "#83A471",
-    "accent2": "#087970",
-    "line": "#3B322A"
+    "accent2": "#20857C",
+    "line": "#5D4733"
    }
   }
  },
@@ -16860,14 +16860,14 @@
     "line": "#CAC8C2"
    },
    "dark": {
-    "ground": "#0E1518",
-    "surface": "#1B2326",
-    "text": "#E3EDF1",
+    "ground": "#203137",
+    "surface": "#314045",
+    "text": "#E1F2F8",
     "muted": "#7B8285",
     "primary": "#889CA4",
     "accent": "#B5951E",
-    "accent2": "#8C5377",
-    "line": "#2E3539"
+    "accent2": "#A56A8F",
+    "line": "#3E5056"
    }
   }
  },
@@ -16915,14 +16915,14 @@
     "line": "#D3CEBB"
    },
    "dark": {
-    "ground": "#171309",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#372D0D",
+    "surface": "#463C23",
+    "text": "#F4EEE0",
     "muted": "#838179",
     "primary": "#A99766",
     "accent": "#A19977",
-    "accent2": "#007685",
-    "line": "#383329"
+    "accent2": "#1C8291",
+    "line": "#554C30"
    }
   }
  },
@@ -17021,14 +17021,14 @@
     "line": "#BFC4CA"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F29",
-    "text": "#EDE9F3",
+    "ground": "#3A1C55",
+    "surface": "#483060",
+    "text": "#F1EBFA",
     "muted": "#828087",
     "primary": "#B376F0",
     "accent": "#2DAABD",
-    "accent2": "#965800",
-    "line": "#36323C"
+    "accent2": "#A96A20",
+    "line": "#573F71"
    }
   }
  },
@@ -17075,14 +17075,14 @@
     "line": "#C4C5D1"
    },
    "dark": {
-    "ground": "#12131D",
-    "surface": "#20212B",
-    "text": "#E9EAF5",
+    "ground": "#292656",
+    "surface": "#383862",
+    "text": "#ECEDFC",
     "muted": "#7F8088",
     "primary": "#8D8EE1",
     "accent": "#6FAA61",
-    "accent2": "#A14E2B",
-    "line": "#32333E"
+    "accent2": "#B5603D",
+    "line": "#474773"
    }
   }
  },
@@ -17182,14 +17182,14 @@
     "line": "#C1C6D2"
    },
    "dark": {
-    "ground": "#15121C",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#361E57",
+    "surface": "#443163",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#AC77FA",
     "accent": "#D871A5",
-    "accent2": "#9A5500",
-    "line": "#35323D"
+    "accent2": "#AD6720",
+    "line": "#534073"
    }
   }
  },
@@ -17236,14 +17236,14 @@
     "line": "#C0CCB4"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1E241A",
-    "text": "#E8EDE3",
+    "ground": "#203500",
+    "surface": "#304419",
+    "text": "#EAF1E4",
     "muted": "#7F827B",
     "primary": "#7FA754",
     "accent": "#60A79F",
-    "accent2": "#296CAB",
-    "line": "#31362C"
+    "accent2": "#3C7EBE",
+    "line": "#40542A"
    }
   }
  },
@@ -17289,14 +17289,14 @@
     "line": "#D0C2C6"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#501134",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#E760A6",
     "accent": "#78A867",
-    "accent2": "#6C6E00",
-    "line": "#3C3035"
+    "accent2": "#777A18",
+    "line": "#6F3752"
    }
   }
  },
@@ -17342,14 +17342,14 @@
     "line": "#D2CCBF"
    },
    "dark": {
-    "ground": "#19120A",
-    "surface": "#282017",
-    "text": "#F2EAE1",
+    "ground": "#412800",
+    "surface": "#553500",
+    "text": "#F7EDE0",
     "muted": "#868079",
     "primary": "#CC8813",
     "accent": "#6FA87B",
-    "accent2": "#007977",
-    "line": "#3A322A"
+    "accent2": "#1C8583",
+    "line": "#5F4828"
    }
   }
  },
@@ -17395,14 +17395,14 @@
     "line": "#CACBBE"
    },
    "dark": {
-    "ground": "#12150C",
-    "surface": "#1F2319",
-    "text": "#E9EDE2",
+    "ground": "#263405",
+    "surface": "#36431E",
+    "text": "#EBF1E3",
     "muted": "#7F827A",
     "primary": "#8AA35D",
     "accent": "#D77787",
-    "accent2": "#306E9F",
-    "line": "#32362C"
+    "accent2": "#4280B2",
+    "line": "#45532C"
    }
   }
  },
@@ -17449,14 +17449,14 @@
     "line": "#CAC2C9"
    },
    "dark": {
-    "ground": "#171119",
-    "surface": "#251F27",
-    "text": "#EFE8F2",
+    "ground": "#342939",
+    "surface": "#433947",
+    "text": "#F4EBF8",
     "muted": "#847F86",
     "primary": "#A490AB",
     "accent": "#7CA84C",
-    "accent2": "#866125",
-    "line": "#38313A"
+    "accent2": "#987238",
+    "line": "#534858"
    }
   }
  },
@@ -17611,14 +17611,14 @@
     "line": "#CFC9BA"
    },
    "dark": {
-    "ground": "#181309",
-    "surface": "#262117",
-    "text": "#F0EBE0",
+    "ground": "#3C2B00",
+    "surface": "#4E3A00",
+    "text": "#F4EEE0",
     "muted": "#848179",
     "primary": "#BB9227",
     "accent": "#AD84CF",
-    "accent2": "#007782",
-    "line": "#393329"
+    "accent2": "#1C838E",
+    "line": "#5A4A28"
    }
   }
  },
@@ -17663,14 +17663,14 @@
     "line": "#C6C4CC"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#231F2A",
-    "text": "#EDE9F4",
+    "ground": "#322940",
+    "surface": "#41394D",
+    "text": "#F1ECFA",
     "muted": "#827F87",
     "primary": "#9F90B8",
     "accent": "#B19270",
-    "accent2": "#8E5C2D",
-    "line": "#35323C"
+    "accent2": "#A16D3F",
+    "line": "#50485E"
    }
   }
  },
@@ -17717,14 +17717,14 @@
     "line": "#C5C8CC"
    },
    "dark": {
-    "ground": "#11131C",
-    "surface": "#1F212B",
-    "text": "#E8EBF6",
+    "ground": "#292C3F",
+    "surface": "#393C4D",
+    "text": "#EAEEFC",
     "muted": "#7E8188",
     "primary": "#9096B8",
     "accent": "#2EAE9D",
-    "accent2": "#955543",
-    "line": "#31333D"
+    "accent2": "#A86654",
+    "line": "#474B5E"
    }
   }
  },
@@ -17771,14 +17771,14 @@
     "line": "#BFC3C6"
    },
    "dark": {
-    "ground": "#0C1615",
-    "surface": "#1A2423",
-    "text": "#E1EEED",
+    "ground": "#1F3230",
+    "surface": "#30413F",
+    "text": "#E0F3F1",
     "muted": "#7A8382",
     "primary": "#819F9D",
     "accent": "#779CC2",
-    "accent2": "#785A90",
-    "line": "#2C3735"
+    "accent2": "#8A6BA3",
+    "line": "#3E514F"
    }
   }
  },
@@ -17825,14 +17825,14 @@
     "line": "#C0BEC4"
    },
    "dark": {
-    "ground": "#15121A",
-    "surface": "#232028",
-    "text": "#EDE9F3",
+    "ground": "#312A3A",
+    "surface": "#403A48",
+    "text": "#F2EBFA",
     "muted": "#827F86",
     "primary": "#9E92AD",
     "accent": "#A9966D",
-    "accent2": "#8C5D2B",
-    "line": "#35323B"
+    "accent2": "#9F6E3D",
+    "line": "#504859"
    }
   }
  },
@@ -17880,14 +17880,14 @@
     "line": "#C6C9D0"
    },
    "dark": {
-    "ground": "#0C121A",
-    "surface": "#1A222E",
-    "text": "#E0E5EB",
+    "ground": "#292C40",
+    "surface": "#383C4D",
+    "text": "#EAEEFC",
     "muted": "#797D81",
     "primary": "#C4CCEF",
     "accent": "#C16048",
-    "accent2": "#955544",
-    "line": "#2B323A"
+    "accent2": "#A86655",
+    "line": "#474B5F"
    }
   }
  },
@@ -17933,14 +17933,14 @@
     "line": "#CFCDB1"
    },
    "dark": {
-    "ground": "#17111A",
-    "surface": "#251F28",
-    "text": "#EFE8F2",
+    "ground": "#41194E",
+    "surface": "#4E2D5B",
+    "text": "#F4EBF8",
     "muted": "#847F86",
     "primary": "#CC61F1",
     "accent": "#43ACA2",
-    "accent2": "#8C5F00",
-    "line": "#38313B"
+    "accent2": "#986B18",
+    "line": "#5F3C6B"
    }
   }
  },
@@ -17988,14 +17988,14 @@
     "line": "#C5CBC5"
    },
    "dark": {
-    "ground": "#0E1611",
-    "surface": "#1C2721",
-    "text": "#E9F1EC",
+    "ground": "#003911",
+    "surface": "#164922",
+    "text": "#E6F2E7",
     "muted": "#7F8481",
     "primary": "#00EB60",
     "accent": "#8362ED",
-    "accent2": "#405EC9",
-    "line": "#2F3732"
+    "accent2": "#5577E4",
+    "line": "#2D5734"
    }
   }
  },
@@ -18043,14 +18043,14 @@
     "line": "#CBC9C1"
    },
    "dark": {
-    "ground": "#1F160F",
-    "surface": "#35251B",
-    "text": "#F0EAE0",
+    "ground": "#352E0E",
+    "surface": "#433D23",
+    "text": "#F2EFE0",
     "muted": "#87837C",
     "primary": "#ECDFAA",
     "accent": "#E6A3A2",
-    "accent2": "#0B758A",
-    "line": "#40362E"
+    "accent2": "#2A879C",
+    "line": "#534D31"
    }
   }
  },
@@ -18207,14 +18207,14 @@
     "line": "#CBC3D2"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F2A",
-    "text": "#EDE9F4",
+    "ground": "#391D55",
+    "surface": "#473061",
+    "text": "#F1EBFA",
     "muted": "#828087",
     "primary": "#B079ED",
     "accent": "#8D99B0",
-    "accent2": "#965800",
-    "line": "#36323C"
+    "accent2": "#A96A20",
+    "line": "#563F71"
    }
   }
  },
@@ -18260,14 +18260,14 @@
     "line": "#C1CED4"
    },
    "dark": {
-    "ground": "#091619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#00343D",
+    "surface": "#004551",
+    "text": "#E0F2F7",
     "muted": "#798385",
     "primary": "#28AAC1",
     "accent": "#C37DB3",
-    "accent2": "#8E4F84",
-    "line": "#29373A"
+    "accent2": "#A7669C",
+    "line": "#2B535B"
    }
   }
  },
@@ -18313,14 +18313,14 @@
     "line": "#D0CDBA"
    },
    "dark": {
-    "ground": "#1A120A",
-    "surface": "#282017",
-    "text": "#F2EAE1",
+    "ground": "#432600",
+    "surface": "#583400",
+    "text": "#F8ECE1",
     "muted": "#86807A",
     "primary": "#D28413",
     "accent": "#37A4D6",
-    "accent2": "#007972",
-    "line": "#3B322A"
+    "accent2": "#1C857E",
+    "line": "#614628"
    }
   }
  },
@@ -18366,14 +18366,14 @@
     "line": "#CECEBD"
    },
    "dark": {
-    "ground": "#161409",
-    "surface": "#242217",
-    "text": "#EEEBE0",
+    "ground": "#362E00",
+    "surface": "#483D00",
+    "text": "#F2EFE0",
     "muted": "#838179",
     "primary": "#AF9819",
     "accent": "#F05F7F",
-    "accent2": "#00758C",
-    "line": "#363429"
+    "accent2": "#25879E",
+    "line": "#544D29"
    }
   }
  },
@@ -18419,14 +18419,14 @@
     "line": "#C0CAD3"
    },
    "dark": {
-    "ground": "#11131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#1E275F",
+    "surface": "#2E3969",
+    "text": "#EAEEFC",
     "muted": "#7E8189",
     "primary": "#778FFA",
     "accent": "#E37713",
-    "accent2": "#B23A25",
-    "line": "#31333E"
+    "accent2": "#C74D38",
+    "line": "#3C487B"
    }
   }
  },
@@ -18473,14 +18473,14 @@
     "line": "#D1C9BD"
    },
    "dark": {
-    "ground": "#091714",
-    "surface": "#172522",
-    "text": "#E1EFEC",
+    "ground": "#003630",
+    "surface": "#01483F",
+    "text": "#E1F3EF",
     "muted": "#7A8482",
     "primary": "#34AE9D",
     "accent": "#FB5855",
-    "accent2": "#74599C",
-    "line": "#2A3834"
+    "accent2": "#8C70B5",
+    "line": "#2C554E"
    }
   }
  },
@@ -18526,14 +18526,14 @@
     "line": "#CFCDC2"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#501135",
+    "surface": "#5D2843",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#ED58A9",
     "accent": "#B29619",
-    "accent2": "#6D6E00",
-    "line": "#3C3035"
+    "accent2": "#787A18",
+    "line": "#6E3753"
    }
   }
  },
@@ -18580,14 +18580,14 @@
     "line": "#CDBDA1"
    },
    "dark": {
-    "ground": "#17130F",
-    "surface": "#25211C",
-    "text": "#F1EAE4",
+    "ground": "#372B21",
+    "surface": "#453B32",
+    "text": "#F9ECE1",
     "muted": "#85807C",
     "primary": "#A1968C",
     "accent": "#C28C48",
-    "accent2": "#0B796E",
-    "line": "#38332F"
+    "accent2": "#22857A",
+    "line": "#56493F"
    }
   }
  },
@@ -18635,14 +18635,14 @@
     "line": "#C2CBC9"
    },
    "dark": {
-    "ground": "#161B20",
-    "surface": "#262C33",
-    "text": "#EBEFF4",
+    "ground": "#0A362C",
+    "surface": "#23453B",
+    "text": "#E2F3ED",
     "muted": "#84878A",
     "primary": "#A0E1CE",
     "accent": "#F4ACC7",
-    "accent2": "#6C5E98",
-    "line": "#363B41"
+    "accent2": "#7D6FAB",
+    "line": "#31544A"
    }
   }
  },
@@ -18688,14 +18688,14 @@
     "line": "#CEC7CF"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F29",
-    "text": "#EDE9F3",
+    "ground": "#3A1C55",
+    "surface": "#483060",
+    "text": "#F1EBFA",
     "muted": "#828087",
     "primary": "#B474F4",
     "accent": "#75AC23",
-    "accent2": "#965800",
-    "line": "#36323C"
+    "accent2": "#A96A20",
+    "line": "#573F71"
    }
   }
  },
@@ -18742,14 +18742,14 @@
     "line": "#BFCCCB"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#172523",
-    "text": "#E1EFEC",
+    "ground": "#003631",
+    "surface": "#004841",
+    "text": "#E1F3F0",
     "muted": "#7A8482",
     "primary": "#2DAEA0",
     "accent": "#EC6D3E",
-    "accent2": "#77579B",
-    "line": "#293835"
+    "accent2": "#8F6EB4",
+    "line": "#2C554F"
    }
   }
  },
@@ -18797,14 +18797,14 @@
     "line": "#CCC9C2"
    },
    "dark": {
-    "ground": "#17130E",
-    "surface": "#2F271F",
-    "text": "#ECE3D6",
+    "ground": "#392C14",
+    "surface": "#473B27",
+    "text": "#F5EDE0",
     "muted": "#837D73",
     "primary": "#E9D1A8",
     "accent": "#9F6C5B",
-    "accent2": "#00787E",
-    "line": "#37322C"
+    "accent2": "#1C848A",
+    "line": "#574B35"
    }
   }
  },
@@ -18851,14 +18851,14 @@
     "line": "#C4BEB1"
    },
    "dark": {
-    "ground": "#16121B",
-    "surface": "#241F29",
-    "text": "#EDE9F3",
+    "ground": "#32293E",
+    "surface": "#41394B",
+    "text": "#F1EBFA",
     "muted": "#828087",
     "primary": "#A090B4",
     "accent": "#B99056",
-    "accent2": "#8C5D2B",
-    "line": "#36323C"
+    "accent2": "#9F6E3D",
+    "line": "#50485D"
    }
   }
  },
@@ -18906,14 +18906,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#0C1711",
-    "surface": "#192B21",
-    "text": "#DEE9D4",
+    "ground": "#2A3300",
+    "surface": "#384300",
+    "text": "#ECF1E2",
     "muted": "#798172",
     "primary": "#C4E621",
-    "accent": "#7B5C82",
-    "accent2": "#0070A6",
-    "line": "#2A3730"
+    "accent": "#8D6D94",
+    "accent2": "#2482B9",
+    "line": "#485229"
    }
   }
  },
@@ -19067,14 +19067,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#19160E",
-    "surface": "#2E2B20",
-    "text": "#E6E1CF",
+    "ground": "#2A3118",
+    "surface": "#3A402B",
+    "text": "#ECF1E2",
     "muted": "#8C887B",
     "primary": "#89956C",
-    "accent": "#A34944",
-    "accent2": "#336F98",
-    "line": "#38352B"
+    "accent": "#BE615A",
+    "accent2": "#4581AB",
+    "line": "#485038"
    }
   }
  },
@@ -19121,14 +19121,14 @@
     "line": "#CABDBD"
    },
    "dark": {
-    "ground": "#1A1016",
-    "surface": "#291E24",
-    "text": "#F3E7ED",
+    "ground": "#3C2632",
+    "surface": "#4A3641",
+    "text": "#F9E9F1",
     "muted": "#867E82",
     "primary": "#B28BA0",
     "accent": "#779EBA",
-    "accent2": "#706C27",
-    "line": "#3B3037"
+    "accent2": "#7C7834",
+    "line": "#5B4550"
    }
   }
  },
@@ -19174,14 +19174,14 @@
     "line": "#C3CBC9"
    },
    "dark": {
-    "ground": "#0E1817",
-    "surface": "#1D2C2B",
-    "text": "#DBE8E5",
+    "ground": "#0D352F",
+    "surface": "#25443E",
+    "text": "#E1F3EF",
     "muted": "#78817F",
     "primary": "#64A094",
     "accent": "#C1A057",
-    "accent2": "#715C95",
-    "line": "#2D3836"
+    "accent2": "#836DA8",
+    "line": "#32544D"
    }
   }
  },
@@ -19283,14 +19283,14 @@
     "line": "#CAC9C2"
    },
    "dark": {
-    "ground": "#1D140D",
-    "surface": "#35251B",
-    "text": "#F0E7D2",
+    "ground": "#352E00",
+    "surface": "#473D00",
+    "text": "#F1EFE0",
     "muted": "#878071",
     "primary": "#F4D916",
-    "accent": "#B8492E",
-    "accent2": "#00758E",
-    "line": "#3E332B"
+    "accent": "#C6553A",
+    "accent2": "#1C819A",
+    "line": "#534D28"
    }
   }
  },
@@ -19337,14 +19337,14 @@
     "line": "#C0CCCB"
    },
    "dark": {
-    "ground": "#091716",
-    "surface": "#162524",
-    "text": "#E1EFED",
+    "ground": "#003633",
+    "surface": "#1C4542",
+    "text": "#E0F3F1",
     "muted": "#7A8482",
     "primary": "#5AA8A2",
     "accent": "#C18B65",
-    "accent2": "#785A90",
-    "line": "#293836"
+    "accent2": "#9071A9",
+    "line": "#2C5551"
    }
   }
  },
@@ -19446,14 +19446,14 @@
     "line": "#C5C8CB"
    },
    "dark": {
-    "ground": "#0E141B",
-    "surface": "#1C2229",
-    "text": "#E4ECF5",
+    "ground": "#232F3C",
+    "surface": "#343E49",
+    "text": "#E5F0FC",
     "muted": "#7C8188",
     "primary": "#869BB1",
     "accent": "#F26813",
-    "accent2": "#95525E",
-    "line": "#2E343C"
+    "accent2": "#A8636F",
+    "line": "#414E5B"
    }
   }
  },
@@ -19499,14 +19499,14 @@
     "line": "#D0C8AC"
    },
    "dark": {
-    "ground": "#171409",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#392C00",
+    "surface": "#4B3B00",
+    "text": "#F3EEE0",
     "muted": "#848179",
     "primary": "#B5951F",
     "accent": "#729CC8",
-    "accent2": "#007687",
-    "line": "#373429"
+    "accent2": "#1C8293",
+    "line": "#574B28"
    }
   }
  },
@@ -19607,14 +19607,14 @@
     "line": "#C5C3C0"
    },
    "dark": {
-    "ground": "#171309",
-    "surface": "#252117",
-    "text": "#EFEBE0",
+    "ground": "#3A2C00",
+    "surface": "#4C3B00",
+    "text": "#F4EEE0",
     "muted": "#838179",
     "primary": "#B89323",
     "accent": "#6D9BD5",
-    "accent2": "#007785",
-    "line": "#383329"
+    "accent2": "#1C8391",
+    "line": "#584B28"
    }
   }
  },
@@ -19660,14 +19660,14 @@
     "line": "#C6C9D0"
    },
    "dark": {
-    "ground": "#12171A",
-    "surface": "#222A30",
-    "text": "#E2E5E8",
+    "ground": "#242A51",
+    "surface": "#343A5D",
+    "text": "#EAEEFC",
     "muted": "#888A8C",
     "primary": "#A4B3F8",
     "accent": "#68D36F",
-    "accent2": "#9A5140",
-    "line": "#313639"
+    "accent2": "#AD6251",
+    "line": "#424A6E"
    }
   }
  },
@@ -19712,14 +19712,14 @@
     "line": "#CFC0B6"
    },
    "dark": {
-    "ground": "#081716",
-    "surface": "#162524",
-    "text": "#E1EFED",
+    "ground": "#103432",
+    "surface": "#264341",
+    "text": "#E0F3F1",
     "muted": "#7A8482",
     "primary": "#6CA4A0",
     "accent": "#DB7A58",
-    "accent2": "#795A90",
-    "line": "#293836"
+    "accent2": "#8B6BA3",
+    "line": "#335350"
    }
   }
  },
@@ -19767,14 +19767,14 @@
     "line": "#C4CCD0"
    },
    "dark": {
-    "ground": "#081619",
-    "surface": "#162427",
-    "text": "#E0EEF1",
+    "ground": "#0F3439",
+    "surface": "#254247",
+    "text": "#E0F3F6",
     "muted": "#798385",
     "primary": "#6BA3AC",
     "accent": "#BB879C",
-    "accent2": "#855583",
-    "line": "#28373A"
+    "accent2": "#9E6C9B",
+    "line": "#335357"
    }
   }
  },
@@ -19822,14 +19822,14 @@
     "line": "#CBC9C1"
    },
    "dark": {
-    "ground": "#16191C",
-    "surface": "#2A2E33",
-    "text": "#E9E8E4",
+    "ground": "#372D00",
+    "surface": "#493C00",
+    "text": "#F2EFE0",
     "muted": "#83827F",
     "primary": "#F5CE0D",
     "accent": "#798898",
-    "accent2": "#00768A",
-    "line": "#35393C"
+    "accent2": "#1C8296",
+    "line": "#554C28"
    }
   }
  },
@@ -19876,14 +19876,14 @@
     "line": "#BFBDBB"
    },
    "dark": {
-    "ground": "#11131C",
-    "surface": "#1F212B",
-    "text": "#E8EBF6",
+    "ground": "#282D3F",
+    "surface": "#383C4D",
+    "text": "#EAEEFC",
     "muted": "#7E8188",
     "primary": "#8E97B8",
     "accent": "#BA9232",
-    "accent2": "#955446",
-    "line": "#31333D"
+    "accent2": "#A86557",
+    "line": "#464C5E"
    }
   }
  },
@@ -19984,14 +19984,14 @@
     "line": "#BFCCCC"
    },
    "dark": {
-    "ground": "#0A1616",
-    "surface": "#182424",
-    "text": "#E0EFEE",
+    "ground": "#1A3333",
+    "surface": "#2C4241",
+    "text": "#E0F3F3",
     "muted": "#798383",
     "primary": "#78A1A1",
     "accent": "#D38051",
-    "accent2": "#7C588D",
-    "line": "#2A3737"
+    "accent2": "#946FA6",
+    "line": "#3A5251"
    }
   }
  },
@@ -20039,14 +20039,14 @@
     "line": "#C8CAC3"
    },
    "dark": {
-    "ground": "#191813",
-    "surface": "#2F2E27",
-    "text": "#E9E8E1",
+    "ground": "#283300",
+    "surface": "#364403",
+    "text": "#ECF1E2",
     "muted": "#83827D",
     "primary": "#C1EC16",
     "accent": "#F3680F",
-    "accent2": "#006FA9",
-    "line": "#393832"
+    "accent2": "#2481BC",
+    "line": "#475229"
    }
   }
  },
@@ -20093,14 +20093,14 @@
     "line": "#B9B9B9"
    },
    "dark": {
-    "ground": "#161314",
-    "surface": "#242021",
-    "text": "#EFE9EB",
+    "ground": "#39292D",
+    "surface": "#47393D",
+    "text": "#FBE9EE",
     "muted": "#848081",
     "primary": "#989898",
     "accent": "#989898",
-    "accent2": "#627031",
-    "line": "#373334"
+    "accent2": "#6D7C3D",
+    "line": "#58474B"
    }
   }
  },
@@ -20147,14 +20147,14 @@
     "line": "#C7C5BD"
    },
    "dark": {
-    "ground": "#15140D",
-    "surface": "#23221A",
-    "text": "#EDEBE1",
+    "ground": "#312E20",
+    "surface": "#403D31",
+    "text": "#F2EFE0",
     "muted": "#82817A",
     "primary": "#9D9984",
     "accent": "#E6705F",
-    "accent2": "#0D758B",
-    "line": "#35342C"
+    "accent2": "#228197",
+    "line": "#504D3E"
    }
   }
  },
@@ -20201,14 +20201,14 @@
     "line": "#CDC7BA"
    },
    "dark": {
-    "ground": "#091715",
-    "surface": "#162523",
-    "text": "#E1EFED",
+    "ground": "#003633",
+    "surface": "#0D4743",
+    "text": "#E0F3F1",
     "muted": "#7A8482",
     "primary": "#44ABA3",
     "accent": "#6BA5A0",
-    "accent2": "#785993",
-    "line": "#2A3835"
+    "accent2": "#9070AC",
+    "line": "#2C5551"
    }
   }
  },
@@ -20307,14 +20307,14 @@
     "line": "#CCCCC3"
    },
    "dark": {
-    "ground": "#161409",
-    "surface": "#242217",
-    "text": "#EDECE0",
+    "ground": "#352E00",
+    "surface": "#473D00",
+    "text": "#F1EFE0",
     "muted": "#828179",
     "primary": "#AC9919",
     "accent": "#A8985E",
-    "accent2": "#00758E",
-    "line": "#363429"
+    "accent2": "#1C819A",
+    "line": "#534D28"
    }
   }
  },
@@ -20576,14 +20576,14 @@
     "line": "#B7A28A"
    },
    "dark": {
-    "ground": "#18130C",
-    "surface": "#262119",
-    "text": "#F1EAE0",
+    "ground": "#362C1E",
+    "surface": "#443C2F",
+    "text": "#F6EDE0",
     "muted": "#858079",
     "primary": "#A7957D",
     "accent": "#D77C64",
-    "accent2": "#00787A",
-    "line": "#39332B"
+    "accent2": "#1C8486",
+    "line": "#554A3C"
    }
   }
  },
@@ -20685,14 +20685,14 @@
     "line": "#CCCCC8"
    },
    "dark": {
-    "ground": "#0E160F",
-    "surface": "#1B241C",
-    "text": "#E5EEE6",
+    "ground": "#003911",
+    "surface": "#164922",
+    "text": "#E6F2E7",
     "muted": "#7C837D",
     "primary": "#27B550",
     "accent": "#ED58AA",
-    "accent2": "#3F5EC9",
-    "line": "#2E372F"
+    "accent2": "#5477E4",
+    "line": "#2D5734"
    }
   }
  },
@@ -20738,14 +20738,14 @@
     "line": "#CDC8C2"
    },
    "dark": {
-    "ground": "#19120D",
-    "surface": "#2E241D",
-    "text": "#F1E2CF",
+    "ground": "#3C2A0F",
+    "surface": "#4A3A24",
+    "text": "#F7EDE0",
     "muted": "#867C6E",
     "primary": "#B29267",
-    "accent": "#A0473B",
-    "accent2": "#007879",
-    "line": "#3A312A"
+    "accent": "#BB5F51",
+    "accent2": "#1C8485",
+    "line": "#5A4931"
    }
   }
  },
@@ -20845,14 +20845,14 @@
     "line": "#CDBEA5"
    },
    "dark": {
-    "ground": "#0B1712",
-    "surface": "#192520",
-    "text": "#E2EFE9",
+    "ground": "#1B342B",
+    "surface": "#2D423B",
+    "text": "#E2F3EC",
     "muted": "#7A847F",
     "primary": "#7AA393",
     "accent": "#DB7A58",
-    "accent2": "#685F99",
-    "line": "#2B3832"
+    "accent2": "#7970AC",
+    "line": "#3B5349"
    }
   }
  },
@@ -20899,14 +20899,14 @@
     "line": "#C0C1B1"
    },
    "dark": {
-    "ground": "#1B1015",
-    "surface": "#291E23",
-    "text": "#F4E7EC",
+    "ground": "#471D32",
+    "surface": "#543041",
+    "text": "#FAE9F0",
     "muted": "#877E82",
     "primary": "#C77EA0",
     "accent": "#929F6D",
-    "accent2": "#6C6E1F",
-    "line": "#3C3035"
+    "accent2": "#777A2D",
+    "line": "#663E50"
    }
   }
  },
@@ -20953,14 +20953,14 @@
     "line": "#C7CEBD"
    },
    "dark": {
-    "ground": "#11160C",
-    "surface": "#1E241A",
-    "text": "#E8EDE3",
+    "ground": "#203500",
+    "surface": "#2E450E",
+    "text": "#EAF1E4",
     "muted": "#7F827B",
     "primary": "#75AC23",
     "accent": "#E66F67",
-    "accent2": "#006BB9",
-    "line": "#31362C"
+    "accent2": "#237DCD",
+    "line": "#40542A"
    }
   }
  },
@@ -21008,14 +21008,14 @@
     "line": "#D7C7CD"
    },
    "dark": {
-    "ground": "#1A1016",
-    "surface": "#291E24",
-    "text": "#F3E7ED",
+    "ground": "#3F2333",
+    "surface": "#4D3442",
+    "text": "#F9E9F1",
     "muted": "#867E82",
     "primary": "#B987A2",
     "accent": "#5EA0CB",
-    "accent2": "#716C26",
-    "line": "#3B3037"
+    "accent2": "#7D7833",
+    "line": "#5E4251"
    }
   }
  },
@@ -21062,14 +21062,14 @@
     "line": "#CEBCAD"
    },
    "dark": {
-    "ground": "#1C1011",
-    "surface": "#2A1E1F",
-    "text": "#F5E7E8",
+    "ground": "#3F2628",
+    "surface": "#4D3638",
+    "text": "#FCE9EA",
     "muted": "#887E7F",
     "primary": "#B88B8E",
     "accent": "#6AA4A7",
-    "accent2": "#53743D",
-    "line": "#3D3031"
+    "accent2": "#5E8048",
+    "line": "#5E4546"
    }
   }
  },
@@ -21117,14 +21117,14 @@
     "line": "#CAC9C2"
    },
    "dark": {
-    "ground": "#18160E",
-    "surface": "#2D2C20",
-    "text": "#EBE8DA",
+    "ground": "#342E0A",
+    "surface": "#423E21",
+    "text": "#F1EFE0",
     "muted": "#838177",
     "primary": "#E9E0A6",
-    "accent": "#4B788E",
-    "accent2": "#15748D",
-    "line": "#38362C"
+    "accent": "#517E94",
+    "accent2": "#278099",
+    "line": "#524D2E"
    }
   }
  },
@@ -21172,14 +21172,14 @@
     "line": "#C3CACE"
    },
    "dark": {
-    "ground": "#141619",
-    "surface": "#2B2E32",
-    "text": "#E9EBEE",
+    "ground": "#1B313A",
+    "surface": "#2E4048",
+    "text": "#E1F2F9",
     "muted": "#818284",
     "primary": "#AFD5E4",
     "accent": "#DE3B3D",
-    "accent2": "#8D5376",
-    "line": "#343639"
+    "accent2": "#A06488",
+    "line": "#3B5059"
    }
   }
  },
@@ -21390,14 +21390,14 @@
     "line": "#C6C9CE"
    },
    "dark": {
-    "ground": "#0D151D",
-    "surface": "#1A222B",
-    "text": "#E4ECF5",
+    "ground": "#1D2F42",
+    "surface": "#2F3F4F",
+    "text": "#E5F0FC",
     "muted": "#7C8288",
     "primary": "#7C9CBC",
     "accent": "#EA6B67",
-    "accent2": "#95525D",
-    "line": "#2D353E"
+    "accent2": "#A8636E",
+    "line": "#3D4E60"
    }
   }
  },
@@ -21444,14 +21444,14 @@
     "line": "#CFC6C5"
    },
    "dark": {
-    "ground": "#0D1315",
-    "surface": "#1E282C",
-    "text": "#E0E5E7",
+    "ground": "#55120B",
+    "surface": "#622921",
+    "text": "#FCEAE7",
     "muted": "#797D7E",
     "primary": "#E94937",
     "accent": "#ADC2C9",
-    "accent2": "#007F38",
-    "line": "#2C3335"
+    "accent2": "#11853E",
+    "line": "#733830"
    }
   }
  },
@@ -21497,14 +21497,14 @@
     "line": "#CEC8C2"
    },
    "dark": {
-    "ground": "#171312",
-    "surface": "#2C2522",
-    "text": "#E5DCD4",
+    "ground": "#362C20",
+    "surface": "#453B31",
+    "text": "#F8ECE1",
     "muted": "#8A847E",
     "primary": "#B5A89A",
-    "accent": "#7F5A44",
-    "accent2": "#037972",
-    "line": "#373130"
+    "accent": "#97715A",
+    "accent2": "#1E857E",
+    "line": "#554A3E"
    }
   }
  },
@@ -21550,14 +21550,14 @@
     "line": "#C9C6B7"
    },
    "dark": {
-    "ground": "#15121B",
-    "surface": "#231F2A",
-    "text": "#EDE9F4",
+    "ground": "#381D56",
+    "surface": "#463162",
+    "text": "#F1ECFA",
     "muted": "#827F87",
     "primary": "#AD7AEE",
     "accent": "#9F8FBE",
-    "accent2": "#985600",
-    "line": "#35323C"
+    "accent2": "#AB6820",
+    "line": "#554072"
    }
   }
  },
@@ -21604,14 +21604,14 @@
     "line": "#C6C5BF"
    },
    "dark": {
-    "ground": "#10131D",
-    "surface": "#1E212B",
-    "text": "#E7EBF6",
+    "ground": "#252D43",
+    "surface": "#353C50",
+    "text": "#E9EEFC",
     "muted": "#7E8188",
     "primary": "#8997BE",
     "accent": "#8998B8",
-    "accent2": "#96544A",
-    "line": "#30333E"
+    "accent2": "#A9655B",
+    "line": "#444C61"
    }
   }
  },
@@ -21658,14 +21658,14 @@
     "line": "#A8B38B"
    },
    "dark": {
-    "ground": "#11160D",
-    "surface": "#1F241A",
-    "text": "#E8EDE3",
+    "ground": "#28321F",
+    "surface": "#384130",
+    "text": "#EAF1E4",
     "muted": "#7F827B",
     "primary": "#8E9F7F",
     "accent": "#8EA071",
-    "accent2": "#3F6C9B",
-    "line": "#31362D"
+    "accent2": "#507EAE",
+    "line": "#46503E"
    }
   }
  },
@@ -21765,14 +21765,14 @@
     "line": "#C5CBCE"
    },
    "dark": {
-    "ground": "#0D160F",
-    "surface": "#1B241D",
-    "text": "#E4EEE6",
+    "ground": "#1E3422",
+    "surface": "#2F4333",
+    "text": "#E6F3E8",
     "muted": "#7C837D",
     "primary": "#7EA385",
     "accent": "#FC594C",
-    "accent2": "#55669D",
-    "line": "#2D372F"
+    "accent2": "#6678B0",
+    "line": "#3E5341"
    }
   }
  },
@@ -21819,14 +21819,14 @@
     "line": "#D1CCBB"
    },
    "dark": {
-    "ground": "#10141D",
-    "surface": "#1D212B",
-    "text": "#E7EBF6",
+    "ground": "#19285F",
+    "surface": "#2A3A69",
+    "text": "#E9EEFC",
     "muted": "#7E8189",
     "primary": "#6C90FF",
     "accent": "#8698BF",
-    "accent2": "#B6322B",
-    "line": "#30343E"
+    "accent2": "#D24D43",
+    "line": "#38497B"
    }
   }
  },
@@ -21873,14 +21873,14 @@
     "line": "#C8C5B9"
    },
    "dark": {
-    "ground": "#15121C",
-    "surface": "#23202A",
-    "text": "#ECE9F4",
+    "ground": "#352251",
+    "surface": "#43345D",
+    "text": "#F0ECFA",
     "muted": "#827F87",
     "primary": "#A387D7",
     "accent": "#9B9D5A",
-    "accent2": "#9A5508",
-    "line": "#35323D"
+    "accent2": "#AD6724",
+    "line": "#53436E"
    }
   }
  }
