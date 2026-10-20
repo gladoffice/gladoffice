@@ -245,8 +245,8 @@ Elements with neither `role` nor `deco` are never changed by a style.
 
 ### 5.2 Custom properties
 
-Setting a property in a panel adds it to `custom`; applying a style skips it and changes
-the element's other properties. "Reset to style" clears `custom` for the selection.
+Setting a property in a panel adds it to `custom`; applying design items skips it. "Reset
+design" clears `custom` for the selection and re-applies the recorded items.
 
 ### 5.3 Applying a style
 
@@ -824,11 +824,11 @@ live in that style, reordered by layout fit, with picture slots filled as in sec
 Choosing a template creates the document with the style applied. "Blank with this style"
 creates an empty document carrying the style.
 
-**While editing.** A Style panel shows the current style and the eleven items. "Change
-style" opens the picker with every card previewing the user's own current page in that
-style (hover enlarges; choosing applies to the whole document in one undo step). "Fine-tune"
-lists the options of each item, best fit first, previewed on the current page. "Change
-layout" as in 5.5.
+**While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
+eight design items, each with options previewed on the current page; choosing one changes only
+that item, in one undo step (`applyItems`, 5.9). "Back to the template's design" re-applies the
+source template. "Change layout" opens the Templates panel. There is no style choice in the
+editors.
 
 **The picker** (shared by both): 12–24 recommendations from document kind, use and the
 current style's temperament; search over names and keywords in the user's language; "More
@@ -906,8 +906,9 @@ GladOffice calls only the user's own AI.
   `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 64 buckets by FNV-1a of the id);
   `briefPath(id, lang)` and `styleBrief(file, id, lang)` from the picker entry.
 - The AI writes content by role (`write_content`); styling is the engine's job.
-- `restyle_design` is extended without breaking its signature: `{style?, items?, palette?, mode?, font?}`; `style` or `items` call `applyStyle`, the existing fields keep their meaning (agent-editors.md).
-- `gladoffice guide style` prints the current style brief for external agents.
+- The system prompt carries no style brief (2026-10-20). `restyle_design {items?, palette?,
+  mode?, font?}` changes design items. `gladoffice guide style <style-id>` prints a style's
+  brief.
 
 ### 8.1 Style prompts (Tom, 2026-10-20)
 
