@@ -253,6 +253,6 @@ export default {
   thirdPartyNotices: 'Kennisgevingen van derden',
   sourceCode: 'Broncode',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
+  aboutPageLink: 'Meer over GladOffice',
   privacyLink: 'Privacy',
 } satisfies ShellStrings

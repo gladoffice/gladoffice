@@ -253,6 +253,6 @@ export default {
   thirdPartyNotices: 'Oznámení třetích stran',
   sourceCode: 'Zdrojový kód',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'Více o GladOffice',
+  privacyLink: 'Soukromí',
 } satisfies ShellStrings

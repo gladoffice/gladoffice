@@ -251,6 +251,6 @@ export default {
   thirdPartyNotices: 'Thông báo của bên thứ ba',
   sourceCode: 'Mã nguồn',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'More about GladOffice',
-  privacyLink: 'Privacy',
+  aboutPageLink: 'Tìm hiểu thêm về GladOffice',
+  privacyLink: 'Quyền riêng tư',
 } satisfies ShellStrings
