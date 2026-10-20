@@ -670,14 +670,17 @@ follow.
 
 - **Sources**: every template picture, current and future: all `asset:` pictures in
   `packages/templates/assets` (currently about 11,500) and every picture that arrives with
-  a Dot delivery or any new template; plus the 2,170 stimuli (a still life and a landscape
-  for every style) and the person pictures.
+  a Dot delivery or any new template; plus the 2,549 style pictures (a still life and a
+  landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
+  with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
+  Style pictures).
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
-  stimulus picture for the 380 styles that draw people (the former families photography,
+  stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East
   Asian painting and print styles; not folk crafts, professions, literature, design or
   architecture). One fixed scene, only the rendering changes: an adult reading a book in a
-  chair by a window. Made by Dot and reviewed one by one, like the stimuli; never committed.
+  chair by a window. Made by Dot and reviewed one by one, like the stimuli (380 planned; the
+  storyboard-sketch picture was rejected).
   They show on the style cards (section 7) and join the library with the subject "person".
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
   desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
@@ -705,13 +708,16 @@ follow.
   subject; anything. Aspect and text side lower the rank when they do not fit; no picture
   is used twice in a document; when the matching pictures run out, the others follow in
   rank order.
+- A picture flagged `crop-square-tight` is skipped for a slot whose aspect (width / height) is
+  below 1.3 (`pictureFitsSlot`, `packages/templates/scripts/picture-library.mjs`).
 - **After creation** pictures never change with style or template. "Replace picture" lists
   candidates ranked for the current style and the slot's subject; with an image-capable AI
   configured by the user it also offers "Generate in this style", an extra, not the main
   path.
 - **Hosting**: the existing asset packs, on the template and picture hosting already
   planned (TODO.md, the template and picture site split); the library adds records, not
-  pictures. Pictures never enter git.
+  pictures. The style pictures live with the template pictures and are served from img0 like
+  them; at the asset-pack cutover they leave git with the other template pictures.
 
 ## 7. Picker and restyling
 
@@ -765,8 +771,9 @@ startSession(seed, imageLookup): { round(): { a: string; b: string }; choose(sid
 searchDocs(locale): { id: string; terms: string[] }[]   // names, aliases, keywords; indexed by the app
 ```
 
-- Picture names resolve through `pictureUrl(name)`. The map is `stimuli/manifest.json`. It holds
-  `still` and `scene` for every style and `person` for 380 styles. `flags: ['crop-square-tight']`
+- Picture names resolve through `pictureUrl(`${name}.webp`)`; cards use the thumbnail
+  (`{ thumb: true }`). The map is `stimuli/manifest.json`. It holds `still` and `scene` for
+  every style and `person` for 379 styles. `flags: ['crop-square-tight']`
   marks a person picture that is fine at 3:2 but not in a square or portrait slot. Style colours
   come from the still and scene pictures only.
 - `recommend` maps the document kind to uses with a table owned by stylepick, then ranks by
