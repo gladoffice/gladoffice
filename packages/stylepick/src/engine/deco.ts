@@ -25,7 +25,7 @@ type Stroked = ShapeElement | LineElement
 type Writable = Record<string, unknown>
 
 /** Writes `values` into `el` (absent values delete), skipping hand-set properties. */
-function put(el: CanvasElement, values: Writable, ctx: WriteCtx): void {
+export function put(el: CanvasElement, values: Writable, ctx: WriteCtx): void {
   const target = el as unknown as Writable
   for (const [k, v] of Object.entries(values)) {
     if (ctx.skip(el, k)) continue
