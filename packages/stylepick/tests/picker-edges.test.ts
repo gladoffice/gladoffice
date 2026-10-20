@@ -40,7 +40,10 @@ describe('picker edges', () => {
     choose('a')
     expect(result(-1)).toEqual([])
     expect(result(1e6).length).toBe(p.listStyles().length)
-    while (!s.done()) (round(), choose('b'))
+    while (!s.done()) {
+      round()
+      choose('b')
+    }
     expect(() => round()).toThrow(/done/)
   })
 
