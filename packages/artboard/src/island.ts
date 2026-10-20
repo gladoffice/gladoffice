@@ -96,18 +96,22 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
     { unavailableFamilies },
     { registerDeckFonts },
     { decodeFontsOffPage },
+    { fillDeco },
   ] = await Promise.all([
     import('@gladoffice/pptx-artboard'),
     import('./pptx/pptxSaver'),
     import('./fonts/loader'),
     import('./fonts/deck-fonts'),
     import('./pptx/decodeFonts'),
+    import('./utils/deco'),
   ])
   const { doc, report, source, fonts } = await importPptx(bytes, {
     name,
     rasterize: rasterizeMetafile,
     decodeFonts: decodeFontsOffPage(),
   })
+  // decoration kinds where the inference is sure, so a visual style can restyle the deck
+  fillDeco(doc)
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
   // each save writes onto the previous one, in a worker so a large deck does not freeze

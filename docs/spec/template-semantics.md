@@ -48,6 +48,7 @@ the listed values`, `a collection holds items`.
   text (the largest text near the top is the title, long text is body, a large picture
   frame is a picture, groups of the same shape repeated in a row are a collection);
   a reviewer checks the render with roles drawn over it (`tools/render.mjs --roles`).
+  Decoration kinds are proposed the same way (Decoration inference, below).
   Markerless lists need at least three short, independently started lines that leave
   room in the text box; wrapped prose and display headlines remain reading text or
   titles. A prominent headline beside a large figure is chosen before the figure's
@@ -181,6 +182,81 @@ transitions from PowerPoint count as set by hand`
   (`packages/pptx-artboard/tests/import.test.ts`),
   `compound lines and style fields round-trip through PowerPoint`
   (`packages/pptx-artboard/tests/lines.test.ts`).
+
+## Decoration inference
+
+Owner decision, 2026-10-20 (the stylepick plan, step 4): every decoration element of the
+templates gets its `deco` kind, proposed by rules and checked by a reviewer where the rules
+are unsure; PowerPoint imports and older documents get the confident ones when opened.
+
+- **`inferDeco(page, context) → Map<id, { deco, ornamentKind?, confidence, reason }>`**
+  (`packages/templates/tools/infer-deco-core.mjs`, pure, no Node or DOM, so artboard
+  imports it as it imports `validate-rules.mjs`). `context` gives the page's width and
+  height and, for templates, what the manifest says about an `asset:` picture (its kind,
+  prompt and description). It looks at elements with neither `role` nor `deco`; a
+  `confidence` of 0.7 or more is confident. In page order (later is in front), the
+  rules, first match wins:
+  - **Groups:** a group holding any content (an element with a role, or a text with a
+    letter or digit) gets nothing; its children are looked at one by one. A group made of
+    decoration only is one piece: it gets the kind (an ornament, or the kind its id names)
+    and its children get none.
+  - **Text** is content and gets nothing, unless it is only ornament signs (✦ ❦ ✿ ★ …):
+    an ornament (a `divider` when it is wider than three times its height or sits between
+    rules, a `corner` in a page corner, else a `sticker`). Text without a role is listed
+    for a role instead.
+  - **Pictures** need what the manifest says, else they stay unsure: a full-page picture
+    at the bottom whose kind is texture or pattern, or whose words say paper, grain,
+    linen and the like, is a `texture`; a picture whose words or id name a corner, a
+    frame or border, a divider or flourish, an edge strip, or a sticker, badge or stamp is
+    an ornament of that kind (a border picture at an edge is an `edge`, around the page a
+    `frame`); a long strip along a page edge is an ornament `edge`; a small cut-out is a
+    `sticker`, less sure.
+  - **Lines:** an arrow cap or a bound connector makes a `connector`, so does an id naming
+    a route, rail, link or leader, a line whose two ends meet two different elements (not
+    text), or a straight rail with three or more like nodes centred on it; any other line
+    is a `divider` (unsure when slanted). A pen stroke from the Draw tab (`ink`) gets
+    nothing.
+  - **Shapes:** a filled shape covering the page (97 % of it, or 85 % touching three
+    edges) is the `ground`, and so is a translucent or gradient shape over most of a
+    picture holding no content (a scrim). `frame-border` is a `border`. An open drawn
+    `path` with a stroke is an `ornament-line` (a `connector` when its id names a route,
+    trail, rail or arrow). An outline without fill is a `border` (an ornament sign's shape
+    outlined is a `sticker`). A shape behind content (one or more content elements in
+    front of it, each at least 60 % inside it) is a `card`, or an `accent` when it backs
+    one short text (a button, a chip, a tag; not a band from edge to edge) or an icon. A
+    thin bar (at most 6 px or 1 % of the page, six times longer than thick) is a
+    `divider`, or an `accent` along a page edge or as a progress track. Arrow and chevron
+    shapes are `connector`s (an `accent` when they sit on a button). Ornament shapes
+    (stars, sparkles, hearts, flowers, leaves, bursts, seals, suns, quote marks …)
+    smaller than 4 % of the page that stand alone (not one part of a drawing made of
+    shapes) are ornament `sticker`s (`corner` in a corner); `scalloped-edge` or `wave`
+    along an edge is an ornament `edge`; any other filled shape is an `accent`. A shape
+    with neither fill nor outline (a link target) gets nothing.
+  - Unsure results (below 0.7) and elements no rule places are reviewed with the page's
+    render (`tools/render.mjs --deco`); content that lacks a role gets none and is listed.
+- **`tools/infer-deco.mjs`** mirrors `infer-roles.mjs` (its options are listed in the
+  file). It fills missing `deco` (and `ornamentKind`) only where confident or decided,
+  right after each element's `id` in the file's own spacing, never re-serialising the
+  JSON; a value an author set is kept. `--decisions <file>` takes reviewed values, keyed
+  `"<template>/<page id>/<element id>"`, each `"<deco>"`, `"ornament/<ornamentKind>"` or
+  null for none; `--unsure <file>` writes the unsure ones for review; and
+  `--authored <directory>` refreshes inferred values, keeping those present in the
+  matching templates from before automatic annotation.
+- **`tools/render.mjs --deco`** draws each decoration kind as a labelled outline, as
+  `--roles` draws roles.
+- **Imports and older documents:** opening a PowerPoint deck or a `.glad` file fills `deco`
+  where the inference is confident (`fillDeco`, `packages/artboard/src/utils/deco.ts`);
+  an element with a role or a `deco` keeps it, and an unsure one gets nothing.
+- Acceptance (`packages/templates/src/infer-deco.test.ts`,
+  `packages/artboard/src/utils/deco.test.ts`): `a page-filling shape is the ground and a
+translucent shape over a picture is a scrim`, `a shape behind content is a card and
+behind one short text an accent`, `lines are dividers, connectors or rails`, `outlines
+are borders and open paths ornament lines`, `ornament shapes, signs and pictures get
+their ornament kind`, `a full-page texture picture at the bottom is the texture`, `text
+and groups holding content get no decoration kind`, `writes decoration kinds into either
+file layout without changing anything else`, `keeps authored kinds and applies reviewed
+decisions`, `refreshes inferred kinds while keeping authored ones`, `an import gets only
+confident decoration kinds and keeps its own`.
 
 ## Keeping content
 

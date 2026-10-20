@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Decoration kinds for imports and older documents (docs/spec/template-semantics.md,
+// Decoration inference): only the confident ones, and never over a role or a kind.
+import { describe, expect, it } from 'vitest'
+import { fillDeco } from './deco'
+import { createDocument, createImage, createLine, createShape, createText } from './factory'
+
+describe('decoration kinds on opening', () => {
+  it('an import gets only confident decoration kinds and keeps its own', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const ground = createShape({ x: 0, y: 0, width: 1000, height: 800, fill: '#f4efe6' })
+    const rule = createLine({ x: 100, y: 300, width: 800, height: 4 })
+    const title = createText({ x: 100, y: 100, width: 800, height: 120, text: 'Quarterly review' })
+    const photo = createImage({
+      x: 500,
+      y: 400,
+      width: 400,
+      height: 300,
+      src: 'data:image/png;base64,',
+    })
+    const own = createShape({ x: 100, y: 600, width: 200, height: 100, deco: 'card' })
+    const titled = createShape({ x: 0, y: 700, width: 1000, height: 20, role: 'icon' })
+    const ink = createShape({
+      x: 100,
+      y: 500,
+      width: 200,
+      height: 60,
+      path: 'M0 50 L100 40',
+      ink: true,
+    })
+    doc.pages[0]!.elements = [ground, rule, title, photo, own, titled, ink]
+    expect(fillDeco(doc)).toBe(2)
+    expect(ground.deco).toBe('ground')
+    expect(rule.deco).toBe('divider')
+    // content, an unsure picture, a role, the user's ink and an authored kind stay as they are
+    expect(title.deco).toBeUndefined()
+    expect(photo.deco).toBeUndefined()
+    expect(own.deco).toBe('card')
+    expect(titled.deco).toBeUndefined()
+    expect(ink.deco).toBeUndefined()
+    // a second opening adds nothing
+    expect(fillDeco(doc)).toBe(0)
+  })
+})

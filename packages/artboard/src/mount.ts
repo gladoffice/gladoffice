@@ -15,6 +15,7 @@ import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
+import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
@@ -245,7 +246,12 @@ async function convertPresentation(
 }
 
 async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
-  if (context.file) return parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
+  if (context.file) {
+    const doc = parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
+    // a file saved before decoration kinds existed gets the sure ones
+    fillDeco(doc)
+    return doc
+  }
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
     // in the reader's language when the template has a translation for it

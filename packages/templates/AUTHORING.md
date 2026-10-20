@@ -343,7 +343,9 @@ background shape), `accent`, `card` (a panel behind content), `divider`, `border
 of the page). An ornament says its kind with `"ornamentKind"`: `corner`, `divider`,
 `sticker`, `edge` or `frame`, only with `"deco": "ornament"`. Never put `deco` on an element
 with a role. Visual styles restyle elements by these kinds
-(docs/spec/template-semantics.md, Visual styles).
+(docs/spec/template-semantics.md, Visual styles). `node tools/infer-deco.mjs <slug> --write`
+proposes kinds (kinds already set are kept); check them with
+`node tools/render.mjs <slug> --deco`.
 
 **`custom` never appears in a template**: it lists the properties a user set by hand, so
 only their edits write it, and the validator rejects it.
