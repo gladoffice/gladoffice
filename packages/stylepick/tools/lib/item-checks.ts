@@ -61,7 +61,8 @@ export const checkShapes: ValueCheck = (values, err) => {
     shadow?: { role?: string; alpha?: number }
     glow?: { role?: string }
   }
-  if (v.radius !== undefined && !inRange(v.radius, 0, 0.5)) err('radius out of 0–0.5')
+  // absent values mean none in the engine, so every option says its radius (mask options 0)
+  if (!inRange(v.radius, 0, 0.5)) err('radius missing or out of 0–0.5')
   if (v.mask !== 'none' && !(MASKS as readonly string[]).includes(v.mask ?? ''))
     err(`unknown mask ${v.mask}`)
   for (const k of ['outline', 'imageBorder', 'shadow', 'glow'] as const)

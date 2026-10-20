@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Visual styles for every document and template: the style catalogue, taxonomy, item libraries and the pure style engine",
   "exports": {
-    ".": "./src/core/index.ts"
+    ".": "./src/core/index.ts",
+    "./engine": "./src/engine/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -14,12 +15,12 @@
     "validate": "bun tools/validate.ts"
   },
   "dependencies": {
+    "@gladoffice/artboard": "*",
     "@gladoffice/i18n": "*",
     "iso-3166": "^4.4.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@gladoffice/artboard": "*",
     "@gladoffice/fonts": "*",
     "@phosphor-icons/core": "2.1.1",
     "@types/node": "^24.10.1",

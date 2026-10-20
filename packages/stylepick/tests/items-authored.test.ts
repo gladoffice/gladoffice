@@ -64,7 +64,7 @@ describe('authored libraries', () => {
     expect(
       messages(checkShapes, { radius: 0.7, mask: 'moon', outline: { width: 1, role: 'pink' } }),
     ).toEqual([
-      'radius out of 0–0.5',
+      'radius missing or out of 0–0.5',
       'unknown mask moon',
       'outline.role pink is not a colour role',
     ])
