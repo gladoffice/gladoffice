@@ -899,8 +899,8 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
 
 GladOffice calls only the user's own AI.
 
-- Generating or rewriting a document, the AI receives a short brief of the current style
-  from the byeskills fragments (six languages; other languages get English with an
+- Asked for a design in a named style, the AI gets that style's prompt (8.1). The short
+  brief, still built for `gladoffice guide style`, comes from the byeskills fragments (six languages; other languages get English with an
   instruction to answer in the user's language): the style in one line, the copy voice of its two
   strongest temperament poles, the composition of the strongest, and what to avoid. Static files
   `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 64 buckets by FNV-1a of the id);
