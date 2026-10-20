@@ -8,6 +8,8 @@
  * every change.
  */
 import type { CanvasElement, Connector, LineCap, LineElement, Page } from '../types'
+import { drawnGeometry, drawnSvg } from './drawn'
+import { compoundBands } from './outline'
 
 export interface Point {
   x: number
@@ -195,8 +197,12 @@ export function lineCapSvg(
   }
 }
 
-/** SVG markup for a connector, in its box's coordinates: the path and its end caps. */
-export function connectorSvg(el: LineElement, dash?: string): string {
+/**
+ * SVG markup for a connector, in its box's coordinates: the path and its end caps. A drawn
+ * connector is the drawn line's pieces (utils/drawn.ts); a compound one is cut into bands
+ * by a mask with the id `maskId` (utils/outline.ts).
+ */
+export function connectorSvg(el: LineElement, dash?: string, maskId?: string): string {
   // a number, whatever the document says: this markup goes through {@html} and exports
   const sw = Number.isFinite(Number(el.strokeWidth)) ? Number(el.strokeWidth) : 1
   const size = Math.max(sw * 3, 10)
@@ -219,6 +225,36 @@ export function connectorSvg(el: LineElement, dash?: string): string {
               : `<line x1="0" y1="${-s * 0.5}" x2="0" y2="${s * 0.5}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`
     return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${shape}</g>`
   }
-  const path = `<path d="${connectorPath(el)}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" stroke-linecap="${el.strokeStyle === 'dotted' ? 'round' : 'butt'}"/>`
+  const d = connectorPath(el)
+  const linecap = el.strokeStyle === 'dotted' ? 'round' : 'butt'
+  const bands = maskId && !el.strokeKind && sw > 0 ? compoundBands(el.strokeCompound) : []
+  const safeId = maskId?.replace(/[^\w-]/g, '')
+  let path: string
+  if (el.strokeKind && sw > 0)
+    path = drawnSvg(
+      drawnGeometry({
+        id: el.id,
+        kind: el.strokeKind,
+        params: el.strokeParams,
+        width: sw,
+        d,
+        dash: el.strokeStyle,
+        compound: el.strokeCompound,
+      }),
+      stroke,
+    )
+  else if (bands.length) {
+    const pad = sw * 2
+    path =
+      `<mask id="${safeId}" maskUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${el.width + 2 * pad}" height="${el.height + 2 * pad}">` +
+      bands
+        .map(
+          (b) =>
+            `<path d="${d}" fill="none" stroke="${b.keep ? '#fff' : '#000'}" stroke-width="${sw * b.width}" stroke-linejoin="round" stroke-linecap="${linecap}"/>`,
+        )
+        .join('') +
+      `</mask><path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" stroke-linecap="${linecap}" mask="url(#${safeId})" data-compound="${String(el.strokeCompound).replace(/\W/g, '')}"/>`
+  } else
+    path = `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" stroke-linecap="${linecap}"/>`
   return path + cap(el.startCap, start, angles.start) + cap(el.endCap, end, angles.end)
 }

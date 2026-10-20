@@ -26,27 +26,128 @@ describe('scalePath', () => {
 describe('pageToSvg', () => {
   const doc = () => createDocument({ width: 400, height: 300 })
 
-  it('a drawn line kind draws its plain stroke until drawn kinds are drawn', () => {
-    const params = { wobble: 0.5, pressure: 0.5, grain: 0.5, taper: 0.5, segment: 0.2 }
-    const plain = doc()
-    plain.pages[0].elements.push(
-      createShape({ id: 's', stroke: '#000000', strokeWidth: 4 }),
-      createLine({ id: 'l', strokeWidth: 3 }),
+  it('plain strokes render unchanged without strokeKind', () => {
+    const doc = createDocument({ width: 400, height: 300 })
+    doc.pages[0].elements.push(
+      createShape({ id: 's1', stroke: '#112233', strokeWidth: 4, strokeStyle: 'dashed' }),
+      createShape({
+        id: 's2',
+        shapeId: 'circle',
+        x: 120,
+        stroke: '#445566',
+        strokeWidth: 2,
+        strokeCompound: 'dbl',
+      }),
+      createShape({
+        id: 's3',
+        path: 'M0 100C30 0 70 0 100 100',
+        x: 200,
+        fill: 'transparent',
+        stroke: '#000000',
+        strokeWidth: 3,
+        strokeCap: 'round',
+      }),
+      createLine({
+        id: 'l1',
+        y: 200,
+        strokeWidth: 3,
+        strokeStyle: 'dotted',
+        startCap: 'circle',
+        endCap: 'arrow',
+      }),
+      createLine({
+        id: 'l2',
+        y: 240,
+        width: 200,
+        height: 60,
+        strokeWidth: 2,
+        connector: { kind: 'elbow' },
+      }),
     )
-    const drawn = structuredClone(plain)
-    Object.assign(drawn.pages[0].elements[0]!, {
-      strokeKind: 'brush',
-      strokeParams: params,
-      deco: 'border',
-      custom: ['stroke'],
-    })
-    Object.assign(drawn.pages[0].elements[1]!, {
-      strokeKind: 'stitch',
-      strokeParams: params,
-      strokeCompound: 'dbl',
-      deco: 'divider',
-    })
-    expect(pageToSvg(drawn, 0)).toBe(pageToSvg(plain, 0))
+    expect(pageToSvg(doc, 0)).toMatchInlineSnapshot(`
+      "<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="300" viewBox="0 0 400 300">
+      <defs>
+      <mask id="p1-1" maskUnits="userSpaceOnUse" x="-4" y="-4" width="208" height="208"><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#000" stroke-width="0.67" stroke-linecap="butt" stroke-linejoin="round"/></mask>
+      </defs>
+      <rect width="400" height="300" fill="#ffffff"/>
+      <g transform="translate(100 100)" data-el-id="s1"><g><path d="M0 0H200V200H0Z" fill="#5b6cf4" stroke="#112233" stroke-width="4" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="8 6"/></g></g>
+      <g transform="translate(120 100)" data-el-id="s2"><g><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="#5b6cf4"/><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#445566" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round" mask="url(#p1-1)"/></g></g>
+      <g transform="translate(200 100)" data-el-id="s3"><g><path d="M0 200C60 0 140 0 200 200" fill="transparent" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+      <g transform="translate(100 200)" data-el-id="l1"><g><line x1="5.5" y1="12" x2="294.5" y2="12" stroke="#1f232d" stroke-width="3" stroke-dasharray="0.3 6" stroke-linecap="round"/><circle cx="5" cy="12" r="4" fill="#1f232d"/><path d="M290 7L300 12L290 17" fill="none" stroke="#1f232d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+      <g transform="translate(100 240)" data-el-id="l2"><path d="M0 0H100V60H200" fill="none" stroke="#1f232d" stroke-width="2" stroke-linejoin="round" stroke-linecap="butt"/></g>
+      </svg>
+      "
+    `)
+  })
+
+  it('drawn lines and outlines export to SVG as filled pieces', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ id: 's', stroke: '#aa0000', strokeWidth: 6, strokeKind: 'brush' }),
+      createLine({
+        id: 'l',
+        y: 200,
+        stroke: '#00aa00',
+        strokeWidth: 4,
+        strokeKind: 'stitch',
+        endCap: 'arrow',
+      }),
+      createLine({
+        id: 'c',
+        y: 240,
+        width: 200,
+        height: 60,
+        stroke: '#0000aa',
+        strokeWidth: 3,
+        strokeKind: 'chalk',
+        connector: { kind: 'elbow' },
+      }),
+    )
+    const svg = pageToSvg(d, 0)
+    // the same document, the same bytes
+    expect(pageToSvg(d, 0)).toBe(svg)
+    const dom = parse(svg)
+    const el = (id: string) => dom.querySelector(`[data-el-id="${id}"]`)!
+    // the shape keeps its fill without the plain outline
+    const shape = el('s')
+    expect(shape.querySelector('path')!.getAttribute('stroke')).toBeNull()
+    expect(shape.querySelectorAll('g[fill="#aa0000"] > path').length).toBeGreaterThan(0)
+    // the line's stitches, and its arrowhead as before
+    const line = el('l')
+    expect(line.querySelector('line')).toBeNull()
+    expect(line.querySelectorAll('g[fill="#00aa00"] > path').length).toBe(1)
+    expect(line.querySelector('path[stroke="#00aa00"]')).not.toBeNull()
+    expect(el('c').querySelectorAll('g[fill="#0000aa"] > path').length).toBeGreaterThan(0)
+  })
+
+  it('compound lines draw as bands', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createLine({ id: 'l', strokeWidth: 6, strokeCompound: 'dbl' }),
+      createLine({
+        id: 'c',
+        y: 240,
+        width: 200,
+        height: 60,
+        strokeWidth: 5,
+        strokeCompound: 'tri',
+        connector: { kind: 'curved' },
+      }),
+    )
+    const dom = parse(pageToSvg(d, 0))
+    const line = dom.querySelector('[data-el-id="l"] line')!
+    const mask = dom.getElementById(line.getAttribute('mask')!.slice(5, -1))!
+    expect([...mask.querySelectorAll('line')].map((b) => b.getAttribute('stroke-width'))).toEqual([
+      '6',
+      '2',
+    ])
+    const route = dom.querySelector('[data-el-id="c"] path[data-compound="tri"]')!
+    const bands = dom.getElementById(route.getAttribute('mask')!.slice(5, -1))!
+    expect([...bands.querySelectorAll('path')].map((b) => b.getAttribute('stroke'))).toEqual([
+      '#fff',
+      '#000',
+      '#fff',
+    ])
   })
 
   it('a shape draws its own path and exports it', () => {

@@ -137,6 +137,7 @@ describe('docx page paths', () => {
     )
     expect(isPlainRect(shape({ shapeId: 'circle' }))).toBe(false)
     expect(isPlainRect(shape({ rotation: 30 }))).toBe(false)
+    expect(isPlainRect(shape({ stroke: '#000', strokeWidth: 2, strokeKind: 'brush' }))).toBe(false)
     expect(isPlainRect(shape({ shadow: { x: 2, y: 2, blur: 4, color: '#0004' } }))).toBe(false)
     expect(
       isPlainRect(
@@ -161,6 +162,9 @@ describe('docx page paths', () => {
     expect(plainLineAxis(line({ rotation: 45 }))).toBeNull()
     expect(plainLineAxis(line({ strokeStyle: 'dashed' }))).toBeNull()
     expect(plainLineAxis(line({ endCap: 'arrow' }))).toBeNull()
+    // drawn and compound lines go into the page picture
+    expect(plainLineAxis(line({ strokeKind: 'chalk' }))).toBeNull()
+    expect(plainLineAxis(line({ strokeCompound: 'dbl' }))).toBeNull()
   })
 
   it('keeps a rule as a path only next to the text it belongs to', () => {

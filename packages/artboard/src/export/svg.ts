@@ -40,6 +40,7 @@ import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 import { connectorSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
 import { maskOutline } from '../utils/mask'
+import { drawnGeometry, drawnSvg } from '../utils/drawn'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -220,13 +221,29 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
   // the outline: its gradient or colour, cap, join and dashes
   const line = (paint: string, width: number) =>
     ` stroke="${paint}" stroke-width="${n(width)}" stroke-linecap="${strokeLinecap(el)}" stroke-linejoin="${strokeLinejoin(el)}"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+  // a drawn outline (utils/drawn.ts) in place of the plain one
+  const drawn =
+    el.strokeKind && el.strokeWidth > 0
+      ? drawnSvg(
+          drawnGeometry({
+            id: el.id,
+            kind: el.strokeKind,
+            params: el.strokeParams,
+            width: el.strokeWidth,
+            d: outline,
+            dash: el.strokeStyle,
+            compound: el.strokeCompound,
+          }),
+          el.stroke ?? '#000',
+        )
+      : ''
   const strokePaint =
-    el.strokeWidth > 0
+    el.strokeWidth > 0 && !drawn
       ? el.strokeGradient
         ? gradientDef(defs, el.strokeGradient)
         : esc(el.stroke ?? '#000')
       : ''
-  const bands = el.strokeWidth > 0 ? compoundBands(el.strokeCompound) : []
+  const bands = el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : []
   const stroke = strokePaint && !bands.length ? line(strokePaint, el.strokeWidth) : ''
   const rule = geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''
   // a compound line: the outline cut into bands by a mask
@@ -275,7 +292,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     )
     bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
   }
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}</g>${shadow.over}`
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}${drawn}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {
@@ -337,7 +354,7 @@ function imageSvg(el: ImageElement, defs: Defs): string {
   return `${shadow.under}<g${shadow.filter}><g clip-path="url(#${clip})">${body}</g>${border}</g>${shadow.over}`
 }
 
-function lineSvg(el: LineElement): string {
+function lineSvg(el: LineElement, defs: Defs): string {
   const w = Math.max(el.width, 1)
   const h = Math.max(el.height, el.strokeWidth + 2)
   const y = h / 2
@@ -352,7 +369,12 @@ function lineSvg(el: LineElement): string {
         : el.strokeStyle === 'dash-dot'
           ? `${n(sw * 3)} ${n(sw * 1.5)} ${n(sw)} ${n(sw * 1.5)}`
           : null
-  if (el.connector) return connectorSvg(el, dash ?? undefined)
+  if (el.connector)
+    return connectorSvg(
+      el,
+      dash ?? undefined,
+      el.strokeCompound && !el.strokeKind ? defs.id() : undefined,
+    )
   const cap = (kind: string, atStart: boolean): string => {
     const dir = atStart ? -1 : 1
     const cx = atStart ? s / 2 : w - s / 2
@@ -376,7 +398,42 @@ function lineSvg(el: LineElement): string {
     el.height !== h || el.width !== w
       ? ` transform="scale(${n(el.width / w)} ${n(el.height / h)})"`
       : ''
-  return `<g${squash}><line x1="${n(inset(el.startCap))}" y1="${n(y)}" x2="${n(w - inset(el.endCap))}" y2="${n(y)}" stroke="${stroke}" stroke-width="${n(sw)}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="${el.strokeStyle === 'dotted' ? 'round' : 'butt'}"/>${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
+  const [x1, x2] = [inset(el.startCap), w - inset(el.endCap)]
+  const linecap = el.strokeStyle === 'dotted' ? 'round' : 'butt'
+  let body: string
+  if (el.strokeKind && sw > 0)
+    // a drawn line (utils/drawn.ts)
+    body = drawnSvg(
+      drawnGeometry({
+        id: el.id,
+        kind: el.strokeKind,
+        params: el.strokeParams,
+        width: sw,
+        d: `M${x1} ${y}L${x2} ${y}`,
+        dash: el.strokeStyle,
+        compound: el.strokeCompound,
+      }),
+      el.stroke,
+    )
+  else {
+    // a compound line: cut into bands by a mask, as a shape's outline
+    const bands = sw > 0 ? compoundBands(el.strokeCompound) : []
+    let mask = ''
+    if (bands.length) {
+      const id = defs.id()
+      defs.add(
+        `<mask id="${id}" maskUnits="userSpaceOnUse" x="${n(-sw)}" y="${n(-sw)}" width="${n(w + 2 * sw)}" height="${n(h + 2 * sw)}">${bands
+          .map(
+            (b) =>
+              `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="${b.keep ? '#fff' : '#000'}" stroke-width="${n(sw * b.width)}" stroke-linecap="${linecap}"/>`,
+          )
+          .join('')}</mask>`,
+      )
+      mask = ` mask="url(#${id})"`
+    }
+    body = `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="${stroke}" stroke-width="${n(sw)}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="${linecap}"${mask}/>`
+  }
+  return `<g${squash}>${body}${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
 }
 
 function transformText(text: string, mode: TextElement['textTransform']): string {
@@ -587,7 +644,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   let body = ''
   if (el.type === 'shape') body = shapeSvg(el, defs)
   else if (el.type === 'image') body = imageSvg(el, defs)
-  else if (el.type === 'line') body = lineSvg(el)
+  else if (el.type === 'line') body = lineSvg(el, defs)
   else if (el.type === 'text')
     body = textSvg(withPageNumber(el, opts.pageNumber), defs, opts.measure)
   else if (el.type === 'group') body = el.children.map((c) => elementSvg(c, defs, opts)).join('')
