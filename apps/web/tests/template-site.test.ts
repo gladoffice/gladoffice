@@ -86,6 +86,21 @@ describe('template site build', () => {
     expect(writeTemplateFiles(pkg, out)).toBe(3)
     expect(readdirSync(out).sort()).toEqual(['a.json', 'catalog', 'img', 'search', 'translations'])
   })
+
+  it('writes the template files without pictures when a picture site serves them', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'assets/img'])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
+    writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
+    const site = join(root, 'dist-tmpl')
+    expect(writeTemplateSite(pkg, site, { pictures: false })).toBe(2)
+    expect(readdirSync(site).sort()).toEqual(['_headers', 'a.json', 'catalog', 'search'])
+    const own = join(root, 'dist', 'templates')
+    expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(1)
+    expect(readdirSync(own).sort()).toEqual(['a.json', 'catalog', 'search'])
+  })
 })
 
 it('writes category catalogues and search data in either build mode', () => {

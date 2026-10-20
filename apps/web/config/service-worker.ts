@@ -3,7 +3,8 @@
  * The service worker the build writes to dist/sw.js (docs/spec/architecture.md, Service
  * worker), generated from the exact build graph. `templates` is where the build serves
  * template files: the template site, or `templates/` under the worker's scope; `fonts`
- * likewise for the font files (the font site, or `fonts/`).
+ * likewise for the font files (the font site, or `fonts/`); `pictures` the picture
+ * sites, when the template pictures are not with the template files.
  */
 export function serviceWorkerSource(
   version: string,
@@ -11,12 +12,13 @@ export function serviceWorkerSource(
   assets: string[],
   templates = '',
   fonts = '',
+  pictures: string[] = [],
 ): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
 // or URLs with query parameters are ever cached; the only cross-origin responses
-// cached are the public template and font sites' (docs/spec/architecture.md, Templates
-// and Fonts site).
+// cached are the public template, picture and font sites' (docs/spec/architecture.md,
+// Templates, Pictures site and Fonts site).
 const VERSION = ${JSON.stringify(version)};
 const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
 const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
@@ -27,6 +29,9 @@ const FONT_CACHE = 'gladoffice-fonts';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
+// the picture sites, when the pictures are not with the template files: they share the
+// template cache, so a template opened once opens again offline with its pictures
+const PICTURES = ${JSON.stringify(pictures)}.map(site => new URL(site, SCOPE).href);
 // the font site, or the build's own fonts/ folder
 const FONTS = ${JSON.stringify(fonts)} && new URL(${JSON.stringify(fonts)}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
@@ -93,7 +98,7 @@ self.addEventListener('fetch', event => {
   // Request URLs keep the fragment, so a reload of the hash-routed shell
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
-  if (TEMPLATES && request.method === 'GET' && !url.search && url.href.startsWith(TEMPLATES)) {
+  if (request.method === 'GET' && !url.search && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {
     fromFileSite(event, TEMPLATE_CACHE, 'stale-while-revalidate');
     return;
   }

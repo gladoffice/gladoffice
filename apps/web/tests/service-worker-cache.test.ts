@@ -31,6 +31,7 @@ function worker(
   stores: Map<string, MemoryCache>,
   templates = '',
   fonts = '',
+  pictures: string[] = [],
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -61,14 +62,17 @@ function worker(
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: () => {},
   }
-  runInNewContext(serviceWorkerSource(version, ['index.html'], assets, templates, fonts), {
-    self,
-    caches,
-    fetch: network,
-    URL,
-    Request,
-    Response,
-  })
+  runInNewContext(
+    serviceWorkerSource(version, ['index.html'], assets, templates, fonts, pictures),
+    {
+      self,
+      caches,
+      fetch: network,
+      URL,
+      Request,
+      Response,
+    },
+  )
   /**
    * what the worker answers for a GET of `path`, or undefined if it lets it through;
    * `settle` also waits for the work it keeps going after answering (cache writes)
@@ -138,6 +142,43 @@ describe('service worker across a release', () => {
     expect(stores.get('gladoffice-templates')?.entries.has(`${SCOPE}templates/gone.json`)).toBe(
       false,
     )
+  })
+
+  it('keeps picture-site pictures in the template cache and serves them offline', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const sites = ['https://img0.gladoffice.test/', 'https://img1.gladoffice.test/']
+    const next = worker('v2', [], stores, 'https://tmpl0.gladoffice.test/', 'fonts/', sites)
+    await next.activate()
+    next.network.mockImplementation(async (request: Request | string) => {
+      const url = typeof request === 'string' ? request : request.url
+      return Object.defineProperty(new Response(`network ${url}`), 'type', { value: 'cors' })
+    })
+    const sea = `${sites[0]}sea.webp`
+    const dune = `${sites[1]}img1-dune.webp`
+    expect(await next.get(sea)).toBe(`network ${sea}`)
+    expect(await next.get(dune)).toBe(`network ${dune}`)
+    const templateCache = stores.get('gladoffice-templates')
+    expect(templateCache?.entries.has(sea)).toBe(true)
+    expect(templateCache?.entries.has(dune)).toBe(true)
+    // offline, and in a later release: the cached copy answers
+    const later = worker('v3', [], stores, 'https://tmpl0.gladoffice.test/', 'fonts/', sites)
+    await later.activate()
+    later.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await later.get(sea)).toBe(`network ${sea}`)
+    // never an opaque answer, nor a failed one
+    const fresh = new Map<string, MemoryCache>()
+    const other = worker('v2', [], fresh, '', '', sites)
+    other.network.mockImplementation(async () =>
+      Object.defineProperty(new Response(''), 'type', { value: 'opaque' }),
+    )
+    await other.get(sea)
+    other.network.mockImplementation(async () =>
+      Object.defineProperty(new Response('', { status: 404 }), 'type', { value: 'cors' }),
+    )
+    await other.get(`${sites[0]}gone.webp`)
+    expect(fresh.get('gladoffice-templates')?.entries.size ?? 0).toBe(0)
+    // another origin is left alone
+    expect(await other.get('https://elsewhere.test/sea.webp')).toBeUndefined()
   })
 
   it('keeps font-site fonts in the font cache and serves them offline', async () => {

@@ -27,6 +27,7 @@ import {
   writeTemplateSite,
 } from './config/template-site'
 import { allowFontSite, writeFontFiles, writeFontSite } from './config/font-site'
+import { allowPictureSite, writePictureSites } from './config/picture-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
@@ -49,6 +50,16 @@ const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
 // Without a template site, a build serves the template files from dist/templates/,
 // relative to the page; dev servers read the package's own files.
 const ownTemplates = 'templates/'
+// The picture sites, in order, built beside dist (docs/spec/architecture.md, Pictures
+// site): site 0 in dist-img/, site N in dist-img<N>/. Without them the pictures stay with
+// the template files, in their img/ folder (dist/templates/img/ or dist-tmpl/img/).
+const imagesUrls = process.env.GLADOFFICE_IMAGES_URL
+  ? process.env.GLADOFFICE_IMAGES_URL.split(',').map((url) => templateSiteBase(url.trim()))
+  : undefined
+const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
+  resolve(repoRoot, n ? `dist-img${n}` : 'dist-img'),
+)
+const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -419,10 +430,26 @@ function staticOutput(): Plugin {
     async closeBundle() {
       if (!bundleWritten || !initialAssets.length) return
       if (templatesUrl) {
+        // the template site shows pictures only when no picture site serves them
         const headers = resolve(outDir, '_headers')
-        writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
-        const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir)
+        if (!imagesUrls)
+          writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
+        const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
+          pictures: !imagesUrls,
+        })
         console.log(`\nTemplate site for ${templatesUrl}: ${count} files in ${templateSiteDir}`)
+      }
+      if (imagesUrls) {
+        const headers = resolve(outDir, '_headers')
+        let next = readFileSync(headers, 'utf8')
+        for (const url of imagesUrls) next = allowPictureSite(next, url)
+        writeFileSync(headers, next)
+        const counts = writePictureSites(templatePictures, pictureSiteDirs)
+        counts.forEach((count, n) =>
+          console.log(
+            `\nPicture site for ${imagesUrls[n]}: ${count} files in ${pictureSiteDirs[n]}`,
+          ),
+        )
       }
       if (fontsUrl) {
         const headers = resolve(outDir, '_headers')
@@ -541,6 +568,7 @@ function staticOutput(): Plugin {
           allAssets,
           templatesUrl ?? ownTemplates,
           fontsUrl ?? ownFonts,
+          imagesUrls,
         ),
       )
       const sizes = files
@@ -568,6 +596,7 @@ function staticOutput(): Plugin {
         version: hash,
         templateSite: templatesUrl ?? null,
         fontSite: fontsUrl ?? null,
+        pictureSites: imagesUrls ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -593,6 +622,7 @@ function staticOutput(): Plugin {
         const count = writeTemplateFiles(
           resolve(repoRoot, 'packages/templates'),
           resolve(outDir, ownTemplates),
+          { pictures: !imagesUrls },
         )
         console.log(`Templates: ${count} files in ${resolve(outDir, ownTemplates)}`)
       }
@@ -652,6 +682,8 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
     ),
+    // the picture sites, comma-separated; empty: the pictures are with the template files
+    'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),

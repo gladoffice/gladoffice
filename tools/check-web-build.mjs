@@ -41,25 +41,38 @@ export function hostLimitErrors(site, files) {
 
 /**
  * The host's limits for `dist` (`files`: every path and size). `ownSites` are its folders
- * that a deploy serves from a site of their own (`templates/`, `fonts/` in a build without
- * that site): each is counted as that site, and `dist` without them as the main site.
+ * that a deploy serves from a site of their own (`templates/`, `templates/img/`, `fonts/`
+ * in a build without that site): each is counted as that site, a file for the deepest
+ * folder it is in, and `dist` without them as the main site.
  */
 export function siteLimitErrors(files, ownSites) {
-  const inside = (folder) => (file) => file.path.startsWith(folder)
+  const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
+  const siteOf = (file) => deepestFirst.find((folder) => file.path.startsWith(folder))
   const errors = hostLimitErrors(
     'dist',
-    files.filter((file) => !ownSites.some((folder) => inside(folder)(file))),
+    files.filter((file) => !siteOf(file)),
   )
   for (const folder of ownSites)
     errors.push(
       ...hostLimitErrors(
         `dist/${folder.replace(/\/$/, '')}`,
         files
-          .filter(inside(folder))
+          .filter((file) => siteOf(file) === folder)
           .map((file) => ({ ...file, path: file.path.slice(folder.length) })),
       ),
     )
   return errors
+}
+
+/**
+ * Pictures in `site` (`files`: its paths) when picture sites serve them
+ * (docs/spec/architecture.md, Pictures site): anything in its `folder` (`img/` of the
+ * template site, `templates/img/` of the main site).
+ */
+export function picturesInSiteErrors(site, files, folder) {
+  return files
+    .filter(({ path }) => path.startsWith(folder))
+    .map(({ path }) => `${site}/${path}: pictures belong on the picture site`)
 }
 
 /**
@@ -194,19 +207,57 @@ function main() {
     if (!worker.includes(requirement))
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
   const distFiles = siteFiles(dist)
-  errors.push(
-    ...siteLimitErrors(
-      distFiles,
-      [!report.templateSite && 'templates/', !report.fontSite && 'fonts/'].filter(Boolean),
-    ),
-  )
+  const pictureSites = report.pictureSites ?? []
+  const ownSites = [
+    !report.templateSite && 'templates/',
+    !report.templateSite && !pictureSites.length && 'templates/img/',
+    !report.fontSite && 'fonts/',
+  ].filter(Boolean)
+  errors.push(...siteLimitErrors(distFiles, ownSites))
+  // files per site, as a deploy would split them
+  const counts = { dist: 0 }
+  const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
+  for (const file of distFiles) {
+    const folder = deepestFirst.find((own) => file.path.startsWith(own))
+    const site = folder ? `dist/${folder.slice(0, -1)}` : 'dist'
+    counts[site] = (counts[site] ?? 0) + 1
+  }
+  for (const name of [
+    'dist-tmpl',
+    'dist-font',
+    ...pictureSites.map((_, n) => (n ? `dist-img${n}` : 'dist-img')),
+  ]) {
+    const site = resolve(dist, '..', name)
+    if (
+      (name !== 'dist-tmpl' || report.templateSite) &&
+      (name !== 'dist-font' || report.fontSite) &&
+      existsSync(site)
+    )
+      counts[name] = siteFiles(site).length
+  }
   if (report.templateSite) {
     const site = resolve(dist, '..', 'dist-tmpl')
     if (!existsSync(resolve(site, '_headers')))
       errors.push('Missing template site dist-tmpl/_headers')
-    else errors.push(...hostLimitErrors('dist-tmpl', siteFiles(site)))
-  } else if (!existsSync(resolve(dist, 'templates', 'img')))
+    else {
+      const files = siteFiles(site)
+      errors.push(...hostLimitErrors('dist-tmpl', files))
+      if (pictureSites.length) errors.push(...picturesInSiteErrors('dist-tmpl', files, 'img/'))
+      else if (!existsSync(resolve(site, 'img')))
+        errors.push('Missing the pictures in dist-tmpl/img/')
+    }
+  } else if (!existsSync(resolve(dist, 'templates', 'catalog')))
     errors.push('Missing the template files in dist/templates/')
+  else if (!pictureSites.length && !existsSync(resolve(dist, 'templates', 'img')))
+    errors.push('Missing the pictures in dist/templates/img/')
+  // the picture sites (docs/spec/architecture.md, Pictures site): site N in dist-img<N>/
+  pictureSites.forEach((_, n) => {
+    const name = n ? `dist-img${n}` : 'dist-img'
+    const site = resolve(dist, '..', name)
+    if (!existsSync(resolve(site, '_headers'))) errors.push(`Missing picture site ${name}/_headers`)
+    else errors.push(...hostLimitErrors(name, siteFiles(site)))
+  })
+  if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
   if (report.fontSite) {
     const site = resolve(dist, '..', 'dist-font')
     if (!existsSync(resolve(site, '_headers'))) errors.push('Missing font site dist-font/_headers')
@@ -242,6 +293,10 @@ function main() {
     process.exitCode = 1
   } else
     console.log(
-      `Browser graph clean; ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KiB Brotli initial JavaScript; every editor lazy; static output complete.`,
+      `Browser graph clean; ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KiB Brotli initial JavaScript; every editor lazy; static output complete.\nFiles per site: ${Object.entries(
+        counts,
+      )
+        .map(([site, count]) => `${site} ${count.toLocaleString('en')}`)
+        .join(', ')}.`,
     )
 }

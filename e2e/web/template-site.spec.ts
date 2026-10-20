@@ -3,7 +3,10 @@
 // GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL) they come from the
 // template site, a same-site subdomain: locally the main site runs on 4174 and the
 // template site on 4175, two origins of one site, as gladoffice.com and tmpl0.gladoffice.com
-// are. Without it they come from the main site's own templates/ folder.
+// are. Without it they come from the main site's own templates/ folder. With
+// GLADOFFICE_TEST_IMAGES_URL (a build with GLADOFFICE_IMAGES_URL) the pictures come from
+// the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
+// site; without it from the template files' img/ folder.
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -12,6 +15,8 @@ import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
+const pictureSite = process.env.GLADOFFICE_TEST_IMAGES_URL
+let pictureBase = pictureSite
 test.skip(
   !!process.env.GLADOFFICE_TEST_DEV && !templateSite,
   'The dev server reads templates from the package, not as files',
@@ -21,7 +26,9 @@ const templates = resolve(repoRoot, 'packages/templates')
 const firstId = (
   JSON.parse(readFileSync(resolve(templates, 'src/index.json'), 'utf8')) as { id: string }[]
 )[0]!.id
-const firstPicture = readdirSync(resolve(templates, 'assets/img'))[0]!
+const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
+  (name) => !name.startsWith('.'),
+)!
 
 /** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */
 function watchRefusals(page: Page): string[] {
@@ -88,6 +95,7 @@ async function serviceWorkerInControl(page: Page) {
 
 test.beforeEach(async ({ page, baseURL }) => {
   site = templateSite ?? new URL('templates/', `${baseURL!.replace(/\/*$/, '')}/`).href
+  pictureBase = pictureSite ?? new URL('img/', site).href
   await fallbackFileApis(page)
 })
 
@@ -96,35 +104,53 @@ test('the template site serves templates and pictures to the main site', async (
     !templateSite,
     'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)',
   )
-  for (const path of [`${firstId}.json`, `img/${firstPicture}`]) {
+  const paths = pictureSite ? [`${firstId}.json`] : [`${firstId}.json`, `img/${firstPicture}`]
+  for (const path of paths) {
     const response = await request.get(new URL(path, site).href)
     expect(response.status(), path).toBe(200)
     expect(response.headers()['access-control-allow-origin']).toBe('*')
     expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
   }
-  const main = await request.get('/')
-  expect(main.headers()['content-security-policy']).toContain(
-    `img-src 'self' data: blob: ${new URL(site!).origin}`,
-  )
+  const csp = (await request.get('/')).headers()['content-security-policy']
+  // with a picture site the template site holds no picture, and shows none
+  if (pictureSite) {
+    expect((await request.get(new URL(`img/${firstPicture}`, site).href)).status()).toBe(404)
+    expect(csp).not.toContain(new URL(site!).origin)
+  } else expect(csp).toContain(`img-src 'self' data: blob: ${new URL(site!).origin}`)
 })
 
-test('gallery previews and opened templates load their pictures from the template site', async ({
+test('the picture site serves pictures to the main site', async ({ request }) => {
+  test.skip(!pictureSite, 'Needs GLADOFFICE_TEST_IMAGES_URL (a build with GLADOFFICE_IMAGES_URL)')
+  const response = await request.get(new URL(encodeURIComponent(firstPicture), pictureBase).href)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['access-control-allow-origin']).toBe('*')
+  expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
+  expect(response.headers()['cache-control']).toBe('no-cache')
+  const csp = (await request.get('/')).headers()['content-security-policy']
+  const origin = new URL(pictureBase!).origin
+  expect(csp).toMatch(new RegExp(`img-src [^;]*${origin}`))
+  expect(csp).toMatch(new RegExp(`connect-src [^;]*${origin}`))
+})
+
+test('gallery previews and opened templates load their pictures from the picture site', async ({
   page,
 }) => {
   const refusals = watchRefusals(page)
   const fromSite: string[] = []
+  const fromPictures: string[] = []
   page.on('requestfinished', (request) => {
     if (request.url().startsWith(site!)) fromSite.push(request.url())
+    if (request.url().startsWith(pictureBase!)) fromPictures.push(request.url())
   })
   await page.goto('/')
   await page
     .locator('.templates-section')
     .getByRole('button', { name: 'Website', exact: true })
     .click()
-  // gallery previews show pictures straight from the template site
+  // gallery previews show pictures straight from the picture site
   const previews = page
     .getByRole('dialog', { name: 'All templates' })
-    .locator(`img[src^="${site}"]`)
+    .locator(`img[src^="${pictureBase}"]`)
   await expect.poll(() => previews.count(), { timeout: 30_000 }).toBeGreaterThan(0)
   await expect
     .poll(() =>
@@ -142,7 +168,9 @@ test('gallery previews and opened templates load their pictures from the templat
   }
   expect(pictures).toBeGreaterThan(0)
   expect(fromSite.some((url) => url.endsWith('.json'))).toBe(true)
-  expect(fromSite.some((url) => url.includes('/img/'))).toBe(true)
+  // opening a template reads its pictures' bytes from the picture site too
+  expect(fromPictures.length).toBeGreaterThan(0)
+  if (pictureSite) expect(fromSite.some((url) => url.includes('/img/'))).toBe(false)
   expect(refusals).toEqual([])
 })
 
@@ -174,14 +202,20 @@ test('a template opened once opens again offline', async ({ page, context, brows
   await serviceWorkerInControl(page)
   await openFromGallery(page, 'Website')
   const title = await page.locator('.tab[aria-selected="true"] .tab-title').textContent()
-  // the worker keeps what it fetched from the template site
+  // the worker keeps what it fetched from the template and picture sites
   await expect
     .poll(() =>
-      page.evaluate(async (origin) => {
-        const cache = await caches.open('gladoffice-templates')
-        const urls = (await cache.keys()).map((request) => request.url)
-        return urls.some((url) => url.startsWith(origin) && url.endsWith('.json'))
-      }, site!),
+      page.evaluate(
+        async ([origin, pictureOrigin]) => {
+          const cache = await caches.open('gladoffice-templates')
+          const urls = (await cache.keys()).map((request) => request.url)
+          return (
+            urls.some((url) => url.startsWith(origin!) && url.endsWith('.json')) &&
+            urls.some((url) => url.startsWith(pictureOrigin!))
+          )
+        },
+        [site, pictureBase],
+      ),
     )
     .toBe(true)
   await context.setOffline(true)
