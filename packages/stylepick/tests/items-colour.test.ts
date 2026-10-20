@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, test } from 'vitest'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, test } from 'vitest'
 import { contrast } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
-import { colourFromStyle } from '../tools/lib/colour'
+import { colourFromStyle, styleSwatches } from '../tools/lib/colour'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
 import { ROOT, readJson } from '../tools/lib/data'
 import { checkColour } from '../tools/lib/item-checks'
@@ -76,5 +79,27 @@ describe('colour library', () => {
     const styles = readJson<{ id: string }[]>('data/styles.json')
     expect(own.map((o) => o.id).sort()).toEqual(styles.map((s) => `from-style:${s.id}`).sort())
     expect(own.filter((o) => !readable(o.values)).map((o) => o.id)).toEqual([])
+  })
+})
+
+describe('coloursFromStyles', () => {
+  it('reads only the still and scene pictures, so person pictures leave style colours alone', () => {
+    const root = mkdtempSync(join(tmpdir(), 'stylepick-colour-'))
+    mkdirSync(join(root, 'stimuli'))
+    const pic = (theme: string, hex: string) => ({
+      id: `s--${theme}`,
+      style: 's',
+      theme,
+      status: 'accepted',
+      palette: [{ hex, area: 1 }],
+    })
+    const write = (pics: unknown[]) =>
+      writeFileSync(join(root, 'stimuli/manifest.json'), JSON.stringify(pics))
+    write([pic('still', '#204060'), pic('scene', '#E0D0B0')])
+    const before = colourFromStyle('s', root)
+    write([pic('still', '#204060'), pic('scene', '#E0D0B0'), pic('person', '#FF0000')])
+    expect(colourFromStyle('s', root)).toEqual(before)
+    expect(styleSwatches(root).get('s')).toEqual(['#204060', '#E0D0B0'])
+    rmSync(root, { recursive: true })
   })
 })

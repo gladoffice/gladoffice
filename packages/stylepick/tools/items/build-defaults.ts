@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { colourCloseness, scoreOption, tieBreak, type ScoredStyle } from '../../src/items/score'
 import type { ColourValues } from '../../src/items/colour'
 import { ITEMS, type Item } from '../../src/items/types'
+import { styleSwatches } from '../lib/colour'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -56,14 +57,7 @@ function balance(
 
 export function buildDefaults(root: string): Record<string, Partial<Record<Item, string[]>>> {
   const styles = readJson<(ScoredStyle & { id: string })[]>('data/styles.json', root)
-  const pictures = readJson<{ style: string; status: string; palette: { hex: string }[] }[]>(
-    'stimuli/manifest.json',
-    root,
-  )
-  const swatch = new Map<string, string[]>()
-  for (const p of pictures)
-    if (p.status === 'accepted')
-      swatch.set(p.style, [...(swatch.get(p.style) ?? []), ...p.palette.map((c) => c.hex)])
+  const swatch = styleSwatches(root)
   const out: Record<string, Partial<Record<Item, string[]>>> = Object.fromEntries(
     styles.map((s) => [s.id, {}]),
   )

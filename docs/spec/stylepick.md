@@ -761,8 +761,10 @@ startSession(seed, imageLookup): { round(): { a: string; b: string }; choose(sid
 searchDocs(locale): { id: string; terms: string[] }[]   // names, aliases, keywords; indexed by the app
 ```
 
-- Picture names resolve through `pictureUrl(name)`. The map is `stimuli/manifest.json`. The pictures
-  reach the picture sites with step 6.
+- Picture names resolve through `pictureUrl(name)`. The map is `stimuli/manifest.json`. It holds
+  `still` and `scene` for every style and `person` for 380 styles. `flags: ['crop-square-tight']`
+  marks a person picture that is fine at 3:2 but not in a square or portrait slot. Style colours
+  come from the still and scene pictures only.
 - `recommend` maps the document kind to uses with a table owned by stylepick, then ranks by
   temperament closeness to `current`. Ties break by id, so the result is stable.
 - `similar` ranks by temperament distance, with the same category first. It is stable.
