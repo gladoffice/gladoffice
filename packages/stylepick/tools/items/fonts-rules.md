@@ -5,7 +5,7 @@
 `data/items/fonts.json` is an array of about 300 options in the `ItemOption` shape
 (`src/items/types.ts`): `id` (kebab case, describes the pairing, for example
 `playfair-inter` or `editorial-serif-1`), `name` (`en` and `zh`: a short label a designer
-would give the pairing, for example "Classic editorial" / "经典编辑风"), `suits`
+would give the pairing, for example "Classic editorial", and its Chinese equivalent), `suits`
 (`temperament` scores −2…2 on the axes of `data/temperament.json`, `categories` level-1 or
 level-2 ids of `data/taxonomy.json`), and `values`:
 
