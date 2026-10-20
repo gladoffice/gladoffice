@@ -219,7 +219,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [x] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**（2026-10-20，`perf/search-speed`）：原来 WebKit 约 29–32 秒、Firefox 13–15 秒、Chromium 4.4–4.8 秒。三处改动，搜索结果与原来逐条相同（1,500 条抽样查询比对）：索引里每个中日韩字存成 4 个 U+0080–U+009F 字符，根节点不再有 5,051 个子节点；不含中日韩字的查询用不含中日韩词的索引（只占一半词元，字段长度照算，所以打分不变），第一次出现中日韩查询时再建完整索引；词表分片和索引同时加载。现在画廊画完卡片后输入，WebKit 1.9–2.0 秒、Firefox 2.1–2.5 秒、Chromium 1.4–1.5 秒出结果；画廊刚打开就立刻输入时，WebKit 因同时在画卡片约慢 1.5–2 秒。Bun 建索引 15 → 1.3 秒（含中日韩 1.7 秒），Node 4.5 → 约 1.1 秒。见 `docs/spec/editors.md` 模板搜索一节。 E2E：Chromium `template-translations`、`catalog-split`、`shell` 25/25，WebKit `template-translations` 3/3；`catalog-split`、`shell` Firefox、WebKit 已过（2026-10-20 第二次清队列）。
 - 队列已清空（2026-10-20 第四次）：风格图片站与缩略图、风格面板和选择框（正式构建、真实数据）、真引擎换风格、PPTX 的 `asvg:svgBlip`：默认模式 `style-picker`、`design`、`restyle`、`ornament-tiling`、`template-site` Firefox 41 过 2 跳过；图片站模式 `template-site`、`restyle`、`style-picker` Firefox 14/14、WebKit 13 过 1 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）。
 - 待跑（2026-10-20，`fix/pptx-opacity-svg`：PPTX 写图片不透明度、SVG 填充和背景图带 `asvg:svgBlip`）：`shell-exports`、`slides-background`、`slides-icons`、`restyle`、`slides-import` 的 Firefox 和 WebKit；Chromium 22/22 已过。
-- 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）Firefox、WebKit；Chromium 已过。
+- 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）、`restyle`、`style-picker`（换风格现在也换图）Firefox、WebKit；Chromium 10/10 已过。
 - 待跑：`ornament-tiling` WebKit 4 条都失败（Chromium、Firefox 都过），在 `fix/webkit-tiling` 查；默认模式 WebKit 其余 36 过 3 跳过。
 
 ## 待做
