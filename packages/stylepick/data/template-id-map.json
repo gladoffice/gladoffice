@@ -1,0 +1,162 @@
+{
+  "abstract": {
+    "kind": "look"
+  },
+  "architectural-illustration": {
+    "kind": "look"
+  },
+  "asymmetric": {
+    "kind": "look"
+  },
+  "batik": {
+    "kind": "alias",
+    "to": "batik-java"
+  },
+  "calligraphy": {
+    "kind": "style"
+  },
+  "central-composition": {
+    "kind": "look"
+  },
+  "color-block": {
+    "kind": "look"
+  },
+  "dark-ground": {
+    "kind": "look"
+  },
+  "diagonal-layout": {
+    "kind": "look"
+  },
+  "drenched": {
+    "kind": "look"
+  },
+  "editorial-layout": {
+    "kind": "look"
+  },
+  "enamel-sign": {
+    "kind": "style"
+  },
+  "folk-art": {
+    "kind": "style"
+  },
+  "frame-layout": {
+    "kind": "look"
+  },
+  "full-bleed": {
+    "kind": "look"
+  },
+  "geometric": {
+    "kind": "look"
+  },
+  "hand-lettering": {
+    "kind": "style"
+  },
+  "horizon-layout": {
+    "kind": "look"
+  },
+  "illustration": {
+    "kind": "look"
+  },
+  "landscape-illustration": {
+    "kind": "look"
+  },
+  "linocut": {
+    "kind": "alias",
+    "to": "woodcut"
+  },
+  "long-scroll": {
+    "kind": "look"
+  },
+  "manuscript-illustration": {
+    "kind": "alias",
+    "to": "illuminated"
+  },
+  "manuscript-inspired": {
+    "kind": "look"
+  },
+  "marbling": {
+    "kind": "alias",
+    "to": "turkish-ebru"
+  },
+  "material-study": {
+    "kind": "look"
+  },
+  "modular-grid": {
+    "kind": "look"
+  },
+  "negative-space": {
+    "kind": "look"
+  },
+  "oversized-type": {
+    "kind": "look"
+  },
+  "packaging-inspired": {
+    "kind": "look"
+  },
+  "pattern-field": {
+    "kind": "look"
+  },
+  "printmaking": {
+    "kind": "look"
+  },
+  "record-sleeve": {
+    "kind": "look"
+  },
+  "relief-print": {
+    "kind": "alias",
+    "to": "woodcut"
+  },
+  "screen-print": {
+    "kind": "alias",
+    "to": "gig-poster"
+  },
+  "shaped-pictures": {
+    "kind": "look"
+  },
+  "sign-painting": {
+    "kind": "style"
+  },
+  "split-layout": {
+    "kind": "look"
+  },
+  "sticker-collage": {
+    "kind": "alias",
+    "to": "sticker-bomb"
+  },
+  "still-life": {
+    "kind": "look"
+  },
+  "storybook": {
+    "kind": "alias",
+    "to": "storybook-classic"
+  },
+  "tactile-illustration": {
+    "kind": "look"
+  },
+  "textile": {
+    "kind": "look"
+  },
+  "theatrical": {
+    "kind": "look"
+  },
+  "torn-paper": {
+    "kind": "alias",
+    "to": "collage"
+  },
+  "toy-diorama": {
+    "kind": "style"
+  },
+  "two-color": {
+    "kind": "look"
+  },
+  "typographic": {
+    "kind": "look"
+  },
+  "wayfinding": {
+    "kind": "alias",
+    "to": "transit-wayfinding"
+  },
+  "writable-grid": {
+    "kind": "look"
+  }
+}
