@@ -3,6 +3,5 @@
 // Style picker), for hosts that open it outside the editor.
 export { default as StylePicker } from './StylePicker.svelte'
 export { StyleLists } from './storage.svelte'
-export { layoutFit, orderByLayoutFit, type LayoutFeatures, type LayoutValues } from './layoutFit'
 export { createStylePreviews, type StylePreviewService } from './previews'
 export type * from './types'

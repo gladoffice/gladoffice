@@ -35,7 +35,6 @@ describe('template site build', () => {
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
-    mkdirSync(join(pkg, 'src', 'layout'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'library'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
@@ -49,7 +48,6 @@ describe('template site build', () => {
       'b.json',
       'catalog',
       'img',
-      'layout',
       'library',
       'search',
     ])
@@ -67,7 +65,6 @@ describe('template site build', () => {
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
-    mkdirSync(join(pkg, 'src', 'layout'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'library'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
@@ -83,7 +80,6 @@ describe('template site build', () => {
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'search'), { recursive: true })
-    mkdirSync(join(pkg, 'src', 'layout'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'library'), { recursive: true })
     mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
     mkdirSync(join(pkg, 'generated', 'translations', 'fr'), { recursive: true })
@@ -96,7 +92,6 @@ describe('template site build', () => {
       'a.json',
       'catalog',
       'img',
-      'layout',
       'library',
       'search',
       'translations',
@@ -110,7 +105,6 @@ describe('template site build', () => {
       'templates',
       'src/catalog',
       'src/search',
-      'src/layout',
       'src/library',
       'assets/img/thumb',
     ])
@@ -129,48 +123,26 @@ describe('template site build', () => {
   it('writes the template files without pictures when a picture site serves them', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')
-    for (const folder of [
-      'templates',
-      'src/catalog',
-      'src/search',
-      'src/layout',
-      'src/library',
-      'assets/img',
-    ])
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
       mkdirSync(join(pkg, folder), { recursive: true })
     writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
     writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
     const site = join(root, 'dist-tmpl')
     expect(writeTemplateSite(pkg, site, { pictures: false })).toBe(2)
-    expect(readdirSync(site).sort()).toEqual([
-      '_headers',
-      'a.json',
-      'catalog',
-      'layout',
-      'library',
-      'search',
-    ])
+    expect(readdirSync(site).sort()).toEqual(['_headers', 'a.json', 'catalog', 'library', 'search'])
     const own = join(root, 'dist', 'templates')
     expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(1)
-    expect(readdirSync(own).sort()).toEqual(['a.json', 'catalog', 'layout', 'library', 'search'])
+    expect(readdirSync(own).sort()).toEqual(['a.json', 'catalog', 'library', 'search'])
   })
 })
 
-it('writes category catalogues, search data, layout features and the picture index in either build mode', () => {
+it('writes category catalogues, search data and the picture index in either build mode', () => {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-catalog-site-'))
   const pkg = join(root, 'package')
-  for (const folder of [
-    'templates',
-    'assets/img',
-    'src/catalog',
-    'src/search',
-    'src/layout',
-    'src/library',
-  ])
+  for (const folder of ['templates', 'assets/img', 'src/catalog', 'src/search', 'src/library'])
     mkdirSync(join(pkg, folder), { recursive: true })
   writeFileSync(join(pkg, 'src/catalog/poster.json'), '[{"id":"poster-a"}]')
   writeFileSync(join(pkg, 'src/search/poster.json'), '{"extras":{"poster-a":{"x":"Hello"}}}')
-  writeFileSync(join(pkg, 'src/layout/poster.json'), '{"poster-a":[4,80,0,0.4,0.3,0.2]}')
   writeFileSync(join(pkg, 'src/library/index.json'), '{"version":1}')
   for (const [name, write] of [
     ['local', writeTemplateFiles],
@@ -184,9 +156,6 @@ it('writes category catalogues, search data, layout features and the picture ind
     expect(
       JSON.parse(readFileSync(join(out, 'search/poster.json'), 'utf8')).extras['poster-a'].x,
     ).toBe('Hello')
-    expect(JSON.parse(readFileSync(join(out, 'layout/poster.json'), 'utf8'))['poster-a']).toEqual([
-      4, 80, 0, 0.4, 0.3, 0.2,
-    ])
     expect(JSON.parse(readFileSync(join(out, 'library/index.json'), 'utf8'))).toEqual({
       version: 1,
     })
