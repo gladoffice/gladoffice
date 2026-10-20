@@ -13,7 +13,7 @@ TEST_INDEX.sort((a, b) => (a.id < b.id ? -1 : 1))
 // every lexicon shard, merged: the corpus tests search in all languages at once
 export const TEST_SEARCH: SearchResources = { extras: {}, lexicon: {} }
 for (const file of readdirSync(join(here, 'search'))) {
-  if (file.startsWith('styles.')) continue
+  if (file.startsWith('looks.')) continue
   if (!file.startsWith('lexicon.')) {
     Object.assign(TEST_SEARCH.extras!, read(`./search/${file}`).extras)
     continue

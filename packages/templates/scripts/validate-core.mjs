@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
+import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import {
   checkColor,
   SYSTEM_FONTS,
@@ -42,13 +43,30 @@ export function loadCatalog() {
   const FONT_SCRIPTS = new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)]))
   const categoriesSource = readFileSync(join(here, '..', 'src', 'categories.ts'), 'utf8')
   const CATEGORIES = new Set([...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]))
-  // the style vocabulary (AUTHORING.md, Styles): byeskills' styles plus our own media and
-  // layouts; old spellings live in aliases.json so the error can name the right id
+  // the picker's styles and the templates' looks (template-semantics.md, Styles and looks):
+  // stylepick's vocabulary less the looks and the ids its map names another id for; old
+  // spellings live in aliases.json and the map, so the error can name the right id
+  const idMap = readIdMap()
+  const LOOKS = new Set(readLooks().map((s) => s.id))
+  const STYLE_ALIASES = { ...readAliases() }
+  for (const [id, entry] of Object.entries(idMap))
+    if (entry.kind === 'alias') STYLE_ALIASES[id] = entry.to
   const STYLES = new Set(
-    JSON.parse(readFileSync(join(here, '..', 'styles', 'styles.json'), 'utf8')).map((s) => s.id),
+    [
+      ...readStyles().map((s) => s.id),
+      ...Object.keys(idMap).filter((id) => idMap[id].kind === 'style'),
+    ].filter((id) => !LOOKS.has(id) && !(id in STYLE_ALIASES)),
   )
-  const STYLE_ALIASES = JSON.parse(readFileSync(join(here, '..', 'styles', 'aliases.json'), 'utf8'))
-  return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, STYLES, STYLE_ALIASES, ASSETS: loadAssets() }
+  return {
+    FONTS,
+    FONT_SCRIPTS,
+    SHAPE_IDS,
+    CATEGORIES,
+    STYLES,
+    STYLE_ALIASES,
+    LOOKS,
+    ASSETS: loadAssets(),
+  }
 }
 
 /** reasoning efforts an author string may end with; `unknown` marks one to fill in later */
@@ -100,11 +118,24 @@ export function validateTemplate(t, fname, cat, notes = []) {
         if (cat.STYLES?.has(id)) continue
         const alias = cat.STYLE_ALIASES?.[id]
         errors.push(
-          alias
-            ? `style "${id}" is spelled "${alias}" (styles/styles.json)`
-            : `unknown style "${id}": use an id from styles/styles.json`,
+          cat.LOOKS?.has(id)
+            ? `"${id}" is a look, not a style: put it in looks (looks/looks.json)`
+            : alias
+              ? `style "${id}" is spelled "${alias}" (styles/styles.json)`
+              : `unknown style "${id}": use an id from styles/styles.json`,
         )
       }
+  }
+  if (t.looks !== undefined) {
+    if (!Array.isArray(t.looks)) errors.push('looks must be an array of look ids')
+    else
+      for (const id of t.looks)
+        if (!cat.LOOKS?.has(id))
+          errors.push(
+            cat.STYLES?.has(id)
+              ? `"${id}" is a style, not a look: put it in styles (styles/styles.json)`
+              : `unknown look "${id}": use an id from looks/looks.json`,
+          )
   }
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')

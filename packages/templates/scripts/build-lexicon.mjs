@@ -7,14 +7,14 @@
  * category search resources (concept → terms in every language), which the
  * search engine uses to expand queries. Fails when a language covers < 95 %.
  * Traditional Chinese (zh-Hant) is generated from zh.json with tools/zh-tw.mjs.
- * Every style of the vocabulary is a concept too, its English name lowercased, with the
- * names of styles/i18n (scripts/style-names.mjs).
+ * Every style and every look of the vocabularies is a concept too, its English name
+ * lowercased, with the names of styles/i18n and looks/i18n (scripts/style-names.mjs).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
-import { readStyleNames, readStyles } from './style-names.mjs'
+import { readLookNames, readLooks, readStyleNames, readStyles } from './style-names.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const dir = join(here, '..', 'lexicon')
@@ -67,20 +67,25 @@ export function buildLexicon() {
     if (ratio < MIN_COVERAGE) failed = true
   }
 
-  const styles = readStyles()
-  for (const [lang, table] of Object.entries(readStyleNames())) {
-    if (lang === 'en') continue
-    let covered = 0
-    for (const style of styles) {
-      const terms = clean(table[style.id])
-      if (terms.length) covered++
-      add(lang, style.en.toLowerCase(), terms)
+  for (const [kind, rows, names] of [
+    ['styles', readStyles(), readStyleNames()],
+    ['looks', readLooks(), readLookNames()],
+  ]) {
+    if (!rows.length) continue
+    for (const [lang, table] of Object.entries(names)) {
+      if (lang === 'en') continue
+      let covered = 0
+      for (const row of rows) {
+        const terms = clean(table[row.id])
+        if (terms.length) covered++
+        add(lang, row.en.toLowerCase(), terms)
+      }
+      const ratio = covered / rows.length
+      console.log(
+        `${ratio < MIN_COVERAGE ? '✗' : '✓'} ${lang.padEnd(8)} ${(ratio * 100).toFixed(1)}% of ${kind}`,
+      )
+      if (ratio < MIN_COVERAGE) failed = true
     }
-    const ratio = covered / styles.length
-    console.log(
-      `${ratio < MIN_COVERAGE ? '✗' : '✓'} ${lang.padEnd(8)} ${(ratio * 100).toFixed(1)}% of styles`,
-    )
-    if (ratio < MIN_COVERAGE) failed = true
   }
 
   if (failed) throw new Error('Search lexicon coverage is below 95%')
@@ -99,6 +104,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ),
   )
   writeCatalog(root, metas, extras, buildLexicon())
-  const { writeStyleLabels } = await import('./style-names.mjs')
-  writeStyleLabels(root)
+  const { writeLookLabels } = await import('./style-names.mjs')
+  writeLookLabels(root)
 }

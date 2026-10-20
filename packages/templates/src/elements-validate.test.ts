@@ -260,7 +260,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     ).toEqual([])
   })
 
-  it('template styles come from the style vocabulary, and an old spelling names its id', () => {
+  it('template styles come from the picker vocabulary, looks from the look vocabulary', () => {
     const template = {
       id: 'poster-styles',
       name: 'Styles',
@@ -281,11 +281,26 @@ describe('validator: fonts that are not GladOffice fonts', () => {
         },
       ],
     }
-    const check = (styles: unknown) =>
-      validateTemplate({ ...template, styles }, 'poster-styles.json', cat).join('\n')
-    expect(check(['naive-doodle', 'linocut', 'shaped-pictures'])).toBe('')
+    const check = (styles: unknown, looks?: unknown, c = cat) =>
+      validateTemplate({ ...template, styles, looks }, 'poster-styles.json', c).join('\n')
+    expect(check(['naive-doodle', 'woodcut', 'folk-art'])).toBe('')
     expect(check(['gouache'])).toMatch(/style "gouache" is spelled "gouache-flat"/)
+    // an id stylepick's map sends to another style
+    expect(check(['linocut'])).toMatch(/style "linocut" is spelled "woodcut"/)
     expect(check(['moody-vibes'])).toMatch(/unknown style "moody-vibes"/)
+    // the look vocabulary (looks/looks.json), here with two looks
+    const LOOKS = new Set(['full-bleed', 'still-life'])
+    const withLooks = {
+      ...cat,
+      LOOKS,
+      STYLES: new Set([...cat.STYLES].filter((id) => !LOOKS.has(id))),
+    }
+    expect(check(['woodcut'], ['full-bleed', 'still-life'], withLooks)).toBe('')
+    expect(check(['full-bleed'], undefined, withLooks)).toMatch(
+      /"full-bleed" is a look, not a style/,
+    )
+    expect(check(undefined, ['woodcut'], withLooks)).toMatch(/"woodcut" is a style, not a look/)
+    expect(check(undefined, ['wobbly'], withLooks)).toMatch(/unknown look "wobbly"/)
   })
 
   it('a self-hosted font in a deck still has to cover the text', () => {

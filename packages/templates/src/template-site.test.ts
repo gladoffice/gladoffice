@@ -100,20 +100,26 @@ it('a lexicon shard is fetched once per language, none for English', async () =>
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}search/lexicon.ja.json`])
 })
 
-it('style names come in the reader language, English where it has none', async () => {
+it('look names come in the reader language, English where it has none', async () => {
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
-  const { loadStyleNames } = await import('./index')
+  const { loadLookNames } = await import('./index')
   const files: Record<string, object> = {
-    'styles.en.json': { doodle: 'Doodle', collage: 'Collage' },
-    'styles.fr.json': { doodle: 'Gribouillis' },
+    'looks.en.json': { 'full-bleed': 'Full bleed', 'still-life': 'Still life' },
+    'looks.fr.json': { 'full-bleed': 'Pleine page' },
   }
   const fetch = vi.fn(async (url: URL) => {
     const file = files[url.pathname.split('/').pop()!]
     return file ? new Response(JSON.stringify(file)) : new Response('', { status: 404 })
   })
   vi.stubGlobal('fetch', fetch)
-  expect(await loadStyleNames('fr')).toEqual({ doodle: 'Gribouillis', collage: 'Collage' })
-  expect(await loadStyleNames('xx')).toEqual({ doodle: 'Doodle', collage: 'Collage' })
+  expect(await loadLookNames('fr')).toEqual({
+    'full-bleed': 'Pleine page',
+    'still-life': 'Still life',
+  })
+  expect(await loadLookNames('xx')).toEqual({
+    'full-bleed': 'Full bleed',
+    'still-life': 'Still life',
+  })
 })
 
 it('retries a category file after a failed request', async () => {
