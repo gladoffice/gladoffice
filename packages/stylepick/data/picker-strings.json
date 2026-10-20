@@ -1,0 +1,25 @@
+{
+ "note": "Interface labels that live with the picker data (docs/spec/stylepick.md 7.1). zh-TW is generated.",
+ "ownColour": {
+  "en": "From the style",
+  "zh": "取自风格",
+  "fr": "Couleurs du style",
+  "de": "Stilfarben",
+  "es": "Colores del estilo",
+  "ja": "スタイルの色",
+  "ko": "스타일 색상",
+  "pt": "Cores do estilo",
+  "it": "Colori dello stile",
+  "ru": "Цвета стиля",
+  "ar": "ألوان النمط",
+  "hi": "स्टाइल के रंग",
+  "id": "Warna gaya",
+  "vi": "Màu của phong cách",
+  "th": "สีของสไตล์",
+  "nl": "Stijlkleuren",
+  "pl": "Kolory stylu",
+  "cs": "Barvy stylu",
+  "ms": "Warna gaya",
+  "he": "צבעי הסגנון"
+ }
+}

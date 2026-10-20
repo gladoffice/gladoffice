@@ -36,6 +36,21 @@ describe('static style data', () => {
     )
   })
 
+  it('keeps the picker entry small', async () => {
+    const out = await build({
+      entryPoints: [join(import.meta.dirname, '../src/picker/index.ts')],
+      bundle: true,
+      minify: true,
+      write: false,
+      format: 'esm',
+      platform: 'neutral',
+      mainFields: ['module', 'main'],
+      conditions: ['import'],
+      logLevel: 'silent',
+    })
+    expect(gzipSync(out.outputFiles[0]!.contents).length).toBeLessThanOrEqual(20 * 1024)
+  })
+
   it('keeps the engine entry small', async () => {
     const out = await build({
       entryPoints: [join(import.meta.dirname, '../src/engine/index.ts')],

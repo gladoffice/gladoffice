@@ -7,7 +7,8 @@
   "description": "Visual styles for every document and template: the style catalogue, taxonomy, item libraries and the pure style engine",
   "exports": {
     ".": "./src/core/index.ts",
-    "./engine": "./src/engine/index.ts"
+    "./engine": "./src/engine/index.ts",
+    "./picker": "./src/picker/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
