@@ -227,9 +227,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   placeholders), checked with the shared validator. Schema errors reject the call
   with their messages; layout heuristics are reported as warnings. A valid design
   replaces the current pages in one undo step.
-- `restyle_design {palette, mode?, font?}` ("Restyle") maps the design onto a
-  palette with the Recolor panel's mapping (and contrast repair for whole mode) and
-  optionally sets one self-hosted font family. "Fill content" is `fillFields`.
+- `restyle_design {style?, items?, palette?, mode?, font?}` ("Restyle") maps the design
+  onto a palette with the Recolor panel's mapping (and contrast repair for whole mode)
+  and optionally sets one self-hosted font family. `style` (a visual style id) and
+  `items` (item → option id) apply a visual style as the editor does (editors.md,
+  Applying a style), before the palette and font; they need the app's style service. "Fill content" is `fillFields`.
 - With a template library (the app passes the one the Templates panel uses):
   `template_search`, `apply_template` and, for decks, `write_content`
   ([ai.md](ai.md), Content first and template tools). Keeping content runs as in the
