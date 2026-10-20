@@ -84,3 +84,16 @@ export function setRole(
   elementId: string,
   role: string | null,
 ): string
+
+/** the contact sheets of the styles-looks job: 3 × 2 templates */
+export const SHEET: { cols: number; rows: number; width: number; height: number }
+/** the pages (0-based) the styles-looks job renders: the first, the middle and the last */
+export function samplePages(n: number): number[]
+/** where each template of a shard is shown: its renders, its contact sheet and its cell (1-based) */
+export function sheetPlan(templates: { id: string; pages: unknown[] }[]): {
+  id: string
+  pages: number
+  renders: string[]
+  sheet: string
+  cell: number
+}[]
