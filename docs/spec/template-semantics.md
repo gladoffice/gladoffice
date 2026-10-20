@@ -126,7 +126,9 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   above) is a different thing.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
   `deco`: `ground`, `accent`, `card`, `divider`, `border`, `ornament-line`, `connector`,
-  `ornament` or `texture`. An ornament piece says its kind with `ornamentKind`
+  `ornament`, `texture` or `drawing` (part of an illustration: chart strokes, icon strokes,
+  seams drawn as lines; a style never restyles it, so every part of one drawing carries it,
+  axes and dots included). An ornament piece says its kind with `ornamentKind`
   (`corner`, `divider`, `sticker`, `edge`, `frame`), only with `deco: 'ornament'`. A
   texture is a full-bleed element with `deco: 'texture'` at the bottom of the page (no
   page field). An element never has both `role` and `deco`; one with `deco` is still
@@ -224,9 +226,10 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
     `sticker`, less sure.
   - **Lines:** an arrow cap or a bound connector makes a `connector`, so does an id naming
     a route, rail, link or leader, a line whose two ends meet two different elements (not
-    text), or a straight rail with three or more like nodes centred on it; any other line
-    is a `divider` (unsure when slanted). A pen stroke from the Draw tab (`ink`) gets
-    nothing.
+    text), or a straight rail with three or more like nodes centred on it; a slanted line
+    with an end on an end of another slanted line (a polyline drawn in segments: a chart
+    line, a tick, a fold) is a `drawing`; any other line is a `divider` (unsure when
+    slanted). A pen stroke from the Draw tab (`ink`) gets nothing.
   - **Shapes:** a filled shape covering the page (97 % of it, or 85 % touching three
     edges) is the `ground`, and so is a translucent or gradient shape over most of a
     picture holding no content (a scrim). `frame-border` is a `border`. An open drawn
@@ -261,13 +264,14 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
 - Acceptance (`packages/templates/src/infer-deco.test.ts`,
   `packages/artboard/src/utils/deco.test.ts`): `a page-filling shape is the ground and a
 translucent shape over a picture is a scrim`, `a shape behind content is a card and
-behind one short text an accent`, `lines are dividers, connectors or rails`, `outlines
-are borders and open paths ornament lines`, `ornament shapes, signs and pictures get
-their ornament kind`, `a full-page texture picture at the bottom is the texture`, `text
-and groups holding content get no decoration kind`, `writes decoration kinds into either
-file layout without changing anything else`, `keeps authored kinds and applies reviewed
-decisions`, `refreshes inferred kinds while keeping authored ones`, `an import gets only
-confident decoration kinds and keeps its own`.
+behind one short text an accent`, `lines are dividers, connectors or rails`, `slanted
+lines joined end to end are a drawing`, `outlines are borders and open paths ornament
+lines`, `ornament shapes, signs and pictures get their ornament kind`, `a full-page
+texture picture at the bottom is the texture`, `text and groups holding content get no
+decoration kind`, `writes decoration kinds into either file layout without changing
+anything else`, `keeps authored kinds and applies reviewed decisions`, `refreshes
+inferred kinds while keeping authored ones`, `an import gets only confident decoration
+kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`.
 
 ## Layout features
 

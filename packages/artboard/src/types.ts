@@ -148,7 +148,8 @@ export type DocKind = 'deck' | 'site' | 'app' | 'design'
  * What a decoration element (one without a `role`) is, so a visual style can restyle it
  * (docs/spec/template-semantics.md, Visual styles): the page's ground, an accent
  * shape, a card or panel, a divider rule, a border, an ornamental line, a connector, an
- * ornament piece or the page's texture (a full-bleed element at the bottom of the page)
+ * ornament piece, the page's texture (a full-bleed element at the bottom of the page) or
+ * part of an illustration (chart, icon and seam strokes), which a style never restyles
  */
 export const DECO_KINDS = [
   'ground',
@@ -160,6 +161,7 @@ export const DECO_KINDS = [
   'connector',
   'ornament',
   'texture',
+  'drawing',
 ] as const
 export type DecoKind = (typeof DECO_KINDS)[number]
 

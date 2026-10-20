@@ -127,6 +127,7 @@ const DECO_COLORS: Record<string, string> = {
   'ornament-line': '#ff8c00',
   connector: '#7c3aed',
   ornament: '#b000ff',
+  drawing: '#ca8a04',
 }
 
 /**

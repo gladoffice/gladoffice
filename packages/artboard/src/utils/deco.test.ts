@@ -41,4 +41,20 @@ describe('decoration kinds on opening', () => {
     // a second opening adds nothing
     expect(fillDeco(doc)).toBe(0)
   })
+
+  it('an imported chart line drawn in segments is a drawing', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    // two slanted segments, the first ending where the second starts
+    const a = createLine({ x: 150, y: 398, width: 100, height: 4, rotation: 30 })
+    const b = createLine({
+      x: 150 + 50 * Math.sqrt(3),
+      y: 398,
+      width: 100,
+      height: 4,
+      rotation: -30,
+    })
+    doc.pages[0]!.elements = [a, b]
+    expect(fillDeco(doc)).toBe(2)
+    expect([a.deco, b.deco]).toEqual(['drawing', 'drawing'])
+  })
 })

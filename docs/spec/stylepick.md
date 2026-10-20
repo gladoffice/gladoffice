@@ -228,7 +228,7 @@ charts and colour as pictures, not as JSON.
   label, stat-label, date, price → label; cta → button; picture, logo → frame; icon → icon;
   chart, table → chart. No second content annotation is added.
 - Decoration elements (no `role`) get `deco`, one of: ground, accent, card, divider,
-  border, ornament-line, connector, ornament, texture. An element with `deco` is still
+  border, ornament-line, connector, ornament, texture, drawing (part of an illustration, never restyled). An element with `deco` is still
   decoration for keeping content (applying another template replaces it).
 - `custom`: the properties the user set by hand. Only user edits add it; templates never
   carry it (the validator rejects it).
@@ -307,7 +307,7 @@ JavaScript nor the gallery index grows.
 ```ts
 export type DecoKind =
   | 'ground' | 'accent' | 'card' | 'divider' | 'border'
-  | 'ornament-line' | 'connector' | 'ornament' | 'texture'
+  | 'ornament-line' | 'connector' | 'ornament' | 'texture' | 'drawing'
 export type StyleItem =
   | 'colour' | 'fonts' | 'lines' | 'shapes' | 'layout' | 'motion'
   | 'texture' | 'ornaments' | 'icons' | 'charts' | 'photos'
