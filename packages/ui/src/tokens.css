@@ -139,7 +139,8 @@ html {
   --kind-code-on-accent: #ffffff;
   /* Design's tile: amber, a white palette and four coloured dots (owner, 2026-10-20) */
   --kind-design-tile-bg: #f4b400;
-  --kind-design-tile-line: #ffffff;
+  --kind-design-tile-fill: #ffffff;
+  --kind-design-tile-line: #6b7280;
   --kind-design-dot-1: #f4b400;
   --kind-design-dot-2: #e5484d;
   --kind-design-dot-3: #30a46c;

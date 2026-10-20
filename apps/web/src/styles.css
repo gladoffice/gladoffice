@@ -665,7 +665,7 @@ h2 {
   fill: var(--kind-design-tile-bg);
 }
 .design-tile-line {
-  fill: var(--kind-design-tile-line);
+  fill: var(--kind-design-tile-fill);
   stroke: var(--kind-design-tile-line);
 }
 .design-tile-dot-1 {
