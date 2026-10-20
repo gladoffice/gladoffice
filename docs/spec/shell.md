@@ -52,9 +52,9 @@ In right-to-left languages the order mirrors.
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
-  Design's tile is the exception to a coloured tile: white with a light grey border, a grey
-  palette outline and four dots in amber, red, green and blue (`--kind-design-tile-*`,
-  `--kind-design-dot-*`; owner decision 2026-10-20); its accent stays amber.
+  Design's tile is amber with a white palette (outline and inside) and four dots in amber,
+  red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
+  2026-10-20).
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one. The rule: the base colour is for tiles and graphics with
   no text on them; text on an accent and the accent as text reach 4.5:1 (WCAG AA) in both
