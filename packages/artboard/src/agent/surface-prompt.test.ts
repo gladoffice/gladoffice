@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import type { TemplateLibrary } from '../components/config'
+import { editor } from '../store/editorStore.svelte'
+import type { DocKind } from '../types'
+import { createDocument } from '../utils/factory'
+import { createArtboardAgentSurface } from './surface'
+import { artboardTools } from './tools'
+
+const library: TemplateLibrary = {
+  index: [],
+  loadCategory: async () => [],
+  load: async () => {
+    throw new Error('Prompt inspection must not load a template')
+  },
+}
+
+const variants = (['design', 'deck', 'site', 'app'] satisfies DocKind[]).flatMap((kind) =>
+  [false, true].map((templates) => ({ kind, templates })),
+)
+
+describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templates }) => {
+  async function prompt() {
+    const doc = createDocument({ name: 'Brief', width: 1080, height: 1080 })
+    doc.kind = kind
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface({
+      ...(templates ? { templates: library } : {}),
+    })
+    try {
+      const reply = await agent.inspect({})
+      if (!reply.ok) throw new Error(reply.message)
+      return reply.value.manifest.systemPrompt
+    } finally {
+      agent.dispose()
+    }
+  }
+
+  it('the creation prompt asks once for only the missing five-element brief', async () => {
+    const text = await prompt()
+    expect(text).toContain('Before creating a design, page or deck')
+    expect(text).toContain('use the conversation as a brief')
+    expect(text).toContain(
+      'If essentials are missing, ask ONE short message about only the missing parts',
+    )
+    expect(text).toContain('audience; task/purpose; sections/modules; real content, data and names')
+    expect(text).toContain('constraints (size/format, style/colours, exclusions)')
+    expect(text).toContain('Wait for the answer before generating')
+  })
+
+  it('the creation prompt proceeds on a specific request or just do it with concrete content', async () => {
+    const text = await prompt()
+    expect(text).toContain(
+      'If the request is already specific or the user says "just do it", proceed without questions',
+    )
+    expect(text).toContain('Fill gaps with sensible, specific choices')
+    expect(text).toContain("write natural, real-sounding content in the user's language")
+    expect(text).toContain('Never use generic filler, lorem ipsum or "Your title here"')
+    expect(text).toContain('or other placeholder text')
+    expect(text).toContain('never add unrequested sections/modules')
+    expect(text).toContain('Keep all content editable')
+  })
+
+  it('the edit prompt limits changes to the request and uses design items across the document', async () => {
+    const text = await prompt()
+    expect(text).toContain(
+      'change only what was requested, one thing at a time; preserve everything else',
+    )
+    expect(text).toContain(
+      'For document-wide colours/fonts/lines/shapes use restyle_design {items} with only the requested item, not per-element edits',
+    )
+    expect(text).toContain(
+      'Recreate the whole document only when the user says the overall direction is wrong',
+    )
+    expect(text).toContain('write_design replaces every page')
+    if (templates) {
+      expect(text).toContain('Never switch templates for a local edit')
+      expect(text).toContain(
+        'both writing tools replace every page, never use them for local edits',
+      )
+      expect(text).not.toContain('To change the look, apply another template')
+    }
+  })
+})
+
+it('the generation tools preserve the requested scope instead of suggesting extra modules', () => {
+  const { common, templates } = artboardTools()
+  const description = (name: string) =>
+    [...common, ...templates].find((entry) => entry.tool.name === name)!.tool.description
+  for (const name of ['write_design', 'write_content']) {
+    expect(description(name)).toContain('never for local edits')
+  }
+  expect(description('write_content')).toContain('only the requested sections/modules')
+  expect(description('write_content')).not.toContain('home, services, pricing, contact')
+  expect(description('write_content')).not.toContain(
+    'title slide, sections, content, stats, team, closing',
+  )
+  expect(description('restyle_design')).toContain(
+    'items for document-wide colours/fonts/lines/shapes, one requested item at a time',
+  )
+})

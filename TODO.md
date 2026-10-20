@@ -8,6 +8,8 @@
 
 **禁止 push，禁止部署。**
 
+- [x] 设计内 AI 五要素需求与局部修改（2026-10-20，`codex/ai-brief`）：Design、Slides、Website & App 共用提示词加入缺项一次问清、直接做时用用户语言写具体内容、不添未要求模块；只改指定部分，跨文档颜色、字体、线条、形状走 `restyle_design {items}`，仅整体方向不对时重做。收紧生成工具描述，保留可编辑和撤销，无新界面字符串。规格 `agent-editors.md` 与 25 条提示词单测已补；系统提示词 1,987 → 2,764 UTF-8 字节，完整 manifest 13,460 字节，上限仍为 13,500。Artboard 累计 915 条单测通过（4 条超时单独复跑通过，偶发）；包类型、lint、格式、英文注释、主题颜色检查通过；按要求未跑 E2E。
+
 ## Review findings (2026-10-16)
 
 Both review rounds are listed below. All seven were reproduced by Codex, confirmed again with failing regression tests and fixed on 2026-10-16 (Claude, Opus subagents); each fix carries its regression tests.

@@ -250,6 +250,45 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
+## Creation briefs and local edits
+
+Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
+(Design, Slides and Website & App), with or without a template library:
+
+- Before creating a design, page or deck from an underspecified request, ask one
+  short message covering only the missing essentials: audience; task or purpose;
+  sections or modules; real content, data and names; constraints (size or format,
+  style or colours, and exclusions). Use what the conversation already supplies;
+  do not ask again for it. Wait for the answer before generating.
+- If the request is already specific or the user says "just do it", proceed without
+  another clarification. Fill gaps with sensible, specific choices and write
+  natural, real-sounding content in the user's language. Never use placeholder text
+  or generic filler (lorem ipsum, "Your title here"), or add unrequested sections or
+  modules. Template roles describe the requested content, not a checklist of extra
+  pages to generate.
+- For an edit, change only what was requested, one thing at a time, and preserve the
+  rest. Document-wide colours, fonts, lines and shapes use `restyle_design {items}`
+  with only the requested design item, rather than per-element edits. Recreate the
+  whole document only when the user says the overall direction is wrong; ordinary
+  edits do not call `write_design` or `write_content`, or switch templates unasked.
+- Keep content editable through the existing undoable operations. These are concise
+  system-prompt and tool-description rules, not another generation or edit path.
+
+Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`):
+
+- `the creation prompt asks once for only the missing five-element brief`
+- `the creation prompt proceeds on a specific request or just do it with concrete content`
+- `the edit prompt limits changes to the request and uses design items across the document`
+- `the generation tools preserve the requested scope instead of suggesting extra modules`
+
+The assembled manifest still satisfies
+`the artboard manifest stays within its byte budget`
+(`packages/artboard/src/agent/surface-templates.test.ts`), measured as UTF-8 bytes
+including all template and slide tools. Measured 2026-10-20: the prompt is 2,764 bytes
+(previously 1,987), and the manifest is 13,460 bytes within the unchanged 13,500-byte
+limit. Prompt assertions are the acceptance for these instructions; no provider
+output or E2E is required.
+
 ## Design items and the AI
 
 Owner decision, 2026-10-20: the editors change one design item at a time (editors.md,
@@ -270,7 +309,7 @@ every edit is the same undoable operation the Design panel runs.
 - **Style briefs for outside agents.** stylepick gives each style a short brief (tone of
   copy, layout tendency, what to avoid), static files in buckets in the `stylepick/` data
   folder: `briefPath(id, lang)` = `<hash>/brief/<lang>/<NN>.json`, each `{ [styleId]:
-  text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
+text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `apps/web/src/stylepick-brief.ts` is the one adapter (`createBriefs(read)`).
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
