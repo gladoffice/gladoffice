@@ -12,8 +12,10 @@ import {
   guardedEdit,
   promptLines,
   setMember,
+  samplePages,
   setRole,
   shards,
+  sheetPlan,
   styleEvidence,
   subjectOf,
   tagsEnInput,
@@ -169,6 +171,23 @@ describe('delivery model jobs', () => {
     })
   })
 
+  it('renders the first, middle and last page and places six templates per contact sheet', () => {
+    expect(samplePages(1)).toEqual([0])
+    expect(samplePages(2)).toEqual([0, 1])
+    expect(samplePages(6)).toEqual([0, 3, 5])
+    const plan = sheetPlan(
+      Array.from({ length: 7 }, (_, i) => ({ id: `t${i}`, pages: [{}, {}, {}] })),
+    )
+    expect(plan[0]).toEqual({
+      id: 't0',
+      pages: 3,
+      renders: ['render/t0/p1.jpg', 'render/t0/p2.jpg', 'render/t0/p3.jpg'],
+      sheet: 'sheets/sheet-01.jpg',
+      cell: 1,
+    })
+    expect(plan[6]).toMatchObject({ sheet: 'sheets/sheet-02.jpg', cell: 1 })
+  })
+
   it('accepts picker styles and looks apart, at most three styles, two looks and one layout look', () => {
     const vocab = {
       styles: new Map([
@@ -183,15 +202,22 @@ describe('delivery model jobs', () => {
       aliases: { aquarelle: 'watercolor', linocut: 'woodcut' },
     }
     const ok = checkStylesLooks(
-      { a: { styles: ['watercolor'], looks: ['full-bleed'] }, b: { styles: [], looks: [] } },
+      {
+        a: { styles: ['watercolor'], looks: ['full-bleed'], confidence: 'high' },
+        b: { styles: ['woodcut'], looks: [] },
+      },
       ['a', 'b'],
       vocab,
     )
     expect(ok.problems).toEqual([])
     expect(ok.result).toEqual({
       a: { styles: ['watercolor'], looks: ['full-bleed'] },
-      b: { styles: [], looks: [] },
+      b: { styles: ['woodcut'], looks: [] },
     })
+    // every template gets a style; confidence is one of three words
+    expect(
+      checkStylesLooks({ a: { styles: [], looks: [], confidence: 'sure' } }, ['a'], vocab).problems,
+    ).toEqual(['a: no style (at least 1)', 'a: confidence "sure" is not high, medium, low'])
     // old spellings are resolved, duplicates dropped
     expect(
       checkStylesLooks(
@@ -210,6 +236,7 @@ describe('delivery model jobs', () => {
       'a: "full-bleed" is a look, not a style',
       'a: unknown style "nope"',
       'a: "woodcut" is a style, not a look',
+      'a: no style (at least 1)',
       'a: more than one layout look',
     ])
     expect(checkStylesLooks({ a: ['watercolor'] }, ['a'], vocab).problems).toEqual([

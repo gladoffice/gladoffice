@@ -10,7 +10,7 @@ import { DECO_KINDS, ELEMENT_ROLES, ORNAMENT_KINDS } from '../../scripts/validat
 
 /** model, effort and templates per shard of each kind (owner rules, AGENTS.md) */
 export const KINDS = {
-  'styles-looks': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
+  'styles-looks': { model: 'gpt-6-astra', effort: 'xhigh', size: 42 },
   'tags-en': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
   'tags-i18n': { model: 'gpt-6-astra', effort: 'xhigh', size: 85 },
   lexicon: { model: 'gpt-6-astra', effort: 'xhigh', size: 400 },
@@ -32,6 +32,27 @@ export function shards(items, size) {
 export const shardName = (kind, n) => `${kind}-${String(n).padStart(2, '0')}`
 
 // ───────────────────────── evidence
+
+/** the contact sheets of the styles-looks job (tools/delivery/sheets.mjs): 3 × 2 templates */
+export const SHEET = { cols: 3, rows: 2, width: 1920, height: 1280 }
+
+/** the pages (0-based) the styles-looks job renders: the first, the middle and the last */
+export const samplePages = (n) => [...new Set([0, Math.floor(n / 2), n - 1])].filter((i) => i >= 0)
+
+/**
+ * Where each template of a shard is shown: its renders (`render/<id>/p<N>.jpg`), its
+ * contact sheet (`sheets/sheet-NN.jpg`) and its numbered cell on it (1-based).
+ */
+export function sheetPlan(templates) {
+  const per = SHEET.cols * SHEET.rows
+  return templates.map((t, i) => ({
+    id: t.id,
+    pages: t.pages.length,
+    renders: samplePages(t.pages.length).map((p) => `render/${t.id}/p${p + 1}.jpg`),
+    sheet: `sheets/sheet-${String(Math.floor(i / per) + 1).padStart(2, '0')}.jpg`,
+    cell: (i % per) + 1,
+  }))
+}
 
 /** every element of a page, with its page-space box (group children sit relative to it) */
 export function flatElements(elements, dx = 0, dy = 0, out = []) {
@@ -184,24 +205,28 @@ export function styleEvidence(t, ctx) {
         .map(([k, v]) => `${k}×${v}`),
     },
     pictures,
-    assets: [...assets].map(([name, use]) => {
-      const m = manifest[name] ?? {}
-      const record = {
-        file: name,
-        kind: m.kind,
-        method: m.method,
-        generator: m.generator,
-        size: m.width && `${m.width}x${m.height}`,
-        areaOnPage: `${Math.round(use.area * 100)}%`,
-        uses: use.uses,
-      }
-      if (name.endsWith('.png')) record.png = true
-      if (m.description) record.description = m.description
-      const prompt = promptLines(m.prompt)
-      if (prompt) record.prompt = prompt
-      if (m.method === 'code' && m.source) record.codeArt = codeArtNotes(source(m.source))
-      return record
-    }),
+    // the eight largest, so a long deck stays readable
+    assets: [...assets]
+      .sort((a, b) => b[1].area - a[1].area)
+      .slice(0, 8)
+      .map(([name, use]) => {
+        const m = manifest[name] ?? {}
+        const record = {
+          file: name,
+          kind: m.kind,
+          method: m.method,
+          generator: m.generator,
+          size: m.width && `${m.width}x${m.height}`,
+          areaOnPage: `${Math.round(use.area * 100)}%`,
+          uses: use.uses,
+        }
+        if (name.endsWith('.png')) record.png = true
+        if (m.description) record.description = m.description
+        const prompt = promptLines(m.prompt)
+        if (prompt) record.prompt = prompt
+        if (m.method === 'code' && m.source) record.codeArt = codeArtNotes(source(m.source))
+        return record
+      }),
   }
 }
 
@@ -292,11 +317,14 @@ const keysProblems = (output, ids) => {
 }
 
 /**
- * The styles-looks job's output (`{ "<id>": { styles: [], looks: [] } }`) against the
+ * The styles-looks job's output (`{ "<id>": { styles: [], looks: [], confidence } }`: 1-3
+ * styles, 0-2 looks, confidence high, medium or low when given) against the
  * picker's styles and the templates' looks (`vocab.styles`, `vocab.looks`: id → group;
  * `vocab.aliases`: old spelling → id). The ids come back resolved in `result` (aliases
  * mapped, duplicates dropped), so merging writes vocabulary ids only.
  */
+const CONFIDENCE = ['high', 'medium', 'low']
+
 export function checkStylesLooks(output, ids, vocab) {
   const problems = keysProblems(output, ids)
   const result = {}
@@ -327,7 +355,10 @@ export function checkStylesLooks(output, ids, vocab) {
       else if (!vocab.looks.has(l)) problems.push(`${id}: unknown look "${given}"`)
       else if (!looks.includes(l)) looks.push(l)
     }
+    if (!styles.length) problems.push(`${id}: no style (at least 1)`)
     if (styles.length > 3) problems.push(`${id}: ${styles.length} styles (at most 3)`)
+    if (entry.confidence !== undefined && !CONFIDENCE.includes(entry.confidence))
+      problems.push(`${id}: confidence "${entry.confidence}" is not ${CONFIDENCE.join(', ')}`)
     if (looks.length > 2) problems.push(`${id}: ${looks.length} looks (at most 2)`)
     if (looks.filter((l) => vocab.looks.get(l) === 'layout').length > 1)
       problems.push(`${id}: more than one layout look`)

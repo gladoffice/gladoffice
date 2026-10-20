@@ -8,7 +8,8 @@
  * templates without reformatting them.
  *
  *   node tools/delivery/jobs.mjs prepare <kind> --ids <file> --jobs <dir> [--size N]
- *        styles-looks [--all: also templates with styles or looks] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
+ *        styles-looks [--all: also templates with styles or looks] [--styles-only: keep their looks,
+ *          merge writes styles only] [--parallel N: render processes] | tags-en [--und <file>] | tags-i18n | lexicon [--concepts <file>] (no --ids) |
  *        deco --unsure <file> (no --ids) | roles | tr --tag <dNNN> [--langs en,fr,…] [--all: also translated ones]
  *   node tools/delivery/jobs.mjs left --jobs <dir|queue file>      shards without a valid output
  *   node tools/delivery/jobs.mjs merge <kind> --jobs <dir|queue file> [--dry-run]
@@ -50,6 +51,7 @@ import {
   setRole,
   shardName,
   shards,
+  sheetPlan,
   styleEvidence,
   tagsEnInput,
   tagsI18nInput,
@@ -130,7 +132,7 @@ function parseArgs(argv) {
   const flags = {}
   const args = []
   for (let i = 0; i < rest.length; i++) {
-    if (rest[i] === '--dry-run' || rest[i] === '--all') flags[rest[i].slice(2)] = true
+    if (['--dry-run', '--all', '--styles-only'].includes(rest[i])) flags[rest[i].slice(2)] = true
     else if (rest[i].startsWith('--')) flags[rest[i].slice(2)] = rest[++i]
     else args.push(rest[i])
   }
@@ -156,15 +158,17 @@ function shardsOf(jobs) {
 function writeShard(jobsDir, name, kind, files, extra = {}) {
   const dir = join(jobsDir, name)
   mkdirSync(dir, { recursive: true })
-  for (const [file, content] of Object.entries(files))
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true })
     writeFileSync(
       join(dir, file),
       typeof content === 'string' ? content : JSON.stringify(content, null, 1) + '\n',
     )
+  }
   const { model, effort } = KINDS[kind]
   const ask = {
     'styles-looks':
-      'Read RULES.md, then styles.txt and looks.txt, then evidence.json in the current directory. Classify every template in evidence.json by the rules in RULES.md and write output.json and reasons.json in the current directory as RULES.md describes. Use only style ids from styles.txt and look ids from looks.txt. Do not modify evidence.json.',
+      'Read RULES.md in the current directory and do exactly what it says: read the style digest in digest/ and looks.txt, then evidence.json, look at every contact sheet in sheets/ (and at single renders in render/ where you need detail), and write output.json and reasons.json here. Classify every template in evidence.json; do not stop early. Use only style ids from digest/ and look ids from looks.txt. Do not modify evidence.json.',
     'tags-en':
       'Read RULES.md in the current directory and do exactly what it says: read input.json and write output.json here (and lang.json when RULES.md asks for it). Work through every template in input.json carefully; do not stop early.',
     'tags-i18n':
@@ -247,6 +251,44 @@ function render(ids, out, flag) {
     )
 }
 
+/**
+ * stylepick's style digest (packages/stylepick/tools/export/style-digest.ts): `digest/categories.md`
+ * and one `digest/<level-1>.md` per top category, as shard files.
+ */
+function styleDigest() {
+  const stylepick = join(ROOT, '..', 'stylepick')
+  const r = spawnSync('bun', ['tools/export/style-digest.ts'], { cwd: stylepick, encoding: 'utf8' })
+  if (r.status !== 0) fail(`style digest failed:\n${r.stderr}`)
+  const dir = join(stylepick, 'dist', 'digest')
+  return Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => [`digest/${f}`, readFileSync(join(dir, f), 'utf8')]),
+  )
+}
+
+/** renders and contact sheets of styles-looks shards (tools/delivery/sheets.mjs), `parallel` at once */
+function renderSheets(dirs, parallel) {
+  mkdirSync(RENDER_TMP, { recursive: true })
+  const groups = Array.from({ length: Math.min(parallel, dirs.length) }, (_, g) =>
+    dirs.filter((_, i) => i % parallel === g),
+  )
+  const started = Date.now()
+  let left = groups.length
+  for (const group of groups) {
+    const child = spawn('node', [join(here, 'sheets.mjs'), ...group], {
+      cwd: ROOT,
+      env: { ...process.env, TMPDIR: RENDER_TMP },
+      stdio: ['ignore', 'inherit', 'inherit'],
+    })
+    child.on('close', (code) => {
+      if (code) console.error(`sheets.mjs exited ${code} for ${group.join(' ')}`)
+      if (!--left)
+        console.log(`renders and sheets done in ${Math.round((Date.now() - started) / 1000)} s`)
+    })
+  }
+}
+
 // ───────────────────────── prepare
 
 function prepare(kind, flags) {
@@ -259,32 +301,46 @@ function prepare(kind, flags) {
   mkdirSync(jobs, { recursive: true })
   const names = []
   if (kind === 'styles-looks') {
-    const { styles, looks } = styleVocab()
+    const { looks } = styleVocab()
     const manifest = manifestAssets()
     const families = readFamilies()
     const done = (t) => t.styles?.length || t.looks?.length
     const todo = flags.all ? ids : ids.filter((id) => !done(readTemplate(id)))
     if (todo.length < ids.length)
       console.log(`${ids.length - todo.length} template(s) already have styles or looks`)
-    const files = {
-      'RULES.md': prompt('styles-looks'),
-      'styles.txt': vocabText(styles, 'Style vocabulary (the style picker)'),
-      'looks.txt': vocabText(looks, 'Look vocabulary (layout and visual traits)'),
-    }
+    const digest = styleDigest()
+    const stylesOnly = !!flags['styles-only']
     for (const [i, part] of shards(todo, size).entries()) {
-      const evidence = part.map((id) =>
-        styleEvidence(readTemplate(id), { manifest, families, source: assetSource }),
-      )
+      const templates = part.map(readTemplate)
+      const plan = sheetPlan(templates)
+      const evidence = templates.map((t, n) => {
+        const e = styleEvidence(t, { manifest, families, source: assetSource })
+        if (t.styles?.length) e.earlierStyles = t.styles
+        // --styles-only: the looks stay as they are (RULES.md, Looks)
+        if (stylesOnly) e.fixedLooks = t.looks ?? []
+        return { ...e, ...plan[n] }
+      })
       names.push(
         writeShard(
           jobs,
           shardName(kind, i + 1),
           kind,
-          { ...files, 'evidence.json': evidence },
-          { ids: part },
+          {
+            'RULES.md': prompt('styles-looks'),
+            'looks.txt': vocabText(looks, 'Look vocabulary (layout and visual traits)'),
+            'evidence.json': evidence,
+            ...digest,
+          },
+          { ids: part, ...(stylesOnly ? { stylesOnly } : {}) },
         ),
       )
     }
+    writeQueue(jobs, names)
+    renderSheets(
+      names.map((n) => join(jobs, n)),
+      Number(flags.parallel ?? 6),
+    )
+    return
   } else if (kind === 'tags-en' || kind === 'tags-i18n') {
     const { names: styleNames } = styleVocab()
     const styleName = (s) => styleNames.get(s)
@@ -518,6 +574,17 @@ const outputOf = (dir, file = 'output.json') => {
   }
 }
 
+/** a --styles-only job's output without its looks: they stay as they are, so only styles are checked */
+function stylesOnly(job, output) {
+  if (!job.stylesOnly || !output || typeof output !== 'object') return output
+  return Object.fromEntries(
+    Object.entries(output).map(([id, e]) => [
+      id,
+      e && typeof e === 'object' ? { ...e, looks: [] } : e,
+    ]),
+  )
+}
+
 /** the problems of one shard's output (empty when it is complete and valid) */
 function shardProblems(shard) {
   const { job, dir } = shard
@@ -531,7 +598,7 @@ function shardProblems(shard) {
   if (out.missing) return ['no output.json']
   if (out.error) return [out.error]
   if (job.kind === 'styles-looks')
-    return checkStylesLooks(out.value, job.ids, styleVocab().vocab).problems
+    return checkStylesLooks(stylesOnly(job, out.value), job.ids, styleVocab().vocab).problems
   if (job.kind === 'tags-en') {
     const lang = job.und?.length ? outputOf(dir, 'lang.json') : { value: {} }
     if (lang.missing) return ['no lang.json']
@@ -586,8 +653,22 @@ function merge(kind, flags) {
   if (kind === 'styles-looks') {
     const { vocab } = styleVocab()
     for (const { job, dir, name } of ready) {
-      const { result } = checkStylesLooks(outputOf(dir).value, job.ids, vocab)
+      const { result } = checkStylesLooks(stylesOnly(job, outputOf(dir).value), job.ids, vocab)
       for (const [id, { styles, looks }] of Object.entries(result)) {
+        if (job.stylesOnly) {
+          // a reclassification: the styles are replaced, the looks stay
+          const had = 'styles' in readTemplate(id)
+          if (
+            editTemplate(
+              id,
+              (text) => setMember(text, [], 'styles', styles, { after: 'tags', like: 'tags' }),
+              (t) => (had ? { ...t, styles } : insertAfter(t, 'tags', 'styles', styles)),
+              dry,
+            )
+          )
+            changed++
+          continue
+        }
         if (!styles.length && !looks.length) continue
         const t = readTemplate(id)
         if (t.styles?.length || t.looks?.length) {
