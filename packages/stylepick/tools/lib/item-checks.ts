@@ -140,6 +140,46 @@ export const checkLayout: ValueCheck = (values, err) => {
   if (!inRange(v.pictureShare, 0, 1)) err('pictureShare out of 0–1')
 }
 
+// Ornament SVG is inlined in pages and exports: plain vector elements only, colours by role.
+const SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'defs',
+  'clipPath',
+  'mask',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'title',
+  'desc',
+])
+const PAINT = /\b(fill|stroke|stop-color|color)\s*(?:=\s*["']|:\s*)([^"';]*)/g
+const okPaint = (v: string) =>
+  /^(none|transparent|currentColor|url\(#[\w-]+\))$/.test(v.trim()) ||
+  (/^var\(--role-([\w-]+)\)$/.test(v.trim()) &&
+    isRole(/^var\(--role-([\w-]+)\)$/.exec(v.trim())![1]))
+
+/** What makes an SVG unsafe or off-palette, if anything. */
+export function svgProblems(svg: string): string[] {
+  const out: string[] = []
+  if (/<!(DOCTYPE|ENTITY)/i.test(svg)) out.push('DOCTYPE or ENTITY')
+  for (const [, tag] of svg.matchAll(/<([A-Za-z][\w:.-]*)/g))
+    if (!SVG_TAGS.has(tag!)) out.push(`element <${tag}>`)
+  if (/\son[a-z]+\s*=/i.test(svg)) out.push('event handler')
+  if (/\b(xlink:)?href\s*=\s*["'](?!#)/i.test(svg)) out.push('external href')
+  if (/url\(\s*(?!#)/i.test(svg)) out.push('external url()')
+  for (const [, prop, value] of svg.matchAll(PAINT))
+    if (!okPaint(value!)) out.push(`raw colour ${prop}=${value}`)
+  return out
+}
+
 export const checkOrnaments: ValueCheck = (values, err) => {
   const pieces =
     (values as { pieces?: Record<string, { shape?: string; role?: string; svg?: string }> })
@@ -155,7 +195,7 @@ export const checkOrnaments: ValueCheck = (values, err) => {
       if (!isRole(p.role)) err(`${kind}: role ${p.role} is not a colour role`)
     } else if (typeof p.svg === 'string') {
       if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
-      if (/#[0-9A-Fa-f]{3,6}\b|["'](white|black)["']/.test(p.svg)) err(`${kind}: raw colour in SVG`)
+      else for (const problem of svgProblems(p.svg)) err(`${kind}: ${problem}`)
     } else err(`${kind}: neither a shape nor an SVG`)
   }
 }

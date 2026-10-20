@@ -17,6 +17,7 @@ import {
 } from '../../src/items/ornaments'
 import type { ItemOption } from '../../src/items/types'
 import { ROOT, readJson } from '../lib/data'
+import { svgProblems } from '../lib/item-checks'
 import { writeItem } from '../lib/items'
 
 interface El {
@@ -59,15 +60,21 @@ function* walk(els: El[]): Generator<El> {
 function pieceOf(e: El, readAsset: (file: string) => string | null): OrnamentPiece | null {
   if (e.type === 'shape' && e.shapeId && !e.path)
     return { shape: e.shapeId, role: e.ornamentKind === 'sticker' ? 'accent' : 'primary' }
+  // artboard paths live in a 0–100 box stretched to the element
   if (e.type === 'shape' && e.path)
-    return {
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${e.width} ${e.height}"><path d="${e.path}" fill="var(--role-primary)"/></svg>`,
-      aspect: Math.round((e.width / e.height) * 1000) / 1000,
-    }
+    return /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+eE-]+$/.test(e.path)
+      ? {
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${e.path}" fill="var(--role-primary)"/></svg>`,
+          aspect: Math.round((e.width / e.height) * 1000) / 1000,
+        }
+      : null
   if (e.type === 'image' && e.src?.startsWith('asset:') && e.src.endsWith('.svg')) {
     const text = readAsset(e.src.slice('asset:'.length))
     if (!text || /<text|<image/i.test(text)) return null
-    return { svg: roleColours(text.trim()), aspect: Math.round((e.width / e.height) * 1000) / 1000 }
+    const svg = roleColours(text.replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, '').trim())
+    return svgProblems(svg).length
+      ? null
+      : { svg, aspect: Math.round((e.width / e.height) * 1000) / 1000 }
   }
   return null // raster, text, groups
 }

@@ -94,9 +94,63 @@ describe('ornament library', () => {
     )
     expect(bad).toEqual([
       'corner: SVG with text or an image',
-      'sticker: raw colour in SVG',
+      'sticker: raw colour fill=#123456',
       'edge: unknown shape teapot',
       'unknown kind ribbon',
     ])
+  })
+
+  test('the checker allows only plain vector SVG coloured by roles', () => {
+    const bad = [
+      '<svg><script>alert(1)</script></svg>',
+      '<svg onload="alert(1)"><path d="M0 0"/></svg>',
+      '<svg><foreignObject><div/></foreignObject></svg>',
+      '<svg><use href="https://x.test/y.svg#a"/></svg>',
+      '<svg><path style="fill:url(http://x.test/p)"/></svg>',
+      '<svg><path fill="navy"/></svg>',
+      '<svg><path fill="#11223344"/></svg>',
+      '<svg><path fill="rgb(1,2,3)"/></svg>',
+      '<svg><path fill="var(--role-foo)"/></svg>',
+      '<!DOCTYPE svg><svg/>',
+    ]
+    for (const svg of bad) {
+      const errors: string[] = []
+      checkOrnaments({ pieces: { corner: { svg, aspect: 1 } } }, (m) => errors.push(m))
+      expect(errors.length, svg).toBeGreaterThan(0)
+    }
+    const errors: string[] = []
+    const good =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop stop-color="var(--role-accent)"/></linearGradient></defs><path d="M0 0" fill="url(#g)" stroke="var(--role-primary)"/><circle r="1" fill="none"/></svg>'
+    checkOrnaments({ pieces: { corner: { svg: good, aspect: 1 } } }, (m) => errors.push(m))
+    expect(errors).toEqual([])
+  })
+
+  test('harvested paths keep the artboard 0–100 box and cannot inject markup', () => {
+    const sets = harvestOrnaments(
+      [
+        template(
+          ['ukiyo-e'],
+          [
+            el({
+              type: 'shape',
+              path: 'M0 0 L100 0 L100 100 Z',
+              width: 300,
+              height: 20,
+              deco: 'ornament',
+              ornamentKind: 'divider',
+            }),
+            el({ type: 'shape', path: 'M0 0" onload="x', deco: 'ornament', ornamentKind: 'edge' }),
+            el({ type: 'shape', shapeId: 'leaf', deco: 'ornament', ornamentKind: 'corner' }),
+          ],
+        ),
+      ],
+      () => null,
+      categoryOf,
+    )
+    const pieces = sets[0]!.values.pieces
+    expect(Object.keys(pieces).sort()).toEqual(['corner', 'divider'])
+    expect((pieces.divider as { svg: string }).svg).toContain(
+      'viewBox="0 0 100 100" preserveAspectRatio="none"',
+    )
   })
 })
