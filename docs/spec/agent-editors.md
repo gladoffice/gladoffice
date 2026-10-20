@@ -268,7 +268,10 @@ edit is the same undoable operation the Style panel runs.
   API: `createBriefs(read)` → `(style, lang) => Promise<string>`, `read` being the data
   reader of the engine and picker adapters; each bucket is read once, and a style
   without a brief rejects. The picker service gives it to the editor as `brief`,
-  loaded on first use. The briefs are at most 871 characters with the note (measured
+  loaded on first use, in the engine's chunk: `briefPath` hashes with the engine's
+  `fnv1a` (engine/texture.ts), so a chunk of its own would split the engine in two
+  (`tools/check-web-build.mjs`); once that hash leaves the engine, `loadBrief` in
+  `apps/web/src/stylepick-entries.ts` can load the adapter alone. The briefs are at most 871 characters with the note (measured
   2026-10-20), within the prompt's cap.
 - **In the system prompt.** When the open design, website, app or deck has a style
   (`doc.style`) and the host gives a brief, the artboard agent's system prompt ends with
