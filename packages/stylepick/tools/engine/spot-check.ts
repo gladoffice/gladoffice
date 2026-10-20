@@ -9,8 +9,6 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ArtboardDocument, DocKind } from '@gladoffice/artboard/model'
-// the SVG export needs no DOM; tools may reach into artboard (the engine never does)
-import { pageToSvg } from '../../../artboard/src/export/svg'
 import { applyStyle, resolveStyle } from '../../src/engine'
 import { ROOT, readJson } from '../lib/data'
 
@@ -40,12 +38,17 @@ function mostUsed(n: number): string[] {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-function cell(doc: ArtboardDocument, label: string): string {
-  const svg = pageToSvg(doc, 0).replace(/(href=")asset:/g, `$1file://${ASSETS}/`)
-  return `<figure><div class="page">${svg}</div><figcaption>${esc(label)}</figcaption></figure>`
-}
-
 if (import.meta.main) {
+  // the SVG export needs no DOM; tools may reach into artboard (the engine never does). Loaded
+  // by a computed path so this package's typecheck stays out of artboard's DOM code.
+  const svgModule = '../../../artboard/src/export/svg'
+  const { pageToSvg } = (await import(svgModule)) as {
+    pageToSvg: (doc: ArtboardDocument, page: number) => string
+  }
+  const cell = (doc: ArtboardDocument, label: string) => {
+    const svg = pageToSvg(doc, 0).replace(/(href=")asset:/g, `$1file://${ASSETS}/`)
+    return `<figure><div class="page">${svg}</div><figcaption>${esc(label)}</figcaption></figure>`
+  }
   const styles = mostUsed(20)
   const sections = SAMPLES.map(([title, kind, id]) => {
     const t = JSON.parse(readFileSync(join(TEMPLATES, `${id}.json`), 'utf8'))
