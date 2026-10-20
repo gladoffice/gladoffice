@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A style's prompt for an AI that makes something in the style (docs/spec/stylepick.md 10): a
+ * A style's prompt for an AI that makes something in the style (docs/spec/stylepick.md 8.1): a
  * reference, never a rigid spec. Composed from one style's prompt data in one language.
  */
 

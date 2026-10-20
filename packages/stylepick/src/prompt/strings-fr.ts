@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** The fixed text of style prompts in French (docs/spec/stylepick.md 10). */
+/** The fixed text of style prompts in French (docs/spec/stylepick.md 8.1). */
 import type { PromptKind, PromptStrings } from './style-prompt'
 
 const KIND_FR: Record<PromptKind, string> = {

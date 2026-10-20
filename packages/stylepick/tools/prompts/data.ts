@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * One style's prompt data in one language (docs/spec/stylepick.md 10), from the fragments, the
+ * One style's prompt data in one language (docs/spec/stylepick.md 8.1), from the fragments, the
  * style's default options and its own colours.
  */
 import { section } from '../../src/core/fragments'

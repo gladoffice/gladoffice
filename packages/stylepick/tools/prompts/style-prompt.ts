@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * bun tools/prompts/style-prompt.ts <style id> [--purpose template|user|ai] [--kind deck|poster|site|doc|social|card] [--lang en] [--short]
- * Prints a style prompt (docs/spec/stylepick.md 10).
+ * Prints a style prompt (docs/spec/stylepick.md 8.1).
  */
 import { parseArgs } from 'node:util'
 import type { PromptLang } from '../../src/core/i18n'

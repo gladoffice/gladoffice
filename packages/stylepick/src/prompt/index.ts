@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * `@gladoffice/stylepick/prompt`: a style's prompt for an AI that makes something in the style
- * (docs/spec/stylepick.md 10). The app fetches `promptPath(id, lang)` and calls `stylePrompt`.
+ * (docs/spec/stylepick.md 8.1). The app fetches `promptPath(id, lang)` and calls `stylePrompt`.
  */
 import { DATA_HASH } from '../engine/data-hash'
 import { BRIEF_LANGS, briefBucket } from '../picker/brief'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** The fixed text of style prompts (docs/spec/stylepick.md 10). Other languages: Sol, reviewed. */
+/** The fixed text of style prompts (docs/spec/stylepick.md 8.1). Other languages: Sol, reviewed. */
 import type { PromptKind, PromptStrings } from './style-prompt'
 
 const KIND_EN: Record<PromptKind, string> = {

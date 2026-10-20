@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Style prompts (docs/spec/stylepick.md 10).
+// Style prompts (docs/spec/stylepick.md 8.1).
 import { describe, expect, it } from 'vitest'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { composePrompt } from '../src/prompt/style-prompt'
