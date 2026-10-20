@@ -76,6 +76,41 @@ and reproduction are in ASSET-MODIFICATIONS.md. The complete OFL.txt is beside
 each family in packages/fonts/hosted/xiaolaisc and xiaolaimonosc, and is included
 in the generated web third-party notices.
 
+Simplified Chinese authoring fonts
+
+GladOffice WenKai GB derives from lxgw/LxgwWenkaiGB v1.530
+(https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530), copyright 2022-2026
+LXGW and 2020 The Klee Project Authors. OFL-1.1 reserves LXGW and the author's
+Chinese names. The locally sliced regular/medium fonts use GladOffice WenKai GB
+in displayed and internal names; the additional webfont naming permission is
+not assumed.
+
+GladOffice Joy Sans derives from atelier-anchor/smiley-sans v2.0.1
+(https://github.com/atelier-anchor/smiley-sans/releases/tag/v2.0.1), copyright
+2022-2024 atelierAnchor. OFL-1.1 reserves Smiley and the Chinese family name.
+The sliced single oblique face uses GladOffice Joy Sans in displayed and internal
+names, retaining the original outlines.
+
+Zhuque Fangsong derives from TrionesType/zhuque v0.212, the latest technical preview
+(https://github.com/TrionesType/zhuque/releases/tag/v0.212), copyright 2023
+Zhejiang JadeFoci Techonology Co. LTD. LICENSE.txt is OFL-1.1 with no Reserved
+Font Name. The sliced regular face retains its upstream internal names.
+
+Resource Han Rounded CN derives from CyanoHao/Resource-Han-Rounded v0.990,
+the latest stable release
+(https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990), copyright
+2018-2019 Cyano Hao and 2014, 2015, 2018 Adobe. LICENSE.txt is OFL-1.1 and reserves
+Source, not Resource Han Rounded. The sliced CN regular/bold faces retain their
+upstream names.
+
+These modified fonts are unicode-range WOFF2 slices made with FontTools 4.63.0
+and Brotli 1.2.0; all source characters, layout features and hinting are retained.
+Copyright and license records remain intact. Original full license texts are
+beside the families in packages/fonts/hosted/{gladofficewenkaigb,
+gladofficejoysans,zhuquefangsong,resourcehanroundedcn}/ and in the generated
+web third-party notices. Pinned source hashes, naming decisions and reproduction
+are recorded in ASSET-MODIFICATIONS.md and packages/fonts/tools/*.json.
+
 byeskills
 
 packages/stylepick (the style catalogue, its prompt fragments and keywords, and the

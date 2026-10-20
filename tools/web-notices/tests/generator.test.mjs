@@ -158,7 +158,7 @@ test('locally sliced font notices include the pinned source and modification', (
   assert.match(text, /Font: Xiaolai SC/)
   assert.match(text, /https:\/\/github.com\/lxgw\/kose-font/)
   assert.match(text, /v3\.126/)
-  assert.ok(text.includes(family.source.sha256))
+  assert.ok(text.includes(family.source.files[0].sha256))
   assert.match(text, /Unicode-range slicing to WOFF2/)
   assert.match(text, /Copyright 2020-2024 LXGW/)
   assert.doesNotMatch(text, /Unmodified Google Fonts/)
@@ -190,6 +190,58 @@ test('fonts served from the font site are listed in the notices', (t) => {
   const text = readFileSync(result.output, 'utf8')
   assert.match(text, /Font: Inter \(design fonts\)/)
   assert.match(text, /Unmodified Google Fonts files/)
+})
+
+test('Simplified Chinese font notices include every pinned source and modification', (t) => {
+  const root = fixture(t)
+  const hosted = 'packages/fonts/hosted'
+  const manifest = JSON.parse(readFileSync(join(repo, hosted, 'manifest.json'), 'utf8'))
+  const families = Object.fromEntries(
+    [
+      'GladOffice WenKai GB',
+      'GladOffice Joy Sans',
+      'Zhuque Fangsong',
+      'Resource Han Rounded CN',
+    ].map((name) => {
+      const family = manifest.families[name]
+      assert.ok(family, name)
+      for (const file of ['faces.json', family.licenseFile])
+        put(
+          root,
+          `${hosted}/${family.slug}/${file}`,
+          readFileSync(join(repo, hosted, family.slug, file)),
+        )
+      const { faces } = JSON.parse(
+        readFileSync(join(repo, hosted, family.slug, 'faces.json'), 'utf8'),
+      )
+      put(
+        root,
+        `dist-font/${family.slug}/${faces[0].file}`,
+        readFileSync(join(repo, hosted, family.slug, faces[0].file)),
+      )
+      return [name, family]
+    }),
+  )
+  put(root, `${hosted}/manifest.json`, JSON.stringify({ families }))
+  const result = generateWebNotices({
+    root,
+    graph: { modules: { home: ['apps/web/main.ts'] } },
+    fonts: join(root, 'dist-font'),
+  })
+  const text = readFileSync(result.output, 'utf8')
+  for (const [name, family] of Object.entries(families)) {
+    assert.ok(text.includes(`Font: ${name}`))
+    assert.ok(text.includes(family.source.url))
+    assert.ok(text.includes(family.source.version))
+    assert.ok(text.includes(family.source.modification))
+    for (const file of family.source.files) {
+      assert.ok(text.includes(file.file))
+      assert.ok(text.includes(file.sha256))
+    }
+    assert.ok(
+      text.includes(readFileSync(join(repo, hosted, family.slug, family.licenseFile), 'utf8')),
+    )
+  }
 })
 
 test('Cargo inventory follows resolved non-dev dependency edges', () => {

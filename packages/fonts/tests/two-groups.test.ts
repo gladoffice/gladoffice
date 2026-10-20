@@ -50,6 +50,33 @@ afterEach(() => {
 })
 
 describe('two groups', () => {
+  it('the picker filters and selects the new Simplified Chinese families', async () => {
+    installed('Arial')
+    const picked = vi.fn()
+    render(FontPicker, { value: 'Inter', onPick: picked, filters: true })
+    await settle()
+    const script = document.querySelector<HTMLSelectElement>('select')!
+    await fireEvent.change(script, { target: { value: 'chinese-simplified' } })
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    for (const [family, style] of [
+      ['GladOffice WenKai GB', 'Kai / Regular script'],
+      ['GladOffice Joy Sans', 'Hei / Gothic'],
+      ['Zhuque Fangsong', 'Fangsong'],
+      ['Resource Han Rounded CN', 'Rounded'],
+    ]) {
+      await fireEvent.input(search, { target: { value: family } })
+      const button = [...document.querySelectorAll('button')].find(
+        (el) => el.textContent === style,
+      )!
+      expect(button, style).toBeDefined()
+      await fireEvent.click(button)
+      expect(familiesIn('gladoffice')).toEqual([family])
+      expect(familiesIn('device')).toEqual([])
+      await fireEvent.click(document.querySelector(`[data-font-family="${family}"]`)!)
+      expect(picked).toHaveBeenLastCalledWith(family)
+    }
+  })
+
   it('the picker filters and selects both Xiaolai families in GladOffice fonts', async () => {
     installed('Arial')
     const picked = vi.fn()

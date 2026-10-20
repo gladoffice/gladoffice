@@ -136,6 +136,68 @@ OFL.txt, and faces.json records every output SHA-256. Reproduction:
 `packages/fonts/tools/slice.py packages/fonts/tools/xiaolai.json`, using the venv
 and pinned requirements documented in `docs/spec/fonts.md`.
 
+## Locally sliced Simplified Chinese fonts
+
+Owner request, 2026-10-20. All four families are OFL-1.1. The pinned upstream
+LICENSE/OFL files were read in full, including their copyright preambles and
+Reserved Font Name declarations. Profiles below pin every download (including
+license text and release archives) and every extracted source TTF by SHA-256.
+Sources stay in the build cache; only WOFF2 slices, face lists and licenses ship.
+
+Modification: FontTools 4.63.0 pyftsubset and Brotli 1.2.0 produce unicode-range
+WOFF2 slices using the unchanged Noto Sans SC ranges and extra Unicode blocks.
+All source cmap characters, layout features and hinting are preserved. WenKai GB
+and Joy Sans replace every localized family, full, unique, PostScript and related
+naming record to remove reserved names; copyright, trademark, author and license
+records stay intact. Zhuque and Resource Han Rounded retain upstream names.
+Every hosted directory carries its original license verbatim. The manifest and
+generated third-party notices identify the release, source files, hashes and
+modification. `docs/spec/fonts.md` records coverage, slice counts and bytes.
+Reproduce each profile with the documented venv and
+`python packages/fonts/tools/slice.py packages/fonts/tools/<profile>.json`;
+Resource Han Rounded additionally needs the cross-platform `7z` command.
+
+### GladOffice WenKai GB
+
+Source: [lxgw/LxgwWenkaiGB v1.530](https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530). Copyright 2022-2026 LXGW and 2020 The Klee Project Authors. OFL.txt reserves LXGW and four Chinese author aliases. Its additional webfont permission refers other platforms to the author for confirmation; no such permission is assumed here. Both displayed and internal names become **GladOffice WenKai GB**. Full GB edition, regular 400 and medium 500, mainland standard glyph forms.
+
+Profile: `packages/fonts/tools/wenkai-gb.json`. SHA-256:
+
+- [OFL.txt](https://raw.githubusercontent.com/lxgw/LxgwWenkaiGB/v1.530/OFL.txt): `a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092`
+- `LXGWWenKaiGB-Regular.ttf`: `5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e`
+- `LXGWWenKaiGB-Medium.ttf`: `6d30174e433f33c582f6dc2e221aea0d53ca70f2f6ee12929bb60577bb24cc73`
+
+### GladOffice Joy Sans
+
+Source: [atelier-anchor/smiley-sans v2.0.1](https://github.com/atelier-anchor/smiley-sans/releases/tag/v2.0.1). Copyright 2022-2024 atelierAnchor. LICENSE reserves Smiley and the Chinese family name. Both displayed and internal names become **GladOffice Joy Sans**. The single 400 face retains its intrinsic oblique outlines; it is not artificially straightened.
+
+Profile: `packages/fonts/tools/joy-sans.json`. SHA-256:
+
+- [LICENSE](https://raw.githubusercontent.com/atelier-anchor/smiley-sans/v2.0.1/LICENSE): `9401f4050f1b66c26b6ccdc8b0e14a3c1cc37aac122eda84386f25854a9bec72`
+- Release archive `smiley-sans-v2.0.1.zip`: `299c0be6c960ae37361762eca76f7d0cd516615435bb96c0d4b98a1e70178a07`
+- `SmileySans-Oblique.ttf`: `b447d7e781f08bc95c4c9f23ba71ed2b8ebb639aa7184485c71c4ca5afcd25c4`
+
+### Zhuque Fangsong
+
+Source: [TrionesType/zhuque v0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212). Copyright 2023 Zhejiang JadeFoci Techonology Co. LTD (upstream spelling). LICENSE.txt has no Reserved Font Name declaration. Displayed as **Zhuque Fangsong**, 400; the internal technical-preview name stays intact. v0.212 is the latest prerelease; upstream has no stable release.
+
+Profile: `packages/fonts/tools/zhuque-fangsong.json`. SHA-256:
+
+- [LICENSE.txt](https://raw.githubusercontent.com/TrionesType/zhuque/v0.212/LICENSE.txt): `66cc01ad4df62fca6936431a426104cb32a52ce8da49de9a7d643e02d7659043`
+- Release archive `ZhuqueFangsong-v0.212.zip`: `bb8b661a7643d2296a72d9d10530a00949419c4e527fb61783f73c2ba1a8c062`
+- `ZhuqueFangsong-Regular.ttf`: `558c62730844fe54ba220146ed62f859d4e2880188d92d985f8921c6e3743bc4`
+
+### Resource Han Rounded CN
+
+Source: [CyanoHao/Resource-Han-Rounded v0.990](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990). Copyright 2018-2019 Cyano Hao and 2014, 2015, 2018 Adobe. LICENSE.txt reserves Source only; Resource Han Rounded is not reserved. **Resource Han Rounded CN** and its internal names are retained, weights 400 and 700. v0.990 is GitHub's latest stable release, using the CN region subset rather than the full SC face or the v1.910 CFF2 variable prerelease.
+
+Profile: `packages/fonts/tools/resource-han-rounded.json`. SHA-256:
+
+- [LICENSE.txt](https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt): `7abe5f490780cd2fd5a67502b993e244ef87d631fb7b98244e9819ff590da4af`
+- Release archive `RHR-CN-0.990.7z`: `e7005f7b4a7a0b8352d32c4a1358ff47564eb73be7fdb2db00d9f792755e9dc7`
+- `ResourceHanRoundedCN-Regular.ttf`: `1c5c623f008eabef10c45135a48b01b46311f9369c28857355872cfe05f48dc0`
+- `ResourceHanRoundedCN-Bold.ttf`: `f713907a21a10701cd68a7ce3e345ccdce46c789e1809d65ace54e095d7107c3`
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in

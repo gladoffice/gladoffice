@@ -1,0 +1,45 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseUrl": "https://raw.githubusercontent.com/lxgw/LxgwWenkaiGB/v1.530/OFL.txt",
+  "licenseSha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092",
+  "source": "https://github.com/lxgw/LxgwWenkaiGB",
+  "version": "v1.530",
+  "downloadBase": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/",
+  "families": [
+    {
+      "name": "GladOffice WenKai GB",
+      "slug": "gladofficewenkaigb",
+      "category": "handwriting",
+      "popularity": 2010,
+      "subsets": [
+        "chinese-simplified",
+        "chinese-traditional",
+        "cyrillic",
+        "greek",
+        "greek-ext",
+        "japanese",
+        "korean",
+        "latin",
+        "latin-ext",
+        "lisu",
+        "vietnamese"
+      ],
+      "rename": true,
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "LXGWWenKaiGB-Regular.ttf",
+          "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e"
+        },
+        {
+          "weight": 500,
+          "file": "LXGWWenKaiGB-Medium.ttf",
+          "sha256": "6d30174e433f33c582f6dc2e221aea0d53ca70f2f6ee12929bb60577bb24cc73"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; all layout features and hinting retained. Reserved Font Names LXGW and the author's Chinese names replaced with GladOffice WenKai GB in all family, full, unique and PostScript naming records; copyright and license retained."
+}

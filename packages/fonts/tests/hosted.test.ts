@@ -16,6 +16,53 @@ const facesOf = (slug: string) =>
   JSON.parse(readFileSync(join(FONTS, slug, 'faces.json'), 'utf8')) as HostedFaces
 
 describe('self-hosted fonts', () => {
+  it('Simplified Chinese families have pinned sources and complete Noto SC slices', () => {
+    const reference = facesOf('notosanssc').ranges
+    for (const [profileName, version] of [
+      ['wenkai-gb', 'v1.530'],
+      ['joy-sans', 'v2.0.1'],
+      ['zhuque-fangsong', 'v0.212'],
+      ['resource-han-rounded', 'v0.990'],
+    ]) {
+      const profile = JSON.parse(
+        readFileSync(join(FONTS, '..', 'tools', `${profileName}.json`), 'utf8'),
+      )
+      expect(profile.version).toBe(version)
+      expect(profile.downloadBase).toBe(`${profile.source}/releases/download/${version}/`)
+      expect(profile.licenseUrl).toContain(`/${version}/${profile.licenseFile}`)
+      if (profile.archive) expect(profile.archive.sha256).toMatch(/^[a-f0-9]{64}$/)
+      for (const family of profile.families) {
+        const info = HOSTED[family.name]!
+        expect(info, family.name).toBeDefined()
+        expect(info).toMatchObject({
+          category: family.category,
+          weights: family.fonts.map((font: { weight: number }) => font.weight),
+          license: 'OFL-1.1',
+          source: { url: profile.source, version: profile.version, files: family.fonts },
+        })
+        expect(info.subsets).toContain('chinese-simplified')
+        expect(info.subsets).toEqual([...family.subsets].sort())
+        for (const font of family.fonts) expect(font.sha256).toMatch(/^[a-f0-9]{64}$/)
+        expect(
+          createHash('sha256')
+            .update(readFileSync(join(FONTS, info.slug, info.licenseFile)))
+            .digest('hex'),
+        ).toBe(profile.licenseSha256)
+        const { ranges, faces } = facesOf(info.slug)
+        expect(ranges.slice(0, reference.length)).toEqual(reference)
+        expect(new Set(faces.map((face) => face.weight[0]))).toEqual(new Set(info.weights))
+        expect(faces.every((face) => face.r !== undefined)).toBe(true)
+        expect(faces.length).toBe(info.files)
+        expect(readdirSync(join(FONTS, info.slug)).sort()).toEqual(
+          [...new Set(faces.map((face) => face.file)), 'faces.json', info.licenseFile].sort(),
+        )
+        expect(
+          faces.reduce((sum, face) => sum + statSync(join(FONTS, info.slug, face.file)).size, 0),
+        ).toBe(info.bytes)
+      }
+    }
+  })
+
   it('Xiaolai families have pinned sources and Noto SC ranges with complete script slices', () => {
     const reference = facesOf('notosanssc').ranges
     for (const [family, category] of [

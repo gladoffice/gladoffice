@@ -1,0 +1,45 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "LICENSE.txt",
+  "licenseUrl": "https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt",
+  "licenseSha256": "7abe5f490780cd2fd5a67502b993e244ef87d631fb7b98244e9819ff590da4af",
+  "source": "https://github.com/CyanoHao/Resource-Han-Rounded",
+  "version": "v0.990",
+  "downloadBase": "https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/",
+  "archive": {
+    "file": "RHR-CN-0.990.7z",
+    "sha256": "e7005f7b4a7a0b8352d32c4a1358ff47564eb73be7fdb2db00d9f792755e9dc7"
+  },
+  "families": [
+    {
+      "name": "Resource Han Rounded CN",
+      "slug": "resourcehanroundedcn",
+      "category": "sans",
+      "popularity": 2013,
+      "subsets": [
+        "chinese-simplified",
+        "chinese-traditional",
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "ResourceHanRoundedCN-Regular.ttf",
+          "sha256": "1c5c623f008eabef10c45135a48b01b46311f9369c28857355872cfe05f48dc0"
+        },
+        {
+          "weight": 700,
+          "file": "ResourceHanRoundedCN-Bold.ttf",
+          "sha256": "f713907a21a10701cd68a7ce3e345ccdce46c789e1809d65ace54e095d7107c3"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; all layout features and hinting retained. Upstream names retained. LICENSE.txt reserves Source, not Resource Han Rounded. CN fonts omit Hangul."
+}

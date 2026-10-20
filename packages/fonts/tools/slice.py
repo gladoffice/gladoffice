@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from urllib.request import urlopen
+from zipfile import ZipFile
 
 from fontTools.ttLib import TTFont
 
@@ -76,27 +77,70 @@ def slice_font(source, output, points):
 
 
 def build_family(profile, family, reference, output, jobs):
-    source = verified_download(profile['downloadBase'] + family['file'],
-                               CACHE / profile['version'] / family['file'], family['sha256'])
+    cache = CACHE / profile['source'].rstrip('/').split('/')[-1] / profile['version']
     license_path = verified_download(profile['licenseUrl'],
-                                    CACHE / profile['version'] / profile['licenseFile'],
+                                    cache / profile['licenseFile'],
                                     profile['licenseSha256'])
-    with TTFont(source) as font:
-        cmap = set(font.getBestCmap())
+    archive = profile.get('archive')
+    if archive:
+        archive_path = verified_download(profile['downloadBase'] + archive['file'],
+                                         cache / archive['file'], archive['sha256'])
+    sources = []
+    for asset in family['fonts']:
+        source = cache / asset['file']
+        if archive:
+            if archive_path.suffix == '.zip':
+                with ZipFile(archive_path) as package:
+                    data = package.read(asset['file'])
+            else:
+                data = subprocess.run(['7z', 'x', '-so', str(archive_path), asset['file']],
+                                      check=True, capture_output=True).stdout
+            if hashlib.sha256(data).hexdigest() != asset['sha256']:
+                raise ValueError(f'SHA-256 mismatch: {asset["file"]} in {archive_path}')
+            source.write_bytes(data)
+        else:
+            source = verified_download(profile['downloadBase'] + asset['file'],
+                                       source, asset['sha256'])
+        with TTFont(source) as font:
+            sources.append((asset, source, set(font.getBestCmap())))
+    cmap = set().union(*(points for _, _, points in sources))
     ranges, groups = complete_ranges(reference, cmap)
     directory = output / family['slug']
     directory.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='gladoffice-font-slices-') as temporary:
+        prepared = []
+        for asset, source, points in sources:
+            if family.get('rename'):
+                with TTFont(source, recalcTimestamp=False) as font:
+                    name = family['name']
+                    style = font['name'].getDebugName(17) or font['name'].getDebugName(2)
+                    full = name + ' ' + style
+                    postscript = name.replace(' ', '') + '-' + style.replace(' ', '')
+                    # Replace every localized naming record, but retain copyright,
+                    # trademark, author and license records exactly as supplied.
+                    names = {1: name if style in ('Regular', 'Bold') else full,
+                             2: style if style in ('Regular', 'Bold') else 'Regular',
+                             3: postscript, 4: full, 6: postscript,
+                             16: name, 17: style, 18: full, 21: name, 22: style,
+                             25: name.replace(' ', '')}
+                    for record in font['name'].names:
+                        if record.nameID in names:
+                            record.string = names[record.nameID].encode(record.getEncoding())
+                    source = Path(temporary) / asset['file']
+                    font.save(source)
+            prepared.extend((asset['weight'], source, i, group & points)
+                            for i, group in enumerate(groups) if group & points)
+
         def build(item):
-            index, points = item
-            path = Path(temporary) / f'{index}.woff2'
+            weight, source, index, points = item
+            path = Path(temporary) / f'{weight}-{index}.woff2'
             slice_font(source, path, points)
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            return {'weight': [family['weight']] * 2, 'file': digest[:16] + '.woff2',
+            return {'weight': [weight] * 2, 'file': digest[:16] + '.woff2',
                     'sha256': digest, 'r': index}, path
 
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            built = list(pool.map(build, ((i, g) for i, g in enumerate(groups) if g)))
+            built = list(pool.map(build, prepared))
         faces = []
         for face, path in built:
             shutil.copyfile(path, directory / face['file'])
@@ -112,11 +156,11 @@ def build_family(profile, family, reference, output, jobs):
     print(f"{family['name']}: {len(keep)} files, {size} bytes, {len(cmap)} code points", flush=True)
     return {
         'slug': family['slug'], 'category': family['category'],
-        'popularity': family['popularity'], 'weights': [family['weight']],
+        'popularity': family['popularity'], 'weights': [asset['weight'] for asset in family['fonts']],
         'subsets': sorted(family['subsets']), 'license': profile['license'],
         'licenseFile': profile['licenseFile'], 'files': len(keep), 'bytes': size,
         'source': {'url': profile['source'], 'version': profile['version'],
-                   'file': family['file'], 'sha256': family['sha256'],
+                   'files': family['fonts'],
                    'modification': profile['modification']},
     }
 

@@ -1329,6 +1329,7 @@ export default {
   'Show all fonts on this device': 'Zobrazit všechna písma v tomto zařízení',
   'Not available on this device': 'V tomto zařízení není k dispozici',
   'Song / Mincho': 'Song / Mincho',
+  Fangsong: 'Fangsong',
   'Hei / Gothic': 'Hei / Gothic',
   'Kai / Regular script': 'Kai / Pravidelné písmo',
   Rounded: 'Zaoblené',

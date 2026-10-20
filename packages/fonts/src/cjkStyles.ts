@@ -6,11 +6,12 @@
  * calligraphy taxonomy is the one people actually use.
  */
 
-export type CjkStyle = 'song' | 'hei' | 'kai' | 'round' | 'calligraphy' | 'decorative'
+export type CjkStyle = 'song' | 'fangsong' | 'hei' | 'kai' | 'round' | 'calligraphy' | 'decorative'
 
 /** English labels (natural i18n keys, translated at render time) */
 export const CJK_STYLE_LABELS: Record<CjkStyle, string> = {
   song: 'Song / Mincho',
+  fangsong: 'Fangsong',
   hei: 'Hei / Gothic',
   kai: 'Kai / Regular script',
   round: 'Rounded',
@@ -45,6 +46,9 @@ const CJK_STYLES: Record<string, CjkStyle> = {
   Hahmlet: 'song',
   'ZCOOL XiaoWei': 'song',
 
+  // ── Fangsong
+  'Zhuque Fangsong': 'fangsong',
+
   // ── Hei / Gothic (sans tradition)
   'Noto Sans SC': 'hei',
   'Noto Sans TC': 'hei',
@@ -67,11 +71,13 @@ const CJK_STYLES: Record<string, CjkStyle> = {
   'Gothic A1': 'hei',
   'IBM Plex Sans KR': 'hei',
   'Gowun Dodum': 'hei',
+  'GladOffice Joy Sans': 'hei',
 
   // ── Kai / regular script
   'Klee One': 'kai',
   'Yuji Syuku': 'kai',
   'LXGW WenKai TC': 'kai',
+  'GladOffice WenKai GB': 'kai',
   'LXGW WenKai Mono TC': 'kai',
   'Cactus Classical Serif': 'kai',
 
@@ -84,6 +90,7 @@ const CJK_STYLES: Record<string, CjkStyle> = {
   'Mochiy Pop P One': 'round',
   'Hachi Maru Pop': 'round',
   'Kiwi Maru': 'round',
+  'Resource Han Rounded CN': 'round',
 
   // ── Calligraphy / handwriting / brush
   'Ma Shan Zheng': 'calligraphy',

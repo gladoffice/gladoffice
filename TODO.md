@@ -97,6 +97,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [x] 审查第四步（2026-10-12）：用真实文件做打开、编辑、保存的往返测试。语料是你自己的文件（Dropbox、Desktop、desktop_old 等）和 LibreOffice 的 QA 文件；工具是四个按需运行的语料测试（设 `CORPUS_DIRS` 才跑，见 `docs/spec/architecture.md`「Corpus round trips」）。修掉 8 个问题：Word 段落 `w:line="0"` 或只有显示用格式时每次保存都被重写（会丢文字旁的线条形状）、编辑内容控件里的标题或列表项（如 Word 书目）存出坏文件、在含嵌套表格的单元格里打字不被保存、单元格有修订记录的属性时存出坏文件；PDF 一个坏批注条目让整页批注都不显示；幻灯片里移动后没有图片的对象（OLE 等）被删掉、日期/时间字段移动后格式变成短日期。
 - [x] 往返测试发现的 Sheets 打不开的文件（2026-10-12，`apps/sheets/tests/corpus-findings.test.ts`）：约 9–14 MB 的 CSV（导入改写共享字符串表；大工作表的单元格编辑改为流式保存，到 1,048,576 行都能保存并重新打开；64 MiB 单次分配的上限不变）；缩进排版的 ods（calamine 0.36.1 仍有此问题，转换前先去掉段落外的缩进空白；转换器按内容选格式，坏文件报真实错误而不是“无法识别格式”）；含图表工作表的 xlsx（图表工作表不能编辑单元格，保存时原样保留）。
 - [x] 小赖字体自托管（2026-10-15，Codex）：固定上游 v3.126，接入比例版 Xiaolai SC、等宽版 Xiaolai Mono SC；1,070 个可复现 WOFF2 切片，每款保留 44,871 个码位，OFL-1.1 无保留字体名，来源校验与许可齐全；不改模板翻译。修复 WOFF2 解码后短字形偏移溢出造成的 PDF 缺字；真实样例含中、英、假名、韩文，PDF 14 个子集各 2–9 个字形，目视完整，PPTX 保留字体名称。字体 31／模板 32,808／许可 12／切片工具 3 条测试通过，类型、lint、生产构建通过（首屏 67.4 KiB Brotli）；4297 Chromium 共 25 条相关用例通过。开发服务器动态模块加载失败后，改用生产预览完成验收；仍按既有计划随字体站拆分集成。
+- [x] Simplified Chinese authoring fonts (2026-10-20, `feat/fonts-zh`): pinned WenKai GB v1.530, Smiley Sans v2.0.1, Zhuque v0.212 preview and Resource Han Rounded CN v0.990 stable; OFL-1.1 reviewed, reserved families renamed GladOffice WenKai GB / GladOffice Joy Sans. Six weights, 2,367 WOFF2 slices / 46,404,524 bytes, complete source cmaps; Fangsong picker style translated. Font site: 15,622 files, no weights dropped. Fonts 36, slicer 7, notices 14, translation coverage 26 and Chromium picker/PDF/PPTX 1 pass; affected typechecks, lint (10 existing warnings), English checks, formatting and build pass (74.8 KiB initial JS).
 - [ ] **改名 GladOffice（2026-10-15 你的决定，等全量 E2E 合并后开工）**：
   1. 名称：正式名 GladOffice，小写 gladoffice；域名 `gladoffice.com`；仓库 `https://github.com/gladoffice/gladoffice`。所有 gladoffice 改为 gladoffice/GladOffice（包名 `@gladoffice/*` → `@gladoffice/*`，命令行 `gladoffice` → `gladoffice`，环境变量 `GLADOFFICE_*` → `GLADOFFICE_*`，存储键名、CSS 类名、文档）。**不改 OOXML 的 `officedocument`**（MIME 类型和命名空间，约 1,300 处）。 **已完成（2026-10-15，分支 `feat/gladoffice`）**：包名、命令行、MCP、环境变量、存储键名、CSS、数据属性、消息名、调试全局变量、缓存与构建产物名、桌面应用标识 `com.gladoffice.app`、域名和模板站 `tmpl0.gladoffice.com`；文件名 `git mv`；字体文件名和字体内部名称（name 表、CFF 名）也改了（`ASSET-MODIFICATIONS.md`）。词典里的品牌名机械替换，没有语言音译（法语 `d’GladOffice` 改为 `de GladOffice`）。剩下的 gladoffice 只有：旧扩展名的兼容、本机目录路径（等第 8 项搬目录）、模板配图的生成提示词和出处注释、加密测试文件的密码。 Translation review (2026-10-15): reviewed all 17 French UI dictionaries and the French README; kept the correct de GladOffice wording, fixed non-breaking punctuation spaces in 597 UI strings and the README, and changed README AI to IA. Reviewed brand grammar in it/es/de/pl/cs/ru/pt/nl; only Russian About needed a change (initial-consonant preposition). No uk/tr UI dictionaries are shipped. Validation: all package typechecks passed after generating the missing XLSX WASM files; 271 i18n tests and 4 Chromium cases passed (one PDF key-scan timeout passed on isolated rerun, flaky).
   2. 扩展名 `.glad`（只此一个，Design、Slides、Web & App 共用，文件里的 `kind` 区分；Docs、Sheets 照旧存 docx、xlsx）；旧的 `.gladoffice` 仍能打开，保存为 `.glad`。浏览器里的存储键名直接改名，不做迁移（未发布）。 **已完成（2026-10-15）**：保存写 `.glad`；`.gladoffice` 和旧 MIME 在外壳、PWA、桌面关联、命令行和 MCP 都能打开，旧文件第一次保存像「另存为」一样写成 `.glad`（E2E `a legacy .gladoffice file still opens in the editor its kind names`）。
@@ -105,29 +106,29 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   5. 字体站（2026-10-15 已在三个浏览器实验：带 CORS 头能加载，Chromium/Firefox 不带会拒绝；Service Worker 可缓存、断网可用；`fetch` 读字体字节须 CORS）：构建输出 `dist-font/`，单独部署；`_headers` 设 `Access-Control-Allow-Origin: *`、`Cross-Origin-Resource-Policy: same-site`，带哈希的文件长期缓存；新增 `GLADOFFICE_FONTS_URL`，设了时构建检查确认主站不含字体；CSP 的 `font-src`/`connect-src` 加 `font0`，`img-src` 加 `tmpl0`；Service Worker 跨版本缓存字体（只缓存成功的 CORS 响应）；PDF 编辑器子集化和字体选择器预览从 `font0` 读取；桌面版把字体打进安装包；命令行照旧读本地磁盘；E2E 加字体站模式（独立端口）；部署顺序：先 `font0`、`tmpl0`，再主站。 **已完成（2026-10-15，分支 `feat/font0`，`docs/spec/architecture.md`「Fonts site」）**：字体按原文件名（本身就是内容哈希）复制，不再打成 Vite 资源（原来 12,000 条 URL 表拖慢构建和单测：artboard 三条字体单测超时，现在 fonts 单测 9.8 s → 2 s）；没设变量时写进 `dist/fonts/`（本地、CI、E2E、桌面版），开发服务器和单测读包里的文件；`fontFileUrl` 是唯一出口（加载器、PDF 子集、导出嵌入、选择器预览、Sheets 打印）；`_headers` 里 woff2 一年 immutable、json `no-cache`，两条规则不重叠（Cloudflare 会把同名头的值拼起来）；Service Worker 缓存 `gladoffice-fonts`：woff2 先查缓存，`faces.json` 先走网络、断网用缓存，不存 opaque；第三方声明照样列出全部 358 个字体家族；check-web-build 分别检查 `dist`、`dist-tmpl`、`dist-font` 各 ≤20,000（本地构建把 `templates/`、`fonts/` 当作各自的站点计数），设了变量时主站不得含字体，任何 chunk 不得含字体文件（`manifest.json` 除外）。文件数：部署构建 `dist` 1,174、`dist-tmpl` 11,675、`dist-font` 12,361；本地构建 `dist` 25,208（应用 1,174 + 模板 11,674 + 字体 12,360）；首屏 JS 67.4 KiB Brotli。E2E `e2e/web/font-site.spec.ts`：字体站模式 Chromium、Firefox 4 条全过，WebKit 3 条过（断网一条按惯例跳过）；本地模式 Chromium 3 条 + 相关 design、pdf-cjk、sheets-fonts、xiaolai、offline、OCR、模板站共 51 条通过。**待你确认**：AGENTS.md「Fonts and OCR data are served from our own origin」的改法（建议稿见协调者转述）；部署时 `font0` 是新的 Cloudflare Pages 项目。
   6. 52 个整份下载的中日韩字体已改用 Google 原有切片（Codex）：71 个 WOFF2／126,508,132 字节 → 7,714 个／156,778,040 字节，全部字体共 10,573 个 WOFF2；无整包例外、未改名字或许可证。4 个模板渲染差异 ≤0.028%；Google 切片比整包少部分字符（43 家族，源模板未用到，见 fonts.md）；字体 27／模板 32,807／artboard 636／PPTX 导出 12 条单测通过，Chromium 42 条通过；偶发超时单独重跑通过。须与 `font0` 拆站一起合入：本分支单站构建 24,071 文件超 20,000。 **已随 `feat/font0` 合入（2026-10-15），连同小赖字体和 WOFF2 长偏移修复；共 11,643 个 WOFF2。**
   7. AGENTS.md：品牌、路径、命令、「字体从自己的源」改为「从自己的域名」——改前给你看原文。 **已备好待你确认**：建议稿在工作树 `feat/gladoffice` 的 `AGENTS.proposed.md`，差异 `AGENTS.diff`（只改名称、命令、域名；`~/.cache/gladoffice-e2e-tmp`、`~/.local/share/gladoffice-sysdeps` 是本机目录，暂未改）。
-  9. 新建文件的网址（2026-10-15 定）：用 `gladoffice.com/new/<类型>`，顶级路径留给以后的介绍页；`/new` 跳回首页。静态站用 Cloudflare `_redirects` 把 `/new/<类型>` 跳到 `/#/new/<类型>`，应用按它打开编辑器；Service Worker 处理离线时的 `/new/…`；`manifest.webmanifest` 加 `shortcuts`（新建文档、表格等）。
+  8. 新建文件的网址（2026-10-15 定）：用 `gladoffice.com/new/<类型>`，顶级路径留给以后的介绍页；`/new` 跳回首页。静态站用 Cloudflare `_redirects` 把 `/new/<类型>` 跳到 `/#/new/<类型>`，应用按它打开编辑器；Service Worker 处理离线时的 `/new/…`；`manifest.webmanifest` 加 `shortcuts`（新建文档、表格等）。
      - `/new/doc`（别名 `docs`、`docx`、`word`）→ Docs；`/new/sheet`（`sheets`、`xlsx`、`csv`、`xls`、`excel`）→ Sheets；`/new/slides`（`slide`、`pptx`、`ppt`、`powerpoint`）→ Slides；`/new/pdf` → PDF；`/new/design` → Design；`/new/site`、`/new/app` → Web & App 的网站、App；`/new/text`（`txt`、`md`、`html`）→ Code & Text；以后 `/new/svg` → SVG 编辑器。
      - 按格式起的别名决定第一次保存的格式：`pptx`/`ppt`/`powerpoint` 存 `.pptx`，`xlsx`/`xls`/`excel` 存 `.xlsx`，`docx`/`word` 存 `.docx`，`md` 以 Markdown 开始；`/new/slides` 等存 `.glad`。老格式（`.ppt`、`.xls`、`.doc`）只能另存为。
      - Word、Excel、PowerPoint 只作网址别名（指明兼容），界面和页面标题不出现这些名称。
-  8. **已完成：改名及目录搬迁后复核**（2026-10-16，`codex/e2e-after-move`）。冻结锁文件安装、WASM 构建、全仓类型检查及指定单元套件通过；修正转换器说明中的四处旧路径，Sheets 语料补到正确目录。Chromium 四分片首轮的两条失败均单跑复现：已修复图库同步量宽和字体重复重建，以及慢网测试在首页预取之后才限速的问题；新增字体保留回归，原断言和 400 ms 滚动限值均保留。下表为修复及单跑后的累计结果，未重复全量；偶发包含在通过数中。Artboard 4 条超时、WebKit 的法语 Sheets 启动及复制链接提示两条单跑通过，偶发。默认／组合部署构建首屏为 67.6／67.5 KiB Brotli，产物检查均通过。Chromium 跳过的 24 条为转换器或对比基线未配置的 22 条及部署专用的 2 条，后两条已在部署专项通过；Sheets 跳过 1 条可选语料测试。WebKit 的 6 条冒烟离线用例按现有限制仅执行在线部分，部署专项另跳过 2 条离线用例。4321 被其他项目占用，模板站使用 4323、字体站 4322；本轮全部服务已按端口停止，默认构建已恢复。
+  9. **已完成：改名及目录搬迁后复核**（2026-10-16，`codex/e2e-after-move`）。冻结锁文件安装、WASM 构建、全仓类型检查及指定单元套件通过；修正转换器说明中的四处旧路径，Sheets 语料补到正确目录。Chromium 四分片首轮的两条失败均单跑复现：已修复图库同步量宽和字体重复重建，以及慢网测试在首页预取之后才限速的问题；新增字体保留回归，原断言和 400 ms 滚动限值均保留。下表为修复及单跑后的累计结果，未重复全量；偶发包含在通过数中。Artboard 4 条超时、WebKit 的法语 Sheets 启动及复制链接提示两条单跑通过，偶发。默认／组合部署构建首屏为 67.6／67.5 KiB Brotli，产物检查均通过。Chromium 跳过的 24 条为转换器或对比基线未配置的 22 条及部署专用的 2 条，后两条已在部署专项通过；Sheets 跳过 1 条可选语料测试。WebKit 的 6 条冒烟离线用例按现有限制仅执行在线部分，部署专项另跳过 2 条离线用例。4321 被其他项目占用，模板站使用 4323、字体站 4322；本轮全部服务已按端口停止，默认构建已恢复。
 
-     | 套件 | 通过 | 失败 | 跳过 | 偶发 |
-     | --- | ---: | ---: | ---: | ---: |
-     | Web 单元（含共享包及 Node 工具） | 961 | 0 | 0 | 0 |
-     | Templates | 32,808 | 0 | 0 | 0 |
-     | Fonts | 33 | 0 | 0 | 0 |
-     | Artboard | 637 | 0 | 0 | 4 |
-     | Docs core | 577 | 0 | 0 | 0 |
-     | Sheets（含 Rust 227） | 3,342 | 0 | 1 | 0 |
-     | CLI | 467 | 0 | 0 | 0 |
-     | 默认构建与产物检查 | 2 | 0 | 0 | 0 |
-     | 模板/字体部署构建与产物检查 | 2 | 0 | 0 | 0 |
-     | Chromium 全量（含新增回归） | 741 | 0 | 24 | 0 |
-     | Firefox 冒烟 | 153 | 0 | 0 | 0 |
-     | WebKit 冒烟 | 153 | 0 | 0 | 2 |
-     | Chromium 模板/字体部署专项 | 9 | 0 | 0 | 0 |
-     | Firefox 模板/字体部署专项 | 9 | 0 | 0 | 0 |
-     | WebKit 模板/字体部署专项 | 7 | 0 | 2 | 0 |
+     | 套件                             |   通过 | 失败 | 跳过 | 偶发 |
+     | -------------------------------- | -----: | ---: | ---: | ---: |
+     | Web 单元（含共享包及 Node 工具） |    961 |    0 |    0 |    0 |
+     | Templates                        | 32,808 |    0 |    0 |    0 |
+     | Fonts                            |     33 |    0 |    0 |    0 |
+     | Artboard                         |    637 |    0 |    0 |    4 |
+     | Docs core                        |    577 |    0 |    0 |    0 |
+     | Sheets（含 Rust 227）            |  3,342 |    0 |    1 |    0 |
+     | CLI                              |    467 |    0 |    0 |    0 |
+     | 默认构建与产物检查               |      2 |    0 |    0 |    0 |
+     | 模板/字体部署构建与产物检查      |      2 |    0 |    0 |    0 |
+     | Chromium 全量（含新增回归）      |    741 |    0 |   24 |    0 |
+     | Firefox 冒烟                     |    153 |    0 |    0 |    0 |
+     | WebKit 冒烟                      |    153 |    0 |    0 |    2 |
+     | Chromium 模板/字体部署专项       |      9 |    0 |    0 |    0 |
+     | Firefox 模板/字体部署专项        |      9 |    0 |    0 |    0 |
+     | WebKit 模板/字体部署专项         |      7 |    0 |    2 |    0 |
 
 - [ ] **隐私说明（2026-10-15 你的决定，改名合并后做）**：不加 Cookie 弹窗（只存严格必需的数据和界面偏好，属于 ePrivacy 第 5(3) 条和 CNIL 指南的豁免项）。按你给的大纲写一页隐私说明（关于页链接过去），各节：**我们没有的**（统计、广告和社交插件追踪、账号、上传到服务器的 Cookie 或同类数据——本地数据都只是功能性的、只在浏览器里、不跨设备同步、清除浏览器数据即删除；外部字体——全部自托管，不用 Google Fonts；外部资源——模板等全部自托管，不热链接、不嵌入别站内容）；**文档**（不离开设备；最近文件和恢复副本在 IndexedDB；离线缓存只存应用、模板、字体）；**AI**（默认关闭；只有你配置自己的服务商并点击发送后，内容才从浏览器直连该服务商，适用其隐私政策；密钥只存在本机）；**文档里的外部内容**（别站图片不加载，只显示占位或链接）；**服务器日志**（照你给的英文段落：纯静态、托管在 Cloudflare、我们不留访问日志；Cloudflare 按其隐私政策处理 IP、浏览器信息，必要时设安全 Cookie；我们关闭了所有可选统计功能；`tmpl0`、`font0` 和转换器同样托管在 Cloudflare）；**桌面版和命令行**（不收集数据；命令行只在你配置了 Jev 时联网）；**变更**（更新本页日期）；**建议与疑问**（GitHub issue 和 discussion；联系邮箱 `contact@gladoffice.com`，2026-10-15 你的决定）；**日期**。英文为源文，界面文字交 Codex Astra 翻译成 21 种语言。部署检查清单加一条：在 Cloudflare 关闭 Web Analytics、浏览器性能洞察等全部可选统计。以后若加统计、广告或第三方嵌入，先评估是否需要征得同意。
   - 进度（2026-10-15，分支 `feat/privacy`）：关于页和隐私页已做成构建时生成的纯静态页（规格 `docs/spec/site-pages.md`）：英文在 `/about`、`/privacy`，其他语言在 `/<语言代码>/about`（现有 `zh`、`zh-TW`），有 canonical 和 hreflang，无脚本、只用同源资源、跟随系统深浅色；关于对话框链接两页（界面语言，没有该语言就用英文），页眉加了一个信息按钮打开关于对话框；部署检查清单已加关闭 Cloudflare 可选统计一条。按你的新决定暂时只有英文和简体中文（繁体自动生成），**等你审阅英文和中文后**再交 Codex Astra 翻译其余 18 种语言：页面文字在 `apps/web/site/`（加一个语言 = 加一个词典并在 `apps/web/site/index.ts` 登记），界面上的两条新字符串（`aboutPageLink`、`privacyLink`）在其余 18 个界面词典里暂为英文并加了注释。
@@ -201,7 +202,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   5. 本地换仓库：旧目录改名 `gladoffice-old`，从新仓库 clone 回原路径，`bun install && bun run assets:fetch`，重建 `worktrees/morph` 和 `worktrees/svg`（feat/svg 用改写后的版本，不推）。
   6. 验证：全新 clone 取包后构建，CI 全绿；第一次跑 macOS 和 Windows 的 CI（`.github/workflows`，从没跑过）。
   7. 一周后删除 `gladoffice-old`、备份和演练目录 `scratch-assets`。
-  演练结果（2026-10-18）：main 从约 11 GB 降到 187 MiB；9 个包共 10.8 GB（图片 2 个、PNG 原图 6 个、字体 1 个，每个 <1.5 GB），21,475 个文件逐一核对 SHA-256，与正式仓库逐字节一致；改写后的文件树与原树减去这些文件完全相同。
+     演练结果（2026-10-18）：main 从约 11 GB 降到 187 MiB；9 个包共 10.8 GB（图片 2 个、PNG 原图 6 个、字体 1 个，每个 <1.5 GB），21,475 个文件逐一核对 SHA-256，与正式仓库逐字节一致；改写后的文件树与原树减去这些文件完全相同。
 - [ ] 用真实 API key 测各 AI 服务商的跨域请求（会产生费用）。
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
@@ -245,11 +246,11 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] 发布前：在 Cloudflare 开启 Email Routing，把 `contact@gladoffice.com` 转发到你的个人邮箱（隐私说明和关于页写的联系邮箱；需要先在 Cloudflare 验证目标邮箱，并加 MX/SPF 记录）。
 - [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。三引擎全量复核已完成（2026-10-15，`codex/full-e2e`）；Lighthouse、21 语言布局矩阵和本条其余发布事项仍待完成。
 
-  | 引擎 | 首轮通过 | 首轮失败 | 跳过 | 首次单跑通过（偶发） | 修复后累计通过 | 剩余失败 |
-  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-  | Chromium | 728 | 19 | 6 | 1 | 748 | 0 |
-  | Firefox | 730 | 12 | 12 | 1 | 742 | 0 |
-  | WebKit | 722 | 13 | 19 | 2 | 735 | 0 |
+  | 引擎     | 首轮通过 | 首轮失败 | 跳过 | 首次单跑通过（偶发） | 修复后累计通过 | 剩余失败 |
+  | -------- | -------: | -------: | ---: | -------------------: | -------------: | -------: |
+  | Chromium |      728 |       19 |    6 |                    1 |            748 |        0 |
+  | Firefox  |      730 |       12 |   12 |                    1 |            742 |        0 |
+  | WebKit   |      722 |       13 |   19 |                    2 |            735 |        0 |
 
   全量只跑一次，失败逐项单跑，再按原因修复并复测相关用例；“修复后累计通过”不是第二次全量运行。Chromium 首轮 753 条，之后新增 PPSX 验收，最终三引擎各 754 条。偶发列是首轮失败的子集，不另加到总数：Chromium 模板转换模块导入、Firefox 标签页焦点、WebKit 模板搜索与截图取消首次单跑通过；已分别修正依赖导入、加载等待、搜索等待和 WebKit 选择器替身。WebKit 在完整首轮之前另有 7 条模拟 AI 接口失败，单跑均重现：Service Worker 绕过请求拦截，已限制到模拟接口套件并复测通过；中断的那次不计为完整运行或跳过。
 

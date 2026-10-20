@@ -22,9 +22,13 @@
         "greek",
         "cyrillic"
       ],
-      "weight": 400,
-      "file": "Xiaolai-Regular.ttf",
-      "sha256": "e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2"
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "Xiaolai-Regular.ttf",
+          "sha256": "e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2"
+        }
+      ]
     },
     {
       "name": "Xiaolai Mono SC",
@@ -40,9 +44,13 @@
         "greek",
         "cyrillic"
       ],
-      "weight": 400,
-      "file": "XiaolaiMono-Regular.ttf",
-      "sha256": "802b658db492e02ae5b659f5b56d7d4ef8f77609515bdcc82f462ae912888c33"
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "XiaolaiMono-Regular.ttf",
+          "sha256": "802b658db492e02ae5b659f5b56d7d4ef8f77609515bdcc82f462ae912888c33"
+        }
+      ]
     }
   ],
   "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; all layout features, hinting and upstream names retained. No Reserved Font Name is declared in OFL.txt."

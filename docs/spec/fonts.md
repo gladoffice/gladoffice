@@ -196,7 +196,7 @@ python3 -m venv ~/.cache/gladoffice-fonts/venv
 
 The profile pins each download's SHA-256, including OFL.txt. Cached downloads are
 verified before use. A future non-Google family supplies another profile with its
-source, license, family names, categories, subsets and regular font assets. Check
+source, license, family names, categories, subsets and static font assets. Check
 its license and Reserved Font Names before choosing the displayed names. Google
 refreshes preserve these separately sourced families.
 
@@ -205,7 +205,7 @@ including its Latin/kana ranges. It appends disjoint ranges for source code poin
 outside that table, grouped by 256-code-point Unicode blocks (including Hangul and
 rare Han), so no source cmap coverage is lost. Empty slices have no face. FontTools
 `pyftsubset` keeps all layout features (`--layout-features=*`), legacy kerning,
-hinting and name records, with stable timestamps. This retains `vert`, `vrt2`,
+hinting and name records (after any required RFN renaming), with stable timestamps. This retains `vert`, `vrt2`,
 `palt` and `kern` when present and their substitution glyphs; v3.126 actually has
 `vert` and `dlig`, plus `calt` in the proportional face, and no GPOS table.
 Files use the first 16 hex digits of their SHA-256; faces.json records full hashes.
@@ -227,6 +227,76 @@ Acceptance:
 - `the picker filters and selects both Xiaolai families in GladOffice fonts`
 - `locally sliced font notices include the pinned source and modification`
 - `Xiaolai SC applies from the picker and exports subset PDF text and PPTX names` (Chromium)
+
+#### Simplified Chinese authoring families
+
+The four additional profiles use the same Noto SC range table, append uncovered
+Unicode blocks and preserve each source cmap. Profiles pin the release downloads,
+archive members and original license text by SHA-256. Multiple static weights share
+one family and range table. ZIP releases use Python's archive reader; the Resource
+Han Rounded 7z release requires the cross-platform `7z` command at build time.
+Sources and extracted TTF files stay in the build cache, never in git.
+
+Locally modified fonts with Reserved Font Names use a distinct displayed family
+and internal family, full, unique and PostScript names. Copyright, attribution and
+license records stay intact. No permission for retaining a reserved name is assumed.
+
+**GladOffice WenKai GB**, from
+[LXGW WenKai GB v1.530](https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530),
+uses the mainland GB glyph forms, handwriting category and `kai` style.
+Its OFL-1.1 license reserves LXGW and the author's Chinese names. The additional
+webfont permission refers other platforms to the author for confirmation, so the
+local slices use the distinct GladOffice name. Regular 400 and Medium 500 each
+preserve 46,926 code points in 608 slices: 1,216 slices and 24,816,040 bytes total
+(400: 12,162,356 bytes; 500: 12,653,684 bytes).
+
+**GladOffice Joy Sans**, from
+[Smiley Sans v2.0.1](https://github.com/atelier-anchor/smiley-sans/releases/tag/v2.0.1),
+keeps its single, intrinsically oblique 400 face, display category and `hei` style.
+OFL-1.1 reserves Smiley and the original Chinese family name; the local slices
+use the distinct GladOffice name. Its 265 slices total 1,849,588 bytes and preserve
+all 9,440 code points.
+
+**Zhuque Fangsong**, from
+[v0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212),
+is serif, style `fangsong`, weight 400. Upstream only publishes prereleases; this
+is the latest technical preview. LICENSE.txt is OFL-1.1 with no Reserved Font Names.
+The internal technical-preview names remain intact. Its 276 slices total
+5,774,212 bytes and preserve all 12,882 code points.
+
+**Resource Han Rounded CN**, from
+[v0.990](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990),
+uses the simplified CN variant, sans category, `round` style and weights 400/700.
+This is GitHub's latest stable release; v1.910 is a separate CFF2 variable-font
+prerelease. LICENSE.txt is OFL-1.1 and reserves only Adobe's Source, not Resource
+Han Rounded, so the upstream family name remains. Each weight preserves 30,887
+code points in 305 slices: 610 slices and 13,964,684 bytes total (400: 6,944,536
+bytes; 700: 7,020,148 bytes).
+
+Script tags follow the source cmaps, including Latin, Latin Extended, Vietnamese,
+Greek, Cyrillic and kana; WenKai GB and Zhuque also cover Greek Extended.
+Traditional Chinese requires at least 90% of the Big5 Han
+characters absent from GB2312; partial overlaps alone do not advertise that script.
+WenKai GB and Resource Han Rounded each cover all 8,678 such traditional characters;
+Joy Sans covers 861 and Zhuque 3,338, so neither gets a traditional tag.
+WenKai GB also covers all 11,172 modern Hangul syllables and all 49 Lisu characters,
+and carries the `korean` and `lisu` tags. The new `Fangsong` picker filter is
+translated with the other CJK styles. Existing template font mappings stay unchanged.
+All four cover the 6,763 GB2312 Han characters. The built font site has 15,622 files,
+below the 19,000-file budget, so no weight is dropped and the full WenKai GB edition
+is retained.
+
+Acceptance:
+
+- `Simplified Chinese families have pinned sources and complete Noto SC slices`
+- `Simplified Chinese sample text loads only matching slices and exports glyph-complete subsets`
+- `the picker filters and selects the new Simplified Chinese families`
+- `Simplified Chinese font notices include every pinned source and modification`
+- `Simplified Chinese fonts apply from the picker and export subset PDF text and PPTX names` (Chromium)
+- `test_multiple_weights_preserve_complete_cmaps_and_remove_obsolete_slices`
+- `test_renamed_slices_replace_reserved_names_and_keep_license_records`
+- `test_archive_members_must_match_pinned_hashes`
+- `test_simplified_chinese_slices_preserve_pinned_cmaps`
 
 ## Rendering and saving, per editor
 

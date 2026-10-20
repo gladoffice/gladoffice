@@ -1336,6 +1336,7 @@ export default {
   'Show all fonts on this device': 'Afficher toutes les polices de cet appareil',
   'Not available on this device': 'Non disponible sur cet appareil',
   'Song / Mincho': 'Song / Mincho',
+  Fangsong: 'Fangsong',
   'Hei / Gothic': 'Hei / Gothique',
   'Kai / Regular script': 'Kai / Écriture régulière',
   Rounded: 'Arrondie',

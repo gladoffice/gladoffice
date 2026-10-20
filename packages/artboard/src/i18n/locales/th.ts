@@ -1324,6 +1324,7 @@ export default {
   'Show all fonts on this device': 'แสดงฟอนต์ทั้งหมดบนอุปกรณ์นี้',
   'Not available on this device': 'ไม่มีบนอุปกรณ์นี้',
   'Song / Mincho': 'ซ่ง / มินโช',
+  Fangsong: 'ฝ่างซ่ง',
   'Hei / Gothic': 'เฮย์ / กอธิก',
   'Kai / Regular script': 'ข่าย / อักษรบรรจง',
   Rounded: 'มน',

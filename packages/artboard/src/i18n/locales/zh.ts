@@ -1318,6 +1318,7 @@ export default {
   'Show all fonts on this device': '显示此设备上的所有字体',
   'Not available on this device': '此设备上不可用',
   'Song / Mincho': '宋体',
+  Fangsong: '仿宋',
   'Hei / Gothic': '黑体',
   'Kai / Regular script': '楷体',
   Rounded: '圆体',

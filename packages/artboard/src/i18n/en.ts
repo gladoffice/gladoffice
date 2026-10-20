@@ -509,6 +509,7 @@ export const en = {
   'Show all fonts on this device': 'Show all fonts on this device',
   'Not available on this device': 'Not available on this device',
   'Song / Mincho': 'Song / Mincho',
+  Fangsong: 'Fangsong',
   'Hei / Gothic': 'Hei / Gothic',
   'Kai / Regular script': 'Kai / Regular script',
   Rounded: 'Rounded',

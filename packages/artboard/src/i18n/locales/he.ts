@@ -1323,6 +1323,7 @@ export default {
   'Show all fonts on this device': 'הצגת כל הגופנים במכשיר זה',
   'Not available on this device': 'לא זמין במכשיר זה',
   'Song / Mincho': 'סונג / מינצ׳ו',
+  Fangsong: 'פאנגסונג',
   'Hei / Gothic': 'היי / גותי',
   'Kai / Regular script': 'קאי / כתב רגיל',
   Rounded: 'מעוגל',

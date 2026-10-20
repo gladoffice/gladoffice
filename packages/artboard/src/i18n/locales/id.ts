@@ -1332,6 +1332,7 @@ export default {
   'Show all fonts on this device': 'Tampilkan semua font di perangkat ini',
   'Not available on this device': 'Tidak tersedia di perangkat ini',
   'Song / Mincho': 'Song / Mincho',
+  Fangsong: 'Fangsong',
   'Hei / Gothic': 'Hei / Gothic',
   'Kai / Regular script': 'Kai / Tulisan reguler',
   Rounded: 'Membulat',
