@@ -74,3 +74,6 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/table/zh-TW.ts
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
+
+# stylepick review sheets (docs/spec/stylepick.md 4.4)
+packages/stylepick/review/
