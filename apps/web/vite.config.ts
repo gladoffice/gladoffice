@@ -72,8 +72,6 @@ const ownFonts = 'fonts/'
 // stylepick's style data, made before the engine is bundled, served beside the template
 // files (config/stylepick-data.ts)
 const styleData = stylepickData(resolve(repoRoot, 'packages/stylepick'))
-/** stylepick's stand-ins (apps/web/src/stylepick-stub/), for end-to-end tests of the picker */
-const stylepickStub = !!process.env.GLADOFFICE_STYLEPICK_STUB
 // The version the shell shows (docs/spec/shell.md, About): the release, and the commit
 // when the build runs in a git checkout.
 function buildVersion(): string {
@@ -606,7 +604,6 @@ function staticOutput(): Plugin {
         templateSite: templatesUrl ?? null,
         fontSite: fontsUrl ?? null,
         pictureSites: imagesUrls ?? null,
-        stylepickStub,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -700,9 +697,6 @@ export default defineConfig(({ command }) => ({
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
-    // stand-ins for stylepick's entries until they are on next (docs/spec/editors.md,
-    // Style panel and picker): only a build or dev server started with this flag has them
-    'import.meta.env.GLADOFFICE_STYLEPICK_STUB': JSON.stringify(stylepickStub ? '1' : ''),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Applying a visual style with stylepick's real engine (docs/spec/editors.md, Applying a
-// style): through the AI's restyle_design (the production surface until the picker data
-// lands; the provider is mocked, nothing leaves the machine), one undo step, redo, A → B
-// → A, Reset to style on a hand-edited element, refit, and exports of the restyled deck.
+// style): through the AI's restyle_design (the provider is mocked, nothing leaves the
+// machine; style-picker.spec.ts covers the Style panel), one undo step, redo, A → B → A,
+// Reset to style on a hand-edited element, refit, and exports of the restyled deck.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import type {
@@ -166,7 +166,7 @@ for (const [kind, name] of [
     expect(styled.style).toEqual(expected.style)
     expect(styled.theme).toEqual(expected.theme)
     expect(styled.pages.map((p) => p.background)).toEqual(expected.pages.map((p) => p.background))
-    const look = (el: TextElement) => [el.id, el.fontFamily, el.fontWeight, el.color, el.runs]
+    const look = (el: TextElement) => [el.id, el.fontFamily, el.fontWeight, el.color, el.paragraphs]
     expect(texts(styled).map(look)).toEqual(texts(expected).map(look))
     expect(texts(styled).map(look)).not.toEqual(texts(original).map(look))
 
@@ -207,14 +207,13 @@ test('reset to style returns a hand-edited element to the style', async ({ page 
   const frame = await openTemplate(page, DESIGN)
   const original = await saved(page, frame, testInfo)
   const titleId = texts(original).find((t) => t.role === 'title')!.id
-  // an unstyled document: without the Style panel no Reset to style (nothing could enable
-  // it), with the panel (a build with the stand-in picker) a greyed one
+  // an unstyled document: Reset to style is there (the Style panel could give the document a
+  // style) but greyed
   const title = frame.locator(`.artboard-viewport [data-el-id="${titleId}"]`)
   await title.click({ button: 'right' })
   await expect(frame.getByText('Copy style', { exact: true })).toBeVisible()
   const reset = frame.getByRole('menuitem', { name: 'Reset to style' })
-  if (process.env.GLADOFFICE_TEST_STYLEPICK_STUB) await expect(reset).toBeDisabled()
-  else await expect(reset).toHaveCount(0)
+  await expect(reset).toBeDisabled()
   await frame.locator('.artboard-root').press('Escape')
 
   await openDock(page)

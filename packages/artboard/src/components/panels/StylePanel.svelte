@@ -54,7 +54,7 @@
   })
   const card = $derived(
     record && browse
-      ? browse.listStyles(locale.current).find((c) => c.id === record.id)
+      ? browse.listStyles().find((c) => c.id === record.id)
       : undefined,
   )
 
@@ -86,7 +86,7 @@
   let busy = $state(false)
 
   const optionName = (item: StyleItem, id: string) =>
-    browse?.optionName?.(item, id, locale.current) ?? id.replace(/[-_:]+/g, ' ')
+    browse?.optionName(item, id) ?? id.replace(/[-_:]+/g, ' ')
 
   // previews of the options on the current page, from the host's worker
   let previews: StylePreviewService | undefined

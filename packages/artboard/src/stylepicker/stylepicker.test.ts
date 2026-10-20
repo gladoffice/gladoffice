@@ -122,7 +122,7 @@ describe('facet filters', () => {
     const cards = testCards()
     const ids = (filter: Parameters<typeof filterCards>[1]) =>
       filterCards(cards, filter).map((c) => c.id)
-    const regions = testBrowse().facetDefs('en').regions
+    const regions = testBrowse().facetDefs().regions
     expect(isFiltering({})).toBe(false)
     expect(isFiltering({ temperament: { luminance: 0 } })).toBe(false)
     expect(ids({})).toHaveLength(cards.length)

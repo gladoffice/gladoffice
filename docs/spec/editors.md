@@ -2394,8 +2394,8 @@ their option files`, `a styled document passes its colour option as the previous
   under Copy style and Paste style, and the command palette) returns the selected
   elements on the current page, and every element inside a selected group, to the
   document's style. Without `doc.style` ("As designed") there is nothing to return to: the
-  command is disabled (the menu item greys, the palette hides it). Without the Style panel
-  (no picker data yet) a document gets a style only from the AI or from its file, so the
+  command is disabled (the menu item greys, the palette hides it). In a host without the
+  Style panel (no picker service) a document gets a style only from the AI or its file, so the
   menu item shows only on a styled document (`editor.offersResetToStyle`) and never sits
   greyed with no way to enable it. Locked elements are
   skipped. A selected element the style does not touch (neither `role` nor `deco`) only
@@ -2437,15 +2437,12 @@ what A alone saves`, `reset to style returns a hand-edited element to the style`
   `text that overflows after a restyle is refit`, `a restyled deck exports to PPTX and PDF`.
 - **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
   `() => import('./stylepick-engine')` in every build, the adapter over
-  `@gladoffice/stylepick/engine`; the engine and its item data are one chunk loaded on the
-  first restyle, never in the initial JavaScript or the template catalogue index's chunk
+  `@gladoffice/stylepick/engine`; the engine (code only) is one chunk loaded on the first
+  restyle, never in the initial JavaScript or the template catalogue index's chunk
   (`tools/check-web-build.mjs`, at most 40 KB gzip). The preview worker bundles no engine:
   the page loads the adapter, then sends the worker its chunk's URL and the data folder
   (`{ type: 'engine', url, data }`, the adapter's `import.meta.url`) and the worker imports
-  that same file, an HTTP cache hit. Until the picker data is on `next` a production build offers
-  the commands that need no picker: `restyle_design` with `style` or `items` (the AI), and
-  Reset to style on a styled document; the Style panel and the gallery's style bar stay
-  hidden (Style panel and picker).
+  that same file, an HTTP cache hit.
 
 ### Style panel and picker (stylepick step 5, Design and Slides)
 
@@ -2460,25 +2457,29 @@ storage) and `components/panels/StylePanel.svelte`.
 
   ```ts
   interface StylePickerService {
-    browse(locale: string): Promise<StyleBrowse> // §7.1 browse chunk, that locale plus English
-    searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search chunk
+    browse(locale: string): Promise<StyleBrowse> // §7.1 browse data of that language
+    searchDocs(locale: string): Promise<{ id: string; terms: string[] }[]> // §7.1 search data
     pictureUrl(name: string, options?: { thumb?: boolean }): string
     previews?(): StylePreviewService // live previews; created on first use
     styles?: StyleService // the gallery's engine (layout fit, Blank with this style)
   }
   ```
 
-  `StyleBrowse` has §7.1's `listStyles`, `categoryTree`, `facetDefs`, `recommend`,
-  `similar`, `optionsFor` and `startSession`, plus an optional `optionName(item, id,
-  locale)` for the Style panel (§7.1 gives option ids only; without it the panel shows the
-  id). A facet region `{ id, name, codes? }` matches a style whose `regions` has its id or
-  one of its codes. `apps/web/src/style-service.ts` builds both services; the style service
-  always wraps the real engine. **Until `@gladoffice/stylepick/picker` is on `next` the
-  picker service is a stub** (`apps/web/src/stylepick-stub/`: the real catalogue and a
-  simple a/b session) that only a build with `GLADOFFICE_STYLEPICK_STUB=1` contains;
-  without the flag the picker service is absent and every part below is hidden: no Style
-  tab, no style bar. Replacing the stub is one line in `stylepick-entries.ts`
-  (`loadPicker`).
+  `StyleBrowse` is §7.1's `browse(file)`, one language: `listStyles()`, `categoryTree()`,
+  `facetDefs()`, `recommend`, `similar`, `optionsFor` (the current option first, for colour
+  then the style's own `from-style:<id>`, then the rest by fit), `optionName(item, id)`
+  ("From the style" for a `from-style:` colour) and `startSession(seed)`. A facet region is
+  a UN M49 sub-region `{ id: '030', name, codes }`; a style matches when one of its
+  `regions` is in `codes`. `apps/web/src/style-service.ts` builds both services over the two
+  adapters, the only modules that know stylepick's API: `stylepick-engine.ts` (Applying a
+  style) and `stylepick-picker.ts`, which reads `browsePath(locale)` and, on the first
+  search, `searchPath(locale)` from the same `stylepick/` data folder as the style files
+  (a language without its own file reads English) and hands them to `browse` and
+  `searchDocs`. The picker entry is code only, a chunk of its own loaded with the Style panel
+  or the style bar (quality.md, Budgets). Every build has both services, so the parts below
+  show in production. Acceptance (apps/web): `the picker reads its language and falls back
+to English`, `every build has the picker service, its data loaded only when asked`; end to
+  end, `e2e/web/style-picker.spec.ts` on the real data.
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without
@@ -2507,8 +2508,9 @@ storage) and `components/panels/StylePanel.svelte`.
     pictures). Each card has a favourite star and **More like this** (`similar(id, 24)`,
     a list with a way back). Only the rows near the viewport are in the DOM (a virtual
     grid of fixed row height, `stylepicker/virtual.ts`);
-  - **Not sure?**: rounds from `startSession(seed, lookup)` (the lookup answers from the
-    cards' pictures), each a choice between two pictures, then `result(12)` as a list;
+  - **Not sure?**: rounds from `startSession(seed)`, each `round()` a choice between two
+    `<style>--still` pictures (and the temperament axis it asks), then `result(12)` as a
+    list;
   - **per viewer** (localStorage, every access in try/catch, so a blocked storage only
     forgets): favourites `gladoffice-style-favourites`, recently used
     `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats), my styles

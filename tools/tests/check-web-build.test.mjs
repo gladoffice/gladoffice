@@ -8,6 +8,8 @@ import {
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
+  pickerDataErrors,
+  PICKER_GZIP,
   engineChecks,
   ENGINE_GZIP,
   PICKER_BROWSE_GZIP,
@@ -219,32 +221,39 @@ test('pictures in the template or main site fail a build with a picture site', (
 })
 
 test('picker chunks stay within their gzip budgets', () => {
-  const build = (browse, search) => ({
+  const build = (gzip) => ({
     initialJavaScript: [{ file: 'assets/index.js' }],
-    sizes: [
-      { file: 'assets/picker-fr.js', gzip: browse },
-      { file: 'assets/picker-search-fr.js', gzip: search },
-    ],
+    sizes: [{ file: 'assets/stylepick-picker.js', gzip }],
     modules: {
       'assets/index.js': ['/repo/apps/web/src/main.ts'],
-      'assets/picker-fr.js': [
-        '/repo/packages/stylepick/src/picker/browse.ts',
-        '/repo/packages/stylepick/data/picker/fr.json',
-      ],
-      'assets/picker-search-fr.js': ['/repo/packages/stylepick/data/picker/search.fr.json'],
+      'assets/stylepick-picker.js': ['/repo/packages/stylepick/src/picker/browse.ts'],
     },
   })
-  // no picker chunk yet: nothing to check
   assert.deepEqual(pickerErrors({ initialJavaScript: [], sizes: [], modules: {} }), [])
-  assert.deepEqual(pickerErrors(build(PICKER_BROWSE_GZIP, PICKER_SEARCH_GZIP)), [])
+  assert.deepEqual(pickerErrors(build(PICKER_GZIP)), [])
   assert.match(
-    pickerErrors(build(PICKER_BROWSE_GZIP + 1, 1)).join(),
-    /picker-fr\.js .*browse budget of 80 KB/,
+    pickerErrors(build(PICKER_GZIP + 1)).join(),
+    /stylepick-picker\.js .*budget of 20 KB/,
+  )
+  // the data files: browse 80 KB, search 120 KB per language
+  const files = (browse, search) => [
+    { path: 'abc/picker/browse-en.json', gzip: browse },
+    { path: 'abc/picker/search-fr.json', gzip: search },
+    { path: 'abc/style/woodcut.json', gzip: 10 ** 9 },
+  ]
+  assert.deepEqual(pickerDataErrors(files(PICKER_BROWSE_GZIP, PICKER_SEARCH_GZIP)), [])
+  assert.match(
+    pickerDataErrors(files(PICKER_BROWSE_GZIP + 1, 1)).join(),
+    /browse-en\.json .*browse budget of 80 KB/,
   )
   assert.match(
-    pickerErrors(build(1, PICKER_SEARCH_GZIP + 1)).join(),
-    /picker-search-fr\.js .*search budget of 120 KB/,
+    pickerDataErrors(files(1, PICKER_SEARCH_GZIP + 1)).join(),
+    /search-fr\.json .*search budget of 120 KB/,
   )
+  assert.match(pickerDataErrors([]).join(), /Missing stylepick's picker data/)
+})
+
+test('stylepick and the picker dialog stay out of the shell and the catalogue index', () => {
   // the picker dialog and stylepick stay out of the initial shell and the catalogue index
   const shell = {
     initialJavaScript: [{ file: 'assets/index.js' }],
@@ -265,16 +274,6 @@ test('picker chunks stay within their gzip budgets', () => {
   assert.match(errors, /entered the initial shell: .*stylepick\/src\/core/)
   assert.match(errors, /catalogue index's chunk: .*StylePicker\.svelte/)
   assert.doesNotMatch(errors, /StylePreview/)
-})
-
-test('stub modules never enter a build without the stub flag', () => {
-  const build = (stylepickStub) => ({
-    stylepickStub,
-    initialJavaScript: [],
-    modules: { 'assets/engine.js': ['C:\\repo\\apps\\web\\src\\stylepick-stub\\engine.ts'] },
-  })
-  assert.match(pickerErrors(build(false)).join(), /stylepick stand-in/)
-  assert.deepEqual(pickerErrors(build(true)), [])
 })
 
 test('the engine chunk is one file shared with the preview worker, within its gzip budget', () => {

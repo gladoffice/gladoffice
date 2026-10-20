@@ -52,7 +52,7 @@ export interface StyleCategory {
 export interface StyleFacetChoice {
   id: string
   name: string
-  /** a region: the region codes it groups (a style matches its id or one of these) */
+  /** a region group (a UN M49 sub-region): the country codes it holds; a style matches one */
   codes?: string[]
 }
 
@@ -72,35 +72,29 @@ export interface StyleChoice {
   name?: string
 }
 
-/** a "Not sure?" session (stylepick's core session engine) */
+/** a "Not sure?" session (stylepick.md §7.1) */
 export interface StyleSession {
-  /** two pictures (or style ids) to choose between */
-  round(): { a: string; b: string }
+  /** two pictures (`<style>--still`) to choose between, and the temperament axis asked */
+  round(): { a: string; b: string; axis: StyleAxis }
   choose(side: 'a' | 'b'): void
   done(): boolean
   /** the best `n` style ids */
   result(n: number): string[]
 }
 
-/** what the session engine knows of a style's pictures */
-export type StyleImageLookup = (
-  style: string,
-  theme: 'still' | 'scene',
-) => { mainHex: string } | null
-
-/** the picker's browse chunk for a locale (stylepick.md §7.1) */
+/** the picker's browse data for one language (stylepick.md §7.1, `browse(file)`) */
 export interface StyleBrowse {
-  listStyles(locale: string): StyleCard[]
-  categoryTree(locale: string): StyleCategory[]
-  facetDefs(locale: string): StyleFacetDefs
+  listStyles(): StyleCard[]
+  categoryTree(): StyleCategory[]
+  facetDefs(): StyleFacetDefs
   /** 12–24 style ids for a document kind (and use), nearest to `current` first */
   recommend(options: { docKind: string; use?: string; current?: StyleChoice; n: number }): string[]
   similar(id: string, n: number): string[]
-  /** an item's option ids for a style, best fit first */
+  /** an item's option ids: the current one, for colour the style's own, then the rest by fit */
   optionsFor(item: StyleItem, current: StyleChoice): string[]
-  startSession(seed: number, imageLookup: StyleImageLookup): StyleSession
-  /** an option's name in `locale` (not in §7.1 yet: without it the id is shown) */
-  optionName?(item: StyleItem, id: string, locale: string): string
+  /** an option's name in the data's language ("From the style" for `from-style:` colours) */
+  optionName(item: StyleItem, id: string): string
+  startSession(seed: number): StyleSession
 }
 
 /** one style's search terms (names, aliases, keywords) */
@@ -111,7 +105,7 @@ export interface StyleSearchDoc {
 
 /** The picker as the host provides it: data loaded on first use, never with the editor. */
 export interface StylePickerService {
-  /** the browse chunk of `locale` (that locale plus English) */
+  /** the browse data of `locale` (English where there is none) */
   browse(locale: string): Promise<StyleBrowse>
   /** the search chunk of `locale`, fetched on the first keystroke */
   searchDocs(locale: string): Promise<StyleSearchDoc[]>

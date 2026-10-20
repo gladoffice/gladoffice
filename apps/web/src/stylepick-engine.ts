@@ -14,21 +14,13 @@ import {
   type OptionFile,
   type ResolvedStyle,
 } from '@gladoffice/stylepick/engine'
+import { fetchData, type ReadData } from './stylepick-data'
 
 type Item = keyof ResolvedStyle['items']
 type ColourValues = ResolvedStyle['values']['colour']
 
-/** a data file by its path below the data folder; rejects when it is missing */
-export type ReadData = (path: string) => Promise<unknown>
-
-/** `fetch` below `base` (the data folder's URL) */
-export function fetchData(base: string): ReadData {
-  return async (path) => {
-    const response = await fetch(new URL(path, base))
-    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
-    return response.json()
-  }
-}
+// the preview worker reads the data with the same reader
+export { fetchData, type ReadData }
 
 /**
  * The engine as the style service and the preview worker call it, its data read with

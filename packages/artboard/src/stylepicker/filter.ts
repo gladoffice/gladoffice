@@ -40,7 +40,7 @@ export function matchesFilter(card: StyleCard, filter: StyleFilter): boolean {
   if (filter.era && !f.era.includes(filter.era)) return false
   if (filter.use && !f.uses.includes(filter.use)) return false
   if (filter.region) {
-    const wanted = [filter.region.id, ...(filter.region.codes ?? [])]
+    const wanted = filter.region.codes ?? [filter.region.id]
     if (!f.regions.some((r) => wanted.includes(r))) return false
   }
   if (filter.complexity !== undefined && f.complexity > filter.complexity) return false

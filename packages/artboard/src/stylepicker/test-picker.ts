@@ -159,7 +159,7 @@ const distance = (a: Record<StyleAxis, number>, b: Record<StyleAxis, number>) =>
 /** every item has three options: `<item>-a`, `-b`, `-c`; a style's default is `-a` */
 export const TEST_OPTIONS = ['a', 'b', 'c']
 
-export function testBrowse(): StyleBrowse {
+export function testBrowse(locale = 'en'): StyleBrowse {
   const cards = testCards()
   const byId = new Map(cards.map((c) => [c.id, c]))
   const nearest = (id: string) =>
@@ -173,7 +173,7 @@ export function testBrowse(): StyleBrowse {
       )
       .map((c) => c.id)
   return {
-    listStyles: (locale) => testCards(locale),
+    listStyles: () => testCards(locale),
     categoryTree: () => [
       {
         id: 'painting',
@@ -228,7 +228,11 @@ export function testBrowse(): StyleBrowse {
       let round = 0
       const picks: string[] = []
       return {
-        round: () => ({ a: cards[round * 2]!.pictures[0]!, b: cards[round * 2 + 1]!.pictures[0]! }),
+        round: () => ({
+          a: cards[round * 2]!.pictures[0]!,
+          b: cards[round * 2 + 1]!.pictures[0]!,
+          axis: STYLE_AXES[round]!,
+        }),
         choose: (side) => {
           picks.push(cards[round * 2 + (side === 'a' ? 0 : 1)]!.id)
           round++
@@ -246,9 +250,13 @@ export const testDefaults = (): Record<StyleItem, string> =>
   Object.fromEntries(STYLE_ITEMS.map((item) => [item, `${item}-a`])) as Record<StyleItem, string>
 
 export function testPickerService(overrides: Partial<StylePickerService> = {}): StylePickerService {
-  const browse = testBrowse()
+  const browsers = new Map<string, StyleBrowse>()
   return {
-    browse: async () => browse,
+    browse: async (locale) => {
+      let browse = browsers.get(locale)
+      if (!browse) browsers.set(locale, (browse = testBrowse(locale)))
+      return browse
+    },
     searchDocs: async (locale) => testSearchDocs(locale),
     pictureUrl: (name, options) => `/pictures/${options?.thumb ? 'thumb/' : ''}${name}.webp`,
     ...overrides,

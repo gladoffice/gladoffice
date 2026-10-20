@@ -4,7 +4,6 @@
 // canvas, in the SVG export and in the PNG export (docs/spec/editors.md, Applying a style).
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { PNG } from 'pngjs'
 import type { ArtboardDocument, CanvasElement } from '../../packages/artboard/src/types'
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import { resolveStyle, restyle } from '../../packages/stylepick/src/engine/resolve'
@@ -31,16 +30,36 @@ function edgeDoc(width: number, height: number, piece: string): ArtboardDocument
   return restyle(doc, resolveStyle('woodcut', { ornaments: piece, texture: 'none' })).doc
 }
 
-/** a PNG's pixels, cut to `width` × `height` from the top left (a screenshot of a box at a
- * fractional position may have one more row) */
-function pixels(bytes: Buffer, width: number, height: number): PNG {
-  const png = PNG.sync.read(bytes)
-  expect(png.width - width).toBeLessThanOrEqual(1)
-  expect(png.height - height).toBeLessThanOrEqual(1)
-  if (png.width === width && png.height === height) return png
-  const out = new PNG({ width, height })
-  PNG.bitblt(png, out, 0, 0, width, height, 0, 0)
-  return out
+interface Pixels {
+  width: number
+  height: number
+  data: Uint8Array
+}
+
+/**
+ * A PNG's pixels, decoded by the browser and cut to `width` × `height` from the top left (a
+ * screenshot of a box at a fractional position may have one more row).
+ */
+async function pixels(page: Page, png: Buffer, width: number, height: number): Promise<Pixels> {
+  const data = await page.evaluate(
+    async ({ base64, width, height }) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+      if (Math.abs(bitmap.width - width) > 1 || Math.abs(bitmap.height - height) > 1)
+        throw new Error(`${bitmap.width}×${bitmap.height} is not ${width}×${height}`)
+      const canvas = new OffscreenCanvas(width, height)
+      const context = canvas.getContext('2d')!
+      context.drawImage(bitmap, 0, 0)
+      // as base64: a plain array of millions of numbers is slow to hand back
+      const raw = context.getImageData(0, 0, width, height).data
+      let binary = ''
+      for (let i = 0; i < raw.length; i += 0x8000)
+        binary += String.fromCharCode(...raw.subarray(i, i + 0x8000))
+      return btoa(binary)
+    },
+    { base64: png.toString('base64'), width, height },
+  )
+  return { width, height, data: Buffer.from(data, 'base64') }
 }
 
 /**
@@ -50,11 +69,11 @@ function pixels(bytes: Buffer, width: number, height: number): PNG {
  * less than a pixel), and the share that is ink (not the page's ground, its top right
  * pixel) in either, which shows the bands are there.
  */
-function compare(a: PNG, b: PNG, tolerance = 48) {
+function compare(a: Pixels, b: Pixels, tolerance = 48) {
   expect([b.width, b.height]).toEqual([a.width, a.height])
   const { width, height } = a
   const ground = (width - 1) * 4
-  const near = (x: number, y: number, other: PNG, i: number) => {
+  const near = (x: number, y: number, other: Pixels, i: number) => {
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         const nx = x + dx
@@ -157,10 +176,10 @@ for (const [width, height] of [
           () => document.activeElement instanceof HTMLElement && document.activeElement.blur(),
         )
       await page.mouse.move(0, 0)
-      const canvas = pixels(await sheet.screenshot(), width, height)
-      const png = pixels(await exportAs(page, frame, testInfo, 'PNG'), width, height)
+      const canvas = await pixels(page, await sheet.screenshot(), width, height)
+      const png = await pixels(page, await exportAs(page, frame, testInfo, 'PNG'), width, height)
       const svgFile = await exportAs(page, frame, testInfo, 'SVG')
-      const svg = pixels(await drawSvg(page, svgFile, width, height), width, height)
+      const svg = await pixels(page, await drawSvg(page, svgFile, width, height), width, height)
 
       const pngVsSvg = compare(png, svg)
       const canvasVsSvg = compare(canvas, svg)
