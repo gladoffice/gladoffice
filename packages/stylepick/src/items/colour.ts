@@ -157,7 +157,11 @@ const chromaOf = (hex: string) => hexToOklch(hex)[1]
  * and accent2 (fills: a De Stijl yellow stays yellow). The dark set is a deep tone of the
  * primary's hue with the same colours lifted until they read.
  */
-export function colourFromDefinition(styleId: string, swatch: string[]): ItemOption<ColourValues> {
+export function colourFromDefinition(
+  styleId: string,
+  swatch: string[],
+  o: { darkLed?: boolean } = {},
+): ItemOption<ColourValues> {
   const cols = [...new Set(swatch.map((h) => h.toUpperCase()))]
   const byL = [...cols].sort((a, b) => lightness(a) - lightness(b) || (a < b ? -1 : 1))
   const lightest = byL.at(-1)!
@@ -183,15 +187,20 @@ export function colourFromDefinition(styleId: string, swatch: string[]): ItemOpt
     accent2,
     line: mix(ground, text, 0.18),
   }
-  // a dark colour the swatch names (ukiyo-e's Prussian blue) is the dark ground, lifted to at
+  // a dark-led style's darkest colour is its dark ground as authored (a record label's
+  // near-black); else a dark colour the swatch names (ukiyo-e's Prussian blue), lifted to at
   // least L 0.22 so it still shows its hue; else one made from the primary's hue
-  const authored = cols
-    .filter((h) => lightness(h) <= 0.42 && chromaOf(h) >= 0.025)
-    .sort((a, b) => chromaOf(b) - chromaOf(a) || (a < b ? -1 : 1))[0]
+  const own = o.darkLed && lightness(darkest) <= 0.35 ? darkest : undefined
+  const authored =
+    own ??
+    cols
+      .filter((h) => lightness(h) <= 0.42 && chromaOf(h) >= 0.025)
+      .sort((a, b) => chromaOf(b) - chromaOf(a) || (a < b ? -1 : 1))[0]
   const [al, pc, ph] = hexToOklch(authored ?? primary)
-  const dl = authored ? Math.max(0.22, al) : 0.3
-  const c = authored ? pc : Math.min(0.1, Math.max(0.025, pc * 0.7))
-  const dg = authored && al >= 0.22 ? authored : oklchToHex([dl, c, ph])
+  const dl = own ? al : authored ? Math.max(0.22, al) : 0.3
+  // a style without colour keeps a neutral dark set (no hue to carry)
+  const c = authored ? pc : pc < 0.04 ? 0 : Math.min(0.1, Math.max(0.025, pc * 0.7))
+  const dg = own ?? (authored && al >= 0.22 ? authored : oklchToHex([dl, c, ph]))
   const ds = oklchToHex([dl + 0.06, c * 0.85, ph])
   const ink = readableOn(readableOn(oklchToHex([0.95, Math.min(0.02, c), ph]), ds, 4.5), dg, 4.5)
   const dark: ColourSet = {

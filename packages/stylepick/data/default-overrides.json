@@ -1,5 +1,5 @@
 {
-  "note": "Per-style default options that the scoring gets wrong, reviewed against the style definition (Codex audit, spot-checked). build-defaults puts each first.",
+  "note": "Per-style default options reviewed against the style definition (Codex audits: phase 1, 50 styles; phase 2 by shard, with layout and its alternatives). build-defaults puts each first, alternatives next.",
   "overrides": {
     "anime-cel": {
       "lines": {
@@ -50,6 +50,23 @@
       }
     },
     "art-nouveau": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded bars and circular markers echo organic curves without a rigid dotted grid."
+      },
+      "fonts": {
+        "to": "berkshire-swash-open-sans",
+        "why": "Ornamental swash serifs suit floral poster lettering; Open Sans keeps body text readable."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric",
+          "magazine"
+        ],
+        "why": "The framed subject leads, with centred posters, organic asymmetry or illustrated spreads."
+      },
       "lines": {
         "to": "brush-thin",
         "why": "Fine brush strokes suit organic contours better than parallel Deco rules."
@@ -67,6 +84,32 @@
       "texture": {
         "to": "canvas",
         "why": "Subtle canvas better suits smooth oil painting than paper."
+      }
+    },
+    "batik-java": {
+      "fonts": {
+        "to": "vollkorn-fira-sans",
+        "why": "Warm serif headings suit traditional craft; readable sans body avoids unrelated typewriter texture."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "dense-info",
+          "picture-led"
+        ],
+        "why": "Regular repeats suit ordered cloth motifs, with compact grids or dominant textile imagery."
+      },
+      "lines": {
+        "to": "hand-light",
+        "why": "Fine hand-drawn strokes suggest wax-resist outlines rather than stitched thread."
+      },
+      "photos": {
+        "to": "muted",
+        "why": "Muted colour preserves indigo, brown and cream instead of turning everything sepia."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Flat square edges preserve continuous textile repeats without paper shadows."
       }
     },
     "bauhaus": {
@@ -246,9 +289,25 @@
       }
     },
     "de-stijl": {
+      "charts": {
+        "to": "bold",
+        "why": "Thick strokes, square markers and square bars reinforce the geometric construction."
+      },
       "fonts": {
         "to": "sora-figtree",
         "why": "Geometric sans headings and readable sans body preserve the rectilinear modernist language."
+      },
+      "icons": {
+        "to": "line-bold",
+        "why": "Bold outlines match the heavy structural bars better than hairline icons."
+      },
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "strict-grid",
+          "type-led"
+        ],
+        "why": "Unequal rectangular blocks balance asymmetrically, with generous white space and orthogonal divisions."
       },
       "shapes": {
         "to": "square-outline",
@@ -257,14 +316,6 @@
       "texture": {
         "to": "none",
         "why": "Flat primary rectangles and white space need no decorative dot grid."
-      },
-      "icons": {
-        "to": "line-bold",
-        "why": "Bold outlines match the heavy structural bars better than hairline icons."
-      },
-      "charts": {
-        "to": "bold",
-        "why": "Thick strokes, square markers and square bars reinforce the geometric construction."
       }
     },
     "flat-vector": {
@@ -370,6 +421,14 @@
       }
     },
     "ink-wash": {
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "airy-left",
+          "asymmetric"
+        ],
+        "why": "Preserve expansive empty paper, varying placement while leaving at least half unpainted."
+      },
       "photos": {
         "to": "mono-soft",
         "why": "Soft grayscale preserves ink tonal steps and empty light areas without sepia colouring."
@@ -424,6 +483,14 @@
       "fonts": {
         "to": "syne-inter",
         "why": "Expressive geometric headings and readable sans body better support playful postmodern forms."
+      },
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "magazine",
+          "picture-led"
+        ],
+        "why": "Playful geometric objects need off-centre balance and a clear focal point."
       },
       "photos": {
         "to": "risograph",
@@ -526,6 +593,25 @@
         "why": "Two flat tones restrict colours and remove vintage fading and sepia."
       }
     },
+    "prof-record-label": {
+      "layout": {
+        "to": "gallery",
+        "alts": [
+          "picture-led",
+          "magazine",
+          "editorial-grid"
+        ],
+        "why": "Large covers lead a release grid, alternating with hero artwork and artist features."
+      },
+      "photos": {
+        "to": "film",
+        "why": "Film treatment preserves photographic tones and release colours lost in binary black and white."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square frames preserve album covers instead of clipping them into diamonds."
+      }
+    },
     "psychedelic": {
       "fonts": {
         "to": "shrikhand-inter",
@@ -614,31 +700,53 @@
       }
     },
     "swiss": {
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "editorial-grid",
+          "type-led",
+          "airy-left"
+        ],
+        "why": "Retain modular alignment, flush-left hierarchy and whitespace across image, typography and sparse compositions."
+      },
       "texture": {
         "to": "none",
         "why": "The modular grid guides alignment; visible dot textures undermine the clean empty space."
       }
     },
     "ukiyo-e": {
-      "lines": {
-        "to": "woodcut",
-        "why": "Carved woodcut strokes match printed contours; sashiko belongs to stitched textiles."
-      },
-      "shapes": {
-        "to": "square",
-        "why": "Unshadowed rectangular crops preserve flat woodblock imagery without raised paper effects."
-      },
-      "ornaments": {
-        "to": "wave",
-        "why": "Stylised waves belong to the imagery; ribbons suggest the excluded cartouches."
+      "charts": {
+        "to": "bold",
+        "why": "Bold contours and flat, square bars echo carved colour blocks."
       },
       "icons": {
         "to": "ph-bold",
         "why": "Confident bold contours fit carved outlines better than delicate hairlines."
       },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "asymmetric",
+          "magazine",
+          "gallery"
+        ],
+        "why": "Scenes dominate, with asymmetric crops, illustrated spreads or ordered print sequences."
+      },
+      "lines": {
+        "to": "woodcut",
+        "why": "Carved woodcut strokes match printed contours; sashiko belongs to stitched textiles."
+      },
+      "ornaments": {
+        "to": "wave",
+        "why": "Stylised waves belong to the imagery; ribbons suggest the excluded cartouches."
+      },
       "photos": {
         "to": "duotone-accent",
         "why": "Primary ink fading toward paper preserves the blue palette instead of brown sepia."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Unshadowed rectangular crops preserve flat woodblock imagery without raised paper effects."
       }
     },
     "us-comic": {

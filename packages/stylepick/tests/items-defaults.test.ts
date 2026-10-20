@@ -166,6 +166,13 @@ describe('reviewed overrides', () => {
       }
   })
 
+  test('put reviewed alternatives right after the default', () => {
+    const built = buildDefaults(ROOT, {
+      'de-stijl': { layout: { to: 'gallery', alts: ['type-led', 'airy-centred'], why: 'test' } },
+    })
+    expect(built['de-stijl']!.layout!.slice(0, 3)).toEqual(['gallery', 'type-led', 'airy-centred'])
+  })
+
   test('are applied by the builder', () => {
     const built = buildDefaults(ROOT, {
       'de-stijl': { fonts: { to: 'sora-figtree', why: 'test' } },

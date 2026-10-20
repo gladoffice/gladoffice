@@ -37,6 +37,23 @@ describe('colours from the style definition', () => {
     expect(near(hue(v.surface), hue('#1F3A5F'))).toBe(true)
   })
 
+  it('give a dark-led style its own darkest colour as the dark ground (record label near-black)', () => {
+    const swatch = ['#111111', '#EDEBE6', '#E4412B', '#6B6B6B']
+    expect(
+      colourFromDefinition('prof-record-label', swatch, { darkLed: true }).values.dark.ground,
+    ).toBe('#111111')
+    const shipped = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json').find(
+      (o) => o.id === 'from-style:prof-record-label',
+    )!
+    expect(shipped.values.dark.ground.toUpperCase()).toBe('#111111')
+  })
+
+  it('keep the dark set neutral for a style without colour (ink wash)', () => {
+    const v = colourFromDefinition('ink-wash', ['#F4F1EA', '#2B2B2B', '#767373', '#5E5C5C'])
+    for (const role of ['ground', 'surface', 'text'] as const)
+      expect(hexToOklch(v.values.dark[role])[1], role).toBeLessThan(0.012)
+  })
+
   it('keep the primary readable and every set readable', () => {
     const all = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')
     const bad = all.filter(({ values: v }) =>

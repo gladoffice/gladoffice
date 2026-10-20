@@ -108,12 +108,17 @@ describe('coloursFromStyles', () => {
 
 describe('dark sets with colour', () => {
   const all = [...options, ...readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')]
-  test('no dark ground is the old near-black (designed dark palettes keep theirs)', () => {
+  test('no dark ground is the old near-black (designed dark palettes and dark-led styles keep theirs)', () => {
     const designed = new Set(
       readJson<{ palettes: { id: string; mode: string }[] }>('data/palettes.json')
         .palettes.filter((p) => p.mode === 'dark')
         .map((p) => p.id),
     )
+    // a dark-led style (luminance <= -1) keeps the darkest colour its definition names
+    for (const s of readJson<{ id: string; temperament: { luminance: number } }[]>(
+      'data/styles.json',
+    ))
+      if (s.temperament.luminance <= -1) designed.add(`from-style:${s.id}`)
     const grey = (hex: string) => hexToOklch(hex)[0] < 0.28 && hexToOklch(hex)[1] <= 0.021
     expect(
       all.filter((o) => !designed.has(o.id) && grey(o.values.dark.ground)).map((o) => o.id),
