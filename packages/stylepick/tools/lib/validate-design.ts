@@ -10,6 +10,8 @@ import { readJson } from './data'
 import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
 import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
+import { checkDefaults, checkItems } from './items'
+import { ITEM_NAME_LANGS, VALUE_CHECKS } from './item-checks'
 import { LANGS as LANGS_UI } from '@gladoffice/i18n'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
 
@@ -285,11 +287,18 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     err,
   )
   // The category tree, facets and uses; a missing taxonomy file throws.
+  const taxonomy = readJson<Taxonomy>('data/taxonomy.json', root)
+  issues.push(...checkTaxonomy(taxonomy, styles as TaxonomyStyle[], TAXONOMY_LANGS))
+  // The item libraries (step 2); a library is checked once its file exists.
+  const categoryIds = new Set(
+    taxonomy.categories.flatMap((c) => [c.id, ...c.children.map((k) => `${c.id}/${k.id}`)]),
+  )
+  issues.push(...checkItems(root, axes, categoryIds, ITEM_NAME_LANGS, VALUE_CHECKS))
   issues.push(
-    ...checkTaxonomy(
-      readJson<Taxonomy>('data/taxonomy.json', root),
-      styles as TaxonomyStyle[],
-      TAXONOMY_LANGS,
+    ...checkDefaults(
+      root,
+      styles.map((s) => s.id),
+      VALUE_CHECKS.colour!,
     ),
   )
   return issues

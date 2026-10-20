@@ -1,0 +1,1824 @@
+[
+ {
+  "id": "hairline",
+  "name": {
+   "en": "Hairline",
+   "zh": "极细线",
+   "fr": "Filet ultrafin",
+   "de": "Haarlinie",
+   "es": "Ultrafina",
+   "ja": "極細線",
+   "ko": "극세선",
+   "pt": "Ultrafina",
+   "it": "Sottilissima",
+   "ru": "Волосная линия",
+   "ar": "خط رفيع جدًا",
+   "hi": "अत्यंत महीन",
+   "id": "Garis sangat tipis",
+   "vi": "Nét cực mảnh",
+   "th": "เส้นบางพิเศษ",
+   "nl": "Haarlijn",
+   "pl": "Włosowa",
+   "cs": "Vlasová",
+   "ms": "Garis sangat halus",
+   "he": "דקיק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -1,
+    "fidelity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 0.75,
+    "border": 0.75,
+    "ornamentLine": 0.5,
+    "connector": 0.75
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "fine",
+  "name": {
+   "en": "Fine",
+   "zh": "细线",
+   "fr": "Fin",
+   "de": "Fein",
+   "es": "Fina",
+   "ja": "細線",
+   "ko": "가는 선",
+   "pt": "Fina",
+   "it": "Sottile",
+   "ru": "Тонкая",
+   "ar": "خط رفيع",
+   "hi": "महीन",
+   "id": "Tipis",
+   "vi": "Nét mảnh",
+   "th": "เส้นบาง",
+   "nl": "Fijn",
+   "pl": "Cienka",
+   "cs": "Tenká",
+   "ms": "Halus",
+   "he": "דק"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1,
+    "border": 1.5,
+    "ornamentLine": 1,
+    "connector": 1
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "regular",
+  "name": {
+   "en": "Regular",
+   "zh": "标准线",
+   "fr": "Normal",
+   "de": "Normal",
+   "es": "Normal",
+   "ja": "標準線",
+   "ko": "보통 선",
+   "pt": "Normal",
+   "it": "Normale",
+   "ru": "Обычная",
+   "ar": "خط عادي",
+   "hi": "सामान्य",
+   "id": "Normal",
+   "vi": "Nét thường",
+   "th": "เส้นปกติ",
+   "nl": "Normaal",
+   "pl": "Zwykła",
+   "cs": "Běžná",
+   "ms": "Biasa",
+   "he": "רגיל"
+  },
+  "suits": {},
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "bold",
+  "name": {
+   "en": "Bold",
+   "zh": "粗线",
+   "fr": "Épais",
+   "de": "Dick",
+   "es": "Gruesa",
+   "ja": "太線",
+   "ko": "굵은 선",
+   "pt": "Grossa",
+   "it": "Spessa",
+   "ru": "Толстая",
+   "ar": "خط سميك",
+   "hi": "मोटी",
+   "id": "Tebal",
+   "vi": "Nét đậm",
+   "th": "เส้นหนา",
+   "nl": "Dik",
+   "pl": "Gruba",
+   "cs": "Silná",
+   "ms": "Tebal",
+   "he": "עבה"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "heavy",
+  "name": {
+   "en": "Heavy",
+   "zh": "特粗线",
+   "fr": "Très épais",
+   "de": "Sehr dick",
+   "es": "Muy gruesa",
+   "ja": "極太線",
+   "ko": "매우 굵은 선",
+   "pt": "Muito grossa",
+   "it": "Molto spessa",
+   "ru": "Очень толстая",
+   "ar": "خط شديد السماكة",
+   "hi": "बहुत मोटी",
+   "id": "Sangat tebal",
+   "vi": "Nét rất đậm",
+   "th": "เส้นหนาพิเศษ",
+   "nl": "Extra dik",
+   "pl": "Bardzo gruba",
+   "cs": "Velmi silná",
+   "ms": "Sangat tebal",
+   "he": "עבה מאוד"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 8,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 4
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dotted-fine",
+  "name": {
+   "en": "Fine dots",
+   "zh": "细点线",
+   "fr": "Points fins",
+   "de": "Fein gepunktet",
+   "es": "Puntos finos",
+   "ja": "細い点線",
+   "ko": "가는 점선",
+   "pt": "Pontos finos",
+   "it": "Puntini sottili",
+   "ru": "Мелкие точки",
+   "ar": "نقاط دقيقة",
+   "hi": "महीन बिंदु",
+   "id": "Titik halus",
+   "vi": "Chấm nhỏ",
+   "th": "จุดเล็ก",
+   "nl": "Fijne stippen",
+   "pl": "Drobne kropki",
+   "cs": "Jemné tečky",
+   "ms": "Titik halus",
+   "he": "נקודות קטנות"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "dotted",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dotted-bold",
+  "name": {
+   "en": "Bold dots",
+   "zh": "粗点线",
+   "fr": "Gros points",
+   "de": "Dick gepunktet",
+   "es": "Puntos gruesos",
+   "ja": "太い点線",
+   "ko": "굵은 점선",
+   "pt": "Pontos grossos",
+   "it": "Puntini spessi",
+   "ru": "Крупные точки",
+   "ar": "نقاط كبيرة",
+   "hi": "मोटे बिंदु",
+   "id": "Titik tebal",
+   "vi": "Chấm lớn",
+   "th": "จุดใหญ่",
+   "nl": "Dikke stippen",
+   "pl": "Grube kropki",
+   "cs": "Silné tečky",
+   "ms": "Titik tebal",
+   "he": "נקודות גדולות"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "dotted",
+   "width": {
+    "divider": 4,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dashed",
+  "name": {
+   "en": "Dashed",
+   "zh": "虚线",
+   "fr": "Tirets",
+   "de": "Gestrichelt",
+   "es": "Discontinua",
+   "ja": "破線",
+   "ko": "파선",
+   "pt": "Tracejada",
+   "it": "Tratteggiata",
+   "ru": "Штриховая",
+   "ar": "خط متقطع",
+   "hi": "डैश वाली",
+   "id": "Putus-putus",
+   "vi": "Nét đứt",
+   "th": "เส้นประ",
+   "nl": "Gestreept",
+   "pl": "Kreskowana",
+   "cs": "Čárkovaná",
+   "ms": "Putus-putus",
+   "he": "מקווקו"
+  },
+  "suits": {},
+  "values": {
+   "strokeStyle": "dashed",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "dash-dot",
+  "name": {
+   "en": "Dash and dot",
+   "zh": "点划线",
+   "fr": "Tiret et point",
+   "de": "Strichpunkt",
+   "es": "Raya y punto",
+   "ja": "一点鎖線",
+   "ko": "일점쇄선",
+   "pt": "Traço e ponto",
+   "it": "Tratto e punto",
+   "ru": "Штрихпунктирная",
+   "ar": "شرطة ونقطة",
+   "hi": "डैश और बिंदु",
+   "id": "Garis dan titik",
+   "vi": "Gạch chấm",
+   "th": "ขีดสลับจุด",
+   "nl": "Streep-stip",
+   "pl": "Kreska i kropka",
+   "cs": "Čerchovaná",
+   "ms": "Sengkang dan titik",
+   "he": "קו ונקודה"
+  },
+  "suits": {
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dash-dot",
+   "width": {
+    "divider": 1.5,
+    "border": 1.5,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "double",
+  "name": {
+   "en": "Double",
+   "zh": "双线",
+   "fr": "Double",
+   "de": "Doppelt",
+   "es": "Doble",
+   "ja": "二重線",
+   "ko": "이중선",
+   "pt": "Dupla",
+   "it": "Doppia",
+   "ru": "Двойная",
+   "ar": "خط مزدوج",
+   "hi": "दोहरी",
+   "id": "Ganda",
+   "vi": "Nét đôi",
+   "th": "เส้นคู่",
+   "nl": "Dubbel",
+   "pl": "Podwójna",
+   "cs": "Dvojitá",
+   "ms": "Berganda",
+   "he": "כפול"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "dbl"
+  }
+ },
+ {
+  "id": "thick-thin",
+  "name": {
+   "en": "Thick and thin",
+   "zh": "粗细双线",
+   "fr": "Épais et fin",
+   "de": "Dick und dünn",
+   "es": "Gruesa y fina",
+   "ja": "太線と細線",
+   "ko": "굵은 선과 가는 선",
+   "pt": "Grossa e fina",
+   "it": "Spessa e sottile",
+   "ru": "Толстая и тонкая",
+   "ar": "سميك ورفيع",
+   "hi": "मोटी और पतली",
+   "id": "Tebal dan tipis",
+   "vi": "Nét đậm và mảnh",
+   "th": "เส้นหนาคู่เส้นบาง",
+   "nl": "Dik en dun",
+   "pl": "Gruba i cienka",
+   "cs": "Silná a tenká",
+   "ms": "Tebal dan nipis",
+   "he": "עבה ודק"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 5,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "thickThin"
+  }
+ },
+ {
+  "id": "triple",
+  "name": {
+   "en": "Triple",
+   "zh": "三重线",
+   "fr": "Triple",
+   "de": "Dreifach",
+   "es": "Triple",
+   "ja": "三重線",
+   "ko": "삼중선",
+   "pt": "Tripla",
+   "it": "Tripla",
+   "ru": "Тройная",
+   "ar": "خط ثلاثي",
+   "hi": "तिहरी",
+   "id": "Rangkap tiga",
+   "vi": "Nét ba",
+   "th": "เส้นสามชั้น",
+   "nl": "Driedubbel",
+   "pl": "Potrójna",
+   "cs": "Trojitá",
+   "ms": "Tiga lapis",
+   "he": "משולש"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "tri"
+  }
+ },
+ {
+  "id": "hand-light",
+  "name": {
+   "en": "Hand-drawn, light",
+   "zh": "手绘细线",
+   "fr": "Trait manuel fin",
+   "de": "Handgezeichnet, dünn",
+   "es": "Trazo manual fino",
+   "ja": "手描き細線",
+   "ko": "가는 손그림 선",
+   "pt": "Traço manual fino",
+   "it": "Tratto manuale sottile",
+   "ru": "Тонкая от руки",
+   "ar": "رسم يدوي رفيع",
+   "hi": "हस्तरेखित महीन",
+   "id": "Goresan tangan tipis",
+   "vi": "Nét tay mảnh",
+   "th": "เส้นวาดมือบาง",
+   "nl": "Handgetekend, dun",
+   "pl": "Odręczna cienka",
+   "cs": "Ručně kreslená tenká",
+   "ms": "Lukisan tangan halus",
+   "he": "קו ידני דק"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1.5,
+    "border": 2,
+    "ornamentLine": 1.5,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.3,
+    "grain": 0.1,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "hand-bold",
+  "name": {
+   "en": "Hand-drawn, bold",
+   "zh": "手绘粗线",
+   "fr": "Trait manuel épais",
+   "de": "Handgezeichnet, dick",
+   "es": "Trazo manual grueso",
+   "ja": "手描き太線",
+   "ko": "굵은 손그림 선",
+   "pt": "Traço manual grosso",
+   "it": "Tratto manuale spesso",
+   "ru": "Толстая от руки",
+   "ar": "رسم يدوي سميك",
+   "hi": "हस्तरेखित मोटी",
+   "id": "Goresan tangan tebal",
+   "vi": "Nét tay đậm",
+   "th": "เส้นวาดมือหนา",
+   "nl": "Handgetekend, dik",
+   "pl": "Odręczna gruba",
+   "cs": "Ručně kreslená silná",
+   "ms": "Lukisan tangan tebal",
+   "he": "קו ידני עבה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1,
+    "boldness": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.5,
+    "grain": 0.2,
+    "taper": 0.3,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "sketchy",
+  "name": {
+   "en": "Sketchy",
+   "zh": "速写",
+   "fr": "Esquisse",
+   "de": "Skizzenhaft",
+   "es": "Boceto",
+   "ja": "スケッチ",
+   "ko": "스케치",
+   "pt": "Esboço",
+   "it": "Schizzo",
+   "ru": "Набросок",
+   "ar": "تخطيط حر",
+   "hi": "रेखाचित्र",
+   "id": "Sketsa",
+   "vi": "Phác thảo",
+   "th": "ภาพร่าง",
+   "nl": "Schetsmatig",
+   "pl": "Szkicowa",
+   "cs": "Skicovaná",
+   "ms": "Lakaran",
+   "he": "סקיצה"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "maturity": 1
+   },
+   "categories": [
+    "drawing"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "hand-drawn",
+   "strokeParams": {
+    "wobble": 0.8,
+    "pressure": 0.4,
+    "grain": 0.3,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "marker",
+  "name": {
+   "en": "Marker",
+   "zh": "马克笔",
+   "fr": "Feutre",
+   "de": "Filzstift",
+   "es": "Rotulador",
+   "ja": "マーカー",
+   "ko": "마커",
+   "pt": "Marcador",
+   "it": "Pennarello",
+   "ru": "Маркер",
+   "ar": "قلم لباد",
+   "hi": "मार्कर",
+   "id": "Spidol",
+   "vi": "Bút dạ",
+   "th": "ปากกาเมจิก",
+   "nl": "Viltstift",
+   "pl": "Flamaster",
+   "cs": "Fix",
+   "ms": "Pen penanda",
+   "he": "טוש"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 1,
+    "maturity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 5,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.6,
+    "grain": 0.2,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "brush-thin",
+  "name": {
+   "en": "Thin brush",
+   "zh": "细笔刷",
+   "fr": "Pinceau fin",
+   "de": "Dünner Pinsel",
+   "es": "Pincel fino",
+   "ja": "細筆",
+   "ko": "가는 붓",
+   "pt": "Pincel fino",
+   "it": "Pennello sottile",
+   "ru": "Тонкая кисть",
+   "ar": "فرشاة رفيعة",
+   "hi": "पतली कूची",
+   "id": "Kuas tipis",
+   "vi": "Cọ mảnh",
+   "th": "พู่กันเส้นบาง",
+   "nl": "Dunne penseelstreek",
+   "pl": "Cienki pędzel",
+   "cs": "Tenký štětec",
+   "ms": "Berus halus",
+   "he": "מכחול דק"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.7,
+    "grain": 0.3,
+    "taper": 0.6,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "brush-bold",
+  "name": {
+   "en": "Bold brush",
+   "zh": "粗笔刷",
+   "fr": "Pinceau épais",
+   "de": "Dicker Pinsel",
+   "es": "Pincel grueso",
+   "ja": "太筆",
+   "ko": "굵은 붓",
+   "pt": "Pincel grosso",
+   "it": "Pennello spesso",
+   "ru": "Толстая кисть",
+   "ar": "فرشاة سميكة",
+   "hi": "मोटी कूची",
+   "id": "Kuas tebal",
+   "vi": "Cọ đậm",
+   "th": "พู่กันเส้นหนา",
+   "nl": "Dikke penseelstreek",
+   "pl": "Gruby pędzel",
+   "cs": "Silný štětec",
+   "ms": "Berus tebal",
+   "he": "מכחול עבה"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "nature": -1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 6,
+    "border": 8,
+    "ornamentLine": 5,
+    "connector": 4
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.4,
+    "pressure": 0.9,
+    "grain": 0.4,
+    "taper": 0.7,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "ink-wash",
+  "name": {
+   "en": "Ink wash",
+   "zh": "水墨",
+   "fr": "Lavis d’encre",
+   "de": "Tuschelavierung",
+   "es": "Aguada de tinta",
+   "ja": "墨のにじみ",
+   "ko": "수묵",
+   "pt": "Aguada de tinta",
+   "it": "Inchiostro acquerellato",
+   "ru": "Размывка тушью",
+   "ar": "حبر مخفف",
+   "hi": "स्याही वॉश",
+   "id": "Sapuan tinta",
+   "vi": "Mực loang",
+   "th": "หมึกซึม",
+   "nl": "Inktwassing",
+   "pl": "Lawowanie tuszem",
+   "cs": "Lavírovaná tuš",
+   "ms": "Sapuan dakwat",
+   "he": "דיו מדולל"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 4,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "brush",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 1,
+    "grain": 0.6,
+    "taper": 0.8,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "chalk",
+  "name": {
+   "en": "Chalk",
+   "zh": "粉笔",
+   "fr": "Craie",
+   "de": "Kreide",
+   "es": "Tiza",
+   "ja": "チョーク",
+   "ko": "분필",
+   "pt": "Giz",
+   "it": "Gesso",
+   "ru": "Мел",
+   "ar": "طباشير",
+   "hi": "चॉक",
+   "id": "Kapur",
+   "vi": "Phấn",
+   "th": "ชอล์ก",
+   "nl": "Krijt",
+   "pl": "Kreda",
+   "cs": "Křída",
+   "ms": "Kapur",
+   "he": "גיר"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "luminance": -1,
+    "era": -1
+   },
+   "categories": [
+    "drawing/tonal-drawing"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "chalk",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.5,
+    "grain": 0.9,
+    "taper": 0.2,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "crayon",
+  "name": {
+   "en": "Crayon",
+   "zh": "蜡笔",
+   "fr": "Crayon de cire",
+   "de": "Wachsmalstift",
+   "es": "Crayón",
+   "ja": "クレヨン",
+   "ko": "크레용",
+   "pt": "Giz de cera",
+   "it": "Pastello a cera",
+   "ru": "Восковой мелок",
+   "ar": "قلم شمع",
+   "hi": "मोम रंग",
+   "id": "Krayon",
+   "vi": "Sáp màu",
+   "th": "สีเทียน",
+   "nl": "Waskrijt",
+   "pl": "Kredka świecowa",
+   "cs": "Voskovka",
+   "ms": "Krayon",
+   "he": "צבע שעווה"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -1
+   },
+   "categories": [
+    "painting/pastel-crayon",
+    "animation-comics-games/picture-books"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "crayon",
+   "strokeParams": {
+    "wobble": 0.4,
+    "pressure": 0.6,
+    "grain": 0.8,
+    "taper": 0.3,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "pencil",
+  "name": {
+   "en": "Pencil",
+   "zh": "铅笔",
+   "fr": "Crayon",
+   "de": "Bleistift",
+   "es": "Lápiz",
+   "ja": "鉛筆",
+   "ko": "연필",
+   "pt": "Lápis",
+   "it": "Matita",
+   "ru": "Карандаш",
+   "ar": "قلم رصاص",
+   "hi": "पेंसिल",
+   "id": "Pensil",
+   "vi": "Bút chì",
+   "th": "ดินสอ",
+   "nl": "Potlood",
+   "pl": "Ołówek",
+   "cs": "Tužka",
+   "ms": "Pensel",
+   "he": "עיפרון"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "nature": -1
+   },
+   "categories": [
+    "drawing"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 1,
+    "border": 1.5,
+    "ornamentLine": 1,
+    "connector": 1
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "crayon",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.3,
+    "grain": 0.6,
+    "taper": 0.4,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "woodcut",
+  "name": {
+   "en": "Woodcut",
+   "zh": "木刻",
+   "fr": "Gravure sur bois",
+   "de": "Holzschnitt",
+   "es": "Xilografía",
+   "ja": "木版画",
+   "ko": "목판화",
+   "pt": "Xilogravura",
+   "it": "Xilografia",
+   "ru": "Ксилография",
+   "ar": "حفر خشبي",
+   "hi": "काष्ठछाप",
+   "id": "Cukil kayu",
+   "vi": "Khắc gỗ",
+   "th": "ภาพพิมพ์แกะไม้",
+   "nl": "Houtsnede",
+   "pl": "Drzeworyt",
+   "cs": "Dřevoryt",
+   "ms": "Cukilan kayu",
+   "he": "חיתוך עץ"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2,
+    "boldness": 1
+   },
+   "categories": [
+    "printmaking",
+    "crafts-folk/dyed-printed-cloth"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 5,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeKind": "woodcut",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.8,
+    "grain": 0.5,
+    "taper": 0.7,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "linocut",
+  "name": {
+   "en": "Linocut",
+   "zh": "麻胶版画",
+   "fr": "Linogravure",
+   "de": "Linolschnitt",
+   "es": "Linograbado",
+   "ja": "リノカット",
+   "ko": "리놀륨 판화",
+   "pt": "Linogravura",
+   "it": "Linoleografia",
+   "ru": "Линогравюра",
+   "ar": "حفر لينوليوم",
+   "hi": "लिनोलियम छाप",
+   "id": "Cukil linoleum",
+   "vi": "Khắc linô",
+   "th": "ภาพพิมพ์แกะเสื่อน้ำมัน",
+   "nl": "Linosnede",
+   "pl": "Linoryt",
+   "cs": "Linoryt",
+   "ms": "Cukilan linoleum",
+   "he": "חיתוך לינולאום"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "era": -1
+   },
+   "categories": [
+    "printmaking"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeKind": "woodcut",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.9,
+    "grain": 0.3,
+    "taper": 0.5,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "stitch-running",
+  "name": {
+   "en": "Running stitch",
+   "zh": "平针",
+   "fr": "Point avant",
+   "de": "Vorstich",
+   "es": "Puntada corrida",
+   "ja": "並縫い",
+   "ko": "홈질",
+   "pt": "Ponto corrido",
+   "it": "Punto filza",
+   "ru": "Шов вперёд иголку",
+   "ar": "غرزة السراجة",
+   "hi": "सादा टाँका",
+   "id": "Tusuk jelujur",
+   "vi": "Mũi khâu thường",
+   "th": "ด้นตะลุย",
+   "nl": "Rijgsteek",
+   "pl": "Ścieg przed igłą",
+   "cs": "Přední steh",
+   "ms": "Jahitan jelujur",
+   "he": "תך רץ"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 2,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0,
+    "pressure": 0.2,
+    "grain": 0.2,
+    "taper": 0,
+    "segment": 0.5
+   }
+  }
+ },
+ {
+  "id": "stitch-cross",
+  "name": {
+   "en": "Cross stitch",
+   "zh": "十字绣",
+   "fr": "Point de croix",
+   "de": "Kreuzstich",
+   "es": "Punto de cruz",
+   "ja": "クロスステッチ",
+   "ko": "십자수",
+   "pt": "Ponto cruz",
+   "it": "Punto croce",
+   "ru": "Шов крестиком",
+   "ar": "غرزة الصليب",
+   "hi": "क्रॉस टाँका",
+   "id": "Tusuk silang",
+   "vi": "Mũi chữ thập",
+   "th": "ปักครอสติช",
+   "nl": "Kruissteek",
+   "pl": "Ścieg krzyżykowy",
+   "cs": "Křížkový steh",
+   "ms": "Jahitan silang",
+   "he": "תך צלב"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2.5,
+    "border": 3,
+    "ornamentLine": 2.5,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.2,
+    "grain": 0.3,
+    "taper": 0,
+    "segment": 0.3
+   }
+  }
+ },
+ {
+  "id": "stitch-blanket",
+  "name": {
+   "en": "Blanket stitch",
+   "zh": "锁边针",
+   "fr": "Point de feston",
+   "de": "Langettenstich",
+   "es": "Punto de festón",
+   "ja": "ブランケットステッチ",
+   "ko": "블랭킷 스티치",
+   "pt": "Ponto caseado",
+   "it": "Punto festone",
+   "ru": "Петельный шов",
+   "ar": "غرزة البطانية",
+   "hi": "कंबल टाँका",
+   "id": "Tusuk feston",
+   "vi": "Mũi thùa khuy",
+   "th": "คัทเวิร์ค",
+   "nl": "Festonsteek",
+   "pl": "Ścieg dziergany",
+   "cs": "Smykovací steh",
+   "ms": "Jahitan insang pari",
+   "he": "תך שמיכה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/embroidery-lace",
+    "crafts-folk/dyed-printed-cloth",
+    "crafts-folk/knitting-fibre"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "stitch",
+   "strokeParams": {
+    "wobble": 0.1,
+    "pressure": 0.3,
+    "grain": 0.3,
+    "taper": 0,
+    "segment": 0.8
+   }
+  }
+ },
+ {
+  "id": "yarn-fine",
+  "name": {
+   "en": "Fine yarn",
+   "zh": "细毛线",
+   "fr": "Laine fine",
+   "de": "Feines Garn",
+   "es": "Hilo fino",
+   "ja": "細い毛糸",
+   "ko": "가는 털실",
+   "pt": "Fio fino",
+   "it": "Filato sottile",
+   "ru": "Тонкая пряжа",
+   "ar": "خيط صوف رفيع",
+   "hi": "महीन ऊन",
+   "id": "Benang rajut tipis",
+   "vi": "Len mảnh",
+   "th": "ไหมพรมเส้นเล็ก",
+   "nl": "Fijn garen",
+   "pl": "Cienka włóczka",
+   "cs": "Tenká příze",
+   "ms": "Benang kait halus",
+   "he": "חוט צמר דק"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/knitting-fibre",
+    "crafts-folk/weaving-carpets"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.3,
+    "pressure": 0.4,
+    "grain": 0.6,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "yarn-chunky",
+  "name": {
+   "en": "Chunky yarn",
+   "zh": "粗毛线",
+   "fr": "Grosse laine",
+   "de": "Dickes Garn",
+   "es": "Hilo grueso",
+   "ja": "太い毛糸",
+   "ko": "굵은 털실",
+   "pt": "Fio grosso",
+   "it": "Filato grosso",
+   "ru": "Толстая пряжа",
+   "ar": "خيط صوف سميك",
+   "hi": "मोटी ऊन",
+   "id": "Benang rajut tebal",
+   "vi": "Len dày",
+   "th": "ไหมพรมเส้นใหญ่",
+   "nl": "Dik garen",
+   "pl": "Gruba włóczka",
+   "cs": "Silná příze",
+   "ms": "Benang kait tebal",
+   "he": "חוט צמר עבה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 2,
+    "sweetness": -1
+   },
+   "categories": [
+    "crafts-folk/knitting-fibre",
+    "crafts-folk/weaving-carpets"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 7,
+    "border": 8,
+    "ornamentLine": 6,
+    "connector": 4
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.5,
+    "pressure": 0.6,
+    "grain": 0.8,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "rope",
+  "name": {
+   "en": "Rope",
+   "zh": "绳索",
+   "fr": "Corde",
+   "de": "Seil",
+   "es": "Cuerda",
+   "ja": "ロープ",
+   "ko": "밧줄",
+   "pt": "Corda",
+   "it": "Corda",
+   "ru": "Верёвка",
+   "ar": "حبل",
+   "hi": "रस्सी",
+   "id": "Tali",
+   "vi": "Dây thừng",
+   "th": "เชือก",
+   "nl": "Touw",
+   "pl": "Lina",
+   "cs": "Lano",
+   "ms": "Tali",
+   "he": "חבל"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -2,
+    "maturity": -1
+   },
+   "categories": [
+    "aesthetics-subcultures/settings-moods",
+    "crafts-folk/beads-baskets-stone"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 5,
+    "border": 6,
+    "ornamentLine": 4,
+    "connector": 3
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeKind": "yarn",
+   "strokeParams": {
+    "wobble": 0.2,
+    "pressure": 0.5,
+    "grain": 0.9,
+    "taper": 0,
+    "segment": 0
+   }
+  }
+ },
+ {
+  "id": "neon",
+  "name": {
+   "en": "Neon",
+   "zh": "霓虹",
+   "fr": "Néon",
+   "de": "Neon",
+   "es": "Neón",
+   "ja": "ネオン",
+   "ko": "네온",
+   "pt": "Néon",
+   "it": "Neon",
+   "ru": "Неон",
+   "ar": "نيون",
+   "hi": "नियॉन",
+   "id": "Neon",
+   "vi": "Neon",
+   "th": "นีออน",
+   "nl": "Neon",
+   "pl": "Neon",
+   "cs": "Neon",
+   "ms": "Neon",
+   "he": "ניאון"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "luminance": -2,
+    "intensity": 2,
+    "era": 1
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "graphic-design/vernacular-signage",
+    "digital-internet/internet-aesthetics"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 3,
+    "border": 3,
+    "ornamentLine": 3,
+    "connector": 2
+   },
+   "caps": "round",
+   "role": "primary",
+   "glow": true
+  }
+ },
+ {
+  "id": "pixel",
+  "name": {
+   "en": "Pixel",
+   "zh": "像素",
+   "fr": "Pixel",
+   "de": "Pixel",
+   "es": "Píxel",
+   "ja": "ピクセル",
+   "ko": "픽셀",
+   "pt": "Pixel",
+   "it": "Pixel",
+   "ru": "Пиксель",
+   "ar": "بكسل",
+   "hi": "पिक्सेल",
+   "id": "Piksel",
+   "vi": "Điểm ảnh",
+   "th": "พิกเซล",
+   "nl": "Pixel",
+   "pl": "Piksel",
+   "cs": "Pixel",
+   "ms": "Piksel",
+   "he": "פיקסל"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": -1
+   },
+   "categories": [
+    "digital-internet/pixel-retro-computing",
+    "animation-comics-games/game-art"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dashed",
+   "width": {
+    "divider": 4,
+    "border": 4,
+    "ornamentLine": 4,
+    "connector": 4
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "tape",
+  "name": {
+   "en": "Tape",
+   "zh": "胶带",
+   "fr": "Ruban adhésif",
+   "de": "Klebeband",
+   "es": "Cinta adhesiva",
+   "ja": "テープ",
+   "ko": "테이프",
+   "pt": "Fita adesiva",
+   "it": "Nastro adesivo",
+   "ru": "Клейкая лента",
+   "ar": "شريط لاصق",
+   "hi": "चिपकने वाला टेप",
+   "id": "Pita perekat",
+   "vi": "Băng dính",
+   "th": "เทปกาว",
+   "nl": "Plakband",
+   "pl": "Taśma klejąca",
+   "cs": "Lepicí páska",
+   "ms": "Pita pelekat",
+   "he": "סרט דביק"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "fidelity": 1
+   },
+   "categories": [
+    "crafts-folk/paper-craft",
+    "aesthetics-subcultures/cores-cozy"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 10,
+    "border": 12,
+    "ornamentLine": 8,
+    "connector": 6
+   },
+   "caps": "butt",
+   "role": "accent"
+  }
+ },
+ {
+  "id": "deco-double",
+  "name": {
+   "en": "Deco double",
+   "zh": "装饰双线",
+   "fr": "Double décoratif",
+   "de": "Dekorative Doppellinie",
+   "es": "Doble decorativa",
+   "ja": "装飾二重線",
+   "ko": "장식 이중선",
+   "pt": "Dupla decorativa",
+   "it": "Doppia decorativa",
+   "ru": "Декоративная двойная",
+   "ar": "خط مزدوج مزخرف",
+   "hi": "सजावटी दोहरी",
+   "id": "Garis ganda dekoratif",
+   "vi": "Nét đôi trang trí",
+   "th": "เส้นคู่ตกแต่ง",
+   "nl": "Decoratieve dubbele lijn",
+   "pl": "Podwójna ozdobna",
+   "cs": "Ozdobná dvojitá",
+   "ms": "Garis berganda hiasan",
+   "he": "כפול מעוטר"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": -1
+   },
+   "categories": [
+    "graphic-design/ornate-to-deco"
+   ]
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 3,
+    "ornamentLine": 2,
+    "connector": 1.5
+   },
+   "caps": "butt",
+   "role": "line",
+   "strokeCompound": "dbl"
+  }
+ },
+ {
+  "id": "scroll-ornate",
+  "name": {
+   "en": "Ornate scroll",
+   "zh": "华丽卷草纹",
+   "fr": "Volutes ornementales",
+   "de": "Verzierte Ranke",
+   "es": "Voluta ornamentada",
+   "ja": "華麗な唐草模様",
+   "ko": "화려한 덩굴무늬",
+   "pt": "Voluta ornamentada",
+   "it": "Voluta ornamentale",
+   "ru": "Узорные завитки",
+   "ar": "زخارف ملتفة",
+   "hi": "अलंकृत बेलबूटे",
+   "id": "Sulur berornamen",
+   "vi": "Hoa văn uốn lượn",
+   "th": "ลายเถาประดับ",
+   "nl": "Sierlijke krullen",
+   "pl": "Ozdobne zawijasy",
+   "cs": "Zdobné úponky",
+   "ms": "Sulur berhias",
+   "he": "סלסול מעוטר"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 2,
+    "border": 4,
+    "ornamentLine": 3,
+    "connector": 1.5
+   },
+   "caps": "round",
+   "role": "line",
+   "strokeCompound": "thinThick"
+  }
+ },
+ {
+  "id": "technical",
+  "name": {
+   "en": "Technical",
+   "zh": "制图线",
+   "fr": "Dessin technique",
+   "de": "Technische Zeichnung",
+   "es": "Dibujo técnico",
+   "ja": "製図線",
+   "ko": "제도선",
+   "pt": "Desenho técnico",
+   "it": "Disegno tecnico",
+   "ru": "Чертёжная",
+   "ar": "خط رسم هندسي",
+   "hi": "तकनीकी रेखा",
+   "id": "Garis teknik",
+   "vi": "Nét kỹ thuật",
+   "th": "เส้นเขียนแบบ",
+   "nl": "Technische lijn",
+   "pl": "Techniczna",
+   "cs": "Technická",
+   "ms": "Garis teknikal",
+   "he": "קו שרטוט"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1
+   },
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "strokeStyle": "dash-dot",
+   "width": {
+    "divider": 0.75,
+    "border": 1,
+    "ornamentLine": 0.75,
+    "connector": 0.75
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ },
+ {
+  "id": "none",
+  "name": {
+   "en": "No lines",
+   "zh": "无线条",
+   "fr": "Aucune ligne",
+   "de": "Keine Linien",
+   "es": "Sin líneas",
+   "ja": "線なし",
+   "ko": "선 없음",
+   "pt": "Sem linhas",
+   "it": "Nessuna linea",
+   "ru": "Без линий",
+   "ar": "بلا خطوط",
+   "hi": "कोई रेखा नहीं",
+   "id": "Tanpa garis",
+   "vi": "Không có nét",
+   "th": "ไม่มีเส้น",
+   "nl": "Geen lijnen",
+   "pl": "Bez linii",
+   "cs": "Bez čar",
+   "ms": "Tiada garis",
+   "he": "ללא קווים"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2
+   }
+  },
+  "values": {
+   "strokeStyle": "solid",
+   "width": {
+    "divider": 0,
+    "border": 0,
+    "ornamentLine": 0,
+    "connector": 0
+   },
+   "caps": "butt",
+   "role": "line"
+  }
+ }
+]

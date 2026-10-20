@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+/** One value checker per item library; each library's task adds its own. */
+import { contrast } from '../../src/core/color'
+import { COLOUR_ROLES, type Item } from '../../src/items/types'
+import type { ValueCheck } from './items'
+import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import { LANGS } from '@gladoffice/i18n'
+import { checkFonts } from '../items/check-fonts'
+import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
+import { TEXTURE_KINDS } from '../../src/items/texture'
+import { ORNAMENT_KINDS } from '../../src/items/ornaments'
+
+const HEX = /^#[0-9A-Fa-f]{6}$/
+
+export const checkColour: ValueCheck = (values, err) => {
+  const v = values as Record<string, Record<string, unknown> | undefined>
+  for (const set of ['light', 'dark'])
+    for (const role of COLOUR_ROLES)
+      if (typeof v?.[set]?.[role] !== 'string' || !HEX.test(v[set]![role] as string))
+        err(`${set}.${role} is not a hex colour`)
+  for (const set of ['light', 'dark']) {
+    const s = v?.[set] as Record<string, string> | undefined
+    const ok = (r: string) => typeof s?.[r] === 'string' && HEX.test(s[r])
+    if (!ok('ground')) continue
+    if (ok('text') && contrast(s!.text!, s!.ground!) < 4.5)
+      err(`${set} text on ground is below 4.5:1`)
+    if (ok('muted') && contrast(s!.muted!, s!.ground!) < 3)
+      err(`${set} muted on ground is below 3:1`)
+  }
+}
+
+const isRole = (r: unknown) => (COLOUR_ROLES as readonly unknown[]).includes(r)
+const inRange = (v: unknown, lo: number, hi: number) => typeof v === 'number' && v >= lo && v <= hi
+
+export const checkLines: ValueCheck = (values, err) => {
+  const v = values as Record<string, unknown> & {
+    strokeKind?: string
+    strokeParams?: Record<string, number>
+    width?: Record<string, number>
+  }
+  if (v.strokeKind && !(STROKE_KINDS as readonly string[]).includes(v.strokeKind))
+    err(`unknown strokeKind ${v.strokeKind}`)
+  for (const [k, n] of Object.entries(v.strokeParams ?? {}))
+    if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
+  if ((v.strokeParams?.segment ?? 0) > 0 && v.strokeKind !== 'stitch')
+    err('segment above 0 only for stitch')
+  for (const k of ['divider', 'border', 'ornamentLine', 'connector'])
+    if (!inRange(v.width?.[k], 0, 20)) err(`width.${k} out of 0–20`)
+  if (!isRole(v.role)) err(`role ${String(v.role)} is not a colour role`)
+}
+
+export const checkShapes: ValueCheck = (values, err) => {
+  const v = values as {
+    radius?: number
+    mask?: string
+    outline?: { role?: string }
+    imageBorder?: { role?: string }
+    shadow?: { role?: string; alpha?: number }
+    glow?: { role?: string }
+  }
+  if (v.radius !== undefined && !inRange(v.radius, 0, 0.5)) err('radius out of 0–0.5')
+  if (v.mask !== 'none' && !(MASKS as readonly string[]).includes(v.mask ?? ''))
+    err(`unknown mask ${v.mask}`)
+  for (const k of ['outline', 'imageBorder', 'shadow', 'glow'] as const)
+    if (v[k] && !isRole(v[k]!.role)) err(`${k}.role ${v[k]!.role} is not a colour role`)
+  if (v.shadow && !inRange(v.shadow.alpha, 0, 1)) err('shadow.alpha out of 0–1')
+}
+
+const FILTER_RANGES: Record<string, [number, number]> = {
+  brightness: [0, 200],
+  contrast: [0, 200],
+  saturate: [0, 200],
+  sepia: [0, 100],
+  grayscale: [0, 100],
+  hueRotate: [-180, 180],
+  blur: [0, 4],
+}
+export const checkPhotos: ValueCheck = (values, err) => {
+  const v = values as {
+    filters?: Record<string, number>
+    recolor?: { kind: string; dark?: string; light?: string }
+  }
+  for (const [k, n] of Object.entries(v.filters ?? {})) {
+    const range = FILTER_RANGES[k]
+    if (!range) err(`unknown filter ${k}`)
+    else if (!inRange(n, range[0], range[1])) err(`filters.${k} out of ${range[0]}–${range[1]}`)
+  }
+  if (
+    v.recolor?.kind === 'duotone-from-palette' &&
+    !(isRole(v.recolor.dark) && isRole(v.recolor.light))
+  )
+    err('duotone roles must be colour roles')
+}
+
+const PARTS = ['heading', 'text', 'picture', 'other'] as const
+export const checkMotion: ValueCheck = (values, err) => {
+  const v = values as {
+    entrance?: Record<string, string | null>
+    emphasis?: string | null
+    transition?: { effect: string } | null
+    reduced?: { entrance?: Record<string, string | null>; transition?: { effect: string } | null }
+  }
+  for (const p of PARTS) {
+    const e = v.entrance?.[p]
+    if (e && !(ENTRANCE as readonly string[]).includes(e)) err(`entrance.${p}: unknown effect ${e}`)
+  }
+  if (v.emphasis && !(EMPHASIS as readonly string[]).includes(v.emphasis))
+    err(`emphasis: unknown effect ${v.emphasis}`)
+  if (v.transition && !(TRANSITIONS as readonly string[]).includes(v.transition.effect))
+    err(`transition: unknown effect ${v.transition.effect}`)
+  for (const p of PARTS) {
+    const e = v.reduced?.entrance?.[p]
+    if (e && e !== 'fade') err(`reduced.entrance.${p}: only fade in the reduced set`)
+  }
+  if (v.reduced?.transition && v.reduced.transition.effect !== 'fade')
+    err('reduced.transition: only fade in the reduced set')
+}
+
+export const checkTexture: ValueCheck = (values, err) => {
+  const v = values as { kind?: string; scale?: number; strength?: number; role?: string }
+  if (v.kind !== 'none' && !(TEXTURE_KINDS as readonly string[]).includes(v.kind ?? ''))
+    err(`unknown texture kind ${v.kind}`)
+  if (!inRange(v.scale, 0.5, 2)) err('scale out of 0.5–2')
+  if (!inRange(v.strength, 0, 0.3)) err('strength out of 0–0.3')
+  if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
+}
+
+export const checkLayout: ValueCheck = (values, err) => {
+  const v = values as {
+    density?: string
+    align?: string
+    whitespace?: number
+    grid?: string
+    pictureShare?: number
+  }
+  if (!['sparse', 'medium', 'dense'].includes(v.density ?? '')) err(`unknown density ${v.density}`)
+  if (!['left', 'center', 'mixed'].includes(v.align ?? '')) err(`unknown align ${v.align}`)
+  if (!inRange(v.whitespace, 0, 1)) err('whitespace out of 0–1')
+  if (!['strict', 'loose', 'free'].includes(v.grid ?? '')) err(`unknown grid ${v.grid}`)
+  if (!inRange(v.pictureShare, 0, 1)) err('pictureShare out of 0–1')
+}
+
+// Ornament SVG is inlined in pages and exports: plain vector elements only, colours by role.
+const SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'defs',
+  'clipPath',
+  'mask',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'title',
+  'desc',
+])
+const PAINT = /\b(fill|stroke|stop-color|color)\s*(?:=\s*["']|:\s*)([^"';]*)/g
+const okPaint = (v: string) =>
+  /^(none|transparent|currentColor|url\(#[\w-]+\))$/.test(v.trim()) ||
+  (/^var\(--role-([\w-]+)\)$/.test(v.trim()) &&
+    isRole(/^var\(--role-([\w-]+)\)$/.exec(v.trim())![1]))
+
+/** What makes an SVG unsafe or off-palette, if anything. */
+export function svgProblems(svg: string): string[] {
+  const out: string[] = []
+  if (/<!(DOCTYPE|ENTITY)/i.test(svg)) out.push('DOCTYPE or ENTITY')
+  for (const [, tag] of svg.matchAll(/<([A-Za-z][\w:.-]*)/g))
+    if (!SVG_TAGS.has(tag!)) out.push(`element <${tag}>`)
+  if (/\son[a-z]+\s*=/i.test(svg)) out.push('event handler')
+  if (/\b(xlink:)?href\s*=\s*["'](?!#)/i.test(svg)) out.push('external href')
+  if (/url\(\s*(?!#)/i.test(svg)) out.push('external url()')
+  for (const [, prop, value] of svg.matchAll(PAINT))
+    if (!okPaint(value!)) out.push(`raw colour ${prop}=${value}`)
+  return out
+}
+
+export const checkOrnaments: ValueCheck = (values, err) => {
+  const pieces =
+    (values as { pieces?: Record<string, { shape?: string; role?: string; svg?: string }> })
+      .pieces ?? {}
+  if (Object.keys(pieces).length === 0) err('no pieces')
+  for (const [kind, p] of Object.entries(pieces)) {
+    if (!(ORNAMENT_KINDS as readonly string[]).includes(kind)) {
+      err(`unknown kind ${kind}`)
+      continue
+    }
+    if (p.shape !== undefined) {
+      if (!isShapeId(p.shape)) err(`${kind}: unknown shape ${p.shape}`)
+      if (!isRole(p.role)) err(`${kind}: role ${p.role} is not a colour role`)
+    } else if (typeof p.svg === 'string') {
+      if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
+      else for (const problem of svgProblems(p.svg)) err(`${kind}: ${problem}`)
+    } else err(`${kind}: neither a shape nor an SVG`)
+  }
+}
+
+const WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone']
+export const checkIcons: ValueCheck = (values, err) => {
+  const v = values as {
+    library?: string
+    weight?: string
+    strokeWidth?: number
+    role?: string
+    accentRole?: string
+  }
+  if (v.library !== 'lucide' && v.library !== 'phosphor') err(`unknown library ${v.library}`)
+  if (!WEIGHTS.includes(v.weight ?? '')) err(`unknown weight ${v.weight}`)
+  if (v.strokeWidth !== undefined && v.library !== 'lucide') err('strokeWidth is for Lucide only')
+  if (v.library === 'lucide' && (v.weight === 'fill' || v.weight === 'duotone'))
+    err('Lucide has no filled or duotone icons')
+  if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
+  if (v.accentRole !== undefined && !isRole(v.accentRole))
+    err(`accentRole ${v.accentRole} is not a colour role`)
+}
+
+export const checkCharts: ValueCheck = (values, err) => {
+  const v = values as {
+    seriesRoles?: string[]
+    lineWidth?: number
+    barRadius?: number
+    gridRole?: string
+    fontRole?: string
+    fontSize?: number
+    marker?: string
+  }
+  if (!v.seriesRoles?.length) err('seriesRoles: none')
+  for (const r of v.seriesRoles ?? []) if (!isRole(r)) err(`seriesRoles: ${r} is not a colour role`)
+  if (!inRange(v.lineWidth, 0.5, 24)) err('lineWidth out of 0.5–24')
+  if (!inRange(v.barRadius, 0, 0.5)) err('barRadius out of 0–0.5')
+  for (const k of ['gridRole', 'fontRole'] as const)
+    if (!isRole(v[k])) err(`${k} ${v[k]} is not a colour role`)
+  if (!inRange(v.fontSize, 8, 120)) err('fontSize out of 8–120')
+  if (!['none', 'circle', 'square', 'diamond'].includes(v.marker ?? ''))
+    err(`unknown marker ${v.marker}`)
+}
+
+export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
+  colour: checkColour,
+  fonts: checkFonts,
+  lines: checkLines,
+  shapes: checkShapes,
+  photos: checkPhotos,
+  motion: checkMotion,
+  texture: checkTexture,
+  layout: checkLayout,
+  ornaments: checkOrnaments,
+  icons: checkIcons,
+  charts: checkCharts,
+}
+
+/** Languages option names must have: the interface languages; zh-TW is generated. */
+export const ITEM_NAME_LANGS: readonly string[] = LANGS.filter((l) => l !== 'zh-TW')

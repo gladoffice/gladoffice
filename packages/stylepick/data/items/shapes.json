@@ -1,0 +1,1237 @@
+[
+ {
+  "id": "square",
+  "name": {
+   "en": "Square",
+   "zh": "方形",
+   "fr": "Carré",
+   "de": "Quadratisch",
+   "es": "Cuadrado",
+   "ja": "正方形",
+   "ko": "사각형",
+   "pt": "Quadrado",
+   "it": "Quadrato",
+   "ru": "Квадрат",
+   "ar": "مربع",
+   "hi": "वर्गाकार",
+   "id": "Persegi",
+   "vi": "Vuông",
+   "th": "สี่เหลี่ยมจัตุรัส",
+   "nl": "Vierkant",
+   "pl": "Kwadrat",
+   "cs": "Čtverec",
+   "ms": "Segi empat sama",
+   "he": "ריבוע"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "maturity": -1,
+    "fidelity": -1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none"
+  }
+ },
+ {
+  "id": "square-outline",
+  "name": {
+   "en": "Square with outline",
+   "zh": "描边方形",
+   "fr": "Carré avec contour",
+   "de": "Quadrat mit Kontur",
+   "es": "Cuadrado con contorno",
+   "ja": "枠線付き正方形",
+   "ko": "윤곽선 사각형",
+   "pt": "Quadrado com contorno",
+   "it": "Quadrato con contorno",
+   "ru": "Квадрат с обводкой",
+   "ar": "مربع بإطار",
+   "hi": "आउटलाइन वाला वर्ग",
+   "id": "Persegi bergaris tepi",
+   "vi": "Vuông có viền",
+   "th": "สี่เหลี่ยมมีเส้นขอบ",
+   "nl": "Vierkant met omtrek",
+   "pl": "Kwadrat z obrysem",
+   "cs": "Čtverec s obrysem",
+   "ms": "Segi empat berbingkai",
+   "he": "ריבוע עם קו מתאר"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "outline": {
+    "width": 1.5,
+    "role": "line"
+   },
+   "imageBorder": {
+    "width": 1.5,
+    "role": "line"
+   }
+  }
+ },
+ {
+  "id": "crisp",
+  "name": {
+   "en": "Crisp",
+   "zh": "利落",
+   "fr": "Net",
+   "de": "Klar",
+   "es": "Nítido",
+   "ja": "シャープ",
+   "ko": "또렷함",
+   "pt": "Nítido",
+   "it": "Nitido",
+   "ru": "Чёткий",
+   "ar": "حاد الحواف",
+   "hi": "तीखे किनारे",
+   "id": "Tegas",
+   "vi": "Sắc nét",
+   "th": "คมชัด",
+   "nl": "Strak",
+   "pl": "Wyrazisty",
+   "cs": "Ostrý",
+   "ms": "Tegas",
+   "he": "חד"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1,
+    "fidelity": -1
+   }
+  },
+  "values": {
+   "radius": 0.02,
+   "mask": "none"
+  }
+ },
+ {
+  "id": "soft",
+  "name": {
+   "en": "Soft",
+   "zh": "柔和",
+   "fr": "Doux",
+   "de": "Weich",
+   "es": "Suave",
+   "ja": "ソフト",
+   "ko": "부드러움",
+   "pt": "Suave",
+   "it": "Morbido",
+   "ru": "Мягкий",
+   "ar": "ناعم",
+   "hi": "मुलायम",
+   "id": "Lembut",
+   "vi": "Mềm mại",
+   "th": "นุ่มนวล",
+   "nl": "Zacht",
+   "pl": "Łagodny",
+   "cs": "Jemný",
+   "ms": "Lembut",
+   "he": "רך"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": -1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.08,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "blur": 16,
+    "role": "text",
+    "alpha": 0.12
+   }
+  }
+ },
+ {
+  "id": "soft-large",
+  "name": {
+   "en": "Very soft",
+   "zh": "极柔和",
+   "fr": "Très doux",
+   "de": "Sehr weich",
+   "es": "Muy suave",
+   "ja": "とてもソフト",
+   "ko": "매우 부드러움",
+   "pt": "Muito suave",
+   "it": "Molto morbido",
+   "ru": "Очень мягкий",
+   "ar": "ناعم جدًا",
+   "hi": "बहुत मुलायम",
+   "id": "Sangat lembut",
+   "vi": "Rất mềm mại",
+   "th": "นุ่มนวลมาก",
+   "nl": "Zeer zacht",
+   "pl": "Bardzo łagodny",
+   "cs": "Velmi jemný",
+   "ms": "Sangat lembut",
+   "he": "רך מאוד"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": -1,
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.16,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 8,
+    "blur": 28,
+    "role": "text",
+    "alpha": 0.1
+   }
+  }
+ },
+ {
+  "id": "pill",
+  "name": {
+   "en": "Pill",
+   "zh": "胶囊形",
+   "fr": "Capsule",
+   "de": "Kapselform",
+   "es": "Cápsula",
+   "ja": "カプセル形",
+   "ko": "캡슐형",
+   "pt": "Cápsula",
+   "it": "Capsula",
+   "ru": "Капсула",
+   "ar": "كبسولة",
+   "hi": "कैप्सूल",
+   "id": "Kapsul",
+   "vi": "Viên nhộng",
+   "th": "แคปซูล",
+   "nl": "Capsule",
+   "pl": "Kapsułka",
+   "cs": "Kapsle",
+   "ms": "Kapsul",
+   "he": "קפסולה"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "pill"
+  }
+ },
+ {
+  "id": "card-shadow",
+  "name": {
+   "en": "Card with shadow",
+   "zh": "阴影卡片",
+   "fr": "Carte avec ombre",
+   "de": "Karte mit Schatten",
+   "es": "Tarjeta con sombra",
+   "ja": "影付きカード",
+   "ko": "그림자 카드",
+   "pt": "Cartão com sombra",
+   "it": "Scheda con ombra",
+   "ru": "Карточка с тенью",
+   "ar": "بطاقة بظل",
+   "hi": "छाया वाला कार्ड",
+   "id": "Kartu berbayang",
+   "vi": "Thẻ có bóng",
+   "th": "การ์ดมีเงา",
+   "nl": "Kaart met schaduw",
+   "pl": "Karta z cieniem",
+   "cs": "Karta se stínem",
+   "ms": "Kad berbayang",
+   "he": "כרטיס עם צל"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "radius": 0.06,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 6,
+    "blur": 20,
+    "role": "text",
+    "alpha": 0.18
+   }
+  }
+ },
+ {
+  "id": "float",
+  "name": {
+   "en": "Floating",
+   "zh": "悬浮",
+   "fr": "Flottant",
+   "de": "Schwebend",
+   "es": "Flotante",
+   "ja": "浮き上がり",
+   "ko": "떠 있는 효과",
+   "pt": "Flutuante",
+   "it": "Fluttuante",
+   "ru": "Парящий",
+   "ar": "عائم",
+   "hi": "तैरता हुआ",
+   "id": "Melayang",
+   "vi": "Lơ lửng",
+   "th": "ลอยตัว",
+   "nl": "Zwevend",
+   "pl": "Unoszący się",
+   "cs": "Plovoucí",
+   "ms": "Terapung",
+   "he": "מרחף"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "radius": 0.12,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 16,
+    "blur": 40,
+    "role": "text",
+    "alpha": 0.14
+   }
+  }
+ },
+ {
+  "id": "hard-offset",
+  "name": {
+   "en": "Hard offset shadow",
+   "zh": "硬边偏移阴影",
+   "fr": "Ombre dure décalée",
+   "de": "Harter versetzter Schatten",
+   "es": "Sombra dura desplazada",
+   "ja": "硬いオフセットシャドウ",
+   "ko": "선명한 오프셋 그림자",
+   "pt": "Sombra dura deslocada",
+   "it": "Ombra netta sfalsata",
+   "ru": "Жёсткая смещённая тень",
+   "ar": "ظل حاد مزاح",
+   "hi": "खिसकी हुई ठोस छाया",
+   "id": "Bayangan tegas bergeser",
+   "vi": "Bóng lệch sắc nét",
+   "th": "เงาเยื้องขอบคม",
+   "nl": "Harde verschoven schaduw",
+   "pl": "Ostry przesunięty cień",
+   "cs": "Ostrý posunutý stín",
+   "ms": "Bayang tegas teranjak",
+   "he": "צל חד מוזח"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "shadow": {
+    "x": 6,
+    "y": 6,
+    "blur": 0,
+    "role": "text",
+    "alpha": 1
+   },
+   "outline": {
+    "width": 2,
+    "role": "text"
+   },
+   "imageBorder": {
+    "width": 2,
+    "role": "text"
+   }
+  }
+ },
+ {
+  "id": "brutal",
+  "name": {
+   "en": "Brutal",
+   "zh": "粗野主义",
+   "fr": "Brutaliste",
+   "de": "Brutalistisch",
+   "es": "Brutalista",
+   "ja": "ブルータリズム",
+   "ko": "브루탈리즘",
+   "pt": "Brutalista",
+   "it": "Brutalista",
+   "ru": "Брутализм",
+   "ar": "الطراز الوحشي",
+   "hi": "ब्रूटलिस्ट",
+   "id": "Brutalis",
+   "vi": "Thô mộc",
+   "th": "บรูทัลลิสม์",
+   "nl": "Brutalistisch",
+   "pl": "Brutalistyczny",
+   "cs": "Brutalistický",
+   "ms": "Brutalis",
+   "he": "ברוטליסטי"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "intensity": 2
+   },
+   "categories": [
+    "graphic-design/contemporary-graphic"
+   ]
+  },
+  "values": {
+   "radius": 0,
+   "mask": "none",
+   "shadow": {
+    "x": 8,
+    "y": 8,
+    "blur": 0,
+    "role": "text",
+    "alpha": 1
+   },
+   "outline": {
+    "width": 3,
+    "role": "text"
+   },
+   "imageBorder": {
+    "width": 3,
+    "role": "text"
+   }
+  }
+ },
+ {
+  "id": "paper",
+  "name": {
+   "en": "Paper",
+   "zh": "纸张",
+   "fr": "Papier",
+   "de": "Papier",
+   "es": "Papel",
+   "ja": "紙",
+   "ko": "종이",
+   "pt": "Papel",
+   "it": "Carta",
+   "ru": "Бумага",
+   "ar": "ورق",
+   "hi": "कागज़",
+   "id": "Kertas",
+   "vi": "Giấy",
+   "th": "กระดาษ",
+   "nl": "Papier",
+   "pl": "Papier",
+   "cs": "Papír",
+   "ms": "Kertas",
+   "he": "נייר"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "radius": 0.01,
+   "mask": "none",
+   "shadow": {
+    "x": 0,
+    "y": 2,
+    "blur": 6,
+    "role": "text",
+    "alpha": 0.15
+   },
+   "imageBorder": {
+    "width": 6,
+    "role": "surface"
+   }
+  }
+ },
+ {
+  "id": "polaroid",
+  "name": {
+   "en": "Instant photo",
+   "zh": "拍立得",
+   "fr": "Photo instantanée",
+   "de": "Sofortbild",
+   "es": "Foto instantánea",
+   "ja": "インスタント写真",
+   "ko": "즉석 사진",
+   "pt": "Foto instantânea",
+   "it": "Foto istantanea",
+   "ru": "Моментальное фото",
+   "ar": "صورة فورية",
+   "hi": "इंस्टेंट फ़ोटो",
+   "id": "Foto instan",
+   "vi": "Ảnh lấy liền",
+   "th": "ภาพถ่ายอินสแตนท์",
+   "nl": "Instantfoto",
+   "pl": "Zdjęcie natychmiastowe",
+   "cs": "Instantní fotografie",
+   "ms": "Foto segera",
+   "he": "תמונה מיידית"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "photography/film-analog"
+   ]
+  },
+  "values": {
+   "radius": 0.01,
+   "mask": "none",
+   "shadow": {
+    "x": 0,
+    "y": 3,
+    "blur": 10,
+    "role": "text",
+    "alpha": 0.18
+   },
+   "imageBorder": {
+    "width": 14,
+    "role": "surface",
+    "bottom": 40
+   }
+  }
+ },
+ {
+  "id": "stamp",
+  "name": {
+   "en": "Stamp",
+   "zh": "邮票",
+   "fr": "Timbre",
+   "de": "Briefmarke",
+   "es": "Sello postal",
+   "ja": "切手",
+   "ko": "우표",
+   "pt": "Selo postal",
+   "it": "Francobollo",
+   "ru": "Почтовая марка",
+   "ar": "طابع بريدي",
+   "hi": "डाक टिकट",
+   "id": "Prangko",
+   "vi": "Tem thư",
+   "th": "แสตมป์",
+   "nl": "Postzegel",
+   "pl": "Znaczek pocztowy",
+   "cs": "Poštovní známka",
+   "ms": "Setem",
+   "he": "בול"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/print-ephemera",
+    "printmaking/relief-print"
+   ]
+  },
+  "values": {
+   "radius": 0,
+   "mask": "seal",
+   "outline": {
+    "width": 2,
+    "role": "line",
+    "style": "dashed"
+   }
+  }
+ },
+ {
+  "id": "circle-frame",
+  "name": {
+   "en": "Circle",
+   "zh": "圆形",
+   "fr": "Cercle",
+   "de": "Kreis",
+   "es": "Círculo",
+   "ja": "円形",
+   "ko": "원형",
+   "pt": "Círculo",
+   "it": "Cerchio",
+   "ru": "Круг",
+   "ar": "دائرة",
+   "hi": "वृत्त",
+   "id": "Lingkaran",
+   "vi": "Tròn",
+   "th": "วงกลม",
+   "nl": "Cirkel",
+   "pl": "Koło",
+   "cs": "Kruh",
+   "ms": "Bulatan",
+   "he": "עיגול"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "circle",
+   "imageBorder": {
+    "width": 3,
+    "role": "surface"
+   }
+  }
+ },
+ {
+  "id": "arch",
+  "name": {
+   "en": "Arch",
+   "zh": "拱形",
+   "fr": "Arche",
+   "de": "Bogen",
+   "es": "Arco",
+   "ja": "アーチ",
+   "ko": "아치",
+   "pt": "Arco",
+   "it": "Arco",
+   "ru": "Арка",
+   "ar": "قوس",
+   "hi": "मेहराब",
+   "id": "Lengkungan",
+   "vi": "Vòm",
+   "th": "ซุ้มโค้ง",
+   "nl": "Boog",
+   "pl": "Łuk",
+   "cs": "Oblouk",
+   "ms": "Lengkung",
+   "he": "קשת"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "intensity": -1
+   },
+   "categories": [
+    "architecture-interiors",
+    "literature-mood/classical-european"
+   ]
+  },
+  "values": {
+   "radius": 0.5,
+   "mask": "arch"
+  }
+ },
+ {
+  "id": "blob",
+  "name": {
+   "en": "Blob",
+   "zh": "不规则团块",
+   "fr": "Forme libre",
+   "de": "Klecks",
+   "es": "Mancha",
+   "ja": "不定形",
+   "ko": "불규칙 덩어리",
+   "pt": "Mancha",
+   "it": "Macchia",
+   "ru": "Клякса",
+   "ar": "بقعة",
+   "hi": "अनियमित आकृति",
+   "id": "Gumpalan",
+   "vi": "Khối bất định",
+   "th": "ก้อนอิสระ",
+   "nl": "Vlek",
+   "pl": "Plama",
+   "cs": "Skvrna",
+   "ms": "Gumpalan",
+   "he": "כתם"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "blob-1"
+  }
+ },
+ {
+  "id": "organic",
+  "name": {
+   "en": "Organic",
+   "zh": "有机形态",
+   "fr": "Organique",
+   "de": "Organisch",
+   "es": "Orgánico",
+   "ja": "有機的な形",
+   "ko": "유기적 형태",
+   "pt": "Orgânico",
+   "it": "Organico",
+   "ru": "Органическая форма",
+   "ar": "شكل عضوي",
+   "hi": "प्राकृतिक आकृति",
+   "id": "Organik",
+   "vi": "Hữu cơ",
+   "th": "รูปทรงธรรมชาติ",
+   "nl": "Organisch",
+   "pl": "Organiczny",
+   "cs": "Organický",
+   "ms": "Organik",
+   "he": "אורגני"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "blob-2"
+  }
+ },
+ {
+  "id": "cloud",
+  "name": {
+   "en": "Cloud",
+   "zh": "云朵",
+   "fr": "Nuage",
+   "de": "Wolke",
+   "es": "Nube",
+   "ja": "雲",
+   "ko": "구름",
+   "pt": "Nuvem",
+   "it": "Nuvola",
+   "ru": "Облако",
+   "ar": "سحابة",
+   "hi": "बादल",
+   "id": "Awan",
+   "vi": "Đám mây",
+   "th": "ก้อนเมฆ",
+   "nl": "Wolk",
+   "pl": "Chmura",
+   "cs": "Mrak",
+   "ms": "Awan",
+   "he": "ענן"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -2,
+    "fidelity": 1
+   },
+   "categories": [
+    "animation-comics-games/picture-books",
+    "aesthetics-subcultures/pop-youth",
+    "aesthetics-subcultures/cores-cozy"
+   ],
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "cloud"
+  }
+ },
+ {
+  "id": "leaf",
+  "name": {
+   "en": "Leaf",
+   "zh": "叶片",
+   "fr": "Feuille",
+   "de": "Blatt",
+   "es": "Hoja",
+   "ja": "葉",
+   "ko": "잎",
+   "pt": "Folha",
+   "it": "Foglia",
+   "ru": "Лист",
+   "ar": "ورقة شجر",
+   "hi": "पत्ता",
+   "id": "Daun",
+   "vi": "Chiếc lá",
+   "th": "ใบไม้",
+   "nl": "Blad",
+   "pl": "Liść",
+   "cs": "List",
+   "ms": "Daun",
+   "he": "עלה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "leaf"
+  }
+ },
+ {
+  "id": "flower",
+  "name": {
+   "en": "Flower",
+   "zh": "花朵",
+   "fr": "Fleur",
+   "de": "Blume",
+   "es": "Flor",
+   "ja": "花",
+   "ko": "꽃",
+   "pt": "Flor",
+   "it": "Fiore",
+   "ru": "Цветок",
+   "ar": "زهرة",
+   "hi": "फूल",
+   "id": "Bunga",
+   "vi": "Bông hoa",
+   "th": "ดอกไม้",
+   "nl": "Bloem",
+   "pl": "Kwiat",
+   "cs": "Květina",
+   "ms": "Bunga",
+   "he": "פרח"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "sweetness": -2,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "flower-8"
+  }
+ },
+ {
+  "id": "heart",
+  "name": {
+   "en": "Heart",
+   "zh": "心形",
+   "fr": "Cœur",
+   "de": "Herz",
+   "es": "Corazón",
+   "ja": "ハート",
+   "ko": "하트",
+   "pt": "Coração",
+   "it": "Cuore",
+   "ru": "Сердце",
+   "ar": "قلب",
+   "hi": "दिल",
+   "id": "Hati",
+   "vi": "Trái tim",
+   "th": "หัวใจ",
+   "nl": "Hart",
+   "pl": "Serce",
+   "cs": "Srdce",
+   "ms": "Hati",
+   "he": "לב"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -2,
+    "maturity": 1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "heart"
+  }
+ },
+ {
+  "id": "star",
+  "name": {
+   "en": "Star",
+   "zh": "星形",
+   "fr": "Étoile",
+   "de": "Stern",
+   "es": "Estrella",
+   "ja": "星",
+   "ko": "별",
+   "pt": "Estrela",
+   "it": "Stella",
+   "ru": "Звезда",
+   "ar": "نجمة",
+   "hi": "तारा",
+   "id": "Bintang",
+   "vi": "Ngôi sao",
+   "th": "ดาว",
+   "nl": "Ster",
+   "pl": "Gwiazda",
+   "cs": "Hvězda",
+   "ms": "Bintang",
+   "he": "כוכב"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "star-5"
+  }
+ },
+ {
+  "id": "hexagon",
+  "name": {
+   "en": "Hexagon",
+   "zh": "六边形",
+   "fr": "Hexagone",
+   "de": "Sechseck",
+   "es": "Hexágono",
+   "ja": "六角形",
+   "ko": "육각형",
+   "pt": "Hexágono",
+   "it": "Esagono",
+   "ru": "Шестиугольник",
+   "ar": "سداسي",
+   "hi": "षट्भुज",
+   "id": "Segi enam",
+   "vi": "Lục giác",
+   "th": "หกเหลี่ยม",
+   "nl": "Zeshoek",
+   "pl": "Sześciokąt",
+   "cs": "Šestiúhelník",
+   "ms": "Segi enam",
+   "he": "משושה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "mask": "hexagon"
+  }
+ },
+ {
+  "id": "diamond",
+  "name": {
+   "en": "Diamond",
+   "zh": "菱形",
+   "fr": "Losange",
+   "de": "Raute",
+   "es": "Rombo",
+   "ja": "ひし形",
+   "ko": "마름모",
+   "pt": "Losango",
+   "it": "Rombo",
+   "ru": "Ромб",
+   "ar": "معين",
+   "hi": "समचतुर्भुज",
+   "id": "Belah ketupat",
+   "vi": "Hình thoi",
+   "th": "สี่เหลี่ยมขนมเปียกปูน",
+   "nl": "Ruit",
+   "pl": "Romb",
+   "cs": "Kosočtverec",
+   "ms": "Rombus",
+   "he": "מעוין"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "maturity": -1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "mask": "diamond"
+  }
+ },
+ {
+  "id": "droplet",
+  "name": {
+   "en": "Droplet",
+   "zh": "水滴",
+   "fr": "Goutte",
+   "de": "Tropfen",
+   "es": "Gota",
+   "ja": "しずく",
+   "ko": "물방울",
+   "pt": "Gota",
+   "it": "Goccia",
+   "ru": "Капля",
+   "ar": "قطرة",
+   "hi": "बूँद",
+   "id": "Tetesan",
+   "vi": "Giọt nước",
+   "th": "หยดน้ำ",
+   "nl": "Druppel",
+   "pl": "Kropla",
+   "cs": "Kapka",
+   "ms": "Titisan",
+   "he": "טיפה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "fidelity": 1
+   },
+   "avoid": [
+    "photography"
+   ]
+  },
+  "values": {
+   "mask": "droplet"
+  }
+ },
+ {
+  "id": "bubble",
+  "name": {
+   "en": "Speech bubble",
+   "zh": "对话气泡",
+   "fr": "Bulle de dialogue",
+   "de": "Sprechblase",
+   "es": "Bocadillo de diálogo",
+   "ja": "吹き出し",
+   "ko": "말풍선",
+   "pt": "Balão de fala",
+   "it": "Fumetto",
+   "ru": "Речевая выноска",
+   "ar": "فقاعة كلام",
+   "hi": "संवाद बुलबुला",
+   "id": "Balon percakapan",
+   "vi": "Bong bóng thoại",
+   "th": "กรอบคำพูด",
+   "nl": "Tekstballon",
+   "pl": "Dymek",
+   "cs": "Řečová bublina",
+   "ms": "Gelembung pertuturan",
+   "he": "בועת דיבור"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2
+   },
+   "categories": [
+    "animation-comics-games"
+   ]
+  },
+  "values": {
+   "radius": 0.1,
+   "mask": "speech-bubble"
+  }
+ },
+ {
+  "id": "squircle",
+  "name": {
+   "en": "Squircle",
+   "zh": "圆角方形",
+   "fr": "Carré arrondi",
+   "de": "Abgerundetes Quadrat",
+   "es": "Cuadrado redondeado",
+   "ja": "角丸正方形",
+   "ko": "둥근 사각형",
+   "pt": "Quadrado arredondado",
+   "it": "Quadrato arrotondato",
+   "ru": "Скруглённый квадрат",
+   "ar": "مربع مستدير الزوايا",
+   "hi": "गोल कोनों वाला वर्ग",
+   "id": "Persegi membulat",
+   "vi": "Vuông bo tròn",
+   "th": "สี่เหลี่ยมมุมมน",
+   "nl": "Afgerond vierkant",
+   "pl": "Zaokrąglony kwadrat",
+   "cs": "Zaoblený čtverec",
+   "ms": "Segi empat membulat",
+   "he": "ריבוע מעוגל"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "radius": 0.22,
+   "mask": "squircle"
+  }
+ },
+ {
+  "id": "glass",
+  "name": {
+   "en": "Glass",
+   "zh": "玻璃",
+   "fr": "Verre",
+   "de": "Glas",
+   "es": "Vidrio",
+   "ja": "ガラス",
+   "ko": "유리",
+   "pt": "Vidro",
+   "it": "Vetro",
+   "ru": "Стекло",
+   "ar": "زجاج",
+   "hi": "काँच",
+   "id": "Kaca",
+   "vi": "Kính",
+   "th": "กระจก",
+   "nl": "Glas",
+   "pl": "Szkło",
+   "cs": "Sklo",
+   "ms": "Kaca",
+   "he": "זכוכית"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "era": 2,
+    "luminance": 1
+   },
+   "categories": [
+    "graphic-design/interface-styles",
+    "digital-internet/internet-aesthetics"
+   ]
+  },
+  "values": {
+   "radius": 0.14,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 8,
+    "blur": 24,
+    "role": "text",
+    "alpha": 0.08
+   },
+   "outline": {
+    "width": 1,
+    "role": "surface",
+    "alpha": 0.4
+   },
+   "imageBorder": {
+    "width": 1,
+    "role": "surface",
+    "alpha": 0.4
+   }
+  }
+ },
+ {
+  "id": "neon-frame",
+  "name": {
+   "en": "Neon frame",
+   "zh": "霓虹边框",
+   "fr": "Cadre néon",
+   "de": "Neonrahmen",
+   "es": "Marco de neón",
+   "ja": "ネオンフレーム",
+   "ko": "네온 프레임",
+   "pt": "Moldura neon",
+   "it": "Cornice al neon",
+   "ru": "Неоновая рамка",
+   "ar": "إطار نيون",
+   "hi": "नियॉन फ़्रेम",
+   "id": "Bingkai neon",
+   "vi": "Khung neon",
+   "th": "กรอบนีออน",
+   "nl": "Neonrand",
+   "pl": "Neonowa ramka",
+   "cs": "Neonový rámeček",
+   "ms": "Bingkai neon",
+   "he": "מסגרת ניאון"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "luminance": -2,
+    "intensity": 2
+   },
+   "categories": [
+    "aesthetics-subcultures/punk-futures",
+    "graphic-design/vernacular-signage",
+    "digital-internet/internet-aesthetics"
+   ]
+  },
+  "values": {
+   "radius": 0.04,
+   "mask": "rounded-rect",
+   "glow": {
+    "role": "primary",
+    "size": 12
+   },
+   "outline": {
+    "width": 2,
+    "role": "primary"
+   },
+   "imageBorder": {
+    "width": 2,
+    "role": "primary"
+   }
+  }
+ },
+ {
+  "id": "inset",
+  "name": {
+   "en": "Inset",
+   "zh": "内凹",
+   "fr": "En creux",
+   "de": "Vertieft",
+   "es": "Hundido",
+   "ja": "くぼみ",
+   "ko": "오목한 효과",
+   "pt": "Rebaixado",
+   "it": "Incassato",
+   "ru": "Утопленный",
+   "ar": "غائر",
+   "hi": "धँसा हुआ",
+   "id": "Cekung",
+   "vi": "Lõm",
+   "th": "ยุบเข้า",
+   "nl": "Verzonken",
+   "pl": "Wklęsły",
+   "cs": "Zapuštěný",
+   "ms": "Cekung",
+   "he": "שקוע"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "radius": 0.04,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 2,
+    "blur": 6,
+    "role": "text",
+    "alpha": 0.2,
+    "inner": true
+   }
+  }
+ }
+]

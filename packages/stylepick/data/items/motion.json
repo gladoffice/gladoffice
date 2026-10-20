@@ -1,0 +1,945 @@
+[
+ {
+  "id": "none",
+  "name": {
+   "en": "No motion",
+   "zh": "无动画",
+   "fr": "Sans animation",
+   "de": "Keine Animation",
+   "es": "Sin animación",
+   "ja": "アニメーションなし",
+   "ko": "애니메이션 없음",
+   "pt": "Sem animação",
+   "it": "Nessuna animazione",
+   "ru": "Без анимации",
+   "ar": "بلا حركة",
+   "hi": "कोई ऐनिमेशन नहीं",
+   "id": "Tanpa animasi",
+   "vi": "Không chuyển động",
+   "th": "ไม่มีภาพเคลื่อนไหว",
+   "nl": "Geen animatie",
+   "pl": "Bez animacji",
+   "cs": "Bez animace",
+   "ms": "Tanpa animasi",
+   "he": "ללא הנפשה"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": null,
+    "text": null,
+    "picture": null,
+    "other": null
+   },
+   "duration": {
+    "heading": 0,
+    "text": 0,
+    "picture": 0,
+    "other": 0
+   },
+   "stagger": 0,
+   "emphasis": null,
+   "transition": null,
+   "reduced": {
+    "entrance": {
+     "heading": null,
+     "text": null,
+     "picture": null,
+     "other": null
+    },
+    "transition": null
+   }
+  }
+ },
+ {
+  "id": "calm-fade",
+  "name": {
+   "en": "Calm fade",
+   "zh": "舒缓淡化",
+   "fr": "Fondu doux",
+   "de": "Sanftes Verblassen",
+   "es": "Fundido suave",
+   "ja": "穏やかなフェード",
+   "ko": "차분한 페이드",
+   "pt": "Esbatimento suave",
+   "it": "Dissolvenza delicata",
+   "ru": "Мягкое затухание",
+   "ar": "تلاشي هادئ",
+   "hi": "हल्का फ़ेड",
+   "id": "Pudar lembut",
+   "vi": "Mờ dần nhẹ nhàng",
+   "th": "ค่อยๆ จาง",
+   "nl": "Zacht vervagen",
+   "pl": "Łagodne zanikanie",
+   "cs": "Jemné prolnutí",
+   "ms": "Pudar lembut",
+   "he": "עמעום עדין"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "boldness": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 500,
+    "text": 400,
+    "picture": 500,
+    "other": 300
+   },
+   "stagger": 80,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "calm-rise",
+  "name": {
+   "en": "Calm rise",
+   "zh": "缓缓上浮",
+   "fr": "Montée douce",
+   "de": "Sanftes Aufsteigen",
+   "es": "Ascenso suave",
+   "ja": "穏やかな浮き上がり",
+   "ko": "차분한 떠오름",
+   "pt": "Subida suave",
+   "it": "Salita delicata",
+   "ru": "Плавный подъём",
+   "ar": "صعود هادئ",
+   "hi": "धीमा उभार",
+   "id": "Naik perlahan",
+   "vi": "Nổi lên nhẹ nhàng",
+   "th": "ค่อยๆ ลอยขึ้น",
+   "nl": "Rustig opstijgen",
+   "pl": "Łagodne unoszenie",
+   "cs": "Jemné stoupání",
+   "ms": "Naik perlahan",
+   "he": "עלייה עדינה"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 400,
+    "picture": 500,
+    "other": 300
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-glide",
+  "name": {
+   "en": "Smooth glide",
+   "zh": "平滑滑动",
+   "fr": "Glissement fluide",
+   "de": "Fließendes Gleiten",
+   "es": "Deslizamiento fluido",
+   "ja": "なめらかなスライド",
+   "ko": "부드러운 슬라이드",
+   "pt": "Deslize fluido",
+   "it": "Scorrimento fluido",
+   "ru": "Плавное скольжение",
+   "ar": "انزلاق سلس",
+   "hi": "सहज सरकाव",
+   "id": "Geser mulus",
+   "vi": "Trượt mượt",
+   "th": "เลื่อนอย่างนุ่มนวล",
+   "nl": "Vloeiend glijden",
+   "pl": "Płynne przesuwanie",
+   "cs": "Plynulé klouzání",
+   "ms": "Gelongsor lancar",
+   "he": "גלישה חלקה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 500,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": null,
+   "transition": {
+    "effect": "push",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-wipe",
+  "name": {
+   "en": "Smooth wipe",
+   "zh": "平滑擦除",
+   "fr": "Balayage fluide",
+   "de": "Fließende Wischblende",
+   "es": "Barrido fluido",
+   "ja": "なめらかなワイプ",
+   "ko": "부드러운 와이프",
+   "pt": "Varrimento fluido",
+   "it": "Tendina fluida",
+   "ru": "Плавная шторка",
+   "ar": "مسح سلس",
+   "hi": "सहज वाइप",
+   "id": "Transisi sapuan halus",
+   "vi": "Quét mượt",
+   "th": "กวาดอย่างนุ่มนวล",
+   "nl": "Vloeiende veegovergang",
+   "pl": "Płynne przejście wipe",
+   "cs": "Plynulé stírání",
+   "ms": "Transisi sapuan lancar",
+   "he": "מעבר וייפ חלק"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "wipe",
+    "text": "fade",
+    "picture": "wipe",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 700,
+    "text": 500,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": null,
+   "transition": {
+    "effect": "wipe",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "smooth-zoom",
+  "name": {
+   "en": "Smooth zoom",
+   "zh": "平滑缩放",
+   "fr": "Zoom fluide",
+   "de": "Fließender Zoom",
+   "es": "Zoom fluido",
+   "ja": "なめらかなズーム",
+   "ko": "부드러운 확대·축소",
+   "pt": "Zoom fluido",
+   "it": "Zoom fluido",
+   "ru": "Плавное масштабирование",
+   "ar": "تكبير سلس",
+   "hi": "सहज ज़ूम",
+   "id": "Zum mulus",
+   "vi": "Thu phóng mượt",
+   "th": "ซูมอย่างนุ่มนวล",
+   "nl": "Vloeiend zoomen",
+   "pl": "Płynne powiększanie",
+   "cs": "Plynulé přiblížení",
+   "ms": "Zum lancar",
+   "he": "זום חלק"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fade",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 400,
+    "picture": 700,
+    "other": 400
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "zoom",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-pop",
+  "name": {
+   "en": "Springy pop",
+   "zh": "弹性弹出",
+   "fr": "Apparition élastique",
+   "de": "Elastisches Aufpoppen",
+   "es": "Aparición elástica",
+   "ja": "弾むポップアップ",
+   "ko": "탄력 있는 팝업",
+   "pt": "Aparição elástica",
+   "it": "Comparsa elastica",
+   "ru": "Упругое появление",
+   "ar": "ظهور مرن",
+   "hi": "लचकदार उभार",
+   "id": "Muncul melenting",
+   "vi": "Bật ra đàn hồi",
+   "th": "เด้งปรากฏ",
+   "nl": "Elastisch verschijnen",
+   "pl": "Sprężyste pojawianie",
+   "cs": "Pružné vyskočení",
+   "ms": "Muncul melantun",
+   "he": "הופעה קפיצית"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 450,
+    "text": 400,
+    "picture": 500,
+    "other": 350
+   },
+   "stagger": 90,
+   "emphasis": "pulse",
+   "transition": {
+    "effect": "cover",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-bounce",
+  "name": {
+   "en": "Bounce",
+   "zh": "弹跳",
+   "fr": "Rebond",
+   "de": "Hüpfen",
+   "es": "Rebote",
+   "ja": "バウンド",
+   "ko": "바운스",
+   "pt": "Ressalto",
+   "it": "Rimbalzo",
+   "ru": "Отскок",
+   "ar": "ارتداد",
+   "hi": "उछाल",
+   "id": "Memantul",
+   "vi": "Nảy",
+   "th": "เด้ง",
+   "nl": "Stuiteren",
+   "pl": "Odbicie",
+   "cs": "Odskok",
+   "ms": "Melantun",
+   "he": "קפיצה"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-up",
+    "text": "fly-up",
+    "picture": "fly-up",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 500,
+    "text": 450,
+    "picture": 500,
+    "other": 400
+   },
+   "stagger": 80,
+   "emphasis": "grow",
+   "transition": {
+    "effect": "push",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "spring-playful",
+  "name": {
+   "en": "Playful",
+   "zh": "活泼俏皮",
+   "fr": "Ludique",
+   "de": "Verspielt",
+   "es": "Juguetón",
+   "ja": "遊び心",
+   "ko": "발랄한 움직임",
+   "pt": "Divertido",
+   "it": "Giocoso",
+   "ru": "Игриво",
+   "ar": "مرح",
+   "hi": "चंचल",
+   "id": "Ceria",
+   "vi": "Vui nhộn",
+   "th": "สนุกสนาน",
+   "nl": "Speels",
+   "pl": "Zabawny",
+   "cs": "Hravé",
+   "ms": "Ceria",
+   "he": "שובב"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-left",
+    "picture": "zoom",
+    "other": "zoom"
+   },
+   "duration": {
+    "heading": 450,
+    "text": 400,
+    "picture": 500,
+    "other": 400
+   },
+   "stagger": 70,
+   "emphasis": "teeter",
+   "transition": {
+    "effect": "split",
+    "duration": 500
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "stop-motion",
+  "name": {
+   "en": "Stop motion",
+   "zh": "定格动画",
+   "fr": "Image par image",
+   "de": "Einzelbildanimation",
+   "es": "Animación fotograma a fotograma",
+   "ja": "コマ撮り",
+   "ko": "스톱 모션",
+   "pt": "Animação quadro a quadro",
+   "it": "Animazione a passo uno",
+   "ru": "Покадровая анимация",
+   "ar": "تحريك إطار بإطار",
+   "hi": "फ़्रेम-दर-फ़्रेम ऐनिमेशन",
+   "id": "Animasi bingkai demi bingkai",
+   "vi": "Hoạt hình từng khung",
+   "th": "แอนิเมชันทีละเฟรม",
+   "nl": "Beeld-voor-beeldanimatie",
+   "pl": "Animacja poklatkowa",
+   "cs": "Pookénková animace",
+   "ms": "Animasi bingkai demi bingkai",
+   "he": "הנפשה פריים אחר פריים"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1,
+    "nature": -1,
+    "fidelity": 1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 200,
+    "text": 200,
+    "picture": 200,
+    "other": 200
+   },
+   "stagger": 160,
+   "emphasis": null,
+   "transition": {
+    "effect": "dissolve",
+    "duration": 300
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 300
+    }
+   }
+  }
+ },
+ {
+  "id": "stop-motion-type",
+  "name": {
+   "en": "Typewriter",
+   "zh": "打字机",
+   "fr": "Machine à écrire",
+   "de": "Schreibmaschine",
+   "es": "Máquina de escribir",
+   "ja": "タイプライター",
+   "ko": "타자기",
+   "pt": "Máquina de escrever",
+   "it": "Macchina da scrivere",
+   "ru": "Пишущая машинка",
+   "ar": "آلة كاتبة",
+   "hi": "टाइपराइटर",
+   "id": "Mesin tik",
+   "vi": "Máy đánh chữ",
+   "th": "เครื่องพิมพ์ดีด",
+   "nl": "Typemachine",
+   "pl": "Maszyna do pisania",
+   "cs": "Psací stroj",
+   "ms": "Mesin taip",
+   "he": "מכונת כתיבה"
+  },
+  "suits": {
+   "temperament": {
+    "era": -2,
+    "fidelity": 1,
+    "maturity": 1
+   },
+   "categories": [
+    "literature-mood",
+    "animation-comics-games/experimental-animation",
+    "printmaking/print-ephemera"
+   ]
+  },
+  "values": {
+   "entrance": {
+    "heading": "typewriter",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 900,
+    "text": 200,
+    "picture": 200,
+    "other": 200
+   },
+   "stagger": 160,
+   "emphasis": null,
+   "transition": {
+    "effect": "dissolve",
+    "duration": 300
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 300
+    }
+   }
+  }
+ },
+ {
+  "id": "showcase-reveal",
+  "name": {
+   "en": "Showcase reveal",
+   "zh": "展示揭幕",
+   "fr": "Dévoilement spectaculaire",
+   "de": "Effektvolle Enthüllung",
+   "es": "Revelación espectacular",
+   "ja": "お披露目",
+   "ko": "쇼케이스 공개",
+   "pt": "Revelação em destaque",
+   "it": "Svelamento scenografico",
+   "ru": "Эффектное раскрытие",
+   "ar": "كشف استعراضي",
+   "hi": "आकर्षक अनावरण",
+   "id": "Tampilan tersingkap",
+   "vi": "Hé lộ trưng bày",
+   "th": "เปิดเผยเพื่อจัดแสดง",
+   "nl": "Onthullende presentatie",
+   "pl": "Efektowne odsłonięcie",
+   "cs": "Působivé odhalení",
+   "ms": "Paparan tersingkap",
+   "he": "חשיפה לתצוגה"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "boldness": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "wipe",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 800,
+    "text": 600,
+    "picture": 900,
+    "other": 500
+   },
+   "stagger": 140,
+   "emphasis": "grow",
+   "transition": {
+    "effect": "morph",
+    "duration": 900
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "showcase-spin",
+  "name": {
+   "en": "Showcase spin",
+   "zh": "旋转展示",
+   "fr": "Présentation tournante",
+   "de": "Drehende Präsentation",
+   "es": "Presentación giratoria",
+   "ja": "回転ショーケース",
+   "ko": "회전 쇼케이스",
+   "pt": "Apresentação giratória",
+   "it": "Presentazione rotante",
+   "ru": "Вращение на витрине",
+   "ar": "عرض دوّار",
+   "hi": "घूमता प्रदर्शन",
+   "id": "Pajangan berputar",
+   "vi": "Trưng bày xoay",
+   "th": "หมุนจัดแสดง",
+   "nl": "Draaiende presentatie",
+   "pl": "Prezentacja z obrotem",
+   "cs": "Otáčivá prezentace",
+   "ms": "Pameran berputar",
+   "he": "תצוגה מסתובבת"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "zoom",
+    "text": "fly-up",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 700,
+    "text": 500,
+    "picture": 800,
+    "other": 400
+   },
+   "stagger": 120,
+   "emphasis": "spin",
+   "transition": {
+    "effect": "circle",
+    "duration": 700
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "editorial",
+  "name": {
+   "en": "Editorial",
+   "zh": "杂志风",
+   "fr": "Style éditorial",
+   "de": "Magazinstil",
+   "es": "Estilo editorial",
+   "ja": "エディトリアル風",
+   "ko": "에디토리얼 스타일",
+   "pt": "Estilo editorial",
+   "it": "Stile editoriale",
+   "ru": "Журнальный стиль",
+   "ar": "أسلوب تحريري",
+   "hi": "संपादकीय शैली",
+   "id": "Gaya editorial",
+   "vi": "Phong cách tạp chí",
+   "th": "สไตล์งานบรรณาธิการ",
+   "nl": "Redactionele stijl",
+   "pl": "Styl redakcyjny",
+   "cs": "Redakční styl",
+   "ms": "Gaya editorial",
+   "he": "סגנון מגזין"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fly-left",
+    "text": "fade",
+    "picture": "fade",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 600,
+    "text": 500,
+    "picture": 600,
+    "other": 400
+   },
+   "stagger": 100,
+   "emphasis": null,
+   "transition": {
+    "effect": "uncover",
+    "duration": 600
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ },
+ {
+  "id": "cinematic",
+  "name": {
+   "en": "Cinematic",
+   "zh": "电影感",
+   "fr": "Cinématographique",
+   "de": "Filmisch",
+   "es": "Cinematográfico",
+   "ja": "映画風",
+   "ko": "영화적",
+   "pt": "Cinematográfico",
+   "it": "Cinematografico",
+   "ru": "Кинематографично",
+   "ar": "سينمائي",
+   "hi": "सिनेमाई",
+   "id": "Sinematik",
+   "vi": "Điện ảnh",
+   "th": "สไตล์ภาพยนตร์",
+   "nl": "Filmisch",
+   "pl": "Filmowy",
+   "cs": "Filmové",
+   "ms": "Sinematik",
+   "he": "קולנועי"
+  },
+  "suits": {
+   "temperament": {
+    "luminance": -1,
+    "maturity": -2
+   }
+  },
+  "values": {
+   "entrance": {
+    "heading": "fade",
+    "text": "fade",
+    "picture": "zoom",
+    "other": "fade"
+   },
+   "duration": {
+    "heading": 1000,
+    "text": 700,
+    "picture": 1200,
+    "other": 600
+   },
+   "stagger": 200,
+   "emphasis": null,
+   "transition": {
+    "effect": "fade",
+    "duration": 1000
+   },
+   "reduced": {
+    "entrance": {
+     "heading": "fade",
+     "text": "fade",
+     "picture": "fade",
+     "other": "fade"
+    },
+    "transition": {
+     "effect": "fade",
+     "duration": 400
+    }
+   }
+  }
+ }
+]

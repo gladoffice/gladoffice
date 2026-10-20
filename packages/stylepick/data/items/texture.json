@@ -1,0 +1,1162 @@
+[
+ {
+  "id": "none",
+  "name": {
+   "en": "No texture",
+   "zh": "无纹理",
+   "fr": "Sans texture",
+   "de": "Keine Textur",
+   "es": "Sin textura",
+   "ja": "テクスチャなし",
+   "ko": "질감 없음",
+   "pt": "Sem textura",
+   "it": "Nessuna texture",
+   "ru": "Без текстуры",
+   "ar": "بلا نسيج",
+   "hi": "बिना बनावट",
+   "id": "Tanpa tekstur",
+   "vi": "Không họa tiết",
+   "th": "ไม่มีพื้นผิว",
+   "nl": "Geen textuur",
+   "pl": "Bez tekstury",
+   "cs": "Bez textury",
+   "ms": "Tiada tekstur",
+   "he": "ללא מרקם"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "nature": 1,
+    "fidelity": -1
+   }
+  },
+  "values": {
+   "kind": "none",
+   "scale": 1,
+   "strength": 0,
+   "role": "text"
+  }
+ },
+ {
+  "id": "paper",
+  "name": {
+   "en": "Paper",
+   "zh": "纸张",
+   "fr": "Papier",
+   "de": "Papier",
+   "es": "Papel",
+   "ja": "紙",
+   "ko": "종이",
+   "pt": "Papel",
+   "it": "Carta",
+   "ru": "Бумага",
+   "ar": "ورق",
+   "hi": "कागज़",
+   "id": "Kertas",
+   "vi": "Giấy",
+   "th": "กระดาษ",
+   "nl": "Papier",
+   "pl": "Papier",
+   "cs": "Papír",
+   "ms": "Kertas",
+   "he": "נייר"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "paper",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "paper-fibre",
+  "name": {
+   "en": "Fibrous paper",
+   "zh": "纤维纸",
+   "fr": "Papier fibreux",
+   "de": "Faserpapier",
+   "es": "Papel fibroso",
+   "ja": "繊維紙",
+   "ko": "섬유지",
+   "pt": "Papel fibroso",
+   "it": "Carta fibrosa",
+   "ru": "Волокнистая бумага",
+   "ar": "ورق ليفي",
+   "hi": "रेशेदार कागज़",
+   "id": "Kertas berserat",
+   "vi": "Giấy sợi",
+   "th": "กระดาษเส้นใย",
+   "nl": "Vezelpapier",
+   "pl": "Papier włóknisty",
+   "cs": "Vláknitý papír",
+   "ms": "Kertas berserat",
+   "he": "נייר סיבי"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "era": -1
+   },
+   "categories": [
+    "painting/east-asian-painting",
+    "crafts-folk/paper-craft"
+   ]
+  },
+  "values": {
+   "kind": "paper-fibre",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "kraft",
+  "name": {
+   "en": "Kraft paper",
+   "zh": "牛皮纸",
+   "fr": "Papier kraft",
+   "de": "Kraftpapier",
+   "es": "Papel kraft",
+   "ja": "クラフト紙",
+   "ko": "크라프트지",
+   "pt": "Papel kraft",
+   "it": "Carta kraft",
+   "ru": "Крафт-бумага",
+   "ar": "ورق كرافت",
+   "hi": "क्राफ़्ट कागज़",
+   "id": "Kertas kraft",
+   "vi": "Giấy kraft",
+   "th": "กระดาษคราฟท์",
+   "nl": "Kraftpapier",
+   "pl": "Papier kraftowy",
+   "cs": "Kraftový papír",
+   "ms": "Kertas kraf",
+   "he": "נייר קראפט"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "kraft",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "canvas",
+  "name": {
+   "en": "Canvas",
+   "zh": "帆布",
+   "fr": "Toile",
+   "de": "Leinwand",
+   "es": "Lienzo",
+   "ja": "キャンバス",
+   "ko": "캔버스",
+   "pt": "Tela",
+   "it": "Tela",
+   "ru": "Холст",
+   "ar": "قماش الرسم",
+   "hi": "कैनवास",
+   "id": "Kanvas",
+   "vi": "Vải canvas",
+   "th": "ผ้าแคนวาส",
+   "nl": "Canvas",
+   "pl": "Płótno",
+   "cs": "Malířské plátno",
+   "ms": "Kanvas",
+   "he": "קנבס"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "painting/oil-acrylic-tempera"
+   ]
+  },
+  "values": {
+   "kind": "canvas",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "linen",
+  "name": {
+   "en": "Linen",
+   "zh": "亚麻布",
+   "fr": "Lin",
+   "de": "Leinen",
+   "es": "Lino",
+   "ja": "リネン",
+   "ko": "리넨",
+   "pt": "Linho",
+   "it": "Lino",
+   "ru": "Лён",
+   "ar": "كتان",
+   "hi": "लिनेन",
+   "id": "Linen",
+   "vi": "Vải lanh",
+   "th": "ผ้าลินิน",
+   "nl": "Linnen",
+   "pl": "Len",
+   "cs": "Len",
+   "ms": "Linen",
+   "he": "פשתן"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "kind": "linen",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "cloth-weave",
+  "name": {
+   "en": "Woven cloth",
+   "zh": "织物纹理",
+   "fr": "Tissu tissé",
+   "de": "Webstoff",
+   "es": "Tejido",
+   "ja": "織物",
+   "ko": "직물",
+   "pt": "Tecido tramado",
+   "it": "Tessuto intrecciato",
+   "ru": "Тканое полотно",
+   "ar": "قماش منسوج",
+   "hi": "बुना हुआ कपड़ा",
+   "id": "Kain tenun",
+   "vi": "Vải dệt",
+   "th": "ผ้าทอ",
+   "nl": "Geweven stof",
+   "pl": "Tkanina",
+   "cs": "Tkanina",
+   "ms": "Kain tenun",
+   "he": "אריג"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   },
+   "categories": [
+    "crafts-folk/weaving-carpets"
+   ]
+  },
+  "values": {
+   "kind": "cloth-weave",
+   "scale": 1,
+   "strength": 0.07,
+   "role": "text"
+  }
+ },
+ {
+  "id": "denim",
+  "name": {
+   "en": "Denim",
+   "zh": "牛仔布",
+   "fr": "Denim",
+   "de": "Jeansstoff",
+   "es": "Mezclilla",
+   "ja": "デニム",
+   "ko": "데님",
+   "pt": "Jeans",
+   "it": "Denim",
+   "ru": "Джинсовая ткань",
+   "ar": "قماش الدنيم",
+   "hi": "डेनिम",
+   "id": "Denim",
+   "vi": "Vải denim",
+   "th": "ผ้าเดนิม",
+   "nl": "Denim",
+   "pl": "Dżins",
+   "cs": "Džínovina",
+   "ms": "Denim",
+   "he": "דנים"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "era": -1
+   },
+   "categories": [
+    "crafts-folk/dyed-printed-cloth",
+    "aesthetics-subcultures/pop-youth"
+   ]
+  },
+  "values": {
+   "kind": "denim",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "felt",
+  "name": {
+   "en": "Felt",
+   "zh": "毛毡",
+   "fr": "Feutre",
+   "de": "Filz",
+   "es": "Fieltro",
+   "ja": "フェルト",
+   "ko": "펠트",
+   "pt": "Feltro",
+   "it": "Feltro",
+   "ru": "Войлок",
+   "ar": "لباد",
+   "hi": "नमदा",
+   "id": "Kain felt",
+   "vi": "Vải nỉ",
+   "th": "ผ้าสักหลาด",
+   "nl": "Vilt",
+   "pl": "Filc",
+   "cs": "Plsť",
+   "ms": "Kain felt",
+   "he": "לבד"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "maturity": 1
+   },
+   "categories": [
+    "crafts-folk/knitting-fibre"
+   ]
+  },
+  "values": {
+   "kind": "felt",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "grain-fine",
+  "name": {
+   "en": "Fine grain",
+   "zh": "细颗粒",
+   "fr": "Grain fin",
+   "de": "Feine Körnung",
+   "es": "Grano fino",
+   "ja": "細かい粒子",
+   "ko": "고운 입자",
+   "pt": "Grão fino",
+   "it": "Grana fine",
+   "ru": "Мелкое зерно",
+   "ar": "حبيبات دقيقة",
+   "hi": "महीन दाने",
+   "id": "Butiran halus",
+   "vi": "Hạt mịn",
+   "th": "เกรนละเอียด",
+   "nl": "Fijne korrel",
+   "pl": "Drobne ziarno",
+   "cs": "Jemné zrno",
+   "ms": "Butiran halus",
+   "he": "גרעיניות עדינה"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "kind": "grain-fine",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "grain-heavy",
+  "name": {
+   "en": "Heavy grain",
+   "zh": "粗颗粒",
+   "fr": "Gros grain",
+   "de": "Grobe Körnung",
+   "es": "Grano grueso",
+   "ja": "粗い粒子",
+   "ko": "거친 입자",
+   "pt": "Grão grosso",
+   "it": "Grana grossa",
+   "ru": "Крупное зерно",
+   "ar": "حبيبات خشنة",
+   "hi": "मोटे दाने",
+   "id": "Butiran kasar",
+   "vi": "Hạt thô",
+   "th": "เกรนหยาบ",
+   "nl": "Grove korrel",
+   "pl": "Grube ziarno",
+   "cs": "Hrubé zrno",
+   "ms": "Butiran kasar",
+   "he": "גרעיניות גסה"
+  },
+  "suits": {
+   "temperament": {
+    "fidelity": 1,
+    "era": -1
+   },
+   "categories": [
+    "photography/film-analog"
+   ]
+  },
+  "values": {
+   "kind": "grain-heavy",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "text"
+  }
+ },
+ {
+  "id": "noise",
+  "name": {
+   "en": "Digital noise",
+   "zh": "数字噪点",
+   "fr": "Bruit numérique",
+   "de": "Digitales Rauschen",
+   "es": "Ruido digital",
+   "ja": "デジタルノイズ",
+   "ko": "디지털 노이즈",
+   "pt": "Ruído digital",
+   "it": "Rumore digitale",
+   "ru": "Цифровой шум",
+   "ar": "تشويش رقمي",
+   "hi": "डिजिटल नॉइज़",
+   "id": "Derau digital",
+   "vi": "Nhiễu kỹ thuật số",
+   "th": "นอยส์ดิจิทัล",
+   "nl": "Digitale ruis",
+   "pl": "Szum cyfrowy",
+   "cs": "Digitální šum",
+   "ms": "Hingar digital",
+   "he": "רעש דיגיטלי"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "kind": "noise",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "halftone-fine",
+  "name": {
+   "en": "Fine halftone",
+   "zh": "细网点",
+   "fr": "Trame fine",
+   "de": "Feines Punktraster",
+   "es": "Semitono fino",
+   "ja": "細かい網点",
+   "ko": "고운 망점",
+   "pt": "Meio-tom fino",
+   "it": "Retino fine",
+   "ru": "Мелкий растр",
+   "ar": "تنقيط نصفي دقيق",
+   "hi": "महीन हाफ़टोन",
+   "id": "Halftone halus",
+   "vi": "Tram mịn",
+   "th": "ฮาล์ฟโทนละเอียด",
+   "nl": "Fijn puntraster",
+   "pl": "Drobny raster",
+   "cs": "Jemný rastr",
+   "ms": "Halfton halus",
+   "he": "רשת נקודות עדינה"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/print-ephemera"
+   ]
+  },
+  "values": {
+   "kind": "halftone-fine",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "halftone-bold",
+  "name": {
+   "en": "Bold halftone",
+   "zh": "粗网点",
+   "fr": "Trame épaisse",
+   "de": "Grobes Punktraster",
+   "es": "Semitono grueso",
+   "ja": "粗い網点",
+   "ko": "굵은 망점",
+   "pt": "Meio-tom grosso",
+   "it": "Retino grosso",
+   "ru": "Крупный растр",
+   "ar": "تنقيط نصفي بارز",
+   "hi": "मोटा हाफ़टोन",
+   "id": "Halftone tebal",
+   "vi": "Tram đậm",
+   "th": "ฮาล์ฟโทนหนา",
+   "nl": "Grof puntraster",
+   "pl": "Gruby raster",
+   "cs": "Hrubý rastr",
+   "ms": "Halfton tebal",
+   "he": "רשת נקודות עבה"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "era": -1
+   },
+   "categories": [
+    "animation-comics-games/western-comics"
+   ]
+  },
+  "values": {
+   "kind": "halftone-bold",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "riso-dots",
+  "name": {
+   "en": "Risograph dots",
+   "zh": "孔版印刷网点",
+   "fr": "Points risographiques",
+   "de": "Risografiepunkte",
+   "es": "Puntos de risografía",
+   "ja": "リソグラフの網点",
+   "ko": "리소 인쇄 망점",
+   "pt": "Pontos de risografia",
+   "it": "Punti risografici",
+   "ru": "Точки ризографии",
+   "ar": "نقاط ريزوغراف",
+   "hi": "रिसोग्राफ़ बिंदु",
+   "id": "Titik risograf",
+   "vi": "Chấm risograph",
+   "th": "จุดริโซกราฟ",
+   "nl": "Risografiestippen",
+   "pl": "Kropki risograficzne",
+   "cs": "Risografické tečky",
+   "ms": "Titik risograf",
+   "he": "נקודות ריזוגרף"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1,
+    "era": -1
+   },
+   "categories": [
+    "printmaking/screen-stencil"
+   ]
+  },
+  "values": {
+   "kind": "riso-dots",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "screen-lines",
+  "name": {
+   "en": "Screen lines",
+   "zh": "线条网纹",
+   "fr": "Trame linéaire",
+   "de": "Linienraster",
+   "es": "Trama de líneas",
+   "ja": "線状網目",
+   "ko": "선형 망점",
+   "pt": "Retícula de linhas",
+   "it": "Retino lineare",
+   "ru": "Линейный растр",
+   "ar": "شبكة خطية",
+   "hi": "रेखीय हाफ़टोन",
+   "id": "Raster garis",
+   "vi": "Tram đường kẻ",
+   "th": "ลายเส้นสกรีน",
+   "nl": "Lijnraster",
+   "pl": "Raster liniowy",
+   "cs": "Čárový rastr",
+   "ms": "Raster garisan",
+   "he": "רשת קווים"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "screen-lines",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "dot-grid",
+  "name": {
+   "en": "Dot grid",
+   "zh": "点阵",
+   "fr": "Grille de points",
+   "de": "Punktraster",
+   "es": "Cuadrícula de puntos",
+   "ja": "ドット方眼",
+   "ko": "점 격자",
+   "pt": "Grade de pontos",
+   "it": "Griglia di punti",
+   "ru": "Точечная сетка",
+   "ar": "شبكة نقطية",
+   "hi": "बिंदु ग्रिड",
+   "id": "Kisi titik",
+   "vi": "Lưới chấm",
+   "th": "ตารางจุด",
+   "nl": "Stippenraster",
+   "pl": "Siatka punktowa",
+   "cs": "Tečkovaná mřížka",
+   "ms": "Grid titik",
+   "he": "רשת נקודות"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "nature": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "kind": "dot-grid",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "text"
+  }
+ },
+ {
+  "id": "square-grid",
+  "name": {
+   "en": "Square grid",
+   "zh": "方格",
+   "fr": "Grille carrée",
+   "de": "Quadratraster",
+   "es": "Cuadrícula",
+   "ja": "正方形グリッド",
+   "ko": "정사각 격자",
+   "pt": "Grade quadrada",
+   "it": "Griglia quadrata",
+   "ru": "Квадратная сетка",
+   "ar": "شبكة مربعة",
+   "hi": "वर्गाकार ग्रिड",
+   "id": "Kisi persegi",
+   "vi": "Lưới ô vuông",
+   "th": "ตารางสี่เหลี่ยม",
+   "nl": "Vierkant raster",
+   "pl": "Siatka kwadratowa",
+   "cs": "Čtvercová mřížka",
+   "ms": "Grid segi empat",
+   "he": "רשת ריבועים"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1
+   }
+  },
+  "values": {
+   "kind": "square-grid",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "graph-paper",
+  "name": {
+   "en": "Graph paper",
+   "zh": "坐标纸",
+   "fr": "Papier millimétré",
+   "de": "Millimeterpapier",
+   "es": "Papel milimetrado",
+   "ja": "方眼紙",
+   "ko": "모눈종이",
+   "pt": "Papel milimetrado",
+   "it": "Carta millimetrata",
+   "ru": "Миллиметровка",
+   "ar": "ورق بياني",
+   "hi": "ग्राफ़ पेपर",
+   "id": "Kertas grafik",
+   "vi": "Giấy kẻ ô",
+   "th": "กระดาษกราฟ",
+   "nl": "Millimeterpapier",
+   "pl": "Papier milimetrowy",
+   "cs": "Milimetrový papír",
+   "ms": "Kertas graf",
+   "he": "נייר משבצות"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1
+   },
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "kind": "graph-paper",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "ruled",
+  "name": {
+   "en": "Ruled paper",
+   "zh": "横线纸",
+   "fr": "Papier ligné",
+   "de": "Liniertes Papier",
+   "es": "Papel rayado",
+   "ja": "罫線入り用紙",
+   "ko": "줄노트 종이",
+   "pt": "Papel pautado",
+   "it": "Carta a righe",
+   "ru": "Бумага в линейку",
+   "ar": "ورق مسطر",
+   "hi": "लाइनदार कागज़",
+   "id": "Kertas bergaris",
+   "vi": "Giấy kẻ dòng",
+   "th": "กระดาษมีเส้น",
+   "nl": "Gelijnd papier",
+   "pl": "Papier w linie",
+   "cs": "Linkovaný papír",
+   "ms": "Kertas bergaris",
+   "he": "נייר שורות"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "ruled",
+   "scale": 1,
+   "strength": 0.12,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "crosshatch",
+  "name": {
+   "en": "Crosshatch",
+   "zh": "交叉排线",
+   "fr": "Hachures croisées",
+   "de": "Kreuzschraffur",
+   "es": "Tramado cruzado",
+   "ja": "クロスハッチ",
+   "ko": "교차 해칭",
+   "pt": "Hachuras cruzadas",
+   "it": "Tratteggio incrociato",
+   "ru": "Перекрёстная штриховка",
+   "ar": "تهشير متقاطع",
+   "hi": "आड़ी-तिरछी हैचिंग",
+   "id": "Arsiran silang",
+   "vi": "Gạch chéo đan xen",
+   "th": "เส้นแรเงาไขว้",
+   "nl": "Kruisarcering",
+   "pl": "Kreskowanie krzyżowe",
+   "cs": "Křížové šrafování",
+   "ms": "Lorekan silang",
+   "he": "הצלבה בקווים"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   },
+   "categories": [
+    "printmaking/intaglio"
+   ]
+  },
+  "values": {
+   "kind": "crosshatch",
+   "scale": 1,
+   "strength": 0.07,
+   "role": "text"
+  }
+ },
+ {
+  "id": "stipple",
+  "name": {
+   "en": "Stipple",
+   "zh": "点描",
+   "fr": "Pointillé",
+   "de": "Punktierung",
+   "es": "Punteado",
+   "ja": "点描",
+   "ko": "점묘",
+   "pt": "Pontilhado",
+   "it": "Puntinatura",
+   "ru": "Точечная штриховка",
+   "ar": "تنقيط",
+   "hi": "बिंदु चित्रण",
+   "id": "Arsiran titik",
+   "vi": "Chấm điểm",
+   "th": "แต้มจุด",
+   "nl": "Stippeling",
+   "pl": "Punktowanie",
+   "cs": "Tečkování",
+   "ms": "Lorekan titik",
+   "he": "מרקם נקודות"
+  },
+  "suits": {
+   "temperament": {
+    "era": -1
+   }
+  },
+  "values": {
+   "kind": "stipple",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "watercolour-wash",
+  "name": {
+   "en": "Watercolour wash",
+   "zh": "水彩晕染",
+   "fr": "Lavis aquarelle",
+   "de": "Aquarell-Lasur",
+   "es": "Aguada de acuarela",
+   "ja": "水彩のにじみ",
+   "ko": "수채화 워시",
+   "pt": "Lavagem em aquarela",
+   "it": "Velatura ad acquerello",
+   "ru": "Акварельная заливка",
+   "ar": "غسيل بالألوان المائية",
+   "hi": "जलरंग की परत",
+   "id": "Sapuan cat air",
+   "vi": "Loang màu nước",
+   "th": "สีน้ำเจือจาง",
+   "nl": "Aquarelwassing",
+   "pl": "Lawowanie akwarelą",
+   "cs": "Akvarelová lazura",
+   "ms": "Sapuan cat air",
+   "he": "שטיפה בצבעי מים"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -1,
+    "boldness": -1
+   },
+   "categories": [
+    "painting/watercolour-gouache"
+   ]
+  },
+  "values": {
+   "kind": "watercolour-wash",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "marble",
+  "name": {
+   "en": "Marble",
+   "zh": "大理石",
+   "fr": "Marbre",
+   "de": "Marmor",
+   "es": "Mármol",
+   "ja": "大理石",
+   "ko": "대리석",
+   "pt": "Mármore",
+   "it": "Marmo",
+   "ru": "Мрамор",
+   "ar": "رخام",
+   "hi": "संगमरमर",
+   "id": "Marmer",
+   "vi": "Đá cẩm thạch",
+   "th": "หินอ่อน",
+   "nl": "Marmer",
+   "pl": "Marmur",
+   "cs": "Mramor",
+   "ms": "Marmar",
+   "he": "שיש"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -2,
+    "era": -1,
+    "luminance": 1
+   },
+   "categories": [
+    "architecture-interiors/historic-architecture",
+    "graphic-design/ornate-to-deco"
+   ]
+  },
+  "values": {
+   "kind": "marble",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ },
+ {
+  "id": "concrete",
+  "name": {
+   "en": "Concrete",
+   "zh": "混凝土",
+   "fr": "Béton",
+   "de": "Beton",
+   "es": "Hormigón",
+   "ja": "コンクリート",
+   "ko": "콘크리트",
+   "pt": "Concreto",
+   "it": "Cemento",
+   "ru": "Бетон",
+   "ar": "خرسانة",
+   "hi": "कंक्रीट",
+   "id": "Beton",
+   "vi": "Bê tông",
+   "th": "คอนกรีต",
+   "nl": "Beton",
+   "pl": "Beton",
+   "cs": "Beton",
+   "ms": "Konkrit",
+   "he": "בטון"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": 1
+   },
+   "categories": [
+    "architecture-interiors/modern-architecture"
+   ]
+  },
+  "values": {
+   "kind": "concrete",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "cork",
+  "name": {
+   "en": "Cork",
+   "zh": "软木",
+   "fr": "Liège",
+   "de": "Kork",
+   "es": "Corcho",
+   "ja": "コルク",
+   "ko": "코르크",
+   "pt": "Cortiça",
+   "it": "Sughero",
+   "ru": "Пробка",
+   "ar": "فلين",
+   "hi": "कॉर्क",
+   "id": "Gabus",
+   "vi": "Gỗ bần",
+   "th": "ไม้ก๊อก",
+   "nl": "Kurk",
+   "pl": "Korek",
+   "cs": "Korek",
+   "ms": "Gabus",
+   "he": "שעם"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "kind": "cork",
+   "scale": 1,
+   "strength": 0.1,
+   "role": "text"
+  }
+ },
+ {
+  "id": "wood",
+  "name": {
+   "en": "Wood grain",
+   "zh": "木纹",
+   "fr": "Veinage du bois",
+   "de": "Holzmaserung",
+   "es": "Vetas de madera",
+   "ja": "木目",
+   "ko": "나뭇결",
+   "pt": "Veios de madeira",
+   "it": "Venature del legno",
+   "ru": "Древесный рисунок",
+   "ar": "عروق الخشب",
+   "hi": "लकड़ी की धारियाँ",
+   "id": "Serat kayu",
+   "vi": "Vân gỗ",
+   "th": "ลายไม้",
+   "nl": "Houtnerf",
+   "pl": "Słoje drewna",
+   "cs": "Kresba dřeva",
+   "ms": "Ira kayu",
+   "he": "סיבי עץ"
+  },
+  "suits": {
+   "temperament": {
+    "nature": -2
+   },
+   "categories": [
+    "crafts-folk/wood-metal-lacquer"
+   ]
+  },
+  "values": {
+   "kind": "wood",
+   "scale": 1,
+   "strength": 0.08,
+   "role": "text"
+  }
+ },
+ {
+  "id": "stars",
+  "name": {
+   "en": "Little stars",
+   "zh": "小星星",
+   "fr": "Petites étoiles",
+   "de": "Kleine Sterne",
+   "es": "Estrellitas",
+   "ja": "小さな星",
+   "ko": "작은 별",
+   "pt": "Estrelinhas",
+   "it": "Stelline",
+   "ru": "Маленькие звёзды",
+   "ar": "نجوم صغيرة",
+   "hi": "छोटे तारे",
+   "id": "Bintang kecil",
+   "vi": "Ngôi sao nhỏ",
+   "th": "ดาวดวงเล็ก",
+   "nl": "Kleine sterren",
+   "pl": "Małe gwiazdki",
+   "cs": "Hvězdičky",
+   "ms": "Bintang kecil",
+   "he": "כוכבים קטנים"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -2
+   },
+   "categories": [
+    "animation-comics-games/picture-books",
+    "aesthetics-subcultures/pop-youth"
+   ]
+  },
+  "values": {
+   "kind": "stars",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "primary"
+  }
+ },
+ {
+  "id": "confetti",
+  "name": {
+   "en": "Confetti",
+   "zh": "彩纸屑",
+   "fr": "Confettis",
+   "de": "Konfetti",
+   "es": "Confeti",
+   "ja": "紙吹雪",
+   "ko": "색종이 조각",
+   "pt": "Confete",
+   "it": "Coriandoli",
+   "ru": "Конфетти",
+   "ar": "قصاصات ملونة",
+   "hi": "रंगीन कागज़ के टुकड़े",
+   "id": "Konfeti",
+   "vi": "Giấy màu vụn",
+   "th": "กระดาษโปรย",
+   "nl": "Confetti",
+   "pl": "Konfetti",
+   "cs": "Konfety",
+   "ms": "Konfeti",
+   "he": "קונפטי"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1
+   }
+  },
+  "values": {
+   "kind": "confetti",
+   "scale": 1,
+   "strength": 0.14,
+   "role": "accent"
+  }
+ },
+ {
+  "id": "scanlines",
+  "name": {
+   "en": "Scanlines",
+   "zh": "扫描线",
+   "fr": "Lignes de balayage",
+   "de": "Scanlinien",
+   "es": "Líneas de barrido",
+   "ja": "走査線",
+   "ko": "주사선",
+   "pt": "Linhas de varredura",
+   "it": "Linee di scansione",
+   "ru": "Строки развёртки",
+   "ar": "خطوط المسح",
+   "hi": "स्कैन रेखाएँ",
+   "id": "Garis pemindaian",
+   "vi": "Đường quét",
+   "th": "เส้นสแกน",
+   "nl": "Scanlijnen",
+   "pl": "Linie skanowania",
+   "cs": "Skenovací řádky",
+   "ms": "Garisan imbasan",
+   "he": "קווי סריקה"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "era": -1
+   },
+   "categories": [
+    "digital-internet/pixel-retro-computing"
+   ]
+  },
+  "values": {
+   "kind": "scanlines",
+   "scale": 1,
+   "strength": 0.06,
+   "role": "text"
+  }
+ }
+]

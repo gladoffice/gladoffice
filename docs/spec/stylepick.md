@@ -94,7 +94,7 @@ those names.
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
-suits, and its PPTX fallback.
+suits, and its PPTX fallback. Overview (sizes are first targets):
 
 | Item              | One option holds                                                                                                                                                            | Size                                                                      |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -108,7 +108,110 @@ suits, and its PPTX fallback.
 | Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                             |
 | Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                   |
 | Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                  |
-| Photo treatment   | Filter, tint, mask and border for photos                                                                                                                                    | about 30                                                                  |
+| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                  |
+
+### 4.1 Option files
+
+`packages/stylepick/data/items/<item>.json`, one file per item, an array of options:
+
+```ts
+interface ItemOption<V> {
+  id: string
+  name: Record<string, string> // interface languages; zh-TW generated
+  suits: { temperament?: Partial<Record<Axis, number>>; categories?: string[]; avoid?: string[] } // -2…2; level-1 or level-2 ids it suits / stays away from
+  values: V // per item, below
+}
+```
+
+`data/items/version.json` holds the data version written into `ArtboardDocument.style.version`;
+it rises whenever option values change. Values use colour roles (`ground`, `surface`, `text`,
+`muted`, `primary`, `accent`, `accent2`, `line`) instead of colours wherever an item colours
+something, so every item follows the chosen colour option.
+
+### 4.2 Values per item
+
+Field names refer to `packages/artboard/src/types.ts`.
+
+- **Colour**: `{ light: Roles; dark: Roles }`, every role a hex colour. From the 408
+  byeskills palettes (`ground`, `panel` → `surface`, `text`, `primary`, `secondary` →
+  `accent`; `muted`, `line`, `accent2` and the dark set derived with the OKLCH helpers of
+  `src/core/palette.ts`), plus one generated option per style taken from its stimuli
+  palettes (`from-style:<style id>`), written to `data/items/style-colours.json` by
+  `tools/items/build-colour.ts`; the validator checks every style has one and every id in
+  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1.
+- **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
+  `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
+  hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
+  subset its script needs. Built from the twelve byeskills voices (Latin and CJK families),
+  the catalogue categories and the CJK style classes (`cjkStyles.ts`), proposed by script
+  and reviewed by a model.
+- **Lines and borders**: `{ strokeKind?, strokeStyle, strokeCompound?, strokeParams?,
+width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
+  and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) is advisory:
+  artboard has no stroke-cap field today (its `LineCap` is arrowheads), so `applyStyle`
+  ignores it until one exists.
+- **Shapes and frames**: `{ radius?, shadow?, glow?, outline?: { width, role }, mask,
+imageBorder?: { width, role } }` (no `radius`: keep the element's own); `radius` as a fraction of the shorter side (written as `adjust.adj`
+  on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`,
+  `shadow` a `Shadow`. Starts from the nine byeskills shapes.
+- **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
+whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. It never
+  moves elements: it ranks templates against per-template layout features (density,
+  alignment, whitespace, grid regularity, picture area), which the template build computes
+  (contract addendum, §5.7).
+- **Motion**: `{ entrance: { heading, text, picture, other }, duration: { heading, text,
+picture, other } (ms), stagger, emphasis?,
+transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced` the same
+  shape with fades only. From the five byeskills motion personalities, about three
+  intensities each.
+- **Texture**: `{ kind, scale, strength, role }` or none. Tiles are generated by stylepick as
+  SVG or PNG data in the colour of `role` (no tint field is needed) and written to the
+  page's `deco: 'texture'` element; kinds start from the eight `TEXTURES` and add grain,
+  halftone, linen, kraft, risograph dots and others.
+- **Ornaments**: `{ pieces: { corner?, divider?, sticker?, edge?, frame? } }`, each piece
+  either `{ shape, role }` (an artboard shape id in a colour role) or `{ svg, aspect }`: plain
+  vector SVG (allowlisted elements, no handlers or external references) whose colours are
+  `var(--role-<role>)`. Sources, in this order: the existing templates'
+  ornaments (elements with `deco: 'ornament'` and an `ornamentKind`, vector only, grouped by
+  the templates' styles); geometric sets drawn in code (lines, dots, fans, frets); and, for
+  style groups the first two leave without a fitting set, a moderate number of sets made by
+  Dot (Tom, 2026-10-20) as vector SVG with role colours, all five kinds per set where the
+  style has them, reviewed one by one as the stimuli were. A set can lack a kind;
+  `applyStyle` then hides that ornament (§5.3).
+- **Icon style**: `{ library, weight, role, accentRole? }`. Today icons are Lucide outlines
+  only (`GeneratedIcon` with `strokeWidth`), so line weights (thin, regular, bold) and colour
+  role are possible now; filled and duotone icons need a second library with those variants
+  and new `GeneratedIcon` fields (contract addendum).
+- **Chart style**: `{ seriesRoles, lineWidth, barRadius, gridlines, gridRole, fontRole,
+fontSize, dataLabels, marker }`. `ChartData` today has `palette`, per-series colours,
+  `fontFamily`, `color`, `gridlines` and `dataLabels`; line width, bar radius, gridline
+  colour, font size and marker need new fields (contract addendum).
+- **Photo treatment**: `{ filters?: ImageFilters; recolor?: 'duotone-from-palette' |
+ImageRecolor }`, applied only with `photoColour`; `frame-only` has neither. Picture masks
+  and borders are not here: they come from Shapes and frames and always apply.
+
+### 4.3 Defaults for every style
+
+For each style and item, options are scored (`src/items/score.ts`): the cosine of the
+option's `suits.temperament` and the style's temperament, damped for suits shorter than
+about three firm axes; +1 when the style's level-2 category is in `suits.categories`, +0.5
+for its level-1; an option with categories that match neither loses 0.5 (a sibling level-2
+is a miss too: pixel lines are not for flat vector), so themed options stay with their themes;
+an option that lists the style's category under `avoid` loses 1. Colour options also
+score by closeness to the style's stimulus swatches, and the style's own palette
+(`from-style:<id>`) is always the default colour. The best option is the default and the
+next three are the alternatives; ties break by a hash of style and option id, so the result
+is the same every run. No option is the default of more than a quarter of the styles (the
+styles that lose least move to their next choice). The byeskills font compatibility table
+is not used (only 12 of 300 pairings map to a byeskills voice). A model reviews the defaults
+of the most used styles (by template `styles` counts); its expectations become tests
+(`tests/items-defaults.test.ts`), and Tom spot-checks a sample.
+
+### 4.4 Review sheets
+
+Each library comes with a generated review sheet (one HTML page): every option drawn on a
+small specimen in a few styles, so Tom judges lines, textures, ornaments, shapes, icons,
+charts and colour as pictures, not as JSON.
 
 ## 5. Documents
 
@@ -234,21 +337,27 @@ style?: { id: string; items: Record<StyleItem, string>; version: number; photoCo
   and is never stored. Yarn reads its twist from `grain` and `wobble`; `taper` serves
   brush, woodcut and crayon; `segment` is the stitch length relative to the width
   (0 = continuous).
-- Icon and chart item fields are added by an addendum before anything is built for them.
-- `custom` holds real property keys: fills and outlines, colours, `opacity`, fonts and text
-  formatting (`runs` for runs), `radius`, `mask`, shadows and effects, `animation` and
-  `animations`, `filters`, `recolor`. `applyStyle` skips every listed key. Table cell styling
-  (`rows`), chart styling (`chart`) and icon recolouring (`generated`) are not tracked yet and
-  count as never custom.
-- `Page.custom?: string[]`, for now only `'transition'`: the motion item never overwrites a
-  page transition set by hand or imported.
-- PPTX import marks animations, filters and recolour and slide transitions as custom (they
-  were set by hand in PowerPoint), so restyling and keeping content keep them; imported
-  colours and fonts are not marked, so an imported deck still restyles.
-- The shared validator (`validate-rules.mjs`) also checks user documents: `deco` together
-  with `role`, a malformed `style` (it needs `id`, all eleven items and `version`) and
-  `strokeParams` outside 0–1 are rejected; `applyStyle` output must pass it. `custom` is
-  rejected only in templates.
+- Addendum for step 2 (agreed 2026-10-20):
+  - `GeneratedIcon` gains `library?: 'lucide' | 'phosphor'` (absent = Lucide), `weight?:
+'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'`, `accent?: string` and
+    `viewBox?: string` (absent = `'0 0 24 24'`); `strokeWidth` applies to Lucide only. The
+    main colour is `currentColor`; the duotone layer is marked `data-accent` and is filled
+    with `accent`, or with `color` at 0.2 opacity when `accent` is absent. Phosphor loads as a
+    lazy chunk per weight, never in the initial JavaScript; its MIT notice goes to NOTICE.
+    A Lucide ↔ Phosphor name map lives in stylepick; an icon without a match keeps its
+    current icon.
+  - `ChartData` gains `lineWidth?` (px; line, scatter and radar series), `barRadius?`
+    (fraction of bar width; dropped in PPTX), `gridColor?` (only with `gridlines`),
+    `fontSize?` (px at the chart's own size, before any scaling) and `marker?: 'none' |
+'circle' | 'square' | 'diamond'` (line, scatter, radar). PPTX: `lineWidth` → `a:ln w`,
+    `marker` → `c:marker`, `gridColor` → the major gridlines' `spPr`, `fontSize` → `txPr`.
+  - Layout features per template, computed by build-index and written as one lazily
+    loaded JSON per category next to the catalogue (outside the index budget):
+    `{ density, textDensity, align: 'left' | 'center' | 'mixed', whitespace, grid,
+pictureShare }`, the area-weighted mean over the template's pages (websites over each
+    page's full height, decks over all slides). `density` is elements per 1,000 × 1,000 px
+    of page area and `textDensity` text characters per the same area; `whitespace`, `grid`
+    (regularity) and `pictureShare` are 0–1. Exact formulas in template-semantics.md.
 
 **Stylepick API** (pure, no DOM):
 
@@ -259,18 +368,21 @@ applyStyle(
   doc: ArtboardDocument,
   style: ResolvedStyle,
   options?: { photoColour?: boolean; pages?: number[] },
-): { doc: ArtboardDocument; refit: string[] }
+): { doc: ArtboardDocument; refit: string[]; reicon: string[] }
 ```
 
 `applyStyle` never mutates its input, skips properties in `custom`, writes `doc.style`
-and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed. The
-editor runs `keep/fit.ts` on them and commits everything as one undo step.
+and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed and
+`reicon` icon elements whose library or weight changed. The editor runs `keep/fit.ts` on
+`refit`, regenerates the markup of `reicon` after loading the icon set, and commits
+everything as one undo step. stylepick carries no icon SVG data.
 `inferDeco` (with `ornamentKind`) lives on the templates side (`packages/templates/tools`)
 and in artboard for imports.
 
 ## 6. Picture library
 
-No new pictures are produced for the library (Tom, 2026-10-20). It is built from the
+No new pictures are produced for the library (Tom, 2026-10-20), apart from the person
+pictures below, decided earlier for the style cards (byeskills B43). It is built from the
 pictures that exist: a chosen style uses its matching pictures where they exist; the
 better a picture matches, the earlier it is used; when the matching ones run out, others
 follow.
@@ -278,7 +390,14 @@ follow.
 - **Sources**: every template picture, current and future: all `asset:` pictures in
   `packages/templates/assets` (currently about 11,500) and every picture that arrives with
   a Dot delivery or any new template; plus the 2,170 stimuli (a still life and a landscape
-  for every style).
+  for every style) and the person pictures.
+- **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
+  stimulus picture for the 380 styles that draw people (the former families photography,
+  painting, drawing, printmaking, art movements, animation and comics, genre, and the East
+  Asian painting and print styles; not folk crafts, professions, literature, design or
+  architecture). One fixed scene, only the rendering changes: an adult reading a book in a
+  chair by a window. Made by Dot and reviewed one by one, like the stimuli; never committed.
+  They show on the style cards (section 7) and join the library with the subject "person".
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
   desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
   geometric…).
@@ -316,7 +435,8 @@ follow.
 ## 7. Picker and restyling
 
 **Creating a document.** The template gallery gets a style bar ("As designed" by default).
-Choosing a style opens the picker; after a choice, the visible template cards are rendered
+A style card shows the style's still life, landscape and, where it exists, its person
+picture. Choosing a style opens the picker; after a choice, the visible template cards are rendered
 live in that style, reordered by layout fit, with picture slots filled as in section 6.
 Choosing a template creates the document with the style applied. "Blank with this style"
 creates an empty document carrying the style.
