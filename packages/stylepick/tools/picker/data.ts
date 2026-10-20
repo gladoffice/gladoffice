@@ -96,14 +96,18 @@ export function browseData(lang: string): BrowseData {
       name: nameIn(c.name, lang),
       ...(c.children ? { children: tree(c.children) } : {}),
     }))
+  // options in popularity order: what an item panel shows with no style (7.1)
+  const popular = popularity()
   const options = Object.fromEntries(
     ITEMS.map((item) => [
       item,
-      (loadItem<unknown>(item, ROOT) ?? []).map((o): OptionEntry => ({
-        id: o.id,
-        name: nameIn(o.name, lang),
-        suits: o.suits,
-      })),
+      (loadItem<unknown>(item, ROOT) ?? [])
+        .map((o): OptionEntry => ({ id: o.id, name: nameIn(o.name, lang), suits: o.suits }))
+        .sort(
+          (a, b) =>
+            (popular.get(`${item}/${b.id}`) ?? 0) - (popular.get(`${item}/${a.id}`) ?? 0) ||
+            (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+        ),
     ]),
   ) as Record<Item, OptionEntry[]>
   return {
@@ -172,4 +176,18 @@ export function searchData(lang: string): SearchDoc[] {
   let n = Math.max(...parts.map((p) => p.words.length))
   while (n > 0 && !fits(n)) n--
   return docs(n)
+}
+
+/**
+ * How often styles choose each option: 4 points as a style's default, 3, 2 and 1 as its
+ * alternatives (data/defaults.json), keyed `<item>/<id>`.
+ */
+function popularity(): Map<string, number> {
+  const score = new Map<string, number>()
+  for (const lists of Object.values(
+    readJson<Record<string, Record<Item, string[]>>>('data/defaults.json'),
+  ))
+    for (const [item, ids] of Object.entries(lists))
+      ids.forEach((id, i) => score.set(`${item}/${id}`, (score.get(`${item}/${id}`) ?? 0) + 4 - i))
+  return score
 }
