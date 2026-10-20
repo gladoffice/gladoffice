@@ -122,9 +122,12 @@ function card(el: ShapeElement, ctx: WriteCtx): void {
       : {
           stroke: undefined,
           strokeWidth: 0,
+          strokeStyle: undefined,
+          strokeCompound: undefined,
           strokeKind: undefined,
           strokeParams: undefined,
           strokeGradient: undefined,
+          strokeCap: undefined,
         },
     ctx,
   )

@@ -9,7 +9,7 @@ export type StyleRole =
 export type ColourSlot = ColourRole | 'on-accent'
 export interface RoleRule {
   style: StyleRole | null
-  /** `accent`: the accent face with its weight; without one, the heading face and the weight kept */
+  /** `accent`: the accent face with its weight; without one, the heading face with its weight */
   font?: 'heading' | 'body' | 'accent'
   /** `item`: the slot's weight; `kept`: `fontWeight` is never written */
   weight?: 'item' | 'kept'

@@ -93,8 +93,9 @@ export function swapOrnament(
     flips.flipH = offset.x + el.x + el.width / 2 > doc.width / 2
     flips.flipV = offset.y + el.y + el.height / 2 > (ctx.page.height ?? doc.height) / 2
   } else {
-    if (old.flipH !== undefined) flips.flipH = old.flipH as boolean
-    if (old.flipV !== undefined) flips.flipV = old.flipV as boolean
+    // only a set flip carries over: a picture's false and a shape's absent mean the same
+    if (old.flipH === true) flips.flipH = true
+    if (old.flipV === true) flips.flipV = true
   }
   const piece: OrnamentPiece | undefined = ctx.style.values.ornaments.pieces[kind]
   if (!piece) return { ...base, ...flips, ...BLANK } as CanvasElement

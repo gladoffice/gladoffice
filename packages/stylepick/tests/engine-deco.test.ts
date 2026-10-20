@@ -155,6 +155,7 @@ describe('cards', () => {
       false,
       0,
     ])
+    expect(['strokeStyle' in c, 'strokeCap' in c]).toEqual([false, false])
   })
 })
 

@@ -50,7 +50,11 @@ export function scriptOf(text: string): Script | 'latin' {
   return best as Script | 'latin'
 }
 
-/** The face of a slot for a script; `accent` has no script variants (the script's heading). */
+/**
+ * The face of a slot for a script. `accent` has no script variants (the script's heading, weight
+ * kept); in Latin without an accent face it is the heading face with its weight, so the weight
+ * never depends on an earlier style.
+ */
 function faceOf(
   style: ResolvedStyle,
   slot: 'heading' | 'body' | 'accent',
@@ -58,7 +62,8 @@ function faceOf(
 ): { face: Face; weighted: boolean } {
   const fonts = style.values.fonts
   if (slot === 'accent') {
-    if (script === 'latin' && fonts.accent) return { face: fonts.accent, weighted: true }
+    if (script === 'latin') return { face: fonts.accent ?? fonts.heading, weighted: true }
+    // other scripts: the script's heading face, its weight never written (no accent variants)
     return { face: faceOf(style, 'heading', script).face, weighted: false }
   }
   return { face: script === 'latin' ? fonts[slot] : fonts.scripts[script][slot], weighted: true }

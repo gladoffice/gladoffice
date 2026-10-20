@@ -404,7 +404,7 @@ mark, media has no mask fields, a QR code in style colours may stop scanning), w
 | `eyebrow` _J_                                                         | heading              | body                 | kept                | primary                 |
 | `body`, `list`, `contact` _J_, `location` _J_, `nav` _J_              | body                 | body                 | kept                | text                    |
 | `caption`, `attribution` _J_, `footer` _J_, `role-title` _J_, `blank` | body                 | body                 | kept                | muted                   |
-| `quote`                                                               | quote                | accent, else heading | accent's, else kept | text                    |
+| `quote`                                                               | quote                | accent, else heading | the face's          | text                    |
 | `stat`                                                                | number               | heading              | item                | primary                 |
 | `label`, `date`, `time` _J_, `price` _J_                              | label                | body                 | kept                | text                    |
 | `stat-label`, `page-number` _J_                                       | label                | body                 | kept                | muted                   |
@@ -413,7 +413,9 @@ mark, media has no mask fields, a QR code in style colours may stop scanning), w
 | `logo`, `video`, `qr`, `collection`, `item`, `section`                | null                 |                      |                     |                         |
 
 "item" = the weight of the font item's slot; "kept" = `fontWeight` is never written (bold labels
-stay bold, and no weight depends on an earlier style).
+stay bold, and no weight depends on an earlier style). A quote takes the accent face's weight, or
+without an accent the heading face's ("kept" would let an earlier style's accent weight survive);
+in other scripts it takes the script's heading family and its weight is never written.
 
 #### 5.8.2 Conventions
 
@@ -500,7 +502,8 @@ weight changed, then rebuilds `src` (`refreshGenerated`).
 
 L = the lines option, `w(k)` = `L.width.divider | border | ornamentLine | connector`. Stroke set S(k):
 `stroke` = `c(L.role)`, `strokeWidth` = `w(k)`, `strokeStyle`, `strokeCompound`, `strokeKind`,
-`strokeParams` (absent → deleted). `w(k)` is the visual band width; with a `strokeKind` the written
+`strokeParams` (absent → deleted). `w(k)` is the visual band width, in px at a 1,000 px wide page:
+the written width is `w(k)` × max(1, `doc.width` / 1000); with a `strokeKind` the written
 `strokeWidth` = max(1.6, `w(k)` / `DRAWN_FOOTPRINT[strokeKind]`) (a darning or zipper divider stays
 the band the option meant, and never drops below the width where drawn lines lose their layers). It
 depends only on the item, never on the element's old width, so the round trip holds. `L.caps` →
@@ -510,7 +513,7 @@ depends only on the item, never on the element's old width, so the round trip ho
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `ground`        | fill `ground`; `page.background` → `ground` on every styled page                                                                                                                                                                                                                                                                                                                                                | —                                                         |
 | `accent`        | fill `primary`                                                                                                                                                                                                                                                                                                                                                                                                  | `stroke` = `c('primary')`                                 |
-| `card`          | fill `surface`; on `rect`/`rounded-rect`: `radius` > 0 → `shapeId: 'rounded-rect'`, `adjust.adj` = round(`radius` × 100000), max 50000; 0 → `rect`, `adjust` deleted; absent → untouched; `shadow`, `glow` as frames; `outline` → `stroke` `c(role)` at alpha, `strokeWidth`, `strokeStyle` = `outline.style ?? L.strokeStyle`, drawn fields from L; none → `strokeWidth: 0`, `stroke` and drawn fields deleted | —                                                         |
+| `card`          | fill `surface`; on `rect`/`rounded-rect`: `radius` > 0 → `shapeId: 'rounded-rect'`, `adjust.adj` = round(`radius` × 100000), max 50000; 0 → `rect`, `adjust` deleted; absent → untouched; `shadow`, `glow` as frames; `outline` → `stroke` `c(role)` at alpha, `strokeWidth`, `strokeStyle` = `outline.style ?? L.strokeStyle`, drawn fields from L; none → `strokeWidth: 0`, `stroke`, `strokeStyle`, `strokeCap`, `strokeCompound` and drawn fields deleted | —                                                         |
 | `divider`       | filled bar: fill `L.role`; outlined: S(divider)                                                                                                                                                                                                                                                                                                                                                                 | S(divider)                                                |
 | `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                       | S(border)                                                 |
 | `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                | S(ornament-line)                                          |
@@ -536,7 +539,7 @@ cropScale: 1, radius: 0, flipH, flipV, filters: NEUTRAL_FILTERS}`; `src` =
   piece's own `preserveAspectRatio` wins). Edge: repeated along the long side as a `<pattern>` one
   short side high, turned 90° when piece and box differ in orientation. Frame: stretched _J_.
 - Corners are drawn for the top-left (data convention): `rotation: 0`, `flipH` = centre right of the
-  page centre, `flipV` = below it (absolute coordinates). Other kinds keep the old `flipH`/`flipV`.
+  page centre, `flipV` = below it (absolute coordinates). Other kinds (and the blank) keep a flip only when it is true.
 - P absent → the canonical blank `{type: 'shape', shapeId: 'rect', fill: 'transparent', strokeWidth:
 0, hidden: true}`. With P present `hidden` is deleted, so a later style with the kind brings it back.
 
@@ -654,7 +657,8 @@ rendering the same in the canvas, the SVG export and the rasteriser.
   page `custom` may record `background`; `DecoKind` gains `drawing` (5.8.5). A hand edit of an icon
   (colour, weight) marks `generated` as custom, so later styles leave that icon alone entirely.
 - Stylepick side: the ornament validator (`tools/lib/item-checks.ts`) and review sheet check that
-  corners face top-left before step 4.
+  corners face top-left before step 4 (the centre of the outlines lies up and left of the viewBox
+  centre, 5 % slack; `tools/lib/svg-extent.ts`).
 
 ## 6. Picture library
 

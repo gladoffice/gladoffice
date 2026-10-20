@@ -176,4 +176,16 @@ describe('ornaments', () => {
       kindless,
     )
   })
+
+  it('carry a flip over only when set', () => {
+    const style = ctx(withPieces({ edge: svgPiece(120, 10) }))
+    const picture = swapOrnament(orn('edge'), doc, style) as ImageElement
+    expect([picture.flipH, picture.flipV]).toEqual([false, false])
+    const shape = swapOrnament(
+      picture,
+      doc,
+      ctx(withPieces({ edge: { shape: 'rect', role: 'primary' } })),
+    )
+    expect(['flipH' in shape, 'flipV' in shape]).toEqual([false, false])
+  })
 })

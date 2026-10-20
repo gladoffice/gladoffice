@@ -89,7 +89,10 @@ describe('text', () => {
     const plain = resolveStyle('bauhaus', { fonts: 'sora-figtree' })
     const p = text()
     writeText(p, ROLE_TABLE.quote, { ...ctxFor([p]), style: plain })
-    expect([p.fontFamily, p.fontWeight]).toEqual([plain.values.fonts.heading.family, 300])
+    expect([p.fontFamily, p.fontWeight]).toEqual([
+      plain.values.fonts.heading.family,
+      plain.values.fonts.heading.weight,
+    ])
   })
 
   it('colours by the table, keeps alpha, and reads the backdrop', () => {
