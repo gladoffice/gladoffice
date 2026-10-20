@@ -2,41 +2,55 @@
 
 ## Direction
 
-Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature.
+Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.67): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.42): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.17): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Light** (+1.42): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Restrained** (-1.33): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Mature** (-1): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Onggi earthenware
+### Topographic contour lines
 
-**How it works.** Show full-bellied storage jars with wide shoulders and lids, glazed dark chocolate-brown with lighter runs where the ash glaze thinned. Across each belly, draw one quick motif with a finger through the wet glaze: an orchid leaf, a few grasses, a wave line. Arrange several jars of different heights in a row on a packed-earth terrace or stone platform, in warm daylight with clear shadows.
+**How it works.** Treat the subject as terrain seen from above and describe its shape only with nested closed lines of equal height. Lines crowd where the form is steep and spread out where it is flat; every fifth line is slightly heavier. Use thin ink in one or two colours, brown for land and blue for water, on a pale ground. No fills and no shading: line spacing carries all the volume.
 
-**As an accent.** Borrow only a single finger-drawn orchid stroke in brown glaze.
+**As an accent.** Borrow only a patch of nested contour lines as a background texture.
 
-**Avoid.** Glossy painted decoration, perfect machine-thrown symmetry, pale porcelain, cluttered props.
+**Avoid.** Random wobbly squiggles, filled colour layers, lines that cross, a literal map with labels.
 
 Image prompt template (replace {subject}):
 
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
 
-### Accent style: Independent craftsperson
+### Accent style: Bada Shanren
 
-Borrow only this from the accent style: Borrow only a raking-light process photograph with a small stamped mark.
+Borrow only this from the accent style: Borrow only one lonely, top-heavy form drawn in a few round strokes.
 
-Do not draw illustrations in SVG; use raster images in the chosen style.
+This style may use SVG illustration, but every SVG must pass this check:
+
+Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.
+
+- It is recognisable at a glance, including at 300 px wide
+- Restraint: at most one main illustration plus up to three small ones per view; do not fill empty space with SVG
+- Not fussy: no swarms of tiny shapes, scattered decorative dots or meaningless curves; usually no more than 60 paths and shapes per illustration
+- Colours come only from the current palette, at most five
+- Consistent strokes: at most two stroke widths per page, with consistent caps and joins
+- Clean shapes: no holes, misalignments, accidental overlaps or clipped edges
+- It matches the chosen style and the rest of the page; it does not look like clip art from elsewhere
+- Usually under 30 KB per file, with no embedded bitmaps
+
+Fix it once and check again. If it still fails, simplify to fewer shapes, switch to a raster illustration, or remove it. Never leave an ugly SVG in place.
 
 ## Colour
 
-**Neutral plus one accent.** Build the page from tinted neutrals: ground, panels and text all sit in one quiet family. Spend the single accent on the one thing that matters most in each view, such as the primary button, a key number or one illustration detail. Keep the accent identical everywhere so it becomes a signal. Avoid: A second accent sneaking in, accent used for decoration, large accent backgrounds, grey that has no temperature at all.
+**Analogous.** Use the main colour for the largest coloured areas and the two neighbours as supporting accents, so the palette feels harmonious and natural, like light at a particular time of day. Neutrals lean toward the same temperature. Vary lightness between the three so they do not blur together. Avoid: Equal amounts of all three, all three at the same lightness, a stray complementary colour that breaks the harmony.
 
 **Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
@@ -50,27 +64,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
 | Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
 | Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
-| Accent | `#008FF4` | `oklch(0.64 0.181 250)` | 10% |
-| Second accent | `#4D5660` | `oklch(0.449 0.02 251)` | 5% |
+| Accent | `#B26DF6` | `oklch(0.669 0.201 305)` | 10% |
+| Second accent | `#E557B1` | `oklch(0.67 0.199 345)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
-| Panel | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
-| Text | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
-| Secondary text | `#7C8288` | `oklch(0.604 0.012 248)` | — |
-| Accent | `#299CFF` | `oklch(0.68 0.176 250)` | 10% |
-| Second accent | `#8F99A5` | `oklch(0.679 0.021 253)` | 5% |
+| Ground | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
+| Panel | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
+| Text | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
+| Secondary text | `#828087` | `oklch(0.604 0.011 299)` | — |
+| Accent | `#B571FA` | `oklch(0.68 0.2 305)` | 10% |
+| Second accent | `#E95AB4` | `oklch(0.68 0.2 345)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
 | ink / ground | 16.09 | 15.44 |
 | ink / panel | 14.30 | 13.47 |
 | ink2 / ground | 5.08 | 4.74 |
-| accent / ground | 3.13 | 6.39 |
-| accent2 / ground | 6.93 | 6.37 |
+| accent / ground | 3.04 | 5.90 |
+| accent2 / ground | 3.08 | 5.80 |
 
 ### Status colours
 
@@ -81,26 +95,26 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#006BB9` `#C583F3` `#B42F52` `#E19000` `#4D7800` `#00BDB6`
-- Sequential: `#D9EAFC` `#AFCBE7` `#86ACD3` `#5E8DBE` `#336FA9` `#00518F` `#003763`
-- Diverging: `#004981` `#0074C7` `#72A9E2` `#E3E8EE` `#CE995A` `#9D6300` `#653E00`
+- Categorical: `#8048B6` `#F97097` `#965800` `#8DB622` `#007A70` `#3AACFF`
+- Sequential: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613988` `#481271`
+- Diverging: `#5E218F` `#8951C0` `#B394D8` `#E9E6ED` `#96B067` `#607E00` `#3C5000`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
+**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
 
-- Display: Silkscreen
-- Body: Pixelify Sans
-- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
+- Display: Kaushan Script
+- Body: Alegreya Sans
+- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Humanist sans may appear in one supporting role.
+A little of Geometric sans may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.4):
+Type scale (base 16 px, ratio 1.367):
 
-sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -108,13 +122,13 @@ sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sketchy.** Draw component borders with a hand-drawn line (for example rough.js with a fixed seed so it does not change on every load) and add a light paper texture. Keep text and inputs perfectly readable inside the sketchy frames. This is a component style, not SVG illustration. Avoid: Re-randomising the sketch on every render, sketchy text, very rough lines that look broken.
+**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -133,9 +147,10 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
-- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Industry conventions
 
@@ -230,7 +245,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -260,10 +274,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/curiosity-cabinet--scene.webp` https://byeskills.com/design/stimuli/img/curiosity-cabinet--scene.webp: Cabinet of curiosities (scene)
-- `refs/antaimoro-paper--scene.webp` https://byeskills.com/design/stimuli/img/antaimoro-paper--scene.webp: Antaimoro flower paper (scene)
-- `refs/onggi--still.webp` https://byeskills.com/design/stimuli/img/onggi--still.webp: Onggi earthenware (still)
-- `refs/lit-realism--still.webp` https://byeskills.com/design/stimuli/img/lit-realism--still.webp: Literary realism (still)
+- `refs/bada-shanren--scene.webp` https://byeskills.com/design/stimuli/img/bada-shanren--scene.webp: Bada Shanren (scene)
+- `refs/prof-pharma--scene.webp` https://byeskills.com/design/stimuli/img/prof-pharma--scene.webp: Pharmaceutical (scene)
+- `refs/contour-lines--still.webp` https://byeskills.com/design/stimuli/img/contour-lines--still.webp: Topographic contour lines (still)
+- `refs/isotype--still.webp` https://byeskills.com/design/stimuli/img/isotype--still.webp: Isotype (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

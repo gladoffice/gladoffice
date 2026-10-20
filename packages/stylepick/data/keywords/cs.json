@@ -2903,6 +2903,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "krystalové fasety",
+        "ilustrace drahokamů",
+        "broušený drahokam",
+        "světlo hranolu",
+        "lom světla",
+        "diamantový brus",
+        "drahokamové barvy",
+        "rozklad světla",
+        "geometrický krystal",
+        "duhové fasety"
+      ],
+      "extra": [
+        "krystalové plošky"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "litografie kubánských etiket doutníků",
@@ -6549,6 +6566,23 @@
         "vyprávění navazujícími obrazy"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "lianpu",
+        "vzor masky pekingské opery",
+        "motiv operního líčení",
+        "symetrický ornament masky",
+        "červené a černé spirály",
+        "ornament čínské opery",
+        "vzor jingju",
+        "návrh malované masky",
+        "lakované barevné plochy",
+        "motiv divadelní masky"
+      ],
+      "extra": [
+        "čínské divadelní masky"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13970,6 +14004,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "scrapbook",
+        "bullet journal",
+        "dvoustrana deníku",
+        "washi páska",
+        "samolepky do diáře",
+        "útržky vstupenek",
+        "fotorůžky",
+        "kniha vzpomínek",
+        "tečkovaný papír",
+        "junk journal"
+      ],
+      "extra": [
+        "kreativní deník"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "ilustrace na škrabacím kartonu",
@@ -14571,6 +14622,23 @@
         "tenký bílý kopírovací papír"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "tisk přímými barvami",
+        "barevná novinová příloha",
+        "tisk s posunutým soutiskem",
+        "dvoubarevný tisk na novinový papír",
+        "přímé barvy pro ofset",
+        "barvy komiksové přílohy",
+        "přetisk",
+        "rastrové body",
+        "levný barevný tisk",
+        "staré nedělní noviny"
+      ],
+      "extra": [
+        "retro novinový tisk"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15291,6 +15359,23 @@
         "husté rostlinné motivy"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "koláž z hedvábného papíru",
+        "koláž z malovaného papíru",
+        "ilustrace z trhaného papíru",
+        "koláž do obrázkové knihy",
+        "ručně malované papíry",
+        "měkké trhané okraje",
+        "vrstvený hedvábný papír",
+        "ilustrace dětských knih",
+        "textura papíru s tahy štětce",
+        "zvířata vystřižená z papíru"
+      ],
+      "extra": [
+        "papírová zvířátka"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16506,6 +16591,23 @@
         "květinová malba na černém podkladu"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "zinový dřevořez",
+        "tisk nezávislého zinu",
+        "klidný tisk z výšky",
+        "tisk světlou barvou",
+        "dřevořez s jemnými liniemi",
+        "tisk malých nakladatelství",
+        "asijský nezávislý zin",
+        "minimalistická grafika",
+        "ručně vázaný zin",
+        "klidná redakční grafika"
+      ],
+      "extra": [
+        "autorský zin"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

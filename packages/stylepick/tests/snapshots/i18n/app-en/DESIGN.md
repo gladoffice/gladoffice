@@ -1,25 +1,25 @@
 ---
-name: "Fuse beads"
-description: "Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic."
+name: "Spatialism"
+description: "Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature."
 colors:
-  primary: "#6B3FA0"
-  secondary: "#3F8F4A"
+  primary: "#B8432F"
+  secondary: "#AF8100"
   ground: "#F2EDE4"
   panel: "#E5E0D7"
   text: "#1E1C1A"
   text-secondary: "#696765"
 typography:
   display:
-    fontFamily: "Caveat, cursive"
+    fontFamily: "Sora, sans-serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "20px"
-  control: "999px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: Fuse beads
+# Design System: Spatialism
 
 ## Overview
 
-**Creative North Star: "Fuse beads"**
+**Creative North Star: "Spatialism"**
 
-Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic.
+Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6B3FA0): main accent.
-- **Secondary** (#3F8F4A): second accent.
+- **Primary** (#B8432F): main accent.
+- **Secondary** (#AF8100): second accent.
 - **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
-- Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
+- Dark mode: ground #1C110E, text #F5E8E5, primary #E86E58.
 
 ## Typography
 
-**Display Font:** Caveat
-**Body Font:** Source Sans 3
+**Display Font:** Sora
+**Body Font:** Figtree
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
@@ -68,19 +68,19 @@ Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4,
 
 ## Elevation & Depth
 
-Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 20px (controls 999px); border none.
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 999px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 20px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

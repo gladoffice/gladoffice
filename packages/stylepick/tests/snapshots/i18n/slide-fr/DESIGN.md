@@ -1,20 +1,20 @@
 ---
-name: "Haitian cut-steel art"
+name: "Chinese modern woodcut movement"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#C98A1A"
-  secondary: "#BA9052"
-  ground: "#19130A"
-  panel: "#272017"
-  text: "#F1EAE0"
-  text-secondary: "#858079"
+  primary: "#E159BB"
+  secondary: "#8A2470"
+  ground: "#FEF3FA"
+  panel: "#F4E4EE"
+  text: "#24151F"
+  text-secondary: "#73646E"
 typography:
   display:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,25 +37,25 @@ components:
     padding: "16px"
 ---
 
-# Design System: Haitian cut-steel art
+# Design System: Chinese modern woodcut movement
 
 ## Overview
 
-**Creative North Star: "Haitian cut-steel art"**
+**Creative North Star: "Chinese modern woodcut movement"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#C98A1A): main accent.
-- **Secondary** (#BA9052): second accent.
-- **Ground** (#19130A) and **Panel** (#272017): surfaces. **Text** (#F1EAE0), **Secondary text** (#858079).
-- Dark mode: ground #19130A, text #F1EAE0, primary #C98A1A.
+- **Primary** (#E159BB): main accent.
+- **Secondary** (#8A2470): second accent.
+- **Ground** (#FEF3FA) and **Panel** (#F4E4EE): surfaces. **Text** (#24151F), **Secondary text** (#73646E).
+- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
 
 ## Typography
 
-**Display Font:** Alegreya Sans
-**Body Font:** Source Sans 3
+**Display Font:** Newsreader
+**Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.

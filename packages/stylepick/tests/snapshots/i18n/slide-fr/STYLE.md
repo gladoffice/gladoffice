@@ -2,37 +2,37 @@
 
 ## Direction
 
-Métal découpé haïtien, avec une touche de Panneaux sculptés toraja ; Monochrome ; Sans humaniste ; Dense (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, exagéré.
+Gravure sur bois moderne chinoise, avec une touche de Expressionnisme abstrait ; Monochrome ; Serif à l’ancienne ; Dense (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble audacieux, exagéré.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
 - **Audacieux** (+2) : Contraste élevé, couleurs saturées et formes fortes. La lumière est franche. Choisissez deux ou trois couleurs fortes et employez-les en pleine intensité sur de grandes surfaces. Grande typographie, graisses lourdes, blocs de couleur forts et points focaux clairs. Engagez-vous dans une direction. Laissez un élément surdimensionné ancrer chaque vue et alignez fermement le reste dessus.
-- **Exagéré** (+1.5) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
-- **Nostalgique** (-1.5) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
-- **Sombre** (-1.42) : L’essentiel du cadre est dans l’ombre, éclairé par une seule source. Les sombres ne sont jamais d’un noir pur : ils portent un peu de la teinte du fond. Les lumières sont petites et précieuses. Utilisez aussi le fond sombre pour les panneaux, séparés par de petits écarts de clarté. Le sujet est découpé dans l’obscurité par la lumière. L’espace vide est sombre lui aussi, et le texte s’y pose en couleurs claires avec un espacement généreux. La lueur n’est permise que sur l’unique source lumineuse d’une scène.
-- **Mûr** (-1) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
+- **Exagéré** (+1.67) : Contraste fort, couleur saturée, lumière dramatique. Les effets sont visibles et assumés. Répétez le geste le plus audacieux une ou deux fois pour qu’il se lise comme un système. Éléments surdimensionnés, cadrages extrêmes et sauts d’échelle. Remplissez le cadre et poussez fort la hiérarchie. Gardez le texte courant calme pour que le drame reste lisible.
+- **Nostalgique** (-1.58) : Une lumière chaude, un peu passée, comme sur de vieilles photos ou des imprimés. Les couleurs vieillissent en douceur. Évitez le blanc numérique pur ; laissez les fonds se réchauffer un peu. Détails d’époque, textures analogiques comme le grain d’impression, le papier et la patine. Proportions classiques. Utilisez typographies et ornements d’époque avec parcimonie, comme un assaisonnement.
+- **Déformé** (+1.08) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
+- **Mûr** (-1.08) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Métal découpé haïtien
+### Gravure sur bois moderne chinoise
 
-**Technique.** Découpez le sujet dans une seule tôle de baril aplatie, en une silhouette d’un seul tenant : branches, oiseaux, poissons, feuilles et soleils reliés entre eux. Ciselez des jours en dentelle dans chaque forme, martelez certaines zones en léger relief et poinçonnez des rangées de points. Finition rouille ou noire. Accrochez la pièce sur un mur clair, en lumière rasante, pour que les jours projettent une seconde ombre plus nette.
+**Technique.** Gravez l’image en noir et blanc à la gouge en V et au canif, et imprimez-la sur un papier fin blanc cassé. Contraste dur : grandes masses noires, tailles blanches pour la lumière, hachures parallèles creusées dans le noir pour les demi-teintes. Montrez le travail et la ville par les choses : mains sur des outils, barques, métiers à tisser, ruelles bondées, pluie. Les visages restent simplifiés et anonymes. Composez serré, en diagonales, traces de gouge brutes ; un second bois rouge est permis.
 
-**En appoint.** N’empruntez qu’une silhouette de métal ajouré et son ombre portée sur un mur clair.
+**En appoint.** N’empruntez que les hachures brutes à la gouge dans le noir, avec des tailles blanches.
 
-**À éviter.** Vèvè et figures d’esprits, chrome neuf brillant, bords parfaits de découpe laser, peinture colorée, fond encombré.
+**À éviter.** Slogans, banderoles et emblèmes de parti, clichés d’affiche au poing levé, bords lisses de vecteur, dégradés gris, mièvrerie.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
 
-### Style d’appoint : Panneaux sculptés toraja
+### Style d’appoint : Expressionnisme abstrait
 
-N’empruntez au style d’appoint que ceci : N’empruntez qu’une bande de spirales imbriquées rouges et noires.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’une bande de peinture noire éclaboussée et coulée.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
@@ -42,65 +42,63 @@ Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le st
 
 **Vif.** Utilisez les couleurs vives en blocs nets et en accents là où il faut de l’énergie : appels à l’action, illustrations, bandeaux de section. Associez-les à beaucoup de fond neutre ou de blanc pour qu’elles restent puissantes. Vérifiez le contraste de chaque association de texte. À éviter : Une couleur vive derrière un long texte courant, plusieurs couleurs vives qui se touchent partout, des dégradés entre teintes vives.
 
-Mode par défaut : sombre. Livrez les deux jeux.
+Mode par défaut : clair. Livrez les deux jeux.
 
 ### Clair
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#FDF6EC` | `oklch(0.976 0.015 77)` | 60% |
-| Panneau | `#F2E8DA` | `oklch(0.935 0.022 77)` | 20% |
-| Texte | `#23190A` | `oklch(0.222 0.03 76)` | — |
-| Texte secondaire | `#72685B` | `oklch(0.523 0.024 74)` | — |
-| Accent | `#BF8000` | `oklch(0.648 0.137 74)` | 10% |
-| Second accent | `#734C00` | `oklch(0.449 0.095 75)` | 5% |
+| Fond | `#FEF3FA` | `oklch(0.975 0.015 339)` | 60% |
+| Panneau | `#F4E4EE` | `oklch(0.934 0.022 340)` | 20% |
+| Texte | `#24151F` | `oklch(0.22 0.03 340)` | — |
+| Texte secondaire | `#73646E` | `oklch(0.521 0.024 338)` | — |
+| Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
+| Second accent | `#8A2470` | `oklch(0.449 0.16 340)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#19130A` | `oklch(0.191 0.019 77)` | 60% |
-| Panneau | `#272017` | `oklch(0.249 0.019 74)` | 20% |
-| Texte | `#F1EAE0` | `oklch(0.94 0.015 77)` | — |
-| Texte secondaire | `#858079` | `oklch(0.602 0.012 77)` | — |
-| Accent | `#C98A1A` | `oklch(0.68 0.137 75)` | 10% |
-| Second accent | `#BA9052` | `oklch(0.68 0.095 76)` | 5% |
+| Fond | `#1A1017` | `oklch(0.189 0.021 338)` | 60% |
+| Panneau | `#281E25` | `oklch(0.25 0.02 337)` | 20% |
+| Texte | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
+| Texte secondaire | `#867E83` | `oklch(0.602 0.012 340)` | — |
+| Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
+| Second accent | `#D76CB7` | `oklch(0.68 0.161 340)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.11 | 15.44 |
-| ink / panel | 14.26 | 13.47 |
-| ink2 / ground | 5.09 | 4.71 |
-| accent / ground | 3.10 | 6.26 |
-| accent2 / ground | 7.08 | 6.32 |
-
-**Finition: Métallique.** Simulez le métal avec un dégradé linéaire à plusieurs arrêts et un liseré lumineux d’un pixel, appliqués seulement aux titres, aux filets fins et aux petits éléments décoratifs. Choisissez un métal et gardez-le partout. Un léger reflet lent au survol est la seule animation qu’il lui faut.
+| ink / ground | 16.15 | 15.46 |
+| ink / panel | 14.29 | 13.42 |
+| ink2 / ground | 5.14 | 4.71 |
+| accent / ground | 3.06 | 5.81 |
+| accent2 / ground | 7.56 | 5.94 |
 
 ### Couleurs d’état
 
 - Succès: `#008320` / `#20B339`
 - Avertissement: `#986600` / `#C78600`
 - Erreur: `#D42F34` / `#F85452`
-- Information: `#0074C8` / `#1999FF`
+- Information: `#0071C3` / `#1999FF`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#8E5E00` `#7FB75B` `#007978` `#65A7F8` `#854D9F` `#ED7E8A`
-- Séquentielles: `#F4E5D2` `#DBC3A4` `#C2A276` `#A98148` `#916106` `#6D4700` `#4A2F00`
-- Divergentes: `#624000` `#996600` `#C39D69` `#ECE7E1` `#81A7D8` `#3172BF` `#00468B`
+- Catégorielles: `#A43687` `#FB794A` `#786A00` `#00C381` `#00758F` `#9498FF`
+- Séquentielles: `#F7E1EE` `#DFBBD2` `#C697B6` `#AE739A` `#955080` `#7C2C66` `#60004C`
+- Divergentes: `#7D0563` `#AE4090` `#D08BB9` `#EDE5EA` `#67B88F` `#008758` `#005636`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Sans humaniste.** Utilisez Alegreya Sans pour les titres et Source Sans 3 pour le texte, avec Source Han Sans pour le chinois. Il se lit naturellement en petit corps et paraît aimable sans être enfantin. Utilisez des graisses moyennes pour les titres et gardez une longueur de ligne confortable. À éviter : Les graisses condensées ou extrêmes, les longs textes en capitales, l’association avec une autre humaniste.
+**Serif à l’ancienne.** Composez les titres en Newsreader et le texte en Literata, avec Source Han Serif pour le chinois. Le texte courant est confortable entre 17 et 19 px avec un interlignage généreux. Utilisez l’italique pour l’emphase et les petites tailles optiques pour les légendes. Il convient aux pages de lecture, à la culture et au patrimoine. À éviter : Le serif ancien comme costume « premium » partout, un interlignage serré, le gras pour le texte courant.
 
-- Titrage: Alegreya Sans
-- Texte: Source Sans 3
-- Association chinoise: Source Han Sans SC Medium / Source Han Sans SC
+- Titrage: Newsreader
+- Texte: Literata
+- Association chinoise: Source Han Serif SC SemiBold / Source Han Serif SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Égyptienne peut apparaître dans un rôle secondaire.
+Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
 
 Échelle typographique (base 16 px, rapport 1.4) :
 
@@ -140,7 +138,7 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 - Direct et assuré. Verbes actifs, phrases courtes, pas de précautions oratoires.
 - Des phrases audacieuses et percutantes. Des titres courts, de grandes affirmations seulement quand elles sont vraies.
 - Un ton chaleureux de conteur. Des souvenirs concrets et des mots d’époque, sans parodie.
-- Des phrases courtes et retenues. Pas de points d’exclamation, pas d’emoji. Laissez une image ou une phrase parler seule.
+- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
 - Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
 
 ## Règles de base
@@ -257,9 +255,9 @@ Jamais, quel que soit le style :
 ## Images de référence
 
 - `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Ténébrisme baroque (scene)
-- `refs/photo-thermal--scene.webp` https://byeskills.com/design/stimuli/img/photo-thermal--scene.webp: Imagerie thermique (scene)
-- `refs/haitian-cut-steel--still.webp` https://byeskills.com/design/stimuli/img/haitian-cut-steel--still.webp: Métal découpé haïtien (still)
-- `refs/velvet-painting--still.webp` https://byeskills.com/design/stimuli/img/velvet-painting--still.webp: Peinture sur velours noir (still)
+- `refs/vejigante-mask--scene.webp` https://byeskills.com/design/stimuli/img/vejigante-mask--scene.webp: Masques de vejigante (scene)
+- `refs/underground-comix--still.webp` https://byeskills.com/design/stimuli/img/underground-comix--still.webp: Comix underground (still)
+- `refs/photo-lith-print--still.webp` https://byeskills.com/design/stimuli/img/photo-lith-print--still.webp: Tirage lith (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

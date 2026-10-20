@@ -2907,6 +2907,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "facettes de cristal",
+        "illustration de gemmes",
+        "pierre précieuse facettée",
+        "lumière de prisme",
+        "réfraction",
+        "taille de diamant",
+        "tons de pierres précieuses",
+        "décomposition de la lumière",
+        "cristal géométrique",
+        "facettes irisées"
+      ],
+      "extra": [
+        "cristaux colorés"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "étiquette de cigare cubain lithographiée",
@@ -6547,6 +6564,23 @@
         "récits en images séquentielles"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "lianpu",
+        "motif de masque d’opéra de Pékin",
+        "motif de maquillage d’opéra",
+        "ornement de masque symétrique",
+        "volutes rouges et noires",
+        "ornement d’opéra chinois",
+        "motif jingju",
+        "dessin de masque peint",
+        "aplats de couleur laquée",
+        "motif de masque de théâtre"
+      ],
+      "extra": [
+        "masques d’opéra chinois"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13972,6 +14006,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "scrapbook",
+        "bullet journal",
+        "double page de journal",
+        "washi tape",
+        "autocollants d’agenda",
+        "talons de billets",
+        "coins photo",
+        "livre de souvenirs",
+        "papier à points",
+        "junk journal"
+      ],
+      "extra": [
+        "carnet créatif"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "illustration sur carte à gratter",
@@ -14573,6 +14624,23 @@
         "papier de copie blanc fin"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "impression en tons directs",
+        "supplément couleur de journal",
+        "impression décalée",
+        "impression bicolore sur papier journal",
+        "encres offset en tons directs",
+        "couleurs de supplément BD",
+        "surimpression",
+        "points de trame",
+        "impression couleur bon marché",
+        "vieux journal du dimanche"
+      ],
+      "extra": [
+        "impression de journal rétro"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15295,6 +15363,23 @@
         "motifs végétaux denses"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "collage de papier de soie",
+        "collage de papier peint à la main",
+        "illustration en papier déchiré",
+        "collage d’album jeunesse",
+        "papiers peints à la main",
+        "bords déchirés doux",
+        "papier de soie superposé",
+        "illustration de livres pour enfants",
+        "texture de papier avec traces de pinceau",
+        "animaux en papier découpé"
+      ],
+      "extra": [
+        "collage jeunesse"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16512,6 +16597,23 @@
         "peinture florale sur fond noir"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "gravure sur bois de fanzine",
+        "impression de fanzine indépendant",
+        "gravure en relief paisible",
+        "impression à l’encre pâle",
+        "gravure sur bois aux traits fins",
+        "impression de petite édition",
+        "fanzine indépendant asiatique",
+        "gravure minimaliste",
+        "fanzine relié à la main",
+        "estampe éditoriale paisible"
+      ],
+      "extra": [
+        "microédition illustrée"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

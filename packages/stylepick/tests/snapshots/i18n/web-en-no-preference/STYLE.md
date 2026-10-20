@@ -2,33 +2,33 @@
 
 ## Direction
 
-Finger painting, with a little Symmetrical ink blot; From the illustration; Image-led layout, medium density; overall distorted.
+Point-cloud scan, with a little Glassmorphism; From the illustration; Image-led layout, medium density.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+—
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Finger painting
+### Point-cloud scan
 
-**How it works.** Paint every shape with fingertips and the flat of the hand in thick poster paint: primary red, yellow and blue, plus green. Fingerprint dots make petals, scales and stars; dragged fingers make lines and swirls. Let wet colours run together at the edges, turning orange or green in places. Shapes are chunky and wobbly, with no fine detail. Leave plenty of white paper and a few stray smudges outside the drawing.
+**How it works.** Build every surface from tiny round points, dense enough to read as form but sparse enough for the far side to show through. Keep what scanners really produce: holes where something blocked the view, ragged edges, a thin scatter of stray points, scan rings on the ground. Colour points by height along one ramp, blue to yellow, or by sampled true colour. Float the subject in a near-black void, seen from three-quarters.
 
-**As an accent.** Borrow only a row of fingerprint dots in primary colours.
+**As an accent.** Borrow only a sparse cloud of coloured points fading at the edges.
 
-**Avoid.** Precise lines, brush strokes, muddy brown from overmixing, a skilled adult hand faking naivety.
+**Avoid.** Solid shaded surfaces, perfectly even spacing, glowing lines between points, cyan-only palettes.
 
 Image prompt template (replace {subject}):
 
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
 
-### Accent style: Symmetrical ink blot
+### Accent style: Glassmorphism
 
-Borrow only this from the accent style: Borrow only one small mirror-symmetric blot as a mark or divider.
+Borrow only this from the accent style: Borrow only one frosted panel over a single blurred colour blob.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -46,27 +46,27 @@ Default mode: light. Ship both sets.
 | Panel | `#E5E0D7` | `oklch(0.908 0.013 82)` | 20% |
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
-| Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
+| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#15121B` | `oklch(0.19 0.019 300)` | 60% |
-| Panel | `#231F2A` | `oklch(0.249 0.021 301)` | 20% |
-| Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
-| Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
-| Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Ground | `#1C110E` | `oklch(0.191 0.02 36)` | 60% |
+| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
+| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
+| Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
+| Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
+| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 14.57 | 15.48 |
-| ink / panel | 12.92 | 13.50 |
-| ink2 / ground | 4.83 | 4.70 |
-| accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
+| ink / ground | 14.57 | 15.46 |
+| ink / panel | 12.92 | 13.45 |
+| ink2 / ground | 4.83 | 4.74 |
+| accent / ground | 4.64 | 5.99 |
+| accent2 / ground | 3.02 | 6.34 |
 
 ### Status colours
 
@@ -77,17 +77,17 @@ Default mode: light. Ship both sets.
 
 ### Chart colours
 
-- Categorical: `#7A4EB1` `#F0789E` `#995600` `#96B335` `#007A6D` `#33AEFB`
-- Sequential: `#EBE4F9` `#CDC0E3` `#AF9ECD` `#937CB7` `#785BA1` `#5E3A8A` `#451473`
-- Diverging: `#582A8A` `#8357BA` `#AF97D5` `#E9E6EE` `#9BAE6C` `#657D00` `#404F00`
+- Categorical: `#B13C28` `#C6A000` `#007E3F` `#00B9D2` `#4B5EC1` `#DC7DCF`
+- Sequential: `#FBE1DC` `#E6BCB3` `#D0988C` `#B97467` `#A15142` `#892C1C` `#670C00`
+- Diverging: `#871300` `#BB4631` `#D98F80` `#EEE6E4` `#55B4C7` `#008092` `#00515D`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -95,7 +95,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -109,7 +109,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Copy voice
 
-- Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
+—
 
 ## Baseline rules
 
@@ -227,10 +227,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/finger-paint--scene.webp` https://byeskills.com/design/stimuli/img/finger-paint--scene.webp: Finger painting (scene)
-- `refs/pinscreen--scene.webp` https://byeskills.com/design/stimuli/img/pinscreen--scene.webp: Pinscreen animation (scene)
-- `refs/ink-blot--still.webp` https://byeskills.com/design/stimuli/img/ink-blot--still.webp: Symmetrical ink blot (still)
-- `refs/lubok--still.webp` https://byeskills.com/design/stimuli/img/lubok--still.webp: Lubok (still)
+- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
+- `refs/felt--scene.webp` https://byeskills.com/design/stimuli/img/felt--scene.webp: Needle felt (scene)
+- `refs/glassmorphism--still.webp` https://byeskills.com/design/stimuli/img/glassmorphism--still.webp: Glassmorphism (still)
+- `refs/prof-devtools--still.webp` https://byeskills.com/design/stimuli/img/prof-devtools--still.webp: Developer tools (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

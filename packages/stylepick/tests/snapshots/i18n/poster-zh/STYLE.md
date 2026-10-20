@@ -2,34 +2,36 @@
 
 ## 方向
 
-以代尔夫特蓝陶为主，可以带一点菲律宾海月贝窗；三色套印；人文无衬线；信息密集版式、中密度；新粗野；整体怀旧、光明。
+以波托波托画派为主，可以带一点眼镜蛇画派；三色套印；高对比衬线；信息密集版式、中密度；玻璃；整体大胆、扭曲。
 
 以上风格由用户亲自选定，不要另选视觉世界，也不要用自己的偏好改写。
 
 ## 气质
 
-- **怀旧**（-1.83）：温暖、略褪色的光，像老照片或印刷品。颜色温和地变旧。避免纯数码白，让底色微微偏暖。年代细节，印刷颗粒、纸张、包浆之类的模拟质感，经典的比例。年代字体和装饰少量用，当作调味。
-- **光明**（+1.33）：大部分画面是亮的：浅底、日光、从不深重的柔和阴影。颜色保持清爽而不沉重。阴影偏向底色的色相，而不是灰色。主体周围留足空间。区分元素靠颜色和间距，而不是深色框和粗线。页面虽浅，文字对比仍要足。
+- **大胆**（+1.75）：高对比、饱和色、强烈的形。光果断。挑两三种强色，在大面积上全力使用。大字、重字重、强烈的色块和清楚的视觉中心。认定一个方向。每个画面让一个超大元素作支点，其余牢牢对齐它。
+- **扭曲**（+1.5）：光和颜色可以表达情绪而不必符合物理：绿色的天、红色的影子。画面内部一致比准确更重要。选一种扭曲方式，在全页一致地用。比例拉长，透视倾斜，形碎成面。主体即使被弯折也要认得出。图片可以弯，文字保持不变形、可读。
+- **夸张**（+1.5）：强对比、饱和色、戏剧性的光。效果看得见，而且理直气壮。最大胆的那个动作重复一两次，让它读成一个系统。超大的元素、极端的裁切和尺度跳跃。塞满画面，把层级推到极致。正文保持平静，戏才看得清。
+- **光明**（+1）：大部分画面是亮的：浅底、日光、从不深重的柔和阴影。颜色保持清爽而不沉重。阴影偏向底色的色相，而不是灰色。主体周围留足空间。区分元素靠颜色和间距，而不是深色框和粗线。页面虽浅，文字对比仍要足。
 
 ## 图像与插画
 
 图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。
 
-### 代尔夫特蓝陶
+### 波托波托画派
 
-**做法。**只用一种钴蓝，画在偏暖的白色锡釉上：先用深色细线勾形，再上两三层更浅的蓝色晕染表现明暗。每块方砖正中只画一个小图，花、帆船、风车或鸟，四个角各配一个小角花，砖面大部分留白。方砖按网格重复排列，釉面有柔和的光泽和细密开片。
+**做法。**把主体拉成极细极长的剪影，几乎像一笔笔画，并成行有节奏地重复：动物、树、独木舟、鸟。剪影用黑或深褐平涂，底色是平涂的亮橙、赭黄或青绿，分成几条横带。形体和地面都用细白线、黑线、锯齿和点子装饰。整体图形化、装饰性，没有纵深。
 
-**作为点缀时。**只借一块带角花的蓝白方砖。
+**作为点缀时。**只借平涂橙底上一行极细的黑色剪影。
 
-**避免。**其他颜色、没有晕染层次的平涂蓝、从边到边塞满场景、处处是风车。
+**避免。**面具和仪式器物、写实解剖、野生动物配落日的套路、明暗与纵深、灰暗颜色。
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
 
-### 点缀风格：菲律宾海月贝窗
+### 点缀风格：眼镜蛇画派
 
-从点缀风格只借用这些：只借深色木格里一片珍珠白的半透明小方格。
+从点缀风格只借用这些：只借一只用生涩黑线勾出的大眼歪扭小怪物。
 
 不要用 SVG 画插图，改用所选风格的位图图像。
 
@@ -101,18 +103,18 @@
 
 ## 字体
 
-**人文无衬线。**标题用Alegreya Sans，正文用Source Sans 3，中文用思源黑体。小字号也读得自然，友好而不幼稚。标题用中等字重，行长保持舒适。避免：窄体或极端字重、长文全大写、再配另一款人文字体。
+**高对比衬线。**Gloock只用于大号展示，正文用Newsreader，中文标题用思源宋体Heavy。细线需要足够的字号和对比才能保住，所以展示字要大，放在平静的底上。避免：小字号用高对比衬线、放在繁忙的图片或低对比底上、当正文用。
 
-- 展示: Alegreya Sans
-- 正文: Source Sans 3
-- 中文搭配: Source Han Sans SC Medium / Source Han Sans SC
+- 展示: Gloock
+- 正文: Newsreader
+- 中文搭配: Source Han Serif SC Heavy / Source Han Serif SC
 - 只用于代码和数据: JetBrains Mono / Sarasa Mono SC
 
 可以在一个辅助角色上带一点像素。
 
-字号阶梯（基准 16 px，比例 1.333）：
+字号阶梯（基准 16 px，比例 1.4）：
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## 版式与间距
 
@@ -120,13 +122,13 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **中。**用基准间距阶梯，列表约五项，标题字号差清楚但不极端。相关的东西紧紧编组，组与组之间留足距离。这种密度适合大多数产品和内容页面。避免：处处同样的间距让层级变平、突然冒出很紧的一节。
 
-调节项：变化度 4/10，密度 6/10，能量 5/10。直接用这些值，不要重新推断。
+调节项：变化度 4/10，密度 6/10，能量 7/10。直接用这些值，不要重新推断。
 
 间距阶梯（px）： 4 8 12 16 24 32 48 64
 
 ## 组件与材质
 
-**新粗野。**用3 px深色边框、很小或没有圆角，加一道正文颜色、4 px的硬偏移投影。色块平涂饱和色。偏移的方向和大小处处一致，才读成一个系统。避免：模糊的阴影、不一致的偏移、削弱冲击力的粉彩柔和感。
+**玻璃。**用半透明面板加背景模糊、16 px圆角、一像素的浅色边框和柔和阴影。玻璃需要背后有彩色或图片背景才显得出来。检查模糊背景上文字的对比度。避免：纯白背景上的玻璃、繁忙模糊上的难读文字、每个元素都做成玻璃。
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -135,17 +137,19 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 动效
 
-**弹。**元素和按下的按钮带一点弹簧般的过冲稳定下来，从0.96缩放到1，约450毫秒。过冲要含蓄。感觉活泼、好玩，但不混乱。弹簧只用于入场和按下；悬停保持简单。避免：大幅弹跳、晃动的文字、每次悬停都弹。
+**手作。**用steps(4) 计时做动画，让运动看起来一格一格的，入场时加约一度、带固定种子的旋转。感觉像纸或黏土动画那样手工。只用于入场和小点缀。避免：平滑补间破坏效果、每次渲染随机旋转、很长的动画序列。
 
-- duration: 450ms
-- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
-- enter: opacity, scale(0.96)
+- duration: 400ms
+- easing: `steps(4)`
+- enter: opacity, rotate(±1deg) seeded
 
 开启减少动态效果时只保留透明度变化；招牌元素改为设计过的静态画面。
 
 ## 文案口吻
 
-- 温暖、讲故事的语气。具体的回忆和贴合年代的用词，不要戏仿。
+- 直接、自信。主动动词、短句、不含糊其辞。
+- 好玩或奇特的用词、出人意料的比喻、节奏变化的句子。意思要清楚。
+- 大胆、有冲劲的句子。标题短，只在属实时才说大话。
 - 温暖、平实、亲切。短句、节奏轻松；友好，但不要处处感叹号。
 
 ## 通用底线
@@ -231,6 +235,7 @@ button, input { border-radius: var(--bd-radius-control); }
 - 旋转成竖排的侧边文字和装饰性词语条
 - 叠在图片上的胶囊标签，以及装饰性的虚假摄影署名
 - 一排内部没有内容的彩色色块
+- 零模糊、带偏移的硬投影
 - 卡片或提示框一侧的粗彩色竖条
 - 用emoji或Unicode字形代替图标
 - 卡片套卡片
@@ -240,7 +245,6 @@ button, input { border-radius: var(--bd-radius-control); }
 - 发光光晕和零偏移的彩色光圈
 - 默认的紫到蓝渐变 （不适用于上面选定的颜色）
 - 近黑底配青色或霓虹色 （不适用于上面选定的颜色）
-- 作为装饰的毛玻璃
 - 纯黑 #000000底色 （不适用于上面选定的颜色）
 - 所谓“有品位的AI配色”：奶油或米色底、高对比衬线字、陶土或黄铜或牛血红强调色 （不适用于上面选定的颜色）
 - 把条件反射式的字体当展示字：Inter、Roboto、Fraunces、Playfair Display、Cormorant、Instrument Serif、Space Grotesk、DM Sans、Outfit、Plus Jakarta Sans、Syne、Montserrat、Poppins
@@ -248,7 +252,6 @@ button, input { border-radius: var(--bd-radius-control); }
 - 用基本形状拼成的剪贴画冒充插图
 - 用渐变、色块或图标方块代替图像
 - 优先不对称；居中只用于宣言、邀请、证书
-- 饱和度控制在约80% 以下
 - 每个画面只有一个主导动作
 
 无论什么风格都不做：
@@ -261,10 +264,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 参考图
 
-- `refs/beige-electronics--scene.webp` https://byeskills.com/design/stimuli/img/beige-electronics--scene.webp: 80年代米色电子产品 (scene)
-- `refs/alebrije--scene.webp` https://byeskills.com/design/stimuli/img/alebrije--scene.webp: 奇幻木雕彩绘 (scene)
-- `refs/upa--still.webp` https://byeskills.com/design/stimuli/img/upa--still.webp: 50年代简约动画 (still)
-- `refs/thundu-kunaa--still.webp` https://byeskills.com/design/stimuli/img/thundu-kunaa--still.webp: 马尔代夫细草席 (still)
+- `refs/cobra--scene.webp` https://byeskills.com/design/stimuli/img/cobra--scene.webp: 眼镜蛇画派 (scene)
+- `refs/prof-research-lab--scene.webp` https://byeskills.com/design/stimuli/img/prof-research-lab--scene.webp: 科研机构 (scene)
+- `refs/fauvism--still.webp` https://byeskills.com/design/stimuli/img/fauvism--still.webp: 野兽派 (still)
+- `refs/prof-craft-brewery--still.webp` https://byeskills.com/design/stimuli/img/prof-craft-brewery--still.webp: 精酿啤酒 (still)
 
 参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。
 

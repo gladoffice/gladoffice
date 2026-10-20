@@ -1,25 +1,25 @@
 ---
-name: "Literary modernism"
+name: "Coworking"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#32397A"
-  secondary: "#6E2139"
-  ground: "#F4F6FF"
-  panel: "#E5E9F8"
-  text: "#161929"
-  text-secondary: "#656878"
+  primary: "#004A54"
+  secondary: "#2F8D9C"
+  ground: "#ECFAFC"
+  panel: "#DAEEF1"
+  text: "#071E22"
+  text-secondary: "#5A6D71"
 typography:
   display:
-    fontFamily: "Gloock, serif"
-    fontSize: "67.3px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "6px"
-  control: "6px"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Literary modernism
+# Design System: Coworking
 
 ## Overview
 
-**Creative North Star: "Literary modernism"**
+**Creative North Star: "Coworking"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#32397A): main accent.
-- **Secondary** (#6E2139): second accent.
-- **Ground** (#F4F6FF) and **Panel** (#E5E9F8): surfaces. **Text** (#161929), **Secondary text** (#656878).
-- Dark mode: ground #11131D, text #E8EBF6, primary #8592DC.
+- **Primary** (#004A54): main accent.
+- **Secondary** (#2F8D9C): second accent.
+- **Ground** (#ECFAFC) and **Panel** (#DAEEF1): surfaces. **Text** (#071E22), **Secondary text** (#5A6D71).
+- Dark mode: ground #081619, text #E0EEF1, primary #67A4AF.
 
 ## Typography
 
-**Display Font:** Gloock
-**Body Font:** Newsreader
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 6px.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 6px.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 
