@@ -1094,6 +1094,195 @@ export const ICONS = [
   ),
 ]
 
+// ── Chart style ────────────────────────────────────────────────────────────────────
+interface ChartValues {
+  seriesRoles: ColourRole[]
+  /** px, line, scatter and radar series */
+  lineWidth: number
+  /** fraction of the bar width; dropped in PPTX */
+  barRadius: number
+  gridlines: boolean
+  gridRole: ColourRole
+  fontRole: ColourRole
+  /** px at the chart's own size */
+  fontSize: number
+  dataLabels: boolean
+  marker: 'none' | 'circle' | 'square' | 'diamond'
+}
+const chart = (
+  id: string,
+  en: string,
+  values: ChartValues,
+  temperament: Temperament,
+  categories?: string[],
+) => opt<ChartValues>(id, en, values, { temperament, ...(categories ? { categories } : {}) })
+const series3: ColourRole[] = ['primary', 'accent', 'accent2']
+
+export const CHARTS = [
+  chart(
+    'clean',
+    'Clean',
+    {
+      seriesRoles: series3,
+      lineWidth: 2,
+      barRadius: 0,
+      gridlines: true,
+      gridRole: 'line',
+      fontRole: 'muted',
+      fontSize: 20,
+      dataLabels: false,
+      marker: 'none',
+    },
+    { nature: 1, intensity: -1, luminance: 1 },
+  ),
+  chart(
+    'minimal',
+    'Minimal',
+    {
+      seriesRoles: ['primary', 'muted', 'line'],
+      lineWidth: 1.5,
+      barRadius: 0,
+      gridlines: false,
+      gridRole: 'line',
+      fontRole: 'muted',
+      fontSize: 18,
+      dataLabels: false,
+      marker: 'none',
+    },
+    { intensity: -2, maturity: -1 },
+  ),
+  chart(
+    'bold',
+    'Bold',
+    {
+      seriesRoles: series3,
+      lineWidth: 5,
+      barRadius: 0,
+      gridlines: false,
+      gridRole: 'line',
+      fontRole: 'text',
+      fontSize: 26,
+      dataLabels: true,
+      marker: 'square',
+    },
+    { boldness: 2, intensity: 1, nature: 1 },
+  ),
+  chart(
+    'rounded-bars',
+    'Rounded bars',
+    {
+      seriesRoles: series3,
+      lineWidth: 3,
+      barRadius: 0.35,
+      gridlines: false,
+      gridRole: 'line',
+      fontRole: 'text',
+      fontSize: 22,
+      dataLabels: true,
+      marker: 'circle',
+    },
+    { maturity: 2, sweetness: -1, luminance: 1 },
+  ),
+  chart(
+    'thin-lines',
+    'Thin lines',
+    {
+      seriesRoles: ['text', 'primary', 'muted'],
+      lineWidth: 1,
+      barRadius: 0,
+      gridlines: true,
+      gridRole: 'line',
+      fontRole: 'muted',
+      fontSize: 16,
+      dataLabels: false,
+      marker: 'none',
+    },
+    { intensity: -1, luminance: 1 },
+  ),
+  chart(
+    'dotted-grid',
+    'Dotted grid',
+    {
+      seriesRoles: series3,
+      lineWidth: 2.5,
+      barRadius: 0.1,
+      gridlines: true,
+      gridRole: 'muted',
+      fontRole: 'muted',
+      fontSize: 18,
+      dataLabels: false,
+      marker: 'circle',
+    },
+    { sweetness: -1, nature: -1, maturity: 1 },
+  ),
+  chart(
+    'labelled',
+    'Labelled',
+    {
+      seriesRoles: series3,
+      lineWidth: 2.5,
+      barRadius: 0.05,
+      gridlines: false,
+      gridRole: 'line',
+      fontRole: 'text',
+      fontSize: 20,
+      dataLabels: true,
+      marker: 'circle',
+    },
+    { maturity: -1, fidelity: -1 },
+  ),
+  chart(
+    'editorial',
+    'Editorial',
+    {
+      seriesRoles: ['text', 'accent', 'muted'],
+      lineWidth: 2,
+      barRadius: 0,
+      gridlines: true,
+      gridRole: 'line',
+      fontRole: 'text',
+      fontSize: 18,
+      dataLabels: true,
+      marker: 'none',
+    },
+    { maturity: -1, era: -1, luminance: 1, intensity: -1 },
+    ['literature-mood'],
+  ),
+  chart(
+    'playful',
+    'Playful',
+    {
+      seriesRoles: ['accent', 'primary', 'accent2'],
+      lineWidth: 4,
+      barRadius: 0.5,
+      gridlines: false,
+      gridRole: 'line',
+      fontRole: 'text',
+      fontSize: 24,
+      dataLabels: true,
+      marker: 'diamond',
+    },
+    { maturity: 2, intensity: 1, fidelity: 1 },
+  ),
+  chart(
+    'technical',
+    'Technical',
+    {
+      seriesRoles: ['primary', 'text', 'muted'],
+      lineWidth: 1.5,
+      barRadius: 0,
+      gridlines: true,
+      gridRole: 'line',
+      fontRole: 'muted',
+      fontSize: 16,
+      dataLabels: false,
+      marker: 'square',
+    },
+    { nature: 2, era: 1 },
+    ['drawing/technical-drawing'],
+  ),
+]
+
 if (import.meta.main) {
   for (const [item, options] of [
     ['lines', LINES],
@@ -1103,7 +1292,8 @@ if (import.meta.main) {
     ['texture', TEXTURES],
     ['layout', LAYOUTS],
     ['icons', ICONS],
+    ['charts', CHARTS],
   ] as const)
     writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
-  console.log('wrote lines, shapes, photos, motion, texture, layout, icons')
+  console.log('wrote lines, shapes, photos, motion, texture, layout, icons, charts')
 }

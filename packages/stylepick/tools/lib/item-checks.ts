@@ -168,6 +168,27 @@ export const checkIcons: ValueCheck = (values, err) => {
     err(`accentRole ${v.accentRole} is not a colour role`)
 }
 
+export const checkCharts: ValueCheck = (values, err) => {
+  const v = values as {
+    seriesRoles?: string[]
+    lineWidth?: number
+    barRadius?: number
+    gridRole?: string
+    fontRole?: string
+    fontSize?: number
+    marker?: string
+  }
+  if (!v.seriesRoles?.length) err('seriesRoles: none')
+  for (const r of v.seriesRoles ?? []) if (!isRole(r)) err(`seriesRoles: ${r} is not a colour role`)
+  if (!inRange(v.lineWidth, 0.5, 24)) err('lineWidth out of 0.5–24')
+  if (!inRange(v.barRadius, 0, 0.5)) err('barRadius out of 0–0.5')
+  for (const k of ['gridRole', 'fontRole'] as const)
+    if (!isRole(v[k])) err(`${k} ${v[k]} is not a colour role`)
+  if (!inRange(v.fontSize, 8, 120)) err('fontSize out of 8–120')
+  if (!['none', 'circle', 'square', 'diamond'].includes(v.marker ?? ''))
+    err(`unknown marker ${v.marker}`)
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
@@ -179,6 +200,7 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   layout: checkLayout,
   ornaments: checkOrnaments,
   icons: checkIcons,
+  charts: checkCharts,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */

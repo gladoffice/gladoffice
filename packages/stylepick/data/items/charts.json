@@ -1,0 +1,285 @@
+[
+ {
+  "id": "clean",
+  "name": {
+   "en": "Clean"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 1,
+    "intensity": -1,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "accent",
+    "accent2"
+   ],
+   "lineWidth": 2,
+   "barRadius": 0,
+   "gridlines": true,
+   "gridRole": "line",
+   "fontRole": "muted",
+   "fontSize": 20,
+   "dataLabels": false,
+   "marker": "none"
+  }
+ },
+ {
+  "id": "minimal",
+  "name": {
+   "en": "Minimal"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -2,
+    "maturity": -1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "muted",
+    "line"
+   ],
+   "lineWidth": 1.5,
+   "barRadius": 0,
+   "gridlines": false,
+   "gridRole": "line",
+   "fontRole": "muted",
+   "fontSize": 18,
+   "dataLabels": false,
+   "marker": "none"
+  }
+ },
+ {
+  "id": "bold",
+  "name": {
+   "en": "Bold"
+  },
+  "suits": {
+   "temperament": {
+    "boldness": 2,
+    "intensity": 1,
+    "nature": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "accent",
+    "accent2"
+   ],
+   "lineWidth": 5,
+   "barRadius": 0,
+   "gridlines": false,
+   "gridRole": "line",
+   "fontRole": "text",
+   "fontSize": 26,
+   "dataLabels": true,
+   "marker": "square"
+  }
+ },
+ {
+  "id": "rounded-bars",
+  "name": {
+   "en": "Rounded bars"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "sweetness": -1,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "accent",
+    "accent2"
+   ],
+   "lineWidth": 3,
+   "barRadius": 0.35,
+   "gridlines": false,
+   "gridRole": "line",
+   "fontRole": "text",
+   "fontSize": 22,
+   "dataLabels": true,
+   "marker": "circle"
+  }
+ },
+ {
+  "id": "thin-lines",
+  "name": {
+   "en": "Thin lines"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": -1,
+    "luminance": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "text",
+    "primary",
+    "muted"
+   ],
+   "lineWidth": 1,
+   "barRadius": 0,
+   "gridlines": true,
+   "gridRole": "line",
+   "fontRole": "muted",
+   "fontSize": 16,
+   "dataLabels": false,
+   "marker": "none"
+  }
+ },
+ {
+  "id": "dotted-grid",
+  "name": {
+   "en": "Dotted grid"
+  },
+  "suits": {
+   "temperament": {
+    "sweetness": -1,
+    "nature": -1,
+    "maturity": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "accent",
+    "accent2"
+   ],
+   "lineWidth": 2.5,
+   "barRadius": 0.1,
+   "gridlines": true,
+   "gridRole": "muted",
+   "fontRole": "muted",
+   "fontSize": 18,
+   "dataLabels": false,
+   "marker": "circle"
+  }
+ },
+ {
+  "id": "labelled",
+  "name": {
+   "en": "Labelled"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1,
+    "fidelity": -1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "accent",
+    "accent2"
+   ],
+   "lineWidth": 2.5,
+   "barRadius": 0.05,
+   "gridlines": false,
+   "gridRole": "line",
+   "fontRole": "text",
+   "fontSize": 20,
+   "dataLabels": true,
+   "marker": "circle"
+  }
+ },
+ {
+  "id": "editorial",
+  "name": {
+   "en": "Editorial"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": -1,
+    "era": -1,
+    "luminance": 1,
+    "intensity": -1
+   },
+   "categories": [
+    "literature-mood"
+   ]
+  },
+  "values": {
+   "seriesRoles": [
+    "text",
+    "accent",
+    "muted"
+   ],
+   "lineWidth": 2,
+   "barRadius": 0,
+   "gridlines": true,
+   "gridRole": "line",
+   "fontRole": "text",
+   "fontSize": 18,
+   "dataLabels": true,
+   "marker": "none"
+  }
+ },
+ {
+  "id": "playful",
+  "name": {
+   "en": "Playful"
+  },
+  "suits": {
+   "temperament": {
+    "maturity": 2,
+    "intensity": 1,
+    "fidelity": 1
+   }
+  },
+  "values": {
+   "seriesRoles": [
+    "accent",
+    "primary",
+    "accent2"
+   ],
+   "lineWidth": 4,
+   "barRadius": 0.5,
+   "gridlines": false,
+   "gridRole": "line",
+   "fontRole": "text",
+   "fontSize": 24,
+   "dataLabels": true,
+   "marker": "diamond"
+  }
+ },
+ {
+  "id": "technical",
+  "name": {
+   "en": "Technical"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "era": 1
+   },
+   "categories": [
+    "drawing/technical-drawing"
+   ]
+  },
+  "values": {
+   "seriesRoles": [
+    "primary",
+    "text",
+    "muted"
+   ],
+   "lineWidth": 1.5,
+   "barRadius": 0,
+   "gridlines": true,
+   "gridRole": "line",
+   "fontRole": "muted",
+   "fontSize": 16,
+   "dataLabels": false,
+   "marker": "square"
+  }
+ }
+]
