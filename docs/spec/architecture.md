@@ -498,7 +498,7 @@ templates in the template cache and serves them offline`). The files under
     folder beside the pictures, the thumbnail on its picture's site (`dist-img/thumb/<name>`,
     `dist-img<N>/thumb/<name>`; without a picture site `dist/templates/img/thumb/` or
     `img/thumb/` on the template site), and `pictureUrl(name, { thumb: true })` gives its
-    URL. With the 2,549 style pictures `dist-img` has about 12,950 files. Acceptance:
+    URL. With the 2,549 style pictures the deploy build's `dist-img` has 12,931 files (2026-10-20). Acceptance:
     `writes each thumbnail to its picture's site` (`apps/web/tests/picture-site.test.ts`),
     `writes picture thumbnails with the template files` (`apps/web/tests/template-site.test.ts`),
     `a picture's thumbnail is served beside it` (`packages/templates/src/template-site.test.ts`)

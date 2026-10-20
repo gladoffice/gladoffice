@@ -204,6 +204,18 @@ Profile: `packages/fonts/tools/resource-han-rounded.json`. SHA-256:
 `assets/manifest.json`) comes from artboard (same author), unmodified apart from
 the comment text of five code-art sources in `assets/src`.
 
+### Style pictures (picture library)
+
+The 2,549 style pictures (2026-10-20; `packages/templates/IMAGES.md`, Style pictures) are
+copied unchanged from byeskills (same owner), where they were generated for the visual
+style catalogue by Codex and Dot and reviewed one by one: the full pictures
+(`assets/img/<style>--<theme>.webp`, 1200×800), their thumbnails (`assets/img/thumb/`,
+600×400) and the SVG sources of the two drawn in code (`assets/src/geo-abstract--*.svg`).
+Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator and
+prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/manifest.json`,
+version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
+tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
+
 ## PDF editor assets (apps/pdf/assets)
 
 - `fonts/RareHan.ttf.gz`: gladoffice-pdf's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed from "GladOffice PDF Rare Han" to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
