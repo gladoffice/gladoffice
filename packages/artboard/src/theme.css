@@ -5,18 +5,22 @@
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
-  /* accent (the app's brand color) */
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dde7ff;
-  --color-brand-200: #c3d4fe;
-  --color-brand-300: #9fb8fd;
-  --color-brand-400: #7a92fa;
-  --color-brand-500: #5b6cf4;
-  --color-brand-600: #4646e8;
-  --color-brand-700: #3a37cd;
-  --color-brand-800: #3030a5;
-  --color-brand-900: #2d2f82;
-  --color-brand-950: #1b1b4b;
+  /* The accent scale. These defaults are the shell's brand blue, for the template galleries
+     outside an editor; an editor sets data-kind and takes its kind's scale below
+     (docs/spec/shell.md, Kind colours). 400 is the base colour; 500 the thin indicators,
+     the base where it reaches 3:1 on white, else 600; 600 takes text on buttons and is
+     the accent text on panels and tints (4.5:1 or more); 700 is its hover. */
+  --color-brand-50: #f7fafe;
+  --color-brand-100: #e4effe;
+  --color-brand-200: #c9e0ff;
+  --color-brand-300: #a4cafe;
+  --color-brand-400: #3276cd;
+  --color-brand-500: #3276cd;
+  --color-brand-600: #2a63ad;
+  --color-brand-700: #134e96;
+  --color-brand-800: #093e7d;
+  --color-brand-900: #062f61;
+  --color-brand-950: #0e2646;
 
   /* neutrals: 50 is the lightest background, 950 the strongest text */
   --color-ink-50: #f6f7f9;
@@ -37,8 +41,10 @@
   --color-scrim: #1f232d;
   /* text and icons on the scrim, in both themes */
   --color-on-scrim: #ffffff;
-  /* text and icons on brand-600 buttons and on danger, in both themes */
+  /* text and icons on brand-600 and brand-700 buttons (dark in the dark theme) */
   --color-on-brand: #ffffff;
+  /* text and icons on danger buttons, in both themes */
+  --color-on-danger: #ffffff;
   /* errors and the recording dot; destructive buttons (white text) take the strong one */
   --color-danger: #d13438;
   --color-danger-strong: #d13438;
@@ -57,13 +63,14 @@
 
 .gladoffice-artboard {
   --ab-canvas: #eef0f5;
-  --ab-canvas-glow: rgb(91 108 244 / 6%);
+  --ab-canvas-glow: color-mix(in srgb, var(--color-brand-500) 6%, transparent);
   --ab-shadow: #1f232d;
-  --ab-accent: #5b6cf4;
-  --ab-accent-soft: #8c9bf7;
-  --ab-accent-strong: #4646e8;
-  --ab-accent-stronger: #3a37cd;
-  --ab-accent-tint: #eef1ff;
+  /* the selection, handles and primary buttons follow the accent scale */
+  --ab-accent: var(--color-brand-500);
+  --ab-accent-soft: var(--color-brand-400);
+  --ab-accent-strong: var(--color-brand-600);
+  --ab-accent-stronger: var(--color-brand-700);
+  --ab-accent-tint: var(--color-brand-50);
   --ab-handle: #ffffff;
   --ab-on-dark: #ffffff;
   --ab-badge: #1f232d;
@@ -79,17 +86,17 @@
 }
 
 .gladoffice-artboard[data-theme='dark'] {
-  --color-brand-50: #1f2147;
-  --color-brand-100: #272b5e;
-  --color-brand-200: #343a80;
-  --color-brand-300: #4650a8;
-  --color-brand-400: #6474f2;
-  --color-brand-500: #7f8ef8;
-  --color-brand-600: #6d7cf7;
-  --color-brand-700: #8d9bfa;
-  --color-brand-800: #b4c0fc;
-  --color-brand-900: #d3dbfe;
-  --color-brand-950: #eef4ff;
+  --color-brand-50: #1b2737;
+  --color-brand-100: #1f3149;
+  --color-brand-200: #264064;
+  --color-brand-300: #30598f;
+  --color-brand-400: #3c80d8;
+  --color-brand-500: #5599f3;
+  --color-brand-600: #63a6ff;
+  --color-brand-700: #87bafe;
+  --color-brand-800: #b4d4fe;
+  --color-brand-900: #d5e6fe;
+  --color-brand-950: #eff6ff;
 
   --color-ink-50: #18191d;
   --color-ink-100: #24262c;
@@ -105,6 +112,8 @@
 
   --color-surface: #202227;
   --color-scrim: #000000;
+  /* the dark theme's accents are light: dark text on them */
+  --color-on-brand: #18191d;
   /* lighter to read on dark panels; buttons stay dark enough for white text */
   --color-danger: #f0585d;
   --color-danger-strong: #c42b30;
@@ -114,16 +123,109 @@
   --color-success-soft: #13301f;
 
   --ab-canvas: #111216;
-  --ab-canvas-glow: rgb(91 108 244 / 8%);
+  --ab-canvas-glow: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
   --ab-shadow: #000000;
-  --ab-accent: #7f8ef8;
-  --ab-accent-soft: #6d7cf7;
-  --ab-accent-strong: #6d7cf7;
-  --ab-accent-stronger: #8d9bfa;
   --ab-ruler-guide: #a3a8b5;
-  --ab-accent-tint: #272b5e;
+  --ab-accent-tint: var(--color-brand-100);
   --ab-scrollbar: #4a4f5a;
   --ab-checker-a: #2a2d34;
   --ab-checker-b: #1c1e23;
   color-scheme: dark;
+}
+
+/* The accent per kind of document (docs/spec/shell.md, Kind colours), the same values as
+   the --kind-* tokens in packages/ui/src/tokens.css. The editor root carries data-kind;
+   nested roots (template cards inside the editor) take their editor's scale. */
+
+/* Design */
+.gladoffice-artboard[data-kind='design'],
+.gladoffice-artboard[data-kind='design'] .gladoffice-artboard {
+  --color-brand-50: #fef9f7;
+  --color-brand-100: #ffe9df;
+  --color-brand-200: #fed4c0;
+  --color-brand-300: #feb390;
+  --color-brand-400: #ff721b;
+  --color-brand-500: #bf4b04;
+  --color-brand-600: #bf4b04;
+  --color-brand-700: #a03d02;
+  --color-brand-800: #853202;
+  --color-brand-900: #6c2701;
+  --color-brand-950: #451500;
+}
+
+.gladoffice-artboard[data-kind='design'][data-theme='dark'],
+.gladoffice-artboard[data-kind='design'] .gladoffice-artboard[data-theme='dark'] {
+  --color-brand-50: #352118;
+  --color-brand-100: #45281a;
+  --color-brand-200: #5e331e;
+  --color-brand-300: #844423;
+  --color-brand-400: #ce5703;
+  --color-brand-500: #f36806;
+  --color-brand-600: #fe772b;
+  --color-brand-700: #ff9969;
+  --color-brand-800: #fec1a5;
+  --color-brand-900: #ffdccd;
+  --color-brand-950: #fef2ed;
+}
+
+/* Website & App (site and app documents) */
+.gladoffice-artboard[data-kind='site'],
+.gladoffice-artboard[data-kind='site'] .gladoffice-artboard {
+  --color-brand-50: #fef9f7;
+  --color-brand-100: #ffe8e2;
+  --color-brand-200: #ffd2c7;
+  --color-brand-300: #ffb19d;
+  --color-brand-400: #e44d26;
+  --color-brand-500: #e44d26;
+  --color-brand-600: #c4371a;
+  --color-brand-700: #a92201;
+  --color-brand-800: #8c1b01;
+  --color-brand-900: #711300;
+  --color-brand-950: #490e04;
+}
+
+.gladoffice-artboard[data-kind='site'][data-theme='dark'],
+.gladoffice-artboard[data-kind='site'] .gladoffice-artboard[data-theme='dark'] {
+  --color-brand-50: #36201b;
+  --color-brand-100: #46271f;
+  --color-brand-200: #5f3125;
+  --color-brand-300: #86412f;
+  --color-brand-400: #db441c;
+  --color-brand-500: #f8603a;
+  --color-brand-600: #ff7553;
+  --color-brand-700: #fe987e;
+  --color-brand-800: #fec0b0;
+  --color-brand-900: #fedcd3;
+  --color-brand-950: #fef2ef;
+}
+
+/* Slides (decks) */
+.gladoffice-artboard[data-kind='deck'],
+.gladoffice-artboard[data-kind='deck'] .gladoffice-artboard {
+  --color-brand-50: #fefaf1;
+  --color-brand-100: #fbecd0;
+  --color-brand-200: #f7daa5;
+  --color-brand-300: #edc066;
+  --color-brand-400: #f4b400;
+  --color-brand-500: #a16207;
+  --color-brand-600: #a16207;
+  --color-brand-700: #865002;
+  --color-brand-800: #6f4203;
+  --color-brand-900: #5a3400;
+  --color-brand-950: #3a1f00;
+}
+
+.gladoffice-artboard[data-kind='deck'][data-theme='dark'],
+.gladoffice-artboard[data-kind='deck'] .gladoffice-artboard[data-theme='dark'] {
+  --color-brand-50: #2f2512;
+  --color-brand-100: #3d2e0f;
+  --color-brand-200: #523c0a;
+  --color-brand-300: #715202;
+  --color-brand-400: #c59107;
+  --color-brand-500: #e4a80c;
+  --color-brand-600: #f4b400;
+  --color-brand-700: #ffcb62;
+  --color-brand-800: #eecc8c;
+  --color-brand-900: #f5e2c0;
+  --color-brand-950: #fcf4e6;
 }

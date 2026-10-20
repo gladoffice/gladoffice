@@ -7,27 +7,14 @@
   --gladoffice-home: #f8fafc;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
   --gladoffice-focus: #3276cd;
+  /* Docs, Sheets and PDF; the other kinds' colours are shared tokens
+     (packages/ui/src/tokens.css, Kind colours) */
   --gladoffice-docs: #3f63d8;
-  --gladoffice-docs-soft: #eef2ff;
   --gladoffice-sheets: #21826b;
-  --gladoffice-sheets-soft: #edf8f2;
-  --gladoffice-slides: #b87525;
-  --gladoffice-slides-soft: #fff5e8;
-  --gladoffice-code: #347d9d;
-  --gladoffice-code-soft: #ebf7fa;
-  --gladoffice-design: #a3369a;
-  --gladoffice-design-soft: #fbeefa;
   --gladoffice-pdf: #bd5a65;
-  --gladoffice-pdf-soft: #fff0f1;
-  --gladoffice-web: #6247c9;
-  --gladoffice-web-soft: #f3f0ff;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
-  --gladoffice-slides-tile: #d33922;
-  --gladoffice-code-tile: #0fa3a3;
-  --gladoffice-design-tile: #b5179e;
   --gladoffice-pdf-tile: #ef4444;
-  --gladoffice-web-tile: #6d4fd8;
   --gladoffice-tile-glyph: #ffffff;
   font-family:
     Inter,
@@ -47,27 +34,8 @@
   --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
   --gladoffice-focus: #6ea8f0;
   --gladoffice-docs: #9cb1ff;
-  --gladoffice-docs-soft: #29334d;
   --gladoffice-sheets: #88cbb4;
-  --gladoffice-sheets-soft: #233c32;
-  --gladoffice-slides: #e0b477;
-  --gladoffice-slides-soft: #413426;
-  --gladoffice-code: #8fc8df;
-  --gladoffice-code-soft: #253b45;
-  --gladoffice-design: #e7a3df;
-  --gladoffice-design-soft: #43263f;
   --gladoffice-pdf: #e49ca8;
-  --gladoffice-pdf-soft: #462d33;
-  --gladoffice-web: #b8a7ff;
-  --gladoffice-web-soft: #2f2a4a;
-  --gladoffice-docs-tile: #3276cd;
-  --gladoffice-sheets-tile: #4fa16b;
-  --gladoffice-slides-tile: #d33922;
-  --gladoffice-code-tile: #0fa3a3;
-  --gladoffice-design-tile: #b5179e;
-  --gladoffice-pdf-tile: #ef4444;
-  --gladoffice-web-tile: #6d4fd8;
-  --gladoffice-tile-glyph: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
@@ -78,27 +46,8 @@
     --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
     --gladoffice-focus: #6ea8f0;
     --gladoffice-docs: #9cb1ff;
-    --gladoffice-docs-soft: #29334d;
     --gladoffice-sheets: #88cbb4;
-    --gladoffice-sheets-soft: #233c32;
-    --gladoffice-slides: #e0b477;
-    --gladoffice-slides-soft: #413426;
-    --gladoffice-code: #8fc8df;
-    --gladoffice-code-soft: #253b45;
-    --gladoffice-design: #e7a3df;
-    --gladoffice-design-soft: #43263f;
     --gladoffice-pdf: #e49ca8;
-    --gladoffice-pdf-soft: #462d33;
-    --gladoffice-web: #b8a7ff;
-    --gladoffice-web-soft: #2f2a4a;
-    --gladoffice-docs-tile: #3276cd;
-    --gladoffice-sheets-tile: #4fa16b;
-    --gladoffice-slides-tile: #d33922;
-    --gladoffice-code-tile: #0fa3a3;
-    --gladoffice-design-tile: #b5179e;
-    --gladoffice-pdf-tile: #ef4444;
-    --gladoffice-web-tile: #6d4fd8;
-    --gladoffice-tile-glyph: #ffffff;
   }
 }
 /* Home only: the shared secondary-text tokens fall below 4.5:1 on its
@@ -527,38 +476,42 @@ h2 {
 }
 .docs {
   --file-color: var(--gladoffice-docs);
-  --file-soft: var(--gladoffice-docs-soft);
   --file-tile: var(--gladoffice-docs-tile);
+  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .sheets {
   --file-color: var(--gladoffice-sheets);
-  --file-soft: var(--gladoffice-sheets-soft);
   --file-tile: var(--gladoffice-sheets-tile);
+  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .slides {
-  --file-color: var(--gladoffice-slides);
-  --file-soft: var(--gladoffice-slides-soft);
-  --file-tile: var(--gladoffice-slides-tile);
+  --file-color: var(--kind-slides-accent);
+  --file-tile: var(--kind-slides);
+  --file-glyph: var(--kind-slides-glyph);
+  --file-on: var(--kind-slides-on-accent);
 }
 .design {
-  --file-color: var(--gladoffice-design);
-  --file-soft: var(--gladoffice-design-soft);
-  --file-tile: var(--gladoffice-design-tile);
+  --file-color: var(--kind-design-accent);
+  --file-tile: var(--kind-design);
+  --file-glyph: var(--kind-design-glyph);
+  --file-on: var(--kind-design-on-accent);
 }
 .code {
-  --file-color: var(--gladoffice-code);
-  --file-soft: var(--gladoffice-code-soft);
-  --file-tile: var(--gladoffice-code-tile);
+  --file-color: var(--kind-code-accent);
+  --file-tile: var(--kind-code);
+  --file-glyph: var(--kind-code-glyph);
+  --file-on: var(--kind-code-on-accent);
 }
 .pdf {
   --file-color: var(--gladoffice-pdf);
-  --file-soft: var(--gladoffice-pdf-soft);
   --file-tile: var(--gladoffice-pdf-tile);
+  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .web {
-  --file-color: var(--gladoffice-web);
-  --file-soft: var(--gladoffice-web-soft);
-  --file-tile: var(--gladoffice-web-tile);
+  --file-color: var(--kind-web-accent);
+  --file-tile: var(--kind-web);
+  --file-glyph: var(--kind-web-glyph);
+  --file-on: var(--kind-web-on-accent);
 }
 .create-card {
   container-type: inline-size;
@@ -709,7 +662,7 @@ h2 {
   height: 34px;
 }
 .file-tile {
-  color: var(--gladoffice-tile-glyph);
+  color: var(--file-glyph);
 }
 .file-tile-bg {
   fill: var(--file-tile);
@@ -766,7 +719,7 @@ h2 {
   top: 0;
   translate: -50% -50%;
   background: var(--file-color);
-  color: var(--gladoffice-tile-glyph);
+  color: var(--file-on);
 }
 [dir='rtl'] .card-templates {
   translate: 50% -50%;

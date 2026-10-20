@@ -36,6 +36,39 @@ In right-to-left languages the order mirrors.
   Home's background is a near-white `#F8FAFC` (owner decisions 2026-10-15). These
   colours are chrome only: document content never takes them.
 
+- **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
+  for its tile (Home card, recent file, tab icon), its Home card and its editor's accent
+  (File button, Export, primary buttons, badges, selection, focus rings). Tokens:
+  `--kind-<kind>*` in `packages/ui/src/tokens.css`; the artboard editor repeats them as
+  its accent scale in `packages/artboard/src/theme.css`, chosen by `data-kind` on the
+  editor root (`design`, `site` for websites and apps, `deck`), and template galleries
+  outside an editor keep the brand blue.
+
+  | Kind          | Base (tile) | Glyph     | Accent, light | Hover, light | Accent, dark | Hover, dark |
+  | ------------- | ----------- | --------- | ------------- | ------------ | ------------ | ----------- |
+  | Design        | `#FF721B`   | `#18191D` | `#BF4B04`     | `#A03D02`    | `#FE772B`    | `#FF9969`   |
+  | Website & App | `#E44D26`   | `#FFFFFF` | `#C4371A`     | `#A92201`    | `#FF7553`    | `#FE987E`   |
+  | Slides        | `#F4B400`   | `#18191D` | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
+  | Code & Text   | `#65AF06`   | `#18191D` | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
+  | AI controls   | —           | —         | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
+
+  Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
+  and `#18191D` in the dark one. The rule: the base colour is for tiles and graphics with
+  no text on them; text on an accent and the accent as text reach 4.5:1 (WCAG AA) in both
+  themes, on panels and on the accent's light tint; thin indicators reach 3:1, so where a
+  base colour falls below 3:1 on white the indicator takes the accent shade. A tile's
+  glyph is white when white reaches 3:1 on the base, else dark. A Design tab holding a
+  website or an app shows Website & App's tile, and one holding a deck Slides' (the
+  editor reports its kind, `EditorContext.onDocKind`). Tests
+  (`apps/web/tests/kind-colours.test.ts`): `text on every kind accent and its hover
+reaches 4.5:1 in both themes`, `every kind accent reads as text on the surfaces in both
+themes`, `tile glyphs reach 3:1 on their tiles`, `AI controls: text on the violet and
+the violet as text reach 4.5:1`, `buttons, text and indicators reach AA in both
+themes`; `a website or app shows the Website & App tile and a deck the Slides one`
+  (`apps/web/tests/file-kind.test.ts`); `the editor root carries the kind of document for
+its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptance
+  (`e2e/web/kind-colours.spec.ts`): `each kind's tab tile and File button take its colour`.
+
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
   tab. Arrow keys move between tabs.

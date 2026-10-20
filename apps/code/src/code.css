@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Code & Text: its accent and syntax colours, in the same three theme blocks
-   as packages/ui/src/tokens.css (light, dark, system-dark fallback). */
+   as packages/ui/src/tokens.css (light, dark, system-dark fallback). The accent is
+   the Code kind colour, which the shared tokens switch per theme. */
 .gladoffice-code {
-  --accent: #0f766e;
-  --accent-dark: #115e59;
-  --code-on-accent: #ffffff;
+  --accent: var(--kind-code-accent);
+  --accent-dark: var(--kind-code-accent-hover);
+  --code-on-accent: var(--kind-code-on-accent);
   --code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-  --code-active-line: rgb(15 118 110 / 6%);
-  --code-selection: rgb(15 118 110 / 22%);
+  --code-active-line: color-mix(in srgb, var(--kind-code-accent) 6%, transparent);
+  --code-selection: color-mix(in srgb, var(--kind-code-accent) 22%, transparent);
   --code-search-match: rgb(234 179 8 / 35%);
   --code-keyword: #7c3aed;
   --code-string: #047857;
@@ -19,11 +20,8 @@
   --code-invalid: #dc2626;
 }
 [data-theme='dark'] .gladoffice-code {
-  --accent: #5eead4;
-  --accent-dark: #99f6e4;
-  --code-on-accent: #042f2e;
-  --code-active-line: rgb(94 234 212 / 7%);
-  --code-selection: rgb(94 234 212 / 25%);
+  --code-active-line: color-mix(in srgb, var(--kind-code-accent) 7%, transparent);
+  --code-selection: color-mix(in srgb, var(--kind-code-accent) 25%, transparent);
   --code-search-match: rgb(234 179 8 / 30%);
   --code-keyword: #c4b5fd;
   --code-string: #6ee7b7;
@@ -36,11 +34,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) .gladoffice-code {
-    --accent: #5eead4;
-    --accent-dark: #99f6e4;
-    --code-on-accent: #042f2e;
-    --code-active-line: rgb(94 234 212 / 7%);
-    --code-selection: rgb(94 234 212 / 25%);
+    --code-active-line: color-mix(in srgb, var(--kind-code-accent) 7%, transparent);
+    --code-selection: color-mix(in srgb, var(--kind-code-accent) 25%, transparent);
     --code-search-match: rgb(234 179 8 / 30%);
     --code-keyword: #c4b5fd;
     --code-string: #6ee7b7;

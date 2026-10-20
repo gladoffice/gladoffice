@@ -2,7 +2,14 @@
 <script lang="ts">
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
-  import { dropFormats, homeCategories, kindForFile, formatBytes } from '../file-kind'
+  import {
+    dropFormats,
+    homeCategories,
+    kindForFile,
+    formatBytes,
+    gladKind,
+    tileKind,
+  } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
   import { templateCounts } from '../template-counts'
@@ -76,6 +83,9 @@
     else createTab(kind)
   }
   const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
+  /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
+  const tileOf = (file: OfficeFile) =>
+    tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)
 
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
@@ -209,7 +219,7 @@
                     src={thumbs[file.id]}
                     alt=""
                     draggable="false"
-                  />{:else}{@html fileTile(kindOf(file))}{/if}<span class="recent-file-name"
+                  />{:else}{@html fileTile(tileOf(file))}{/if}<span class="recent-file-name"
                   >{file.name}</span
                 ><span class="recent-file-meta"
                   >{t(`label_${kindOf(file)}`)} · {formatBytes(

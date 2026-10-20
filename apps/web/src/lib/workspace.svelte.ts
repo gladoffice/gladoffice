@@ -22,6 +22,7 @@ export interface EditorModule {
 import {
   editorKinds,
   fileKind,
+  gladKind,
   kindForFile,
   editorChoiceFor,
   NEW_DECK,
@@ -129,6 +130,11 @@ export class Tab {
   fromFile = false
   /** the canvas of a new blank design (Home's Website & App card) */
   blank?: DesignBlank
+  /**
+   * The kind of document a design or Slides tab holds, for its tile: from the blank or
+   * the file at first, then as the editor reports it (`EditorContext.onDocKind`).
+   */
+  docKind = $state<DesignBlank['kind']>()
   /** a new document starts in this visual style (the template gallery's style bar) */
   style?: { id: string; items?: Partial<Record<string, string>> }
   /** name, time and size of the file as opened: a second pick of it is this tab */
@@ -711,6 +717,7 @@ export function createTab(
       ? { ...NEW_DECK, name: t('untitled_slides') }
       : undefined)
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
+  tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
   // an opened file or a template has a real name; a blank document keeps "Untitled …"
   tab.named = (!!file || !!template) && !saved
   tab.fromFile = !!file && !template
@@ -825,6 +832,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (tab.dirty) tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
     if (tab.named && data.title.trim()) tab.title = data.title
+  } else if (data.type === 'doc-kind') {
+    tab.docKind = data.kind
   } else if (data.type === 'serialized' || data.type === 'failed') {
     if (data.requestId) {
       const request = requests.get(data.requestId)
@@ -1037,6 +1046,7 @@ export async function mountInPage(
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
+      onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),

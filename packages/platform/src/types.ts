@@ -34,6 +34,11 @@ export interface EditorContext {
   template?: string
   onDirty(dirty: boolean): void
   onTitle(title: string): void
+  /**
+   * A design editor's kind of document, as it opens and whenever it changes: the shell's
+   * tab shows that kind's tile (docs/spec/shell.md, Kind colours).
+   */
+  onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(command: 'save' | 'save-as' | 'open' | 'home'): void
   /**

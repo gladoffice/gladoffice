@@ -276,6 +276,26 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('the editor root carries the kind of document for its accent and tells the host', async () => {
+    for (const [kind, accent] of [
+      ['site', 'site'],
+      ['app', 'site'],
+      ['deck', 'deck'],
+      ['design', 'design'],
+    ] as const) {
+      const el = container()
+      const onDocKind = vi.fn()
+      const handle = await mountEditor(
+        el,
+        context({ blank: { width: 1440, height: 1024, kind }, onDocKind }),
+      )
+      flushSync()
+      expect(el.querySelector('.gladoffice-artboard')?.getAttribute('data-kind')).toBe(accent)
+      expect(onDocKind).toHaveBeenLastCalledWith(kind)
+      handle.dispose()
+    }
+  })
+
   it('sends Ctrl+S to the host and leaves other pages’ keys alone', async () => {
     const el = container()
     const ctx = context()

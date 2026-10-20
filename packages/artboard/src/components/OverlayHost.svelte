@@ -112,7 +112,7 @@
               ? 'text-left'
               : ''} {c.primary
               ? c.danger
-                ? 'bg-danger-strong text-on-brand hover:bg-danger-strong/90'
+                ? 'bg-danger-strong text-on-danger hover:bg-danger-strong/90'
                 : 'bg-brand-600 text-on-brand hover:bg-brand-700'
               : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
           >
@@ -120,7 +120,9 @@
             {#if c.hint}
               <span
                 class="mt-0.5 block text-xs font-normal {c.primary
-                  ? 'text-on-brand/80'
+                  ? c.danger
+                    ? 'text-on-danger/80'
+                    : 'text-on-brand/80'
                   : 'text-ink-400'}">{c.hint}</span
               >
             {/if}

@@ -55,8 +55,11 @@
   /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
   const narrow = new MediaQuery('(max-width: 639px)')
 
+  const kind = $derived(resolveKind(editor.doc))
   /** a deck edits like slides: a slide rail beside the canvas and speaker notes under it */
-  const deck = $derived(resolveKind(editor.doc) === 'deck')
+  const deck = $derived(kind === 'deck')
+  /** the accent follows the kind of document (theme.css): Website & App share one */
+  const accentKind = $derived(kind === 'app' ? 'site' : kind)
 
   // phones open on the design, not on a sheet covering it; a deck opens on its slide
   $effect(() => {
@@ -89,13 +92,21 @@
     config.onTitle?.(editor.doc.name)
   })
   $effect(() => {
+    config.onKind?.(kind)
+  })
+  $effect(() => {
     void editor.doc.updatedAt
     config.onDirty?.(editor.dirty)
   })
 </script>
 
 <!-- the stylesheet is scoped to .gladoffice-artboard; this wrapper adds no box of its own -->
-<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
+<div
+  class="gladoffice-artboard"
+  data-theme={host.theme}
+  data-kind={accentKind}
+  style="display: contents"
+>
   <div bind:this={root} class="artboard-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
     <TopBar />
     <ContextToolbar />

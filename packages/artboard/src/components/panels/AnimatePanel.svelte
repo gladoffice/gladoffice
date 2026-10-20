@@ -416,7 +416,7 @@
       <button
         type="button"
         onclick={() => animateAll(false)}
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 font-semibold text-on-brand hover:bg-brand-600"
+        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
       >
         <Icon icon={Sparkles} size={14} />
         {t('Auto-animate this page')}

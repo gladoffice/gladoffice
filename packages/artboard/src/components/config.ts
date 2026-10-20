@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { createContext } from 'svelte'
-import type { ArtboardDocument, Template, TemplateMeta } from '../types'
+import type { ArtboardDocument, DocKind, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 import type { SemanticRequest } from '../export/semantic'
 import type { LayoutFeatures } from '../stylepicker/layoutFit'
@@ -107,6 +107,8 @@ export interface EditorConfig {
   onDirty?: (dirty: boolean) => void
   /** the design was renamed (also called once on open) */
   onTitle?: (title: string) => void
+  /** the kind of document, once on open and whenever it changes (the host's tab tile) */
+  onKind?: (kind: DocKind) => void
 }
 
 export const [getEditorConfig, setEditorConfig] = createContext<EditorConfig>()

@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+// Kind colours (docs/spec/shell.md, Kind colours): every pair of a colour and what sits
+// on it, computed with the WCAG 2 contrast formula, in both themes.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+const tokensCss = read('../../../packages/ui/src/tokens.css')
+const shellCss = read('../src/styles.css')
+const artboardCss = read('../../../packages/artboard/src/theme.css')
+
+/** the custom properties of the first rule whose selector starts with `selector` */
+function block(css: string, selector: string): Record<string, string> {
+  const start = css.indexOf(selector)
+  if (start < 0) throw new Error(`no rule ${selector}`)
+  const open = css.indexOf('{', start)
+  const body = css.slice(open + 1, css.indexOf('}', open))
+  const props: Record<string, string> = {}
+  for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
+    props[name!] = value!.trim()
+  return props
+}
+
+function luminance(hex: string): number {
+  const rgb = /^#([0-9a-f]{6})$/i.exec(hex)?.[1]
+  if (!rgb) throw new Error(`not a #rrggbb colour: ${hex}`)
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(rgb.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}
+
+const light = block(tokensCss, ':root {')
+const dark = block(tokensCss, "[data-theme='dark'] {")
+const systemDark = block(tokensCss, ":root:not([data-theme='light']):not([data-theme='dark']) {")
+const themes = [
+  { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
+  { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
+]
+const kinds = ['design', 'web', 'slides', 'code'] as const
+
+describe('kind colours', () => {
+  it('the owner-chosen base colours are the tiles', () => {
+    expect(kinds.map((k) => light[`--kind-${k}`])).toEqual([
+      '#ff721b',
+      '#e44d26',
+      '#f4b400',
+      '#65af06',
+    ])
+    expect(light['--color-ai-action']).toBe('#7c4dff')
+  })
+
+  it('text on every kind accent and its hover reaches 4.5:1 in both themes', () => {
+    for (const { name, tokens } of themes)
+      for (const kind of kinds)
+        for (const fill of [`--kind-${kind}-accent`, `--kind-${kind}-accent-hover`]) {
+          const ratio = contrast(tokens[`--kind-${kind}-on-accent`]!, tokens[fill]!)
+          expect(ratio, `${name} ${fill}`).toBeGreaterThanOrEqual(4.5)
+        }
+  })
+
+  it('every kind accent reads as text on the surfaces in both themes', () => {
+    for (const { name, tokens, surfaces } of themes)
+      for (const kind of kinds)
+        for (const surface of surfaces) {
+          const ratio = contrast(tokens[`--kind-${kind}-accent`]!, surface)
+          expect(ratio, `${name} ${kind} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+        }
+  })
+
+  it('tile glyphs reach 3:1 on their tiles', () => {
+    const shell = block(shellCss, ':root {')
+    const tiles: [string, string, string][] = [
+      ...kinds.map((k): [string, string, string] => [
+        k,
+        light[`--kind-${k}`]!,
+        light[`--kind-${k}-glyph`]!,
+      ]),
+      ...(['docs', 'sheets', 'pdf'] as const).map((k): [string, string, string] => [
+        k,
+        shell[`--gladoffice-${k}-tile`]!,
+        shell['--gladoffice-tile-glyph']!,
+      ]),
+    ]
+    for (const [kind, tile, glyph] of tiles)
+      expect(contrast(glyph, tile), kind).toBeGreaterThanOrEqual(3)
+    // white stays wherever it passes
+    for (const [kind, tile, glyph] of tiles)
+      if (contrast('#ffffff', tile) >= 3) expect(glyph, kind).toBe('#ffffff')
+  })
+
+  it('AI controls: text on the violet and the violet as text reach 4.5:1', () => {
+    for (const { name, tokens, surfaces } of themes) {
+      for (const fill of ['--color-ai-action', '--color-ai-action-hover'])
+        expect(
+          contrast(tokens['--color-ai-action-text']!, tokens[fill]!),
+          `${name} ${fill}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      for (const surface of surfaces)
+        expect(contrast(tokens['--color-ai-action']!, surface), name).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('the system dark theme repeats the dark tokens', () => {
+    for (const [name, value] of Object.entries(dark))
+      if (name.startsWith('--kind-') || name.startsWith('--color-ai-'))
+        expect(systemDark[name], name).toBe(value)
+  })
+})
+
+describe('the artboard accent per kind', () => {
+  const lightBase = block(artboardCss, '@theme {')
+  const darkBase = block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {")
+  const scales = [
+    { kind: 'default', token: undefined, light: lightBase, dark: darkBase },
+    ...(
+      [
+        ['design', 'design'],
+        ['site', 'web'],
+        ['deck', 'slides'],
+      ] as const
+    ).map(([kind, token]) => ({
+      kind,
+      token,
+      light: block(artboardCss, `.gladoffice-artboard[data-kind='${kind}'],`),
+      dark: block(artboardCss, `.gladoffice-artboard[data-kind='${kind}'][data-theme='dark'],`),
+    })),
+  ]
+  const brand = (scale: Record<string, string>, step: number) => scale[`--color-brand-${step}`]!
+
+  it('takes the same colours as the shared kind tokens', () => {
+    for (const { kind, token, light: l, dark: d } of scales) {
+      if (!token) continue
+      expect(brand(l, 400), kind).toBe(light[`--kind-${token}`])
+      expect(brand(l, 600), kind).toBe(light[`--kind-${token}-accent`])
+      expect(brand(l, 700), kind).toBe(light[`--kind-${token}-accent-hover`])
+      expect(brand(d, 600), kind).toBe(dark[`--kind-${token}-accent`])
+      expect(brand(d, 700), kind).toBe(dark[`--kind-${token}-accent-hover`])
+    }
+  })
+
+  it('buttons, text and indicators reach AA in both themes', () => {
+    for (const { kind, light: l, dark: d } of scales)
+      for (const [name, scale, base] of [
+        ['light', l, lightBase],
+        ['dark', d, { ...lightBase, ...darkBase }],
+      ] as const) {
+        const at = `${kind} ${name}`
+        const onBrand = base['--color-on-brand']!
+        const surface = base['--color-surface']!
+        // buttons: on-brand text on 600 and its 700 hover
+        expect(contrast(onBrand, brand(scale, 600)), at).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(onBrand, brand(scale, 700)), at).toBeGreaterThanOrEqual(4.5)
+        // text in 600 and 700 on panels and on the 50 and 100 tints of selected items
+        for (const bg of [surface, base['--color-ink-50']!, brand(scale, 50)]) {
+          expect(contrast(brand(scale, 600), bg), `${at} 600 on ${bg}`).toBeGreaterThanOrEqual(4.5)
+          expect(contrast(brand(scale, 700), bg), `${at} 700 on ${bg}`).toBeGreaterThanOrEqual(4.5)
+        }
+        expect(contrast(brand(scale, 700), brand(scale, 100)), at).toBeGreaterThanOrEqual(4.5)
+        // icons in 600 on the 100 tint, and thin indicators in 500 on panels
+        expect(contrast(brand(scale, 600), brand(scale, 100)), at).toBeGreaterThanOrEqual(3)
+        expect(contrast(brand(scale, 500), surface), at).toBeGreaterThanOrEqual(3)
+      }
+  })
+})
