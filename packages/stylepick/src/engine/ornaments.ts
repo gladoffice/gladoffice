@@ -55,7 +55,11 @@ function sized(svg: string, roles: Roles, w: number, h: number, extra = ''): str
   })
 }
 
-/** An edge piece repeated along the box's long side, one short side high, turned when needed. */
+/**
+ * An edge piece repeated along the box's long side, one short side high, turned when needed:
+ * one `<use>` per piece, not a `<pattern>` (WebKit rasterises a pattern's tile once per
+ * picture and reuses it at every scale, so the canvas shows the page thumbnail's pixels).
+ */
 function tiled(svg: string, aspect: number, roles: Roles, w: number, h: number): string {
   const lying = w >= h
   const turned = lying !== aspect >= 1
@@ -65,10 +69,14 @@ function tiled(svg: string, aspect: number, roles: Roles, w: number, h: number):
   const piece = turned
     ? `<g transform="translate(${n(tw)} 0) rotate(90)">${sized(svg, roles, th, tw)}</g>`
     : sized(svg, roles, tw, th)
+  const step = Number(n(lying ? tw : th))
+  const count = step > 0 ? Math.max(1, Math.ceil((lying ? w : h) / step - 1e-6)) : 1
+  let uses = ''
+  for (let i = 0; i < count; i++)
+    uses += `<use href="#edge" ${lying ? 'x' : 'y'}="${n(i * step)}"/>`
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}">` +
-    `<defs><pattern id="edge" patternUnits="userSpaceOnUse" width="${n(tw)}" height="${n(th)}">${piece}</pattern></defs>` +
-    `<rect width="${n(w)}" height="${n(h)}" fill="url(#edge)"/></svg>`
+    `<defs><g id="edge">${piece}</g></defs>${uses}</svg>`
   )
 }
 

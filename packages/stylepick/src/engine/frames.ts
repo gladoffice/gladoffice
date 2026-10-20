@@ -13,9 +13,23 @@ function recolor(roles: Roles, r: PhotoValues['recolor']): ImageRecolor | undefi
   return { ...r }
 }
 
-/** Mask, radius, border, shadow and glow always; filters and recolour only with photo colour. */
-export function writeFrame(el: ImageElement, ctx: WriteCtx, photoColour: boolean): void {
+/**
+ * Mask, radius, border, shadow and glow always, except on a full-bleed picture (a background:
+ * none of them); filters and recolour only with photo colour.
+ */
+export function writeFrame(
+  el: ImageElement,
+  ctx: WriteCtx,
+  photoColour: boolean,
+  fullBleed = false,
+): void {
   const { roles, style } = ctx
+  if (fullBleed) {
+    const none = { mask: undefined, radius: 0, borderColor: undefined, borderWidth: undefined }
+    put(el, { ...none, shadow: undefined, glow: undefined }, ctx)
+    if (photoColour) photo(el, ctx)
+    return
+  }
   const S = style.values.shapes
   const radius = Math.round(S.radius * Math.min(el.width, el.height))
   put(
@@ -39,11 +53,14 @@ export function writeFrame(el: ImageElement, ctx: WriteCtx, photoColour: boolean
     },
     ctx,
   )
-  if (!photoColour) return
-  const P = style.values.photos
+  if (photoColour) photo(el, ctx)
+}
+
+function photo(el: ImageElement, ctx: WriteCtx): void {
+  const P = ctx.style.values.photos
   put(
     el,
-    { filters: { ...NEUTRAL_FILTERS, ...P.filters }, recolor: recolor(roles, P.recolor) },
+    { filters: { ...NEUTRAL_FILTERS, ...P.filters }, recolor: recolor(ctx.roles, P.recolor) },
     ctx,
   )
 }

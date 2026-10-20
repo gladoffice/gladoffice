@@ -489,7 +489,9 @@ runs' families), and is in `refit` with it; its own `color`, `strokeColor` and f
 region toggles and `pptxStyle` untouched.
 
 **Frame** (`type: 'image'`): shapes always, photos only with photoColour = `options.photoColour ??
-doc.style?.photoColour ?? false`. `src`, crop and flips are never written.
+doc.style?.photoColour ?? false`. `src`, crop and flips are never written. A full-bleed picture (its
+absolute box covers ≥ 80 % of the page) is a background, not a framed photo: `mask` and the border,
+`shadow` and `glow` are deleted and `radius` is 0; only the photo treatment applies.
 
 | Property                     | Value                                                                                                                                                                                                               |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -552,8 +554,9 @@ cropScale: 1, radius: 0, flipH, flipV, filters: NEUTRAL_FILTERS}`; `src` =
   `data:image/svg+xml;charset=utf-8,` + `encodeURIComponent(svg)` after each `var(--role-x)` becomes
   `c(x)` and the root gets `width`/`height` = the box (0.01 px). The box never changes; the fit is
   inside the SVG. Corner, divider, sticker: contained and centred (SVG's default `xMidYMid meet`; a
-  piece's own `preserveAspectRatio` wins). Edge: repeated along the long side as a `<pattern>` one
-  short side high, turned 90° when piece and box differ in orientation. Frame: stretched _J_.
+  piece's own `preserveAspectRatio` wins). Edge: repeated along the long side, one short side high, as
+  one `<use href="#edge">` per piece (not a `<pattern>`: WebKit rasterises a pattern tile once and
+  reuses it at every scale), turned 90° when piece and box differ in orientation. Frame: stretched _J_.
 - Corners are drawn for the top-left (data convention): `rotation: 0`, `flipH` = centre right of the
   page centre, `flipV` = below it (absolute coordinates). Other kinds (and the blank) keep a flip only when it is true.
 - P absent → the canonical blank `{type: 'shape', shapeId: 'rect', fill: 'transparent', strokeWidth:
@@ -746,7 +749,10 @@ follow.
   rank order.
 - A picture flagged `crop-square-tight` is skipped for a slot whose aspect (width / height) is
   below 1.3 (`pictureFitsSlot`, `packages/templates/scripts/picture-library.mjs`).
-- **After creation** pictures never change with style or template. "Replace picture" lists
+- **After creation** (Tom, 2026-10-20) pictures that came from a template (`asset:` sources) follow
+  the style: a change of style replaces them with ranked pictures for the new style, in the same
+  undo step (on gallery cards, at creation and mid-edit; "Also change pictures", on by default).
+  The user's own pictures never change. "Replace picture" lists
   candidates ranked for the current style and the slot's subject; with an image-capable AI
   configured by the user it also offers "Generate in this style", an extra, not the main
   path.

@@ -105,6 +105,14 @@ function stylePage(
     [...textCopies(page, { width: doc.width, height: doc.height })].map(([c, o]) => [c.id, o.id]),
   )
   writeBackground(page, ctx.roles)
+  /** A picture covering at least 80 % of the page is its background (5.8.4): no frame. */
+  const fullBleed = (el: CanvasElement, dx: number, dy: number) => {
+    const w = doc.width
+    const h = page.height ?? doc.height
+    const ix = Math.max(0, Math.min(w, dx + el.x + el.width) - Math.max(0, dx + el.x))
+    const iy = Math.max(0, Math.min(h, dy + el.y + el.height) - Math.max(0, dy + el.y))
+    return ix * iy >= 0.8 * w * h
+  }
   const walk = (els: CanvasElement[], dx: number, dy: number) => {
     els.forEach((el, i) => {
       if (el.type === 'media' || el.deco === 'texture' || el.deco === 'drawing') return
@@ -125,7 +133,8 @@ function stylePage(
       const role = rule.style
       if (role && TEXT_STYLES.has(role) && el.type === 'text') {
         if (writeText(el, rule, ctxOf(el))) out.refit.add(el.id)
-      } else if (role === 'frame' && el.type === 'image') writeFrame(el, ctxOf(el), photoColour)
+      } else if (role === 'frame' && el.type === 'image')
+        writeFrame(el, ctxOf(el), photoColour, fullBleed(el, dx, dy))
       else if (role === 'icon' && el.type === 'image') {
         if (writeIcon(el, ctxOf(el))) out.reicon.add(el.id)
       } else if (role === 'chart' && el.type === 'chart') writeChart(el, ctxOf(el))
