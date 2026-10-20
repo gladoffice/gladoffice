@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The preview worker (docs/spec/editors.md, Style panel and picker › Live previews):
+// The preview worker (docs/spec/editors.md, Design panel › Live previews):
 // stylepick's engine styles pages here, so cards never block the page. The engine is
 // the page's own chunk, at the URL the page sends first with its data folder
 // (style-service.ts), never a copy bundled into this worker.

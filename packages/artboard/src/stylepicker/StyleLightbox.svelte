@@ -5,7 +5,7 @@
   import { t } from '../i18n'
 
   /**
-   * A style's pictures full size (docs/spec/editors.md, Style panel and picker): one at a
+   * A style's pictures full size (docs/spec/editors.md, Style picker): one at a
    * time, drawn whole at 3:2, previous and next across them, the style's name as the
    * title and, in the picker, Choose this style. Escape, Close or a click outside closes it.
    */

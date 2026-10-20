@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picker's pure parts (docs/spec/editors.md, Style panel and picker): search,
+// The picker's pure parts (docs/spec/editors.md, Style picker): search,
 // the viewer's lists, facet filters, the virtual grid, the preview protocol, layout fit.
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import { createText } from '../utils/factory'
-import type { StyleEngine } from '../restyle/service'
+import type { PreviewEngine } from './previews'
 import { STYLE_ITEMS, type ArtboardDocument, type StyleItem } from '../types'
 import { categoryId, filterCards, isFiltering } from './filter'
 import { layoutFit, orderByLayoutFit, type LayoutFeatures } from './layoutFit'
@@ -255,11 +255,19 @@ function channel(): { page: PreviewPort; worker: PreviewPort; sent: PreviewReque
   return { page: port('page', 'worker'), worker: port('worker', 'page'), sent }
 }
 
-/** an engine that writes the style id into every text, and counts its calls */
-function countingEngine(calls: { resolve: number; apply: number; load: number }) {
-  return async (): Promise<StyleEngine> => {
+/** an engine that writes the style id (or the chosen items) into every text, and counts its calls */
+function countingEngine(calls: { resolve: number; apply: number; load: number; items?: unknown[] }) {
+  return async (): Promise<PreviewEngine> => {
     calls.load++
     return {
+      applyItems(doc, items, options) {
+        calls.items?.push({ items, options })
+        const out = structuredClone(doc)
+        for (const i of options?.pages ?? [])
+          for (const el of out.pages[i]?.elements ?? [])
+            if (el.type === 'text') el.text = Object.values(items).join('+')
+        return { doc: out, refit: [], reicon: [] }
+      },
       resolveStyle(id, items) {
         calls.resolve++
         if (id === 'broken') throw new Error('Unknown style "broken"')
@@ -312,6 +320,28 @@ describe('preview worker', () => {
     // an unknown style fails its own request only
     await expect(previews.apply(doc, { id: 'broken' }, [0])).rejects.toThrow('broken')
     await expect(previews.apply(doc, { id: 'memphis' }, [0])).resolves.toHaveLength(1)
+  })
+
+  it('a design look previews one item through applyItems', async () => {
+    const { page, worker } = channel()
+    const calls = { resolve: 0, apply: 0, load: 0, items: [] as unknown[] }
+    serveStylePreviews(worker, countingEngine(calls))
+    const previews = createStylePreviews(page)
+    const doc = threePages()
+    const [fonts, photos] = await Promise.all([
+      previews.apply(doc, { design: { fonts: 'sora-figtree' } }, [1]),
+      previews.apply(doc, { design: { photos: 'warm' } }, [0]),
+    ])
+    expect(fonts[0]!.elements[0]).toMatchObject({ text: 'sora-figtree' })
+    expect(photos[0]!.elements[0]).toMatchObject({ text: 'warm' })
+    // a photo treatment is previewed with photo colour; no whole style is resolved
+    expect(calls.items).toEqual([
+      { items: { fonts: 'sora-figtree' }, options: { pages: [1] } },
+      { items: { photos: 'warm' }, options: { pages: [0], photoColour: true } },
+    ])
+    expect(calls.resolve).toBe(0)
+    // the same items for the same pages come from the cache
+    expect(await previews.apply(doc, { design: { fonts: 'sora-figtree' } }, [1])).toBe(fonts)
   })
 
   it('a cancelled preview request is never applied', async () => {

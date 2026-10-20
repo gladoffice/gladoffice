@@ -91,7 +91,7 @@ export function shrinkStep(
 }
 
 /**
- * Fit a box again after its fonts changed (docs/spec/editors.md, Applying a style), from
+ * Fit a box again after its fonts changed (docs/spec/editors.md, Changing design items), from
  * its nominal sizes, never from the scale it had: the cached scale goes, then a box that
  * shrinks on overflow takes the step its text needs in its own height (none when it fits)
  * and a box that grows with its text takes the measured height. Width, `autofit` and

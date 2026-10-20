@@ -48,7 +48,7 @@ export interface TemplateLibrary {
   loadLexicon?: (lang: string) => Promise<Record<string, string[]>>
   /**
    * template id → layout features for one category, for ordering the gallery by a
-   * style's layout (docs/spec/editors.md, Style panel and picker › Gallery style bar)
+   * style's layout (docs/spec/editors.md, Style picker)
    */
   loadLayoutFeatures?: (category: string) => Promise<Record<string, LayoutFeatures>>
   /**
@@ -99,7 +99,7 @@ export interface PictureChoice {
   reused?: boolean
 }
 
-/** The picture library (docs/spec/editors.md, Pictures for a style). */
+/** The picture library (docs/spec/editors.md, Library pictures). */
 export interface PictureLibrary {
   /** one choice per slot (null keeps the slot's own picture); no picture twice */
   choose(

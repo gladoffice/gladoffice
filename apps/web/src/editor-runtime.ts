@@ -23,9 +23,9 @@ import { createAgentHostClient } from './agent-host-rpc'
 import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
-import { styleService, stylePickerService } from './style-service'
-import type { StyleService } from '@gladoffice/artboard/style-service'
-import type { StyleChoice, StylePickerService } from '@gladoffice/artboard/style-picker'
+import { designService, stylePickerService } from './style-service'
+import type { DesignService } from '@gladoffice/artboard/style-service'
+import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
@@ -225,14 +225,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const slides = message.kind === 'slides'
     const root = document.querySelector<HTMLElement>('#editor-root')!
     const blank = message.blank
-    // the Design and Slides editors' visual styles, loaded on the first restyle
-    const styles = slides || message.kind === 'design' ? styleService() : undefined
-    // the Style panel's picker data (docs/spec/editors.md, Style panel and picker)
-    const stylePicker = styles ? await stylePickerService(styles) : undefined
+    // the Design and Slides editors' design items, loaded on the first change
+    const design = slides || message.kind === 'design' ? designService() : undefined
+    // the Design panel's picker data (docs/spec/editors.md, Design panel)
+    const stylePicker = design ? await stylePickerService() : undefined
     const context: EditorContext & {
-      styles?: StyleService
+      design?: DesignService
       stylePicker?: StylePickerService
-      style?: StyleChoice
     } = {
       agentSessionId: sessionId,
       agentHost: agentHost.host,
@@ -242,10 +241,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       lang: currentLang,
       ...(message.template ? { template: message.template } : {}),
       ...(blank ? { blank } : {}),
-      ...(styles ? { styles } : {}),
+      ...(design ? { design } : {}),
       ...(stylePicker ? { stylePicker } : {}),
-      // a new document chosen with a style starts in it
-      ...(styles && message.style && !message.file ? { style: message.style } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),

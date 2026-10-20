@@ -525,9 +525,9 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     photos: 'warm',
   }
 
-  it('deco, ornament kinds, custom properties, drawn lines and the style survive saving', () => {
+  it('deco, ornament kinds, custom properties, drawn lines and the design survive saving', () => {
     const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
-    doc.style = { id: 'ukiyo-e', items, version: 1, photoColour: true }
+    doc.design = { items: { colour: 'ink-paper', fonts: 'serif-classic' }, version: 1, photoColour: true }
     const page = doc.pages[0]
     page.transition = { effect: 'fade', duration: 600 }
     page.custom = ['transition']
@@ -549,8 +549,30 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
       createText({ text: 'Hi', role: 'title', custom: ['fontFamily', 'runs'] }),
     )
     const back = parseGladOfficeFile(serializeDoc(doc))
-    expect(back.style).toEqual(doc.style)
+    expect(back.design).toEqual(doc.design)
     expect(back.pages).toEqual(doc.pages)
+  })
+
+  it('an old style record loads as design items', () => {
+    const doc = createDocument({ name: 'Old', width: 800, height: 600 })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.style = { id: 'ukiyo-e', items, version: 4, photoColour: true }
+    raw.stylePictures = { seed: 'poster-bold', styles: ['ukiyo-e'] }
+    const back = parseGladOfficeFile(JSON.stringify(raw))
+    const { texture: _t, ornaments: _o, layout: _l, ...kept } = items
+    expect(back.design).toEqual({ items: kept, version: 4, photoColour: true })
+    expect(back.style).toBeUndefined()
+    expect('stylePictures' in back).toBe(false)
+    // without photo colour, and a malformed old record is only dropped
+    raw.style = { id: 'ukiyo-e', items, version: 4, photoColour: false }
+    expect(parseGladOfficeFile(JSON.stringify(raw)).design).toEqual({ items: kept, version: 4 })
+    raw.style = { id: 'ukiyo-e', items: { colour: 3 }, version: 4 }
+    const dropped = parseGladOfficeFile(JSON.stringify(raw))
+    expect([dropped.design, dropped.style]).toEqual([undefined, undefined])
+    // a file with both keeps its design
+    raw.style = { id: 'ukiyo-e', items, version: 4 }
+    raw.design = { items: { fonts: 'serif-classic' }, version: 5 }
+    expect(parseGladOfficeFile(JSON.stringify(raw)).design).toEqual(raw.design)
   })
 
   it('a library picture name survives saving and a malformed one is dropped', () => {
@@ -602,7 +624,7 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
       createText({ text: 'Hi', role: 'title' }),
     )
     const raw = JSON.parse(serializeDoc(doc))
-    raw.style = { id: 'ukiyo-e', items: { ...items, photos: undefined }, version: 1 }
+    raw.design = { items: { colour: 3 }, version: 1 }
     const [shape, ornament, line, text] = raw.pages[0].elements
     Object.assign(shape, { deco: 'wallpaper', ornamentKind: 'corner', custom: 'fill' })
     Object.assign(ornament, {
@@ -616,7 +638,7 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     Object.assign(text, { deco: 'accent', custom: [] })
     raw.pages[0].custom = 'transition'
     const back = parseGladOfficeFile(JSON.stringify(raw))
-    expect(back.style).toBeUndefined()
+    expect(back.design).toBeUndefined()
     expect(back.pages[0].custom).toBeUndefined()
     const [s, o, l, t] = back.pages[0].elements as [
       ShapeElement,

@@ -106,9 +106,9 @@ export function pasteStyleAction() {
   editor.pasteStyle()
 }
 
-/** Reset to style (docs/spec/editors.md, Applying a style): one undo step */
-export function resetToStyleAction() {
-  editor.resetToStyle().catch(() => toast(t('The style could not be applied.')))
+/** Reset design (docs/spec/editors.md, Changing design items): one undo step */
+export function resetDesignAction() {
+  editor.resetDesign().catch(() => toast(t('The design could not be changed.')))
 }
 
 export function deletePageWithUndo(index: number) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Searching styles by name and keyword (docs/spec/editors.md, Style panel and picker):
+// Searching styles by name and keyword (docs/spec/editors.md, Style picker):
 // stylepick gives each style's terms in the user's language and English
 // (`searchDocs`), and the template search's tokenizer indexes them, so CJK, Thai and
 // accented words match as they do in the template gallery. Before the index, a name

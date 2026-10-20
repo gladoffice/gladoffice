@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Picture slots and filling them (docs/spec/editors.md, Pictures for a style).
+// Picture slots and filling them (docs/spec/editors.md, Library pictures).
 import { describe, expect, it } from 'vitest'
 import type { GroupElement, ImageElement, Page } from '../types'
 import { createImage, createText } from './factory'

@@ -36,16 +36,19 @@ import {
 } from '../sections/sections'
 import { routeConnectors } from '../utils/connectors'
 import {
-  resetToStyleDocument,
-  restyleDocument,
+  redesignDocument,
+  resetDesignDocument,
   shareUnchanged,
   type RestyleDeps,
 } from '../restyle/restyle'
-import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from '../restyle/service'
+import type {
+  DesignApplied,
+  DesignApplyOptions,
+  DesignItems,
+  DesignService,
+} from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
 import type { PictureLibrary } from '../components/config'
-import type { PictureFollow } from '../restyle/pictures'
-import { locale } from '../i18n/locale.svelte'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -71,7 +74,7 @@ export const FIT_MARGIN = 56
 export type { AlignOp, ReorderOp }
 export type PanelId =
   | 'templates'
-  | 'style'
+  | 'design'
   | 'elements'
   | 'text'
   | 'uploads'
@@ -435,7 +438,7 @@ class EditorStore {
         if (el) {
           const apply = (e: CanvasElement) =>
             typeof patch === 'function' ? patch(e) : Object.assign(e, patch)
-          // the look a user sets by hand is theirs: a style leaves it (utils/custom.ts)
+          // the look a user sets by hand is theirs: design items leave it (utils/custom.ts)
           if (opts.noHistory) apply(el)
           else recordHandEdit(el, apply)
           continue
@@ -534,21 +537,22 @@ class EditorStore {
     return this.doc !== current
   }
 
-  // ───────────────────────── visual styles (docs/spec/editors.md, Applying a style)
+  // ───────────────────────── design items (docs/spec/editors.md, Changing design items)
 
-  /** the visual-style engine the host provides; style commands are hidden without it */
-  styleService = $state.raw<StyleService | null>(null)
-  /** what a restyle needs from the browser (tests replace it) */
-  styleDeps: RestyleDeps = {}
+  /** the item engine the host provides; design commands are hidden without it */
+  designService = $state.raw<DesignService | null>(null)
+  /** what a change needs from the browser (tests replace it) */
+  designDeps: RestyleDeps = {}
 
-  setStyleService(service: StyleService | null, deps: RestyleDeps = {}) {
-    this.styleService = service
-    this.styleDeps = deps
+  setDesignService(service: DesignService | null, deps: RestyleDeps = {}) {
+    this.designService = service
+    this.designDeps = deps
   }
 
   /**
-   * the style picker's data the host provides (docs/spec/editors.md, Style panel and
-   * picker); the Style panel shows only with it and a style service
+   * the picker data the host provides (docs/spec/editors.md, Design panel): the Design
+   * panel reads each item's options and previews from it, and shows only with it and a
+   * design service
    */
   stylePicker = $state.raw<StylePickerService | null>(null)
 
@@ -556,96 +560,68 @@ class EditorStore {
     this.stylePicker = service
   }
 
-  /**
-   * the template library's pictures (docs/spec/editors.md, Pictures for a style): with it a
-   * restyle changes the template's pictures too
-   */
+  /** the template library's pictures (docs/spec/editors.md, Library pictures): Replace picture's suggestions */
   pictureLibrary = $state.raw<PictureLibrary | null>(null)
 
   setPictureLibrary(library: PictureLibrary | null) {
     this.pictureLibrary = library
   }
 
-  /** "Also change pictures" (Style panel): whether a restyle changes the template's pictures */
-  get stylePicturesOn(): boolean {
-    return !this.doc.stylePictures?.off
+  /** whether the Design panel is offered */
+  get hasDesignPanel(): boolean {
+    return !!this.designService && !!this.stylePicker
   }
 
-  /** turn "Also change pictures" on or off, one undo step */
-  setStylePicturesOn(on: boolean) {
-    if (on === this.stylePicturesOn) return
-    this.#mutate((d) => {
-      const seed = d.stylePictures?.seed ?? d.id
-      const styles = d.stylePictures?.styles
-      d.stylePictures = { seed, ...(styles ? { styles } : {}), ...(on ? {} : { off: true }) }
-    })
-  }
-
-  /** whether the Style panel is offered */
-  get hasStylePanel(): boolean {
-    return !!this.styleService && !!this.stylePicker
+  /** the document records at least one design item */
+  get #designed(): boolean {
+    return !!this.doc.design && Object.keys(this.doc.design.items).length > 0
   }
 
   /**
-   * whether the element menu lists Reset to style: with a style service, on a styled
-   * document, or always once the Style panel can give the document a style (it greys)
+   * whether the element menu lists Reset design: with a design service, on a document
+   * with recorded items, or always once the Design panel can record some (it greys)
    */
-  get offersResetToStyle(): boolean {
-    return !!this.styleService && (!!this.doc.style || this.hasStylePanel)
+  get offersResetDesign(): boolean {
+    return !!this.designService && (this.#designed || this.hasDesignPanel)
   }
 
-  /** whether Reset to style can run on the selection */
-  get canResetToStyle(): boolean {
+  /** whether Reset design can run on the selection */
+  get canResetDesign(): boolean {
     return (
-      !!this.styleService &&
-      !!this.doc.style &&
+      !!this.designService &&
+      this.#designed &&
       !this.masterView &&
       this.selectedElements.some((el) => !el.locked)
     )
   }
 
   /**
-   * Apply a visual style (the whole document, or `options.pages`) in one undo step,
-   * text refitted and icons made again. False when nothing was applied.
+   * Change design items (the whole document, or `options.pages`) in one undo step, text
+   * refitted and icons made again. False when nothing was applied.
    */
-  applyStyle(id: string, items?: StyleItems, options: StyleApplyOptions = {}): Promise<boolean> {
-    const service = this.styleService
+  applyDesign(items: DesignItems, options: DesignApplyOptions = {}): Promise<boolean> {
+    const service = this.designService
     if (!service) return Promise.resolve(false)
-    const library = this.pictureLibrary
-    const picker = this.stylePicker
-    // the template's pictures follow a style applied to the whole document
-    const pictures: PictureFollow | undefined =
-      library && !options.pages
-        ? {
-            library,
-            ...(picker ? { browse: () => picker.browse(locale.current) } : {}),
-            ...(this.styleDeps.inlinePicture ? { inline: this.styleDeps.inlinePicture } : {}),
-          }
-        : undefined
-    const request = {
-      id,
-      ...(items ? { items } : {}),
-      ...options,
-      ...(pictures ? { pictures } : {}),
-    }
-    return this.#restyle((doc) => restyleDocument(doc, service, request, this.styleDeps))
+    return this.#restyle((doc) =>
+      redesignDocument(doc, service, items, options, this.designDeps),
+    )
   }
 
-  /** Reset to style: the selected elements lose `custom` and take the document's style. */
-  resetToStyle(ids: string[] = this.selection): Promise<boolean> {
-    const service = this.styleService
-    if (!service || !this.doc.style || !ids.length) return Promise.resolve(false)
+  /** Reset design: the selected elements lose `custom` and take the recorded items. */
+  resetDesign(ids: string[] = this.selection): Promise<boolean> {
+    const service = this.designService
+    if (!service || !this.#designed || !ids.length) return Promise.resolve(false)
     const pageIndex = this.pageIndex
     return this.#restyle((doc) =>
-      resetToStyleDocument(doc, pageIndex, ids, service, this.styleDeps),
+      resetDesignDocument(doc, pageIndex, ids, service, this.designDeps),
     )
   }
 
   /**
-   * A restyle as one undo step: everything it waits for (the engine, fonts, icons) comes
-   * before the commit. When the document changed meanwhile it runs again on the new one.
+   * A design change as one undo step: everything it waits for (the engine, fonts, icons)
+   * comes before the commit. When the document changed meanwhile it runs again on the new one.
    */
-  async #restyle(compute: (doc: ArtboardDocument) => Promise<StyleApplied | null>) {
+  async #restyle(compute: (doc: ArtboardDocument) => Promise<DesignApplied | null>) {
     for (let attempt = 0; attempt < 3; attempt++) {
       if (this.masterView) return false
       // an open edit session ends first, as its own undo step
@@ -681,9 +657,8 @@ class EditorStore {
 
   /**
    * swap the picture inside image elements (fills placeholders), re-centering the crop;
-   * `picture` names a library picture the user chose (editors.md, Pictures for a style):
-   * marked as chosen by hand, it no longer follows the style. Without it the picture is
-   * the user's own.
+   * `picture` names a library picture the user chose (editors.md, Library pictures),
+   * marked as chosen by hand. Without it the picture is the user's own.
    */
   setImageSource(ids: string[], src: string, aspect: number, picture?: string) {
     this.updateElements(ids, (el) => {

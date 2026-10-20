@@ -26,8 +26,6 @@ interface ArtboardTools {
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
-  /** with a style service and picker data (agent-editors.md, Visual styles and the AI) */
-  styles: AgentToolCapability[]
 }
 
 let cache: ArtboardTools | undefined
@@ -90,15 +88,14 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Restyle the design: apply a visual style (style id, items to tune its options; items alone tune the current style), map its colors onto a palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and optionally set one self-hosted font family on every text. One undo step.',
+        'Restyle the design: change design items (each to an option id; design_read shows the recorded ones, and an unknown option is rejected with that item’s options), map its colors onto a palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and optionally set one self-hosted font family on every text. One undo step.',
         {
           type: 'object',
           properties: {
-            style: { type: 'string', description: 'a visual style id (search_styles)' },
             items: {
               type: 'object',
               description:
-                'style item (colour, fonts, lines, shapes, layout, motion, texture, ornaments, icons, charts, photos) → option id',
+                'design item (colour, fonts, lines, shapes, icons, charts, photos, motion) → option id',
               additionalProperties: { type: 'string' },
             },
             palette: { type: 'array', items: { type: 'string' }, description: '2-8 CSS colors' },
@@ -174,26 +171,6 @@ export function artboardTools(): ArtboardTools {
       effect: 'edit',
     },
   ]
-  const styles: AgentToolCapability[] = [
-    {
-      tool: tool(
-        'search_styles',
-        'Find visual styles by words in any language (a style, mood, era or craft); no query recommends styles for this document, nearest its current style. Answers ids with name and category; restyle_design {style} applies one.',
-        {
-          type: 'object',
-          properties: {
-            query: {
-              type: 'string',
-              description:
-                'words in any language (a style, mood, era or craft); empty: recommendations',
-            },
-            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
-          },
-        },
-      ),
-      effect: 'read',
-    },
-  ]
-  cache = { common, slides, templates, styles }
+  cache = { common, slides, templates }
   return cache
 }
