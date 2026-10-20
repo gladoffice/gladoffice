@@ -146,13 +146,13 @@ their Brotli budgets`, `loads the shards of the query's writing system`. All-cat
   `an existing formula opens help from the formula bar after language changes`, and
   `Insert Function loads descriptions before browsing and applies the formula`.
 - Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
-  file over 25 MiB, for the main site (`dist`), the template site (`dist-tmpl`) and the
-  font site (`dist-font`). Checked by `tools/check-web-build.mjs`. The default E2E run
+  file over 25 MiB, for the main site (`dist`), the template site (`dist-tmpl`), the
+  picture sites (`dist-img`, `dist-img<N>`) and the font site (`dist-font`). Checked by `tools/check-web-build.mjs`. The default E2E run
   uses a build that serves the templates and fonts from its own `templates/` and
   `fonts/` folders; the deployed modes are covered by `e2e/web/template-site.spec.ts`
   and `e2e/web/font-site.spec.ts`, and by any suite run against a build with
-  `GLADOFFICE_TEMPLATES_URL` or `GLADOFFICE_FONTS_URL` (`docs/spec/architecture.md`,
-  Templates and Fonts site).
+  `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` or `GLADOFFICE_FONTS_URL`
+  (`docs/spec/architecture.md`, Templates, Pictures site and Fonts site).
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.
 - CI checks the paint and Lighthouse budgets with `tools/check-web-performance.mjs` on
   its Lighthouse report (`tools/tests/check-web-performance.test.mjs`), and the

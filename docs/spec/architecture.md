@@ -267,7 +267,8 @@ be searched again offline`). The shelf still executes only after first paint;
   so the shell's download progress moves: `answers a build file before its cached
 copy is stored`), and
   never caches AI traffic. The only cross-origin responses it keeps are the template
-  site's and the font site's (Templates and Fonts site, below). A new worker keeps the previous release's caches, and a
+  site's, the picture sites' and the font site's (Templates, Pictures site and Fonts
+  site, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
   offline too; nothing is stored for another release (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
@@ -280,7 +281,7 @@ documents and queries alone`). "Update ready · Reload" is offered only when a n
 when the page finished loading before the call`). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
 - **Cloudflare Pages (free plan) limits, per project** (the main site, each
-  template site and the font site is its own project):
+  template site, each picture site and the font site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
@@ -288,13 +289,15 @@ when the page finished loading before the call`). The PWA manifest makes GladOff
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
 
-  `check-web-build` fails when `dist`, `dist-tmpl` or `dist-font` exceeds either limit
+  `check-web-build` fails when `dist`, `dist-tmpl`, `dist-img` (and each further
+  `dist-img<N>`) or `dist-font` exceeds either limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
-build check`). A build without the template or font site keeps those files in
-  `dist/templates/` and `dist/fonts/`; the check then counts each of these folders as
-  the site it stands for, and `dist` without them as the main site, so a local build
-  checks the same limits a deploy meets (`a local build counts its templates and fonts
-folders as their own sites`).
+build check`). A build without the template, picture or font site keeps those files in
+  `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
+  of these folders as the site it stands for (a file counts for the deepest of them),
+  and `dist` without them as the main site, so a local build checks the same limits a
+  deploy meets (`a local build counts its templates, pictures and fonts folders as their
+own sites`).
 
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
@@ -366,12 +369,13 @@ public headers`, `writes the main site's fonts folder without headers of its own
   Subdomains of this kind carry a number (`tmpl0`, `tmpl1`, ...) so that `tmpl.` stays
   free for a future web page (decided 2026-10-15):
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
-    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture, the
-    template text translations packed per language (`translations/<lang>/<xx>.json`,
+    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture (unless
+    a picture site serves them, Pictures site below), the template text translations packed per language (`translations/<lang>/<xx>.json`,
     256 shards a language; template-semantics.md, Translations) and a
     `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
 same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
-    CSP adds the template origin to `img-src`; `connect-src` already allows `https:`.
+    CSP adds the template origin to `img-src` when the pictures are there (not with a
+    picture site); `connect-src` already allows `https:`.
     The template JSON files and pictures are then not in `dist` at all.
   - Without the variable (local and CI builds, E2E, the desktop app) `bun run build:web`
     writes the same files into the main site, `dist/templates/` (no `_headers` of its
@@ -408,7 +412,8 @@ the build check`), and when a build without the variable has no `dist/templates/
     Failed loads are reported with a retry action and failed requests can be retried;
     changing category or query cannot install an older result.
     `loadTemplate` fetches
-    `<site><id>.json` and points `asset:` pictures at `<site>img/<name>`. Opening a
+    `<site><id>.json` and points `asset:` pictures at `pictureUrl(name)`: the picture
+    site, or `<site>img/<name>` without one (Pictures site, below). Opening a
     template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
     exports and saves never refer to the template site; gallery previews load pictures
     by URL with `crossorigin="anonymous"`.
@@ -425,8 +430,9 @@ templates in the template cache and serves them offline`). The files under
     catalogue must already exist there. The template site only grows; a template removed
     from the catalogue stays on it for at least one release, for clients still on the
     previous version.
-  - Each template site is one Cloudflare Pages project and holds at most 20,000 files,
-    about 8,000 templates with their pictures. When it is full, the next site
+  - Each template site is one Cloudflare Pages project and holds at most 20,000 files:
+    about 8,000 templates with their pictures, or, with the pictures on the picture
+    sites, about 17,000 templates (12,800 files at 11,000 templates). When it is full, the next site
     (`tmpl1.gladoffice.com`, then `tmpl2`...) takes new templates: the catalogue then records each
     template's site, and existing templates never move.
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
@@ -436,8 +442,8 @@ templates in the template cache and serves them offline`). The files under
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
     checks the template site, without it the main site's `templates/`):
     `the template site serves templates and pictures to the main site` (template site
-    only), `gallery previews and opened templates load their pictures from the template
-site`, `a deck from the template site exports to PowerPoint with its pictures`,
+    only), `gallery previews and opened templates load their pictures from the picture site`
+    (Pictures site, below), `a deck from the template site exports to PowerPoint with its pictures`,
     `a template opened once opens again offline`,
     `a template missing from the template site says it could not open`. Unit:
     `loads a template and its pictures from the template site`,
@@ -451,6 +457,72 @@ site`, `a deck from the template site exports to PowerPoint with its pictures`,
     `a loaded category can be searched again offline`,
     `a failed category load can be retried`, and
     `CLI category search reads only its category files`.
+- **Pictures site** (decided 2026-10-20). The template pictures are about 7,800 files
+  (about 15,000 at 11,000 templates), too many to share a site with the templates, so the
+  deploy build splits by type: the template site keeps the template JSON, translation
+  shards, catalogues and search data, and the pictures go to a picture site,
+  `https://img0.gladoffice.com/`, numbered like the template and font sites. It works like
+  the font site (Fonts site, above):
+  - `bun run build:web` with `GLADOFFICE_IMAGES_URL` set writes every picture of
+    `packages/templates/assets/img/` to `dist-img/<name>`, at the site's root, with a
+    `_headers` file: every file `Access-Control-Allow-Origin: *`,
+    `Cross-Origin-Resource-Policy: same-site`, `X-Content-Type-Options: nosniff` and
+    `Cache-Control: no-cache`. Picture names are not content hashes (the picture tools
+    replace a picture under its name with `--force`, and some were), so a browser
+    revalidates each one with its ETag, as on the template site; there is one
+    `Cache-Control` rule. The pictures are then neither in `dist` nor in `dist-tmpl`:
+    no `img/` folder in either. The deploy build of 2026-10-20 has 1,186 files in
+    `dist`, 7,786 in `dist-tmpl`, 7,833 in `dist-img` and 13,247 in `dist-font`.
+  - Pictures are fetched as well as shown: gallery previews load them with
+    `crossorigin="anonymous"`, and opening a template reads their bytes to inline them
+    (`inlineTemplateImages`), which every later export, PowerPoint and PDF, and every
+    save then use. Both need CORS. The main site's CSP adds the picture origin to
+    `img-src` and to `connect-src` (which already allows `https:`).
+  - `pictureUrl(name)` (`packages/templates/src/index.ts`) is the one place a build
+    turns a template picture into a URL; `loadTemplate` resolves every `asset:` picture
+    through it, so the canvas, gallery cards and previews, the editors' template
+    panels, and through the inlined bytes every export and save, use it. Documents
+    never refer to a picture site. Dev servers and unit tests read the package's own
+    pictures (`bundled.ts`); the CLI reads them from disk.
+  - Without the variable (local and CI builds, E2E, the desktop app, and a build that
+    sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
+    `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
+    so a template-site deploy without a picture site keeps working.
+  - Further sites. A picture's site is given by its name alone (`pictureSite`,
+    `packages/templates/scripts/picture-sites.mjs`): a name that starts with
+    `img<N>-` (N ≥ 1) is on site N, `img<N>.gladoffice.com`; every other name is on
+    site 0, `img0`. Every current picture is on `img0`. When a site is full the picture
+    tools name each new picture with the next site's prefix, so adding a site never
+    moves a picture and needs no table. `GLADOFFICE_IMAGES_URL` then lists the sites in
+    order, comma-separated (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
+    and the build writes site N to `dist-img<N>/` (site 0 to `dist-img/`); a build
+    fails when a picture's site is not listed. Each picture site is its own Cloudflare
+    Pages project with at most 20,000 files.
+  - The service worker answers picture-site requests from the template cache,
+    `gladoffice-templates`, stale-while-revalidate, as it does template-site requests,
+    and keeps only successful CORS or same-origin responses: a template opened once
+    opens again offline with its pictures (`apps/web/tests/service-worker-cache.test.ts`:
+    `keeps picture-site pictures in the template cache and serves them offline`).
+  - `check-web-build` counts each picture site (`dist-img`, `dist-img<N>`) on its own,
+    and fails when a build with the variable has a site without `_headers`, or pictures
+    in `dist/templates/img/` or `dist-tmpl/img/` (`tools/tests/check-web-build.test.mjs`:
+    `pictures in the template or main site fail a build with a picture site`).
+  - Deploy order: the picture sites, then the template site, then the main site (with
+    the font site before the main site). A template's pictures must be on their site
+    before the template is. A picture site only grows, like the template site.
+  - Local runs: `node tools/serve-static.mjs dist-img 4177` serves the picture site with
+    its `_headers`, another origin of the same site as `127.0.0.1:4174`.
+  - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_IMAGES_URL` it
+    checks the picture site, without it the template files' `img/` folder):
+    `the picture site serves pictures to the main site` (picture site only),
+    `gallery previews and opened templates load their pictures from the picture site`,
+    and the template-site tests above, which then run with the pictures on the picture
+    site. Unit: `apps/web/tests/picture-site.test.ts` (`writes the picture site with
+public headers`, `puts each picture on the site its name gives`, `allows the picture
+site in the main site's CSP`), `apps/web/tests/template-site.test.ts` (`writes the
+template files without pictures when a picture site serves them`) and
+    `packages/templates/src/template-site.test.ts` (`loads a template's pictures from
+the picture site`, `a picture's name gives its picture site`).
 - **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 
