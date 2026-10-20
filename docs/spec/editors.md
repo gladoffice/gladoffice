@@ -1170,7 +1170,10 @@ extension of its own file`.
 - **Exports:** PNG, JPG, SVG, PDF and HTML. A JPG (and every other export without
   transparency: thumbnails, PDF page pictures) shows the page's own background; only
   what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
-shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`).
+shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An export
+  that fails keeps the Export dialog open and says so in it ("Export failed: …" with
+  the reason) until the next try or another format is picked. Acceptance: `a failed
+export shows its error in the dialog` (`panels.test.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.

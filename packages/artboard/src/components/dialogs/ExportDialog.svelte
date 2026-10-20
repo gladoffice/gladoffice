@@ -60,6 +60,8 @@
   let transparent = $state(false)
   let exporting = $state(false)
   let progress = $state<string | null>(null)
+  /** why the last export failed, shown in the dialog until the next try */
+  let failure = $state<string | null>(null)
   let kind = $state<DocKind>(resolveKind(editor.doc))
 
   const doc = $derived(editor.doc)
@@ -123,6 +125,7 @@
 
   const pickFormat = (f: Format) => {
     format = f
+    failure = null
     // PDFs are usually the whole document
     if (f === 'pdf' && multiPage) range = 'all'
   }
@@ -134,6 +137,7 @@
     if (exporting) return
     exporting = true
     progress = null
+    failure = null
     let saved = true
     // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
     let missingFonts: string[] = []
@@ -210,9 +214,10 @@
       close()
     } catch (err) {
       console.error(err)
-      toast(
-        t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
-      )
+      // the dialog stays open: the reason stays beside the Export button
+      failure = t('Export failed: {error}', {
+        error: err instanceof Error ? err.message : String(err),
+      })
     } finally {
       exporting = false
       progress = null
@@ -352,6 +357,9 @@
   >
     {exporting ? (progress ?? t('Exporting…')) : t('Export')}
   </button>
+  {#if failure}
+    <p role="alert" class="mt-2 text-xs text-ink-600">{failure}</p>
+  {/if}
   {#if canCopyImage && (format === 'png' || format === 'jpeg')}
     <button
       type="button"

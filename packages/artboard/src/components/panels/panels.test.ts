@@ -369,4 +369,32 @@ describe('design panels', () => {
     await vi.waitFor(() => expect(ui.dialog).toBeNull())
     void button
   })
+
+  it('a failed export shows its error in the dialog', async () => {
+    exportFile = vi.fn(async () => {
+      throw new Error('The disk is full.')
+    })
+    await open()
+    ui.dialog = 'export'
+    flushSync()
+    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const pick = (title: string) =>
+      [...dialog().querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.title === title)!
+        .click()
+    pick('Export as Project file')
+    flushSync()
+    ;[...dialog().querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Export')!
+      .click()
+    const alert = () => dialog().querySelector('[role="alert"]')
+    await vi.waitFor(() =>
+      expect(alert()?.textContent).toContain('Export failed: The disk is full.'),
+    )
+    // the dialog stays for another try; another format starts afresh
+    expect(ui.dialog).toBe('export')
+    pick('Export as PNG')
+    flushSync()
+    expect(alert()).toBeNull()
+  })
 })
