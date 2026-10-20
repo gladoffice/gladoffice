@@ -1330,6 +1330,7 @@ export default {
   'Show all fonts on this device': 'इस डिवाइस के सभी फ़ॉन्ट दिखाएँ',
   'Not available on this device': 'इस डिवाइस पर उपलब्ध नहीं',
   'Song / Mincho': 'सोंग / मिंचो',
+  Fangsong: 'फ़ांगसोंग',
   'Hei / Gothic': 'हेई / गोथिक',
   'Kai / Regular script': 'काई / नियमित लिपि',
   Rounded: 'गोल',

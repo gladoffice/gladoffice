@@ -1329,6 +1329,7 @@ export default {
   'Show all fonts on this device': '이 기기의 모든 글꼴 표시',
   'Not available on this device': '이 기기에서 사용할 수 없음',
   'Song / Mincho': '명조',
+  Fangsong: '방송체',
   'Hei / Gothic': '고딕',
   'Kai / Regular script': '해서',
   Rounded: '둥근꼴',

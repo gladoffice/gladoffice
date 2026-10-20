@@ -1324,6 +1324,7 @@ export default {
   'Show all fonts on this device': 'عرض كل الخطوط على هذا الجهاز',
   'Not available on this device': 'غير متوفر على هذا الجهاز',
   'Song / Mincho': 'سونغ / مينتشو',
+  Fangsong: 'فانغ سونغ',
   'Hei / Gothic': 'هي / غوثيك',
   'Kai / Regular script': 'كاي / الخط القياسي',
   Rounded: 'مستدير',

@@ -1328,6 +1328,7 @@ export default {
   'Show all fonts on this device': 'このデバイスのフォントをすべて表示',
   'Not available on this device': 'このデバイスでは利用できません',
   'Song / Mincho': '明朝体',
+  Fangsong: '仿宋体',
   'Hei / Gothic': 'ゴシック体',
   'Kai / Regular script': '楷書体',
   Rounded: '丸ゴシック',

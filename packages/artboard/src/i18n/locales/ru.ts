@@ -1333,6 +1333,7 @@ export default {
   'Show all fonts on this device': 'Показать все шрифты на этом устройстве',
   'Not available on this device': 'Недоступно на этом устройстве',
   'Song / Mincho': 'Сун / Минтё',
+  Fangsong: 'Фансун',
   'Hei / Gothic': 'Хэй / Готика',
   'Kai / Regular script': 'Кай / Уставное письмо',
   Rounded: 'Скруглённый',

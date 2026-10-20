@@ -1328,6 +1328,7 @@ export default {
   'Show all fonts on this device': 'Hiển thị tất cả phông chữ trên thiết bị này',
   'Not available on this device': 'Không có trên thiết bị này',
   'Song / Mincho': 'Tống thể / Mincho',
+  Fangsong: 'Phỏng Tống',
   'Hei / Gothic': 'Hắc thể / Gothic',
   'Kai / Regular script': 'Khải thư / Chữ chân phương',
   Rounded: 'Bo tròn',
