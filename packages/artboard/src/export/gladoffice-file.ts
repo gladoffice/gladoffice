@@ -158,6 +158,9 @@ function sanitizeChart(el: ChartElement) {
     if (own) out.color = own
     if (Array.isArray(s.pointColors))
       out.pointColors = categories.map((_, i) => color((s.pointColors as unknown[])[i]) ?? null)
+    // a combo chart's series layout (docs/spec/editors.md, Charts)
+    if (s.plot === 'column' || s.plot === 'line') out.plot = s.plot
+    if (typeof s.secondary === 'boolean') out.secondary = s.secondary
     return [out]
   })
   const axis = c.axisTitles as Record<string, unknown> | undefined

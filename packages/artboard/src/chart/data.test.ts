@@ -72,6 +72,29 @@ describe('gladoffice keeps charts and drops malformed data', () => {
   })
 })
 
+describe('combo chart series layout', () => {
+  it("gladoffice keeps a combo chart's series layout", () => {
+    const doc = createDocument({ name: 'c', width: 800, height: 600 })
+    const chart = createChart({ type: 'combo' })
+    chart.chart.series[0]!.plot = 'line'
+    chart.chart.series[0]!.secondary = false
+    chart.chart.series[1]!.plot = 'column'
+    chart.chart.series[1]!.secondary = true
+    doc.pages[0].elements.push(chart)
+    expect(parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0]).toEqual(chart)
+
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements[0].chart.series[0].plot = 'pie'
+    raw.pages[0].elements[0].chart.series[1].secondary = 'yes'
+    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement)
+      .chart
+    expect(fixed.series[0]!.plot).toBeUndefined()
+    expect(fixed.series[0]!.secondary).toBe(false)
+    expect(fixed.series[1]!.plot).toBe('column')
+    expect(fixed.series[1]!.secondary).toBeUndefined()
+  })
+})
+
 describe('chart style fields', () => {
   it('gladoffice keeps chart style fields and drops malformed ones', () => {
     const doc = createDocument({ name: 'c', width: 800, height: 600 })
