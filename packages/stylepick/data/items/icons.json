@@ -2,7 +2,26 @@
  {
   "id": "line-thin",
   "name": {
-   "en": "Thin line"
+   "en": "Thin line",
+   "zh": "细线",
+   "fr": "Trait fin",
+   "de": "Dünne Kontur",
+   "es": "Trazo fino",
+   "ja": "細線",
+   "ko": "가는 선",
+   "pt": "Traço fino",
+   "it": "Tratto sottile",
+   "ru": "Тонкий контур",
+   "ar": "حد رفيع",
+   "hi": "पतली रेखा",
+   "id": "Garis tipis",
+   "vi": "Nét mảnh",
+   "th": "เส้นบาง",
+   "nl": "Dunne lijn",
+   "pl": "Cienki kontur",
+   "cs": "Tenká linka",
+   "ms": "Garis nipis",
+   "he": "קו דק"
   },
   "suits": {
    "temperament": {
@@ -20,7 +39,26 @@
  {
   "id": "line",
   "name": {
-   "en": "Line"
+   "en": "Line",
+   "zh": "线条",
+   "fr": "Contour",
+   "de": "Kontur",
+   "es": "Contorno",
+   "ja": "線画",
+   "ko": "선형",
+   "pt": "Contorno",
+   "it": "Contorno",
+   "ru": "Контур",
+   "ar": "حدود",
+   "hi": "रेखीय",
+   "id": "Garis",
+   "vi": "Nét",
+   "th": "เส้น",
+   "nl": "Lijn",
+   "pl": "Kontur",
+   "cs": "Linka",
+   "ms": "Garis",
+   "he": "קווי מתאר"
   },
   "suits": {
    "temperament": {
@@ -37,7 +75,26 @@
  {
   "id": "line-bold",
   "name": {
-   "en": "Bold line"
+   "en": "Bold line",
+   "zh": "粗线",
+   "fr": "Trait épais",
+   "de": "Dicke Kontur",
+   "es": "Trazo grueso",
+   "ja": "太線",
+   "ko": "굵은 선",
+   "pt": "Traço grosso",
+   "it": "Tratto spesso",
+   "ru": "Толстый контур",
+   "ar": "حد سميك",
+   "hi": "मोटी रेखा",
+   "id": "Garis tebal",
+   "vi": "Nét đậm",
+   "th": "เส้นหนา",
+   "nl": "Dikke lijn",
+   "pl": "Gruby kontur",
+   "cs": "Silná linka",
+   "ms": "Garis tebal",
+   "he": "קו עבה"
   },
   "suits": {
    "temperament": {
@@ -55,7 +112,26 @@
  {
   "id": "ph-thin",
   "name": {
-   "en": "Hairline"
+   "en": "Hairline",
+   "zh": "极细",
+   "fr": "Ultrafin",
+   "de": "Haarfein",
+   "es": "Ultrafino",
+   "ja": "極細",
+   "ko": "매우 가늘게",
+   "pt": "Ultrafino",
+   "it": "Ultrasottile",
+   "ru": "Сверхтонкий",
+   "ar": "فائق الرقة",
+   "hi": "अति पतला",
+   "id": "Sangat tipis",
+   "vi": "Siêu mảnh",
+   "th": "บางพิเศษ",
+   "nl": "Haarfijn",
+   "pl": "Bardzo cienki",
+   "cs": "Vlasové",
+   "ms": "Sangat nipis",
+   "he": "דקיק"
   },
   "suits": {
    "temperament": {
@@ -73,7 +149,26 @@
  {
   "id": "ph-light",
   "name": {
-   "en": "Light"
+   "en": "Light",
+   "zh": "纤细",
+   "fr": "Fin",
+   "de": "Fein",
+   "es": "Fino",
+   "ja": "細め",
+   "ko": "가늘게",
+   "pt": "Fino",
+   "it": "Sottile",
+   "ru": "Тонкий",
+   "ar": "رفيع",
+   "hi": "पतला",
+   "id": "Tipis",
+   "vi": "Mảnh",
+   "th": "บาง",
+   "nl": "Fijn",
+   "pl": "Lekki",
+   "cs": "Lehké",
+   "ms": "Nipis",
+   "he": "דק"
   },
   "suits": {
    "temperament": {
@@ -91,7 +186,26 @@
  {
   "id": "ph-regular",
   "name": {
-   "en": "Regular"
+   "en": "Regular",
+   "zh": "常规",
+   "fr": "Normal",
+   "de": "Normal",
+   "es": "Normal",
+   "ja": "標準",
+   "ko": "보통",
+   "pt": "Normal",
+   "it": "Normale",
+   "ru": "Обычный",
+   "ar": "عادي",
+   "hi": "सामान्य",
+   "id": "Normal",
+   "vi": "Thường",
+   "th": "ปกติ",
+   "nl": "Normaal",
+   "pl": "Zwykły",
+   "cs": "Běžné",
+   "ms": "Biasa",
+   "he": "רגיל"
   },
   "suits": {
    "temperament": {
@@ -109,7 +223,26 @@
  {
   "id": "ph-bold",
   "name": {
-   "en": "Bold"
+   "en": "Bold",
+   "zh": "粗线",
+   "fr": "Épais",
+   "de": "Kräftig",
+   "es": "Grueso",
+   "ja": "太め",
+   "ko": "굵게",
+   "pt": "Grosso",
+   "it": "Spesso",
+   "ru": "Жирный",
+   "ar": "سميك",
+   "hi": "मोटा",
+   "id": "Tebal",
+   "vi": "Đậm",
+   "th": "หนา",
+   "nl": "Dik",
+   "pl": "Gruby",
+   "cs": "Silné",
+   "ms": "Tebal",
+   "he": "עבה"
   },
   "suits": {
    "temperament": {
@@ -126,7 +259,26 @@
  {
   "id": "ph-fill",
   "name": {
-   "en": "Filled"
+   "en": "Filled",
+   "zh": "实心",
+   "fr": "Plein",
+   "de": "Gefüllt",
+   "es": "Relleno",
+   "ja": "塗りつぶし",
+   "ko": "채움",
+   "pt": "Preenchido",
+   "it": "Pieno",
+   "ru": "Заливка",
+   "ar": "ممتلئ",
+   "hi": "भरा हुआ",
+   "id": "Terisi",
+   "vi": "Tô đặc",
+   "th": "ทึบ",
+   "nl": "Gevuld",
+   "pl": "Wypełniony",
+   "cs": "Vyplněné",
+   "ms": "Berisi",
+   "he": "מלא"
   },
   "suits": {
    "temperament": {
@@ -144,7 +296,26 @@
  {
   "id": "ph-duotone",
   "name": {
-   "en": "Duotone"
+   "en": "Duotone",
+   "zh": "双色",
+   "fr": "Bicolore",
+   "de": "Zweifarbig",
+   "es": "Duotono",
+   "ja": "デュオトーン",
+   "ko": "듀오톤",
+   "pt": "Duotónico",
+   "it": "Due tonalità",
+   "ru": "Двухтоновый",
+   "ar": "ثنائي اللون",
+   "hi": "दो रंग",
+   "id": "Dua rona",
+   "vi": "Hai tông màu",
+   "th": "สองโทน",
+   "nl": "Duotoon",
+   "pl": "Dwutonowy",
+   "cs": "Dvoutónové",
+   "ms": "Dua tona",
+   "he": "דו־גוני"
   },
   "suits": {
    "temperament": {
@@ -163,7 +334,26 @@
  {
   "id": "ph-fill-accent",
   "name": {
-   "en": "Filled in colour"
+   "en": "Filled in colour",
+   "zh": "彩色实心",
+   "fr": "Plein en couleur",
+   "de": "Farbig gefüllt",
+   "es": "Relleno en color",
+   "ja": "カラー塗りつぶし",
+   "ko": "색상 채움",
+   "pt": "Preenchido a cores",
+   "it": "Riempimento a colori",
+   "ru": "Цветная заливка",
+   "ar": "ممتلئ بالألوان",
+   "hi": "रंग से भरा",
+   "id": "Isian berwarna",
+   "vi": "Tô màu đặc",
+   "th": "ทึบสี",
+   "nl": "Met kleur gevuld",
+   "pl": "Wypełniony kolorem",
+   "cs": "Barevně vyplněné",
+   "ms": "Isian berwarna",
+   "he": "מילוי צבעוני"
   },
   "suits": {
    "temperament": {

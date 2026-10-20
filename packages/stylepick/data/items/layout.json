@@ -2,7 +2,26 @@
  {
   "id": "airy-centred",
   "name": {
-   "en": "Airy and centred"
+   "en": "Airy and centred",
+   "zh": "留白居中",
+   "fr": "Aéré et centré",
+   "de": "Luftig und zentriert",
+   "es": "Aireado y centrado",
+   "ja": "余白を活かして中央揃え",
+   "ko": "여백 있는 가운데 정렬",
+   "pt": "Arejado e centrado",
+   "it": "Arioso e centrato",
+   "ru": "Просторно, по центру",
+   "ar": "واسع ومتوسط",
+   "hi": "खुला और केंद्रित",
+   "id": "Lega dan terpusat",
+   "vi": "Thoáng, căn giữa",
+   "th": "โปร่ง จัดกึ่งกลาง",
+   "nl": "Luchtig en gecentreerd",
+   "pl": "Przestronnie, do środka",
+   "cs": "Vzdušné, na střed",
+   "ms": "Lapang dan berpusat",
+   "he": "מרווח וממורכז"
   },
   "suits": {
    "temperament": {
@@ -21,7 +40,26 @@
  {
   "id": "airy-left",
   "name": {
-   "en": "Airy, left-aligned"
+   "en": "Airy, left-aligned",
+   "zh": "留白左对齐",
+   "fr": "Aéré, aligné à gauche",
+   "de": "Luftig und linksbündig",
+   "es": "Aireado, alineado a izquierda",
+   "ja": "余白を活かして左揃え",
+   "ko": "여백 있는 왼쪽 정렬",
+   "pt": "Arejado, alinhado à esquerda",
+   "it": "Arioso, allineato a sinistra",
+   "ru": "Просторно, по левому краю",
+   "ar": "واسع ومحاذى لليسار",
+   "hi": "खुला, बाईं ओर संरेखित",
+   "id": "Lega, rata kiri",
+   "vi": "Thoáng, căn trái",
+   "th": "โปร่ง จัดชิดซ้าย",
+   "nl": "Luchtig en links uitgelijnd",
+   "pl": "Przestronnie, do lewej",
+   "cs": "Vzdušné, zarovnané vlevo",
+   "ms": "Lapang, jajaran kiri",
+   "he": "מרווח ומיושר לשמאל"
   },
   "suits": {
    "temperament": {
@@ -39,7 +77,26 @@
  {
   "id": "balanced",
   "name": {
-   "en": "Balanced"
+   "en": "Balanced",
+   "zh": "均衡",
+   "fr": "Équilibré",
+   "de": "Ausgewogen",
+   "es": "Equilibrado",
+   "ja": "バランス重視",
+   "ko": "균형 잡힌 배치",
+   "pt": "Equilibrado",
+   "it": "Equilibrato",
+   "ru": "Сбалансированно",
+   "ar": "متوازن",
+   "hi": "संतुलित",
+   "id": "Seimbang",
+   "vi": "Cân đối",
+   "th": "สมดุล",
+   "nl": "Evenwichtig",
+   "pl": "Zrównoważony",
+   "cs": "Vyvážené",
+   "ms": "Seimbang",
+   "he": "מאוזן"
   },
   "suits": {
    "temperament": {}
@@ -55,7 +112,26 @@
  {
   "id": "editorial-grid",
   "name": {
-   "en": "Editorial grid"
+   "en": "Editorial grid",
+   "zh": "编辑网格",
+   "fr": "Grille éditoriale",
+   "de": "Redaktionelles Raster",
+   "es": "Retícula editorial",
+   "ja": "エディトリアルグリッド",
+   "ko": "편집형 그리드",
+   "pt": "Grelha editorial",
+   "it": "Griglia editoriale",
+   "ru": "Редакционная сетка",
+   "ar": "شبكة تحريرية",
+   "hi": "संपादकीय ग्रिड",
+   "id": "Kisi editorial",
+   "vi": "Lưới biên tập",
+   "th": "กริดงานบรรณาธิการ",
+   "nl": "Redactioneel raster",
+   "pl": "Siatka redakcyjna",
+   "cs": "Redakční mřížka",
+   "ms": "Grid editorial",
+   "he": "רשת עימוד"
   },
   "suits": {
    "temperament": {
@@ -76,7 +152,26 @@
  {
   "id": "magazine",
   "name": {
-   "en": "Magazine"
+   "en": "Magazine",
+   "zh": "杂志排版",
+   "fr": "Magazine",
+   "de": "Magazinlayout",
+   "es": "Revista",
+   "ja": "雑誌風",
+   "ko": "잡지형",
+   "pt": "Revista",
+   "it": "Rivista",
+   "ru": "Журнальная вёрстка",
+   "ar": "نمط مجلة",
+   "hi": "पत्रिका शैली",
+   "id": "Tata letak majalah",
+   "vi": "Bố cục tạp chí",
+   "th": "รูปแบบนิตยสาร",
+   "nl": "Tijdschriftindeling",
+   "pl": "Układ magazynowy",
+   "cs": "Časopisové",
+   "ms": "Susun atur majalah",
+   "he": "עימוד מגזין"
   },
   "suits": {
    "temperament": {
@@ -94,7 +189,26 @@
  {
   "id": "dense-info",
   "name": {
-   "en": "Dense information"
+   "en": "Dense information",
+   "zh": "信息密集",
+   "fr": "Informations denses",
+   "de": "Hohe Informationsdichte",
+   "es": "Información densa",
+   "ja": "情報密度重視",
+   "ko": "고밀도 정보",
+   "pt": "Informação densa",
+   "it": "Informazioni dense",
+   "ru": "Плотная подача информации",
+   "ar": "معلومات مكثفة",
+   "hi": "सघन जानकारी",
+   "id": "Informasi padat",
+   "vi": "Thông tin dày đặc",
+   "th": "ข้อมูลหนาแน่น",
+   "nl": "Veel informatie",
+   "pl": "Gęsty układ informacji",
+   "cs": "Hutné rozvržení",
+   "ms": "Maklumat padat",
+   "he": "מידע צפוף"
   },
   "suits": {
    "temperament": {
@@ -113,7 +227,26 @@
  {
   "id": "gallery",
   "name": {
-   "en": "Gallery"
+   "en": "Gallery",
+   "zh": "画廊布局",
+   "fr": "Galerie",
+   "de": "Galerie",
+   "es": "Galería",
+   "ja": "ギャラリー",
+   "ko": "갤러리형",
+   "pt": "Galeria",
+   "it": "Galleria",
+   "ru": "Галерея",
+   "ar": "معرض",
+   "hi": "गैलरी",
+   "id": "Galeri",
+   "vi": "Bố cục phòng tranh",
+   "th": "แกลเลอรี",
+   "nl": "Galerij",
+   "pl": "Galeria",
+   "cs": "Galerie",
+   "ms": "Galeri",
+   "he": "גלריה"
   },
   "suits": {
    "temperament": {
@@ -135,7 +268,26 @@
  {
   "id": "picture-led",
   "name": {
-   "en": "Picture-led"
+   "en": "Picture-led",
+   "zh": "图片主导",
+   "fr": "Images en vedette",
+   "de": "Bildbetont",
+   "es": "Predominio de imágenes",
+   "ja": "画像主体",
+   "ko": "이미지 중심",
+   "pt": "Foco nas imagens",
+   "it": "Immagini in primo piano",
+   "ru": "Акцент на изображениях",
+   "ar": "تركيز على الصور",
+   "hi": "चित्र प्रधान",
+   "id": "Berfokus pada gambar",
+   "vi": "Chủ đạo bằng hình",
+   "th": "เน้นภาพ",
+   "nl": "Beeldgericht",
+   "pl": "Dominacja obrazów",
+   "cs": "Důraz na obrazy",
+   "ms": "Berfokus pada gambar",
+   "he": "דגש על תמונות"
   },
   "suits": {
    "temperament": {
@@ -153,7 +305,26 @@
  {
   "id": "type-led",
   "name": {
-   "en": "Type-led"
+   "en": "Type-led",
+   "zh": "字体主导",
+   "fr": "Typographie en vedette",
+   "de": "Typografiebetont",
+   "es": "Predominio tipográfico",
+   "ja": "タイポグラフィ主体",
+   "ko": "타이포그래피 중심",
+   "pt": "Foco na tipografia",
+   "it": "Tipografia in primo piano",
+   "ru": "Акцент на типографике",
+   "ar": "تركيز على الخطوط",
+   "hi": "टाइपोग्राफ़ी प्रधान",
+   "id": "Berfokus pada tipografi",
+   "vi": "Chủ đạo bằng chữ",
+   "th": "เน้นตัวอักษร",
+   "nl": "Typografiegericht",
+   "pl": "Dominacja typografii",
+   "cs": "Důraz na typografii",
+   "ms": "Berfokus pada tipografi",
+   "he": "דגש על טיפוגרפיה"
   },
   "suits": {
    "temperament": {
@@ -175,7 +346,26 @@
  {
   "id": "asymmetric",
   "name": {
-   "en": "Asymmetric"
+   "en": "Asymmetric",
+   "zh": "非对称",
+   "fr": "Asymétrique",
+   "de": "Asymmetrisch",
+   "es": "Asimétrico",
+   "ja": "非対称",
+   "ko": "비대칭",
+   "pt": "Assimétrico",
+   "it": "Asimmetrico",
+   "ru": "Асимметрично",
+   "ar": "غير متماثل",
+   "hi": "असममित",
+   "id": "Asimetris",
+   "vi": "Bất đối xứng",
+   "th": "อสมมาตร",
+   "nl": "Asymmetrisch",
+   "pl": "Asymetryczny",
+   "cs": "Asymetrické",
+   "ms": "Asimetri",
+   "he": "א־סימטרי"
   },
   "suits": {
    "temperament": {
@@ -194,7 +384,26 @@
  {
   "id": "strict-grid",
   "name": {
-   "en": "Strict grid"
+   "en": "Strict grid",
+   "zh": "严整网格",
+   "fr": "Grille stricte",
+   "de": "Strenges Raster",
+   "es": "Retícula estricta",
+   "ja": "整然としたグリッド",
+   "ko": "정교한 그리드",
+   "pt": "Grelha rígida",
+   "it": "Griglia rigorosa",
+   "ru": "Строгая сетка",
+   "ar": "شبكة صارمة",
+   "hi": "सख्त ग्रिड",
+   "id": "Kisi teratur",
+   "vi": "Lưới chặt chẽ",
+   "th": "กริดเคร่งครัด",
+   "nl": "Strak raster",
+   "pl": "Ścisła siatka",
+   "cs": "Přísná mřížka",
+   "ms": "Grid teratur",
+   "he": "רשת מוקפדת"
   },
   "suits": {
    "temperament": {
@@ -216,7 +425,26 @@
  {
   "id": "free-collage",
   "name": {
-   "en": "Free collage"
+   "en": "Free collage",
+   "zh": "自由拼贴",
+   "fr": "Collage libre",
+   "de": "Freie Collage",
+   "es": "Collage libre",
+   "ja": "自由なコラージュ",
+   "ko": "자유 콜라주",
+   "pt": "Colagem livre",
+   "it": "Collage libero",
+   "ru": "Свободный коллаж",
+   "ar": "كولاج حر",
+   "hi": "मुक्त कोलाज",
+   "id": "Kolase bebas",
+   "vi": "Cắt dán tự do",
+   "th": "คอลลาจอิสระ",
+   "nl": "Vrije collage",
+   "pl": "Swobodny kolaż",
+   "cs": "Volná koláž",
+   "ms": "Kolaj bebas",
+   "he": "קולאז׳ חופשי"
   },
   "suits": {
    "temperament": {

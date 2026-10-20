@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** bun tools/items/build-colour.ts — data/items/colour.json from the 408 byeskills palettes. */
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { rolesFromPalette, type PaletteColours } from '../../src/items/colour'
 import { ROOT, readJson } from '../lib/data'
+import { writeItem } from '../lib/items'
 
 interface Source {
   id: string
@@ -53,5 +52,5 @@ const options = palettes.map((p) => ({
   suits: { temperament: temperament(p) },
   values: rolesFromPalette(p.colors, p.scheme),
 }))
-writeFileSync(join(ROOT, 'data/items/colour.json'), JSON.stringify(options, null, 1) + '\n')
+writeItem('colour', options, ROOT)
 console.log(`wrote ${options.length} colour options`)

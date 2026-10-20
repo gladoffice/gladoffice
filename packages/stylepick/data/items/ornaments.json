@@ -2,7 +2,26 @@
  {
   "id": "line-dot",
   "name": {
-   "en": "Line and dot"
+   "en": "Line and dot",
+   "zh": "线与点",
+   "fr": "Ligne et point",
+   "de": "Linie und Punkt",
+   "es": "Línea y punto",
+   "ja": "線と点",
+   "ko": "선과 점",
+   "pt": "Linha e ponto",
+   "it": "Linea e punto",
+   "ru": "Линия и точка",
+   "ar": "خط ونقطة",
+   "hi": "रेखा और बिंदु",
+   "id": "Garis dan titik",
+   "vi": "Đường và chấm",
+   "th": "เส้นและจุด",
+   "nl": "Lijn en stip",
+   "pl": "Linia i kropka",
+   "cs": "Čára a tečka",
+   "ms": "Garisan dan titik",
+   "he": "קו ונקודה"
   },
   "suits": {
    "temperament": {
@@ -33,7 +52,26 @@
  {
   "id": "fan",
   "name": {
-   "en": "Fan"
+   "en": "Fan",
+   "zh": "扇形",
+   "fr": "Éventail",
+   "de": "Fächer",
+   "es": "Abanico",
+   "ja": "扇形",
+   "ko": "부채꼴",
+   "pt": "Leque",
+   "it": "Ventaglio",
+   "ru": "Веер",
+   "ar": "مروحة",
+   "hi": "पंखा",
+   "id": "Kipas",
+   "vi": "Hình quạt",
+   "th": "รูปพัด",
+   "nl": "Waaier",
+   "pl": "Wachlarz",
+   "cs": "Vějíř",
+   "ms": "Kipas",
+   "he": "מניפה"
   },
   "suits": {
    "temperament": {
@@ -68,7 +106,26 @@
  {
   "id": "fret",
   "name": {
-   "en": "Greek fret"
+   "en": "Greek fret",
+   "zh": "希腊回纹",
+   "fr": "Frise grecque",
+   "de": "Mäander",
+   "es": "Greca",
+   "ja": "ギリシャ雷文",
+   "ko": "그리스식 뇌문",
+   "pt": "Meandro grego",
+   "it": "Greca",
+   "ru": "Греческий меандр",
+   "ar": "زخرفة يونانية متعرجة",
+   "hi": "यूनानी भूलभुलैया पैटर्न",
+   "id": "Meander Yunani",
+   "vi": "Họa tiết hồi văn",
+   "th": "ลายกรีก",
+   "nl": "Griekse meander",
+   "pl": "Meander grecki",
+   "cs": "Řecký meandr",
+   "ms": "Corak meander Yunani",
+   "he": "מיאנדר יווני"
   },
   "suits": {
    "temperament": {
@@ -99,7 +156,26 @@
  {
   "id": "chevron",
   "name": {
-   "en": "Chevron"
+   "en": "Chevron",
+   "zh": "人字纹",
+   "fr": "Chevron",
+   "de": "Winkelmuster",
+   "es": "Chevrón",
+   "ja": "山形模様",
+   "ko": "갈매기 무늬",
+   "pt": "Chevron",
+   "it": "Motivo a V",
+   "ru": "Шеврон",
+   "ar": "نقشة شيفرون",
+   "hi": "शेवरॉन",
+   "id": "Chevron",
+   "vi": "Họa tiết chữ V",
+   "th": "ลายเชฟรอน",
+   "nl": "Chevron",
+   "pl": "Szewron",
+   "cs": "Šípový vzor",
+   "ms": "Corak chevron",
+   "he": "שברון"
   },
   "suits": {
    "temperament": {
@@ -127,7 +203,26 @@
  {
   "id": "wave",
   "name": {
-   "en": "Wave"
+   "en": "Wave",
+   "zh": "波纹",
+   "fr": "Vague",
+   "de": "Welle",
+   "es": "Onda",
+   "ja": "波模様",
+   "ko": "물결",
+   "pt": "Onda",
+   "it": "Onda",
+   "ru": "Волна",
+   "ar": "موجة",
+   "hi": "लहर",
+   "id": "Gelombang",
+   "vi": "Sóng",
+   "th": "คลื่น",
+   "nl": "Golf",
+   "pl": "Fala",
+   "cs": "Vlna",
+   "ms": "Gelombang",
+   "he": "גל"
   },
   "suits": {
    "temperament": {
@@ -155,7 +250,26 @@
  {
   "id": "scallop",
   "name": {
-   "en": "Scallop"
+   "en": "Scallop",
+   "zh": "扇贝边",
+   "fr": "Bord festonné",
+   "de": "Bogenrand",
+   "es": "Borde festoneado",
+   "ja": "スカラップ",
+   "ko": "조개 모양 테두리",
+   "pt": "Borda festonada",
+   "it": "Bordo smerlato",
+   "ru": "Фестоны",
+   "ar": "حافة صدفيّة",
+   "hi": "सीपीदार किनारा",
+   "id": "Tepi berlekuk",
+   "vi": "Viền vỏ sò",
+   "th": "ขอบโค้งรูปหอย",
+   "nl": "Schulprand",
+   "pl": "Brzeg z półkoli",
+   "cs": "Obloučkový okraj",
+   "ms": "Tepi berlekuk",
+   "he": "שוליים מסולסלים"
   },
   "suits": {
    "temperament": {
@@ -183,7 +297,26 @@
  {
   "id": "starburst",
   "name": {
-   "en": "Starburst"
+   "en": "Starburst",
+   "zh": "星芒",
+   "fr": "Étoile rayonnante",
+   "de": "Strahlenstern",
+   "es": "Estrella radiante",
+   "ja": "スターバースト",
+   "ko": "별빛 광선",
+   "pt": "Estrela radiante",
+   "it": "Stella raggiante",
+   "ru": "Лучистая звезда",
+   "ar": "نجمة مشعّة",
+   "hi": "चमकता तारा",
+   "id": "Bintang berpancar",
+   "vi": "Sao tỏa sáng",
+   "th": "ดาวแฉก",
+   "nl": "Stralende ster",
+   "pl": "Promienista gwiazda",
+   "cs": "Zářící hvězda",
+   "ms": "Bintang bersinar",
+   "he": "כוכב קורן"
   },
   "suits": {
    "temperament": {
@@ -211,7 +344,26 @@
  {
   "id": "bracket",
   "name": {
-   "en": "Brackets"
+   "en": "Brackets",
+   "zh": "括号",
+   "fr": "Parenthèses",
+   "de": "Klammern",
+   "es": "Paréntesis",
+   "ja": "括弧",
+   "ko": "괄호",
+   "pt": "Parênteses",
+   "it": "Parentesi",
+   "ru": "Скобки",
+   "ar": "أقواس",
+   "hi": "कोष्ठक",
+   "id": "Tanda kurung",
+   "vi": "Dấu ngoặc",
+   "th": "วงเล็บ",
+   "nl": "Haakjes",
+   "pl": "Nawiasy",
+   "cs": "Závorky",
+   "ms": "Tanda kurung",
+   "he": "סוגריים"
   },
   "suits": {
    "temperament": {
@@ -239,7 +391,26 @@
  {
   "id": "ribbon",
   "name": {
-   "en": "Ribbon"
+   "en": "Ribbon",
+   "zh": "缎带",
+   "fr": "Ruban",
+   "de": "Schleifenband",
+   "es": "Cinta decorativa",
+   "ja": "リボン",
+   "ko": "리본",
+   "pt": "Fita decorativa",
+   "it": "Nastro decorativo",
+   "ru": "Лента",
+   "ar": "شريط زخرفي",
+   "hi": "रिबन",
+   "id": "Pita",
+   "vi": "Ruy băng",
+   "th": "ริบบิ้น",
+   "nl": "Lint",
+   "pl": "Wstążka",
+   "cs": "Stuha",
+   "ms": "Reben",
+   "he": "סרט קישוט"
   },
   "suits": {
    "temperament": {
@@ -263,7 +434,26 @@
  {
   "id": "dotted-rule",
   "name": {
-   "en": "Dotted rule"
+   "en": "Dotted rule",
+   "zh": "点状分隔线",
+   "fr": "Filet pointillé",
+   "de": "Gepunktete Trennlinie",
+   "es": "Línea de puntos",
+   "ja": "点線の区切り",
+   "ko": "점선 구분선",
+   "pt": "Linha pontilhada",
+   "it": "Linea punteggiata",
+   "ru": "Точечный разделитель",
+   "ar": "فاصل منقّط",
+   "hi": "बिंदुदार विभाजक",
+   "id": "Garis pemisah bertitik",
+   "vi": "Đường phân cách chấm",
+   "th": "เส้นคั่นแบบจุด",
+   "nl": "Gestippelde scheidingslijn",
+   "pl": "Linia kropkowana",
+   "cs": "Tečkovaná dělicí čára",
+   "ms": "Garisan pemisah bertitik",
+   "he": "קו הפרדה מנוקד"
   },
   "suits": {
    "temperament": {
@@ -290,7 +480,26 @@
  {
   "id": "diamond-rule",
   "name": {
-   "en": "Diamond rule"
+   "en": "Diamond rule",
+   "zh": "菱形分隔线",
+   "fr": "Filet à losanges",
+   "de": "Trennlinie mit Rauten",
+   "es": "Línea con rombos",
+   "ja": "ひし形の区切り",
+   "ko": "마름모 구분선",
+   "pt": "Linha com losangos",
+   "it": "Linea con rombi",
+   "ru": "Разделитель с ромбами",
+   "ar": "فاصل بأشكال معيّنة",
+   "hi": "समचतुर्भुज विभाजक",
+   "id": "Garis pemisah belah ketupat",
+   "vi": "Đường kẻ hình thoi",
+   "th": "เส้นคั่นลายข้าวหลามตัด",
+   "nl": "Scheidingslijn met ruiten",
+   "pl": "Linia z rombami",
+   "cs": "Dělicí čára s kosočtverci",
+   "ms": "Garisan pemisah belah ketupat",
+   "he": "קו הפרדה עם מעוינים"
   },
   "suits": {
    "temperament": {
@@ -318,7 +527,26 @@
  {
   "id": "arrow",
   "name": {
-   "en": "Arrows"
+   "en": "Arrows",
+   "zh": "箭头",
+   "fr": "Flèches",
+   "de": "Pfeile",
+   "es": "Flechas",
+   "ja": "矢印",
+   "ko": "화살표",
+   "pt": "Setas",
+   "it": "Frecce",
+   "ru": "Стрелки",
+   "ar": "أسهم",
+   "hi": "तीर",
+   "id": "Panah",
+   "vi": "Mũi tên",
+   "th": "ลูกศร",
+   "nl": "Pijlen",
+   "pl": "Strzałki",
+   "cs": "Šipky",
+   "ms": "Anak panah",
+   "he": "חצים"
   },
   "suits": {
    "temperament": {
@@ -346,7 +574,26 @@
  {
   "id": "flourish",
   "name": {
-   "en": "Simple flourish"
+   "en": "Simple flourish",
+   "zh": "简约花饰",
+   "fr": "Arabesque simple",
+   "de": "Schlichte Zierlinie",
+   "es": "Florituras sencillas",
+   "ja": "シンプルな飾り線",
+   "ko": "간결한 장식선",
+   "pt": "Floreio simples",
+   "it": "Svolazzo semplice",
+   "ru": "Простой росчерк",
+   "ar": "زخرفة بسيطة",
+   "hi": "सरल अलंकरण",
+   "id": "Sulur sederhana",
+   "vi": "Nét trang trí đơn giản",
+   "th": "ลายประดับเรียบง่าย",
+   "nl": "Eenvoudige krul",
+   "pl": "Prosty zawijas",
+   "cs": "Jednoduchá ozdobná linka",
+   "ms": "Sulur ringkas",
+   "he": "סלסול פשוט"
   },
   "suits": {
    "temperament": {
@@ -373,7 +620,26 @@
  {
   "id": "sun-rays",
   "name": {
-   "en": "Sun rays"
+   "en": "Sun rays",
+   "zh": "太阳光芒",
+   "fr": "Rayons de soleil",
+   "de": "Sonnenstrahlen",
+   "es": "Rayos de sol",
+   "ja": "太陽の光線",
+   "ko": "햇살",
+   "pt": "Raios de sol",
+   "it": "Raggi di sole",
+   "ru": "Солнечные лучи",
+   "ar": "أشعة الشمس",
+   "hi": "सूर्य किरणें",
+   "id": "Sinar matahari",
+   "vi": "Tia nắng",
+   "th": "รัศมีดวงอาทิตย์",
+   "nl": "Zonnestralen",
+   "pl": "Promienie słońca",
+   "cs": "Sluneční paprsky",
+   "ms": "Sinar matahari",
+   "he": "קרני שמש"
   },
   "suits": {
    "temperament": {
@@ -397,7 +663,26 @@
  {
   "id": "grid-corner",
   "name": {
-   "en": "Grid corner"
+   "en": "Grid corner",
+   "zh": "网格角饰",
+   "fr": "Coin quadrillé",
+   "de": "Gitterecke",
+   "es": "Esquina cuadriculada",
+   "ja": "格子のコーナー飾り",
+   "ko": "격자 모서리",
+   "pt": "Canto quadriculado",
+   "it": "Angolo a griglia",
+   "ru": "Сетчатый уголок",
+   "ar": "زاوية شبكية",
+   "hi": "जालीदार कोना",
+   "id": "Sudut berkisi",
+   "vi": "Góc dạng lưới",
+   "th": "มุมลายตาราง",
+   "nl": "Rasterhoek",
+   "pl": "Narożnik w kratkę",
+   "cs": "Mřížkovaný roh",
+   "ms": "Bucu bergrid",
+   "he": "פינת רשת"
   },
   "suits": {
    "temperament": {
@@ -424,7 +709,26 @@
  {
   "id": "ticket",
   "name": {
-   "en": "Ticket"
+   "en": "Ticket",
+   "zh": "票券",
+   "fr": "Ticket",
+   "de": "Eintrittskarte",
+   "es": "Entrada",
+   "ja": "チケット",
+   "ko": "티켓",
+   "pt": "Ingresso",
+   "it": "Biglietto",
+   "ru": "Билет",
+   "ar": "تذكرة",
+   "hi": "टिकट",
+   "id": "Tiket",
+   "vi": "Vé",
+   "th": "ตั๋ว",
+   "nl": "Toegangskaartje",
+   "pl": "Bilet",
+   "cs": "Vstupenka",
+   "ms": "Tiket",
+   "he": "כרטיס"
   },
   "suits": {
    "temperament": {
@@ -451,7 +755,26 @@
  {
   "id": "stamp-edge",
   "name": {
-   "en": "Stamp edge"
+   "en": "Stamp edge",
+   "zh": "邮票齿边",
+   "fr": "Bord dentelé de timbre",
+   "de": "Briefmarkenrand",
+   "es": "Borde de sello",
+   "ja": "切手の縁",
+   "ko": "우표 테두리",
+   "pt": "Borda de selo",
+   "it": "Bordo da francobollo",
+   "ru": "Край почтовой марки",
+   "ar": "حافة طابع بريدي",
+   "hi": "डाक टिकट का किनारा",
+   "id": "Tepi perangko",
+   "vi": "Viền tem thư",
+   "th": "ขอบแสตมป์",
+   "nl": "Postzegelrand",
+   "pl": "Brzeg znaczka",
+   "cs": "Okraj poštovní známky",
+   "ms": "Tepi setem",
+   "he": "שוליים של בול"
   },
   "suits": {
    "temperament": {
@@ -477,7 +800,26 @@
  {
   "id": "tape",
   "name": {
-   "en": "Tape"
+   "en": "Tape",
+   "zh": "胶带",
+   "fr": "Ruban adhésif",
+   "de": "Klebeband",
+   "es": "Cinta adhesiva",
+   "ja": "テープ",
+   "ko": "테이프",
+   "pt": "Fita adesiva",
+   "it": "Nastro adesivo",
+   "ru": "Клейкая лента",
+   "ar": "شريط لاصق",
+   "hi": "चिपकने वाला टेप",
+   "id": "Pita perekat",
+   "vi": "Băng dính",
+   "th": "เทปกาว",
+   "nl": "Plakband",
+   "pl": "Taśma klejąca",
+   "cs": "Lepicí páska",
+   "ms": "Pita pelekat",
+   "he": "סרט דביק"
   },
   "suits": {
    "temperament": {
@@ -504,7 +846,26 @@
  {
   "id": "confetti",
   "name": {
-   "en": "Confetti"
+   "en": "Confetti",
+   "zh": "彩纸屑",
+   "fr": "Confettis",
+   "de": "Konfetti",
+   "es": "Confeti",
+   "ja": "紙吹雪",
+   "ko": "색종이 조각",
+   "pt": "Confete",
+   "it": "Coriandoli",
+   "ru": "Конфетти",
+   "ar": "قصاصات احتفالية",
+   "hi": "रंगीन कागज़ की कतरनें",
+   "id": "Konfeti",
+   "vi": "Hoa giấy",
+   "th": "กระดาษโปรย",
+   "nl": "Confetti",
+   "pl": "Konfetti",
+   "cs": "Konfety",
+   "ms": "Konfeti",
+   "he": "קונפטי"
   },
   "suits": {
    "temperament": {
@@ -528,7 +889,26 @@
  {
   "id": "deco-steps",
   "name": {
-   "en": "Deco steps"
+   "en": "Deco steps",
+   "zh": "装饰艺术阶梯纹",
+   "fr": "Gradins Art déco",
+   "de": "Art-déco-Stufen",
+   "es": "Escalones art déco",
+   "ja": "アールデコの階段模様",
+   "ko": "아르데코 계단 무늬",
+   "pt": "Degraus art déco",
+   "it": "Gradini Art déco",
+   "ru": "Ступени ар-деко",
+   "ar": "درجات آرت ديكو",
+   "hi": "आर्ट डेको सीढ़ियाँ",
+   "id": "Tangga Art Deco",
+   "vi": "Bậc thang Art Deco",
+   "th": "ลายขั้นบันไดอาร์ตเดโค",
+   "nl": "Art-deco-trappen",
+   "pl": "Schodki art déco",
+   "cs": "Stupně art deco",
+   "ms": "Tangga Art Deco",
+   "he": "מדרגות אר דקו"
   },
   "suits": {
    "temperament": {
@@ -560,7 +940,26 @@
  {
   "id": "templates-crafts-folk-paper-craft",
   "name": {
-   "en": "Template ornaments: crafts-folk/paper-craft"
+   "en": "Template ornaments: crafts-folk/paper-craft",
+   "zh": "来自模板的装饰：民间手工艺 · 纸艺",
+   "fr": "Ornements issus de modèles : artisanat et arts populaires · arts du papier",
+   "de": "Ornamente aus Vorlagen: Handwerk und Volkskunst · Papierkunst",
+   "es": "Adornos de plantillas: artesanía y arte popular · arte en papel",
+   "ja": "テンプレート由来の装飾：工芸と民芸・ペーパークラフト",
+   "ko": "템플릿에서 가져온 장식: 공예와 민속 미술 · 종이 공예",
+   "pt": "Ornamentos de modelos: artesanato e arte popular · arte em papel",
+   "it": "Ornamenti dai modelli: artigianato e arte popolare · creazioni in carta",
+   "ru": "Орнаменты из шаблонов: ремёсла и народное искусство · бумажное творчество",
+   "ar": "زخارف من القوالب: الحرف والفنون الشعبية · الأعمال الورقية",
+   "hi": "टेम्पलेट से अलंकरण: शिल्प और लोक कला · कागज़ शिल्प",
+   "id": "Ornamen dari templat: kerajinan dan seni rakyat · kerajinan kertas",
+   "vi": "Họa tiết từ mẫu: thủ công và mỹ thuật dân gian · nghệ thuật giấy",
+   "th": "ลวดลายจากเทมเพลต: งานฝีมือและศิลปะพื้นบ้าน · งานประดิษฐ์กระดาษ",
+   "nl": "Ornamenten uit sjablonen: ambachten en volkskunst · papierkunst",
+   "pl": "Ornamenty z szablonów: rękodzieło i sztuka ludowa · sztuka papieru",
+   "cs": "Ornamenty ze šablon: řemesla a lidové umění · tvorba z papíru",
+   "ms": "Ornamen daripada templat: kraf dan seni rakyat · kraf kertas",
+   "he": "עיטורים מתבניות: מלאכת יד ואמנות עממית · יצירה בנייר"
   },
   "suits": {
    "categories": [
@@ -587,7 +986,26 @@
  {
   "id": "templates-digital-internet-vector-3d",
   "name": {
-   "en": "Template ornaments: digital-internet/vector-3d"
+   "en": "Template ornaments: digital-internet/vector-3d",
+   "zh": "来自模板的装饰：数字与互联网艺术 · 矢量与3D",
+   "fr": "Ornements issus de modèles : art numérique et Internet · vectoriel et 3D",
+   "de": "Ornamente aus Vorlagen: Digital- und Internetkunst · Vektorgrafik und 3D",
+   "es": "Adornos de plantillas: arte digital y de internet · vectores y 3D",
+   "ja": "テンプレート由来の装飾：デジタルとネットアート・ベクターと3D",
+   "ko": "템플릿에서 가져온 장식: 디지털과 인터넷 아트 · 벡터와 3D",
+   "pt": "Ornamentos de modelos: arte digital e da internet · vetores e 3D",
+   "it": "Ornamenti dai modelli: arte digitale e Internet · grafica vettoriale e 3D",
+   "ru": "Орнаменты из шаблонов: цифровое и интернет-искусство · векторная графика и 3D",
+   "ar": "زخارف من القوالب: الفن الرقمي وفن الإنترنت · الرسوم المتجهة وثلاثية الأبعاد",
+   "hi": "टेम्पलेट से अलंकरण: डिजिटल और इंटरनेट कला · वेक्टर और 3D",
+   "id": "Ornamen dari templat: seni digital dan internet · vektor dan 3D",
+   "vi": "Họa tiết từ mẫu: nghệ thuật số và Internet · đồ họa véc-tơ và 3D",
+   "th": "ลวดลายจากเทมเพลต: ศิลปะดิจิทัลและอินเทอร์เน็ต · เวกเตอร์และสามมิติ",
+   "nl": "Ornamenten uit sjablonen: digitale kunst en internetkunst · vectoren en 3D",
+   "pl": "Ornamenty z szablonów: sztuka cyfrowa i internetowa · grafika wektorowa i 3D",
+   "cs": "Ornamenty ze šablon: digitální a internetové umění · vektorová grafika a 3D",
+   "ms": "Ornamen daripada templat: seni digital dan internet · vektor dan 3D",
+   "he": "עיטורים מתבניות: אמנות דיגיטלית ואמנות רשת · גרפיקה וקטורית ותלת־ממד"
   },
   "suits": {
    "categories": [
@@ -618,7 +1036,26 @@
  {
   "id": "templates-drawing-line-drawing",
   "name": {
-   "en": "Template ornaments: drawing/line-drawing"
+   "en": "Template ornaments: drawing/line-drawing",
+   "zh": "来自模板的装饰：绘画 · 线描",
+   "fr": "Ornements issus de modèles : dessin · dessin au trait",
+   "de": "Ornamente aus Vorlagen: Zeichnung · Linienzeichnung",
+   "es": "Adornos de plantillas: dibujo · dibujo lineal",
+   "ja": "テンプレート由来の装飾：ドローイング・線画",
+   "ko": "템플릿에서 가져온 장식: 드로잉 · 선화",
+   "pt": "Ornamentos de modelos: desenho · desenho de linhas",
+   "it": "Ornamenti dai modelli: disegno · disegno al tratto",
+   "ru": "Орнаменты из шаблонов: рисунок · линейный рисунок",
+   "ar": "زخارف من القوالب: الرسم · الرسم الخطي",
+   "hi": "टेम्पलेट से अलंकरण: चित्रांकन · रेखाचित्र",
+   "id": "Ornamen dari templat: gambar · gambar garis",
+   "vi": "Họa tiết từ mẫu: vẽ · vẽ nét",
+   "th": "ลวดลายจากเทมเพลต: งานวาด · ภาพลายเส้น",
+   "nl": "Ornamenten uit sjablonen: tekenen · lijntekeningen",
+   "pl": "Ornamenty z szablonów: rysunek · rysunek liniowy",
+   "cs": "Ornamenty ze šablon: kresba · čárová kresba",
+   "ms": "Ornamen daripada templat: lukisan · lukisan garisan",
+   "he": "עיטורים מתבניות: רישום · רישום בקווים"
   },
   "suits": {
    "categories": [
@@ -645,7 +1082,26 @@
  {
   "id": "templates-drawing-technical-drawing",
   "name": {
-   "en": "Template ornaments: drawing/technical-drawing"
+   "en": "Template ornaments: drawing/technical-drawing",
+   "zh": "来自模板的装饰：绘画 · 技术制图",
+   "fr": "Ornements issus de modèles : dessin · dessin technique",
+   "de": "Ornamente aus Vorlagen: Zeichnung · technisches Zeichnen",
+   "es": "Adornos de plantillas: dibujo · dibujo técnico",
+   "ja": "テンプレート由来の装飾：ドローイング・製図",
+   "ko": "템플릿에서 가져온 장식: 드로잉 · 제도",
+   "pt": "Ornamentos de modelos: desenho · desenho técnico",
+   "it": "Ornamenti dai modelli: disegno · disegno tecnico",
+   "ru": "Орнаменты из шаблонов: рисунок · черчение",
+   "ar": "زخارف من القوالب: الرسم · الرسم التقني",
+   "hi": "टेम्पलेट से अलंकरण: चित्रांकन · तकनीकी आरेखण",
+   "id": "Ornamen dari templat: gambar · gambar teknik",
+   "vi": "Họa tiết từ mẫu: vẽ · bản vẽ kỹ thuật",
+   "th": "ลวดลายจากเทมเพลต: งานวาด · การเขียนแบบ",
+   "nl": "Ornamenten uit sjablonen: tekenen · technisch tekenen",
+   "pl": "Ornamenty z szablonów: rysunek · rysunek techniczny",
+   "cs": "Ornamenty ze šablon: kresba · technické kreslení",
+   "ms": "Ornamen daripada templat: lukisan · lukisan teknikal",
+   "he": "עיטורים מתבניות: רישום · שרטוט טכני"
   },
   "suits": {
    "categories": [
@@ -668,7 +1124,26 @@
  {
   "id": "templates-painting-watercolour-gouache",
   "name": {
-   "en": "Template ornaments: painting/watercolour-gouache"
+   "en": "Template ornaments: painting/watercolour-gouache",
+   "zh": "来自模板的装饰：绘画 · 水彩与水粉",
+   "fr": "Ornements issus de modèles : peinture · aquarelle et gouache",
+   "de": "Ornamente aus Vorlagen: Malerei · Aquarell und Gouache",
+   "es": "Adornos de plantillas: pintura · acuarela y gouache",
+   "ja": "テンプレート由来の装飾：絵画・水彩とガッシュ",
+   "ko": "템플릿에서 가져온 장식: 회화 · 수채화와 과슈",
+   "pt": "Ornamentos de modelos: pintura · aquarela e guache",
+   "it": "Ornamenti dai modelli: pittura · acquerello e guazzo",
+   "ru": "Орнаменты из шаблонов: живопись · акварель и гуашь",
+   "ar": "زخارف من القوالب: التصوير التشكيلي · الألوان المائية والغواش",
+   "hi": "टेम्पलेट से अलंकरण: चित्रकला · जलरंग और ग्वाश",
+   "id": "Ornamen dari templat: lukisan · cat air dan gouache",
+   "vi": "Họa tiết từ mẫu: hội họa · màu nước và màu gouache",
+   "th": "ลวดลายจากเทมเพลต: จิตรกรรม · สีน้ำและสีกวอช",
+   "nl": "Ornamenten uit sjablonen: schilderkunst · aquarel en gouache",
+   "pl": "Ornamenty z szablonów: malarstwo · akwarela i gwasz",
+   "cs": "Ornamenty ze šablon: malba · akvarel a kvaš",
+   "ms": "Ornamen daripada templat: catan · cat air dan gouache",
+   "he": "עיטורים מתבניות: ציור · צבעי מים וגואש"
   },
   "suits": {
    "categories": [
@@ -695,7 +1170,26 @@
  {
   "id": "templates-photography-light-and-genre",
   "name": {
-   "en": "Template ornaments: photography/light-and-genre"
+   "en": "Template ornaments: photography/light-and-genre",
+   "zh": "来自模板的装饰：摄影 · 光影与题材",
+   "fr": "Ornements issus de modèles : photographie · lumière et genres",
+   "de": "Ornamente aus Vorlagen: Fotografie · Licht und Genres",
+   "es": "Adornos de plantillas: fotografía · luz y géneros",
+   "ja": "テンプレート由来の装飾：写真・光とジャンル",
+   "ko": "템플릿에서 가져온 장식: 사진 · 빛과 장르",
+   "pt": "Ornamentos de modelos: fotografia · luz e gêneros",
+   "it": "Ornamenti dai modelli: fotografia · luce e generi",
+   "ru": "Орнаменты из шаблонов: фотография · свет и жанры",
+   "ar": "زخارف من القوالب: التصوير الفوتوغرافي · الإضاءة والأنواع",
+   "hi": "टेम्पलेट से अलंकरण: फ़ोटोग्राफ़ी · प्रकाश और विधाएँ",
+   "id": "Ornamen dari templat: fotografi · cahaya dan genre",
+   "vi": "Họa tiết từ mẫu: nhiếp ảnh · ánh sáng và thể loại",
+   "th": "ลวดลายจากเทมเพลต: การถ่ายภาพ · แสงและแนวภาพ",
+   "nl": "Ornamenten uit sjablonen: fotografie · licht en genres",
+   "pl": "Ornamenty z szablonów: fotografia · światło i gatunki",
+   "cs": "Ornamenty ze šablon: fotografie · světlo a žánry",
+   "ms": "Ornamen daripada templat: fotografi · cahaya dan genre",
+   "he": "עיטורים מתבניות: צילום · אור וסוגות"
   },
   "suits": {
    "categories": [
@@ -722,7 +1216,26 @@
  {
   "id": "templates-printmaking-screen-stencil",
   "name": {
-   "en": "Template ornaments: printmaking/screen-stencil"
+   "en": "Template ornaments: printmaking/screen-stencil",
+   "zh": "来自模板的装饰：版画 · 丝网印刷与镂版印刷",
+   "fr": "Ornements issus de modèles : estampe · sérigraphie et pochoir",
+   "de": "Ornamente aus Vorlagen: Druckgrafik · Sieb- und Schablonendruck",
+   "es": "Adornos de plantillas: grabado · serigrafía y estarcido",
+   "ja": "テンプレート由来の装飾：版画・シルクスクリーンとステンシル",
+   "ko": "템플릿에서 가져온 장식: 판화 · 실크스크린과 스텐실",
+   "pt": "Ornamentos de modelos: gravura · serigrafia e estêncil",
+   "it": "Ornamenti dai modelli: stampa d'arte · serigrafia e stencil",
+   "ru": "Орнаменты из шаблонов: печатная графика · шелкография и трафарет",
+   "ar": "زخارف من القوالب: الطباعة الفنية · الطباعة بالشاشة الحريرية والاستنسل",
+   "hi": "टेम्पलेट से अलंकरण: छापाकला · स्क्रीन प्रिंट और स्टेंसिल",
+   "id": "Ornamen dari templat: seni grafis · sablon dan stensil",
+   "vi": "Họa tiết từ mẫu: nghệ thuật in · in lụa và in khuôn",
+   "th": "ลวดลายจากเทมเพลต: ภาพพิมพ์ · ซิลค์สกรีนและลายฉลุ",
+   "nl": "Ornamenten uit sjablonen: prentkunst · zeefdruk en sjabloondruk",
+   "pl": "Ornamenty z szablonów: grafika warsztatowa · sitodruk i szablon",
+   "cs": "Ornamenty ze šablon: grafika · sítotisk a šablonový tisk",
+   "ms": "Ornamen daripada templat: seni cetak · cetakan saring dan stensil",
+   "he": "עיטורים מתבניות: הדפס · הדפס רשת ושבלונות"
   },
   "suits": {
    "categories": [

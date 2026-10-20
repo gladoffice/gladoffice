@@ -2,7 +2,26 @@
  {
   "id": "natural",
   "name": {
-   "en": "Natural"
+   "en": "Natural",
+   "zh": "自然",
+   "fr": "Naturel",
+   "de": "Natürlich",
+   "es": "Natural",
+   "ja": "ナチュラル",
+   "ko": "자연스럽게",
+   "pt": "Natural",
+   "it": "Naturale",
+   "ru": "Естественный",
+   "ar": "طبيعي",
+   "hi": "प्राकृतिक",
+   "id": "Alami",
+   "vi": "Tự nhiên",
+   "th": "ธรรมชาติ",
+   "nl": "Natuurlijk",
+   "pl": "Naturalny",
+   "cs": "Přirozený",
+   "ms": "Semula jadi",
+   "he": "טבעי"
   },
   "suits": {
    "temperament": {}
@@ -12,7 +31,26 @@
  {
   "id": "bright",
   "name": {
-   "en": "Bright"
+   "en": "Bright",
+   "zh": "明亮",
+   "fr": "Lumineux",
+   "de": "Hell",
+   "es": "Luminoso",
+   "ja": "明るい",
+   "ko": "밝게",
+   "pt": "Luminoso",
+   "it": "Luminoso",
+   "ru": "Светлый",
+   "ar": "مشرق",
+   "hi": "उजला",
+   "id": "Cerah",
+   "vi": "Tươi sáng",
+   "th": "สว่าง",
+   "nl": "Helder",
+   "pl": "Jasny",
+   "cs": "Světlý",
+   "ms": "Cerah",
+   "he": "בהיר"
   },
   "suits": {
    "temperament": {
@@ -30,7 +68,26 @@
  {
   "id": "soft",
   "name": {
-   "en": "Soft"
+   "en": "Soft",
+   "zh": "柔和",
+   "fr": "Doux",
+   "de": "Weich",
+   "es": "Suave",
+   "ja": "ソフト",
+   "ko": "부드럽게",
+   "pt": "Suave",
+   "it": "Morbido",
+   "ru": "Мягкий",
+   "ar": "ناعم",
+   "hi": "मुलायम",
+   "id": "Lembut",
+   "vi": "Dịu nhẹ",
+   "th": "นุ่มนวล",
+   "nl": "Zacht",
+   "pl": "Miękki",
+   "cs": "Jemný",
+   "ms": "Lembut",
+   "he": "רך"
   },
   "suits": {
    "temperament": {
@@ -48,7 +105,26 @@
  {
   "id": "crisp",
   "name": {
-   "en": "Crisp"
+   "en": "Crisp",
+   "zh": "清晰",
+   "fr": "Net",
+   "de": "Knackscharf",
+   "es": "Nítido",
+   "ja": "くっきり",
+   "ko": "또렷하게",
+   "pt": "Nítido",
+   "it": "Nitido",
+   "ru": "Чёткий",
+   "ar": "حاد التفاصيل",
+   "hi": "सुस्पष्ट",
+   "id": "Tajam",
+   "vi": "Sắc nét",
+   "th": "คมชัด",
+   "nl": "Scherp",
+   "pl": "Wyrazisty",
+   "cs": "Ostrý",
+   "ms": "Tajam",
+   "he": "חד"
   },
   "suits": {
    "temperament": {
@@ -66,7 +142,26 @@
  {
   "id": "muted",
   "name": {
-   "en": "Muted"
+   "en": "Muted",
+   "zh": "低饱和",
+   "fr": "Tons atténués",
+   "de": "Gedämpft",
+   "es": "Tonos apagados",
+   "ja": "くすみカラー",
+   "ko": "차분한 색감",
+   "pt": "Tons suaves",
+   "it": "Toni smorzati",
+   "ru": "Приглушённый",
+   "ar": "ألوان خافتة",
+   "hi": "मद्धम रंग",
+   "id": "Warna redup",
+   "vi": "Màu trầm",
+   "th": "สีหม่น",
+   "nl": "Gedempt",
+   "pl": "Stonowany",
+   "cs": "Tlumený",
+   "ms": "Warna suram",
+   "he": "צבעים מעומעמים"
   },
   "suits": {
    "temperament": {
@@ -84,7 +179,26 @@
  {
   "id": "vivid",
   "name": {
-   "en": "Vivid"
+   "en": "Vivid",
+   "zh": "鲜艳",
+   "fr": "Vif",
+   "de": "Lebendig",
+   "es": "Vívido",
+   "ja": "鮮やか",
+   "ko": "선명하게",
+   "pt": "Vívido",
+   "it": "Vivido",
+   "ru": "Насыщенный",
+   "ar": "ألوان زاهية",
+   "hi": "चटख रंग",
+   "id": "Warna hidup",
+   "vi": "Rực rỡ",
+   "th": "สีสด",
+   "nl": "Levendig",
+   "pl": "Żywy",
+   "cs": "Sytý",
+   "ms": "Warna terang",
+   "he": "צבעים עזים"
   },
   "suits": {
    "temperament": {
@@ -102,7 +216,26 @@
  {
   "id": "warm",
   "name": {
-   "en": "Warm"
+   "en": "Warm",
+   "zh": "暖色调",
+   "fr": "Chaud",
+   "de": "Warm",
+   "es": "Cálido",
+   "ja": "暖色",
+   "ko": "따뜻하게",
+   "pt": "Quente",
+   "it": "Caldo",
+   "ru": "Тёплый",
+   "ar": "دافئ",
+   "hi": "गर्म रंगत",
+   "id": "Hangat",
+   "vi": "Tông ấm",
+   "th": "โทนอุ่น",
+   "nl": "Warm",
+   "pl": "Ciepły",
+   "cs": "Teplý",
+   "ms": "Tona hangat",
+   "he": "חם"
   },
   "suits": {
    "temperament": {
@@ -121,7 +254,26 @@
  {
   "id": "cool",
   "name": {
-   "en": "Cool"
+   "en": "Cool",
+   "zh": "冷色调",
+   "fr": "Froid",
+   "de": "Kühl",
+   "es": "Frío",
+   "ja": "寒色",
+   "ko": "차갑게",
+   "pt": "Frio",
+   "it": "Freddo",
+   "ru": "Холодный",
+   "ar": "بارد",
+   "hi": "ठंडी रंगत",
+   "id": "Sejuk",
+   "vi": "Tông lạnh",
+   "th": "โทนเย็น",
+   "nl": "Koel",
+   "pl": "Chłodny",
+   "cs": "Studený",
+   "ms": "Tona sejuk",
+   "he": "קר"
   },
   "suits": {
    "temperament": {
@@ -140,7 +292,26 @@
  {
   "id": "vintage",
   "name": {
-   "en": "Vintage"
+   "en": "Vintage",
+   "zh": "复古",
+   "fr": "Rétro",
+   "de": "Retro",
+   "es": "Retro",
+   "ja": "レトロ",
+   "ko": "빈티지",
+   "pt": "Retrô",
+   "it": "Retrò",
+   "ru": "Винтаж",
+   "ar": "طابع قديم",
+   "hi": "पुराना अंदाज़",
+   "id": "Antik",
+   "vi": "Hoài cổ",
+   "th": "วินเทจ",
+   "nl": "Retro",
+   "pl": "Retro",
+   "cs": "Retro",
+   "ms": "Vintaj",
+   "he": "וינטג׳"
   },
   "suits": {
    "temperament": {
@@ -159,7 +330,26 @@
  {
   "id": "faded",
   "name": {
-   "en": "Faded"
+   "en": "Faded",
+   "zh": "褪色",
+   "fr": "Délavé",
+   "de": "Verblasst",
+   "es": "Desvaído",
+   "ja": "色あせ",
+   "ko": "빛바랜",
+   "pt": "Desbotado",
+   "it": "Sbiadito",
+   "ru": "Выцветший",
+   "ar": "باهت",
+   "hi": "फीका",
+   "id": "Pudar",
+   "vi": "Phai màu",
+   "th": "สีซีด",
+   "nl": "Vervaagd",
+   "pl": "Wyblakły",
+   "cs": "Vybledlý",
+   "ms": "Pudar",
+   "he": "דהוי"
   },
   "suits": {
    "temperament": {
@@ -178,7 +368,26 @@
  {
   "id": "film",
   "name": {
-   "en": "Film"
+   "en": "Film",
+   "zh": "胶片",
+   "fr": "Argentique",
+   "de": "Analogfilm",
+   "es": "Película analógica",
+   "ja": "フィルム",
+   "ko": "필름",
+   "pt": "Filme analógico",
+   "it": "Pellicola",
+   "ru": "Плёнка",
+   "ar": "فيلم فوتوغرافي",
+   "hi": "फ़िल्म",
+   "id": "Film analog",
+   "vi": "Ảnh phim",
+   "th": "ฟิล์ม",
+   "nl": "Analoge film",
+   "pl": "Klisza",
+   "cs": "Fotografický film",
+   "ms": "Filem analog",
+   "he": "פילם"
   },
   "suits": {
    "temperament": {
@@ -197,7 +406,26 @@
  {
   "id": "noir",
   "name": {
-   "en": "Noir"
+   "en": "Noir",
+   "zh": "黑色电影",
+   "fr": "Film noir",
+   "de": "Film noir",
+   "es": "Cine negro",
+   "ja": "ノワール",
+   "ko": "누아르",
+   "pt": "Cinema noir",
+   "it": "Noir",
+   "ru": "Нуар",
+   "ar": "فيلم نوار",
+   "hi": "नोयर",
+   "id": "Film noir",
+   "vi": "Đen trắng điện ảnh",
+   "th": "ฟิล์มนัวร์",
+   "nl": "Film noir",
+   "pl": "Noir",
+   "cs": "Noir",
+   "ms": "Filem noir",
+   "he": "פילם נואר"
   },
   "suits": {
    "temperament": {
@@ -217,7 +445,26 @@
  {
   "id": "mono-soft",
   "name": {
-   "en": "Soft black and white"
+   "en": "Soft black and white",
+   "zh": "柔和黑白",
+   "fr": "Noir et blanc doux",
+   "de": "Weiches Schwarzweiß",
+   "es": "Blanco y negro suave",
+   "ja": "ソフトモノクロ",
+   "ko": "부드러운 흑백",
+   "pt": "Preto e branco suave",
+   "it": "Bianco e nero morbido",
+   "ru": "Мягкий чёрно-белый",
+   "ar": "أبيض وأسود ناعم",
+   "hi": "मुलायम श्वेत-श्याम",
+   "id": "Hitam putih lembut",
+   "vi": "Đen trắng dịu",
+   "th": "ขาวดำนุ่มนวล",
+   "nl": "Zacht zwart-wit",
+   "pl": "Miękka czerń i biel",
+   "cs": "Jemný černobílý",
+   "ms": "Hitam putih lembut",
+   "he": "שחור לבן רך"
   },
   "suits": {
    "temperament": {
@@ -237,7 +484,26 @@
  {
   "id": "sepia",
   "name": {
-   "en": "Sepia"
+   "en": "Sepia",
+   "zh": "棕褐色",
+   "fr": "Sépia",
+   "de": "Sepia",
+   "es": "Sepia",
+   "ja": "セピア",
+   "ko": "세피아",
+   "pt": "Sépia",
+   "it": "Seppia",
+   "ru": "Сепия",
+   "ar": "بني سيبيا",
+   "hi": "सीपिया",
+   "id": "Sepia",
+   "vi": "Nâu sepia",
+   "th": "ซีเปีย",
+   "nl": "Sepia",
+   "pl": "Sepia",
+   "cs": "Sépie",
+   "ms": "Sepia",
+   "he": "ספיה"
   },
   "suits": {
    "temperament": {
@@ -256,7 +522,26 @@
  {
   "id": "duotone",
   "name": {
-   "en": "Duotone"
+   "en": "Duotone",
+   "zh": "双色调",
+   "fr": "Bichromie",
+   "de": "Duplex",
+   "es": "Duotono",
+   "ja": "ダブルトーン",
+   "ko": "듀오톤",
+   "pt": "Duotônico",
+   "it": "Due tonalità",
+   "ru": "Дуотон",
+   "ar": "ثنائي اللون",
+   "hi": "दो रंगतें",
+   "id": "Duotona",
+   "vi": "Hai tông màu",
+   "th": "ดูโอโทน",
+   "nl": "Duotoon",
+   "pl": "Duotonia",
+   "cs": "Duotón",
+   "ms": "Duotona",
+   "he": "דואוטון"
   },
   "suits": {
    "temperament": {
@@ -275,7 +560,26 @@
  {
   "id": "duotone-accent",
   "name": {
-   "en": "Duotone accent"
+   "en": "Duotone accent",
+   "zh": "强调色双色调",
+   "fr": "Bichromie avec couleur d’accent",
+   "de": "Duplex mit Akzentfarbe",
+   "es": "Duotono con color destacado",
+   "ja": "アクセントカラーダブルトーン",
+   "ko": "강조색 듀오톤",
+   "pt": "Duotônico com destaque",
+   "it": "Due tonalità con accento",
+   "ru": "Дуотон с акцентным цветом",
+   "ar": "ثنائي اللون بلون بارز",
+   "hi": "प्रमुख रंग का डुओटोन",
+   "id": "Duotona warna aksen",
+   "vi": "Hai tông màu nhấn",
+   "th": "ดูโอโทนสีเน้น",
+   "nl": "Duotoon met accentkleur",
+   "pl": "Duotonia z kolorem akcentowym",
+   "cs": "Duotón se zvýrazňující barvou",
+   "ms": "Duotona warna aksen",
+   "he": "דואוטון בצבע הדגשה"
   },
   "suits": {
    "temperament": {
@@ -294,7 +598,26 @@
  {
   "id": "bi-level",
   "name": {
-   "en": "Two-tone print"
+   "en": "Two-tone print",
+   "zh": "双色印刷",
+   "fr": "Impression en deux tons",
+   "de": "Zweifarbendruck",
+   "es": "Impresión a dos tonos",
+   "ja": "2階調プリント",
+   "ko": "2톤 인쇄",
+   "pt": "Impressão em dois tons",
+   "it": "Stampa a due toni",
+   "ru": "Двухтоновая печать",
+   "ar": "طباعة بدرجتين",
+   "hi": "दो रंगतों वाली छपाई",
+   "id": "Cetak dua nada",
+   "vi": "In hai sắc độ",
+   "th": "พิมพ์สองโทน",
+   "nl": "Tweekleurendruk",
+   "pl": "Druk dwutonowy",
+   "cs": "Dvoutónový tisk",
+   "ms": "Cetakan dua tona",
+   "he": "הדפסה בשני גוונים"
   },
   "suits": {
    "temperament": {
@@ -312,7 +635,26 @@
  {
   "id": "high-key",
   "name": {
-   "en": "High key"
+   "en": "High key",
+   "zh": "高调",
+   "fr": "Tons clairs",
+   "de": "High-Key",
+   "es": "Clave alta",
+   "ja": "ハイキー",
+   "ko": "하이키",
+   "pt": "Chave alta",
+   "it": "Chiave alta",
+   "ru": "Высокий ключ",
+   "ar": "إضاءة عالية",
+   "hi": "हाई-की",
+   "id": "Nada terang",
+   "vi": "Tông sáng",
+   "th": "ไฮคีย์",
+   "nl": "High-key",
+   "pl": "Wysoki klucz",
+   "cs": "Vysoký klíč",
+   "ms": "Tona cerah",
+   "he": "היי קי"
   },
   "suits": {
    "temperament": {
@@ -330,7 +672,26 @@
  {
   "id": "low-key",
   "name": {
-   "en": "Low key"
+   "en": "Low key",
+   "zh": "低调",
+   "fr": "Tons sombres",
+   "de": "Low-Key",
+   "es": "Clave baja",
+   "ja": "ローキー",
+   "ko": "로우키",
+   "pt": "Chave baixa",
+   "it": "Chiave bassa",
+   "ru": "Низкий ключ",
+   "ar": "إضاءة منخفضة",
+   "hi": "लो-की",
+   "id": "Nada gelap",
+   "vi": "Tông tối",
+   "th": "โลว์คีย์",
+   "nl": "Low-key",
+   "pl": "Niski klucz",
+   "cs": "Nízký klíč",
+   "ms": "Tona gelap",
+   "he": "לואו קי"
   },
   "suits": {
    "temperament": {
@@ -348,7 +709,26 @@
  {
   "id": "pastel",
   "name": {
-   "en": "Pastel"
+   "en": "Pastel",
+   "zh": "粉彩",
+   "fr": "Pastel",
+   "de": "Pastell",
+   "es": "Pastel",
+   "ja": "パステル",
+   "ko": "파스텔",
+   "pt": "Pastel",
+   "it": "Pastello",
+   "ru": "Пастель",
+   "ar": "باستيل",
+   "hi": "पेस्टल",
+   "id": "Pastel",
+   "vi": "Màu phấn",
+   "th": "พาสเทล",
+   "nl": "Pastel",
+   "pl": "Pastelowy",
+   "cs": "Pastelový",
+   "ms": "Pastel",
+   "he": "פסטל"
   },
   "suits": {
    "temperament": {
@@ -367,7 +747,26 @@
  {
   "id": "dramatic",
   "name": {
-   "en": "Dramatic"
+   "en": "Dramatic",
+   "zh": "戏剧感",
+   "fr": "Dramatique",
+   "de": "Dramatisch",
+   "es": "Dramático",
+   "ja": "ドラマチック",
+   "ko": "드라마틱",
+   "pt": "Dramático",
+   "it": "Drammatico",
+   "ru": "Драматичный",
+   "ar": "درامي",
+   "hi": "नाटकीय",
+   "id": "Dramatis",
+   "vi": "Kịch tính",
+   "th": "ดรามาติก",
+   "nl": "Dramatisch",
+   "pl": "Dramatyczny",
+   "cs": "Dramatický",
+   "ms": "Dramatik",
+   "he": "דרמטי"
   },
   "suits": {
    "temperament": {
@@ -386,7 +785,26 @@
  {
   "id": "matte",
   "name": {
-   "en": "Matte"
+   "en": "Matte",
+   "zh": "哑光",
+   "fr": "Mat",
+   "de": "Matt",
+   "es": "Mate",
+   "ja": "マット",
+   "ko": "매트",
+   "pt": "Fosco",
+   "it": "Opaco",
+   "ru": "Матовый",
+   "ar": "مطفي",
+   "hi": "मैट",
+   "id": "Doff",
+   "vi": "Mờ lì",
+   "th": "ด้าน",
+   "nl": "Mat",
+   "pl": "Matowy",
+   "cs": "Matný",
+   "ms": "Kusam",
+   "he": "מט"
   },
   "suits": {
    "temperament": {
@@ -404,7 +822,26 @@
  {
   "id": "golden",
   "name": {
-   "en": "Golden"
+   "en": "Golden",
+   "zh": "金色",
+   "fr": "Doré",
+   "de": "Golden",
+   "es": "Dorado",
+   "ja": "ゴールド",
+   "ko": "황금빛",
+   "pt": "Dourado",
+   "it": "Dorato",
+   "ru": "Золотистый",
+   "ar": "ذهبي",
+   "hi": "सुनहरा",
+   "id": "Keemasan",
+   "vi": "Ánh vàng",
+   "th": "โทนทอง",
+   "nl": "Goudkleurig",
+   "pl": "Złocisty",
+   "cs": "Zlatavý",
+   "ms": "Keemasan",
+   "he": "זהוב"
   },
   "suits": {
    "temperament": {
@@ -425,7 +862,26 @@
  {
   "id": "cyan-shift",
   "name": {
-   "en": "Cyan shift"
+   "en": "Cyan shift",
+   "zh": "偏青色",
+   "fr": "Dominante cyan",
+   "de": "Cyanstich",
+   "es": "Dominante cian",
+   "ja": "シアン寄り",
+   "ko": "시안 색조",
+   "pt": "Dominante ciano",
+   "it": "Dominante ciano",
+   "ru": "Сдвиг в циан",
+   "ar": "ميل إلى السماوي",
+   "hi": "सायन रंगत",
+   "id": "Bias sian",
+   "vi": "Ngả xanh lơ",
+   "th": "อมฟ้าไซแอน",
+   "nl": "Cyaanzweem",
+   "pl": "Zafarb cyjanowy",
+   "cs": "Azurový nádech",
+   "ms": "Bias sian",
+   "he": "גוון ציאן"
   },
   "suits": {
    "temperament": {
@@ -445,7 +901,26 @@
  {
   "id": "magenta-shift",
   "name": {
-   "en": "Magenta shift"
+   "en": "Magenta shift",
+   "zh": "偏洋红",
+   "fr": "Dominante magenta",
+   "de": "Magentastich",
+   "es": "Dominante magenta",
+   "ja": "マゼンタ寄り",
+   "ko": "마젠타 색조",
+   "pt": "Dominante magenta",
+   "it": "Dominante magenta",
+   "ru": "Сдвиг в мадженту",
+   "ar": "ميل إلى الأرجواني",
+   "hi": "मैजेंटा रंगत",
+   "id": "Bias magenta",
+   "vi": "Ngả đỏ tía",
+   "th": "อมม่วงแดง",
+   "nl": "Magentazweem",
+   "pl": "Zafarb magentowy",
+   "cs": "Purpurový nádech",
+   "ms": "Bias magenta",
+   "he": "גוון מג׳נטה"
   },
   "suits": {
    "temperament": {
@@ -465,7 +940,26 @@
  {
   "id": "dreamy",
   "name": {
-   "en": "Dreamy"
+   "en": "Dreamy",
+   "zh": "梦幻",
+   "fr": "Onirique",
+   "de": "Verträumt",
+   "es": "De ensueño",
+   "ja": "ドリーミー",
+   "ko": "몽환적인",
+   "pt": "Sonhador",
+   "it": "Sognante",
+   "ru": "Мечтательный",
+   "ar": "حالم",
+   "hi": "स्वप्निल",
+   "id": "Seperti mimpi",
+   "vi": "Mộng mơ",
+   "th": "ชวนฝัน",
+   "nl": "Dromerig",
+   "pl": "Marzycielski",
+   "cs": "Snový",
+   "ms": "Seperti mimpi",
+   "he": "חלומי"
   },
   "suits": {
    "temperament": {
@@ -485,7 +979,26 @@
  {
   "id": "xerox",
   "name": {
-   "en": "Photocopy"
+   "en": "Photocopy",
+   "zh": "复印",
+   "fr": "Photocopie",
+   "de": "Fotokopie",
+   "es": "Fotocopia",
+   "ja": "コピー",
+   "ko": "복사본",
+   "pt": "Fotocópia",
+   "it": "Fotocopia",
+   "ru": "Фотокопия",
+   "ar": "نسخة مصوّرة",
+   "hi": "फ़ोटोकॉपी",
+   "id": "Fotokopi",
+   "vi": "Bản photocopy",
+   "th": "ถ่ายเอกสาร",
+   "nl": "Fotokopie",
+   "pl": "Kserokopia",
+   "cs": "Fotokopie",
+   "ms": "Fotokopi",
+   "he": "צילום מסמך"
   },
   "suits": {
    "temperament": {
@@ -505,7 +1018,26 @@
  {
   "id": "risograph",
   "name": {
-   "en": "Risograph"
+   "en": "Risograph",
+   "zh": "孔版印刷",
+   "fr": "Risographie",
+   "de": "Risografie",
+   "es": "Risografía",
+   "ja": "リソグラフ",
+   "ko": "리소그래프",
+   "pt": "Risografia",
+   "it": "Risografia",
+   "ru": "Ризография",
+   "ar": "ريزوغراف",
+   "hi": "रिसोग्राफ़",
+   "id": "Risografi",
+   "vi": "In risograph",
+   "th": "ริโซกราฟ",
+   "nl": "Risografie",
+   "pl": "Rizografia",
+   "cs": "Rizografie",
+   "ms": "Risograf",
+   "he": "ריזוגרף"
   },
   "suits": {
    "temperament": {
@@ -524,7 +1056,26 @@
  {
   "id": "print-cmyk",
   "name": {
-   "en": "Print colour"
+   "en": "Print colour",
+   "zh": "印刷色彩",
+   "fr": "Couleurs d’impression",
+   "de": "Druckfarben",
+   "es": "Color de impresión",
+   "ja": "印刷カラー",
+   "ko": "인쇄 색상",
+   "pt": "Cores de impressão",
+   "it": "Colori di stampa",
+   "ru": "Печатные цвета",
+   "ar": "ألوان الطباعة",
+   "hi": "छपाई के रंग",
+   "id": "Warna cetak",
+   "vi": "Màu in",
+   "th": "สีงานพิมพ์",
+   "nl": "Drukkleuren",
+   "pl": "Kolory druku",
+   "cs": "Tiskové barvy",
+   "ms": "Warna cetakan",
+   "he": "צבעי דפוס"
   },
   "suits": {
    "temperament": {
@@ -543,7 +1094,26 @@
  {
   "id": "frame-only",
   "name": {
-   "en": "Frame only"
+   "en": "Frame only",
+   "zh": "仅边框",
+   "fr": "Cadre uniquement",
+   "de": "Nur Rahmen",
+   "es": "Solo marco",
+   "ja": "フレームのみ",
+   "ko": "테두리만",
+   "pt": "Só moldura",
+   "it": "Solo cornice",
+   "ru": "Только рамка",
+   "ar": "إطار فقط",
+   "hi": "केवल फ़्रेम",
+   "id": "Bingkai saja",
+   "vi": "Chỉ khung",
+   "th": "เฉพาะกรอบ",
+   "nl": "Alleen kader",
+   "pl": "Tylko ramka",
+   "cs": "Pouze rámeček",
+   "ms": "Bingkai sahaja",
+   "he": "מסגרת בלבד"
   },
   "suits": {
    "temperament": {}

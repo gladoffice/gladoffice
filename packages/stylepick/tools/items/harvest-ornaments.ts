@@ -5,7 +5,7 @@
  *
  *   bun tools/items/harvest-ornaments.ts   (writes data/items/ornaments.json with the code sets)
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { hexToOklch } from '../../src/core/color'
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../src/items/ornaments'
 import type { ItemOption } from '../../src/items/types'
 import { ROOT, readJson } from '../lib/data'
+import { writeItem } from '../lib/items'
 
 interface El {
   type: string
@@ -140,6 +141,6 @@ if (import.meta.main) {
   )
   const harvested = harvestOrnaments(templates, readAsset, (s) => category.get(s))
   const options = [...GEOMETRIC_SETS, ...harvested]
-  writeFileSync(join(ROOT, 'data/items/ornaments.json'), JSON.stringify(options, null, 1) + '\n')
+  writeItem('ornaments', options, ROOT)
   console.log(`wrote ${GEOMETRIC_SETS.length} code sets and ${harvested.length} harvested sets`)
 }

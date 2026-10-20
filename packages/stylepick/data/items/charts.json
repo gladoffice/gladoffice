@@ -2,7 +2,26 @@
  {
   "id": "clean",
   "name": {
-   "en": "Clean"
+   "en": "Clean",
+   "zh": "简洁",
+   "fr": "Épuré",
+   "de": "Klar",
+   "es": "Limpio",
+   "ja": "すっきり",
+   "ko": "깔끔한 스타일",
+   "pt": "Limpo",
+   "it": "Pulito",
+   "ru": "Лаконичный",
+   "ar": "واضح",
+   "hi": "साफ़-सुथरा",
+   "id": "Rapi",
+   "vi": "Gọn gàng",
+   "th": "เรียบสะอาด",
+   "nl": "Helder",
+   "pl": "Przejrzysty",
+   "cs": "Čisté",
+   "ms": "Kemas",
+   "he": "נקי"
   },
   "suits": {
    "temperament": {
@@ -30,7 +49,26 @@
  {
   "id": "minimal",
   "name": {
-   "en": "Minimal"
+   "en": "Minimal",
+   "zh": "极简",
+   "fr": "Minimaliste",
+   "de": "Minimalistisch",
+   "es": "Minimalista",
+   "ja": "ミニマル",
+   "ko": "미니멀",
+   "pt": "Minimalista",
+   "it": "Minimalista",
+   "ru": "Минималистичный",
+   "ar": "بسيط",
+   "hi": "न्यूनतम",
+   "id": "Minimalis",
+   "vi": "Tối giản",
+   "th": "มินิมอล",
+   "nl": "Minimalistisch",
+   "pl": "Minimalistyczny",
+   "cs": "Minimalistické",
+   "ms": "Minimalis",
+   "he": "מינימליסטי"
   },
   "suits": {
    "temperament": {
@@ -57,7 +95,26 @@
  {
   "id": "bold",
   "name": {
-   "en": "Bold"
+   "en": "Bold",
+   "zh": "醒目",
+   "fr": "Affirmé",
+   "de": "Markant",
+   "es": "Impactante",
+   "ja": "力強い",
+   "ko": "강렬한 스타일",
+   "pt": "Marcante",
+   "it": "Deciso",
+   "ru": "Выразительный",
+   "ar": "بارز",
+   "hi": "प्रभावशाली",
+   "id": "Tegas",
+   "vi": "Nổi bật",
+   "th": "โดดเด่น",
+   "nl": "Uitgesproken",
+   "pl": "Wyrazisty",
+   "cs": "Výrazné",
+   "ms": "Menonjol",
+   "he": "בולט"
   },
   "suits": {
    "temperament": {
@@ -85,7 +142,26 @@
  {
   "id": "rounded-bars",
   "name": {
-   "en": "Rounded bars"
+   "en": "Rounded bars",
+   "zh": "圆角柱形",
+   "fr": "Barres arrondies",
+   "de": "Abgerundete Balken",
+   "es": "Barras redondeadas",
+   "ja": "角丸の棒",
+   "ko": "둥근 막대",
+   "pt": "Barras arredondadas",
+   "it": "Barre arrotondate",
+   "ru": "Скруглённые столбцы",
+   "ar": "أعمدة مستديرة",
+   "hi": "गोल किनारों वाले स्तंभ",
+   "id": "Batang membulat",
+   "vi": "Cột bo tròn",
+   "th": "แท่งมุมมน",
+   "nl": "Afgeronde balken",
+   "pl": "Zaokrąglone słupki",
+   "cs": "Zaoblené sloupce",
+   "ms": "Bar membulat",
+   "he": "עמודות מעוגלות"
   },
   "suits": {
    "temperament": {
@@ -113,7 +189,26 @@
  {
   "id": "thin-lines",
   "name": {
-   "en": "Thin lines"
+   "en": "Thin lines",
+   "zh": "细线条",
+   "fr": "Lignes fines",
+   "de": "Dünne Linien",
+   "es": "Líneas finas",
+   "ja": "細い線",
+   "ko": "가는 선",
+   "pt": "Linhas finas",
+   "it": "Linee sottili",
+   "ru": "Тонкие линии",
+   "ar": "خطوط رفيعة",
+   "hi": "पतली रेखाएँ",
+   "id": "Garis tipis",
+   "vi": "Đường mảnh",
+   "th": "เส้นบาง",
+   "nl": "Dunne lijnen",
+   "pl": "Cienkie linie",
+   "cs": "Tenké čáry",
+   "ms": "Garis nipis",
+   "he": "קווים דקים"
   },
   "suits": {
    "temperament": {
@@ -140,7 +235,26 @@
  {
   "id": "dotted-grid",
   "name": {
-   "en": "Dotted grid"
+   "en": "Dotted grid",
+   "zh": "点线网格",
+   "fr": "Grille pointillée",
+   "de": "Gepunktetes Raster",
+   "es": "Cuadrícula punteada",
+   "ja": "点線グリッド",
+   "ko": "점선 그리드",
+   "pt": "Grelha pontilhada",
+   "it": "Griglia punteggiata",
+   "ru": "Точечная сетка",
+   "ar": "شبكة منقطة",
+   "hi": "बिंदुदार ग्रिड",
+   "id": "Kisi bertitik",
+   "vi": "Lưới chấm",
+   "th": "กริดเส้นจุด",
+   "nl": "Gestippeld raster",
+   "pl": "Kropkowana siatka",
+   "cs": "Tečkovaná mřížka",
+   "ms": "Grid bertitik",
+   "he": "רשת מנוקדת"
   },
   "suits": {
    "temperament": {
@@ -168,7 +282,26 @@
  {
   "id": "labelled",
   "name": {
-   "en": "Labelled"
+   "en": "Labelled",
+   "zh": "带标签",
+   "fr": "Avec étiquettes",
+   "de": "Mit Beschriftungen",
+   "es": "Con etiquetas",
+   "ja": "ラベル付き",
+   "ko": "레이블 표시",
+   "pt": "Com rótulos",
+   "it": "Con etichette",
+   "ru": "С подписями",
+   "ar": "مع تسميات",
+   "hi": "लेबल सहित",
+   "id": "Berlabel",
+   "vi": "Có nhãn",
+   "th": "มีป้ายกำกับ",
+   "nl": "Met labels",
+   "pl": "Z etykietami",
+   "cs": "S popisky",
+   "ms": "Berlabel",
+   "he": "עם תוויות"
   },
   "suits": {
    "temperament": {
@@ -195,7 +328,26 @@
  {
   "id": "editorial",
   "name": {
-   "en": "Editorial"
+   "en": "Editorial",
+   "zh": "杂志风",
+   "fr": "Style éditorial",
+   "de": "Magazinstil",
+   "es": "Estilo editorial",
+   "ja": "エディトリアル風",
+   "ko": "에디토리얼 스타일",
+   "pt": "Estilo editorial",
+   "it": "Stile editoriale",
+   "ru": "Журнальный стиль",
+   "ar": "أسلوب تحريري",
+   "hi": "संपादकीय शैली",
+   "id": "Gaya editorial",
+   "vi": "Phong cách tạp chí",
+   "th": "สไตล์งานบรรณาธิการ",
+   "nl": "Redactionele stijl",
+   "pl": "Styl redakcyjny",
+   "cs": "Redakční styl",
+   "ms": "Gaya editorial",
+   "he": "סגנון מגזין"
   },
   "suits": {
    "temperament": {
@@ -227,7 +379,26 @@
  {
   "id": "playful",
   "name": {
-   "en": "Playful"
+   "en": "Playful",
+   "zh": "趣味",
+   "fr": "Ludique",
+   "de": "Verspielt",
+   "es": "Juguetón",
+   "ja": "遊び心",
+   "ko": "발랄한 스타일",
+   "pt": "Divertido",
+   "it": "Giocoso",
+   "ru": "Игривый",
+   "ar": "مرح",
+   "hi": "चंचल",
+   "id": "Ceria",
+   "vi": "Vui nhộn",
+   "th": "สนุกสนาน",
+   "nl": "Speels",
+   "pl": "Zabawny",
+   "cs": "Hravé",
+   "ms": "Ceria",
+   "he": "שובב"
   },
   "suits": {
    "temperament": {
@@ -255,7 +426,26 @@
  {
   "id": "technical",
   "name": {
-   "en": "Technical"
+   "en": "Technical",
+   "zh": "技术风",
+   "fr": "Technique",
+   "de": "Technisch",
+   "es": "Técnico",
+   "ja": "テクニカル",
+   "ko": "기술적 스타일",
+   "pt": "Técnico",
+   "it": "Tecnico",
+   "ru": "Технический",
+   "ar": "تقني",
+   "hi": "तकनीकी",
+   "id": "Teknis",
+   "vi": "Kỹ thuật",
+   "th": "เชิงเทคนิค",
+   "nl": "Technisch",
+   "pl": "Techniczny",
+   "cs": "Technické",
+   "ms": "Teknikal",
+   "he": "טכני"
   },
   "suits": {
    "temperament": {

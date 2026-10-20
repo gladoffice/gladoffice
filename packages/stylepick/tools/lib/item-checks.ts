@@ -3,6 +3,7 @@
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
 import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import { LANGS } from '@gladoffice/i18n'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
 import { TEXTURE_KINDS } from '../../src/items/texture'
@@ -203,5 +204,5 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   charts: checkCharts,
 }
 
-/** Languages option names must have; raised to the interface languages with step 2 task 12. */
-export const ITEM_NAME_LANGS: readonly string[] = ['en']
+/** Languages option names must have: the interface languages; zh-TW is generated. */
+export const ITEM_NAME_LANGS: readonly string[] = LANGS.filter((l) => l !== 'zh-TW')

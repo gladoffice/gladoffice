@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { STYLE_ITEMS } from '@gladoffice/artboard/model'
 import { ITEMS } from '../src/items/types'
-import { checkItems } from '../tools/lib/items'
+import { checkItems, writeItem } from '../tools/lib/items'
+import { readFileSync } from 'node:fs'
 
 let root = ''
 afterEach(() => rmSync(root, { recursive: true, force: true }))
@@ -62,5 +63,20 @@ describe('item option files', () => {
       },
     }
     expect(run(checks)).toEqual(['lines a: width below 0'])
+  })
+
+  test('rewriting an item file keeps names in other languages', () => {
+    withLines([{ ...opt('a'), name: { en: 'Old', zh: '旧', fr: 'Ancien' } }])
+    writeItem(
+      'lines',
+      [
+        { ...opt('a'), name: { en: 'New' } },
+        { ...opt('b'), name: { en: 'B' } },
+      ],
+      root,
+    )
+    const out = JSON.parse(readFileSync(join(root, 'data/items/lines.json'), 'utf8'))
+    expect(out[0].name).toEqual({ en: 'New', zh: '旧', fr: 'Ancien' })
+    expect(out[1].name).toEqual({ en: 'B' })
   })
 })

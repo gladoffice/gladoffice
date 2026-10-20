@@ -3,13 +3,12 @@
  * bun tools/items/write-authored.ts — the libraries authored as data (lines, shapes and
  * frames, photo treatment). Names are English here; other languages come from Codex.
  */
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { LayoutValues } from '../../src/items/layout'
 import type { MotionValues } from '../../src/items/motion'
 import type { TextureValues } from '../../src/items/texture'
 import type { ColourRole, ItemOption } from '../../src/items/types'
 import { ROOT } from '../lib/data'
+import { writeItem } from '../lib/items'
 
 type Temperament = Partial<Record<string, number>>
 type Suits = { temperament?: Temperament; categories?: string[] }
@@ -1294,6 +1293,6 @@ if (import.meta.main) {
     ['icons', ICONS],
     ['charts', CHARTS],
   ] as const)
-    writeFileSync(join(ROOT, `data/items/${item}.json`), JSON.stringify(options, null, 1) + '\n')
+    writeItem(item, options as ItemOption<unknown>[], ROOT)
   console.log('wrote lines, shapes, photos, motion, texture, layout, icons, charts')
 }

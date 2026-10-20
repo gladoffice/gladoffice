@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Load and check data/items/<item>.json (docs/spec/stylepick.md section 4.1). */
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ITEMS, type Item, type ItemOption } from '../../src/items/types'
 import { readJson } from './data'
@@ -45,4 +45,11 @@ export function checkItems(
     }
   }
   return issues
+}
+
+/** Write an item file, keeping names in other languages the existing file already has. */
+export function writeItem<V>(item: Item, options: ItemOption<V>[], root: string): void {
+  const old = new Map((loadItem<V>(item, root) ?? []).map((o) => [o.id, o.name]))
+  const merged = options.map((o) => ({ ...o, name: { ...old.get(o.id), ...o.name } }))
+  writeFileSync(join(root, `data/items/${item}.json`), JSON.stringify(merged, null, 1) + '\n')
 }
