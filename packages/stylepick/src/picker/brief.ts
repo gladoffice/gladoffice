@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Style briefs for the AI (docs/spec/stylepick.md 8), fetched as static files in 64 buckets. */
 import { DATA_HASH } from '../engine/data-hash'
-import { fnv1a } from '../engine/texture'
+import { fnv1a } from '../hash'
 
 /** The languages briefs are written in; others get English and a note. */
 export const BRIEF_LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const

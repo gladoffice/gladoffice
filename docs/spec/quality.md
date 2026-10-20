@@ -145,6 +145,11 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   in the initial JavaScript or in the chunk that holds the template catalogue index.
   Acceptance: `picker chunks stay within their gzip budgets`, `stylepick and the picker
 dialog stay out of the shell and the catalogue index`.
+- Stylepick prompts (stylepick.md §8.1): the code-only prompt entry loads on the first
+  copy or AI tool call through `apps/web/src/stylepick-prompt.ts`, at most **20 KB gzip**.
+  Its bucket hash helper is shared outside the engine so prompting does not split or
+  load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
+  the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
 - Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group), each at most **48 KB gzip** (level 9), loaded only when Replace picture is

@@ -8,6 +8,8 @@
 
 **禁止 push，禁止部署。**
 
+- [ ] 风格提示词界面（2026-10-20，`codex/style-prompt-ui`）：画廊风格卡片和图片灯箱已接「Copy prompt」，用当前界面语言、按分类传用途，提示词模块和数据按需加载；复制成功用现有提示，失败可重试。接下来完成只读 AI 工具 `style_prompt`。新增词条均为英文占位：`Copy prompt`、`The prompt could not be loaded. Try again.`、`Could not copy. Allow clipboard access and try again.`，繁中由脚本生成，待协调者翻译。
+
 ## Review findings (2026-10-16)
 
 Both review rounds are listed below. All seven were reproduced by Codex, confirmed again with failing regression tests and fixed on 2026-10-16 (Claude, Opus subagents); each fix carries its regression tests.
@@ -219,6 +221,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
+
+- 待跑（2026-10-20，`codex/style-prompt-ui`）：`style-picker`、`template-filters`、`style-ai` 的 Firefox 和 WebKit；真实剪贴板权限用例只在 Chromium 跑，其余界面操作随多浏览器队列。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
 - 队列已清空（2026-10-20 第二次）：可换风格的新字段（`design-keep-content`、`slides-keep-content`、`design`、`context-menu`、`file-menu`）、手绘线与复合线（`slides-text`、`slides-editing`、`slides-shapes`、`shell-exports`）、模板搜索提速（`catalog-split`、`shell`）、Phosphor 图标和图表字段（`slides-icons`、`slides-charts`、`html-media-export`、`narrow-slides-dialogs`、`corpus`）：Firefox 124/124、WebKit 124/124；Chromium 补跑 `design`、`slides-editing`（含打开 PPTX 和 .glad 时补装饰种类的用例，`e83c1825d`）、`html-media-export`、`narrow-slides-dialogs`、`corpus` 73/73。图片站拆分：`template-site` 只设模板站时 Firefox 5 过 1 跳过、WebKit 4 过 2 跳过，模板站加图片站时 `template-site` 和 `offline` Firefox 12/12、WebKit 11 过 1 跳过（跳过的都是按设计只在另一种模式或非 WebKit 下跑的用例）。没有偶发失败，没有产品问题；Firefox 首轮 4 条 `corpus` Sheets 用例失败只因新工作树缺未入库的 `apps/sheets/fixtures/generated/`，补上后单跑 24/24。仍待你做：在 PowerPoint 里打开导出的手绘线（自由曲线）和手绘描边（组合）看一眼。
