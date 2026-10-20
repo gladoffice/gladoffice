@@ -220,6 +220,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] 小事（2026-10-20）：AUTHORING.md 的字体清单补上四款新中文字体（GladOffice WenKai GB、GladOffice Joy Sans、Zhuque Fangsong、Resource Han Rounded CN；现在只在 `fonts.md` 和字体清单里）；模板 `calendar-daily-minimal-desk` 的相框用了透明填充加描边的 `frame-border`，内边也被画出来，多了一个黑色内框，改成 `rect`。
+
 - [ ] 角色补全的余项（2026-10-20，合并 `3b8fe9073` 之后）：`tools/infer-roles` 会跳过 id 里带 "status" 的元素，连 "Shipped" 这类真标签也漏掉，要修；87 条被 Sol 判为图表、图标、标志或示意图的零散线段没给角色（逐条加角色会让保留内容把它们当成空位，要先编组再标，涉及改文件结构）；另有约 170 条阴影或描边副本和只有符号的文字没标。
 
 - [ ] 模板文字翻译的余项（2026-10-19，`feat/tr-backlog` 之后）：原文语言已写明（2026-10-19，合并 `d0c484022`）：223 个识别成 `und` 的模板（多是只有名字和少数词的标志、名片、缩略图）加 10 个识别错的模板写上 `lang`；21 个译成自己语言的译文文件删掉（17 英、4 西）。2026-10-20（`feat/tr-gaps`）补完 18 条真缺中的 16 条，`status` 只剩法、西各 1：Sol（Codex `gpt-6.1-sol` xhigh，任务 `tr-jobs/gaps-*`）译了 Galata Tavla（六种语言都译：GALATA 是地名、店名保留，TAVLA 是店里的游戏，译作 BACKGAMMON、双陆棋、バックギャモン、백개먼）、神保町名片（英、法只译能竖排放下的电话和营业时间，其余竖排日文照原文显示，用 `confirmed` 记下）、mireille、葡萄酒单和 6 个西语模板；尺寸检查无溢出（英、西各设 1 个字号）。剩下的 runwell（法、西）：Sol 认为画面上的「20 MIN HIIT」和「Runwell Training」都该照原文，于是没有可存的译文；流程没有「整份照原文」的记录（`apply` 不写只有 `name` 的译文文件，测试要求译文至少有一条 `texts`），`status` 会一直把它算作缺。要消掉需改 `tools/translations.mjs` 和规格（例如允许只有 `name` 的译文，西语模板名也就能存下），留待决定。日韩拉丁地名已统一：修正提示 `tr-jobs/bl-fix/PROMPT.md` 改为与主提示一致（拉丁字母写的人名、品牌、场所、地名在日韩译文里保留拉丁字母，只有国家和知名城市用通行的日韩写法，街道地址照原文），并由 Sol 复核 bl-fix 写过的 11 个日韩译文文件里的名字（`tr-jobs/jako-names/`），改回 26 处（日 11、韩 15，其中 22 处是 bl-fix 改成片假名、谚文的），尺寸检查无溢出。仍待：西语原文的模板在西语界面没有西语目录名（41 个本来就这样），流程的通病，按需再看。
