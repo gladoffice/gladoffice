@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { colourFromSwatch, type ColourValues } from '../../src/items/colour'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { colourFromDefinition, colourFromSwatch, type ColourValues } from '../../src/items/colour'
 import type { ItemOption } from '../../src/items/types'
 import { readJson } from './data'
 
@@ -23,10 +25,27 @@ export function styleSwatches(root: string): Map<string, string[]> {
   return swatches
 }
 
-/** The `from-style:<id>` colour options of these styles, from their accepted still and scene pictures. */
+/** A style's authored swatch: the `swatch` of its English style fragment, or null. */
+export function definitionSwatch(styleId: string, root: string): string[] | null {
+  const file = join(root, 'ai/prompts/en/style', `${styleId}.md`)
+  if (!existsSync(file)) return null
+  const m = /^swatch:\s*\[(.*)\]/m.exec(readFileSync(file, 'utf8'))
+  const hexes = m?.[1]?.match(/#[0-9A-Fa-f]{6}/g)
+  return hexes?.length ? hexes : null
+}
+
+/**
+ * The `from-style:<id>` colour options: from the style definition's swatch (its defining colours),
+ * else from its accepted still and scene pictures.
+ */
 export function coloursFromStyles(styleIds: string[], root: string): ItemOption<ColourValues>[] {
   const swatches = styleSwatches(root)
-  return styleIds.map((id) => colourFromSwatch(id, [...new Set(swatches.get(id) ?? [])]))
+  return styleIds.map((id) => {
+    const defined = definitionSwatch(id, root)
+    return defined
+      ? colourFromDefinition(id, defined)
+      : colourFromSwatch(id, [...new Set(swatches.get(id) ?? [])])
+  })
 }
 
 export const colourFromStyle = (styleId: string, root: string) =>

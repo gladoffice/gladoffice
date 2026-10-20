@@ -146,3 +146,62 @@ export function vividColour(hue: number, kind: 'bright' | 'deep'): ColourValues 
     dark: vividSet(oklchToHex([0.34, dc, hue]), oklchToHex([0.4, dc * 0.85, hue]), hue),
   }
 }
+
+const lightness = (hex: string) => hexToOklch(hex)[0]
+const chromaOf = (hex: string) => hexToOklch(hex)[1]
+
+/**
+ * A style's own colours from its definition's authored swatch (the style fragment's `swatch`):
+ * the lightest colour is the ground, the darkest the text, the most chromatic colour that reads
+ * on the ground (3:1) the primary, and the other chromatic colours stay as they are for accent
+ * and accent2 (fills: a De Stijl yellow stays yellow). The dark set is a deep tone of the
+ * primary's hue with the same colours lifted until they read.
+ */
+export function colourFromDefinition(styleId: string, swatch: string[]): ItemOption<ColourValues> {
+  const cols = [...new Set(swatch.map((h) => h.toUpperCase()))]
+  const byL = [...cols].sort((a, b) => lightness(a) - lightness(b) || (a < b ? -1 : 1))
+  const lightest = byL.at(-1)!
+  const darkest = byL[0]!
+  const [, lc, lh] = hexToOklch(lightest)
+  const ground = lightness(lightest) >= 0.8 ? lightest : oklchToHex([0.95, Math.min(0.02, lc), lh])
+  const text = readableOn(darkest, ground, 4.5)
+  const chromatic = cols
+    .filter((c) => c !== lightest && c !== darkest && chromaOf(c) >= 0.04)
+    .sort((a, b) => chromaOf(b) - chromaOf(a) || (a < b ? -1 : 1))
+  const readable = chromatic.find((c) => contrast(c, ground) >= 3)
+  const primary = readable ?? readableOn(chromatic[0] ?? text, ground, 3)
+  const rest = chromatic.filter((c) => c !== readable)
+  const accent = rest[0] ?? mix(primary, ground, 0.4)
+  const accent2 = rest[1] ?? mix(accent, text, 0.3)
+  const light: ColourSet = {
+    ground,
+    surface: mix(ground, text, 0.06),
+    text,
+    muted: readableOn(mix(text, ground, 0.45), ground, 3),
+    primary,
+    accent,
+    accent2,
+    line: mix(ground, text, 0.18),
+  }
+  const [, pc, ph] = hexToOklch(primary)
+  const c = Math.min(0.1, Math.max(0.025, pc * 0.7))
+  const dg = oklchToHex([0.3, c, ph])
+  const ds = oklchToHex([0.36, c * 0.85, ph])
+  const ink = readableOn(readableOn(oklchToHex([0.95, Math.min(0.02, c), ph]), ds, 4.5), dg, 4.5)
+  const dark: ColourSet = {
+    ground: dg,
+    surface: ds,
+    text: ink,
+    muted: readableOn(mix(ink, dg, 0.45), dg, 3),
+    primary: readableOn(primary, dg, 3),
+    accent: readableOn(accent, dg, 3),
+    accent2: readableOn(accent2, dg, 3),
+    line: mix(dg, ink, 0.18),
+  }
+  return {
+    id: `from-style:${styleId}`,
+    name: { en: 'From the style', zh: '取自风格' },
+    suits: {},
+    values: { light, dark },
+  }
+}
