@@ -2694,7 +2694,7 @@ export function applyRoles(t, inferred) {
  * A JSON parse that keeps where each value starts and ends, and each object's members
  * in order: { type, start, end, members?: [{ key, keyStart, valueStart, value }], items? }.
  */
-function parseWithOffsets(text) {
+export function parseWithOffsets(text) {
   let i = 0
   const ws = () => {
     while (i < text.length && /\s/.test(text[i])) i++
@@ -2766,10 +2766,10 @@ function parseWithOffsets(text) {
   return value()
 }
 
-const member = (obj, key) => obj.members.find((m) => m.key === key)
+export const member = (obj, key) => obj.members.find((m) => m.key === key)
 
 /** the text to insert so that `fields` sit right after the object's "id" member */
-function insertion(text, obj, fields) {
+export function insertion(text, obj, fields) {
   const idx = obj.members.findIndex((m) => m.key === 'id')
   const at = idx >= 0 ? idx : 0
   const m = obj.members[at]

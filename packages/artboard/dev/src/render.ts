@@ -12,7 +12,11 @@ type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detai
 
 declare global {
   interface Window {
-    __renderPage: (t: Template, pageIndex: number, opts?: { roles?: boolean }) => Promise<void>
+    __renderPage: (
+      t: Template,
+      pageIndex: number,
+      opts?: { roles?: boolean; deco?: boolean },
+    ) => Promise<void>
     __measure: () => MeasureItem[]
   }
 }
@@ -60,6 +64,7 @@ window.__renderPage = async (t, pageIndex, opts = {}) => {
   await document.fonts.ready
   await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)))
   if (opts.roles) drawRoles(t.pages[pageIndex], t.width)
+  if (opts.deco) drawDeco(t.pages[pageIndex], t.width)
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
 }
 
@@ -108,6 +113,60 @@ function drawRoles(page: Template['pages'][number], width: number) {
     tag.style.cssText = `position:absolute;right:0;bottom:0;font:700 ${label * 1.6}px/1.2 sans-serif;color:#fff;background:#000c;padding:4px 10px`
     overlay.append(tag)
   }
+  document.getElementById('artboard-page')!.append(overlay)
+}
+
+/** a colour per decoration kind (tools/render.mjs --deco) */
+const DECO_COLORS: Record<string, string> = {
+  ground: '#6b7280',
+  texture: '#8b5a2b',
+  card: '#1e6fff',
+  accent: '#e0115f',
+  divider: '#00a0b0',
+  border: '#10a050',
+  'ornament-line': '#ff8c00',
+  connector: '#7c3aed',
+  ornament: '#b000ff',
+}
+
+/**
+ * each decoration kind as a labelled outline over the page (tools/render.mjs --deco): a
+ * kind the element carries draws solid, a proposal (`decoProposal`, set by render.mjs)
+ * dashed, with "?" when the inference is unsure; an element left without one is marked
+ * with its reason in grey
+ */
+function drawDeco(page: Template['pages'][number], width: number) {
+  const overlay = document.createElement('div')
+  overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:100000'
+  const label = Math.max(12, Math.round(width / 90))
+  type Proposal = { deco?: string; ornamentKind?: string; sure: boolean; reason: string }
+  const visit = (els: Template['pages'][number]['elements'], ox: number, oy: number) => {
+    for (const el of els) {
+      const own = el as typeof el & {
+        deco?: string
+        ornamentKind?: string
+        decoProposal?: Proposal
+      }
+      const proposal = own.decoProposal
+      const kind = own.deco ?? proposal?.deco
+      if (!el.role && (kind || (proposal && !proposal.sure))) {
+        const color = kind ? (DECO_COLORS[kind] ?? '#000') : '#9ca3af'
+        const style = own.deco ? 'solid' : 'dashed'
+        const div = document.createElement('div')
+        div.style.cssText = `position:absolute;left:${ox + el.x}px;top:${oy + el.y}px;width:${Math.max(2, el.width)}px;height:${Math.max(2, el.height)}px;outline:${Math.max(2, label / 7)}px ${style} ${color};outline-offset:-1px;transform:rotate(${el.rotation ?? 0}deg)`
+        const tag = document.createElement('span')
+        const piece = own.ornamentKind ?? proposal?.ornamentKind
+        tag.textContent = kind
+          ? `${kind}${piece ? `/${piece}` : ''}${proposal && !proposal.sure ? '?' : ''}`
+          : `– ${proposal!.reason}`
+        tag.style.cssText = `position:absolute;left:0;top:0;font:700 ${label}px/1.1 sans-serif;color:#fff;background:${color};padding:1px 3px;white-space:nowrap;opacity:0.9`
+        div.append(tag)
+        overlay.append(div)
+      }
+      if (el.type === 'group') visit(el.children, ox + el.x, oy + el.y)
+    }
+  }
+  visit(page.elements, 0, 0)
   document.getElementById('artboard-page')!.append(overlay)
 }
 
