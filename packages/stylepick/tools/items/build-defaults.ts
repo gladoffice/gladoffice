@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { colourCloseness, scoreOption, tieBreak, type ScoredStyle } from '../../src/items/score'
 import type { ColourValues } from '../../src/items/colour'
 import { ITEMS, type Item } from '../../src/items/types'
-import { styleSwatches } from '../lib/colour'
+import { definitionSwatch, styleSwatches } from '../lib/colour'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -55,9 +55,20 @@ function balance(
   }
 }
 
-export function buildDefaults(root: string): Record<string, Partial<Record<Item, string[]>>> {
+/** data/default-overrides.json: per style and item, the reviewed option that goes first. */
+export type Overrides = Record<string, Partial<Record<Item, { to: string; why: string }>>>
+
+export function buildDefaults(
+  root: string,
+  overrides: Overrides = readJson<{ overrides: Overrides }>('data/default-overrides.json', root)
+    .overrides,
+): Record<string, Partial<Record<Item, string[]>>> {
   const styles = readJson<(ScoredStyle & { id: string })[]>('data/styles.json', root)
-  const swatch = styleSwatches(root)
+  // a style's own colours for ranking colour options: its definition's swatch, else its pictures'
+  const pictures = styleSwatches(root)
+  const swatch = new Map(
+    styles.map((s) => [s.id, definitionSwatch(s.id, root) ?? pictures.get(s.id) ?? []]),
+  )
   const out: Record<string, Partial<Record<Item, string[]>>> = Object.fromEntries(
     styles.map((s) => [s.id, {}]),
   )
@@ -111,6 +122,12 @@ export function buildDefaults(root: string): Record<string, Partial<Record<Item,
       }
     }
   }
+  // reviewed overrides go first (the scoring cannot read a style's definition)
+  for (const [style, items] of Object.entries(overrides))
+    for (const [item, o] of Object.entries(items) as [Item, { to: string }][]) {
+      const list = out[style]?.[item]
+      if (list) out[style]![item] = [o.to, ...list.filter((x) => x !== o.to)].slice(0, MAX)
+    }
   return out
 }
 

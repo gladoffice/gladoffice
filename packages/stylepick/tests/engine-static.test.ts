@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { build } from 'esbuild'
 import { describe, expect, it } from 'vitest'
 import { applyStyle, composeStyle, DATA_HASH, optionPath, stylePath } from '../src/engine'
-import { resolveStyle, optionValues } from '../src/engine/resolve'
+import { resolveStyle } from '../src/engine/resolve'
 import { staticFiles, dataHash } from '../tools/engine/build-static'
 import { ITEMS } from '../src/items/types'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
@@ -69,8 +69,14 @@ describe('static style data', () => {
 
 describe('the previous colour comes from the caller', () => {
   it('without it, rule 1 is skipped (luminance decides)', () => {
-    const ascii = resolveStyle('ascii')
     const bauhaus = resolveStyle('bauhaus')
+    // a palette whose light set has a dark ground: only the previous option tells it is light
+    const base = resolveStyle('ascii')
+    const darkLight = {
+      ...base.values.colour,
+      light: { ...base.values.colour.light, ground: '#315A31' },
+    }
+    const odd = { ...base, values: { ...base.values, colour: darkLight } }
     const doc = {
       schema: 3,
       id: 'd',
@@ -81,11 +87,8 @@ describe('the previous colour comes from the caller', () => {
       createdAt: 0,
       updatedAt: 0,
     } as ArtboardDocument
-    // ascii's light ground is dark: only the previous option tells that it stands for light
-    const once = applyStyle(doc, ascii).doc
-    const known = applyStyle(once, bauhaus, {
-      previousColour: optionValues('colour', 'from-style:ascii'),
-    })
+    const once = applyStyle(doc, odd).doc
+    const known = applyStyle(once, bauhaus, { previousColour: darkLight })
     expect(known.doc.pages[0]!.background).toBe(applyStyle(doc, bauhaus).doc.pages[0]!.background)
     expect(applyStyle(once, bauhaus).doc.pages[0]!.background).toBe(
       bauhaus.values.colour.dark.ground.toLowerCase(),
