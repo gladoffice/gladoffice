@@ -1,0 +1,94 @@
+/* byeskills design tokens. Generated from profile.json; do not edit by hand. */
+:root {
+	--bd-ground: #F5F1E8;
+	--bd-panel: #E8E4DB;
+	--bd-ink: #2148B8;
+	--bd-ink-2: #4065BE;
+	--bd-accent: #2148B8;
+	--bd-accent-2: #C65F38;
+	--bd-success: #267D2F;
+	--bd-warning: #956300;
+	--bd-error: #B54A46;
+	--bd-info: #166FB9;
+	--bd-chart-1: #3760C9;
+	--bd-chart-2: #D97BDE;
+	--bd-chart-3: #B63132;
+	--bd-chart-4: #CF9C00;
+	--bd-chart-5: #008020;
+	--bd-chart-6: #00BAC9;
+	--bd-seq-1: #DEE8FD;
+	--bd-seq-2: #B8C8E9;
+	--bd-seq-3: #92A8D5;
+	--bd-seq-4: #6E88C0;
+	--bd-seq-5: #4C69AB;
+	--bd-seq-6: #2C4A96;
+	--bd-seq-7: #0E2981;
+	--bd-div-1: #193BA1;
+	--bd-div-2: #3F69D3;
+	--bd-div-3: #85A3E5;
+	--bd-div-4: #E4E8EF;
+	--bd-div-5: #C2A055;
+	--bd-div-6: #906B00;
+	--bd-div-7: #5C4300;
+	--bd-font-display: "Kaushan Script", "Ma Shan Zheng或Zhi Mang Xing", cursive;
+	--bd-font-body: "Alegreya Sans", "LXGW WenKai", sans-serif;
+	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
+	--bd-text-base: 16px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
+	--bd-space: 1;
+	--bd-space-1: 4px;
+	--bd-space-2: 8px;
+	--bd-space-3: 12px;
+	--bd-space-4: 16px;
+	--bd-space-5: 24px;
+	--bd-space-6: 32px;
+	--bd-space-7: 48px;
+	--bd-space-8: 64px;
+	--bd-radius: 2px;
+	--bd-radius-control: 2px;
+	--bd-border: 3px solid var(--bd-ink);
+	--bd-shadow: 4px 4px 0 var(--bd-ink);
+	--bd-surface: none;
+	--bd-motion-duration: 320ms;
+	--bd-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--bd-image: none;
+	--bd-image-filter: url(#bd-ink-map);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bd-ground: #0F141D;
+		--bd-panel: #1D222B;
+		--bd-ink: #E6EBF6;
+		--bd-ink-2: #7D8189;
+		--bd-accent: #6492FF;
+		--bd-accent-2: #E0764F;
+		--bd-success: #419547;
+		--bd-warning: #AC7300;
+		--bd-error: #C95C57;
+		--bd-info: #3284D0;
+	}
+}
+
+:root[data-theme="dark"] {
+	--bd-ground: #0F141D;
+	--bd-panel: #1D222B;
+	--bd-ink: #E6EBF6;
+	--bd-ink-2: #7D8189;
+	--bd-accent: #6492FF;
+	--bd-accent-2: #E0764F;
+	--bd-success: #419547;
+	--bd-warning: #AC7300;
+	--bd-error: #C95C57;
+	--bd-info: #3284D0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { --bd-motion-duration: 0.01ms; }
+}

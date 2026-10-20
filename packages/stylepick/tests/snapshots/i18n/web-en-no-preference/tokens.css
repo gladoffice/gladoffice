@@ -1,0 +1,94 @@
+/* byeskills design tokens. Generated from profile.json; do not edit by hand. */
+:root {
+	--bd-ground: #F2EDE4;
+	--bd-panel: #E5E0D7;
+	--bd-ink: #1E1C1A;
+	--bd-ink-2: #696765;
+	--bd-accent: #6B3FA0;
+	--bd-accent-2: #2F6DB8;
+	--bd-success: #22792C;
+	--bd-warning: #916000;
+	--bd-error: #B24743;
+	--bd-info: #116CB6;
+	--bd-chart-1: #7A4EB1;
+	--bd-chart-2: #F0789E;
+	--bd-chart-3: #995600;
+	--bd-chart-4: #96B335;
+	--bd-chart-5: #007A6D;
+	--bd-chart-6: #33AEFB;
+	--bd-seq-1: #EBE4F9;
+	--bd-seq-2: #CDC0E3;
+	--bd-seq-3: #AF9ECD;
+	--bd-seq-4: #937CB7;
+	--bd-seq-5: #785BA1;
+	--bd-seq-6: #5E3A8A;
+	--bd-seq-7: #451473;
+	--bd-div-1: #582A8A;
+	--bd-div-2: #8357BA;
+	--bd-div-3: #AF97D5;
+	--bd-div-4: #E9E6EE;
+	--bd-div-5: #9BAE6C;
+	--bd-div-6: #657D00;
+	--bd-div-7: #404F00;
+	--bd-font-display: serif;
+	--bd-font-body: sans-serif;
+	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
+	--bd-text-base: 16px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
+	--bd-space: 1;
+	--bd-space-1: 4px;
+	--bd-space-2: 8px;
+	--bd-space-3: 12px;
+	--bd-space-4: 16px;
+	--bd-space-5: 24px;
+	--bd-space-6: 32px;
+	--bd-space-7: 48px;
+	--bd-space-8: 64px;
+	--bd-radius: 6px;
+	--bd-radius-control: 6px;
+	--bd-border: none;
+	--bd-shadow: none;
+	--bd-surface: none;
+	--bd-motion-duration: 200ms;
+	--bd-motion-easing: ease-out;
+	--bd-image: none;
+	--bd-image-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bd-ground: #15121B;
+		--bd-panel: #231F2A;
+		--bd-ink: #EDE9F4;
+		--bd-ink-2: #827F87;
+		--bd-accent: #AA7FE6;
+		--bd-accent-2: #5C9AE9;
+		--bd-success: #419547;
+		--bd-warning: #AC7300;
+		--bd-error: #C95C57;
+		--bd-info: #3284D0;
+	}
+}
+
+:root[data-theme="dark"] {
+	--bd-ground: #15121B;
+	--bd-panel: #231F2A;
+	--bd-ink: #EDE9F4;
+	--bd-ink-2: #827F87;
+	--bd-accent: #AA7FE6;
+	--bd-accent-2: #5C9AE9;
+	--bd-success: #419547;
+	--bd-warning: #AC7300;
+	--bd-error: #C95C57;
+	--bd-info: #3284D0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { --bd-motion-duration: 0.01ms; }
+}

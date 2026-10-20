@@ -1,0 +1,22 @@
+---
+id: ethiopian-modernism
+dimension: style
+name: "Modernisme éthiopien"
+summary: "Plans semi-abstraits rouge, jaune, vert et indigo saturés, tenus par d’épais traits sombres sur une peinture grattée en couches."
+swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Brisez le sujet en plans semi-abstraits, certains géométriques, d’autres courbes, liés par d’épais contours sombres. Remplissez-les de rouge, de jaune, de vert et d’indigo profond saturés, posés en plusieurs couches puis grattés pour que les couleurs du dessous réapparaissent. Intégrez dans les plans des motifs de bordures tissées et de terrasses des hauts plateaux, au lieu de les plaquer dessus. Gardez une disposition frontale forte et une zone plus sombre pour le texte.
+
+## En appoint
+N’empruntez qu’un épais contour sombre autour d’un plan saturé, gratté et superposé.
+
+## À éviter
+Icônes d’église, croix et écriture ; clichés d’affiche touristique ; couleurs pastel ; aplats numériques lisses.
+
+## Modèle de prompt d’image
+`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`

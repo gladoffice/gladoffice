@@ -1,0 +1,22 @@
+---
+id: tropical
+dimension: style
+name: "Tropical"
+summary: "Hojas enormes superpuestas de borde a borde, aves de colores vivos y rosa intenso bajo un sol duro de mediodía."
+swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Cómo funciona
+Llena el encuadre con hojas enormes de monstera, banano, palmera y heliconia, superpuestas de borde a borde para dejar ver poco fondo. Añade una o dos aves de colores vivos o flores de hibisco como focos intensos. Usa colores saturados: varios verdes, desde un verde selva profundo hasta el lima, más rosa intenso, naranja y amarillo. Ilumina con sol duro de mediodía y sombras nítidas de hojas. Pinta de forma plana y gráfica o exuberante y detallada, pero siempre densa.
+
+## Como acento
+Toma solo unas pocas hojas enormes de monstera o banano recortadas por el borde.
+
+## Evita
+Caricaturas tiki, personas o trajes exotizados, verdes turbios, composiciones dispersas con mucho fondo vacío.
+
+## Plantilla de prompt de imagen
+`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`

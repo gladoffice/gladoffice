@@ -1,0 +1,129 @@
+{
+  "axes": [
+    {
+      "id": "luminance",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "黑暗",
+          "en": "dark"
+        },
+        {
+          "value": 2,
+          "zh": "光明",
+          "en": "light"
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "自然",
+          "en": "natural"
+        },
+        {
+          "value": 2,
+          "zh": "人造",
+          "en": "artificial"
+        }
+      ]
+    },
+    {
+      "id": "fidelity",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "写实",
+          "en": "realistic"
+        },
+        {
+          "value": 2,
+          "zh": "扭曲",
+          "en": "distorted"
+        }
+      ]
+    },
+    {
+      "id": "intensity",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "克制",
+          "en": "restrained"
+        },
+        {
+          "value": 2,
+          "zh": "夸张",
+          "en": "exaggerated"
+        }
+      ]
+    },
+    {
+      "id": "maturity",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "老成",
+          "en": "mature"
+        },
+        {
+          "value": 2,
+          "zh": "幼稚",
+          "en": "childlike"
+        }
+      ]
+    },
+    {
+      "id": "boldness",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "温和",
+          "en": "gentle"
+        },
+        {
+          "value": 2,
+          "zh": "大胆",
+          "en": "bold"
+        }
+      ]
+    },
+    {
+      "id": "sweetness",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "甜美",
+          "en": "sweet"
+        },
+        {
+          "value": 2,
+          "zh": "怪诞",
+          "en": "grotesque"
+        }
+      ]
+    },
+    {
+      "id": "era",
+      "poles": [
+        {
+          "value": -2,
+          "zh": "怀旧",
+          "en": "nostalgic"
+        },
+        {
+          "value": 2,
+          "zh": "未来",
+          "en": "futuristic"
+        }
+      ]
+    }
+  ],
+  "range": [
+    -2,
+    2
+  ],
+  "note": "styles.json里的temperament目前由标签自动生成（标到的极为 ±2，其余为0），状态为draft-from-tags。主agent逐个给8根轴打 −2到 +2的分后改为draft-scored；Tom抽查后改为reviewed。"
+}

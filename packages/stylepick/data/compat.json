@@ -1,0 +1,313 @@
+{
+  "status": "draft，需人工复核",
+  "voices": [
+    "geometric",
+    "grotesk",
+    "humanist",
+    "oldstyle",
+    "didone",
+    "slab",
+    "condensed",
+    "hand",
+    "brush",
+    "rounded",
+    "retro",
+    "pixel"
+  ],
+  "families": {
+    "photo": {
+      "geometric": 2,
+      "grotesk": 2,
+      "humanist": 2,
+      "oldstyle": 2,
+      "didone": 2,
+      "slab": 1,
+      "condensed": 1,
+      "hand": 0,
+      "brush": 0,
+      "rounded": 0,
+      "retro": 0,
+      "pixel": 0
+    },
+    "painting": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 2,
+      "didone": 2,
+      "slab": 1,
+      "condensed": 0,
+      "hand": 1,
+      "brush": 2,
+      "rounded": 0,
+      "retro": 1,
+      "pixel": 0
+    },
+    "drawing": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 1,
+      "didone": 0,
+      "slab": 1,
+      "condensed": 0,
+      "hand": 2,
+      "brush": 1,
+      "rounded": 2,
+      "retro": 1,
+      "pixel": 0
+    },
+    "print": {
+      "geometric": 1,
+      "grotesk": 2,
+      "humanist": 1,
+      "oldstyle": 1,
+      "didone": 1,
+      "slab": 2,
+      "condensed": 2,
+      "hand": 1,
+      "brush": 1,
+      "rounded": 0,
+      "retro": 2,
+      "pixel": 0
+    },
+    "craft": {
+      "geometric": 0,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 1,
+      "didone": 0,
+      "slab": 1,
+      "condensed": 0,
+      "hand": 2,
+      "brush": 1,
+      "rounded": 2,
+      "retro": 1,
+      "pixel": 0
+    },
+    "digital": {
+      "geometric": 2,
+      "grotesk": 2,
+      "humanist": 1,
+      "oldstyle": 0,
+      "didone": 0,
+      "slab": 0,
+      "condensed": 1,
+      "hand": 0,
+      "brush": 0,
+      "rounded": 2,
+      "retro": 1,
+      "pixel": 2
+    },
+    "art-movement": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 1,
+      "oldstyle": 2,
+      "didone": 2,
+      "slab": 1,
+      "condensed": 1,
+      "hand": 0,
+      "brush": 1,
+      "rounded": 0,
+      "retro": 1,
+      "pixel": 0
+    },
+    "literature": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 2,
+      "didone": 2,
+      "slab": 1,
+      "condensed": 1,
+      "hand": 1,
+      "brush": 1,
+      "rounded": 0,
+      "retro": 1,
+      "pixel": 0
+    },
+    "profession": {
+      "geometric": 2,
+      "grotesk": 2,
+      "humanist": 2,
+      "oldstyle": 1,
+      "didone": 1,
+      "slab": 1,
+      "condensed": 1,
+      "hand": 0,
+      "brush": 0,
+      "rounded": 1,
+      "retro": 0,
+      "pixel": 0
+    },
+    "world-contemporary": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 1,
+      "didone": 0,
+      "slab": 2,
+      "condensed": 1,
+      "hand": 1,
+      "brush": 1,
+      "rounded": 1,
+      "retro": 2,
+      "pixel": 0
+    },
+    "east-asian": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 2,
+      "didone": 1,
+      "slab": 0,
+      "condensed": 1,
+      "hand": 1,
+      "brush": 2,
+      "rounded": 2,
+      "retro": 1,
+      "pixel": 0
+    },
+    "world-folk": {
+      "geometric": 0,
+      "grotesk": 1,
+      "humanist": 2,
+      "oldstyle": 1,
+      "didone": 0,
+      "slab": 2,
+      "condensed": 1,
+      "hand": 1,
+      "brush": 1,
+      "rounded": 1,
+      "retro": 2,
+      "pixel": 0
+    },
+    "design": {
+      "geometric": 2,
+      "grotesk": 2,
+      "humanist": 1,
+      "oldstyle": 1,
+      "didone": 1,
+      "slab": 1,
+      "condensed": 2,
+      "hand": 0,
+      "brush": 0,
+      "rounded": 1,
+      "retro": 2,
+      "pixel": 1
+    },
+    "animation": {
+      "geometric": 1,
+      "grotesk": 1,
+      "humanist": 1,
+      "oldstyle": 1,
+      "didone": 0,
+      "slab": 1,
+      "condensed": 1,
+      "hand": 2,
+      "brush": 1,
+      "rounded": 2,
+      "retro": 2,
+      "pixel": 1
+    },
+    "genre": {
+      "geometric": 2,
+      "grotesk": 1,
+      "humanist": 1,
+      "oldstyle": 1,
+      "didone": 2,
+      "slab": 1,
+      "condensed": 2,
+      "hand": 1,
+      "brush": 1,
+      "rounded": 0,
+      "retro": 1,
+      "pixel": 1
+    }
+  },
+  "temperamentAdjust": [
+    {
+      "when": "maturity ≥ 1（幼稚）",
+      "add": {
+        "rounded": 1,
+        "hand": 1
+      },
+      "subtract": {
+        "didone": 1
+      }
+    },
+    {
+      "when": "luminance ≤ -1（黑暗）",
+      "add": {
+        "didone": 1,
+        "condensed": 1
+      },
+      "subtract": {
+        "rounded": 1
+      }
+    },
+    {
+      "when": "era ≥ 1（未来）",
+      "add": {
+        "geometric": 1,
+        "pixel": 1
+      },
+      "subtract": {
+        "oldstyle": 1
+      }
+    },
+    {
+      "when": "era ≤ -1（怀旧）",
+      "add": {
+        "retro": 1,
+        "oldstyle": 1
+      }
+    },
+    {
+      "when": "nature ≤ -1（自然）",
+      "add": {
+        "humanist": 1,
+        "hand": 1
+      }
+    },
+    {
+      "when": "sweetness ≥ 1（怪诞）",
+      "add": {
+        "condensed": 1,
+        "didone": 1
+      }
+    }
+  ],
+  "overrides": {
+    "ink-wash": {
+      "brush": 2,
+      "oldstyle": 2,
+      "humanist": 2
+    },
+    "gongbi": {
+      "brush": 2,
+      "oldstyle": 2
+    },
+    "pixel": {
+      "pixel": 2,
+      "condensed": 2
+    },
+    "kawaii": {
+      "rounded": 2
+    },
+    "swiss": {
+      "grotesk": 2,
+      "geometric": 2
+    },
+    "film-noir": {
+      "didone": 2,
+      "condensed": 2
+    },
+    "naive-doodle": {
+      "hand": 2,
+      "rounded": 2
+    }
+  },
+  "rule": "最终分 = 大类分 + 气质调整（截断到0–2）；有overrides时直接覆盖。"
+}

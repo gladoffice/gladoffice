@@ -1,0 +1,95 @@
+packages/stylepick (GladOffice)
+Copyright (c) 2026 Tom Chen and GladOffice contributors. Apache-2.0, see LICENSE.
+
+The style catalogue, palettes, fragments and keywords come from byeskills
+(https://byeskills.com, same author), where they were written.
+
+- data/bans.json and the base fragments ai/prompts/<lang>/base/*.md rewrite rules
+  from pbakaus/impeccable (Apache-2.0) and leonxlnx/taste-skill (MIT). They are
+  rewritten, not excerpts, and stay under Apache-2.0 with both notices below.
+- The paper and ink colour values in data/color.json come from
+  yanliudesign/mono-color-skill (MIT). No images from that repository are used.
+- Pictures referenced in stimuli/manifest.json are CC0-1.0 and are not part of
+  this repository.
+
+The upstream notices follow, as recorded in byeskills THIRD_PARTY_NOTICES.md.
+
+## pbakaus/impeccable
+
+- Source: https://github.com/pbakaus/impeccable/tree/7b2e8e6a2ab4c355ac151a9fb6b6564eaec9e005
+- Licence: Apache-2.0
+- Note: The Apache-2.0 text differs from the standard wording by one word; it is reproduced verbatim.
+- Copyright: Copyright 2025 Paul Bakaus
+
+- `LICENSE`: see Licence text 5 (Apache-2.0) below
+
+### NOTICE.md
+
+```text
+# Third-Party Notices
+
+This project includes content derived from third-party work, used under the terms of its original license.
+
+## leonxlnx/taste-skill
+
+- Source: https://github.com/leonxlnx/taste-skill/tree/f624f37a8c650b9cc550253104925efe4c8de246
+- Licence: MIT
+- Copyright: Copyright (c) 2026 Leonxlnx
+
+### LICENSE
+
+```text
+MIT License
+
+Copyright (c) 2026 Leonxlnx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## yanliudesign/mono-color-skill
+
+- Source: https://github.com/yanliudesign/mono-color-skill/tree/c8ff70597ddedcd65f21a0b528f6a70c35690b0a
+- Licence: MIT
+- Copyright: Copyright (c) 2026 Yan Liu
+
+### LICENSE
+
+```text
+MIT License
+
+Copyright (c) 2026 Yan Liu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

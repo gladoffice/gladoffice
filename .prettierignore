@@ -34,6 +34,12 @@ packages/templates/src/search/
 packages/templates/src/shelf.json
 packages/templates/src/featured.json
 packages/templates/translations/
+# Style catalogue data, prompt fragments, stimulus records and profile snapshots: authored or
+# generated, kept as the stylepick tools write them (fragments are prompt text).
+packages/stylepick/data/
+packages/stylepick/ai/
+packages/stylepick/stimuli/
+packages/stylepick/tests/snapshots/
 # Self-hosted fonts (tools/fonts/fetch.mjs) and the generated artboard stylesheet.
 packages/fonts/hosted/
 packages/templates/tools/fonts/catalog.json
