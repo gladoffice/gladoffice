@@ -114,6 +114,7 @@ function card(el: ShapeElement, ctx: WriteCtx): void {
           stroke: atAlpha(roles, o.role, o.alpha),
           strokeWidth: drawnWidth(o.width, L.strokeKind),
           strokeStyle: o.style ?? L.strokeStyle,
+          strokeCompound: L.strokeCompound,
           strokeKind: L.strokeKind,
           strokeParams: L.strokeParams,
           strokeGradient: undefined,

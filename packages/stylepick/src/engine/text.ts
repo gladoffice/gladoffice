@@ -70,10 +70,20 @@ function faceOf(
 }
 
 /** A run's own font: the accent face, else the base family. */
-const runFamily = (style: ResolvedStyle, base: string) => style.values.fonts.accent?.family ?? base
+/**
+ * A run's own font: the accent face (Latin), else the script's other slot, so it always differs
+ * from the base and the editor's run normalising never folds the emphasis away.
+ */
+function runFamily(style: ResolvedStyle, script: Script | 'latin', base: string): string {
+  const fonts = style.values.fonts
+  if (script === 'latin' && fonts.accent) return fonts.accent.family
+  const faces = script === 'latin' ? fonts : fonts.scripts[script]
+  return faces.heading.family !== base ? faces.heading.family : faces.body.family
+}
 
 /** The colour a role writes over `replaced`, as a hex with the old alpha when below 1. */
 function colourOver(hex: string, replaced: string | undefined): string {
+  if (replaced === 'transparent' || replaced === 'none') return replaced
   const alpha = replaced ? (parseColour(replaced)?.alpha ?? 1) : 1
   return alpha < 1 ? hex + alphaHex(alpha) : hex
 }
@@ -99,7 +109,8 @@ function writeRuns(
 /** Writes a text by its rule; true when a family or the weight changed (refit). */
 export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boolean {
   const { roles, style, skip } = ctx
-  const { face, weighted } = faceOf(style, rule.font ?? 'body', scriptOf(el.text))
+  const script = scriptOf(el.text)
+  const { face, weighted } = faceOf(style, rule.font ?? 'body', script)
   let changed = false
   if (!skip(el, 'fontFamily')) {
     changed ||= el.fontFamily !== face.family
@@ -130,7 +141,7 @@ export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boole
           ? onAccent(roles)
           : roles[base === 'primary' ? 'accent' : 'primary']
     const colour = runHex ? (old: string) => colourOver(runHex, old) : null
-    changed = writeRuns(el.paragraphs, colour, runFamily(style, face.family)) || changed
+    changed = writeRuns(el.paragraphs, colour, runFamily(style, script, face.family)) || changed
   }
   return changed
 }
@@ -147,7 +158,12 @@ export function writeCopy(copy: TextElement, original: TextElement, ctx: WriteCt
     copy.fontWeight = original.fontWeight
   }
   if (!ctx.skip(copy, 'runs'))
-    changed = writeRuns(copy.paragraphs, null, runFamily(ctx.style, copy.fontFamily)) || changed
+    changed =
+      writeRuns(
+        copy.paragraphs,
+        null,
+        runFamily(ctx.style, scriptOf(copy.text), copy.fontFamily),
+      ) || changed
   return changed
 }
 
@@ -155,7 +171,8 @@ export function writeCopy(copy: TextElement, original: TextElement, ctx: WriteCt
 export function writeTable(el: TableElement, ctx: WriteCtx): boolean {
   const { roles, style, skip } = ctx
   const cells = el.rows.flatMap((r) => r.cells)
-  const { face } = faceOf(style, 'body', scriptOf(cells.map((c) => c.text).join('\n')))
+  const script = scriptOf(cells.map((c) => c.text).join('\n'))
+  const { face } = faceOf(style, 'body', script)
   let changed = false
   if (!skip(el, 'fontFamily')) {
     changed = el.fontFamily !== face.family
@@ -172,9 +189,13 @@ export function writeTable(el: TableElement, ctx: WriteCtx): boolean {
     if (cell.fill !== undefined) cell.fill = paint(roles, 'surface', cell.fill)
     for (const b of Object.values(cell.borders ?? {}))
       if (b) b.color = paint(roles, 'line', b.color)
-    changed =
-      writeRuns(cell.paragraphs, (old) => colourOver(runHex, old), runFamily(style, face.family)) ||
-      changed
+    if (!skip(el, 'runs'))
+      changed =
+        writeRuns(
+          cell.paragraphs,
+          (old) => colourOver(runHex, old),
+          runFamily(style, script, face.family),
+        ) || changed
   }
   return changed
 }

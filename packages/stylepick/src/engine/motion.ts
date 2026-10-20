@@ -25,6 +25,8 @@ const UNOWNED = new Set(['drawing'])
 const ownPart = (el: CanvasElement): Part | null | undefined => {
   const role = styleRoleOf(el)
   if (role === null || UNOWNED.has(role)) return undefined
+  // a hidden ornament blank shows nothing, so it takes no entrance slot
+  if (role === 'ornament' && el.hidden) return null
   return role in PART ? PART[role] : 'other'
 }
 /** A group takes the part of its first descendant that has one. */

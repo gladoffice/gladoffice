@@ -148,6 +148,9 @@ export function backdropOf(target: CanvasElement, page: Page): 'picture' | 'acce
     const { el, x, y } = all[i]!
     if (self.ancestors.includes(el) || el.hidden || el.opacity === 0) continue
     if (el.type === 'group' && el.role !== 'picture' && el.deco !== 'accent') continue
+    // what a style adds, hides or swaps is never a backdrop (the round trip reads only roles,
+    // decos and geometry)
+    if (el.deco === 'ornament' || el.deco === 'texture' || el.deco === 'drawing') continue
     if (cx < x || cx > x + el.width || cy < y || cy > y + el.height) continue
     if (el.role === 'picture') return 'picture'
     if (el.deco === 'accent') return 'accent'
