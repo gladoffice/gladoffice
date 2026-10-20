@@ -55,7 +55,14 @@ function balance(
   }
 }
 
-export function buildDefaults(root: string): Record<string, Partial<Record<Item, string[]>>> {
+/** data/default-overrides.json: per style and item, the reviewed option that goes first. */
+export type Overrides = Record<string, Partial<Record<Item, { to: string; why: string }>>>
+
+export function buildDefaults(
+  root: string,
+  overrides: Overrides = readJson<{ overrides: Overrides }>('data/default-overrides.json', root)
+    .overrides,
+): Record<string, Partial<Record<Item, string[]>>> {
   const styles = readJson<(ScoredStyle & { id: string })[]>('data/styles.json', root)
   // a style's own colours for ranking colour options: its definition's swatch, else its pictures'
   const pictures = styleSwatches(root)
@@ -115,6 +122,12 @@ export function buildDefaults(root: string): Record<string, Partial<Record<Item,
       }
     }
   }
+  // reviewed overrides go first (the scoring cannot read a style's definition)
+  for (const [style, items] of Object.entries(overrides))
+    for (const [item, o] of Object.entries(items) as [Item, { to: string }][]) {
+      const list = out[style]?.[item]
+      if (list) out[style]![item] = [o.to, ...list.filter((x) => x !== o.to)].slice(0, MAX)
+    }
   return out
 }
 

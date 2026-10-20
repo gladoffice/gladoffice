@@ -1,0 +1,709 @@
+{
+  "note": "Per-style default options that the scoring gets wrong, reviewed against the style definition (Codex audit, spot-checked). build-defaults puts each first.",
+  "overrides": {
+    "anime-cel": {
+      "lines": {
+        "to": "regular",
+        "why": "Even ink strokes match cel outlines without decorative thick-and-thin rules."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Simple inked frames suit cel stills better than comic speech bubbles."
+      },
+      "texture": {
+        "to": "grain-fine",
+        "why": "Subtle grain matches photographed cels; confetti adds unrelated party decoration."
+      },
+      "motion": {
+        "to": "cinematic",
+        "why": "Cinematic fades suit framed cel stills without buoyant interface growth."
+      },
+      "photos": {
+        "to": "film",
+        "why": "Muted film colour preserves painted backgrounds instead of thresholding everything into monochrome."
+      }
+    },
+    "art-deco": {
+      "fonts": {
+        "to": "limelight-lato",
+        "why": "Deco display geometry and readable sans body replace couture serifs and script accents."
+      },
+      "ornaments": {
+        "to": "deco-steps",
+        "why": "Stepped geometric ornament replaces the explicitly excluded plantlike flourishes."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Untextured fields preserve the specified flat navy, black or jade backgrounds."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin even icon outlines match the fine metallic linework."
+      },
+      "charts": {
+        "to": "minimal",
+        "why": "Fine strokes and absent gridlines preserve restrained geometry and uncluttered centres."
+      },
+      "photos": {
+        "to": "noir",
+        "why": "Crisp monochrome photographs complement black and ivory better than brown sepia."
+      }
+    },
+    "art-nouveau": {
+      "lines": {
+        "to": "brush-thin",
+        "why": "Fine brush strokes suit organic contours better than parallel Deco rules."
+      },
+      "texture": {
+        "to": "paper",
+        "why": "Subtle paper supports flat floral illustration without unrelated stone veining."
+      }
+    },
+    "baroque": {
+      "shapes": {
+        "to": "square",
+        "why": "Uncropped rectangular framing preserves theatrical lighting without decorative diamond cuts."
+      },
+      "texture": {
+        "to": "canvas",
+        "why": "Subtle canvas better suits smooth oil painting than paper."
+      }
+    },
+    "bauhaus": {
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "Geometric sans headings and sans body replace the incompatible serif body."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Flat square geometry removes shadows expressly excluded by the style."
+      },
+      "texture": {
+        "to": "grain-fine",
+        "why": "Subtle fine grain suggests lithographic printing instead of a decorative dot grid."
+      },
+      "icons": {
+        "to": "line-bold",
+        "why": "Bold geometric outlines echo the black bars and assertive basic forms."
+      }
+    },
+    "blueprint": {
+      "ornaments": {
+        "to": "templates-drawing-technical-drawing",
+        "why": "Technical drawing motifs replace decorative grid fragments explicitly discouraged by the definition."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Plain blue ground preserves construction lines without adding an unrelated decorative grid."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin outlines match the fine, even strokes of technical drawings."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Palette duotone confines imagery to blueprint colours instead of merely cooling photographs."
+      }
+    },
+    "botanical": {
+      "lines": {
+        "to": "hairline",
+        "why": "Fine solid rules suit precise ink illustration better than engineering dash patterns."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Plain white space keeps specimens clear without a decorative graph background."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Preserves specimen colours and white paper without an artificial vintage tint."
+      }
+    },
+    "brutalist": {
+      "shapes": {
+        "to": "square",
+        "why": "Square corners preserve the strict geometry of stacked concrete masses."
+      },
+      "photos": {
+        "to": "low-key",
+        "why": "Retains concrete grain and deep recess shadows instead of flattening everything into two tones."
+      }
+    },
+    "chalkboard": {
+      "fonts": {
+        "to": "caveat-brush-open-sans",
+        "why": "Dry brush headings suggest chalk strokes; Open Sans keeps body text readable."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Flat shapes avoid the inset preset's sculpted shadows."
+      },
+      "icons": {
+        "to": "line-bold",
+        "why": "Outlined symbols suggest chalk strokes instead of solid coloured cutouts."
+      },
+      "charts": {
+        "to": "labelled",
+        "why": "Simple bars and modest markers suit uncluttered chalk diagrams better than capsule bars."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Palette duotone relates imagery to chalk and board instead of vintage brown photography."
+      }
+    },
+    "collage": {
+      "shapes": {
+        "to": "paper",
+        "why": "Paper edges and shallow shadows suggest overlapping scraps rather than uniform diamond cutouts."
+      }
+    },
+    "constructivism": {
+      "texture": {
+        "to": "none",
+        "why": "Clean cream fields and flat colour blocks should not carry digital noise."
+      },
+      "motion": {
+        "to": "smooth-wipe",
+        "why": "Directional wipes suit hard geometric construction without morphing shapes."
+      },
+      "photos": {
+        "to": "noir",
+        "why": "Contrasting grayscale retains photographic midtones that binary thresholding destroys."
+      }
+    },
+    "corporate-flat": {
+      "lines": {
+        "to": "none",
+        "why": "Removing bold dotted rules preserves white space and the outline-free composition."
+      },
+      "shapes": {
+        "to": "squircle",
+        "why": "Soft unoutlined shapes suit flat figures without brutal borders or shadows."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat colour shapes belong on clean white ground without grid texture."
+      },
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Solid coloured icons match cheerful, outline-free figures better than thin line drawings."
+      }
+    },
+    "cottagecore": {
+      "shapes": {
+        "to": "paper",
+        "why": "Paper layers suit handmade country ephemera better than cartoon cloud silhouettes."
+      },
+      "texture": {
+        "to": "linen",
+        "why": "Linen directly reflects the specified handmade household textiles."
+      },
+      "photos": {
+        "to": "vintage",
+        "why": "Warm sepia and muted saturation evoke nostalgic country light better than untoned pastels."
+      }
+    },
+    "cubism": {
+      "fonts": {
+        "to": "jost-libre-baskerville",
+        "why": "Restrained geometric headings suit angular facets better than theatrical Deco lettering."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Fine edges distinguish facets without heavy cartoon outlines."
+      },
+      "texture": {
+        "to": "canvas",
+        "why": "Subtle canvas supports painted facets instead of introducing digital noise."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "Two tonal planes echo overlapping facets without heavy cartoon outlines."
+      },
+      "photos": {
+        "to": "muted",
+        "why": "Preserves subdued ochres, browns, and greens instead of reducing everything to black and white."
+      }
+    },
+    "cyberpunk": {
+      "fonts": {
+        "to": "orbitron-inter",
+        "why": "Angular technological headings better fit neon machinery; Inter keeps body text readable."
+      }
+    },
+    "dark-academia": {
+      "lines": {
+        "to": "hairline",
+        "why": "Fine rules suit scholarly book layouts better than chunky cotton cord."
+      },
+      "ornaments": {
+        "to": "set-literature-mood-nineteenth-century",
+        "why": "Engraved leaf curls evoke old book ornament rather than woodland craft ties."
+      },
+      "photos": {
+        "to": "low-key",
+        "why": "Deepens library shadows while preserving bottle greens lost under strong sepia."
+      }
+    },
+    "de-stijl": {
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "Geometric sans headings and readable sans body preserve the rectilinear modernist language."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Outlined rectangles preserve square corners without the forbidden offset shadows."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat primary rectangles and white space need no decorative dot grid."
+      },
+      "icons": {
+        "to": "line-bold",
+        "why": "Bold outlines match the heavy structural bars better than hairline icons."
+      },
+      "charts": {
+        "to": "bold",
+        "why": "Thick strokes, square markers and square bars reinforce the geometric construction."
+      }
+    },
+    "flat-vector": {
+      "lines": {
+        "to": "none",
+        "why": "Removing decorative strokes supports unoutlined flat shapes and calm negative space."
+      },
+      "shapes": {
+        "to": "squircle",
+        "why": "Rounded geometric forms remain crisp without the floating preset’s prohibited drop shadows."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat colour fields need no grid or surface texture."
+      },
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Solid palette fills replace outline icons, matching the explicit no-outline rule."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Two flat tones replace photographic shading and preserve crisp silhouettes."
+      }
+    },
+    "glassmorphism": {
+      "lines": {
+        "to": "fine",
+        "why": "Fine solid rules echo the panels' one-pixel light borders."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Depth comes from frosted overlap and blurred colour, not a square grid."
+      },
+      "photos": {
+        "to": "soft",
+        "why": "Gentler contrast complements frosted glass without shifting the photograph's hues."
+      }
+    },
+    "gothic": {
+      "photos": {
+        "to": "low-key",
+        "why": "Deepens candlelit shadows while preserving crimson and metallic highlights lost in monochrome."
+      }
+    },
+    "graffiti": {
+      "fonts": {
+        "to": "permanent-marker-open-sans",
+        "why": "Handpainted marker headings evoke street marks while Open Sans keeps paragraphs readable."
+      },
+      "lines": {
+        "to": "marker",
+        "why": "Broad marker strokes better evoke painted outlines than perfectly uniform digital rules."
+      },
+      "texture": {
+        "to": "concrete",
+        "why": "Concrete supplies the specified wall substrate instead of unrelated confetti."
+      }
+    },
+    "grunge": {
+      "fonts": {
+        "to": "special-elite-source-sans-3",
+        "why": "Distressed typewriter headings suit photocopied scraps; Source Sans 3 keeps paragraphs readable."
+      },
+      "lines": {
+        "to": "brush-bold",
+        "why": "Rough brush strokes fit scratched layers better than perfectly even rules."
+      },
+      "ornaments": {
+        "to": "tape",
+        "why": "Tape directly expresses the layered photocopy collage described in the definition."
+      },
+      "photos": {
+        "to": "xerox",
+        "why": "High-contrast photocopy treatment retains dirty greys alongside blocked blacks."
+      }
+    },
+    "halftone-pop": {
+      "lines": {
+        "to": "heavy",
+        "why": "Solid thick rules match black key lines without unrelated carved linocut texture."
+      },
+      "texture": {
+        "to": "halftone-bold",
+        "why": "Large visible halftone dots directly match the defining comic print pattern."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Two-tone printing removes smooth photographic shading and reinforces flat graphic contrast."
+      }
+    },
+    "impressionism": {
+      "lines": {
+        "to": "brush-thin",
+        "why": "Light brush marks better echo painted strokes than drawn outlines."
+      },
+      "texture": {
+        "to": "canvas",
+        "why": "A subtle painting surface fits visible brushwork better than cork."
+      },
+      "photos": {
+        "to": "bright",
+        "why": "Brightens daylight while preserving blue, violet, and green shadows without sepia."
+      }
+    },
+    "ink-wash": {
+      "photos": {
+        "to": "mono-soft",
+        "why": "Soft grayscale preserves ink tonal steps and empty light areas without sepia colouring."
+      }
+    },
+    "isometric": {
+      "lines": {
+        "to": "none",
+        "why": "Outline-free flat planes need no extra dotted rules."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Straight unoutlined edges preserve planar geometry without rounded squircle masks."
+      },
+      "texture": {
+        "to": "none",
+        "why": "A plain ground supports the diorama without a competing dot grid."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "Two flat tones echo shaded vector objects more closely than thin outlines."
+      },
+      "photos": {
+        "to": "pastel",
+        "why": "Soft colours match the miniature palette without an arbitrary cyan shift."
+      }
+    },
+    "kawaii": {},
+    "letterpress": {
+      "lines": {
+        "to": "double",
+        "why": "Straight paired rules evoke brass printing rules rather than carved gouge marks."
+      },
+      "texture": {
+        "to": "paper-fibre",
+        "why": "Fibrous paper suggests thick cotton stock instead of a halftone screen."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Solid silhouettes echo inked printing blocks better than delicate hairlines."
+      },
+      "motion": {
+        "to": "none",
+        "why": "Static presentation reflects a fixed impression rather than sequential typewriter strikes."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Thresholded silhouettes suggest printable blocks instead of continuous-tone sepia photographs."
+      }
+    },
+    "memphis": {
+      "fonts": {
+        "to": "syne-inter",
+        "why": "Expressive geometric headings and readable sans body better support playful postmodern forms."
+      },
+      "photos": {
+        "to": "risograph",
+        "why": "Palette-based duotones echo clashing colors without cinematic photographic contrast."
+      }
+    },
+    "minimalism": {
+      "fonts": {
+        "to": "schibsted-grotesk-hanken-grotesk",
+        "why": "Neutral sans headings and body suit industrial restraint without decorative serif contrast."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Precise unshadowed rectangles replace rounded floating cards and unnecessary depth."
+      },
+      "charts": {
+        "to": "minimal",
+        "why": "Fewer colors and no gridlines leave more empty space around essential data."
+      }
+    },
+    "neon": {
+      "fonts": {
+        "to": "comfortaa-source-sans-3",
+        "why": "Rounded headings echo bent glass; plain sans body text remains readable."
+      },
+      "ornaments": {
+        "to": "wave",
+        "why": "Simple waves echo continuous bent tubing without complex painted flourishes."
+      },
+      "texture": {
+        "to": "concrete",
+        "why": "Concrete matches the specified wall material rather than digital noise."
+      },
+      "icons": {
+        "to": "line-bold",
+        "why": "Bold open outlines echo glass tubes; solid filled icons contradict the definition."
+      },
+      "charts": {
+        "to": "minimal",
+        "why": "Unmarked lines avoid the bold preset’s filled square markers."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "A quiet fade resembles illumination without moving or morphing the sign."
+      },
+      "photos": {
+        "to": "low-key",
+        "why": "Keeps the surroundings dark while preserving coloured light erased by monochrome noir."
+      }
+    },
+    "neumorphism": {
+      "shapes": {
+        "to": "inset",
+        "why": "Recessed rounded surfaces fit pressed relief instead of translucent glass."
+      },
+      "texture": {
+        "to": "none",
+        "why": "A uniform pale surface lets soft shadows define relief without dotted texture."
+      },
+      "charts": {
+        "to": "minimal",
+        "why": "One primary accent and neutral series respect the restrained surface palette."
+      },
+      "photos": {
+        "to": "mono-soft",
+        "why": "Soft monochrome keeps photographs within the pale, mostly neutral palette."
+      }
+    },
+    "new-chinese": {
+      "texture": {
+        "to": "none",
+        "why": "Plain ground preserves empty walls and lets wood and ink supply texture."
+      },
+      "photos": {
+        "to": "muted",
+        "why": "Muted colour preserves celadon, walnut, and red accents lost in monochrome."
+      }
+    },
+    "photo-editorial": {
+      "photos": {
+        "to": "natural",
+        "why": "Preserves honest daylight colours and material detail without artificial golden tint."
+      }
+    },
+    "pixel": {
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Square corners, outlines, and hard shadows replace smooth heart curves."
+      },
+      "charts": {
+        "to": "bold",
+        "why": "Square bars and markers fit pixel geometry; rounded bars do not."
+      },
+      "motion": {
+        "to": "none",
+        "why": "Static presentation preserves pixel alignment without scaling, rotation, or softened transitions."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Two flat tones restrict colours and remove vintage fading and sepia."
+      }
+    },
+    "psychedelic": {
+      "fonts": {
+        "to": "shrikhand-inter",
+        "why": "Bulging retro headings echo liquid poster contours while Inter keeps body text readable."
+      },
+      "shapes": {
+        "to": "organic",
+        "why": "Flowing organic silhouettes replace explicitly unwanted sharp geometric diamonds."
+      },
+      "ornaments": {
+        "to": "wave",
+        "why": "Rhythmic waves extend swirling contours without introducing angular cutout motifs."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Clean colour fields preserve vibrating edges without the explicitly discouraged chaotic noise."
+      },
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded bars and circular markers extend the flowing visual language."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Strong saturation supports vibrating colours that monochrome photocopy treatment removes."
+      }
+    },
+    "retro-futurism": {
+      "lines": {
+        "to": "regular",
+        "why": "Clean solid rules suit tidy space-age forms better than bulky zipper teeth."
+      },
+      "shapes": {
+        "to": "squircle",
+        "why": "Smooth rounded shapes fit optimistic curves without the prohibited neon glow."
+      },
+      "ornaments": {
+        "to": "sun-rays",
+        "why": "Sun rays reinforce sunny optimism without busy mechanical joints."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Clean gouache-like flats need no digital noise."
+      },
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded bars and circular markers echo the smooth, optimistic curves."
+      }
+    },
+    "risograph": {
+      "shapes": {
+        "to": "square",
+        "why": "Flat unoutlined shapes avoid the hard offset preset’s outline and shadow."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Discrete dissolving impressions suit handmade printing better than spinning zooms."
+      },
+      "photos": {
+        "to": "risograph",
+        "why": "Palette ink recolouring matches spot printing instead of faded pastel photography."
+      }
+    },
+    "rococo": {
+      "motion": {
+        "to": "calm-fade",
+        "why": "Gentle fades preserve an airy scene without growing or morphing its ornament."
+      }
+    },
+    "scandi": {},
+    "steampunk": {
+      "fonts": {
+        "to": "rokkitt-inter",
+        "why": "Industrial slab headings suit clockwork; Inter keeps body text readable."
+      },
+      "lines": {
+        "to": "real-chain",
+        "why": "Chain links echo working machinery and replace explicitly unwanted neon."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Square outlined panels suggest mechanical housings without neon glow."
+      },
+      "texture": {
+        "to": "wood",
+        "why": "Wood grain reflects the specified dark wood instead of electronic screen lines."
+      }
+    },
+    "swiss": {
+      "texture": {
+        "to": "none",
+        "why": "The modular grid guides alignment; visible dot textures undermine the clean empty space."
+      }
+    },
+    "ukiyo-e": {
+      "lines": {
+        "to": "woodcut",
+        "why": "Carved woodcut strokes match printed contours; sashiko belongs to stitched textiles."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Unshadowed rectangular crops preserve flat woodblock imagery without raised paper effects."
+      },
+      "ornaments": {
+        "to": "wave",
+        "why": "Stylised waves belong to the imagery; ribbons suggest the excluded cartouches."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Confident bold contours fit carved outlines better than delicate hairlines."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Primary ink fading toward paper preserves the blue palette instead of brown sepia."
+      }
+    },
+    "us-comic": {
+      "lines": {
+        "to": "brush-bold",
+        "why": "Bold brush strokes match tapered comic inks better than uniform heavy rules."
+      }
+    },
+    "vaporwave": {
+      "texture": {
+        "to": "square-grid",
+        "why": "A restrained grid echoes the computer floor more directly than digital noise."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Gentle fades fit the wistful, calm mood without emphatic growth or morphing."
+      }
+    },
+    "victorian": {
+      "lines": {
+        "to": "scroll-ornate",
+        "why": "Unequal ornamental rules better accompany scrolled cartouches and gilded borders."
+      },
+      "shapes": {
+        "to": "arch",
+        "why": "The definition explicitly places the subject inside an oval or arched frame."
+      },
+      "ornaments": {
+        "to": "set-literature-mood-nineteenth-century",
+        "why": "Engraved leaf curls suit dense botanical scrollwork better than geometric Deco steps."
+      },
+      "texture": {
+        "to": "paper",
+        "why": "Paper supports the chromolithographed scrap and parchment ground, unlike marble."
+      }
+    },
+    "wabi-sabi": {
+      "photos": {
+        "to": "muted",
+        "why": "Preserves muted clay and moss colours instead of removing them entirely."
+      }
+    },
+    "watercolor": {},
+    "woodcut": {},
+    "y2k": {
+      "ornaments": {
+        "to": "set-aesthetics-subcultures-pop-youth",
+        "why": "Glossy rounded accents suit translucent bubbles better than fragmented digital signals."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Smooth chrome and pearly plastic must stay free of gritty noise."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "Two-tone depth better supports glossy forms than heavy outline icons."
+      },
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded bars and circular markers echo smooth bubbles instead of square blocks."
+      },
+      "photos": {
+        "to": "pastel",
+        "why": "Pale softened colours suit pearly chrome and sky-blue studio lighting."
+      }
+    }
+  }
+}

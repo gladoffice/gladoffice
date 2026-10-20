@@ -150,3 +150,26 @@ describe('style defaults', () => {
     expect(missing).toEqual([])
   })
 })
+
+describe('reviewed overrides', () => {
+  test('come first in the defaults and name real options', () => {
+    const { overrides } = readJson<{ overrides: Record<string, Record<string, { to: string }>> }>(
+      'data/default-overrides.json',
+    )
+    const defaults = readJson<Record<string, Record<string, string[]>>>('data/defaults.json')
+    for (const [style, items] of Object.entries(overrides))
+      for (const [item, { to }] of Object.entries(items)) {
+        expect(defaults[style]![item]![0], `${style} ${item}`).toBe(to)
+        expect(readJson<{ id: string }[]>(`data/items/${item}.json`).some((o) => o.id === to)).toBe(
+          true,
+        )
+      }
+  })
+
+  test('are applied by the builder', () => {
+    const built = buildDefaults(ROOT, {
+      'de-stijl': { fonts: { to: 'sora-figtree', why: 'test' } },
+    })
+    expect(built['de-stijl']!.fonts![0]).toBe('sora-figtree')
+  })
+})

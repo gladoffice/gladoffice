@@ -198,14 +198,18 @@ about three firm axes; +1 when the style's level-2 category is in `suits.categor
 for its level-1; an option with categories that match neither loses 0.5 (a sibling level-2
 is a miss too: pixel lines are not for flat vector), so themed options stay with their themes;
 an option that lists the style's category under `avoid` loses 1. Colour options also
-score by closeness to the style's stimulus swatches, and the style's own palette
+score by closeness to the style's definition swatch (the `swatch:` line of
+`ai/prompts/en/style/<id>.md`; else its stimulus swatches), and the style's own palette
 (`from-style:<id>`) is always the default colour. The best option is the default and the
 next three are the alternatives; ties break by a hash of style and option id, so the result
 is the same every run. No option is the default of more than a quarter of the styles (the
 styles that lose least move to their next choice). The byeskills font compatibility table
 is not used (only 12 of 300 pairings map to a byeskills voice). A model reviews the defaults
 of the most used styles (by template `styles` counts); its expectations become tests
-(`tests/items-defaults.test.ts`), and Tom spot-checks a sample.
+(`tests/items-defaults.test.ts`), and Tom spot-checks a sample. Where the scoring misses a
+style's definition, `data/default-overrides.json` names the right option per style and item
+with a reason (a Codex audit against the definition, phase 1: 50 iconic styles); the builder
+puts it first, the scored list follows, and the quarter cap does not apply to it.
 
 ### 4.4 Review sheets
 
