@@ -36,6 +36,13 @@ import {
 } from '../sections/sections'
 import { routeConnectors } from '../utils/connectors'
 import {
+  resetToStyleDocument,
+  restyleDocument,
+  shareUnchanged,
+  type RestyleDeps,
+} from '../restyle/restyle'
+import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from '../restyle/service'
+import {
   copyBackground,
   hideBackgroundGraphics,
   resetBackground,
@@ -494,6 +501,94 @@ class EditorStore {
   /** rewrite the whole document (recolor, templates, animations) in one undo step */
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) {
     this.#mutate(fn, opts)
+  }
+
+  /**
+   * Replace the document with `next` (made from the current one) in one undo step; parts
+   * that are the current document's own objects stay as they are. False when nothing changed.
+   */
+  replaceDocument(next: ArtboardDocument): boolean {
+    const current = this.doc
+    if (next === current) return false
+    this.#mutate((draft) => {
+      const target = draft as unknown as Record<string, unknown>
+      for (const key of new Set([...Object.keys(current), ...Object.keys(next)])) {
+        const value = (next as unknown as Record<string, unknown>)[key]
+        if (value === (current as unknown as Record<string, unknown>)[key]) continue
+        if (value === undefined) delete target[key]
+        else target[key] = value
+      }
+    })
+    return this.doc !== current
+  }
+
+  // ───────────────────────── visual styles (docs/spec/editors.md, Applying a style)
+
+  /** the visual-style engine the host provides; style commands are hidden without it */
+  styleService: StyleService | null = null
+  /** what a restyle needs from the browser (tests replace it) */
+  styleDeps: RestyleDeps = {}
+
+  setStyleService(service: StyleService | null, deps: RestyleDeps = {}) {
+    this.styleService = service
+    this.styleDeps = deps
+  }
+
+  /** whether Reset to style can run on the selection */
+  get canResetToStyle(): boolean {
+    return (
+      !!this.styleService &&
+      !!this.doc.style &&
+      !this.masterView &&
+      this.selectedElements.some((el) => !el.locked)
+    )
+  }
+
+  /**
+   * Apply a visual style (the whole document, or `options.pages`) in one undo step,
+   * text refitted and icons made again. False when nothing was applied.
+   */
+  applyStyle(id: string, items?: StyleItems, options: StyleApplyOptions = {}): Promise<boolean> {
+    const service = this.styleService
+    if (!service) return Promise.resolve(false)
+    const request = { id, ...(items ? { items } : {}), ...options }
+    return this.#restyle((doc) => restyleDocument(doc, service, request, this.styleDeps))
+  }
+
+  /** Reset to style: the selected elements lose `custom` and take the document's style. */
+  resetToStyle(ids: string[] = this.selection): Promise<boolean> {
+    const service = this.styleService
+    if (!service || !this.doc.style || !ids.length) return Promise.resolve(false)
+    const pageIndex = this.pageIndex
+    return this.#restyle((doc) =>
+      resetToStyleDocument(doc, pageIndex, ids, service, this.styleDeps),
+    )
+  }
+
+  /**
+   * A restyle as one undo step: everything it waits for (the engine, fonts, icons) comes
+   * before the commit. When the document changed meanwhile it runs again on the new one.
+   */
+  async #restyle(compute: (doc: ArtboardDocument) => Promise<StyleApplied | null>) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (this.masterView) return false
+      // an open edit session ends first, as its own undo step
+      this.stopTextEdit()
+      this.stopCrop()
+      this.stopEditPoints()
+      const before = this.doc
+      const result = await compute(before)
+      if (!result) return false
+      if (this.masterView) return false
+      if (this.doc !== before) continue
+      if (this.#gestureStart) this.endGesture()
+      if (!this.replaceDocument(shareUnchanged(before, result.doc))) return false
+      const valid = allIds(this.page)
+      this.selection = this.selection.filter((id) => valid.has(id))
+      this.checkTextFit(result.refit)
+      return true
+    }
+    return false
   }
 
   /** insert pages (already sized for the document) after `afterIndex` */

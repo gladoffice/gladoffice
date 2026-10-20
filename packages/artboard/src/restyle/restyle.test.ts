@@ -1,0 +1,348 @@
+// SPDX-License-Identifier: Apache-2.0
+// Applying a style in the editor (docs/spec/editors.md, Applying a style), with a stand-in
+// engine (test-engine.ts): one undo step, fonts before measuring, refit from nominal
+// sizes, icons made again, the pages option, Reset to style.
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { editor, findElement } from '../store/editorStore.svelte'
+import { refitText, shrinkStep } from '../keep/fit'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  TextElement,
+} from '../types'
+import { createDocument, createPage, createText } from '../utils/factory'
+import { createIconImage } from '../utils/generated'
+import { restyleDocument, type RestyleDeps } from './restyle'
+import { fakeStyleService, fontWidthMeasurer, type FakeCall } from './test-engine'
+
+const STAR = { markup: '<path d="star"/>', viewBox: '0 0 24 24' }
+
+function deps() {
+  return {
+    loadFonts: vi.fn(async (_texts: TextElement[]) => {}),
+    measurer: vi.fn(async () => fontWidthMeasurer),
+    loadIcon: vi.fn(async (_library: string, name: string) => (name === 'star' ? STAR : null)),
+  } satisfies RestyleDeps
+}
+
+const icon = (id: string, name: string, custom?: string[]) =>
+  createIconImage(
+    { name, markup: '<path d="old"/>', color: '#000000', strokeWidth: 2 },
+    { id, ...(custom ? { custom } : {}) },
+  )
+
+function sample(): ArtboardDocument {
+  const doc = createDocument({ width: 1000, height: 800 })
+  const grow = createText({
+    id: 'grow',
+    text: 'A heading that wraps',
+    width: 400,
+    height: 50,
+    fontSize: 40,
+    fontFamily: 'Orig',
+  })
+  const shrink = createText({
+    id: 'shrink',
+    text: 'Body text in a fixed box that shrinks',
+    width: 300,
+    height: 60,
+    fontSize: 20,
+    fontFamily: 'Orig',
+    autoHeight: false,
+    autofit: 'shrink',
+  })
+  doc.pages[0]!.elements = [grow, shrink, icon('star', 'star'), icon('nope', 'nope')]
+  const second = createPage()
+  second.elements = [createText({ id: 'p2', text: 'Second page', fontFamily: 'Orig' })]
+  doc.pages.push(second)
+  return doc
+}
+
+const el = <T extends CanvasElement>(id: string, doc = editor.doc): T => {
+  for (const page of doc.pages) {
+    const hit = findElement(page, id)
+    if (hit) return hit as T
+  }
+  throw new Error(`no element ${id}`)
+}
+
+function deferred() {
+  let resolve!: () => void
+  const promise = new Promise<void>((r) => (resolve = r))
+  return { promise, resolve }
+}
+
+describe('refit from nominal sizes', () => {
+  const box = (partial: Partial<TextElement>) =>
+    createText({
+      text: 'Body text in a fixed box that shrinks',
+      width: 300,
+      height: 60,
+      fontSize: 20,
+      autoHeight: false,
+      autofit: 'shrink',
+      ...partial,
+    })
+
+  it('refitting from nominal sizes clears the cached scale when the text fits', () => {
+    const fits = box({ fontFamily: 'Narrow Sans', fontScale: 0.4, lnSpcReduction: 0.2 })
+    refitText(fits, fontWidthMeasurer)
+    expect(fits.fontScale).toBeUndefined()
+    expect(fits.lnSpcReduction).toBeUndefined()
+    // a box that still overflows takes the step its nominal text needs, whatever it had
+    const cached = box({ fontFamily: 'Wide Sans', fontScale: 0.4, lnSpcReduction: 0.2 })
+    const fresh = box({ fontFamily: 'Wide Sans' })
+    refitText(cached, fontWidthMeasurer)
+    expect(cached.fontScale).toBe(shrinkStep(fresh, 60, fontWidthMeasurer)!.fontScale)
+    expect(cached.fontScale).toBeGreaterThan(0.4)
+    expect(cached.height).toBe(60)
+  })
+
+  it('a growing box takes its measured height and a fixed box keeps its own', () => {
+    const grow = createText({
+      text: 'A heading that wraps',
+      width: 400,
+      height: 50,
+      fontSize: 40,
+      fontFamily: 'Wide Sans',
+    })
+    refitText(grow, fontWidthMeasurer)
+    expect(grow.height).toBe(100)
+    grow.fontFamily = 'Narrow Sans'
+    refitText(grow, fontWidthMeasurer)
+    expect(grow.height).toBe(50)
+    const fixed = box({ fontFamily: 'Wide Sans', autofit: undefined })
+    refitText(fixed, fontWidthMeasurer)
+    expect(fixed.height).toBe(60)
+    expect(fixed.fontScale).toBeUndefined()
+  })
+
+  it('a style ten times and back fits text as one application does', async () => {
+    const service = fakeStyleService()
+    const options = deps()
+    const base = sample()
+    const input = JSON.stringify(base)
+    const once = await restyleDocument(base, service, { id: 'wide' }, options)
+    let doc = base
+    for (const id of ['narrow', 'plain', 'wide', 'narrow', 'wide', 'plain', 'narrow', 'plain']) {
+      doc = (await restyleDocument(doc, service, { id }, options)).doc
+    }
+    doc = (await restyleDocument(doc, service, { id: 'narrow' }, options)).doc
+    doc = (await restyleDocument(doc, service, { id: 'wide' }, options)).doc
+    expect(doc.pages).toEqual(once.doc.pages)
+    expect(JSON.stringify(base)).toBe(input)
+    expect(el<TextElement>('shrink', once.doc).fontScale).toBeLessThan(1)
+    expect(el<TextElement>('grow', once.doc).height).toBe(100)
+  })
+})
+
+describe('applying a style in the editor', () => {
+  let calls: FakeCall[]
+  let options: ReturnType<typeof deps>
+
+  beforeEach(() => {
+    calls = []
+    options = deps()
+    editor.loadDoc(sample())
+    editor.setStyleService(fakeStyleService(calls), options)
+  })
+
+  it('applying a style is one undo step with its refit and icons', async () => {
+    const before = editor.doc
+    const steps = editor.past.length
+    expect(await editor.applyStyle('wide')).toBe(true)
+    expect(editor.past.length).toBe(steps + 1)
+    const styled = editor.doc
+    expect(styled.style?.id).toBe('wide')
+    expect(el<TextElement>('grow').height).toBe(100)
+    expect(el<TextElement>('shrink').fontScale).toBeLessThan(1)
+    expect(el<ImageElement>('star').generated).toMatchObject({ markup: STAR.markup })
+    expect(decodeURIComponent(el<ImageElement>('star').src)).toContain('#aa0000')
+    // geometry not found: the markup stays, the picture still takes the new colour
+    expect(el<ImageElement>('nope').generated).toMatchObject({ markup: '<path d="old"/>' })
+    expect(decodeURIComponent(el<ImageElement>('nope').src)).toContain('#aa0000')
+    editor.undo()
+    expect(editor.doc).toBe(before)
+    editor.redo()
+    expect(editor.doc).toBe(styled)
+  })
+
+  it('refit and reicon ids reach the fit and the icon regeneration', async () => {
+    editor.mapDocument((d) => {
+      d.pages[0]!.elements.push(icon('mine', 'heart', ['generated']))
+    })
+    await editor.applyStyle('wide')
+    const texts = options.loadFonts.mock.calls[0]![0].map((t) => t.id)
+    expect(texts.sort()).toEqual(['grow', 'p2', 'shrink'])
+    const names = options.loadIcon.mock.calls.map((c) => c[1])
+    expect(names.sort()).toEqual(['nope', 'star'])
+    expect(el<ImageElement>('mine').generated).toMatchObject({ color: '#000000' })
+  })
+
+  it('fonts of the refit texts load before the text is measured', async () => {
+    const fonts = deferred()
+    options.loadFonts.mockImplementationOnce(() => fonts.promise)
+    const steps = editor.past.length
+    const applying = editor.applyStyle('wide')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(options.loadFonts).toHaveBeenCalledTimes(1)
+    expect(options.measurer).not.toHaveBeenCalled()
+    expect(editor.past.length).toBe(steps)
+    fonts.resolve()
+    expect(await applying).toBe(true)
+    expect(options.measurer).toHaveBeenCalledTimes(1)
+    expect(editor.past.length).toBe(steps + 1)
+  })
+
+  it("the pages option reaches the engine and keeps the document's style", async () => {
+    editor.mapDocument((d) => {
+      d.style = { id: 'plain', items: editor.doc.style?.items ?? ({} as never), version: 1 }
+    })
+    const record = editor.doc.style
+    await editor.applyStyle('wide', undefined, { pages: [1] })
+    expect(calls).toEqual([{ id: 'wide', options: { pages: [1] } }])
+    expect(el<TextElement>('grow').fontFamily).toBe('Orig')
+    expect(el<TextElement>('p2').fontFamily).toBe('Wide Sans')
+    expect(editor.doc.style).toBe(record)
+  })
+
+  it('restyling an unchanged document makes no undo step', async () => {
+    await editor.applyStyle('wide')
+    const styled = editor.doc
+    const steps = editor.past.length
+    expect(await editor.applyStyle('wide')).toBe(false)
+    expect(editor.doc).toBe(styled)
+    expect(editor.past.length).toBe(steps)
+  })
+
+  it('a restyle keeps the objects of what it did not change', async () => {
+    editor.mapDocument((d) => {
+      d.pages[1]!.elements[0]!.custom = ['fontFamily']
+    })
+    const second = editor.doc.pages[1]
+    await editor.applyStyle('wide')
+    expect(editor.doc.pages[1]).toBe(second)
+  })
+
+  it('an edit during a restyle is kept and the style applied to it', async () => {
+    const fonts = deferred()
+    options.loadFonts.mockImplementationOnce(() => fonts.promise)
+    const steps = editor.past.length
+    const applying = editor.applyStyle('wide')
+    await new Promise((r) => setTimeout(r, 0))
+    editor.updateElements(['grow'], { x: 7 })
+    fonts.resolve()
+    expect(await applying).toBe(true)
+    expect(el<TextElement>('grow')).toMatchObject({ x: 7, fontFamily: 'Wide Sans' })
+    expect(editor.past.length).toBe(steps + 2)
+    expect(calls).toHaveLength(2)
+  })
+
+  it('Slide Master view refuses a restyle', async () => {
+    editor.mapDocument((d) => {
+      d.kind = 'deck'
+    })
+    editor.enterMasterView()
+    expect(await editor.applyStyle('wide')).toBe(false)
+    expect(calls).toHaveLength(0)
+    editor.closeMasterView()
+  })
+
+  it('an unknown style changes nothing and rejects', async () => {
+    const before = editor.doc
+    await expect(editor.applyStyle('nope')).rejects.toThrow('Unknown style')
+    expect(editor.doc).toBe(before)
+  })
+})
+
+describe('Reset to style', () => {
+  function styledDoc(): ArtboardDocument {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const hand = (id: string, custom: string[]) =>
+      createText({ id, text: id, fontFamily: 'Hand', custom })
+    const group: GroupElement = {
+      ...createText(),
+      id: 'g',
+      type: 'group',
+      children: [hand('c', ['fontFamily'])],
+    } as unknown as GroupElement
+    doc.pages[0]!.elements = [
+      hand('a', ['fontFamily', 'color']),
+      hand('b', ['fontFamily']),
+      group,
+      createText({ id: 'd', text: 'drifted', fontFamily: 'Orig' }),
+    ]
+    doc.style = {
+      id: 'wide',
+      items: {
+        colour: 'wide',
+        fonts: 'wide',
+        lines: 'wide',
+        shapes: 'wide',
+        layout: 'wide',
+        motion: 'wide',
+        texture: 'wide',
+        ornaments: 'wide',
+        icons: 'wide',
+        charts: 'wide',
+        photos: 'wide',
+      },
+      version: 1,
+    }
+    return doc
+  }
+
+  let calls: FakeCall[]
+  beforeEach(() => {
+    calls = []
+    editor.loadDoc(styledDoc())
+    editor.setStyleService(fakeStyleService(calls), deps())
+  })
+
+  it('reset to style clears custom only for the selection and restyles only it', async () => {
+    const before = editor.doc
+    const record = before.style
+    editor.select(['a', 'g'])
+    expect(editor.canResetToStyle).toBe(true)
+    const steps = editor.past.length
+    expect(await editor.resetToStyle()).toBe(true)
+    expect(calls).toEqual([{ id: 'wide', options: { pages: [0] } }])
+    expect(el<TextElement>('a')).toMatchObject({ fontFamily: 'Wide Sans' })
+    expect(el<TextElement>('a').custom).toBeUndefined()
+    expect(el<TextElement>('c')).toMatchObject({ fontFamily: 'Wide Sans' })
+    expect(el<TextElement>('c').custom).toBeUndefined()
+    expect(el<TextElement>('b')).toMatchObject({ fontFamily: 'Hand', custom: ['fontFamily'] })
+    // not selected: the page-wide application does not reach it
+    expect(el<TextElement>('d').fontFamily).toBe('Orig')
+    expect(el('d')).toBe(findElement(before.pages[0]!, 'd'))
+    expect(editor.doc.style).toBe(record)
+    expect(editor.past.length).toBe(steps + 1)
+    expect(editor.selection).toEqual(['a', 'g'])
+    editor.undo()
+    expect(editor.doc).toBe(before)
+  })
+
+  it('reset to style is unavailable without a document style', async () => {
+    editor.mapDocument((d) => {
+      delete d.style
+    })
+    editor.select(['a'])
+    expect(editor.canResetToStyle).toBe(false)
+    expect(await editor.resetToStyle()).toBe(false)
+    expect(calls).toHaveLength(0)
+    editor.setStyleService(null)
+    editor.undo()
+    expect(editor.doc.style).toBeDefined()
+    expect(editor.canResetToStyle).toBe(false)
+  })
+
+  it('reset to style skips locked elements', async () => {
+    editor.updateElements(['a'], { locked: true })
+    editor.select(['a'])
+    expect(editor.canResetToStyle).toBe(false)
+    expect(await editor.resetToStyle()).toBe(false)
+    expect(el<TextElement>('a').fontFamily).toBe('Hand')
+  })
+})

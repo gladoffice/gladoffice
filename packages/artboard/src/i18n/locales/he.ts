@@ -21,6 +21,8 @@ export default {
   Duplicate: 'שכפול',
   'Copy style': 'העתקת סגנון',
   'Paste style': 'הדבקת סגנון',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'העברה לחזית',
   'Bring forward': 'הבאה קדימה',
   'Send backward': 'שליחה אחורה',

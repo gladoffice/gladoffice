@@ -2286,6 +2286,125 @@ of the page whatever the rotation and flips`, `closed outlines fit whole repeats
 generates a 1000 px line within budget`, `a realistic drawn line exports as a group of
 one freeform per layer`, `a line kind picked in the outline popover draws in layers`.
 
+### Applying a style (stylepick step 3, Design and Slides)
+
+The editor's side of stylepick.md §5.7–5.8: the pure engine (`@gladoffice/stylepick/engine`)
+rewrites a document; the editor loads it, finishes what needs a browser (fonts, measuring,
+icon geometry) and commits the result as one undo step. The code is in
+`packages/artboard/src/restyle/`.
+
+- **Service** (`restyle/service.ts`): artboard never imports stylepick (stylepick.md §5.7),
+  so the host passes a `StyleService` in the editor context (`ArtboardEditorContext.styles`),
+  as it passes the template library. Its types mirror the engine's structurally:
+
+  ```ts
+  interface StyleRecord {
+    id: string
+    version: number
+    items: Record<StyleItem, string>
+  }
+  interface StyleApplyOptions {
+    photoColour?: boolean
+    pages?: number[]
+  }
+  interface StyleApplied {
+    doc: ArtboardDocument
+    refit: string[]
+    reicon: string[]
+  }
+  interface StyleService {
+    resolve(id: string, items?: Partial<Record<StyleItem, string>>): Promise<StyleRecord>
+    apply(
+      doc: ArtboardDocument,
+      style: StyleRecord,
+      options?: StyleApplyOptions,
+    ): Promise<StyleApplied>
+  }
+  ```
+
+  `resolve` returns the engine's `ResolvedStyle` (which has more fields); the editor
+  passes it back to `apply` unchanged. `apps/web` builds the service around a lazy
+  `import('@gladoffice/stylepick/engine')` (`apps/web/src/style-service.ts`): the engine
+  and its data load on the first restyle, never with the editor. Without a service every
+  style command is hidden and the AI's style fields are rejected.
+
+- **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
+  Edit Points session ends first (its own undo step). Then, before anything is committed:
+  1. `resolve`, then `apply` on the current document;
+  2. the faces of the `refit` texts load (`loadTextFonts`, keep/measure.ts: each family and
+     its script fallbacks, then `document.fonts.load` for the text they draw);
+  3. each `refit` text is fitted again **from its nominal sizes** (`refitText`, keep/fit.ts):
+     the cached `fontScale` and `lnSpcReduction` are cleared, then a box that shrinks on
+     overflow (`autofit: 'shrink'`) takes the largest of PowerPoint's shrink steps whose
+     text fits its own height (none when it fits at full size), and a box that grows with
+     its text (`autoHeight`) takes the measured height. Its width, its `autofit` and
+     `autoHeight` never change, and a box that neither shrinks nor grows keeps its height,
+     so the result depends only on the text, the new fonts and the box: ten styles and
+     back give the sizes one application gives. Vertical and multi-column text is left to
+     the canvas, which checks every `refit` box once when it draws it (`checkTextFit`), as
+     after Keeping content. Without a canvas to measure with (unit tests, the CLI) the
+     scales are cleared and the canvas fits the boxes;
+  4. the `reicon` icons get their geometry again (`regenerateIcons`, Icons above) and a new
+     `src` (an icon whose geometry is not found keeps its markup and still takes its new
+     colour);
+  5. one commit: unchanged pages and elements keep their identity (only what the style
+     changed redraws), and a restyle that changed nothing makes no undo step.
+
+  All waiting happens before the commit, so the whole restyle (engine, refit, icons) is
+  one history entry and one undo restores the document as it was. If the document
+  changed while the restyle was loading (the user typed), the restyle runs again on the
+  new document (at most three times; then nothing is applied). Slide Master view refuses
+  a restyle. The selection keeps the elements that still exist.
+
+- **Whole document or some pages:** without `pages` the style applies to every page and
+  master and becomes the document's style (`doc.style`; for a deck also `doc.theme`). With
+  `pages` (0-based; "this page only" passes the current page) only those pages change,
+  masters are skipped, and the document keeps its record and its deck theme: the engine
+  writes them for previews (stylepick.md §5.8.10), but the document's style is still the one
+  the other pages carry, and Reset to style on the restyled page returns it to that style.
+  The picker's previews call `apply` on a copy with `pages` and never commit.
+- **Decks:** the engine writes `doc.theme` (colour slots and the heading and body fonts,
+  stylepick.md §5.8.9). PowerPoint export writes `doc.theme` as the deck's theme
+  (`writeTheme`, pptx-artboard `export.ts`), and saving onto the original rewrites the
+  theme parts when the theme changed (`save.ts`, Themes above); there is nothing else to
+  call. `applyTheme` is not used on this path.
+- **Reset to style** (`editor.resetToStyle(ids = selection)`; the element context menu
+  under Copy style and Paste style, and the command palette) returns the selected
+  elements on the current page, and every element inside a selected group, to the
+  document's style. Without `doc.style` ("As designed") there is nothing to return to: the
+  command is disabled (the menu item greys, the palette hides it). Locked elements are
+  skipped. A selected element the style does not touch (neither `role` nor `deco`) only
+  loses its `custom`. The steps, one undo step in all:
+  1. `custom` is removed (every look property, `runs`, and `generated`, `chart`, `rows`,
+     `adjust`: the `LOOK_KEYS` names of utils/custom.ts);
+  2. the document's current style is applied to that page alone:
+     `resolve(doc.style.id, doc.style.items)`, then `apply` with `pages: [current page]`
+     (photo colour as the document records it);
+  3. only the selected elements (by id, their subtrees whole) are taken from the result;
+     every other element, the page's background, transition and texture, the masters and
+     the document's record stay as they were. `refit` and `reicon` are cut to those
+     elements and finished as in Applying.
+
+- **AI:** `restyle_design` takes `style` (a style id) and `items` (item → option id) besides
+  its palette fields (agent-editors.md); `style` or `items` run the same path as Applying,
+  committed as one step of the run, so "Undo run" undoes it with the user's own undo.
+  `items` without `style` tunes the document's current style (rejected without one). A
+  style the engine does not know is rejected with the engine's message; without a style
+  service the call is rejected. Palette and font fields keep their meaning and, given
+  with `style`, apply after it.
+- **Acceptance:** `applying a style is one undo step with its refit and icons`,
+  `refit and reicon ids reach the fit and the icon regeneration`, `fonts of the refit
+texts load before the text is measured`, `the pages option reaches the engine and keeps
+the document's style`, `a style ten times and back fits text as one application does`,
+  `refitting from nominal sizes clears the cached scale when the text fits`, `a growing
+box takes its measured height and a fixed box keeps its own`, `restyling an unchanged
+document makes no undo step`, `an edit during a restyle is kept and the style applied
+to it`, `Slide Master view refuses a restyle`, `reset to style clears custom only for the
+selection and restyles only it`, `reset to style is unavailable without a document style`,
+  `restyle_design with a style applies it in one undo step`, `restyle_design with a style
+is rejected without a style service`, `the style service loads the engine once, on first
+use` (apps/web). An end-to-end test waits for the real engine on `next`.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`

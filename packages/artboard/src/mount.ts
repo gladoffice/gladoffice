@@ -11,6 +11,7 @@ import './styles.css'
 import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
+import type { StyleService } from './restyle/service'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
@@ -109,6 +110,11 @@ export interface ArtboardEditorContext extends EditorContext {
   askAi?: (request: SemanticRequest) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
   templates?: TemplateLibrary
+  /**
+   * the visual-style engine, loaded by the host on first use (docs/spec/editors.md,
+   * Applying a style); style commands are hidden without it
+   */
+  styles?: StyleService
   /**
    * When `file` is absent: create the design from this template id (needs `templates`).
    * Its images are copied into the document, so the saved file is self-contained.
@@ -346,6 +352,7 @@ export async function mountEditor(
       lastEdit = stamp
     },
   }
+  editor.setStyleService(context.styles ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // compare later saves with the deck as the store holds it, not as the import made it
@@ -365,6 +372,7 @@ export async function mountEditor(
     closeOverlays()
     ui.reset()
     editor.loadDoc(createDocument(DEFAULT_BLANK))
+    editor.setStyleService(null)
     container.replaceChildren()
   }
   const entry = { dispose }

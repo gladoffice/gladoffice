@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Nhân bản',
   'Copy style': 'Sao chép kiểu',
   'Paste style': 'Dán kiểu',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Đưa lên trên cùng',
   'Bring forward': 'Đưa lên một lớp',
   'Send backward': 'Đưa xuống một lớp',

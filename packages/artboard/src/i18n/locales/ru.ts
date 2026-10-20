@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Дублировать',
   'Copy style': 'Копировать стиль',
   'Paste style': 'Вставить стиль',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'На передний план',
   'Bring forward': 'Переместить вперёд',
   'Send backward': 'Переместить назад',

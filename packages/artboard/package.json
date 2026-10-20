@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./mount": "./src/mount.ts",
     "./model": "./src/model.ts",
+    "./style-service": "./src/restyle/service.ts",
     "./gallery": "./src/gallery/index.ts",
     "./template-search": "./src/gallery/template-search.ts",
     "./thumbnail": "./src/thumbnail.ts",

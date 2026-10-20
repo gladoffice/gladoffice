@@ -90,6 +90,27 @@ export function shrinkStep(
   return { fontScale, lnSpcReduction }
 }
 
+/**
+ * Fit a box again after its fonts changed (docs/spec/editors.md, Applying a style), from
+ * its nominal sizes, never from the scale it had: the cached scale goes, then a box that
+ * shrinks on overflow takes the step its text needs in its own height (none when it fits)
+ * and a box that grows with its text takes the measured height. Width, `autofit` and
+ * `autoHeight` never change, so the result depends only on the text, its fonts and the
+ * box. Vertical and multi-column text is left to the canvas. Works on immer drafts.
+ */
+export function refitText(el: TextElement, m: LineMeasurer): void {
+  delete el.fontScale
+  delete el.lnSpcReduction
+  if (el.vertical || (el.columns ?? 1) > 1) return
+  if (el.autofit === 'shrink') {
+    const step = shrinkStep(el, el.height, m)
+    if (step) {
+      el.fontScale = step.fontScale
+      if (step.lnSpcReduction) el.lnSpcReduction = step.lnSpcReduction
+    }
+  } else if (el.autoHeight !== false) el.height = Math.ceil(textHeight(el, m))
+}
+
 const CJK = '\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af'
 /** a CJK character, a word with the spaces after it, or spaces */
 const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')

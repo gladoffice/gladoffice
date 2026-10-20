@@ -41,7 +41,7 @@ export async function pretextMeasurer(): Promise<LineMeasurer> {
  * Load the faces the pages' text draws with, for the text it draws, so the canvas
  * measures the real font and not a fallback.
  */
-export async function loadTextFonts(pages: Page[]): Promise<void> {
+export async function loadTextFonts(pages: Pick<Page, 'elements'>[]): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return
   const { ensureFont, textFallbacks } = await import('../fonts/loader')
   const wanted = new Map<string, string>()

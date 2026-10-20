@@ -23,6 +23,8 @@ import { createAgentHostClient } from './agent-host-rpc'
 import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
+import { styleService } from './style-service'
+import type { StyleService } from '@gladoffice/artboard/style-service'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
@@ -222,7 +224,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const slides = message.kind === 'slides'
     const root = document.querySelector<HTMLElement>('#editor-root')!
     const blank = message.blank
-    const context: EditorContext = {
+    // the Design and Slides editors' visual styles, loaded on the first restyle
+    const styles = slides || message.kind === 'design' ? styleService() : undefined
+    const context: EditorContext & { styles?: StyleService } = {
       agentSessionId: sessionId,
       agentHost: agentHost.host,
       agentWriter: agentWriter.port,
@@ -231,6 +235,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       lang: currentLang,
       ...(message.template ? { template: message.template } : {}),
       ...(blank ? { blank } : {}),
+      ...(styles ? { styles } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),

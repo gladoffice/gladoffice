@@ -21,6 +21,8 @@ export default {
   Duplicate: 'Duplica',
   'Copy style': 'Copia stile',
   'Paste style': 'Incolla stile',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Porta in primo piano',
   'Bring forward': 'Porta avanti',
   'Send backward': 'Porta indietro',

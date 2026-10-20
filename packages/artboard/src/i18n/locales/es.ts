@@ -22,6 +22,8 @@ export default {
   Duplicate: 'Duplicar',
   'Copy style': 'Copiar estilo',
   'Paste style': 'Pegar estilo',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'Traer al frente',
   'Bring forward': 'Traer adelante',
   'Send backward': 'Enviar atrás',

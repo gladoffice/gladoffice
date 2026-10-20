@@ -21,6 +21,8 @@ export default {
   Duplicate: '创建副本',
   'Copy style': '复制样式',
   'Paste style': '粘贴样式',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': '置于顶层',
   'Bring forward': '上移一层',
   'Send backward': '下移一层',

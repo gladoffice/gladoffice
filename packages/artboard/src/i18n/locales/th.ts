@@ -21,6 +21,8 @@ export default {
   Duplicate: 'ทำสำเนา',
   'Copy style': 'คัดลอกสไตล์',
   'Paste style': 'วางสไตล์',
+  'Reset to style': 'Reset to style',
+  'The style could not be applied.': 'The style could not be applied.',
   'Bring to front': 'นำมาไว้ด้านหน้าสุด',
   'Bring forward': 'นำมาข้างหน้า',
   'Send backward': 'ส่งไปข้างหลัง',
