@@ -10,6 +10,7 @@ import type {
   Fill,
   MasterPage,
   Page,
+  TableElement,
   TextElement,
   TextParagraph,
 } from '../types'
@@ -34,7 +35,13 @@ import {
   removeSection as removeSectionFrom,
 } from '../sections/sections'
 import { routeConnectors } from '../utils/connectors'
-import { copyBackground, hideBackgroundGraphics, resetBackground } from '../utils/background'
+import {
+  copyBackground,
+  hideBackgroundGraphics,
+  resetBackground,
+  setBackgroundFill,
+  setBackgroundPicture,
+} from '../utils/background'
 import {
   alignElements,
   distributeElements,
@@ -417,11 +424,16 @@ class EditorStore {
         // a table cell's text box: the text commands work on cells too
         const cell = parseCellId(id)
         const table = cell && findElement(page, cell.tableId)
-        if (cell && table?.type === 'table')
-          editCellText(table, cell.row, cell.col, (text) => {
+        const format = (t: CanvasElement) =>
+          editCellText(t as TableElement, cell!.row, cell!.col, (text) => {
             if (typeof patch === 'function') patch(text)
             else Object.assign(text, patch)
           })
+        // a cell's look set by hand marks the table's `rows` (utils/custom.ts)
+        if (cell && table?.type === 'table') {
+          if (opts.noHistory) format(table)
+          else recordHandEdit(table, format)
+        }
       }
     }, opts)
     if (!opts.noHistory && this.editingTextId && ids.includes(this.editingTextId))
@@ -438,7 +450,11 @@ class EditorStore {
         const cell = el ? null : parseCellId(id)
         const table = cell ? findElement(d.pages[this.pageIndex], cell.tableId) : undefined
         if (cell && table?.type === 'table')
-          editCellText(table, cell.row, cell.col, (text) => setParagraphs(text, paragraphs))
+          recordHandEdit(table, (t) =>
+            editCellText(t as TableElement, cell.row, cell.col, (text) =>
+              setParagraphs(text, paragraphs),
+            ),
+          )
       },
       { transient: true },
     )
@@ -882,18 +898,12 @@ class EditorStore {
   }
 
   setPageBackground(fill: Fill, opts?: UpdateOpts) {
-    this.#mutate((d) => {
-      d.pages[this.pageIndex].background = fill
-    }, opts)
+    this.#mutate((d) => setBackgroundFill(d.pages[this.pageIndex]!, fill), opts)
   }
 
   /** the page's background picture, or none (Format Background) */
   setPageBackgroundImage(image: BackgroundImage | undefined, opts?: UpdateOpts) {
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      if (image) page.backgroundImage = image
-      else delete page.backgroundImage
-    }, opts)
+    this.#mutate((d) => setBackgroundPicture(d.pages[this.pageIndex]!, image), opts)
   }
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
