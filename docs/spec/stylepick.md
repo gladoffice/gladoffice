@@ -640,8 +640,9 @@ series and pie colours, `gridColor`) · apply (input unchanged, byte-identical t
 deck theme slots and fonts, `pages`, ten seeded styles then B deep-equals B directly on
 `utils/fixtures` documents, `propagateMasters`' fixtures and five templates per document kind).
 Tests outside stylepick, on this branch (tests only): PPTX export of an image whose `src` is an SVG
-data URL (PNG fallback plus `svgBlip`, the generated-icon path), and edge `<pattern>` tiling
-rendering the same in the canvas, the SVG export and the rasteriser.
+data URL (today a PNG drawn by the host rasteriser, the generated-icon path; `asvg:svgBlip` beside it
+is planned, editor side), and edge `<pattern>` tiling handed to the canvas, the SVG export and the
+rasteriser as the same picture (a pixel comparison follows in a Chromium E2E, editor side).
 
 #### 5.8.14 Settled calls (2026-10-20)
 
