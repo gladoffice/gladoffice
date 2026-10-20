@@ -239,6 +239,16 @@ describe('infer-deco', () => {
     // a group of decoration only is one piece, and its children get none
     expect(sure(m, 'corner-tl')).toBe('ornament/corner')
     expect(m.has('leaf-a')).toBe(false)
+    // so does a group whose kind an author set
+    const own = infer([
+      {
+        ...base('mark', 'group', 0, 0, 30, 30),
+        deco: 'ornament',
+        ornamentKind: 'sticker',
+        children: [line('stroke', 0, 10, 20, { rotation: 30 })],
+      },
+    ])
+    expect(own.size).toBe(0)
   })
 })
 

@@ -259,9 +259,14 @@ export function inferDeco(page, ctx) {
 
   for (const n of nodes) {
     const el = n.el
-    if (el.role || el.deco !== undefined) continue
     if (n.parent && covered.has(n.parent.el.id)) {
       covered.add(el.id)
+      continue
+    }
+    if (el.role) continue
+    if (el.deco !== undefined) {
+      // a group with a kind is one piece: its children take none
+      if (el.type === 'group') covered.add(el.id)
       continue
     }
     const b = n.b
