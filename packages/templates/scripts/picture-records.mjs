@@ -76,11 +76,11 @@ export function derivedFields(name, asset, use, sources = {}) {
   const own = asset.origin === 'stylepick'
   const styles = own ? [...(asset.styles ?? [])] : [...(use?.styles ?? [])].sort(byCodePoint)
   const sentence = subjectSentence(asset.prompt)
-  // a subject named for this picture (a Dot list, a model's label), else from its sentence,
-  // else the style pictures' own (still-life, landscape, person) until the subject list lands
+  // the subject the picture is labelled with (stylepick's data/picture-subjects.json), else
+  // one its sentence or description names (keywords), else a style picture's own
   const subject =
     sources.subjects?.[name] ??
-    sources.subjectOf?.(sentence, name) ??
+    sources.subjectOf?.(sentence ?? asset.description, name) ??
     (own ? asset.subject : undefined)
   const out = { styles }
   if (sentence) out.subjectSentence = sentence
@@ -141,6 +141,15 @@ export function serializeLibrary({ measure, pictures }) {
       `    ${JSON.stringify(name)}: ${JSON.stringify(pictures[name])}${i < names.length - 1 ? ',' : ''}`,
   )
   return `{\n  "version": ${LIBRARY_VERSION},\n  "measure": ${measure},\n  "pictures": {\n${lines.join('\n')}\n  }\n}\n`
+}
+
+/**
+ * `assets/library-exclude.json` as text: one picture per line, in code-point order.
+ * @param {Record<string, string>} listed name → why
+ */
+export function serializeExclusions(listed) {
+  const names = Object.keys(listed).sort(byCodePoint)
+  return `{\n${names.map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(listed[n])}`).join(',\n')}\n}\n`
 }
 
 /** Whether a picture is in the library. */
@@ -208,11 +217,14 @@ export function checkLibrary(manifest, library, uses, options) {
  * positions in the index's list, textSide as a position in `TEXT_SIDES`, flags as
  * `INDEX_FLAGS` bits, subject as a position in the subjects or -1). A picture is in the
  * shard of each group its styles are in; one without a catalogue style is in `other`.
+ * `similar` lists, for each subject, the positions of its similar subjects
+ * (`similarSubjects`; none without it).
  * @param {Record<string, any>} pictures `assets/library.json`'s pictures
  * @param {{ id: string, group: string }[]} styles the catalogue styles (`styles/styles.json`, byeskills ones)
+ * @param {(subject: string) => string[]} [similarSubjects]
  * @returns {Record<string, unknown>} file name → content
  */
-export function libraryIndex(pictures, styles) {
+export function libraryIndex(pictures, styles, similarSubjects) {
   const ids = styles.map((s) => s.id)
   const position = new Map(ids.map((id, i) => [id, i]))
   const shards = [...new Set(styles.map((s) => s.group))].sort(byCodePoint)
@@ -251,6 +263,11 @@ export function libraryIndex(pictures, styles) {
       shard: ids.map((id) => shardOf.get(id)),
       shards,
       subjects,
+      similar: subjects.map((subject) =>
+        (similarSubjects?.(subject) ?? [])
+          .map((id) => subjects.indexOf(id))
+          .filter((at) => at >= 0),
+      ),
     },
   }
   shards.forEach((shard, i) => (files[`${shard}.json`] = rows[i]))

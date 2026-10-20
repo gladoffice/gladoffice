@@ -159,3 +159,17 @@ describe('the picture library over the package index', () => {
     expect(list.map((c) => c.name)).not.toContain(slot.picture)
   })
 })
+
+describe('subjects in the package index', () => {
+  it('similar subjects come from the index: the other subjects of the group', async () => {
+    const index = (await import('./library/index.json')).default as {
+      subjects: string[]
+      similar: number[][]
+    }
+    const at = index.subjects.indexOf('food/drinks')
+    expect(at).toBeGreaterThanOrEqual(0)
+    const similar = index.similar[at]!.map((i) => index.subjects[i])
+    expect(similar.length).toBeGreaterThan(0)
+    expect(similar.every((id) => id!.startsWith('food/') && id !== 'food/drinks')).toBe(true)
+  })
+})

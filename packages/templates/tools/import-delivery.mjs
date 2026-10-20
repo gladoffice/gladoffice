@@ -32,6 +32,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { fileURLToPath } from 'node:url'
 import {
   DELIVER_JSON,
@@ -67,7 +68,7 @@ const STEPS = [
   ['revalidate', 'the validator on the annotated templates'],
   ['lang', 'language detection; und listed for a model'],
   ['restyle', 'old-standard checks: path lines, deco gaps, subjects, report lists'],
-  ['library', 'picture library records (scripts/build-library.mjs once it lands)'],
+  ['library', 'picture library records (scripts/build-library.mjs)'],
   ['index', 'build-index: catalogue, search, layout features, lexicon check'],
   ['check', 'the whole validator (and the template tests with --tests)'],
   ['report', 'REPORT.md and model-work.json'],
@@ -480,18 +481,22 @@ const steps = {
   },
 
   library(state) {
-    const builder = join(PKG, 'scripts', 'build-library.mjs')
-    if (!existsSync(builder)) {
-      // PLACEHOLDER (feat/picture-records): picture library records. Once
-      // scripts/build-library.mjs is on this branch, this step merges
-      // library-exclude.pending.json into assets/library-exclude.json and picture
-      // subjects into assets/picture-subjects.json, then runs the builder.
-      return {
-        skipped:
-          'scripts/build-library.mjs is not on this branch yet (feat/picture-records); rerun with --redo library after it lands',
-      }
+    // pictures of templates Dot lists as not restylable join the exclusion list (IMAGES.md
+    // §12), a reason already there kept; then the records of every new picture
+    const pending = join(state.work, 'library-exclude.pending.json')
+    const listed = join(PKG, 'assets', 'library-exclude.json')
+    let added = 0
+    if (existsSync(pending)) {
+      const current = existsSync(listed) ? readJson(listed) : {}
+      for (const [name, why] of Object.entries(readJson(pending)))
+        if (!(name in current)) {
+          current[name] = why
+          added++
+        }
+      if (added) writeFileSync(listed, serializeExclusions(current))
     }
-    return tail(tool(state, ['scripts/build-library.mjs']).out, 3)
+    const out = tail(tool(state, ['scripts/build-library.mjs']).out, 3)
+    return `${added} picture(s) added to library-exclude.json; ${out}`
   },
 
   index(state) {

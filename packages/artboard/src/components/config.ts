@@ -78,7 +78,7 @@ export interface PictureOptions {
   seed: string
   /** styles like a style, most similar first (the picker's `similar`) */
   similar?: (id: string) => string[]
-  /** subjects like a subject; none until the subject list lands */
+  /** subjects like a subject; by default the picture index's (the subject's group) */
   similarSubjects?: (id: string) => string[]
   /** pictures the document already shows */
   exclude?: string[]

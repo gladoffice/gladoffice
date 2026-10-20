@@ -5,13 +5,23 @@ export const TEMPLATES_ROOT: string
 export function libraryPaths(
   root?: string,
 ): Record<
-  'manifest' | 'library' | 'listed' | 'subjects' | 'img' | 'templates' | 'index' | 'styles',
+  | 'manifest'
+  | 'library'
+  | 'listed'
+  | 'subjectList'
+  | 'subjects'
+  | 'img'
+  | 'templates'
+  | 'index'
+  | 'styles',
   string
 >
 export function librarySources(root?: string): {
   listed: Record<string, string>
   subjects: Record<string, string>
+  subjectOf?: (text: string | undefined) => string | undefined
 }
+export function similarSubjectsOf(root?: string): ((id: string) => string[]) | undefined
 export function readTemplates(
   root?: string,
 ): { id: string; styles?: string[]; pages: { elements: unknown[] }[] }[]

@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MEASURE_VERSION } from './picture-measure.mjs'
+import { similarSubjects, subjectOf } from '../../stylepick/src/picker/subjects.ts'
 import {
   derivedFields,
   libraryIndex,
@@ -35,7 +36,9 @@ export const libraryPaths = (root = TEMPLATES_ROOT) => ({
   manifest: join(root, 'assets', 'manifest.json'),
   library: join(root, 'assets', 'library.json'),
   listed: join(root, 'assets', 'library-exclude.json'),
-  subjects: join(root, 'assets', 'picture-subjects.json'),
+  // stylepick's subject list and its labels for every picture (docs/spec/stylepick.md 6)
+  subjectList: join(root, '..', 'stylepick', 'data', 'subjects.json'),
+  subjects: join(root, '..', 'stylepick', 'data', 'picture-subjects.json'),
   img: join(root, 'assets', 'img'),
   templates: join(root, 'templates'),
   index: join(root, 'src', 'library'),
@@ -48,12 +51,24 @@ const readJson = (path, fallback) =>
 /**
  * What decides the derived fields besides the manifest and the templates: the pictures
  * listed as not for the library (`assets/library-exclude.json`, name → why: decoration
- * or texture baked in) and subjects named per picture (`assets/picture-subjects.json`,
- * name → subject id: a Dot list, a model's label).
+ * or texture baked in), the subject each picture is labelled with (stylepick's
+ * `data/picture-subjects.json`) and, for a picture not labelled yet, stylepick's keyword
+ * mapper over its `Subject:` sentence or description (`subjectOf`).
  */
 export function librarySources(root = TEMPLATES_ROOT) {
   const paths = libraryPaths(root)
-  return { listed: readJson(paths.listed, {}), subjects: readJson(paths.subjects, {}) }
+  const list = readJson(paths.subjectList, null)
+  return {
+    listed: readJson(paths.listed, {}),
+    subjects: readJson(paths.subjects, {}),
+    ...(list ? { subjectOf: (text) => (text && subjectOf(text, list)) || undefined } : {}),
+  }
+}
+
+/** Similar subjects (stylepick's `similarSubjects`), or none without the subject list. */
+export function similarSubjectsOf(root = TEMPLATES_ROOT) {
+  const list = readJson(libraryPaths(root).subjectList, null)
+  return list ? (id) => similarSubjects(id, list) : undefined
 }
 
 /** Every template of the package, parsed. */
@@ -191,7 +206,7 @@ export function writeLibraryIndex(root = TEMPLATES_ROOT) {
   const paths = libraryPaths(root)
   const { pictures } = JSON.parse(readFileSync(paths.library, 'utf8'))
   const styles = JSON.parse(readFileSync(paths.styles, 'utf8')).filter((s) => s.byeskills)
-  const files = libraryIndex(pictures, styles)
+  const files = libraryIndex(pictures, styles, similarSubjectsOf(root))
   rmSync(paths.index, { recursive: true, force: true })
   mkdirSync(paths.index, { recursive: true })
   for (const [name, content] of Object.entries(files))

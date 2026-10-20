@@ -2480,6 +2480,7 @@ storage) and `components/panels/StylePanel.svelte`.
   show in production. Acceptance (apps/web): `the picker reads its language and falls back
 to English`, `every build has the picker service, its data loaded only when asked`; end to
   end, `e2e/web/style-picker.spec.ts` on the real data.
+
 - **Style panel** (left rail, after Templates; a bottom tab on phones). Shown only when the
   editor has both services. It shows the document's style: its name, its still and scene
   pictures (and the person picture where there is one), or "As designed" without
@@ -2515,9 +2516,9 @@ to English`, `every build has the picker service, its data loaded only when aske
     forgets): favourites `gladoffice-style-favourites`, recently used
     `gladoffice-style-recent` (the last 24 chosen, newest first, no repeats), my styles
     `gladoffice-style-mine` (`{ key, name, id, items }`).
-  In the editors every card shows the user's **current page** in that style (Live
-  previews); hovering a card shows it larger. Choosing applies the style to the whole
-  document (`editor.applyStyle(id, items)`, one undo step) and records it as recently used.
+    In the editors every card shows the user's **current page** in that style (Live
+    previews); hovering a card shows it larger. Choosing applies the style to the whole
+    document (`editor.applyStyle(id, items)`, one undo step) and records it as recently used.
 - **Live previews** (`stylepicker/previews.ts`). A worker (`apps/web/src/style-preview.worker.ts`)
   holds the engine; `@gladoffice/artboard/style-previews` is its DOM-free protocol:
   `{ type: 'doc', doc, value }` sends a document once (the client keeps the last 32 and
@@ -2579,34 +2580,50 @@ style, and offered when the user replaces a picture; a style applied later never
   ```ts
   interface PictureLibrary {
     /** one choice per slot (null keeps the slot's own picture); no picture twice */
-    choose(slots: PictureSlot[], style: string, options: PictureOptions): Promise<(PictureChoice | null)[]>
+    choose(
+      slots: PictureSlot[],
+      style: string,
+      options: PictureOptions,
+    ): Promise<(PictureChoice | null)[]>
     /** the best `n` pictures for one slot, best first */
-    candidates(slot: PictureSlot, style: string, options: PictureOptions & { n: number }): Promise<PictureChoice[]>
+    candidates(
+      slot: PictureSlot,
+      style: string,
+      options: PictureOptions & { n: number },
+    ): Promise<PictureChoice[]>
     /** a picture's URL; with `thumb` its thumbnail when it has one */
     url(name: string, options?: { thumb?: boolean }): string
   }
   interface PictureSlot {
-    width: number; height: number
-    picture?: string    // the library picture the slot shows now (`ImageElement.picture`)
-    text?: 'left' | 'right' | 'top' | 'bottom' | 'center'  // where the page's text sits on it
-    styles?: string[]   // the template's or document's `styles`, to find the slot's record
+    width: number
+    height: number
+    picture?: string // the library picture the slot shows now (`ImageElement.picture`)
+    text?: 'left' | 'right' | 'top' | 'bottom' | 'center' // where the page's text sits on it
+    styles?: string[] // the template's or document's `styles`, to find the slot's record
   }
   interface PictureOptions {
-    seed: string                         // the template id: the same template ranks the same way
-    similar?: (id: string) => string[]   // StyleBrowse.similar(id, 24)
-    similarSubjects?: (id: string) => string[] // none until the subject list lands
-    exclude?: string[]                   // pictures already in the document
+    seed: string // the template id: the same template ranks the same way
+    similar?: (id: string) => string[] // StyleBrowse.similar(id, 24)
+    similarSubjects?: (id: string) => string[] // default: the index's (stylepick's similarSubjects)
+    exclude?: string[] // pictures already in the document
   }
-  interface PictureChoice { name: string; aspect: number; textSide: string; thumb: boolean }
+  interface PictureChoice {
+    name: string
+    aspect: number
+    textSide: string
+    thumb: boolean
+  }
   ```
 
   It loads `library/index.json` and the shards of the chosen style, of its 24 most similar
   styles and of the slot's styles (IMAGES.md §12, Browser index).
+
 - **Ranking** (`packages/templates/src/picture-rank.ts`, pure, no DOM). A slot is filled only
   when its own picture is a library picture found in the loaded shards (logos, baked
   decoration and pictures the index does not have keep theirs). For each slot, candidates
   in tiers (stylepick.md §6): 1 same subject and style; 2 same subject, similar style
-  (`similar`); 3 similar subject (`similarSubjects`), same style; 4 same style; 5 the rest.
+  (`similar`); 3 similar subject (`similarSubjects`: the other subjects of the subject's
+  group), same style; 4 same style; 5 the rest.
   Two pictures have the same subject when both have one and it is the same, and a picture
   has the same subject as itself (its own slot). Excluded: a picture the document already
   shows, one `pictureFitsSlot` refuses (`crop-square-tight` in a slot narrower than 1.3:1),
@@ -2614,8 +2631,8 @@ style, and offered when the user replaces a picture; a style applied later never
   fitting pictures come first: the aspect fits when cover-cropping it into the slot keeps
   at least 60 % of it, and the text side fits when the slot has no text on it or the
   picture's `textSide` is the slot's side or `any`. Then by the share kept, by the position
-  of the picture's nearest style in `similar` (tiers 2 and 5; tier 5 also puts same and
-  similar subjects first), and last by an FNV-1a hash of seed and name, so the order is
+  of the picture's nearest style in `similar` (tiers 2 and 5; tier 5 first puts the slot's
+  own picture, then its subject, then similar subjects), and last by an FNV-1a hash of seed and name, so the order is
   total and the same everywhere.
 - **Slots** (`packages/artboard/src/utils/pictureSlots.ts`, pure): every image with the role
   `picture`, no `deco` and a `picture` name, in page order, its box in page coordinates
@@ -2652,19 +2669,19 @@ style, and offered when the user replaces a picture; a style applied later never
   fetched a notice says "Pictures for this style could not be loaded.". Without
   a style or a library the button opens the file dialog as before.
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
-  them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
-  opened with a style gets pictures ranked for that style` (`packages/artboard/src/utils/
-  pictureSlots.test.ts`, `stylepicker/panel.test.ts`), `tiers rank same subject and style first`, `a
-  picture is never used twice`, `ranking is deterministic for a seed`, `crop-square-tight
-  pictures skip narrow slots`, `cut-outs fill only cut-out slots`, `aspect and text side
-  lower a picture within its tier`, `slots without a library picture keep their own`,
+them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
+opened with a style gets pictures ranked for that style` (`packages/artboard/src/utils/
+pictureSlots.test.ts`, `stylepicker/panel.test.ts`), `tiers rank same subject and style first`, `a
+picture is never used twice`, `ranking is deterministic for a seed`, `crop-square-tight
+pictures skip narrow slots`, `cut-outs fill only cut-out slots`, `aspect and text side
+lower a picture within its tier`, `slots without a library picture keep their own`,
   `loads the shards of a style and fills a slot with a picture of it`
   (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for the
-  document's style`, `a library that cannot load says so`
+document's style`, `a library that cannot load says so`
   (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). A failed list says
   "Pictures for this style could not be loaded.". End to end (Chromium,
   `e2e/web/picture-library.spec.ts`): `a template created with a style gets pictures of that
-  style`, `replace picture offers pictures for the document's style`.
+style`, `replace picture offers pictures for the document's style`.
 
 ### Shape and picture effects (Slides P3)
 

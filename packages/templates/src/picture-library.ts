@@ -88,6 +88,16 @@ export async function picturesFor(styles: readonly string[]): Promise<Map<string
   return out
 }
 
+/** similar subjects as the index lists them */
+async function indexSimilarSubjects(): Promise<(subject: string) => string[]> {
+  const index = await head()
+  const at = new Map(index.subjects.map((id, i) => [id, i]))
+  return (subject) => {
+    const i = at.get(subject)
+    return i === undefined ? [] : (index.similar?.[i] ?? []).map((j) => index.subjects[j]!)
+  }
+}
+
 const choice = ({ name, aspect, textSide, thumb }: PictureEntry): PictureChoice => ({
   name,
   aspect,
@@ -109,7 +119,8 @@ async function prepare(slots: PictureSlot[], style: string, options: PictureOpti
     style,
     seed: options.seed,
     similar,
-    ...(options.similarSubjects ? { similarSubjects: options.similarSubjects } : {}),
+    // the index's similar subjects (stylepick's similarSubjects), unless the host gives its own
+    similarSubjects: options.similarSubjects ?? (await indexSimilarSubjects()),
     exclude: new Set(options.exclude ?? []),
   }
   return { entries, rankSlots, rank }

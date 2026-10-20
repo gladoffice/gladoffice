@@ -43,6 +43,8 @@ export interface IndexHead {
   shard: number[]
   shards: string[]
   subjects: string[]
+  /** for each subject, the positions of its similar subjects */
+  similar: number[][]
 }
 
 export const LIBRARY_VERSION: number
@@ -85,4 +87,6 @@ export function checkLibrary(
 export function libraryIndex(
   pictures: Record<string, LibraryRecord>,
   styles: { id: string; group: string }[],
+  similarSubjects?: (subject: string) => string[],
 ): Record<string, unknown>
+export function serializeExclusions(listed: Record<string, string>): string

@@ -90,7 +90,8 @@ export function pictureTier(entry: PictureEntry, slot: RankSlot, options: RankOp
  * Pictures for a slot, best first (editors.md, Pictures for a style › Ranking): by tier;
  * within a tier the ones whose aspect and text side fit first, then the share a cover crop
  * keeps (in tenths), then for the similar-style tiers the nearest style in `similar` (the
- * last tier also puts same and similar subjects first), then a hash of seed and name.
+ * last tier first puts the slot's own picture, then its subject, then similar subjects),
+ * then a hash of seed and name.
  */
 export function rankPictures(
   slot: RankSlot,
@@ -114,14 +115,17 @@ export function rankPictures(
     const kept = keptShare(entry.aspect, slot)
     const textFits = !slot.text || entry.textSide === slot.text || entry.textSide === 'any'
     const misfits = (kept >= MIN_KEPT ? 0 : 1) + (textFits ? 0 : 1)
+    // the last tier: the slot's own picture, then its subject, then a similar subject
     const subjectOrder =
       tier !== 5
         ? 0
-        : entry.name === slot.own?.name || (subject && entry.subject === subject)
+        : entry.name === slot.own?.name
           ? 0
-          : subject && entry.subject && options.similarSubjects?.(subject).includes(entry.subject)
+          : subject && entry.subject === subject
             ? 1
-            : 2
+            : subject && entry.subject && options.similarSubjects?.(subject).includes(entry.subject)
+              ? 2
+              : 3
     const styleOrder = tier === 2 || tier === 5 ? nearest(entry) : 0
     keyed.push({
       entry,
