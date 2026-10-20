@@ -320,7 +320,8 @@ Plain hairlines and flat rectangles everywhere make a catalogue monotonous. Vary
 
 - **Lines are a design choice.** Besides solid rules, use dotted and dashed lines, the
   native drawn kinds (`strokeKind` on a line or a shape's outline: `hand-drawn`, `yarn`,
-  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`; never a path drawn to look like them),
+  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`, and the realistic thread, cord and
+  hardware kinds from AUTHORING.md › Realistic lines; never a path drawn to look like them),
   a dotted trail of small circles, and curved paths. Pick by subject (stitch and yarn for
   crafts, kids and textiles; dotted trails for travel and journeys; hand-drawn and crayon
   for casual and hand-made designs; chalk for menus and classrooms; brush and woodcut for

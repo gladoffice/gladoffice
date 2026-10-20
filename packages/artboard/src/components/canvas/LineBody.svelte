@@ -36,6 +36,7 @@
             d: `M${inset(el.startCap)} ${y}L${w - inset(el.endCap)} ${y}`,
             dash: el.strokeStyle,
             compound: el.strokeCompound,
+            rotation: el.rotation,
           }),
           el.stroke,
         )

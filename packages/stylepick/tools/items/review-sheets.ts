@@ -8,7 +8,12 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import * as lucide from 'lucide'
-import { drawnGeometry, maskOutline, shapeGeometry } from '@gladoffice/artboard/model'
+import {
+  drawnGeometry,
+  drawnToneColor,
+  maskOutline,
+  shapeGeometry,
+} from '@gladoffice/artboard/model'
 import type { ColourValues } from '../../src/items/colour'
 import type { LayoutValues } from '../../src/items/layout'
 import type { MotionValues } from '../../src/items/motion'
@@ -125,7 +130,14 @@ function lineSpecimen(v: {
       width: w,
       d: WAVE,
     })
-    return `<svg viewBox="0 0 280 40">${g.paths.map((d) => `<path d="${d}" fill="${c}" fill-opacity="${g.opacity}"/>`).join('')}</svg>`
+    return `<svg viewBox="0 0 280 40">${g.layers
+      .map((l) => {
+        const fill = drawnToneColor(c, l.tone)
+        return l.paths
+          .map((d) => `<path d="${d}" fill="${fill}" fill-opacity="${g.opacity * l.alpha}"/>`)
+          .join('')
+      })
+      .join('')}</svg>`
   }
   const dash = DASH[v.strokeStyle] ? ` stroke-dasharray="${DASH[v.strokeStyle]}"` : ''
   const glow = v.glow ? ` filter="drop-shadow(0 0 4px ${c})"` : ''

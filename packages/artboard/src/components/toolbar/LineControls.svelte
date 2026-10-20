@@ -9,7 +9,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'
-  import { STROKE_STYLES } from './shared'
+  import { isLayeredKind, LINE_KINDS, setLineKind, STROKE_STYLES } from './shared'
 
   let { els, ids }: { els: LineElement[]; ids: string[] } = $props()
 
@@ -76,6 +76,24 @@
   options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
   value={l.strokeStyle}
   onChange={(v) => set({ strokeStyle: v })}
+  disabled={isLayeredKind(l.strokeKind)}
 />
+<select
+  class="h-8 w-28 rounded-lg border border-ink-200 bg-surface px-1.5 text-xs text-ink-700"
+  title={t('Line kind')}
+  aria-label={t('Line kind')}
+  data-line-kind
+  value={l.strokeKind ?? ''}
+  onchange={(e) => {
+    const value = e.currentTarget.value
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'line') setLineKind(el, value)
+    })
+  }}
+>
+  {#each LINE_KINDS as o (o.value)}
+    <option value={o.value}>{t(o.label)}</option>
+  {/each}
+</select>
 {@render capPicker(t('Start cap style'), t('Start'), l.startCap, (cap) => set({ startCap: cap }))}
 {@render capPicker(t('End cap style'), t('End'), l.endCap, (cap) => set({ endCap: cap }))}
