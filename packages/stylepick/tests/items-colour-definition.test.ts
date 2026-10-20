@@ -25,6 +25,18 @@ describe('colours from the style definition', () => {
     expect(chromatic).toEqual(expect.arrayContaining(['#D3262B', '#1F4FA0', '#F2C832']))
   })
 
+  it('take a dark colour the swatch names as the dark ground (ukiyo-e Prussian blue)', () => {
+    const v = colourFromDefinition('ukiyo-e', [
+      '#F1E7D0',
+      '#1F3A5F',
+      '#C5562E',
+      '#6B8F71',
+      '#2B2622',
+    ]).values.dark
+    expect(v.ground).toBe('#1F3A5F')
+    expect(near(hue(v.surface), hue('#1F3A5F'))).toBe(true)
+  })
+
   it('keep the primary readable and every set readable', () => {
     const all = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')
     const bad = all.filter(({ values: v }) =>

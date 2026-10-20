@@ -135,8 +135,12 @@ Field names refer to `packages/artboard/src/types.ts`.
 - **Colour**: `{ light: Roles; dark: Roles }`, every role a hex colour. From the 408
   byeskills palettes (`ground`, `panel` → `surface`, `text`, `primary`, `secondary` →
   `accent`; `muted`, `line`, `accent2` and the dark set derived with the OKLCH helpers of
-  `src/core/palette.ts`), plus one generated option per style taken from its stimuli
-  palettes (`from-style:<style id>`), written to `data/items/style-colours.json` by
+  `src/core/palette.ts`), plus one generated option per style (`from-style:<style id>`,
+  `colourFromDefinition`) taken from the `swatch:` of its definition (else its stimuli
+  palettes): lightest → ground, darkest → text, the most chromatic colour readable at 3:1 →
+  primary, the other chromatic colours kept pure as accents; the dark ground is a dark
+  chromatic colour the swatch names (ukiyo-e's Prussian blue; at least L 0.22), else L 0.3 at
+  the primary's hue. Written to `data/items/style-colours.json` by
   `tools/items/build-colour.ts`; the validator checks every style has one and every id in
   `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1.
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus

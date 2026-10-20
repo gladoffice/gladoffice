@@ -183,10 +183,16 @@ export function colourFromDefinition(styleId: string, swatch: string[]): ItemOpt
     accent2,
     line: mix(ground, text, 0.18),
   }
-  const [, pc, ph] = hexToOklch(primary)
-  const c = Math.min(0.1, Math.max(0.025, pc * 0.7))
-  const dg = oklchToHex([0.3, c, ph])
-  const ds = oklchToHex([0.36, c * 0.85, ph])
+  // a dark colour the swatch names (ukiyo-e's Prussian blue) is the dark ground, lifted to at
+  // least L 0.22 so it still shows its hue; else one made from the primary's hue
+  const authored = cols
+    .filter((h) => lightness(h) <= 0.42 && chromaOf(h) >= 0.025)
+    .sort((a, b) => chromaOf(b) - chromaOf(a) || (a < b ? -1 : 1))[0]
+  const [al, pc, ph] = hexToOklch(authored ?? primary)
+  const dl = authored ? Math.max(0.22, al) : 0.3
+  const c = authored ? pc : Math.min(0.1, Math.max(0.025, pc * 0.7))
+  const dg = authored && al >= 0.22 ? authored : oklchToHex([dl, c, ph])
+  const ds = oklchToHex([dl + 0.06, c * 0.85, ph])
   const ink = readableOn(readableOn(oklchToHex([0.95, Math.min(0.02, c), ph]), ds, 4.5), dg, 4.5)
   const dark: ColourSet = {
     ground: dg,
