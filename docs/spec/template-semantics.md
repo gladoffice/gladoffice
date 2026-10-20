@@ -121,6 +121,23 @@ a template file`, `copies the look names from the shared vocabulary`, `the look 
 agrees with stylepick's look labels`, `splits a delivery's styles with the repository's map and
 looks`
   (`packages/templates/src/split-looks.test.ts`).
+- **Classification** (2026-10-20). Every template has 1-3 styles, the most specific of the
+  whole picker that its pixels show (a broad medium such as `photo-editorial` or
+  `flat-vector` only when nothing more specific fits). One Codex job assigns them, for a
+  delivery and for a reclassification of the library alike (`tools/delivery/jobs.mjs
+prepare styles-looks`, IMPORT.md): each shard holds stylepick's style digest
+  (`packages/stylepick/tools/export/style-digest.ts`: the categories with their ids, then
+  `id | name | summary | keywords` per style), contact sheets of six templates (the first,
+  middle and last page rendered by the editor's renderer, numbered and labelled with the
+  id), the single renders, the script's evidence and `RULES.md`
+  (`tools/delivery/prompts/styles-looks.md`). With `--styles-only` the looks are given as
+  fixed and `merge` replaces only `styles`. `node tools/style-coverage.mjs` writes
+  `reports/style-coverage.json`: per style the templates that list it (and list it first),
+  per stylepick category how many of its styles have templates. Tests: `renders the first,
+middle and last page and places six templates per contact sheet`, `accepts picker styles
+and looks apart, at most three styles, two looks and one layout look`
+  (`packages/templates/src/delivery-jobs.test.ts`), `counts the templates of every style,
+first places and categories without templates` (`packages/templates/src/style-coverage.test.ts`).
 - **Search in every language.** The catalogue build adds every style of the vocabulary and
   every look to the search lexicon as a concept, its English name lowercased, with its
   names in the 24 other languages of the lexicon (`styles/i18n`, `looks/i18n`; Traditional

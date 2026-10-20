@@ -376,10 +376,28 @@ function createIndex(resources?: SearchResources, cjk = true) {
 /** the index for a query: with the CJK words when the query has CJK */
 type Indexes = (cjk: boolean) => MiniSearch<IndexedTemplate>
 
+/** profession and literary styles name a subject ("Bakery", "Haiku"), never a condition */
+const SUBJECT_STYLE = /^(prof|lit)-/
+
+/**
+ * The lowercased English names of the styles and looks the templates have (their `s`,
+ * named in the order of their `styles` then `looks`), less the subject styles.
+ */
+function styleWords(metas: TemplateMeta[], resources?: SearchResources): Set<string> {
+  const out = new Set<string>()
+  for (const m of metas) {
+    const ids = [...(m.styles ?? []), ...(m.looks ?? [])]
+    for (const [i, name] of (resources?.extras?.[m.id]?.s ?? []).entries())
+      if (!SUBJECT_STYLE.test(ids[i] ?? '')) out.add(name.toLowerCase())
+  }
+  return out
+}
+
 function searcher(
   index: Indexes,
   resources: SearchResources | undefined,
   prepare: TemplateSearch['prepare'],
+  styles: Set<string>,
 ): TemplateSearch {
   // category synonyms expand at query time ("diapositivas" → "presentation"); copying ~70
   // terms into every document would multiply the index build time
@@ -393,12 +411,10 @@ function searcher(
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
-  // the styles and looks the indexed templates have, by their English names: the lexicon's
-  // concepts for them (a look's words are kept like a style's). A style no template has (the profession styles "Weddings", "Cafe") is no
-  // condition: its words stay subject words
-  const styles = new Set(
-    Object.values(resources?.extras ?? {}).flatMap((e) => (e.s ?? []).map((n) => n.toLowerCase())),
-  )
+  // `styles`: the styles and looks the indexed templates have, by their English names: the
+  // lexicon's concepts for them (a look's words are kept like a style's). A style no template
+  // has, and a profession or literary style ("Weddings", "Cafe", "Bakery"), is no condition:
+  // its words stay subject words
   const namesStyle = (part: Slot) => part.concepts.some((c) => styles.has(c))
   const namesCategory = (part: Slot) => part.concepts.some((c) => categories.has(c))
   const idsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
@@ -474,6 +490,7 @@ export function buildTemplateSearch(
     () => mini,
     resources,
     async () => {},
+    styleWords(metas, resources),
   )
 }
 
@@ -519,5 +536,5 @@ export function lazyTemplateSearch(
     }
     await pending
   }
-  return searcher(index, resources, prepare)
+  return searcher(index, resources, prepare, styleWords(metas, resources))
 }

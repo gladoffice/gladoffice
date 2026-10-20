@@ -1220,13 +1220,14 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     in another style would look like matches, so the Chinese for "blue watercolor wedding invitation" (no watercolor
     wedding invitation exists) lists watercolor templates only. When nothing keeps the
     style words and all but one other word, the style words alone are searched. A style
-    no searched template has (the profession styles "Weddings", "Cafe") is no condition:
-    its words stay subject words.
+    no searched template has, and a profession or literary style (`prof-*`, `lit-*`:
+    "Weddings", "Cafe", "Bakery", "Haiku"), is no condition: its words stay subject words.
   - Acceptance: `a template's subject is found from every UI language`,
     `keeps the named category when no template matches every word`,
     `the results missing one word never miss a style word`,
     `keep the style and drop the category when nothing in it has the style`,
-    `keep only the style words when nothing else matches with them`
+    `keep only the style words when nothing else matches with them`,
+    `a profession style names a subject, never a condition`
     (`packages/artboard/src/search/templateSearch.test.ts`), `keep the style word`
     (`packages/templates/src/search.multilingual.test.ts`),
     `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)

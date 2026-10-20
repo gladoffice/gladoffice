@@ -392,6 +392,17 @@ describe('style words', () => {
   it('keep only the style words when nothing else matches with them', () => {
     expect(s.search('水彩 zzzz qqqq').sort()).toEqual(['wc-blue', 'wc-sea', 'wc-wedding'])
   })
+  it('a profession style names a subject, never a condition', () => {
+    const shop = buildTemplateSearch(
+      [
+        { ...tpl('bakery-card', 'card', ['bakery']), styles: ['prof-bakery'] },
+        tpl('sea-flyer', 'flyer', ['sea']),
+      ] as never,
+      { extras: { 'bakery-card': { s: ['Bakery'] } }, categoryTerms: { flyer: ['volante'] } },
+    )
+    // no bakery flyer: flyers and bakery templates take turns, as for any subject
+    expect(shop.search('flyer for a bakery').sort()).toEqual(['bakery-card', 'sea-flyer'])
+  })
 })
 
 describe('query expansion', () => {

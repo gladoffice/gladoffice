@@ -166,8 +166,8 @@ describe('the picture library over the package index', () => {
   it('loads the shards of a style and fills a slot with a picture of it', async () => {
     const { pictureLibrary, picturesFor } = await import('./picture-library')
     const woodcut = await picturesFor(['woodcut'])
-    expect(woodcut.get('b101-g6445-a.webp')?.styles).toContain('woodcut')
-    const slot = { width: 600, height: 400, picture: 'b101-g6445-a.webp', styles: ['woodcut'] }
+    expect(woodcut.get('b101-g6444-a.webp')?.styles).toContain('woodcut')
+    const slot = { width: 600, height: 400, picture: 'b101-g6444-a.webp', styles: ['woodcut'] }
     const [chosen] = await pictureLibrary.choose([slot], 'ukiyo-e', { seed: 't' })
     expect(chosen).not.toBeNull()
     const ukiyo = await picturesFor(['ukiyo-e'])
