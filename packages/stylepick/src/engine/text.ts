@@ -18,6 +18,8 @@ export interface WriteCtx {
   page: Page
   /** the user set this property by hand (`custom`) */
   skip: (el: CanvasElement, prop: string) => boolean
+  /** line widths are px at a 1000 px wide page: max(1, page width / 1000) */
+  lineScale: number
 }
 
 const SCRIPT_LETTERS: [Script | 'latin' | 'cjk', RegExp][] = [

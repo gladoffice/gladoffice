@@ -38,6 +38,7 @@ const ctxFor = (elements: CanvasElement[]): WriteCtx => ({
   style,
   page: { id: 'p', background: '#fff', elements } as Page,
   skip: (el, p) => !!el.custom?.includes(p),
+  lineScale: 1,
 })
 const write = (el: TextElement, role: keyof typeof ROLE_TABLE, others: CanvasElement[] = []) =>
   writeText(el, ROLE_TABLE[role], ctxFor([...others, el]))
