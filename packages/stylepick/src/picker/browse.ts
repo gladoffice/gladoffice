@@ -107,17 +107,22 @@ export function browse(file: BrowseFile) {
         .map((s) => s.id)
     },
 
-    /** An item's options: the current one, the style's own colour, then the rest by fit. */
-    optionsFor(item: Item, current: StyleChoice): string[] {
-      const self = byStyle.get(current.id)
-      const scored = {
-        temperament: self?.facets.temperament ?? zero,
-        category: self?.category ?? '',
-      }
-      const ranked = [...data.options[item]]
-        .map((o) => ({ id: o.id, score: scoreOption(o as unknown as ItemOption<unknown>, scored) }))
-        .sort((a, b) => b.score - a.score || cmp(a.id, b.id))
-        .map((o) => o.id)
+    /**
+     * An item's options: the current one, the style's own colour, then the rest by fit to the
+     * style; with no style, the rest by popularity (the order the browse file lists them in).
+     */
+    optionsFor(item: Item, current: Partial<StyleChoice> = {}): string[] {
+      const self = current.id ? byStyle.get(current.id) : undefined
+      const scored = self && { temperament: self.facets.temperament, category: self.category }
+      const ranked = scored
+        ? [...data.options[item]]
+            .map((o) => ({
+              id: o.id,
+              score: scoreOption(o as unknown as ItemOption<unknown>, scored),
+            }))
+            .sort((a, b) => b.score - a.score || cmp(a.id, b.id))
+            .map((o) => o.id)
+        : data.options[item].map((o) => o.id)
       // only options that exist: a known current option, the own colour of a known style
       const own = item === 'colour' && self ? `from-style:${current.id}` : undefined
       const chosen = current.items?.[item]

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { browse } from '../src/picker'
 import { packBrowse } from '../src/picker/pack'
 import { browseData } from '../tools/picker/data'
+import { readJson } from '../tools/lib/data'
 
 const p = browse(packBrowse(browseData('en')))
 const card = (id: string) => p.listStyles().find((s) => s.id === id)!
@@ -52,6 +53,19 @@ describe('picker', () => {
     expect(colours.some((id) => id.startsWith('from-style:') && id !== 'from-style:ukiyo-e')).toBe(
       false,
     )
+  })
+
+  it('with no style, orders options by how many styles choose them, the current one first', () => {
+    const defaults = readJson<Record<string, Record<string, string[]>>>('data/defaults.json')
+    const firsts = new Map<string, number>()
+    for (const d of Object.values(defaults))
+      firsts.set(d.fonts![0]!, (firsts.get(d.fonts![0]!) ?? 0) + 1)
+    const fonts = p.optionsFor('fonts')
+    const top = [...firsts].sort((a, b) => b[1] - a[1])[0]![0]
+    expect(fonts.indexOf(top)).toBeLessThan(3)
+    expect(fonts.slice(-1)[0]).not.toBe(top)
+    expect(p.optionsFor('fonts', { items: { fonts: fonts.at(-1)! } })[0]).toBe(fonts.at(-1))
+    expect(p.optionsFor('colour').some((id) => id.startsWith('from-style:'))).toBe(false)
   })
 
   it('names options, the style own colour included', () => {
