@@ -1480,8 +1480,8 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   without them the last series is a line on the secondary axis), `grouping` for column
   and bar (clustered, stacked, percent), `threeD` for clustered columns and bars and for
   pies,
-  `categories`, `series` (`{ name, values, color?, pointColors? }`, `null` for a blank
-  value), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
+  `categories`, `series` (`{ name, values, color?, pointColors?, plot?, secondary? }`,
+  `null` for a blank value; `.glad` keeps a combo series' `plot` and `secondary`), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
   text `fontFamily` and `color`. Scatter series take the categories as x values.
 - **Style fields** (stylepick step 2, set by the chart style item; stylepick.md §4.2):
@@ -1541,6 +1541,7 @@ within their ranges`.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`, `a chart
 renderer that failed to load is loaded again on the next use`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
+  `gladoffice keeps a combo chart's series layout`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
 pptx`, `"Color single values" stays on while the data is edited`, `a page exported before
 its chart renderer loaded still has its chart`.

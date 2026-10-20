@@ -814,6 +814,12 @@ export interface ChartData {
 
 export const CHART_MARKERS = ['none', 'circle', 'square', 'diamond'] as const
 export type ChartMarker = (typeof CHART_MARKERS)[number]
+/** the numeric chart style fields' ranges, inclusive (`.glad` and the agent's chart ops) */
+export const CHART_STYLE_RANGES = {
+  lineWidth: [0.5, 24],
+  barRadius: [0, 0.5],
+  fontSize: [8, 120],
+} as const
 
 export interface ChartElement extends ElementBase {
   type: 'chart'

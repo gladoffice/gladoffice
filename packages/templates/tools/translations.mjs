@@ -296,7 +296,7 @@ export function translationFromJob(job, template, families, previous = null) {
     if (kept !== null && kept !== item.text) texts[item.key] = polish(kept, job.targetLang)
   }
   if (problems.length) return { problems }
-  if (!Object.keys(texts).length) return { problems, translation: null }
+  // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
   if (Object.keys(fonts).length) translation.fonts = fonts

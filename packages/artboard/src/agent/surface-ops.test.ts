@@ -555,6 +555,48 @@ describe('design ops refuse what the editor would not make', () => {
     }
   })
 
+  it('chart ops set the chart style fields within their ranges and remove them with null', async () => {
+    const style = { lineWidth: 4.5, barRadius: 0.5, gridColor: '#cccccc', fontSize: 24 }
+    const added = await apply('chart-style', [
+      {
+        op: 'addChart',
+        page: 2,
+        type: 'line',
+        categories: ['A'],
+        series: [{ name: 'S', values: [1] }],
+        ...style,
+        marker: 'diamond',
+      },
+    ])
+    expect(added.result.isError, added.result.output).toBeFalsy()
+    const c = doc().pages[2]!.elements.find((e) => e.type === 'chart') as ChartElement
+    expect(c.chart).toMatchObject({ ...style, marker: 'diamond' })
+
+    const set = await apply('chart-style-set', [
+      { op: 'setChartData', id: 'ch', ...style, marker: 'none' },
+      { op: 'setChartData', id: 'ch', lineWidth: null, marker: null },
+    ])
+    expect(set.result.isError, set.result.output).toBeFalsy()
+    const data = el<ChartElement>('ch').chart
+    expect(data).toMatchObject({ barRadius: 0.5, gridColor: '#cccccc', fontSize: 24 })
+    expect(data.lineWidth).toBeUndefined()
+    expect(data.marker).toBeUndefined()
+
+    for (const bad of [
+      { lineWidth: 0.4 },
+      { lineWidth: 25 },
+      { barRadius: 0.6 },
+      { fontSize: 7 },
+      { fontSize: 121 },
+      { gridColor: 'url(javascript:alert(1))' },
+      { marker: 'star' },
+    ]) {
+      const { result } = await apply('chart-style-bad', [{ op: 'setChartData', id: 'ch', ...bad }])
+      expect(result.isError, JSON.stringify(bad)).toBe(true)
+      expect(result.mutated).toBeFalsy()
+    }
+  })
+
   it('an op that removes the page on show shows the last one left', async () => {
     const { agent, value } = open(deck())
     editor.setPageIndex(2)

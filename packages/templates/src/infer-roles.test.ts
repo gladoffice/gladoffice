@@ -305,6 +305,69 @@ describe('infer-roles', () => {
     expect(rolesOf(sample)[0].page).toBe('home')
   })
 
+  it('gives a calendar grid, a status-bar clock and write-in lines their roles, and decorated elements none', () => {
+    const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+    const calendar = {
+      ...deck,
+      category: 'calendar',
+      width: 1000,
+      height: 1400,
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [
+            text('month', 100, 80, 800, 120, 96, 'Garden days'),
+            ...weekdays.map((d, i) => text(`wd${i}`, 100 + i * 120, 300, 100, 30, 24, d)),
+            ...Array.from({ length: 31 }, (_, i) =>
+              text(
+                `d${i + 1}`,
+                100 + (i % 7) * 120,
+                360 + Math.floor(i / 7) * 120,
+                100,
+                30,
+                24,
+                String(i + 1),
+              ),
+            ),
+            text('week', 20, 360, 60, 30, 24, '48'),
+            text('notes', 100, 1000, 800, 40, 24, 'Notes'),
+            text('line', 100, 1060, 800, 40, 24, '________________________________'),
+            Object.assign(image('paper', 0, 0, 1000, 1400, 'asset:paper.webp'), {
+              deco: 'texture',
+            }),
+          ],
+        },
+      ],
+    }
+    const roles = rolesOf(calendar as typeof deck)[0]!
+    expect(roles.month).toBe('title')
+    for (let i = 1; i <= 31; i++) expect(roles[`d${i}`], `d${i}`).toBe('date')
+    for (let i = 0; i < 7; i++) expect(roles[`wd${i}`], `wd${i}`).toBe('label')
+    expect(roles.week).toBe('label')
+    expect(roles.line).toBe('blank')
+    expect(roles.paper).toBeUndefined()
+
+    const app = {
+      ...deck,
+      category: 'mobile-app',
+      width: 390,
+      height: 844,
+      pages: [
+        {
+          id: 'p1',
+          name: 'Home',
+          background: '#ffffff',
+          elements: [
+            text('clock', 24, 12, 60, 20, 15, '9:41'),
+            text('title', 24, 100, 340, 60, 32, 'Good morning'),
+          ],
+        },
+      ],
+    }
+    expect(rolesOf(app as typeof deck)[0]!.clock).toBe('time')
+  })
+
   it('recognizes event locations without treating prose or contacts as venues', () => {
     const sample = {
       ...deck,
