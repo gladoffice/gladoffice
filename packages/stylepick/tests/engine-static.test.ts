@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// The engine entry carries code, not data: styles and options are static files the app fetches
+// The engine entry carries code, not data: options are static files the app fetches
 // (docs/spec/stylepick.md 5.8.11).
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { build } from 'esbuild'
 import { describe, expect, it } from 'vitest'
-import { applyStyle, composeStyle, DATA_HASH, optionPath, stylePath } from '../src/engine'
+import { DATA_HASH, DESIGN_ITEMS, optionPath } from '../src/engine'
+import { applyStyle } from '../src/engine/apply'
 import { resolveStyle } from '../src/engine/resolve'
 import { staticFiles, dataHash } from '../tools/engine/build-static'
 import { ITEMS } from '../src/items/types'
@@ -14,19 +15,18 @@ import type { ArtboardDocument } from '@gladoffice/artboard/model'
 const files = staticFiles()
 
 describe('static style data', () => {
-  it('composes from the files exactly what the full data resolves', () => {
+  it('holds in its option files exactly the values the full data resolves', () => {
     for (const id of ['ukiyo-e', 'bauhaus', 'ascii', 'photo-editorial']) {
-      const base = JSON.parse(files.get(stylePath(id))!)
-      expect(base).toEqual(resolveStyle(id))
-      const fonts = JSON.parse(files.get(optionPath('fonts', 'fraunces-dm-sans'))!)
-      const colour = JSON.parse(files.get(optionPath('colour', 'from-style:ascii'))!)
-      expect(composeStyle(base, { fonts, colour })).toEqual(
-        resolveStyle(id, { fonts: 'fraunces-dm-sans', colour: 'from-style:ascii' }),
-      )
+      const style = resolveStyle(id)
+      for (const item of DESIGN_ITEMS) {
+        const file = JSON.parse(files.get(optionPath(item, style.items[item]))!)
+        expect(file.values, `${id} ${item}`).toEqual(style.values[item])
+      }
     }
   })
 
-  it('has a file for every style and every option, under the data hash', () => {
+  it('has a file for every option, under the data hash, and no whole-style files', () => {
+    expect([...files.keys()].some((p) => p.includes('/style/'))).toBe(false)
     expect(DATA_HASH).toBe(dataHash(files))
     const options = [...files.keys()].filter((p) => p.includes('/option/'))
     for (const item of ITEMS) expect(options.some((p) => p.includes(`/option/${item}/`))).toBe(true)

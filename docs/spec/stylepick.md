@@ -375,7 +375,7 @@ applyStyle(
 ): { doc: ArtboardDocument; refit: string[]; reicon: string[] }
 ```
 
-`applyStyle` never mutates its input, skips properties in `custom`, writes `doc.style`
+`applyStyle` never mutates its input, skips properties in `custom`, writes `doc.design`
 and, for decks, `doc.theme`; `refit` lists text elements whose font or size changed and
 `reicon` icon elements whose library or weight changed. The editor runs `keep/fit.ts` on
 `refit`, regenerates the markup of `reicon` after loading the icon set, and commits
@@ -454,7 +454,7 @@ in other scripts it takes the script's heading family and its weight is never wr
 Per page. The page's **ground**: the fill of its bottom-most top-level `deco: 'ground'` shape covering
 ≥ 97 % of it with alpha ≥ 0.5 (a scrim shows the background through), else `page.background`
 (gradient: first stop). (1) If it equals the `light.ground` or `dark.ground` of the previous colour
-option (`doc.style.items.colour`, passed as `previousColour`; case and alpha ignored), that set, then of the new option (a page
+option (`doc.design.items.colour`, passed as `previousColour`; case and alpha ignored), that set, then of the new option (a page
 restyled alone with `pages` already carries it); (2) else `dark` below relative luminance 0.179 (white
 and black contrast equally), else `light`.
 
@@ -493,7 +493,7 @@ runs' families), and is in `refit` with it; its own `color`, `strokeColor` and f
 region toggles and `pptxStyle` untouched.
 
 **Frame** (`type: 'image'`): shapes always, photos only with photoColour = `options.photoColour ??
-doc.style?.photoColour ?? false`. `src`, crop and flips are never written. A full-bleed picture (its
+doc.design?.photoColour ?? false`. `src`, crop and flips are never written. A full-bleed picture (its
 absolute box covers ≥ 80 % of the page) is a background, not a framed photo: `mask` and the border,
 `shadow` and `glow` are deleted and `radius` is 0; only the photo treatment applies.
 
@@ -610,9 +610,9 @@ family, minor: body family } }` (Latin; `writeTheme` keeps East Asian fonts), lo
 
 #### 5.8.10 Record, pages, custom
 
-- `doc.style` = `{id, items, version}` from the ResolvedStyle, plus `photoColour: true` only when on.
+- `doc.design` = `{items, version}`: the style's design items, plus `photoColour: true` only when on.
 - `options.pages` (0-based, out of range ignored): only those pages' elements, backgrounds, textures
-  and transitions; masters skipped; `doc.style` and the deck theme still written (it serves previews).
+  and transitions; masters skipped; the record (`doc.design`) and the deck theme still written.
 - `structuredClone(doc)` first; the input is never mutated; properties are deleted, never `undefined`.
 
 #### 5.8.11 resolveStyle and the static data
@@ -629,13 +629,21 @@ item key or option. `resolveStyle` reads the full item data and lives in `src/en
 for tools and tests only; the entry never imports it.
 
 `bun tools/engine/build-static.ts` writes what the app fetches, under a hash of all of it (new data
-never meets an old cache; `version.json` stays the record's version): `dist/static/<hash>/style/<id>.json`
-(`resolveStyle(id)`) and `dist/static/<hash>/option/<item>/<id>.json` (`{ id, values }`; `:` in an id
-becomes `~`), with `dist/static/files.txt`, and `src/engine/data-hash.ts` (a test fails until it is
-rebuilt). The template site serves them at `templates/stylepick/`. The entry exports `DATA_HASH`,
-`stylePath(id)`, `optionPath(item, id)` and `composeStyle(base, { [item]: { id, values } })` for
-Fine-tune. The app fetches the style, any tuned options and, when the document has a style, its colour
-option, which it passes as `applyStyle(…, { previousColour })` for rule 1 of 5.8.3.
+never meets an old cache; `version.json` stays the record's version):
+`dist/static/<hash>/option/<item>/<id>.json` (`{ id, values }`; `:` in an id becomes `~`), the
+picker, brief and prompt files, `dist/static/files.txt`, and `src/engine/data-hash.ts` (a test fails
+until it is rebuilt). The template site serves them at `templates/stylepick/`.
+
+**Whole styles retired (2026-10-21).** The entry exports `applyItems`, `designOf`, `DESIGN_ITEMS`,
+`DATA_HASH`, `optionPath`, `styleRoleOf` and their types (`ColourValues`, `OptionFile`, …). The app
+fetches the chosen options and, when the document records a colour, that option, which it passes as
+`applyItems(…, { previousColour })` for rule 1 of 5.8.3. There are no whole-style files
+(`style/<id>.json`), no `stylePath` and no `composeStyle`:
+- `applyStyle` and `resolveStyle` remain inside the package for tools and tests. They exercise the
+  write maps, and `applyItems` with all eight items is tested against `applyStyle`.
+- `applyStyle` writes the same record as `applyItems` (`doc.design`, the design items of the style).
+- `ArtboardDocument.style` and `DocStyle` are gone. `.glad` load still turns an older file's `style`
+  into `design`.
 
 #### 5.8.12 Determinism and the round trip
 
@@ -654,7 +662,7 @@ option, which it passes as `applyStyle(…, { previousColour })` for rule 1 of 5
   offline miss) the caller passes none, rule 1 is skipped and rule 2 decides.
 - Integration (editor): refit works from nominal sizes. It clears `fontScale` and `lnSpcReduction`
   first, and never changes width, `autofit` or `autoHeight`. The `pages` option keeps the old
-  `doc.style` and theme, and Reset to style relies on stable element and ornament ids. See
+  `doc.design` and theme, and Reset design relies on stable element and ornament ids. See
   `docs/spec/editors.md`, "Applying a style".
 
 #### 5.8.13 Tests (`packages/stylepick/tests/engine-*.test.ts`)
@@ -670,7 +678,7 @@ tiling, corner flips, blank and reappearing, custom; every piece ≤ 32 KB after
 in `tools/lib/item-checks.ts`) · texture (above ground, replaces, `none`, fixed id, custom; two pages
 from a duplicated page share no element id after restyle) · motion (parts, order, stagger, emphasis, `none`, custom kept and ranked,
 transition mark) · icons and charts (library, weight, canonical and unmatched names, `reicon`;
-series and pie colours, `gridColor`) · apply (input unchanged, byte-identical twice, `doc.style`,
+series and pie colours, `gridColor`) · apply (input unchanged, byte-identical twice, `doc.design`,
 deck theme slots and fonts, `pages`, ten seeded styles then B deep-equals B directly on
 `utils/fixtures` documents, `propagateMasters`' fixtures and five templates per document kind).
 Tests outside stylepick, on this branch (tests only): PPTX export of an image whose `src` is an SVG
@@ -706,8 +714,8 @@ texture and ornaments are dropped, and layout is the editor's own "Change layout
 applyItems(doc, choice: { [item]: { id, values } }, options?: {
   pages?, previousColour?, current?: { [item]: values }, photoColour? })
   → { doc, refit, reicon }
-doc.design = { items: { [item]: id }, version, photoColour? }   // no style id; doc.style removed
-designOf(doc)   // the record; a document with an older doc.style reads its items from it
+doc.design = { items: { [item]: id }, version, photoColour? }   // no style id
+designOf(doc)   // the record (an older file's style becomes design at .glad load)
 ```
 
 - **Ownership.** Every property the 5.8 write maps touch has one owner item (`ownerOf` in

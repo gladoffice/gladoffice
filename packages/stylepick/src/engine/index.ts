@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * `@gladoffice/stylepick/engine`: the pure style engine (docs/spec/stylepick.md 5.8). Code only:
- * the app fetches a style's values from `stylePath(id)` and options from `optionPath(item, id)`.
+ * `@gladoffice/stylepick/engine`: the pure design engine (docs/spec/stylepick.md 5.9). Code only:
+ * the app fetches each option's values from `optionPath(item, id)` and writes them with
+ * `applyItems`.
  */
-export { applyStyle, type ApplyOptions } from './apply'
-export { composeStyle, type OptionFile } from './compose'
 export {
   applyItems,
   designOf,
@@ -15,7 +14,6 @@ export {
   type ItemOptions,
   type ItemValues,
 } from './items'
-export { DATA_HASH, optionPath, stylePath } from './paths'
+export type { ColourValues } from '../items/colour'
+export { DATA_HASH, optionPath, type OptionFile } from './paths'
 export { styleRoleOf, type StyleRole } from './roles'
-export { deckTheme } from './theme'
-export type { ResolvedStyle } from './types'

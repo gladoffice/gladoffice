@@ -116,8 +116,8 @@ describe('a colour set per panel', () => {
     const d = docOf('#ffffff', [text('t', 0, 0, '#111111')])
     d.pages.push({ id: 'p2', background: '#ffffff', elements: [] })
     const ascii = restyle(d, resolveStyle('ascii')).doc
-    // the editor keeps the document's old style record after a pages restyle (editors.md)
-    const one = { ...restyle(ascii, style, { pages: [0] }).doc, style: ascii.style }
+    // the record still names the old colour after a pages restyle
+    const one = { ...restyle(ascii, style, { pages: [0] }).doc, design: ascii.design }
     expect(restyle(one, style).doc.pages).toEqual(restyle(d, style).doc.pages)
   })
 })

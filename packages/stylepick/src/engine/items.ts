@@ -15,30 +15,14 @@ import {
   type ShapeValues,
 } from '../items/types'
 import { writePages } from './apply'
+import { DESIGN_ITEMS, designOf, type DesignItem } from './design'
 import { pageGround, parseColour, rolesOf } from './scheme'
 import { deckTheme } from './theme'
 import type { ResolvedStyle } from './types'
 
-export const DESIGN_ITEMS = [
-  'colour',
-  'fonts',
-  'lines',
-  'shapes',
-  'icons',
-  'charts',
-  'photos',
-  'motion',
-] as const
-export type DesignItem = (typeof DESIGN_ITEMS)[number]
+export { DESIGN_ITEMS, designOf, type DesignItem, type DesignRecord } from './design'
 export type ItemValues = { [I in DesignItem]: ResolvedStyle['values'][I] }
 export type ItemChoice = Partial<{ [I in DesignItem]: { id: string; values: ItemValues[I] } }>
-
-/** The document's record: one option id per item the user chose. */
-export interface DesignRecord {
-  items: Partial<Record<DesignItem, string>>
-  version: number
-  photoColour?: true
-}
 
 export interface ItemOptions {
   /** 0-based: only these pages (masters skipped) */
@@ -48,21 +32,6 @@ export interface ItemOptions {
   /** the values of the other recorded options, so an item can paint or outline with them */
   current?: Partial<Omit<ItemValues, 'colour'>>
   photoColour?: boolean
-}
-
-type Designed = ArtboardDocument & { design?: DesignRecord }
-
-/** The record, also read from a document styled before items (its `style`, minus the dropped items). */
-export function designOf(doc: ArtboardDocument): DesignRecord {
-  const own = (doc as Designed).design
-  if (own) return own
-  const items: DesignRecord['items'] = {}
-  for (const item of DESIGN_ITEMS) if (doc.style?.items[item]) items[item] = doc.style.items[item]
-  return {
-    items,
-    version: doc.style?.version ?? version.version,
-    ...(doc.style?.photoColour ? { photoColour: true as const } : {}),
-  }
 }
 
 // Stand-ins for items neither chosen nor recorded. Only their colour roles can reach the
@@ -309,7 +278,7 @@ export function applyItems(
     ...(colour ? {} : { colourFor: (page: Page) => pageColour(page, input) }),
   })
   const g: Gate = { chosen, colourKnown: !!colour }
-  const doc = structuredClone(input) as Designed
+  const doc = structuredClone(input)
   doc.pages = input.pages.map((p, i) => mergePage(p, written.doc.pages[i]!, g))
   if (input.masters)
     doc.masters = input.masters.map((m, i) => ({
@@ -334,7 +303,6 @@ export function applyItems(
     version: version.version,
     ...(photoColour ? { photoColour: true } : {}),
   }
-  delete doc.style
   const before = new Map(flat(input.pages.flatMap((p) => p.elements)).map((el) => [el.id, el]))
   const after = flat(doc.pages.flatMap((p) => p.elements))
   const changed = (prop: 'generated') =>

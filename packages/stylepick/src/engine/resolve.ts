@@ -8,6 +8,7 @@ import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { ColourValues } from '../items/colour'
 import { ITEMS, type Item } from '../items/types'
 import { applyStyle, type ApplyOptions } from './apply'
+import { designOf } from './design'
 import { DATA_VERSION, defaultsOf, optionOf, styleName } from './data'
 import type { ResolvedStyle } from './types'
 
@@ -48,8 +49,7 @@ export function restyle(
   style: ResolvedStyle,
   options: Omit<ApplyOptions, 'previousColour'> = {},
 ) {
-  const previousColour = doc.style
-    ? optionValues<ColourValues>('colour', doc.style.items.colour)
-    : undefined
+  const recorded = designOf(doc).items.colour
+  const previousColour = recorded ? optionValues<ColourValues>('colour', recorded) : undefined
   return applyStyle(doc, style, { ...options, ...(previousColour ? { previousColour } : {}) })
 }

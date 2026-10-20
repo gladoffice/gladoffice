@@ -231,13 +231,13 @@ describe('applyItems', () => {
     expect((card as { stroke?: string }).stroke?.slice(0, 7)).toBe('#2a2a2a')
   })
 
-  it('records the choice per item, with no style, reading an older style record', () => {
+  it('records the choice per item and keeps the other recorded items', () => {
     const doc = applyStyle(SAMPLE[0]!, A).doc
     expect(designOf(doc).items.colour).toBe(A.items.colour)
     const out = applyItems(doc, choose('fonts', B.items.fonts), {
       previousColour: colourOf(A.items.colour),
     }).doc
-    expect(out.style).toBeUndefined()
+    expect('style' in out).toBe(false)
     expect(designOf(out).items).toEqual({
       ...Object.fromEntries(DESIGN_ITEMS.map((i) => [i, A.items[i]])),
       fonts: B.items.fonts,
