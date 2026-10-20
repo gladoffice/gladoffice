@@ -2,10 +2,11 @@
 /** One value checker per item library; each library's task adds its own. */
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
-import { MASKS, STROKE_KINDS } from '@gladoffice/artboard/model'
+import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
 import { TEXTURE_KINDS } from '../../src/items/texture'
+import { ORNAMENT_KINDS } from '../../src/items/ornaments'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -128,6 +129,26 @@ export const checkLayout: ValueCheck = (values, err) => {
   if (!inRange(v.pictureShare, 0, 1)) err('pictureShare out of 0–1')
 }
 
+export const checkOrnaments: ValueCheck = (values, err) => {
+  const pieces =
+    (values as { pieces?: Record<string, { shape?: string; role?: string; svg?: string }> })
+      .pieces ?? {}
+  if (Object.keys(pieces).length === 0) err('no pieces')
+  for (const [kind, p] of Object.entries(pieces)) {
+    if (!(ORNAMENT_KINDS as readonly string[]).includes(kind)) {
+      err(`unknown kind ${kind}`)
+      continue
+    }
+    if (p.shape !== undefined) {
+      if (!isShapeId(p.shape)) err(`${kind}: unknown shape ${p.shape}`)
+      if (!isRole(p.role)) err(`${kind}: role ${p.role} is not a colour role`)
+    } else if (typeof p.svg === 'string') {
+      if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
+      if (/#[0-9A-Fa-f]{3,6}\b|["'](white|black)["']/.test(p.svg)) err(`${kind}: raw colour in SVG`)
+    } else err(`${kind}: neither a shape nor an SVG`)
+  }
+}
+
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   colour: checkColour,
   fonts: checkFonts,
@@ -137,6 +158,7 @@ export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {
   motion: checkMotion,
   texture: checkTexture,
   layout: checkLayout,
+  ornaments: checkOrnaments,
 }
 
 /** Languages option names must have; raised to the interface languages with step 2 task 12. */
