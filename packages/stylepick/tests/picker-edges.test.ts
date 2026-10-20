@@ -39,7 +39,8 @@ describe('picker edges', () => {
     const { choose, round, result } = s
     choose('a')
     expect(result(-1)).toEqual([])
-    expect(result(1e6).length).toBe(p.listStyles().length)
+    // the duel shows pictures, so a style still waiting for its pictures is not in it
+    expect(result(1e6).length).toBe(p.listStyles().filter((st) => st.pictures.length).length)
     while (!s.done()) {
       round()
       choose('b')

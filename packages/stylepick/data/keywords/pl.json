@@ -1864,6 +1864,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "kaligrafia",
+        "szeroka stalówka",
+        "kaligrafia pędzlem",
+        "litery tuszem",
+        "zawijas piórem",
+        "pismo kursywne",
+        "copperplate",
+        "pociągnięcia tuszem",
+        "odręczny tytuł",
+        "sztuka pięknego pisania"
+      ],
+      "extra": [
+        "kaligrafia angielska"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "kanadyjska północ",
@@ -3683,6 +3700,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "szyld emaliowany",
+        "emalia szklista",
+        "szyld z emalią porcelanową",
+        "stary metalowy szyld",
+        "tabliczka emaliowana",
+        "tablica stacyjna",
+        "odpryśnięta emalia",
+        "błyszczący szyld",
+        "tabliczka z nazwą ulicy",
+        "reklamowy szyld retro"
+      ],
+      "extra": [
+        "emaliowana tablica reklamowa"
+      ]
+    },
     "encaustic": {
       "tr": [
         "malarstwo enkaustyczne",
@@ -4102,6 +4136,24 @@
         "odbijające światło akcenty metalu"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "sztuka ludowa",
+        "malarstwo ludowe",
+        "sztuka chłopska",
+        "naiwne motywy ludowe",
+        "drzewo życia",
+        "symetryczne kwiaty i ptaki",
+        "malowane bordiury",
+        "ręcznie malowana skrzynia",
+        "wiejskie rzemiosło",
+        "rustykalne dekoracje",
+        "tradycyjny ornament"
+      ],
+      "extra": [
+        "ludowe wzory"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5006,6 +5058,23 @@
         "cieniowanie rastrem punktowym"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "liternictwo odręczne",
+        "liternictwo pędzlem",
+        "rysowane litery",
+        "liternictwo markerem",
+        "wstęga z napisem",
+        "ozdobne zawijasy liter",
+        "bazgroły literowe",
+        "mieszane style liter",
+        "litery kredowe",
+        "ręczna typografia"
+      ],
+      "extra": [
+        "hand lettering"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14129,6 +14198,21 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "malowanie szyldów",
+        "ręcznie malowany szyld",
+        "liternictwo szyldowe",
+        "malarz szyldów",
+        "litery złocone płatkami złota",
+        "szyld sklepowy",
+        "litery z cieniem",
+        "emalia 1 Shot",
+        "stary szyld sklepowy",
+        "malowany pas nad witryną"
+      ],
+      "extra": []
+    },
     "silhouette-animation": {
       "tr": [
         "animacja sylwetkowa",
@@ -15298,6 +15382,23 @@
         "tekstura plastikowych klocków"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama z zabawkami",
+        "miniaturowa scena",
+        "miniatura stołowa",
+        "fotografia zabawek",
+        "drewniane miasteczko zabawkowe",
+        "efekt tilt-shift",
+        "ręcznie wykonana miniaturowa scenografia",
+        "mały świat",
+        "zestaw do zabawy",
+        "makieta wsi"
+      ],
+      "extra": [
+        "świat w miniaturze"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

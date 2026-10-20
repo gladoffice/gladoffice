@@ -1866,6 +1866,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "calligraphie",
+        "plume large",
+        "calligraphie au pinceau",
+        "lettrage à l'encre",
+        "arabesques à la plume",
+        "écriture cursive",
+        "copperplate",
+        "traits d'encre",
+        "titre manuscrit",
+        "belle écriture"
+      ],
+      "extra": [
+        "écriture à l'anglaise"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "Nord canadien",
@@ -3685,6 +3702,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "enseigne émaillée",
+        "émail vitrifié",
+        "enseigne en émail porcelainé",
+        "enseigne métallique ancienne",
+        "plaque émaillée",
+        "panneau de gare",
+        "émail écaillé",
+        "enseigne brillante",
+        "plaque de rue",
+        "enseigne publicitaire rétro"
+      ],
+      "extra": [
+        "plaque publicitaire émaillée"
+      ]
+    },
     "encaustic": {
       "tr": [
         "peinture à l’encaustique",
@@ -4104,6 +4138,24 @@
         "accents métalliques réfléchissants"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "art populaire",
+        "peinture populaire",
+        "art paysan",
+        "motifs populaires naïfs",
+        "arbre de vie",
+        "fleurs et oiseaux symétriques",
+        "frises peintes",
+        "coffre peint à la main",
+        "artisanat villageois",
+        "décoration rustique",
+        "ornement traditionnel"
+      ],
+      "extra": [
+        "peinture folklorique"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5006,6 +5058,21 @@
         "repérage couleur décalé",
         "blocs colorés sérigraphiés",
         "ombrage en points de trame"
+      ],
+      "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "lettrage à la main",
+        "lettrage au pinceau",
+        "lettres dessinées",
+        "lettrage au feutre",
+        "bannière en ruban",
+        "fioritures de lettres",
+        "gribouillages de lettres",
+        "mélange de styles de lettres",
+        "lettrage façon craie",
+        "typographie artisanale"
       ],
       "extra": []
     },
@@ -14132,6 +14199,21 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "peinture d'enseignes",
+        "enseigne peinte à la main",
+        "lettrage d'enseignes",
+        "peintre en lettres",
+        "lettrage à la feuille d'or",
+        "enseigne de boutique",
+        "lettrage à ombre portée",
+        "peinture émail 1 Shot",
+        "enseigne de boutique ancienne",
+        "bandeau de façade peint"
+      ],
+      "extra": []
+    },
     "silhouette-animation": {
       "tr": [
         "animation en silhouettes",
@@ -15303,6 +15385,23 @@
         "texture de briques en plastique"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama de jouets",
+        "scène miniature",
+        "miniature de table",
+        "photographie de jouets",
+        "ville en jouets de bois",
+        "effet tilt-shift",
+        "décor miniature fait main",
+        "petit monde",
+        "coffret de jeu",
+        "village miniature"
+      ],
+      "extra": [
+        "maquette miniature"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

@@ -1866,6 +1866,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "caligrafía",
+        "plumilla ancha",
+        "caligrafía con pincel",
+        "letras con tinta",
+        "florituras de pluma",
+        "escritura cursiva",
+        "copperplate",
+        "trazos de tinta",
+        "título manuscrito",
+        "buena letra"
+      ],
+      "extra": [
+        "letra inglesa"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "norte canadiense",
@@ -3687,6 +3704,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "cartel esmaltado",
+        "esmalte vítreo",
+        "cartel de esmalte porcelánico",
+        "cartel metálico antiguo",
+        "placa esmaltada",
+        "letrero de estación",
+        "esmalte desconchado",
+        "cartel brillante",
+        "placa con nombre de calle",
+        "cartel publicitario retro"
+      ],
+      "extra": [
+        "chapa esmaltada"
+      ]
+    },
     "encaustic": {
       "tr": [
         "pintura encáustica",
@@ -4104,6 +4138,22 @@
         "bordes de lámina nítidos",
         "papel grueso",
         "acentos metálicos reflectantes"
+      ],
+      "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "arte popular",
+        "pintura popular",
+        "arte campesino",
+        "motivos populares naíf",
+        "árbol de la vida",
+        "flores y pájaros simétricos",
+        "cenefas pintadas",
+        "arcón pintado a mano",
+        "artesanía rural",
+        "decoración rústica",
+        "ornamento tradicional"
       ],
       "extra": []
     },
@@ -5010,6 +5060,23 @@
         "sombreado con trama de puntos"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "lettering a mano",
+        "lettering con pincel",
+        "letras dibujadas",
+        "letras con rotulador",
+        "banderola de cinta",
+        "remates caligráficos",
+        "garabatos de letras",
+        "mezcla de estilos de letra",
+        "letras estilo tiza",
+        "tipografía artesanal"
+      ],
+      "extra": [
+        "letras bonitas"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14128,6 +14195,23 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "pintura de rótulos",
+        "rótulo pintado a mano",
+        "rotulación manual",
+        "rotulista",
+        "letras con pan de oro",
+        "rótulo de tienda",
+        "letras con sombra paralela",
+        "esmalte 1 Shot",
+        "rótulo antiguo de tienda",
+        "franja de fachada pintada"
+      ],
+      "extra": [
+        "letreros pintados"
+      ]
+    },
     "silhouette-animation": {
       "tr": [
         "animación de siluetas",
@@ -15295,6 +15379,21 @@
         "diorama de juguetes",
         "juguetes con enfoque selectivo",
         "textura de bloques de plástico"
+      ],
+      "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama de juguetes",
+        "escena en miniatura",
+        "miniatura de sobremesa",
+        "fotografía de juguetes",
+        "ciudad de juguetes de madera",
+        "efecto tilt-shift",
+        "escenario en miniatura hecho a mano",
+        "mundo pequeño",
+        "set de juego",
+        "maqueta de pueblo"
       ],
       "extra": []
     },

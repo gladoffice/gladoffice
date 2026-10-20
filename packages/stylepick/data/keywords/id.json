@@ -1862,6 +1862,21 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "kaligrafi",
+        "mata pena lebar",
+        "kaligrafi kuas",
+        "huruf dengan tinta",
+        "hiasan lengkung pena",
+        "tulisan sambung",
+        "copperplate",
+        "goresan tinta",
+        "judul tulisan tangan",
+        "seni menulis indah"
+      ],
+      "extra": []
+    },
     "canadian-north": {
       "tr": [
         "Kanada utara",
@@ -3679,6 +3694,21 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "papan enamel",
+        "enamel kaca",
+        "papan enamel porselen",
+        "papan logam antik",
+        "pelat enamel",
+        "papan stasiun",
+        "enamel terkelupas",
+        "papan mengilap",
+        "pelat nama jalan",
+        "papan iklan retro"
+      ],
+      "extra": []
+    },
     "encaustic": {
       "tr": [
         "lukisan enkaustik",
@@ -4098,6 +4128,24 @@
         "aksen logam reflektif"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "seni rakyat",
+        "lukisan rakyat",
+        "seni petani",
+        "motif rakyat naif",
+        "pohon kehidupan",
+        "bunga dan burung simetris",
+        "pita tepi yang dilukis",
+        "peti lukis tangan",
+        "kerajinan desa",
+        "dekorasi rustik",
+        "ornamen tradisional"
+      ],
+      "extra": [
+        "seni tradisional rakyat"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5002,6 +5050,23 @@
         "bayangan raster titik"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "hand lettering",
+        "brush lettering",
+        "huruf yang digambar",
+        "huruf dengan spidol",
+        "spanduk pita",
+        "ekor huruf dekoratif",
+        "doodle huruf",
+        "campuran gaya huruf",
+        "huruf gaya kapur",
+        "tipografi buatan tangan"
+      ],
+      "extra": [
+        "seni menggambar huruf"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14120,6 +14185,23 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "lukis papan nama",
+        "papan nama lukis tangan",
+        "penulisan papan nama",
+        "pelukis huruf papan nama",
+        "huruf berlapis prada emas",
+        "papan nama toko",
+        "huruf dengan bayangan jatuh",
+        "cat enamel 1 Shot",
+        "papan toko antik",
+        "lis depan toko yang dilukis"
+      ],
+      "extra": [
+        "papan nama manual"
+      ]
+    },
     "silhouette-animation": {
       "tr": [
         "animasi siluet",
@@ -15289,6 +15371,23 @@
         "tekstur balok plastik"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama mainan",
+        "adegan miniatur",
+        "miniatur meja",
+        "fotografi mainan",
+        "kota mainan kayu",
+        "efek tilt-shift",
+        "set miniatur buatan tangan",
+        "dunia kecil",
+        "set permainan",
+        "maket desa"
+      ],
+      "extra": [
+        "diorama miniatur"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

@@ -1865,6 +1865,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "calligrafia",
+        "pennino a punta larga",
+        "calligrafia a pennello",
+        "lettere a inchiostro",
+        "svolazzo a penna",
+        "scrittura corsiva",
+        "copperplate",
+        "tratti d'inchiostro",
+        "titolo scritto a mano",
+        "bella scrittura"
+      ],
+      "extra": [
+        "corsivo inglese"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "nord canadese",
@@ -3684,6 +3701,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "insegna smaltata",
+        "smalto vetroso",
+        "insegna in smalto porcellanato",
+        "insegna metallica d'epoca",
+        "targa smaltata",
+        "insegna di stazione",
+        "smalto scheggiato",
+        "insegna lucida",
+        "targa con nome della via",
+        "insegna pubblicitaria retrò"
+      ],
+      "extra": [
+        "targa pubblicitaria smaltata"
+      ]
+    },
     "encaustic": {
       "tr": [
         "pittura a encausto",
@@ -4101,6 +4135,22 @@
         "bordi netti della lamina",
         "carta spessa",
         "accenti metallici riflettenti"
+      ],
+      "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "arte popolare",
+        "pittura popolare",
+        "arte contadina",
+        "motivi popolari naïf",
+        "albero della vita",
+        "fiori e uccelli simmetrici",
+        "fasce decorative dipinte",
+        "cassapanca dipinta a mano",
+        "artigianato di paese",
+        "decorazione rustica",
+        "ornamento tradizionale"
       ],
       "extra": []
     },
@@ -5005,6 +5055,21 @@
         "registro del colore sfalsato",
         "blocchi di colore serigrafati",
         "ombreggiatura a punti di retino"
+      ],
+      "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "lettering a mano",
+        "lettering a pennello",
+        "lettere disegnate",
+        "lettering con pennarello",
+        "nastro con scritta",
+        "svolazzi delle lettere",
+        "scarabocchi di lettere",
+        "stili di lettere misti",
+        "lettere stile gesso",
+        "tipografia artigianale"
       ],
       "extra": []
     },
@@ -14123,6 +14188,21 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "pittura di insegne",
+        "insegna dipinta a mano",
+        "scrittura di insegne",
+        "pittore di insegne",
+        "lettere in foglia d'oro",
+        "insegna di negozio",
+        "lettere con ombra proiettata",
+        "smalto 1 Shot",
+        "insegna di negozio d'epoca",
+        "fascia di facciata dipinta"
+      ],
+      "extra": []
+    },
     "silhouette-animation": {
       "tr": [
         "animazione a silhouette",
@@ -15292,6 +15372,23 @@
         "trama di mattoncini in plastica"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama di giocattoli",
+        "scena in miniatura",
+        "miniatura da tavolo",
+        "fotografia di giocattoli",
+        "città giocattolo in legno",
+        "effetto tilt-shift",
+        "set in miniatura fatto a mano",
+        "piccolo mondo",
+        "set da gioco",
+        "modellino di villaggio"
+      ],
+      "extra": [
+        "plastico in miniatura"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

@@ -1862,6 +1862,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "kaligrafi",
+        "mata pena lebar",
+        "kaligrafi berus",
+        "huruf dengan dakwat",
+        "hiasan lengkung pena",
+        "tulisan bersambung",
+        "copperplate",
+        "goresan dakwat",
+        "tajuk tulisan tangan",
+        "seni tulisan indah"
+      ],
+      "extra": [
+        "seni khat"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "utara Kanada",
@@ -3679,6 +3696,21 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "papan tanda enamel",
+        "enamel berkaca",
+        "papan tanda enamel porselin",
+        "papan tanda logam vintaj",
+        "plat enamel",
+        "papan tanda stesen",
+        "enamel terkopek",
+        "papan tanda berkilat",
+        "plat nama jalan",
+        "papan iklan retro"
+      ],
+      "extra": []
+    },
     "encaustic": {
       "tr": [
         "catan enkaustik",
@@ -4098,6 +4130,24 @@
         "aksen logam memantul"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "seni rakyat",
+        "lukisan rakyat",
+        "seni petani",
+        "motif rakyat naif",
+        "pohon kehidupan",
+        "bunga dan burung simetri",
+        "jalur tepi berlukis",
+        "peti dilukis tangan",
+        "kraf desa",
+        "hiasan rustik",
+        "ornamen tradisional"
+      ],
+      "extra": [
+        "kesenian rakyat"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5002,6 +5052,23 @@
         "lorekan raster titik"
       ],
       "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "seni melukis huruf",
+        "huruf dilukis dengan berus",
+        "huruf yang dilukis",
+        "huruf dengan pen penanda",
+        "sepanduk reben",
+        "ekor huruf berhias",
+        "contengan huruf",
+        "campuran gaya huruf",
+        "huruf gaya kapur",
+        "tipografi buatan tangan"
+      ],
+      "extra": [
+        "hand lettering"
+      ]
     },
     "hand-painted-3d-game": {
       "tr": [
@@ -14120,6 +14187,23 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "seni lukis papan tanda",
+        "papan tanda dilukis tangan",
+        "penulisan papan tanda",
+        "pelukis huruf papan tanda",
+        "huruf bersalut daun emas",
+        "papan tanda hadapan kedai",
+        "huruf dengan bayang jatuh",
+        "cat enamel 1 Shot",
+        "papan tanda kedai vintaj",
+        "jalur muka kedai berlukis"
+      ],
+      "extra": [
+        "papan tanda tulisan tangan"
+      ]
+    },
     "silhouette-animation": {
       "tr": [
         "animasi siluet",
@@ -15287,6 +15371,21 @@
         "diorama mainan",
         "mainan fokus cetek",
         "tekstur bongkah plastik"
+      ],
+      "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "diorama mainan",
+        "babak miniatur",
+        "miniatur atas meja",
+        "fotografi mainan",
+        "bandar mainan kayu",
+        "kesan tilt-shift",
+        "set miniatur buatan tangan",
+        "dunia kecil",
+        "set permainan",
+        "model kampung"
       ],
       "extra": []
     },

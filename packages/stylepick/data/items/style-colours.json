@@ -32548,5 +32548,185 @@
     "line": "#585171"
    }
   }
+ },
+ {
+  "id": "from-style:folk-art",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F6EFE0",
+    "surface": "#E8E1D3",
+    "text": "#2A2320",
+    "muted": "#817671",
+    "primary": "#C8322B",
+    "accent": "#E8B32C",
+    "accent2": "#1F5A9E",
+    "line": "#CDC6B9"
+   },
+   "dark": {
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#D64137",
+    "accent": "#E8B32C",
+    "accent2": "#3E78BE",
+    "line": "#743831"
+   }
+  }
+ },
+ {
+  "id": "from-style:toy-diorama",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F3EEE6",
+    "surface": "#E6E1D9",
+    "text": "#2B2A28",
+    "muted": "#7E7B77",
+    "primary": "#E2574C",
+    "accent": "#F2C14E",
+    "accent2": "#3D8FC7",
+    "line": "#CBC7C0"
+   },
+   "dark": {
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#E2574C",
+    "accent": "#F2C14E",
+    "accent2": "#3D8FC7",
+    "line": "#743831"
+   }
+  }
+ },
+ {
+  "id": "from-style:sign-painting",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F4EBD6",
+    "surface": "#E5DDC9",
+    "text": "#1E1B18",
+    "muted": "#786F66",
+    "primary": "#B5312A",
+    "accent": "#C9A23A",
+    "accent2": "#1D4E6E",
+    "line": "#C9C1B0"
+   },
+   "dark": {
+    "ground": "#1D4E6E",
+    "surface": "#375E7A",
+    "text": "#E3F1FB",
+    "muted": "#87A5B9",
+    "primary": "#F46C5F",
+    "accent": "#C9A23A",
+    "accent2": "#6FA1C5",
+    "line": "#416986"
+   }
+  }
+ },
+ {
+  "id": "from-style:calligraphy",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F7F2E7",
+    "surface": "#E8E3D9",
+    "text": "#1B1A19",
+    "muted": "#76726D",
+    "primary": "#9E2B25",
+    "accent": "#C2A56B",
+    "accent2": "#8B7851",
+    "line": "#CAC6BD"
+   },
+   "dark": {
+    "ground": "#55110E",
+    "surface": "#622923",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#C75247",
+    "accent": "#C2A56B",
+    "accent2": "#8B7851",
+    "line": "#743831"
+   }
+  }
+ },
+ {
+  "id": "from-style:hand-lettering",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FBF6EC",
+    "surface": "#EDE8DE",
+    "text": "#26221F",
+    "muted": "#7F7974",
+    "primary": "#E2563F",
+    "accent": "#F2B33D",
+    "accent2": "#2F7D74",
+    "line": "#D0CCC3"
+   },
+   "dark": {
+    "ground": "#551208",
+    "surface": "#62291F",
+    "text": "#FCEAE6",
+    "muted": "#B1857C",
+    "primary": "#E2563F",
+    "accent": "#F2B33D",
+    "accent2": "#36837A",
+    "line": "#73382E"
+   }
+  }
+ },
+ {
+  "id": "from-style:enamel-sign",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F1ECDF",
+    "surface": "#E4DED1",
+    "text": "#1C2430",
+    "muted": "#6F7784",
+    "primary": "#C8312B",
+    "accent": "#F0C419",
+    "accent2": "#1F4F8C",
+    "line": "#C9C4B6"
+   },
+   "dark": {
+    "ground": "#1C2430",
+    "surface": "#2C333E",
+    "text": "#E6EFFC",
+    "muted": "#838C9A",
+    "primary": "#CF3931",
+    "accent": "#F0C419",
+    "accent2": "#4272B2",
+    "line": "#3B4450"
+   }
+  }
  }
 ]

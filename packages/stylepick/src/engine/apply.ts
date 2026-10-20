@@ -90,6 +90,7 @@ function stylePage(
   photoColour: boolean,
   master: boolean,
   pageSet: SetName,
+  decor: boolean,
 ): PageResult {
   const out: PageResult = { refit: new Set(), reicon: new Set() }
   const sets = panelSets(page, doc, ctx, pageSet)
@@ -117,7 +118,7 @@ function stylePage(
     els.forEach((el, i) => {
       if (el.type === 'media' || el.deco === 'texture' || el.deco === 'drawing') return
       if (el.deco === 'ornament') {
-        els[i] = swapOrnament(el, doc, ctx, { x: dx, y: dy })
+        if (decor) els[i] = swapOrnament(el, doc, ctx, { x: dx, y: dy })
         return
       }
       const rule = roleRuleOf(el)
@@ -150,7 +151,7 @@ function stylePage(
     const original = byId.get(originalId) as TextElement | undefined
     if (copy && original && writeCopy(copy, original, ctx)) out.refit.add(copy.id)
   }
-  writeTexture(page, doc, ctx, master)
+  if (decor) writeTexture(page, doc, ctx, master)
   writeMotion(page, ctx)
   return out
 }
@@ -160,9 +161,38 @@ export function applyStyle(
   style: ResolvedStyle,
   options: ApplyOptions = {},
 ): { doc: ArtboardDocument; refit: string[]; reicon: string[] } {
-  const doc = structuredClone(input)
   const photoColour = options.photoColour ?? input.style?.photoColour ?? false
+  const { doc, refit, reicon, sets } = writePages(input, style, { ...options, photoColour })
   const colour = style.values.colour
+  doc.style = {
+    id: style.id,
+    items: { ...style.items },
+    version: style.version,
+    ...(photoColour ? { photoColour: true } : {}),
+  }
+  if (doc.kind === 'deck') {
+    const dark = sets.filter((s) => s === 'dark').length
+    doc.theme = deckTheme(style, rolesOf(colour, dark > sets.length - dark ? 'dark' : 'light'))
+  }
+  return { doc, refit, reicon }
+}
+
+/**
+ * Every targeted page (and, for the whole document, every master) written with `style`;
+ * texture and ornaments only with `decor`. `colourFor` gives a page its colour option when the
+ * style's own does not apply (items written without a known colour, 5.9).
+ */
+export function writePages(
+  input: ArtboardDocument,
+  style: ResolvedStyle,
+  options: ApplyOptions & {
+    photoColour: boolean
+    decor?: boolean
+    colourFor?: (page: Page) => ColourValues
+  },
+): { doc: ArtboardDocument; refit: string[]; reicon: string[]; sets: SetName[] } {
+  const doc = structuredClone(input)
+  const { photoColour, decor = true } = options
   // the document's previous colour option, fetched by the caller (rule 1 of 5.8.3); without it
   // rule 1 is skipped
   const previous = options.previousColour
@@ -176,24 +206,28 @@ export function applyStyle(
   const reicon: string[] = []
   const sets: SetName[] = []
   for (const [page, master] of targets) {
+    const colour = options.colourFor?.(page) ?? style.values.colour
     const set = pickSet(pageGround(page, doc), colour, previous)
     if (!master) sets.push(set)
-    const ctx: WriteCtx = { roles: rolesOf(colour, set), style, page, skip, lineScale, previous }
-    const r = stylePage(page, doc, ctx, photoColour, master, set)
+    const own = colour === style.values.colour ? style : withColour(style, colour)
+    const ctx: WriteCtx = {
+      roles: rolesOf(colour, set),
+      style: own,
+      page,
+      skip,
+      lineScale,
+      previous,
+    }
+    const r = stylePage(page, doc, ctx, photoColour, master, set, decor)
     for (const el of flat(page.elements)) {
       if (r.refit.has(el.id)) refit.push(el.id)
       if (r.reicon.has(el.id)) reicon.push(el.id)
     }
   }
-  doc.style = {
-    id: style.id,
-    items: { ...style.items },
-    version: style.version,
-    ...(photoColour ? { photoColour: true } : {}),
-  }
-  if (doc.kind === 'deck') {
-    const dark = sets.filter((s) => s === 'dark').length
-    doc.theme = deckTheme(style, rolesOf(colour, dark > sets.length - dark ? 'dark' : 'light'))
-  }
-  return { doc, refit, reicon }
+  return { doc, refit, reicon, sets }
 }
+
+const withColour = (style: ResolvedStyle, colour: ColourValues): ResolvedStyle => ({
+  ...style,
+  values: { ...style.values, colour },
+})

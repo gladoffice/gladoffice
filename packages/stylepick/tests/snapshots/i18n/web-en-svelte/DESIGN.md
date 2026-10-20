@@ -1,9 +1,9 @@
 ---
-name: "Golden-age science fiction"
-description: "Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel."
+name: "Onggi earthenware"
+description: "Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature."
 colors:
-  primary: "#B26DF6"
-  secondary: "#CF7B00"
+  primary: "#008FF4"
+  secondary: "#4D5660"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
@@ -37,22 +37,22 @@ components:
     padding: "16px"
 ---
 
-# Design System: Golden-age science fiction
+# Design System: Onggi earthenware
 
 ## Overview
 
-**Creative North Star: "Golden-age science fiction"**
+**Creative North Star: "Onggi earthenware"**
 
-Golden-age science fiction, with a little Afrofuturist fiction; Triadic; Pixel; Editorial layout, medium density; Pixel.
+Onggi earthenware, with a little Independent craftsperson; Neutral plus one accent; Pixel; Editorial layout, medium density; Sketchy; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#B26DF6): main accent.
-- **Secondary** (#CF7B00): second accent.
+- **Primary** (#008FF4): main accent.
+- **Secondary** (#4D5660): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #16121B, text #EDE9F3, primary #B571FA.
+- Dark mode: ground #0D151C, text #E4ECF5, primary #299CFF.
 
 ## Typography
 
@@ -68,11 +68,11 @@ Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacin
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 0 (controls 0); border none (drawn with rough.js).
 
 ## Components
 

@@ -1862,6 +1862,23 @@
       ],
       "extra": []
     },
+    "calligraphy": {
+      "tr": [
+        "Kalligrafie",
+        "Breitfeder",
+        "Pinselkalligrafie",
+        "Tuscheschrift",
+        "Federschwung",
+        "Schreibschrift",
+        "Copperplate",
+        "Tintenstriche",
+        "handgeschriebener Titel",
+        "Schönschrift"
+      ],
+      "extra": [
+        "Schönschreiben"
+      ]
+    },
     "canadian-north": {
       "tr": [
         "kanadischer Norden",
@@ -3681,6 +3698,23 @@
       ],
       "extra": []
     },
+    "enamel-sign": {
+      "tr": [
+        "Emailleschild",
+        "Glasemaille",
+        "Schild mit Porzellanemaille",
+        "historisches Metallschild",
+        "Emailleplatte",
+        "Bahnhofsschild",
+        "abgeplatzte Emaille",
+        "glänzendes Schild",
+        "Straßennamensschild",
+        "Retro-Werbeschild"
+      ],
+      "extra": [
+        "Emaille-Reklameschild"
+      ]
+    },
     "encaustic": {
       "tr": [
         "Enkaustik",
@@ -4100,6 +4134,24 @@
         "reflektierende Metallakzente"
       ],
       "extra": []
+    },
+    "folk-art": {
+      "tr": [
+        "Volkskunst",
+        "Volksmalerei",
+        "Bauernkunst",
+        "naive Volkskunstmotive",
+        "Lebensbaum",
+        "symmetrische Blumen und Vögel",
+        "gemalte Randbänder",
+        "handbemalte Truhe",
+        "Dorfhandwerk",
+        "rustikale Dekoration",
+        "traditionelles Ornament"
+      ],
+      "extra": [
+        "Bauernmalerei"
+      ]
     },
     "folk-horror": {
       "tr": [
@@ -5002,6 +5054,21 @@
         "versetzter Farbpasser",
         "im Siebdruck gedruckte Farbblöcke",
         "Punktrasterschattierung"
+      ],
+      "extra": []
+    },
+    "hand-lettering": {
+      "tr": [
+        "Handlettering",
+        "Brushlettering",
+        "gezeichnete Schrift",
+        "Marker-Lettering",
+        "Schriftband",
+        "Zierschwünge",
+        "Schriftkritzeleien",
+        "gemischte Schriftstile",
+        "Kreideschrift",
+        "handgemachte Typografie"
       ],
       "extra": []
     },
@@ -14131,6 +14198,21 @@
       ],
       "extra": []
     },
+    "sign-painting": {
+      "tr": [
+        "Schildermalerei",
+        "handgemaltes Schild",
+        "Schriftenmalerei",
+        "Schriftenmaler",
+        "Blattgoldschrift",
+        "Ladenschild",
+        "Schrift mit Schlagschatten",
+        "1-Shot-Emaillelack",
+        "historisches Ladenschild",
+        "bemalte Ladenblende"
+      ],
+      "extra": []
+    },
     "silhouette-animation": {
       "tr": [
         "Silhouettenanimation",
@@ -15302,6 +15384,23 @@
         "Plastikbausteinstruktur"
       ],
       "extra": []
+    },
+    "toy-diorama": {
+      "tr": [
+        "Spielzeugdiorama",
+        "Miniaturszene",
+        "Tischminiatur",
+        "Spielzeugfotografie",
+        "Holzspielzeugstadt",
+        "Tilt-Shift-Look",
+        "handgefertigte Miniaturkulisse",
+        "kleine Welt",
+        "Spielset",
+        "Modelldorf"
+      ],
+      "extra": [
+        "Miniaturwelt"
+      ]
     },
     "transit-wayfinding": {
       "tr": [

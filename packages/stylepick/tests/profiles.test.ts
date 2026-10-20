@@ -61,7 +61,8 @@ const CASES: Case[] = [
   },
   { name: 'web-fr', seed: 42 * 7919, user: 42, opening: { lang: 'fr' } },
   { name: 'app-en', seed: 15 * 7919, user: 15, opening: { format: 'app' } },
-  { name: 'poster-zh', seed: 21 * 7919, user: 21, opening: { format: 'poster', lang: 'zh' } },
+  // seed 23 since the six styles of 2026-10-20 (21 no longer lands on inks on paper)
+  { name: 'poster-zh', seed: 23 * 7919, user: 23, opening: { format: 'poster', lang: 'zh' } },
   { name: 'web-en-no-preference', seed: 41 * 7919, user: 41, opening: {}, skip: ['7', '9', '10'] },
 ]
 

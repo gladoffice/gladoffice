@@ -1,25 +1,25 @@
 ---
-name: "Record label"
+name: "Delftware"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#89A459"
-  secondary: "#A887CC"
-  ground: "#12150B"
-  panel: "#1F2319"
-  text: "#E9EDE2"
-  text-secondary: "#7F827A"
+  primary: "#009E56"
+  secondary: "#F0533C"
+  ground: "#F5F1E8"
+  panel: "#E8E4DB"
+  text: "#23305E"
+  text-secondary: "#58668E"
 typography:
   display:
-    fontFamily: "Sora, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Figtree, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Record label
+# Design System: Delftware
 
 ## Overview
 
-**Creative North Star: "Record label"**
+**Creative North Star: "Delftware"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#89A459): main accent.
-- **Secondary** (#A887CC): second accent.
-- **Ground** (#12150B) and **Panel** (#1F2319): surfaces. **Text** (#E9EDE2), **Secondary text** (#7F827A).
-- Dark mode: ground #12150B, text #E9EDE2, primary #89A459.
+- **Primary** (#009E56): main accent.
+- **Secondary** (#F0533C): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#23305E), **Secondary text** (#58668E).
+- Dark mode: ground #0D1610, text #E4EEE7, primary #30B36A.
 
 ## Typography
 
-**Display Font:** Sora
-**Body Font:** Figtree
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout split, density medium. Dials: variance 5, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

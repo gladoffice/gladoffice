@@ -1,25 +1,25 @@
 ---
-name: "Hard science fiction"
-description: "Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp."
+name: "Fuse beads"
+description: "Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic."
 colors:
   primary: "#6B3FA0"
-  secondary: "#2F6DB8"
+  secondary: "#3F8F4A"
   ground: "#F2EDE4"
   panel: "#E5E0D7"
   text: "#1E1C1A"
   text-secondary: "#696765"
 typography:
   display:
-    fontFamily: "Big Shoulders Display, sans-serif"
+    fontFamily: "Caveat, cursive"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,27 +37,27 @@ components:
     padding: "16px"
 ---
 
-# Design System: Hard science fiction
+# Design System: Fuse beads
 
 ## Overview
 
-**Creative North Star: "Hard science fiction"**
+**Creative North Star: "Fuse beads"**
 
-Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp.
+Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
 - **Primary** (#6B3FA0): main accent.
-- **Secondary** (#2F6DB8): second accent.
+- **Secondary** (#3F8F4A): second accent.
 - **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
 - Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
 
 ## Typography
 
-**Display Font:** Big Shoulders Display
-**Body Font:** Hanken Grotesk
+**Display Font:** Caveat
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
@@ -68,19 +68,19 @@ Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4,
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 

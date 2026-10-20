@@ -2,33 +2,33 @@
 
 ## Direction
 
-Hard science fiction, with a little Cassette futurism; From the illustration; Condensed display; Full bleed layout, medium density; Sharp.
+Fuse beads, with a little Pop-up book; From the illustration; Handwritten; Full bleed layout, medium density; Pill; overall nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-—
+- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Hard science fiction
+### Fuse beads
 
-**How it works.** Design machinery an engineer would believe: white and light-grey hard-surface panels, visible seams, radiators, docking ports and handholds, each with a reason to be there. Use one safety colour, such as orange, for warnings and small markings, and keep everything else neutral. Light is cool and even, with shadows as sharp as in vacuum. Give clear scale cues and generous empty space, and keep the camera steady and documentary.
+**How it works.** Design the subject on a square grid, one colour per cell, about thirty cells across. Each cell is a plastic tube bead seen from above, round with a centre hole, its edges softened and fused to its neighbours by the iron. Use six to ten bright unblended colours plus one outline colour. Show the piece on a plain table with a few loose beads.
 
-**As an accent.** Borrow only white panel seams with one orange safety marking.
+**As an accent.** Borrow only a short row of fused round beads with centre holes.
 
-**Avoid.** Glowing neon trim, impossible physics, organic swooshes, a purple nebula behind every shot.
+**Avoid.** Square flat pixels with no bead form, blended or gradient colours, pieces wider than about forty cells, glossy 3D-render plastic.
 
 Image prompt template (replace {subject}):
 
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
 
-### Accent style: Cassette futurism
+### Accent style: Pop-up book
 
-Borrow only this from the accent style: Borrow only a green-on-black CRT readout with scanlines.
+Borrow only this from the accent style: Borrow only one folded card piece standing off the page with its shadow.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -47,7 +47,7 @@ Default mode: light. Ship both sets.
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
 | Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
@@ -58,7 +58,7 @@ Default mode: light. Ship both sets.
 | Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
 | Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
 | Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -66,7 +66,7 @@ Default mode: light. Ship both sets.
 | ink / panel | 12.92 | 13.50 |
 | ink2 / ground | 4.83 | 4.70 |
 | accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
+| accent2 / ground | 3.44 | 6.74 |
 
 ### Status colours
 
@@ -85,14 +85,14 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
+**Handwritten.** Use Caveat for short headings, notes and labels, and Source Sans 3 for all body text. For Chinese use LXGW WenKai, bold for headings. Handwriting should feel like a note in the margin: short, friendly and sparing. Avoid: Handwriting for paragraphs or buttons, tracking script faces, more than one handwritten font.
 
-- Display: Big Shoulders Display
-- Body: Hanken Grotesk
-- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
+- Display: Caveat
+- Body: Source Sans 3
+- Chinese pairing: LXGW WenKai Bold / LXGW WenKai
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Pixel may appear in one supporting role.
+A little of Condensed display may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -110,7 +110,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
+**Pill.** Make buttons, inputs and tags fully rounded and cards about 20 px. Shadows are light. The look is friendly, modern and approachable, pairing well with rounded type and bright colour. Inputs share the pill radius of buttons so a form reads as one family, and focus rings follow the same rounded shape. Avoid: Pill-shaped large containers, sharp-cornered elements next to pills, heavy borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -129,7 +129,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-—
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Baseline rules
 
@@ -245,10 +245,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
-- `refs/prof-medical-devices--scene.webp` https://byeskills.com/design/stimuli/img/prof-medical-devices--scene.webp: Medical devices (scene)
-- `refs/hard-scifi--still.webp` https://byeskills.com/design/stimuli/img/hard-scifi--still.webp: Hard science fiction (still)
-- `refs/pastel--still.webp` https://byeskills.com/design/stimuli/img/pastel--still.webp: Soft pastel (still)
+- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
+- `refs/photo-tintype--scene.webp` https://byeskills.com/design/stimuli/img/photo-tintype--scene.webp: Tintype (scene)
+- `refs/fuse-beads--still.webp` https://byeskills.com/design/stimuli/img/fuse-beads--still.webp: Fuse beads (still)
+- `refs/prof-laundromat--still.webp` https://byeskills.com/design/stimuli/img/prof-laundromat--still.webp: Laundromat (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

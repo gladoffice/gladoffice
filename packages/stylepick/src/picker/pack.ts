@@ -31,7 +31,7 @@ export function packBrowse(d: BrowseData): BrowseFile {
       s.facets.uses.join(','),
       s.facets.complexity,
       AXES.map((a) => digit(s.id, s.facets.temperament[a])).join(''),
-      s.pictures.includes(`${s.id}--person`) ? 1 : 0,
+      s.pictures.length === 0 ? 2 : s.pictures.includes(`${s.id}--person`) ? 1 : 0,
     ]),
     tree: d.tree,
     facets: d.facets,
@@ -59,7 +59,8 @@ export function unpackBrowse(f: BrowseFile): BrowseData {
           number
         >,
       },
-      pictures: [`${id}--still`, `${id}--scene`, ...(person ? [`${id}--person`] : [])],
+      pictures:
+        person === 2 ? [] : [`${id}--still`, `${id}--scene`, ...(person ? [`${id}--person`] : [])],
     })),
     tree: f.tree,
     facets: f.facets,

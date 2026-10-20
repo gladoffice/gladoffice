@@ -112,6 +112,25 @@ describe('the generated style vocabulary', () => {
     }
   })
 
+  test('holds only real styles: looks out, the six new styles in, old ids aliased', () => {
+    const map = JSON.parse(readFileSync(join(ROOT, 'data/template-id-map.json'), 'utf8')) as Record<
+      string,
+      { kind: 'look' | 'alias' | 'style'; to?: string }
+    >
+    const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
+    const aliases = JSON.parse(built.get('aliases.json')!) as Record<string, string>
+    const looks = JSON.parse(readFileSync(join(ROOT, 'data/look-aliases.json'), 'utf8')) as Record<
+      string,
+      string
+    >
+    for (const [id, m] of Object.entries(map)) {
+      expect(ids.has(id), id).toBe(m.kind === 'style')
+      if (m.kind === 'alias') expect(aliases[id], id).toBe(m.to)
+    }
+    expect(Object.values(looks).filter((t) => map[t]?.kind !== 'look')).toEqual([])
+    expect(rows(built.get('styles.json')!).filter((r) => !('byeskills' in r))).toEqual([])
+  })
+
   test('every alias points to a vocabulary id', () => {
     const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
     const targets = Object.values(JSON.parse(built.get('aliases.json')!) as Record<string, string>)
