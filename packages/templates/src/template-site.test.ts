@@ -139,6 +139,19 @@ it("names in a reader language come from the category's names file", async () =>
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}catalog/poster.es.json`])
 })
 
+it("a picture's thumbnail is served beside it", () => {
+  vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+  expect(pictureUrl('sea view.webp', { thumb: true })).toBe(`${site}img/thumb/sea%20view.webp`)
+  vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/,https://img1.example.test/')
+  expect(pictureUrl('ink-wash--still.webp', { thumb: true })).toBe(
+    'https://img0.example.test/thumb/ink-wash--still.webp',
+  )
+  expect(pictureUrl('img1-dune.webp', { thumb: true })).toBe(
+    'https://img1.example.test/thumb/img1-dune.webp',
+  )
+  expect(pictureUrl('ink-wash--still.webp')).toBe('https://img0.example.test/ink-wash--still.webp')
+})
+
 it("a picture's name gives its picture site", () => {
   expect(pictureSite('sea.webp')).toBe(0)
   expect(pictureSite('img0-sea.webp')).toBe(0)

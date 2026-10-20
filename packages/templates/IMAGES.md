@@ -140,6 +140,7 @@ Code art can be gorgeous when it commits to a medium:
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
+The picture library adds fields to some records (section 11).
 
 ## 10. Shaping existing pictures (retrofit)
 
@@ -176,3 +177,65 @@ second. `--write` edits only the shaped pictures' keys in each file's text, so t
 file keeps its formatting. `--sample` writes shaped copies and `samples.json` (ids, shapes, boxes) for rendering;
 render a copy with `withRenderPage` and `inlineAssetsForRender` from `tools/lib/browser.mjs`.
 Render and look at what `--write` changed before committing it.
+
+## 11. Style pictures (picture library)
+
+The picture library (`docs/spec/stylepick.md`, Picture library) ranks every template picture
+by how well its subject and style match a slot. Besides the template pictures it holds the
+**style pictures**: for every visual style a still life (`still`) and a landscape (`scene`),
+and for the styles that draw people a reader by a window (`person`), all 1200×800, made in
+byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 2026-10-20:
+1,085 still, 1,085 scene, 379 person.
+
+- **Files**: `assets/img/<style>--<theme>.webp`, the name the style picker uses
+  (`<style>--<theme>`, with `.webp` for `pictureUrl`); no `img<N>-` prefix, so they are on
+  `img0`. Each has a 600×400 thumbnail of the same name in `assets/img/thumb/`
+  (`pictureUrl(name, { thumb: true })`; `docs/spec/architecture.md`, Pictures site). The two
+  drawn in code keep their SVG source in `assets/src/<style>--<theme>.svg`.
+- **Records**: `assets/manifest.json`, like every picture, with the fields of section 9
+  (`kind` is `photo` for a style in the `photo` group of `styles/styles.json`, else
+  `illustration`; `method` `native`, or `code` for the two drawn in code; `author` `Dot`, or
+  `Codex (byeskills)` for the earlier batches) and these library fields:
+
+  | field     | meaning                                                                                                  |
+  | --------- | -------------------------------------------------------------------------------------------------------- |
+  | `origin`  | `stylepick`: imported from the stylepick stimuli manifest (`source` already names a code source)         |
+  | `styles`  | style ids (`styles/styles.json`); a style picture has its own style only                                 |
+  | `subject` | `still-life` (theme `still`), `landscape` (`scene`) or `person` (`person`), until the subject list lands |
+  | `palette` | the five main colours, most area first, as measured in byeskills                                         |
+  | `flags`   | optional; `crop-square-tight`: fine at 3:2, but not in a slot narrower than 1.3:1 (below)                |
+  | `sha256`  | the picture's hash in the stimuli manifest; a changed hash re-imports the picture                        |
+  | `thumb`   | `{ width, height, bytes }` of the thumbnail                                                              |
+
+  Template pictures get `styles`, `subject` and `palette` the same way when the library
+  records them (stylepick step 6).
+
+- **Import**, incremental and idempotent:
+
+  ```bash
+  node tools/images/import-style-pictures.mjs <stimuli manifest.json> <folder>... [--sources <dir>] [--dry-run]
+  ```
+
+  Each folder holds `<id>.webp` and `thumb/<id>.webp`; the first folder that has a row's
+  picture serves it. `--sources` holds the SVG sources of rows made in code. The tool first
+  checks every accepted row: name `<style>--<theme>`, a known style and theme, the picture's
+  bytes, SHA-256 and size and the thumbnail's bytes as the manifest gives them, both WebP.
+  Any mismatch or missing file stops it before it writes anything. It then copies only
+  pictures that are new or changed, writes their records, and leaves the rest byte for
+  byte as they were, so running it again changes nothing. It never overwrites a picture of
+  another origin, and never deletes one: a row gone from the manifest is reported and its
+  picture stays (picture sites only grow).
+
+- **Validation**: `bun run validate` and the test `every style picture is valid`
+  (`src/style-pictures.test.ts`) check every record of origin `stylepick`: the name, a
+  WebP file of the recorded size, bytes within the raster limit (section 5), longest side
+  ≤ 2400 px, `license`, `generator`, `prompt`, a known style and subject, known flags, and a
+  WebP thumbnail with the picture's aspect, its recorded size and bytes; and that no
+  thumbnail is left without its picture. `every stylepick stimulus has a picture record and
+its files` checks that every accepted row of `packages/stylepick/stimuli/manifest.json`
+  has been imported.
+
+- **The crop flag**: a picture flagged `crop-square-tight` is fine at 3:2 but loses part of
+  its subject in a square or portrait crop. The picture ranking skips it for a slot whose
+  aspect (width / height) is below 1.3: `pictureFitsSlot(record, slot)` in
+  `scripts/picture-library.mjs`, the one place the rule lives, for the ranking to call.

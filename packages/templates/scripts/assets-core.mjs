@@ -30,8 +30,10 @@ export function loadAssets(root = ASSETS_ROOT) {
   const files = new Map()
   const imgDir = join(root, 'img')
   if (existsSync(imgDir)) {
-    for (const name of readdirSync(imgDir)) {
-      if (name.startsWith('.')) continue
+    // pictures only: not the thumbnails' folder (IMAGES.md, Style pictures)
+    for (const entry of readdirSync(imgDir, { withFileTypes: true })) {
+      const name = entry.name
+      if (name.startsWith('.') || !entry.isFile()) continue
       const path = join(imgDir, name)
       files.set(name, { bytes: statSync(path).size, path })
     }

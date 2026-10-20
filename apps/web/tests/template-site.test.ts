@@ -98,6 +98,28 @@ describe('template site build', () => {
     ])
   })
 
+  it('writes picture thumbnails with the template files', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    for (const folder of [
+      'templates',
+      'src/catalog',
+      'src/search',
+      'src/layout',
+      'assets/img/thumb',
+    ])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
+    writeFileSync(join(pkg, 'assets', 'img', 'thumb', 'sea.webp'), 't')
+    const own = join(root, 'dist', 'templates')
+    expect(writeTemplateFiles(pkg, own)).toBe(2)
+    expect(readdirSync(join(own, 'img')).sort()).toEqual(['sea.webp', 'thumb'])
+    expect(readFileSync(join(own, 'img', 'thumb', 'sea.webp'), 'utf8')).toBe('t')
+    const site = join(root, 'dist-tmpl')
+    expect(writeTemplateSite(pkg, site)).toBe(3)
+    expect(readdirSync(join(site, 'img', 'thumb'))).toEqual(['sea.webp'])
+  })
+
   it('writes the template files without pictures when a picture site serves them', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
     const pkg = join(root, 'templates')

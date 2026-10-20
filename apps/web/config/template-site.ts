@@ -22,7 +22,8 @@ export function templateSiteBase(url: string): string {
 }
 
 /**
- * Writes `<id>.json` for every template, `img/<name>` for every picture (unless
+ * Writes `<id>.json` for every template, `img/<name>` for every picture and
+ * `img/thumb/<name>` for every thumbnail (unless
  * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
  * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
  * translations plugin), the catalogue, search and layout files into `outDir`: the
@@ -42,11 +43,12 @@ export function writeTemplateFiles(
       files++
     }
   if (pictures) {
+    // the pictures, and their thumbnails in img/thumb/ (architecture.md, Pictures site)
+    const img = resolve(templatesPackage, 'assets', 'img')
     mkdirSync(resolve(outDir, 'img'))
-    for (const name of readdirSync(resolve(templatesPackage, 'assets', 'img'))) {
-      cpSync(resolve(templatesPackage, 'assets', 'img', name), resolve(outDir, 'img', name))
-      files++
-    }
+    cpSync(img, resolve(outDir, 'img'), { recursive: true })
+    for (const entry of readdirSync(img, { withFileTypes: true, recursive: true }))
+      if (entry.isFile()) files++
   }
   const shards = resolve(templatesPackage, 'generated', 'translations')
   if (existsSync(shards))

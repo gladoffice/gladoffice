@@ -26,9 +26,11 @@ const templates = resolve(repoRoot, 'packages/templates')
 const firstId = (
   JSON.parse(readFileSync(resolve(templates, 'src/index.json'), 'utf8')) as { id: string }[]
 )[0]!.id
-const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
-  (name) => !name.startsWith('.'),
+const firstPicture = readdirSync(resolve(templates, 'assets/img')).find((name) =>
+  /^[^.].*\.(webp|svg|png|jpg)$/.test(name),
 )!
+// a style picture of the picture library, which has a thumbnail (IMAGES.md, Style pictures)
+const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]!
 
 /** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */
 function watchRefusals(page: Page): string[] {
@@ -130,6 +132,19 @@ test('the picture site serves pictures to the main site', async ({ request }) =>
   const origin = new URL(pictureBase!).origin
   expect(csp).toMatch(new RegExp(`img-src [^;]*${origin}`))
   expect(csp).toMatch(new RegExp(`connect-src [^;]*${origin}`))
+})
+
+test('style pictures and their thumbnails are served beside the template pictures', async ({
+  request,
+}) => {
+  for (const path of [styleThumb, `thumb/${styleThumb}`]) {
+    const response = await request.get(new URL(path, pictureBase).href)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()['content-type'], path).toBe('image/webp')
+    expect((await response.body()).subarray(8, 12).toString('ascii'), path).toBe('WEBP')
+    if (pictureSite || templateSite)
+      expect(response.headers()['access-control-allow-origin'], path).toBe('*')
+  }
 })
 
 test('gallery previews and opened templates load their pictures from the picture site', async ({
