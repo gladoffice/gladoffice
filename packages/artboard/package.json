@@ -5,6 +5,10 @@
   "description": "The design editor (Design, Website & App, Slides) and its template gallery components",
   "license": "Apache-2.0",
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "*.svelte"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./mount": "./src/mount.ts",
