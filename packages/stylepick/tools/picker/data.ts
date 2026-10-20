@@ -9,6 +9,7 @@ import { packSearch } from '../../src/picker/pack'
 import type { Axis, BrowseData, Category, OptionEntry, SearchDoc } from '../../src/picker/types'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
+import { cmp } from '../../src/picker/browse'
 import { toTraditional } from './traditional'
 
 type Names = Record<string, string>
@@ -68,11 +69,14 @@ const pictures = () =>
     return out
   })
 
-function regions(lang: string, codes: string[]) {
+/** The UN M49 sub-regions the styles' countries fall in, named in the language (data/regions.json). */
+function regions(lang: string, used: Set<string>) {
   const names = new Intl.DisplayNames([lang], { type: 'region' })
-  return codes
-    .map((id) => ({ id, name: names.of(id) ?? id }))
-    .sort((a, b) => a.id.localeCompare(b.id))
+  const groups = readJson<{ regions: Record<string, string[]> }>('data/regions.json').regions
+  return Object.entries(groups)
+    .filter(([, codes]) => codes.some((c) => used.has(c)))
+    .map(([id, codes]) => ({ id, name: names.of(id) ?? id, codes }))
+    .sort((a, b) => cmp(a.id, b.id))
 }
 
 export function browseData(lang: string): BrowseData {
@@ -117,9 +121,10 @@ export function browseData(lang: string): BrowseData {
     tree: tree(taxonomy.categories),
     facets: {
       era: tree(taxonomy.eras),
-      regions: regions(lang === 'zh-TW' ? 'zh-Hant-TW' : lang, [
-        ...new Set(all.flatMap((s) => s.regions)),
-      ]),
+      regions: regions(
+        lang === 'zh-TW' ? 'zh-Hant-TW' : lang,
+        new Set(all.flatMap((s) => s.regions)),
+      ),
       uses: tree(taxonomy.uses),
       complexity: [1, 5],
       axes: poles.axes.map((a) => {
@@ -128,7 +133,7 @@ export function browseData(lang: string): BrowseData {
       }),
     },
     options,
-    ownColour: nameIn({ en: 'From the style', zh: '取自风格' }, lang),
+    ownColour: nameIn(readJson<{ ownColour: Names }>('data/picker-strings.json').ownColour, lang),
   }
 }
 

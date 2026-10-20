@@ -27,8 +27,8 @@ export interface StyleChoice {
 }
 
 export interface StyleSession {
-  /** two pictures (`<style>--still`) to choose between */
-  round(): { a: string; b: string }
+  /** two pictures (`<style>--still`) to choose between, and the temperament axis they differ on */
+  round(): { a: string; b: string; axis: Axis }
   choose(side: 'a' | 'b'): void
   done(): boolean
   /** the styles closest to what was chosen, best first */
@@ -39,7 +39,9 @@ const ROUNDS = 6
 type Vec = Record<Axis, number>
 const dist = (a: Vec, b: Vec, skip?: Axis) =>
   Math.hypot(...AXES.filter((x) => x !== skip).map((x) => a[x] - b[x]))
-const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+/** Code-point order: the same on every machine, whatever its locale. */
+export const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+const byId = (a: { id: string }, b: { id: string }) => cmp(a.id, b.id)
 
 export function browse(file: BrowseFile) {
   const data = unpackBrowse(file)
@@ -110,7 +112,7 @@ export function browse(file: BrowseFile) {
       }
       const ranked = [...data.options[item]]
         .map((o) => ({ id: o.id, score: scoreOption(o as unknown as ItemOption<unknown>, scored) }))
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .sort((a, b) => b.score - a.score || cmp(a.id, b.id))
         .map((o) => o.id)
       const first = [
         current.items?.[item],
@@ -137,7 +139,33 @@ export function browse(file: BrowseFile) {
       const used = new Set<string>()
       let rounds = 0
       let shown: [StyleCard, StyleCard] | null = null
-      const axis = () => AXES.reduce((best, a) => (asked[a] < asked[best] ? a : best), AXES[0]!)
+      // the axes in a seeded order, so ties go a different way in each session
+      const order = rng.shuffle(AXES)
+      let current: Axis | null = null
+      /**
+       * The least-asked axis on which the styles nearest the estimate differ most: the question
+       * whose answer tells the most, so any axis can come up.
+       */
+      const axis = (): Axis => {
+        if (current) return current
+        const least = Math.min(...AXES.map((a) => asked[a]))
+        const near = [...pool]
+          .sort(
+            (a, b) =>
+              dist(a.facets.temperament, estimate) - dist(b.facets.temperament, estimate) ||
+              byId(a, b),
+          )
+          .slice(0, 200)
+        const spread = (a: Axis) => {
+          const v = near.map((s) => s.facets.temperament[a])
+          const mean = v.reduce((x, y) => x + y, 0) / v.length
+          return v.reduce((x, y) => x + (y - mean) ** 2, 0)
+        }
+        current = order
+          .filter((a) => asked[a] === least)
+          .reduce((best, a) => (spread(a) > spread(best) ? a : best))
+        return current
+      }
       const pickSide = (ax: Axis, sign: 1 | -1) => {
         const side = pool
           .filter((s) => !used.has(s.id) && s.facets.temperament[ax] * sign >= 1)
@@ -158,7 +186,7 @@ export function browse(file: BrowseFile) {
             if (rng.next() < 0.5) shown.reverse()
             for (const s of shown) used.add(s.id)
           }
-          return { a: `${shown[0].id}--still`, b: `${shown[1].id}--still` }
+          return { a: `${shown[0].id}--still`, b: `${shown[1].id}--still`, axis: axis() }
         },
         choose(side) {
           if (!shown) this.round()
@@ -171,6 +199,7 @@ export function browse(file: BrowseFile) {
           asked[ax]++
           rounds++
           shown = null
+          current = null
         },
         done: () => rounds >= ROUNDS,
         result: (n: number) => nearest(pool, estimate, n),

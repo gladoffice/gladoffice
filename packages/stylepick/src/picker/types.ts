@@ -34,6 +34,8 @@ export interface Category {
 export interface FacetChoice {
   id: string
   name: string
+  /** a region group (UN M49 sub-region): the country codes it holds; a style matches one of them */
+  codes?: string[]
 }
 
 export interface FacetDefs {

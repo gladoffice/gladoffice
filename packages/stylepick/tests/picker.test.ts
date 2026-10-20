@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { browse } from '../src/picker'
 import { packBrowse } from '../src/picker/pack'
@@ -76,5 +78,55 @@ describe('picker', () => {
     expect(dark.result).toHaveLength(5)
     expect(dark.result.every((id) => card(id).facets.temperament.luminance <= 0)).toBe(true)
     expect(run((a, b) => (lum(a) <= lum(b) ? 'a' : 'b'))).toEqual(dark)
+  })
+})
+
+describe('picker review fixes', () => {
+  it('orders ties by code point, never by the host locale', () => {
+    const dir = join(import.meta.dirname, '..')
+    for (const f of ['src/picker/browse.ts', 'tools/picker/data.ts'])
+      expect(readFileSync(join(dir, f), 'utf8')).not.toContain('localeCompare')
+  })
+
+  it('groups regions into UN M49 sub-regions with their codes, named in the language', () => {
+    const regions = p.facetDefs().regions
+    expect(regions.every((r) => /^\d{3}$/.test(r.id) && r.codes!.length > 0)).toBe(true)
+    const covered = new Set(regions.flatMap((r) => r.codes!))
+    expect(
+      p
+        .listStyles()
+        .flatMap((s) => s.facets.regions)
+        .every((c) => covered.has(c)),
+    ).toBe(true)
+    const fr = browse(packBrowse(browseData('fr')))
+      .facetDefs()
+      .regions.find((r) => r.id === '030')!
+    expect(fr.name).not.toBe(regions.find((r) => r.id === '030')!.name)
+  })
+
+  it('asks the axes that tell the styles apart, not a fixed list', () => {
+    const asked = new Set<string>()
+    const sequences = new Set<string>()
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = p.startSession(seed)
+      const seq: string[] = []
+      let k = 0
+      while (!s.done()) {
+        seq.push(s.round().axis)
+        s.choose(k++ % 2 ? 'a' : 'b')
+      }
+      seq.forEach((a) => asked.add(a))
+      sequences.add(seq.join())
+    }
+    // sweetness splits few styles (most are neutral on it), so it is asked rarely
+    expect(asked.has('era')).toBe(true)
+    expect(asked.size).toBeGreaterThanOrEqual(7)
+    expect(sequences.size).toBeGreaterThan(1)
+  })
+
+  it('names the style own colour in the language', () => {
+    expect(browse(packBrowse(browseData('fr'))).optionName('colour', 'from-style:x')).not.toBe(
+      'From the style',
+    )
   })
 })
