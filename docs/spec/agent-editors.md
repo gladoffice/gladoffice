@@ -263,6 +263,22 @@ every edit is the same undoable operation the Design panel runs.
   unknown option is rejected with the engine's message and, when the host has the picker
   data, up to 16 of that item's options (`optionsFor`, `{id, name}`), so the model can
   pick one. There is no style search and no style brief in the system prompt any more.
+- **`style_prompt {style, kind?}`** is a read-only Markdown reference for a style id,
+  with purpose `ai`, the live interface language and optional kind (`deck`, `poster`,
+  `site`, `doc`, `social`, `card`). It is offered only when the host supplies picker data,
+  the same condition as the gallery's Style filter. It neither changes the document nor
+  adds an undo entry; missing styles or unavailable data return an actionable error.
+  The prompt module and its bucket load only when the tool runs. The CLI already reads
+  the same static data, so MCP offers the same read-only `style_prompt` tool without a
+  file parameter, with optional `lang` (default `en`). It invokes
+  `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
+  the AI prompt as Markdown. Without `--prompt`, the existing command still prints
+  the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
+  CLI acceptance: `guide style prints an AI prompt from the local data`,
+  `MCP style_prompt returns Markdown from the shared local data`.
+  Acceptance: `style_prompt reads a localized AI prompt without changing the document`,
+  `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs
+and reports missing prompt data` (`packages/artboard/src/agent/surface-styles.test.ts`).
 - **Content by role.** `write_content` writes content by role (ai.md, Content first); on a
   document with recorded items the written pages take those items again (the same
   `redesignDocument` path, before the commit, so it stays one undo step). On a single
@@ -270,7 +286,7 @@ every edit is the same undoable operation the Design panel runs.
 - **Style briefs for outside agents.** stylepick gives each style a short brief (tone of
   copy, layout tendency, what to avoid), static files in buckets in the `stylepick/` data
   folder: `briefPath(id, lang)` = `<hash>/brief/<lang>/<NN>.json`, each `{ [styleId]:
-  text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
+text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `apps/web/src/stylepick-brief.ts` is the one adapter (`createBriefs(read)`).
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
@@ -289,7 +305,7 @@ style prints a style's brief`, `guide style refuses a style without a brief`, `t
 adapter reads a style's brief from its language bucket`, `a language without its own
 briefs reads English and is told to answer in the user's language`; browser
   (`e2e/web/style-ai.spec.ts`, mocked provider): `the AI changes the colour item in one undo
-step`.
+step`, `the AI reads a style prompt only when asked`.
 
 ## Render
 

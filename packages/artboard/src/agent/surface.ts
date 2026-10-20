@@ -54,6 +54,7 @@ import { artboardTools } from './tools'
 import { destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
+import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
 
 /**
@@ -171,7 +172,7 @@ export function createArtboardAgentSurface(
   const runs = new Map<string, RunSteps>()
 
   const deck = () => store.documentNow.kind === 'deck'
-  const { common, slides, templates } = artboardTools()
+  const { common, slides, templates, styles } = artboardTools()
   /** One decision call for every open question; null when there is none or it fails. */
   const ask = async (
     state: DecisionValue,
@@ -281,6 +282,11 @@ export function createArtboardAgentSurface(
         ...DOMAIN_PROMPT,
         ...(library ? TEMPLATE_PROMPT : []),
         ...(deck() ? [DECK_PROMPT] : []),
+        ...(store.stylePicker
+          ? [
+              'When the user asks for a design in a named style, read style_prompt for that style id first.',
+            ]
+          : []),
       ].join('\n'),
     editable: () => !store.masterView,
     selection: () => {
@@ -316,15 +322,20 @@ export function createArtboardAgentSurface(
       return [...head, body].join('\n')
     },
     tools: () =>
-      [...common, ARTBOARD_RENDER, ...(library ? templates : []), ...(deck() ? slides : [])].map(
-        (entry) =>
-          entry.effect === 'edit'
-            ? {
-                ...entry,
-                destructive: (input: Record<string, unknown>) =>
-                  destructiveDesignCall(entry.tool.name, input, store.documentNow),
-              }
-            : entry,
+      [
+        ...common,
+        ARTBOARD_RENDER,
+        ...(library ? templates : []),
+        ...(deck() ? slides : []),
+        ...(store.stylePicker ? styles : []),
+      ].map((entry) =>
+        entry.effect === 'edit'
+          ? {
+              ...entry,
+              destructive: (input: Record<string, unknown>) =>
+                destructiveDesignCall(entry.tool.name, input, store.documentNow),
+            }
+          : entry,
       ),
     async execute(call, run) {
       const input = call.input
@@ -345,6 +356,37 @@ export function createArtboardAgentSurface(
             store.masterView?.pageIndex ?? store.pageIndex,
             input,
           )
+        case 'style_prompt': {
+          const service = store.stylePicker
+          if (!service)
+            return rejected({ error: 'Style prompt data is not available here.' }, 'Unavailable')
+          if (typeof input.style !== 'string' || !input.style.trim())
+            return rejected({ error: 'Give a style id, for example woodcut.' }, 'Invalid style')
+          if (
+            input.kind !== undefined &&
+            !(STYLE_PROMPT_KINDS as readonly unknown[]).includes(input.kind)
+          )
+            return rejected(
+              { error: `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}` },
+              'Invalid kind',
+            )
+          try {
+            const output = await service.prompt(input.style, {
+              lang: locale.current,
+              purpose: 'ai',
+              ...(input.kind === undefined ? {} : { kind: input.kind as StylePromptKind }),
+            })
+            return { output, summary: `Read the ${input.style} style prompt` }
+          } catch (error) {
+            return rejected(
+              {
+                error: 'Could not read the style prompt. Check the style id and try again.',
+                detail: error instanceof Error ? error.message : String(error),
+              },
+              'Style prompt unavailable',
+            )
+          }
+        }
         case 'design_read': {
           const doc = store.documentNow
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)

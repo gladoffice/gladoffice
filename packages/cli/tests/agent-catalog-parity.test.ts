@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The in-app agent catalogs (Code & Text, the artboard editor) against the MCP server:
 // docs/spec/agent-editors.md, Shared catalogs.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { promptPath } from '@gladoffice/stylepick/prompt'
+import { promptData } from '../../stylepick/tools/prompts/data'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -27,11 +31,11 @@ const IN_APP_ONLY = {
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
-  design: ['template_search', 'apply_template', 'write_content'],
+  design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
   text: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
-const NO_FILE = ['template_search']
+const NO_FILE = ['template_search', 'style_prompt']
 /** same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a domain */
 const OWN_INPUT = ['guide']
 
@@ -41,9 +45,13 @@ describe('agent catalog parity', () => {
   let mcp: Map<string, Schema>
 
   beforeAll(async () => {
+    const data = tempDir()
+    const path = join(data, promptPath('woodcut', 'en'))
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, JSON.stringify({ woodcut: promptData('woodcut', 'en') }))
     ctx = createContext({
       cwd: tempDir(),
-      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GLADOFFICE_STYLEPICK_DATA: data },
       log: () => {},
     })
     const server = await createMcpServer(ctx, { registry: defaultRegistry() })
@@ -96,6 +104,22 @@ describe('agent catalog parity', () => {
         }
       }
     }
+  })
+
+  it('MCP style_prompt returns Markdown from the shared local data', async () => {
+    const result = await client.callTool({
+      name: 'style_prompt',
+      arguments: { style: 'woodcut', kind: 'poster' },
+    })
+    expect(result.isError).not.toBe(true)
+    const content = result.content as { type: string; text?: string }[]
+    const text = content.find((c) => c.type === 'text')?.text
+    expect(text).toContain('# Linocut and woodcut')
+    expect(text).toContain('## Palette')
+    expect(text).not.toContain('{subject}')
+    const missing = await client.callTool({ name: 'style_prompt', arguments: { style: 'missing' } })
+    expect(missing.isError).toBe(true)
+    expect(JSON.stringify(missing.content)).toContain('GLADOFFICE_STYLEPICK_DATA')
   })
 
   it('template_search answers a recommended hit by decision over MCP as in the app', async () => {

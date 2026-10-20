@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { STYLE_PROMPT_KINDS } from '../../../artboard/src/stylepicker/types'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
@@ -460,6 +461,18 @@ export const TOOLS: ToolSpec[] = [
       { key: 'out', description: 'output .glad path (required)', required: true },
       'force',
     ],
+  },
+  {
+    name: 'style_prompt',
+    command: 'guide',
+    verb: 'style',
+    fixed: ['--prompt'],
+    readOnly: true,
+    plainText: true,
+    description:
+      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. Does not change any file.',
+    positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
+    options: [{ key: 'kind', choices: STYLE_PROMPT_KINDS }, 'lang'],
   },
   {
     name: 'template_search',

@@ -47,8 +47,8 @@ const systemOf = (body: string) => {
   return typeof system === 'string' ? system : (system ?? []).map((s) => s.text).join('\n')
 }
 
-/** the last tool result in a request, parsed */
-function lastToolResult(body: string): Record<string, any> {
+/** The last tool result, including plain Markdown references. */
+function lastToolText(body: string): string {
   const { messages } = JSON.parse(body) as Request
   for (const message of [...messages].reverse()) {
     if (typeof message.content === 'string') continue
@@ -56,9 +56,13 @@ function lastToolResult(body: string): Record<string, any> {
     if (!block) continue
     const content = block.content as string | { type: string; text?: string }[]
     const text = typeof content === 'string' ? content : content.map((c) => c.text ?? '').join('')
-    return JSON.parse(text) as Record<string, any>
+    return text
   }
   throw new Error('no tool result')
+}
+
+function lastToolResult(body: string): Record<string, any> {
+  return JSON.parse(lastToolText(body)) as Record<string, any>
 }
 
 /** the document's recorded design items, read via save */
@@ -111,4 +115,34 @@ test('the AI changes the colour item in one undo step', async ({ page }) => {
   // the run is one undo step
   await frame.getByRole('button', { name: 'Undo (Ctrl+Z)' }).click()
   expect(await designOf(page, frame)).toBeUndefined()
+})
+
+test('the AI reads a style prompt only when asked', async ({ page }) => {
+  test.setTimeout(180_000)
+  const replies: (MessageReply | ((body: string) => MessageReply))[] = []
+  await mockMessages(page, replies)
+  const buckets: string[] = []
+  page.on('request', (request) => {
+    if (/\/prompt\/[^/]+\/\d+\.json/.test(request.url())) buckets.push(request.url())
+  })
+  await configureProvider(page)
+  await openTemplate(page, DESIGN)
+  expect(buckets).toEqual([])
+  await page.locator('#agent-dock-button').click()
+  replies.push(toolReply('style_prompt', { style: 'woodcut', kind: 'poster' }), (body) => {
+    const prompt = lastToolText(body)
+    expect(prompt).toContain('# Linocut and woodcut')
+    expect(prompt).toContain('## Palette')
+    expect(prompt).not.toContain('{subject}')
+    expect(prompt).not.toContain('## Pictures')
+    return textReply('The style reference is ready.')
+  })
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Read the woodcut style reference for a poster.')
+  await composer.press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
+    'The style reference is ready.',
+    { timeout: 60_000 },
+  )
+  expect(buckets.some((url) => /\/prompt\/en\//.test(url))).toBe(true)
 })

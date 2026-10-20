@@ -8,7 +8,7 @@
 
 **禁止 push，禁止部署。**
 
-- [ ] 风格提示词界面（2026-10-20，`codex/style-prompt-ui`）：画廊风格卡片和图片灯箱已接「Copy prompt」，用当前界面语言、按分类传用途，提示词模块和数据按需加载；复制成功用现有提示，失败可重试。接下来完成只读 AI 工具 `style_prompt`。新增词条均为英文占位：`Copy prompt`、`The prompt could not be loaded. Try again.`、`Could not copy. Allow clipboard access and try again.`，繁中由脚本生成，待协调者翻译。
+- [x] 风格提示词界面（2026-10-20，`codex/style-prompt-ui`）：画廊风格卡片和图片灯箱可复制提示词，使用当前界面语言、按分类传 `kind`，成功提示、失败可重试；提示词模块和分桶按需加载，分块 9,186 字节 gzip，未进入首屏，构建预算通过。只读 AI 工具 `style_prompt` 仅在有 picker 数据时提供，不改文档或撤销记录；CLI 已能读取同一数据，因此补齐 `guide style --prompt` 和 MCP 同名工具，目录一致性测试通过，相关 Chromium 5 条通过。包检查累计 Web 344、stylepick 332、CLI 492 过（另 1 跳过），Artboard 894 过、2 条既有图标测试隔离重跑仍超时；其余超时和性能失败单跑通过，记偶发。新增词条均为英文占位：`Copy prompt`、`The prompt could not be loaded. Try again.`、`Could not copy. Allow clipboard access and try again.`，繁中由脚本生成，待协调者翻译；多浏览器列入下方队列。
 
 ## Review findings (2026-10-16)
 

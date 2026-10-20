@@ -2,9 +2,11 @@
 // Design items and the AI (docs/spec/agent-editors.md): restyle_design with items,
 // write_content on a document with design items, and design_read, with stand-ins for
 // stylepick's engine and picker data.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import type { TemplateLibrary } from '../components/config'
+import { locale } from '../i18n'
+import { artboardTools } from './tools'
 import { editor } from '../store/editorStore.svelte'
 import { fakeDesignService, fontWidthMeasurer } from '../restyle/test-engine'
 import { testPickerService } from '../stylepicker/test-picker'
@@ -68,6 +70,60 @@ describe('design items and the AI', () => {
   afterEach(() => {
     editor.setDesignService(null)
     editor.setStylePicker(null)
+    locale.current = 'en'
+  })
+
+  it('style_prompt reads a localized AI prompt without changing the document', async () => {
+    const session = open(deck())
+    const prompt = vi.fn(async () => '# Woodcut\n\n## Palette\nInk on paper\n')
+    editor.setStylePicker(testPickerService({ prompt }))
+    const before = editor.doc
+    const steps = editor.past.length
+    const run = await session.begin('style-prompt')
+    expect(run.context.manifest.tools.map((t) => t.name)).toContain('style_prompt')
+    expect(artboardTools().styles[0]!.effect).toBe('read')
+    locale.current = 'fr'
+    const answer = await run.call('style_prompt', { style: 'woodcut', kind: 'poster' })
+    expect(answer.output).toBe('# Woodcut\n\n## Palette\nInk on paper\n')
+    expect(answer.isError).not.toBe(true)
+    expect(answer.mutated).not.toBe(true)
+    expect(prompt).toHaveBeenCalledWith('woodcut', { lang: 'fr', purpose: 'ai', kind: 'poster' })
+    locale.current = 'de'
+    await run.call('style_prompt', { style: 'woodcut' })
+    expect(prompt).toHaveBeenLastCalledWith('woodcut', { lang: 'de', purpose: 'ai' })
+    await run.end()
+    expect(editor.doc).toBe(before)
+    expect(editor.past.length).toBe(steps)
+  })
+
+  it('style_prompt is offered only with picker data', async () => {
+    const session = open(deck(), { design: false })
+    const missing = await session.begin('no-picker')
+    expect(missing.context.manifest.tools.map((t) => t.name)).not.toContain('style_prompt')
+    await expect(missing.call('style_prompt', { style: 'woodcut' })).rejects.toThrow(/tool/i)
+    await missing.end()
+    editor.setStylePicker(testPickerService())
+    const available = await session.begin('with-picker')
+    expect(available.context.manifest.tools.map((t) => t.name)).toContain('style_prompt')
+    await available.end()
+  })
+
+  it('style_prompt rejects invalid inputs and reports missing prompt data', async () => {
+    const session = open(deck())
+    const prompt = vi.fn().mockRejectedValue(new Error('no prompt for missing'))
+    editor.setStylePicker(testPickerService({ prompt }))
+    const before = editor.doc
+    const run = await session.begin('bad-prompt')
+    for (const input of [{}, { style: 42 }, { style: ' ' }, { style: 'woodcut', kind: 'app' }]) {
+      expect((await run.call('style_prompt', input)).isError).toBe(true)
+    }
+    expect(prompt).not.toHaveBeenCalled()
+    const missing = await run.call('style_prompt', { style: 'missing' })
+    expect(missing.isError).toBe(true)
+    expect(missing.output).toContain('no prompt for missing')
+    expect(missing.output).toContain('try again')
+    expect(editor.doc).toBe(before)
+    await run.end()
   })
 
   it('restyle_design with items changes them in one undo step', async () => {

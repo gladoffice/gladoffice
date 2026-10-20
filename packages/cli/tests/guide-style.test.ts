@@ -4,6 +4,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { promptPath } from '@gladoffice/stylepick/prompt'
+import { promptData } from '../../stylepick/tools/prompts/data'
 import { briefPath } from '../../../apps/web/src/stylepick-brief'
 import { run, tempDir } from './helpers'
 
@@ -18,11 +20,32 @@ function setup() {
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, JSON.stringify({ woodcut: text }))
   }
+  const promptFile = join(data, promptPath('woodcut', 'en'))
+  mkdirSync(dirname(promptFile), { recursive: true })
+  writeFileSync(promptFile, JSON.stringify({ woodcut: promptData('woodcut', 'en') }))
   const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GLADOFFICE_STYLEPICK_DATA: data }
   return { dir, env }
 }
 
 describe('gladoffice guide style', () => {
+  it('guide style prints an AI prompt from the local data', async () => {
+    const { dir, env } = setup()
+    const result = await run(['guide', 'style', 'woodcut', '--prompt', '--kind', 'poster'], {
+      cwd: dir,
+      env,
+    })
+    expect(result.code).toBe(0)
+    expect(result.stdout).toContain('# Linocut and woodcut')
+    expect(result.stdout).toContain('## Palette')
+    expect(result.stdout).not.toContain('{subject}')
+    const invalid = await run(
+      ['guide', 'style', 'woodcut', '--prompt', '--kind', 'app', '--json'],
+      { cwd: dir, env },
+    )
+    expect(invalid.code).not.toBe(0)
+    expect(invalid.json().message).toContain('deck, poster, site, doc, social, card')
+  })
+
   it("guide style prints a style's brief", async () => {
     const { dir, env } = setup()
     const en = await run(['guide', 'style', 'woodcut'], { cwd: dir, env })
