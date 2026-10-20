@@ -90,6 +90,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 正在做
 
+- [x] 模板分站的风格选择器缩略图加载失败（2026-10-20，`codex/picker-thumbs`）：双站点、仅模板站均复现；图片缺少 `crossorigin`，`no-cors` 请求被 Chromium 的 CORP 同站策略拦截，Service Worker 返回响应也受检查。卡片、放大图和引导图统一使用匿名 CORS；新增真实图片宽度验收。artboard 890 条单测、类型与 lint 检查通过；两种生产构建通过，双站点 Chromium 9 条通过，仅模板站 7 条通过、1 条图片站专用用例跳过；Firefox/WebKit 已排队。
+
 - [x] 审查第一轮（2026-10-11）：整理台账；死代码扫描（删约 6,600 行，含 `project-store` 包和 176 条无用文字键）；9 个并行审查（安全、丢数据、Docs、PDF、AI/Sheets/外壳、PowerPoint，以及同一标准审 Claude 自己的 Slides、文件格式、外壳等代码）；7 个修复分支合并。修掉的要点：保存后旧恢复副本覆盖新文件、Slides/Code 保存期间的编辑被标成已保存、`.glad` 连接线和 Docs 粘贴（公式、受保护块）注入、桌面版读写任意路径、AI 错误一律显示同一句、带图片对话每个字深拷贝、PDF 签名文件改提示破坏签名、PowerPoint 编辑后保存需修复（语料 26 份→0）、导出 PDF 遇折行/从右往左文字崩溃、转换器排队卡死、CLI 写坏非 UTF-8 文件等约 70 项；新文字由 Sonnet 子代理译成 20 种语言。验证：类型检查、lint、全部单元测试、构建（首屏 65.2 KiB Brotli）、Chromium E2E 568 通过（失败项均已查明并重跑通过）。
 - [x] 审查第二步（2026-10-11，大部分）：AI 通信改为一问一答，一次 AI 操作一步撤销（只有仍是最近修改时才能“撤销 AI”，否则先撤销之后的编辑），AI 输出在后台新标签里打开、各自撤销；删除 `ai-provider` 包、旧 AI 桥接、Sheets 跨标签撤销流程、Docs 的 Electron 宿主层和 React 残留、`packages/ui` 无人用的 React 组件、为未发布版本写的迁移、Sheets `desktop-api.ts` 的 Electron 定义；`EditorContext.exportFile` 改为必填；主题颜色检查覆盖全部样式和 Svelte 文件。合计约删 4.5 万行（源码约 2.2 万、测试约 2.3 万），首屏 JS 65 → 56.5 KiB。验证：类型检查、lint、全部单元测试、构建、Chromium E2E 全量（失败项均已修复后重跑通过）。Dot 重复的 74 种表格样式目录保留：引擎的样式模型缺少导入导出需要的 XML、四角区域和各边框。Docs 的 Zotero 引用保留，桌面版恢复时再看。
 - [x] 审查第二步余项（2026-10-12）：PDF 的 AI 撤销改为只能撤销最近的 AI 操作，否则先用普通撤销按顺序撤销之后的编辑。AI 编辑走用户自己的命令，每次编辑是一条普通撤销记录；删除选择性逆操作、回执、预备操作、提交发布和互斥门（源码净删约 4,800 行，测试约 5,800 行）。一个标签里的 AI 运行次数不再有上限。签名文件上的 AI 涂黑会给出提示并拒绝。
@@ -217,6 +219,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。快捷键名和法语纸张名已按你的决定修正（2026-10-15）：核对 21 种界面语言的微软 Office 惯例，共用转换器按当前语言显示键名，法语恢复 Maj、Échap、Entrée，德语恢复 Strg、Umschalt、Eingabetaste，Mac 的 ⌘⇧⌥ 保留；印地语和马来语的微软帮助页转向英文，沿用英文键名。法语 Letter 改为 Lettre US，设计预设的 Document Letter 和 Docs 纸张选项一并修好；已删除 19 处过期翻译注释。4194 端口 Chromium 的 i18n 用例 13 条通过（中文首次打开超时，单独重跑通过，偶发）。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
+
+- 待跑（2026-10-20，`codex/picker-thumbs`）：`e2e/web/template-site.spec.ts` 的 Firefox、WebKit，覆盖图片站模式和仅模板站模式下风格选择器缩略图、放大图与引导图的加载。
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 

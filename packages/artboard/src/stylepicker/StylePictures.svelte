@@ -46,6 +46,7 @@
         data-picture={pictureKind(name)}
       >
         <img
+          crossorigin="anonymous"
           src={url(name)}
           alt=""
           loading="lazy"
