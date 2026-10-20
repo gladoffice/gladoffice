@@ -8,6 +8,8 @@ import {
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
+  engineChecks,
+  ENGINE_GZIP,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -273,4 +275,34 @@ test('stub modules never enter a build without the stub flag', () => {
   })
   assert.match(pickerErrors(build(false)).join(), /stylepick stand-in/)
   assert.deepEqual(pickerErrors(build(true)), [])
+})
+
+test('the engine chunk is one file shared with the preview worker, with a gzip target', () => {
+  const build = (gzip, worker = false) => ({
+    sizes: [{ file: 'assets/engine.js', raw: gzip * 4, gzip, brotli: gzip }],
+    modules: {
+      'assets/index.js': ['/repo/apps/web/src/main.ts'],
+      'assets/engine.js': [
+        '/repo/apps/web/src/stylepick-engine.ts',
+        'C:\\repo\\packages\\stylepick\\src\\engine\\apply.ts',
+      ],
+      ...(worker
+        ? { 'worker:assets/previews.js': ['/repo/packages/stylepick/src/engine/index.ts'] }
+        : {}),
+    },
+  })
+  assert.deepEqual(engineChecks({ sizes: [], modules: {} }), {
+    errors: [],
+    warnings: [],
+    sizes: [],
+  })
+  const within = engineChecks(build(ENGINE_GZIP))
+  assert.deepEqual([within.errors, within.warnings], [[], []])
+  assert.equal(within.sizes[0].file, 'assets/engine.js')
+  // over the target: a warning, not an error, until stylepick's data is split
+  const over = engineChecks(build(ENGINE_GZIP + 1))
+  assert.deepEqual(over.errors, [])
+  assert.match(over.warnings.join(), /assets\/engine\.js .*over the 40 KB target/)
+  // a worker with its own copy is an error
+  assert.match(engineChecks(build(1, true)).errors.join(), /worker:assets\/previews\.js bundles/)
 })

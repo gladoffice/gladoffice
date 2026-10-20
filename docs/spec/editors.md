@@ -2325,8 +2325,10 @@ icon geometry) and commits the result as one undo step. The code is in
 
   `resolve` returns the engine's `ResolvedStyle` (which has more fields); the editor
   passes it back to `apply` unchanged. `apps/web` builds the service around a lazy
-  `import('@gladoffice/stylepick/engine')` (`apps/web/src/style-service.ts`): the engine
-  and its data load on the first restyle, never with the editor. Without a service every
+  import of its one engine adapter (`apps/web/src/stylepick-engine.ts`, the only module that
+  knows stylepick's own API; `apps/web/src/style-service.ts`): the engine and its data load
+  on the first restyle, never with the editor. The adapter's `resolveStyle` may be async, so
+  an engine that fetches its style data needs no change outside the adapter. Without a service every
   style command is hidden and the AI's style fields are rejected.
 
 - **Applying** (`editor.applyStyle(id, items?, options?)`): an open text edit, crop or
@@ -2417,10 +2419,12 @@ and a design in one undo step and redo re-applies it`, `restyling A then B then 
 what A alone saves`, `reset to style returns a hand-edited element to the style`,
   `text that overflows after a restyle is refit`, `a restyled deck exports to PPTX and PDF`.
 - **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
-  `() => import('@gladoffice/stylepick/engine')` in every build; the engine and its item data
-  are one chunk loaded on the first restyle (or the first preview, in the preview worker),
-  never in the initial JavaScript or the template catalogue index's chunk
-  (`tools/check-web-build.mjs`). Until the picker data is on `next` a production build offers
+  `() => import('./stylepick-engine')` in every build, the adapter over
+  `@gladoffice/stylepick/engine`; the engine and its item data are one chunk loaded on the
+  first restyle, never in the initial JavaScript or the template catalogue index's chunk
+  (`tools/check-web-build.mjs`). The preview worker bundles no engine: the page loads the
+  adapter, then sends the worker its chunk's URL (`{ type: 'engine', url }`, the adapter's
+  `import.meta.url`) and the worker imports that same file, an HTTP cache hit. Until the picker data is on `next` a production build offers
   the commands that need no picker: `restyle_design` with `style` or `items` (the AI), and
   Reset to style on a styled document; the Style panel and the gallery's style bar stay
   hidden (Style panel and picker).

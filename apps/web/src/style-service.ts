@@ -68,17 +68,31 @@ export function lazyPickerService(
 
 /** The service for a Design or Slides editor: stylepick's engine, loaded on the first restyle. */
 export function styleService(): StyleService {
-  return lazyStyleService(loadEngine)
+  return lazyStyleService(async () => (await loadEngine()).engine)
 }
 
-/** Live previews: a worker with the engine (style-preview.worker.ts), made on first use. */
+/**
+ * Live previews: a worker running the engine (style-preview.worker.ts), made on first use.
+ * The page loads the engine first (the Style panel needs it anyway) and tells the worker
+ * its chunk's URL, so both run the same file and the worker's load is a cache hit.
+ */
 async function previewWorker(): Promise<StylePreviewService> {
-  const { createStylePreviews } = await import('@gladoffice/artboard/style-previews')
+  const [{ createStylePreviews }, { engineUrl }] = await Promise.all([
+    import('@gladoffice/artboard/style-previews'),
+    loadEngine(),
+  ])
   const worker = new Worker(new URL('./style-preview.worker.ts', import.meta.url), {
     type: 'module',
     name: 'style-previews',
   })
+  worker.postMessage({ type: 'engine', url: engineUrl } satisfies EngineMessage)
   return createStylePreviews(worker, () => worker.terminate())
+}
+
+/** the first message the preview worker gets: where the engine is */
+export interface EngineMessage {
+  type: 'engine'
+  url: string
 }
 
 /** a preview service whose worker starts on its first request */

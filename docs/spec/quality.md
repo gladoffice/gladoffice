@@ -148,6 +148,15 @@ their Brotli budgets`, `loads the shards of the query's writing system`. The lay
   `apps/web/src/stylepick-stub/` only in a build made with `GLADOFFICE_STYLEPICK_STUB=1`
   (the build report records `stylepickStub`). Acceptance: `picker chunks stay within their
 gzip budgets`, `stub modules never enter a build without the stub flag`.
+- Stylepick engine chunk (editors.md › Applying a style): `@gladoffice/stylepick/engine`
+  loads on demand as one chunk (`apps/web/src/stylepick-engine.ts`), and the preview
+  worker imports that same file by the URL the page sends it, so its load is an HTTP cache
+  hit; a worker that bundles its own copy, or the engine in two chunks, fails
+  `tools/check-web-build.mjs`. **Target: 40 KB gzip, enforced once stylepick's data is
+  split per style**; until then the check prints a warning with the size (2026-10-20:
+  3.4 MiB raw, 675 KiB gzip, 459 KiB Brotli, almost all item and catalogue data).
+  Acceptance: `the engine chunk is one file shared with the preview worker, with a gzip
+target`.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
   Function, including editing an existing formula in the grid or formula bar. Loading

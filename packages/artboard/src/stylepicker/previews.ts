@@ -48,7 +48,7 @@ export function serveStylePreviews(
   const queue: Extract<PreviewRequest, { type: 'apply' }>[] = []
   let engine: Promise<StyleEngine> | undefined
   let running = false
-  const resolved = new Map<string, ReturnType<StyleEngine['resolveStyle']>>()
+  const resolved = new Map<string, Awaited<ReturnType<StyleEngine['resolveStyle']>>>()
 
   const next = async () => {
     if (running) return
@@ -64,7 +64,7 @@ export function serveStylePreviews(
         const key = styleKey(job.style)
         let style = resolved.get(key)
         if (!style) {
-          style = loaded.resolveStyle(job.style.id, job.style.items)
+          style = await loaded.resolveStyle(job.style.id, job.style.items)
           resolved.set(key, style)
         }
         const result = loaded.applyStyle(doc, style, { pages: job.pages })
