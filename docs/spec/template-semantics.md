@@ -133,9 +133,12 @@ and writes; the renderers draw them (editors.md, Drawn and compound lines).
   decoration for Keeping content. `deco` is optional for now: the validator requires it
   on decoration once every template is annotated.
 - **Drawn and compound lines:** shapes and lines take `strokeKind` (`hand-drawn`, `yarn`,
-  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`) with `strokeParams` (`wobble`,
-  `pressure`, `grain`, `taper`, `segment`, each 0–1); dash patterns stay in
-  `strokeStyle`. How each kind looks, what each parameter does and how the exports draw
+  `stitch`, `chalk`, `woodcut`, `brush`, `crayon`, and the realistic kinds
+  `machine-stitch`, `sashiko`, `back-stitch`, `darning`, `topstitch`, `saddle-stitch`,
+  `stem-stitch`, `cross-stitch`, `blanket-stitch`, `jute`, `cotton-cord`, `braid`, `wire`,
+  `beads`, `chain`, `zipper`) with `strokeParams` (`wobble`, `pressure`, `grain`,
+  `taper`, `segment`, each 0–1); dash patterns stay in `strokeStyle` (the realistic
+  kinds ignore them and the compound type; the validator warns). How each kind looks, what each parameter does and how the exports draw
   them: editors.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
   (editors.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
   imports as it.

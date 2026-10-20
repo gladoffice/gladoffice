@@ -2111,7 +2111,8 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
   line; `grain` the texture: rough edges, breaks, specks of paper showing, and yarn's
   twist (more grain, tighter twist); `taper` how far brush, woodcut and crayon narrow to
   their ends (other kinds ignore it); `segment` the stitch length relative to the width,
-  stitch only: `width × (1 + 11 × segment)`, 0 a continuous thread.
+  stitch only: `width × (1 + 11 × segment)`, 0 a continuous thread. The realistic kinds
+  below read the same five numbers their own way (Realistic kinds).
 - **Kinds** (defaults as wobble, pressure, grain, taper, segment):
   - `hand-drawn` (0.5, 0.3, 0, 0, 0): one pen line, round ends, wandering in long waves,
     the width varying a little; the ends overshoot slightly, and a closed outline does
@@ -2131,7 +2132,93 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
     (grain).
   - `crayon` (0.2, 0.3, 0.6, 0.3, 0): waxy: finely rough edges, small streaks of paper
     tooth along the line (grain), slightly translucent (85 %), ends narrowed by taper.
-- **Widths:** each kind is drawn for 1–12 px (any width works). Specks, streaks and
+- **Realistic kinds** (owner decision, 2026-10-20): sixteen kinds that look like real
+  thread, cord and hardware lying on the page, drawn in layers of shading from the one
+  stroke colour. The width is the thread's or cord's thickness (a bead's diameter, a
+  link's wire); some kinds draw wider than it, by their footprint (`DRAWN_FOOTPRINT`,
+  × width: 1 for the seven kinds above). Defaults as wobble, pressure, grain, taper,
+  segment; footprint last:
+  - `machine-stitch` (0.05, 0.3, 0.4, 0.2, 0.22; 1): a lockstitch: even short stitches
+    with a needle hole at each end and a fine twist.
+  - `sashiko` (0.4, 0.2, 0.3, 0.35, 0.4; 1.6): a hand running stitch: long stitches and
+    gaps of uneven length, each a little higher or lower, soft fuzzy cotton.
+  - `back-stitch` (0.15, 0.3, 0.4, 0.3, 0.28; 1.4): stitches end to end sharing their
+    holes, a continuous line pinched where they meet.
+  - `darning` (0.15, 0.3, 0.3, 0.25, 0.3; 7.2): a woven band: warp threads across it in
+    the stroke colour, five weft rows along it in the tint, over and under in turn;
+    `segment` sets how far apart the warps are, `width × (1 + segment)`.
+  - `topstitch` (0.05, 0.35, 0.6, 0.2, 0.2; 6.2): denim topstitching: two parallel rows
+    of heavy twisted stitches.
+  - `saddle-stitch` (0.05, 0.4, 0.2, 0.2, 0.18; 1.6): waxed, slanted stitches over
+    slanted diamond punch holes, as on leather.
+  - `stem-stitch` (0.15, 0.3, 0.1, 0.3, 0.3; 1.6): three-strand floss, each slanted
+    stitch overlapping half the one before: it reads as a twisted cord.
+  - `cross-stitch` (0.1, 0.3, 0.2, 0.25, 0.33; 4.6): separate crosses of two-strand
+    floss, the top arm over the bottom one; `segment` sets the cross's size.
+  - `blanket-stitch` (0.1, 0.3, 0.3, 0.25, 0.2; 5.2): a thread along the edge with legs
+    into the inside (left of the path's direction; on a closed outline always inward),
+    the edge thread over the legs' tops; legs shorten where the outline turns tightly
+    inwards so they never cross.
+  - `jute` (0.3, 0.4, 0.8, 0, 0.4; 2.4): three-ply rope, mottled and hairy.
+  - `cotton-cord` (0.15, 0.4, 0.15, 0, 0.55; 2.2): soft three-ply rope with round plies
+    and few hairs.
+  - `braid` (0.1, 0.35, 0.15, 0, 0.2; 2.2): a flat herringbone braid with flecks in the
+    tint.
+  - `wire` (0.5, 0.7, 0, 0, 0; 1.5): metal wire: a hard specular line, a cast shadow,
+    slight kinks (wobble).
+  - `beads` (0.05, 0.5, 0, 0, 0.1; 1.3): round beads on a string, the width their
+    diameter, cycling through the stroke colour, its tint and its shade; `segment` sets
+    the gap between beads.
+  - `chain` (0, 0.5, 0, 0, 0.4; 4.6): face-on and edge-on links in turn, the width the
+    links' wire; `segment` sets the link length, `width × (4 + 4 × segment)`.
+  - `zipper` (0, 0.4, 0.3, 0, 0.3; 6.8): a tape in the shade with two interlocking rows
+    of teeth in the stroke colour; `segment` sets the tooth pitch,
+    `width × (1 + 2 × segment)`.
+
+  Their parameters: `segment` is the repeat: a stitch's length
+  `width × (2 + 8 × segment)` (the stitch kinds; blanket stitch its leg spacing), a
+  rope's or braid's lay pitch `width × (0.6 + 1.2 × segment)`, and as listed above for
+  darning, beads, chain and zipper; `wobble` the hand's irregularity (stitch length,
+  angle and height, a rope's wander, a wire's kinks; machine-made kinds default low);
+  `grain` the fibre texture (hairs, fuzz, mottling, twist-mark contrast); `pressure` how
+  far the line stands off the page: the shadow's offset
+  `(0.3, 0.45) × width × (0.5 + pressure)` and its alpha `0.12 + 0.24 × pressure`;
+  `taper` how much a stitch's thread narrows where it enters the cloth (stitch kinds
+  only).
+
+- **Layers:** the geometry is a list of layers, `{ tone, alpha, pieces, paths }`,
+  painted in order (a tone may come back: a cross's top arm, darning's over-crossings
+  and stem stitch's second family are later layers). Tones are mixed from the stroke
+  colour when painting, never stored: `body` the stroke colour, `shade` 42 % of the way
+  to black, `tint` 55 % of the way to white, `shadow` and `hole` black, `highlight`
+  white. Body and tint are always opaque; shadows, holes, highlights and twist marks are
+  translucent (alpha below 1), a rope's dark core and plies are opaque shade. The seven
+  kinds above are one opaque body layer, drawn byte for byte as before.
+- **No overlap in translucent layers:** PowerPoint fills each piece on its own, so two
+  overlapping pieces of a translucent layer would darken twice. Translucent shapes are
+  built not to touch: a stitch's shadow, holes and highlights stay inside its own
+  stretch; a continuous line's shadow (back stitch, stem stitch, darning, ropes, braid,
+  wire, zipper tape) is one silhouette band per run; a cross's shadow is one cross
+  outline; blanket stitch's shadow is one comb outline. A last check drops any piece of
+  a translucent layer that would still overlap an earlier one. No polygon library.
+- **Light** comes from the top left of the page and does not turn with the element: the
+  shadow falls to the bottom right and highlights face the top left whatever the
+  element's rotation and flips (the geometry is computed in the element's own space with
+  the light turned back by its rotation and flips; the rotation is rounded to whole
+  degrees). A group's own rotation is not taken into account.
+- **Level of detail** depends on the width only: below 1.6 px only the opaque layers
+  (body, tint, opaque shade); below 2.6 px those and the shadow; from 2.6 px everything
+  (holes, twist marks, highlights, hairs).
+- **Corners:** stitches are straight chords between their holes, so corners need
+  nothing; the band-like kinds (ropes, braid, darning, topstitch, blanket stitch, cross
+  stitch, zipper, chain) round the path's corners to at least half their footprint so
+  their plies and teeth never fold. Closed outlines fit a whole number of stitches,
+  crosses, beads, links (an even number) and teeth; ropes, braid and wire match their
+  lay and kinks at the seam. Open lines start and end on a whole stitch or repeat.
+- **Selection** stays the element's box; a drawing may reach past it (the canvas does
+  not clip it).
+- **Widths:** each kind is drawn for 1–12 px (any width works; the realistic kinds up
+  to 16 px). Specks, streaks and
   grooves need room: below 2.5 px a line shows its texture through its edges and breaks
   only.
 - **Dashes:** `strokeStyle` stays the dash pattern. A drawn line's dashes follow its
@@ -2139,7 +2226,8 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
   dot and gaps of `1.5w + 2`, `dotted` round dots of diameter `w` every `2w + 3` px. The
   path wanders as one line and is then cut, each dash drawn in the kind (a brush dash is a
   tapered dab). A stitch's own stitches replace the pattern; with segment 0 it takes the
-  pattern as its stitches.
+  pattern as its stitches. The realistic kinds are their own pattern: they ignore
+  `strokeStyle` and `strokeCompound`.
 - **Drawn compound lines:** with `strokeCompound` each band the mask would keep is its own
   drawn line, offset from the centre line, over the same wandering path.
 - **Determinism:** the noise comes from a fixed PRNG (mulberry32) seeded with a hash
@@ -2147,16 +2235,28 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
   document renders byte for byte the same every time; a copy of an element (a new id)
   draws a little differently.
 - **Cache:** the geometry is cached per element (key: id, path, kind, parameters, width,
-  dash, compound; the last 2000), so the canvas, the rail and the exports compute it once.
-  A page of 200 drawn lines stays interactive.
+  dash, compound, and for the realistic kinds the rotation and flips; the last 2000), so
+  the canvas, the rail and the exports compute it once. A page of 200 drawn lines stays
+  interactive; a realistic kind draws a 1000 px line at 6 px in a few milliseconds.
 - **PowerPoint:** a drawn line exports as a freeform (`a:custGeom`, one `a:path` per piece)
   filled with the stroke colour (alpha for crayon and opacity), no outline, editable in
   PowerPoint; its box is the line's box grown evenly to hold the drawing, so it turns about
   the same centre. A shape with a drawn outline exports as a group of the shape (its fill,
-  no outline) and that freeform. Never a picture: a drawing over 6000 points is simplified
+  no outline) and that freeform. A realistic kind exports one freeform per layer, filled
+  with the layer's mixed colour (`a:alpha` for its alpha), grouped (`p:grpSp`); with a
+  shape the group holds the shape and the layers. Never a picture: a drawing over 6000
+  points (all layers together) first drops layers, in this order, until it fits:
+  highlights, translucent shade (twist marks), holes, shadows; the body, tint and opaque
+  shade are never dropped. What is left over 6000 points is simplified
   (Ramer–Douglas–Peucker, tolerance doubled from 0.25 px) until it fits. Import brings a
-  freeform back as a plain freeform shape (the kind is not recovered). Compound lines keep
-  `cmpd`.
+  freeform back as a plain freeform shape and a group of them as a group of freeform
+  shapes (the kind is not recovered). Compound lines keep `cmpd`.
+- **Picking a kind:** the shape outline popover (Border) and the line toolbar have a
+  Line kind list: Plain and the 23 kinds. Picking one sets `strokeKind` and drops
+  `strokeParams` (the kind's defaults apply); Plain removes both. With a realistic kind
+  the dash style and the compound type are disabled.
+- **Templates:** the validator accepts every kind and warns (never fails) when a
+  template gives a realistic kind a dash style or a compound type, which it ignores.
 - **Word pages** (`docx-page.ts`): a drawn shape or line is never a plain rectangle or
   rule; it goes into the page picture.
 - **Acceptance:** `drawn geometry is the same for the same element id`,
@@ -2168,7 +2268,16 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
   `200 drawn lines generate within budget`, `plain strokes render unchanged without
 strokeKind`, `drawn lines and outlines export to SVG as filled pieces`,
   `compound lines draw as bands`, `a drawn line exports to PowerPoint as a freeform`,
-  `a shape with a drawn outline exports as a group of the shape and its outline`.
+  `a shape with a drawn outline exports as a group of the shape and its outline`,
+  `the seven original kinds draw what they drew before layers`, `the seven original
+kinds export what they exported before layers`, `every realistic kind draws lines,
+curves, rects and ellipses in layers at 1.2 to 16 px`, `no two pieces of a translucent
+layer overlap`, `the level of detail follows the width`, `light stays at the top left
+of the page whatever the rotation and flips`, `closed outlines fit whole repeats`,
+  `realistic kinds ignore dashes and compounds`, `tones are mixed from the stroke colour`,
+  `a drawing over budget drops layers in order before simplifying`, `a realistic kind
+generates a 1000 px line within budget`, `a realistic drawn line exports as a group of
+one freeform per layer`, `a line kind picked in the outline popover draws in layers`.
 
 ### Shape and picture effects (Slides P3)
 

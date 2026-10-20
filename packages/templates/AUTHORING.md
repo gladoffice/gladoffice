@@ -598,6 +598,25 @@ one continuous thread). `strokeStyle` dashes still apply (each dash drawn in the
 renderer, every export and PowerPoint (as a freeform) draw them; see docs/spec/editors.md,
 Drawn and compound lines.
 
+**Realistic lines.** Sixteen more kinds look like real thread, cord and hardware lying on
+the page, shaded from the one stroke colour (a darker shade, a lighter tint, a small
+shadow to the bottom right, highlights): stitches `machine-stitch`, `sashiko` (hand
+running stitch), `back-stitch`, `topstitch` (denim, two rows), `saddle-stitch`
+(leather), `stem-stitch` (embroidery floss), `cross-stitch`, `blanket-stitch` (legs
+point inside a closed outline), `darning` (a woven band); cords `jute`, `cotton-cord`,
+`braid`; and `wire`, `beads`, `chain`, `zipper`. Here `strokeWidth` is the thread's or
+cord's thickness (a bead's diameter, a chain link's wire): use 2-4 px for stitches,
+3-6 px for ropes and beads, 2-3 px for chain, darning and zipper, which draw 5-7 times
+as wide as the width. They are their own pattern: leave `strokeStyle` `solid` and give
+no `strokeCompound` (the validator warns). Omit `strokeParams` unless you need to:
+`segment` is the stitch, ply, bead gap, link or tooth repeat, `wobble` the hand's
+irregularity, `grain` the fuzz and twist, `pressure` how far the shadow falls, `taper`
+how a stitch narrows into the cloth. Pick by subject: stitches for textiles, crafts,
+kids, quilting and sewing; saddle stitch for leather goods; cross stitch for folk and
+samplers; jute and cotton cord for rustic, nautical, eco and bakery; beads for jewellery
+and kids; chain and zipper for fashion, streetwear and industrial; wire for minimal
+and craft.
+
 ```jsonc
 // a wobbly pen underline
 { "id": "underline", "type": "line", "x": 140, "y": 410, "width": 520, "height": 20,
@@ -609,6 +628,13 @@ Drawn and compound lines.
   "height": 520, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#b5523b",
   "strokeWidth": 6, "strokeKind": "yarn",
   "strokeParams": { "wobble": 0.2, "pressure": 0.2, "grain": 0.5, "taper": 0, "segment": 0 } }
+// a machine-stitched seam inside a label, and a jute rope round a photo
+{ "id": "label-seam", "type": "shape", "shapeId": "rounded-rect", "x": 96, "y": 96, "width": 728,
+  "height": 488, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#8c2f39",
+  "strokeWidth": 3, "strokeStyle": "solid", "strokeKind": "machine-stitch" }
+{ "id": "jute-frame", "type": "shape", "shapeId": "rect", "x": 60, "y": 60, "width": 800,
+  "height": 560, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#b08a55",
+  "strokeWidth": 5, "strokeStyle": "solid", "strokeKind": "jute" }
 // a running-stitch seam 16-24 px inside a patch
 { "id": "seam", "type": "shape", "shapeId": "rounded-rect", "x": 116, "y": 116, "width": 688,
   "height": 448, "rotation": 0, "opacity": 1, "fill": "transparent", "stroke": "#2f6f5e",
