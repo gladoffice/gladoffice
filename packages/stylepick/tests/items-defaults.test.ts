@@ -80,12 +80,16 @@ describe('style defaults', () => {
   })
 
   test('no option is the default of more than a quarter of the styles', () => {
+    const { overrides } = readJson<{ overrides: Record<string, Record<string, unknown>> }>(
+      'data/default-overrides.json',
+    )
     const crowded: string[] = []
     for (const item of present) {
       const counts = new Map<string, number>()
-      for (const d of Object.values(defaults)) {
+      // reviewed overrides are exempt: fidelity to the definition comes first (4.3)
+      for (const [style, d] of Object.entries(defaults)) {
         const first = d[item]?.[0]
-        if (first) counts.set(first, (counts.get(first) ?? 0) + 1)
+        if (first && !overrides[style]?.[item]) counts.set(first, (counts.get(first) ?? 0) + 1)
       }
       for (const [id, n] of counts) if (n > styles.length / 4) crowded.push(`${item} ${id}: ${n}`)
     }
