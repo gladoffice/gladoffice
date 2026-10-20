@@ -12,5 +12,11 @@ export const loadEngine: () => Promise<EngineModule> = () => import('./stylepick
 /** The picker adapter (`stylepick-picker.ts`), loaded when a Style panel or style bar shows. */
 export const loadPicker = () => import('./stylepick-picker')
 
-/** The brief adapter (`stylepick-brief.ts`), loaded when the AI first reads a style's brief. */
-export const loadBrief = () => import('./stylepick-brief')
+/**
+ * The brief adapter (`stylepick-brief.ts`), loaded when the AI first reads a style's brief.
+ * It rides in the engine's chunk: stylepick's `briefPath` hashes with the engine's `fnv1a`
+ * (engine/texture.ts), and a chunk of its own would split the engine in two
+ * (tools/check-web-build.mjs). Once that hash leaves the engine, this can be
+ * `() => import('./stylepick-brief')`.
+ */
+export const loadBrief = (): Promise<Pick<EngineModule, 'createBriefs'>> => loadEngine()

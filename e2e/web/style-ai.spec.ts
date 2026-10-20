@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Visual styles and the AI (docs/spec/agent-editors.md): with stylepick's real picker data
-// and engine, the AI finds a style with search_styles from a Chinese query, applies it with
-// restyle_design (one undo step), and the next request's system prompt carries the style's
-// brief. The provider is mocked; nothing leaves the machine.
+// Visual styles and the AI (docs/spec/agent-editors.md): with stylepick's real picker data,
+// engine and briefs, the AI finds a style with search_styles from a Chinese query, applies it
+// with restyle_design (one undo step), and the next request's system prompt carries the
+// style's brief. The provider is mocked; nothing leaves the machine.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import {
   configureProvider,
@@ -12,12 +12,28 @@ import {
   type MessageReply,
 } from './agent-helpers'
 import { fallbackFileApis, useTemplate } from './helpers'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
 
 const DESIGN = 'Aikawa Indigo Wrap'
-const BRIEF = 'E2E brief: short, carved, plain copy.'
+/** a style's English brief, from the build's static files (`<hash>/brief/en/<NN>.json`) */
+function briefOf(id: string): string {
+  const data = resolve(__dirname, '../../dist/templates/stylepick')
+  for (const hash of readdirSync(data)) {
+    const dir = join(data, hash, 'brief', 'en')
+    if (!existsSync(dir)) continue
+    for (const name of readdirSync(dir)) {
+      const bucket = JSON.parse(readFileSync(join(dir, name), 'utf8')) as Record<string, string>
+      if (bucket[id]) return bucket[id]
+    }
+  }
+  throw new Error(`no brief for ${id} in the build`)
+}
 const canvas = '.artboard-viewport [data-artboard-page]'
 const dock = (page: Page) => page.locator('#agent-dock')
 
@@ -51,7 +67,7 @@ function lastToolResult(body: string): Record<string, any> {
   const { messages } = JSON.parse(body) as Request
   for (const message of [...messages].reverse()) {
     if (typeof message.content === 'string') continue
-    const block = message.content.findLast((b) => b.type === 'tool_result')
+    const block = [...message.content].reverse().find((b) => b.type === 'tool_result')
     if (!block) continue
     const content = block.content as string | { type: string; text?: string }[]
     const text = typeof content === 'string' ? content : content.map((c) => c.text ?? '').join('')
@@ -65,8 +81,6 @@ async function styleOf(page: Page, frame: FrameLocator): Promise<string | undefi
   const next = page.waitForEvent('download')
   await frame.locator('.artboard-root').press('Control+s')
   const download = await next
-  const { readFile } = await import('node:fs/promises')
-  const { parseGladOfficeFile } = await import('../../packages/artboard/src/export/gladoffice-file')
   const doc = parseGladOfficeFile(await readFile((await download.path())!, 'utf8'))
   return doc.style?.id
 }
@@ -81,14 +95,6 @@ test('the AI searches a style in Chinese and restyles the design in one undo ste
 }) => {
   test.setTimeout(180_000)
   let chosen = ''
-  // stylepick's brief buckets (with or without the data hash): the chosen style's brief
-  await page.route(/\/stylepick\/(?:[^/]+\/)?brief\/[^/]+\/[^/]+\.json$/, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(chosen ? { [chosen]: BRIEF } : {}),
-    }),
-  )
   const replies: (MessageReply | ((body: string) => MessageReply))[] = []
   const requests = await mockMessages(page, replies)
   await configureProvider(page)
@@ -126,7 +132,7 @@ test('the AI searches a style in Chinese and restyles the design in one undo ste
   await expect(log).toContainText('Here is a tagline.', { timeout: 60_000 })
   const system = systemOf(requests.at(-1)!)
   expect(system).toContain(`The document's visual style is "${chosen}"`)
-  expect(system).toContain(BRIEF)
+  expect(system).toContain(briefOf(chosen))
 
   // the run (search, restyle) is one undo step
   await frame.getByRole('button', { name: 'Undo (Ctrl+Z)' }).click()

@@ -266,19 +266,17 @@ edit is the same undoable operation the Style panel runs.
   `BRIEF_LANGS`, `briefBucket`) comes from stylepick's picker entry.
 - **One adapter.** `apps/web/src/stylepick-brief.ts` is the only module that knows that
   API: `createBriefs(read)` → `(style, lang) => Promise<string>`, `read` being the data
-  reader of the engine and picker adapters; it rejects when there is no brief. The
-  picker service gives it to the editor as `brief`, loaded on first use. Until the
-  picker entry exports the briefs, the adapter holds a stand-in with the same API (no
-  data hash, one bucket `00`), so no file is found and no brief is added; the swap is
-  one line, `const { briefPath, styleBrief } = standIn` becoming
-  `import { briefPath, styleBrief } from '@gladoffice/stylepick/picker'`.
+  reader of the engine and picker adapters; each bucket is read once, and a style
+  without a brief rejects. The picker service gives it to the editor as `brief`,
+  loaded on first use. The briefs are at most 871 characters with the note (measured
+  2026-10-20), within the prompt's cap.
 - **In the system prompt.** When the open design, website, app or deck has a style
   (`doc.style`) and the host gives a brief, the artboard agent's system prompt ends with
   (`styleBriefPrompt`, `packages/artboard/src/agent/style-brief.ts`):
 
   ```text
   The document's visual style is "<id>". Its brief guides the text you write (tone, length, what to avoid); colours, fonts and decoration are the style's: never imitate them with design_apply.
-  <brief in the interface language, at most 1,200 characters>
+  <brief in the interface language (stylepick's note for other languages), capped at 1,200 characters>
   ```
 
   A document without a style, a host without a brief, or a brief that fails to load adds

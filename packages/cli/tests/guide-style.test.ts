@@ -51,7 +51,7 @@ describe('gladoffice guide style', () => {
     const { detail } = de.json()
     expect(detail.style.id).toBe('woodcut')
     expect(detail.brief).toBe(
-      "Plain, carved copy. Avoid gradients.\nAnswer in the user's language.",
+      "Plain, carved copy. Avoid gradients.\n\nAnswer in the user's language.",
     )
   })
 

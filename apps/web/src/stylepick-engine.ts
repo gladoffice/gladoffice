@@ -21,6 +21,8 @@ type ColourValues = ResolvedStyle['values']['colour']
 
 // the preview worker reads the data with the same reader
 export { fetchData, type ReadData }
+// the AI's style briefs share this chunk (stylepick-entries.ts, loadBrief)
+export { createBriefs } from './stylepick-brief'
 
 /**
  * The engine as the style service and the preview worker call it, its data read with
