@@ -12,9 +12,10 @@ test.beforeEach(async ({ page }) => {
 
 /** the gallery's style picker, open */
 async function galleryPicker(page: Page) {
+  // every category: the most styles with templates
   await page
-    .locator('.templates-section')
-    .getByRole('button', { name: 'Poster', exact: true })
+    .getByRole('button', { name: /^See all / })
+    .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'All templates' })
   await gallery.getByRole('button', { name: 'Style', exact: true }).click()
@@ -25,14 +26,21 @@ async function galleryPicker(page: Page) {
 
 test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const { gallery, picker } = await galleryPicker(page)
-  // a sub-category lists its styles
-  await picker.getByRole('button', { name: 'Expand' }).first().click()
-  await picker.locator('[data-style-categories] .ml-6 button').first().click()
-  await expect(picker.locator('[data-style-count]')).not.toHaveText(/^0 /)
+  // a sub-category lists its styles (those with templates)
+  const tree = picker.locator('[data-style-categories]')
+  await tree.getByRole('button', { name: 'Printmaking', exact: true }).click()
+  const subs = tree.locator('.ml-6 button')
+  await expect(subs.first()).toBeVisible()
+  let listed = false
+  for (let i = 0; i < (await subs.count()) && !listed; i++) {
+    await subs.nth(i).click()
+    listed = !/^0 /.test((await picker.locator('[data-style-count]').textContent()) ?? '0 ')
+  }
+  expect(listed).toBe(true)
   await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
-  await picker.locator('[data-style-categories] button[aria-pressed]').first().click()
-  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('ukiyo')
-  const card = picker.locator('[data-style-card="ukiyo-e"]')
+  await tree.locator('button[aria-pressed]').first().click()
+  await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
+  const card = picker.locator('[data-style-card="woodcut"]')
   await expect(card).toBeVisible({ timeout: 15_000 })
   await card.hover()
   const zoom = card.locator('[data-zoom="scene"]')
@@ -43,7 +51,7 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const name = await card.getByRole('button').first().getAttribute('aria-label')
   await expect(box.getByRole('heading')).toHaveText(name!)
   const img = box.locator('img')
-  await expect(img).toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).toHaveAttribute('src', /woodcut--scene/)
   await expect(img).not.toHaveAttribute('src', /thumb/)
   // the whole picture, 3:2, never cropped
   await expect(img).toHaveCSS('object-fit', 'contain')
@@ -51,9 +59,9 @@ test("the magnifier shows a style's pictures full size", async ({ page }) => {
   const size = await img.boundingBox()
   expect(Math.abs(size!.width / size!.height - 1.5)).toBeLessThan(0.02)
   await box.getByRole('button', { name: 'Next picture' }).click()
-  await expect(img).not.toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).not.toHaveAttribute('src', /woodcut--scene/)
   await page.keyboard.press('ArrowLeft')
-  await expect(img).toHaveAttribute('src', /ukiyo-e--scene/)
+  await expect(img).toHaveAttribute('src', /woodcut--scene/)
   // Escape closes the lightbox only
   await page.keyboard.press('Escape')
   await expect(box).toHaveCount(0)
