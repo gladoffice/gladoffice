@@ -18,6 +18,20 @@ const GRID = '#D9D9D9'
 const hex = (c: string | null | undefined) =>
   c && /^#[0-9a-f]{6}$/i.test(c) ? c.toUpperCase() : undefined
 
+/**
+ * Artboard px against points: the layout draws 1 pt as 2 px (its 96 dpi baseline scaled
+ * by 9525 / 6350), so the style fields' px are pt × 2 (docs/spec/editors.md, Charts).
+ */
+const PX_PER_PT = 2
+/** a series line's width when the chart says none (the layout's own 1.5 pt) */
+export const DEFAULT_LINE_WIDTH = 3
+/** types whose every series is a line with points */
+const lineFamily = (type: ChartData['type']) =>
+  type === 'line' || type === 'scatter' || type === 'radar'
+/** bars drawn flat (3-D bars keep square corners) */
+const flatBars = (data: ChartData) =>
+  (data.type === 'column' || data.type === 'bar' || data.type === 'combo') && !data.threeD
+
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
@@ -25,25 +39,30 @@ export function chartModel(data: ChartData): ChartModel {
   const kind =
     data.type === 'column' || combo ? 'bar' : data.type === 'doughnut' ? 'pie' : data.type
   const scatter = data.type === 'scatter'
+  // the style fields of a series drawn as a line
+  const lineStyle = {
+    marker: data.marker !== 'none',
+    ...(data.lineWidth ? { lineWidthPt: data.lineWidth / PX_PER_PT } : {}),
+  }
   const series = (pie ? data.series.slice(0, 1) : data.series).map((s) => ({
     name: s.name,
     values: s.values.map((v) => (v == null || !Number.isFinite(v) ? null : v)),
     ...(hex(s.color) ? { color: hex(s.color) } : {}),
     ...(s.pointColors?.some(hex) ? { pointColors: s.pointColors.map((c) => hex(c)) } : {}),
     ...(scatter ? { xValues: data.categories.map((c) => (Number.isFinite(+c) ? +c : null)) } : {}),
-    ...(data.type === 'line' || scatter || data.type === 'radar' ? { marker: true } : {}),
+    ...(lineFamily(data.type) ? lineStyle : {}),
   }))
   // a combo: each series columns or a line, on the primary or the secondary axis
   const layout = combo ? comboLayout(data) : []
   layout.forEach((l, i) => {
-    if (l.line) Object.assign(series[i]!, { plotKind: 'line', marker: true })
+    if (l.line) Object.assign(series[i]!, { plotKind: 'line', ...lineStyle })
     if (l.secondary) Object.assign(series[i]!, { secondaryAxis: true })
   })
   const line = layout.some((l) => l.secondary) ? true : undefined
   const threeD = !!data.threeD && (pie ? data.type === 'pie' : kind === 'bar' && !combo)
   const axis = (title: string | undefined, grid: boolean) => ({
     ...(title ? { title } : {}),
-    ...(grid ? { gridColor: GRID } : {}),
+    ...(grid ? { gridColor: hex(data.gridColor) ?? GRID } : {}),
   })
   return {
     kind,
@@ -90,6 +109,7 @@ export function chartModel(data: ChartData): ChartModel {
     themePalette: CHART_PALETTES[data.palette ?? 'office'].map((c) => c.toUpperCase()),
     hasStylePart: true,
     ...(data.fontFamily ? { fontFamily: data.fontFamily } : {}),
+    ...(data.fontSize ? { defaultTextPt: data.fontSize / PX_PER_PT } : {}),
     ...(hex(data.color) ? { defaultTextColor: hex(data.color) } : {}),
     ...(hex(data.background) ? { bgFill: { type: 'solid', color: hex(data.background)! } } : {}),
   } as ChartModel
@@ -144,7 +164,11 @@ export function chartToSvg(
   if (!node) return ''
   // the chart area's fill, as the slide builder sets it
   if (model.bgFill?.type === 'solid') node.bgFill = { kind: 'solid', color: model.bgFill.color }
-  return chartSvg(node)
+  return chartSvg(node, {
+    ...(data.marker ? { marker: data.marker } : {}),
+    ...(data.barRadius && flatBars(data) ? { barRadius: data.barRadius } : {}),
+    ...(data.type === 'bar' ? { horizontal: true } : {}),
+  })
 }
 
 /**
@@ -221,6 +245,7 @@ export function chartData(m: ChartModel): ChartData {
   const grouping: ChartData['grouping'] =
     m.grouping === 'stacked' ? 'stacked' : m.grouping === 'percentStacked' ? 'percent' : 'clustered'
   return {
+    ...importedStyle(m, type),
     type,
     ...(type === 'column' || type === 'bar' ? { grouping } : {}),
     ...(m.bar3D || (m.pseudo3D && type === 'pie') ? { threeD: true } : {}),
@@ -244,6 +269,41 @@ export function chartData(m: ChartModel): ChartData {
       ? { background: m.bgFill.color.toLowerCase() }
       : {}),
   }
+}
+
+const MARKERS = new Set<string>(['none', 'circle', 'square', 'diamond'])
+const round2 = (v: number) => Math.round(v * 100) / 100
+
+/**
+ * The style fields an imported chart carries (docs/spec/editors.md, Charts › Style
+ * fields): the first line series' width and points, an explicit major gridline colour and
+ * the chart space's text size. A value that is the default stays absent.
+ */
+function importedStyle(m: ChartModel, type: ChartData['type']): Partial<ChartData> {
+  const lines = m.series.filter((s) =>
+    type === 'combo' ? s.plotKind === 'line' : lineFamily(type),
+  )
+  const first = lines[0]
+  const out: Partial<ChartData> = {}
+  const width = first?.lineWidthPt ? round2(first.lineWidthPt * PX_PER_PT) : undefined
+  if (width && width !== DEFAULT_LINE_WIDTH && width >= 0.5 && width <= 24) out.lineWidth = width
+  if (first) {
+    const symbol = first.markerSymbol
+    // markers off: no symbol and the plot's (or style's) default is none
+    const off =
+      first.marker === false ||
+      (first.marker === undefined &&
+        ((type === 'scatter' && /^(line|smooth|none)$/.test(m.scatterStyle ?? 'lineMarker')) ||
+          (type === 'radar' && m.radarStyle !== 'marker')))
+    if (symbol && MARKERS.has(symbol)) out.marker = symbol as ChartData['marker']
+    else if (off) out.marker = 'none'
+  }
+  const grid = m.valAxis?.gridColor
+  if (grid && !m.valAxis?.gridColorAuto && /^#[0-9a-f]{6}$/i.test(grid))
+    out.gridColor = grid.toLowerCase()
+  const size = m.defaultTextPt ? round2(m.defaultTextPt * PX_PER_PT) : undefined
+  if (size && size >= 8 && size <= 120) out.fontSize = size
+  return out
 }
 
 /** The engine's insert options for a chart at `offset` (EMU). */
@@ -302,13 +362,51 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
 export function chartAreaXml(xml: string, data: ChartData): string {
   const bg = hex(data.background)
   const text = hex(data.color)
-  if (!bg && !text) return xml
+  const size = data.fontSize ? ` sz="${Math.round(data.fontSize * 50)}"` : ''
+  if (!bg && !text && !size) return xml
   const fill = (c: string) => `<a:solidFill><a:srgbClr val="${c.slice(1)}"/></a:solidFill>`
   const spPr = bg ? `<c:spPr>${fill(bg)}</c:spPr>` : ''
-  const txPr = text
-    ? `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr>${fill(text)}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`
-    : ''
+  const txPr =
+    text || size
+      ? `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr${size}>${text ? fill(text) : ''}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`
+      : ''
   return xml.replace('</c:chart>', `</c:chart>${spPr}${txPr}`)
+}
+
+/** a series line's width in the chart part (EMU) */
+const lineEmu = (data: ChartData) => Math.round((data.lineWidth ?? DEFAULT_LINE_WIDTH) * EMU_PER_PX)
+
+/**
+ * The style fields in a chart part `addChart` wrote (docs/spec/editors.md, Charts › Style
+ * fields): each line series' width and `c:marker`, a radar's markers, and the major
+ * gridlines' colour. Run after `comboXml`.
+ */
+export function chartStyleXml(xml: string, data: ChartData): string {
+  const width = lineEmu(data)
+  const marker =
+    data.marker === 'none'
+      ? '<c:marker><c:symbol val="none"/></c:marker>'
+      : data.marker
+        ? `<c:marker><c:symbol val="${data.marker}"/><c:size val="6"/></c:marker>`
+        : ''
+  // every series of a line, scatter or radar plot (a combo's lines are in its line plots)
+  let out = xml.replace(/<c:(lineChart|scatterChart|radarChart)>[\s\S]*?<\/c:\1>/g, (plot) =>
+    plot.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) =>
+      ser
+        .replace(/(<c:spPr><a:ln) w="\d+"/, `$1 w="${width}"`)
+        .replace(/<\/c:spPr>/, `</c:spPr>${marker}`),
+    ),
+  )
+  // a radar draws its points only in its marker style
+  if (data.type === 'radar' && data.marker !== 'none')
+    out = out.replace('<c:radarStyle val="standard"/>', '<c:radarStyle val="marker"/>')
+  const grid = data.gridlines ? hex(data.gridColor) : undefined
+  if (grid)
+    out = out.replace(
+      /<c:majorGridlines\/>/g,
+      `<c:majorGridlines><c:spPr><a:ln><a:solidFill><a:srgbClr val="${grid.slice(1)}"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>`,
+    )
+  return out
 }
 
 /**
@@ -324,7 +422,7 @@ export function comboXml(xml: string, data: ChartData): string {
   const fixed = sers.map((ser, i) => {
     const fill = /<a:solidFill>[\s\S]*?<\/a:solidFill>/.exec(ser)?.[0] ?? ''
     const spPr = layout[i]!.line
-      ? `<c:spPr><a:ln w="28575">${fill}</a:ln></c:spPr>`
+      ? `<c:spPr><a:ln w="${lineEmu(data)}">${fill}</a:ln></c:spPr>`
       : `<c:spPr>${fill}</c:spPr>`
     return ser.replace(/<c:spPr>[\s\S]*?<\/c:spPr>/, spPr)
   })

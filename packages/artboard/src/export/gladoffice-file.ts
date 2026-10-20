@@ -2,7 +2,10 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import {
+  CHART_MARKERS,
   DECO_KINDS,
+  ICON_LIBRARIES,
+  ICON_WEIGHTS,
   NEUTRAL_FILTERS,
   ORNAMENT_KINDS,
   STROKE_KINDS,
@@ -32,6 +35,7 @@ import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
+import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
@@ -127,6 +131,11 @@ function sanitizeMedia(el: MediaElement) {
 }
 
 const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
+const CHART_MARKER_SET = new Set<string>(CHART_MARKERS)
+const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
+const ICON_WEIGHT_SET = new Set<string>(ICON_WEIGHTS)
+const inRange = (v: unknown, min: number, max: number): v is number =>
+  isFiniteNumber(v) && v >= min && v <= max
 const LEGENDS = new Set(['none', 'bottom', 'top', 'right', 'left'])
 const GROUPINGS = new Set(['clustered', 'stacked', 'percent'])
 const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
@@ -183,6 +192,14 @@ function sanitizeChart(el: ChartElement) {
       ? { style: c.style as number }
       : {}),
     ...(color(c.color) ? { color: color(c.color) } : {}),
+    // the style fields (docs/spec/editors.md, Charts › Style fields)
+    ...(inRange(c.lineWidth, 0.5, 24) ? { lineWidth: c.lineWidth } : {}),
+    ...(inRange(c.barRadius, 0, 0.5) ? { barRadius: c.barRadius } : {}),
+    ...(color(c.gridColor) ? { gridColor: color(c.gridColor) } : {}),
+    ...(inRange(c.fontSize, 8, 120) ? { fontSize: c.fontSize } : {}),
+    ...(CHART_MARKER_SET.has(c.marker as string)
+      ? { marker: c.marker as ChartElement['chart']['marker'] }
+      : {}),
   }
 }
 
@@ -416,6 +433,13 @@ function sanitizeBasics(el: CanvasElement) {
       !(g && isPlainColor(g.color) && (g.kind !== 'qr' || isPlainColor(g.background)))
     )
       delete el.generated
+    else if (g?.kind === 'icon') {
+      // what reaches the icon's SVG: known words, a colour, four numbers
+      if (g.library !== undefined && !ICON_LIBRARY_SET.has(g.library as string)) delete g.library
+      if (g.weight !== undefined && !ICON_WEIGHT_SET.has(g.weight as string)) delete g.weight
+      if (g.accent !== undefined && !isPlainColor(g.accent)) delete g.accent
+      if (g.viewBox !== undefined && !isViewBox(g.viewBox)) delete g.viewBox
+    }
   }
   // text that reaches markup: a weight is a number, a family a plain name
   if (el.type === 'text' || el.type === 'table') {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Chart parsing (ppt/charts/chartN.xml → ChartModel).
  *
@@ -81,6 +83,8 @@ export interface ChartSeries {
   /** Whether to draw data point markers (line defaults to false; scatter/radar default
    *  comes from the style; only set when <c:marker><c:symbol> is explicit) */
   marker?: boolean
+  /** The explicit <c:marker><c:symbol> value (circle, square, diamond, none …) */
+  markerSymbol?: string
   /** Explicit per-point colors <c:dPt> (common for pies; render layer palette otherwise) */
   pointColors?: Array<string | undefined>
   /** Per-point picture/gradient/pattern fills <c:dPt><c:spPr> (bars painted with a bitmap) */
@@ -543,6 +547,7 @@ export function parseChartXml(
         }
       }
       const markerSym = ser['c:marker']?.['c:symbol']?.['@_val']
+      if (typeof markerSym === 'string' && markerSym) s.markerSymbol = markerSym
       if (plotKind === 'line')
         // Stock OHLC series show markers by default (PowerPoint draws marker-only lines);
         // otherwise a series without an explicit c:symbol takes the automatic marker when the

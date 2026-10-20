@@ -2,8 +2,14 @@
 <script lang="ts">
   import { QrCode } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import type { GeneratedImage, ImageElement } from '../../types'
+  import {
+    ICON_WEIGHTS,
+    type GeneratedImage,
+    type IconWeight,
+    type ImageElement,
+  } from '../../types'
   import { t } from '../../i18n'
+  import { ICON_WEIGHT_LABELS, iconMarkup } from '../../icons/library'
   import { refreshGenerated } from '../../utils/generated'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import GestureSlider from '../ui/GestureSlider.svelte'
@@ -26,8 +32,15 @@
       { transient },
     )
 
-  const color = (key: 'color' | 'background') => (fill: unknown) => {
+  const color = (key: 'color' | 'background' | 'accent') => (fill: unknown) => {
     if (typeof fill === 'string') edit({ [key]: fill }, true)
+  }
+
+  /** a Phosphor icon in another weight: its geometry is loaded, then one undo step */
+  const setWeight = async (weight: IconWeight) => {
+    if (g.kind !== 'icon') return
+    const geometry = await iconMarkup('phosphor', g.name, weight)
+    if (geometry) edit({ weight, ...geometry })
   }
 
   const qrText = $derived(g.kind === 'qr' ? g.text : '')
@@ -41,7 +54,28 @@
   }
 </script>
 
-{#if g.kind === 'icon'}
+{#if g.kind === 'icon' && g.library === 'phosphor'}
+  <ColorPickerPopover label="Icon color" value={g.color} onChange={color('color')} />
+  <select
+    value={g.weight ?? 'regular'}
+    onchange={(e) => setWeight(e.currentTarget.value as IconWeight)}
+    data-icon-weight
+    aria-label={t('Icon weight')}
+    title={t('Icon weight')}
+    class="h-8 shrink-0 rounded-lg border border-ink-200 bg-surface px-2 text-xs font-semibold text-ink-700 outline-none focus:border-brand-400"
+  >
+    {#each ICON_WEIGHTS as weight (weight)}
+      <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
+    {/each}
+  </select>
+  {#if g.weight === 'duotone'}
+    <ColorPickerPopover
+      label="Icon accent color"
+      value={g.accent ?? g.color}
+      onChange={color('accent')}
+    />
+  {/if}
+{:else if g.kind === 'icon'}
   <ColorPickerPopover label="Icon color" value={g.color} onChange={color('color')} />
   <Popover width={220}>
     {#snippet trigger(open)}
