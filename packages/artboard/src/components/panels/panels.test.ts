@@ -18,6 +18,20 @@ vi.mock('../../export/images', async (original) => ({
   importImageFile: async () => ({ src: 'data:image/png;base64,iVBORw0KGgo=', aspect: 1.5 }),
 }))
 
+// jsdom draws no pictures: a page picture export records the fonts it was given.
+const rasterized = vi.hoisted(() => ({ on: false, fonts: [] as unknown[] }))
+vi.mock('../../export/rasterize', async (original) => {
+  const real = await original<typeof import('../../export/rasterize')>()
+  return {
+    ...real,
+    rasterizePage: (...args: Parameters<typeof real.rasterizePage>) => {
+      if (!rasterized.on) return real.rasterizePage(...args)
+      rasterized.fonts.push(args[3]?.fonts)
+      return Promise.resolve(new Blob(['png'], { type: 'image/png' }))
+    },
+  }
+})
+
 beforeAll(() => {
   globalThis.IntersectionObserver = class {
     observe() {}
@@ -41,6 +55,8 @@ beforeAll(() => {
 
 let dispose: (() => void) | undefined
 afterEach(() => {
+  rasterized.on = false
+  rasterized.fonts.length = 0
   exportFile = undefined
   stored.clear()
   dispose?.()
@@ -396,5 +412,32 @@ describe('design panels', () => {
     pick('Export as PNG')
     flushSync()
     expect(alert()).toBeNull()
+  })
+
+  it('the pages of one picture export share their fonts', async () => {
+    exportFile = vi.fn(async () => true)
+    rasterized.on = true
+    await open()
+    editor.addPage()
+    editor.addPage()
+    ui.dialog = 'export'
+    flushSync()
+    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
+    buttons()
+      .find((b) => b.title === 'Export as PNG')!
+      .click()
+    flushSync()
+    buttons()
+      .find((b) => b.textContent?.trim() === 'All (3)')!
+      .click()
+    flushSync()
+    buttons()
+      .find((b) => b.textContent?.trim() === 'Export')!
+      .click()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(3), { timeout: 3000 })
+    expect(rasterized.fonts).toHaveLength(3)
+    expect(rasterized.fonts[0]).toBeTypeOf('function')
+    expect(new Set(rasterized.fonts).size).toBe(1)
   })
 })

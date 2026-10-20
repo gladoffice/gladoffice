@@ -38,7 +38,9 @@ export async function renderArtboard(
   const pages = indexes.map((index) => doc.pages[index]!)
   await ensureDocumentFonts({ pages }).catch(() => undefined)
   // the rasterizer (modern-screenshot) loads on the first render
-  const { rasterizePageToCanvas } = await import('../export/rasterize')
+  const { rasterizePageToCanvas, pictureFonts } = await import('../export/rasterize')
+  // the pages share their picture fonts: each font file is fetched once
+  const fonts = pictureFonts()
   const images = []
   const sizes = []
   for (const [i, page] of pages.entries()) {
@@ -46,6 +48,7 @@ export async function renderArtboard(
     const canvas = await rasterizePageToCanvas(page, doc.width, height, {
       scale: renderRatio(doc.width, height, scale),
       number: indexes[i]! + 1,
+      fonts,
     })
     images.push(await canvasImage(canvas))
     sizes.push(

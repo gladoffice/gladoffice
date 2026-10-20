@@ -58,10 +58,16 @@ export async function renderPreview(
   const top = doc.defaultView?.scrollY ?? 0
   const total = doc.documentElement.scrollHeight
   // loaded only when the AI renders a preview
-  const { domToForeignObjectSvg } = await import('modern-screenshot')
+  const [{ domToForeignObjectSvg }, { pictureFonts }] = await Promise.all([
+    import('modern-screenshot'),
+    import('@gladoffice/fonts/picture'),
+  ])
   const svg = await domToForeignObjectSvg(doc.documentElement, {
     width,
     height,
+    // only the font slices the preview draws (docs/spec/fonts.md, Exports): every slice
+    // of every family can be too large a picture for WebKit
+    font: await pictureFonts()(doc.documentElement),
     // the part in view: the page moved up by the frame's scroll position
     style: { transform: `translateY(${-top}px)` },
     // the preview loads nothing remote; neither does its picture
