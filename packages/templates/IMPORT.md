@@ -13,7 +13,7 @@ a dry run of 20 templates in two deliveries (one split into 11 parts), and extra
 
 `gladoffice_delta.py deliver` (Dot's handoff kit) writes
 `gladoffice-templates-delta-<NNN>-<stamp>.zip`; above 500 MB it is split into
-`<zip>.part001…` with a merge note `<name>-合并说明.txt` (each part's and the whole file's
+`<zip>.part001…` with a merge note (`<name>-` plus "merge note" in Chinese, `.txt`; each part's and the whole file's
 size and SHA-256). Inside:
 
 - `files/packages/templates/templates/*.json`, `files/packages/templates/assets/img/*`,
@@ -21,10 +21,11 @@ size and SHA-256). Inside:
 - `json-additions.json`: the keys to add to `assets/manifest.json` (picture records) and to
   `remakes/*.json` (old → new template), never whole files;
 - `summary.json`: delivery number, base commit, template ids and every file's SHA-256 (the
-  ledger of that delivery); `notes/template-ids.txt`; `notes/交付报告*.txt`, Dot's report,
-  with the sections 「配图主题」 (`asset<TAB>subject` for pictures whose prompt has no
-  `Subject:`) and 「未完全可换风格」 (`template id<TAB>reason`, decoration or texture that
-  cannot be separated without redrawing).
+  ledger of that delivery); `notes/template-ids.txt`; `notes/<delivery report>*.txt` (the file name is Chinese), Dot's report,
+  with the sections "picture subjects" (`asset<TAB>subject` for pictures whose prompt has no
+  `Subject:`) and "not fully restylable" (`template id<TAB>reason`, decoration or texture that
+  cannot be separated without redrawing); the exact Chinese file and section names are
+  in `tools/import-delivery.mjs`.
 
 Dot's own ledger, `dot-ledger/delivered.json`, has the SHA-256 of every file ever
 delivered; pass it with `--ledger` when Dot sends it.
@@ -101,7 +102,7 @@ only partly restylable.
 
 - **Upgraded automatically:** the author format; roles; sure `deco` kinds.
 - **Recorded in `not-restylable.json`** (template → reasons) and listed in `REPORT.md`:
-  - templates that Dot's report lists under 「未完全可换风格」;
+  - templates that Dot's report lists under "not fully restylable";
   - templates with hand-drawn lines drawn as paths: an open stroked `path` of six or more
     commands with no `strokeKind`. No tool turns these into native drawn lines, so they
     are listed for Dot or a later fix. Plain curves of three or four commands, such as
@@ -110,7 +111,7 @@ only partly restylable.
     with `--from restyle` after the deco review.
 - **Pictures** of the templates Dot listed go to `library-exclude.pending.json`, ready for
   the picture library's `assets/library-exclude.json` (`feat/picture-records`).
-- **Subjects** from 「配图主题」 go to `picture-subjects.tsv`. They are free text, and the
+- **Subjects** from "picture subjects" go to `picture-subjects.tsv`. They are free text, and the
   library's `assets/picture-subjects.json` takes subject ids, so the mapping waits for the
   subject list (`packages/stylepick/data/subjects.json`, in progress). The report also
   lists generated pictures that have neither a `Subject:` sentence nor a report line.

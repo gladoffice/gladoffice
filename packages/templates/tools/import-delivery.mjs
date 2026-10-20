@@ -11,7 +11,7 @@
  *   node tools/import-delivery.mjs --work <dir> --rollback
  *
  * Inputs are delivery zips (gladoffice-templates-delta-NNN-*.zip), their .partNNN files
- * with the merge note (*-合并说明.txt), or folders holding them; several deliveries are
+ * with the merge note (see MERGE_NOTE in import-delivery-core.mjs), or folders holding them; several deliveries are
  * imported together, in delivery order. The work folder (default
  * ../dot-import/d<first>-<last> next to the repository) holds the unpacked deliveries,
  * state.json, new-ids.txt, model-work.json and REPORT.md.

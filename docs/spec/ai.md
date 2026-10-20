@@ -377,7 +377,9 @@ their page roles` (CLI).
 - **Kept:**
   - `info`, `convert`, `create`, `merge`;
   - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);
-  - `pdf read`, `guide`, `render` for PDF pages (PDFium);
+  - `pdf read`, `guide`, `render` for PDF pages (PDFium); `guide style <file.glad>`
+    prints the style brief of a design's style (agent-editors.md, Visual styles and
+    the AI);
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
     HTTP without `--token` refuses requests whose `Origin` is not a loopback host
     (`refuses a browser page from another origin, so a website cannot fill the disk`,

@@ -10,7 +10,7 @@
 export const DELIVERY_ZIP = /^gladoffice-templates-delta-(\d{3,})-[\w-]+\.zip$/
 /** One of its parts: <zip>.partNNN */
 export const DELIVERY_PART = /^(gladoffice-templates-delta-\d{3,}-[\w-]+\.zip)\.part(\d{3})$/
-/** Its merge note: <zip without .zip>-合并说明.txt */
+/** Its merge note: <zip without .zip>- plus "merge note" in Chinese, .txt (MERGE_NOTE) */
 export const MERGE_NOTE = /^(gladoffice-templates-delta-\d{3,}-[\w-]+)-合并说明\.txt$/
 
 /** Repository paths a delivery may write (gladoffice_delta.py DELIVER_FILES). */
@@ -197,8 +197,8 @@ export function rewriteAuthor(text, author) {
 
 /**
  * The two sections of Dot's delivery report that list what is still owed (the addendum of
- * 2026-10-20): 「配图主题」, one `asset<TAB>subject` per line, and 「未完全可换风格」, one
- * `template id` and a reason per line. A section runs until the next heading-like line.
+ * 2026-10-20): "picture subjects", one `asset<TAB>subject` per line, and "not fully
+ * restylable", one * `template id` and a reason per line. A section runs until the next heading-like line.
  * @param {string} text
  * @param {{ ids?: Set<string>, assets?: Set<string> }} [known] restrict to these names
  */

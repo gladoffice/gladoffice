@@ -35,6 +35,7 @@ gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom d
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
+gladoffice guide style poster.glad --lang fr               # the brief of the design's visual style, as the in-app AI gets it
 gladoffice slides read deck.pptx [--slide 0] [--full] [--layouts] --units in --json   # ids, geometry, text, effective styles
 gladoffice slides apply deck.pptx --ops edit.json [--dry-run] [--out copy.pptx] [--force]
 gladoffice slides audit deck.pptx [--slide 0] --json        # overflow, off-slide, overlap, distorted pictures, with setTransform suggestions

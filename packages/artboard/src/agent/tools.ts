@@ -26,6 +26,8 @@ interface ArtboardTools {
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
+  /** with a style service and picker data (agent-editors.md, Visual styles and the AI) */
+  styles: AgentToolCapability[]
 }
 
 let cache: ArtboardTools | undefined
@@ -92,7 +94,7 @@ export function artboardTools(): ArtboardTools {
         {
           type: 'object',
           properties: {
-            style: { type: 'string', description: 'a visual style id' },
+            style: { type: 'string', description: 'a visual style id (search_styles)' },
             items: {
               type: 'object',
               description:
@@ -172,6 +174,26 @@ export function artboardTools(): ArtboardTools {
       effect: 'edit',
     },
   ]
-  cache = { common, slides, templates }
+  const styles: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'search_styles',
+        'Find visual styles by words in any language (a style, mood, era or craft); no query recommends styles for this document, nearest its current style. Answers ids with name and category; restyle_design {style} applies one.',
+        {
+          type: 'object',
+          properties: {
+            query: {
+              type: 'string',
+              description:
+                'words in any language (a style, mood, era or craft); empty: recommendations',
+            },
+            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
+          },
+        },
+      ),
+      effect: 'read',
+    },
+  ]
+  cache = { common, slides, templates, styles }
   return cache
 }
