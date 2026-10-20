@@ -1,20 +1,20 @@
 ---
-name: "Esports"
-description: "Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold."
+name: "Song court painting"
+description: "Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
 colors:
-  primary: "#FF6BE5"
-  secondary: "#83E1DB"
-  ground: "#181224"
-  panel: "#281E39"
-  text: "#F3EBF5"
-  text-secondary: "#878189"
+  primary: "#6B3E26"
+  secondary: "#B97B3A"
+  ground: "#F3ECE6"
+  panel: "#D7C1AF"
+  text: "#24170F"
+  text-secondary: "#70635B"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "86.1px"
+    fontFamily: "Newsreader, serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Esports
+# Design System: Song court painting
 
 ## Overview
 
-**Creative North Star: "Esports"**
+**Creative North Star: "Song court painting"**
 
-Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold.
+Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#FF6BE5): main accent.
-- **Secondary** (#83E1DB): second accent.
-- **Ground** (#181224) and **Panel** (#281E39): surfaces. **Text** (#F3EBF5), **Secondary text** (#878189).
-- Dark mode: ground #181224, text #F3EBF5, primary #FF6BE5.
+- **Primary** (#6B3E26): main accent.
+- **Secondary** (#B97B3A): second accent.
+- **Ground** (#F3ECE6) and **Panel** (#D7C1AF): surfaces. **Text** (#24170F), **Secondary text** (#70635B).
+- Dark mode: ground #1B110C, text #F4E8E3, primary #BE8B71.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Newsreader
+**Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
@@ -72,7 +72,7 @@ No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border none (drawn with rough.js).
+Radius 0 (controls 0); border 1px solid var(--bd-ink).
 
 ## Components
 

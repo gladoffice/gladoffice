@@ -48146,5 +48146,266 @@
       "nonprofit-public"
     ],
     "complexity": 2
+  },
+  {
+    "id": "spot-colour-newsprint",
+    "family": "print",
+    "name": {
+      "zh": "套色报纸印刷",
+      "en": "Spot-colour newsprint"
+    },
+    "core": false,
+    "tags": [
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Spot-colour newsprint style: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "printmaking/print-ephemera",
+    "era": [
+      "1940s-1950s",
+      "1960s-1970s"
+    ],
+    "uses": [
+      "culture-arts",
+      "food-drink",
+      "children"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "zine-woodcut",
+    "family": "print",
+    "name": {
+      "zh": "独立小志木刻",
+      "en": "Quiet zine woodcut"
+    },
+    "core": false,
+    "tags": [
+      "intensity-restrained",
+      "boldness-gentle"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Quiet zine woodcut style: a small calm relief print with fine cut lines, printed in pale grey and one muted sea-green or terracotta ink, visible wood grain and soft uneven ink, placed small on a wide field of off-white paper, airy and still.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [
+      "CN",
+      "JP",
+      "KR",
+      "TW"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 5,
+    "category": "printmaking/relief-print",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "culture-arts",
+      "personal",
+      "food-drink"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "crystal-facet",
+    "family": "digital",
+    "name": {
+      "zh": "晶体切面",
+      "en": "Crystal facet"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Crystal facet style: the subject built from flat 2D gem-like facets meeting at sharp angles, each facet a slightly different tint, thin bright edges, light splitting into small prism bands of violet, cyan and pink, a few small sparkles, clean light ground.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "graphic-design/contemporary-graphic",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "fashion-retail",
+      "wellness-beauty"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "scrapbook-journal",
+    "family": "craft",
+    "name": {
+      "zh": "手账拼贴",
+      "en": "Scrapbook journal"
+    },
+    "core": false,
+    "tags": [
+      "sweetness-sweet"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Scrapbook journal style: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "aesthetics-subcultures/cores-cozy",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "personal",
+      "education",
+      "children"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "lianpu-pattern",
+    "family": "world-folk",
+    "name": {
+      "zh": "脸谱纹样",
+      "en": "Lianpu pattern"
+    },
+    "core": false,
+    "tags": [
+      "boldness-bold",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lianpu pattern style: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 5,
+    "category": "crafts-folk/ornament-patterns",
+    "era": [
+      "1800s",
+      "timeless"
+    ],
+    "uses": [
+      "culture-arts",
+      "festival-holiday",
+      "food-drink"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "tissue-paper-collage",
+    "family": "craft",
+    "name": {
+      "zh": "彩绘薄纸撕贴",
+      "en": "Painted tissue collage"
+    },
+    "core": false,
+    "tags": [
+      "maturity-childlike"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Painted tissue collage style: simple bold shapes cut and torn from hand-painted tissue papers with streaky brush texture, scratches and dabs, layered on a plain white ground, soft irregular edges, bright clear colours, picture-book style. No photos, no text, no logos, no people.",
+    "avoid": null,
+    "note": "Added 2026-10-20 at Tom's request (second batch of six).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "animation-comics-games/picture-books",
+    "era": [
+      "1960s-1970s",
+      "timeless"
+    ],
+    "uses": [
+      "children",
+      "education",
+      "personal"
+    ],
+    "complexity": 2
   }
 ]

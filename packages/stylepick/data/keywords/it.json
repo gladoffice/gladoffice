@@ -2904,6 +2904,23 @@
       ],
       "extra": []
     },
+    "crystal-facet": {
+      "tr": [
+        "faccette di cristallo",
+        "illustrazione di gemme",
+        "gemma sfaccettata",
+        "luce del prisma",
+        "rifrazione",
+        "taglio del diamante",
+        "toni gioiello",
+        "scomposizione della luce",
+        "cristallo geometrico",
+        "faccette iridescenti"
+      ],
+      "extra": [
+        "cristalli colorati"
+      ]
+    },
     "cuban-cigar-label": {
       "tr": [
         "litografia di etichette di sigari cubani",
@@ -6544,6 +6561,23 @@
         "narrazione per immagini sequenziali"
       ],
       "extra": []
+    },
+    "lianpu-pattern": {
+      "tr": [
+        "lianpu",
+        "motivo di maschera dell’opera di Pechino",
+        "motivo del trucco facciale dell’opera",
+        "ornamento di maschera simmetrica",
+        "volute rosse e nere",
+        "ornamento dell’opera cinese",
+        "motivo jingju",
+        "disegno di maschera dipinta",
+        "campiture di colore laccato",
+        "motivo di maschera teatrale"
+      ],
+      "extra": [
+        "maschere dell’opera cinese"
+      ]
     },
     "light-academia": {
       "tr": [
@@ -13961,6 +13995,23 @@
       ],
       "extra": []
     },
+    "scrapbook-journal": {
+      "tr": [
+        "scrapbook",
+        "bullet journal",
+        "doppia pagina di diario",
+        "washi tape",
+        "adesivi per agenda",
+        "matrici di biglietti",
+        "angolini per foto",
+        "libro dei ricordi",
+        "carta puntinata",
+        "junk journal"
+      ],
+      "extra": [
+        "diario creativo"
+      ]
+    },
     "scratchboard": {
       "tr": [
         "illustrazione su scratchboard",
@@ -14562,6 +14613,23 @@
         "carta da copia bianca sottile"
       ],
       "extra": []
+    },
+    "spot-colour-newsprint": {
+      "tr": [
+        "stampa a tinte piatte",
+        "supplemento a colori del giornale",
+        "stampa fuori registro",
+        "stampa bicolore su carta da giornale",
+        "inchiostri offset a tinta piatta",
+        "colori del supplemento a fumetti",
+        "sovrastampa",
+        "punti di retino",
+        "stampa a colori economica",
+        "vecchio giornale della domenica"
+      ],
+      "extra": [
+        "stampa di giornali vintage"
+      ]
     },
     "spray-paint": {
       "tr": [
@@ -15282,6 +15350,23 @@
         "fitti motivi vegetali"
       ],
       "extra": []
+    },
+    "tissue-paper-collage": {
+      "tr": [
+        "collage di carta velina",
+        "collage di carta dipinta",
+        "illustrazione di carta strappata",
+        "collage per albi illustrati",
+        "carte dipinte a mano",
+        "bordi strappati morbidi",
+        "carta velina a strati",
+        "illustrazione per libri per bambini",
+        "texture della carta con pennellate",
+        "animali di carta ritagliata"
+      ],
+      "extra": [
+        "collage per bambini"
+      ]
     },
     "tivaevae": {
       "tr": [
@@ -16499,6 +16584,23 @@
         "pittura floreale su fondo nero"
       ],
       "extra": []
+    },
+    "zine-woodcut": {
+      "tr": [
+        "xilografia da fanzine",
+        "stampa di fanzine indipendente",
+        "stampa in rilievo pacata",
+        "stampa con inchiostro tenue",
+        "xilografia a linee sottili",
+        "stampa di piccola editoria",
+        "fanzine indipendente asiatica",
+        "grafica d’arte minimalista",
+        "fanzine rilegata a mano",
+        "stampa editoriale pacata"
+      ],
+      "extra": [
+        "fanzine d’artista"
+      ]
     },
     "zulu-beadwork": {
       "tr": [

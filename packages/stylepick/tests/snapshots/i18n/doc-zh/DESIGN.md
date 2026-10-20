@@ -1,25 +1,25 @@
 ---
-name: "Rishtan ceramics"
+name: "Cloisonné"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#2058D4"
-  secondary: "#011A5B"
+  primary: "#2148B8"
+  secondary: "#C65F38"
   ground: "#F5F1E8"
   panel: "#E8E4DB"
-  text: "#2058D4"
-  text-secondary: "#3765C6"
+  text: "#2148B8"
+  text-secondary: "#4065BE"
 typography:
   display:
-    fontFamily: "Zilla Slab, serif"
+    fontFamily: "Kaushan Script, cursive"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,25 +37,25 @@ components:
     padding: "16px"
 ---
 
-# Design System: Rishtan ceramics
+# Design System: Cloisonné
 
 ## Overview
 
-**Creative North Star: "Rishtan ceramics"**
+**Creative North Star: "Cloisonné"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#2058D4): main accent.
-- **Secondary** (#011A5B): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2058D4), **Secondary text** (#3765C6).
-- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
+- **Primary** (#2148B8): main accent.
+- **Secondary** (#C65F38): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2148B8), **Secondary text** (#4065BE).
+- Dark mode: ground #0F141D, text #E6EBF6, primary #6492FF.
 
 ## Typography
 
-**Display Font:** Zilla Slab
-**Body Font:** Source Sans 3
+**Display Font:** Kaushan Script
+**Body Font:** Alegreya Sans
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
@@ -66,19 +66,19 @@ Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 
