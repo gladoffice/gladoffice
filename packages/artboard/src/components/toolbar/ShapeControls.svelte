@@ -14,7 +14,7 @@
   import FlipButtons from './FlipButtons.svelte'
   import PictureFillPopover from './PictureFillPopover.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
-  import { STROKE_STYLES } from './shared'
+  import { isLayeredKind, LINE_KINDS, setLineKind, STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
   import { fillToCss, setShapeFill } from '../../utils/fills'
   import { themeOf } from '../../utils/theme'
@@ -211,7 +211,7 @@
             )}
         />
       </div>
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between" data-outline-width>
         <span class="text-xs font-medium text-ink-500">{t('Width')}</span>
         <NumberField
           value={s.strokeWidth}
@@ -228,13 +228,32 @@
           options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
           value={s.strokeStyle ?? 'solid'}
           onChange={(v) => set({ strokeStyle: v })}
+          disabled={isLayeredKind(s.strokeKind)}
         />
       </div>
+      <label class="flex items-center justify-between gap-2" data-outline="strokeKind">
+        <span class="text-xs font-medium text-ink-500">{t('Line kind')}</span>
+        <select
+          class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+          value={s.strokeKind ?? ''}
+          onchange={(e) => {
+            const value = e.currentTarget.value
+            editor.updateElements(ids, (el) => {
+              if (el.type === 'shape') setLineKind(el, value)
+            })
+          }}
+        >
+          {#each LINE_KINDS as o (o.value)}
+            <option value={o.value}>{t(o.label)}</option>
+          {/each}
+        </select>
+      </label>
       {#each OUTLINE as row (row.key)}
         <label class="flex items-center justify-between gap-2" data-outline={row.key}>
           <span class="text-xs font-medium text-ink-500">{t(row.label)}</span>
           <select
-            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs disabled:opacity-50"
+            disabled={row.key === 'strokeCompound' && isLayeredKind(s.strokeKind)}
             value={s[row.key] ?? ''}
             onchange={(e) => setOutline(row.key, e.currentTarget.value)}
           >

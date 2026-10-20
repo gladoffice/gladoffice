@@ -4,19 +4,22 @@
     options,
     value,
     onChange,
+    disabled = false,
   }: {
     options: { value: T; label: string; title?: string }[]
     value: T
     onChange: (v: T) => void
+    disabled?: boolean
   } = $props()
 </script>
 
-<div class="flex rounded-lg bg-ink-100 p-0.5">
+<div class="flex rounded-lg bg-ink-100 p-0.5" class:opacity-50={disabled}>
   {#each options as o (o.value)}
     <button
       type="button"
       title={o.title}
       aria-pressed={value === o.value}
+      {disabled}
       onclick={() => onChange(o.value)}
       class="flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-medium transition-colors {value ===
       o.value

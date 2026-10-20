@@ -109,6 +109,32 @@ test('shadow presets, outline types and fills on a shape', async ({ page }) => {
   await page.keyboard.press('Escape')
 })
 
+test('a line kind picked in the outline popover draws in layers', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  const shape = await addShape(frame)
+  await frame.getByRole('button', { name: 'Border', exact: true }).click()
+  const kind = frame.locator('[data-outline="strokeKind"] select')
+  // a visible outline first
+  const width = frame.locator('[data-outline-width] input')
+  await width.fill('4')
+  await width.press('Enter')
+  await kind.selectOption('machine-stitch')
+  // a realistic kind is its own pattern: no dash style, no compound type
+  await expect(frame.locator('[data-outline="strokeCompound"] select')).toBeDisabled()
+  await expect(frame.getByRole('button', { name: 'Dashed', exact: true })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  const drawn = shape.locator('[data-drawn="machine-stitch"] g[data-layers]')
+  await expect(drawn).toHaveCount(1)
+  await expect(drawn.locator('g[data-tone="shadow"]')).toHaveCount(1)
+  await expect(drawn.locator('g[data-tone="body"] > path').first()).toBeVisible()
+  // back to a plain outline
+  await frame.getByRole('button', { name: 'Border', exact: true }).click()
+  await kind.selectOption('')
+  await expect(frame.getByRole('button', { name: 'Dashed', exact: true })).toBeEnabled()
+  await page.keyboard.press('Escape')
+  await expect(shape.locator('[data-drawn]')).toHaveCount(0)
+})
+
 test('gradient variations in the fill colour picker', async ({ page }) => {
   const frame = await editor(page, 'slides')
   const shape = await addShape(frame)
