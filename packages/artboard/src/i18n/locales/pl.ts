@@ -2,10 +2,11 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Kopiuj polecenie',
+  'The prompt could not be loaded. Try again.':
+    'Nie udało się wczytać polecenia. Spróbuj ponownie.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Nie udało się skopiować. Zezwól na dostęp do schowka i spróbuj ponownie.',
   // ── animation
   none: 'brak',
   // ── canvas

@@ -2,10 +2,11 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'プロンプトをコピー',
+  'The prompt could not be loaded. Try again.':
+    'プロンプトを読み込めませんでした。もう一度お試しください。',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'コピーできませんでした。クリップボードへのアクセスを許可して、もう一度お試しください。',
   // ── animation
   none: 'なし',
   // ── canvas

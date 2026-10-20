@@ -5,7 +5,7 @@ export default {
   brandHome: 'Domovská stránka GladOffice',
   openTabs: 'Otevřené soubory',
   connectionStatus: 'Stav připojení',
-  offline: 'Offline',
+  offline: 'Bez připojení',
   themeIsLight: 'Motiv: světlý',
   themeIsDark: 'Motiv: tmavý',
   switchToLight: 'Přepnout na světlý motiv',

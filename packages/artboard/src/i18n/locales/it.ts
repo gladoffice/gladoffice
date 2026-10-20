@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Copia prompt',
+  'The prompt could not be loaded. Try again.': 'Impossibile caricare il prompt. Riprova.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Impossibile copiare. Consenti l’accesso agli appunti e riprova.',
   // ── animation
   none: 'nessuna',
   // ── canvas
@@ -776,7 +776,7 @@ export default {
   Current: 'Diapositiva corrente',
   'Page range': 'Intervallo di pagine',
   Paper: 'Carta',
-  Letter: 'Letter',
+  Letter: 'Lettera',
   'Black and white': 'Bianco e nero',
   'Print hidden slides': 'Stampa diapositive nascoste',
   'Frame slides': 'Cornice alle diapositive',
@@ -1520,7 +1520,7 @@ export default {
   'Portrait 4:5': 'Verticale 4:5',
   'A4 / A5 portrait': 'A4 / A5 verticale',
   'A4 landscape': 'A4 orizzontale',
-  'US Letter': 'US Letter',
+  'US Letter': 'Lettera USA',
   'Card 5×7': 'Biglietto 5×7',
   'Mobile screen': 'Schermo per smartphone',
 } satisfies Record<MessageKey, string>

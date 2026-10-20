@@ -2,10 +2,11 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Copiar instrucciones',
+  'The prompt could not be loaded. Try again.':
+    'No se pudieron cargar las instrucciones. Inténtalo de nuevo.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'No se pudo copiar. Permite el acceso al portapapeles e inténtalo de nuevo.',
   // ── animation
   none: 'ninguna',
   // ── canvas
@@ -74,8 +75,8 @@ export default {
   'Card (landscape)': 'Tarjeta (horizontal)',
   Certificate: 'Certificado',
   Menu: 'Menú',
-  'Banner 728×90': 'Banner 728×90',
-  'Banner 1500×500': 'Banner 1500×500',
+  'Banner 728×90': 'Báner 728×90',
+  'Banner 1500×500': 'Báner 1500×500',
   Logo: 'Logotipo',
   'Desktop Wallpaper': 'Fondo de escritorio',
   Infographic: 'Infografía',
@@ -519,7 +520,7 @@ export default {
   Letterhead: 'Papel membretado',
   Invitation: 'Invitación',
   Newsletter: 'Boletín',
-  Banner: 'Banner',
+  Banner: 'Báner',
   Card: 'Tarjeta',
   Announcement: 'Anuncio',
   'Planner & Schedule': 'Planificador y horario',

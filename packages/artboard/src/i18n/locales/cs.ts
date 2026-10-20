@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Kopírovat zadání',
+  'The prompt could not be loaded. Try again.': 'Zadání se nepodařilo načíst. Zkuste to znovu.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Kopírování se nezdařilo. Povolte přístup ke schránce a zkuste to znovu.',
   // ── animation
   none: 'žádná',
   // ── canvas
@@ -143,7 +143,7 @@ export default {
   'X mark': 'Křížek (X)',
   Quote: 'Citát',
   Gear: 'Ozubené kolo',
-  Puzzle: 'Puzzle',
+  Puzzle: 'Dílek skládačky',
   Infinity: 'Nekonečno',
   // ── dialogs
   '{count} pages created': 'Vytvořeno stránek: {count}',
@@ -175,7 +175,7 @@ export default {
   'Export failed: {error}': 'Export se nezdařil: {error}',
   'Copied — paste it anywhere': 'Zkopírováno — vložte kamkoli',
   'Could not copy the image': 'Obrázek se nepodařilo zkopírovat',
-  Export: 'Export',
+  Export: 'Exportovat',
   'Export as {format}': 'Exportovat jako {format}',
   'Export as': 'Exportovat jako',
   Slides: 'Snímky',

@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'คัดลอกพรอมต์',
+  'The prompt could not be loaded. Try again.': 'โหลดพรอมต์ไม่ได้ ลองอีกครั้ง',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'คัดลอกไม่ได้ อนุญาตให้เข้าถึงคลิปบอร์ดแล้วลองอีกครั้ง',
   // ── animation
   none: 'ไม่มี',
   // ── canvas

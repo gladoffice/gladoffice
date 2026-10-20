@@ -2,10 +2,10 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': '프롬프트 복사',
+  'The prompt could not be loaded. Try again.': '프롬프트를 불러올 수 없습니다. 다시 시도하세요.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    '복사할 수 없습니다. 클립보드 액세스를 허용하고 다시 시도하세요.',
   // ── animation
   none: '없음',
   // ── canvas

@@ -2,10 +2,11 @@
 import type { MessageKey } from '../en'
 
 export default {
-  'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
+  'Copy prompt': 'Prompt kopiëren',
+  'The prompt could not be loaded. Try again.':
+    'De prompt kon niet worden geladen. Probeer het opnieuw.',
   'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
+    'Kopiëren is niet gelukt. Sta toegang tot het klembord toe en probeer het opnieuw.',
   // ── animation
   none: 'geen',
   // ── canvas
@@ -66,7 +67,7 @@ export default {
   'Poster A3': 'Poster A3',
   'Flyer A4': 'Flyer A4',
   'Flyer A5': 'Flyer A5',
-  'Letter / Document': 'Letter / Document',
+  'Letter / Document': 'Document (Letter)',
   'A4 Document': 'A4-document',
   Resume: 'Cv',
   'Business Card': 'Visitekaartje',
@@ -112,7 +113,7 @@ export default {
   'Arrow up': 'Pijl omhoog',
   'Arrow down': 'Pijl omlaag',
   'Double arrow': 'Dubbele pijl',
-  Chevron: 'Chevron',
+  Chevron: 'Punthaak',
   'Pointer banner': 'Wijzerbanner',
   'Curved arrow': 'Gebogen pijl',
   '4-point star': 'Ster met 4 punten',
@@ -326,7 +327,7 @@ export default {
   Serif: 'Schreef',
   Display: 'Display',
   Script: 'Handschrift',
-  Mono: 'Mono',
+  Mono: 'Vaste breedte',
   'All scripts': 'Alle schriften',
   Latin: 'Latijns',
   Cyrillic: 'Cyrillisch',
@@ -495,7 +496,7 @@ export default {
   Typewriter: 'Typemachine',
   // ── pickers
   'Pick color from screen': 'Kleur van scherm kiezen',
-  'Stop {n}': 'Stop {n}',
+  'Stop {n}': 'Kleurstop {n}',
   'Add stop': 'Stop toevoegen',
   'Remove stop': 'Stop verwijderen',
   Position: 'Positie',
@@ -772,7 +773,7 @@ export default {
   'Page {n} of {count}': 'Pagina {n} van {count}',
   'Full page': 'Volledige pagina',
   'Notes pages': 'Notitiepagina’s',
-  Handouts: 'Handouts',
+  Handouts: 'Hand-outs',
   'Slides per page': 'Dia’s per pagina',
   Current: 'Huidige dia',
   'Page range': 'Paginabereik',
