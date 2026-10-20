@@ -51,6 +51,14 @@ export const checkLines: ValueCheck = (values, err) => {
   for (const k of ['divider', 'border', 'ornamentLine', 'connector'])
     if (!inRange(v.width?.[k], 0, 20)) err(`width.${k} out of 0–20`)
   if (!isRole(v.role)) err(`role ${String(v.role)} is not a colour role`)
+  if (!['solid', 'dashed', 'dotted', 'dash-dot'].includes(String(v.strokeStyle)))
+    err(`unknown strokeStyle ${String(v.strokeStyle)}`)
+  if (!['butt', 'round', 'square'].includes(String(v.caps))) err(`unknown caps ${String(v.caps)}`)
+  if (
+    v.strokeCompound !== undefined &&
+    !['dbl', 'thickThin', 'thinThick', 'tri'].includes(String(v.strokeCompound))
+  )
+    err(`unknown strokeCompound ${String(v.strokeCompound)}`)
 }
 
 export const checkShapes: ValueCheck = (values, err) => {
@@ -104,7 +112,13 @@ export const checkMotion: ValueCheck = (values, err) => {
     emphasis?: string | null
     transition?: { effect: string } | null
     reduced?: { entrance?: Record<string, string | null>; transition?: { effect: string } | null }
+    duration?: Record<string, number>
+    stagger?: number
   }
+  for (const p of PARTS)
+    if (!(typeof v.duration?.[p] === 'number' && v.duration[p]! >= 0))
+      err(`duration.${p}: not a time`)
+  if (!(typeof v.stagger === 'number' && v.stagger >= 0)) err('stagger: not a time')
   for (const p of PARTS) {
     const e = v.entrance?.[p]
     if (e && !(ENTRANCE as readonly string[]).includes(e)) err(`entrance.${p}: unknown effect ${e}`)
@@ -125,7 +139,8 @@ export const checkTexture: ValueCheck = (values, err) => {
   const v = values as { kind?: string; scale?: number; strength?: number; role?: string }
   if (v.kind !== 'none' && !(TEXTURE_KINDS as readonly string[]).includes(v.kind ?? ''))
     err(`unknown texture kind ${v.kind}`)
-  if (!inRange(v.scale, 0.5, 2)) err('scale out of 0.5–2')
+  // tiles keep their mark spacing at scale 1 only (a seam shows at any other)
+  if (v.scale !== 1) err('scale must be 1 until tiles scale their spacing')
   if (!inRange(v.strength, 0, 0.3)) err('strength out of 0–0.3')
   if (!isRole(v.role)) err(`role ${v.role} is not a colour role`)
 }
@@ -199,14 +214,18 @@ export const checkOrnaments: ValueCheck = (values, err) => {
       if (!isShapeId(p.shape)) err(`${kind}: unknown shape ${p.shape}`)
       if (!isRole(p.role)) err(`${kind}: role ${p.role} is not a colour role`)
     } else if (typeof p.svg === 'string') {
+      const aspect = (p as { aspect?: number }).aspect
+      if (!(typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0))
+        err(`${kind}: aspect ${aspect} is not a positive number`)
       if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
       else for (const problem of svgProblems(p.svg)) err(`${kind}: ${problem}`)
       // the engine writes each piece into an image as a data URL
       if (encodeURIComponent(p.svg).length > 32 * 1024) err(`${kind}: over 32 KB as a data URL`)
       if (kind === 'corner') {
-        const { x, y, cx, cy } = inkCentre(p.svg)
-        // a corner is drawn for the top left: its centre lies there (5 % slack for symmetric ones)
-        if (!(x < cx * 1.05 && y < cy * 1.05))
+        const { x, y, cx, cy, width, height, ink } = inkCentre(p.svg)
+        // a corner is drawn for the top left: its centre lies there (slack: 5 % of the box, for
+        // symmetric ones); a corner that draws nothing is no corner
+        if (!ink || !(x < cx + 0.05 * width && y < cy + 0.05 * height))
           err('corner: not drawn for the top left (its centre lies elsewhere)')
       }
     } else err(`${kind}: neither a shape nor an SVG`)
@@ -251,6 +270,8 @@ export const checkCharts: ValueCheck = (values, err) => {
   if (!inRange(v.fontSize, 8, 120)) err('fontSize out of 8–120')
   if (!['none', 'circle', 'square', 'diamond'].includes(v.marker ?? ''))
     err(`unknown marker ${v.marker}`)
+  for (const k of ['gridlines', 'dataLabels'] as const)
+    if (typeof (values as Record<string, unknown>)[k] !== 'boolean') err(`${k}: not a switch`)
 }
 
 export const VALUE_CHECKS: Partial<Record<Item, ValueCheck>> = {

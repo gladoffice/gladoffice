@@ -71,11 +71,14 @@ const pictures = () =>
 
 /** The UN M49 sub-regions the styles' countries fall in, named in the language (data/regions.json). */
 function regions(lang: string, used: Set<string>) {
-  const names = new Intl.DisplayNames([lang], { type: 'region' })
+  // names were taken once from the runtime (tools/picker/build-region-names.ts): the
+  // files must not change with the ICU of the machine that builds them
+  const names =
+    readJson<Record<string, Record<string, string>>>('data/region-names.json')[lang] ?? {}
   const groups = readJson<{ regions: Record<string, string[]> }>('data/regions.json').regions
   return Object.entries(groups)
     .filter(([, codes]) => codes.some((c) => used.has(c)))
-    .map(([id, codes]) => ({ id, name: names.of(id) ?? id, codes }))
+    .map(([id, codes]) => ({ id, name: names[id] ?? id, codes }))
     .sort((a, b) => cmp(a.id, b.id))
 }
 
@@ -121,10 +124,7 @@ export function browseData(lang: string): BrowseData {
     tree: tree(taxonomy.categories),
     facets: {
       era: tree(taxonomy.eras),
-      regions: regions(
-        lang === 'zh-TW' ? 'zh-Hant-TW' : lang,
-        new Set(all.flatMap((s) => s.regions)),
-      ),
+      regions: regions(lang, new Set(all.flatMap((s) => s.regions))),
       uses: tree(taxonomy.uses),
       complexity: [1, 5],
       axes: poles.axes.map((a) => {

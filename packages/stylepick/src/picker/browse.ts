@@ -37,8 +37,9 @@ export interface StyleSession {
 
 const ROUNDS = 6
 type Vec = Record<Axis, number>
+/** Squared distance: exact on whole-number temperaments, so equal ones really tie (then by id). */
 const dist = (a: Vec, b: Vec, skip?: Axis) =>
-  Math.hypot(...AXES.filter((x) => x !== skip).map((x) => a[x] - b[x]))
+  AXES.reduce((sum, x) => (x === skip ? sum : sum + (a[x] - b[x]) ** 2), 0)
 /** Code-point order: the same on every machine, whatever its locale. */
 export const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 const byId = (a: { id: string }, b: { id: string }) => cmp(a.id, b.id)
@@ -66,7 +67,10 @@ export function browse(file: BrowseFile) {
 
     /** 12–24 styles for a document kind (or a use), nearest the current style's temperament. */
     recommend(o: { docKind: string; use?: string; current?: StyleChoice; n: number }): string[] {
-      const uses = o.use ? [o.use] : (KIND_USES[o.docKind] ?? [])
+      // an unknown use falls back to the kind's; an unknown kind (or 'constructor') to any use
+      const knownUse = !!o.use && data.facets.uses.some((u) => u.id === o.use)
+      const kindUses = Object.hasOwn(KIND_USES, o.docKind) ? KIND_USES[o.docKind]! : []
+      const uses = knownUse ? [o.use!] : kindUses
       const pool = styles.filter(
         (s) =>
           s.id !== o.current?.id && (!uses.length || s.facets.uses.some((u) => uses.includes(u))),
@@ -80,7 +84,7 @@ export function browse(file: BrowseFile) {
               pool.reduce((sum, s) => sum + s.facets.temperament[a], 0) / (pool.length || 1),
             ]),
           ) as Vec)
-      return nearest(pool, centre, Math.min(24, Math.max(12, o.n)))
+      return nearest(pool, centre, Number.isFinite(o.n) ? Math.min(24, Math.max(12, o.n)) : 12)
     },
 
     /** Same level-2 category first, then level-1, then the rest; each by temperament distance. */
@@ -114,11 +118,11 @@ export function browse(file: BrowseFile) {
         .map((o) => ({ id: o.id, score: scoreOption(o as unknown as ItemOption<unknown>, scored) }))
         .sort((a, b) => b.score - a.score || cmp(a.id, b.id))
         .map((o) => o.id)
-      const first = [
-        current.items?.[item],
-        item === 'colour' ? `from-style:${current.id}` : undefined,
-      ]
-      return [...new Set([...first.filter((x): x is string => !!x), ...ranked])]
+      // only options that exist: a known current option, the own colour of a known style
+      const own = item === 'colour' && self ? `from-style:${current.id}` : undefined
+      const chosen = current.items?.[item]
+      const known = chosen && (chosen === own || ranked.includes(chosen)) ? chosen : undefined
+      return [...new Set([...[known, own].filter((x): x is string => !!x), ...ranked])]
     },
 
     optionName(item: Item, id: string): string {
@@ -175,21 +179,25 @@ export function browse(file: BrowseFile) {
               byId(a, b),
           )
           .slice(0, 5)
-        return side[rng.int(side.length)]!
+        // a side never runs dry in six rounds; if it did, any unused style would do
+        const from = side.length ? side : pool.filter((s) => !used.has(s.id))
+        return from[rng.int(from.length)]!
+      }
+      const round = () => {
+        if (rounds >= ROUNDS) throw new Error('the session is done')
+        if (!shown) {
+          const ax = axis()
+          shown = [pickSide(ax, -1), pickSide(ax, 1)]
+          // which picture shows left is seeded too
+          if (rng.next() < 0.5) shown.reverse()
+          for (const s of shown) used.add(s.id)
+        }
+        return { a: `${shown[0].id}--still`, b: `${shown[1].id}--still`, axis: axis() }
       }
       return {
-        round() {
-          if (!shown) {
-            const ax = axis()
-            shown = [pickSide(ax, -1), pickSide(ax, 1)]
-            // which picture shows left is seeded too
-            if (rng.next() < 0.5) shown.reverse()
-            for (const s of shown) used.add(s.id)
-          }
-          return { a: `${shown[0].id}--still`, b: `${shown[1].id}--still`, axis: axis() }
-        },
+        round,
         choose(side) {
-          if (!shown) this.round()
+          if (!shown) round()
           const chosen = shown![side === 'a' ? 0 : 1]
           const ax = axis()
           for (const a of AXES) {
@@ -202,7 +210,7 @@ export function browse(file: BrowseFile) {
           current = null
         },
         done: () => rounds >= ROUNDS,
-        result: (n: number) => nearest(pool, estimate, n),
+        result: (n: number) => nearest(pool, estimate, Math.max(0, n)),
       }
     },
   }

@@ -9,6 +9,12 @@ import { createAgentHostClient } from '../src/agent-host-rpc'
 import type { ShellToEditor } from '../src/protocol'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { AgentSurface, EditorContext, EditorHandle } from '@gladoffice/platform'
+// The mounts import the session's modules lazily, in a test. Importing them here as well
+// moves their first transform, which takes seconds on a busy machine, into collection,
+// which has no time limit; each test then only evaluates them again.
+import '@gladoffice/ai-web/agent-session'
+import '@gladoffice/ai-web/agent-attachments'
+import '../src/agent-writer-host'
 const f = vi.hoisted(() => ({
   settings: {
     get: vi.fn(async (_key: string, fallback: unknown) => fallback),
@@ -81,6 +87,18 @@ function loader(onContext?: (context: EditorContext) => void) {
     },
   })
 }
+/**
+ * The tab's agent session once it exists. When the editor says it is ready, the mount
+ * imports the session's modules lazily (src/workspace-agent.ts); the first test to do so
+ * pays their first transform, which took over a second in a full run on a busy machine,
+ * longer than vi.waitFor's 1 s. So wait for that announcement, then for the load itself,
+ * never for a clock.
+ */
+async function sessionOf(tab: import('../src/lib/workspace.svelte').Tab) {
+  await vi.waitFor(() => expect(tab.agentMount?.available).toBe(true))
+  await tab.agentMount!.loading
+  expect(tab.agentSession).toBeDefined()
+}
 beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
@@ -122,8 +140,8 @@ it('workspace mounts mint identities and expose real isolated sessions without p
     }),
   )
   await workspace.mountInPage(b, document.createElement('div'), loader())
-  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
-  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  await sessionOf(a)
+  await sessionOf(b)
   expect(context?.agentSessionId).toBe(a.agentSessionId)
   expect(context?.agentHost).toBe(a.agentMount?.host)
   expect(a.agentSessionId).not.toBe(b.agentSessionId)
@@ -136,8 +154,8 @@ it('workspace sessions get their own trusted attachment registry', async () => {
     b = workspace.createTab('code')
   await workspace.mountInPage(a, document.createElement('div'), loader())
   await workspace.mountInPage(b, document.createElement('div'), loader())
-  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
-  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  await sessionOf(a)
+  await sessionOf(b)
   const registry = a.agentMount!.attachments!
   expect(registry.sessionId).toBe(a.agentSessionId)
   expect(b.agentMount!.attachments).not.toBe(registry)
@@ -152,7 +170,7 @@ it('workspace sessions get their own trusted attachment registry', async () => {
 it('workspace deactivates the old tab and disposes its session before its editor', async () => {
   const tab = workspace.createTab('code')
   await workspace.mountInPage(tab, document.createElement('div'), loader())
-  await vi.waitFor(() => expect(tab.agentSession).toBeDefined())
+  await sessionOf(tab)
   const deactivate = vi.spyOn(tab.agentSession!, 'deactivate')
   const dispose = vi.spyOn(tab.agentSession!, 'dispose')
   workspace.activate('home')
@@ -288,7 +306,7 @@ async function mountFrame(tab: import('../src/lib/workspace.svelte').Tab) {
       source: frame.contentWindow,
     }),
   )
-  await vi.waitFor(() => expect(tab.agentSession).toBeDefined())
+  await sessionOf(tab)
   return { initialize, port, handle, context, endpoint }
 }
 
@@ -339,7 +357,7 @@ it('workspace releases the selection of a dropped launch', async () => {
       context = value
     }),
   )
-  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await sessionOf(a)
   const released = vi.fn()
   ;(handles.at(-1) as EditorHandle).releaseAgentSelection = released
   // Without a provider the host refuses the launch and the capture is released.
@@ -393,8 +411,8 @@ it('workspace OCR is off by default and set per session with the UI language', a
     b = workspace.createTab('code')
   await workspace.mountInPage(a, document.createElement('div'), loader())
   await workspace.mountInPage(b, document.createElement('div'), loader())
-  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
-  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  await sessionOf(a)
+  await sessionOf(b)
   const image = () =>
     new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'scan.png', { type: 'image/png' })
   // Pictures register with OCR off; the choice applies to the session's next Send.

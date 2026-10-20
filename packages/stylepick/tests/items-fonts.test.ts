@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
 import { checkFonts } from '../tools/items/check-fonts'
+import { readJson } from '../tools/lib/data'
 
 const run = (values: unknown) => {
   const errors: string[] = []
@@ -11,10 +12,13 @@ const sc = {
   heading: { family: 'Noto Serif SC', weight: 700 },
   body: { family: 'Noto Sans SC', weight: 400 },
 }
+// every script is required: take a shipped pairing's, with zh-Hans as above
+const shipped =
+  readJson<{ values: { scripts: Record<string, unknown> } }[]>('data/items/fonts.json')[0]!
 const good = {
   heading: { family: 'Playfair Display', weight: 700 },
   body: { family: 'Inter', weight: 400 },
-  scripts: { 'zh-Hans': sc },
+  scripts: { ...shipped.values.scripts, 'zh-Hans': sc },
 }
 
 describe('font pairing checks', () => {
