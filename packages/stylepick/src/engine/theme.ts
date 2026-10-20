@@ -2,7 +2,7 @@
 /** A deck's theme from the style (docs/spec/stylepick.md 5.8.9). */
 import type { DocTheme } from '@gladoffice/artboard/model'
 import { hexToOklch, oklchToHex } from '../core/color'
-import type { ResolvedStyle } from './resolve'
+import type { ResolvedStyle } from './types'
 import type { Roles } from './scheme'
 
 /** `a` moved `share` of the way to `b` in OKLCH lightness and chroma, keeping a's hue. */

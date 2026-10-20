@@ -10,7 +10,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { applyStyle, resolveStyle, type ResolvedStyle } from '../src/engine'
+import { resolveStyle, restyle, type ResolvedStyle } from '../src/engine/resolve'
 import { writeDeco } from '../src/engine/deco'
 import { writeMotion } from '../src/engine/motion'
 import { ROLE_TABLE } from '../src/engine/roles'
@@ -123,7 +123,7 @@ describe('final review fixes', () => {
       createdAt: 0,
       updatedAt: 0,
     } as ArtboardDocument
-    const once = applyStyle(doc, base).doc
+    const once = restyle(doc, base).doc
     const edited = once.pages[0]!.elements.find((e) => e.id === 't') as TextElement
     normalizeText(edited)
     const runs = edited.paragraphs?.[0]?.runs ?? []

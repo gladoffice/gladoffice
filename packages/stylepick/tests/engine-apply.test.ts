@@ -14,7 +14,7 @@ import { mastersOf } from '../../artboard/src/masters/masters'
 import { createDocument, createPage } from '../../artboard/src/utils/factory'
 import { clonePageWithNewIds } from '../../artboard/src/utils/resize'
 import { createRng } from '../src/core/prng'
-import { applyStyle, resolveStyle } from '../src/engine'
+import { resolveStyle, restyle } from '../src/engine/resolve'
 import { hexToOklch } from '../src/core/color'
 import { rolesOf } from '../src/engine/scheme'
 
@@ -95,22 +95,22 @@ describe('applyStyle', () => {
 
   it('never changes its input and gives the same bytes twice', () => {
     const before = JSON.stringify(doc)
-    const a = applyStyle(doc, bauhaus)
+    const a = restyle(doc, bauhaus)
     expect(JSON.stringify(doc)).toBe(before)
-    expect(JSON.stringify(applyStyle(doc, bauhaus))).toBe(JSON.stringify(a))
+    expect(JSON.stringify(restyle(doc, bauhaus))).toBe(JSON.stringify(a))
   })
 
   it('records the style, with photo colour only when on', () => {
-    expect(applyStyle(doc, bauhaus).doc.style).toEqual({
+    expect(restyle(doc, bauhaus).doc.style).toEqual({
       id: 'bauhaus',
       items: bauhaus.items,
       version: bauhaus.version,
     })
-    expect(applyStyle(doc, bauhaus, { photoColour: true }).doc.style?.photoColour).toBe(true)
+    expect(restyle(doc, bauhaus, { photoColour: true }).doc.style?.photoColour).toBe(true)
   })
 
   it('writes the deck theme from the set most pages use', () => {
-    const out = applyStyle(doc, bauhaus).doc
+    const out = restyle(doc, bauhaus).doc
     const t = out.theme!
     const set = t.colors.lt1 === rolesOf(bauhaus.values.colour, 'light').ground ? 'light' : 'dark'
     const r = rolesOf(bauhaus.values.colour, set)
@@ -136,12 +136,12 @@ describe('applyStyle', () => {
     const [lp] = hexToOklch(r.primary)
     const [lg] = hexToOklch(r.ground)
     expect(l4).toBeCloseTo(lp + (lg - lp) * 0.4, 2)
-    expect(applyStyle({ ...doc, kind: 'design' }, bauhaus).doc.theme).toEqual(doc.theme)
+    expect(restyle({ ...doc, kind: 'design' }, bauhaus).doc.theme).toEqual(doc.theme)
   })
 
   it('styles only the listed pages, not masters, and still records the style', () => {
     const deck = deckWithMasters()
-    const out = applyStyle(deck, bauhaus, { pages: [1, 7] }).doc
+    const out = restyle(deck, bauhaus, { pages: [1, 7] }).doc
     expect(out.pages[0]).toEqual(deck.pages[0])
     expect(out.pages[1]).not.toEqual(deck.pages[1])
     expect(out.masters).toEqual(deck.masters)
@@ -152,7 +152,7 @@ describe('applyStyle', () => {
   it('styles masters like slides, without texture', () => {
     const deck = deckWithMasters()
     const textured = resolveStyle('bauhaus', { texture: 'paper' })
-    const out = applyStyle(deck, textured).doc
+    const out = restyle(deck, textured).doc
     expect(out.masters).not.toEqual(deck.masters)
     for (const m of out.masters!)
       expect(m.page.elements.some((e) => e.deco === 'texture')).toBe(false)
@@ -160,7 +160,7 @@ describe('applyStyle', () => {
   })
 
   it('lists refits and reicons in paint order', () => {
-    const { doc: out, refit } = applyStyle(doc, bauhaus)
+    const { doc: out, refit } = restyle(doc, bauhaus)
     expect(refit.length).toBeGreaterThan(0)
     const chosen = new Set(refit)
     expect(refit).toEqual(ids(out.pages.flatMap((p) => p.elements)).filter((id) => chosen.has(id)))
@@ -184,14 +184,14 @@ describe('applyStyle', () => {
       ...doc,
       pages: [{ ...doc.pages[0]!, elements: [...doc.pages[0]!.elements, loose] }],
     }
-    const out = applyStyle(d, bauhaus).doc
+    const out = restyle(d, bauhaus).doc
     expect(out.pages[0]!.elements.find((e) => e.id === 'loose')).toEqual(loose)
   })
 
   it('keeps a dark from-style light set light through restyles', () => {
     const ascii = resolveStyle('ascii')
-    const once = applyStyle(doc, ascii).doc
-    const twice = applyStyle(once, ascii).doc
+    const once = restyle(doc, ascii).doc
+    const twice = restyle(once, ascii).doc
     expect(twice.pages.map((p) => p.background)).toEqual(once.pages.map((p) => p.background))
   })
 
@@ -199,7 +199,7 @@ describe('applyStyle', () => {
     const d = structuredClone(doc)
     d.pages = d.pages.map(clonePageWithNewIds)
     d.pages.splice(1, 0, clonePageWithNewIds(d.pages[0]!))
-    const out = applyStyle(d, resolveStyle('bauhaus', { texture: 'paper' })).doc
+    const out = restyle(d, resolveStyle('bauhaus', { texture: 'paper' })).doc
     const all = out.pages.flatMap((p: Page) => ids(p.elements))
     expect(new Set(all).size).toBe(all.length)
   })
@@ -225,9 +225,9 @@ describe('round trip: ten styles then B equals B directly', () => {
 
   it.each(docs)('%s', (_, d) => {
     let cur = d
-    for (const id of chain) cur = applyStyle(cur, resolveStyle(id), { photoColour: true }).doc
-    const via = applyStyle(cur, B, { photoColour: true })
-    const direct = applyStyle(d, B, { photoColour: true })
+    for (const id of chain) cur = restyle(cur, resolveStyle(id), { photoColour: true }).doc
+    const via = restyle(cur, B, { photoColour: true })
+    const direct = restyle(d, B, { photoColour: true })
     expect(canon(via.doc.pages)).toEqual(canon(direct.doc.pages))
     expect(canon(via.doc.masters)).toEqual(canon(direct.doc.masters))
     expect(via.doc.theme).toEqual(direct.doc.theme)
@@ -271,11 +271,11 @@ describe('round trip: ten styles then B equals B directly', () => {
       updatedAt: 0,
     } as ArtboardDocument
     let cur = d
-    for (const id of chain) cur = applyStyle(cur, resolveStyle(id)).doc
+    for (const id of chain) cur = restyle(cur, resolveStyle(id)).doc
     const runs = (x: ArtboardDocument) =>
       (x.pages[0]!.elements.find((e) => e.id === 't') as TextElement).paragraphs
-    expect(runs(applyStyle(cur, B).doc)).toEqual(runs(applyStyle(d, B).doc))
-    expect(Object.keys(runs(applyStyle(cur, B).doc)![0]!.runs[0]!).sort()).toEqual([
+    expect(runs(restyle(cur, B).doc)).toEqual(runs(restyle(d, B).doc))
+    expect(Object.keys(runs(restyle(cur, B).doc)![0]!.runs[0]!).sort()).toEqual([
       'color',
       'fontWeight',
       'text',

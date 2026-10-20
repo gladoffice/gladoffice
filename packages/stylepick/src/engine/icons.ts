@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Generated icons: library, weight, colours and names (docs/spec/stylepick.md 5.8.4, Icon). */
 import { LUCIDE_STROKE, type GeneratedIcon, type ImageElement } from '@gladoffice/artboard/model'
-import { ICON_NAMES } from './data'
+import { ICON_NAMES } from './icon-names'
 import { put } from './deco'
 import { paint } from './scheme'
 import type { WriteCtx } from './text'

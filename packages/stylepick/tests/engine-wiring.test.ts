@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ArtboardDocument, CanvasElement, TextElement } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { applyStyle, resolveStyle } from '../src/engine'
+import { resolveStyle, restyle } from '../src/engine/resolve'
 
 const text = (id: string, x: number, more: Partial<TextElement> = {}): TextElement =>
   ({
@@ -45,7 +45,7 @@ describe('artboard model wiring', () => {
 
   it('lets a shadow copy of a heading follow it into refit, colours untouched', () => {
     const shadow = text('shadow', 104, { color: '#00000066', strokeColor: '#ffffff' })
-    const { doc, refit } = applyStyle(docOf([shadow, text('title', 100, { role: 'title' })]), style)
+    const { doc, refit } = restyle(docOf([shadow, text('title', 100, { role: 'title' })]), style)
     const [copy, original] = ['shadow', 'title'].map(
       (id) => doc.pages[0]!.elements.find((e) => e.id === id) as TextElement,
     )
@@ -87,7 +87,7 @@ describe('artboard model wiring', () => {
       opacity: 1,
       children: [{ ...line, id: 'l2', deco: undefined }],
     } as CanvasElement
-    const { doc } = applyStyle(docOf([line, group]), style)
+    const { doc } = restyle(docOf([line, group]), style)
     expect(doc.pages[0]!.elements.filter((e) => e.id === 'l' || e.id === 'g')).toEqual([
       line,
       group,
