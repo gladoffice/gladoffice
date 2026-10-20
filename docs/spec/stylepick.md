@@ -503,7 +503,8 @@ weight changed, then rebuilds `src` (`refreshGenerated`).
 L = the lines option, `w(k)` = `L.width.divider | border | ornamentLine | connector`. Stroke set S(k):
 `stroke` = `c(L.role)`, `strokeWidth` = `w(k)`, `strokeStyle`, `strokeCompound`, `strokeKind`,
 `strokeParams` (absent → deleted). `w(k)` is the visual band width, in px at a 1,000 px wide page:
-the written width is `w(k)` × max(1, `doc.width` / 1000); with a `strokeKind` the written
+the written width is `w(k)` × max(1, `doc.width` / 1000) (the page width, whatever the orientation; the
+templates' own rules follow width more than the shorter side), before the drawn floor below; with a `strokeKind` the written
 `strokeWidth` = max(1.6, `w(k)` / `DRAWN_FOOTPRINT[strokeKind]`) (a darning or zipper divider stays
 the band the option meant, and never drops below the width where drawn lines lose their layers). It
 depends only on the item, never on the element's old width, so the round trip holds. `L.caps` →
@@ -561,7 +562,7 @@ the option id. The fixed id and index make the result independent of what the pa
 #### 5.8.8 Motion
 
 Part: heading ← heading, number, quote; text ← body, label, button; picture ← frame; other ← icon,
-chart and every deco but `ground`, `texture`. Only top-level elements animate (a group takes the part
+chart and every deco but `ground`, `texture` (those animate never) and `drawing` (never written, motion included). Only top-level elements animate (a group takes the part
 of its first descendant that has one); every visited element's `animation`/`animations` is owned.
 
 - Reading order: by (y, x), ties by index. Each element whose part's `entrance` is non-null gets

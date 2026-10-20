@@ -18,16 +18,19 @@ const PART: Record<string, Part | null> = {
   ground: null,
   texture: null,
 }
+/** A drawing is part of an illustration: the style never writes it, motion included. */
+const UNOWNED = new Set(['drawing'])
 
 /** The element's own part; undefined when the style does not own its motion. */
 const ownPart = (el: CanvasElement): Part | null | undefined => {
   const role = styleRoleOf(el)
-  return role === null ? undefined : role in PART ? PART[role] : 'other'
+  if (role === null || UNOWNED.has(role)) return undefined
+  return role in PART ? PART[role] : 'other'
 }
 /** A group takes the part of its first descendant that has one. */
 function partOf(el: CanvasElement): Part | null | undefined {
   const own = ownPart(el)
-  if (own !== undefined || el.type !== 'group') return own
+  if (own !== undefined || el.type !== 'group' || el.deco === 'drawing') return own
   for (const child of el.children) {
     const part = partOf(child)
     if (part) return part
