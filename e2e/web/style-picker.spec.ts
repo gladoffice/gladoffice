@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Style panel, the style picker and the gallery's style bar (docs/spec/editors.md,
-// Style panel and picker). Until stylepick's engine and picker entries are on next they
-// exist only in a build made with GLADOFFICE_STYLEPICK_STUB=1, with stand-ins over the
-// real catalogue; run with GLADOFFICE_TEST_STYLEPICK_STUB=1 against such a build.
+// Style panel and picker). Until stylepick's picker entry is on next they exist only in a
+// build made with GLADOFFICE_STYLEPICK_STUB=1 (a stand-in picker over the real catalogue,
+// the real engine); run with GLADOFFICE_TEST_STYLEPICK_STUB=1 against such a build.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { fallbackFileApis, useTemplate } from './helpers'
 
