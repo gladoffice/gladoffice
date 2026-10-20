@@ -48043,7 +48043,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Calligraphy style: the subject suggested by confident ink strokes from a broad nib and a brush, swelling thick-and-thin lines, tapered tails, dry-brush edges and one sweeping flourish, black ink on warm paper with one small red accent, wide empty margins.",
+    "prompt": "Calligraphy style: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins.",
     "avoid": null,
     "note": "Added 2026-10-20 from a GladOffice-only template style id (data/template-id-map.json).",
     "method": "image",
@@ -48259,7 +48259,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Crystal facet style: the subject built from flat 2D gem-like facets meeting at sharp angles, each facet a slightly different tint, thin bright edges, light splitting into small prism bands of violet, cyan and pink, a few small sparkles, clean light ground.",
+    "prompt": "Crystal facet style: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground.",
     "avoid": null,
     "note": "Added 2026-10-20 at Tom's request (second batch of six).",
     "method": "image",
@@ -48388,7 +48388,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Painted tissue collage style: simple bold shapes cut and torn from hand-painted tissue papers with streaky brush texture, scratches and dabs, layered on a plain white ground, soft irregular edges, bright clear colours, picture-book style. No photos, no text, no logos, no people.",
+    "prompt": "Painted tissue collage style: each object made from a few large simple shapes cut and torn from hand-painted tissue papers with bold streaky brush texture, scratches and dabs inside each shape, slightly translucent where papers overlap, layered on a plain white ground, soft irregular torn edges, bright clear colours, classic picture-book style.",
     "avoid": null,
     "note": "Added 2026-10-20 at Tom's request (second batch of six).",
     "method": "image",

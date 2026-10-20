@@ -19,4 +19,4 @@ tier: short
 複数のスクリプト書体の併用、本文に施す偽物の筆の質感、詰め込みすぎたレイアウト、画像内の読める言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Calligraphy artwork of {subject}: the subject suggested by confident ink strokes from a broad nib and a brush, swelling thick-and-thin lines, tapered tails, dry-brush edges and one sweeping flourish, black ink on warm paper with one small red accent, wide empty margins. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`

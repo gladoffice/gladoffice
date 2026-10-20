@@ -19,4 +19,4 @@ Toma solo una forma sencilla rasgada de un papel pintado a mano con pinceladas v
 Fotografías y recortes impresos, cinta adhesiva, tramas de semitonos, fondos oscuros, detalles finos, color digital plano sin textura.
 
 ## Plantilla de prompt de imagen
-`Painted tissue paper collage of {subject}: simple bold shapes cut and torn from hand-painted tissue papers with streaky brush texture, scratches and dabs, layered on a plain white ground, soft irregular edges, bright clear colours, picture-book style. No photos, no text, no logos, no people.`
+`Painted tissue paper collage of {subject}: each object made from a few large simple shapes cut and torn from hand-painted tissue papers with bold streaky brush texture, scratches and dabs inside each shape, slightly translucent where papers overlap, layered on a plain white ground, soft irregular torn edges, bright clear colours, classic picture-book style. Large simple shapes, not small mosaic pieces. No photos, no text, no logos, no people.`

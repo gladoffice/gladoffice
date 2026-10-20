@@ -19,4 +19,4 @@ tier: short
 3Dレンダリングや三角形メッシュ、光沢のあるプラスチック、至る所に使う虹色のグラデーション、過剰なラメ、ぼやけた発光。
 
 ## 画像生成プロンプトのテンプレート
-`Crystal facet illustration of {subject}: the subject built from flat 2D gem-like facets meeting at sharp angles, each facet a slightly different tint, thin bright edges, light splitting into small prism bands of violet, cyan and pink, a few small sparkles, clean light ground. No text, no logos, no people.`
+`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`

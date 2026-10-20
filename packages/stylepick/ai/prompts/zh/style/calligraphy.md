@@ -19,4 +19,4 @@ tier: short
 多款手写体并用、正文假毛笔纹理、拥挤布局、图中可读文字。
 
 ## 生图提示词模板
-`Calligraphy artwork of {subject}: the subject suggested by confident ink strokes from a broad nib and a brush, swelling thick-and-thin lines, tapered tails, dry-brush edges and one sweeping flourish, black ink on warm paper with one small red accent, wide empty margins. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
