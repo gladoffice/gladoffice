@@ -793,25 +793,28 @@ written with the engine's (5.8.11), one pair per interface language (zh-TW gener
 const p = browse(file)   // one language
 p.listStyles(): StyleCard[]   // { id, name, category, facets, pictures }
 p.categoryTree(): Category[]
-p.facetDefs(): { era, regions, uses: { id, name }[]; complexity: [1, 5]; axes: { id, name, low, high }[] }
+p.facetDefs(): { era, regions, uses: { id, name, codes? }[]; complexity: [1, 5]; axes: { id, name, low, high }[] }
+  // regions: UN M49 sub-regions (data/regions.json), named by Intl.DisplayNames, `codes` their countries
 p.recommend({ docKind, use?, current?: { id, items? }, n }): string[]   // 12–24
 p.similar(id, n): string[]
 p.optionsFor(item, current: { id, items? }): string[]   // current option, own colour, then by fit
 p.optionName(item, id): string                          // English where missing
-p.startSession(seed): { round(): { a, b }; choose(side: 'a' | 'b'): void; done(): boolean;
+p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; done(): boolean;
   result(n): string[] }                                  // a, b: `<style>--still` picture names
 ```
 
 - `recommend` (Tom, 2026-10-20): deck → business, education, technology, nonprofit-public; site →
   business, food-drink, fashion-retail, travel-outdoors, real-estate-architecture, culture-arts;
   app → technology, wellness-beauty, personal; design → any use (`use` replaces the kind's list).
-  Ranked by temperament distance to `current`, else to the pool's centre; ties by id.
+  Ranked by temperament distance to `current`, else to the pool's centre; ties by id (code-point
+  order everywhere, never the host locale).
 - `similar`: same level-2 category first, then level-1, then the rest, each by temperament distance.
 - `optionsFor`: the current option, for colour the style's own `from-style:<id>`, then the item's
   options by `scoreOption` against the style.
 - "Not sure?" (Tom, 2026-10-20): a light picture duel, not the byeskills quiz engine (that needs the
   whole catalogue data). Six rounds; each shows the still pictures of two styles far apart on the
-  least-asked temperament axis and near the estimate on the others; a choice pulls the estimate
+  least-asked temperament axis on which the 200 styles nearest the estimate differ most (ties in a
+  seeded order) and near the estimate on the others; a choice pulls the estimate
   toward the chosen style (0.6 on that axis, 0.2 on the rest); `result` ranks styles by distance to
   the estimate. Seeded: the same choices give the same rounds.
 - Picture names resolve through `pictureUrl(`${name}.webp`)`; cards use the thumbnail
