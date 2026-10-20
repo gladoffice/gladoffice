@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, test } from 'vitest'
+import { contrast } from '../src/core/color'
+import { rolesFromPalette, type ColourValues } from '../src/items/colour'
+import { colourFromStyle } from '../tools/lib/colour'
+import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
+import { ROOT, readJson } from '../tools/lib/data'
+import { checkColour } from '../tools/lib/item-checks'
+
+const options = readJson<ItemOption<ColourValues>[]>('data/items/colour.json')
+const palettes = readJson<{ palettes: { id: string }[] }>('data/palettes.json').palettes
+
+const readable = (v: ColourValues) =>
+  (['light', 'dark'] as const).every(
+    (set) =>
+      contrast(v[set].text, v[set].ground) >= 4.5 && contrast(v[set].muted, v[set].ground) >= 3,
+  )
+
+describe('colour library', () => {
+  test('has one option per byeskills palette', () => {
+    expect(options.map((o) => o.id)).toEqual(palettes.map((p) => p.id))
+  })
+
+  test('text and muted text are readable in the light and the dark set', () => {
+    expect(options.filter((o) => !readable(o.values)).map((o) => o.id)).toEqual([])
+  })
+
+  test('derivation is deterministic', () => {
+    const p = {
+      ground: '#FBF5F3',
+      panel: '#F3D9DC',
+      text: '#3B2F33',
+      primary: '#E58FA3',
+      secondary: '#8DB580',
+    }
+    expect(rolesFromPalette(p, 'triadic')).toEqual(rolesFromPalette(p, 'triadic'))
+  })
+
+  test("a style's own colours come from its pictures and are readable", () => {
+    const o = colourFromStyle('ukiyo-e', ROOT)
+    expect(o.id).toBe('from-style:ukiyo-e')
+    expect(readable(o.values)).toBe(true)
+  })
+
+  test('the checker rejects a non-hex value and a missing role', () => {
+    const errors: string[] = []
+    const roles = Object.fromEntries(COLOUR_ROLES.map((r) => [r, '#000000']))
+    checkColour({ light: { ...roles, text: 'red' }, dark: { ...roles, line: undefined } }, (m) =>
+      errors.push(m),
+    )
+    expect(errors).toEqual(['light.text is not a hex colour', 'dark.line is not a hex colour'])
+  })
+})
