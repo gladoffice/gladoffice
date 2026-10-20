@@ -804,7 +804,7 @@ export const MOTION = [
     160,
     null,
     { effect: 'dissolve', duration: 300 },
-    { era: -1, nature: -1 },
+    { era: -1, nature: -1, fidelity: 1, maturity: 1 },
   ),
   motion(
     'stop-motion-type',

@@ -394,7 +394,9 @@
   "suits": {
    "temperament": {
     "era": -1,
-    "nature": -1
+    "nature": -1,
+    "fidelity": 1,
+    "maturity": 1
    }
   },
   "values": {
