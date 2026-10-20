@@ -48,6 +48,25 @@ describe('picture site build', () => {
     expect(() => writePictureSites(dir, [join(root, 'only')])).toThrow(/img1-dune\.webp/)
   })
 
+  it("writes each thumbnail to its picture's site", () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-picture-site-'))
+    const dir = pictures(root, ['sea.webp', 'img1-dune.webp'])
+    mkdirSync(join(dir, 'thumb'))
+    for (const name of ['sea.webp', 'img1-dune.webp', '.gitkeep'])
+      writeFileSync(join(dir, 'thumb', name), `thumb ${name}`)
+    const sites = [join(root, 'dist-img'), join(root, 'dist-img1')]
+    expect(writePictureSites(dir, sites)).toEqual([3, 3])
+    expect(readdirSync(sites[0]!).sort()).toEqual(['_headers', 'sea.webp', 'thumb'])
+    expect(readdirSync(join(sites[0]!, 'thumb'))).toEqual(['sea.webp'])
+    expect(readFileSync(join(sites[1]!, 'thumb', 'img1-dune.webp'), 'utf8')).toBe(
+      'thumb img1-dune.webp',
+    )
+    const rules = parseStaticHeaders(readFileSync(join(sites[0]!, '_headers'), 'utf8'))
+    const headers = headersForPath(rules, '/thumb/sea.webp')
+    expect(headers['Access-Control-Allow-Origin']).toBe('*')
+    expect(headers['Cache-Control']).toBe('no-cache')
+  })
+
   it("allows the picture site in the main site's CSP", () => {
     const csp =
       "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: https:; font-src 'self'"

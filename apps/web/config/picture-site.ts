@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pictureSite } from '../../../packages/templates/scripts/picture-sites.mjs'
 
@@ -19,15 +19,24 @@ export const PICTURE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
   Cache-Control: no-cache
 `
 
+/** The files of `folder`, without dot files and subfolders. */
+function filesIn(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .map((entry) => entry.name)
+}
+
 /**
  * Writes every picture of `pictures` to the site its name gives (`pictureSite`):
- * `outDirs[n]` for site n, each with the public headers. Fails on a picture whose site
- * is not listed. Returns the number of files of each site.
+ * `outDirs[n]` for site n, each with the public headers, and each thumbnail of
+ * `pictures/thumb/` to `thumb/` on its picture's site. Fails on a picture whose site is
+ * not listed. Returns the number of files of each site.
  */
 export function writePictureSites(pictures: string, outDirs: string[]): number[] {
   // pictures only: not the folder's .gitkeep
-  const names = readdirSync(pictures).filter((name) => !name.startsWith('.'))
-  for (const name of names)
+  const names = filesIn(pictures)
+  const thumbs = existsSync(resolve(pictures, 'thumb')) ? filesIn(resolve(pictures, 'thumb')) : []
+  for (const name of [...names, ...thumbs])
     if (pictureSite(name) >= outDirs.length)
       throw new Error(
         `Picture ${name} belongs on picture site ${pictureSite(name)}, which GLADOFFICE_IMAGES_URL does not list.`,
@@ -41,6 +50,12 @@ export function writePictureSites(pictures: string, outDirs: string[]): number[]
   for (const name of names) {
     const site = pictureSite(name)
     copyFileSync(resolve(pictures, name), resolve(outDirs[site]!, name))
+    counts[site]!++
+  }
+  for (const name of thumbs) {
+    const site = pictureSite(name)
+    mkdirSync(resolve(outDirs[site]!, 'thumb'), { recursive: true })
+    copyFileSync(resolve(pictures, 'thumb', name), resolve(outDirs[site]!, 'thumb', name))
     counts[site]!++
   }
   return counts

@@ -10,10 +10,11 @@
  *   node scripts/validate.mjs                 # all templates
  *   node scripts/validate.mjs poster-x.json   # only the named files
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { loadCatalog, validateTemplate } from './validate-core.mjs'
+import { checkStylePictures, stimuliNotImported } from './style-pictures-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -51,6 +52,20 @@ for (const fname of files) {
   if (typeof t.author === 'string' && t.author.endsWith(' unknown')) unknownEffort.push(fname)
 }
 
+// the style pictures of the picture library (IMAGES.md, Style pictures), on a full run
+let stylePictures = 0
+if (!only.length) {
+  const stimuli = join(here, '..', '..', 'stylepick', 'stimuli', 'manifest.json')
+  errors.push(...checkStylePictures(catalog.STYLES, catalog.ASSETS))
+  if (existsSync(stimuli))
+    errors.push(
+      ...stimuliNotImported(JSON.parse(readFileSync(stimuli, 'utf8')), catalog.ASSETS.manifest),
+    )
+  stylePictures = Object.values(catalog.ASSETS.manifest).filter(
+    (m) => m.origin === 'stylepick',
+  ).length
+}
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s) across ${files.length} template(s):\n`)
   for (const e of errors) console.error('  - ' + e)
@@ -61,4 +76,6 @@ if (unknownEffort.length)
   console.warn(
     `! ${unknownEffort.length} template(s) have an unknown author effort; fill it in:\n  ${unknownEffort.join('\n  ')}`,
   )
-console.log(`✓ ${files.length} templates valid`)
+console.log(
+  `✓ ${files.length} templates valid${stylePictures ? `, ${stylePictures} style pictures valid` : ''}`,
+)
