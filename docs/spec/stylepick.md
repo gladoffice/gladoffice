@@ -736,6 +736,39 @@ preview the current page only. Stylepick data and the picker load on demand: the
 enter the initial bundle or the template catalogue index and shelf (their size budgets
 stay as they are); restyling gallery cards adds nothing to the index.
 
+### 7.1 Picker data (`@gladoffice/stylepick/picker`)
+
+A separate entry from the engine, so the card worker loads only the engine. Pure, and lazily loaded per
+locale (that locale plus the English fallback, never all languages). It has two chunks:
+
+```ts
+type Facets = { era: string[]; regions: string[]; uses: string[]; complexity: number;
+  temperament: Record<Axis, -2 | -1 | 0 | 1 | 2> }   // 8 axes
+interface StyleCard { id: string; name: string; category: string; facets: Facets;
+  pictures: string[] }   // `<id>--still`, `<id>--scene`, `<id>--person` when present
+
+// browse chunk (budget: 80 KB gzip per locale)
+listStyles(locale): StyleCard[]
+categoryTree(locale): { id: string; name: string; children: … }[]
+facetDefs(locale): { era, regions, uses: { id, name }[]; complexity: [1, 5]; axes: { id, name, low, high }[] }
+recommend({ docKind, use?, current?: { id: string; items?: Items }, n }): string[]   // 12–24
+similar(id, n): string[]
+optionsFor(item: ItemKey, current: { id: string; items?: Items }): string[]          // best fit first
+startSession(seed, imageLookup): { round(): { a: string; b: string }; choose(side: 'a' | 'b'): void;
+  done(): boolean; result(n): string[] }   // wraps the core session engine; still and scene pictures
+
+// search chunk (budget: 120 KB gzip per locale), loaded on the first keystroke
+searchDocs(locale): { id: string; terms: string[] }[]   // names, aliases, keywords; indexed by the app
+```
+
+- Picture names resolve through `pictureUrl(name)`. The map is `stimuli/manifest.json`. The pictures
+  reach the picture sites with step 6.
+- `recommend` maps the document kind to uses with a table owned by stylepick, then ranks by
+  temperament closeness to `current`. Ties break by id, so the result is stable.
+- `similar` ranks by temperament distance, with the same category first. It is stable.
+- Search, favourites, recent and "Save as my style" belong to the app. A saved style is
+  `{ id, items }`, and `resolveStyle(id, items)` accepts any items.
+
 ## 8. AI
 
 GladOffice calls only the user's own AI.
