@@ -5,6 +5,7 @@
  * delivery report's sections and the checks that tell an old-standard template from a
  * restylable one. No file system access here, so the tests can drive every rule.
  */
+import { createHash } from 'node:crypto'
 
 /** A delivery zip as gladoffice_delta.py names it: gladoffice-templates-delta-<NNN>-<stamp>.zip */
 export const DELIVERY_ZIP = /^gladoffice-templates-delta-(\d{3,})-[\w-]+\.zip$/
@@ -74,9 +75,11 @@ export function parseMergeNote(text) {
  * @param {Record<string, string>} entries repository path → SHA-256 of the extracted bytes
  * @param {{ files: Record<string, string>, templates?: string[] }} summary
  * @param {Record<string, string>} [ledger] Dot's delivered.json `files`
+ * @param {Set<string>} [later] paths a later delivery of the batch replaces: the ledger holds
+ *   only the last version, so these are checked against summary.json alone
  * @returns {string[]} problems
  */
-export function verifyEntries(entries, summary, ledger) {
+export function verifyEntries(entries, summary, ledger, later = new Set()) {
   const problems = []
   for (const [rel, sha] of Object.entries(entries)) {
     if (
@@ -88,7 +91,7 @@ export function verifyEntries(entries, summary, ledger) {
     const listed = summary.files?.[rel]
     if (!listed) problems.push(`${rel}: delivered but not in summary.json`)
     else if (listed !== sha) problems.push(`${rel}: SHA-256 differs from summary.json`)
-    if (ledger && ledger[rel] !== sha)
+    if (ledger && !later.has(rel) && ledger[rel] !== sha)
       problems.push(`${rel}: ${ledger[rel] ? 'SHA-256 differs from' : 'missing in'} Dot's ledger`)
   }
   for (const rel of Object.keys(summary.files ?? {}))
@@ -104,6 +107,90 @@ export function verifyEntries(entries, summary, ledger) {
         `the template ids of summary.json (${listed.length}) and the delivered templates (${delivered.length}) differ`,
       )
   }
+  return problems
+}
+
+/**
+ * Deliveries of one batch are ordered increments: a later delivery may replace a file an
+ * earlier one delivered (Dot's corrections, e.g. 013's eight corrected templates, 014's
+ * author fixes, 016's role fixes). Returns the last version of every path, the paths each
+ * delivery replaces, and for each delivery the paths a later one replaces.
+ * @param {{ seq: number, entries: Record<string, string> }[]} deliveries in delivery order
+ */
+export function finalVersions(deliveries) {
+  const final = {}
+  const replaced = {}
+  const later = {}
+  for (const d of deliveries) {
+    later[d.seq] = new Set()
+    for (const [rel, sha] of Object.entries(d.entries)) {
+      const prev = final[rel]
+      if (prev) {
+        ;(replaced[d.seq] ??= []).push(rel)
+        later[prev.seq].add(rel)
+      }
+      final[rel] = { seq: d.seq, sha }
+    }
+  }
+  return { final, replaced, later }
+}
+
+/**
+ * The json-additions.json of several deliveries as one, key by key, a later delivery's
+ * value overriding an earlier one's (never a whole file).
+ * @param {Record<string, { field: string | null, entries: Record<string, unknown> }>[]} list
+ */
+export function combineFragments(list) {
+  const out = {}
+  for (const additions of list)
+    for (const [rel, fragment] of Object.entries(additions)) {
+      const field = fragment.field ?? null
+      if (out[rel] && out[rel].field !== field)
+        throw new Error(`${rel}: two deliveries add keys to another field`)
+      out[rel] ??= { field, entries: {} }
+      Object.assign(out[rel].entries, fragment.entries)
+    }
+  return out
+}
+
+/**
+ * JSON as Python's json.dumps(value, sort_keys=True) writes it: ", " and ": " separators,
+ * non-ASCII as \uXXXX (UTF-16 units). Dot's ledger hashes manifest values this way.
+ */
+function pyJson(value) {
+  if (value === null) return 'null'
+  if (Array.isArray(value)) return `[${value.map(pyJson).join(', ')}]`
+  if (typeof value === 'object')
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${pyJson(k)}: ${pyJson(value[k])}`)
+      .join(', ')}}`
+  if (typeof value === 'string')
+    return JSON.stringify(value).replace(
+      /[\u007f-\uffff]/g,
+      (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+    )
+  return JSON.stringify(value)
+}
+
+/** The SHA-256 Dot's ledger (`delivered.json` `keys`) keeps for a manifest or remakes value. */
+export const ledgerKeyDigest = (value) => createHash('sha256').update(pyJson(value)).digest('hex')
+
+/**
+ * Checks json-additions against the ledger's `keys` (`<file>#<key>` → digest).
+ * @param {Record<string, { entries: Record<string, unknown> }>} additions
+ * @param {Record<string, string>} keys
+ * @returns {string[]} problems
+ */
+export function verifyKeys(additions, keys) {
+  const problems = []
+  for (const [rel, fragment] of Object.entries(additions))
+    for (const [key, value] of Object.entries(fragment.entries)) {
+      const want = keys[`${rel}#${key}`]
+      if (!want) problems.push(`${rel}#${key}: missing in Dot's ledger`)
+      else if (want !== ledgerKeyDigest(value))
+        problems.push(`${rel}#${key}: differs from Dot's ledger`)
+    }
   return problems
 }
 

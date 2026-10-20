@@ -37,7 +37,9 @@ import { fileURLToPath } from 'node:url'
 import {
   DELIVER_JSON,
   bakedHints,
+  combineFragments,
   decoGaps,
+  finalVersions,
   groupDeliveryFiles,
   hasSubject,
   mergeFragment,
@@ -50,6 +52,7 @@ import {
   rolesSample,
   templateAssets,
   verifyEntries,
+  verifyKeys,
 } from './import-delivery-core.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -226,13 +229,15 @@ const steps = {
   },
 
   verify(state) {
-    const ledger = opts.ledger ? readJson(opts.ledger).files : state.ledgerFiles
-    if (opts.ledger) state.ledgerFiles = ledger
-    let files = 0
-    for (const d of state.deliveries) {
-      const summary = readJson(join(d.dir, 'summary.json'))
-      if (summary.delivery !== undefined && Number(summary.delivery) !== d.seq)
-        stop(`delivery ${d.seq}: summary.json says delivery ${summary.delivery}`)
+    const ledgerDoc = opts.ledger ? readJson(opts.ledger) : null
+    if (ledgerDoc) {
+      state.ledgerFiles = ledgerDoc.files
+      state.ledgerKeys = ledgerDoc.keys ?? null
+    }
+    const ledger = state.ledgerFiles
+    // the deliveries are ordered increments: a file a later one replaces is checked against
+    // its own summary.json, the last version against the ledger
+    const entriesOf = state.deliveries.map((d) => {
       const entries = {}
       const root = join(d.dir, 'files')
       const visit = (dir) => {
@@ -243,7 +248,16 @@ const steps = {
         }
       }
       visit(root)
-      const problems = verifyEntries(entries, summary, ledger)
+      return { seq: d.seq, entries }
+    })
+    const { replaced, later } = finalVersions(entriesOf)
+    let files = 0
+    for (const [i, d] of state.deliveries.entries()) {
+      const summary = readJson(join(d.dir, 'summary.json'))
+      if (summary.delivery !== undefined && Number(summary.delivery) !== d.seq)
+        stop(`delivery ${d.seq}: summary.json says delivery ${summary.delivery}`)
+      const { entries } = entriesOf[i]
+      const problems = verifyEntries(entries, summary, ledger, later[d.seq])
       const ids = existsSync(join(d.dir, 'notes', 'template-ids.txt'))
         ? readFileSync(join(d.dir, 'notes', 'template-ids.txt'), 'utf8')
             .split('\n')
@@ -256,18 +270,34 @@ const steps = {
           `delivery ${d.seq}: ${problems.length} problem(s):\n  ${problems.slice(0, 30).join('\n  ')}`,
         )
       d.entries = entries
+      d.replaces = (replaced[d.seq] ?? []).filter((r) =>
+        r.startsWith('packages/templates/templates/'),
+      )
       d.baseCommit = summary.baseCommit
       files += Object.keys(entries).length
     }
-    return `${files} files match their SHA-256${ledger ? ' and Dot’s ledger' : ''}`
+    let keys = 0
+    if (state.ledgerKeys) {
+      const combined = combineFragments(
+        state.deliveries.map((d) => readJson(join(d.dir, 'json-additions.json'))),
+      )
+      const problems = verifyKeys(combined, state.ledgerKeys)
+      if (problems.length)
+        stop(
+          `json-additions: ${problems.length} problem(s):\n  ${problems.slice(0, 30).join('\n  ')}`,
+        )
+      keys = Object.values(combined).reduce((n, f) => n + Object.keys(f.entries).length, 0)
+    }
+    const nReplaced = state.deliveries.reduce((n, d) => n + d.replaces.length, 0)
+    return `${files} files match their SHA-256${ledger ? ' and Dot’s ledger' : ''}${keys ? `; ${keys} manifest/remakes keys match the ledger` : ''}; ${nReplaced} template(s) replaced by a later delivery of the batch`
   },
 
   copy(state) {
+    // later deliveries replace what earlier ones of the batch delivered (Dot's corrections)
     const incoming = {}
     const from = {}
     for (const d of state.deliveries)
       for (const [rel, sha] of Object.entries(d.entries)) {
-        if (incoming[rel] && incoming[rel] !== sha) stop(`${rel} differs between two deliveries`)
         incoming[rel] = sha
         from[rel] = join(d.dir, 'files', rel)
       }
@@ -276,22 +306,23 @@ const steps = {
       return existsSync(abs) ? sha256File(abs) : null
     })
     // a template id may also collide through another category prefix: ids are unique
-    const fragments = state.deliveries.map((d) => [d, readJson(join(d.dir, 'json-additions.json'))])
+    const combined = combineFragments(
+      state.deliveries.map((d) => readJson(join(d.dir, 'json-additions.json'))),
+    )
     const jsonCollisions = []
     const docs = new Map()
-    for (const [, additions] of fragments)
-      for (const [rel, fragment] of Object.entries(additions)) {
-        if (
-          !DELIVER_JSON.some((p) => rel === p || (p.endsWith('/') && rel.startsWith(p))) ||
-          rel.includes('..')
-        )
-          stop(`json-additions.json writes ${rel}, which a delivery may not change`)
-        const abs = join(REPO, rel)
-        if (!docs.has(rel)) docs.set(rel, existsSync(abs) ? readJson(abs) : {})
-        const r = mergeFragment(docs.get(rel), fragment)
-        jsonCollisions.push(...r.collisions.map((k) => `${rel}#${k}`))
-        state.counts[rel] = (state.counts[rel] ?? 0) + r.added.length
-      }
+    for (const [rel, fragment] of Object.entries(combined)) {
+      if (
+        !DELIVER_JSON.some((p) => rel === p || (p.endsWith('/') && rel.startsWith(p))) ||
+        rel.includes('..')
+      )
+        stop(`json-additions.json writes ${rel}, which a delivery may not change`)
+      const abs = join(REPO, rel)
+      if (!docs.has(rel)) docs.set(rel, existsSync(abs) ? readJson(abs) : {})
+      const r = mergeFragment(docs.get(rel), fragment)
+      jsonCollisions.push(...r.collisions.map((k) => `${rel}#${k}`))
+      state.counts[rel] = r.added.length
+    }
     state.collisions = [...plan.collision, ...jsonCollisions]
     if (state.collisions.length && !opts.skipCollisions)
       stop(
@@ -623,6 +654,18 @@ function reportMarkdown(state, work, unsureCount, templates) {
     L(`## Collisions (not imported): ${state.collisions.length}`)
     L()
     for (const c of state.collisions) L(`- ${c}`)
+    L()
+  }
+  const replacing = state.deliveries.filter((d) => d.replaces?.length)
+  if (replacing.length) {
+    L('## Corrections: templates a later delivery of the batch replaces')
+    L()
+    L('Applied in delivery order; the last version is imported and matches the ledger.')
+    L()
+    for (const d of replacing)
+      L(
+        `- ${d.seq}: ${d.replaces.length}: ${d.replaces.map((r) => basename(r, '.json')).join(', ')}`,
+      )
     L()
   }
   const old = ids.filter((id) => state.authorFixed.includes(id) || !state.decoBefore[id])
