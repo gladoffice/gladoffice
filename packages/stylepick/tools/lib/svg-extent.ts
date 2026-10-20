@@ -111,7 +111,16 @@ function outlines(tag: string, a: string): Pt[][] {
 }
 
 /** The outlines' centre by length, and the viewBox centre. */
-export function inkCentre(svg: string): { x: number; y: number; cx: number; cy: number } {
+export function inkCentre(svg: string): {
+  x: number
+  y: number
+  cx: number
+  cy: number
+  width: number
+  height: number
+  /** outline length; 0 when nothing is drawn */
+  ink: number
+} {
   const vb = (attr(/<svg\b([^>]*)>/.exec(svg)?.[1] ?? '', 'viewBox') ?? '0 0 100 100')
     .split(/[\s,]+/)
     .map(Number)
@@ -137,5 +146,8 @@ export function inkCentre(svg: string): { x: number; y: number; cx: number; cy: 
       }
   }
   const [cx, cy] = [vb[0]! + vb[2]! / 2, vb[1]! + vb[3]! / 2]
-  return total ? { x: sx / total, y: sy / total, cx, cy } : { x: cx, y: cy, cx, cy }
+  const [width, height] = [vb[2]!, vb[3]!]
+  return total
+    ? { x: sx / total, y: sy / total, cx, cy, width, height, ink: total }
+    : { x: cx, y: cy, cx, cy, width, height, ink: 0 }
 }

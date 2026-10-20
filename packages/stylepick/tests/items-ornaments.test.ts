@@ -94,6 +94,7 @@ describe('ornament library', () => {
     )
     expect(bad).toEqual([
       'corner: SVG with text or an image',
+      'corner: not drawn for the top left (its centre lies elsewhere)',
       'sticker: raw colour fill=#123456',
       'edge: unknown shape teapot',
       'unknown kind ribbon',

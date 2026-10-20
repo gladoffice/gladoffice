@@ -204,9 +204,10 @@ export const checkOrnaments: ValueCheck = (values, err) => {
       // the engine writes each piece into an image as a data URL
       if (encodeURIComponent(p.svg).length > 32 * 1024) err(`${kind}: over 32 KB as a data URL`)
       if (kind === 'corner') {
-        const { x, y, cx, cy } = inkCentre(p.svg)
-        // a corner is drawn for the top left: its centre lies there (5 % slack for symmetric ones)
-        if (!(x < cx * 1.05 && y < cy * 1.05))
+        const { x, y, cx, cy, width, height, ink } = inkCentre(p.svg)
+        // a corner is drawn for the top left: its centre lies there (slack: 5 % of the box, for
+        // symmetric ones); a corner that draws nothing is no corner
+        if (!ink || !(x < cx + 0.05 * width && y < cy + 0.05 * height))
           err('corner: not drawn for the top left (its centre lies elsewhere)')
       }
     } else err(`${kind}: neither a shape nor an SVG`)

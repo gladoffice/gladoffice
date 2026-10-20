@@ -57,7 +57,7 @@ export function strokeSet(
     strokeStyle: L.strokeStyle,
     strokeCompound: L.strokeCompound,
     strokeKind: L.strokeKind,
-    strokeParams: L.strokeParams,
+    strokeParams: L.strokeParams && { ...L.strokeParams },
     strokeGradient: undefined,
   }
 }
@@ -116,7 +116,7 @@ function card(el: ShapeElement, ctx: WriteCtx): void {
           strokeStyle: o.style ?? L.strokeStyle,
           strokeCompound: L.strokeCompound,
           strokeKind: L.strokeKind,
-          strokeParams: L.strokeParams,
+          strokeParams: L.strokeParams && { ...L.strokeParams },
           strokeGradient: undefined,
           strokeCap: CAP[L.caps],
         }

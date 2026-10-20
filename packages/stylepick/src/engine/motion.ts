@@ -25,6 +25,8 @@ const UNOWNED = new Set(['drawing'])
 const ownPart = (el: CanvasElement): Part | null | undefined => {
   const role = styleRoleOf(el)
   if (role === null || UNOWNED.has(role)) return undefined
+  // an ornament or texture the user changed is left alone, its motion included (5.8.2)
+  if ((role === 'ornament' || role === 'texture') && el.custom?.length) return undefined
   // a hidden ornament blank shows nothing, so it takes no entrance slot
   if (role === 'ornament' && el.hidden) return null
   return role in PART ? PART[role] : 'other'
