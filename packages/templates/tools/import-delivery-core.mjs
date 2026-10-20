@@ -116,10 +116,14 @@ export function verifyEntries(entries, summary, ledger, later = new Set()) {
  * author fixes, 016's role fixes). Returns the last version of every path, the paths each
  * delivery replaces, and for each delivery the paths a later one replaces.
  * @param {{ seq: number, entries: Record<string, string> }[]} deliveries in delivery order
+ * @returns {{ final: Record<string, { seq: number, sha: string }>, replaced: Record<number, string[]>, later: Record<number, Set<string>> }}
  */
 export function finalVersions(deliveries) {
+  /** @type {Record<string, { seq: number, sha: string }>} */
   const final = {}
+  /** @type {Record<number, string[]>} */
   const replaced = {}
+  /** @type {Record<number, Set<string>>} */
   const later = {}
   for (const d of deliveries) {
     later[d.seq] = new Set()
