@@ -27,6 +27,7 @@
     height,
     style,
     previews,
+    fillPictures,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -42,6 +43,11 @@
     /** show page 1 in this visual style (the gallery's style bar), styled by `previews` */
     style?: PreviewStyle
     previews?: StylePreviewService
+    /**
+     * the template with its pictures chosen for `style` (docs/spec/editors.md, Pictures for
+     * a style); the card shows it once ready
+     */
+    fillPictures?: (template: Template) => Promise<Template>
   } = $props()
 
   const ratio = $derived(
@@ -57,8 +63,28 @@
   const lang = $derived(templateLang(meta, locale.current))
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
   let bounds = $state<DOMRectReadOnly>()
+  // the template with the style's pictures, when the gallery fills them
+  let filled = $state.raw<Template | null>(null)
+  $effect(() => {
+    const loaded = template
+    const fill = fillPictures
+    filled = null
+    if (!loaded || !style || !fill) return
+    let alive = true
+    fill(loaded).then(
+      (result) => alive && (filled = result),
+      () => alive && (filled = loaded),
+    )
+    return () => {
+      alive = false
+    }
+  })
   /** the template as a document for the style engine (made once per loaded template) */
-  const styleDoc = $derived(template && style && previews ? templatePreviewDoc(template) : null)
+  const styleDoc = $derived.by(() => {
+    if (!template || !style || !previews) return null
+    if (!fillPictures) return templatePreviewDoc(template)
+    return filled ? templatePreviewDoc(filled) : null
+  })
   const width = $derived(bounds?.width ?? 0)
   /** near the screen: a live render; far away, the placeholder (the template stays cached) */
   let near = $state(false)

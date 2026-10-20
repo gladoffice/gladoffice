@@ -1486,4 +1486,7 @@ export default {
   'The first picture': 'รูปแรก',
   'The second picture': 'รูปที่สอง',
   'Start again': 'เริ่มใหม่',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

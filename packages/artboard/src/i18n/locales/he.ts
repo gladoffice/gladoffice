@@ -1485,4 +1485,7 @@ export default {
   'The first picture': 'התמונה הראשונה',
   'The second picture': 'התמונה השנייה',
   'Start again': 'התחלה מחדש',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

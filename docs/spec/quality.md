@@ -149,7 +149,7 @@ dialog stay out of the shell and the catalogue index`.
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group), each at most **48 KB gzip** (level 9), loaded only when a document is
   created with a style, a styled gallery card is filled or Replace is opened on a styled
-  document. The module that loads and ranks them (`@gladoffice/templates/picture-library`)
+  document. The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,

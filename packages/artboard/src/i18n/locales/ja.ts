@@ -1494,4 +1494,7 @@ export default {
   'The first picture': '1枚目の画像',
   'The second picture': '2枚目の画像',
   'Start again': 'もう一度',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

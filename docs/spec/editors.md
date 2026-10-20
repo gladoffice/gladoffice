@@ -2573,7 +2573,7 @@ style, and offered when the user replaces a picture; a style applied later never
 
 - **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
-  `@gladoffice/templates/picture-library`, never in the initial JavaScript, the editor's
+  `packages/templates/src/picture-library.ts`, never in the initial JavaScript, the editor's
   first load or the catalogue index):
 
   ```ts
@@ -2652,12 +2652,15 @@ style, and offered when the user replaces a picture; a style applied later never
 - **Acceptance:** `slots are the pictures with a library name, text sides from the text over
   them`, `filling replaces src, name, aspect and crop and keeps the frame`, `a template
   opened with a style gets pictures ranked for that style` (`packages/artboard/src/utils/
-  pictureSlots.test.ts`, `mount.test.ts`), `tiers rank same subject and style first`, `a
+  pictureSlots.test.ts`, `stylepicker/panel.test.ts`), `tiers rank same subject and style first`, `a
   picture is never used twice`, `ranking is deterministic for a seed`, `crop-square-tight
   pictures skip narrow slots`, `cut-outs fill only cut-out slots`, `aspect and text side
-  lower a picture within its tier`, `slots without a library picture keep their own`
+  lower a picture within its tier`, `slots without a library picture keep their own`,
+  `loads the shards of a style and fills a slot with a picture of it`
   (`packages/templates/src/picture-rank.test.ts`), `the replace menu lists pictures for the
-  document's style` (`ImageControls.test.ts`). End to end (Chromium,
+  document's style`, `a library that cannot load says so`
+  (`packages/artboard/src/components/toolbar/StylePictureList.test.ts`). A failed list says
+  "Pictures for this style could not be loaded.". End to end (Chromium,
   `e2e/web/picture-library.spec.ts`): `a template created with a style gets pictures of that
   style`, `replace picture offers pictures for the document's style`.
 

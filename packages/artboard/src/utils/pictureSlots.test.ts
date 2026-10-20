@@ -33,6 +33,7 @@ describe('picture slots', () => {
     } as unknown as GroupElement
     const page: Page = {
       id: 'p',
+      background: '#ffffff',
       elements: [
         picture('hero'),
         createText({ id: 't', text: 'Title', x: 20, y: 120, width: 200, height: 80 }),
@@ -79,6 +80,7 @@ describe('picture slots', () => {
     })
     const page: Page = {
       id: 'p',
+      background: '#ffffff',
       elements: [hero, createText({ id: 't', text: 'Hi', x: 10, y: 100, width: 150, height: 200 })],
     }
     const doc = { pages: [page] }

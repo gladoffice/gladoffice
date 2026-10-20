@@ -18,6 +18,8 @@
   import { MASKS, maskChoice, roundedRadius } from '../../utils/mask'
   import { GHOST_BTN } from './shared'
   import { ui } from '../uiState.svelte'
+  import { getEditorConfig } from '../config'
+  import StylePictureList from './StylePictureList.svelte'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -63,6 +65,10 @@
         if (choice) el.mask = choice
       }
     })
+
+  // a styled document offers pictures for its style (editors.md, Pictures for a style)
+  const pictures = getEditorConfig()?.templates?.pictures
+  const forStyle = $derived(!!pictures && !!editor.doc.style && single)
 
   const replaceImage = async (file: File) => {
     const { src, aspect } = await importImageFile(file)
@@ -175,15 +181,51 @@
   <FlipButtons {ids} type="image" />
   <EffectsPopover {els} />
 
-  <button
-    type="button"
-    title={img.src ? t('Replace image') : t('Upload image')}
-    class={GHOST_BTN}
-    onclick={() => fileInput?.click()}
-  >
-    <Icon icon={ImagePlus} size={14} />
-    {img.src ? t('Replace') : t('Upload image')}
-  </button>
+  {#if forStyle && pictures}
+    <Popover width={300} align="end">
+      {#snippet trigger(open)}
+        <button
+          type="button"
+          title={img.src ? t('Replace image') : t('Upload image')}
+          class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+          data-replace-picture
+        >
+          <Icon icon={ImagePlus} size={14} />
+          {img.src ? t('Replace') : t('Upload image')}
+        </button>
+      {/snippet}
+      {#snippet children(close)}
+        <div class="p-3" data-replace-menu>
+          <button
+            type="button"
+            class="w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50"
+            onclick={() => {
+              close()
+              fileInput?.click()
+            }}>{t('Upload image')}</button
+          >
+          <StylePictureList
+            {img}
+            {pictures}
+            onPick={(choice) => {
+              editor.setImageSource(ids, pictures.url(choice.name), choice.aspect, choice.name)
+              close()
+            }}
+          />
+        </div>
+      {/snippet}
+    </Popover>
+  {:else}
+    <button
+      type="button"
+      title={img.src ? t('Replace image') : t('Upload image')}
+      class={GHOST_BTN}
+      onclick={() => fileInput?.click()}
+    >
+      <Icon icon={ImagePlus} size={14} />
+      {img.src ? t('Replace') : t('Upload image')}
+    </button>
+  {/if}
   <input
     bind:this={fileInput}
     type="file"

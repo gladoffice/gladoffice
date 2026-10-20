@@ -84,27 +84,54 @@ export function pictureSlots(doc: { pages: Page[]; styles?: string[] }): SlotRef
   const out: SlotRef[] = []
   doc.pages.forEach((page, index) => {
     const all = leaves(page.elements)
-    all.forEach(({ el, box }, at) => {
+    all.forEach(({ el }, at) => {
       if (el.type !== 'image' || el.role !== 'picture' || el.deco || !el.picture || !el.src) return
-      const texts = all
-        .slice(at + 1)
-        .filter(({ el }) => el.type === 'text' && el.text.trim())
-        .map(({ box }) => box)
-      const text = textOver(box, texts)
-      out.push({
-        page: index,
-        id: el.id,
-        slot: {
-          width: box.width,
-          height: box.height,
-          picture: el.picture,
-          ...(text ? { text } : {}),
-          ...(doc.styles?.length ? { styles: doc.styles } : {}),
-        },
-      })
+      out.push({ page: index, id: el.id, slot: slotAt(all, at, doc.styles) })
     })
   })
   return out
+}
+
+/** the slot of the leaf at `at`: its box and where the texts painted after it sit on it */
+function slotAt(
+  all: { el: CanvasElement; box: Box }[],
+  at: number,
+  styles?: string[],
+): PictureSlot {
+  const { el, box } = all[at]!
+  const texts = all
+    .slice(at + 1)
+    .filter(({ el }) => el.type === 'text' && el.text.trim())
+    .map(({ box }) => box)
+  const text = textOver(box, texts)
+  const picture = el.type === 'image' ? el.picture : undefined
+  return {
+    width: box.width,
+    height: box.height,
+    ...(picture ? { picture } : {}),
+    ...(text ? { text } : {}),
+    ...(styles?.length ? { styles } : {}),
+  }
+}
+
+/** Any image of `page` as a slot (Replace picture), or undefined when it is not there. */
+export function imageSlot(page: Page, id: string): PictureSlot | undefined {
+  const all = leaves(page.elements)
+  const at = all.findIndex(({ el }) => el.id === id && el.type === 'image')
+  return at < 0 ? undefined : slotAt(all, at)
+}
+
+/** The library pictures a document shows. */
+export function picturesShown(doc: { pages: Page[] }): string[] {
+  const out = new Set<string>()
+  const visit = (elements: CanvasElement[]) => {
+    for (const el of elements) {
+      if (el.type === 'image' && el.picture) out.add(el.picture)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const page of doc.pages) visit(page.elements)
+  return [...out]
 }
 
 /** the image `id` anywhere on `page` */

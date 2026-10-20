@@ -1502,4 +1502,7 @@ export default {
   'The first picture': 'La primera imagen',
   'The second picture': 'La segunda imagen',
   'Start again': 'Volver a empezar',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>

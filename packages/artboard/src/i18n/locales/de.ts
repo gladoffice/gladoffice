@@ -1470,7 +1470,8 @@ export default {
   Favorites: 'Favoriten',
   'Recently used': 'Zuletzt verwendet',
   'My styles': 'Meine Stile',
-  'Star a style to keep it here.': 'Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
+  'Star a style to keep it here.':
+    'Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
   'Styles you choose appear here.': 'Hier erscheinen die von Ihnen gewählten Stile.',
   'Fine-tune a style in the Style panel and save it as your own.':
     'Passen Sie einen Stil im Bereich Stil an und speichern Sie ihn als eigenen Stil.',
@@ -1498,4 +1499,7 @@ export default {
   'The first picture': 'Das erste Bild',
   'The second picture': 'Das zweite Bild',
   'Start again': 'Neu starten',
+  // English placeholders until the translator's pass
+  'For this style': 'For this style',
+  'Pictures for this style could not be loaded.': 'Pictures for this style could not be loaded.',
 } satisfies Record<MessageKey, string>
