@@ -8,7 +8,7 @@ import type {
   TextElement,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { applyStyle, resolveStyle } from '../src/engine'
+import { resolveStyle, restyle } from '../src/engine/resolve'
 import { rolesOf } from '../src/engine/scheme'
 
 const ROOT = join(import.meta.dirname, '..', '..')
@@ -82,14 +82,14 @@ const dark = rolesOf(style.values.colour, 'dark')
 
 describe('a colour set per panel', () => {
   it('keeps the poster light bottom panel light on its dark page', () => {
-    const out = applyStyle(template('busan-ocean-film-astra150'), style).doc
+    const out = restyle(template('busan-ocean-film-astra150'), style).doc
     expect(out.pages[0]!.background).toBe(dark.ground)
     expect((byId(out, 's7') as ShapeElement).fill).toBe(light.surface)
     expect((byId(out, 't8') as TextElement).color).toBe(light.text)
   })
 
   it('gives a dark band on a light page the dark set', () => {
-    const out = applyStyle(
+    const out = restyle(
       docOf('#ffffff', [
         card('band', 400, '#202020'),
         text('on', 100, 450, '#ffffff'),
@@ -108,17 +108,17 @@ describe('a colour set per panel', () => {
       deco: 'ground',
       height: 600,
     } as ShapeElement
-    const out = applyStyle(docOf('#f4efe6', [scrim]), style).doc
+    const out = restyle(docOf('#f4efe6', [scrim]), style).doc
     expect(out.pages[0]!.background).toBe(light.ground)
   })
 
   it('restyles the pages left out of a pages restyle like the others', () => {
     const d = docOf('#ffffff', [text('t', 0, 0, '#111111')])
     d.pages.push({ id: 'p2', background: '#ffffff', elements: [] })
-    const ascii = applyStyle(d, resolveStyle('ascii')).doc
+    const ascii = restyle(d, resolveStyle('ascii')).doc
     // the editor keeps the document's old style record after a pages restyle (editors.md)
-    const one = { ...applyStyle(ascii, style, { pages: [0] }).doc, style: ascii.style }
-    expect(applyStyle(one, style).doc.pages).toEqual(applyStyle(d, style).doc.pages)
+    const one = { ...restyle(ascii, style, { pages: [0] }).doc, style: ascii.style }
+    expect(restyle(one, style).doc.pages).toEqual(restyle(d, style).doc.pages)
   })
 })
 
@@ -142,7 +142,7 @@ describe('text on photos', () => {
   } as CanvasElement
 
   it('keeps light text light and dark text dark, in the new style colours', () => {
-    const out = applyStyle(
+    const out = restyle(
       docOf('#ffffff', [
         picture,
         text('pale', 10, 10, '#f5f5f5'),
@@ -158,7 +158,7 @@ describe('text on photos', () => {
 
   it('stays stable through a style whose light set has light text', () => {
     const d = docOf('#ffffff', [picture, text('ink', 10, 300, '#101010')])
-    const via = applyStyle(applyStyle(d, resolveStyle('ascii')).doc, style).doc
+    const via = restyle(restyle(d, resolveStyle('ascii')).doc, style).doc
     expect((byId(via, 'ink') as TextElement).color).toBe(light.text)
   })
 })

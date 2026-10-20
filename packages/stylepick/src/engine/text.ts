@@ -8,7 +8,7 @@ import type {
   TextParagraph,
 } from '@gladoffice/artboard/model'
 import type { ColourRole, Face, Script } from '../items/types'
-import type { ResolvedStyle } from './resolve'
+import type { ResolvedStyle } from './types'
 import type { RoleRule } from './roles'
 import type { ColourValues } from '../items/colour'
 import {

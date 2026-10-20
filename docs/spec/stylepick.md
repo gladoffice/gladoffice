@@ -381,8 +381,9 @@ and in artboard for imports.
 
 ### 5.8 Apply engine (step 3)
 
-Code in `packages/stylepick/src/engine/` (`roles.ts`, `resolve.ts`, `apply.ts`, `data.ts`), exported from a
-second entry point `@gladoffice/stylepick/engine` that `apps/web` imports lazily. It imports artboard types and
+Code in `packages/stylepick/src/engine/`, exported from a second entry point
+`@gladoffice/stylepick/engine` that `apps/web` imports lazily. The entry is code only (≤ 40 KB gzip,
+checked): the style data reaches the app as static files (5.8.11). It imports artboard types and
 pure, DOM-free artboard modules only via `@gladoffice/artboard/model`, never by deep path (constants
 such as `NEUTRAL_FILTERS`, `LOOK_KEYS`, `LUCIDE_STROKE`, `DRAWN_FOOTPRINT`, and the text-copy helper of
 `keep/`, all exported there); artboard never imports stylepick (this replaces §5.7's "types only"). No DOM, `Math.random`, `Date`, `uid()`.
@@ -449,7 +450,7 @@ in other scripts it takes the script's heading family and its weight is never wr
 Per page. The page's **ground**: the fill of its bottom-most top-level `deco: 'ground'` shape covering
 ≥ 97 % of it with alpha ≥ 0.5 (a scrim shows the background through), else `page.background`
 (gradient: first stop). (1) If it equals the `light.ground` or `dark.ground` of the previous colour
-option (`doc.style.items.colour`; case and alpha ignored), that set, then of the new option (a page
+option (`doc.style.items.colour`, passed as `previousColour`; case and alpha ignored), that set, then of the new option (a page
 restyled alone with `pages` already carries it); (2) else `dark` below relative luminance 0.179 (white
 and black contrast equally), else `light`.
 
@@ -607,7 +608,7 @@ family, minor: body family } }` (Latin; `writeTheme` keeps East Asian fonts), lo
   and transitions; masters skipped; `doc.style` and the deck theme still written (it serves previews).
 - `structuredClone(doc)` first; the input is never mutated; properties are deleted, never `undefined`.
 
-#### 5.8.11 resolveStyle
+#### 5.8.11 resolveStyle and the static data
 
 `ResolvedStyle = { id, name, version, items: Record<StyleItem, string>, values: { colour, fonts, lines,
 shapes, layout, motion, texture, ornaments, icons, charts, photos } }`, typed by `src/items/` (the
@@ -617,8 +618,17 @@ inner?}`, not a `Shadow`; `outline` has `style?`, `alpha?`; `imageBorder` `alpha
 Option id per item: `items[item]`, else `data/defaults.json[id][item][0]`; looked up in
 `data/items/<item>.json` (colour: `colour.json`, then `style-colours.json`); `version` from
 `version.json`. Throws `Error` naming the id for an unknown style (unless `items` names all eleven),
-item key or option. `data.ts` imports the JSON statically (only the engine entry does, so the
-catalogue entry and initial bundle do not grow) and builds id maps on first use.
+item key or option. `resolveStyle` reads the full item data and lives in `src/engine/resolve.ts`,
+for tools and tests only; the entry never imports it.
+
+`bun tools/engine/build-static.ts` writes what the app fetches, under a hash of all of it (new data
+never meets an old cache; `version.json` stays the record's version): `dist/static/<hash>/style/<id>.json`
+(`resolveStyle(id)`) and `dist/static/<hash>/option/<item>/<id>.json` (`{ id, values }`; `:` in an id
+becomes `~`), with `dist/static/files.txt`, and `src/engine/data-hash.ts` (a test fails until it is
+rebuilt). The template site serves them at `templates/stylepick/`. The entry exports `DATA_HASH`,
+`stylePath(id)`, `optionPath(item, id)` and `composeStyle(base, { [item]: { id, values } })` for
+Fine-tune. The app fetches the style, any tuned options and, when the document has a style, its colour
+option, which it passes as `applyStyle(…, { previousColour })` for rule 1 of 5.8.3.
 
 #### 5.8.12 Determinism and the round trip
 
@@ -632,7 +642,9 @@ catalogue entry and initial bundle do not grow) and builds id maps on first use.
   and boxes never change (5.8.6); texture has a fixed id and index (5.8.7); light/dark rule 1
   (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
   button weights never written; icon names through canonical pairs.
-- Not covered: photoColour switched between applications.
+- Not covered: photoColour switched between applications; data of another hash. The guarantee holds
+  for one data hash: when the previous colour option cannot be fetched (removed in newer data, an
+  offline miss) the caller passes none, rule 1 is skipped and rule 2 decides.
 - Integration (editor): refit works from nominal sizes. It clears `fontScale` and `lnSpcReduction`
   first, and never changes width, `autofit` or `autoHeight`. The `pages` option keeps the old
   `doc.style` and theme, and Reset to style relies on stable element and ornament ids. See

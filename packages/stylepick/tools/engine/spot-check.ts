@@ -9,7 +9,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ArtboardDocument, DocKind } from '@gladoffice/artboard/model'
-import { applyStyle, resolveStyle } from '../../src/engine'
+import { resolveStyle, restyle } from '../../src/engine/resolve'
 import { ROOT, readJson } from '../lib/data'
 
 const TEMPLATES = join(ROOT, '../templates/templates')
@@ -90,7 +90,7 @@ if (import.meta.main) {
     } as ArtboardDocument
     const cells = [
       cell(doc, 'As designed'),
-      ...styles.map((s) => cell(applyStyle(doc, resolveStyle(s)).doc, s)),
+      ...styles.map((s) => cell(restyle(doc, resolveStyle(s)).doc, s)),
     ]
     return `<section id="${kind}-${title.toLowerCase()}"><h2>${title} · ${esc(id)}</h2><div class="grid">${cells.join('')}</div></section>`
   })

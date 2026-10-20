@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { resolveStyle } from '../src/engine'
+import { resolveStyle } from '../src/engine/resolve'
 import { ITEMS, type Item } from '../src/items/types'
 import { readJson } from '../tools/lib/data'
 import { checkShapes } from '../tools/lib/item-checks'
