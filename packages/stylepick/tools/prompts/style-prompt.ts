@@ -5,7 +5,7 @@
  */
 import { parseArgs } from 'node:util'
 import type { PromptLang } from '../../src/core/i18n'
-import { PROMPT_EN } from '../../src/prompt/strings'
+import { PROMPT_STRINGS } from '../../src/prompt'
 import { composePrompt, type PromptKind, type PromptPurpose } from '../../src/prompt/style-prompt'
 import { promptData } from './data'
 
@@ -24,7 +24,7 @@ if (!id) {
   process.exit(2)
 }
 process.stdout.write(
-  composePrompt(promptData(id, values.lang as PromptLang), PROMPT_EN, {
+  composePrompt(promptData(id, values.lang as PromptLang), PROMPT_STRINGS[values.lang!]!, {
     purpose: values.purpose as PromptPurpose,
     kind: values.kind as PromptKind,
     length: values.short ? 'short' : 'full',

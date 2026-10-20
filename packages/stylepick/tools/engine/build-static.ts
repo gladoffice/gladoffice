@@ -17,6 +17,8 @@ import { packBrowse, packSearch } from '../../src/picker/pack'
 import { browseData, searchData } from '../picker/data'
 import { BRIEF_LANGS, briefBucket } from '../../src/picker/brief'
 import { briefText } from '../brief/brief'
+import { promptData } from '../prompts/data'
+import type { StylePromptData } from '../../src/prompt/style-prompt'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -63,6 +65,17 @@ export function staticFiles(): Map<string, string> {
       }
     for (const [b, briefs] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`brief/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(briefs))
+  }
+  // style prompt data (10), bucketed like the briefs
+  for (const lang of BRIEF_LANGS) {
+    const buckets = new Map<number, Record<string, StylePromptData>>()
+    for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
+      if (defaultsOf(id)) {
+        const b = briefBucket(id)
+        buckets.set(b, { ...(buckets.get(b) ?? {}), [id]: promptData(id, lang) })
+      }
+    for (const [b, data] of [...buckets].sort(([a], [c]) => a - c))
+      plain.set(`prompt/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(data))
   }
   const hash = dataHash(new Map([...plain].map(([p, c]) => [`x/${p}`, c])))
   return new Map([...plain].map(([p, c]) => [`${hash}/${p}`, c]))

@@ -51,12 +51,14 @@ export interface StylePromptData {
   shapes: PromptShapes
   photos: string
   icons: { name: string; library: 'Lucide' | 'Phosphor'; weight: string }
-  density: string
+  density: { name: string; summary: string }
   /** two to four layouts to vary between, the style's favourite first */
   layouts: PromptLayout[]
 }
 
 export interface PromptStrings {
+  /** the language's punctuation: zh and ja use full-width marks and no spaces */
+  punct: { colon: string; stop: string; space: string; open: string; close: string }
   /** headings in the order the prompt uses them */
   look: string
   palette: string
@@ -104,7 +106,7 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
   return sets
     .slice(0, both && !d.only ? 2 : 1)
     .flatMap((set) => [
-      `${set === 'light' ? s.lightSet : s.darkSet}:`,
+      `${set === 'light' ? s.lightSet : s.darkSet}${s.punct.colon.trimEnd()}`,
       ...ROLE_ORDER.map((r) => `- ${d.palette[set][r]} ${s.roles[r]}`),
     ])
 }
@@ -113,41 +115,47 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
   const full = o.length !== 'short'
   const kind = o.kind ?? 'deck'
+  const { colon, stop, space, open, close } = s.punct
   const out: string[] = []
   const section = (title: string, ...lines: (string | false | undefined)[]) => {
     const body = lines.filter((l): l is string => !!l && l.trim() !== '')
     if (body.length) out.push(`## ${title}`, ...body, '')
   }
+  const item = (label: string, value: string, detail?: string) =>
+    `- ${label}${colon}${value}${detail ? `${open}${detail}${close}` : ''}`
   const intro =
     o.purpose === 'template'
       ? s.forKind(d.name, kind)
       : o.purpose === 'user'
         ? s.forUser(d.name)
         : s.forAi(d.name)
-  out.push(`# ${d.name}`, '', `${intro} ${d.summary}`, s.reference, '')
-  section(s.look, d.look, o.purpose !== 'ai' && full && d.voice && `${s.voiceLabel}: ${d.voice}`)
+  out.push(`# ${d.name}`, '', `${intro}${space}${d.summary}`, s.reference, '')
+  section(
+    s.look,
+    d.look,
+    o.purpose !== 'ai' && full && d.voice && `${s.voiceLabel}${colon}${d.voice}`,
+  )
   section(s.palette, ...paletteLines(d, s, o.purpose !== 'user' || full))
   section(
     s.type,
-    `- ${s.heading}: ${d.fonts.heading}`,
-    `- ${s.body}: ${d.fonts.body}`,
-    d.fonts.accent && `- ${s.accentFace}: ${d.fonts.accent}`,
-    o.purpose !== 'user' && `${s.cjk}: ${d.fonts.cjk}.`,
+    item(s.heading, d.fonts.heading),
+    item(s.body, d.fonts.body),
+    d.fonts.accent && item(s.accentFace, d.fonts.accent),
+    o.purpose !== 'user' && `${s.cjk}${colon}${d.fonts.cjk}${stop}`,
   )
   section(
     s.detail,
-    `- ${s.lines}: ${d.lines.name} (${s.lineDetail(d.lines)})`,
-    `- ${s.shapes}: ${d.shapes.name} (${s.shapeDetail(d.shapes)})`,
-    `- ${s.photos}: ${d.photos}`,
-    full && `- ${s.icons}: ${d.icons.name} (${d.icons.library}, ${d.icons.weight})`,
+    item(s.lines, d.lines.name, s.lineDetail(d.lines)),
+    item(s.shapes, d.shapes.name, s.shapeDetail(d.shapes)),
+    item(s.photos, d.photos),
+    full && item(s.icons, d.icons.name, `${d.icons.library}, ${d.icons.weight}`),
   )
-  const names = d.layouts.map((l) => l.name)
   section(
     s.composition,
-    `${s.density}: ${d.density}`,
-    `${s.vary}`,
-    ...d.layouts.map((l) => `- **${l.name}.** ${l.how}`),
-    o.purpose !== 'user' && s.plan[kind](names),
+    `${s.density}${colon}${d.density.name}${stop}${space}${d.density.summary}`,
+    s.vary,
+    ...d.layouts.map((l) => `- **${l.name}${stop}**${space}${l.how}`),
+    o.purpose !== 'user' && s.plan[kind](d.layouts.map((l) => l.name)),
   )
   if (o.purpose !== 'ai')
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)

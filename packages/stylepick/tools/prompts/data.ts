@@ -154,7 +154,7 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
       library: icon.values.library === 'lucide' ? 'Lucide' : 'Phosphor',
       weight: icon.values.weight,
     },
-    density: `${density.name}. ${density.summary}`,
+    density: { name: density.name, summary: density.summary },
     layouts,
   }
 }

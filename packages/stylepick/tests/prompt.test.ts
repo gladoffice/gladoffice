@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { promptData } from '../tools/prompts/data'
+import { promptPath, stylePrompt } from '../src/prompt'
+import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 
 const prompt = (id: string, purpose: 'template' | 'user' | 'ai', kind = 'deck' as const) =>
@@ -42,5 +44,19 @@ describe('style prompts', () => {
   it('build for every style', () => {
     for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
       expect(prompt(id, 'template').length, id).toBeGreaterThan(1500)
+  })
+
+  it('ship as static buckets the entry reads, English plus a note for other languages', () => {
+    const files = staticFiles()
+    const file = (lang: string) => JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
+    const opts = { purpose: 'template', kind: 'poster' } as const
+    expect(stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
+      composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),
+    )
+    expect(promptPath('ukiyo-e', 'de')).toBe(promptPath('ukiyo-e', 'en'))
+    expect(stylePrompt(file('de'), 'ukiyo-e', { lang: 'de', ...opts })).toMatch(
+      /Answer in the user's language\.\n$/,
+    )
+    expect(stylePrompt(file('en'), 'no-such-style', { lang: 'en', ...opts })).toBe('')
   })
 })
