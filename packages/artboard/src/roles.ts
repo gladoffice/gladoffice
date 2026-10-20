@@ -27,6 +27,7 @@ export const TEXT_ROLES = [
   'name',
   'role-title',
   'page-number',
+  'blank', // A write-in line of underscores: the form's design when content is kept.
 ] as const
 export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'] as const
 export const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const

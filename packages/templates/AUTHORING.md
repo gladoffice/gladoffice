@@ -319,7 +319,9 @@ role are decoration.
 
 - Text: `title`, `subtitle`, `eyebrow`, `heading`, `body`, `list`, `quote`, `attribution`,
   `stat`, `stat-label`, `date`, `time`, `location`, `cta`, `caption`, `label`, `nav`, `brand`,
-  `contact`, `footer`, `price`, `name`, `role-title`, `page-number`.
+  `contact`, `footer`, `price`, `name`, `role-title`, `page-number`, `blank` (a write-in line
+  of underscores). A calendar's day numbers are `date`, its weekday letters `label`; a phone
+  status bar's clock is `time`.
 - Media: `picture` (photos and empty photo frames), `logo`, `icon`, `chart`, `table`, `video`,
   `qr`.
 - Structure: a group of repeated cards is `collection`, each card `item`; a website band

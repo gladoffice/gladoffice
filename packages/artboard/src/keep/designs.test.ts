@@ -196,6 +196,25 @@ describe('keeping content in designs, websites and apps', () => {
     expect(short.pages[1]!.height).toBe(900)
   })
 
+  it("a write-in line stays the template's design", () => {
+    const template = structuredClone(poster)
+    const line = '______________________'
+    template.pages[0]!.elements.push(
+      createText({ role: 'blank', text: line, x: 60, y: 1250, width: 900, height: 40 }),
+    )
+    const source = handmadePoster()
+    source.pages[0]!.elements.push(
+      createText({ role: 'title', text: 'Jazz night', x: 60, y: 60, fontSize: 100 }),
+      createText({ role: 'blank', text: '____', x: 60, y: 1200, width: 300, height: 40 }),
+    )
+    source.pages[0]!.elements.splice(0, 1)
+    const result = keepContent(source, template, { measurer: halfEmMeasurer, spill: true })
+    expect(result.added).toBe(0)
+    const texts = result.pages.flatMap((p) => textOf(p))
+    expect(texts).toContain(line)
+    expect(texts).not.toContain('____')
+  })
+
   it('a text box added to a page with roles is kept', () => {
     const p = page([
       createText({ role: 'title', text: 'Jazz night', fontSize: 90 }),

@@ -20,7 +20,9 @@ decoration: applying another template replaces them.
     text), `caption`, `label` (any other short label), `nav` (a navigation link),
     `brand` (the name in a logo lockup or header), `contact` (address, phone, email,
     URL), `footer`, `price`, `name` (a person's name), `role-title` (a person's job
-    title), `page-number`.
+    title), `page-number`, `blank` (a write-in line of underscores, left for the reader's
+    handwriting). A calendar's or planner's day numbers are `date`s and its weekday
+    letters or names `label`s; a phone status bar's clock is a `time`.
   - Media: `picture` (a photograph or illustration the user is expected to replace,
     including an empty photo frame), `logo`, `icon`, `chart`, `table`, `video`, `qr`.
   - Structure: `collection` on a group whose children repeat (cards, features, team
@@ -48,7 +50,11 @@ the listed values`, `a collection holds items`.
   text (the largest text near the top is the title, long text is body, a large picture
   frame is a picture, groups of the same shape repeated in a row are a collection);
   a reviewer checks the render with roles drawn over it (`tools/render.mjs --roles`).
-  Decoration kinds are proposed the same way (Decoration inference, below).
+  Decoration kinds are proposed the same way (Decoration inference, below); an element
+  with a `deco` kind gets no role. A calendar's or planner's grid (ten or more short texts
+  in the page's usual size) gives each day number from 1 to 31 `date`, each hour
+  `time` and each other cell `label`; a time at the top of an app screen (its status bar) is a `time`; a text of
+  underscores only is a `blank`.
   Markerless lists need at least three short, independently started lines that leave
   room in the text box; wrapped prose and display headlines remain reading text or
   titles. A prominent headline beside a large figure is chosen before the figure's
@@ -68,7 +74,8 @@ parallel lines without turning wrapped prose or headlines into lists`, `keeps th
 headline beside a big figure and labels the figure`, `classifies app screens from
 headings and content without using navigation labels`, `recognizes event locations
 without treating prose or contacts as venues`, `refreshes inferred roles while keeping
-authored roles and all other bytes`.
+authored roles and all other bytes`, `gives a calendar grid, a status-bar clock and
+write-in lines their roles, and decorated elements none`.
 
 ## Styles
 
@@ -379,7 +386,9 @@ Website & App share it.
   charts and media their own roles; a group of two or more like groups is a collection
   of items; a template's first page is its cover. On a template page every text is a
   slot, so no sample copy survives; shapes, lines, icons, fields and slide-master shapes
-  are decoration. On a page with roles, elements without one are decoration.
+  are decoration. On a page with roles, elements without one are decoration. A `blank`
+  is the form's design, as decoration is: it stays on a template page and is not
+  carried from the user's page.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
   then left to right): text with its paragraphs, list levels and inline emphasis (bold,
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
@@ -461,7 +470,8 @@ Website & App share it.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
-  `a design keeps its content in a design template`, `a website page takes the template
+  `a design keeps its content in a design template`, `a write-in line stays the
+template's design`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
 no slot`, `a text box added to a page with

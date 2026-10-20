@@ -138,6 +138,7 @@ export const TEXT_ROLES = [
   'name',
   'role-title',
   'page-number',
+  'blank',
 ]
 export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr']
 export const ELEMENT_ROLES = [...TEXT_ROLES, ...MEDIA_ROLES, 'collection', 'item', 'section']

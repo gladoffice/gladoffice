@@ -80,6 +80,7 @@ const TEXT_OR_MEDIA = new Set([
   'name',
   'role-title',
   'page-number',
+  'blank',
   'picture',
   'logo',
   'icon',
