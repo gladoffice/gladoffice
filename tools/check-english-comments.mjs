@@ -5,7 +5,7 @@
 //
 // Functional CJK string literals are fine (i18n resources, test fixture
 // text, zh-UI matchers), as are the AI prompt guides (runtime resources that
-// legitimately show CJK examples), translated READMEs under an i18n directory,
+// legitimately show CJK examples) and the delivery import's model-job prompts, translated READMEs under an i18n directory,
 // the language-switcher line that names those translations, the maintainer's
 // own progress ledger (TODO.md) and the
 // language table in docs/spec/i18n.md, which names each language in itself.
@@ -31,6 +31,7 @@ for (const file of git.stdout.trim().split('\n')) {
   const isDoc =
     /\.(md|html?)$/.test(file) &&
     !file.includes('/ai/prompts/') &&
+    !file.includes('/delivery/prompts/') &&
     !file.includes('/i18n/') &&
     file !== 'TODO.md'
   if (!isCode && !isHashCode && !isDoc) continue
