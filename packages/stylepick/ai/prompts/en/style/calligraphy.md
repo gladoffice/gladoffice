@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Let one written mark carry the page. Headings use a calligraphic script face, set large with generous spacing; body text stays a quiet serif. Strokes swell and thin with the pen angle or the brush pressure, end in tapered tails and dry-brush edges, and a single flourish may underline or frame a word. Use black or iron-gall brown ink on warm paper, with one red for a seal, an initial or a rubric. Leave wide margins and let the writing breathe; nothing competes with it.
+Let one written mark carry the page. Headings use a calligraphic script face, set large and spaced; body text stays a quiet serif. Strokes swell and thin with the pen angle or the brush pressure, end in tapered tails and dry-brush edges, and a single flourish may underline or frame a word. Use black or iron-gall brown ink on warm paper, with one red for a seal, an initial or a rubric. Leave wide margins and let the writing breathe.
 
 ## As an accent
 Borrow only one large calligraphic stroke or one flourish under a heading.

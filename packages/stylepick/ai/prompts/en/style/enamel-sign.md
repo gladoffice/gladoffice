@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Design as for an old enamel plate: flat, glossy fields of two to four solid colours, each layer fired separately, so edges are crisp and there is no gradient. Panels have rounded corners, a contrasting border line set in from the edge and small mounting holes at the corners. Letters are bold and even, white or cream on deep blue, red or green. In pictures, the surface catches a soft reflection, and a few chips near the edges show the dark steel beneath.
+Design as for an old enamel plate: flat, glossy fields of two to four solid colours, so edges are crisp and there is no gradient. Panels have rounded corners, a contrasting border line set in from the edge and mounting holes at the corners. Letters are bold and even, white or cream on deep blue, red or green. In pictures, the surface catches a reflection, and a few chips near the edges show the dark steel beneath.
 
 ## As an accent
 Borrow only one rounded panel with an inset border and corner holes.

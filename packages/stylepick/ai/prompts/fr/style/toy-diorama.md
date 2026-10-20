@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Construisez un petit décor artisanal sur une table : maisons, arbres, véhicules et objets en blocs de bois peints, jouets en plastique et miniatures simples, aux échelles légèrement décalées. Photographiez de près avec une faible profondeur de champ : les bords proches et lointains deviennent flous et la scène paraît petite. Éclairez doucement d’un côté, comme une table de studio, avec des ombres douces sur fond uni. Employez des couleurs gaies de jouets et quelques neutres. Les surfaces montrent coups de pinceau, bords arrondis et joints de colle.
+Construisez un petit décor artisanal sur une table : maisons, arbres, véhicules et objets en blocs de bois peints, jouets en plastique et miniatures simples, aux échelles légèrement décalées. Photographiez de près avec une faible profondeur de champ : les bords proches et lointains deviennent flous et la scène paraît petite. Éclairez doucement d’un côté, comme une table de studio, avec des ombres douces sur fond uni. Employez des couleurs gaies de jouets et quelques neutres.
 
 ## En appoint
 N’empruntez qu’un petit jouet photographié de près sur fond flou.

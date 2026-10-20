@@ -2,18 +2,18 @@
 
 ## Direction
 
-Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall artificial, exaggerated.
+Esports, with a little Synthwave; Curated palette; Grotesque sans; Editorial layout, medium density; Sketchy; overall exaggerated, bold.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Artificial** (+1.5): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Exaggerated** (+1.5): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
-- **Bold** (+1.5): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
-- **Dark** (-1.33): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
-- **Futuristic** (+1.33): Clean, cool or luminous light: glowing edges, glass, light sources inside objects. Use cool neutrals with one luminous accent, and let light come from objects and edges rather than from above. Precise geometry, sleek forms and generous space. Interfaces and structures look engineered. Motion can be precise and fast, with exact easing, and interfaces show clear states.
-- **Distorted** (+1.17): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
+- **Exaggerated** (+1.67): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
+- **Bold** (+1.58): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+- **Artificial** (+1.42): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
+- **Futuristic** (+1.42): Clean, cool or luminous light: glowing edges, glass, light sources inside objects. Use cool neutrals with one luminous accent, and let light come from objects and edges rather than from above. Precise geometry, sleek forms and generous space. Interfaces and structures look engineered. Motion can be precise and fast, with exact easing, and interfaces show clear states.
+- **Dark** (-1.08): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
+- **Distorted** (+1): Light and colour may be expressive rather than physical: a green sky, a red shadow. Consistency within the picture matters more than accuracy. Pick one kind of distortion and apply it consistently across the page. Proportions stretch, perspective tilts, shapes break into planes. Keep the subject recognisable even when it is bent. Keep text undistorted and readable even when images bend.
 
 ## Imagery and illustration
 
@@ -141,11 +141,11 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
 - Bold, punchy lines with energy. Short headlines, big claims only when they are true.
 - Direct and confident. Active verbs, short sentences, no hedging.
-- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
+- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
 - Crisp and forward-looking. Concrete claims about what changes; avoid vague hype.
+- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
 - Playful or strange word choices, unexpected metaphors, sentences that change rhythm. Keep meaning clear.
 
 ## Baseline rules
@@ -263,7 +263,7 @@ Never, whatever the style:
 - `refs/cyberpunk--scene.webp` https://byeskills.com/design/stimuli/img/cyberpunk--scene.webp: Cyberpunk (scene)
 - `refs/picturebook-modern--scene.webp` https://byeskills.com/design/stimuli/img/picturebook-modern--scene.webp: Contemporary picture book (scene)
 - `refs/photo-thermal--still.webp` https://byeskills.com/design/stimuli/img/photo-thermal--still.webp: Thermal imaging (still)
-- `refs/kolam--still.webp` https://byeskills.com/design/stimuli/img/kolam--still.webp: Sikku kolam dot-grid drawing (still)
+- `refs/prof-travel--still.webp` https://byeskills.com/design/stimuli/img/prof-travel--still.webp: Travel (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

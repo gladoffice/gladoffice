@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Paint as a traditional sign writer works: flat one-shot enamel colours on a wooden board, glass or wall, each shape edged cleanly by a long brush. Headings sit in bold display letters with a drop shadow or an outline in a second colour, and gold leaf with painted shading on the most important word. Frame panels with simple painted borders, corner flourishes and scrolls. In pictures, the board shows its wood grain or brick behind, slight brush ridges and a little wear. Keep the layout centred and balanced, as on a shop fascia.
+Paint as a traditional sign writer works: flat one-shot enamel colours on a board or wall, each shape edged cleanly by a long brush. Headings sit in bold display letters with a drop shadow or an outline in a second colour, and gold leaf with painted shading on the most important word. Frame panels with painted borders and corner flourishes. In pictures, the board shows its wood grain, brush ridges and a little wear.
 
 ## As an accent
 Borrow only one heading with a painted drop shadow and a gold-leaf highlight.

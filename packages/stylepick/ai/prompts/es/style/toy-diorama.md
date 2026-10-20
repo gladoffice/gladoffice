@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Construye el motivo como un pequeño escenario artesanal sobre una mesa: casas, árboles, vehículos y objetos hechos con bloques de madera pintados, juguetes de plástico y miniaturas sencillas, con escalas ligeramente desajustadas entre sí. Fotografía de cerca con poca profundidad de campo, para desenfocar los bordes cercanos y lejanos y que la escena se perciba pequeña. Ilumina suavemente desde un lado, como una mesa de estudio, con sombras suaves sobre un fondo liso. Usa colores alegres de juguete con algunos neutros. Las superficies muestran pinceladas, bordes redondeados y juntas de pegamento.
+Construye el motivo como un pequeño escenario artesanal sobre una mesa: casas, árboles, vehículos y objetos hechos con bloques de madera pintados, juguetes de plástico y miniaturas sencillas, con escalas ligeramente desajustadas entre sí. Fotografía de cerca con poca profundidad de campo, para desenfocar los bordes cercanos y lejanos y que la escena se perciba pequeña. Ilumina suavemente desde un lado, como una mesa de estudio, con sombras suaves sobre un fondo liso. Usa colores alegres de juguete con algunos neutros.
 
 ## Como acento
 Toma solo un pequeño objeto de juguete fotografiado de cerca con el fondo desenfocado.

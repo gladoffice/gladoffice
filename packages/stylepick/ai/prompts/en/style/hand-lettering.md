@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Treat the heading as a drawing. Mix two or three letter styles in one phrase: a bouncy brush script, a bold condensed print and small caps, each word sized to its weight, fitted into a shape like a circle, a banner or a badge. Add swashes, underlines, small stars, leaves and arrows around the words, and a ribbon banner for the key phrase. Strokes show the brush pen or marker: slightly uneven baselines, rounded joins, a little texture. Use two or three warm colours on cream, and keep body text plain.
+Treat the heading as a drawing. Mix two or three letter styles in one phrase: a bouncy brush script, a bold condensed print and small caps, fitted into a shape like a circle, a banner or a badge. Add swashes, underlines, small stars, leaves and arrows around the words, and a ribbon banner for the key phrase. Strokes show the brush pen or marker: slightly uneven baselines, rounded joins. Use two or three warm colours on cream.
 
 ## As an accent
 Borrow only one ribbon banner or one swash-and-star cluster around a heading.

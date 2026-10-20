@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Peignez en peintre en lettres traditionnel : aplats d’émail de lettrage monocouche sur bois, verre ou mur, contours nets au long pinceau. Titres en lettres de titrage grasses, ombre portée ou contour d’une deuxième couleur, feuille d’or ombrée à la peinture sur le mot principal. Encadrez les panneaux de bordures peintes simples, de fioritures d’angle et de volutes. Dans les images, montrez le veinage du panneau ou les briques derrière, de légers reliefs de pinceau et un peu d’usure. Composition centrée et équilibrée, comme un bandeau d’enseigne.
+Peignez en peintre en lettres traditionnel : aplats d’émail de lettrage monocouche sur un panneau ou un mur, contours nets au long pinceau. Titres en lettres de titrage grasses, ombre portée ou contour d’une deuxième couleur, feuille d’or ombrée à la peinture sur le mot principal. Encadrez les panneaux de bordures peintes et de fioritures d’angle. Dans les images, montrez le veinage du panneau, des reliefs de pinceau et un peu d’usure.
 
 ## En appoint
 N’empruntez qu’un titre avec ombre portée peinte et rehaut à la feuille d’or.

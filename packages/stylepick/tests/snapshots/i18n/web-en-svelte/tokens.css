@@ -4,32 +4,32 @@
 	--bd-panel: #E3EAF3;
 	--bd-ink: #141B24;
 	--bd-ink-2: #636A73;
-	--bd-accent: #B26DF6;
-	--bd-accent-2: #CF7B00;
+	--bd-accent: #008FF4;
+	--bd-accent-2: #4D5660;
 	--bd-success: #008320;
 	--bd-warning: #986600;
 	--bd-error: #D42F34;
 	--bd-info: #0074C8;
-	--bd-chart-1: #8048B6;
-	--bd-chart-2: #F97097;
-	--bd-chart-3: #965800;
-	--bd-chart-4: #8DB622;
-	--bd-chart-5: #007A70;
-	--bd-chart-6: #3AACFF;
-	--bd-seq-1: #ECE3F9;
-	--bd-seq-2: #CFC0E2;
-	--bd-seq-3: #B29DCC;
-	--bd-seq-4: #967BB5;
-	--bd-seq-5: #7B5A9F;
-	--bd-seq-6: #613988;
-	--bd-seq-7: #481271;
-	--bd-div-1: #5E218F;
-	--bd-div-2: #8951C0;
-	--bd-div-3: #B394D8;
-	--bd-div-4: #E9E6ED;
-	--bd-div-5: #96B067;
-	--bd-div-6: #607E00;
-	--bd-div-7: #3C5000;
+	--bd-chart-1: #006BB9;
+	--bd-chart-2: #C583F3;
+	--bd-chart-3: #B42F52;
+	--bd-chart-4: #E19000;
+	--bd-chart-5: #4D7800;
+	--bd-chart-6: #00BDB6;
+	--bd-seq-1: #D9EAFC;
+	--bd-seq-2: #AFCBE7;
+	--bd-seq-3: #86ACD3;
+	--bd-seq-4: #5E8DBE;
+	--bd-seq-5: #336FA9;
+	--bd-seq-6: #00518F;
+	--bd-seq-7: #003763;
+	--bd-div-1: #004981;
+	--bd-div-2: #0074C7;
+	--bd-div-3: #72A9E2;
+	--bd-div-4: #E3E8EE;
+	--bd-div-5: #CE995A;
+	--bd-div-6: #9D6300;
+	--bd-div-7: #653E00;
 	--bd-font-display: "Silkscreen", "Tong Pixel Sans 14 Large", sans-serif;
 	--bd-font-body: "Pixelify Sans", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
@@ -52,9 +52,9 @@
 	--bd-space-8: 64px;
 	--bd-radius: 0;
 	--bd-radius-control: 0;
-	--bd-border: 2px solid var(--bd-ink);
-	--bd-shadow: 2px 2px 0 var(--bd-ink);
-	--bd-surface: none;
+	--bd-border: none;
+	--bd-shadow: none;
+	--bd-surface: paper-grain;
 	--bd-motion-duration: 450ms;
 	--bd-motion-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
 	--bd-image: none;
@@ -63,12 +63,12 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
-		--bd-ground: #16121B;
-		--bd-panel: #241F29;
-		--bd-ink: #EDE9F3;
-		--bd-ink-2: #828087;
-		--bd-accent: #B571FA;
-		--bd-accent-2: #D68113;
+		--bd-ground: #0D151C;
+		--bd-panel: #1A222B;
+		--bd-ink: #E4ECF5;
+		--bd-ink-2: #7C8288;
+		--bd-accent: #299CFF;
+		--bd-accent-2: #8F99A5;
 		--bd-success: #20B339;
 		--bd-warning: #C78600;
 		--bd-error: #F85452;
@@ -77,12 +77,12 @@
 }
 
 :root[data-theme="dark"] {
-	--bd-ground: #16121B;
-	--bd-panel: #241F29;
-	--bd-ink: #EDE9F3;
-	--bd-ink-2: #828087;
-	--bd-accent: #B571FA;
-	--bd-accent-2: #D68113;
+	--bd-ground: #0D151C;
+	--bd-panel: #1A222B;
+	--bd-ink: #E4ECF5;
+	--bd-ink-2: #7C8288;
+	--bd-accent: #299CFF;
+	--bd-accent-2: #8F99A5;
 	--bd-success: #20B339;
 	--bd-warning: #C78600;
 	--bd-error: #F85452;

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Diseña como para una antigua placa esmaltada: superficies planas y brillantes de dos a cuatro colores sólidos, cada capa cocida por separado para obtener bordes nítidos y ningún degradado. Los paneles tienen esquinas redondeadas, una línea de borde contrastante retranqueada y pequeños orificios de montaje en las esquinas. Las letras son gruesas y regulares, blancas o crema sobre azul intenso, rojo o verde. En las imágenes, la superficie capta un reflejo suave, y algunos desconchones cerca de los bordes dejan ver el acero oscuro de debajo.
+Diseña como para una antigua placa esmaltada: superficies planas y brillantes de dos a cuatro colores sólidos, para obtener bordes nítidos y ningún degradado. Los paneles tienen esquinas redondeadas, una línea de borde contrastante retranqueada y orificios de montaje en las esquinas. Las letras son gruesas y regulares, blancas o crema sobre azul intenso, rojo o verde. En las imágenes, la superficie capta un reflejo, y algunos desconchones cerca de los bordes dejan ver el acero oscuro de debajo.
 
 ## Como acento
 Toma solo un panel redondeado con un borde interior y orificios en las esquinas.

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Trata el título como un dibujo. Mezcla dos o tres estilos de letra en una frase: una cursiva dinámica a pincel, una letra de imprenta gruesa y condensada y versalitas; ajusta el tamaño de cada palabra a su importancia y encájalas en una forma como un círculo, una banda o una insignia. Añade remates ornamentales, subrayados, estrellitas, hojas y flechas alrededor de las palabras, y una cinta para la frase clave. Los trazos dejan ver el rotulador de punta de pincel o el marcador: líneas de base algo irregulares, uniones redondeadas, un poco de textura. Usa dos o tres colores cálidos sobre crema y mantén sencillo el cuerpo de texto.
+Trata el título como un dibujo. Mezcla dos o tres estilos de letra en una frase: una cursiva dinámica a pincel, una letra de imprenta gruesa y condensada y versalitas; encájalas en una forma como un círculo, una banda o una insignia. Añade remates ornamentales, subrayados, estrellitas, hojas y flechas alrededor de las palabras, y una cinta para la frase clave. Los trazos dejan ver el rotulador de punta de pincel o el marcador: líneas de base algo irregulares, uniones redondeadas. Usa dos o tres colores cálidos sobre crema.
 
 ## Como acento
 Toma solo una cinta o un grupo de remates ornamentales y estrellas alrededor de un título.

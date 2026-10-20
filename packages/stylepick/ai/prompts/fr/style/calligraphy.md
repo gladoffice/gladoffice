@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Laissez un seul geste d’écriture porter la page. Titres en grande police calligraphique bien espacée ; texte courant en caractères à empattements discrets. Les traits gonflent et s’affinent selon l’angle de la plume ou la pression du pinceau, finissent en pointes effilées et bords de pinceau sec ; une fioriture peut souligner ou encadrer un mot. Encre noire ou brun ferrogallique sur papier chaud, avec un seul rouge pour sceau, initiale ou rubrique. Larges marges, écriture qui respire ; rien ne lui fait concurrence.
+Laissez un seul geste d’écriture porter la page. Titres en grande police calligraphique espacée ; texte courant en caractères à empattements discrets. Les traits gonflent et s’affinent selon l’angle de la plume ou la pression du pinceau, finissent en pointes effilées et bords de pinceau sec ; une fioriture peut souligner ou encadrer un mot. Encre noire ou brun ferrogallique sur papier chaud, avec un seul rouge pour sceau, initiale ou rubrique. Larges marges, écriture qui respire.
 
 ## En appoint
 N’empruntez qu’un grand trait calligraphique ou une fioriture sous un titre.

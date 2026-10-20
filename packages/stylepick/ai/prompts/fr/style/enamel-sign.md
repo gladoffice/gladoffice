@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Concevez comme une ancienne plaque émaillée : aplats brillants de deux à quatre couleurs unies, chaque couche cuite séparément, d’où des bords nets sans dégradé. Panneaux aux coins arrondis, filet contrasté en retrait du bord et petits trous de fixation aux angles. Lettres grasses et régulières, blanches ou crème sur bleu profond, rouge ou vert. Dans les images, un reflet doux accroche la surface et quelques éclats près des bords révèlent l’acier sombre dessous.
+Concevez comme une ancienne plaque émaillée : aplats brillants de deux à quatre couleurs unies, d’où des bords nets sans dégradé. Panneaux aux coins arrondis, filet contrasté en retrait du bord et trous de fixation aux angles. Lettres grasses et régulières, blanches ou crème sur bleu profond, rouge ou vert. Dans les images, un reflet accroche la surface et quelques éclats près des bords révèlent l’acier sombre dessous.
 
 ## En appoint
 N’empruntez qu’un panneau arrondi avec bordure en retrait et trous aux angles.

@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Build the subject as a small handmade set on a tabletop: houses, trees, vehicles and objects as painted wooden blocks, plastic toys and simple miniatures, slightly out of scale with each other. Photograph it close with a shallow depth of field, so the near and far edges blur and the scene reads as small. Light it softly from one side like a studio table, with soft shadows on a plain backdrop. Colours are cheerful toy colours with a few neutrals. Surfaces show paint strokes, rounded edges and glue seams.
+Build the subject as a small handmade set on a tabletop: houses, trees, vehicles and objects as painted wooden blocks, plastic toys and simple miniatures, slightly out of scale with each other. Photograph it close with a shallow depth of field, so the near and far edges blur and the scene reads as small. Light it softly from one side like a studio table, with soft shadows on a plain backdrop. Colours are cheerful toy colours with a few neutrals.
 
 ## As an accent
 Borrow only one small toy object photographed close with a blurred background.

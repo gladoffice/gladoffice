@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Pinta como un rotulista tradicional: esmaltes de rotulación en una sola pasada y colores planos sobre una tabla de madera, vidrio o pared, delimitando limpiamente cada forma con un pincel largo. Usa letras de gran impacto y gruesas para los títulos, con sombra proyectada o contorno en otro color, y pan de oro con sombreado pintado en la palabra principal. Enmarca los paneles con bordes pintados sencillos, florituras en las esquinas y volutas. En las imágenes, deja ver la veta de la tabla o el ladrillo del fondo, leves relieves de pincel y algo de desgaste. Mantén la composición centrada y equilibrada, como en la franja del rótulo de una tienda.
+Pinta como un rotulista tradicional: esmaltes de rotulación en una sola pasada y colores planos sobre una tabla o pared, delimitando limpiamente cada forma con un pincel largo. Usa letras de gran impacto y gruesas para los títulos, con sombra proyectada o contorno en otro color, y pan de oro con sombreado pintado en la palabra principal. Enmarca los paneles con bordes pintados y florituras en las esquinas. En las imágenes, deja ver la veta de la tabla, relieves de pincel y algo de desgaste.
 
 ## Como acento
 Toma solo un título con sombra proyectada pintada y un toque de pan de oro.

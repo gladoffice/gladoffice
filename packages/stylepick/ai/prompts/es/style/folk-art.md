@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Cómo funciona
-Pinta el motivo como un artesano de pueblo decoraría un arcón, un plato o una pared: formas planas sin sombreado, con o sin contorno, en unos pocos colores puros (rojo, azul, amarillo, verde) sobre fondo crema u oscuro. Organiza todo simétricamente alrededor de un motivo central, como un jarrón, un árbol de la vida o un corazón, con flores, hojas y aves en espejo. Las proporciones son ingenuas: un pájaro tan grande como una casa, pétalos tan grandes como caras. Rellena los huecos con puntitos, zarcillos y bandas repetidas de cenefa. Cada trazo deja ver el pincel.
+Pinta el motivo como un artesano de pueblo decoraría un arcón, un plato o una pared: formas planas sin sombreado, en unos pocos colores puros (rojo, azul, amarillo, verde) sobre fondo crema u oscuro. Organiza todo simétricamente alrededor de un motivo central, como un árbol de la vida, con flores, hojas y aves en espejo. Las proporciones son ingenuas: un pájaro tan grande como una casa, pétalos tan grandes como caras. Rellena los huecos con puntitos, zarcillos y bandas repetidas de cenefa.
 
 ## Como acento
 Toma solo un motivo simétrico de flores y aves o una banda de cenefa pintada.

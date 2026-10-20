@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Traitez le titre en dessin. Mêlez deux ou trois styles dans une phrase : cursive bondissante au pinceau, lettres d’imprimerie grasses et condensées, petites capitales. Dimensionnez chaque mot selon son importance, dans un cercle, bandeau ou écusson. Ajoutez paraphes décoratifs, soulignements, petites étoiles, feuilles et flèches autour des mots, et un ruban pour la phrase clé. Les traits révèlent le feutre pinceau ou le marqueur : lignes de base légèrement irrégulières, raccords arrondis, un peu de texture. Deux ou trois couleurs chaudes sur crème, texte courant sobre.
+Traitez le titre en dessin. Mêlez deux ou trois styles dans une phrase : cursive bondissante au pinceau, lettres d’imprimerie grasses et condensées, petites capitales. Inscrivez les mots dans un cercle, bandeau ou écusson. Ajoutez paraphes décoratifs, soulignements, petites étoiles, feuilles et flèches autour des mots, et un ruban pour la phrase clé. Les traits révèlent le feutre pinceau ou le marqueur : lignes de base légèrement irrégulières, raccords arrondis. Deux ou trois couleurs chaudes sur crème.
 
 ## En appoint
 N’empruntez qu’un ruban ou un groupe de paraphes et d’étoiles autour d’un titre.

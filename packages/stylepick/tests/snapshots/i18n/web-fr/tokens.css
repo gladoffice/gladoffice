@@ -1,39 +1,37 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #FAFAF7;
-	--bd-panel: #EDEDEA;
-	--bd-ink: #3657A8;
-	--bd-ink-2: #5370B2;
-	--bd-accent: #FB4BA5;
-	--bd-accent-2: #3657A8;
-	--bd-success: #2D8335;
-	--bd-warning: #9D6800;
-	--bd-error: #BC504B;
-	--bd-info: #1F75BF;
-	--bd-chart-1: #AD3171;
-	--bd-chart-2: #FB794E;
-	--bd-chart-3: #866200;
-	--bd-chart-4: #84B82F;
-	--bd-chart-5: #007B64;
-	--bd-chart-6: #00B7DB;
-	--bd-chart-7: #3261C9;
-	--bd-chart-8: #C384F5;
-	--bd-seq-1: #F9E0E9;
-	--bd-seq-2: #E3BBCA;
-	--bd-seq-3: #CC96AB;
-	--bd-seq-4: #B4728D;
-	--bd-seq-5: #9B4E71;
-	--bd-seq-6: #822955;
-	--bd-seq-7: #64003B;
-	--bd-div-1: #83004F;
-	--bd-div-2: #B73B79;
-	--bd-div-3: #D789AA;
-	--bd-div-4: #EEE5E8;
-	--bd-div-5: #56B99F;
-	--bd-div-6: #00856C;
-	--bd-div-7: #005544;
-	--bd-font-display: "Caveat", "LXGW WenKai Bold", cursive;
-	--bd-font-body: "Source Sans 3", "LXGW WenKai", sans-serif;
+	--bd-ground: #F1F8FF;
+	--bd-panel: #DFEBF7;
+	--bd-ink: #101C28;
+	--bd-ink-2: #606B77;
+	--bd-accent: #5E93CA;
+	--bd-accent-2: #5581AE;
+	--bd-success: #417C44;
+	--bd-warning: #95681C;
+	--bd-error: #A95A54;
+	--bd-info: #3D75AC;
+	--bd-chart-1: #386CA0;
+	--bd-chart-2: #B893D4;
+	--bd-chart-3: #994E5B;
+	--bd-chart-4: #CD995B;
+	--bd-chart-5: #557433;
+	--bd-chart-6: #4AB9B3;
+	--bd-seq-1: #DAEAFC;
+	--bd-seq-2: #B0CAE7;
+	--bd-seq-3: #87ABD3;
+	--bd-seq-4: #5E8DBE;
+	--bd-seq-5: #346FA9;
+	--bd-seq-6: #005190;
+	--bd-seq-7: #003663;
+	--bd-div-1: #134A7B;
+	--bd-div-2: #4175AA;
+	--bd-div-3: #89A8CA;
+	--bd-div-4: #E3E8EE;
+	--bd-div-5: #BD9F7C;
+	--bd-div-6: #966626;
+	--bd-div-7: #653E00;
+	--bd-font-display: "Newsreader", "Source Han Serif SC SemiBold", serif;
+	--bd-font-body: "Literata", "Source Han Serif SC", serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.333;
 	--bd-text-sm: 12px;
@@ -52,43 +50,43 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 20px;
-	--bd-radius-control: 999px;
-	--bd-border: none;
-	--bd-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
-	--bd-surface: none;
-	--bd-motion-duration: 200ms;
-	--bd-motion-easing: ease-out;
+	--bd-radius: 4px;
+	--bd-radius-control: 4px;
+	--bd-border: 1px solid var(--bd-ink-2);
+	--bd-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+	--bd-surface: paper-grain;
+	--bd-motion-duration: 600ms;
+	--bd-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
 	--bd-image: none;
-	--bd-image-filter: url(#bd-ink-map);
+	--bd-image-filter: none;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
-		--bd-ground: #1B1014;
-		--bd-panel: #2A1E22;
-		--bd-ink: #F4E7EC;
-		--bd-ink-2: #877E81;
-		--bd-accent: #FB4BA5;
-		--bd-accent-2: #6F95EC;
-		--bd-success: #419547;
-		--bd-warning: #AC7300;
-		--bd-error: #C95C57;
-		--bd-info: #3284D0;
+		--bd-ground: #0D151C;
+		--bd-panel: #1A222B;
+		--bd-ink: #E4ECF5;
+		--bd-ink-2: #7C8288;
+		--bd-accent: #679DD4;
+		--bd-accent-2: #6F9CCB;
+		--bd-success: #74B075;
+		--bd-warning: #C5954F;
+		--bd-error: #D8847D;
+		--bd-info: #6AA3DD;
 	}
 }
 
 :root[data-theme="dark"] {
-	--bd-ground: #1B1014;
-	--bd-panel: #2A1E22;
-	--bd-ink: #F4E7EC;
-	--bd-ink-2: #877E81;
-	--bd-accent: #FB4BA5;
-	--bd-accent-2: #6F95EC;
-	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #C95C57;
-	--bd-info: #3284D0;
+	--bd-ground: #0D151C;
+	--bd-panel: #1A222B;
+	--bd-ink: #E4ECF5;
+	--bd-ink-2: #7C8288;
+	--bd-accent: #679DD4;
+	--bd-accent-2: #6F9CCB;
+	--bd-success: #74B075;
+	--bd-warning: #C5954F;
+	--bd-error: #D8847D;
+	--bd-info: #6AA3DD;
 }
 
 @media (prefers-reduced-motion: reduce) {

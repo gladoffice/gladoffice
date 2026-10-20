@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Peignez comme un artisan de village décorant coffre, assiette ou mur : formes plates sans ombrage, cernées ou non, en quelques couleurs pures (rouge, bleu, jaune, vert) sur fond crème ou sombre. Disposez symétriquement fleurs, feuilles et oiseaux en miroir autour d’un motif central : vase, arbre de vie ou cœur. Proportions naïves : oiseau aussi grand qu’une maison, pétales aussi grands que des visages. Remplissez les vides de petits points, de vrilles et de bandes de bordure répétées. Chaque trait révèle le pinceau.
+Peignez comme un artisan de village décorant coffre, assiette ou mur : formes plates sans ombrage, en quelques couleurs pures (rouge, bleu, jaune, vert) sur fond crème ou sombre. Disposez symétriquement fleurs, feuilles et oiseaux en miroir autour d’un motif central, comme un arbre de vie. Proportions naïves : oiseau aussi grand qu’une maison, pétales aussi grands que des visages. Remplissez les vides de petits points, de vrilles et de bandes de bordure répétées.
 
 ## En appoint
 N’empruntez qu’un motif symétrique de fleurs et d’oiseaux ou une bande de bordure peinte.

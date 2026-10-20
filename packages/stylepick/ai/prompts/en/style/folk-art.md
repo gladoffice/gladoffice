@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## How it works
-Paint the subject as a village craftsman would decorate a chest, a plate or a wall: flat shapes with no shading, outlined or not, in a few pure colours (red, blue, yellow, green) on cream or a dark ground. Arrange everything symmetrically around a central motif, such as a vase, a tree of life or a heart, with mirrored flowers, leaves and birds. Proportions are naive: a bird as large as a house, petals as large as faces. Fill empty space with small dots, tendrils and repeated border bands. Every stroke shows the brush.
+Paint the subject as a village craftsman would decorate a chest, a plate or a wall: flat shapes with no shading, in a few pure colours (red, blue, yellow, green) on cream or a dark ground. Arrange everything symmetrically around a central motif, such as a tree of life, with mirrored flowers, leaves and birds. Proportions are naive: a bird as large as a house, petals as large as faces. Fill empty space with small dots, tendrils and repeated border bands.
 
 ## As an accent
 Borrow only one symmetrical flower-and-bird motif or one painted border band.

@@ -1,16 +1,16 @@
 ---
-name: "Dopamine style"
-description: "Dopamine style, with a little Maasai beadwork; Committed colour; Grotesque sans; Image-led layout, medium density; Sharp; overall bold, exaggerated."
+name: "Deep space"
+description: "Deep space, with a little Cyberpunk; Black and white; Condensed display; Editorial layout, medium density; Pill; overall mature, dark."
 colors:
-  primary: "#692D00"
-  secondary: "#A96F4E"
-  ground: "#F7F7F7"
-  panel: "#E9E9E9"
-  text: "#1B1B1B"
-  text-secondary: "#6A6A6A"
+  primary: "#989898"
+  secondary: "#989898"
+  ground: "#161314"
+  panel: "#242021"
+  text: "#EFE9EB"
+  text-secondary: "#848081"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontFamily: "Big Shoulders Display, sans-serif"
     fontSize: "86.1px"
     lineHeight: 1.05
   body:
@@ -18,8 +18,8 @@ typography:
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,26 +37,26 @@ components:
     padding: "16px"
 ---
 
-# Design System: Dopamine style
+# Design System: Deep space
 
 ## Overview
 
-**Creative North Star: "Dopamine style"**
+**Creative North Star: "Deep space"**
 
-Dopamine style, with a little Maasai beadwork; Committed colour; Grotesque sans; Image-led layout, medium density; Sharp; overall bold, exaggerated.
+Deep space, with a little Cyberpunk; Black and white; Condensed display; Editorial layout, medium density; Pill; overall mature, dark.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#692D00): main accent.
-- **Secondary** (#A96F4E): second accent.
-- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
-- Dark mode: ground #1B110C, text #F4E9E2, primary #CA855F.
+- **Primary** (#989898): main accent.
+- **Secondary** (#989898): second accent.
+- **Ground** (#161314) and **Panel** (#242021): surfaces. **Text** (#EFE9EB), **Secondary text** (#848081).
+- Dark mode: ground #161314, text #EFE9EB, primary #989898.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
+**Display Font:** Big Shoulders Display
 **Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
@@ -64,23 +64,23 @@ Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 
