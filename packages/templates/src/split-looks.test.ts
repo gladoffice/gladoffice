@@ -2,7 +2,8 @@
 // Splitting a template's looks out of its styles (template-semantics.md, Styles and looks).
 import { describe, expect, it } from 'vitest'
 import { lookVocabulary, splitIds, splitTemplateText } from '../tools/split-looks-core.mjs'
-import { splitRules } from '../scripts/style-names.mjs'
+import { readFileSync } from 'node:fs'
+import { readLookNames, readLooks, splitRules } from '../scripts/style-names.mjs'
 
 // a few entries in the format of packages/stylepick/data/template-id-map.json
 const MAP = {
@@ -88,5 +89,21 @@ describe('splitting looks out of styles', () => {
       looks: ['editorial-layout'],
       w: 1,
     })
+  })
+
+  it("the look vocabulary agrees with stylepick's look labels", () => {
+    // looks/ is the templates' own copy; stylepick's data/look-labels.json the source
+    const labels = JSON.parse(
+      readFileSync(new URL('../../stylepick/data/look-labels.json', import.meta.url), 'utf8'),
+    ) as Record<string, Record<string, string | string[]>>
+    const rows = readLooks() as { id: string; en: string }[]
+    const names = readLookNames() as Record<string, Record<string, string[]>>
+    expect(rows.map((r) => r.id).sort()).toEqual(Object.keys(labels).sort())
+    for (const row of rows)
+      for (const [lang, terms] of Object.entries(labels[row.id]!))
+        // a string is the label alone (en, zh); a list the label and the search terms
+        if (typeof terms === 'string')
+          expect(names[lang]?.[row.id]?.[0], `${lang} ${row.id}`).toBe(terms)
+        else expect(new Set(names[lang]?.[row.id]), `${lang} ${row.id}`).toEqual(new Set(terms))
   })
 })

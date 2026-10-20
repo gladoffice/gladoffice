@@ -107,12 +107,19 @@ and choosing a style never sets one.
   copies the names of the looks from the shared vocabulary into `looks/`, and rewrites
   every template: an alias becomes its target, a look moves to `looks` (written right after
   `styles`, in the file's own formatting), a style stays; no duplicates, order kept, no
-  other byte changes, and a template whose ids are all looks loses `styles`. The import of
-  a delivery splits incoming `styles` the same way (IMPORT.md). Tests: `template styles
+  other byte changes, and a template whose ids are all looks loses `styles`. Since then
+  stylepick's vocabulary holds the picker's styles only (the six new ones included, the ten
+  aliases in `styles/aliases.json`), `data/look-aliases.json` maps old spellings to looks
+  and `data/look-labels.json` names the looks; `looks/` stays the templates' own copy (its
+  Chinese search terms are only there), and a test keeps it in step with the labels. The
+  import of a delivery splits incoming `styles` the same way, old spellings of styles and of
+  looks included (IMPORT.md). Tests: `template styles
 come from the picker vocabulary, looks from the look vocabulary`
   (`packages/templates/src/elements-validate.test.ts`), `splits looks out of styles and maps
 aliases, keeping the order and no duplicates`, `rewrites only the styles and looks members of
-a template file`, `copies the look names from the shared vocabulary`
+a template file`, `copies the look names from the shared vocabulary`, `the look vocabulary
+agrees with stylepick's look labels`, `splits a delivery's styles with the repository's map and
+looks`
   (`packages/templates/src/split-looks.test.ts`).
 - **Search in every language.** The catalogue build adds every style of the vocabulary and
   every look to the search lexicon as a concept, its English name lowercased, with its
