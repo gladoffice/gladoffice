@@ -2,7 +2,8 @@
 /**
  * bun tools/engine/build-static.ts — the static style data the app fetches (docs/spec/stylepick.md
  * 5.8.11): `dist/static/<hash>/style/<id>.json` (a style's default values) and
- * `dist/static/<hash>/option/<item>/<id>.json` (each option), `dist/static/files.txt`, and
+ * `dist/static/<hash>/option/<item>/<id>.json` (each option), the picker's
+ * `dist/static/<hash>/picker/{browse,search}-<lang>.json`, `dist/static/files.txt`, and
  * `src/engine/data-hash.ts`. The hash covers every file, so new data never meets an old cache.
  */
 import { createHash } from 'node:crypto'
@@ -10,7 +11,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { defaultsOf } from '../../src/engine/data'
 import { optionValues, resolveStyle } from '../../src/engine/resolve'
+import { LANGS } from '@gladoffice/i18n'
 import { ITEMS } from '../../src/items/types'
+import { packBrowse, packSearch } from '../../src/picker/pack'
+import { browseData, searchData } from '../picker/data'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -41,6 +45,11 @@ export function staticFiles(): Map<string, string> {
         `option/${item}/${fileName(id)}.json`,
         JSON.stringify({ id, values: optionValues(item, id) }),
       )
+  }
+  // the picker's files, one browse and one search file per interface language (7.1)
+  for (const lang of LANGS) {
+    plain.set(`picker/browse-${lang}.json`, JSON.stringify(packBrowse(browseData(lang))))
+    plain.set(`picker/search-${lang}.json`, JSON.stringify(packSearch(searchData(lang))))
   }
   const hash = dataHash(new Map([...plain].map(([p, c]) => [`x/${p}`, c])))
   return new Map([...plain].map(([p, c]) => [`${hash}/${p}`, c]))

@@ -777,41 +777,52 @@ stay as they are); restyling gallery cards adds nothing to the index.
 
 ### 7.1 Picker data (`@gladoffice/stylepick/picker`)
 
-A separate entry from the engine, so the card worker loads only the engine. Pure, and lazily loaded per
-locale (that locale plus the English fallback, never all languages). It has two chunks:
+A separate entry from the engine, code only (≤ 20 KB gzip, checked), pure. Its data are static files
+written with the engine's (5.8.11), one pair per interface language (zh-TW generated from zh):
+
+- `browsePath(lang)` → `<hash>/picker/browse-<lang>.json` (≤ 80 KB gzip, checked for every language):
+  styles with names, categories, facets and pictures; the category tree; the facet definitions;
+  each item's options with names and suits. Packed without repeated keys; `browse` unpacks it.
+- `searchPath(lang)` → `<hash>/picker/search-<lang>.json` (≤ 120 KB gzip; fetched on the first
+  keystroke): per style its names in the language, its keywords in their order (where the file would
+  pass its budget, each style keeps its first keywords, as many as fit), then the English name
+  (other languages) or the aliases (English). `searchDocs(file)` → `{ id, terms }[]`, indexed by
+  the app.
 
 ```ts
-type Facets = { era: string[]; regions: string[]; uses: string[]; complexity: number;
-  temperament: Record<Axis, -2 | -1 | 0 | 1 | 2> }   // 8 axes
-interface StyleCard { id: string; name: string; category: string; facets: Facets;
-  pictures: string[] }   // `<id>--still`, `<id>--scene`, `<id>--person` when present
-
-// browse chunk (budget: 80 KB gzip per locale)
-listStyles(locale): StyleCard[]
-categoryTree(locale): { id: string; name: string; children: … }[]
-facetDefs(locale): { era, regions, uses: { id, name }[]; complexity: [1, 5]; axes: { id, name, low, high }[] }
-recommend({ docKind, use?, current?: { id: string; items?: Items }, n }): string[]   // 12–24
-similar(id, n): string[]
-optionsFor(item: ItemKey, current: { id: string; items?: Items }): string[]          // best fit first
-optionName(item: ItemKey, id: string, locale): string   // the option's name; English when missing
-startSession(seed): { round(): { a: string; b: string }; choose(side: 'a' | 'b'): void;
-  done(): boolean; result(n): string[] }   // wraps the core session engine; a and b are picture
-  // names (still and scene); their main colours come with the chunk (a generated colour table)
-
-// search chunk (budget: 120 KB gzip per locale), loaded on the first keystroke; its module file
-// names contain `search` and the browse chunk's never do (check-web-build tells the budgets apart)
-searchDocs(locale): { id: string; terms: string[] }[]   // names, aliases, keywords; indexed by the app
+const p = browse(file)   // one language
+p.listStyles(): StyleCard[]   // { id, name, category, facets, pictures }
+p.categoryTree(): Category[]
+p.facetDefs(): { era, regions, uses: { id, name, codes? }[]; complexity: [1, 5]; axes: { id, name, low, high }[] }
+  // regions: UN M49 sub-regions (data/regions.json), named by Intl.DisplayNames, `codes` their countries
+p.recommend({ docKind, use?, current?: { id, items? }, n }): string[]   // 12–24
+p.similar(id, n): string[]
+p.optionsFor(item, current: { id, items? }): string[]   // current option, own colour, then by fit
+p.optionName(item, id): string                          // English where missing
+p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; done(): boolean;
+  result(n): string[] }                                  // a, b: `<style>--still` picture names
 ```
 
+- `recommend` (Tom, 2026-10-20): deck → business, education, technology, nonprofit-public; site →
+  business, food-drink, fashion-retail, travel-outdoors, real-estate-architecture, culture-arts;
+  app → technology, wellness-beauty, personal; design → any use (`use` replaces the kind's list).
+  Ranked by temperament distance to `current`, else to the pool's centre; ties by id (code-point
+  order everywhere, never the host locale).
+- `similar`: same level-2 category first, then level-1, then the rest, each by temperament distance.
+- `optionsFor`: the current option, for colour the style's own `from-style:<id>`, then the item's
+  options by `scoreOption` against the style.
+- "Not sure?" (Tom, 2026-10-20): a light picture duel, not the byeskills quiz engine (that needs the
+  whole catalogue data). Six rounds; each shows the still pictures of two styles far apart on the
+  least-asked temperament axis on which the 200 styles nearest the estimate differ most (ties in a
+  seeded order) and near the estimate on the others; a choice pulls the estimate
+  toward the chosen style (0.6 on that axis, 0.2 on the rest); `result` ranks styles by distance to
+  the estimate. Seeded: the same choices give the same rounds.
 - Picture names resolve through `pictureUrl(`${name}.webp`)`; cards use the thumbnail
   (`{ thumb: true }`). The map is `stimuli/manifest.json`. It holds `still` and `scene` for
   every style and `person` for 379 styles. `flags: ['crop-square-tight']`
   marks a person picture that is fine at 3:2 but not in a square or portrait slot. Style colours
   come from the still and scene pictures only.
-- `recommend` maps the document kind to uses with a table owned by stylepick, then ranks by
-  temperament closeness to `current`. Ties break by id, so the result is stable.
-- `similar` ranks by temperament distance, with the same category first. It is stable.
-- Search, favourites, recent and "Save as my style" belong to the app. A saved style is
+- Search indexing, favourites, recent and "Save as my style" belong to the app. A saved style is
   `{ id, items }`, and `resolveStyle(id, items)` accepts any items.
 
 ## 8. AI

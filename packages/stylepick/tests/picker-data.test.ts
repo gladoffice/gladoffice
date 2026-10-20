@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+import { gzipSync } from 'node:zlib'
+import { LANGS } from '@gladoffice/i18n'
+import { describe, expect, it } from 'vitest'
+import { ITEMS } from '../src/items/types'
+import { packBrowse, packSearch } from '../src/picker/pack'
+import { browseData, searchData } from '../tools/picker/data'
+import { readJson } from '../tools/lib/data'
+
+const styles = readJson<{ id: string; name: Record<string, string> }[]>('data/styles.json')
+const size = (v: unknown) => gzipSync(JSON.stringify(v)).length
+
+describe('picker data', () => {
+  const en = browseData('en')
+
+  it('lists every style with its facets and pictures', () => {
+    expect(en.styles.map((s) => s.id)).toEqual(styles.map((s) => s.id))
+    const u = en.styles.find((s) => s.id === 'ukiyo-e')!
+    expect(u.name).toBe(styles.find((s) => s.id === 'ukiyo-e')!.name.en)
+    expect(u.pictures).toEqual(expect.arrayContaining(['ukiyo-e--still', 'ukiyo-e--scene']))
+    expect(Object.keys(u.facets.temperament)).toHaveLength(8)
+    expect(en.tree.length).toBe(13)
+    expect(en.facets.axes).toHaveLength(8)
+  })
+
+  it('names options of every item, from-style colours left out', () => {
+    for (const item of ITEMS) expect(en.options[item]!.length).toBeGreaterThan(0)
+    expect(en.options.colour!.some((o) => o.id.startsWith('from-style:'))).toBe(false)
+  })
+
+  it('translates, with zh-TW generated and English as the fallback', () => {
+    const zh = browseData('zh')
+    const tw = browseData('zh-TW')
+    const card = (d: typeof zh) => d.styles.find((s) => s.id === 'ukiyo-e')!.name
+    expect(card(zh)).not.toBe(card(en))
+    expect(card(tw)).not.toBe(card(zh))
+    expect(tw.tree[0]!.name).not.toBe(zh.tree[0]!.name)
+  })
+
+  it('searches names, keywords and aliases', () => {
+    const doc = searchData('en').find((d) => d.id === 'ukiyo-e')!
+    expect(doc.terms.length).toBeGreaterThan(3)
+    const zh = searchData('zh').find((d) => d.id === 'ukiyo-e')!
+    expect(zh.terms).toContain(styles.find((s) => s.id === 'ukiyo-e')!.name.en)
+  })
+
+  it('stays within the budgets in every language', () => {
+    for (const lang of LANGS) {
+      expect(size(packBrowse(browseData(lang))), `browse ${lang}`).toBeLessThanOrEqual(80 * 1024)
+      expect(size(packSearch(searchData(lang))), `search ${lang}`).toBeLessThanOrEqual(120 * 1024)
+    }
+  })
+})
