@@ -18,7 +18,7 @@ import {
 import type { ItemOption } from '../../src/items/types'
 import { ROOT, readJson } from '../lib/data'
 import { svgProblems } from '../lib/item-checks'
-import { writeItem } from '../lib/items'
+import { loadItem, writeItem } from '../lib/items'
 
 interface El {
   type: string
@@ -72,7 +72,8 @@ function pieceOf(e: El, readAsset: (file: string) => string | null): OrnamentPie
     const text = readAsset(e.src.slice('asset:'.length))
     if (!text || /<text|<image/i.test(text)) return null
     const svg = roleColours(text.replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, '').trim())
-    return svgProblems(svg).length
+    // the engine writes a piece as a data URL of at most 32 KB
+    return svgProblems(svg).length || encodeURIComponent(svg).length > 32 * 1024
       ? null
       : { svg, aspect: Math.round((e.width / e.height) * 1000) / 1000 }
   }
@@ -165,7 +166,11 @@ if (import.meta.main) {
     (s) => category.get(s),
     (c) => names.get(c) ?? { en: c },
   )
-  const options = [...GEOMETRIC_SETS, ...harvested]
+  // drawn sets come from import-ornaments.ts and stay
+  const drawn = (loadItem<OrnamentValues>('ornaments', ROOT) ?? []).filter((o) =>
+    o.id.startsWith('set-'),
+  )
+  const options = [...GEOMETRIC_SETS, ...harvested, ...drawn]
   writeItem('ornaments', options, ROOT)
   console.log(`wrote ${GEOMETRIC_SETS.length} code sets and ${harvested.length} harvested sets`)
 }

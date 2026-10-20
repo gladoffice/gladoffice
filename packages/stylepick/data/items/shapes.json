@@ -669,6 +669,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "blob-1"
   }
  },
@@ -706,6 +707,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "blob-2"
   }
  },
@@ -749,6 +751,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "cloud"
   }
  },
@@ -786,6 +789,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "leaf"
   }
  },
@@ -824,6 +828,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "flower-8"
   }
  },
@@ -862,6 +867,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "heart"
   }
  },
@@ -900,6 +906,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "star-5"
   }
  },
@@ -934,6 +941,7 @@
    }
   },
   "values": {
+   "radius": 0,
    "mask": "hexagon"
   }
  },
@@ -969,6 +977,7 @@
    }
   },
   "values": {
+   "radius": 0,
    "mask": "diamond"
   }
  },
@@ -1006,6 +1015,7 @@
    ]
   },
   "values": {
+   "radius": 0,
    "mask": "droplet"
   }
  },

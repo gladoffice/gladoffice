@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** bun tools/items/build-colour.ts — data/items/colour.json from the 408 byeskills palettes. */
-import { rolesFromPalette, type PaletteColours } from '../../src/items/colour'
+import { rolesFromPalette, vividColour, type PaletteColours } from '../../src/items/colour'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { coloursFromStyles } from '../lib/colour'
@@ -55,7 +55,35 @@ const options = palettes.map((p) => ({
   suits: { temperament: temperament(p) },
   values: rolesFromPalette(p.colors, p.scheme),
 }))
-writeItem('colour', options, ROOT)
+// full-colour grounds: twelve hues, each bright and deep (Tom, 2026-10-20)
+const HUES: [number, string][] = [
+  [25, 'red'],
+  [55, 'orange'],
+  [80, 'amber'],
+  [105, 'yellow'],
+  [130, 'lime'],
+  [150, 'green'],
+  [180, 'teal'],
+  [215, 'cyan'],
+  [255, 'blue'],
+  [285, 'indigo'],
+  [315, 'violet'],
+  [350, 'pink'],
+]
+const vivid = HUES.flatMap(([hue, name]) =>
+  (['bright', 'deep'] as const).map((kind) => ({
+    id: `vivid-${kind}-${name}`,
+    name: { en: `${kind === 'bright' ? 'Vivid' : 'Deep'} ${name}` },
+    suits: {
+      temperament:
+        kind === 'bright'
+          ? { intensity: 2, boldness: 2, maturity: 1 }
+          : { intensity: 1, boldness: 2, luminance: -1 },
+    },
+    values: vividColour(hue, kind),
+  })),
+)
+writeItem('colour', [...options, ...vivid], ROOT)
 // every style's own palette, the default colour of that style (docs/spec/stylepick.md 4.3)
 const styleIds = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
 const own = coloursFromStyles(styleIds, ROOT)

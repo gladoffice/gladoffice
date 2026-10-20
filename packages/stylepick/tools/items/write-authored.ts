@@ -6,7 +6,17 @@
 import type { LayoutValues } from '../../src/items/layout'
 import type { MotionValues } from '../../src/items/motion'
 import type { TextureValues } from '../../src/items/texture'
-import type { ColourRole, ItemOption } from '../../src/items/types'
+import type {
+  ChartValues,
+  ColourRole,
+  IconValues,
+  ItemOption,
+  LineValues,
+  PhotoFilters,
+  PhotoValues,
+  ShadowValue,
+  ShapeValues,
+} from '../../src/items/types'
 import { ROOT } from '../lib/data'
 import { writeItem } from '../lib/items'
 
@@ -21,17 +31,6 @@ const opt = <V>(id: string, en: string, values: V, suits: Suits = {}): ItemOptio
 
 // ── Lines and borders ──────────────────────────────────────────────────────────────
 type Params = [wobble: number, pressure: number, grain: number, taper: number, segment: number]
-interface LineValues {
-  strokeKind?: string
-  strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
-  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
-  strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number }
-  /** px at a 1000 px wide page */
-  width: { divider: number; border: number; ornamentLine: number; connector: number }
-  caps: 'butt' | 'round' | 'square'
-  role: ColourRole
-  glow?: boolean
-}
 const line = (
   id: string,
   en: string,
@@ -396,24 +395,6 @@ export const LINES = [
 ]
 
 // ── Shapes and frames ──────────────────────────────────────────────────────────────
-interface ShadowValue {
-  x: number
-  y: number
-  blur: number
-  role: ColourRole
-  /** 0–1 */
-  alpha: number
-  inner?: boolean
-}
-interface ShapeValues {
-  /** fraction of the shorter side, 0–0.5 */
-  radius?: number
-  shadow?: ShadowValue
-  glow?: { role: ColourRole; size: number }
-  outline?: { width: number; role: ColourRole; style?: 'dashed'; alpha?: number }
-  mask: string
-  imageBorder?: { width: number; role: ColourRole; alpha?: number; bottom?: number }
-}
 const sh = (x: number, y: number, blur: number, alpha: number, inner = false): ShadowValue => ({
   x,
   y,
@@ -425,7 +406,7 @@ const sh = (x: number, y: number, blur: number, alpha: number, inner = false): S
 // shapes that turn a photograph into a cut-out
 const figurative = ['photography']
 const masked = (id: string, en: string, mask: string, suits: Suits) =>
-  opt<ShapeValues>(id, en, { mask }, suits)
+  opt<ShapeValues>(id, en, { radius: 0, mask }, suits)
 
 export const SHAPES = [
   opt<ShapeValues>(
@@ -647,27 +628,12 @@ export const SHAPES = [
 ]
 
 // ── Photo treatment ────────────────────────────────────────────────────────────────
-type Filters = Partial<{
-  brightness: number
-  contrast: number
-  saturate: number
-  sepia: number
-  grayscale: number
-  hueRotate: number
-  blur: number
-}>
-interface PhotoValues {
-  filters?: Filters
-  recolor?:
-    | { kind: 'duotone-from-palette'; dark: ColourRole; light: ColourRole }
-    | { kind: 'biLevel'; threshold: number }
-}
 const f = (
   brightness: number,
   contrast: number,
   saturate: number,
-  more: Filters = {},
-): Filters => ({
+  more: PhotoFilters = {},
+): PhotoFilters => ({
   brightness,
   contrast,
   saturate,
@@ -1122,12 +1088,6 @@ export const LAYOUTS = [
 ]
 
 // ── Icon style ─────────────────────────────────────────────────────────────────────
-interface IconValues {
-  library: 'lucide' | 'phosphor'
-  weight: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
-  role: ColourRole
-  accentRole?: ColourRole
-}
 const icon = (id: string, en: string, values: IconValues, temperament: Temperament) =>
   opt<IconValues>(id, en, values, { temperament })
 
@@ -1195,20 +1155,6 @@ export const ICONS = [
 ]
 
 // ── Chart style ────────────────────────────────────────────────────────────────────
-interface ChartValues {
-  seriesRoles: ColourRole[]
-  /** px, line, scatter and radar series */
-  lineWidth: number
-  /** fraction of the bar width; dropped in PPTX */
-  barRadius: number
-  gridlines: boolean
-  gridRole: ColourRole
-  fontRole: ColourRole
-  /** px at the chart's own size */
-  fontSize: number
-  dataLabels: boolean
-  marker: 'none' | 'circle' | 'square' | 'diamond'
-}
 const chart = (
   id: string,
   en: string,

@@ -3,12 +3,13 @@
 import { contrast } from '../../src/core/color'
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
-import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import { MASKS, LAYERED_STROKE_KINDS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
 import { LANGS } from '@gladoffice/i18n'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
 import { TEXTURE_KINDS } from '../../src/items/texture'
 import { ORNAMENT_KINDS } from '../../src/items/ornaments'
+import { inkCentre } from './svg-extent'
 
 const HEX = /^#[0-9A-Fa-f]{6}$/
 
@@ -42,8 +43,11 @@ export const checkLines: ValueCheck = (values, err) => {
     err(`unknown strokeKind ${v.strokeKind}`)
   for (const [k, n] of Object.entries(v.strokeParams ?? {}))
     if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
-  if ((v.strokeParams?.segment ?? 0) > 0 && v.strokeKind !== 'stitch')
-    err('segment above 0 only for stitch')
+  const repeats =
+    v.strokeKind === 'stitch' ||
+    (LAYERED_STROKE_KINDS as readonly string[]).includes(v.strokeKind ?? '')
+  if ((v.strokeParams?.segment ?? 0) > 0 && !repeats)
+    err('segment above 0 only for stitch and the layered kinds')
   for (const k of ['divider', 'border', 'ornamentLine', 'connector'])
     if (!inRange(v.width?.[k], 0, 20)) err(`width.${k} out of 0–20`)
   if (!isRole(v.role)) err(`role ${String(v.role)} is not a colour role`)
@@ -58,7 +62,8 @@ export const checkShapes: ValueCheck = (values, err) => {
     shadow?: { role?: string; alpha?: number }
     glow?: { role?: string }
   }
-  if (v.radius !== undefined && !inRange(v.radius, 0, 0.5)) err('radius out of 0–0.5')
+  // absent values mean none in the engine, so every option says its radius (mask options 0)
+  if (!inRange(v.radius, 0, 0.5)) err('radius missing or out of 0–0.5')
   if (v.mask !== 'none' && !(MASKS as readonly string[]).includes(v.mask ?? ''))
     err(`unknown mask ${v.mask}`)
   for (const k of ['outline', 'imageBorder', 'shadow', 'glow'] as const)
@@ -196,6 +201,14 @@ export const checkOrnaments: ValueCheck = (values, err) => {
     } else if (typeof p.svg === 'string') {
       if (/<text|<image/i.test(p.svg)) err(`${kind}: SVG with text or an image`)
       else for (const problem of svgProblems(p.svg)) err(`${kind}: ${problem}`)
+      // the engine writes each piece into an image as a data URL
+      if (encodeURIComponent(p.svg).length > 32 * 1024) err(`${kind}: over 32 KB as a data URL`)
+      if (kind === 'corner') {
+        const { x, y, cx, cy } = inkCentre(p.svg)
+        // a corner is drawn for the top left: its centre lies there (5 % slack for symmetric ones)
+        if (!(x < cx * 1.05 && y < cy * 1.05))
+          err('corner: not drawn for the top left (its centre lies elsewhere)')
+      }
     } else err(`${kind}: neither a shape nor an SVG`)
   }
 }

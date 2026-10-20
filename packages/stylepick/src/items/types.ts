@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The item libraries (docs/spec/stylepick.md section 4). */
+import type { StrokeKind } from '@gladoffice/artboard/model'
 
 export const ITEMS = [
   'colour',
@@ -39,4 +40,99 @@ export interface ItemOption<V> {
    */
   suits: { temperament?: Partial<Record<string, number>>; categories?: string[]; avoid?: string[] }
   values: V
+}
+
+/** A font and the weight a slot uses. */
+export interface Face {
+  family: string
+  weight: number
+}
+export const SCRIPTS = [
+  'zh-Hans',
+  'zh-Hant',
+  'ja',
+  'ko',
+  'arabic',
+  'hebrew',
+  'devanagari',
+  'thai',
+  'cyrillic',
+  'greek',
+] as const
+export type Script = (typeof SCRIPTS)[number]
+export interface FontValues {
+  heading: Face
+  body: Face
+  /** a display face for quotes and runs with their own font; no script variants */
+  accent?: Face
+  scripts: Record<Script, { heading: Face; body: Face }>
+}
+
+export interface LineValues {
+  strokeKind?: StrokeKind
+  strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
+  strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number }
+  /** px at a 1000 px wide page */
+  width: { divider: number; border: number; ornamentLine: number; connector: number }
+  caps: 'butt' | 'round' | 'square'
+  role: ColourRole
+  glow?: boolean
+}
+
+export interface ShadowValue {
+  x: number
+  y: number
+  blur: number
+  role: ColourRole
+  /** 0–1 */
+  alpha: number
+  inner?: boolean
+}
+export interface ShapeValues {
+  /** fraction of the shorter side, 0–0.5 (mask options 0) */
+  radius: number
+  shadow?: ShadowValue
+  glow?: { role: ColourRole; size: number }
+  outline?: { width: number; role: ColourRole; style?: 'dashed'; alpha?: number }
+  mask: string
+  imageBorder?: { width: number; role: ColourRole; alpha?: number; bottom?: number }
+}
+
+export type PhotoFilters = Partial<{
+  brightness: number
+  contrast: number
+  saturate: number
+  sepia: number
+  grayscale: number
+  hueRotate: number
+  blur: number
+}>
+export interface PhotoValues {
+  filters?: PhotoFilters
+  recolor?:
+    | { kind: 'duotone-from-palette'; dark: ColourRole; light: ColourRole }
+    | { kind: 'biLevel'; threshold: number }
+}
+
+export interface IconValues {
+  library: 'lucide' | 'phosphor'
+  weight: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
+  role: ColourRole
+  accentRole?: ColourRole
+}
+
+export interface ChartValues {
+  seriesRoles: ColourRole[]
+  /** px, line, scatter and radar series */
+  lineWidth: number
+  /** fraction of the bar width; dropped in PPTX */
+  barRadius: number
+  gridlines: boolean
+  gridRole: ColourRole
+  fontRole: ColourRole
+  /** px at the chart's own size */
+  fontSize: number
+  dataLabels: boolean
+  marker: 'none' | 'circle' | 'square' | 'diamond'
 }

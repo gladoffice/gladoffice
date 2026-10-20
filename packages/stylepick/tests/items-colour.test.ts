@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, test } from 'vitest'
-import { contrast } from '../src/core/color'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, test } from 'vitest'
+import { contrast, hexToOklch, luminance } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
-import { colourFromStyle } from '../tools/lib/colour'
+import { colourFromStyle, styleSwatches } from '../tools/lib/colour'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
 import { ROOT, readJson } from '../tools/lib/data'
 import { checkColour } from '../tools/lib/item-checks'
@@ -17,8 +20,10 @@ const readable = (v: ColourValues) =>
   )
 
 describe('colour library', () => {
-  test('has one option per byeskills palette', () => {
-    expect(options.map((o) => o.id)).toEqual(palettes.map((p) => p.id))
+  test('has one option per byeskills palette, then the vivid ones', () => {
+    expect(options.map((o) => o.id).filter((id) => !/^vivid-(bright|deep)-/.test(id))).toEqual(
+      palettes.map((p) => p.id),
+    )
   })
 
   test('text and muted text are readable in the light and the dark set', () => {
@@ -76,5 +81,85 @@ describe('colour library', () => {
     const styles = readJson<{ id: string }[]>('data/styles.json')
     expect(own.map((o) => o.id).sort()).toEqual(styles.map((s) => `from-style:${s.id}`).sort())
     expect(own.filter((o) => !readable(o.values)).map((o) => o.id)).toEqual([])
+  })
+})
+
+describe('coloursFromStyles', () => {
+  it('reads only the still and scene pictures, so person pictures leave style colours alone', () => {
+    const root = mkdtempSync(join(tmpdir(), 'stylepick-colour-'))
+    mkdirSync(join(root, 'stimuli'))
+    const pic = (theme: string, hex: string) => ({
+      id: `s--${theme}`,
+      style: 's',
+      theme,
+      status: 'accepted',
+      palette: [{ hex, area: 1 }],
+    })
+    const write = (pics: unknown[]) =>
+      writeFileSync(join(root, 'stimuli/manifest.json'), JSON.stringify(pics))
+    write([pic('still', '#204060'), pic('scene', '#E0D0B0')])
+    const before = colourFromStyle('s', root)
+    write([pic('still', '#204060'), pic('scene', '#E0D0B0'), pic('person', '#FF0000')])
+    expect(colourFromStyle('s', root)).toEqual(before)
+    expect(styleSwatches(root).get('s')).toEqual(['#204060', '#E0D0B0'])
+    rmSync(root, { recursive: true })
+  })
+})
+
+describe('dark sets with colour', () => {
+  const all = [...options, ...readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')]
+  test('no dark ground is the old near-black (designed dark palettes keep theirs)', () => {
+    const designed = new Set(
+      readJson<{ palettes: { id: string; mode: string }[] }>('data/palettes.json')
+        .palettes.filter((p) => p.mode === 'dark')
+        .map((p) => p.id),
+    )
+    const grey = (hex: string) => hexToOklch(hex)[0] < 0.28 && hexToOklch(hex)[1] <= 0.021
+    expect(
+      all.filter((o) => !designed.has(o.id) && grey(o.values.dark.ground)).map((o) => o.id),
+    ).toEqual([])
+  })
+
+  test('a red palette goes wine or brick, not black', () => {
+    const red = rolesFromPalette(
+      {
+        ground: '#FBF5F3',
+        panel: '#F3E3DF',
+        text: '#2E2422',
+        primary: '#B23A2B',
+        secondary: '#E0A33C',
+      },
+      'complementary',
+    )
+    const [, c, h] = hexToOklch(red.dark.ground)
+    const [, , hp] = hexToOklch(red.light.primary)
+    expect(c).toBeGreaterThanOrEqual(0.05)
+    expect(Math.min(Math.abs(h - hp), 360 - Math.abs(h - hp))).toBeLessThan(25)
+  })
+
+  test('dark sets stay readable on ground and surface, and still read as dark', () => {
+    const bad = all.filter(
+      ({ values: { dark: d } }) =>
+        contrast(d.text, d.ground) < 4.5 ||
+        contrast(d.text, d.surface) < 4.5 ||
+        contrast(d.muted, d.ground) < 3 ||
+        contrast(d.primary, d.ground) < 3 ||
+        luminance(d.ground) >= 0.179,
+    )
+    expect(bad.map((o) => o.id)).toEqual([])
+  })
+})
+
+describe('vivid colour options', () => {
+  const vivid = options.filter((o) => /^vivid-(bright|deep)-/.test(o.id))
+  test('24 options, 12 hues in a bright and a deep version, grounds in full colour', () => {
+    expect(vivid).toHaveLength(24)
+    expect(
+      vivid.filter((o) => hexToOklch(o.values.light.ground)[1] < 0.12).map((o) => o.id),
+    ).toEqual([])
+    expect(vivid.every((o) => readable(o.values))).toBe(true)
+    expect(vivid.every((o) => contrast(o.values.light.primary, o.values.light.ground) >= 3)).toBe(
+      true,
+    )
   })
 })

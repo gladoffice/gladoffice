@@ -6,18 +6,27 @@ import { readJson } from './data'
 interface Picture {
   id: string
   style: string
+  theme: string
   status: string
   palette: { hex: string; area: number }[]
 }
 
-/** The `from-style:<id>` colour options of these styles, from their accepted stimulus pictures. */
-export function coloursFromStyles(styleIds: string[], root: string): ItemOption<ColourValues>[] {
-  const swatches = new Map<string, Set<string>>()
+/**
+ * Each style's palette hexes from its accepted still and scene pictures, in manifest order.
+ * Person pictures (theme `person`) came later; style colours stay with still and scene.
+ */
+export function styleSwatches(root: string): Map<string, string[]> {
+  const swatches = new Map<string, string[]>()
   for (const p of readJson<Picture[]>('stimuli/manifest.json', root))
-    if (p.status === 'accepted')
-      for (const c of p.palette)
-        swatches.set(p.style, (swatches.get(p.style) ?? new Set()).add(c.hex))
-  return styleIds.map((id) => colourFromSwatch(id, [...(swatches.get(id) ?? [])]))
+    if (p.status === 'accepted' && (p.theme === 'still' || p.theme === 'scene'))
+      swatches.set(p.style, [...(swatches.get(p.style) ?? []), ...p.palette.map((c) => c.hex)])
+  return swatches
+}
+
+/** The `from-style:<id>` colour options of these styles, from their accepted still and scene pictures. */
+export function coloursFromStyles(styleIds: string[], root: string): ItemOption<ColourValues>[] {
+  const swatches = styleSwatches(root)
+  return styleIds.map((id) => colourFromSwatch(id, [...new Set(swatches.get(id) ?? [])]))
 }
 
 export const colourFromStyle = (styleId: string, root: string) =>

@@ -643,12 +643,12 @@
       "name": "@gladoffice/stylepick",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/artboard": "*",
         "@gladoffice/i18n": "*",
         "iso-3166": "^4.4.0",
         "yaml": "^2.9.1",
       },
       "devDependencies": {
-        "@gladoffice/artboard": "*",
         "@gladoffice/fonts": "*",
         "@phosphor-icons/core": "2.1.1",
         "@types/node": "^24.10.1",

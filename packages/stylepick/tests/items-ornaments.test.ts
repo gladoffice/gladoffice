@@ -154,3 +154,34 @@ describe('ornament library', () => {
     )
   })
 })
+
+describe('ornament piece checks', () => {
+  const messages = (svg: string, kind = 'corner') => {
+    const out: string[] = []
+    checkOrnaments({ pieces: { [kind]: { svg, aspect: 1 } } }, (m) => out.push(m))
+    return out
+  }
+  const corner = (d: string, g = '') =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${g ? `<g transform="${g}">` : ''}<path d="${d}" fill="var(--role-primary)"/>${g ? '</g>' : ''}</svg>`
+
+  test('every piece stays within 32 KB once encoded', () => {
+    const big = corner(`M2 2${' L3 3'.repeat(9000)}`)
+    expect(messages(big).join()).toMatch(/32 KB/)
+  })
+
+  test('corners face the top left', () => {
+    expect(messages(corner('M2 38V2H38'))).toEqual([])
+    expect(messages(corner('M38 2V38H2'))).toEqual([expect.stringMatching(/top left/)])
+    expect(messages(corner('M2 38V2H38', 'translate(40 40) scale(-1 -1)'))).toEqual([
+      expect.stringMatching(/top left/),
+    ])
+    expect(messages(corner('M38 2V38H2'), 'sticker')).toEqual([])
+  })
+
+  test('every committed piece passes', () => {
+    const bad: string[] = []
+    for (const o of readJson<ItemOption<OrnamentValues>[]>('data/items/ornaments.json'))
+      checkOrnaments(o.values, (m) => bad.push(`${o.id}: ${m}`))
+    expect(bad).toEqual([])
+  })
+})

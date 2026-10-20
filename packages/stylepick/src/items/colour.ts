@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Colour options: the eight colour roles in a light and a dark set (docs/spec/stylepick.md 4.2). */
-import { contrast, hexToOklch, oklchToHex } from '../core/color'
+import { contrast, hexToOklch, maxChroma, oklchToHex } from '../core/color'
 import { derivePalette, type Palette } from '../core/palette'
 import type { ColourRole, ItemOption } from './types'
 
@@ -52,10 +52,36 @@ function setFrom(p: Palette, set: 'light' | 'dark'): ColourSet {
   }
 }
 
-const fromPalette = (p: Palette): ColourValues => ({
-  light: setFrom(p, 'light'),
-  dark: setFrom(p, 'dark'),
-})
+/**
+ * The dark set with colour: where the core derived a near-black ground (L 0.19, chroma ≤ 0.02)
+ * it becomes a deep tone of the primary's hue (a red style goes wine or brick, not black), and
+ * the inks are made readable on it again. A palette designed dark keeps its own set.
+ */
+function richDark(light: ColourSet, dark: ColourSet): ColourSet {
+  const [l, c0] = hexToOklch(dark.ground)
+  if (l >= 0.23 || c0 > 0.021) return dark
+  const [, cp, hue] = hexToOklch(light.primary)
+  const c = Math.min(0.1, Math.max(0.025, cp * 0.7))
+  const ground = oklchToHex([0.3, c, hue])
+  const surface = oklchToHex([0.36, c * 0.85, hue])
+  const ink = oklchToHex([0.95, Math.min(0.02, c), hue])
+  const text = readableOn(readableOn(ink, surface, 4.5), ground, 4.5)
+  return {
+    ground,
+    surface,
+    text,
+    muted: readableOn(dark.muted, ground, 3),
+    primary: readableOn(dark.primary, ground, 3),
+    accent: readableOn(dark.accent, ground, 3),
+    accent2: readableOn(dark.accent2, ground, 3),
+    line: mix(ground, text, 0.18),
+  }
+}
+
+const fromPalette = (p: Palette): ColourValues => {
+  const light = setFrom(p, 'light')
+  return { light, dark: richDark(light, setFrom(p, 'dark')) }
+}
 
 export function rolesFromPalette(colours: PaletteColours, scheme: string): ColourValues {
   return fromPalette(derivePalette({ kind: 'source', scheme, palette: colours }))
@@ -68,5 +94,55 @@ export function colourFromSwatch(styleId: string, swatch: string[]): ItemOption<
     name: { en: 'From the style', zh: '取自风格' },
     suits: {},
     values: fromPalette(derivePalette({ kind: 'source', scheme: 'from-image', swatch })),
+  }
+}
+
+/** The ink of a hue that reads best on `ground`: a deep or a pale one. */
+function inkOn(ground: string, hue: number): string {
+  const dark = oklchToHex([0.2, 0.03, hue])
+  const pale = oklchToHex([0.97, 0.012, hue])
+  return contrast(dark, ground) >= contrast(pale, ground) ? dark : pale
+}
+
+/** A full-colour set on `ground`: inks by contrast, the other hues at 3:1 or more. */
+function vividSet(ground: string, surface: string, hue: number): ColourSet {
+  const text = readableOn(readableOn(inkOn(ground, hue), surface, 4.5), ground, 4.5)
+  const other = (turn: number) => {
+    const [l] = hexToOklch(ground)
+    const h = (hue + turn) % 360
+    return readableOn(
+      oklchToHex([l > 0.6 ? 0.45 : 0.82, maxChroma(l > 0.6 ? 0.45 : 0.82, h) * 0.9, h]),
+      ground,
+      3,
+    )
+  }
+  return {
+    ground,
+    surface,
+    text,
+    muted: readableOn(mix(text, ground, 0.35), ground, 3),
+    primary: other(180),
+    accent: other(120),
+    accent2: other(240),
+    line: mix(ground, text, 0.25),
+  }
+}
+
+/**
+ * A vivid option: the ground is the colour itself. `bright` is the hue at its most luminous
+ * full chroma, `deep` a strong mid tone; the dark set is the hue deep (L 0.34).
+ */
+export function vividColour(hue: number, kind: 'bright' | 'deep'): ColourValues {
+  let l = kind === 'bright' ? 0.9 : 0.6
+  if (kind === 'bright') while (l > 0.66 && maxChroma(l, hue) < 0.14) l -= 0.01
+  // yellows reach full colour only higher up: the deep tone climbs until it does
+  else while (l < 0.75 && maxChroma(l, hue) * 0.95 < 0.13) l += 0.01
+  const c = Math.min(0.22, maxChroma(l, hue) * 0.95)
+  const ground = oklchToHex([l, c, hue])
+  const surface = oklchToHex([Math.min(0.97, l + 0.06), c * 0.6, hue])
+  const dc = Math.min(0.12, maxChroma(0.34, hue) * 0.9)
+  return {
+    light: vividSet(ground, surface, hue),
+    dark: vividSet(oklchToHex([0.34, dc, hue]), oklchToHex([0.4, dc * 0.85, hue]), hue),
   }
 }
