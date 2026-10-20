@@ -700,6 +700,52 @@ rasteriser as the same picture (a pixel comparison follows in a Chromium E2E, ed
   corners face top-left before step 4 (the centre of the outlines lies up and left of the viewBox
   centre, 5 % slack; `tools/lib/svg-extent.ts`).
 
+### 5.9 Items one at a time (Tom, 2026-10-20)
+
+Whole-style restyle is gone from the editor: the user changes one item at a time, with no style.
+The items are colour, fonts, lines, shapes, icons, charts, photos and motion (`DESIGN_ITEMS`);
+texture and ornaments are dropped, and layout is the editor's own "Change layout".
+
+```ts
+applyItems(doc, choice: { [item]: { id, values } }, options?: {
+  pages?, previousColour?, current?: { [item]: values }, photoColour? })
+  → { doc, refit, reicon }
+doc.design = { items: { [item]: id }, version, photoColour? }   // no style id; doc.style removed
+designOf(doc)   // the record; a document with an older doc.style reads its items from it
+```
+
+- **Ownership.** Every property the 5.8 write maps touch has one owner item (`ownerOf` in
+  `src/engine/items.ts`):
+  - fonts: text and table families and weights, run fonts, a chart's font;
+  - colour: text, bullet and table colours, run colours, table cells, page backgrounds and the
+    fills of grounds, accents and cards;
+  - lines: the strokes of dividers, borders, ornament lines and connectors, and divider and
+    connector fills;
+  - shapes: a card's corner, shadow, glow and outline, and a picture's mask, radius, border,
+    shadow and glow;
+  - photos: filters and recolour (with `photoColour`);
+  - icons: a generated icon;
+  - charts: a chart's style fields and series;
+  - motion: animations and the page transition.
+  `applyItems` runs the 5.8 writes without texture and ornaments, then keeps from them only
+  the properties of the chosen items. Everything else stays as it was.
+- **Colours inside other items.** A colour change also repaints the colours inside every other
+  item's properties: outlines, shadows, icon tints, chart series and duotones. The roles come
+  from those items' current values (`current`), or from neutral stand-ins when an item is
+  neither chosen nor recorded; the stand-in geometry is never written.
+- **Without a known colour** (no colour chosen, no `previousColour`), a chosen item keeps every
+  colour the document already had. Colours it adds (a new outline, a new icon accent) take the
+  page's ink, its most used text colour, whatever role the option names. Otherwise the round trip
+  would break: B over A keeps the colour A added, while B alone would pick its own role.
+- **Deck theme:** its colours follow colour and its fonts follow fonts.
+- **`refit`** is reported only for fonts. **`reicon`** is reported for icons and colour.
+- **Round trip, per item:** A, then B, then A equals A directly, and B over A equals B over the
+  template (content equality; key order may differ). This is tested on a sample in
+  `tests/engine-items.test.ts`; the 2026-10-20 check on every 5th template (1,151 × 8 items) is
+  in the commit message.
+- With every item chosen, `applyItems` writes exactly what `applyStyle` writes outside texture,
+  ornaments and the record (tested), so the ownership table misses nothing.
+
 ## 6. Picture library
 
 No new pictures are produced for the library (Tom, 2026-10-20), apart from the person
@@ -818,7 +864,7 @@ p.facetDefs(): { era, regions, uses: { id, name, codes? }[]; complexity: [1, 5];
   // regions: UN M49 sub-regions (data/regions.json), named by Intl.DisplayNames, `codes` their countries
 p.recommend({ docKind, use?, current?: { id, items? }, n }): string[]   // 12–24
 p.similar(id, n): string[]
-p.optionsFor(item, current: { id, items? }): string[]   // current option, own colour, then by fit
+p.optionsFor(item, current?: { id?, items? }): string[]   // current option, own colour, then by fit (no style: by popularity)
 p.optionName(item, id): string                          // English where missing
 p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; done(): boolean;
   result(n): string[] }                                  // a, b: `<style>--still` picture names
@@ -831,7 +877,10 @@ p.startSession(seed): { round(): { a, b, axis }; choose(side: 'a' | 'b'): void; 
   order everywhere, never the host locale).
 - `similar`: same level-2 category first, then level-1, then the rest, each by temperament distance.
 - `optionsFor`: the current option, for colour the style's own `from-style:<id>`, then the item's
-  options by `scoreOption` against the style.
+  options by `scoreOption` against the style. Without a style (the item panels of 5.9), it ranks
+  options by popularity instead: the browse file lists each item's options by how often styles
+  choose them in `data/defaults.json` (4 points as the default, then 3, 2 and 1 for the three
+  alternatives), ties by id.
 - "Not sure?" (Tom, 2026-10-20): a light picture duel, not the byeskills quiz engine (that needs the
   whole catalogue data). Six rounds; each shows the still pictures of two styles far apart on the
   least-asked temperament axis on which the 200 styles nearest the estimate differ most (ties in a
