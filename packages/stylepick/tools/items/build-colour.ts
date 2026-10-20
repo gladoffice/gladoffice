@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** bun tools/items/build-colour.ts — data/items/colour.json from the 408 byeskills palettes. */
 import { rolesFromPalette, type PaletteColours } from '../../src/items/colour'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { coloursFromStyles } from '../lib/colour'
 import { ROOT, readJson } from '../lib/data'
 import { writeItem } from '../lib/items'
 
@@ -53,4 +56,8 @@ const options = palettes.map((p) => ({
   values: rolesFromPalette(p.colors, p.scheme),
 }))
 writeItem('colour', options, ROOT)
-console.log(`wrote ${options.length} colour options`)
+// every style's own palette, the default colour of that style (docs/spec/stylepick.md 4.3)
+const styleIds = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
+const own = coloursFromStyles(styleIds, ROOT)
+writeFileSync(join(ROOT, 'data/items/style-colours.json'), JSON.stringify(own, null, 1) + '\n')
+console.log(`wrote ${options.length} colour options and ${own.length} style palettes`)

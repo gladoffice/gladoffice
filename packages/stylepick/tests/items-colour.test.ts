@@ -44,10 +44,37 @@ describe('colour library', () => {
 
   test('the checker rejects a non-hex value and a missing role', () => {
     const errors: string[] = []
-    const roles = Object.fromEntries(COLOUR_ROLES.map((r) => [r, '#000000']))
+    const roles = {
+      ...Object.fromEntries(COLOUR_ROLES.map((r) => [r, '#000000'])),
+      ground: '#ffffff',
+      muted: '#555555',
+    }
     checkColour({ light: { ...roles, text: 'red' }, dark: { ...roles, line: undefined } }, (m) =>
       errors.push(m),
     )
     expect(errors).toEqual(['light.text is not a hex colour', 'dark.line is not a hex colour'])
+  })
+
+  test('the checker rejects unreadable text and muted text', () => {
+    const errors: string[] = []
+    const set = {
+      ...Object.fromEntries(COLOUR_ROLES.map((r) => [r, '#000000'])),
+      ground: '#5d7ba3',
+      text: '#e8f2ff',
+      muted: '#050b13',
+    }
+    checkColour({ light: set, dark: { ...set, muted: '#5a78a0' } }, (m) => errors.push(m))
+    expect(errors).toEqual([
+      'light text on ground is below 4.5:1',
+      'dark text on ground is below 4.5:1',
+      'dark muted on ground is below 3:1',
+    ])
+  })
+
+  test('every style has its own readable palette', () => {
+    const own = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')
+    const styles = readJson<{ id: string }[]>('data/styles.json')
+    expect(own.map((o) => o.id).sort()).toEqual(styles.map((s) => `from-style:${s.id}`).sort())
+    expect(own.filter((o) => !readable(o.values)).map((o) => o.id)).toEqual([])
   })
 })

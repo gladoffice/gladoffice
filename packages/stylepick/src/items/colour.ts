@@ -42,8 +42,9 @@ function setFrom(p: Palette, set: 'light' | 'dark'): ColourSet {
   return {
     ground: r.ground,
     surface: r.panel,
-    text: r.ink,
-    muted: r.ink2,
+    // the derivation checks ink against ground and then panel; the second pass can lose the first
+    text: readableOn(r.ink, r.ground, 4.5),
+    muted: readableOn(r.ink2, r.ground, 3),
     primary: r.accent,
     accent: r.accent2,
     accent2: readableOn(p.chart.categorical[2] ?? r.accent2, r.ground, 3),

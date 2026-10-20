@@ -3206,7 +3206,7 @@
   "name": {
    "en": "Andean",
    "zh": "安第斯",
-   "fr": "Andin",
+   "fr": "Andes",
    "de": "Andin",
    "es": "Andino",
    "ja": "アンデス",
@@ -10154,7 +10154,7 @@
   "name": {
    "en": "Warbler olive",
    "zh": "莺色",
-   "fr": "Olive de fauvette",
+   "fr": "Olive fauvette",
    "de": "Grasmückenoliv",
    "es": "Oliva de curruca",
    "ja": "鶯色",
@@ -12308,7 +12308,7 @@
   "name": {
    "en": "Rainforest night orchid",
    "zh": "雨林夜兰",
-   "fr": "Orchidée de nuit en forêt tropicale",
+   "fr": "Orchidée de forêt nocturne",
    "de": "Nächtliche Regenwaldorchidee",
    "es": "Orquídea de selva nocturna",
    "ja": "夜の熱帯雨林の蘭",
@@ -20377,7 +20377,7 @@
   "id": "indigo-drench",
   "name": {
    "en": "Indigo drench",
-   "zh": "浸入靛蓝",
+   "zh": "靛染",
    "fr": "Bain d’indigo",
    "de": "Indigobad",
    "es": "Baño de índigo",

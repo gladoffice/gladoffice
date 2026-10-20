@@ -8,6 +8,51 @@ import type { Issue } from './validate-design'
 
 export type ValueCheck = (values: unknown, err: (message: string) => void) => void
 
+/**
+ * Every style has its own palette in style-colours.json, and every default and alternative in
+ * defaults.json names an option that exists (colour: the library or a style palette).
+ */
+export function checkDefaults(root: string, styleIds: string[], checkColour: ValueCheck): Issue[] {
+  const issues: Issue[] = []
+  const own = existsSync(join(root, 'data/items/style-colours.json'))
+    ? readJson<ItemOption<unknown>[]>('data/items/style-colours.json', root)
+    : []
+  const ownIds = new Set(own.map((o) => o.id))
+  for (const id of styleIds)
+    if (!ownIds.has(`from-style:${id}`))
+      issues.push({
+        level: 'error',
+        where: 'data/items/style-colours.json',
+        message: `no palette for ${id}`,
+      })
+  for (const o of own)
+    checkColour(o.values, (message) =>
+      issues.push({
+        level: 'error',
+        where: 'data/items/style-colours.json',
+        message: `${o.id}: ${message}`,
+      }),
+    )
+  if (!existsSync(join(root, 'data/defaults.json'))) return issues
+  const defaults = readJson<Record<string, Partial<Record<Item, string[]>>>>(
+    'data/defaults.json',
+    root,
+  )
+  for (const item of ITEMS) {
+    const ids = new Set((loadItem(item, root) ?? []).map((o) => o.id))
+    if (item === 'colour') for (const id of ownIds) ids.add(id)
+    for (const [style, d] of Object.entries(defaults))
+      for (const id of d[item] ?? [])
+        if (!ids.has(id))
+          issues.push({
+            level: 'error',
+            where: 'data/defaults.json',
+            message: `${style} ${item}: unknown option ${id}`,
+          })
+  }
+  return issues
+}
+
 /** The options of one item, or null before its file exists. */
 export function loadItem<V>(item: Item, root: string): ItemOption<V>[] | null {
   const rel = `data/items/${item}.json`

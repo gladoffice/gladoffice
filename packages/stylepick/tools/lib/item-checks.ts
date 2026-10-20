@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One value checker per item library; each library's task adds its own. */
+import { contrast } from '../../src/core/color'
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
 import { MASKS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
@@ -17,6 +18,15 @@ export const checkColour: ValueCheck = (values, err) => {
     for (const role of COLOUR_ROLES)
       if (typeof v?.[set]?.[role] !== 'string' || !HEX.test(v[set]![role] as string))
         err(`${set}.${role} is not a hex colour`)
+  for (const set of ['light', 'dark']) {
+    const s = v?.[set] as Record<string, string> | undefined
+    const ok = (r: string) => typeof s?.[r] === 'string' && HEX.test(s[r])
+    if (!ok('ground')) continue
+    if (ok('text') && contrast(s!.text!, s!.ground!) < 4.5)
+      err(`${set} text on ground is below 4.5:1`)
+    if (ok('muted') && contrast(s!.muted!, s!.ground!) < 3)
+      err(`${set} muted on ground is below 3:1`)
+  }
 }
 
 const isRole = (r: unknown) => (COLOUR_ROLES as readonly unknown[]).includes(r)

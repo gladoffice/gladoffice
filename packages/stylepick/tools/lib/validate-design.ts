@@ -10,7 +10,7 @@ import { readJson } from './data'
 import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
 import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
-import { checkItems } from './items'
+import { checkDefaults, checkItems } from './items'
 import { ITEM_NAME_LANGS, VALUE_CHECKS } from './item-checks'
 import { LANGS as LANGS_UI } from '@gladoffice/i18n'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
@@ -294,6 +294,7 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     taxonomy.categories.flatMap((c) => [c.id, ...c.children.map((k) => `${c.id}/${k.id}`)]),
   )
   issues.push(...checkItems(root, axes, categoryIds, ITEM_NAME_LANGS, VALUE_CHECKS))
+  issues.push(...checkDefaults(root, styles.map((s) => s.id), VALUE_CHECKS.colour!))
   return issues
 }
 

@@ -137,4 +137,16 @@ describe('style defaults', () => {
       if (defaults[id]?.motion?.[0] === 'stop-motion-type') bad.push(`${id} motion typewriter`)
     expect(bad).toEqual([])
   })
+
+  test('every default and alternative exists in its library', () => {
+    const own = readJson<{ id: string }[]>('data/items/style-colours.json')
+    const missing: string[] = []
+    for (const item of present) {
+      const ids = new Set(loadItem<unknown>(item, ROOT)!.map((o) => o.id))
+      if (item === 'colour') for (const o of own) ids.add(o.id)
+      for (const [style, d] of Object.entries(defaults))
+        for (const id of d[item] ?? []) if (!ids.has(id)) missing.push(`${style} ${item} ${id}`)
+    }
+    expect(missing).toEqual([])
+  })
 })
