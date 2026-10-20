@@ -641,6 +641,7 @@
       "name": "@gladoffice/stylepick",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/i18n": "*",
         "iso-3166": "^4.4.0",
         "yaml": "^2.9.1",
       },

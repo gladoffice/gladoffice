@@ -10,10 +10,11 @@ import { readJson } from './data'
 import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
 import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
+import { LANGS as LANGS_UI } from '@gladoffice/i18n'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
 
-/** Languages every category, era and use name must have. */
-const TAXONOMY_LANGS = ['en', 'zh']
+/** Languages every category, era and use name must have: the interface languages; zh-TW is generated. */
+const TAXONOMY_LANGS = LANGS_UI.filter((l) => l !== 'zh-TW')
 
 export interface Issue {
   level: 'error' | 'warn'
