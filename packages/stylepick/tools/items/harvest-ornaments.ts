@@ -18,7 +18,7 @@ import {
 import type { ItemOption } from '../../src/items/types'
 import { ROOT, readJson } from '../lib/data'
 import { svgProblems } from '../lib/item-checks'
-import { writeItem } from '../lib/items'
+import { loadItem, writeItem } from '../lib/items'
 
 interface El {
   type: string
@@ -165,7 +165,11 @@ if (import.meta.main) {
     (s) => category.get(s),
     (c) => names.get(c) ?? { en: c },
   )
-  const options = [...GEOMETRIC_SETS, ...harvested]
+  // drawn sets come from import-ornaments.ts and stay
+  const drawn = (loadItem<OrnamentValues>('ornaments', ROOT) ?? []).filter((o) =>
+    o.id.startsWith('set-'),
+  )
+  const options = [...GEOMETRIC_SETS, ...harvested, ...drawn]
   writeItem('ornaments', options, ROOT)
   console.log(`wrote ${GEOMETRIC_SETS.length} code sets and ${harvested.length} harvested sets`)
 }
