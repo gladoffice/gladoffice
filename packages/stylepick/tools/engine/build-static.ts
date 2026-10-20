@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * bun tools/engine/build-static.ts — the static style data the app fetches (docs/spec/stylepick.md
+ * 5.8.11): `dist/static/<hash>/style/<id>.json` (a style's default values) and
+ * `dist/static/<hash>/option/<item>/<id>.json` (each option), `dist/static/files.txt`, and
+ * `src/engine/data-hash.ts`. The hash covers every file, so new data never meets an old cache.
+ */
+import { createHash } from 'node:crypto'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { defaultsOf } from '../../src/engine/data'
+import { optionValues, resolveStyle } from '../../src/engine/resolve'
+import { ITEMS } from '../../src/items/types'
+import { ROOT, readJson } from '../lib/data'
+import { loadItem } from '../lib/items'
+
+const fileName = (id: string) => id.replace(/:/g, '~')
+
+/** The hash of the files, by their paths below the hash folder. */
+export function dataHash(files: Map<string, string>): string {
+  const h = createHash('sha256')
+  for (const [path, content] of [...files].sort(([a], [b]) => a.localeCompare(b)))
+    h.update(path.slice(path.indexOf('/') + 1))
+      .update('\0')
+      .update(content)
+      .update('\0')
+  return h.digest('hex').slice(0, 12)
+}
+
+/** Every static file, keyed by `<hash>/…`. */
+export function staticFiles(): Map<string, string> {
+  const plain = new Map<string, string>()
+  for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
+    if (defaultsOf(id)) plain.set(`style/${id}.json`, JSON.stringify(resolveStyle(id)))
+  for (const item of ITEMS) {
+    const ids = (loadItem<unknown>(item, ROOT) ?? []).map((o) => o.id)
+    if (item === 'colour')
+      ids.push(...readJson<{ id: string }[]>('data/items/style-colours.json').map((o) => o.id))
+    for (const id of ids)
+      plain.set(
+        `option/${item}/${fileName(id)}.json`,
+        JSON.stringify({ id, values: optionValues(item, id) }),
+      )
+  }
+  const hash = dataHash(new Map([...plain].map(([p, c]) => [`x/${p}`, c])))
+  return new Map([...plain].map(([p, c]) => [`${hash}/${p}`, c]))
+}
+
+if (import.meta.main) {
+  const files = staticFiles()
+  const hash = dataHash(files)
+  const out = join(ROOT, 'dist/static')
+  rmSync(out, { recursive: true, force: true })
+  for (const [path, content] of files) {
+    mkdirSync(dirname(join(out, path)), { recursive: true })
+    writeFileSync(join(out, path), content)
+  }
+  writeFileSync(join(out, 'files.txt'), [...files.keys()].sort().join('\n') + '\n')
+  writeFileSync(
+    join(ROOT, 'src/engine/data-hash.ts'),
+    `// SPDX-License-Identifier: Apache-2.0\n// Written by tools/engine/build-static.ts: the hash of the static style data.\nexport const DATA_HASH = '${hash}'\n`,
+  )
+  console.log(`wrote ${files.size} files under dist/static/${hash}/`)
+}

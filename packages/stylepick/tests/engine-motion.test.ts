@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CanvasElement, Page } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle, type ResolvedStyle } from '../src/engine'
+import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { writeMotion } from '../src/engine/motion'
 import { rolesOf } from '../src/engine/scheme'
 import type { WriteCtx } from '../src/engine/text'

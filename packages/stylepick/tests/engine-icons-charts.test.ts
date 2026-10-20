@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle, type ResolvedStyle } from '../src/engine'
+import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { writeChart } from '../src/engine/charts'
 import { writeIcon } from '../src/engine/icons'
 import { rolesOf } from '../src/engine/scheme'

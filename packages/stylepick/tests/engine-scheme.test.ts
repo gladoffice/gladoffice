@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument, CanvasElement, Page } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle } from '../src/engine'
+import { resolveStyle } from '../src/engine/resolve'
 import {
   backdropOf,
   onAccent,

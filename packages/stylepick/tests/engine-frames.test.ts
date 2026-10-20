@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { NEUTRAL_FILTERS, type ImageElement, type Page } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle, type ResolvedStyle } from '../src/engine'
+import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { writeFrame } from '../src/engine/frames'
 import { rolesOf } from '../src/engine/scheme'
 import type { WriteCtx } from '../src/engine/text'

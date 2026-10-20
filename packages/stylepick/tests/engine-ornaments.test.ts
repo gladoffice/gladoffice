@@ -7,7 +7,7 @@ import type {
   ShapeElement,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle, type ResolvedStyle } from '../src/engine'
+import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { swapOrnament } from '../src/engine/ornaments'
 import { rolesOf } from '../src/engine/scheme'
 import type { WriteCtx } from '../src/engine/text'

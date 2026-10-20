@@ -9,13 +9,12 @@ import {
 } from '@gladoffice/artboard/model'
 import type { ColourValues } from '../items/colour'
 import { writeChart } from './charts'
-import { optionOf } from './data'
 import { writeBackground, writeDeco } from './deco'
 import { writeFrame } from './frames'
 import { writeIcon } from './icons'
 import { writeMotion } from './motion'
 import { swapOrnament } from './ornaments'
-import type { ResolvedStyle } from './resolve'
+import type { ResolvedStyle } from './types'
 import { roleRuleOf } from './roles'
 import {
   backdropElement,
@@ -34,6 +33,8 @@ export interface ApplyOptions {
   photoColour?: boolean
   /** 0-based: only these pages (masters skipped); out of range ignored */
   pages?: number[]
+  /** the values of the colour option the document had (`doc.style.items.colour`) */
+  previousColour?: ColourValues
 }
 
 const TEXT_STYLES = new Set(['heading', 'body', 'quote', 'number', 'label', 'button'])
@@ -153,9 +154,9 @@ export function applyStyle(
   const doc = structuredClone(input)
   const photoColour = options.photoColour ?? input.style?.photoColour ?? false
   const colour = style.values.colour
-  const previous = input.style
-    ? (optionOf('colour', input.style.items.colour)?.values as ColourValues | undefined)
-    : undefined
+  // the document's previous colour option, fetched by the caller (rule 1 of 5.8.3); without it
+  // rule 1 is skipped
+  const previous = options.previousColour
   const lineScale = Math.max(1, doc.width / 1000)
   const chosen = options.pages ? new Set(options.pages) : null
   const targets: [Page, boolean][] = [

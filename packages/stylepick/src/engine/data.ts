@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The item data the engine reads, imported statically: only this entry loads it, so the
- * catalogue entry and the initial bundle do not grow (docs/spec/stylepick.md 5.8.11).
+ * The full item data, for resolve.ts (tools and tests); the engine entry never imports it
+ * (docs/spec/stylepick.md 5.8.11).
  */
 import charts from '../../data/items/charts.json'
 import colour from '../../data/items/colour.json'
 import fonts from '../../data/items/fonts.json'
-import iconNames from '../../data/items/icon-names.json'
 import icons from '../../data/items/icons.json'
 import layout from '../../data/items/layout.json'
 import lines from '../../data/items/lines.json'
@@ -62,5 +61,3 @@ export function styleName(styleId: string): Record<string, string> | undefined {
   return names.get(styleId)
 }
 
-/** Lucide ↔ Phosphor icon names (data/items/icon-names.json). */
-export const ICON_NAMES = iconNames
