@@ -10,6 +10,7 @@ import {
   type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { strFromU8, unzipSync } from 'fflate'
 import { exportPptx, importPptx } from '../src/index'
 
 describe('dash styles', () => {
@@ -209,22 +210,102 @@ describe('shape outlines', () => {
     )
     const { bytes } = await exportPptx(doc)
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
-    const back = (await importPptx(bytes)).doc.pages[0]!.elements as (LineElement | ShapeElement)[]
-    expect(back.map((e) => [e.type, e.strokeCompound])).toEqual([
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements
+    // a drawn line is a freeform, a drawn outline a group of the shape and its freeform
+    expect(back.map((e) => [e.type, (e as LineElement).strokeCompound])).toEqual([
       ['line', 'dbl'],
-      ['line', 'tri'],
-      ['line', 'thinThick'],
       ['shape', undefined],
+      ['line', 'thinThick'],
+      ['group', undefined],
     ])
-    expect((back[1] as LineElement).strokeStyle).toBe('dashed')
-    // GladOffice's own fields stay in .glad files: a drawn line goes out as its plain stroke
-    expect(back[3]!.strokeWidth).toBe(4)
     for (const e of back)
-      expect([e.deco, e.ornamentKind, e.custom, e.strokeKind]).toEqual([
+      expect([e.deco, e.ornamentKind, e.custom, (e as ShapeElement).strokeKind]).toEqual([
         undefined,
         undefined,
         undefined,
         undefined,
       ])
+  })
+})
+
+describe('drawn lines', () => {
+  const params = { wobble: 0.5, pressure: 0.5, grain: 0.5, taper: 0.5, segment: 0.3 }
+
+  it('a drawn line exports to PowerPoint as a freeform', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Drawn' })
+    doc.pages[0]!.elements.push(
+      createLine({
+        id: 'chalk',
+        x: 200,
+        y: 300,
+        width: 800,
+        stroke: '#aa3300',
+        strokeWidth: 8,
+        strokeKind: 'chalk',
+        strokeParams: params,
+        endCap: 'triangle',
+        rotation: 30,
+      }),
+      createLine({ id: 'crayon', y: 600, stroke: '#0000ff', strokeWidth: 6, strokeKind: 'crayon' }),
+    )
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    expect(xml).not.toContain('<p:cxnSp>')
+    const shapes = xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+    expect(shapes).toHaveLength(2)
+    // filled with the stroke colour (crayon at 85 %), no outline, one path per piece
+    expect(shapes[0]).toMatch(
+      /<a:solidFill><a:srgbClr val="AA3300"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/,
+    )
+    expect(shapes[0]!.match(/<a:path /g)!.length).toBeGreaterThan(1)
+    expect(shapes[0]).toContain('rot="1800000"')
+    expect(shapes[1]).toMatch(/<a:srgbClr val="0000FF"><a:alpha val="85\d{3}"\/>/)
+    // the box grows evenly round the line's, so it turns about the same centre
+    const off = /<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/.exec(shapes[0]!)!
+    const [x, y, cx, cy] = off.slice(1).map(Number) as [number, number, number, number]
+    const line = doc.pages[0]!.elements[0]!
+    expect((x + cx / 2) / 6350).toBeCloseTo(line.x + line.width / 2, 0)
+    expect((y + cy / 2) / 6350).toBeCloseTo(line.y + line.height / 2, 0)
+    // it comes back as a plain freeform
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements as ShapeElement[]
+    expect(back.map((e) => e.type)).toEqual(['shape', 'shape'])
+    expect(back[0]!.path).toBeTruthy()
+    expect(back[0]!.strokeKind).toBeUndefined()
+  })
+
+  it('a shape with a drawn outline exports as a group of the shape and its outline', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Drawn' })
+    doc.pages[0]!.elements.push(
+      createShape({
+        id: 'card',
+        shapeId: 'rounded-rect',
+        fill: '#ffeecc',
+        stroke: '#223344',
+        strokeWidth: 5,
+        strokeKind: 'hand-drawn',
+        flipH: true,
+        animation: { effect: 'fade', trigger: 'click', order: 1, delay: 0, duration: 500 },
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    const group = /<p:grpSp>[\s\S]*<\/p:grpSp>/.exec(xml)![0]
+    const shapes = group.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+    expect(shapes).toHaveLength(2)
+    // the shape keeps its fill without an outline; the freeform over it is the outline
+    expect(shapes[0]).toContain('FFEECC')
+    expect(shapes[0]).not.toMatch(/<a:ln[ >]/)
+    expect(shapes[1]).toMatch(
+      /<a:solidFill><a:srgbClr val="223344"\/><\/a:solidFill><a:ln><a:noFill\/>/,
+    )
+    expect(shapes[1]).toContain('flipH="1"')
+    // the animation plays the group
+    const groupId = /<p:grpSp><p:nvGrpSpPr><p:cNvPr id="(\d+)"/.exec(xml)![1]
+    expect(xml).toContain(`<p:spTgt spid="${groupId}"/>`)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements
+    expect(back.map((e) => e.type)).toEqual(['group'])
   })
 })

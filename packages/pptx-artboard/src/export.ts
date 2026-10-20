@@ -36,6 +36,7 @@ import {
 import {
   addElement,
   setElementConnection,
+  groupElements,
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
@@ -75,6 +76,7 @@ import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { custGeomXml, type CustGeomPath } from '@gladoffice/pptx-engine/custgeom'
 import { pathToCustGeom } from './svg-path'
+import { drawnLineFreeform, drawnOutlineFreeform, freeformXml, type Freeform } from './drawn'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
@@ -366,7 +368,8 @@ async function shape(
   // PowerPoint's preset with them
   const preset = el.path ? undefined : presetFor(el.shapeId, el.adjust)
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
-  const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
+  // a drawn outline is a freeform of its own, grouped with the shape (writeElements)
+  const stroke = el.stroke && el.strokeWidth > 0 && !el.strokeKind ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
   const inkStroke = el.ink && stroke ? withOpacity(stroke.slice(0, 7), el.opacity) : null
   const box = offset(el)
@@ -459,6 +462,11 @@ function line(slide: Slide, el: LineElement): void {
   const tail = ENDS[el.endCap]
   const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
   if (el.connector) return connector(slide, el, color, head, tail)
+  const drawn = drawnLineFreeform(el)
+  if (drawn) {
+    freeform(slide, drawn, el.stroke, el.opacity, el.rotation)
+    return
+  }
   const added = addElement(slide, {
     kind: head && tail ? 'lineArrowDouble' : head || tail ? 'lineArrow' : 'line',
     // the segment runs through the middle of the element's box
@@ -475,6 +483,44 @@ function line(slide: Slide, el: LineElement): void {
   added.anchor.originalXml = xml
   lineStroke(added, el)
   rotate(added, el.rotation)
+}
+
+/**
+ * A drawn line or outline (drawn.ts) as a freeform filled with the stroke colour, no
+ * outline, turned and flipped as its element.
+ */
+function freeform(
+  slide: Slide,
+  f: Freeform,
+  color: string,
+  opacity: number,
+  rotation: number,
+  flips: { flipH?: boolean; flipV?: boolean } = {},
+): SlideElement {
+  const cx = Math.max(1, emu(f.width))
+  const cy = Math.max(1, emu(f.height))
+  const added = addElement(slide, {
+    kind: 'rect',
+    offset: { x: emu(f.x), y: emu(f.y), cx, cy },
+    fillColor: withOpacity(color, opacity * f.opacity) ?? '#000000',
+    ...(flips.flipH ? { flipH: true } : {}),
+    ...(flips.flipV ? { flipV: true } : {}),
+  })
+  setShapeCustomGeometry(slide, added.id, {
+    w: cx,
+    h: cy,
+    cmds: [
+      { op: 'M', pts: [0, 0] },
+      { op: 'L', pts: [cx, cy] },
+      { op: 'Z', pts: [] },
+    ],
+  })
+  // one a:path per piece (the engine writes one)
+  added.anchor.originalXml = added.anchor.originalXml
+    .replace(/<a:custGeom>[\s\S]*?<\/a:custGeom>/, () => freeformXml(f))
+    .replace('</p:spPr>', '<a:ln><a:noFill/></a:ln></p:spPr>')
+  rotate(added, rotation)
+  return added
 }
 
 /** a line's dash and compound type (a double or triple rule) through the engine's stroke */
@@ -982,6 +1028,20 @@ export async function writeElements(
       else if (el.type === 'shape') {
         if (!(await shape(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
+        // a drawn outline: its freeform over the shape, the two grouped
+        const outline = drawnOutlineFreeform(el)
+        if (outline) {
+          const body = slide.elements.at(-1)!
+          const drawn = freeform(
+            slide,
+            outline,
+            el.stroke ?? '#000000',
+            el.opacity,
+            el.rotation,
+            el,
+          )
+          groupElements(opened, index, [body.id, drawn.id])
+        }
       } else if (el.type === 'line') line(slide, el)
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
