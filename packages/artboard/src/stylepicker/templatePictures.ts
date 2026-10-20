@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A template's pictures chosen for a style (docs/spec/editors.md, Pictures for a style):
+// A template's pictures chosen for a style (docs/spec/editors.md, Library pictures):
 // the document created from it and its gallery card get the same pictures (the template
 // id seeds the ranking).
 import type { PictureLibrary } from '../components/config'

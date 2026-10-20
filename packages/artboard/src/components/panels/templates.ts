@@ -72,22 +72,22 @@ async function keepContent(
 }
 
 /**
- * "As designed" in the style picker (docs/spec/editors.md, Style panel and picker): the
- * engine cannot take a style off, so the template the document was made from is applied
- * again keeping the content, and the style goes in the same undo step. False when there
- * is nothing to go back to (no style, no source template, Slide Master view).
+ * "Back to the template's design" (docs/spec/editors.md, Changing design items): the
+ * engine cannot take design items off, so the template the document was made from is
+ * applied again keeping the content, and the items go in the same undo step. False when
+ * there is nothing to go back to (no source template or library, Slide Master view).
  */
 export async function restoreDesign(library: TemplateLibrary | undefined): Promise<boolean> {
   const id = editor.doc.template
-  if (!id || !library || !editor.doc.style || editor.masterView) return false
+  if (!id || !library || editor.masterView) return false
   editor.stopTextEdit()
   editor.stopCrop()
   editor.stopEditPoints()
   const template = await inlineTemplateImages(await library.load(id, locale.current))
   const deck = resolveKind(editor.doc) === 'deck'
   const result = await keepContent(template, undefined, (d) => {
-    delete d.style
-    // the style wrote the deck's theme; a template carries none
+    delete d.design
+    // the items wrote the deck's theme; a template carries none
     if (deck) delete d.theme
   })
   return !!result

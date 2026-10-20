@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The viewer's own lists in the style picker (docs/spec/editors.md, Style panel and
+// The viewer's own lists in the style picker (docs/spec/editors.md, Style
 // picker): favourites (tuned ones included) and recently used, in this browser only.
 // Every access is in try/catch: a private window or blocked site data only forgets them.
 import type { StyleItems } from '../restyle/service'

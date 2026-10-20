@@ -13,16 +13,12 @@
   import Icon from '../components/ui/Icon.svelte'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
-  import type { ArtboardDocument } from '../types'
-  import { pageHeight } from '../utils/pages'
   import { categoryId, filterCards, isFiltering, type StyleFilter } from './filter'
   import { roundPicture } from './pictures'
-  import type { StylePreviewService } from './previews'
   import { buildStyleSearch } from './search'
   import { favouriteKey, StyleLists } from './storage.svelte'
   import StyleCardView from './StyleCardView.svelte'
   import StyleLightbox from './StyleLightbox.svelte'
-  import StylePreview from './StylePreview.svelte'
   import type { StyleItems } from '../restyle/service'
   import type { StyleItem } from '../types'
   import {
@@ -36,20 +32,17 @@
   import { gridLayout, visibleRows } from './virtual'
 
   /**
-   * The style picker (docs/spec/editors.md, Style panel and picker): As designed,
-   * recommendations, search, More like this, the category tree and facets, Not sure?,
-   * favourites (tuned ones included) and recently used. In the editors each card shows
-   * `preview` (the current page) in its style. Loaded on demand; the host decides what a
-   * choice does: `onPick(undefined)` is As designed.
+   * The style picker (docs/spec/editors.md, Style picker): As designed, recommendations,
+   * search, More like this, the category tree and facets, Not sure?, favourites (tuned
+   * ones included) and recently used. Loaded on demand; the host decides what a choice
+   * does: `onPick(undefined)` is As designed.
    */
   let {
     service,
     locale,
     docKind,
     current,
-    preview,
     lists = new StyleLists(),
-    designedUnavailable,
     onPick,
     onClose,
   }: {
@@ -59,11 +52,7 @@
     docKind: string
     /** the document's style, marked and used for recommendations */
     current?: StyleChoice
-    /** the page every card shows in its style (the editors) */
-    preview?: { doc: ArtboardDocument; page: number }
     lists?: StyleLists
-    /** why As designed cannot be chosen (the editors, without a source template) */
-    designedUnavailable?: string
     /** a style, or undefined: As designed */
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
@@ -100,7 +89,6 @@
   let round = $state.raw<{ a: string; b: string } | null>(null)
   let roundNumber = $state(0)
   let sessionResult = $state.raw<string[] | null>(null)
-  let hovered = $state.raw<{ card: StyleCard; choice: StyleChoice; box: DOMRect } | null>(null)
   /** the lightbox: a card's pictures from one of them */
   let zoom = $state.raw<{ entry: Entry; index: number } | null>(null)
 
@@ -141,14 +129,6 @@
       )
     })
   })
-
-  // previews in the editors, from the host's worker
-  let previews: StylePreviewService | undefined
-  const previewService = () => (previews ??= service.previews?.())
-  $effect(() => () => previews?.dispose())
-  const cardPreview = $derived(
-    preview && service.previews ? { ...preview, previews: untrack(previewService)! } : undefined,
-  )
 
   /** a tuned favourite's options by name, for its badge */
   const tunedNames = (items: StyleItems) =>
@@ -231,19 +211,11 @@
   let viewport = $state(0)
   let scrollTop = $state(0)
   const GAP = 12
-  const previewAspect = $derived(
-    preview
-      ? Math.min(1.25, pageHeight(preview.doc, preview.doc.pages[preview.page]) / preview.doc.width)
-      : 0,
-  )
   const layout = $derived(
     gridLayout(gridWidth, entries.length, {
-      minCard: preview ? 200 : 168,
+      minCard: 168,
       gap: GAP,
-      cardHeight: (w) => {
-        const inner = w - 14
-        return 14 + (preview ? inner * previewAspect + 6 : 0) + inner / 3 + 38
-      },
+      cardHeight: (w) => 14 + (w - 14) / 3 + 38,
     }),
   )
   const range = $derived(visibleRows(scrollTop, viewport, layout.rowHeight, layout.rows))
@@ -259,13 +231,8 @@
     onPick(choice)
   }
 
-  /** As designed cannot take a style off a document without a source template */
-  const designedDisabled = $derived(!!designedUnavailable && !!current)
   /** As designed: on an unstyled document it only closes the picker (the host's no-op) */
-  function pickDesigned() {
-    if (designedDisabled) return
-    onPick(undefined)
-  }
+  const pickDesigned = () => onPick(undefined)
 
   /** whether a card is the document's style (a tuned favourite: with the same items) */
   const isCurrent = (entry: Entry) =>
@@ -326,8 +293,7 @@
       // the lightbox closes itself first
       if (e.key !== 'Escape' || zoom) return
       e.stopPropagation()
-      if (hovered) hovered = null
-      else onClose()
+      onClose()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
@@ -339,18 +305,6 @@
     return () => {
       if (opener?.isConnected) opener.focus({ preventScroll: true })
     }
-  })
-
-  /** where the enlarged preview goes: beside the card, inside the window */
-  const HOVER_WIDTH = 360
-  const hoverPlace = $derived.by(() => {
-    if (!hovered || !preview) return null
-    const box = hovered.box
-    const height = HOVER_WIDTH * previewAspect + 40
-    const right = box.right + 12 + HOVER_WIDTH <= window.innerWidth
-    const left = right ? box.right + 12 : Math.max(8, box.left - 12 - HOVER_WIDTH)
-    const top = Math.max(8, Math.min(box.top, window.innerHeight - height - 8))
-    return { left, top }
   })
 </script>
 
@@ -395,7 +349,7 @@
       <!-- header: title, search, Not sure?, close -->
       <div class="flex flex-wrap items-center gap-2 border-b border-ink-100 px-4 py-3">
         <h2 id={headingId} class="mr-2 text-base font-bold text-ink-900">
-          {preview ? t('Change style') : t('Choose a style')}
+          {t('Choose a style')}
         </h2>
         <div
           class="order-last flex min-w-0 basis-full items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400 sm:order-none sm:basis-auto sm:flex-1"
@@ -587,12 +541,8 @@
                 type="button"
                 class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap {!current
                   ? 'border-brand-500 bg-brand-50 text-brand-700'
-                  : designedDisabled
-                    ? 'cursor-not-allowed border-ink-200 text-ink-400'
-                    : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+                  : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
                 aria-pressed={!current}
-                aria-disabled={designedDisabled ? 'true' : undefined}
-                title={designedDisabled ? designedUnavailable : undefined}
                 onclick={pickDesigned}
                 data-as-designed
               >
@@ -714,28 +664,19 @@
                           card={entry.card}
                           choice={entry.choice}
                           label={entry.label}
-                          width={layout.cardWidth}
                           url={thumb}
-                          preview={cardPreview}
                           favourite={lists.isFavourite(entry.card.id, entry.choice.items)}
                           current={isCurrent(entry)}
                           tuned={entry.tuned}
                           onPick={pick}
                           onFavourite={() =>
                             lists.toggleFavourite(entry.card.id, entry.choice.items)}
-                          onZoom={(index) => {
-                            hovered = null
-                            zoom = { entry, index }
-                          }}
+                          onZoom={(index) => (zoom = { entry, index })}
                           onSimilar={(card) => {
                             similarTo = card
                             query = ''
                             session = null
                           }}
-                          onHover={preview
-                            ? (card, box) =>
-                                (hovered = card && box ? { card, choice: entry.choice, box } : null)
-                            : undefined}
                         />
                       </div>
                     {/each}
@@ -752,29 +693,6 @@
       </div>
     </div>
   </div>
-
-  {#if hovered && hoverPlace && cardPreview}
-    <!-- the hovered card's page, larger -->
-    <div
-      class="pointer-events-none fixed z-[95] rounded-xl border border-ink-100 bg-surface p-2 shadow-2xl"
-      style:left="{hoverPlace.left}px"
-      style:top="{hoverPlace.top}px"
-      style:width="{HOVER_WIDTH}px"
-      data-style-hover
-    >
-      <StylePreview
-        doc={cardPreview.doc}
-        page={cardPreview.page}
-        style={{
-          id: hovered.choice.id,
-          ...(hovered.choice.items ? { items: hovered.choice.items } : {}),
-        }}
-        previews={cardPreview.previews}
-        width={HOVER_WIDTH - 16}
-      />
-      <p class="mt-1.5 truncate text-xs font-semibold text-ink-800">{hovered.card.name}</p>
-    </div>
-  {/if}
 
   {#each zoom ? [zoom] : [] as open (open)}
     {@const entry = open.entry}

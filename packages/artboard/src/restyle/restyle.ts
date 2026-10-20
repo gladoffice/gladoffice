@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Applying a visual style (docs/spec/editors.md, Applying a style): the engine rewrites
+// Changing design items (docs/spec/editors.md, Changing design items): the engine rewrites
 // the document, then the editor loads the fonts, fits the changed text again from its
 // nominal sizes and makes the changed icons again, all before anything is committed, so
 // the store installs the result as one undo step.
@@ -16,8 +16,7 @@ import type {
   TextElement,
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
-import type { StyleApplied, StyleApplyOptions, StyleItems, StyleService } from './service'
-import type { PictureFollow } from './pictures'
+import type { DesignApplied, DesignApplyOptions, DesignItems, DesignService } from './service'
 
 /** What a restyle needs from the browser; tests replace it. */
 export interface RestyleDeps {
@@ -31,18 +30,6 @@ export interface RestyleDeps {
     name: string,
     weight?: IconWeight,
   ) => Promise<IconGeometry | null>
-  /** a library picture copied into the document: its data URL (default: fetched) */
-  inlinePicture?: (url: string) => Promise<string>
-}
-
-export interface RestyleRequest extends StyleApplyOptions {
-  id: string
-  items?: StyleItems
-  /**
-   * the template's pictures follow the style (docs/spec/editors.md, Pictures for a style);
-   * only for the whole document
-   */
-  pictures?: PictureFollow
 }
 
 /** every element of the document, pages then masters, groups depth-first */
@@ -69,9 +56,9 @@ const defaultMeasurer = async () =>
  * again. The input is never changed.
  */
 export async function finishRestyle(
-  applied: StyleApplied,
+  applied: DesignApplied,
   deps: RestyleDeps = {},
-): Promise<StyleApplied> {
+): Promise<DesignApplied> {
   const { refit, reicon } = applied
   let doc = applied.doc
   if (refit.length) {
@@ -108,37 +95,32 @@ export async function finishRestyle(
 }
 
 /**
- * The document in a style, ready to commit: resolved and applied by the engine, then
- * finished. With `pages` the document keeps its own record and deck theme (the engine
- * writes them for previews).
+ * The document with these design items, ready to commit: applied by the engine, then
+ * finished. A photo treatment turns photo colour on (its filters need it). With `pages`
+ * the document keeps its own record and deck theme (the engine writes them for previews).
  */
-export async function restyleDocument(
+export async function redesignDocument(
   doc: ArtboardDocument,
-  service: StyleService,
-  request: RestyleRequest,
+  service: DesignService,
+  items: DesignItems,
+  options: DesignApplyOptions = {},
   deps: RestyleDeps = {},
-): Promise<StyleApplied> {
-  const { id, items, pictures, ...options } = request
-  const style = await service.resolve(id, items)
-  const applied = await service.apply(doc, style, options)
+): Promise<DesignApplied> {
+  const photoColour = options.photoColour ?? (items.photos ? true : undefined)
+  const applied = await service.apply(doc, items, {
+    ...options,
+    ...(photoColour !== undefined ? { photoColour } : {}),
+  })
   const result = await finishRestyle(applied, deps)
-  if (options.pages) return { ...result, doc: keepRecord(result.doc, doc) }
-  if (!pictures) return result
-  // the pictures stay when the library cannot load; the style still applies
-  const pictured = await (
-    await import('./pictures')
-  )
-    .followStylePictures(result.doc, id, pictures)
-    .catch(() => result.doc)
-  return { ...result, doc: pictured }
+  return options.pages ? { ...result, doc: keepRecord(result.doc, doc) } : result
 }
 
-/** `doc` with the style record and deck theme of `from` */
+/** `doc` with the design record and deck theme of `from` */
 function keepRecord(doc: ArtboardDocument, from: ArtboardDocument): ArtboardDocument {
-  const { style: _style, theme: _theme, ...rest } = doc
+  const { design: _design, theme: _theme, ...rest } = doc
   return {
     ...rest,
-    ...(from.style ? { style: from.style } : {}),
+    ...(from.design ? { design: from.design } : {}),
     ...(from.theme ? { theme: from.theme } : {}),
   } as ArtboardDocument
 }
@@ -166,21 +148,21 @@ function locate(
 }
 
 /**
- * Reset to style (docs/spec/editors.md, Applying a style): the elements with these ids
- * on page `pageIndex` lose `custom` (theirs and their children's) and take the
- * document's current style; nothing else changes. Null when the document has no style
- * or none of the ids is on the page. Locked elements are skipped.
+ * Reset design (docs/spec/editors.md, Changing design items): the elements with these ids
+ * on page `pageIndex` lose `custom` (theirs and their children's) and take the document's
+ * recorded design items; nothing else changes. Null when the document records no item or
+ * none of the ids is on the page. Locked elements are skipped.
  */
-export async function resetToStyleDocument(
+export async function resetDesignDocument(
   doc: ArtboardDocument,
   pageIndex: number,
   ids: readonly string[],
-  service: StyleService,
+  service: DesignService,
   deps: RestyleDeps = {},
-): Promise<StyleApplied | null> {
-  const record = doc.style
+): Promise<DesignApplied | null> {
+  const items = doc.design?.items
   const page = doc.pages[pageIndex]
-  if (!record || !page) return null
+  if (!items || !Object.keys(items).length || !page) return null
   const roots = ids.filter((id) => {
     const at = locate(page.elements, id)
     return at && !at.list[at.index]!.locked
@@ -189,7 +171,7 @@ export async function resetToStyleDocument(
   const touched = new Set<string>()
   const cleared = produce(doc, (d) => {
     const elements = (d as ArtboardDocument).pages[pageIndex]!.elements
-    // a picture chosen by hand stays so (pictures never change on Reset to style)
+    // a picture chosen by hand stays so (pictures never change on Reset design)
     const clear = (el: CanvasElement) => {
       if (el.custom?.includes('picture')) el.custom = ['picture']
       else delete el.custom
@@ -201,8 +183,7 @@ export async function resetToStyleDocument(
       subtreeIds(at.list[at.index]!, touched)
     }
   })
-  const style = await service.resolve(record.id, record.items)
-  const applied = await service.apply(cleared, style, { pages: [pageIndex] })
+  const applied = await service.apply(cleared, items, { pages: [pageIndex] })
   const styled = applied.doc.pages[pageIndex]!
   const merged = produce(cleared, (d) => {
     const elements = (d as ArtboardDocument).pages[pageIndex]!.elements
@@ -245,7 +226,7 @@ function sameItems<T>(prev: T[] | undefined, next: T[]): T[] {
 
 /**
  * `next` with every part that equals `prev` replaced by `prev`'s own object, so only what
- * a restyle changed redraws, and a restyle that changed nothing is `prev` itself.
+ * a change touched redraws, and a change that changed nothing is `prev` itself.
  */
 export function shareUnchanged(prev: ArtboardDocument, next: ArtboardDocument): ArtboardDocument {
   const out: Record<string, unknown> = {}

@@ -186,6 +186,22 @@ export const STYLE_ITEMS = [
 export type StyleItem = (typeof STYLE_ITEMS)[number]
 
 /**
+ * The design items the editors change one at a time (docs/spec/editors.md, Changing design
+ * items): a style's items without texture, ornaments and layout
+ */
+export const DESIGN_ITEMS = [
+  'colour',
+  'fonts',
+  'lines',
+  'shapes',
+  'icons',
+  'charts',
+  'photos',
+  'motion',
+] as const
+export type DesignItem = (typeof DESIGN_ITEMS)[number]
+
+/**
  * The realistic drawn kinds: real thread, cord and hardware drawn in layers of shading
  * (docs/spec/editors.md, Drawn and compound lines). They are their own pattern: dash and
  * compound do not apply.
@@ -941,7 +957,23 @@ export interface DocTheme {
   fonts: { major: string; minor: string }
 }
 
-/** the visual style a document carries (`ArtboardDocument.style`) */
+/**
+ * the design items a document carries (`ArtboardDocument.design`; docs/spec/
+ * template-semantics.md, Visual styles): the option of each item the user chose
+ */
+export interface DocDesign {
+  items: Partial<Record<DesignItem, string>>
+  /** the item data's version */
+  version: number
+  /** photos take the palette's colour */
+  photoColour?: true
+}
+
+/**
+ * the whole visual style older documents carried; `.glad` load turns it into `design`
+ * (`parseGladOfficeFile`). Kept only while stylepick's whole-style `applyStyle` still
+ * writes it; delete with that
+ */
 export interface DocStyle {
   id: string
   items: Record<StyleItem, string>
@@ -953,12 +985,6 @@ export interface ArtboardDocument {
   /** schema version of the .glad file */
   schema: 3
   id: string
-  /**
-   * how the template's pictures follow the style (docs/spec/editors.md, Pictures for a
-   * style): the ranking's seed (the template id) and the template's styles; `off` when the
-   * user turned "Also change pictures" off
-   */
-  stylePictures?: StylePictures
   name: string
   width: number
   /** default page height; a page may override it (`Page.height`) */
@@ -980,26 +1006,21 @@ export interface ArtboardDocument {
   customShows?: CustomShow[]
   kind?: DocKind
   /**
-   * the visual style applied (docs/spec/template-semantics.md, Visual styles): the style
-   * id, each item's option (tuned ones included), the style data's version, and whether
-   * photos take the style's colour. Absent: "As designed", the template's own values
+   * the design items chosen (docs/spec/template-semantics.md, Visual styles): each
+   * chosen item's option, the item data's version, and whether photos take the colour.
+   * Absent: "As designed", the template's own values
    */
+  design?: DocDesign
+  /** @deprecated the old whole style; `.glad` load turns it into `design` (DocStyle) */
   style?: DocStyle
   /**
    * the id of the template the document was made from, or whose design it last took
-   * whole (docs/spec/template-semantics.md, Visual styles): the picker's "As designed"
-   * applies it again
+   * whole (docs/spec/template-semantics.md, Visual styles): the Design panel's "Back to
+   * the template's design" applies it again
    */
   template?: string
   createdAt: number
   updatedAt: number
-}
-
-/** `ArtboardDocument.stylePictures` */
-export interface StylePictures {
-  seed: string
-  styles?: string[]
-  off?: true
 }
 
 /** Localized template metadata (searchable in every locale) */

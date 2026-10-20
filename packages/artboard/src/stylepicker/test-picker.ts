@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A stand-in for stylepick's picker data in unit tests: eight styles with names in
 // English and Chinese, facets and pictures, and the browse functions over them.
-import type { StyleService } from '../restyle/service'
-import { STYLE_ITEMS, type StyleItem } from '../types'
 import {
   STYLE_AXES,
   type StyleAxis,
@@ -157,7 +155,8 @@ const distance = (a: Record<StyleAxis, number>, b: Record<StyleAxis, number>) =>
   STYLE_AXES.reduce((sum, axis) => sum + (a[axis] - b[axis]) ** 2, 0)
 
 /** every item has three options: `<item>-a`, `-b`, `-c`; a style's default is `-a` */
-export const TEST_OPTIONS = ['a', 'b', 'c']
+/** 30 options per item (`a`…`z`, `a2`…`d2`), more than the Design panel shows at first */
+export const TEST_OPTIONS = [...'abcdefghijklmnopqrstuvwxyz', ...['a2', 'b2', 'c2', 'd2']]
 
 export function testBrowse(locale = 'en'): StyleBrowse {
   const cards = testCards()
@@ -224,7 +223,11 @@ export function testBrowse(locale = 'en'): StyleBrowse {
     recommend: ({ current, n }) =>
       (current ? [current.id, ...nearest(current.id)] : cards.map((c) => c.id)).slice(0, n),
     similar: (id, n) => nearest(id).slice(0, n),
-    optionsFor: (item) => TEST_OPTIONS.map((o) => `${item}-${o}`),
+    optionsFor: (item, current) => {
+      const all = TEST_OPTIONS.map((o) => `${item}-${o}`)
+      const own = current?.items?.[item]
+      return own ? [own, ...all.filter((o) => o !== own)] : all
+    },
     optionName: (item, id) => `${item} ${id.split('-').pop()!.toUpperCase()}`,
     startSession: () => {
       let round = 0
@@ -247,10 +250,6 @@ export function testBrowse(locale = 'en'): StyleBrowse {
   }
 }
 
-/** the default items of a test style: every item's `-a` option */
-export const testDefaults = (): Record<StyleItem, string> =>
-  Object.fromEntries(STYLE_ITEMS.map((item) => [item, `${item}-a`])) as Record<StyleItem, string>
-
 export function testPickerService(overrides: Partial<StylePickerService> = {}): StylePickerService {
   const browsers = new Map<string, StyleBrowse>()
   return {
@@ -262,32 +261,5 @@ export function testPickerService(overrides: Partial<StylePickerService> = {}): 
     searchDocs: async (locale) => testSearchDocs(locale),
     pictureUrl: (name, options) => `/pictures/${options?.thumb ? 'thumb/' : ''}${name}.webp`,
     ...overrides,
-  }
-}
-
-/**
- * An engine for the test styles: every text takes the style's font option as its family
- * (`fonts-a`…), and the document records the style, as the real engine does.
- */
-export function testStyleService(calls: { id: string; pages?: number[] }[] = []): StyleService {
-  return {
-    async resolve(id, items) {
-      if (!TEST_STYLES.some((s) => s.id === id)) throw new Error(`Unknown style "${id}"`)
-      return { id, version: 1, items: { ...testDefaults(), ...items } }
-    },
-    async apply(input, style, options) {
-      calls.push({ id: style.id, ...(options?.pages ? { pages: options.pages } : {}) })
-      const doc = structuredClone(input)
-      const refit: string[] = []
-      const pages = options?.pages ?? doc.pages.map((_, i) => i)
-      for (const i of pages)
-        for (const el of doc.pages[i]?.elements ?? [])
-          if (el.type === 'text' && el.fontFamily !== `${style.id} ${style.items.fonts}`) {
-            el.fontFamily = `${style.id} ${style.items.fonts}`
-            refit.push(el.id)
-          }
-      doc.style = { id: style.id, items: style.items, version: style.version }
-      return { doc, refit, reicon: [] }
-    },
   }
 }

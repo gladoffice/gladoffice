@@ -477,40 +477,33 @@ h2 {
 .docs {
   --file-color: var(--gladoffice-docs);
   --file-tile: var(--gladoffice-docs-tile);
-  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .sheets {
   --file-color: var(--gladoffice-sheets);
   --file-tile: var(--gladoffice-sheets-tile);
-  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .slides {
   --file-color: var(--kind-slides-accent);
   --file-tile: var(--kind-slides);
-  --file-glyph: var(--kind-slides-glyph);
   --file-on: var(--kind-slides-on-accent);
 }
 .design {
   --file-color: var(--kind-design-accent);
   --file-tile: var(--kind-design);
-  --file-glyph: var(--kind-design-glyph);
   --file-on: var(--kind-design-on-accent);
 }
 .code {
   --file-color: var(--kind-code-accent);
   --file-tile: var(--kind-code);
-  --file-glyph: var(--kind-code-glyph);
   --file-on: var(--kind-code-on-accent);
 }
 .pdf {
   --file-color: var(--gladoffice-pdf);
   --file-tile: var(--gladoffice-pdf-tile);
-  --file-glyph: var(--gladoffice-tile-glyph);
 }
 .web {
   --file-color: var(--kind-web-accent);
   --file-tile: var(--kind-web);
-  --file-glyph: var(--kind-web-glyph);
   --file-on: var(--kind-web-on-accent);
 }
 .create-card {
@@ -662,10 +655,31 @@ h2 {
   height: 34px;
 }
 .file-tile {
-  color: var(--file-glyph);
+  /* white on every tile, even where it falls below 3:1 (owner decision 2026-10-20) */
+  color: var(--gladoffice-tile-glyph);
 }
 .file-tile-bg {
   fill: var(--file-tile);
+}
+.design-tile-bg {
+  fill: var(--kind-design-tile-bg);
+  stroke: var(--kind-design-tile-border);
+  stroke-width: 1;
+}
+.design-tile-line {
+  stroke: var(--kind-design-tile-line);
+}
+.design-tile-dot-1 {
+  fill: var(--kind-design-dot-1);
+}
+.design-tile-dot-2 {
+  fill: var(--kind-design-dot-2);
+}
+.design-tile-dot-3 {
+  fill: var(--kind-design-dot-3);
+}
+.design-tile-dot-4 {
+  fill: var(--kind-design-dot-4);
 }
 /* Long compound words (Dutch, German…) hyphenate in the page's language, and
    break anywhere as a last resort, instead of overflowing a narrow card. */

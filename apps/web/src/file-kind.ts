@@ -97,7 +97,6 @@ export const homeCategories: {
   { id: 'docs', kind: 'docs', formats: cardFormats('docs') },
   { id: 'sheets', kind: 'sheets', formats: cardFormats('sheets') },
   { id: 'slides', kind: 'slides', formats: cardFormats('slides') },
-  { id: 'pdf', kind: 'pdf', formats: cardFormats('pdf') },
   { id: 'design', kind: 'design', formats: cardFormats('design') },
   {
     id: 'web',
@@ -105,6 +104,7 @@ export const homeCategories: {
     blank: { kind: 'site', width: 1440, height: 1024 },
     formats: cardFormats('design'),
   },
+  { id: 'pdf', kind: 'pdf', formats: cardFormats('pdf') },
   { id: 'code', kind: 'code', formats: cardFormats('code') },
 ]
 

@@ -11,9 +11,8 @@ import './styles.css'
 import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
-import type { StyleService } from './restyle/service'
-import { restyleDocument } from './restyle/restyle'
-import type { StyleChoice, StylePickerService } from './stylepicker/types'
+import type { DesignService } from './restyle/service'
+import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
@@ -22,7 +21,7 @@ import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
-import type { ArtboardDocument, DocKind, Template } from './types'
+import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { inlineTemplateImages } from './utils/inlineImages'
@@ -113,20 +112,15 @@ export interface ArtboardEditorContext extends EditorContext {
   /** template catalog for the Templates panel and for `template` below */
   templates?: TemplateLibrary
   /**
-   * the visual-style engine, loaded by the host on first use (docs/spec/editors.md,
-   * Applying a style); style commands are hidden without it
+   * the design-item engine, loaded by the host on first use (docs/spec/editors.md,
+   * Changing design items); design commands are hidden without it
    */
-  styles?: StyleService
+  design?: DesignService
   /**
-   * the style picker's data (docs/spec/editors.md, Style panel and picker); the Style
-   * panel shows only with it and `styles`
+   * the picker data (docs/spec/editors.md, Design panel): each item's options and their
+   * previews; the Design panel shows only with it and `design`
    */
   stylePicker?: StylePickerService
-  /**
-   * A new document (from `template` or `blank`) starts in this style (the gallery's style
-   * bar); needs `styles`. A file opens as it is.
-   */
-  style?: StyleChoice
   /**
    * When `file` is absent: create the design from this template id (needs `templates`).
    * Its images are copied into the document, so the saved file is self-contained.
@@ -165,7 +159,6 @@ async function openDocument(
   pptx?: PptxImport
   file?: OfficeFile
   convertible: ConvertedFormat[]
-  styleFailed?: boolean
 }> {
   let file = context.file
   const legacy = file && legacyPresentation(file)
@@ -197,52 +190,7 @@ async function openDocument(
     context.onImportReport?.(pptx.report)
     return { doc: pptx.doc, pptx, file, convertible }
   }
-  const doc = await openDesign(context)
-  return { ...(await startInStyle(context, doc)), convertible: [] }
-}
-
-/**
- * A template opened with a style gets pictures ranked for that style before its pictures
- * are copied in (docs/spec/editors.md, Pictures for a style); when the picture library
- * cannot load it keeps its own.
- */
-async function picturesForStyle(
-  context: ArtboardEditorContext,
-  template: Template,
-): Promise<Template> {
-  const pictures = context.templates?.pictures
-  if (!context.style || !context.styles || !pictures) return template
-  try {
-    const [{ templateInStylePictures }, browse] = await Promise.all([
-      import('./stylepicker/templatePictures'),
-      context.stylePicker?.browse(context.lang ?? 'en').catch(() => undefined),
-    ])
-    return await templateInStylePictures(template, context.style.id, pictures, browse)
-  } catch {
-    return template
-  }
-}
-
-/**
- * A new document chosen with a style (the gallery's style bar) starts in it, before it is
- * shown, so there is nothing to undo; when the style cannot be applied it opens as
- * designed and says so (docs/spec/editors.md, Style panel and picker).
- */
-async function startInStyle(
-  context: ArtboardEditorContext,
-  doc: ArtboardDocument,
-): Promise<{ doc: ArtboardDocument; styleFailed?: boolean }> {
-  const style = context.style
-  if (!style || context.file || !context.styles) return { doc }
-  try {
-    const styled = await restyleDocument(doc, context.styles, {
-      id: style.id,
-      ...(style.items ? { items: style.items } : {}),
-    })
-    return { doc: styled.doc }
-  } catch {
-    return { doc, styleFailed: true }
-  }
+  return { doc: await openDesign(context), convertible: [] }
 }
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
@@ -320,15 +268,7 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
     if (!context.templates) throw new Error('A template id needs a template library')
     // in the reader's language when the template has a translation for it
     const template = await context.templates.load(context.template, context.lang)
-    const doc = docFromTemplate(
-      await inlineTemplateImages(await picturesForStyle(context, template)),
-    )
-    // the template's pictures follow the style from now on, ranked with its id as the seed
-    doc.stylePictures = {
-      seed: template.id,
-      ...(template.styles?.length ? { styles: [...template.styles] } : {}),
-    }
-    return doc
+    return docFromTemplate(await inlineTemplateImages(template))
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -354,7 +294,7 @@ export async function mountEditor(
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
   const language = setLang(context.lang)
-  const [{ doc, pptx: source, file: opened, convertible, styleFailed }] = await Promise.all([
+  const [{ doc, pptx: source, file: opened, convertible }] = await Promise.all([
     openDocument(context, container, language),
     language,
   ])
@@ -419,14 +359,13 @@ export async function mountEditor(
       lastEdit = stamp
     },
   }
-  editor.setStyleService(context.styles ?? null)
+  editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
-  if (styleFailed) toast(t('The style could not be applied.'))
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
@@ -442,7 +381,7 @@ export async function mountEditor(
     closeOverlays()
     ui.reset()
     editor.loadDoc(createDocument(DEFAULT_BLANK))
-    editor.setStyleService(null)
+    editor.setDesignService(null)
     editor.setStylePicker(null)
     container.replaceChildren()
   }

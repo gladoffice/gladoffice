@@ -3,23 +3,25 @@
   import { untrack } from 'svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { locale } from '../../i18n/locale.svelte'
   import type { ImageElement } from '../../types'
-  import type { PictureChoice, PictureLibrary } from '../config'
+  import type { PictureChoice, PictureLibrary, TemplateLibrary } from '../config'
   import { imageSlot, picturesShown } from '../../utils/pictureSlots'
-  import { SIMILAR_STYLES } from '../../stylepicker/templatePictures'
 
   /**
-   * Replace picture › For this style (docs/spec/editors.md, Pictures for a style): the
-   * best pictures for the image as a slot of the document's style, loaded when shown.
+   * Replace picture › Suggested (docs/spec/editors.md, Library pictures): the best library
+   * pictures for the image as a slot, ranked by the slot's subject and the styles of the
+   * template the document was made from, loaded when shown.
    */
   let {
     img,
     pictures,
+    templates,
     onPick,
   }: {
     img: ImageElement
     pictures: PictureLibrary
+    /** the catalogue, for the source template's `styles` */
+    templates?: Pick<TemplateLibrary, 'index' | 'loadCategory'>
     onPick: (choice: PictureChoice) => void
   } = $props()
 
@@ -29,27 +31,32 @@
   let list = $state.raw<PictureChoice[] | null>(null)
   let failed = $state(false)
 
+  /** the source template's `styles` from its catalogue metadata; none when unknown */
+  async function templateStyles(id: string | undefined): Promise<string[]> {
+    const category = id && templates?.index.find((s) => s.id === id)?.category
+    if (!category) return []
+    const metas = await templates!.loadCategory(category).catch(() => [])
+    return metas.find((m) => m.id === id)?.styles ?? []
+  }
+
   $effect(() => {
-    const style = editor.doc.style?.id
     const id = img.id
-    if (!style) return
     let alive = true
     list = null
     failed = false
     untrack(() => {
       const doc = editor.doc
-      const slot = imageSlot(editor.page, id, doc, doc.stylePictures?.styles) ?? {
-        width: img.width,
-        height: img.height,
-      }
       void (async () => {
         try {
-          const browse = await editor.stylePicker?.browse(locale.current).catch(() => undefined)
-          const found = await pictures.candidates(slot, style, {
-            seed: doc.stylePictures?.seed ?? doc.id,
+          const styles = await templateStyles(doc.template)
+          const slot = imageSlot(editor.page, id, doc, styles) ?? {
+            width: img.width,
+            height: img.height,
+          }
+          const found = await pictures.candidates(slot, styles[0] ?? '', {
+            seed: doc.template ?? doc.id,
             exclude: picturesShown(doc),
             n: COUNT,
-            ...(browse ? { similar: (s: string) => browse.similar(s, SIMILAR_STYLES) } : {}),
           })
           if (alive) list = found
         } catch {
@@ -64,19 +71,19 @@
 </script>
 
 <p class="mt-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
-  {t('For this style')}
+  {t('Suggested')}
 </p>
 {#if failed}
-  <p class="text-xs text-ink-500">{t('Pictures for this style could not be loaded.')}</p>
+  <p class="text-xs text-ink-500">{t('Suggested pictures could not be loaded.')}</p>
 {:else if !list}
   <p class="text-xs text-ink-400">{t('Searching…')}</p>
 {:else}
-  <div class="grid grid-cols-3 gap-1.5" data-style-pictures>
+  <div class="grid grid-cols-3 gap-1.5" data-suggested-pictures>
     {#each list as choice (choice.name)}
       <button
         type="button"
         class="overflow-hidden rounded-md border border-ink-100 hover:ring-2 hover:ring-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
-        data-style-picture={choice.name}
+        data-suggested-picture={choice.name}
         onclick={() => onPick(choice)}
       >
         <img

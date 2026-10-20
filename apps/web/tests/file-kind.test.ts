@@ -121,9 +121,9 @@ describe('Home categories', () => {
       'docs',
       'sheets',
       'slides',
-      'pdf',
       'design',
       'web',
+      'pdf',
       'code',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!

@@ -8,7 +8,7 @@
   /**
    * A style's pictures side by side (still, scene, and person where there is one), each
    * drawn whole in a 3:2 box: a person picture is never cropped to a square (docs/spec/
-   * editors.md, Style panel and picker; packages/templates/IMAGES.md, Style pictures).
+   * editors.md, Style picker; packages/templates/IMAGES.md, Style pictures).
    * With `onZoom` each has a magnifier at its bottom-right corner, shown on hover or
    * focus (always with a coarse pointer). The rest of the strip lets clicks through, to
    * the card's button under it.

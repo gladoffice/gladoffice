@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A template as the style engine takes it, for the gallery's styled cards (docs/spec/
-// editors.md, Style panel and picker › Gallery style bar): its pages as they are (the
+// editors.md, Style picker): its pages as they are (the
 // worker gets a copy), with the document kind its category gives.
 import type { ArtboardDocument, Template } from '../types'
 import { createDocument } from '../utils/factory'
