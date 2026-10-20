@@ -763,7 +763,7 @@ const KINDS: Partial<Record<StrokeKind, Kind>> = {
     draw: (run, ctx, L) => {
       const { w, p } = ctx
       const F = runFrame(run)
-      silhouette(ctx, L[0]!, sampled(run), run.closed, w * 0.75)
+      silhouette(ctx, L[0]!, sampled(run), run.closed, w * 0.62)
       const l = w * (2 + 8 * p.segment)
       // stitches every half stitch, each over the second half of the one before
       let steps = Math.max(run.closed ? 4 : 1, Math.round((2 * run.len) / l) - (run.closed ? 0 : 1))
@@ -833,6 +833,7 @@ const KINDS: Partial<Record<StrokeKind, Kind>> = {
   'blanket-stitch': {
     layers: (ctx) => [
       layer(ctx, 'hole', 0.45),
+      layer(ctx, 'shadow', ctx.sa),
       layer(ctx, 'shadow', ctx.sa),
       layer(ctx, 'body', 1),
       layer(ctx, 'shade', 0.5),
@@ -1031,59 +1032,18 @@ function blanket(run: Run, ctx: Ctx, L: Layer[]): void {
     const radius = sag > 1e-6 ? (d * d) / (2 * sag) : Infinity
     return { u, h: Math.max(w * 1.2, Math.min(reach, radius * 0.7)) }
   })
-  // the shadow: one comb round the edge thread and the legs
-  if (L[1]!.on) {
-    const e = w * 0.55
-    const out: number[] = []
-    const n = run.x.length
-    const near = (u: number) =>
-      legs.some(
-        (g) =>
-          Math.abs(u - g.u) < e ||
-          Math.abs(u - g.u + run.len) < e ||
-          Math.abs(u - g.u - run.len) < e,
-      )
-    const u0 = run.closed ? 0 : -0.3 * w
-    const u1 = run.closed ? run.len : run.len + 0.3 * w
-    const edge = (list: number[], u: number, v: number) => list.push(...F(u, v))
-    // the outer edge forward, the leg side back with a detour up each leg
-    edge(out, Math.max(0, u0), -side * e)
-    for (let i = 0; i < n; i++)
-      if (run.s[i]! > 0 && run.s[i]! < run.len) edge(out, run.s[i]!, -side * e)
-    edge(out, Math.min(run.len, u1), -side * e)
-    const back: number[] = []
-    const samples = run.s.filter((s) => s > 0 && s < run.len)
-    const stops = [
-      ...samples.map((s) => ({ u: s, leg: null as null | { u: number; h: number } })),
-      ...legs.map((g) => ({ u: g.u, leg: g })),
-    ]
-    stops.sort((a, b) => b.u - a.u)
-    edge(back, Math.min(run.len, u1), side * e)
-    for (const s of stops) {
-      if (!s.leg) {
-        if (!near(s.u)) edge(back, s.u, side * e)
-        continue
-      }
-      const [x, y, nx, ny] = pointAt(run, s.leg.u)
-      const [tx, ty] = [ny, -nx]
-      const hh = s.leg.h + w * 0.05
-      back.push(x + nx * side * e + tx * e, y + ny * side * e + ty * e)
-      back.push(x + nx * side * hh + tx * e, y + ny * side * hh + ty * e)
-      back.push(x + nx * side * (hh + e * 0.6), y + ny * side * (hh + e * 0.6))
-      back.push(x + nx * side * hh - tx * e, y + ny * side * hh - ty * e)
-      back.push(x + nx * side * e - tx * e, y + ny * side * e - ty * e)
-    }
-    edge(back, Math.max(0, u0), side * e)
-    if (run.closed) {
-      add(L[1]!, shifted(ctx, out), shifted(ctx, back))
-    } else add(L[1]!, shifted(ctx, [...out, ...back]))
+  const [holes, edgeShadow, legShadow, legBody, legLens, legTwist, legHl, body, lens, twist, hl] =
+    L as Layer[]
+  // the edge thread's shadow is one band; each leg's its own, from the band's edge
+  if (edgeShadow!.on) {
+    const half = run.x.map(() => w * 0.55)
+    add(edgeShadow!, ...ribbon(run, half, half, 'round', 'round').map((ring) => shifted(ctx, ring)))
   }
-  const [holes, , legBody, legLens, legTwist, legHl, body, lens, twist, hl] = L as Layer[]
   for (const g of legs) {
-    // a chord along the normal: from the edge into the cloth
     const [x0, y0] = F(g.u, 0)
     const [x1, y1] = F(g.u, side * g.h)
     const leg = chord(ctx, x0, y0, x1, y1)
+    threadShadow(ctx, legShadow!, leg, w * 1.05, p.taper, w * 0.5)
     thread(
       leg,
       w,
@@ -1454,7 +1414,9 @@ function chain(run: Run, ctx: Ctx, L: Layer[]): void {
     Lo = run.len
     starts = [0]
   } else {
-    const count = Math.max(1, Math.round((run.len - Lo0) / step0) + 1)
+    // an odd number: a line starts and ends on a face-on link
+    let count = Math.max(1, Math.round((run.len - Lo0) / step0) + 1)
+    if (count % 2 === 0) count++
     const step = count > 1 ? (run.len - Lo0) / (count - 1) : 0
     starts = Array.from({ length: count }, (_, k) => k * step)
   }

@@ -229,7 +229,11 @@ describe('realistic drawn kinds', () => {
           flipV,
         })
         const shadow = g.layers.filter((l) => l.tone === 'shadow')[0]!
-        const body = g.layers.filter((l) => l.alpha === 1 && l.tone !== 'shadow')
+        // blanket stitch: the edge thread's band against the edge thread (the legs differ)
+        const body =
+          kind === 'blanket-stitch'
+            ? g.layers.filter((l) => l.tone === 'body').slice(-1)
+            : g.layers.filter((l) => l.alpha === 1 && l.tone !== 'shadow')
         const [sx, sy] = centroid(shadow.pieces)
         const [bx, by] = centroid(body.flatMap((l) => l.pieces))
         // the shadow's offset in the element's space, turned onto the page
