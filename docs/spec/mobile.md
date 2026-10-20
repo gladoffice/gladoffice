@@ -107,7 +107,7 @@ allows the emulator's `10.0.2.2` alias for the host.
   1.8 GB on 2026-10-17, of which templates 1.4 GB and fonts 322 MB, so the debug APK is
   about 1.8 GB per ABI. Phone stores and phones need far less (Google Play: 200 MB for the
   base module). Options: build the mobile `dist` with the template and font sites
-  (`GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_FONTS_URL`, own domains, adding them to the
+  (`GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`, `GLADOFFICE_FONTS_URL`, own domains, adding them to the
   CSP), ship a smaller set, or Play asset packs.
 
 - **iOS.** Not built (needs macOS and Xcode): `tauri ios init`, then check the keyring

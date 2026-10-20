@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 /**
  * The template site (docs/spec/architecture.md, Templates): every template JSON and
- * its pictures, served from a subdomain of our own domain so the main site stays
+ * its pictures (or, with picture sites, without them), served from a subdomain of our own domain so the main site stays
  * under the host's file limit. Public data: any page may read it (CORS), and the
  * main site's COEP accepts it (CORP same-site).
  */
@@ -22,23 +22,31 @@ export function templateSiteBase(url: string): string {
 }
 
 /**
- * Writes `<id>.json` for every template, `img/<name>` for every picture and the
- * translation shards (`translations/<lang>/<xx>.json`, built by the translations plugin)
- * into `outDir`: the template site, or the main site's own `templates/` folder.
- * Returns the number of files.
+ * Writes `<id>.json` for every template, `img/<name>` for every picture (unless
+ * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
+ * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
+ * translations plugin) into `outDir`: the template site, or the main site's own
+ * `templates/` folder. Returns the number of files.
  */
-export function writeTemplateFiles(templatesPackage: string, outDir: string): number {
+export function writeTemplateFiles(
+  templatesPackage: string,
+  outDir: string,
+  { pictures = true } = {},
+): number {
   rmSync(outDir, { recursive: true, force: true })
-  mkdirSync(resolve(outDir, 'img'), { recursive: true })
+  mkdirSync(outDir, { recursive: true })
   let files = 0
   for (const name of readdirSync(resolve(templatesPackage, 'templates')))
     if (name.endsWith('.json')) {
       cpSync(resolve(templatesPackage, 'templates', name), resolve(outDir, name))
       files++
     }
-  for (const name of readdirSync(resolve(templatesPackage, 'assets', 'img'))) {
-    cpSync(resolve(templatesPackage, 'assets', 'img', name), resolve(outDir, 'img', name))
-    files++
+  if (pictures) {
+    mkdirSync(resolve(outDir, 'img'))
+    for (const name of readdirSync(resolve(templatesPackage, 'assets', 'img'))) {
+      cpSync(resolve(templatesPackage, 'assets', 'img', name), resolve(outDir, 'img', name))
+      files++
+    }
   }
   const shards = resolve(templatesPackage, 'generated', 'translations')
   if (existsSync(shards))
@@ -60,8 +68,12 @@ export function writeTemplateFiles(templatesPackage: string, outDir: string): nu
 }
 
 /** The template site: the template files and public headers. Returns the number of files. */
-export function writeTemplateSite(templatesPackage: string, outDir: string): number {
-  const files = writeTemplateFiles(templatesPackage, outDir)
+export function writeTemplateSite(
+  templatesPackage: string,
+  outDir: string,
+  options: { pictures?: boolean } = {},
+): number {
+  const files = writeTemplateFiles(templatesPackage, outDir, options)
   writeFileSync(resolve(outDir, '_headers'), TEMPLATE_SITE_HEADERS)
   return files + 1
 }

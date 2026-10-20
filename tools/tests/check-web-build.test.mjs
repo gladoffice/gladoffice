@@ -6,6 +6,7 @@ import {
   checkModuleGraph,
   fontsInSiteErrors,
   hostLimitErrors,
+  picturesInSiteErrors,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
@@ -106,13 +107,24 @@ test('template content in a chunk fails the build check', () => {
   }
 })
 
-test('a local build counts its templates and fonts folders as their own sites', () => {
+test('a local build counts its templates, pictures and fonts folders as their own sites', () => {
   const files = (prefix, count) =>
     Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
   const local = [...files('assets/', 5_000), ...files('templates/', 15_000)]
   local.push(...files('fonts/', 12_400))
   const own = ['templates/', 'fonts/']
   assert.deepEqual(siteLimitErrors(local, own), [])
+  // pictures count for their own site, not for the templates folder around them
+  const pictures = [...local, ...files('templates/', 4_000), ...files('templates/img/', 19_000)]
+  assert.deepEqual(siteLimitErrors(pictures, ['templates/', 'templates/img/', 'fonts/']), [])
+  assert.match(
+    siteLimitErrors([...pictures, ...files('templates/img/x', 1_001)], ['templates/img/']).join(),
+    /dist\/templates\/img has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors(pictures, ['templates/', 'fonts/']).join(),
+    /dist\/templates has 38,000/,
+  )
   assert.match(
     siteLimitErrors([...local, ...files('fonts/x', 7_601)], own).join(),
     /dist\/fonts has 20,001 files/,
@@ -178,5 +190,24 @@ test("the preload list records each editor file's size", () => {
       sizeOf,
     ).join(),
     /names missing assets\/c\.js.*opening of sheets names assets\/d\.js/,
+  )
+})
+
+test('pictures in the template or main site fail a build with a picture site', () => {
+  const tmpl = [{ path: 'poster-a.json' }, { path: 'catalog/poster.json' }, { path: '_headers' }]
+  assert.deepEqual(picturesInSiteErrors('dist-tmpl', tmpl, 'img/'), [])
+  assert.match(
+    picturesInSiteErrors('dist-tmpl', [...tmpl, { path: 'img/sea.webp' }], 'img/').join(),
+    /dist-tmpl\/img\/sea\.webp: pictures belong on the picture site/,
+  )
+  const main = [{ path: 'index.html' }, { path: 'templates/poster-a.json' }]
+  assert.deepEqual(picturesInSiteErrors('dist', main, 'templates/img/'), [])
+  assert.match(
+    picturesInSiteErrors(
+      'dist',
+      [...main, { path: 'templates/img/sea.webp' }],
+      'templates/img/',
+    ).join(),
+    /dist\/templates\/img\/sea\.webp/,
   )
 })

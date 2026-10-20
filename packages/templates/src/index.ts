@@ -7,6 +7,7 @@ import featured from './featured.json'
 import shelf from './shelf.json'
 import lexiconLangs from './lexicon-langs.json'
 import { resolveAssetRefs } from './assets'
+import { pictureSite } from '../scripts/picture-sites.mjs'
 import {
   applyTranslation,
   CATALOGUE_NAME_LANGS,
@@ -49,14 +50,27 @@ function filesBase(): string {
   return new URL(import.meta.env.GLADOFFICE_TEMPLATES_URL, globalThis.document?.baseURI).href
 }
 
-/** One template from the template files at `site`, its pictures pointed there too */
+/**
+ * URL of the template picture `name` in a build (docs/spec/architecture.md, Pictures
+ * site): on the picture site its name gives (`pictureSite`), from the sites a deploy
+ * build lists in `GLADOFFICE_IMAGES_URL`; without them, beside the template files, in
+ * their `img/` folder. The one place a build turns a template picture into a URL.
+ */
+export function pictureUrl(name: string): string {
+  const file = encodeURIComponent(name)
+  const sites: string | undefined = import.meta.env.GLADOFFICE_IMAGES_URL
+  if (!sites) return new URL(`img/${file}`, filesBase()).href
+  const number = pictureSite(name)
+  const site = sites.split(',')[number]
+  if (!site) throw new Error(`Picture ${name}: the build lists no picture site ${number}`)
+  return new URL(file, new URL(site, globalThis.document?.baseURI)).href
+}
+
+/** One template from the template files at `site`, its pictures pointed at their site */
 async function loadFromSite(id: string, site: string): Promise<Template> {
   const response = await fetch(new URL(`${encodeURIComponent(id)}.json`, site))
   if (!response.ok) throw new Error(`Template ${id}: HTTP ${response.status}`)
-  return resolveAssetRefs(
-    (await response.json()) as Template,
-    (name) => new URL(`img/${encodeURIComponent(name)}`, site).href,
-  )
+  return resolveAssetRefs((await response.json()) as Template, pictureUrl)
 }
 
 type Shard = Record<string, TemplateTranslation>

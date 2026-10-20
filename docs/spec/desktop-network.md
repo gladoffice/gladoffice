@@ -23,9 +23,9 @@ Removed: `https:`. It was there for the in-app AI and the PDF timestamp authorit
 which now go through the app. What else was checked (2026-10-17): no update check
 exists (the app has no updater); the service worker is the web build's and does not
 run under the app's own scheme; Docs fetches image URLs only from its own origin
-(`apps/docs/src/web/shared.ts`); the template and font sites are used only when a build
-sets `GLADOFFICE_TEMPLATES_URL` or `GLADOFFICE_FONTS_URL`, which the desktop build does
-not; external links open in the system browser (navigation, not `connect-src`). A future
+(`apps/docs/src/web/shared.ts`); the template, picture and font sites are used only when a build
+sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` or `GLADOFFICE_FONTS_URL`, which
+the desktop build does not; external links open in the system browser (navigation, not `connect-src`). A future
 feature that needs another host goes through `fetch_send` or adds that host here, with a
 line in this table.
 

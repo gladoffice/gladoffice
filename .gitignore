@@ -3,6 +3,8 @@ out/
 dist/
 dist-tmpl/
 dist-font/
+dist-img/
+dist-img[0-9]*/
 release/
 *.log
 .DS_Store

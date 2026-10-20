@@ -2,7 +2,8 @@
 // docs/spec/architecture.md, Templates: a build loads templates as files, from the
 // template site or from its own templates/ folder.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadTemplate } from './index'
+import { loadTemplate, pictureUrl } from './index'
+import { pictureSite } from '../scripts/picture-sites.mjs'
 
 const site = 'https://tmpl.example.test/'
 const template = {
@@ -37,6 +38,25 @@ describe('template site', () => {
     )
     const image = loaded.pages[0]!.elements[0] as { src: string }
     expect(image.src).toBe('https://gladoffice.test/app/templates/img/sea%20view.webp')
+  })
+
+  it("loads a template's pictures from the picture site", async () => {
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(template))),
+    )
+    const loaded = await loadTemplate('poster-x')
+    const image = loaded.pages[0]!.elements[0] as { src: string }
+    expect(image.src).toBe('https://img0.example.test/sea%20view.webp')
+    // a later site, listed after the first, serves the pictures its name gives it
+    vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/,https://img1.example.test/')
+    expect(pictureUrl('img1-dune.webp')).toBe('https://img1.example.test/img1-dune.webp')
+    expect(pictureUrl('dune.webp')).toBe('https://img0.example.test/dune.webp')
+    // a picture whose site the build does not list has no URL
+    vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/')
+    expect(() => pictureUrl('img1-dune.webp')).toThrow('picture site 1')
   })
 
   it('says which template the template site could not serve', async () => {
@@ -117,4 +137,13 @@ it("names in a reader language come from the category's names file", async () =>
   // French names are in the metadata: nothing to fetch
   expect(await loadNames('poster', 'fr')).toEqual({})
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([`${site}catalog/poster.es.json`])
+})
+
+it("a picture's name gives its picture site", () => {
+  expect(pictureSite('sea.webp')).toBe(0)
+  expect(pictureSite('img0-sea.webp')).toBe(0)
+  expect(pictureSite('image-sea.webp')).toBe(0)
+  expect(pictureSite('img1-sea.webp')).toBe(1)
+  expect(pictureSite('img12-sea.webp')).toBe(12)
+  expect(pictureSite('img01-sea.webp')).toBe(0)
 })

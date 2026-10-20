@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Serves a static directory with the headers of its `_headers` file, the way the
- * host does. For local runs of the template site and the font site
- * (docs/spec/architecture.md, Templates and Fonts site):
+ * host does. For local runs of the template site, the picture site and the font site
+ * (docs/spec/architecture.md, Templates, Pictures site and Fonts site):
  *   node tools/serve-static.mjs dist-tmpl 4175
  *   node tools/serve-static.mjs dist-font 4176
+ *   node tools/serve-static.mjs dist-img 4177
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
