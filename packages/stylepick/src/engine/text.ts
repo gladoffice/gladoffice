@@ -53,7 +53,7 @@ function faceOf(
   style: ResolvedStyle,
   slot: 'heading' | 'body' | 'accent',
   script: Script | 'latin',
-) {
+): { face: Face; weighted: boolean } {
   const fonts = style.values.fonts
   if (slot === 'accent') {
     if (script === 'latin' && fonts.accent) return { face: fonts.accent, weighted: true }
