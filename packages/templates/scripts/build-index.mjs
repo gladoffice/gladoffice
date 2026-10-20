@@ -209,12 +209,16 @@ for (const fname of readdirSync(templatesDir)
     if (name) names[lang][t.id] = name
   }
   metas.push(meta)
-  const i18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
+  const allI18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
+  // a translated tag equal to the template's own tag adds nothing: search puts both in one
+  // field (docs/spec/quality.md, Budgets)
+  const ownTags = new Set(t.tags.map((tag) => tag.toLowerCase()))
+  const i18nTags = allI18nTags.filter((tag) => !ownTags.has(tag.toLowerCase()))
   const x = excerpt(text)
   const known = new Set([
     ...words(t.name),
     ...t.tags.flatMap(words),
-    ...i18nTags.flatMap(words),
+    ...allI18nTags.flatMap(words),
     ...words(x),
     ...Object.values(t.i18n ?? {}).flatMap((e) => words(e.name)),
   ])

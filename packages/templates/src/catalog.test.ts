@@ -45,6 +45,21 @@ describe('category catalogue', () => {
       ).toEqual(['category', 'id'])
   })
 
+  it("search data does not repeat a template's own tags", () => {
+    const summary = json('./index.json') as { id: string; category: string }[]
+    for (const category of new Set(summary.map((m) => m.category))) {
+      const metas = json(`./catalog/${category}.json`) as { id: string; tags: string[] }[]
+      const extras = json(`./search/${category}.json`).extras as Record<string, { t?: string[] }>
+      for (const m of metas) {
+        const own = new Set(m.tags.map((tag) => tag.toLowerCase()))
+        expect(
+          (extras[m.id].t ?? []).filter((tag) => own.has(tag.toLowerCase())),
+          m.id,
+        ).toEqual([])
+      }
+    }
+  })
+
   it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, () => {
     const bytes = (file: string) => brotliCompressSync(read(file)).length
     expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(250 * 1024)
