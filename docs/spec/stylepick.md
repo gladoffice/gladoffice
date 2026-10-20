@@ -367,7 +367,8 @@ and in artboard for imports.
 
 ## 6. Picture library
 
-No new pictures are produced for the library (Tom, 2026-10-20). It is built from the
+No new pictures are produced for the library (Tom, 2026-10-20), apart from the person
+pictures below, decided earlier for the style cards (byeskills B43). It is built from the
 pictures that exist: a chosen style uses its matching pictures where they exist; the
 better a picture matches, the earlier it is used; when the matching ones run out, others
 follow.
@@ -375,7 +376,14 @@ follow.
 - **Sources**: every template picture, current and future: all `asset:` pictures in
   `packages/templates/assets` (currently about 11,500) and every picture that arrives with
   a Dot delivery or any new template; plus the 2,170 stimuli (a still life and a landscape
-  for every style).
+  for every style) and the person pictures.
+- **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
+  stimulus picture for the 380 styles that draw people (the former families photography,
+  painting, drawing, printmaking, art movements, animation and comics, genre, and the East
+  Asian painting and print styles; not folk crafts, professions, literature, design or
+  architecture). One fixed scene, only the rendering changes: an adult reading a book in a
+  chair by a window. Made by Dot and reviewed one by one, like the stimuli; never committed.
+  They show on the style cards (section 7) and join the library with the subject "person".
 - **Subjects**: a two-level list of about 60 subjects (nature › mountains and water, food ›
   desserts, city › street, business › desk, festival › Lunar New Year, abstract ›
   geometric…).
@@ -413,7 +421,8 @@ follow.
 ## 7. Picker and restyling
 
 **Creating a document.** The template gallery gets a style bar ("As designed" by default).
-Choosing a style opens the picker; after a choice, the visible template cards are rendered
+A style card shows the style's still life, landscape and, where it exists, its person
+picture. Choosing a style opens the picker; after a choice, the visible template cards are rendered
 live in that style, reordered by layout fit, with picture slots filled as in section 6.
 Choosing a template creates the document with the style applied. "Blank with this style"
 creates an empty document carrying the style.
