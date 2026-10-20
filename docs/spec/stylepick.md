@@ -147,13 +147,13 @@ Field names refer to `packages/artboard/src/types.ts`.
   and reviewed by a model.
 - **Lines and borders**: `{ strokeKind?, strokeStyle, strokeCompound?, strokeParams?,
 width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
-  and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) is advisory:
-  artboard has no stroke-cap field today (its `LineCap` is arrowheads), so `applyStyle`
-  ignores it until one exists.
+  and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) goes to
+  shape outlines' `strokeCap` (butt → `flat`); lines have no cap field (their `LineCap` is
+  arrowheads), so there it is advisory.
 - **Shapes and frames**: `{ radius?, shadow?, glow?, outline?: { width, role }, mask,
-imageBorder?: { width, role } }` (no `radius`: keep the element's own); `radius` as a fraction of the shorter side (written as `adjust.adj`
-  on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`,
-  `shadow` a `Shadow`. Starts from the nine byeskills shapes.
+imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, role, alpha, inner? }`,
+  `outline` with `style?` and `alpha?`, `glow` as `{ role, size }`; every option carries `radius`; `radius` as a fraction of the shorter side (written as `adjust.adj`
+  on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`. Starts from the nine byeskills shapes.
 - **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
 whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. It never
   moves elements: it ranks templates against per-template layout features (density,
@@ -225,10 +225,10 @@ charts and colour as pictures, not as JSON.
 - Content elements already carry `role` (template-semantics.md › Roles). Their style role
   is derived by a fixed map in `packages/stylepick`, for example title, subtitle, eyebrow,
   heading → heading text; body, list, caption, blank → body text; quote → quote; stat → number;
-  label, stat-label, date, price → label; cta → button; picture, logo → frame; icon → icon;
-  chart, table → chart. No second content annotation is added.
+  label, stat-label, date, price → label; cta → button; picture → frame; icon → icon;
+  chart, table → chart (logo, video and qr are never styled, §5.8.1). No second content annotation is added.
 - Decoration elements (no `role`) get `deco`, one of: ground, accent, card, divider,
-  border, ornament-line, connector, ornament, texture. An element with `deco` is still
+  border, ornament-line, connector, ornament, texture, drawing (part of an illustration, never restyled). An element with `deco` is still
   decoration for keeping content (applying another template replaces it).
 - `custom`: the properties the user set by hand. Only user edits add it; templates never
   carry it (the validator rejects it).
@@ -298,7 +298,7 @@ and the artboard and templates side (fields, renderer, exports, keeping content,
 annotation, picker UI).
 
 **Package direction.** `@gladoffice/stylepick` imports `@gladoffice/artboard` for types
-only; artboard never imports stylepick. `apps/web` passes a lazily loaded `stylepick`
+and pure, DOM-free modules (§5.8); artboard never imports stylepick. `apps/web` passes a lazily loaded `stylepick`
 service through `EditorContext`, as it passes the template library, so neither the initial
 JavaScript nor the gallery index grows.
 
@@ -307,7 +307,7 @@ JavaScript nor the gallery index grows.
 ```ts
 export type DecoKind =
   | 'ground' | 'accent' | 'card' | 'divider' | 'border'
-  | 'ornament-line' | 'connector' | 'ornament' | 'texture'
+  | 'ornament-line' | 'connector' | 'ornament' | 'texture' | 'drawing'
 export type StyleItem =
   | 'colour' | 'fonts' | 'lines' | 'shapes' | 'layout' | 'motion'
   | 'texture' | 'ornaments' | 'icons' | 'charts' | 'photos'
@@ -378,6 +378,274 @@ and, for decks, `doc.theme`; `refit` lists text elements whose font or size chan
 everything as one undo step. stylepick carries no icon SVG data.
 `inferDeco` (with `ornamentKind`) lives on the templates side (`packages/templates/tools`)
 and in artboard for imports.
+
+### 5.8 Apply engine (step 3)
+
+Code in `packages/stylepick/src/engine/` (`roles.ts`, `resolve.ts`, `apply.ts`, `data.ts`), exported from a
+second entry point `@gladoffice/stylepick/engine` that `apps/web` imports lazily. It imports artboard types and
+pure, DOM-free artboard modules (constants such as `NEUTRAL_FILTERS`, `LOOK_KEYS`, `LUCIDE_STROKE`,
+`DRAWN_FOOTPRINT`, and the text-copy helper of `keep/`); artboard never imports stylepick (this replaces
+§5.7's "types only"). No DOM, `Math.random`, `Date`, `uid()`.
+
+#### 5.8.1 Style roles
+
+`type StyleRole = 'heading' | 'body' | 'quote' | 'number' | 'label' | 'button' | 'frame' | 'icon' | 'chart'`.
+`styleRoleOf(el)`: `el.role`, else a text box's `placeholder` (body2 → body, heading2 → heading), else
+its `footer` (`number` → page-number, `date` → date, `text` → footer), mapped by the table; else
+`el.deco`; else `null`. The table also fixes each text role's font slot, weight and colour (5.8.4).
+_J_ = judgement call, settled by this table; `logo`, `video` and `qr` are null (a logo is the client's
+mark, media has no mask fields, a QR code in style colours may stop scanning), which corrects §5.1. A test asserts its keys equal `ELEMENT_ROLES`.
+
+| `role` (`roles.ts`)                                                   | StyleRole            | Font slot            | Weight              | Colour                  |
+| --------------------------------------------------------------------- | -------------------- | -------------------- | ------------------- | ----------------------- |
+| `title`, `heading`, `brand` _J_                                       | heading              | heading              | item                | text                    |
+| `subtitle` _J_                                                        | heading              | heading              | kept                | muted                   |
+| `name` _J_                                                            | heading              | heading              | kept                | text                    |
+| `eyebrow` _J_                                                         | heading              | body                 | kept                | primary                 |
+| `body`, `list`, `contact` _J_, `location` _J_, `nav` _J_              | body                 | body                 | kept                | text                    |
+| `caption`, `attribution` _J_, `footer` _J_, `role-title` _J_, `blank` | body                 | body                 | kept                | muted                   |
+| `quote`                                                               | quote                | accent, else heading | accent's, else kept | text                    |
+| `stat`                                                                | number               | heading              | item                | primary                 |
+| `label`, `date`, `time` _J_, `price` _J_                              | label                | body                 | kept                | text                    |
+| `stat-label`, `page-number` _J_                                       | label                | body                 | kept                | muted                   |
+| `cta`                                                                 | button               | body                 | kept                | on-accent, else primary |
+| `picture` · `icon` · `chart`, `table`                                 | frame · icon · chart |                      |                     |                         |
+| `logo`, `video`, `qr`, `collection`, `item`, `section`                | null                 |                      |                     |                         |
+
+"item" = the weight of the font item's slot; "kept" = `fontWeight` is never written (bold labels
+stay bold, and no weight depends on an earlier style).
+
+#### 5.8.2 Conventions
+
+- **Colour** `c(role)`: the role's hex in the page's set (5.8.3), lowercase. If the replaced value has
+  alpha < 1 (`#rgba`, `#rrggbbaa`, `rgba()`) the alpha is kept (`#rrggbbaa`); `transparent`, `none`
+  stay. Item fields with an `alpha` (shadow, outline, imageBorder) use that alpha.
+- **Fills** with role R: solid → `c(R)`; `GradientFill` keeps type, angle and offsets, even stops R,
+  odd stops its pair (ground↔surface, primary↔accent, text↔muted, accent2↔primary, line↔muted);
+  `fillPattern` → `fg: c(R)`, `bg: c('ground')`; `fillImage` untouched. Writing `stroke` deletes
+  `strokeGradient`.
+- **Absent** item fields mean "none" (the property is deleted), never "keep". Every shapes option
+  carries `radius` (mask options 0), so §4.2's "no `radius`: keep the element's own" is dropped.
+- **custom**: property `p` is skipped when `el.custom` has `p` (`LOOK_KEYS`, `utils/custom.ts`);
+  `'runs'` guards run formatting, `'animation'`/`'animations'` motion, page `'transition'` the
+  transition. `custom` is never changed. An ornament or texture with any `custom` is left alone.
+- **Traversal**: `doc.pages` (or `options.pages`), then `doc.masters[].page` (not with `pages`);
+  array order, groups depth-first. A group with a `role` or no `deco` is not written; its children
+  are visited by their own role or deco. A group with `deco` K is one piece: `ornament` swaps it whole
+  (5.8.6); any other K writes each descendant shape and line as K.
+- **Backdrop** of a text or table: in paint order with absolute boxes (group offsets added, rotation
+  ignored), the topmost earlier visible element containing its centre that has role `picture` or
+  `deco: 'accent'`. Over a picture its colours are not written (the template chose them for the
+  photo); over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
+  more with `c('primary')`. Both read only roles, decos and geometry, which the engine never changes.
+
+#### 5.8.3 Light and dark
+
+Per page. The page's **ground**: the fill of its bottom-most top-level `deco: 'ground'` shape covering
+≥ 97 % of it, else `page.background` (gradient: first stop). (1) If it equals the `light.ground` or
+`dark.ground` of the previous colour option (`doc.style.items.colour`; case and alpha ignored), that
+set; (2) else `dark` below relative luminance 0.179 (white and black contrast equally), else `light`.
+Per page keeps a template's rhythm (dark title slides, light content). Rule 1 keeps it stable: 11
+`from-style` light sets have a ground darker than 0.179 (`from-style:ascii` 0.08) and would flip on
+the next restyle. The deck theme uses the set most pages use (ties: light).
+
+#### 5.8.4 Write map: content
+
+**Text** (StyleRole heading, body, quote, number, label, button). Slot F per element: the text's
+dominant script by letter count (Hangul → `ko`; any kana → `ja`; Han → `zh-Hans`; Arabic, Hebrew,
+Devanagari, Thai, Cyrillic, Greek → their key; Latin, none, tie → the Latin pair) picks
+`fonts.scripts[s]`; `accent` has no script variants (the script's heading is used).
+
+Writes `fontFamily` = F.family; `fontWeight` = F.weight where the table says "item"; `color` = the
+table's colour (or the backdrop rule); `bulletColor` = `c('primary')` when present. Runs, unless
+`'runs'`: a run with `color` → `c('primary')` (`c('accent')` when the base is primary); a run with
+`fontFamily` → `fonts.accent.family`, else the new base family; overrides are rewritten, never added
+or dropped. Never written: size, line height, spacing, transform, `backgroundColor`, `strokeColor`,
+`shadow`, other run fields. `refit` = texts whose base or run family or weight changed.
+
+**Text copies**: a role-less text that the artboard text-copy helper (`keep/`) finds to be an offset
+shadow or outline copy of a roled text takes its original's written `fontFamily` and `fontWeight` (and
+runs' families), and is in `refit` with it; its own `color`, `strokeColor` and fills are never written.
+
+**Table**: `fontFamily` = body family, `color` = `c('text')`, `borderColor` = `c('line')`; cells with
+`fill` → `c('surface')`; cell border colours → `c('line')`; cell runs as text runs. `look`, `styleId`,
+region toggles and `pptxStyle` untouched.
+
+**Frame** (`type: 'image'`): shapes always, photos only with photoColour = `options.photoColour ??
+doc.style?.photoColour ?? false`. `src`, crop and flips are never written.
+
+| Property                     | Value                                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mask`, `radius`             | `none`, `rounded-rect` → `mask` deleted, `radius` = round(`radius` × shorter side); `circle` → `radius: 'circle'`, `mask` deleted; other `MASKS` id → `mask` = id, `radius: 0`; `radius` absent → the element's own |
+| `borderColor`, `borderWidth` | `imageBorder` → `c(role)` at its alpha, `width`; absent → both deleted                                                                                                                                              |
+| `shadow` · `glow`            | `{x, y, blur, color: c(role) at alpha, inner?}` · `{color: c(role), size}`; absent → deleted                                                                                                                        |
+| `filters` (photoColour)      | `{...NEUTRAL_FILTERS, ...photos.filters}`                                                                                                                                                                           |
+| `recolor` (photoColour)      | `duotone-from-palette {dark, light}` → `{kind: 'duotone', colors: [c(dark), c(light)]}`; other values as given; absent → deleted                                                                                    |
+
+**Icon** (`generated.kind === 'icon'`; others untouched): `generated.library`, `weight` (both explicit),
+`color` = `c(role)`, `accent` = `c(accentRole)` or deleted, `strokeWidth` = `LUCIDE_STROKE[weight]`
+(`icons/library.ts`). Names via `data/items/icon-names.json`, always through the canonical pair (a
+name already in the target library is first mapped through the other); no match: library and name
+kept. `reicon` = icons whose `generated` changed; the editor reloads markup when name, library or
+weight changed, then rebuilds `src` (`refreshGenerated`).
+
+**Chart** (n = `seriesRoles.length`): `series[i].color` = `c(seriesRoles[i % n])`; pie, doughnut:
+`series[0].pointColors[j]` = `c(seriesRoles[j % n])` for every category; other types: each non-null
+`pointColors[j]` → `c(seriesRoles[(i + 1) % n])`; `fontFamily` = body family; `color` = `c(fontRole)`;
+`gridlines`; `gridColor` = `c(gridRole)` with gridlines, else deleted; `lineWidth`, `barRadius`,
+`fontSize`, `dataLabels`, `marker` as given; `background` when present → `c('surface')`. `palette`,
+`style`, `title`, `legend` and data untouched.
+
+#### 5.8.5 Write map: decoration
+
+L = the lines option, `w(k)` = `L.width.divider | border | ornamentLine | connector`. Stroke set S(k):
+`stroke` = `c(L.role)`, `strokeWidth` = `w(k)`, `strokeStyle`, `strokeCompound`, `strokeKind`,
+`strokeParams` (absent → deleted). `w(k)` is the visual band width; with a `strokeKind` the written
+`strokeWidth` = max(1.6, `w(k)` / `DRAWN_FOOTPRINT[strokeKind]`) (a darning or zipper divider stays
+the band the option meant, and never drops below the width where drawn lines lose their layers). It
+depends only on the item, never on the element's old width, so the round trip holds. `L.caps` →
+`strokeCap` on shape outlines (butt → `flat`); lines have no cap field and `L.glow` no target: advisory.
+
+| deco            | `shape`                                                                                                                                                                                                                                                                                                                                                                                                         | `line`                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `ground`        | fill `ground`; `page.background` → `ground` on every styled page                                                                                                                                                                                                                                                                                                                                                | —                                                         |
+| `accent`        | fill `primary`                                                                                                                                                                                                                                                                                                                                                                                                  | `stroke` = `c('primary')`                                 |
+| `card`          | fill `surface`; on `rect`/`rounded-rect`: `radius` > 0 → `shapeId: 'rounded-rect'`, `adjust.adj` = round(`radius` × 100000), max 50000; 0 → `rect`, `adjust` deleted; absent → untouched; `shadow`, `glow` as frames; `outline` → `stroke` `c(role)` at alpha, `strokeWidth`, `strokeStyle` = `outline.style ?? L.strokeStyle`, drawn fields from L; none → `strokeWidth: 0`, `stroke` and drawn fields deleted | —                                                         |
+| `divider`       | filled bar: fill `L.role`; outlined: S(divider)                                                                                                                                                                                                                                                                                                                                                                 | S(divider)                                                |
+| `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                       | S(border)                                                 |
+| `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                | S(ornament-line)                                          |
+| `connector`     | filled (arrow, chevron): fill; outlined: S(connector); colour `muted` when `L.role` is `line` _J_                                                                                                                                                                                                                                                                                                               | S(connector), same colour; caps and `connector` untouched |
+
+`drawing` (part of an illustration: chart strokes, icon strokes, seams drawn as lines): never written,
+neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with
+these kinds are untouched. Ornaments: 5.8.6; texture: 5.8.7.
+
+#### 5.8.6 Ornaments
+
+An element or group with `deco: 'ornament'` and `ornamentKind` k (no kind: untouched) is **replaced**
+by a new element keeping only the base: `id`, `x`, `y`, `width`, `height`, `rotation`, `opacity`,
+`locked`, `master`, `name`, `link`, `animation`, `animations`, `deco`, `ornamentKind`. P =
+`ornaments.pieces[k]`:
+
+- `{shape, role}` → `{type: 'shape', shapeId: shape, fill: c(role), strokeWidth: 0}`, stretched to the box.
+- `{svg, aspect}` → `{type: 'image', src, naturalAspect: width / height, cropX: 0.5, cropY: 0.5,
+cropScale: 1, radius: 0, flipH, flipV, filters: NEUTRAL_FILTERS}`; `src` =
+  `data:image/svg+xml;charset=utf-8,` + `encodeURIComponent(svg)` after each `var(--role-x)` becomes
+  `c(x)` and the root gets `width`/`height` = the box (0.01 px). The box never changes; the fit is
+  inside the SVG. Corner, divider, sticker: contained and centred (SVG's default `xMidYMid meet`; a
+  piece's own `preserveAspectRatio` wins). Edge: repeated along the long side as a `<pattern>` one
+  short side high, turned 90° when piece and box differ in orientation. Frame: stretched _J_.
+- Corners are drawn for the top-left (data convention): `rotation: 0`, `flipH` = centre right of the
+  page centre, `flipV` = below it (absolute coordinates). Other kinds keep the old `flipH`/`flipV`.
+- P absent → the canonical blank `{type: 'shape', shapeId: 'rect', fill: 'transparent', strokeWidth:
+0, hidden: true}`. With P present `hidden` is deleted, so a later style with the kind brings it back.
+
+#### 5.8.7 Texture
+
+On each styled page (not masters) every top-level `deco: 'texture'` element is removed (unless one
+has `custom`: then the page is left as it is). With `kind !== 'none'`, one element is inserted at
+index i = the number of leading top-level `deco: 'ground'` elements:
+
+```ts
+{ id: `${page.id}-texture`, type: 'shape', deco: 'texture', shapeId: 'rect', x: 0, y: 0,
+  width: doc.width, height: page.height ?? doc.height, rotation: 0, opacity: 1, locked: true,
+  fill: 'transparent', strokeWidth: 0, fillImage: { src, mode: 'tile', tile } }
+```
+
+`{src, tile}` = `textureTile(values, c(values.role), seed)` (`src/items/texture.ts`), seed = FNV-1a of
+the option id. The fixed id and index make the result independent of what the page had.
+
+#### 5.8.8 Motion
+
+Part: heading ← heading, number, quote; text ← body, label, button; picture ← frame; other ← icon,
+chart and every deco but `ground`, `texture`. Only top-level elements animate (a group takes the part
+of its first descendant that has one); every visited element's `animation`/`animations` is owned.
+
+- Reading order: by (y, x), ties by index. Each element whose part's `entrance` is non-null gets
+  `{effect: entrance[part], duration: duration[part], delay: k ? stagger : 0, trigger: 'auto',
+order: k}`, k its rank (an element with custom `animation` keeps its rank and its value).
+- `emphasis` non-null: button and number elements get `animations = [{effect: emphasis, duration:
+duration.text, delay: 0, trigger: 'auto', order: N + j}]` (N entrances, j their rank); else deleted.
+- Every other visited element (nested, ground, texture, null entrance): both deleted. Media
+  (`video`, with play and pause effects) is never visited.
+- `page.transition` = `transition`, or deleted; unless page `custom` has `'transition'`. `reduced` is
+  not written (no field; the player drops all animation under `prefers-reduced-motion`).
+
+#### 5.8.9 Decks
+
+For `doc.kind === 'deck'`, `doc.theme` = `{ name: style name.en, colors, fonts: { major: heading
+family, minor: body family } }` (Latin; `writeTheme` keeps East Asian fonts), lowercase hex, theme set;
+`applyTheme` is not called. In a dark set dk1 is light; PowerPoint draws text in dk1 on lt1, so it reads.
+
+| dk1  | lt1    | dk2   | lt2     | accent1 | accent2 | accent3 | accent4–6 _J_                                       | hlink   | folHlink |
+| ---- | ------ | ----- | ------- | ------- | ------- | ------- | --------------------------------------------------- | ------- | -------- |
+| text | ground | muted | surface | primary | accent  | accent2 | primary, accent, accent2 40 % toward ground (OKLCH) | primary | accent   |
+
+#### 5.8.10 Record, pages, custom
+
+- `doc.style` = `{id, items, version}` from the ResolvedStyle, plus `photoColour: true` only when on.
+- `options.pages` (0-based, out of range ignored): only those pages' elements, backgrounds, textures
+  and transitions; masters skipped; `doc.style` and the deck theme still written (it serves previews).
+- `structuredClone(doc)` first; the input is never mutated; properties are deleted, never `undefined`.
+
+#### 5.8.11 resolveStyle
+
+`ResolvedStyle = { id, name, version, items: Record<StyleItem, string>, values: { colour, fonts, lines,
+shapes, layout, motion, texture, ornaments, icons, charts, photos } }`, typed by `src/items/` (the
+missing value types are added as the data has them: shapes `shadow` is `{x, y, blur, role, alpha,
+inner?}`, not a `Shadow`; `outline` has `style?`, `alpha?`; `imageBorder` `alpha?`, `bottom?`; shapes
+`glow` `{role, size}`; lines `glow?: boolean`; icons `accentRole?`; §4.2 is corrected to match).
+Option id per item: `items[item]`, else `data/defaults.json[id][item][0]`; looked up in
+`data/items/<item>.json` (colour: `colour.json`, then `style-colours.json`); `version` from
+`version.json`. Throws `Error` naming the id for an unknown style (unless `items` names all eleven),
+item key or option. `data.ts` imports the JSON statically (only the engine entry does, so the
+catalogue entry and initial bundle do not grow) and builds id maps on first use.
+
+#### 5.8.12 Determinism and the round trip
+
+- Same input → byte-identical `JSON.stringify`: fixed traversal and write order, data in file order,
+  seeds from ids; `refit`, `reicon` in paint order.
+- §9's "ten style changes and back equal a direct application" holds as deep equality (key order
+  ignored: a key one style deletes and another re-adds moves to the end). Every written value is a
+  function of the new style, the page's set and inputs the engine never changes (type, role, deco,
+  ornamentKind, geometry, paint order, custom, presence of run overrides and point colours). Traps
+  and their fixes: absent values mean deleted (5.8.2); hidden ornaments become the canonical blank
+  and boxes never change (5.8.6); texture has a fixed id and index (5.8.7); light/dark rule 1
+  (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
+  button weights never written; icon names through canonical pairs.
+- Not covered: `shapes.radius` absent (Open questions); photoColour switched between applications;
+  text shrunk on `refit` (fit must work from nominal sizes and clear `fontScale` when text fits).
+
+#### 5.8.13 Tests (`packages/stylepick/tests/engine-*.test.ts`)
+
+roles (table = `ELEMENT_ROLES`, placeholder and footer fallbacks, deco, nulls) · resolve (defaults,
+overrides, three errors, all of `defaults.json`) · text (slot, weight, colour per role; zh, ja, ko,
+Arabic, Latin pairs; runs by presence; `'runs'`, `'color'` skipped; picture and accent backdrops;
+`refit`) · scheme (light, dark, a dark `from-style` light set stable on restyle, theme majority) ·
+deco (ground with gradient and scrim alpha, accent, card radius/adj/shadow/outline, line and bar
+dividers, border, ornament-line, connector, decoration groups) · frames (mask classes, imageBorder,
+photo fields only with photoColour, duotone order) · ornaments (shape and SVG pieces, box kept, edge
+tiling, corner flips, blank and reappearing, custom) · texture (above ground, replaces, `none`,
+fixed id, custom) · motion (parts, order, stagger, emphasis, `none`, custom kept and ranked,
+transition mark) · icons and charts (library, weight, canonical and unmatched names, `reicon`;
+series and pie colours, `gridColor`) · apply (input unchanged, byte-identical twice, `doc.style`,
+deck theme slots and fonts, `pages`, ten seeded styles then B deep-equals B directly on
+`utils/fixtures` documents and five templates per document kind).
+
+#### 5.8.14 Settled calls (2026-10-20)
+
+- Light/dark by rule 1 of 5.8.3 (the previous colour option), not one luminance threshold.
+- Masters and layouts are styled like slides (else `propagateMasters` restores old master graphics),
+  without texture.
+- `reicon` = every icon whose `generated` changed (its `src` embeds the colour).
+- Icon names always go through the canonical Lucide ↔ Phosphor pair, even when that renames a Lucide
+  icon under a Lucide style (the round trip needs it).
+- Han text is `zh-Hans` until documents carry a language; tables keep a coloured built-in
+  `look.style`; connectors take `muted` when the lines role is `line`; eyebrow uses the body font in
+  primary; price is a label.
+- Artboard side (requested, no new fields): `LOOK_KEYS` gains `generated`, `chart`, `rows`, `adjust`;
+  page `custom` may record `background`. The ornament validator and review sheet check that corners
+  face top-left before step 4. `DecoKind` gains `drawing` (5.8.5).
 
 ## 6. Picture library
 
