@@ -144,6 +144,70 @@ interface PageTransition {
 /** what the document is, which decides how it exports and presents */
 export type DocKind = 'deck' | 'site' | 'app' | 'design'
 
+/**
+ * What a decoration element (one without a `role`) is, so a visual style can restyle it
+ * (docs/spec/template-semantics.md, Visual styles): the page's ground, an accent
+ * shape, a card or panel, a divider rule, a border, an ornamental line, a connector, an
+ * ornament piece or the page's texture (a full-bleed element at the bottom of the page)
+ */
+export const DECO_KINDS = [
+  'ground',
+  'accent',
+  'card',
+  'divider',
+  'border',
+  'ornament-line',
+  'connector',
+  'ornament',
+  'texture',
+] as const
+export type DecoKind = (typeof DECO_KINDS)[number]
+
+/** the kind of an ornament piece (`deco: 'ornament'`), swapped like for like by a style */
+export const ORNAMENT_KINDS = ['corner', 'divider', 'sticker', 'edge', 'frame'] as const
+export type OrnamentKind = (typeof ORNAMENT_KINDS)[number]
+
+/** the eleven items of a visual style, each set to an option of its own */
+export const STYLE_ITEMS = [
+  'colour',
+  'fonts',
+  'lines',
+  'shapes',
+  'layout',
+  'motion',
+  'texture',
+  'ornaments',
+  'icons',
+  'charts',
+  'photos',
+] as const
+export type StyleItem = (typeof STYLE_ITEMS)[number]
+
+/** a drawn line (schema 3): generated from `strokeParams` with a seed from the element id */
+export const STROKE_KINDS = [
+  'hand-drawn',
+  'yarn',
+  'stitch',
+  'chalk',
+  'woodcut',
+  'brush',
+  'crayon',
+] as const
+export type StrokeKind = (typeof STROKE_KINDS)[number]
+
+/** a drawn line's parameters, each 0–1 (`segment`: a stitch's length to the width; 0 = continuous) */
+export const STROKE_PARAMS = ['wobble', 'pressure', 'grain', 'taper', 'segment'] as const
+export interface StrokeParams {
+  wobble: number
+  pressure: number
+  grain: number
+  taper: number
+  segment: number
+}
+
+/** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
+export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
+
 interface ElementBase {
   id: string
   x: number
@@ -168,6 +232,16 @@ interface ElementBase {
   role?: ElementRole
   /** with role `section`: the band of a web page it is */
   section?: SectionKind
+  /** what a decoration element is for a visual style (never together with `role`) */
+  deco?: DecoKind
+  /** with `deco: 'ornament'`: the kind of piece */
+  ornamentKind?: OrnamentKind
+  /**
+   * the top-level properties the user set by hand ('fill', 'fontFamily', 'animation'…;
+   * 'runs' for the text runs' own formatting): a style leaves them as they are. Only user
+   * edits add to it; templates never carry it (utils/custom.ts)
+   */
+  custom?: string[]
 }
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
@@ -469,7 +543,10 @@ export interface ShapeElement extends ElementBase, Effects {
   /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
   strokeCap?: 'flat' | 'round' | 'square'
   strokeJoin?: 'round' | 'bevel' | 'miter'
-  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
+  strokeCompound?: StrokeCompound
+  /** a drawn line instead of a plain stroke (the dash pattern stays in `strokeStyle`) */
+  strokeKind?: StrokeKind
+  strokeParams?: StrokeParams
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
@@ -532,6 +609,11 @@ export interface LineElement extends ElementBase {
   stroke: string
   strokeWidth: number
   strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** a double or triple rule, as on shapes (schema 3) */
+  strokeCompound?: StrokeCompound
+  /** a drawn line, as on shapes */
+  strokeKind?: StrokeKind
+  strokeParams?: StrokeParams
   startCap: LineCap
   endCap: LineCap
 }
@@ -743,6 +825,9 @@ export interface Page {
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
   transition?: PageTransition
+  /** what the user set on the page by hand ('transition'), which a style leaves; never in
+   * templates (docs/spec/template-semantics.md, Visual styles) */
+  custom?: string[]
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number
   /** review comments on the page (schema 3) */
@@ -779,6 +864,14 @@ export interface DocTheme {
   fonts: { major: string; minor: string }
 }
 
+/** the visual style a document carries (`ArtboardDocument.style`) */
+export interface DocStyle {
+  id: string
+  items: Record<StyleItem, string>
+  version: number
+  photoColour?: boolean
+}
+
 export interface ArtboardDocument {
   /** schema version of the .glad file */
   schema: 3
@@ -803,6 +896,12 @@ export interface ArtboardDocument {
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
   kind?: DocKind
+  /**
+   * the visual style applied (docs/spec/template-semantics.md, Visual styles): the style
+   * id, each item's option (tuned ones included), the style data's version, and whether
+   * photos take the style's colour. Absent: "As designed", the template's own values
+   */
+  style?: DocStyle
   createdAt: number
   updatedAt: number
 }

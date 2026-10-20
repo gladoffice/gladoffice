@@ -69,13 +69,49 @@ export function tokenize(text: string): string[] {
       else
         tokens.push(
           ...foldDiacritics(sub.toLowerCase())
-            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
+            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/)
             .filter(Boolean),
         )
     }
   }
   return tokens
 }
+
+/**
+ * The index stores each CJK character as four C1 control characters (U+0080–U+009F,
+ * which `tokenize` never leaves in a word): its offset from U+3040 in base 32. The
+ * radix tree compares a key's first character with every child of a node in turn, and
+ * the thousands of different CJK characters that start the catalogue's unigrams and
+ * bigrams made the root node thousands of children wide: indexing took seconds, three
+ * times longer in Safari (JavaScriptCore), which also allocates a string for each
+ * non-Latin-1 character it compares. Coded, no node has more than 32 CJK children.
+ * Lengths are four times the characters', so the prefix-match weight (length over
+ * length plus 0.3 x distance) is unchanged.
+ */
+const CJK_CODE_LENGTH = 4
+const CJK_CODED_RE = /^[\x80-\x9f]/
+
+function codeCjk(token: string): string {
+  if (!CJK_RE.test(token[0]!)) return token
+  let out = ''
+  for (let i = 0; i < token.length; i++) {
+    const o = token.charCodeAt(i) - 0x3040
+    out += String.fromCharCode(
+      0x80 + ((o >> 15) & 31),
+      0x80 + ((o >> 10) & 31),
+      0x80 + ((o >> 5) & 31),
+      0x80 + (o & 31),
+    )
+  }
+  return out
+}
+
+/** the index's tokens: `tokenize`, with CJK words coded */
+export const indexTokens = (text: string): string[] => tokenize(text).map(codeCjk)
+
+/** characters of the word a token stands for */
+const wordLength = (term: string) =>
+  CJK_CODED_RE.test(term) ? term.length / CJK_CODE_LENGTH : term.length
 
 interface SearchExtra {
   /** descriptions in every locale (stored as word bags) */
@@ -290,14 +326,28 @@ export interface TemplateSearch {
   extend: (lexicon: Record<string, string[]>) => void
   /** the query's words that match no template and no lexicon term */
   unknownWords: (query: string) => string[]
+  /**
+   * Index what `query` needs, in chunks that yield to the event loop, so `search` and
+   * `unknownWords` answer it without indexing synchronously (`lazyTemplateSearch`)
+   */
+  prepare: (query: string) => Promise<void>
 }
 
-function createIndex(resources?: SearchResources) {
+const lowerCase = (term: string) => term.toLowerCase()
+
+/**
+ * Without `cjk`, CJK words are left out of the index but still count in its field
+ * lengths (MiniSearch counts the tokens before `processTerm`): every other word scores
+ * as in the full index, and a word without CJK can never match a coded CJK one.
+ */
+function createIndex(resources?: SearchResources, cjk = true) {
   return new MiniSearch<IndexedTemplate>({
     fields: ['names', 'tagsText', 'category', 'facets', 'styles', 'descriptions', 'text', 'author'],
     storeFields: ['id'],
-    tokenize,
+    tokenize: indexTokens,
+    processTerm: cjk ? lowerCase : (term) => (CJK_CODED_RE.test(term) ? null : lowerCase(term)),
     searchOptions: {
+      processTerm: lowerCase,
       boost: {
         names: 3,
         tagsText: 2.2,
@@ -309,18 +359,25 @@ function createIndex(resources?: SearchResources) {
       },
       // with the multilingual data loaded, 1–2 letter words must match whole words:
       // as prefixes "a" or "d" match nearly every template
-      prefix: resources ? (term: string) => term.length > 2 : true,
+      prefix: resources ? (term: string) => wordLength(term) > 2 : true,
       // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
       // must match exactly or everything matches everything.
       // With the multilingual data loaded, short words are names ("ppt", "cv", "ui"): one
       // typo would turn "ppt" into "app", so they match exactly or as a prefix only
-      fuzzy: (term) => (CJK_RE.test(term) || (resources && term.length < 4) ? false : 0.2),
+      fuzzy: (term) => (CJK_CODED_RE.test(term) || (resources && term.length < 4) ? false : 0.2),
       combineWith: 'AND',
     },
   })
 }
 
-function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources): TemplateSearch {
+/** the index for a query: with the CJK words when the query has CJK */
+type Indexes = (cjk: boolean) => MiniSearch<IndexedTemplate>
+
+function searcher(
+  index: Indexes,
+  resources: SearchResources | undefined,
+  prepare: TemplateSearch['prepare'],
+): TemplateSearch {
   // category synonyms expand at query time ("diapositivas" → "presentation"); copying ~70
   // terms into every document would multiply the index build time
   const expansions: Record<string, string[]> = { ...resources?.lexicon }
@@ -341,7 +398,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
   )
   const namesStyle = (part: Slot) => part.concepts.some((c) => styles.has(c))
   const namesCategory = (part: Slot) => part.concepts.some((c) => categories.has(c))
-  const ids = (parts: Slot[]) =>
+  const idsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
     mini
       .search({ combineWith: 'AND', queries: parts.map((p) => p.query) } as never)
       .map((r) => r.id as string)
@@ -351,6 +408,7 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
       rev = buildReverse(lexicon, rev ?? new Map())
       maxWords = longestPhrase(rev)
     },
+    prepare,
     unknownWords: (query) =>
       foldDiacritics(query.toLowerCase())
         .split(/\s+/)
@@ -359,13 +417,22 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
             word &&
             !QUERY_STOPWORDS.has(word) &&
             !rev?.has(word) &&
-            mini.search(word, { fuzzy: false, prefix: word.length > 2 }).length === 0,
+            index(CJK_RE.test(word)).search(word, { fuzzy: false, prefix: word.length > 2 })
+              .length === 0,
         ),
     search: (query: string) => {
       const q = query.trim()
       if (!q) return []
-      if (!rev) return mini.search(q).map((r) => r.id as string)
+      if (!rev)
+        return index(CJK_RE.test(q))
+          .search(q)
+          .map((r) => r.id as string)
       const slots = expandQuery(q, rev, maxWords)
+      // the concepts are English, but a lexicon could still name one in CJK
+      const mini = index(
+        CJK_RE.test(q) || slots.some((p) => p.concepts.some((c) => CJK_RE.test(c))),
+      )
+      const ids = (parts: Slot[]) => idsIn(mini, parts)
       // every part must match; if that leaves nothing, accept results missing any one part
       // (one typo or unknown word) — never results matching just one word of a long query,
       // unless that word is the query's style
@@ -400,21 +467,54 @@ export function buildTemplateSearch(
 ): TemplateSearch {
   const mini = createIndex(resources)
   mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
-  return searcher(mini, resources)
+  return searcher(
+    () => mini,
+    resources,
+    async () => {},
+  )
 }
 
 /**
- * Same engine, indexed in small chunks that yield to the event loop: building the
- * full multilingual index takes seconds, which would freeze typing on the main thread.
+ * Same engine, indexed when a query needs it: `prepare` indexes in small chunks that
+ * yield to the event loop, since building the full multilingual index takes a second or
+ * more, which would freeze typing on the main thread. A query without CJK gets an index
+ * without the CJK words (half of the catalogue's), and once a query has CJK, the full
+ * index answers every query. `search` without `prepare` indexes synchronously.
  */
-export async function buildTemplateSearchAsync(
+export function lazyTemplateSearch(
   metas: TemplateMeta[],
   resources?: SearchResources,
-): Promise<TemplateSearch> {
-  const mini = createIndex(resources)
-  await mini.addAllAsync(
-    metas.map((m) => toIndexed(m, resources?.extras?.[m.id])),
-    { chunkSize: 200 },
-  )
-  return searcher(mini, resources)
+): TemplateSearch {
+  const docs = metas.map((m) => toIndexed(m, resources?.extras?.[m.id]))
+  let full: MiniSearch<IndexedTemplate> | undefined
+  let partial: MiniSearch<IndexedTemplate> | undefined
+  const building = new Map<boolean, Promise<void>>()
+  const built = (cjk: boolean, mini: MiniSearch<IndexedTemplate>) => {
+    if (cjk) {
+      partial = undefined
+      return (full ??= mini)
+    }
+    return full ?? (partial ??= mini)
+  }
+  const wanted = (cjk: boolean) => cjk || !!full
+  const index: Indexes = (cjk) => {
+    const withCjk = wanted(cjk)
+    const ready = withCjk ? full : partial
+    if (ready) return ready
+    const mini = createIndex(resources, withCjk)
+    mini.addAll(docs)
+    return built(withCjk, mini)
+  }
+  const prepare = async (query: string) => {
+    const withCjk = wanted(CJK_RE.test(query))
+    if (withCjk ? full : partial) return
+    let pending = building.get(withCjk)
+    if (!pending) {
+      const mini = createIndex(resources, withCjk)
+      pending = mini.addAllAsync(docs, { chunkSize: 200 }).then(() => void built(withCjk, mini))
+      building.set(withCjk, pending)
+    }
+    await pending
+  }
+  return searcher(index, resources, prepare)
 }

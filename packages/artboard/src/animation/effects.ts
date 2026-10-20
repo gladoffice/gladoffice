@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Animation effects by kind (docs/spec/editors.md, Emphasis and exit animations).
+import { markCustom } from '../utils/custom'
 import type {
   AnimationEffect,
   ArtboardDocument,
@@ -80,7 +81,10 @@ export function freshEffect(
   }
 }
 
-/** the page's transition (`none` removes it); a new one keeps the old duration, else 600 ms */
+/**
+ * The page's transition (`none` removes it); a new one keeps the old duration, else 600 ms.
+ * Only the user (by hand or through the AI) sets one, so the page marks it as theirs.
+ */
 export function setTransition(
   page: Page,
   effect: 'none' | TransitionEffect,
@@ -88,11 +92,13 @@ export function setTransition(
 ): void {
   if (effect === 'none') delete page.transition
   else page.transition = { effect, duration: duration ?? page.transition?.duration ?? 600 }
+  markCustom(page, 'transition')
 }
 
 /** Apply to all pages: every page takes the transition and Advance Slide timing of `from` */
 export function transitionToAll(doc: ArtboardDocument, from: Page): void {
   for (const p of doc.pages) {
+    markCustom(p, 'transition')
     if (from.transition) p.transition = { ...from.transition }
     else delete p.transition
     if (from.advanceAfter !== undefined) p.advanceAfter = from.advanceAfter

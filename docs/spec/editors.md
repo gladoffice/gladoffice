@@ -1226,6 +1226,41 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     (`packages/artboard/src/search/templateSearch.test.ts`), `keep the style word`
     (`packages/templates/src/search.multilingual.test.ts`),
     `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
+  - The search index is built in the browser when a search first needs it, in chunks
+    that keep typing responsive (`lazyTemplateSearch`, `prepare`). Its radix tree
+    compares a word's first character with each child of a node in turn, so a node with
+    thousands of children makes indexing slow: the catalogue's CJK unigrams and bigrams
+    once gave the root 5,051 children, and indexing all 5,754 templates took 15 s in
+    JavaScriptCore (Bun; about 26 s to the first results in WebKit) and 4.5 s in V8
+    (2026-10-20). Three rules keep the first search fast, and every result the same as
+    one full index would give:
+    - The index stores each CJK character as four characters of a 32-character
+      alphabet (U+0080–U+009F, which `tokenize` never leaves in a word): no node has
+      more than 32 CJK children, and a CJK word's coded length is four times its
+      length, so prefix weights stay those of the uncoded word.
+    - A query without CJK is answered by an index without the CJK words, half of the
+      catalogue's. They still count in its field lengths, so every other word scores as
+      in the full index, and a word without CJK can match no coded CJK word, by prefix
+      or with a typo. The first query with CJK builds the full index, which then answers
+      every query.
+    - The lexicon shards a search needs (UI language, query's writing systems) are
+      fetched while the catalogue's search data loads and its index builds.
+  - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
+    1.7 s. On the development machine (2026-10-20), the first results of a French
+    reader's search for "Atlas" in All templates, typed once the gallery has drawn its
+    cards, show after 1.9–2.0 s in WebKit, 2.1–2.5 s in Firefox and 1.4–1.5 s in
+    Chromium (before: 29–32 s, 13–15 s and 4.4–4.8 s). Typed at once, while the gallery
+    still draws its first cards, they take about 1.5–2 s longer in WebKit. A test run
+    is too noisy for a time limit; the structural tests below stand in for one, and the
+    E2E search (`e2e/web/template-translations.spec.ts`) keeps its time limits.
+    Acceptance:
+    `codes CJK words in 32 characters, one to one`, `answers every query like the full
+index`, `indexes no CJK word for a query without CJK`
+    (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
+catalogue's search index has more than 1,000 children`, `the index without CJK words
+answers every other query like the full index`
+    (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
+while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
@@ -1955,7 +1990,8 @@ style replaces the fill, outline and shadow`.
   SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
   thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
 - **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
-  and `cmpd` import and export as these.
+  and `cmpd` import and export as these. Lines and connectors take `strokeCompound` too
+  (template-semantics.md, Visual styles), and their `cmpd` round-trips the same way.
 - **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
 join round-trip through PowerPoint`.
 

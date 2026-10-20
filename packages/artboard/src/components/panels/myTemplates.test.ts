@@ -45,9 +45,11 @@ function sampleDeck(): ArtboardDocument {
   const first = doc.pages[0]!
   first.notes = 'Say hello'
   first.layout = 'title'
+  first.transition = { effect: 'fade', duration: 600 }
+  first.custom = ['transition']
   first.comments = [{ id: 'c', author: 'A', text: 'Fix', createdAt: 1 } as never]
   first.elements = [
-    createText({ id: 'title', text: 'Q3 review', color: '#123456' }),
+    createText({ id: 'title', text: 'Q3 review', color: '#123456', custom: ['color'] }),
     createImage({ id: 'photo', src: 'data:image/png;base64,iVBORw0KGgo=' }),
     { ...createImage({ id: 'logo', src: 'data:image/png;base64,iVBORw0KGgo=' }), master: true },
     media('clip'),
@@ -60,7 +62,10 @@ function sampleDeck(): ArtboardDocument {
       height: 10,
       rotation: 0,
       opacity: 1,
-      children: [media('inner-clip'), createText({ id: 'inner', text: 'Inner' })],
+      children: [
+        media('inner-clip'),
+        createText({ id: 'inner', text: 'Inner', custom: ['fontSize'] }),
+      ],
     } as never,
   ]
   const hidden = createPage()
@@ -128,9 +133,12 @@ describe('my templates', () => {
     expect(page!.comments).toBeUndefined()
     expect(page!.layout).toBeUndefined()
     expect(page!.hidden).toBeUndefined()
+    expect(page!.custom).toBeUndefined()
     const els = all(page!.elements)
     expect(els.some((el) => el.type === 'media')).toBe(false)
     expect(els.find((el) => el.type === 'text' && el.text === 'Inner')).toBeDefined()
+    // a template never carries the user's own properties
+    expect(els.filter((el) => el.custom)).toEqual([])
     const images = els.filter((el): el is ImageElement => el.type === 'image')
     // a picture on the slide becomes an empty frame; the master's logo stays
     expect(images.map((el) => el.src)).toEqual(['', 'data:image/png;base64,iVBORw0KGgo='])

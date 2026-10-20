@@ -3,6 +3,7 @@
 // (docs/spec/template-semantics.md, Roles); the validator holds them to the listed values.
 import { describe, expect, it } from 'vitest'
 import * as roles from '../../artboard/src/roles'
+import * as model from '../../artboard/src/types'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
 
@@ -180,5 +181,152 @@ describe('validator: element ids', () => {
       't1',
       't3',
     ])
+  })
+})
+
+describe('validator: visual style fields', () => {
+  const shape = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'shape',
+    shapeId: 'rect',
+    x: 0,
+    y: 0,
+    width: 1920,
+    height: 1080,
+    rotation: 0,
+    opacity: 1,
+    fill: '#f4efe6',
+    strokeWidth: 0,
+    ...extra,
+  })
+  const line = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'line',
+    x: 100,
+    y: 600,
+    width: 600,
+    height: 20,
+    rotation: 0,
+    opacity: 1,
+    stroke: '#222222',
+    strokeWidth: 2,
+    strokeStyle: 'solid',
+    startCap: 'none',
+    endCap: 'none',
+    ...extra,
+  })
+  const params = { wobble: 0.4, pressure: 0.6, grain: 0.2, taper: 0.5, segment: 0 }
+  const content = [text('t1', { role: 'title' })]
+  const poster = (...els: unknown[]) => check('poster', {}, [...content, ...els]).join('\n')
+
+  it('decoration kinds take the listed values, an ornament kind only on an ornament', () => {
+    expect(
+      poster(
+        shape('ground', { deco: 'ground' }),
+        shape('corner', { deco: 'ornament', ornamentKind: 'corner', width: 200, height: 200 }),
+        line('rule', { deco: 'divider' }),
+        // not required yet
+        shape('plain', { width: 100, height: 100 }),
+      ),
+    ).toBe('')
+    expect(poster(shape('s', { deco: 'wallpaper' }))).toMatch(/s: unknown deco "wallpaper"/)
+    expect(poster(shape('s', { deco: 'ornament', ornamentKind: 'flourish' }))).toMatch(
+      /s: unknown ornamentKind "flourish"/,
+    )
+    expect(poster(shape('s', { deco: 'card', ornamentKind: 'corner' }))).toMatch(
+      /s: ornamentKind needs deco "ornament"/,
+    )
+    expect(poster(shape('s', { ornamentKind: 'corner' }))).toMatch(
+      /s: ornamentKind needs deco "ornament"/,
+    )
+  })
+
+  it('an element with a role has no decoration kind', () => {
+    expect(poster(text('t2', { role: 'body', deco: 'card', y: 300 }))).toMatch(
+      /t2: an element with a role is content: it takes no deco/,
+    )
+  })
+
+  it('drawn lines and compound lines on shapes and lines', () => {
+    expect(
+      poster(
+        shape('s', {
+          strokeWidth: 3,
+          stroke: '#000000',
+          strokeKind: 'brush',
+          strokeParams: params,
+        }),
+        line('l', { strokeKind: 'stitch', strokeParams: params, strokeCompound: 'thickThin' }),
+        shape('d', { strokeWidth: 3, stroke: '#000000', strokeCompound: 'dbl' }),
+      ),
+    ).toBe('')
+    expect(poster(line('l', { strokeKind: 'neon' }))).toMatch(/l: unknown strokeKind "neon"/)
+    expect(
+      poster(line('l', { strokeKind: 'yarn', strokeParams: { ...params, grain: 1.5 } })),
+    ).toMatch(/l: strokeParams needs wobble, pressure, grain, taper and segment, each 0–1/)
+    expect(poster(line('l', { strokeParams: { wobble: 0.5 } }))).toMatch(/l: strokeParams needs/)
+    expect(poster(line('l', { strokeCompound: 'quad' }))).toMatch(/l: bad strokeCompound/)
+    expect(poster(text('t2', { y: 300, strokeKind: 'chalk' }))).toMatch(
+      /t2: strokeKind is for shapes and lines/,
+    )
+  })
+
+  it('custom properties never appear in a template; a document may carry them', () => {
+    expect(poster(shape('s', { custom: ['fill'] }))).toMatch(
+      /s: custom marks a user's own edits and never appears in a template/,
+    )
+    const doc = (custom: unknown, style?: unknown) => ({
+      schema: 3,
+      name: 'Doc',
+      width: 1920,
+      height: 1080,
+      ...(style ? { style } : {}),
+      pages: [{ id: 'p1', background: '#ffffff', elements: [shape('s', { custom })] }],
+    })
+    expect(validateDocument(doc(['fill', 'runs']), cat).errors).toEqual([])
+    expect(validateDocument(doc('fill'), cat).errors.join()).toMatch(
+      /s: custom must be a list of property names/,
+    )
+    const items = Object.fromEntries(model.STYLE_ITEMS.map((k) => [k, `${k}-1`]))
+    expect(
+      validateDocument(doc(['fill'], { id: 'ukiyo-e', items, version: 1 }), cat).errors,
+    ).toEqual([])
+    expect(
+      validateDocument(
+        doc(['fill'], { id: 'ukiyo-e', items: { colour: 'a' }, version: 1 }),
+        cat,
+      ).errors.join(),
+    ).toMatch(/style needs an id, an option for each of its eleven items and a version/)
+  })
+
+  it("a page's custom marks are checked like an element's", () => {
+    expect(check('presentation', { custom: ['transition'] }, content).join()).toMatch(
+      /page 0: custom marks a user's own edits and never appears in a template/,
+    )
+    const doc = (custom: unknown) => ({
+      schema: 3,
+      name: 'Doc',
+      width: 1920,
+      height: 1080,
+      pages: [{ id: 'p1', background: '#ffffff', custom, elements: [] }],
+    })
+    expect(validateDocument(doc(['transition']), cat).errors).toEqual([])
+    expect(validateDocument(doc([7]), cat).errors.join()).toMatch(
+      /page 0: custom must be a list of property names/,
+    )
+  })
+
+  it('lines take every dash style the editor draws', () => {
+    for (const strokeStyle of ['solid', 'dashed', 'dotted', 'dash-dot'])
+      expect(poster(line('l', { strokeStyle }))).toBe('')
+    expect(poster(line('l', { strokeStyle: 'wavy' }))).toMatch(/l: bad strokeStyle/)
+  })
+
+  it('the validator lists the same style values as the document model', () => {
+    expect(rules.DECO_KINDS).toEqual([...model.DECO_KINDS])
+    expect(rules.ORNAMENT_KINDS).toEqual([...model.ORNAMENT_KINDS])
+    expect(rules.STROKE_KINDS).toEqual([...model.STROKE_KINDS])
+    expect(rules.STROKE_PARAMS).toEqual([...model.STROKE_PARAMS])
+    expect(rules.STYLE_ITEMS).toEqual([...model.STYLE_ITEMS])
   })
 })

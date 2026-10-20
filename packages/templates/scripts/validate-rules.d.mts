@@ -21,6 +21,12 @@ export const DECK_PAGE_ROLES: string[]
 export const SITE_PAGE_ROLES: string[]
 export const APP_PAGE_ROLES: string[]
 export const SECTION_KINDS: string[]
+/** a visual style's values of packages/artboard/src/types.ts (template-semantics.md, Visual styles) */
+export const DECO_KINDS: string[]
+export const ORNAMENT_KINDS: string[]
+export const STROKE_KINDS: string[]
+export const STROKE_PARAMS: string[]
+export const STYLE_ITEMS: string[]
 /** Element ids that occur more than once among `elements` and their groups' children. */
 export function repeatedIds(elements: unknown[]): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
@@ -37,6 +43,10 @@ export function validatePages(
     fallbackFonts?: boolean
     /** templates: every page has an element with a text or media role */
     requireRoles?: boolean
+    /** templates: element ids unique within each page */
+    uniqueIds?: boolean
+    /** templates: no element carries the user's own properties (`custom`) */
+    noCustom?: boolean
   },
 ): ValidationResult
 /** Validate one saved design document (.glad content), separating errors from warnings. */

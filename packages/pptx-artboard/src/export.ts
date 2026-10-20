@@ -473,11 +473,20 @@ function line(slide: Slide, el: LineElement): void {
   if (tail || head)
     xml = xml.replace('<a:tailEnd type="triangle"', `<a:tailEnd type="${tail ?? head}"`)
   added.anchor.originalXml = xml
-  if (DASH[el.strokeStyle]) {
-    added.stroke = { ...added.stroke!, dash: DASH[el.strokeStyle] }
-    added.dirtyStroke = true
-  }
+  lineStroke(added, el)
   rotate(added, el.rotation)
+}
+
+/** a line's dash and compound type (a double or triple rule) through the engine's stroke */
+function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void {
+  const dash = DASH[el.strokeStyle]
+  if (!dash && !el.strokeCompound) return
+  added.stroke = {
+    ...added.stroke!,
+    ...(dash ? { dash } : {}),
+    ...(el.strokeCompound ? { compound: el.strokeCompound } : {}),
+  }
+  added.dirtyStroke = true
 }
 
 /**
@@ -512,10 +521,7 @@ function connector(
     (head ? `<a:headEnd type="${head}" w="med" len="med"/>` : '') +
     (tail ? `<a:tailEnd type="${tail}" w="med" len="med"/>` : '')
   if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
-  if (DASH[el.strokeStyle]) {
-    added.stroke = { ...added.stroke!, dash: DASH[el.strokeStyle] }
-    added.dirtyStroke = true
-  }
+  lineStroke(added, el)
   if (vertical) rotate(added, 90)
 }
 

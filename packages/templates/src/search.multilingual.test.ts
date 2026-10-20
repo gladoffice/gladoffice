@@ -4,7 +4,11 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { TEST_INDEX, TEST_SEARCH } from './test-catalog'
 import { describe, expect, it } from 'vitest'
-import { buildTemplateSearch } from '../../artboard/src/search/templateSearch'
+import {
+  buildTemplateSearch,
+  indexTokens,
+  lazyTemplateSearch,
+} from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
 const index = TEST_INDEX
@@ -133,6 +137,70 @@ describe('the results missing one word (real catalog)', () => {
     expect(hits.length).toBeGreaterThan(0)
     for (const m of hits) expect(m.styles, m.id).toContain('watercolor')
   })
+})
+
+describe('the search index (real catalog)', () => {
+  // docs/spec/editors.md, Templates: the radix tree compares a word's first character
+  // with each child of a node in turn, so a wide node makes indexing slow
+  it("no node of the catalogue's search index has more than 1,000 children", () => {
+    const texts = index.flatMap((m) => [
+      m.name,
+      m.description ?? '',
+      m.category.replace(/-/g, ' '),
+      m.author ?? '',
+      ...m.tags,
+      ...Object.values(m.i18n ?? {}).flatMap((l) => [
+        l.name ?? '',
+        l.description ?? '',
+        ...(l.tags ?? []),
+      ]),
+    ])
+    for (const e of Object.values(TEST_SEARCH.extras!))
+      texts.push(...(e.d ?? []), ...(e.t ?? []), e.x ?? '', ...(e.f ?? []), ...(e.s ?? []))
+    const terms = new Set(texts.flatMap((text) => indexTokens(text)))
+    // a radix node has as many children as the characters that follow its prefix
+    const next = new Map<string, Set<string>>()
+    for (const term of terms)
+      for (let i = 0; i < term.length; i++) {
+        const prefix = term.slice(0, i)
+        const chars = next.get(prefix) ?? new Set<string>()
+        chars.add(term[i]!)
+        next.set(prefix, chars)
+      }
+    let widest = 0
+    for (const chars of next.values()) widest = Math.max(widest, chars.size)
+    expect(terms.size).toBeGreaterThan(50_000)
+    expect(widest).toBeLessThanOrEqual(1_000)
+  })
+
+  it(
+    'the index without CJK words answers every other query like the full index',
+    { timeout: 30_000 },
+    async () => {
+      const lazy = lazyTemplateSearch(index, { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS })
+      const cjk = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
+      const words = [
+        ...new Set(
+          index.flatMap((m) => [
+            ...m.tags,
+            ...Object.values(m.i18n ?? {}).flatMap((l) => [l.name ?? '', ...(l.tags ?? [])]),
+          ]),
+        ),
+      ].filter((w) => w && !cjk.test(w))
+      // a deterministic sample: whole tags and names, two of them, prefixes and typos
+      const queries = words
+        .filter((_, i) => i % 1499 === 0)
+        .flatMap((w, i) => [
+          w,
+          `${w} ${words[(i * 7919) % words.length]}`,
+          w.slice(0, Math.ceil(w.length / 2)),
+          w.length > 4 ? w.slice(0, 2) + w.slice(3) : `${w}s`,
+        ])
+      expect(queries.length).toBeGreaterThan(60)
+      await lazy.prepare('poster')
+      for (const q of queries) expect(lazy.search(q), q).toEqual(engine.search(q))
+    },
+  )
 })
 
 describe('styles (real catalog)', () => {

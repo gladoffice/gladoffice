@@ -33,6 +33,7 @@ import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
+import { lookSnapshot, markChanges } from '../utils/custom'
 import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
@@ -897,6 +898,16 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
   }
 }
 
+/** the looks of the elements an op names by `id` or `ids`, before it runs */
+function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lookSnapshot>][] {
+  const named = op as { id?: unknown; ids?: unknown }
+  const ids = [named.id, ...(Array.isArray(named.ids) ? named.ids : [])]
+  return ids.flatMap((id) => {
+    const el = typeof id === 'string' ? locate(doc, id)?.el : undefined
+    return el ? [[id as string, lookSnapshot(el)]] : []
+  })
+}
+
 /**
  * Runs a batch on `doc` itself (a plain object or an immer draft). The first
  * rejected op stops the batch and comes back as a failure with its index; ops
@@ -911,7 +922,14 @@ export function applyDesignOpsInPlace(
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
     try {
-      records.push(applyOne(doc, parseOp(raw, index)))
+      const op = parseOp(raw, index)
+      // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
+      const targets = targetsOf(doc, op)
+      records.push(applyOne(doc, op))
+      for (const [id, before] of targets) {
+        const el = locate(doc, id)?.el
+        if (el) markChanges(el, before)
+      }
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return {

@@ -85,6 +85,18 @@ describe('searchCatalog', () => {
     expect(loaded()).toEqual(['ja', 'ko', 'zh', 'zh-TW'])
   })
 
+  it('fetches the lexicon shards while the index builds', async () => {
+    let release!: () => void
+    const searchData = new Promise<object>((resolve) => (release = () => resolve({})))
+    const { library, loaded } = libraryWith()
+    library.loadSearchResources = () => searchData
+    const results = searchCatalog(library, 'lebenslauf 履歴書', 'de')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(loaded()).toEqual(['de', 'ja', 'ko', 'zh', 'zh-TW'])
+    release()
+    expect(await results).toEqual(['a'])
+  })
+
   it('a Latin word that matches nothing loads the Latin-script shards', async () => {
     const { library, loaded } = libraryWith()
     expect(await searchCatalog(library, 'lebenslauf', 'en')).toEqual(['a'])
