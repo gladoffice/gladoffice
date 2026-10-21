@@ -430,4 +430,29 @@ describe('auto-animate v2', () => {
     for (const [, list] of app.pages[0]!.elements)
       for (const a of list) expect(a.duration).toBeLessThanOrEqual(600)
   })
+
+  it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.10)', () => {
+    const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
+    const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })
+    const t: ChoreoInput = {
+      id: 'website-test-brutal',
+      category: 'website',
+      styles: ['neo-brutalism'],
+      width: 1440,
+      height: 1000,
+      pages: [
+        page([
+          picture(0, 0, 1440, 800),
+          text('title', 100, 200, 800, 200, { fontSize: 72, text: 'Print fair' }),
+          band,
+          sentence,
+        ]),
+      ],
+    }
+    const plan = choreograph(t, { ...later, level: 'full' })
+    const loops = [...plan.pages[0]!.elements.entries()].flatMap(([el, list]) =>
+      list.filter((a) => a.trigger === 'loop').map((a) => [el, a.effect]),
+    )
+    expect(loops).toEqual([[band.id, 'marquee']])
+  })
 })

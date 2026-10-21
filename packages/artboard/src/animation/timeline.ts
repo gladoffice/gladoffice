@@ -23,6 +23,8 @@ import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
 import { strokeRoute } from './parts'
 import { pathPoints } from './effects/path'
+import { simulatedScroll, type Pin } from './scroll'
+import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
 
 export interface Step {
   id: string
@@ -70,6 +72,17 @@ export interface Step {
   ov?: RuntimePlan['ov']
   sty?: RuntimePlan['sty']
   origin?: string
+  // the scroll half of batch 3 (docs/spec/motion.md, 9.10; scroll.ts reads these)
+  /** a window of the viewport's top, `[a, av, b, bv]`: from `a + av·vh` to `b + bv·vh` page px;
+   * with `pin`, the slice `[from, 0, to, 0]` of that pin's progress */
+  w?: [number, number, number, number]
+  /** the index in `Timeline.pins` of the pinned section the step follows */
+  pin?: number
+  /** sticks for this window of the viewport's top (page px) */
+  stick?: [number, number]
+  /** scroll-theme: the page's colour from the window's start, mixed in by scroll with `blend` */
+  color?: string
+  blend?: true
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -93,6 +106,9 @@ export interface Timeline {
   loops?: Step[]
   hover?: Step[]
   scroll?: Step[]
+  /** the steps the scroll module plays (docs/spec/motion.md, 9.10) and the page's pins */
+  scrub?: Step[]
+  pins?: Pin[]
 }
 
 /** the page's size and the document's motion seed, which effects are computed from */
@@ -144,7 +160,10 @@ export function compileEffect(
   | 'pieces'
   | 'parts'
   | keyof RuntimePlan
-> {
+> & {
+  /** a loop whose period follows from the element (MotionEffect.period) */
+  duration?: number
+} {
   const effect = effectOf(a.effect)
   const page = { width: ctx.width, height: ctx.height }
   const ectx: EffectContext = {
@@ -165,6 +184,12 @@ export function compileEffect(
     ...(a.split ? { split: a.split } : {}),
     ...(a.easing ? { easing: a.easing } : {}),
   }
+  // a period that follows from the element (a marquee's width at its speed)
+  const period = effect.period?.(ectx)
+  if (period) {
+    ectx.duration = period
+    a = { ...a, duration: period }
+  }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing
   const fps =
@@ -176,6 +201,7 @@ export function compileEffect(
   const spec = fps ? own : (a.easing ?? own)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
+  if (period) out.duration = period
   if (effect.holds) out.hold = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
   const stop = Number(ectx.params.stop)
@@ -275,6 +301,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
 
   const timeline: Timeline = { auto: [], clicks: [] }
   const own: Partial<Record<'loops' | 'hover' | 'scroll', Step[]>> = {}
+  /** the steps the scroll module plays (docs/spec/motion.md, 9.10) */
+  const scrubs: ScrubSource[] = []
+  const boxes = absoluteBoxes(page)
   /** each step's element and effect, compiled once the play order is known */
   const source = new Map<Step, { el: CanvasElement; a: ElementAnimation }>()
   /** By Paragraph builds wait for the end of the group their first paragraph plays in */
@@ -289,10 +318,15 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (n > 0) step.index = n
     if (a.effect === 'path' && a.path) step.path = a.path
     source.set(step, { el, a })
+    if (a.trigger === 'scroll' && SCRUBBED.has(a.effect)) {
+      scrubs.push({ step, el, a })
+      continue
+    }
     // the groups that run on their own: no paragraphs, no count
     if (a.trigger === 'loop' || a.trigger === 'hover' || a.trigger === 'scroll') {
       const group = a.trigger === 'loop' ? 'loops' : a.trigger
-      if (a.trigger === 'scroll') step.range = scrollRange(page, el)
+      // a group's child is placed in its group: its band is measured on the page
+      if (a.trigger === 'scroll') step.range = scrollRange(page, { ...el, ...boxes.get(el.id) })
       ;(own[group] ??= []).push(step)
       // an effect on each paragraph (danmaku) loops each of them
       if (a.trigger === 'loop' && effectOf(a.effect).paragraphs)
@@ -358,6 +392,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       if (group === 'loops') for (const step of own[group]) step.kind = 'loop'
       timeline[group] = own[group]
     }
+  const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)
+  if (plan.scrub.length) timeline.scrub = plan.scrub
+  if (plan.pins.length) timeline.pins = plan.pins
   const camera = [...cameraSteps(page, ctx, groupEnd(timeline.auto)), ...transitionSteps(page, ctx)]
   if (camera.length) timeline.camera = camera
   return timeline
@@ -653,6 +690,19 @@ export function previewTimeline(
   a: { effect: AnimationEffect; duration: number; path?: string },
   ctx: TimelineContext = DEFAULT_CONTEXT,
 ): Timeline {
+  // a scroll effect previews as a simulated scroll of the page (docs/spec/motion.md, 9.10):
+  // its own steps, or a selected pinned section's
+  if (SCRUBBED.has(a.effect)) {
+    const timeline = buildTimeline(page, ctx)
+    const pins = timeline.pins ?? []
+    const vh = Math.round(ctx.width * 0.625)
+    const auto = simulatedScroll(
+      timeline,
+      vh,
+      (s) => ids.includes(s.id) || (s.pin != null && ids.includes(pins[s.pin]!.id)),
+    )
+    return { auto, clicks: [] }
+  }
   const find = (els: CanvasElement[]): CanvasElement[] =>
     els.flatMap((el) => [el, ...(el.type === 'group' ? find(el.children) : [])])
   const els = find(page.elements)

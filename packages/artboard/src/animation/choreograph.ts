@@ -343,6 +343,24 @@ interface Box {
   w: number
   h: number
 }
+/**
+ * A marquee's band (docs/spec/motion.md, 6.4 and 9.10): the widest one-line label, brand or
+ * caption spanning 90 % of the page (a sentence never marquees)
+ */
+function marqueeBand(placed: Placed[], width: number): Placed[] {
+  const band = placed
+    .filter(
+      (p) =>
+        p.el.type === 'text' &&
+        ['label', 'brand', 'caption'].includes(p.el.role ?? '') &&
+        !p.el.text.includes('\n') &&
+        !/[.!?]\s*$/.test(p.el.text.trim()) &&
+        p.box.w >= width * 0.9,
+    )
+    .sort((a, b) => b.box.w - a.box.w)[0]
+  return band ? [band] : []
+}
+
 interface Placed {
   el: CanvasElement
   box: Box
@@ -1370,7 +1388,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
                       .slice(0, 1)
                   : id === 'line-boil'
                     ? pictures.filter((p) => isSvg(p.el) && out.has(p.el.id)).slice(0, 1)
-                    : []
+                    : id === 'marquee'
+                      ? marqueeBand([...placed.values()], W)
+                      : []
       if (!targets.length) report.notes.push(`${id}: no element carries the loop`)
       for (const p of targets.slice(0, 3)) {
         const r = element(L, {}, row?.ms)

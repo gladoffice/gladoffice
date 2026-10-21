@@ -161,6 +161,10 @@ export function artboardPlayer(
       out.maskPosition = (n > 0 ? (Math.round(f.mk * n) / n) * 100 : 0) + '% 0%'
     }
     if (s.origin) out.transformOrigin = s.origin
+    // batch 3: a tilt in perspective (the element's own turn is added in animate)
+    if (f.tilt)
+      out.transform =
+        'perspective(800px) rotateX(' + r(f.tilt[0]) + 'deg) rotateY(' + r(f.tilt[1]) + 'deg)'
     // one CSS filter from every field that draws through it
     const filter: string[] = []
     if (f.bright !== undefined || f.gray !== undefined || f.sepia !== undefined)
@@ -314,10 +318,10 @@ export function artboardPlayer(
       } catch {
         len = 0
       }
-    const a = el.animate(
-      s.kf.map((f) => css(f, s, len)),
-      timing(s, local, 'both'),
-    )
+    const kf = s.kf.map((f) => css(f, s, len))
+    // a tilt keeps the element's own turn (its inline transform)
+    for (const k of kf) if (k.transform) k.transform += ' ' + el.style.transform
+    const a = el.animate(kf, timing(s, local, 'both'))
     if (pausedAt !== null) a.pause()
     return a
   }

@@ -1276,6 +1276,18 @@ export const en = {
   // ── motion paths
   'Motion path': 'Motion path',
   'Motion paths': 'Motion paths',
+  // batch 3 effects (docs/spec/motion.md, 9.10)
+  'Scroll & hover': 'Scroll & hover',
+  'Scrub with scroll': 'Scrub with scroll',
+  'Pin while scrolling': 'Pin while scrolling',
+  'Sticky stack': 'Sticky stack',
+  'Scroll sideways': 'Scroll sideways',
+  'Fixed backdrop': 'Fixed backdrop',
+  'Page color by section': 'Page color by section',
+  'Fade out on scroll': 'Fade out on scroll',
+  'Number by scroll': 'Number by scroll',
+  'Marquee': 'Marquee',
+  'Tilt on hover': 'Tilt on hover',
   'Line right': 'Line right',
   'Line down': 'Line down',
   'Diagonal down right': 'Diagonal down right',

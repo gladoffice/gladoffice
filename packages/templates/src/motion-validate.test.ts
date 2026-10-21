@@ -221,3 +221,77 @@ describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
     expect(errors[0]).toMatch(/invalid animation/)
   })
 })
+
+describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.10)', () => {
+  const group = (id: string, children: unknown[], extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 900,
+    rotation: 0,
+    opacity: 1,
+    role: 'section',
+    section: 'hero',
+    children,
+    ...extra,
+  })
+  const scroll = (effect: string, extra: Record<string, unknown> = {}) =>
+    fx({ effect, trigger: 'scroll', ...extra })
+
+  it('scroll effects play only on scroll, marquee only as a loop, hover tilt only on hover', () => {
+    const ok = doc(
+      [
+        group(
+          'stage',
+          [
+            shape('a', { animation: scroll('scroll-scrub', { params: { of: 'draw-on', from: 0.2, to: 0.6 } }) }),
+            shape('b', { animation: scroll('sticky-stack') }),
+            shape('c', { animation: scroll('h-scroll') }),
+            shape('d', { animation: scroll('scroll-fade') }),
+            shape('e', { animation: scroll('fixed-backdrop', { params: { span: 'section' } }) }),
+            shape('f', { animation: fx({ effect: 'marquee', trigger: 'loop' }) }),
+            shape('g', { animation: fx({ effect: 'hover-tilt', trigger: 'hover' }) }),
+          ],
+          {
+            animation: scroll('pin-scrub', { params: { length: 2 } }),
+            animations: [scroll('scroll-theme', { params: { color: '#336699' } })],
+          },
+        ),
+      ],
+      {},
+      { palette: ['#336699', '#000000'] },
+    )
+    expect(errorsOf(ok)).toEqual([])
+    for (const bad of [
+      fx({ effect: 'scroll-scrub' }),
+      fx({ effect: 'marquee' }),
+      fx({ effect: 'hover-tilt' }),
+      scroll('scroll-scrub', { params: { of: 'marquee' } }),
+      scroll('scroll-scrub', { params: { of: 'sticky-stack' } }),
+      // a pin holds a group
+      scroll('pin-scrub'),
+      scroll('scroll-theme', { params: { color: 'red' } }),
+    ])
+      expect(errorsOf(doc([shape('a', { animation: bad })])), JSON.stringify(bad)).toHaveLength(1)
+  })
+
+  it('a link to an element is on the linked page', () => {
+    const two = (link: unknown) => ({
+      schema: 3,
+      name: 'Links',
+      width: 1440,
+      height: 900,
+      pages: [
+        { id: 'p1', background: '#ffffff', elements: [shape('nav', { link }), group('contact', [shape('x')])] },
+        { id: 'p2', background: '#ffffff', elements: [group('team', [shape('y')])] },
+      ],
+    })
+    expect(errorsOf(two({ page: 'p1', element: 'contact' }))).toEqual([])
+    expect(errorsOf(two({ page: 'p2', element: 'y' }))).toEqual([])
+    expect(errorsOf(two({ page: 'p2', element: 'contact' }))).toEqual([
+      'page0#nav: link points to missing element "contact" of page "p2"',
+    ])
+  })
+})

@@ -59,6 +59,9 @@ export interface MotionFrame {
   spot?: [number, number, number, number]
   /** a generated mask's frame, 0–1 (the step's `mask`, pieces.ts) */
   mk?: number
+  // batch 3 (docs/spec/motion.md, 9.10)
+  /** a turn in perspective about the horizontal and vertical axes [x, y], degrees */
+  tilt?: [number, number]
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -70,7 +73,7 @@ export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
 export const REST: Required<
-  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot'>
+  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'tilt'>
 > & {
   inset: [number, number, number, number]
   circle: [number, number, number]
@@ -78,6 +81,7 @@ export const REST: Required<
   shake: [number, number]
   plates: [number, number]
   spot: [number, number, number, number]
+  tilt: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -108,6 +112,7 @@ export const REST: Required<
   glow: 0,
   spot: [0, 50, 50, 0],
   mk: 1,
+  tilt: [0, 0],
 }
 
 const PROPS: FrameProp[] = [
@@ -142,6 +147,8 @@ const PROPS: FrameProp[] = [
   'glow',
   'spot',
   'mk',
+  // batch 3
+  'tilt',
 ]
 
 /** the properties a list of keyframes animates */

@@ -886,6 +886,18 @@ export default {
   // ── motion paths
   'Motion path': 'Trayectoria de movimiento',
   'Motion paths': 'Trayectorias de movimiento',
+  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  'Scroll & hover': 'Scroll & hover',
+  'Scrub with scroll': 'Scrub with scroll',
+  'Pin while scrolling': 'Pin while scrolling',
+  'Sticky stack': 'Sticky stack',
+  'Scroll sideways': 'Scroll sideways',
+  'Fixed backdrop': 'Fixed backdrop',
+  'Page color by section': 'Page color by section',
+  'Fade out on scroll': 'Fade out on scroll',
+  'Number by scroll': 'Number by scroll',
+  'Marquee': 'Marquee',
+  'Tilt on hover': 'Tilt on hover',
   'Line right': 'Línea a la derecha',
   'Line down': 'Línea hacia abajo',
   'Diagonal down right': 'Diagonal hacia abajo a la derecha',

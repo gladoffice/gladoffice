@@ -93,6 +93,17 @@ import { textPop } from './text-pop'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
+// batch 3, the scroll half (docs/spec/motion.md, 9.10)
+import { fixedBackdrop } from './fixed-backdrop'
+import { hScroll } from './h-scroll'
+import { hoverTilt } from './hover-tilt'
+import { marquee } from './marquee'
+import { pinScrub } from './pin-scrub'
+import { scrollFade } from './scroll-fade'
+import { scrollScrub } from './scroll-scrub'
+import { scrollTheme } from './scroll-theme'
+import { scrollValue } from './scroll-value'
+import { stickyStack } from './sticky-stack'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -203,6 +214,17 @@ const ALL: MotionEffect[] = [
   blueprintBuild,
   glassFocus,
   blockSlam,
+  // batch 3, the scroll half (docs/spec/motion.md, 9.10)
+  scrollScrub,
+  pinScrub,
+  stickyStack,
+  hScroll,
+  fixedBackdrop,
+  scrollTheme,
+  scrollFade,
+  scrollValue,
+  marquee,
+  hoverTilt,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

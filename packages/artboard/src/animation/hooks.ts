@@ -6,8 +6,11 @@ import type { Player } from './player'
 import type { Timeline } from './timeline'
 
 export interface Hooks {
-  /** the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only) */
-  fit(k: number): void
+  /**
+   * the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only);
+   * `at` places a point of the page below the scroll module's pins (scroll.ts)
+   */
+  fit(k: number, at?: (y: number) => number): void
 }
 
 /**
@@ -167,6 +170,21 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
+      // a tilt turns towards the pointer (docs/spec/motion.md, 9.10)
+      const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]!.tilt : null
+      if (tilt && fine)
+        n.addEventListener('pointermove', (e) => {
+          const b = n.getBoundingClientRect()
+          const x = ((e.clientX - b.left) / b.width - 0.5) * 2 * tilt[0]
+          const y = ((b.top - e.clientY) / b.height + 0.5) * 2 * tilt[0]
+          for (const a of anims) {
+            if (part(a)) continue
+            const f = (a.effect as KeyframeEffect).getKeyframes()
+            f[f.length - 1]!.transform =
+              'perspective(800px) rotateX(' + y + 'deg) rotateY(' + x + 'deg) ' + n.style.transform
+            ;(a.effect as KeyframeEffect).setKeyframes(f)
+          }
+        })
       n.addEventListener('focusin', (e) => {
         let shown = true
         try {
@@ -181,12 +199,12 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   }
 
   return {
-    fit(k) {
+    fit(k, at) {
       vh = window.innerHeight
       const top = frame.getBoundingClientRect().top + window.scrollY
       for (const it of items) {
         const range = it.s.range || { top: 0, height: 0 }
-        it.top = top + range.top * k
+        it.top = top + (at ? at(range.top) : range.top) * k
         it.height = range.height * k
         if (it.proxy) {
           it.proxy.style.top = it.top + 'px'

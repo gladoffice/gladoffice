@@ -29,8 +29,9 @@
   const start = untrack(() => editor.pageIndex)
 
   let site = $state.raw<PresentedExport | null>(null)
-  /** the export file on show */
+  /** the export file on show, and the element it opens at (an in-page link's target) */
   let file = $state('')
+  let anchor = ''
   /** each page opened gets a fresh frame, as a browser loads a fresh document */
   let visit = $state(0)
   let frame = $state<HTMLIFrameElement>()
@@ -58,6 +59,7 @@
     const target = href.split(/[?#]/)[0]!
     if (site?.pages.includes(target)) {
       file = target
+      anchor = href.split('#')[1] ?? ''
       visit += 1
       return
     }
@@ -102,7 +104,7 @@
       const data = e.data as { type?: unknown; href?: unknown } | null
       if (data?.type === 'gladoffice-present-ready') {
         frame.contentWindow?.postMessage(
-          { type: 'gladoffice-present-page', html: site.page(file) ?? '' },
+          { type: 'gladoffice-present-page', html: site.page(file, anchor) ?? '' },
           '*',
         )
         // the keyboard scrolls the page from the start

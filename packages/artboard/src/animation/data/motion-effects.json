@@ -10,6 +10,14 @@
     "teeter": { "kind": "emphasis", "ms": 500, "fallback": null },
     "spin": { "kind": "emphasis", "ms": 1000, "fallback": null },
     "scroll-parallax": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-scrub": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "pin-scrub": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "sticky-stack": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "h-scroll": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "fixed-backdrop": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-theme": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-fade": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-value": { "kind": "scroll", "ms": 1000, "fallback": null },
 
     "rise": { "kind": "entrance", "ms": 560, "fallback": "fade" },
     "scale-in": {

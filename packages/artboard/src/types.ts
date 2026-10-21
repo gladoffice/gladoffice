@@ -70,8 +70,11 @@ export interface Shadow {
   align?: string
 }
 
-/** where clicking an element goes: another page of this document, or a URL */
-export type ElementLink = { page: string } | { url: string }
+/**
+ * where clicking an element goes: another page of this document (or an element of it, such
+ * as a section: docs/spec/motion.md, 9.10, In-page links), or a URL
+ */
+export type ElementLink = { page: string; element?: string } | { url: string }
 
 export type AnimationEffect =
   | 'fade'
@@ -186,6 +189,18 @@ export type AnimationEffect =
   | 'blueprint-build'
   | 'glass-focus'
   | 'block-slam'
+  /** batch 3, the scroll half (docs/spec/motion.md, 9.10): websites, trigger `scroll` */
+  | 'scroll-scrub'
+  | 'pin-scrub'
+  | 'sticky-stack'
+  | 'h-scroll'
+  | 'fixed-backdrop'
+  | 'scroll-theme'
+  | 'scroll-fade'
+  | 'scroll-value'
+  /** batch 3: a ticker (trigger `loop`) and a tilting card (trigger `hover`) */
+  | 'marquee'
+  | 'hover-tilt'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {

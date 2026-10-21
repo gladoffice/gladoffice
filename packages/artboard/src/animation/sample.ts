@@ -8,6 +8,7 @@ import { combine, frameAt, type MotionFrame, type MotionKeyframe } from './frame
 import type { Piece } from './registry'
 import { reduceTimeline, type MotionLevel } from './reduce'
 import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
+import { scrollMath } from './scroll'
 
 export interface SampleOptions {
   /** the page's size */
@@ -20,6 +21,11 @@ export interface SampleOptions {
   motion?: MotionLevel
   /** websites: the scroll progress (0–1) of a step's band (default 0.5, at rest) */
   scroll?: (range: { top: number; height: number }) => number
+  /**
+   * websites: the viewport in page px, its top on the page as scrolled (pins included), for
+   * the scroll module's steps (docs/spec/motion.md, 9.10); without it they are at rest
+   */
+  view?: { top: number; height: number }
   /** the elements the pointer or keyboard focus is on (their hover steps at full) */
   hover?: string[]
   /** the static state that exports draw (1.6): every entrance done, no exit, all at rest */
@@ -92,7 +98,7 @@ export function stepFrame(s: Step, local: number): MotionFrame {
 export function sampleTimeline(
   timeline: Timeline,
   t: number,
-  opts: Pick<SampleOptions, 'clicks' | 'scroll' | 'hover' | 'final'> & {
+  opts: Pick<SampleOptions, 'clicks' | 'scroll' | 'hover' | 'final' | 'view'> & {
     /** a count up's element text, by element id */
     texts?: Map<string, string>
   } = {},
@@ -117,6 +123,7 @@ export function sampleTimeline(
     ...(timeline.camera ?? []),
     ...(timeline.scroll ?? []),
     ...(timeline.hover ?? []),
+    ...(timeline.scrub ?? []),
   ])
     if (s.kind !== 'media') state(s).visible = opts.final || first.get(keyOf(s)) !== 'entrance'
   if (opts.final) return out
@@ -199,6 +206,38 @@ export function sampleTimeline(
   for (const s of timeline.scroll ?? []) {
     const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
     push(s, stepFrame(s, p * s.duration))
+  }
+  // the scroll module's steps and pins (docs/spec/motion.md, 9.10): moves add to the rest
+  const view = opts.view
+  if (view && (timeline.scrub || timeline.pins)) {
+    const pins = timeline.pins ?? []
+    const m = scrollMath(pins, view.height)
+    const v = view.top
+    const move = (id: string, y: number) => {
+      if (!out.has(id)) out.set(id, { visible: true, base: 1 })
+      push({ id, add: true } as Step, { y }, id)
+    }
+    pins.forEach((p, j) => {
+      move(p.id, m.pinY(j, v))
+      for (const id of p.below ?? []) move(id, m.D[j]!)
+    })
+    for (const s of timeline.scrub ?? []) {
+      if (s.stick) move(s.id, m.stickY(s, v))
+      if (!s.w || s.color) continue
+      const p = m.progress(s, v)
+      if (s.kf?.length) push(s, stepFrame(s, p * s.duration))
+      parts(s, p * s.duration)
+      const text = opts.texts?.get(s.id)
+      if (s.count && text !== undefined) {
+        const f = s.count.frames
+        const i = text.indexOf(s.count.number)
+        if (i >= 0)
+          state(s).text =
+            text.slice(0, i) +
+            f[Math.round(p * (f.length - 1))] +
+            text.slice(i + s.count.number.length)
+      }
+    }
   }
   for (const s of timeline.hover ?? []) {
     const local = opts.hover?.includes(s.id) ? s.duration : 0

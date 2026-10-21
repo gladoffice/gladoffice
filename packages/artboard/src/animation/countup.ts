@@ -45,7 +45,7 @@ export interface CountToken {
  * when the text is not a figure (a year, date, time, phone number, version, range, "3rd"
  * or rank).
  */
-export function countToken(text: string): CountToken | null {
+export function countToken(text: string, opts: { years?: boolean } = {}): CountToken | null {
   if (text.trim().length > 24 || MONTHS.test(text)) return null
   const chars = Array.from(text)
   // indices in UTF-16 units of each character
@@ -126,7 +126,7 @@ export function countToken(text: string): CountToken | null {
   const whole = groups.join('')
   // a year standing alone: no grouping, no currency, percent or multiplier
   const yearLike = !group && !point && whole.length === 4 && +whole >= 1800 && +whole <= 2199
-  if (yearLike && !/\p{Sc}/u.test(text) && !/^\s?[%‰×x]/u.test(rest)) return null
+  if (yearLike && !opts.years && !/\p{Sc}/u.test(text) && !/^\s?[%‰×x]/u.test(rest)) return null
   return {
     start: at[first]!,
     end: at[i]!,
@@ -189,4 +189,41 @@ export function countUpFrames(
     i === n - 1 ? number : numberAt(token, i / (n - 1)),
   )
   return { number, frames }
+}
+
+/**
+ * A value bound to the scroll (docs/spec/motion.md, 9.10, `scroll-value`): `n` frames of the
+ * text's first time (`HH:MM`, from the time `from`, by the minute begun) or else its first
+ * number (years too, from the number `from`), evenly from `from` to the text as written.
+ */
+export function valueFrames(
+  text: string,
+  from: number | string,
+  n = 121,
+): { number: string; frames: string[] } | null {
+  const steps = (f: (k: number) => string) =>
+    Array.from({ length: n }, (_, i) => f(i / (n - 1)))
+  const time = /(\d{1,2}):(\d{2})/.exec(text)
+  if (time) {
+    const mins = (h: string, m: string) => Number(h) * 60 + Number(m)
+    const end = mins(time[1]!, time[2]!)
+    const start = /^(\d{1,2}):(\d{2})$/.exec(String(from))
+    const begin = start ? mins(start[1]!, start[2]!) : 0
+    const pad = (v: number, w: number) => String(v).padStart(w, '0')
+    return {
+      number: time[0],
+      frames: steps((k) => {
+        const m = Math.floor(begin + (end - begin) * k + 1e-9)
+        return pad(Math.floor(m / 60) % 24, time[1]!.length) + ':' + pad(m % 60, 2)
+      }),
+    }
+  }
+  const token = countToken(text, { years: true })
+  if (!token) return null
+  const start = Number(from) || 0
+  const number = text.slice(token.start, token.end)
+  return {
+    number,
+    frames: steps((k) => (k >= 1 ? number : format(token, start + (token.value - start) * k))),
+  }
 }
