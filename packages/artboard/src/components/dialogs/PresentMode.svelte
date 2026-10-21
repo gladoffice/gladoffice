@@ -14,6 +14,7 @@
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
+  import { livePieces } from '../../animation/pieces'
   import { buildTimeline, pageContext } from '../../animation/timeline'
   import { motionLevel, reduceTimeline } from '../../animation/reduce'
   import { documentSeed } from '../../animation/random'
@@ -249,6 +250,7 @@
       const p = artboardPlayer(
         node,
         reduceTimeline(buildTimeline(page, pageContext(doc, page)), motion),
+        livePieces,
       )
       player = p
       // Morph: the elements both slides have travel from the old slide's places

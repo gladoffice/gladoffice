@@ -1371,6 +1371,17 @@ const FLY_OUT: Record<string, AnimationEffect> = {
   bottom: 'fly-out-down',
 }
 
+/**
+ * The parameters an imported effect keeps (docs/spec/motion.md, 2.1): a wipe's side as
+ * `from`, a wipe out's as `to`.
+ */
+function animationParams(a: SlideAnimation): ElementAnimation['params'] {
+  if (a.effect === 'wipe' && a.direction) return { from: a.direction }
+  if (a.effect === 'wipeDown') return { from: 'top' }
+  if (a.effect === 'wipeOut' && a.direction && a.direction !== 'left') return { to: a.direction }
+  return undefined
+}
+
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
   // a preset the engine keeps verbatim plays as the nearest effect of its class
   if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
@@ -1382,8 +1393,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return DIRECTIONS[a.direction ?? 'bottom'] ?? 'fly-up'
     case 'zoom':
       return 'zoom'
-    case 'wipe':
-      return 'wipe'
     case 'mediaPlay':
     case 'mediaPause':
     case 'mediaStop':
@@ -1392,12 +1401,14 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
         return a.effect === 'mediaPlay' ? 'play' : a.effect === 'mediaPause' ? 'pause' : 'stop'
       note(ctx, 'animation.effect', 'lost')
       return null
+    case 'wipe':
     case 'wipeDown':
+      return 'wipe'
     case 'splitIn':
     case 'bounce':
     case 'flipIn':
       note(ctx, 'animation.effect', 'approx')
-      return a.effect === 'wipeDown' ? 'wipe' : 'fade'
+      return 'fade'
     case 'pulse':
     case 'spin':
     case 'grow':
@@ -1469,6 +1480,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         trigger: order === 0 ? 'auto' : 'click',
         order,
       }
+      const params = animationParams(a)
+      if (params) animation.params = params
       // a motion path in page px (PowerPoint's is in fractions of the slide)
       if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
       // a second effect on the same shape is one more of its effects (Add Animation)

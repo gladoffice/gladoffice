@@ -103,4 +103,20 @@ describe('validator: motion fields', () => {
       errorsOf(doc([layer('a', -1), layer('b', -0.5), layer('c', 0.2), layer('d', 0.4)])),
     ).toEqual(['page 0: 4 parallax layers in section "", at most 3'])
   })
+
+  it('the batch 1 effects and `split` are known (docs/spec/motion.md, 9.7)', () => {
+    const ids = ['iris', 'text-rise', 'odometer', 'ink-roll', 'plate-register', 'block-slam']
+    expect(
+      errorsOf(
+        doc([
+          ...ids.map((effect, i) => shape(`e${i}`, { animation: fx({ effect, order: i }) })),
+          shape('s', { animation: fx({ effect: 'text-blur', split: 'grapheme' }) }),
+        ]),
+      ),
+    ).toEqual([])
+    const errors = errorsOf(
+      doc([shape('x', { animation: fx({ effect: 'text-rise', split: 'syllable' }) })]),
+    )
+    expect(errors.filter((e) => e.includes('invalid animation'))).toHaveLength(1)
+  })
 })

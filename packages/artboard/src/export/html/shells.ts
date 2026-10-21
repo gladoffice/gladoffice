@@ -6,6 +6,9 @@ import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import type { Timeline } from '../../animation/timeline'
+import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
+import { MATERIAL_SOURCE } from '../../animation/material'
+import { SEGMENT_SOURCE } from '../../animation/segment'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -174,6 +177,24 @@ var reduceTimeline = ${REDUCE_SOURCE};
 var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
 `
 
+/**
+ * The runtime pieces (docs/spec/motion.md, 9.7), only when a page needs them: segments,
+ * overlays and style moves, with the material mask engine when a page reveals by material.
+ * The player finds them as `motionPieces`.
+ */
+function piecesRuntime(timelines: Timeline[]): string {
+  const steps = timelines.flatMap((t) => [
+    ...t.auto,
+    ...t.clicks.flat(),
+    ...(t.loops ?? []),
+    ...(t.hover ?? []),
+    ...(t.scroll ?? []),
+  ])
+  const need = piecesNeeded(steps)
+  if (!need.pieces) return ''
+  return `var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}); };`
+}
+
 /** each exported clip plays at the volume set in the editor */
 const MEDIA_RUNTIME = `
 [].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
@@ -201,6 +222,7 @@ ${sections}
 <script>
 var TIMELINES = ${json(opts.timelines)};
 ${MOTION_RUNTIME}
+${piecesRuntime(opts.timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
@@ -297,6 +319,7 @@ export function pageHtml(
 <script>
 var TIMELINE = ${json(opts.timeline)};
 ${MOTION_RUNTIME}
+${piecesRuntime([opts.timeline])}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}

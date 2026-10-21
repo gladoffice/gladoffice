@@ -46,6 +46,42 @@ const ANIMATION_EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+  'iris',
+  'diagonal-wipe',
+  'blinds',
+  'torn-reveal',
+  'focus-in',
+  'colour-in',
+  'ken-burns',
+  'polaroid',
+  'film-develop',
+  'spotlight',
+  'light-sweep',
+  'text-rise',
+  'text-blur',
+  'text-pop',
+  'track-in',
+  'odometer',
+  'flip-board',
+  'decode',
+  'chalk-write',
+  'neon-on',
+  'ink-roll',
+  'brush-reveal',
+  'hatch-in',
+  'scribble-in',
+  'ink-bleed',
+  'plate-register',
+  'layer-stack',
+  'fold-up',
+  'grid-slide',
+  'grid-push',
+  'parts-reveal',
+  'fan-reveal',
+  'blueprint-build',
+  'glass-focus',
+  'block-slam',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -520,6 +556,7 @@ function checkElement(errors, el, W, H, path, cat) {
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||
+      (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
       !Number.isInteger(a.order) ||
       (a.effect === 'path'
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)

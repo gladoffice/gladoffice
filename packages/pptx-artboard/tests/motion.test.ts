@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createImage, createShape, createText } from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx } from '../src/index'
+import { exportPptx, importPptx } from '../src/index'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
   ({ effect, duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
@@ -65,5 +65,65 @@ describe('effects PowerPoint does not have', () => {
     const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
     expect(anims.map((x) => [x.effect, x.direction])).toEqual([['wipe', 'top']])
     expect(result.notice.map((n) => n.element)).toEqual(['scroll-parallax', 'pulse'])
+  })
+})
+
+describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.7)', () => {
+  it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
+    const cases: [string, Record<string, unknown>, string, string | undefined][] = [
+      ['iris', {}, 'zoom', undefined],
+      ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
+      ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
+      // PowerPoint's own side (the bottom) reads back as no side
+      ['text-rise', {}, 'flyIn', undefined],
+      ['block-slam', { params: { from: 'right' } }, 'flyIn', 'right'],
+      ['grid-push', {}, 'wipe', undefined],
+      ['odometer', {}, 'fade', undefined],
+      ['ink-bleed', {}, 'fade', undefined],
+    ]
+    cases.forEach(([effect, extra], i) => {
+      const el = createShape({ x: 100 + i * 200, y: 100, width: 150, height: 100 })
+      el.animation = fx(effect, extra)
+      doc.pages[0]!.elements.push(el)
+    })
+    // Ken Burns has no preset: the picture stays still, and the notice says so
+    const still = createImage({ x: 0, y: 600, width: 400, height: 300, src: '' })
+    still.animation = fx('ken-burns', { trigger: 'loop' })
+    doc.pages[0]!.elements.push(still)
+    const result = await exportPptx(doc, { loadImage: async () => null })
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction])).toEqual(cases.map(([, , e, d]) => [e, d]))
+    expect(
+      result.notice
+        .filter((n) => n.kind === 'animation-effect')
+        .map((n) => n.element)
+        .sort(),
+    ).toEqual([...cases.map(([e]) => e), 'ken-burns'].sort())
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it("a wipe's side survives PowerPoint import", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Wipes' })
+    const sides = ['top', 'right', 'left'] as const
+    sides.forEach((from, i) => {
+      const el = createShape({ x: 100 + i * 300, y: 100, width: 200, height: 100 })
+      el.animation = fx('wipe', { params: { from }, order: i })
+      doc.pages[0]!.elements.push(el)
+    })
+    const out = createShape({ x: 100, y: 500, width: 200, height: 100 })
+    out.animation = fx('wipe-out', { params: { to: 'right' }, order: 3 })
+    doc.pages[0]!.elements.push(out)
+    const { doc: back } = await importPptx((await exportPptx(doc)).bytes, { name: 'Back' })
+    const effects = back.pages[0]!.elements.map((el) => [
+      el.animation?.effect,
+      el.animation?.params,
+    ])
+    expect(effects).toEqual([
+      ['wipe', { from: 'top' }],
+      ['wipe', { from: 'right' }],
+      ['wipe', { from: 'left' }],
+      ['wipe-out', { to: 'right' }],
+    ])
   })
 })

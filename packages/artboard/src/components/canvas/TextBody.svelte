@@ -399,6 +399,7 @@
   <div bind:this={node} style={textCss(view)}>
     {#each rows as row, i (i)}<div data-para-index={i} style={row.para} style:display="flex">
         <span
+          data-list-marker
           style:width={LIST_INDENT}
           style:flex-shrink="0"
           style:text-align="left"

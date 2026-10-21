@@ -21,6 +21,26 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  // ── masks, filters and clips of the batch 1 effects (docs/spec/motion.md, 9.7)
+  /** a factor on the element's height, on top of `scale` */
+  sy?: number
+  /** filter: blur in px, brightness, contrast, grayscale, sepia, saturate, hue-rotate (deg) */
+  blur?: number
+  bright?: number
+  contrast?: number
+  gray?: number
+  sepia?: number
+  sat?: number
+  hue?: number
+  /** filter: a glow in the text colour (px) and a drop shadow [y px, blur px, alpha] */
+  glow?: number
+  shadow?: [number, number, number]
+  /** clip-path polygon: x, y pairs in % of the box (give both ends: there is no rest) */
+  poly?: number[]
+  /** a soft radial mask: [radius px, cx %, cy %, feather %] (give both ends) */
+  spot?: [number, number, number, number]
+  /** a generated mask's frame, 0–1 (the step's `mask`, pieces.ts) */
+  mk?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -31,9 +51,12 @@ export interface MotionKeyframe extends MotionFrame {
 export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
+export const REST: Required<Omit<MotionFrame, 'inset' | 'circle' | 'shadow' | 'poly' | 'spot'>> & {
   inset: [number, number, number, number]
   circle: [number, number, number]
+  shadow: [number, number, number]
+  poly: number[]
+  spot: [number, number, number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -44,9 +67,46 @@ export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  sy: 1,
+  blur: 0,
+  bright: 1,
+  contrast: 1,
+  gray: 0,
+  sepia: 0,
+  sat: 1,
+  hue: 0,
+  glow: 0,
+  shadow: [0, 0, 0],
+  poly: [],
+  spot: [0, 50, 50, 0],
+  mk: 1,
 }
 
-const PROPS: FrameProp[] = ['opacity', 'x', 'y', 'xp', 'yp', 'scale', 'rotate', 'inset', 'circle']
+const PROPS: FrameProp[] = [
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'rotate',
+  'inset',
+  'circle',
+  // batch 1 (9.7)
+  'sy',
+  'blur',
+  'bright',
+  'contrast',
+  'gray',
+  'sepia',
+  'sat',
+  'hue',
+  'glow',
+  'shadow',
+  'poly',
+  'spot',
+  'mk',
+]
 
 /** the properties a list of keyframes animates */
 export function propsOf(frames: readonly MotionFrame[]): FrameProp[] {

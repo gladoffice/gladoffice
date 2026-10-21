@@ -107,6 +107,42 @@ export type AnimationEffect =
   | 'path'
   /** websites: moves by the element's depth as its section scrolls past (trigger `scroll`) */
   | 'scroll-parallax'
+  /** masks and pictures, text and numbers, material reveals and assembly signatures (docs/spec/motion.md, 9.7) */
+  | 'iris'
+  | 'diagonal-wipe'
+  | 'blinds'
+  | 'torn-reveal'
+  | 'focus-in'
+  | 'colour-in'
+  | 'ken-burns'
+  | 'polaroid'
+  | 'film-develop'
+  | 'spotlight'
+  | 'light-sweep'
+  | 'text-rise'
+  | 'text-blur'
+  | 'text-pop'
+  | 'track-in'
+  | 'odometer'
+  | 'flip-board'
+  | 'decode'
+  | 'chalk-write'
+  | 'neon-on'
+  | 'ink-roll'
+  | 'brush-reveal'
+  | 'hatch-in'
+  | 'scribble-in'
+  | 'ink-bleed'
+  | 'plate-register'
+  | 'layer-stack'
+  | 'fold-up'
+  | 'grid-slide'
+  | 'grid-push'
+  | 'parts-reveal'
+  | 'fan-reveal'
+  | 'blueprint-build'
+  | 'glass-focus'
+  | 'block-slam'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -133,6 +169,8 @@ export interface ElementAnimation {
   params?: Record<string, number | string | boolean>
   /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
   easing?: EasingId
+  /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
+  split?: 'line' | 'word' | 'grapheme'
 }
 
 /** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */

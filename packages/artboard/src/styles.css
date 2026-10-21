@@ -1347,6 +1347,9 @@
 .gladoffice-artboard .bg-warning-soft {
     background-color: var(--color-warning-soft);
   }
+.gladoffice-artboard .mask-repeat {
+    mask-repeat: repeat;
+  }
 .gladoffice-artboard .fill-current {
     fill: currentcolor;
   }

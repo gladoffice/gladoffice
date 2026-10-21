@@ -10,7 +10,7 @@ export type MotionLevel = 'full' | 'reduced' | 'off'
  * The timeline as it plays at `level`. Reduced: an entrance or an exit that has a fade
  * form becomes a 200 ms fade (staggers at most 40 ms), the rest jump to their end state
  * or do not play; the camera, loops, hover and scroll steps are off; a count up shows its
- * number. Off: everything at its end state at once; clicks still reveal their steps.
+ * number, and text segments, generated masks and overlays are left out (the text shows). Off: everything at its end state at once; clicks still reveal their steps.
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body.
@@ -21,6 +21,11 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     const out: Step = { ...s, delay: level === 'off' ? 0 : Math.min(s.delay, 40) }
     delete out.count
     delete out.curve
+    // segments, masks, overlays and style moves play in full motion only (9.7)
+    delete out.seg
+    delete out.mask
+    delete out.ov
+    delete out.sty
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'

@@ -2,6 +2,10 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { Step, Timeline } from './timeline'
+import type { Pieces, PiecesHost } from './pieces'
+
+/** exported HTML defines this when its pages need the runtime pieces (shells.ts) */
+declare const motionPieces: ((host: PiecesHost) => Pieces) | undefined
 
 export type Player = {
   /** hide every animated element (the page's start state) */
@@ -33,7 +37,11 @@ export type Player = {
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body (no imports, no helpers).
  */
-export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
+export function artboardPlayer(
+  root: HTMLElement,
+  timeline: Timeline,
+  pieces?: (host: PiecesHost) => Pieces,
+): Player {
   const HIDDEN = 'artboard-anim-hidden'
   let clickIndex = 0
   let timers: ReturnType<typeof setTimeout>[] = []
@@ -99,8 +107,62 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (f.circle)
       out.clipPath =
         'circle(' + r(f.circle[0]) + '% at ' + r(f.circle[1]) + '% ' + r(f.circle[2]) + '%)'
+    // masks, filters and clips of the batch 1 effects (docs/spec/motion.md, 9.7)
+    if (f.sy !== undefined)
+      out.scale =
+        r(f.scale === undefined ? 1 : f.scale) +
+        ' ' +
+        r((f.scale === undefined ? 1 : f.scale) * f.sy)
+    if (f.poly) {
+      const pts: string[] = []
+      for (let i = 0; i + 1 < f.poly.length; i += 2)
+        pts.push(r(f.poly[i]!) + '% ' + r(f.poly[i + 1]!) + '%')
+      out.clipPath = 'polygon(' + pts.join(',') + ')'
+    }
+    if (f.spot)
+      out.maskImage =
+        'radial-gradient(circle ' +
+        r(f.spot[0]) +
+        'px at ' +
+        r(f.spot[1]) +
+        '% ' +
+        r(f.spot[2]) +
+        '%,#000 ' +
+        r(f.spot[0] * (1 - f.spot[3] / 100)) +
+        'px,transparent ' +
+        r(f.spot[0]) +
+        'px)'
+    if (f.mk !== undefined && s.mask) {
+      const n = s.mask.n - 1
+      out.maskPosition = (n > 0 ? (Math.round(f.mk * n) / n) * 100 : 0) + '% 0%'
+    }
+    const fl: string[] = []
+    if (f.blur !== undefined) fl.push('blur(' + r(f.blur) + 'px)')
+    if (f.bright !== undefined) fl.push('brightness(' + r(f.bright) + ')')
+    if (f.contrast !== undefined) fl.push('contrast(' + r(f.contrast) + ')')
+    if (f.gray !== undefined) fl.push('grayscale(' + r(f.gray) + ')')
+    if (f.sepia !== undefined) fl.push('sepia(' + r(f.sepia) + ')')
+    if (f.sat !== undefined) fl.push('saturate(' + r(f.sat) + ')')
+    if (f.hue !== undefined) fl.push('hue-rotate(' + r(f.hue) + 'deg)')
+    if (f.glow !== undefined) fl.push('drop-shadow(0 0 ' + r(f.glow) + 'px currentColor)')
+    if (f.shadow)
+      fl.push(
+        'drop-shadow(0 ' +
+          r(f.shadow[0]) +
+          'px ' +
+          r(f.shadow[1]) +
+          'px rgba(0,0,0,' +
+          r(f.shadow[2]) +
+          '))',
+      )
+    if (fl.length) out.filter = fl.join(' ')
+    if (s.origin) out.transformOrigin = s.origin
     return out
   }
+  const P = (pieces || (typeof motionPieces === 'function' ? motionPieces : null))?.({
+    css: (f, ease) => css(f, { ease } as Step),
+    paused: () => pausedAt !== null,
+  })
   /** the step's animation on one node, `local` ms into it (negative: not started yet) */
   function animate(el: HTMLElement, s: Step, local: number): Animation | null {
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
@@ -124,6 +186,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (!run.s.hold) {
       for (const a of run.anims[i] || []) a.cancel()
       run.anims[i] = []
+      if (P) P.restore(run.nodes[i]!)
     }
   }
   /** put a run on the page as the clock stands: its animations, and timers for its end */
@@ -152,8 +215,11 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       // emphasis or an exit plays on what is there
       if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
       const done = s.kind !== 'loop' && local >= s.duration
-      const a = done && !s.hold ? null : animate(el, s, local)
-      run.anims[i] = a ? [a] : []
+      const live = !done || !!s.hold
+      // segments, masks and overlays first: the element's own animation steps the mask
+      const more = live && P && (s.seg || s.mask || s.ov || s.sty) ? P.mount(el, s, local) : []
+      const a = live ? animate(el, s, local) : null
+      run.anims[i] = (a ? [a] : []).concat(more)
       if (done) ended(run, i)
       else if (pausedAt === null && s.kind !== 'loop')
         timers.push(setTimeout(() => ended(run, i), s.duration - local))
@@ -208,6 +274,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (raf) cancelFrame(raf)
     raf = 0
     for (const run of runs) for (const list of run.anims) for (const a of list) a.cancel()
+    if (P) P.restoreAll()
     counted.forEach((data, node) => (node.data = data))
     counted.clear()
   }

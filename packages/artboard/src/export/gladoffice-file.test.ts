@@ -725,4 +725,22 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(cleaned.pages[0].elements[0].animation).toBeUndefined()
     expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
   })
+
+  it('a text effect keeps its `split`; an unknown one is dropped (docs/spec/motion.md, 9.7)', () => {
+    const doc = createDocument({ name: 'Words', width: 1440, height: 900 })
+    const a = { effect: 'text-rise', duration: 800, delay: 0, trigger: 'auto', order: 0 } as const
+    doc.pages[0].elements.push(
+      createText({ text: 'One two', animation: { ...a, split: 'word' } }),
+      createText({ text: 'Three', animation: { ...a, effect: 'odometer' } }),
+    )
+    const raw = JSON.parse(serializeDoc(doc))
+    expect(
+      parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.map((e) => e.animation),
+    ).toEqual([
+      { ...a, split: 'word' },
+      { ...a, effect: 'odometer' },
+    ])
+    raw.pages[0].elements[0].animation.split = 'syllable'
+    expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0].animation).toBeUndefined()
+  })
 })

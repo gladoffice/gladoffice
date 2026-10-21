@@ -246,8 +246,8 @@ and PowerPoint import are untouched.
 - `ElementAnimation.easing?: EasingId` (section 1.4), else the effect's default.
 - `ElementAnimation.split?: 'line' | 'word' | 'grapheme'` for text effects (graphemes
   through `Intl.Segmenter`; scripts that shape across letters, such as Arabic,
-  Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest). Not built:
-  added with the first text effect (batch 1, item 5), as is `sync` (item 3).
+  Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest). Built with
+  the text effects (9.7); `sync` arrives with item 3.
 - `ElementAnimation.trigger` gains `'loop'` (starts after the page's automatic sequence,
   repeats until the page leaves), `'hover'` (websites and apps), and `'scroll'` (scrubbed
   by scroll position, websites). `'auto'` on a website still means "when scrolled into
@@ -311,12 +311,15 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
 - `wipe` gains `from: 'left' | 'right' | 'top' | 'bottom'` (default left; PowerPoint
   wipe has the four directions); a vertical rail can then draw downwards instead of
   fading (v1's workaround). Built; PowerPoint gets the side only when `from` is set, so
-  existing exports are unchanged.
+  existing exports are unchanged. `wipe-out` takes `to` (default left) the same way, and
+  PowerPoint import keeps the side: a wipe's direction becomes `from` (`wipeDown`: top), a
+  wipe out's becomes `to`.
 - `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
-  1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe.
+  1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe. Built as
+  the parameter `caret` (default off, see below).
 - `zoom` default scale from 0.6 to 0.85 (0.6 reads as a jump).
-- Not applied yet: the typewriter caret and the zoom retune would change how existing
-  templates look; the foundation keeps every kept effect exactly as it was (golden tests,
+- Not applied yet as defaults: the typewriter caret and the zoom retune would change how
+  existing templates look; the foundation keeps every kept effect exactly as it was (golden tests,
   9.6). `zoom` already takes `from` as a parameter, so auto-animate v2 can write 0.85.
 
 ### 2.2 Generic entrances
@@ -368,7 +371,7 @@ order (the first word is the rightmost).
 | `torn-reveal` · B1           | entrance         | A torn paper edge (seeded jagged path with fibre fuzz) rips across, revealing the picture                                    | `from` left, `tooth` 14 px, `fibres` on, 1000                                             | Collage, scrapbook, zines, craft                    | clip-path path + white fibre overlay · M                | wipe                                                                | exact                                   |
 | `focus-in` · B1              | entrance         | Rack focus: blur to sharp while the exposure settles                                                                         | `blur` 14 px, `brightness` 1.15 → 1, 900                                                  | Photos, quiet and cinematic families                | filter · M                                              | fade                                                                | blur cost                               |
 | `colour-in` · B1             | entrance         | Grey (or sepia) to full colour, optionally in a wipe so colour floods in from one side                                       | `from` grayscale / sepia, `flood` none / left / centre, 1200                              | Archive photos, then-and-now, hand-tinted, heritage | filter (+ clip for flood) · M                           | fade                                                                | exact                                   |
-| `polaroid` · B1              | entrance         | A white instant frame drops in, the image inside develops from milky grey-green to full colour over 1.6 s                    | `frame` on (adds a generated frame overlay when the picture has none), `develop` 1600     | Instant photos, scrapbook, stories, memories        | overlay frame, filter on the image · M                  | fade                                                                | exact                                   |
+| `polaroid` · B1              | entrance         | A white instant frame drops in, the image inside develops from milky grey-green to full colour over 1.6 s                    | `develop` 1600; the frame is the picture's own (9.7)                                      | Instant photos, scrapbook, stories, memories        | overlay frame, filter on the image · M                  | fade                                                                | exact                                   |
 | `film-develop` · ★ B1        | entrance         | Darkroom print: the image rises out of white paper, shadows first, under a faint red safelight that fades out                | `curve` shadows → mids → highlights, 1800                                                 | Film, black and white, documentary photos           | SVG feComponentTransfer threshold over time · M         | fade                                                                | exact                                   |
 | `spotlight` · ★ B1           | entrance         | Darkness; a soft light pool opens on the subject and widens to the full picture                                              | `origin` focus, `feather` 30 %, 1400                                                      | Low-key photos, still life, theatre, baroque        | radial mask · M                                         | +preset Circle, else fade                                           | exact                                   |
 | `light-sweep` · ★ B1         | entrance         | Studio strobe: exposure settles from +1 stop as a soft specular band crosses the product                                     | `angle` 20°, band 18 % wide, 1100                                                         | Studio and product photos, cut-out products         | filter brightness + gradient overlay (blend screen) · M | fade                                                                | exact                                   |
@@ -1964,3 +1967,116 @@ slide stays still and the notice says so`, `scroll parallax and loops are left o
 listed; a wipe keeps its side`, `the player, the reduction and the hooks fit the 14 KB
 budget`, `the browser shows what the sampler says` (E2E), `an exported website's parallax
 follows the scroll` (E2E), `thirty elements animate at 60 fps without layout` (E2E).
+
+### 9.7 Batch 1, items 4, 5 and 7 as built (2026-10-21)
+
+Masks and pictures, numbers and text, and the material reveal engine with the assembly
+signatures. Every effect is one file under `animation/effects/` (the material patterns
+share `material.ts`); where a row of section 2 and this table differ, this table is what
+is built.
+
+**Three runtime pieces** beside the player, each self-contained (serialised with
+`toString()`), each in an export only when one of its pages uses it:
+
+- `pieces.ts` (`artboardPieces`): what one element node cannot do alone. **Segments**
+  wrap the element's own text nodes in spans for the run of the effect and put the very
+  same nodes back afterwards (the editor's text keeps its identity; nothing is left
+  behind): words in `white-space: nowrap` spans, graphemes as inline blocks inside them,
+  lines found by measuring the words once when the effect starts (a layout read before
+  the animation, never during it). Each segment plays the effect's per-segment keyframes
+  as Web Animations, staggered; a **strip** (odometer, flip-board, decode) is a column of
+  characters in a clipped cell over the grapheme, which is transparent meanwhile.
+  **Parts** are the element's own parts: a group's children, else an inline SVG's
+  drawable children, else a picture whose source is an SVG `data:` URL, inlined for the
+  run. **Overlays** are generated absolutely placed children (a light band, a grid,
+  construction lines, a backdrop filter, a copy of the content for colour plates),
+  removed when the effect ends. **Masks** come from the material engine as a sprite of
+  thresholded frames (a canvas, made once per element, size and seed, then cached); the
+  element's own animation steps `mask-position` through them. `track-in` and
+  `glass-focus` animate the element's computed letter spacing and backdrop filter from
+  wider and from none to what they are.
+- `material.ts` (`materialMask`): the material reveal engine (2.6). A pure function of
+  pattern, seed, mask size and parameters that returns an arrival map (each mask pixel's
+  time of arrival, 0 to 1); a frame at progress `p` shows the pixels with
+  `alpha = clamp((p·(1 + s) − arrival) / s)`, soft edge `s` 0.08, so every pattern reaches
+  full coverage exactly at `p = 1`. Masks are at most 160 px on the long side and half the
+  element's size; the sprite has one frame per 1/15 s, 6 to 24 frames.
+- `segment.ts` (`segmentText`): text segmentation with `Intl.Segmenter` (words, graphemes;
+  without it, spaces and code points). Punctuation stays with the word before it. A word
+  in a script that shapes across letters (Arabic, Syriac, Thaana, N'Ko, the Indic scripts,
+  Sinhala, Tibetan, Thai, Lao, Khmer, Myanmar, Mongolian) is never split into graphemes;
+  segments play in logical order, so right-to-left text starts at its right.
+
+Text effects take the effect's `duration` as the whole run: a segment plays for
+`max(duration × share, duration − stagger × (n − 1))` and the stagger shrinks so that the
+last segment ends with the effect (1.2: a text block in 900 ms).
+
+**Budget.** At most two material masks play at once on a page; a third (and later) falls
+back to a `wipe` from the same side with the same timing (`buildTimeline`). Where a mask
+cannot be drawn (no canvas, no CSS masks), the runtime plays the same wipe.
+
+| Effect            | Params (defaults)                                                        | Built as                                                                                                                                                                                          | Reduced | PPTX (notice when lossy)     |
+| ----------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------- |
+| `iris`            | `x` 50, `y` 50 (% of the box), `reveal`, 1000                            | `circle` clip from the point to the farthest corner                                                                                                                                               | fade    | zoom, lossy                  |
+| `diagonal-wipe`   | `angle` 30, `from` left, `reveal`, 1000                                  | polygon clip with a slanted edge                                                                                                                                                                  | fade    | wipe from `from`, lossy      |
+| `blinds`          | `slats` 8, `axis` horizontal / vertical, `stagger` 40, `reveal`, 900     | one polygon clip of all slats                                                                                                                                                                     | fade    | wipe, lossy                  |
+| `torn-reveal`     | `from` left, `tooth` 14, `reveal`, 1000                                  | polygon clip with a seeded torn edge; fibres: a light jagged band riding the edge (overlay)                                                                                                       | fade    | wipe from `from`, lossy      |
+| `focus-in`        | `blur` 14, `brightness` 1.15, `settle`, 900                              | filter                                                                                                                                                                                            | fade    | fade, lossy                  |
+| `colour-in`       | `from` grayscale / sepia, `flood` none / left / centre, `settle`, 1200   | filter; a flood is a backdrop-filter overlay that uncovers the colour                                                                                                                             | fade    | fade, lossy                  |
+| `ken-burns`       | `scale` 1.08, `pan` 3 (%), `x` / `y` focus (seeded side), `glide`, 14000 | out and back in one period, scaled and clipped inside its own box                                                                                                                                 | none    | nothing (static)             |
+| `polaroid`        | 1600 (the drop takes the first 500 ms)                                   | drops 40 px with a 3° seeded turn in the first 500 ms; the picture develops from milky grey-green; the frame is the template's own (no generated frame: a static page must equal the final state) | fade    | fade, lossy                  |
+| `film-develop`    | 1800                                                                     | brightness from 3 (shadows first) with a red safelight tint fading out                                                                                                                            | fade    | fade, lossy                  |
+| `spotlight`       | `x` 50, `y` 45, `feather` 30, 1400                                       | a soft radial mask growing from the point                                                                                                                                                         | fade    | fade, lossy                  |
+| `light-sweep`     | `angle` 20, `band` 18, 1100                                              | brightness from 1.6 plus a screen-blended band overlay                                                                                                                                            | fade    | fade, lossy                  |
+| `text-rise`       | `split` line, stagger 90 (words 60), `reveal`, 800                       | segments rise from 110 % of their height inside a clip                                                                                                                                            | fade    | fly in from bottom, lossy    |
+| `text-blur`       | `split` word, `blur` 10, stagger 60, `settle`, 600                       | per-segment blur and fade                                                                                                                                                                         | fade    | fade, lossy                  |
+| `text-pop`        | `split` word, `from` 0.6, stagger 50, `spring-bouncy`, 900               | per-segment scale (sampled spring) and fade                                                                                                                                                       | fade    | zoom, lossy                  |
+| `typewriter`      | `caret` off                                                              | unchanged without `caret`; with it: graphemes appear one by one, a 2 px caret follows and blinks, typing ends 400 ms before the effect                                                            | fade    | wipe, lossy                  |
+| `track-in`        | `from` 0.3 (em), `settle`, 900                                           | the text's letter spacing from wider to its own, fading in                                                                                                                                        | fade    | fade, lossy                  |
+| `odometer`        | `turns` 2, `settle`, 1400                                                | a digit strip per digit; each column to the left turns once less                                                                                                                                  | fade    | fade, lossy                  |
+| `flip-board`      | `flips` 4–7 seeded, `flip` 70 ms, 900                                    | a character strip per grapheme stepping through seeded characters, each flip a vertical squash                                                                                                    | fade    | wipe, lossy                  |
+| `decode`          | `stagger` 30 (locking), 900                                              | a character strip per grapheme cycling seeded characters of the text's own script every 50 ms, locking from the start                                                                             | fade    | wipe, lossy                  |
+| `chalk-write`     | `speed` 45 (ms a grapheme), 1200                                         | each grapheme wiped in along its width with a seeded wobble; no grain or dust yet                                                                                                                 | fade    | wipe, lossy                  |
+| `neon-on`         | `flicker` dips 2–3 seeded, 900                                           | opacity dips (at most 3 a second) and a glow (drop-shadow in the text colour) that blooms and settles to none; `hum` not built                                                                    | fade    | fade, lossy                  |
+| `ink-roll`        | `from` left, `passes` 2, 1800                                            | material mask: ragged brayer edge, speckle to solid in the second pass                                                                                                                            | fade    | wipe from `from`, lossy      |
+| `brush-reveal`    | `strokes` 3, `edge` matte / impasto / dry, 1200                          | material mask: broad strokes along the long axis, dry-brush gaps at their tails                                                                                                                   | fade    | wipe, lossy                  |
+| `hatch-in`        | `angle` 45, `layers` 2, `line` 3, 1400                                   | material mask: hatching, then cross-hatching, then full tone                                                                                                                                      | fade    | wipe, lossy                  |
+| `scribble-in`     | `density` 1.2, 1200                                                      | material mask: a thick zigzag sweeping along the long axis                                                                                                                                        | fade    | wipe, lossy                  |
+| `ink-bleed`       | `origins` 1–3 seeded, `ink`, 1600                                        | material mask: domain-warped distance from the origins; the darker wet rim is not built (masks are alpha)                                                                                         | fade    | fade, lossy                  |
+| `plate-register`  | `plates` 2, `offset` 12–24 seeded, 1100                                  | tinted copies of the content (multiply) slide into register and fade, the element fades in under them                                                                                             | fade    | fade, lossy                  |
+| `layer-stack`     | `settle`, 700                                                            | settles from 6 % larger and 12 px higher with a lifted shadow that lands                                                                                                                          | fade    | fade, lossy                  |
+| `fold-up`         | `spring-gentle`                                                          | stands up from its bottom edge (vertical scale from 0.17) while its light comes up                                                                                                                | fade    | fly in from bottom, lossy    |
+| `grid-slide`      | `axis` x, `units` 1 (1/12 of the page), `reveal`, 700                    | slides one unit, clipped to its own box, no fade                                                                                                                                                  | fade    | fly in on the axis, lossy    |
+| `grid-push`       | `columns` 4, stagger 60, `reveal`, 800                                   | entrance form of the transition: columns of the element rise into place one after another (one polygon clip)                                                                                      | fade    | wipe from bottom, lossy      |
+| `parts-reveal`    | `as` scale-in / stamp, `stagger` 40, 300 a part, 1200                    | parts (see above) scale in from 0.6 (stamp: down from 1.3 with a seeded turn) back to front                                                                                                       | fade    | fade, lossy                  |
+| `fan-reveal`      | `pairs` 6, `stagger` 70, 900                                             | a fan clip opening from the bottom centre in mirrored pairs                                                                                                                                       | fade    | zoom, lossy                  |
+| `blueprint-build` | 1600                                                                     | a hairline grid overlay (600 ms), construction lines overshooting the edges (900 ms), then the element fills (400 ms); overlays fade away                                                         | fade    | wipe, lossy                  |
+| `glass-focus`     | `settle`, 700                                                            | rises 16 px and fades in while its own backdrop blur (the element's, or its first part's) grows from none; without one it only rises                                                              | fade    | fade, lossy                  |
+| `block-slam`      | `from` nearest edge on its long axis, `reveal`, 600                      | slides in from beyond the page edge and stops, no fade                                                                                                                                            | fade    | fly in from that side, lossy |
+
+**Measured** (2026-10-21). The exported runtime with every piece is 9.6 KB gzip unminified
+(the player, reduction and hooks 4.3 KB; pieces 3.8 KB, the mask engine 1.9 KB, the
+segmenter 0.6 KB), under the 14 KB budget (a test); an export without these effects
+carries none of them. Thirty elements with text rise, text blur, iris, diagonal wipe,
+blinds, focus in and two material masks in headless Chromium: 60 fps when the machine is
+idle (40–60 on a loaded one; clips, filters and masks are painted in software there),
+4–5 layouts when the pieces mount and none while they play, 0.03 ms of script a frame;
+mounting them (wrapping the text, drawing two mask sprites) takes about 40 ms once, at the
+start of the step. The initial JS of the app is unchanged (75.2 KiB Brotli).
+
+Static exports draw the page as designed, which every effect ends on (1.6); the
+sampler reports a segmented effect's segments (`segments`), a mask's frame (`mk`) and
+the filters, so the video frame renderer can draw them. Overlays are not in the sampler
+yet (with the video export).
+
+Acceptance (`animation/batch1b.test.ts`, `animation/material.test.ts`,
+`animation/segment.test.ts`, pptx-artboard `motion.test.ts`, E2E `motion-b1b.spec.ts`):
+`text splits into words and graphemes; shaping scripts stay whole; punctuation stays with
+its word`, `each material pattern reaches full coverage exactly at the end`, `material
+masks are identical for the same seed and size`, `a material reveal over budget falls back
+to a wipe`, `every new effect ends at rest`, `segments are staggered so the last ends with
+the effect`, `the reduced form of every new effect is a 200 ms fade`, `the new effects map
+to PowerPoint's nearest preset and are listed`, `a wipe's side survives PowerPoint import`,
+`the runtime pieces put the element's own text nodes back`, `the runtime fits the 14 KB
+budget`, `effects play in a deck and in an exported site` (E2E), `thirty elements with
+the new effects animate without layout` (E2E).

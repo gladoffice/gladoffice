@@ -4,7 +4,7 @@
 // plays the same compiled timeline; the video export steps `t` frame by frame.
 import type { Page } from '../types'
 import { easing } from './easing'
-import { combine, frameAt, type MotionFrame } from './frame'
+import { combine, frameAt, type MotionFrame, type MotionKeyframe } from './frame'
 import { reduceTimeline, type MotionLevel } from './reduce'
 import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
 
@@ -33,6 +33,41 @@ export interface ElementState extends MotionFrame {
   base: number
   /** a count up: the element's text as it reads at this moment */
   text?: string
+  /** a segmented effect (9.7): each segment's frame, in play order */
+  segments?: MotionFrame[]
+}
+
+/**
+ * The run of each of `n` segments of an effect lasting `duration` ms (pieces.ts plays the
+ * same): a segment's own run and the stagger, shrunk so the last ends with the effect.
+ */
+export function segmentTiming(
+  seg: Pick<NonNullable<Step['seg']>, 'st' | 'd' | 'm'>,
+  duration: number,
+  n: number,
+): { d: number; st: number } {
+  const D = Math.max(1, duration)
+  const st0 = seg.st || 0
+  let d = Math.min(D, seg.d || Math.max(D * (seg.m || 0.5), D - st0 * (n - 1)))
+  const st = n > 1 ? Math.min(st0, (D - d) / (n - 1)) : 0
+  if (!seg.d && n > 1) d = D - st * (n - 1)
+  return { d, st }
+}
+
+/** each segment's frame `local` ms into a segmented step */
+export function segmentFrames(s: Step, local: number): MotionFrame[] {
+  const seg = s.seg
+  if (!seg?.n) return []
+  const at = (kf: MotionKeyframe[], e: string | undefined, t: number, d: number) =>
+    frameAt(kf, d > 0 ? Math.min(1, Math.max(0, t / d)) : 1, easing(e))
+  if (seg.per)
+    return Array.from({ length: seg.n }, (_, i) => {
+      const cell = seg.per![i]
+      return cell?.k ? at(cell.k, cell.e, local, s.duration) : {}
+    })
+  if (!seg.kf) return []
+  const { d, st } = segmentTiming(seg, s.duration, seg.n)
+  return Array.from({ length: seg.n }, (_, i) => at(seg.kf!, seg.e, local - i * st, d))
 }
 
 const keyOf = (s: { id: string; paragraph?: number }) =>
@@ -109,6 +144,10 @@ export function sampleTimeline(
     const done = s.kind !== 'loop' && local >= s.duration
     if (done && s.kind === 'exit') st.visible = false
     if (!done || s.hold) push(s, stepFrame(s, local))
+    if (s.seg?.n) {
+      if (done && !s.hold) delete st.segments
+      else st.segments = segmentFrames(s, local)
+    }
     // a count up: the number for this moment, the text as written once it has played
     const count = s.count
     const text = opts.texts?.get(s.id)

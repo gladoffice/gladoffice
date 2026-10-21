@@ -14,9 +14,10 @@ import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { frameAt, withEnds, type MotionKeyframe } from './frame'
-import type { EffectContext, MotionKind } from './registry'
+import type { EffectContext, EffectPieces, MotionKind } from './registry'
 import { effectOf } from './effects/index'
 import { DRIFT_DIRECTIONS } from './effects/drift'
+import { HIDDEN_FROM } from './effects/wipe'
 import { depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
 
@@ -54,6 +55,12 @@ export interface Step {
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
   range?: { top: number; height: number }
+  // ── what the runtime pieces play (pieces.ts, docs/spec/motion.md, 9.7)
+  seg?: EffectPieces['seg']
+  mask?: EffectPieces['mask']
+  ov?: EffectPieces['ov']
+  sty?: EffectPieces['sty']
+  origin?: string
 }
 
 /**
@@ -89,7 +96,7 @@ const SAMPLE_FPS = 60
  */
 export function compileEffect(
   a: { effect: string; duration: number } & Partial<
-    Pick<ElementAnimation, 'params' | 'easing' | 'path'>
+    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'split'>
   >,
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
@@ -102,7 +109,10 @@ export function compileEffect(
     at?: { x: number; y: number }
     depth?: number | null
   } = {},
-): Pick<Step, 'kind' | 'kf' | 'ease' | 'curve' | 'base' | 'hold' | 'add' | 'rm'> {
+): Pick<
+  Step,
+  'kind' | 'kf' | 'ease' | 'curve' | 'base' | 'hold' | 'add' | 'rm' | keyof EffectPieces
+> {
   const effect = effectOf(a.effect)
   const page = { width: ctx.width, height: ctx.height }
   const ectx: EffectContext = {
@@ -116,6 +126,8 @@ export function compileEffect(
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),
+    ...(a.split ? { split: a.split } : {}),
+    ...(a.easing ? { easing: a.easing } : {}),
   }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   const fps = a.easing === 'on-twos' || a.easing === 'on-threes' ? STEPPED_FPS[a.easing] : 0
@@ -124,6 +136,7 @@ export function compileEffect(
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (effect.holds) out.hold = true
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
+  if (effect.pieces) Object.assign(out, effect.pieces(ectx))
   let frames: MotionKeyframe[] = []
   if (effect.keyframes) {
     const kf = effect.keyframes(ectx)
@@ -136,7 +149,7 @@ export function compileEffect(
       if (effect.curve) {
         out.curve = css
         out.ease = 'linear'
-      } else out.ease = css
+      } else out.ease = out.mask ? 'steps(1,end)' : css
     }
     return out
   }
@@ -153,7 +166,7 @@ export function compileEffect(
   }
   if (!effect.sample && !frames.length) return out
   out.kf = Array.from({ length: n + 1 }, (_, i) => ({ o: i / n, ...at(i / n) }))
-  out.ease = fps ? 'steps(1,end)' : 'linear'
+  out.ease = fps || out.mask ? 'steps(1,end)' : 'linear'
   return out
 }
 
@@ -268,6 +281,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
   for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
+  for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
   for (const group of ['loops', 'hover', 'scroll'] as const)
     if (own[group]?.length) {
       own[group].forEach(compile)
@@ -278,6 +292,30 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const camera = cameraSteps(page, ctx, groupEnd(timeline.auto))
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/** generated masks a page plays at once (docs/spec/motion.md, 1.8) */
+export const MASK_BUDGET = 2
+
+/**
+ * At most two material masks at once (docs/spec/motion.md, 9.7): a mask step that starts
+ * while two others play becomes a wipe from the same side, with the same timing.
+ */
+function maskBudget(steps: Step[]): void {
+  let start = 0
+  const playing: { end: number }[] = []
+  for (const s of steps) {
+    start += s.delay
+    if (!s.mask) continue
+    const now = playing.filter((p) => p.end > start)
+    if (now.length < MASK_BUDGET) {
+      playing.push({ end: start + s.duration })
+      continue
+    }
+    s.kf = withEnds([{ o: 0, inset: HIDDEN_FROM[s.mask.from] ?? HIDDEN_FROM.left! }])
+    s.ease = cssEasing('reveal')!
+    delete s.mask
+  }
 }
 
 /**

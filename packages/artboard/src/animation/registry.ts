@@ -3,6 +3,7 @@
 // effect under ./effects, each a pure description the sampler, the live player, the HTML
 // export and the PowerPoint export read.
 import type { MotionFrame, MotionKeyframe } from './frame'
+import type { MaskPlan, OverlayPlan, SegmentPlan, StylePlan } from './pieces'
 
 export type MotionKind =
   | 'entrance'
@@ -37,6 +38,19 @@ export interface EffectContext {
   /** a motion path's path data, and where earlier paths left the element (page px) */
   path?: string
   at?: { x: number; y: number }
+  /** a text effect's segments (ElementAnimation.split) and the element's own easing */
+  split?: 'line' | 'word' | 'grapheme'
+  easing?: string
+}
+
+/** what an effect plays beyond the element's own keyframes (pieces.ts, docs/spec/motion.md, 9.7) */
+export interface EffectPieces {
+  seg?: SegmentPlan
+  mask?: MaskPlan
+  ov?: OverlayPlan[]
+  sty?: StylePlan
+  /** transform-origin of the element while the effect plays */
+  origin?: string
 }
 
 /** PowerPoint's preset for an effect, or its nearest one (`lossy`: the export notice lists it) */
@@ -67,6 +81,8 @@ export interface MotionEffect {
    * Math.random (the seed is in `ctx`). The browser plays it as keyframes sampled at 60 fps.
    */
   sample?(p: number, ctx: EffectContext): MotionFrame
+  /** segments, a generated mask, overlays or a computed style the runtime pieces play */
+  pieces?(ctx: EffectContext): EffectPieces
   /** the end state stays once the effect has played (motion paths) */
   holds?: true
   /**

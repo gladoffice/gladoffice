@@ -21,6 +21,38 @@ import { wipe } from './wipe'
 import { wipeOut } from './wipe-out'
 import { zoom } from './zoom'
 import { zoomOut } from './zoom-out'
+// masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+import { blinds } from './blinds'
+import { blockSlam } from './block-slam'
+import { blueprintBuild } from './blueprint-build'
+import { chalkWrite } from './chalk-write'
+import { colourIn } from './colour-in'
+import { decode } from './decode'
+import { diagonalWipe } from './diagonal-wipe'
+import { fanReveal } from './fan-reveal'
+import { filmDevelop } from './film-develop'
+import { flipBoard } from './flip-board'
+import { focusIn } from './focus-in'
+import { foldUp } from './fold-up'
+import { glassFocus } from './glass-focus'
+import { gridPush } from './grid-push'
+import { gridSlide } from './grid-slide'
+import { iris } from './iris'
+import { kenBurns } from './ken-burns'
+import { layerStack } from './layer-stack'
+import { lightSweep } from './light-sweep'
+import { brushReveal, hatchIn, inkBleed, inkRoll, scribbleIn } from './material'
+import { neonOn } from './neon-on'
+import { odometer } from './odometer'
+import { partsReveal } from './parts-reveal'
+import { plateRegister } from './plate-register'
+import { polaroid } from './polaroid'
+import { spotlight } from './spotlight'
+import { textBlur } from './text-blur'
+import { textPop } from './text-pop'
+import { textRise } from './text-rise'
+import { tornReveal } from './torn-reveal'
+import { trackIn } from './track-in'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -51,6 +83,42 @@ const ALL: MotionEffect[] = [
   path,
   scrollParallax,
   drift,
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+  iris,
+  diagonalWipe,
+  blinds,
+  tornReveal,
+  focusIn,
+  colourIn,
+  kenBurns,
+  polaroid,
+  filmDevelop,
+  spotlight,
+  lightSweep,
+  textRise,
+  textBlur,
+  textPop,
+  trackIn,
+  odometer,
+  flipBoard,
+  decode,
+  chalkWrite,
+  neonOn,
+  inkRoll,
+  brushReveal,
+  hatchIn,
+  scribbleIn,
+  inkBleed,
+  plateRegister,
+  layerStack,
+  foldUp,
+  gridSlide,
+  gridPush,
+  partsReveal,
+  fanReveal,
+  blueprintBuild,
+  glassFocus,
+  blockSlam,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

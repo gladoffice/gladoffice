@@ -239,8 +239,45 @@ const EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+  'iris',
+  'diagonal-wipe',
+  'blinds',
+  'torn-reveal',
+  'focus-in',
+  'colour-in',
+  'ken-burns',
+  'polaroid',
+  'film-develop',
+  'spotlight',
+  'light-sweep',
+  'text-rise',
+  'text-blur',
+  'text-pop',
+  'track-in',
+  'odometer',
+  'flip-board',
+  'decode',
+  'chalk-write',
+  'neon-on',
+  'ink-roll',
+  'brush-reveal',
+  'hatch-in',
+  'scribble-in',
+  'ink-bleed',
+  'plate-register',
+  'layer-stack',
+  'fold-up',
+  'grid-slide',
+  'grid-push',
+  'parts-reveal',
+  'fan-reveal',
+  'blueprint-build',
+  'glass-focus',
+  'block-slam',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
+const SPLITS = new Set(['line', 'word', 'grapheme'])
 const EASINGS = new Set<string>(EASING_IDS)
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const TRANSITIONS = new Set([
@@ -274,7 +311,8 @@ function validAnimation(v: unknown): boolean {
         a.path.length <= 4000 &&
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
     (a.params === undefined || validParams(a.params)) &&
-    (a.easing === undefined || EASINGS.has(a.easing as string))
+    (a.easing === undefined || EASINGS.has(a.easing as string)) &&
+    (a.split === undefined || SPLITS.has(a.split as string))
   )
 }
 

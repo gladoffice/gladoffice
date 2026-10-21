@@ -789,8 +789,14 @@ function timing(
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
-    // a wipe from a side the element names (docs/spec/motion.md, 2.1)
-    const from = animation.effect === 'wipe' ? animation.params?.from : undefined
+    // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1 and 9.7),
+    // a wipe out towards it
+    const from =
+      preset.effect === 'wipe' || preset.effect === 'flyIn'
+        ? animation.params?.from
+        : preset.effect === 'wipeOut'
+          ? animation.params?.to
+          : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
         ? from
