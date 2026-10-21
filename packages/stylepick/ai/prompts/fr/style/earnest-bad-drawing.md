@@ -2,21 +2,21 @@
 id: earnest-bad-drawing
 dimension: style
 name: "Mauvais dessin sincère"
-summary: "La tentative sincère et ratée d’un adulte de dessiner de façon réaliste : proportions fausses, chat en forme de patate, soleil à visage et légendes pleines d’espoir."
-swatch: ["#FFFFFF", "#2B2B2B", "#F28C28", "#3A7BD5", "#6CBF4A"]
+summary: "Traits fins et tremblés sur fond blanc, si mal dessinés qu’on dirait un gribouillis de bambin, avec une souris qui dérape ou la mauvaise main."
+swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
 ---
 
 ## Technique
-Dessinez comme un adulte qui s’est donné du mal et a échoué : le but est le réalisme, le résultat est comique. Les proportions sont fausses mais assurées : une théière aussi haute qu’un vase, un chat en forme de patate, une perspective qui s’effondre à mi-chemin. Les traits sont soignés mais maladroits, avec des corrections visibles et des plages trop ombrées. Un soleil peut avoir un visage. De petites flèches et légendes manuscrites expliquent ce qu’est chaque chose. Cela diffère d’un dessin d’enfant : des sujets d’adulte, une tentative de détail et un effort sincère qui tourne mal.
+Dessinez d’une seule ligne noire fine sur blanc uni, le plus mal possible : comme si un enfant d’un an l’avait gribouillé, que la souris dérapait à chaque trait, ou qu’un droitier dessinait de la main gauche ou du pied. Les contours tremblent, se brisent, dépassent et ne se ferment jamais ; les formes sont à peine reconnaissables, tailles et positions absurdes, les choses flottent. Ni couleur, ni ombre, ni texture, beaucoup de blanc vide. La blague, c’est que c’est mauvais, jamais une moquerie envers quelqu’un.
 
 ## En appoint
-N’empruntez qu’une flèche sincère qui légende un objet mal dessiné.
+N’empruntez qu’un dessin au trait fin, tremblé et à peine reconnaissable d’un objet sur fond blanc.
 
 ## À éviter
-Les gribouillis enfantins, un style cartoon délibéré, un dessin habile, la moquerie cruelle, les copies d’images connues.
+Les traits habiles, les aplats de couleur, l’ombrage, le papier texturé, le style cartoon mignon, la moquerie cruelle, les copies d’images connues.
 
 ## Modèle de prompt d’image
-`Hilariously bad drawing of {subject}: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words. Clearly unskilled and funny, the opposite of a competent sketch: no smooth shading, no accurate proportions, no pencil realism. No text, no readable letters, no logos, no people.`
+`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`

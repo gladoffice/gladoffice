@@ -2,7 +2,7 @@
 id: round-face-meme
 dimension: style
 name: "Round-face meme sticker"
-summary: "A crudely cut round face with an exaggerated expression on a simple drawn body, black and white, under one huge blunt caption."
+summary: "A hand-drawn panda-head outline with a drawn, photo-like human face pasted in, wildly exaggerated, black and white with one cheap red."
 swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
 winsBack: [basic-shape-clipart, emoji-icons]
 finish: [matte]
@@ -10,13 +10,13 @@ tier: short
 ---
 
 ## How it works
-Build the picture as a chat sticker: a round, slightly lumpy face with a wildly exaggerated expression, drawn in rough black lines, pasted onto a simple doodled body or object, with crude cut edges and a faint grey outline. Everything is black and white except one red or yellow highlight. Above or below sits one huge, blunt caption in a heavy sans or a brush face, centred and slightly too big. Faces are invented and generic, never a real person or a known sticker.
+Give a figure a panda head: only the outline, with two black ears in rough black marker, no panda eyes or eye patches. Objects and buildings take the face straight on. The face is only the features of a drawn, photo-like human face, wildly exaggerated, high-contrast black and white, with no hair or head outline. One red or yellow highlight; it looks resent a hundred times. On a page, one huge blunt heading sits above or below. Faces are invented.
 
 ## As an accent
-Borrow only one exaggerated round sticker face beside a heavy caption.
+Borrow only one panda-head sticker with an exaggerated face beside a heavy heading.
 
 ## Avoid
 Real people's faces, copies of known stickers or characters, detailed illustration, polished colour, small type.
 
 ## Image prompt template
-`Ugly round-face meme sticker of {subject}: the subject crudely drawn in thick shaky black lines, a badly cut-out round invented cartoon face with a ridiculous exaggerated expression stuck onto it, jagged scissor edges and an uneven white sticker border, a slightly blurry low-resolution look, a huge heavy black brush-scrawl caption shape on top that forms no readable words, one cheap red highlight. Crude, ugly and funny, not a clean illustration. No real people, no text, no readable letters, no logos.`
+`Ugly panda-head reaction sticker of {subject}: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.`

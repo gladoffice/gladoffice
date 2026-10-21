@@ -19,4 +19,4 @@ tier: short
 実在のソフトのインターフェース、ロゴ、製品名、実在するクリップアートの模倣、現代的なフラットデザイン、控えめな上品さ。
 
 ## 画像生成プロンプトのテンプレート
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow word-art banner shape in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No text, no readable letters, no logos, no people.`
+`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`

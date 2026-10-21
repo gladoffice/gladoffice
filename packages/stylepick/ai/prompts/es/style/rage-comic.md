@@ -19,4 +19,4 @@ Toma solo una cara de reacción tosca y descomunal, en líneas negras gruesas.
 Caras o personajes de meme conocidos, gestos groseros u ofensivos, líneas vectoriales pulidas, rellenos de color por todas partes, fondos detallados.
 
 ## Plantilla de prompt de imagen
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No text, no readable letters, no logos, no people.`
+`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`

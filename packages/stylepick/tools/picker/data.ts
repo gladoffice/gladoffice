@@ -67,6 +67,9 @@ const pictures = () =>
       'stimuli/manifest.json',
     ))
       if (p.status === 'accepted') out.set(p.style, [...(out.get(p.style) ?? []), p.id])
+    // still, scene, person, whatever order the manifest rows were imported in (pack.ts)
+    const rank = (id: string) => ['--still', '--scene', '--person'].findIndex((t) => id.endsWith(t))
+    for (const ids of out.values()) ids.sort((a, b) => rank(a) - rank(b))
     return out
   })
 
