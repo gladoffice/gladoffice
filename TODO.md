@@ -227,6 +227,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
+- 待跑（2026-10-21，`fix/pptx-empty-frames`）：`design`（新用例：空相框导出 PPTX）、`shell-exports`、`slides-import`、`roundtrip`、`slides-icons` 的 Firefox 和 WebKit；Chromium 已过 51/51。
+
 - 待跑（2026-10-20，`codex/picker-thumbs`）：`e2e/web/template-site.spec.ts` 的 Firefox、WebKit，覆盖图片站模式和仅模板站模式下风格选择器缩略图、放大图与引导图的加载。
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
@@ -339,9 +341,10 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
   默认和模板站两种生产构建、包图与预算检查通过（均带 2026-10-15 转换器；首屏默认 67.5 KiB、模板站模式 67.4 KiB Brotli；模板站 11,675 个文件）。模板站专项：Chromium 5 通过、Firefox 5 通过、WebKit 4 通过、1 跳过。全量中的跳过来自：旧转换器对比包缺失、当前转换器可用时不适用的“缺失转换器”分支、仅 Chromium 的 CDP 限速和性能检查、Linux WebKit 的 HTML 剪贴板与 MediaStream 限制，以及另跑的模板站模式和 WebKit 离线模拟限制。WebKit 的一般离线套件仅覆盖在线预取和缓存部分；本次分类搜索另用真实服务器停机验证离线刷新，没有新增跳过。测试服务器 4270、4271 已停止，默认构建目录已恢复。
 
+- [x] **PPTX 空相框丢失（已修，2026-10-21，`fix/pptx-empty-frames`）**：Dot 报告的已知限制「部分空照片框导出 PPTX 时被省略」。没有图片的相框（模板的「放照片」位置）现在导出为浅灰形状（填充 `#E8EAF0`，有边框用相框自己的边框，否则 1 px `#AAB2C5`），位置、大小、旋转、翻转、圆角、圆形和异形（19 种遮罩，与图片同一套几何）都保留；替代文字 `descr="gladoffice:frame {…}"` 标记它，并带上与新相框不同的字段（角色、遮罩、圆角、边框、滤镜、裁切等），GladOffice 打开时还原为空相框（字段逐个校验，`src` 等不会从中读取）。没用 PowerPoint 的图片占位符。读不到图片的图片也留下这样的相框（仍在导出提示里）。保存回原 PPTX：改过的这类相框重新写出，组里新加的空相框也写出。规格 `docs/spec/pptx-mapping.md`「Empty picture frames」。验证：pptx-artboard 371 条通过、2 条跳过（含 xmllint 架构检查）、artboard 921 条、类型检查通过；LibreOffice 渲染目视正常，经 Impress 另存一次再打开，8 个相框全部还原；Chromium E2E 51/51。需要你在 PowerPoint 里打开导出的相框看一眼、另存后再用 GladOffice 打开。
+
 ## 已知限制
 
-- 导出 PPTX 时没有图片的相框（空照片框）会被跳过，不提示（`packages/pptx-artboard/src/export.ts` `writeElements`）；圆形和异形图片已能保持形状（be51d181e）。
 - 跨格式另存会丢撤销历史和 AI 对话。
 - 幻灯片和设计里的视频、音频以 data URL 存在文档里，超过约 400 MB 的文件插入不了（提示「无法导入」）。要支持需改为单独存放媒体。
 - WebKit（Linux）的剪贴板不能带 HTML，对应测试跳过；Playwright WebKit 不能播放 MediaStream，也不能模拟离线导航。
