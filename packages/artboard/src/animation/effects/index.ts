@@ -103,6 +103,22 @@ import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
 import { shapeMorph } from './shape-morph'
 import { twinkle } from './twinkle'
+// the gallery effects (docs/spec/motion.md, 9.11)
+import { deal } from './deal'
+import { calloutDraw, explode } from './explode'
+import { fireFlicker } from './fire-flicker'
+import { inscribe } from './inscribe'
+import { lampFlicker } from './lamp-flicker'
+import { lettersConverge } from './letters-converge'
+import { needleSweep } from './needle-sweep'
+import { neonStrike } from './neon-strike'
+import { pendulum } from './pendulum'
+import { quake } from './quake'
+import { radialStaggerEffect } from './radial-stagger'
+import { rippleRing } from './ripple-ring'
+import { rowBuild } from './row-build'
+import { skewSettle } from './skew-settle'
+import { sliderReveal } from './slider-reveal'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -223,6 +239,23 @@ const ALL: MotionEffect[] = [
   twinkle,
   breeze,
   shapeMorph,
+  // the gallery effects (docs/spec/motion.md, 9.11)
+  radialStaggerEffect,
+  rippleRing,
+  quake,
+  needleSweep,
+  neonStrike,
+  skewSettle,
+  deal,
+  explode,
+  calloutDraw,
+  inscribe,
+  pendulum,
+  fireFlicker,
+  lampFlicker,
+  lettersConverge,
+  sliderReveal,
+  rowBuild,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

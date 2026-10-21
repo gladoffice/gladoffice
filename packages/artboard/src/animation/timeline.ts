@@ -15,7 +15,15 @@ import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { frameAt, withEnds, type MotionKeyframe } from './frame'
-import type { EffectContext, MotionKind, ParamValue, Piece, RuntimePlan } from './registry'
+import type {
+  EffectContext,
+  Kid,
+  Member,
+  MotionKind,
+  ParamValue,
+  Piece,
+  RuntimePlan,
+} from './registry'
 import { effectOf } from './effects/index'
 import { DRIFT_DIRECTIONS } from './effects/drift'
 import { HIDDEN_FROM } from './effects/wipe'
@@ -73,6 +81,10 @@ export interface Step {
   origin?: string
   /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
   chartPart?: true
+  /** the gallery effects (9.11): a child's part of an effect on its group */
+  member?: true
+  /** websites: the viewer drags its progress (slider-reveal) */
+  drag?: true
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -110,6 +122,146 @@ const DEFAULT_CONTEXT: TimelineContext = { width: 1920, height: 1080, seed: '' }
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
 const SAMPLE_FPS = 60
 
+type CompileInput = Parameters<typeof compileEffect>
+
+/** what an effect is computed from for one target (registry.ts EffectContext) */
+export function effectContext(
+  a: CompileInput[0],
+  el: CompileInput[1],
+  ctx: TimelineContext,
+  extra: NonNullable<CompileInput[3]> = {},
+): EffectContext {
+  const effect = effectOf(a.effect)
+  return {
+    box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
+    page: { width: ctx.width, height: ctx.height },
+    params: { ...effect.params, ...a.params },
+    seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
+    depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
+    duration: a.duration,
+    type: el.type,
+    ...(extra.text !== undefined ? { text: extra.text } : {}),
+    ...(a.path !== undefined ? { path: a.path } : {}),
+    ...(extra.at ? { at: extra.at } : {}),
+    ...(a.trigger === 'loop' ? { loop: true } : {}),
+    ...(extra.part ? { part: extra.part } : {}),
+    ...(extra.route ? { route: extra.route } : {}),
+    ...(extra.drawn ? { drawn: true as const } : {}),
+    ...(a.split ? { split: a.split } : {}),
+    ...(a.easing ? { easing: a.easing } : {}),
+    ...(extra.chart ? { chart: extra.chart } : {}),
+    ...(extra.kids ? { kids: extra.kids } : {}),
+  }
+}
+
+/** a group's children for compileEffect's `extra` (none for other elements) */
+const kidsAt = (el: CanvasElement): { kids?: Kid[] } => {
+  const kids = kidsOf(el)
+  return kids ? { kids } : {}
+}
+
+/** a stroke's length along its path data, px */
+function routeLength(d: string): number {
+  const pts = pathPoints(d, 64)
+  let n = 0
+  for (let i = 1; i < pts.length; i++)
+    n += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y)
+  return Math.round(n * 10) / 10
+}
+
+/** a group's children as an effect on the group sees them (registry.ts Kid) */
+export function kidsOf(el: CanvasElement): Kid[] | undefined {
+  if (el.type !== 'group') return undefined
+  return el.children
+    .filter((c) => !c.hidden)
+    .map((c) => {
+      const route = strokeRoute(c)
+      const ink = c.type === 'line' || c.type === 'shape' ? c.stroke : undefined
+      return {
+        id: c.id,
+        x: c.x,
+        y: c.y,
+        width: c.width,
+        height: c.height,
+        rotation: c.rotation,
+        type: c.type,
+        ...(route ? { length: routeLength(route) } : {}),
+        ...(ink ? { ink } : {}),
+        ...(c.type === 'text' ? { chars: Array.from(c.text.replace(/\s/g, '')).length } : {}),
+      }
+    })
+}
+
+/**
+ * An effect on a group that plays on its children (docs/spec/motion.md, 9.11): one step a
+ * child, `member`, its `delay` for now the ms after the group's step starts (placeMembers
+ * chains it), with the child placed on the page and the effect it plays.
+ */
+function memberSteps(
+  group: CanvasElement,
+  a: ElementAnimation,
+  step: Step,
+  ctx: TimelineContext,
+): { step: Step; el: CanvasElement; a: ElementAnimation }[] {
+  const effect = effectOf(a.effect)
+  const kids = kidsOf(group)
+  if (!effect.members || !kids?.length || group.type !== 'group') return []
+  const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
+  return list.flatMap((m) => {
+    const child = group.children.find((c) => c.id === kids[m.index]?.id)
+    if (!child) return []
+    const id = m.effect ?? a.effect
+    const own: ElementAnimation = {
+      ...a,
+      effect: id as AnimationEffect,
+      duration: Math.max(0, Math.round(m.duration)),
+      delay: 0,
+      ...(m.params ? { params: m.params } : {}),
+      ...(m.easing ? { easing: m.easing as ElementAnimation['easing'] } : {}),
+    }
+    if (!m.params) delete own.params
+    delete own.sync
+    delete own.byParagraph
+    return [
+      {
+        step: {
+          id: child.id,
+          effect: own.effect,
+          duration: own.duration,
+          delay: Math.max(0, Math.round(m.at)),
+          ...(step.index !== undefined ? { index: step.index } : {}),
+          member: true as const,
+        },
+        el: { ...child, x: group.x + child.x, y: group.y + child.y } as CanvasElement,
+        a: own,
+      },
+    ]
+  })
+}
+
+/**
+ * A group's steps with the members of effects on groups placed in time: each member
+ * `delay` ms (its start) after its group's step, the group re-ordered by start time and
+ * the delays chained again.
+ */
+function placeMembers(steps: Step[], members: Map<Step, Step[]>): Step[] {
+  if (!steps.some((s) => members.has(s))) return steps
+  const timed: { s: Step; at: number; k: number }[] = []
+  let at = 0
+  for (const s of steps) {
+    at += s.delay
+    timed.push({ s, at, k: timed.length })
+    for (const m of members.get(s) ?? []) timed.push({ s: m, at: at + m.delay, k: timed.length })
+  }
+  timed.sort((x, y) => x.at - y.at || x.k - y.k)
+  let prev = 0
+  return timed.map(({ s, at }) => {
+    s.delay = at - prev
+    prev = at
+    return s
+  })
+}
+
 /**
  * An effect compiled for one target: its keyframes and easings as the browser plays them
  * (a spring, a stepped easing or a procedural effect as sampled keyframes).
@@ -134,6 +286,8 @@ export function compileEffect(
     /** the element's own stroke (parts.ts strokeRoute) and whether it is a drawn kind */
     route?: string
     drawn?: true
+    /** a group's children (an effect that plays on them, 9.11) */
+    kids?: Kid[]
   } = {},
 ): Pick<
   Step,
@@ -148,29 +302,11 @@ export function compileEffect(
   | 'reps'
   | 'pieces'
   | 'parts'
+  | 'drag'
   | keyof RuntimePlan
 > {
   const effect = effectOf(a.effect)
-  const page = { width: ctx.width, height: ctx.height }
-  const ectx: EffectContext = {
-    box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
-    page,
-    params: { ...effect.params, ...a.params },
-    seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
-    depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
-    duration: a.duration,
-    type: el.type,
-    ...(extra.text !== undefined ? { text: extra.text } : {}),
-    ...(a.path !== undefined ? { path: a.path } : {}),
-    ...(extra.at ? { at: extra.at } : {}),
-    ...(a.trigger === 'loop' ? { loop: true } : {}),
-    ...(extra.part ? { part: extra.part } : {}),
-    ...(extra.route ? { route: extra.route } : {}),
-    ...(extra.drawn ? { drawn: true as const } : {}),
-    ...(a.split ? { split: a.split } : {}),
-    ...(a.easing ? { easing: a.easing } : {}),
-    ...(extra.chart ? { chart: extra.chart } : {}),
-  }
+  const ectx = effectContext(a, el, ctx, extra)
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing
   const fps =
@@ -183,6 +319,7 @@ export function compileEffect(
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (effect.holds) out.hold = true
+  if (effect.drag) out.drag = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
   const stop = Number(ectx.params.stop)
   if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
@@ -225,6 +362,11 @@ export function compileEffect(
   if (effect.sample) {
     out.kf = sampled((q) => effect.sample!(whole ? whole(q) : ease(q), ectx))
     out.ease = fps ? 'steps(1,end)' : 'linear'
+    // a procedural effect that leaves this element be (it plays on its segments)
+    if (out.kf.every((f) => Object.keys(f).length === 1)) {
+      delete out.kf
+      delete out.ease
+    }
   } else if (frames.length) Object.assign(out, play(frames))
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
@@ -316,6 +458,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const own: Partial<Record<'loops' | 'hover' | 'scroll', Step[]>> = {}
   /** each step's element and effect, compiled once the play order is known */
   const source = new Map<Step, { el: CanvasElement; a: ElementAnimation }>()
+  /** the children's steps of effects on groups (9.11), by the group's step */
+  const members = new Map<Step, Step[]>()
   /** By Paragraph builds wait for the end of the group their first paragraph plays in */
   let pending: Step[] = []
   const flushClicks = () => {
@@ -350,6 +494,14 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     // a chart's categories play in the effect's own group (batch 2)
     const cats = chartSteps(el, a, step)
     for (const cat of cats) source.set(cat, { el, a })
+    // an effect on a group plays on its children (9.11)
+    const kids = memberSteps(el, a, step, ctx)
+    for (const k of kids) source.set(k.step, { el: k.el, a: k.a })
+    if (kids.length)
+      members.set(
+        step,
+        kids.map((k) => k.step),
+      )
     if (a.trigger !== 'click') {
       timeline.auto.push(step, ...cats)
       for (const more of rest) timeline.auto.push(more)
@@ -363,8 +515,10 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     pending.push(...rest)
   }
   flushClicks()
-  timeline.auto = synced(autoInTurn(timeline.auto), source, page)
-  timeline.clicks = timeline.clicks.map((group) => synced(group, source, page))
+  timeline.auto = placeMembers(synced(autoInTurn(timeline.auto), source, page), members)
+  timeline.clicks = timeline.clicks.map((group) =>
+    placeMembers(synced(group, source, page), members),
+  )
 
   // compiled in play order: a motion path starts where the element's earlier paths left it
   const moved = new Map<string, { x: number; y: number }>()
@@ -393,6 +547,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
             : {}),
           ...strokeOf(el),
           ...chartOf(el, step.paragraph),
+          // an effect on a group sees its children; a child's own part plays on it whole
+          ...(step.member ? {} : kidsAt(el)),
         },
       ),
     )
@@ -648,7 +804,7 @@ export function listedSteps(page: Page): (Step & { click: boolean; effect: Anima
   return [
     ...timeline.auto.map((s) => ({ ...s, click: false })),
     ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
-  ].filter((s) => !s.more && !s.chartPart) as (Step & {
+  ].filter((s) => !s.more && !s.chartPart && !s.member) as (Step & {
     click: boolean
     effect: AnimationEffect
   })[]
@@ -719,8 +875,11 @@ export function previewTimeline(
       if (count) step.count = count
     }
     // an effect on a chart's parts previews on them (batch 2)
-    const cats = chartSteps(el, { ...a, delay: 0, trigger: 'auto', order: 0 }, step)
-    return [step, ...cats].map((s) =>
+    const full: ElementAnimation = { ...a, delay: 0, trigger: 'auto', order: 0 }
+    const cats = chartSteps(el, full, step)
+    // an effect on a group previews on its children (9.11)
+    const kids = memberSteps(el, full, step, ctx)
+    const own = [step, ...cats].map((s) =>
       Object.assign(
         s,
         compileEffect({ ...a, duration: s.duration }, el, ctx, {
@@ -728,9 +887,20 @@ export function previewTimeline(
           depth: depthOf(el, ctx),
           ...strokeOf(el),
           ...chartOf(el, s.paragraph),
+          ...kidsAt(el),
         }),
       ),
     )
+    for (const k of kids)
+      Object.assign(
+        k.step,
+        compileEffect(k.a, k.el, ctx, {
+          text: textOf(k.el),
+          depth: depthOf(k.el, ctx),
+          ...strokeOf(k.el),
+        }),
+      )
+    return placeMembers(own, new Map([[step, kids.map((k) => k.step)]]))
   })
   return { auto, clicks: [] }
 }

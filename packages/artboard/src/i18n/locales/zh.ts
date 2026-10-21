@@ -4,8 +4,7 @@ import type { MessageKey } from '../en'
 export default {
   'Copy prompt': '复制提示词',
   'The prompt could not be loaded. Try again.': '无法加载提示词。请重试。',
-  'Could not copy. Allow clipboard access and try again.':
-    '无法复制。请允许访问剪贴板后重试。',
+  'Could not copy. Allow clipboard access and try again.': '无法复制。请允许访问剪贴板后重试。',
   // ── animation
   none: '无',
   // ── canvas
@@ -871,6 +870,23 @@ export default {
   // ── motion paths
   'Motion path': '动作路径',
   'Motion paths': '动作路径',
+  // the gallery effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  'Radial stagger': 'Radial stagger',
+  'Ripple rings': 'Ripple rings',
+  Quake: 'Quake',
+  'Needle sweep': 'Needle sweep',
+  'Neon strike': 'Neon strike',
+  'Skew settle': 'Skew settle',
+  Deal: 'Deal',
+  Explode: 'Explode',
+  'Callout draw': 'Callout draw',
+  Inscribe: 'Inscribe',
+  Pendulum: 'Pendulum',
+  'Fire flicker': 'Fire flicker',
+  'Lamp flicker': 'Lamp flicker',
+  'Letters converge': 'Letters converge',
+  'Before and after': 'Before and after',
+  'Row build': 'Row build',
   'Line right': '向右直线',
   'Line down': '向下直线',
   'Diagonal down right': '对角线向右下',
@@ -1475,8 +1491,7 @@ export default {
   'Start again': '重新开始',
   // English placeholders until the translator's pass
   'Back to the template’s design': '恢复模板的原始设计',
-  'Another template’s layout; your content stays.':
-    '使用另一个模板的版式，保留你的内容。',
+  'Another template’s layout; your content stays.': '使用另一个模板的版式，保留你的内容。',
   'Change layout': '更换版式',
   'Show more': '显示更多',
   'The design could not be changed.': '无法更改设计。',

@@ -132,6 +132,23 @@ const ANIMATION_EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // the gallery effects (docs/spec/motion.md, 9.11)
+  'radial-stagger',
+  'ripple-ring',
+  'quake',
+  'needle-sweep',
+  'neon-strike',
+  'skew-settle',
+  'deal',
+  'explode',
+  'callout-draw',
+  'inscribe',
+  'pendulum',
+  'fire-flicker',
+  'lamp-flicker',
+  'letters-converge',
+  'slider-reveal',
+  'row-build',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -162,7 +179,15 @@ const HOVER_EFFECTS = new Set([
   'hover-underline',
   'cursor-trail',
 ])
-const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil'])
+const LOOP_EFFECTS = new Set([
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'line-boil',
+  // the gallery effects (docs/spec/motion.md, 9.11)
+  'fire-flicker',
+  'lamp-flicker',
+])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 

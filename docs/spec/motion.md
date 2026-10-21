@@ -339,7 +339,8 @@ grid get their effect's delays by their grid distance from an origin (`from` the
 start, the centre or a corner; 80 ms a step), so a grid builds as a wave; rows and columns
 are found from the items' centres (`animation/orders.ts`, `gridRipple`). Auto-animate and
 templates write the delays it gives; PowerPoint plays them as they are. `card-flip` is used
-with it for card grids ("the cards turn over one after another").
+with it for card grids ("the cards turn over one after another"). `radial-stagger` (9.11)
+orders by straight distance from a seed point instead, and plays on a group by itself.
 
 ### 2.3 Text effects
 
@@ -2162,7 +2163,7 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
 
 - **Batch 2:** (charts, orders, particles and ambient, `shape-morph` and the transitions
   built 2026-10-22, 9.10; the humour effects 9.8; map routes polish and the remaining
-  material and assembly signatures open) charts (`chart-grow`, `progress-fill`, `bar-race`), `card-flip` and
+  material and assembly signatures open; the gallery effects 9.11) charts (`chart-grow`, `progress-fill`, `bar-race`), `card-flip` and
   `grid-ripple` orders, map routes polish, `confetti`, `fall-loop`, `twinkle`, `breeze`,
   `shape-morph`, the PowerPoint transitions (`page-curl`, `curtains`, `ripple`, `gallery`,
   `conveyor`, `cube`, `zoom-through`) and the signature transitions (`ink-wipe`,
@@ -2733,3 +2734,84 @@ PowerPoint's chart build by category`, `native PowerPoint transitions are writte
 fallback and read back`, `the signature transitions export as their nearest PowerPoint
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
+
+### 9.11 Gallery effects as built (2026-10-22)
+
+Owner request, 2026-10-22: the non-scroll effects the 50 TheGallery sites (MIT) need as
+website templates (`gallery-study/`, each site's `newEffects`), built so that slides,
+posters, social posts and videos use them too. The scroll-driven ones (`scroll-scrub`,
+`pin-scrub`, `sticky-stack`, `h-scroll`, `fixed-backdrop`, `scroll-theme`, `scroll-fade`,
+`scroll-value`, `marquee`, `hover-tilt`) are another piece of work. Each effect below takes
+its timings, curves and feel from the source site's code (named per row) and is built on
+the engine of 9.6 with the parts and pieces of 9.7 to 9.10: deterministic and seeded by the
+element's id, a 200 ms fade under reduced motion (loops and emphases: off), static exports
+at the element as designed, played by present mode, the editor's preview and the HTML
+export, and written to PowerPoint as its nearest preset with the loss in the export notice.
+
+**What the engine gained** (each general, not a special case):
+
+- **Members.** An effect on a group may play on the group's children
+  (`MotionEffect.members(ctx)`, `ctx.kids`: each child's box relative to the group, its
+  type, its stroke's length and colour). Each child plays its part as a step of its own (its
+  effect, parameters, start and run), placed in the group's sequence by start time
+  (`Step.member`); the Animations pane lists the effect once, the Animate panel previews it
+  on the children, and the group itself only appears. A child's part sees the child alone,
+  so a nested group moves as one. PowerPoint gets the group's preset on every child, as
+  before.
+- **Frame field `skew`:** a shear `[x, y]` in degrees, drawn after the element's own
+  rotation (and after a 3-D turn), in the player's `transform`.
+- **Piece look `ring`:** a circle outline of `line` px in `color` (the bubble's outline at
+  any width).
+- **Drag** (`MotionEffect.drag`, `Step.drag`): on an exported website the viewer drags the
+  effect's state with the pointer or the arrow keys (`slider-reveal`), in the hooks (6.2).
+
+**Orders.** `radialStagger(boxes, { origin, spread, jitter, seed, rtl })` (`orders.ts`)
+gives each item a delay by the straight distance of its centre from a seed point (a named
+point of the items' bounds: `centre`, `start`, `end`, a corner or an edge; "x,y" in % of the
+bounds; or a point in px), scaled so the farthest starts `spread` ms after the nearest, plus
+a seeded jitter of up to `jitter` ms; `gridRipple` stays for grid distance. The
+`radial-stagger` effect plays this order on a group.
+
+| Effect · source                                                   | Kind              | Params (defaults)                                                                                                                                           | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Reduced | PowerPoint (notice) |
+| ----------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------- |
+| `radial-stagger` · apiary, qubit                                  | entrance (group)  | `origin` centre (a named point, "x,y" %, or a child's id), `rate` 0.85 ms a px, `spread` (ms, overrides `rate`), `jitter` 70, `of` its own pop, `dir`, 1400 | members: each child plays `of` (default: apiary's cell, from 55 % with `overshoot`, its fade done at 75 %), delayed by its distance from the origin at `rate` (qubit's 0.85 ms a px) plus a seeded jitter (apiary's 0–70 ms), fitted so the last child ends with the effect (a child runs at least 60 % of it); `dir` is the child effect's `from` (a wipe's side)                                                                                                                                 | fade    | zoom                |
+| `ripple-ring` · qubit, temblor, fresnel, benthica                 | emphasis, loop    | `rings` 3, `gap` 160, `radius` 3 × the element's half size (at least 60 px), `line` 2, `color` the text colour, `x` 50, `y` 50 (% of the box), 1800         | pieces: `rings` rings from the point, `gap` ms apart, each growing from 6 % to `radius` while it fades from 0.95 to none, on benthica's `cubic-bezier(.18,.9,.32,1)`; as a loop, once a period (fresnel's foghorn: `rings` 1, a long period)                                                                                                                                                                                                                                                       | none    | left out            |
+| `quake` · temblor                                                 | emphasis          | `amount` 14 px (scaled with the page), `page` off, `lag` 15 %, 2400                                                                                         | temblor's two bands: a P buzz (9.5 and 11.2 Hz, 12 % of `amount`, attack 0.1 s, decay 0.2 of the run), then after `lag` the S sway (2.3 and 3.15 Hz, `amount`, with a 1.65 Hz turn of 0.09° a px), attack 0.28 s and a decay that dies by the end; seeded phase; `page` shakes the page instead of the element                                                                                                                                                                                     | none    | teeter              |
+| `needle-sweep` · shortwave, nordlys                               | entrance, loop    | `from` −120 (degrees from its drawn angle), `pivot` bottom (an edge, centre or "x,y" %), `damping` 0.35, 1600; loop: `quiver` 0.6                           | the needle (drawn at its value) turns from `from` to its angle about `pivot` on a closed-form spring of `damping` fitted to the run (shortwave's meter: about a third past the value, then settling); as a loop, nordlys's slow quiver of ±`quiver`° (`glide`)                                                                                                                                                                                                                                     | fade    | fade                |
+| `neon-strike` · nightmarket, nightdrive, quarterworld, palimpsest | entrance          | `split` grapheme (text; a whole element otherwise), `dying` on, `glow` 10, 1600                                                                             | each letter strikes in nightmarket's stepped pattern (620 ms: 0, .85, .06, .6, .03, 1, .35, 1, its moments and depths seeded ±20 %), letters 120–260 ms apart (seeded, fitted to the run); one seeded letter (`dying`) gutters twice more after it is lit (.07 held, then .4); the glow steps with the light and dies with the last step; at most three flashes a second for any letter                                                                                                            | fade    | fade                |
+| `skew-settle` · velodrome                                         | entrance          | `from` bottom / left / right, `skew` 2.4 (bottom) or 18 (sides), `distance` 48 px (bottom) or 9 % of the page width (sides), 950                            | velodrome's banked landing: from `distance` away and sheared by `skew` (skewY rising; skewX against the travel from a side) to rest on `cubic-bezier(.2,1.4,.3,1)`, so it kicks past level; the fade is done by 53 %                                                                                                                                                                                                                                                                               | fade    | fly in from `from`  |
+| `deal` · legerdemain                                              | entrance (group)  | `origin` centre (as `radial-stagger`), `stagger` 40, `turn` 1.4, 1200                                                                                       | members: every child waits squared on the stack (its centre at the origin, its own turn undone, a seeded `turn`° of jitter) and is dealt to its place in order, `stagger` apart, on legerdemain's deal curve `cubic-bezier(.34,.04,.14,1)` (the run shrinks so the last lands at the end); a lone element is dealt from below the page's centre                                                                                                                                                    | fade    | fly in from bottom  |
+| `explode` · millefeuille, escapement, facet                       | entrance (group)  | `axis` the group's long side (x, y or `radial`), `gather` 0, `lift` 10, `callouts` on, 1800                                                                 | members: the parts (children that are not lines or text) start gathered on the group's centre along `axis` (`gather` of their distance kept) and spread to their places in overlapping windows (escapement's: each 56 % of the part phase, 8 % apart, nearest first, `glide`), lifted on the way; with `callouts`, once the parts are 80 % settled each leader line draws on (`draw-on`) and its nearest label fades in with it, 60 ms apart; with `callouts` off, lines and text stay as they are | fade    | zoom                |
+| `callout-draw` · escapement                                       | entrance (group)  | 900                                                                                                                                                         | members: the callouts of `explode` alone: each line draws on, the label nearest it fades in with it, top to bottom, 60 ms apart                                                                                                                                                                                                                                                                                                                                                                    | fade    | wipe from left      |
+| `inscribe` · arcanum, ephemeris                                   | entrance (group)  | `rate` 0.9 ms a px, `overlap` 0.45, `nib` on, 2000                                                                                                          | members: arcanum's Inscriber: each stroked child draws on (`draw-on`, `glide`) for `clamp(length × rate, 150, 900)` ms, the next starting when it is `1 − overlap` done; text writes in (a wipe from its start, 26 ms a letter, 150–900 ms) and other children fade in (320 ms) at their turn in document order; the whole is fitted to the run; with `nib` a dot of the stroke's colour rides each stroke's head; a lone element draws on with the nib                                            | fade    | wipe from left      |
+| `pendulum` · kinetik                                              | entrance, loop    | `angle` 18 (seeded side), `period` 1400, `pivot` top, 4000; loop: `swing` 6                                                                                 | a damped swing about `pivot`: `angle · e^(−t/τ) · cos(2πt/period)`, τ fitted so it is at rest at the end (kinetik's damped joints, closed form); as a loop a steady swing of ±`swing`° once a run, seeded phase; a group's children with their own pendulums swing inside it                                                                                                                                                                                                                       | fade    | teeter              |
+| `fire-flicker` · forge                                            | loop              | `amount` 0.12, `glow` 10, 6000                                                                                                                              | forge's firelight: a seeded periodic fbm (three octaves at 1.65, 3.5 and 7.1 cycles a second, rounded to whole cycles a period) drives brightness (±`amount`/2) and a glow in the element's colour (0.32 to 0.74 of `glow` px)                                                                                                                                                                                                                                                                     | none    | left out            |
+| `lamp-flicker` · arcanum, sillage                                 | loop              | `depth` 0.45, 7400                                                                                                                                          | arcanum's flicker walk: opacity eases between seeded levels of 0.91–1 every 200–400 ms (sillage's candle), with one or two seeded gutters a period that dip by `depth` for 300 ms                                                                                                                                                                                                                                                                                                                  | none    | left out            |
+| `letters-converge` · luthier                                      | entrance          | `spread` 0.16 (em a letter from the centre), stagger 45, 1800                                                                                               | graphemes start spread out from the text's centre (luthier's `(i − centre) × 0.16 em`, as a share of each letter's width) and close up while fading in, `cubic-bezier(.19,1,.22,1)`, in reading order; a line of text keeps its centre; several lines spread as one line                                                                                                                                                                                                                           | fade    | fade                |
+| `slider-reveal` · vitrail, palimpsest                             | entrance (+ drag) | `from` left, `at` 50, `color` #ffffff, 2400                                                                                                                 | on the "after" picture over the "before" one: it is uncovered from `from` to `at` % (`settle`), holds, then uncovers fully; a handle (vitrail's 3 px divider with a round grip, `color`) rides the edge and fades at the end; on an exported website the viewer drags the divider (pointer, or arrow keys and Home/End when focused); dragging stops a sweep                                                                                                                                       | fade    | wipe from `from`    |
+| `row-build` · jacquard                                            | entrance          | `row` 8 px (scaled with the page), `from` top, 700                                                                                                          | jacquard's weave-in: the element is uncovered row by row at a constant rate, each row painted hard (a clip in `steps(rows)`)                                                                                                                                                                                                                                                                                                                                                                       | fade    | wipe from `from`    |
+
+**Covered by what exists.** `grid-reveal` (grafik's column guides growing down, 22 ms
+apart) is the guides as a group of thin shapes with `radial-stagger` (`origin` left, `of`
+`wipe`, `dir` top, `spread` 240, `jitter` 0, 540); nothing new is built for it.
+
+**Not built** (beyond this list): the sites' scroll and pointer couplings (quake on scroll,
+pendulum pushed by the pointer or the scroll, palimpsest's wavelength control); temblor's
+travelling P and S fronts as map rings (two `ripple-ring`s with `rings` 1 do); the deal's
+flip face up (`card-flip` on the children after the deal does); an `<img>` SVG drawn path by
+path (`inscribe` draws shapes and lines; an inline picture plays whole, 9.9).
+
+Acceptance (`animation/gallery.test.ts`, pptx-artboard `motion.test.ts`, templates
+`motion-validate.test.ts`, E2E `motion.spec.ts`): `radial-stagger delays children by their
+distance from the origin with a seeded jitter`, `an effect on a group plays on its children
+and is listed once`, `ripple rings grow from the point and fade, gap ms apart`, `quake
+attacks and decays to rest; the page variant shakes the page`, `the needle springs past its
+value and settles about its pivot`, `neon strike flickers each letter in steps and ends lit`,
+`no gallery effect flashes more than three times a second`, `skew-settle shears and kicks
+past level before resting`, `deal waits on the stack and deals each child in turn`, `explode
+spreads the parts, then draws the callouts`, `inscribe draws stroke after stroke with a nib`,
+`the pendulum swing decays to rest; as a loop it repeats`, `the flicker loops are periodic`,
+`letters converge on the text's centre`, `slider-reveal uncovers to its split, holds and ends
+whole; the handle rides the edge`, `row-build uncovers in hard rows`, `the gallery effects
+fade under reduced motion and are listed in the PowerPoint notice`, `an exported compare can
+be dragged` (E2E), `the gallery effects play in the browser as the sampler says` (E2E).

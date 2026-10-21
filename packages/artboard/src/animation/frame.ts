@@ -68,6 +68,9 @@ export interface MotionFrame {
   sx?: number
   /** a shape's outline as x y pairs in its 0–100 box (its `outline` part's `d`) */
   pts?: number[]
+  // the gallery effects (docs/spec/motion.md, 9.11)
+  /** a shear in degrees along x and y, after the element's own rotation (a poster slam) */
+  skew?: [number, number]
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -79,7 +82,7 @@ export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
 export const REST: Required<
-  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts'>
+  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'>
 > & {
   inset: [number, number, number, number]
   circle: [number, number, number]
@@ -88,6 +91,7 @@ export const REST: Required<
   plates: [number, number]
   spot: [number, number, number, number]
   pts: number[]
+  skew: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -124,6 +128,7 @@ export const REST: Required<
   pz: 1600,
   sx: 1,
   pts: [],
+  skew: [0, 0],
 }
 
 const PROPS: FrameProp[] = [
@@ -164,6 +169,8 @@ const PROPS: FrameProp[] = [
   'pz',
   'sx',
   'pts',
+  // the gallery effects
+  'skew',
 ]
 
 /** the properties a list of keyframes animates */

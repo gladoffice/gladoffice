@@ -196,6 +196,23 @@ export type AnimationEffect =
   | 'twinkle'
   | 'breeze'
   | 'shape-morph'
+  /** the gallery effects (docs/spec/motion.md, 9.11); the group ones play on its children */
+  | 'radial-stagger'
+  | 'ripple-ring'
+  | 'quake'
+  | 'needle-sweep'
+  | 'neon-strike'
+  | 'skew-settle'
+  | 'deal'
+  | 'explode'
+  | 'callout-draw'
+  | 'inscribe'
+  | 'pendulum'
+  | 'fire-flicker'
+  | 'lamp-flicker'
+  | 'letters-converge'
+  | 'slider-reveal'
+  | 'row-build'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {

@@ -3,7 +3,8 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Copiar prompt',
-  'The prompt could not be loaded. Try again.': 'Não foi possível carregar o prompt. Tente novamente.',
+  'The prompt could not be loaded. Try again.':
+    'Não foi possível carregar o prompt. Tente novamente.',
   'Could not copy. Allow clipboard access and try again.':
     'Não foi possível copiar. Permita o acesso à área de transferência e tente novamente.',
   // ── animation
@@ -884,6 +885,23 @@ export default {
   // ── motion paths
   'Motion path': 'Trajetória de movimento',
   'Motion paths': 'Trajetórias de movimento',
+  // the gallery effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  'Radial stagger': 'Radial stagger',
+  'Ripple rings': 'Ripple rings',
+  Quake: 'Quake',
+  'Needle sweep': 'Needle sweep',
+  'Neon strike': 'Neon strike',
+  'Skew settle': 'Skew settle',
+  Deal: 'Deal',
+  Explode: 'Explode',
+  'Callout draw': 'Callout draw',
+  Inscribe: 'Inscribe',
+  Pendulum: 'Pendulum',
+  'Fire flicker': 'Fire flicker',
+  'Lamp flicker': 'Lamp flicker',
+  'Letters converge': 'Letters converge',
+  'Before and after': 'Before and after',
+  'Row build': 'Row build',
   'Line right': 'Linha para a direita',
   'Line down': 'Linha para baixo',
   'Diagonal down right': 'Diagonal para baixo e para a direita',
