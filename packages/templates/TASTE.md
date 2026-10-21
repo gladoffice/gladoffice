@@ -286,7 +286,8 @@ and why in the delivery report):
   business categories (a playful café menu, a doodled workshop flyer, a kawaii app).
 - **Shaped pictures:** at least 60 % of the templates that carry pictures cut at least one
   of them to a shape (AUTHORING.md, shaped pictures): circles and ellipses (`radius`) or
-  organic outlines (`mask`). Examples: a résumé portrait in a soft ellipse with a white
+  organic outlines (`mask`), or place an object as a cut-out (§14; 2026-10-21: masks only
+  for photographs and scenes, never around an object with its own outline). Examples: a résumé portrait in a soft ellipse with a white
   border on a wavy colour band; two photos cut into interlocking blobs with a drawn leaf
   crossing the seam; a night-club poster with its photo in a circle inside a thin gold
   ring with two sparkles.
@@ -380,3 +381,48 @@ In a batch, no two timelines use the same pattern, and the thin-rule-with-dots l
 most one in four. Give the nodes something to hold (a number, an icon, a year, a small
 picture) and let the line carry the subject (a thread for a craft fair, a flight path for
 travel, a vine for a garden).
+
+## 14. Cut-outs and crops (owner direction, 2026-10-21)
+
+The owner's review of the catalogue: many pictures sit in a circle although the picture
+already shows a framed or shaped object ("a circle around a square frame": a crate, a
+darkroom tray, a bowl on a plate-coloured ellipse); some crops cut the subject (a heron's
+head cut off by a cover band); and many show objects on a coloured ground close to the page
+colour behind them (a red table photographed for a red slide, a blue wall on a blue banner),
+which reads as a smudged rectangle. In short: many pictures should be cut-outs.
+
+1. **An object picture is a cut-out.** When the subject is one object or a small group (a
+   crate of produce, a bowl, a tray, a ring box, tools, a plant, an animal, a building
+   model), generate it isolated on a plain ground and place it on the page as a cut-out: a
+   transparent picture standing directly on the page (IMAGES.md, Cut-outs), not a rectangle
+   or circle of its own ground. A cut-out counts as a shaped picture for §11's quota.
+2. **No mask around an object that has its own outline.** A circle, ellipse or shape mask
+   (or a circle or ellipse shape behind the picture) is for photographs and scenes where
+   the shaped crop is the design intent: a portrait, a landscape, a place, a texture. Never
+   around a frame, tray, plate, bowl, box, tile, book, card or any object whose outline is
+   the subject.
+3. **The subject stays inside the crop, with a margin.** Heads, beaks, hands, wing tips,
+   the rim of a bowl and the top of a building keep at least 5 % of the frame clear on
+   every side. A wide cover slot cuts a tall subject: check the crop at the slot's aspect
+   (`cropX`/`cropY`), and when the subject cannot fit, use a cut-out or another picture.
+4. **No near-same ground.** A picture whose ground is close to the colour beside it on the
+   page (CIE ΔE under about 20) is a mistake: either cut the object out, or make the
+   contrast deliberate (a clearly different tint or value, a border, a full-bleed panel).
+   A ground that matches exactly is fine only when nothing in the picture shows where it
+   ends (no texture, no shadow, no light falloff).
+5. **Cut edges are hidden.** Where the picture's own edge cuts through the object (a ribbon
+   or a table running out of the frame), that edge lies on the page edge or under a band,
+   or fades out.
+6. **Shadows.** A photographed cut-out may take one soft shadow in the page's light
+   direction so it does not float; flat illustrations usually take none.
+
+**Picture prompts.** For an object meant as a cut-out, write in the prompt: "Isolated
+object, centred, at least 12 % empty margin on every side, on a plain flat #RRGGBB
+background, no cast shadow on the background, no floor line, no table edge, no vignette, no
+frame or border, nothing touching or cut by the image edge." Pick the ground far from the
+object's own colours and from the page colour (mid grey `#808080` for white or pale objects,
+light grey `#E6E6E6` for dark ones): white objects on white grounds cut out worst. Where the
+image tool can, ask for a transparent background instead. For a scene meant for a shaped
+crop, write "for a circular crop: the subject inside the central 60 %, nothing important near
+the corners". For any picture, name the slot's aspect and where the page crops it, and ask
+for the subject to sit fully inside that crop with margin.
