@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Text pop (docs/spec/motion.md, 2.3 and 9.7): words (or graphemes) pop up with a springy
+// Text pop (docs/spec/motion.md, 2.3 and 9.9): words (or graphemes) pop up with a springy
 // scale, each slightly later.
 import type { MotionEffect } from '../registry'
 import { lossy, num, segmentCount, segmentKeyframes } from './kit'
@@ -10,7 +10,7 @@ export const textPop: MotionEffect = {
   duration: 900,
   easing: 'linear',
   params: { from: 0.6 },
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const by = ctx.split ?? 'word'
     const n = segmentCount(ctx, by)
     return {

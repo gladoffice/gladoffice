@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Shared helpers of the batch 1 effects (docs/spec/motion.md, 9.7): parameters, segment
+// Shared helpers of the batch 1 effects (docs/spec/motion.md, 9.9): parameters, segment
 // keyframes, clip polygons and seeded characters. Not an effect itself.
 import { cssEasing, easing } from '../easing'
 import { frameAt, withEnds, type MotionKeyframe } from '../frame'

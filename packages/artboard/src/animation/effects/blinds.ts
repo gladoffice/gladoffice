@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Blinds (docs/spec/motion.md, 2.4 and 9.7): `slats` bands open one after another,
+// Blinds (docs/spec/motion.md, 2.4 and 9.9): `slats` bands open one after another,
 // `stagger` ms apart, as one clip.
 import { easing } from '../easing'
 import type { MotionEffect } from '../registry'
@@ -20,7 +20,7 @@ export const blinds: MotionEffect = {
     const ease = easing('reveal')
     const t = p * D
     return {
-      poly: slatPolygon(n, ctx.params.axis !== 'vertical', (i) =>
+      polygon: slatPolygon(n, ctx.params.axis !== 'vertical', (i) =>
         ease(Math.min(1, Math.max(0, (t - i * st) / d))),
       ),
     }

@@ -18,12 +18,27 @@
  * A template with element animations is skipped (they are hand-made). Print-first
  * templates get none; a page transition or time they have is taken away. The text is
  * edited in place in the file's own format, and every changed template is validated.
+ *
+ * Auto-animate v2 (docs/spec/motion.md, 7; AUTHORING.md, Auto-animate):
+ *
+ *   node tools/auto-animate.mjs --v2 [<id…>] [--all] [--category <a,b>] [--family <id>]
+ *     [--exclude <list.json>] [--dry-run] [--report <file.md>]
+ *
+ * --v2             the family choreographer; replans what v1 and v2 wrote, skips hand-made motion
+ * --all            every template (the gates decide which animate)
+ * --family         only the templates of this motion family (re-run as its effects land)
+ * --report         also write the dry-run report: per family and category, the effects
+ *                  chosen now (with fallbacks) and later (when every id exists)
  */
 import './lib/ts-imports.mjs'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const { pickShare, planTemplate, writePlan } = await import('./auto-animate-core.mjs')
+if (process.argv.includes('--v2')) {
+  await import('./auto-animate-v2.mjs')
+  process.exit(process.exitCode ?? 0)
+}
 const { loadCatalog, validateTemplate } = await import('../scripts/validate-core.mjs')
 const ROOT = join(import.meta.dirname, '..')
 const DIR = join(ROOT, 'templates')

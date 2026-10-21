@@ -46,7 +46,47 @@ const ANIMATION_EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
-  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  'rise',
+  'scale-in',
+  'drop',
+  'squash-pop',
+  'stop-motion',
+  'stamp',
+  'tape',
+  'cutout-drop',
+  'draw-on',
+  'line-boil',
+  'underline-draw',
+  'highlighter',
+  'route-draw',
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'sheen',
+  'hover-lift',
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
+  // the humour families (docs/spec/motion.md, 9.8)
+  'window-drag',
+  'popup-slam',
+  'wordart-bounce',
+  'caption-slam',
+  'crash-zoom',
+  'annotate',
+  'tier-drop',
+  'chat-pop',
+  'danmaku',
+  'deep-fry',
+  'blink',
+  'rainbow-cycle',
+  'glitter',
+  'stuck-progress',
+  'hourglass',
+  'fireworks',
+  'cursor-trail',
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
   'iris',
   'diagonal-wipe',
   'blinds',
@@ -103,7 +143,18 @@ const EASINGS = new Set([
 ])
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set(['scroll-parallax'])
+// effects that play only on hover (the pointer's), and loops that play only as loops
+// (docs/spec/motion.md, 9.7 and 9.8)
+const HOVER_EFFECTS = new Set([
+  'hover-lift',
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
+  'cursor-trail',
+])
+const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
+const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 
 /** an effect's parameters: a few names with plain values */
 const validParams = (v) =>
@@ -130,6 +181,16 @@ const TRANSITIONS = new Set([
   'dissolve',
   'random',
   'morph',
+  // batch 1 (docs/spec/motion.md, 9.7)
+  'parallax-push',
+  'brush-wipe',
+  'plate-slide',
+  'eraser-wipe',
+  'grid-push',
+  // the kitsch family's
+  'checkerboard',
+  'blinds-tr',
+  'newsflash',
 ])
 const CHART_TYPES = new Set([
   'column',
@@ -554,6 +615,9 @@ function checkElement(errors, el, W, H, path, cat) {
       !TRIGGERS.has(a.trigger) ||
       // a scroll effect follows the scroll position, and nothing else does
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
+      (HOVER_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
+      (LOOP_EFFECTS.has(a.effect) && a.trigger !== 'loop') ||
+      (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
@@ -873,7 +937,8 @@ export function repeatedIds(elements) {
  */
 /**
  * Per-page motion limits (docs/spec/motion.md, 1.2 and 6.3): at most three loops a page,
- * at most three parallax layers (distinct depths) a section.
+ * at most three parallax layers (distinct depths) a section; a synced effect follows an
+ * element of the page (9.7).
  */
 function checkMotionLimits(errors, elements, i) {
   const effects = (el) => [
@@ -890,6 +955,12 @@ function checkMotionLimits(errors, elements, i) {
   walk(elements)
   const loops = all.filter((el) => effects(el).some((a) => a?.trigger === 'loop')).length
   if (loops > 3) errors.push(`page ${i}: ${loops} looping elements, at most 3`)
+  // a synced effect follows an element of the same page
+  const ids = new Set(all.map((el) => el.id))
+  for (const el of all)
+    for (const a of effects(el))
+      if (typeof a?.sync === 'string' && !ids.has(a.sync))
+        errors.push(`page ${i}: ${el.id} syncs with "${a.sync}", which is not on the page`)
   const sections = elements.filter((el) => el.role === 'section')
   const layers = new Map()
   for (const el of all) {
@@ -956,7 +1027,7 @@ export function validatePages(
       cam !== undefined &&
       !(
         cam &&
-        cam.move === 'drift' &&
+        CAMERA_MOVES.has(cam.move) &&
         (cam.amount === undefined ||
           (Number.isFinite(cam.amount) && cam.amount >= 0 && cam.amount <= 0.1)) &&
         (cam.duration === undefined ||

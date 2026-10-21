@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Parts reveal (docs/spec/motion.md, 2.7 and 9.7): the element's parts (a group's children,
+// Parts reveal (docs/spec/motion.md, 2.7 and 9.9): the element's parts (a group's children,
 // else an inline SVG's drawn children) appear back to front, 300 ms each, `stagger` apart
 // within the run; `as: stamp` lands each from above with a turn.
 import { cssEasing } from '../easing'
@@ -12,7 +12,7 @@ export const partsReveal: MotionEffect = {
   duration: 1200,
   easing: 'linear',
   params: { as: 'scale-in', stagger: 40 },
-  pieces: ({ params }) => ({
+  runtime: ({ params }) => ({
     seg: {
       by: 'parts',
       kf:

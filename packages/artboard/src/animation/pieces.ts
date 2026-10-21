@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The runtime pieces of the effects one element node cannot play alone (docs/spec/motion.md,
-// 9.7): text segments and character strips, an element's parts, generated overlays,
+// 9.9): text segments and character strips, an element's parts, generated overlays,
 // material mask sprites and computed-style moves. The player mounts them for a step and
 // puts the element back as it was when the step ends.
 import type { MotionKeyframe } from './frame'
@@ -54,13 +54,12 @@ export interface MaskPlan {
 }
 
 /**
- * A generated child: its CSS and CSS keyframes (`clone`: a copy of the element's content;
- * `out`: placed beside the element, in its parent, so the element's own fade leaves it be)
+ * A generated child: its CSS and CSS keyframes (`out`: placed beside the element, in its
+ * parent, so the element's own fade leaves it be)
  */
 export interface OverlayPlan {
   st: string
   kf: Record<string, string | number | undefined>[]
-  clone?: true
   out?: true
 }
 
@@ -344,21 +343,10 @@ export function artboardPieces(
         )
     }
 
-    // the element's own content, before any overlay joins it
-    const own = Array.prototype.slice.call(el.childNodes) as Node[]
     for (const o of s.ov || []) {
       const div = document.createElement('div')
       div.setAttribute('aria-hidden', 'true')
       div.style.cssText = 'position:absolute;pointer-events:none;' + o.st
-      if (o.clone) {
-        for (const c of own) div.appendChild(c.cloneNode(true))
-        for (const n of Array.prototype.slice.call(
-          div.querySelectorAll('[data-el-id],[data-para-index]'),
-        ) as Element[]) {
-          n.removeAttribute('data-el-id')
-          n.removeAttribute('data-para-index')
-        }
-      }
       if (o.out && el.parentNode) el.parentNode.insertBefore(div, el.nextSibling)
       else el.appendChild(div)
       undos.push(() => div.remove())

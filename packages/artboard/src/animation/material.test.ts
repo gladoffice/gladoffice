@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The material reveal engine (docs/spec/motion.md, 2.6 and 9.7).
+// The material reveal engine (docs/spec/motion.md, 2.6 and 9.9).
 import { describe, expect, it } from 'vitest'
 import { MATERIAL_PATTERNS, MATERIAL_SOURCE, maskAlpha, materialMask } from './material'
 

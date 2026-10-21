@@ -239,7 +239,47 @@ const EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
-  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.7)
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  'rise',
+  'scale-in',
+  'drop',
+  'squash-pop',
+  'stop-motion',
+  'stamp',
+  'tape',
+  'cutout-drop',
+  'draw-on',
+  'line-boil',
+  'underline-draw',
+  'highlighter',
+  'route-draw',
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'sheen',
+  'hover-lift',
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
+  // the humour families (docs/spec/motion.md, 9.8)
+  'window-drag',
+  'popup-slam',
+  'wordart-bounce',
+  'caption-slam',
+  'crash-zoom',
+  'annotate',
+  'tier-drop',
+  'chat-pop',
+  'danmaku',
+  'deep-fry',
+  'blink',
+  'rainbow-cycle',
+  'glitter',
+  'stuck-progress',
+  'hourglass',
+  'fireworks',
+  'cursor-trail',
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
   'iris',
   'diagonal-wipe',
   'blinds',
@@ -280,6 +320,7 @@ const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
 const EASINGS = new Set<string>(EASING_IDS)
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
+const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 const TRANSITIONS = new Set([
   'fade',
   'push',
@@ -292,6 +333,16 @@ const TRANSITIONS = new Set([
   'dissolve',
   'random',
   'morph',
+  // batch 1 (docs/spec/motion.md, 9.7)
+  'parallax-push',
+  'brush-wipe',
+  'plate-slide',
+  'eraser-wipe',
+  'grid-push',
+  // the kitsch family's
+  'checkerboard',
+  'blinds-tr',
+  'newsflash',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -312,6 +363,7 @@ function validAnimation(v: unknown): boolean {
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
     (a.params === undefined || validParams(a.params)) &&
     (a.easing === undefined || EASINGS.has(a.easing as string)) &&
+    (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&
     (a.split === undefined || SPLITS.has(a.split as string))
   )
 }
@@ -339,7 +391,7 @@ function validCamera(v: unknown): boolean {
   return (
     typeof c === 'object' &&
     c !== null &&
-    c.move === 'drift' &&
+    CAMERA_MOVES.has(c.move as string) &&
     (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
     (c.duration === undefined ||
       (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&

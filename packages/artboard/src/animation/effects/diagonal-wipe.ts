@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Diagonal wipe (docs/spec/motion.md, 2.4 and 9.7): a straight edge slanted by `angle`
+// Diagonal wipe (docs/spec/motion.md, 2.4 and 9.9): a straight edge slanted by `angle`
 // sweeps across from `from`.
 import type { MotionEffect } from '../registry'
 import { num, sideOf, sweepPolygon, sweepSize, wipeFrom } from './kit'
@@ -28,8 +28,8 @@ export const diagonalWipe: MotionEffect = {
         from,
       )
     return [
-      { o: 0, poly: at(-dx) },
-      { o: 1, poly: at(1 + dx + 0.01) },
+      { o: 0, polygon: at(-dx) },
+      { o: 1, polygon: at(1 + dx + 0.01) },
     ]
   },
   reduced: 'fade',

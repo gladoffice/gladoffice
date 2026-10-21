@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Ken Burns (docs/spec/motion.md, 2.4 and 9.7): a slow push in with a small pan towards a
+// Ken Burns (docs/spec/motion.md, 2.4 and 9.9): a slow push in with a small pan towards a
 // focus point and back out, in one period, scaled and clipped inside the picture's own box
 // so its edges never show. Played as a loop, it repeats.
 import { mulberry32 } from '../random'

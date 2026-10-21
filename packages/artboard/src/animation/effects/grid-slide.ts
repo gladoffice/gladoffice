@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Grid slide (docs/spec/motion.md, 2.2 and 9.7): slides exactly `units` grid units (1/12 of
+// Grid slide (docs/spec/motion.md, 2.2 and 9.9): slides exactly `units` grid units (1/12 of
 // the page) along `axis`, clipped to its own box, and stops hard; no fade.
 import type { MotionEffect } from '../registry'
 import { lossy, num } from './kit'

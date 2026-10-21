@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Spotlight (docs/spec/motion.md, 2.4 and 9.7): darkness, then a soft pool of light opens on
+// Spotlight (docs/spec/motion.md, 2.4 and 9.9): darkness, then a soft pool of light opens on
 // the subject (`x`, `y` in % of the box) and widens to the whole picture.
 import type { MotionEffect } from '../registry'
 import { lossy, num } from './kit'

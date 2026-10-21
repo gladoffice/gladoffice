@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Flip board (docs/spec/motion.md, 2.3 and 9.7): split-flap cells flip through 4 to 7
+// Flip board (docs/spec/motion.md, 2.3 and 9.9): split-flap cells flip through 4 to 7
 // seeded characters (`flips` sets the number) to the final one, 70 ms a flip, each flip a
 // quick squash of the cell.
 import { mulberry32 } from '../random'
@@ -19,7 +19,7 @@ export const flipBoard: MotionEffect = {
     { o: 0, opacity: 0 },
     { o: 0.08, opacity: 1 },
   ],
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const text = ctx.text ?? ''
     const segs = animatedSegments(text, 'grapheme')
     const D = Math.max(1, ctx.duration)

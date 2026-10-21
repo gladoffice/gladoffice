@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Grid push, the entrance form (docs/spec/motion.md, 9.7): the element's `columns` rise
+// Grid push, the entrance form (docs/spec/motion.md, 9.9): the element's `columns` rise
 // into place one after another, `stagger` ms apart, as one clip. The page transition of
 // the same name is another effect.
 import { easing } from '../easing'
@@ -20,7 +20,7 @@ export const gridPush: MotionEffect = {
     const ease = easing('reveal')
     const t = p * D
     return {
-      poly: slatPolygon(n, false, (i) => ease(Math.min(1, Math.max(0, (t - i * st) / d)))),
+      polygon: slatPolygon(n, false, (i) => ease(Math.min(1, Math.max(0, (t - i * st) / d)))),
     }
   },
   reduced: 'fade',

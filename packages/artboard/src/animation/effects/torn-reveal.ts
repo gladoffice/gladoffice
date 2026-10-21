@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Torn reveal (docs/spec/motion.md, 2.4 and 9.7): a torn paper edge (seeded teeth of about
+// Torn reveal (docs/spec/motion.md, 2.4 and 9.9): a torn paper edge (seeded teeth of about
 // `tooth` px) rips across from `from`; a light fibre band rides just behind the edge.
 import { cssEasing } from '../easing'
 import { mulberry32 } from '../random'
@@ -52,11 +52,11 @@ export const tornReveal: MotionEffect = {
   keyframes: (ctx) => {
     const [a, b] = ends(ctx)
     return [
-      { o: 0, poly: torn(ctx, a!) },
-      { o: 1, poly: torn(ctx, b!) },
+      { o: 0, polygon: torn(ctx, a!) },
+      { o: 1, polygon: torn(ctx, b!) },
     ]
   },
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const { teeth, depth } = edge(ctx)
     const from = sideOf(ctx.params.from)
     const n = teeth.length

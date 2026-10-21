@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Chalk write (docs/spec/motion.md, 2.3 and 9.7): written grapheme by grapheme (`speed` ms
+// Chalk write (docs/spec/motion.md, 2.3 and 9.9): written grapheme by grapheme (`speed` ms
 // each), each wiped in along its width with a seeded wobble.
 import { cssEasing } from '../easing'
 import { mulberry32 } from '../random'
@@ -14,7 +14,7 @@ export const chalkWrite: MotionEffect = {
   duration: 1200,
   easing: 'linear',
   params: { speed: 45 },
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const text = ctx.text ?? ''
     const segs = animatedSegments(text, ctx.split === 'word' ? 'word' : 'grapheme')
     const n = segs.length

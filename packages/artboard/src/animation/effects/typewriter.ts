@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Typewriter (docs/spec/motion.md, 2.1 and 9.7): the text is uncovered in one step per
+// Typewriter (docs/spec/motion.md, 2.1 and 9.9): the text is uncovered in one step per
 // character (4 to 80 steps). With `caret`, graphemes appear one by one with a blinking
 // caret after the last, typing ending 400 ms before the effect. PowerPoint plays a wipe.
 import type { MotionEffect } from '../registry'
@@ -24,7 +24,7 @@ export const typewriter: MotionEffect = {
           { o: 0, inset: [0, 100, 0, 0] },
           { o: 1, inset: [0, 0, 0, 0] },
         ],
-  pieces: ({ params, text, duration }) => {
+  runtime: ({ params, text, duration }) => {
     if (params.caret !== true) return {}
     const n = animatedSegments(text ?? '', 'grapheme').length
     const typing = Math.max(1, duration - CARET_TAIL)

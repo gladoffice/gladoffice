@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Neon on (docs/spec/motion.md, 2.3 and 9.7): the tube strikes, flickers two or three times
+// Neon on (docs/spec/motion.md, 2.3 and 9.9): the tube strikes, flickers two or three times
 // (seeded; never more than three flashes a second) and blooms with a glow in its own colour
 // that settles back to the element as it is.
 import { mulberry32 } from '../random'

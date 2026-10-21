@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fan reveal (docs/spec/motion.md, 2.7 and 9.7): a fan opens from the bottom centre in
+// Fan reveal (docs/spec/motion.md, 2.7 and 9.9): a fan opens from the bottom centre in
 // mirrored pairs of rays, centre first, `pairs` of them `stagger` ms apart.
 import { easing } from '../easing'
 import type { MotionEffect } from '../registry'
@@ -33,7 +33,7 @@ export const fanReveal: MotionEffect = {
       const a = ((-half + (2 * half * j) / ARC) * Math.PI) / 180
       poly.push(r(50 + ((R * Math.sin(a)) / w) * 100), r(100 - ((R * Math.cos(a)) / h) * 100))
     }
-    return { poly }
+    return { polygon: poly }
   },
   reduced: 'fade',
   pptx: lossy('zoom'),

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Iris (docs/spec/motion.md, 2.4 and 9.7): a circle opens from a point of the picture (its
+// Iris (docs/spec/motion.md, 2.4 and 9.9): a circle opens from a point of the picture (its
 // centre by default) until it reaches the farthest corner.
 import type { MotionEffect } from '../registry'
 import { lossy, num } from './kit'

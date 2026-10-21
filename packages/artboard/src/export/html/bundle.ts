@@ -7,6 +7,8 @@ import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
+import { revealPlan } from '../../animation/reveal'
+import { textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { fillToCss } from '../../utils/fills'
@@ -94,6 +96,8 @@ export function buildHtmlFiles(
   kind = resolveKind(source),
   embedded: ExportFonts = { fonts: [], licenses: [], missing: [] },
   uiLang = 'en',
+  /** the pause toggle's label in the document's language (docs/spec/motion.md, 9.7) */
+  pause = 'Pause',
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -157,6 +161,8 @@ export function buildHtmlFiles(
           height: pageHeight(doc, p),
           markup: renderPageMarkup(doc, i, (id) => fileOf.get(id) ?? null),
           timeline: timelines[i],
+          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i]) } : {}),
+          pause,
         }),
       )
     })
@@ -248,7 +254,11 @@ export async function exportHtmlFiles(
   const ready = await inlineBlobImages(doc)
   const embedded = await collectFonts(ready.pages)
   onMissingFonts?.(embedded.missing)
-  return buildHtmlFiles(ready, kind, embedded, uiLang)
+  // the pause toggle speaks the document's language
+  const loops = ready.pages.some((p) => buildTimeline(p, pageContext(ready, p)).loops?.length)
+  const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
+  const pause = loops ? await textIn(lang, 'Pause') : undefined
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause)
 }
 
 /**

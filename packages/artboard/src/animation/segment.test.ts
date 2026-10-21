@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Text segmentation for the text effects (docs/spec/motion.md, 9.7).
+// Text segmentation for the text effects (docs/spec/motion.md, 9.9).
 import { describe, expect, it } from 'vitest'
 import { animatedSegments, SEGMENT_SOURCE, segmentText } from './segment'
 

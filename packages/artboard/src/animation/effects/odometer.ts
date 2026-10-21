@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Odometer (docs/spec/motion.md, 2.3 and 9.7): each digit column rolls up to its value on
+// Odometer (docs/spec/motion.md, 2.3 and 9.9): each digit column rolls up to its value on
 // a strip of digits; the units column turns `turns` times, each column to its left once
 // less.
 import { cssEasing } from '../easing'
@@ -18,7 +18,7 @@ export const odometer: MotionEffect = {
     { o: 0, opacity: 0 },
     { o: 0.12, opacity: 1 },
   ],
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const segs = animatedSegments(ctx.text ?? '', 'grapheme')
     const turns = Math.max(0, Math.min(5, Math.round(num(ctx.params.turns, 2))))
     const e = cssEasing(ctx.easing ?? 'settle') ?? 'linear'

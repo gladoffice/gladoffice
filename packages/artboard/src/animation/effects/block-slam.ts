@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Block slam (docs/spec/motion.md, 2.7 and 9.7): a block slides in on its long axis from
+// Block slam (docs/spec/motion.md, 2.7 and 9.9): a block slides in on its long axis from
 // beyond the nearest page edge (or `from`) and stops dead; no fade.
 import type { EffectContext, MotionEffect } from '../registry'
 import { lossy, sideOf, type Side } from './kit'

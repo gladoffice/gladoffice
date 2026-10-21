@@ -5,6 +5,7 @@
 import type { Page } from '../types'
 import { easing } from './easing'
 import { combine, frameAt, type MotionFrame, type MotionKeyframe } from './frame'
+import type { Piece } from './registry'
 import { reduceTimeline, type MotionLevel } from './reduce'
 import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
 
@@ -33,7 +34,9 @@ export interface ElementState extends MotionFrame {
   base: number
   /** a count up: the element's text as it reads at this moment */
   text?: string
-  /** a segmented effect (9.7): each segment's frame, in play order */
+  /** generated pieces in play (docs/spec/motion.md, 9.8): each with its frame now */
+  pieces?: (Omit<Piece, 'kf'> & { frame: MotionFrame })[]
+  /** a segmented effect (9.9): each segment's frame, in play order */
   segments?: MotionFrame[]
 }
 
@@ -109,7 +112,12 @@ export function sampleTimeline(
   const first = new Map<string, string>()
   for (const s of all)
     if (s.kind !== 'media' && !first.has(keyOf(s))) first.set(keyOf(s), s.kind ?? 'entrance')
-  for (const s of [...all, ...(timeline.camera ?? []), ...(timeline.scroll ?? [])])
+  for (const s of [
+    ...all,
+    ...(timeline.camera ?? []),
+    ...(timeline.scroll ?? []),
+    ...(timeline.hover ?? []),
+  ])
     if (s.kind !== 'media') state(s).visible = opts.final || first.get(keyOf(s)) !== 'entrance'
   if (opts.final) return out
 
@@ -131,22 +139,49 @@ export function sampleTimeline(
   })
 
   const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
-  const push = (s: Step, frame: MotionFrame) => {
-    const list = frames.get(keyOf(s)) ?? []
+  const push = (s: Step, frame: MotionFrame, key = keyOf(s)) => {
+    const list = frames.get(key) ?? []
     list.push({ frame, add: s.add })
-    frames.set(keyOf(s), list)
+    frames.set(key, list)
   }
+  /** a step's parts (docs/spec/motion.md, 9.7), each as `id@part`, `local` ms into it */
+  const parts = (s: Step, local: number) => {
+    for (const p of s.parts ?? []) {
+      const key = `${keyOf(s)}@${p.part}`
+      if (!out.has(key)) out.set(key, { visible: true, base: 1 })
+      push(s, stepFrame({ ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local), key)
+    }
+  }
+  // a part waits at its first frame until its step plays
+  const started = new Set(runs.map((r) => r.s))
+  for (const s of all) if (!started.has(s)) parts(s, -1)
   for (const { s, at } of runs) {
     if (s.kind === 'media') continue
     const local = t - at
     const st = state(s)
     if ((s.kind ?? 'entrance') === 'entrance') st.visible = true
-    const done = s.kind !== 'loop' && local >= s.duration
+    // a loop runs until the page leaves, or for its periods (`reps`)
+    const end = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
+    const done = local >= end
     if (done && s.kind === 'exit') st.visible = false
-    if (!done || s.hold) push(s, stepFrame(s, local))
+    if (!done || s.hold) {
+      push(s, stepFrame(s, local))
+      parts(s, local)
+    }
     if (s.seg?.n) {
       if (done && !s.hold) delete st.segments
       else st.segments = segmentFrames(s, local)
+    }
+    if (s.pieces && !done && local >= 0) {
+      const q = !(s.duration > 0)
+        ? 1
+        : s.kind === 'loop'
+          ? (local % s.duration) / s.duration
+          : local / s.duration
+      st.pieces = s.pieces.map(({ kf, ...piece }) => ({
+        ...piece,
+        frame: frameAt(kf, Math.min(1, Math.max(0, q))),
+      }))
     }
     // a count up: the number for this moment, the text as written once it has played
     const count = s.count
@@ -165,8 +200,11 @@ export function sampleTimeline(
     const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
     push(s, stepFrame(s, p * s.duration))
   }
-  for (const s of timeline.hover ?? [])
-    push(s, stepFrame(s, opts.hover?.includes(s.id) ? s.duration : 0))
+  for (const s of timeline.hover ?? []) {
+    const local = opts.hover?.includes(s.id) ? s.duration : 0
+    push(s, stepFrame(s, local))
+    parts(s, local)
+  }
   for (const [key, list] of frames) Object.assign(out.get(key)!, combine(list))
   return out
 }

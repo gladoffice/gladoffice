@@ -10,6 +10,8 @@ import {
   cropGeometry,
   buildTimeline,
   effectOf,
+  marksAsRuns,
+  TRANSITIONS,
   pageContext,
   effectsOf,
   paragraphBuild,
@@ -705,8 +707,15 @@ export function cameraAnimated(
   targets: { spid: number; top: string }[],
   note: (effect: string) => void,
 ): Animated[] {
-  const camera = buildTimeline(page, ctx).camera ?? []
-  if (!camera.length) return []
+  const move = page.camera?.move
+  // the slide's own camera only (a parallax push is its transition); push in and pull out
+  // are left out (docs/spec/motion.md, 5.4)
+  const camera = (buildTimeline(page, ctx).camera ?? []).filter((s) => s.effect === move)
+  if (!move || !camera.length) return []
+  if (move === 'push-in' || move === 'pull-out') {
+    note(move)
+    return []
+  }
   const box = new Map(page.elements.map((el) => [el.id, el]))
   const edge = (id: string) => {
     const el = box.get(id)
@@ -722,10 +731,10 @@ export function cameraAnimated(
   const end = (s: (typeof camera)[number]) => s.kf?.at(-1) ?? { x: 0, y: 0 }
   const layers = new Set(moving.map((s) => `${end(s).x ?? 0} ${end(s).y ?? 0}`))
   if (layers.size > 3) {
-    note('drift')
+    note(move)
     return []
   }
-  if (moving.length < camera.length) note('drift')
+  if (moving.length < camera.length) note(move)
   return moving.flatMap((s) => {
     const { x = 0, y = 0 } = end(s)
     const animation: ElementAnimation = {
@@ -789,14 +798,17 @@ function timing(
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
-    // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1 and 9.7),
-    // a wipe out towards it
-    const from =
-      preset.effect === 'wipe' || preset.effect === 'flyIn'
-        ? animation.params?.from
-        : preset.effect === 'wipeOut'
-          ? animation.params?.to
-          : undefined
+    // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
+    // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
+    const sided =
+      preset.effect === 'wipe' ||
+      preset.effect === 'flyIn' ||
+      ['window-drag', 'annotate'].includes(animation.effect)
+    const from = sided
+      ? animation.params?.from
+      : preset.effect === 'wipeOut'
+        ? animation.params?.to
+        : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
         ? from
@@ -1167,7 +1179,8 @@ export async function writeElements(
       const zoomed = zoomName(el, written.length)
       const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
-      if (el.type === 'text') text(opened, index, el, pages, ph)
+      // a highlighter or a drawn underline as the runs' own (docs/spec/motion.md, 9.7)
+      if (el.type === 'text') text(opened, index, marksAsRuns(el), pages, ph)
       else if (el.type === 'shape') {
         if (!(await shape(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
@@ -1346,15 +1359,29 @@ export function writeTiming(
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
-/** The page transition with its speed, or none. */
+/**
+ * The page transition with its speed, or none. A transition the engine does not write
+ * (the kitsch family's, docs/spec/motion.md, 9.8) becomes its nearest one and is `note`d.
+ */
 export function writeTransition(
   opened: OpenedPptx,
   index: number,
   transition: Page['transition'],
+  note: (effect: string) => void = () => undefined,
 ): void {
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
-  setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
+  if (effect && nearest?.lossy) note(effect)
+  type Kind = Parameters<typeof setSlideTransition>[1]
+  setSlideTransition(
+    live,
+    effect === 'uncover'
+      ? 'pull'
+      : nearest?.lossy
+        ? (nearest.effect as Kind)
+        : ((effect ?? 'none') as Kind),
+  )
   if (effect === 'morph' && transition)
     // PowerPoint's p159 namespace (2015/09), and the morph's own duration
     live.bodySuffix = live.bodySuffix
@@ -1402,7 +1429,10 @@ export async function exportPptx(
       ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
     ]
     if (animated.length) writeTiming(opened, index, animated, notice)
-    if (page.transition) writeTransition(opened, index, page.transition)
+    if (page.transition)
+      writeTransition(opened, index, page.transition, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      )
     if (page.advanceAfter !== undefined)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)

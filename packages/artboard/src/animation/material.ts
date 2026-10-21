@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The material reveal engine (docs/spec/motion.md, 2.6 and 9.7): one generator of arrival
+// The material reveal engine (docs/spec/motion.md, 2.6 and 9.9): one generator of arrival
 // maps for an element, from its seed and the mask's size. Each pattern imitates how a
 // medium puts colour on a surface; a frame at progress p shows the pixels that have
 // arrived (maskAlpha), so every pattern is fully covered exactly at p = 1.

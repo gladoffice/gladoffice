@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch 1, items 4, 5 and 7 (docs/spec/motion.md, 9.7): masks and pictures, text and
+// Batch 1, items 4, 5 and 7 (docs/spec/motion.md, 9.9): masks and pictures, text and
 // numbers, material reveals and assembly signatures.
 // @vitest-environment jsdom
 import { gzipSync } from 'node:zlib'
@@ -142,12 +142,12 @@ describe('the batch 1 effects', () => {
     // the farthest corner of a box is at 70.7 % of its circle() reference
     expect(at('iris', 999).circle![0]).toBeGreaterThanOrEqual(70.71)
     // diagonal wipe: a slanted edge moving right
-    const d0 = at('diagonal-wipe', 0).poly!
-    const d1 = at('diagonal-wipe', 500).poly!
+    const d0 = at('diagonal-wipe', 0).polygon!
+    const d1 = at('diagonal-wipe', 500).polygon!
     expect(d1[2]).toBeGreaterThan(d0[2]!)
     expect(d1[2]).toBeGreaterThan(d1[4]!)
     // blinds: the first slat opens before the last
-    const b = at('blinds', 300).poly!
+    const b = at('blinds', 300).polygon!
     const open = (i: number) => b[i * 8 + 5]! - b[i * 8 + 1]!
     expect(open(0)).toBeGreaterThan(open(7))
     // spotlight: the pool widens
@@ -356,15 +356,22 @@ describe('the runtime pieces', () => {
     )
     pieces.mount(n!, { ...odo, duration: 1400 } as PieceStep, 0)
     expect(n!.querySelectorAll('[aria-hidden]')).toHaveLength(4)
-    const plates = compileEffect(
-      { effect: 'plate-register', duration: 1100 },
+    const sweep = compileEffect(
+      { effect: 'light-sweep', duration: 1100 },
       { ...createImage(), id: 'p' },
       CTX,
     )
-    pieces.mount(p!, { ...plates, duration: 1100 } as PieceStep, 0)
-    // two tinted copies of the content, without the element's id
-    expect(p!.querySelectorAll('[aria-hidden]')).toHaveLength(2)
-    expect(root.querySelectorAll('[data-el-id="p"]')).toHaveLength(1)
+    pieces.mount(p!, { ...sweep, duration: 1100 } as PieceStep, 0)
+    // the light band, inside the element
+    expect(p!.querySelectorAll('[aria-hidden]')).toHaveLength(1)
+    const print = compileEffect(
+      { effect: 'blueprint-build', duration: 1600 },
+      { ...createImage(), id: 'p' },
+      CTX,
+    )
+    // the grid and four construction lines beside the element, out of its fade
+    pieces.mount(p!, { ...print, duration: 1600 } as PieceStep, 0)
+    expect(root.querySelectorAll(':scope > [aria-hidden]')).toHaveLength(5)
     const parts = compileEffect(
       { effect: 'parts-reveal', duration: 1200 },
       { ...createImage(), id: 'g' },

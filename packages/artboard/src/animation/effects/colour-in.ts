@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Colour in (docs/spec/motion.md, 2.4 and 9.7): from grey (or sepia) to full colour; with
+// Colour in (docs/spec/motion.md, 2.4 and 9.9): from grey (or sepia) to full colour; with
 // `flood`, the colour floods in from the left or the centre under a grey backdrop filter
 // that draws back.
 import { cssEasing } from '../easing'
@@ -25,7 +25,7 @@ export const colourIn: MotionEffect = {
       { o: 1, ...(params.from === 'sepia' ? { sepia: 0 } : { gray: 0 }) },
     ]
   },
-  pieces: ({ params, easing }) => {
+  runtime: ({ params, easing }) => {
     if (params.flood !== 'left' && params.flood !== 'centre') return {}
     const filter = params.from === 'sepia' ? 'sepia(1)' : 'grayscale(1)'
     const e = cssEasing(easing ?? 'settle') ?? 'linear'

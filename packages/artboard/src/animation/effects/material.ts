@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The material reveals (docs/spec/motion.md, 2.6 and 9.7): one mask engine (../material.ts),
+// The material reveals (docs/spec/motion.md, 2.6 and 9.9): one mask engine (../material.ts),
 // a pattern per medium. The element's own animation steps through the frames of a mask
 // sprite the runtime draws once; over the page's mask budget, a wipe plays instead.
 import { easing } from '../easing'
@@ -32,7 +32,7 @@ const material = (
     const n = maskFrames(d)
     return Array.from({ length: n }, (_, k) => ({ o: k / (n - 1), mk: k / (n - 1) }))
   },
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const n = maskFrames(ctx.duration)
     const long = Math.max(1, ctx.box.width, ctx.box.height)
     const k = Math.min(MASK_SIDE / long, 0.5)

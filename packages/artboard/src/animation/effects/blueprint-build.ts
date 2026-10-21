@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Blueprint build (docs/spec/motion.md, 2.7 and 9.7): a hairline grid appears, construction
+// Blueprint build (docs/spec/motion.md, 2.7 and 9.9): a hairline grid appears, construction
 // lines draw past the element's edges, then the drawing fills in and the construction
 // fades away.
 import type { MotionEffect } from '../registry'
@@ -23,7 +23,7 @@ export const blueprintBuild: MotionEffect = {
       { o: 1, opacity: 1 },
     ]
   },
-  pieces: ({ box, duration }) => {
+  runtime: ({ box, duration }) => {
     const D = Math.max(1, duration)
     const grid = Math.min(0.4, 600 / D)
     const lines = Math.min(0.85, (600 + 900) / D)

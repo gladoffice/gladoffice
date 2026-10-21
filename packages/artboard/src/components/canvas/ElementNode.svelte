@@ -9,6 +9,8 @@
   import ChartBody from './ChartBody.svelte'
   import MediaBody from './MediaBody.svelte'
   import TextBody from './TextBody.svelte'
+  import MotionParts from './MotionParts.svelte'
+  import { hasParts } from '../../animation/parts'
   import { pageNumber } from './pageNumber'
   import { withPageNumber } from '../../text/field'
   import { promptsShown } from './prompts'
@@ -105,5 +107,6 @@
         {/each}
       </div>
     {/if}
+    {#if hasParts(el)}<MotionParts {el} />{/if}
   </div>
 {/if}

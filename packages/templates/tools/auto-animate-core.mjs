@@ -5,7 +5,11 @@
  * `animation`, `transition` and `advanceAfter` members into the template's JSON text in
  * its own formatting. Used by tools/auto-animate.mjs and the tests.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { autoAnimate } from '../../artboard/src/animation/auto.ts'
+import { choreograph, gateHash } from '../../artboard/src/animation/choreograph.ts'
+import { familySlots } from '../../artboard/src/animation/families.ts'
 import { member, parseWithOffsets } from './infer-roles-core.mjs'
 
 /** the choreography each animated category gets */
@@ -196,4 +200,123 @@ export function pickShare(templates, share) {
   const keyed = templates.map((t) => ({ t, key: Math.pow(hash01(t.id), 1 / weight(t)) }))
   keyed.sort((a, b) => b.key - a.key)
   return keyed.slice(0, Math.round(templates.length * share)).map((k) => k.t)
+}
+
+// ── auto-animate v2 (docs/spec/motion.md, 7): the family choreographer
+
+/**
+ * What v2 needs besides the template: each style's stylepick taxonomy category and which
+ * pictures are cut-outs (the picture library).
+ */
+export function loadMotionContext(root = join(import.meta.dirname, '..', '..')) {
+  const styles = JSON.parse(readFileSync(join(root, 'stylepick', 'data', 'styles.json'), 'utf8'))
+  const categories = new Map(styles.map((st) => [st.id, st.category]))
+  const library = JSON.parse(
+    readFileSync(join(root, 'templates', 'assets', 'library.json'), 'utf8'),
+  ).pictures
+  return {
+    styleIds: styles.map((st) => st.id),
+    categoryOf: (id) => categories.get(id),
+    cutout: (src) => !!library[src]?.cutout,
+  }
+}
+
+/** does a plan move layers by depth (a camera, scroll parallax, a parallax push) */
+export const hasParallax = (plan, later = false) =>
+  !plan.skip && (later ? plan.depthMotion.intended : plan.depthMotion.written)
+
+/**
+ * The parallax share (7.6): in each animated category, at least a third (34 %) of the
+ * animated templates with a picture of a quarter of a page or more get parallax: those
+ * with cut-outs first, then the families that list parallax among their fits, then the
+ * rest, each by ascending gate hash. Counted on what the plans intend (a parallax push
+ * plays as a push until it is built). Drawn over all the templates given (a `--family`
+ * run still passes them all), so it is the same set on every run. Returns the ids.
+ */
+export function parallaxSet(templates, ctx, registered) {
+  const byCategory = new Map()
+  for (const t of templates) {
+    const none = choreograph(t, { ...ctx, registered, parallax: false })
+    if (none.skip || !['full', 'intro'].includes(none.level) || !none.pictured) continue
+    const open = choreograph(t, { ...ctx, registered, parallax: true })
+    const rank = open.cutouts ? 0 : familySlots(open.family).parallax ? 1 : 2
+    const list = byCategory.get(t.category) ?? []
+    list.push({
+      id: t.id,
+      rank,
+      h: gateHash(t.id),
+      free: hasParallax(none, true),
+      can: hasParallax(open, true),
+    })
+    byCategory.set(t.category, list)
+  }
+  const out = new Set()
+  for (const list of byCategory.values()) {
+    list.sort((a, b) => a.rank - b.rank || a.h - b.h)
+    const need = Math.ceil(list.length * 0.34)
+    let have = list.filter((x) => x.free).length
+    for (const x of list)
+      if (!x.free && x.can && (x.rank === 0 || have < need)) {
+        out.add(x.id)
+        have++
+      }
+  }
+  return out
+}
+
+/** v2's plan for a template; `parallax` is the set from `parallaxSet` */
+export function planTemplateV2(t, ctx, { parallax, registered } = {}) {
+  return choreograph(t, {
+    ...ctx,
+    ...(registered ? { registered } : {}),
+    ...(parallax ? { parallax: parallax.has(t.id) } : {}),
+  })
+}
+
+/** the edits that set, replace and remove an object's members in one go */
+function changeMembers(text, obj, set, remove) {
+  const edits = []
+  const keys = set.map(([k]) => k)
+  const gone = remove.filter((k) => member(obj, k) && !keys.includes(k))
+  if (set.length) edits.push(...setMembers(text, obj, set))
+  if (gone.length) edits.push(...removeMembers(obj, gone))
+  return edits
+}
+
+/** Write a v2 plan into the template's text; nothing else in the file changes. */
+export function writePlanV2(text, plan) {
+  if (plan.skip) return text
+  const root = parseWithOffsets(text)
+  const pageNodes = member(root, 'pages').value.items
+  const edits = []
+  for (const p of plan.pages) {
+    const pageNode = pageNodes[p.index]
+    const nodes = elementNodes(pageNode)
+    const ids = new Set([...p.elements.keys(), ...p.cleared, ...p.depth.keys()])
+    for (const id of ids) {
+      const node = nodes.get(id)
+      if (!node) continue
+      const list = p.elements.get(id) ?? []
+      const set = []
+      const remove = []
+      if (list.length) set.push(['animation', list[0]])
+      else remove.push('animation')
+      if (list.length > 1) set.push(['animations', list.slice(1)])
+      else remove.push('animations')
+      if (p.depth.has(id)) set.push(['depth', p.depth.get(id)])
+      edits.push(...changeMembers(text, node, set, remove))
+    }
+    const set = []
+    const remove = []
+    for (const key of ['transition', 'advanceAfter', 'camera']) {
+      if (p[key] === null) remove.push(key)
+      else if (p[key] !== undefined) set.push([key, p[key]])
+    }
+    edits.push(...changeMembers(text, pageNode, set, remove))
+  }
+  if (plan.level !== 'none') edits.push(...changeMembers(text, root, [['motion', plan.motion]], []))
+  edits.sort((a, b) => b.pos - a.pos || (b.end ?? b.pos) - (a.end ?? a.pos))
+  let out = text
+  for (const e of edits) out = out.slice(0, e.pos) + e.str + out.slice(e.end ?? e.pos)
+  return out
 }

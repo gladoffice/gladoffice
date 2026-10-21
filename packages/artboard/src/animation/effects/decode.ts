@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Decode (docs/spec/motion.md, 2.3 and 9.7): every grapheme scrambles through seeded
+// Decode (docs/spec/motion.md, 2.3 and 9.9): every grapheme scrambles through seeded
 // characters of the text's own script, changing every 50 ms, and they lock from the first
 // to the last (`stagger` ms apart).
 import type { MotionEffect } from '../registry'
@@ -17,7 +17,7 @@ export const decode: MotionEffect = {
   duration: 900,
   easing: 'linear',
   params: { stagger: 30 },
-  pieces: (ctx) => {
+  runtime: (ctx) => {
     const text = ctx.text ?? ''
     const segs = animatedSegments(text, 'grapheme')
     const D = Math.max(1, ctx.duration)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Light sweep (docs/spec/motion.md, 2.4 and 9.7): a studio strobe, the exposure settling
+// Light sweep (docs/spec/motion.md, 2.4 and 9.9): a studio strobe, the exposure settling
 // from bright while a soft specular band crosses the picture.
 import { cssEasing } from '../easing'
 import type { MotionEffect } from '../registry'
@@ -16,7 +16,7 @@ export const lightSweep: MotionEffect = {
     { o: 0.15, opacity: 1 },
     { o: 1, bright: 1 },
   ],
-  pieces: ({ params }) => {
+  runtime: ({ params }) => {
     const angle = 90 + num(params.angle, 20)
     const half = Math.min(40, Math.max(2, num(params.band, 18))) / 6
     return {

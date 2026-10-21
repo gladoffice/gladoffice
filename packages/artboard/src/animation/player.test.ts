@@ -374,3 +374,73 @@ describe('the camera and loops', () => {
     expect(repeating.options.delay).toBeCloseTo(500, -1)
   })
 })
+
+describe('parts (docs/spec/motion.md, 9.7)', () => {
+  const part = (id: string, effect: string, type: string, over: Partial<Step> = {}): Step => {
+    const duration = over.duration ?? 500
+    return {
+      id,
+      effect: effect as Step['effect'],
+      duration,
+      delay: 0,
+      ...compileEffect({ effect, duration }, { ...BOX, type, id } as never, CTX, {
+        route: 'M0 50L200 50',
+      }),
+      ...over,
+    }
+  }
+
+  it("a part's first frame holds until its step plays", () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="t"><span data-motion-part="mark">Key</span></div>'
+    const mark = root.querySelector('span')!
+    const timeline: Timeline = { auto: [], clicks: [[part('t', 'underline-draw', 'text')]] }
+    const p = artboardPlayer(root, timeline)
+    p.reset()
+    // held at no underline while the click waits
+    const held = animations.at(-1)!
+    expect(held.keyframes[0]).toMatchObject({ backgroundSize: '0% 100%' })
+    expect(held.keyframes.at(-1)).toMatchObject({ backgroundSize: '0% 100%' })
+    expect(p.next()).toBe(true)
+    const drawn = animations.at(-1)!
+    expect(drawn.keyframes.at(-1)).toMatchObject({ backgroundSize: '100% 100%' })
+    expect(drawn.options.duration).toBe(500)
+    // no longer waiting: once the underline has drawn, the renderer's full one shows
+    expect(held.cancel).toHaveBeenCalled()
+    // finished: the renderer's own state (the underline in full)
+    p.finish()
+    expect(held.cancel).toHaveBeenCalled()
+    expect(drawn.cancel).toHaveBeenCalled()
+    void mark
+  })
+
+  it('a stroke draws along its own length; masks and definitions stay', () => {
+    const own = (SVGElement.prototype as { animate?: unknown }).animate
+    Object.assign(SVGElement.prototype, {
+      animate: HTMLElement.prototype.animate,
+      getTotalLength: () => 200,
+    })
+    try {
+      const root = document.createElement('div')
+      root.innerHTML =
+        '<div data-el-id="s"><svg><mask><rect/></mask><path d="M0 0L200 0"/></svg></div>'
+      const p = artboardPlayer(root, { auto: [part('s', 'draw-on', 'shape')], clicks: [] })
+      p.reset()
+      void p.playAuto()
+      const strokes = animations.filter((a) => a.keyframes.some((k) => k.strokeDashoffset))
+      // the path waits undrawn, then draws (and fills): the mask's rect does neither
+      expect(strokes).toHaveLength(2)
+      const [held, drawn] = strokes
+      expect(held!.keyframes.at(-1)).toMatchObject({ strokeDashoffset: '200' })
+      expect(drawn!.keyframes[0]).toMatchObject({
+        strokeDasharray: '200 200',
+        strokeDashoffset: '200',
+      })
+      expect(drawn!.keyframes.at(-1)).toMatchObject({ strokeDashoffset: '0' })
+      expect(animations.filter((a) => a.keyframes.some((k) => k.fillOpacity))).toHaveLength(2)
+    } finally {
+      Object.assign(SVGElement.prototype, { animate: own })
+      delete (SVGElement.prototype as { getTotalLength?: unknown }).getTotalLength
+    }
+  })
+})

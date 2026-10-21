@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Glass focus (docs/spec/motion.md, 2.7 and 9.7): a glass panel rises 16 px while its own
+// Glass focus (docs/spec/motion.md, 2.7 and 9.9): a glass panel rises 16 px while its own
 // backdrop blur grows from none (a panel without one only rises and fades in).
 import { cssEasing } from '../easing'
 import type { MotionEffect } from '../registry'
@@ -15,7 +15,7 @@ export const glassFocus: MotionEffect = {
     { o: 0.5, opacity: 1 },
     { o: 1, y: 0 },
   ],
-  pieces: ({ easing }) => ({
+  runtime: ({ easing }) => ({
     sty: { p: 'backdropFilter', e: cssEasing(easing ?? 'settle') ?? 'linear' },
   }),
   reduced: 'fade',

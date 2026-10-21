@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch 1, items 4, 5 and 7 in the browser (docs/spec/motion.md, 9.7): text segments,
+// Batch 1, items 4, 5 and 7 in the browser (docs/spec/motion.md, 9.9): text segments,
 // character strips, overlays and material masks play in present mode and in exported decks
 // and sites, put the page back as designed, and a busy page of them animates without layout.
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
@@ -186,9 +186,9 @@ test('effects play in a deck and in an exported site', async ({ page, context },
   expect((await look(shown, rise.id)).blocks).toBe(6)
   expect((await look(shown, odo.id)).strips).toBe(4)
   expect((await look(shown, code.id)).strips).toBe(6)
-  // the typewriter's caret, two tinted plates, the light band
+  // the typewriter's caret, the colour plates out of register, the light band
   expect((await look(shown, typed.id)).overlays).toBe(1)
-  expect((await look(shown, plates.id)).overlays).toBe(2)
+  expect((await look(shown, plates.id)).filter).toMatch(/drop-shadow.*drop-shadow/)
   expect((await look(shown, sweep.id)).overlays).toBe(1)
   // the ink roll steps through its mask sprite
   const inked = await look(shown, ink.id)

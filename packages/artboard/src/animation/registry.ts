@@ -38,19 +38,51 @@ export interface EffectContext {
   /** a motion path's path data, and where earlier paths left the element (page px) */
   path?: string
   at?: { x: number; y: number }
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  /** the element's own stroke as path data in its box (px): a line, a connector, a shape's outline */
+  route?: string
+  /** its strokes are drawn line kinds: filled outlines, not SVG strokes */
+  drawn?: true
+  /** the effect plays with the `loop` trigger (docs/spec/motion.md, 9.8) */
+  loop?: boolean
+  /** an effect played on each paragraph (`paragraphs`): which one, of how many */
+  part?: { index: number; count: number }
+  // batch 1, part 2 (docs/spec/motion.md, 9.9)
   /** a text effect's segments (ElementAnimation.split) and the element's own easing */
   split?: 'line' | 'word' | 'grapheme'
   easing?: string
 }
 
-/** what an effect plays beyond the element's own keyframes (pieces.ts, docs/spec/motion.md, 9.7) */
-export interface EffectPieces {
+/**
+ * What an effect plays beyond the element's own keyframes through the runtime pieces
+ * (pieces.ts, docs/spec/motion.md, 9.9): text segments and strips, a material mask,
+ * styled overlays, a computed style moved to its own value
+ */
+export interface RuntimePlan {
   seg?: SegmentPlan
   mask?: MaskPlan
   ov?: OverlayPlan[]
   sty?: StylePlan
   /** transform-origin of the element while the effect plays */
   origin?: string
+}
+
+/**
+ * A generated overlay part of an effect (docs/spec/motion.md, 9.8): not in the document,
+ * placed beside the element and played on the step's clock.
+ */
+export interface Piece {
+  /** a filled circle, a four-point spark, or a copy of the element */
+  look: 'dot' | 'spark' | 'ghost'
+  /** its box in px from the element's top-left corner */
+  x: number
+  y: number
+  w: number
+  h: number
+  /** its fill (dot, spark) */
+  color?: string
+  /** its frames over the step, relative to that box (linear between them) */
+  kf: MotionKeyframe[]
 }
 
 /** PowerPoint's preset for an effect, or its nearest one (`lossy`: the export notice lists it) */
@@ -81,8 +113,20 @@ export interface MotionEffect {
    * Math.random (the seed is in `ctx`). The browser plays it as keyframes sampled at 60 fps.
    */
   sample?(p: number, ctx: EffectContext): MotionFrame
-  /** segments, a generated mask, overlays or a computed style the runtime pieces play */
-  pieces?(ctx: EffectContext): EffectPieces
+  /**
+   * Parts of the element the effect moves (docs/spec/motion.md, 9.7): keyframes per part
+   * (`stroke`, `fill`: its SVG geometry; `mark`, `tape`, `follower`, `sheen`, `hover-fill`:
+   * what the renderer adds for the effect), played with the step's timing and easing.
+   */
+  parts?(ctx: EffectContext): Record<string, MotionKeyframe[]>
+  /** generated overlay parts (typing dots, sparks, trail copies), each with its keyframes */
+  pieces?(ctx: EffectContext): Piece[]
+  /** segments, a material mask, styled overlays or a style move (RuntimePlan, 9.9) */
+  runtime?(ctx: EffectContext): RuntimePlan
+  /** stepped at 12 (`on-twos`) or 8 (`on-threes`) frames a second unless the element names an easing */
+  fps?: 8 | 12
+  /** a text box's effect plays on each of its paragraphs as its own step (danmaku) */
+  paragraphs?: true
   /** the end state stays once the effect has played (motion paths) */
   holds?: true
   /**

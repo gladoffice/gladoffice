@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fold up (docs/spec/motion.md, 2.7 and 9.7): the element lies flat and stands up from its
+// Fold up (docs/spec/motion.md, 2.7 and 9.9): the element lies flat and stands up from its
 // bottom edge like a pop-up book layer, its light coming up as it faces the viewer.
 import type { MotionEffect } from '../registry'
 import { lossy } from './kit'
@@ -14,7 +14,7 @@ export const foldUp: MotionEffect = {
     { o: 0.12, opacity: 1 },
     { o: 1, sy: 1, bright: 1 },
   ],
-  pieces: () => ({ origin: '50% 100%' }),
+  runtime: () => ({ origin: '50% 100%' }),
   reduced: 'fade',
   // PowerPoint's Basic Swivel is not written yet (9.4): a fly in from the bottom
   pptx: lossy('flyIn', 'bottom'),

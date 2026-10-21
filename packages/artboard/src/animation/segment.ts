@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Text segmentation for the text effects (docs/spec/motion.md, 1.9 and 9.7): words and
+// Text segmentation for the text effects (docs/spec/motion.md, 1.9 and 9.9): words and
 // graphemes through Intl.Segmenter; scripts that shape across letters are never split
 // inside a word; punctuation stays with the word before it.
 

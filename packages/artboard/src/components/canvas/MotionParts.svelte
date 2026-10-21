@@ -1,0 +1,144 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  /**
+   * What an element's effects add to it (docs/spec/motion.md, 9.7, Parts), drawn in its
+   * final state: tape strips stay; the route's follower, the sheen band and the hover fill
+   * wait outside the element or hidden. The player moves each as `data-motion-part`; the
+   * hand-drawn boil's filters are defined here for it.
+   */
+  import type { CanvasElement } from '../../types'
+  import { fnv1a } from '../../animation/random'
+  import { pathPoints } from '../../animation/effects/path'
+  import {
+    boilId,
+    effectParams,
+    strokeRoute,
+    tapeStrips,
+    tornEnds,
+    withAlpha,
+  } from '../../animation/parts'
+
+  let { el }: { el: CanvasElement } = $props()
+
+  const tape = $derived(effectParams(el, 'tape'))
+  const strips = $derived(tape ? tapeStrips(el) : [])
+  const route = $derived(effectParams(el, 'route-draw'))
+  /** where the follower starts: the route's first point */
+  const start = $derived.by(() => {
+    const d = route && route.follower !== 'none' ? strokeRoute(el) : undefined
+    return d ? pathPoints(d, 1)[0]! : null
+  })
+  const ink = $derived(
+    el.type === 'line' ? el.stroke : el.type === 'shape' && el.stroke ? el.stroke : '#000',
+  )
+  const dot = $derived(
+    Math.max(5, 1.6 * (el.type === 'line' || el.type === 'shape' ? el.strokeWidth || 0 : 0)),
+  )
+  const sheen = $derived(effectParams(el, 'sheen'))
+  const fill = $derived(effectParams(el, 'hover-fill'))
+  const boil = $derived(effectParams(el, 'line-boil'))
+  const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)
+  const solid = (v: unknown) => (typeof v === 'string' ? v : '#000')
+</script>
+
+{#if frames}
+  <svg aria-hidden="true" width="0" height="0" style:position="absolute">
+    <defs>
+      {#each Array.from({ length: frames }, (_, i) => i) as i (i)}
+        <filter
+          id={boilId(el.id, i)}
+          filterUnits="userSpaceOnUse"
+          x="-12"
+          y="-12"
+          width={el.width + 24}
+          height={el.height + 24}
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.035"
+            numOctaves="2"
+            seed={(fnv1a(el.id) % 997) + i}
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale={Number(boil?.amount) * 2}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      {/each}
+    </defs>
+  </svg>
+{/if}
+{#each strips as s, i (i)}
+  <div
+    aria-hidden="true"
+    data-motion-part="tape"
+    style:position="absolute"
+    style:left="{s.x - s.length / 2}px"
+    style:top="{s.y - s.thickness / 2}px"
+    style:width="{s.length}px"
+    style:height="{s.thickness}px"
+    style:transform="rotate({s.turn}deg)"
+    style:background={withAlpha(solid(tape?.color), 0.6)}
+    style:clip-path={tornEnds(fnv1a(`${el.id}:${i}`))}
+    style:pointer-events="none"
+  ></div>
+{/each}
+{#if start}
+  <div
+    aria-hidden="true"
+    data-motion-part="follower"
+    style:position="absolute"
+    style:left="{start.x - dot}px"
+    style:top="{start.y - (route?.follower === 'pin' ? 2.6 * dot : dot)}px"
+    style:width="{2 * dot}px"
+    style:height="{route?.follower === 'pin' ? 2.6 * dot : 2 * dot}px"
+    style:opacity="0"
+    style:pointer-events="none"
+  >
+    {#if route?.follower === 'pin'}
+      <svg viewBox="0 0 20 26" width="100%" height="100%" style:display="block">
+        <path d="M10 26C10 26 0 15 0 9.5A10 10 0 0 1 20 9.5C20 15 10 26 10 26Z" fill={ink} />
+        <circle cx="10" cy="9.5" r="3.6" fill="#fff" />
+      </svg>
+    {:else}
+      <div
+        style:width="100%"
+        style:height="100%"
+        style:border-radius="50%"
+        style:background={ink}
+      ></div>
+    {/if}
+  </div>
+{/if}
+{#if sheen}
+  <div
+    aria-hidden="true"
+    style:position="absolute"
+    style:inset="0"
+    style:overflow="hidden"
+    style:pointer-events="none"
+  >
+    <div
+      data-motion-part="sheen"
+      style:position="absolute"
+      style:inset="0"
+      style:translate="100% 0"
+      style:background="linear-gradient({90 + Number(sheen.angle)}deg, transparent {50 -
+        Number(sheen.band) * 50}%, rgba(255,255,255,0.55) 50%, transparent {50 +
+        Number(sheen.band) * 50}%)"
+    ></div>
+  </div>
+{/if}
+{#if fill}
+  <div
+    aria-hidden="true"
+    data-motion-part="hover-fill"
+    style:position="absolute"
+    style:inset="0"
+    style:background={solid(fill.color)}
+    style:clip-path="inset(0 100% 0 0)"
+    style:pointer-events="none"
+  ></div>
+{/if}
