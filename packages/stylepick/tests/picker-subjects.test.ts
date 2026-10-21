@@ -44,6 +44,11 @@ describe('picture subjects data', () => {
     expect(Object.keys(assets).filter((n) => !ids.has(labels[n] ?? ''))).toEqual([])
     expect(labels['ukiyo-e--person.webp'] ?? labels['ukiyo-e--still.webp']).toBeTruthy()
     expect(labels['ukiyo-e--still.webp']).toBe('home/still-life')
+    // a cut-out shows what its source shows
+    const derived = Object.entries(assets as Record<string, { derivedFrom?: string }>).filter(
+      ([, a]) => a.derivedFrom,
+    )
+    for (const [name, a] of derived) expect(labels[name], name).toBe(labels[a.derivedFrom!])
   })
 
   it('names every subject in the interface languages', () => {

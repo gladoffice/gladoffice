@@ -19,4 +19,4 @@ N’empruntez qu’une forme simple déchirée dans du papier peint à la main, 
 Photos et découpes imprimées, ruban adhésif, trame, fonds sombres, détails fins, couleur numérique en aplat sans texture.
 
 ## Modèle de prompt d’image
-`Painted tissue paper collage of {subject}: each object made from a few large simple shapes cut and torn from hand-painted tissue papers with bold streaky brush texture, scratches and dabs inside each shape, slightly translucent where papers overlap, layered on a plain white ground, soft irregular torn edges, bright clear colours, classic picture-book style. Large simple shapes, not small mosaic pieces. No photos, no text, no logos, no people.`
+`Torn tissue paper collage of {subject}: each object built from a few large sheets of coloured tissue paper with torn, deckled edges, slightly translucent so the colour turns darker where sheets overlap, small glue wrinkles, a soft painted mottling inside each sheet, flat like paper, layered on a plain white ground, bright clear colours, classic picture-book style. No thick paint, no brushstroke painting, no impasto, no small mosaic pieces. No photos, no text, no logos, no people.`
