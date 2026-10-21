@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { createChart } from '../chart/data'
 import { createPage, createShape, createText } from '../utils/factory'
-import type { CanvasElement, ElementAnimation, Page } from '../types'
+import type { CanvasElement, ChartType, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { TRANSITIONS } from './effects/transitions'
 import { BATCH2_TRANSITIONS } from './effects/transitions-b2'
@@ -28,7 +28,7 @@ const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   ...over,
 })
 const page = (elements: CanvasElement[]): Page => ({ ...createPage(), elements })
-const chart = (type: Parameters<typeof createChart>[0]['type'], a: Partial<ElementAnimation>) => ({
+const chart = (type: ChartType, a: Partial<ElementAnimation>) => ({
   ...createChart({ type }),
   id: 'c',
   animation: anim({ effect: 'chart-grow', ...a }),
