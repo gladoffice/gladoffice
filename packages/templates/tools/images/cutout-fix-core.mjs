@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
- * Fixing the catalogue's circled pictures in bulk (IMAGES.md, Cut-outs): the pure parts of
- * tools/images/cutout-fix.mjs. Which pictures and rings, the element edits, the checks that
- * skip a picture, and the edits of a template's text.
+ * Fixing the catalogue's cut-out candidates in bulk (IMAGES.md, Cut-outs): the pure parts of
+ * tools/images/cutout-fix.mjs. Which pictures, rings and backings, the element edits, the
+ * checks that skip a picture, and the edits of a template's text.
  */
 import { deleteAt, setAt, valueAt } from '../lib/json-text-edit.mjs'
 import { deltaE, hexToLab, placeObject } from './cutout-core.mjs'
@@ -28,7 +28,16 @@ export const LIMITS = {
   ringCentre: 0.3,
   ringMin: 0.8,
   ringMax: 1.5,
+  /** backings: size ratio min–max, share of the backing inside the picture's box */
+  backingMin: 0.8,
+  backingMax: 1.2,
+  backingInside: 0.85,
+  /** near-ground: share of the picture's box a see-through shape above it may cover */
+  overlay: 0.1,
 }
+
+/** library subjects of patterns and textures: no object to cut out */
+export const PATTERN_SUBJECTS = /^abstract\//
 
 const r4 = (v) => Math.round(v * 10000) / 10000
 
@@ -91,18 +100,73 @@ export function ringsAround(pic, flat, limits = LIMITS) {
   })
 }
 
+/** the area of the overlap of two boxes */
+function overlap(a, b) {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  return w > 0 && h > 0 ? w * h : 0
+}
+
+const SOLID = /^#[0-9a-f]{6}$/i
+const NO_FILL = new Set(['none', 'transparent'])
+
 /**
- * Why a flagged picture is left alone, or null; `subject` is its library subject and
- * `scenes` matches the subjects whose circle is the design.
+ * Rectangles without a role below the picture, of about its size and lying almost wholly
+ * inside its box: the picture hid them; around a cut-out they would show.
+ */
+export function backingsBehind(pic, flat, limits = LIMITS) {
+  const at = flat.indexOf(pic)
+  return flat.slice(0, at).filter((f) => {
+    const e = f.el
+    if (e.type !== 'shape' || e.role || e.children) return false
+    if (e.shapeId !== 'rect' && e.shapeId !== 'rounded-rect') return false
+    const rw = f.width / pic.width
+    const rh = f.height / pic.height
+    if (rw < limits.backingMin || rw > limits.backingMax) return false
+    if (rh < limits.backingMin || rh > limits.backingMax) return false
+    return overlap(f, pic) >= limits.backingInside * f.width * f.height
+  })
+}
+
+/**
+ * Why a near-ground picture cannot become a cut-out in its page, or null: a see-through
+ * shape above it (not an opaque solid fill) covering `limits.overlay` of its box, or a text
+ * box below it that it covers.
+ */
+export function nearGroundProblem(pic, flat, limits = LIMITS) {
+  const at = flat.indexOf(pic)
+  const area = pic.width * pic.height
+  for (const f of flat.slice(at + 1)) {
+    const e = f.el
+    if (e.type !== 'shape' || e.fill === undefined || NO_FILL.has(e.fill)) continue
+    const opaque = (e.opacity ?? 1) >= 0.95 && typeof e.fill === 'string' && SOLID.test(e.fill)
+    if (!opaque && overlap(f, pic) >= limits.overlay * area)
+      return `a see-through shape ${e.id} over the picture would show as a rectangle`
+  }
+  for (const f of flat.slice(0, at))
+    if (f.el.type === 'text' && overlap(f, pic) > 0)
+      return `text ${f.el.id} under the picture would show`
+  return null
+}
+
+/**
+ * Why a flagged picture is left alone, or null; `subject` is its library subject, `scenes`
+ * matches the subjects whose circle is the design (or that are no object on a ground) and
+ * `patterns` the patterns and textures.
  * @param {any} pic
  * @param {string} check
- * @param {{ subject?: string, scenes?: RegExp }} [options]
+ * @param {{ subject?: string, scenes?: RegExp, patterns?: RegExp }} [options]
  */
-export function pictureProblem(pic, check, { subject = '', scenes } = {}) {
+export function pictureProblem(pic, check, { subject = '', scenes, patterns } = {}) {
   const el = pic.el
   if (pic.rotated) return 'rotated'
   if (el.flipH || el.flipV) return 'flipped'
   if (el.stretch) return 'stretch crop'
+  if (check === 'near-ground') {
+    if (shaped(el)) return `a shaped picture (${el.mask ?? `radius ${el.radius}`})`
+    if (scenes?.test(subject)) return `scene subject (${subject})`
+    if (patterns?.test(subject)) return `a pattern or texture (${subject}), not an object`
+  }
   if (check === 'masked-object') {
     if (!circleMasked(el)) return `not a circle or ellipse (${el.mask ?? `radius ${el.radius}`})`
     if (scenes?.test(subject)) return `scene subject (${subject}): the circle is the design`
@@ -255,7 +319,7 @@ export function placementProblem(a, limits = LIMITS) {
   if (a.revealed > limits.revealed)
     return `${Math.round(a.revealed * 100)} % of the object was hidden (the circle showed a detail)`
   if ((a.dropped ?? 0) > limits.dropped)
-    return `the cut-out drops ${Math.round(a.dropped * 100)} % of the circle that is not ground`
+    return `the cut-out drops ${Math.round(a.dropped * 100)} % of what the picture showed that is not ground`
   return null
 }
 
@@ -348,6 +412,62 @@ export function fadeAlpha(alpha, width, height, sides, share = LIMITS.fade) {
       if (k < 1) out[y * width + x] = Math.round(out[y * width + x] * k)
     }
   return out
+}
+
+/**
+ * The pixels of a picture (imgW × imgH) an element shows on the page: its cover crop, less
+ * what lies off the page.
+ */
+export function shownPixels(pic, imgW, imgH, pageWidth, pageHeight) {
+  const el = pic.el
+  // where the whole picture lies on the page
+  const whole = placeObject(
+    { ...el, x: pic.x, y: pic.y },
+    { x: 0, y: 0, width: imgW, height: imgH },
+    imgW,
+    imgH,
+  )
+  const kx = whole.width / imgW
+  const ky = whole.height / imgH
+  const x0 = Math.max(pic.x, 0)
+  const y0 = Math.max(pic.y, 0)
+  const x1 = Math.min(pic.x + pic.width, pageWidth)
+  const y1 = Math.min(pic.y + pic.height, pageHeight)
+  const px = (v) => Math.min(imgW, Math.max(0, Math.round((v - whole.x) / kx)))
+  const py = (v) => Math.min(imgH, Math.max(0, Math.round((v - whole.y) / ky)))
+  return { x: px(x0), y: py(y0), width: px(x1) - px(x0), height: py(y1) - py(y0) }
+}
+
+/** the part `box` of an RGBA picture `width` pixels wide */
+export function subImage(rgba, width, box) {
+  const out = new Uint8Array(box.width * box.height * 4)
+  for (let y = 0; y < box.height; y++) {
+    const from = ((box.y + y) * width + box.x) * 4
+    out.set(rgba.subarray(from, from + box.width * 4), y * box.width * 4)
+  }
+  return out
+}
+
+/** the share of the object (alpha ≥ 128) that lies outside `box` */
+export function hiddenShare(alpha, width, height, box) {
+  let all = 0
+  let out = 0
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (alpha[y * width + x] < 128) continue
+      all++
+      if (x < box.x || x >= box.x + box.width || y < box.y || y >= box.y + box.height) out++
+    }
+  return all ? r4(out / all) : 0
+}
+
+/** the first free name of a cut-out of `original`: <stem>-cut.webp, then -cut-2.webp and up */
+export function cutoutName(original, taken) {
+  const stem = original.replace(/\.[a-z]+$/i, '')
+  for (let n = 1; ; n++) {
+    const name = `${stem}-cut${n > 1 ? `-${n}` : ''}.webp`
+    if (!taken.has(name)) return name
+  }
 }
 
 /** an alpha plane (or the part `box` of it) shrunk to at most `side` cells a side (max of each cell) */

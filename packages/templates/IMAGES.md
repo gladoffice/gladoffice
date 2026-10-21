@@ -485,12 +485,14 @@ picture left, drop the `shaped-pictures` look and its tag. Render before and aft
 at both.
 
 **Fixing the catalogue in bulk** (`tools/images/cutout-fix.mjs`) does the same for the pages
-the candidates report flags `circled-cutout` or `masked-object` (below), one check per run:
+the candidates report flags `circled-cutout`, `masked-object` or `near-ground` (below), one
+check per run:
 
 ```bash
-node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cutout|masked-object \
-  --work <dir> [--exclude <list.json>] [--ids a,b] [--limit N] [--model birefnet-general] \
-  [--write] [--render] [--model-only]
+node tools/images/cutout-fix.mjs --candidates candidates.json \
+  --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <list.json>[,<list.json>]] \
+  [--alpha-dir <dir>] [--ids a,b] [--limit N] [--model birefnet-general] [--write] [--render] \
+  [--model-only]
 ```
 
 - **Which pictures**: those the report flags with the check, still as scanned (the same
@@ -498,8 +500,10 @@ node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cu
   `stretch`-cropped. `masked-object` takes only circles and ellipses (`radius: "circle"`, mask
   `circle` or `ellipse`) and leaves scenes alone (library subjects `people/…`, `city/…`,
   landscapes, the near-ground list): there the circle is the design. Templates named in
-  `--exclude` (a JSON list of ids or of `{ "template" }` records) and templates that already
-  show a cut-out are left out.
+  `--exclude` (JSON lists of ids or of `{ "template" }` records, comma-separated) and
+  templates that already show a cut-out are left out. A later pass excludes the templates an
+  earlier one changed (the circle pass kept the `src` of `circled-cutout` pictures, so list
+  them from its merge: `git diff --name-only <merge>^1 <merge> -- templates`).
 - **`circled-cutout`** needs no model: the picture keeps its `src`; its mask,
   `radius: "circle"` and border go, and the element shrinks to the object's box (alpha ≥ 32,
   plus a 2 % margin) where and as large as it showed it, with the crop that shows just that box.
@@ -512,7 +516,29 @@ node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cu
   `0.5 / 0.5 / 1`, `radius: 0`, no mask, no border. A `photo` asset without a shadow gets one
   soft shadow straight below it (offset 2.5 % and blur 5 % of its height, black at 28 %);
   illustrations take none.
-- **Rings**: circle and ellipse shapes without a `role` centred on the picture (centres within
+- **`near-ground`** (a plain rectangular picture whose ground nearly matches the page beside
+  it): only pictures without a mask or `radius: "circle"` (rounded corners are fine), not
+  scenes (as above) nor patterns and textures (library subjects `abstract/…`). Before the
+  model runs it also skips a picture with a see-through shape over it (a shape above it
+  covering 10 % or more of its box that is not an opaque solid fill: a scrim or a gradient
+  would show as a rectangle on the page) and one with text under it (a text box below it in
+  the z-order overlapping its box: the text would show through). The model cuts the whole
+  picture as for `masked-object`; then only what the element showed counts (its cover crop,
+  clipped to the page): the object outside it is dropped, so the cut-out lies inside the old
+  box and keeps the object's position and scale exactly. A side the object runs into fades as
+  above, measured against the shown part (a cut on the page's edge stays sharp: it bled off
+  the page before). Each original and shown part makes one asset, `<original>-cut.webp`, or
+  `-cut-2.webp` and up when that name is taken; a cut-out of the same original the manifest
+  already has is reused when its kept box lies inside the shown part. The element changes as
+  for `masked-object`. Further skips: the model's object under 1 % or over 90 % of the shown
+  part; more than 40 % of the object outside the shown part (the picture showed a detail of
+  something larger); more than 12 % of the shown part dropped although it is not ground (the
+  rule below, the whole rectangle): a drawn scene, not an object on a plain ground.
+- **Backings** (`near-ground`): rectangles (`rect`, `rounded-rect`) without a `role` below the
+  picture, width and height each 0.8–1.2 × the picture's and lying 85 % or more inside its box,
+  are deleted: the picture hid them, and they would show as a rectangle around the cut-out.
+  A larger panel the picture stands on is the page's design and stays.
+- **Rings** (`circled-cutout`, `masked-object`): circle and ellipse shapes without a `role` centred on the picture (centres within
   30 % of its longer side: offset echoes count, width and height each 0.8–1.5 × the picture's), wherever they lie
   in the z-order, are deleted: the backing disc and the outline rings. When no picture of
   the template keeps a shape (a mask or `radius: "circle"`), the `shaped-pictures` look goes
@@ -531,8 +557,9 @@ node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cu
 - Without `--write` it only plans (`<work>/<check>/plan.json`). `--render` renders each changed
   page before and after at scale 0.25 (a long page around the changed pictures) and writes
   contact sheets of 24 pages, before beside after (`<work>/<check>/sheet-NN.jpg`).
-  `--model-only` stops after the model pass; its results stay in `<work>/alpha` and later runs
-  reuse them. Rebuild the picture library afterwards (`node scripts/build-library.mjs`).
+  `--model-only` stops after the model pass; its results stay in `<work>/alpha` (or
+  `--alpha-dir`, which several passes may share: the model's result depends only on the
+  picture) and later runs reuse them. Rebuild the picture library afterwards (`node scripts/build-library.mjs`).
 
 The validator checks a cut-out's record: `derivedFrom` names a picture in the manifest that
 is not itself a cut-out, and `cutoutBox` is a box of whole pixels.
@@ -588,4 +615,8 @@ transparent picture in a circle shrinks to its object`, `a masked picture become
 cut-out where the object showed`, `only a photo gets a shadow`, `an object off the page or
 over text is skipped`, `a detail shown in a circle is skipped`, `a cut-out that drops
 part of the picture is skipped`, `a side the object runs into fades unless it lies on the page edge`, `the shaped-pictures look and its tags go with
-the last shaped picture`, `the edited text parses to the edited template`.
+the last shaped picture`, `the edited text parses to the edited template`, `near-ground takes
+plain rectangular pictures only`, `a see-through shape over the picture or text under it is
+skipped`, `only the part the element showed is cut out`, `a near-ground picture becomes its
+cut-out inside its old box`, `backing rectangles of the picture's size go`, `a cut-out name
+is never taken twice`, `the object outside the shown part counts as hidden`.

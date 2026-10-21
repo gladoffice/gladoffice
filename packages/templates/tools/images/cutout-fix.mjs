@@ -3,16 +3,20 @@
 /**
  * Fix the pictures the cut-out candidates report flags (IMAGES.md, Cut-outs: fixing the
  * catalogue in bulk), one check per run:
- *   node tools/images/cutout-fix.mjs --candidates <candidates.json> --check circled-cutout|masked-object
- *     --work <dir> [--exclude <list.json>] [--ids a,b] [--limit N] [--model birefnet-general]
+ *   node tools/images/cutout-fix.mjs --candidates <candidates.json>
+ *     --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <list.json>[,…]]
+ *     [--alpha-dir <dir>] [--ids a,b] [--limit N] [--model birefnet-general]
  *     [--write] [--render] [--model-only]
  * circled-cutout: a transparent picture loses its circle and shrinks to its object.
  * masked-object:  the picture is cut out (tools/images/cutout.py, as cutout.mjs does) and
  *                 replaces the masked one where the object showed.
- * Both delete the circle and ellipse shapes around the picture. Without --write it only
- * plans (<work>/<check>/plan.json, skipped.json); --render renders the changed pages before
- * and after and writes contact sheets of 24 pages; --model-only stops after the model pass
- * (its results are kept in <work>/alpha and reused by the next run).
+ * near-ground:    a rectangular picture on a ground close to the page's is cut out within
+ *                 the part it showed and replaced by the cut-out where the object showed.
+ * The circle checks delete the circle and ellipse shapes around the picture; near-ground the
+ * rectangles behind it. Without --write it only plans (<work>/<check>/plan.json,
+ * skipped.json); --render renders the changed pages before and after and writes contact
+ * sheets of 24 pages; --model-only stops after the model pass (its results are kept in
+ * <work>/alpha, or --alpha-dir, and reused by the next run).
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -42,29 +46,37 @@ import {
   alphaGrid,
   applyEdits,
   assessPlacement,
+  backingsBehind,
   circleMasked,
   circledEdit,
+  cutoutName,
   cutSides,
   droppedContent,
   editText,
   fadeAlpha,
   flattenPage,
+  hiddenShare,
   lookEdits,
   maskedEdit,
+  nearGroundProblem,
+  PATTERN_SUBJECTS,
   pictureProblem,
   placementProblem,
   ringsAround,
   shapedTagNames,
+  shownPixels,
   sidesToFade,
+  subImage,
 } from './cutout-fix-core.mjs'
 import { encodeWebp, insertManifestRecords, parseArgs, today } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const a = parseArgs(process.argv.slice(2))
 const check = a.check
-if (!a.candidates || !a.work || !['circled-cutout', 'masked-object'].includes(check)) {
+const CHECKS = ['circled-cutout', 'masked-object', 'near-ground']
+if (!a.candidates || !a.work || !CHECKS.includes(check)) {
   console.error(
-    'usage: cutout-fix.mjs --candidates <json> --check circled-cutout|masked-object --work <dir> [--exclude <json>] [--ids a,b] [--limit N] [--write] [--render]',
+    'usage: cutout-fix.mjs --candidates <json> --check circled-cutout|masked-object|near-ground --work <dir> [--exclude <json>[,…]] [--alpha-dir <dir>] [--ids a,b] [--limit N] [--write] [--render]',
   )
   process.exit(2)
 }
@@ -77,12 +89,13 @@ const manifest = JSON.parse(readFileSync(join(ASSETS_ROOT, 'manifest.json'), 'ut
 const library = JSON.parse(readFileSync(join(ASSETS_ROOT, 'library.json'), 'utf8')).pictures
 const report = JSON.parse(readFileSync(a.candidates, 'utf8'))
 const exclude = new Set(
-  a.exclude
-    ? JSON.parse(readFileSync(a.exclude, 'utf8')).map((r) =>
-        typeof r === 'string' ? r : r.template,
-      )
-    : [],
+  (a.exclude ? String(a.exclude).split(',') : []).flatMap((file) =>
+    JSON.parse(readFileSync(file, 'utf8')).map((r) => (typeof r === 'string' ? r : r.template)),
+  ),
 )
+const alphaDir = a['alpha-dir'] ?? join(a.work, 'alpha')
+const python = process.env.GLADOFFICE_CUTOUT_PYTHON ?? 'python3'
+const stem = (n) => n.replace(/\.[a-z]+$/, '')
 const only = a.ids ? new Set(String(a.ids).split(',')) : null
 const templatesDir = join(TEMPLATES_ROOT, 'templates')
 
@@ -123,10 +136,12 @@ for (const slug of slugs) {
       skip(w, 'changed since the scan')
       continue
     }
-    const problem = pictureProblem(pic, check, {
-      subject: library[w.src]?.subject ?? '',
-      scenes: SCENE_SUBJECTS,
-    })
+    const problem =
+      pictureProblem(pic, check, {
+        subject: library[w.src]?.subject ?? '',
+        scenes: SCENE_SUBJECTS,
+        patterns: PATTERN_SUBJECTS,
+      }) ?? (check === 'near-ground' ? nearGroundProblem(pic, flat) : null)
     if (problem) skip(w, problem)
     else fixes.push({ slug, t, page: w.page, pic, flat, src: w.src })
   }
@@ -165,10 +180,7 @@ if (check === 'circled-cutout') {
     const grid = alphaGrid(g.data, g.width, g.height, cell)
     judge(fix, edit, grid, { ground: false }, {})
   }
-} else {
-  const alphaDir = join(a.work, 'alpha')
-  mkdirSync(alphaDir, { recursive: true })
-  const stem = (n) => n.replace(/\.[a-z]+$/, '')
+} else if (check === 'masked-object') {
   const byOriginal = new Map()
   for (const f of fixes) byOriginal.set(f.src, [...(byOriginal.get(f.src) ?? []), f])
   // a cut-out the manifest already has is reused; the rest go through the model, once
@@ -177,36 +189,7 @@ if (check === 'circled-cutout') {
     const cut = `${stem(n)}-cut.webp`
     if (manifest[cut]?.method === 'cutout' && manifest[cut].derivedFrom === n) reuse.set(n, cut)
   }
-  const todo = [...byOriginal.keys()].filter(
-    (n) => !reuse.has(n) && !existsSync(join(alphaDir, `${stem(n)}.json`)),
-  )
-  const python = process.env.GLADOFFICE_CUTOUT_PYTHON ?? 'python3'
-  for (let i = 0; i < todo.length; i += 20) {
-    const chunk = todo.slice(i, i + 20)
-    log(`model: ${i}/${todo.length} pictures`)
-    const out = execFileSync(
-      python,
-      [
-        '-I',
-        join(here, 'cutout.py'),
-        '--out-dir',
-        alphaDir,
-        '--model',
-        model,
-        ...chunk.map((n) => join(ASSETS_ROOT, 'img', n)),
-      ],
-      {
-        encoding: 'utf8',
-        env: { ...process.env, OMP_NUM_THREADS: process.env.OMP_NUM_THREADS ?? '3' },
-        stdio: ['ignore', 'pipe', 'inherit'],
-        maxBuffer: 1 << 24,
-      },
-    )
-    for (const line of out.trim().split('\n')) {
-      const run = JSON.parse(line)
-      writeFileSync(join(alphaDir, `${stem(run.in.split('/').pop())}.json`), `${line}\n`)
-    }
-  }
+  runModel([...byOriginal.keys()].filter((n) => !reuse.has(n)))
   log(`model done; ${reuse.size} cut-outs reused`)
   if (a['model-only']) process.exit(0)
   const reused = await decodeAlpha([...reuse.values()].map((n) => join(ASSETS_ROOT, 'img', n)))
@@ -305,6 +288,189 @@ if (check === 'circled-cutout') {
       })
     }
   })
+} else {
+  // near-ground: one cut-out per original and shown part, within that part
+  const taken = new Set(Object.keys(manifest))
+  const lastOf = new Map() // original → the name its next cut-out record follows
+  for (const name of Object.keys(manifest))
+    if (manifest[name].method === 'cutout') lastOf.set(manifest[name].derivedFrom, name)
+  const groups = new Map() // original → Map(shown key → { shown, uses })
+  const reused = [] // { fix, name }
+  for (const fix of fixes) {
+    const meta = manifest[fix.src]
+    const { pageWidth, pageHeight } = pageSize(fix)
+    const shown = shownPixels(fix.pic, meta.width, meta.height, pageWidth, pageHeight)
+    // a cut-out of this original whose kept box lies inside the shown part serves as it is
+    const ready = Object.keys(manifest).find((n) => {
+      const r = manifest[n]
+      const b = r.cutoutBox
+      return (
+        r.method === 'cutout' &&
+        r.derivedFrom === fix.src &&
+        b.x >= shown.x &&
+        b.y >= shown.y &&
+        b.x + b.width <= shown.x + shown.width &&
+        b.y + b.height <= shown.y + shown.height
+      )
+    })
+    if (ready) {
+      reused.push({ fix, name: ready })
+      continue
+    }
+    if (!groups.has(fix.src)) groups.set(fix.src, new Map())
+    const key = `${shown.x},${shown.y},${shown.width},${shown.height}`
+    const g = groups.get(fix.src)
+    if (!g.has(key)) g.set(key, { shown, uses: [] })
+    g.get(key).uses.push(fix)
+  }
+  runModel([...groups.keys()])
+  log(`model done; ${reused.length} pictures reuse a cut-out`)
+  if (a['model-only']) process.exit(0)
+  const decoded = await decodeAlpha(
+    [...new Set(reused.map((r) => r.name))].map((n) => join(ASSETS_ROOT, 'img', n)),
+  )
+  const reusedBy = new Map([...new Set(reused.map((r) => r.name))].map((n, i) => [n, decoded[i]]))
+  for (const { fix, name } of reused) {
+    const meta = manifest[fix.src]
+    const d = reusedBy.get(name)
+    const edit = maskedEdit(fix.pic, {
+      name,
+      keep: manifest[name].cutoutBox,
+      imgW: meta.width,
+      imgH: meta.height,
+      photo: meta.kind === 'photo',
+    })
+    judge(
+      fix,
+      edit,
+      alphaGrid(d.grid.data, d.grid.width, d.grid.height),
+      { ground: true },
+      {
+        reused: name,
+      },
+    )
+  }
+  await withBrowser(async (page) => {
+    for (const [original, byShown] of groups) {
+      const meta = manifest[original]
+      const photo = meta.kind === 'photo'
+      const run = JSON.parse(readFileSync(join(alphaDir, `${stem(original)}.json`), 'utf8'))
+      const png = PNG.sync.read(readFileSync(join(alphaDir, `${stem(original)}.png`)))
+      const { width: W, height: H } = png
+      const full = new Uint8Array(W * H)
+      for (let i = 0; i < full.length; i++) full[i] = png.data[i * 4 + 3]
+      // the model's picture may differ in size from the record's (never so far): scale the boxes
+      const sx = W / meta.width
+      const sy = H / meta.height
+      for (const { shown: s0, uses } of byShown.values()) {
+        const shown = {
+          x: Math.round(s0.x * sx),
+          y: Math.round(s0.y * sy),
+          width: Math.max(1, Math.round(s0.width * sx)),
+          height: Math.max(1, Math.round(s0.height * sy)),
+        }
+        const skipAll = (reason) => {
+          for (const fix of uses) skipped.push(skipOf(fix, reason))
+        }
+        const hidden = hiddenShare(full, W, H, shown)
+        if (hidden > LIMITS.revealed) {
+          skipAll(
+            `${Math.round(hidden * 100)} % of the object lies outside the shown part (a detail)`,
+          )
+          continue
+        }
+        const { width: w, height: h } = shown
+        const rgba = subImage(png.data, W, shown)
+        let alpha = new Uint8Array(w * h)
+        for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3]
+        const coverage = alphaCoverage(alpha)
+        const box0 = alphaBox(alpha, w, h)
+        if (!box0 || coverage < LIMITS.objectMin || coverage > LIMITS.objectMax) {
+          skipAll(
+            `no clear object (the model kept ${Math.round(coverage * 100)} % of the shown part)`,
+          )
+          continue
+        }
+        // the dropped pixels keep the original colours: is what goes only ground?
+        const dropped = droppedContent(rgba, w, h, { x0: 0, y0: 0, x1: 1, y1: 1 }, false)
+        const toFull = (b) => ({
+          x: b.x + shown.x,
+          y: b.y + shown.y,
+          width: b.width,
+          height: b.height,
+        })
+        const sides = cutSides(alpha, w, h)
+        const keep0 = trimBox(box0, LIMITS.margin, w, h)
+        const fade = new Set()
+        for (const fix of uses) {
+          const { pageWidth, pageHeight } = pageSize(fix)
+          const el = { ...fix.pic.el, x: fix.pic.x, y: fix.pic.y }
+          const box = placeObject(el, toFull(keep0), W, H)
+          for (const side of sidesToFade(sides, {
+            box,
+            keep: keep0,
+            imgW: w,
+            imgH: h,
+            pageWidth,
+            pageHeight,
+          }))
+            fade.add(side)
+        }
+        if (fade.size) alpha = fadeAlpha(alpha, w, h, [...fade])
+        const keep = trimBox(alphaBox(alpha, w, h) ?? box0, LIMITS.margin, w, h)
+        const grid = alphaGrid(alpha, w, h, keep)
+        const name = cutoutName(original, taken)
+        // the record's box is in the record's pixels
+        const kept = toFull(keep)
+        const keepRecord = {
+          x: Math.round(kept.x / sx),
+          y: Math.round(kept.y / sy),
+          width: Math.round(kept.width / sx),
+          height: Math.round(kept.height / sy),
+        }
+        let used = false
+        for (const fix of uses) {
+          const edit = maskedEdit(fix.pic, {
+            name,
+            keep: keepRecord,
+            imgW: meta.width,
+            imgH: meta.height,
+            photo,
+          })
+          used =
+            judge(
+              fix,
+              edit,
+              grid,
+              { ground: true, dropped },
+              { fade: [...fade], coverage, hidden, shown: s0 },
+            ) || used
+        }
+        if (!used) continue
+        taken.add(name)
+        const part = new PNG({ width: w, height: h })
+        part.data = Buffer.from(rgba)
+        for (let i = 0; i < alpha.length; i++) part.data[i * 4 + 3] = alpha[i]
+        const trimmed = new PNG({ width: keep.width, height: keep.height })
+        PNG.bitblt(part, trimmed, keep.x, keep.y, keep.width, keep.height, 0, 0)
+        const webp = await encodeWebp(PNG.sync.write(trimmed), { mime: 'image/png', page })
+        const fadeSpec = [...fade].map((side) => `${side}:${LIMITS.fade}`).join(',')
+        const record = cutoutRecord(original, meta, {
+          generator: cutoutGenerator(run, { fade: fadeSpec }),
+          box: keepRecord,
+          createdAt: today(),
+        })
+        const size = imageSize(webp, name)
+        newAssets.push({
+          after: lastOf.get(original) ?? original,
+          name,
+          file: webp,
+          record: { ...record, width: size.width, height: size.height, bytes: webp.length },
+        })
+        lastOf.set(original, name)
+      }
+    }
+  })
 }
 
 /* ---- 3. the edits of each template ---- */
@@ -341,7 +507,7 @@ for (const slug of new Set(accepted.map((x) => x.fix.slug))) {
     }
     pages.set(x.fix.page, boxes)
   }
-  ops.push(...lookEdits(applyEdits(t, ops), tagNames))
+  if (check !== 'near-ground') ops.push(...lookEdits(applyEdits(t, ops), tagNames))
   const text = editText(texts.get(slug), ops)
   edited.set(slug, { text, ops, pages, category: t.category })
 }
@@ -419,6 +585,38 @@ if (a.render) {
 
 /* ---- helpers ---- */
 
+/** the model's cut-out of each picture not yet in the alpha folder (one Python process per 20) */
+function runModel(names) {
+  mkdirSync(alphaDir, { recursive: true })
+  const todo = names.filter((n) => !existsSync(join(alphaDir, `${stem(n)}.json`)))
+  for (let i = 0; i < todo.length; i += 20) {
+    const chunk = todo.slice(i, i + 20)
+    log(`model: ${i}/${todo.length} pictures`)
+    const out = execFileSync(
+      python,
+      [
+        '-I',
+        join(here, 'cutout.py'),
+        '--out-dir',
+        alphaDir,
+        '--model',
+        model,
+        ...chunk.map((n) => join(ASSETS_ROOT, 'img', n)),
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, OMP_NUM_THREADS: process.env.OMP_NUM_THREADS ?? '3' },
+        stdio: ['ignore', 'pipe', 'inherit'],
+        maxBuffer: 1 << 24,
+      },
+    )
+    for (const line of out.trim().split('\n')) {
+      const run = JSON.parse(line)
+      writeFileSync(join(alphaDir, `${stem(run.in.split('/').pop())}.json`), `${line}\n`)
+    }
+  }
+}
+
 function pageSize(fix) {
   return {
     pageWidth: fix.t.width,
@@ -465,7 +663,8 @@ function judge(fix, edit, grid, { ground, dropped = 0 }, extra) {
     set: edit.set,
     unset: edit.unset,
     box: edit.box,
-    rings: ringsAround(fix.pic, fix.flat),
+    rings:
+      check === 'near-ground' ? backingsBehind(fix.pic, fix.flat) : ringsAround(fix.pic, fix.flat),
     metrics: { assessed, ...extra },
   })
   return true
