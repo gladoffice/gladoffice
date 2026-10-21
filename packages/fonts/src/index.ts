@@ -30,7 +30,13 @@ export {
   previewable,
 } from './loader'
 export * from './device'
-export { sfntBytes, type SfntFace, type SfntRefusal, type SfntResult } from './sfnt-bytes'
+export {
+  sfntBytes,
+  type SfntFace,
+  type SfntRefusal,
+  type SfntResult,
+  type SfntStyle,
+} from './sfnt-bytes'
 export { metricCompatible } from './metric-compatible'
 export { fallbackFamilies, fallbackRuns, fontStack } from './fallback'
 export {

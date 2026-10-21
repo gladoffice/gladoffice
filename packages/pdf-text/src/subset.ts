@@ -32,6 +32,14 @@ const HB_MEMORY_MODE_WRITABLE = 2
 /** HB_TAG('w','g','h','t') */
 const WGHT = 0x77676874
 
+/** HarfBuzz's tag number of a four-character axis tag */
+const hbTag = (tag: string) =>
+  ((tag.charCodeAt(0) << 24) |
+    (tag.charCodeAt(1) << 16) |
+    (tag.charCodeAt(2) << 8) |
+    tag.charCodeAt(3)) >>>
+  0
+
 /** Loads the wasm bytes (a fetch in the browser, a file read in tests). */
 export type WasmSource = () => Promise<BufferSource>
 
@@ -41,6 +49,12 @@ export interface SubsetOptions {
    * other axes at their defaults), so a PDF viewer draws what the page showed.
    */
   weight?: number
+  /**
+   * Other axes to pin by tag (`wdth` in percent, `opsz`, `CASL`…), with `weight`: the
+   * instance the page drew (font-stretch, font-variation-settings). Axes the font lacks
+   * are ignored; the rest stay at their defaults.
+   */
+  axes?: Record<string, number>
   /** The face to cut out of a collection (`.ttc`); 0 for a single font */
   faceIndex?: number
 }
@@ -80,10 +94,14 @@ function cut(hb: HbSubset, font: Uint8Array, text: string, options: SubsetOption
   try {
     const unicodes = hb.hb_subset_input_unicode_set(input)
     for (const char of text) hb.hb_set_add(unicodes, char.codePointAt(0)!)
-    if (options.weight !== undefined) {
-      // a static font has no axes: both calls leave it as it is
+    if (options.weight !== undefined || options.axes) {
+      // a static font has no axes: these calls leave it as it is
       hb.hb_subset_input_pin_all_axes_to_default(input, face)
-      hb.hb_subset_input_pin_axis_location(input, face, WGHT, options.weight)
+      if (options.weight !== undefined)
+        hb.hb_subset_input_pin_axis_location(input, face, WGHT, options.weight)
+      for (const [tag, value] of Object.entries(options.axes ?? {}))
+        if (/^[\x20-\x7e]{4}$/.test(tag) && Number.isFinite(value))
+          hb.hb_subset_input_pin_axis_location(input, face, hbTag(tag), value)
     }
     subset = hb.hb_subset_or_fail(face, input)
     if (!subset) throw new Error('hb_subset_or_fail failed')
