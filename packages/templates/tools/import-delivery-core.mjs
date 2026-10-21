@@ -388,13 +388,18 @@ export function uniqueElementIds(text) {
   return { text: out, renamed: rename.size }
 }
 
+/** The report heading "not fully restylable style" (until 019) or "… design" (packages A, B) */
+const RESTYLE_HEADING = /未完全可换(?:风格|设计)/
+/** The report heading "cut-outs for Tom" (packages A, B) */
+const CUTOUT_HEADING = /需要\s*Tom\s*抠图/i
 const PICTURE_NAME = /\.(webp|png|jpe?g|avif|svg)$/i
 
 /**
  * The sections of Dot's delivery report that list what is still owed (the addendum of
  * 2026-10-20 and packages A and B): "picture subjects", one `asset<TAB>subject` per line;
- * "not fully restylable" (named "未完全可换风格", from package A on "未完全可换设计"), one
- * template id per line, with or without a reason; and "需要 Tom 抠图" (cut-outs for Tom),
+ * "not fully restylable" (named "... style" until delivery 019, "... design" from package A
+ * on; RESTYLE_HEADING), one template id per line, with or without a reason; and "cut-outs
+ * for Tom" (CUTOUT_HEADING),
  * one picture per line with its template, page and element. A section runs until the next
  * heading-like line.
  * @param {string} text
@@ -412,9 +417,9 @@ export function parseReportSections(text, known = {}) {
     if (line.length < 40) {
       const heading = /配图主题/.test(line)
         ? 'subjects'
-        : /未完全可换(?:风格|设计)/.test(line)
+        : RESTYLE_HEADING.test(line)
           ? 'restyle'
-          : /需要\s*Tom\s*抠图/i.test(line)
+          : CUTOUT_HEADING.test(line)
             ? 'cutouts'
             : null
       if (heading) {
@@ -455,7 +460,7 @@ export function parseReportSections(text, known = {}) {
 }
 
 /**
- * One line of "需要 Tom 抠图": the picture (a file name), the template (a known id, else the
+ * One line of "cut-outs for Tom": the picture (a file name), the template (a known id, else the
  * first name) and, after the template, the page and the element, in any separator (tab,
  * `|`, `/`, comma, colon, Chinese punctuation). Words that are not names are skipped.
  */

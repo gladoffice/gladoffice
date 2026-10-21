@@ -748,6 +748,7 @@ const steps = {
       counts[lang] = (counts[lang] ?? 0) + 1
     }
     const und = Object.keys(state.langs).filter((id) => state.langs[id] === 'und')
+    if (!newIds(state).length) return 'no new templates'
     return `${Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `${k} ${v}`)
@@ -769,7 +770,13 @@ const steps = {
       processedIds(state).map((id) => [id, templateAssets(readJson(templatePath(id)))]),
     )
     const allAssets = new Set([...assetsOf.values()].flat())
-    const listed = parseReportSections(reportText, { ids, assets: allAssets })
+    // a conflicting relaid template is not imported, but Dot's cut-out lines for it still count
+    const conflicting = (state.relayoutConflicts ?? []).map((c) => c.id)
+    const listed = parseReportSections(reportText, {
+      ids: new Set([...ids, ...conflicting]),
+      assets: allAssets,
+    })
+    listed.notRestylable = listed.notRestylable.filter(([id]) => ids.has(id))
     const rows = {}
     const add = (id, why) => (rows[id] ??= []).push(why)
     for (const [id, why] of listed.notRestylable) add(id, `Dot: ${why}`)
@@ -865,6 +872,9 @@ const steps = {
     // §12), a reason already there kept; then the records of every new picture
     const pending = join(state.work, 'library-exclude.pending.json')
     const listed = join(PKG, 'assets', 'library-exclude.json')
+    // both are restored by --rollback
+    backupOnce(state, 'packages/templates/assets/library-exclude.json')
+    backupOnce(state, 'packages/templates/assets/library.json')
     let added = 0
     if (existsSync(pending)) {
       const current = existsSync(listed) ? readJson(listed) : {}
@@ -1062,14 +1072,14 @@ function reportMarkdown(state, work, unsureCount, templates) {
     L(`## Cut-outs for us to make: ${cutouts.length}`)
     L()
     L(
-      "Dot's report section 需要 Tom 抠图: the template already places the picture where its cut-out goes (IMAGES.md §13). Cut it out (`tools/images/cutout.mjs <picture> --place <template>:<element>:<page>`), then point the element at the cut-out.",
+      "Dot's report section 需要 Tom 抠图: the template already places the picture where its cut-out goes (IMAGES.md §13). Cut it out (`tools/images/cutout.mjs <picture> --place <template>:<element>:<page number>`), then point the element at the cut-out.",
     )
     L()
     L('| template | page | element | picture | Dot wrote |')
     L('| --- | --- | --- | --- | --- |')
     for (const c of cutouts)
       L(
-        `| ${c.template} | ${c.page ?? ''} | ${c.element ?? ''} | ${c.picture ?? ''} | ${c.line.replace(/\|/g, '/')} |`,
+        `| ${c.template} | ${c.page ?? ''} | ${c.element ?? ''} | ${c.picture ?? ''} | ${c.line.replace(/\s*[|\t]\s*/g, ' / ')} |`,
       )
     L()
   }

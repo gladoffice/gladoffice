@@ -35,10 +35,11 @@ size and SHA-256). Inside:
   ledger of that delivery); `notes/template-ids.txt`; `notes/<delivery report>*.txt` (the file name is Chinese), Dot's report,
   with the sections "picture subjects" (`asset<TAB>subject` for pictures whose prompt has no
   `Subject:`), "not fully restylable" (`template id<TAB>reason`, or the id alone; decoration
-  or texture that cannot be separated without redrawing; "未完全可换风格" until delivery 019,
-  "未完全可换设计" from package A on) and "需要 Tom 抠图", pictures Dot could not cut out
-  (template, page, element and picture on one line); the exact Chinese file and section
-  names are in `tools/import-delivery-core.mjs` (`parseReportSections`). Packages A and B
+  or texture that cannot be separated without redrawing; "not fully restylable style" until
+  delivery 019, "not fully restylable design" from package A on) and "cut-outs for Tom",
+  pictures Dot could not cut out (template, page, element and picture on one line); the
+  exact Chinese file and section names are in `tools/import-delivery.mjs` and
+  `tools/import-delivery-core.mjs` (`parseReportSections`). Packages A and B
   add `notes/TODO-dot-excerpt.md`, the checks Dot could not run.
 
 Dot's own ledger, `dot-ledger/delivered.json`, has the SHA-256 of every file ever
@@ -103,7 +104,7 @@ and rebuilds the index. Steps that change nothing never fail a rerun.
 | deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                                                                                                                                     |                  0.6 s |                                20 s | —                                                    |
 | revalidate | the validator again, now strict                                                                                                                                                                                                                                                                    |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
 | lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                                                                                                                                  |                  0.1 s |                                 5 s | —                                                    |
-| restyle    | old-standard checks (below); Dot's "not fully restylable" list joins `partly-restylable.json`; "需要 Tom 抠图" into `REPORT.md`                                                                                                                                                                    |                  0.2 s |                                10 s | —                                                    |
+| restyle    | old-standard checks (below); Dot's "not fully restylable" list joins `partly-restylable.json`; "cut-outs for Tom" into `REPORT.md`                                                                                                                                                                 |                  0.2 s |                                10 s | —                                                    |
 | sizes      | `translations.mjs check <ids> --lang <l> --fix-sizes` (Chromium) for en, fr, es, ja, ko, zh and zh-TW on the relaid templates and those Dot translated; then `tools/zh-tw.mjs`                                                                                                                     |                        |                                     | an overflow is listed in `REPORT.md`                 |
 | library    | adds `library-exclude.pending.json` to `assets/library-exclude.json` (a reason already there kept), then `scripts/build-library.mjs`: records of the new pictures (IMAGES.md §12)                                                                                                                  | about 10 s + measuring | about 10 s + 2,000 pictures in 25 s | the builder's message                                |
 | index      | `build-index.mjs`: catalogue, search data, shelf, style lexicon check                                                                                                                                                                                                                              |                   27 s |                                40 s | a size budget: see `docs/spec/quality.md`            |
@@ -159,7 +160,7 @@ pictures (or their cut-outs), page ids and order, translations and every other f
   overflows is listed in `REPORT.md` for a shorter translation.
 - `REPORT.md` has a "Relaid templates" section (template, delivery, overwritten or merged,
   pages changed; the conflicts; the size checks) and "Cut-outs for us to make", Dot's
-  "需要 Tom 抠图" lines.
+  "cut-outs for Tom" lines.
 
 ### Translations of new templates (package B)
 
