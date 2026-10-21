@@ -263,3 +263,25 @@ export function artworkKinds(template, kindOf) {
   for (const p of template.pages) visit(p.elements)
   return kinds
 }
+
+/** right-to-left languages (the ones detectLanguage returns and other common ones) */
+const RTL_LANGS = new Set(['ar', 'fa', 'ur', 'he', 'yi', 'ps', 'sd', 'ug', 'dv', 'ckb'])
+/** how much of a document's text detection reads: enough to tell, quick on a long book */
+const SAMPLE = 10_000
+
+/**
+ * The language an HTML export declares (`<html lang dir>`, docs/spec/editors.md, HTML export
+ * language): the one the document's text is written in (`detectLanguage` on its first
+ * 10,000 characters), else `fallback`, the interface language (a BCP 47 tag). A fallback that
+ * narrows the detected language ("zh-TW" for Chinese text) is kept. `dir` is "rtl" for a
+ * right-to-left language.
+ * @param {string} text
+ * @param {string} fallback
+ * @returns {{ lang: string, dir: 'ltr' | 'rtl' }}
+ */
+export function documentLanguage(text, fallback) {
+  const base = (tag) => tag.toLowerCase().split('-')[0]
+  const found = detectLanguage(text.slice(0, SAMPLE))
+  const lang = found === 'und' || base(fallback) === found ? fallback : found
+  return { lang, dir: RTL_LANGS.has(base(lang)) ? 'rtl' : 'ltr' }
+}

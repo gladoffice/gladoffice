@@ -9,6 +9,7 @@ import {
   checkStylesLooks,
   checkTagsEn,
   checkTagsI18n,
+  completePaletteText,
   guardedEdit,
   promptLines,
   setMember,
@@ -315,5 +316,19 @@ describe('delivery model jobs', () => {
     expect(setRole(text, 1, 'b', 'list')).toContain('{"id":"b","role":"list","type":"text"}')
     expect(setRole(text, 'p1', 'b', null)).toContain('{"id":"b","type":"text"}')
     expect(() => setRole(text, 'p1', 'zz', 'title')).toThrow(/no element/)
+  })
+})
+
+describe('completePaletteText (AUTHORING.md, Restylable templates rule 4)', () => {
+  it('appends the missing colours to the template text, changing nothing else', () => {
+    const text = `{
+  "id": "x",
+  "palette": ["#111111", "#222222"],
+  "pages": [{ "elements": [{ "id": "a", "type": "text", "color": "#333333", "fontSize": 12.50 }] }]
+}
+`
+    const out = completePaletteText(text)!
+    expect(out).toBe(text.replace('"#222222"]', '"#222222", "#333333"]'))
+    expect(completePaletteText(out)).toBeNull()
   })
 })

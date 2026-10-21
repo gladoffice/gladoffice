@@ -52,7 +52,7 @@ const template = (category: string, page: Record<string, unknown>, elements: unk
   tags: ['a', 'b', 'c'],
   width: 1920,
   height: 1080,
-  palette: ['#000000', '#ffffff'],
+  palette: ['#000000', '#ffffff', '#111111', '#f4efe6', '#222222'],
   i18n: {
     zh: { name: '角色', tags: ['一', '二', '三'] },
     fr: { name: 'Rôles', tags: ['a', 'b', 'c'] },

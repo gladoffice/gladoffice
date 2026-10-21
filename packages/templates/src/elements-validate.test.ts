@@ -225,7 +225,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
       tags: ['a', 'b', 'c'],
       width: 1920,
       height: 1080,
-      palette: ['#000000', '#ffffff'],
+      palette: ['#000000', '#ffffff', '#111111'],
       i18n: {
         zh: { name: '设备字体', tags: ['一', '二', '三'] },
         fr: { name: 'Police', tags: ['a', 'b', 'c'] },
@@ -268,7 +268,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
       tags: ['a', 'b', 'c'],
       width: 1080,
       height: 1350,
-      palette: ['#000000', '#ffffff'],
+      palette: ['#000000', '#ffffff', '#111111'],
       i18n: {
         zh: { name: '风格', tags: ['一', '二', '三'] },
         fr: { name: 'Styles', tags: ['a', 'b', 'c'] },
@@ -321,7 +321,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
       tags: ['a', 'b', 'c'],
       width: 1920,
       height: 1080,
-      palette: ['#000000', '#ffffff'],
+      palette: ['#000000', '#ffffff', '#111111'],
       i18n: {
         zh: { name: '混排', tags: ['一', '二', '三'] },
         fr: { name: 'Mixte', tags: ['a', 'b', 'c'] },
