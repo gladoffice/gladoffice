@@ -67,3 +67,63 @@ describe('effects PowerPoint does not have', () => {
     expect(result.notice.map((n) => n.element)).toEqual(['scroll-parallax', 'pulse'])
   })
 })
+
+describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
+  it('humour effects export as their nearest presets and the notice lists them', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Humour' })
+    const effects: [string, Record<string, unknown>?][] = [
+      ['window-drag', { params: { from: 'right' } }],
+      ['popup-slam'],
+      ['wordart-bounce'],
+      ['caption-slam'],
+      ['crash-zoom'],
+      ['annotate'],
+      ['tier-drop'],
+      ['chat-pop'],
+      ['stuck-progress'],
+      ['fireworks'],
+      ['blink', { trigger: 'loop' }],
+    ]
+    effects.forEach(([effect, extra], i) => {
+      const el = createShape({ x: 100 + (i % 6) * 280, y: 100 + Math.floor(i / 6) * 400 })
+      el.animation = fx(effect, { order: i, ...extra })
+      doc.pages[0]!.elements.push(el)
+    })
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction ?? null])).toEqual([
+      ['flyIn', 'right'],
+      ['zoom', null],
+      ['bounce', null],
+      ['zoom', null],
+      ['zoom', null],
+      ['wipe', 'left'],
+      ['bounce', null],
+      ['zoom', null],
+      ['wipe', 'left'],
+    ])
+    // what PowerPoint has not (left out, listed first) and what it plays as another preset
+    expect(result.notice.map((n) => n.element).sort()).toEqual(effects.map(([e]) => e).sort())
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('the kitsch transitions play and export as their nearest PowerPoint transition', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Kitsch' })
+    doc.pages = (['checkerboard', 'blinds-tr', 'newsflash', 'fade'] as const).map((effect) => ({
+      ...createDocument({ width: 1920, height: 1080, name: 'p' }).pages[0]!,
+      transition: { effect, duration: 900 },
+    }))
+    const result = await exportPptx(doc)
+    const slides = (await openPptx(result.bytes)).deck.slides
+    expect(slides[0]!.bodySuffix).toContain('<p:dissolve')
+    expect(slides[1]!.bodySuffix).toContain('<p:wipe')
+    expect(slides[2]!.bodySuffix).toContain('<p:zoom')
+    expect(slides[3]!.bodySuffix).toContain('<p:fade')
+    expect(result.notice).toEqual([
+      { page: 0, kind: 'animation-effect', element: 'checkerboard' },
+      { page: 1, kind: 'animation-effect', element: 'blinds-tr' },
+      { page: 2, kind: 'animation-effect', element: 'newsflash' },
+    ])
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+})

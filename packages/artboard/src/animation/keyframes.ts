@@ -3,7 +3,7 @@
 // Modified by GladOffice.
 import type { TransitionEffect } from '../types'
 import { cssEasing } from './easing'
-import { TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
+import { KITSCH_TRANSITIONS, TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
 import { withEnds, type MotionFrame } from './frame'
 import { fnv1a } from './random'
 import type { MotionLevel } from './reduce'
@@ -17,11 +17,22 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
     pct ? (px ? `calc(${r(pct)}% + ${r(px)}px)` : `${r(pct)}%`) : `${r(px || 0)}px`
   if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
     out.translate = `${len(f.x, f.xp)} ${len(f.y, f.yp)}`
-  if (f.scale !== undefined) out.scale = String(r(f.scale))
+  if (f.scale !== undefined || f.squash !== undefined) {
+    const k = f.scale ?? 1
+    out.scale = f.squash === undefined ? String(r(k)) : `${r(k / f.squash)} ${r(k * f.squash)}`
+  }
   if (f.rotate !== undefined) out.rotate = `${r(f.rotate)}deg`
   if (f.inset) out['clip-path'] = `inset(${f.inset.map((n) => `${r(n)}%`).join(' ')})`
   if (f.circle)
     out['clip-path'] = `circle(${r(f.circle[0])}% at ${r(f.circle[1])}% ${r(f.circle[2])}%)`
+  if (f.polygon) {
+    const pts: string[] = []
+    for (let i = 0; i + 1 < f.polygon.length; i += 2)
+      pts.push(`${r(f.polygon[i]!)}% ${r(f.polygon[i + 1]!)}%`)
+    out['clip-path'] = `polygon(${pts.join(',')})`
+  }
+  if ([f.blur, f.saturate, f.contrast, f.hue].some((v) => v !== undefined))
+    out.filter = `blur(${r(f.blur ?? 0)}px) saturate(${r(f.saturate ?? 1)}) contrast(${r(f.contrast ?? 1)}) hue-rotate(${r(f.hue ?? 0)}deg)`
   return out
 }
 
@@ -30,20 +41,43 @@ const declarations = (css: Record<string, string>) =>
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
 
-/** the page transitions' keyframes (effects/transitions.ts) as CSS */
-const TRANSITION_CSS = Object.values(TRANSITIONS)
-  .map((tr) => {
-    const frames = withEnds(tr.keyframes!({} as never))
-    const stops = frames.map((f) => `${Math.round(f.o * 100)}%{${declarations(frameCss(f))}}`)
-    return `@keyframes artboard-tr-${tr.id}{${stops.join('')}}`
-  })
-  .join('\n')
+/** the keyframes of page transitions (effects/transitions.ts) as CSS: those named, else all */
+export function transitionCss(ids: readonly string[] = Object.keys(TRANSITIONS)): string {
+  return ids
+    .flatMap((id) => (TRANSITIONS[id] ? [TRANSITIONS[id]] : []))
+    .map((tr) => {
+      const frames = withEnds(tr.keyframes!({} as never))
+      const stops = frames.map(
+        (f) => `${Math.round(f.o * 1000) / 10}%{${declarations(frameCss(f))}}`,
+      )
+      return `@keyframes artboard-tr-${tr.id}{${stops.join('')}}`
+    })
+    .join('\n')
+}
+
+const HIDDEN_CSS = '.artboard-anim-hidden{opacity:0!important;pointer-events:none}'
 
 /** The hidden state of elements waiting for their entrance, and the page transitions. */
 export const ANIMATION_CSS = `
-.artboard-anim-hidden{opacity:0!important;pointer-events:none}
-${TRANSITION_CSS}
+${HIDDEN_CSS}
+${transitionCss()}
 `
+
+/**
+ * What an export carries (docs/spec/motion.md, 9.8): the hidden state and the transitions,
+ * the kitsch ones (large keyframes) only when its pages use them (`used`: their CSS
+ * animation values).
+ */
+export function exportAnimationCss(used: readonly (string | undefined)[] = []): string {
+  const kitsch = KITSCH_TRANSITIONS.filter((id) =>
+    used.some((v) => v?.startsWith(`artboard-tr-${id} `)),
+  )
+  const plain = Object.keys(TRANSITIONS).filter((id) => !KITSCH_TRANSITIONS.includes(id))
+  return `
+${HIDDEN_CSS}
+${transitionCss([...plain, ...kitsch])}
+`
+}
 
 /**
  * CSS `animation` value for a page transition. `random` picks one from `seed` (the page

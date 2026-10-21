@@ -37,6 +37,28 @@ export interface EffectContext {
   /** a motion path's path data, and where earlier paths left the element (page px) */
   path?: string
   at?: { x: number; y: number }
+  /** the effect plays with the `loop` trigger (docs/spec/motion.md, 9.8) */
+  loop?: boolean
+  /** an effect played on each paragraph (`paragraphs`): which one, of how many */
+  part?: { index: number; count: number }
+}
+
+/**
+ * A generated overlay part of an effect (docs/spec/motion.md, 9.8): not in the document,
+ * placed beside the element and played on the step's clock.
+ */
+export interface Piece {
+  /** a filled circle, a four-point spark, or a copy of the element */
+  look: 'dot' | 'spark' | 'ghost'
+  /** its box in px from the element's top-left corner */
+  x: number
+  y: number
+  w: number
+  h: number
+  /** its fill (dot, spark) */
+  color?: string
+  /** its frames over the step, relative to that box (linear between them) */
+  kf: MotionKeyframe[]
 }
 
 /** PowerPoint's preset for an effect, or its nearest one (`lossy`: the export notice lists it) */
@@ -67,6 +89,12 @@ export interface MotionEffect {
    * Math.random (the seed is in `ctx`). The browser plays it as keyframes sampled at 60 fps.
    */
   sample?(p: number, ctx: EffectContext): MotionFrame
+  /** generated overlay parts (typing dots, sparks, trail copies), each with its keyframes */
+  pieces?(ctx: EffectContext): Piece[]
+  /** stepped at 12 (`on-twos`) or 8 (`on-threes`) frames a second unless the element names an easing */
+  fps?: 8 | 12
+  /** a text box's effect plays on each of its paragraphs as its own step (danmaku) */
+  paragraphs?: true
   /** the end state stays once the effect has played (motion paths) */
   holds?: true
   /**

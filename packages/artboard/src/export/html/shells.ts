@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { ANIMATION_CSS } from '../../animation/keyframes'
+import { exportAnimationCss } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
@@ -37,7 +37,11 @@ export interface HeadOptions {
   background?: string
 }
 
-function head({ title, lang, dir, fonts: withFonts, css }: HeadOptions): string {
+function head(
+  { title, lang, dir, fonts: withFonts, css }: HeadOptions,
+  /** the page transitions the document plays (CSS animation values) */
+  transitions: (string | undefined)[] = [],
+): string {
   const fonts = withFonts ? '<link rel="stylesheet" href="fonts/fonts.css">' : ''
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}"${dir === 'rtl' ? ' dir="rtl"' : ''}>
@@ -52,7 +56,7 @@ ${fonts}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 img{display:block}
-${ANIMATION_CSS}
+${exportAnimationCss(transitions)}
 ${css}
 </style>
 </head>`
@@ -192,7 +196,10 @@ export function deckHtml(
         }>${s.markup}</section>`,
     )
     .join('\n')
-  return `${head({ ...opts, css: DECK_CSS + opts.css })}
+  return `${head(
+    { ...opts, css: DECK_CSS + opts.css },
+    opts.slides.map((s) => s.transition),
+  )}
 <body>
 <div class="artboard-stage" data-width="${opts.width}">
 ${sections}
@@ -257,6 +264,12 @@ const PAGE_RUNTIME = `
   fit();
   addEventListener('resize', fit);
   var steps = T.auto.concat.apply(T.auto, T.clicks);
+  // a website's loops run with the page (docs/spec/motion.md, 9.8)
+  if (mode === 'site' && T.loops && 'IntersectionObserver' in window) {
+    var loops = artboardPlayer(inner, { auto: [], clicks: [], loops: T.loops });
+    loops.reset();
+    loops.playAuto();
+  }
   if (mode !== 'site' || !('IntersectionObserver' in window)) {
     var all = artboardPlayer(inner, { auto: steps, clicks: [], camera: T.camera, loops: T.loops });
     all.reset();

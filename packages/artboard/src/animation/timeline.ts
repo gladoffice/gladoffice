@@ -14,7 +14,7 @@ import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { frameAt, withEnds, type MotionKeyframe } from './frame'
-import type { EffectContext, MotionKind } from './registry'
+import type { EffectContext, MotionKind, Piece } from './registry'
 import { effectOf } from './effects/index'
 import { DRIFT_DIRECTIONS } from './effects/drift'
 import { depthOf } from './depth'
@@ -54,6 +54,10 @@ export interface Step {
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
   range?: { top: number; height: number }
+  /** a loop that stops: how many periods it plays (docs/spec/motion.md, 9.8) */
+  reps?: number
+  /** generated overlay parts with their keyframes (registry.ts Piece) */
+  pieces?: Piece[]
 }
 
 /**
@@ -89,7 +93,7 @@ const SAMPLE_FPS = 60
  */
 export function compileEffect(
   a: { effect: string; duration: number } & Partial<
-    Pick<ElementAnimation, 'params' | 'easing' | 'path'>
+    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger'>
   >,
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
@@ -101,8 +105,12 @@ export function compileEffect(
     text?: string
     at?: { x: number; y: number }
     depth?: number | null
+    part?: { index: number; count: number }
   } = {},
-): Pick<Step, 'kind' | 'kf' | 'ease' | 'curve' | 'base' | 'hold' | 'add' | 'rm'> {
+): Pick<
+  Step,
+  'kind' | 'kf' | 'ease' | 'curve' | 'base' | 'hold' | 'add' | 'rm' | 'reps' | 'pieces'
+> {
   const effect = effectOf(a.effect)
   const page = { width: ctx.width, height: ctx.height }
   const ectx: EffectContext = {
@@ -116,13 +124,27 @@ export function compileEffect(
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),
+    ...(a.trigger === 'loop' ? { loop: true } : {}),
+    ...(extra.part ? { part: extra.part } : {}),
   }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
-  const fps = a.easing === 'on-twos' || a.easing === 'on-threes' ? STEPPED_FPS[a.easing] : 0
+  // an effect stepped by default (`fps`) is smooth when the element names another easing
+  const fps =
+    a.easing === 'on-twos' || a.easing === 'on-threes'
+      ? STEPPED_FPS[a.easing]
+      : a.easing
+        ? 0
+        : (effect.fps ?? 0)
   const spec = fps ? own : (a.easing ?? own)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (effect.holds) out.hold = true
+  // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
+  const stop = Number(ectx.params.stop)
+  if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
+    out.reps = Math.max(1, Math.floor(stop / a.duration))
+  const pieces = effect.pieces?.(ectx).slice(0, 64) ?? []
+  if (pieces.length) out.pieces = pieces.map((p) => ({ ...p, kf: withEnds(p.kf) }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
   let frames: MotionKeyframe[] = []
   if (effect.keyframes) {
@@ -152,7 +174,13 @@ export function compileEffect(
     return frameAt(frames, q, segment, whole)
   }
   if (!effect.sample && !frames.length) return out
-  out.kf = Array.from({ length: n + 1 }, (_, i) => ({ o: i / n, ...at(i / n) }))
+  // stepped: one keyframe at the start of each held frame (and the end), so a frame
+  // shows for its whole 1/12 or 1/8 s whatever the duration
+  const frame = fps && n < 240 ? 1000 / fps / a.duration : 1 / n
+  out.kf = Array.from({ length: n + 1 }, (_, i) => {
+    const o = Math.min(1, i * frame)
+    return { o, ...at(o) }
+  })
   out.ease = fps ? 'steps(1,end)' : 'linear'
   return out
 }
@@ -226,6 +254,12 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       const group = a.trigger === 'loop' ? 'loops' : a.trigger
       if (a.trigger === 'scroll') step.range = scrollRange(page, el)
       ;(own[group] ??= []).push(step)
+      // an effect on each paragraph (danmaku) loops each of them
+      if (a.trigger === 'loop' && effectOf(a.effect).paragraphs)
+        for (const more of paragraphSteps(el, a, step)) {
+          source.set(more, { el, a })
+          own.loops!.push(more)
+        }
       continue
     }
     if (a.effect === 'count-up' && el.type === 'text') {
@@ -255,6 +289,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     const { el, a } = source.get(step)!
     const key = step.paragraph === undefined ? step.id : `${step.id}#${step.paragraph}`
     const at = moved.get(key)
+    // an effect played on each paragraph knows which one it is
+    const parts = step.paragraph !== undefined && effectOf(a.effect).paragraphs
+    const paras = parts ? paragraphBuild(el, a) : []
     Object.assign(
       step,
       compileEffect(a, { ...el, opacity: step.paragraph === undefined ? el.opacity : 1 }, ctx, {
@@ -262,6 +299,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
         text: textOf(el, step.paragraph),
         depth: depthOf(el, size),
         ...(at ? { at } : {}),
+        ...(paras.length
+          ? { part: { index: paras.indexOf(step.paragraph!), count: paras.length } }
+          : {}),
       }),
     )
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
@@ -324,7 +364,7 @@ function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] 
  * with more than one (none when the effect plays as one object).
  */
 export function paragraphBuild(el: CanvasElement, a: ElementAnimation): number[] {
-  if (!a.byParagraph || el.type !== 'text') return []
+  if (!(a.byParagraph || effectOf(a.effect).paragraphs) || el.type !== 'text') return []
   const kind = animationKind(a.effect)
   if (kind === 'media' || kind === 'path') return []
   const lines = textParagraphs(el).flatMap((p, i) => (p.runs.some((r) => r.text.trim()) ? [i] : []))

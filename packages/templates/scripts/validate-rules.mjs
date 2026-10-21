@@ -46,6 +46,24 @@ const ANIMATION_EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
+  // the humour families (docs/spec/motion.md, 9.8)
+  'window-drag',
+  'popup-slam',
+  'wordart-bounce',
+  'caption-slam',
+  'crash-zoom',
+  'annotate',
+  'tier-drop',
+  'chat-pop',
+  'danmaku',
+  'deep-fry',
+  'blink',
+  'rainbow-cycle',
+  'glitter',
+  'stuck-progress',
+  'hourglass',
+  'fireworks',
+  'cursor-trail',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -67,6 +85,8 @@ const EASINGS = new Set([
 ])
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set(['scroll-parallax'])
+// effects that follow the pointer, and only it (docs/spec/motion.md, 9.8)
+const HOVER_ONLY_EFFECTS = new Set(['cursor-trail'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 
 /** an effect's parameters: a few names with plain values */
@@ -94,6 +114,10 @@ const TRANSITIONS = new Set([
   'dissolve',
   'random',
   'morph',
+  // the kitsch family's
+  'checkerboard',
+  'blinds-tr',
+  'newsflash',
 ])
 const CHART_TYPES = new Set([
   'column',
@@ -518,6 +542,7 @@ function checkElement(errors, el, W, H, path, cat) {
       !TRIGGERS.has(a.trigger) ||
       // a scroll effect follows the scroll position, and nothing else does
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
+      (HOVER_ONLY_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||
       !Number.isInteger(a.order) ||
