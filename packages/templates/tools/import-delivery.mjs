@@ -10,11 +10,12 @@
  *   node tools/import-delivery.mjs --work <dir> --status
  *   node tools/import-delivery.mjs --work <dir> --rollback
  *
- * Inputs are delivery zips (gladoffice-templates-delta-NNN-*.zip), their .partNNN files
- * with the merge note (see MERGE_NOTE in import-delivery-core.mjs), or folders holding them; several deliveries are
- * imported together, in delivery order. The work folder (default
- * ../dot-import/d<first>-<last> next to the repository) holds the unpacked deliveries,
- * state.json, new-ids.txt, model-work.json and REPORT.md.
+ * Inputs are delivery zips (gladoffice-templates-delta-<label>-*.zip, the label NNN or a
+ * series label A01, B01), their .partNNN files with the merge note (see MERGE_NOTE in
+ * import-delivery-core.mjs), or folders holding them; several deliveries are imported
+ * together, in delivery order. The work folder (default ../dot-import/d<first>-<last> next
+ * to the repository) holds the unpacked deliveries, state.json, new-ids.txt,
+ * model-work.json and REPORT.md.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -44,18 +45,24 @@ import {
   finalVersions,
   groupDeliveryFiles,
   hasSubject,
+  insertEntries,
   mergeFragment,
+  mergeRelayout,
   normalizeAuthor,
   parseMergeNote,
   parseReportSections,
   pathLines,
   planCopy,
+  relayoutProblems,
   rewriteAuthor,
   rolesSample,
   templateAssets,
   uniqueElementIds,
+  summaryNamesDelivery,
   verifyEntries,
   verifyKeys,
+  verifyRelayout,
+  verifyTranslations,
 } from './import-delivery-core.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -63,6 +70,25 @@ const REPO = resolve(PKG, '..', '..')
 const TEMPLATES = join(PKG, 'templates')
 const MANIFEST = join(PKG, 'assets', 'manifest.json')
 const MARKS = 'packages/templates/partly-restylable.json'
+/** The relayout list of package A (template → the page ids Dot may change), IMPORT.md */
+const RELAYOUT_LIST = join(PKG, 'reports', 'relayout-list.json')
+/** Relaid templates imported so far: Dot's version and ours after the import (IMPORT.md) */
+const RELAYOUT_RECORD = 'packages/templates/reports/relayout-imported.json'
+const T_PREFIX = 'packages/templates/templates/'
+
+/**
+ * Keeps the file as it was before this import, once, so that --rollback restores it (or
+ * removes it when it did not exist). Files the import created are removed by the rollback
+ * anyway.
+ */
+function backupOnce(state, rel) {
+  if (rel in state.backups || (state.created ?? []).includes(rel)) return
+  const abs = join(REPO, rel)
+  const backup = join(state.work, 'backup', rel.split('/').join('__'))
+  mkdirSync(dirname(backup), { recursive: true })
+  if (existsSync(abs)) copyFileSync(abs, backup)
+  state.backups[rel] = existsSync(abs) ? backup : null
+}
 
 /**
  * Adds `entries` (`[id, reason]`) to the partly restylable marks (template-semantics.md,
@@ -71,12 +97,7 @@ const MARKS = 'packages/templates/partly-restylable.json'
  */
 function markPartlyRestylable(state, entries) {
   const abs = join(REPO, MARKS)
-  const backup = join(state.work, 'backup', MARKS.split('/').join('__'))
-  if (!(MARKS in state.backups)) {
-    mkdirSync(dirname(backup), { recursive: true })
-    if (existsSync(abs)) copyFileSync(abs, backup)
-    state.backups[MARKS] = existsSync(abs) ? backup : null
-  }
+  backupOnce(state, MARKS)
   const { marks, added } = addMarks(existsSync(abs) ? readJson(abs) : {}, entries)
   if (added) writeFileSync(abs, serializeMarks(marks))
   return added
@@ -85,7 +106,11 @@ function markPartlyRestylable(state, entries) {
 const STEPS = [
   ['unpack', 'join parts, check the merge notes, unzip each delivery'],
   ['verify', 'every file against summary.json (and Dot’s ledger) by SHA-256'],
-  ['copy', 'new templates, pictures, sources and manifest/remakes entries; no overwrite'],
+  [
+    'copy',
+    'new templates, pictures, sources, translations, manifest/remakes entries; no overwrite',
+  ],
+  ['relayout', 'relaid templates: overwrite or three-way merge per page; conflicts reported'],
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
@@ -96,6 +121,7 @@ const STEPS = [
   ['revalidate', 'the validator on the annotated templates'],
   ['lang', 'language detection; und listed for a model'],
   ['restyle', 'old-standard checks: path lines, deco gaps, subjects, report lists'],
+  ['sizes', 'translation sizes of relaid and translated templates (--fix-sizes), zh-tw.mjs'],
   ['library', 'picture library records (scripts/build-library.mjs)'],
   ['index', 'build-index: catalogue, search, lexicon check'],
   ['check', 'the whole validator (and the template tests with --tests)'],
@@ -139,6 +165,32 @@ const writeJson = (path, value, indent = 1) =>
   writeFileSync(path, JSON.stringify(value, null, indent) + '\n')
 const ms = (t) => Math.round(performance.now() - t)
 
+const gitShow = (commit, rel) => {
+  try {
+    return execFileSync('git', ['-C', REPO, 'show', `${commit}:${rel}`], {
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  } catch {
+    return null
+  }
+}
+const sha256Of = (buf) => createHash('sha256').update(buf).digest('hex')
+
+/** repository path → SHA-256 of every file below `root` (a delivery's files/, relayout/files/…) */
+function hashTree(root) {
+  const entries = {}
+  const visit = (dir) => {
+    for (const name of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
+      const abs = join(dir, name.name)
+      if (name.isDirectory()) visit(abs)
+      else entries[relative(root, abs).split('\\').join('/')] = sha256File(abs)
+    }
+  }
+  visit(root)
+  return entries
+}
+
 function deliveryFiles(paths) {
   const files = []
   for (const p of paths) {
@@ -151,6 +203,8 @@ function deliveryFiles(paths) {
   const groups = groupDeliveryFiles([...byName.keys()])
   if (!groups.length) stop('no delivery zip, part or merge note among the inputs')
   return groups.map((g) => ({
+    label: g.label,
+    series: g.series,
     seq: g.seq,
     zip: g.zip,
     whole: g.whole ? byName.get(g.zip) : null,
@@ -161,7 +215,12 @@ function deliveryFiles(paths) {
 
 function loadState(work) {
   const path = join(work, 'state.json')
-  return existsSync(path) ? readJson(path) : null
+  if (!existsSync(path)) return null
+  const state = readJson(path)
+  // work folders of imports before the series labels name deliveries by number only
+  for (const d of state.deliveries)
+    d.label ??= d.zip.match(/^gladoffice-templates-delta-([AB]?\d+)-/)[1]
+  return state
 }
 function saveState(work, state) {
   writeJson(join(work, 'state.json'), state)
@@ -191,8 +250,12 @@ function tool(state, args, { allowFail = false } = {}) {
 const tail = (text, n) => text.trim().split('\n').slice(-n).join('\n')
 
 const newIds = (state) => state.newIds ?? []
+/** relaid templates that were written (or already equal Dot's version) */
+const relaidIds = (state) => Object.keys(state.relaid ?? {}).sort()
+/** templates the per-template steps run on: the new ones and the relaid ones */
+const processedIds = (state) => [...new Set([...newIds(state), ...relaidIds(state)])]
 const templatePath = (id) => join(TEMPLATES, `${id}.json`)
-const templateFiles = (state) => newIds(state).map((id) => `templates/${id}.json`)
+const templateFiles = (state) => processedIds(state).map((id) => `templates/${id}.json`)
 
 // ---------------------------------------------------------------- steps
 
@@ -200,24 +263,24 @@ const steps = {
   async unpack(state) {
     const out = []
     for (const d of state.deliveries) {
-      const dir = join(state.work, 'unpacked', String(d.seq).padStart(3, '0'))
+      const dir = join(state.work, 'unpacked', d.label)
       let zip = d.whole
       if (!zip) {
-        if (!d.note) stop(`delivery ${d.seq}: parts without their merge note (${d.zip})`)
+        if (!d.note) stop(`delivery ${d.label}: parts without their merge note (${d.zip})`)
         const note = parseMergeNote(readFileSync(d.note, 'utf8'))
         if (note.parts.length !== d.parts.length)
           stop(
-            `delivery ${d.seq}: the merge note lists ${note.parts.length} parts, ${d.parts.length} are here`,
+            `delivery ${d.label}: the merge note lists ${note.parts.length} parts, ${d.parts.length} are here`,
           )
         for (const [i, part] of d.parts.entries()) {
           const want = note.parts[i]
           if (basename(part) !== want.name)
             stop(
-              `delivery ${d.seq}: part ${i + 1} is ${basename(part)}, the note says ${want.name}`,
+              `delivery ${d.label}: part ${i + 1} is ${basename(part)}, the note says ${want.name}`,
             )
           if (statSync(part).size !== want.size || sha256File(part) !== want.sha256)
             stop(
-              `delivery ${d.seq}: ${want.name} differs from its merge note (size or SHA-256); download it again`,
+              `delivery ${d.label}: ${want.name} differs from its merge note (size or SHA-256); download it again`,
             )
         }
         zip = join(state.work, 'joined', d.zip)
@@ -232,21 +295,21 @@ const steps = {
         outStream.end()
         await new Promise((r) => outStream.on('close', r))
         if (statSync(zip).size !== note.size || sha256File(zip) !== note.sha256)
-          stop(`delivery ${d.seq}: the joined zip differs from its merge note`)
+          stop(`delivery ${d.label}: the joined zip differs from its merge note`)
       } else if (d.note) {
         const note = parseMergeNote(readFileSync(d.note, 'utf8'))
         if (note.sha256 && sha256File(zip) !== note.sha256)
-          stop(`delivery ${d.seq}: ${d.zip} differs from the SHA-256 in its merge note`)
+          stop(`delivery ${d.label}: ${d.zip} differs from the SHA-256 in its merge note`)
       }
       const test = spawnSync('unzip', ['-tqq', zip], { encoding: 'utf8' })
       if (test.status !== 0)
         stop(
-          `delivery ${d.seq}: ${basename(zip)} is damaged:\n${tail(test.stdout + test.stderr, 10)}`,
+          `delivery ${d.label}: ${basename(zip)} is damaged:\n${tail(test.stdout + test.stderr, 10)}`,
         )
       rmSync(dir, { recursive: true, force: true })
       mkdirSync(dir, { recursive: true })
       execFileSync('unzip', ['-qq', '-o', zip, '-d', dir])
-      out.push(`${d.seq}: ${basename(zip)}`)
+      out.push(`${d.label}: ${basename(zip)}`)
       d.dir = dir
     }
     return out.join('; ')
@@ -261,50 +324,117 @@ const steps = {
     const ledger = state.ledgerFiles
     // the deliveries are ordered increments: a file a later one replaces is checked against
     // its own summary.json, the last version against the ledger
-    const entriesOf = state.deliveries.map((d) => {
-      const entries = {}
-      const root = join(d.dir, 'files')
-      const visit = (dir) => {
-        for (const name of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
-          const abs = join(dir, name.name)
-          if (name.isDirectory()) visit(abs)
-          else entries[relative(root, abs).split('\\').join('/')] = sha256File(abs)
+    const entriesOf = state.deliveries.map((d) => ({
+      label: d.label,
+      files: hashTree(join(d.dir, 'files')),
+      relayout: hashTree(join(d.dir, 'relayout', 'files')),
+      translations: hashTree(join(d.dir, 'translations', 'files')),
+    }))
+    const { replaced, later } = finalVersions(
+      entriesOf.map((e) => ({
+        label: e.label,
+        entries: { ...e.files, ...e.relayout, ...e.translations },
+      })),
+    )
+    const combined = combineFragments(
+      state.deliveries.map((d) => readJson(join(d.dir, 'json-additions.json'))),
+    )
+    // relaid templates: the relayout list, and the manifest with the delivered cut-outs
+    const anyRelayout = entriesOf.some((e) => Object.keys(e.relayout).length)
+    if (anyRelayout && !existsSync(RELAYOUT_LIST))
+      stop(`relaid templates delivered, but ${relative(REPO, RELAYOUT_LIST)} is missing`)
+    const list = new Map(
+      anyRelayout ? readJson(RELAYOUT_LIST).map((r) => [r.template, r.pages]) : [],
+    )
+    const manifest = anyRelayout
+      ? {
+          ...readJson(MANIFEST).assets,
+          ...(combined['packages/templates/assets/manifest.json']?.entries ?? {}),
         }
-      }
-      visit(root)
-      return { seq: d.seq, entries }
-    })
-    const { replaced, later } = finalVersions(entriesOf)
+      : {}
+    const batchTemplates = new Set(
+      entriesOf.flatMap((e) =>
+        Object.keys(e.files)
+          .filter((r) => r.startsWith(T_PREFIX) && r.endsWith('.json'))
+          .map((r) => basename(r, '.json')),
+      ),
+    )
+    const lines = (path) =>
+      existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : null
     let files = 0
     for (const [i, d] of state.deliveries.entries()) {
       const summary = readJson(join(d.dir, 'summary.json'))
-      if (summary.delivery !== undefined && Number(summary.delivery) !== d.seq)
-        stop(`delivery ${d.seq}: summary.json says delivery ${summary.delivery}`)
-      const { entries } = entriesOf[i]
-      const problems = verifyEntries(entries, summary, ledger, later[d.seq])
-      const ids = existsSync(join(d.dir, 'notes', 'template-ids.txt'))
-        ? readFileSync(join(d.dir, 'notes', 'template-ids.txt'), 'utf8')
-            .split('\n')
-            .filter(Boolean)
-        : null
+      if (!summaryNamesDelivery(summary, d.label))
+        stop(
+          `delivery ${d.label}: summary.json says delivery ${summary.delivery}${summary.series ? ` of series ${summary.series}` : ''}`,
+        )
+      const { files: entries, relayout: relaid, translations } = entriesOf[i]
+      const problems = verifyEntries(entries, summary, ledger, later[d.label])
+      const ids = lines(join(d.dir, 'notes', 'template-ids.txt'))
       if (ids && ids.sort().join() !== [...(summary.templates ?? [])].sort().join())
         problems.push('notes/template-ids.txt and summary.json list different templates')
+      if (d.series === 'A' && summary.templates?.length)
+        problems.push(
+          `series A relays out existing templates; it delivers ${summary.templates.length} new one(s)`,
+        )
+      const relayoutPath = join(d.dir, 'relayout', 'relayout.json')
+      const relayout = existsSync(relayoutPath) ? readJson(relayoutPath) : {}
+      if (Object.keys(relaid).length || Object.keys(relayout).length) {
+        problems.push(
+          ...verifyRelayout(
+            relaid,
+            relayout,
+            summary,
+            lines(join(d.dir, 'notes', 'relayout-ids.txt')),
+            list,
+            ledger,
+            later[d.label],
+          ),
+        )
+        // Dot's rules, checked again against the base the delivery names
+        for (const [rel, info] of Object.entries(relayout)) {
+          if (!(rel in relaid)) continue
+          const base = summary.baseCommit && gitShow(summary.baseCommit, rel)
+          if (!base) {
+            problems.push(`${rel}: no base version at ${summary.baseCommit ?? '(no baseCommit)'}`)
+            continue
+          }
+          if (sha256Of(base) !== info.baseSha256)
+            problems.push(
+              `${rel}: the base version at ${summary.baseCommit} differs from baseSha256`,
+            )
+          const theirs = readJson(join(d.dir, 'relayout', 'files', rel))
+          const r = relayoutProblems(
+            JSON.parse(base.toString('utf8')),
+            theirs,
+            list.get(info.template) ?? [],
+            manifest,
+          )
+          problems.push(...r.problems.map((p) => `${rel}: ${p}`))
+          if (r.changed.join() !== (info.pagesChanged ?? []).join())
+            problems.push(
+              `${rel}: pages ${r.changed.join(', ') || 'none'} changed, relayout.json says ${(info.pagesChanged ?? []).join(', ')}`,
+            )
+        }
+      }
+      problems.push(
+        ...verifyTranslations(translations, summary, batchTemplates, ledger, later[d.label]),
+      )
       if (problems.length)
         stop(
-          `delivery ${d.seq}: ${problems.length} problem(s):\n  ${problems.slice(0, 30).join('\n  ')}`,
+          `delivery ${d.label}: ${problems.length} problem(s):\n  ${problems.slice(0, 30).join('\n  ')}`,
         )
       d.entries = entries
-      d.replaces = (replaced[d.seq] ?? []).filter((r) =>
-        r.startsWith('packages/templates/templates/'),
-      )
+      d.relayoutEntries = relaid
+      d.relayout = relayout
+      d.translationEntries = translations
+      d.replaces = (replaced[d.label] ?? []).filter((r) => r.startsWith(T_PREFIX))
       d.baseCommit = summary.baseCommit
-      files += Object.keys(entries).length
+      files +=
+        Object.keys(entries).length + Object.keys(relaid).length + Object.keys(translations).length
     }
     let keys = 0
     if (state.ledgerKeys) {
-      const combined = combineFragments(
-        state.deliveries.map((d) => readJson(join(d.dir, 'json-additions.json'))),
-      )
       const problems = verifyKeys(combined, state.ledgerKeys)
       if (problems.length)
         stop(
@@ -313,18 +443,26 @@ const steps = {
       keys = Object.values(combined).reduce((n, f) => n + Object.keys(f.entries).length, 0)
     }
     const nReplaced = state.deliveries.reduce((n, d) => n + d.replaces.length, 0)
-    return `${files} files match their SHA-256${ledger ? ' and Dot’s ledger' : ''}${keys ? `; ${keys} manifest/remakes keys match the ledger` : ''}; ${nReplaced} template(s) replaced by a later delivery of the batch`
+    const nRelaid = new Set(state.deliveries.flatMap((d) => Object.keys(d.relayoutEntries))).size
+    const nTr = state.deliveries.reduce((n, d) => n + Object.keys(d.translationEntries).length, 0)
+    return `${files} files match their SHA-256${ledger ? ' and Dot’s ledger' : ''}${keys ? `; ${keys} manifest/remakes keys match the ledger` : ''}; ${nRelaid} relaid template(s) keep Dot’s rules; ${nTr} translation file(s); ${nReplaced} template(s) replaced by a later delivery of the batch`
   },
 
   copy(state) {
     // later deliveries replace what earlier ones of the batch delivered (Dot's corrections)
     const incoming = {}
     const from = {}
-    for (const d of state.deliveries)
+    for (const d of state.deliveries) {
       for (const [rel, sha] of Object.entries(d.entries)) {
         incoming[rel] = sha
         from[rel] = join(d.dir, 'files', rel)
       }
+      // translations of the new templates (package B), under the same rule
+      for (const [rel, sha] of Object.entries(d.translationEntries ?? {})) {
+        incoming[rel] = sha
+        from[rel] = join(d.dir, 'translations', 'files', rel)
+      }
+    }
     const plan = planCopy(incoming, (rel) => {
       const abs = join(REPO, rel)
       return existsSync(abs) ? sha256File(abs) : null
@@ -334,7 +472,7 @@ const steps = {
       state.deliveries.map((d) => readJson(join(d.dir, 'json-additions.json'))),
     )
     const jsonCollisions = []
-    const docs = new Map()
+    const added = new Map()
     for (const [rel, fragment] of Object.entries(combined)) {
       if (
         !DELIVER_JSON.some((p) => rel === p || (p.endsWith('/') && rel.startsWith(p))) ||
@@ -342,9 +480,9 @@ const steps = {
       )
         stop(`json-additions.json writes ${rel}, which a delivery may not change`)
       const abs = join(REPO, rel)
-      if (!docs.has(rel)) docs.set(rel, existsSync(abs) ? readJson(abs) : {})
-      const r = mergeFragment(docs.get(rel), fragment)
+      const r = mergeFragment(existsSync(abs) ? readJson(abs) : {}, fragment)
       jsonCollisions.push(...r.collisions.map((k) => `${rel}#${k}`))
+      added.set(rel, r.added)
       state.counts[rel] = r.added.length
     }
     state.collisions = [...plan.collision, ...jsonCollisions]
@@ -352,18 +490,17 @@ const steps = {
       stop(
         `${state.collisions.length} collision(s): files or keys already in the repository with other contents. Nothing was copied.\n  ${state.collisions.slice(0, 30).join('\n  ')}\nRerun with --skip-collisions to import the rest and list these in the report.`,
       )
+    // a template whose own file collides is not imported, nor are its translations; its new
+    // pictures are still copied (pictures are shared names)
     const skipped = new Set(plan.collision)
+    const skippedIds = new Set(
+      plan.collision.filter((r) => r.startsWith(T_PREFIX)).map((r) => basename(r, '.json')),
+    )
+    const isTranslation = (rel) => rel.startsWith('packages/templates/translations/')
+    for (const rel of plan.new)
+      if (isTranslation(rel) && skippedIds.has(basename(rel, '.json'))) skipped.add(rel)
     state.created = state.created ?? []
-    // templates whose own file collides keep none of their pictures out either: pictures are
-    // shared names, so a colliding template is simply not imported
-    const backups = join(state.work, 'backup')
-    mkdirSync(backups, { recursive: true })
-    for (const rel of docs.keys()) {
-      const abs = join(REPO, rel)
-      const backup = join(backups, rel.split('/').join('__'))
-      if (existsSync(abs) && !existsSync(backup)) copyFileSync(abs, backup)
-      state.backups[rel] = existsSync(abs) ? backup : null
-    }
+    for (const rel of added.keys()) backupOnce(state, rel)
     for (const rel of plan.new) {
       if (skipped.has(rel)) continue
       const abs = join(REPO, rel)
@@ -371,30 +508,121 @@ const steps = {
       copyFileSync(from[rel], abs)
       if (!state.created.includes(rel)) state.created.push(rel)
     }
-    for (const [rel, doc] of docs) {
-      // the manifest and remakes keep two-space JSON with a final newline
-      writeJson(join(REPO, rel), doc, 2)
+    // the new keys only, written into the file's text: a cut-out record right after its
+    // original's (IMAGES.md §13), any other at the end; no other line changes
+    for (const [rel, keys] of added) {
+      if (!keys.length) continue
+      const abs = join(REPO, rel)
+      const { field, entries } = combined[rel]
+      const add = Object.fromEntries(keys.map((k) => [k, entries[k]]))
+      if (existsSync(abs)) writeFileSync(abs, insertEntries(readFileSync(abs, 'utf8'), field, add))
+      else writeJson(abs, field ? { [field]: add } : add, 2)
     }
     // templates this import wrote (a rerun finds its own earlier copies identical); an
     // identical template that was already in the repository is not new
     const ours = new Set(state.created)
-    const ids = [...plan.new, ...plan.same.filter((r) => ours.has(r))]
-      .filter((r) => r.startsWith('packages/templates/templates/') && r.endsWith('.json'))
-      .filter((r) => !skipped.has(r))
+    const mine = [...plan.new, ...plan.same.filter((r) => ours.has(r))].filter(
+      (r) => !skipped.has(r),
+    )
+    const ids = mine
+      .filter((r) => r.startsWith(T_PREFIX) && r.endsWith('.json'))
       .map((r) => basename(r, '.json'))
       .sort()
     state.newIds = ids
+    // translations Dot delivered (`<lang>/<id>.json`): no translation job for them
+    state.deliveredTranslations = mine
+      .filter(isTranslation)
+      .map((r) => r.slice('packages/templates/translations/'.length, -5))
+      .sort()
     writeFileSync(join(state.work, 'new-ids.txt'), ids.join('\n') + '\n')
     const pics = plan.new.filter((r) => r.includes('/assets/img/')).length
     const srcs = plan.new.filter((r) => r.includes('/assets/src/')).length
-    return `${ids.length} templates, ${pics} pictures, ${srcs} sources new; ${plan.same.length} identical files skipped; ${state.collisions.length} collision(s); manifest entries +${state.counts['packages/templates/assets/manifest.json'] ?? 0}`
+    return `${ids.length} templates, ${pics} pictures, ${srcs} sources, ${state.deliveredTranslations.length} translations new; ${plan.same.length} identical files skipped; ${state.collisions.length} collision(s); manifest entries +${state.counts['packages/templates/assets/manifest.json'] ?? 0}`
+  },
+
+  relayout(state) {
+    // the last version of each relaid template in the batch; the earlier ones are Dot's too
+    const last = new Map()
+    const earlier = new Map()
+    for (const d of state.deliveries)
+      for (const [rel, sha] of Object.entries(d.relayoutEntries ?? {})) {
+        if (last.has(rel))
+          (earlier.get(rel) ?? earlier.set(rel, []).get(rel)).push(last.get(rel).sha)
+        last.set(rel, { sha, d, info: d.relayout[rel] })
+      }
+    state.relaid = {}
+    state.relayoutConflicts = []
+    if (!last.size) return { skipped: 'no relaid templates' }
+    const recordAbs = join(REPO, RELAYOUT_RECORD)
+    const record = existsSync(recordAbs) ? readJson(recordAbs) : {}
+    const counts = { overwritten: 0, merged: 0, same: 0 }
+    for (const [rel, { sha, d, info }] of [...last].sort(([a], [b]) => a.localeCompare(b))) {
+      const id = basename(rel, '.json')
+      const abs = join(REPO, rel)
+      const theirsPath = join(d.dir, 'relayout', 'files', rel)
+      // ours is the file as it was before this import (a rerun starts from the backup)
+      const oursPath = state.backups[rel] ?? (existsSync(abs) ? abs : null)
+      if (!oursPath) {
+        state.relayoutConflicts.push({
+          id,
+          delivery: d.label,
+          conflicts: ['no longer in the repository'],
+        })
+        continue
+      }
+      const oursSha = sha256File(oursPath)
+      // Dot's base, a version Dot delivered before, or ours after an earlier import of Dot's
+      const replaceable = new Set(
+        [
+          info.baseSha256,
+          ...(earlier.get(rel) ?? []),
+          record[id]?.sha256,
+          record[id]?.imported,
+        ].filter(Boolean),
+      )
+      let how
+      let took = []
+      if (oursSha === sha) {
+        how = 'same'
+        if (oursPath !== abs) copyFileSync(theirsPath, abs)
+      } else if (replaceable.has(oursSha)) {
+        how = 'overwritten'
+        backupOnce(state, rel)
+        copyFileSync(theirsPath, abs)
+      } else {
+        const base = gitShow(d.baseCommit, rel)
+        const m = mergeRelayout({
+          baseText: base.toString('utf8'),
+          theirsText: readFileSync(theirsPath, 'utf8'),
+          oursText: readFileSync(oursPath, 'utf8'),
+          pagesChanged: info.pagesChanged,
+        })
+        if (m.conflicts.length) {
+          state.relayoutConflicts.push({ id, delivery: d.label, conflicts: m.conflicts })
+          continue
+        }
+        how = 'merged'
+        took = m.took
+        backupOnce(state, rel)
+        writeFileSync(abs, m.text)
+      }
+      counts[how]++
+      state.relaid[id] = {
+        delivery: d.label,
+        how,
+        pagesChanged: info.pagesChanged,
+        sha256: sha,
+        took,
+      }
+    }
+    return `${relaidIds(state).length} relaid template(s): ${counts.overwritten} overwritten, ${counts.merged} merged per page, ${counts.same} already Dot's; ${state.relayoutConflicts.length} conflict(s), not written`
   },
 
   async author(state) {
     const { authorProblem } = await import('../scripts/validate-core.mjs')
     const changed = {}
     const bad = []
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const path = templatePath(id)
       const text = readFileSync(path, 'utf8')
       const t = JSON.parse(text)
@@ -421,7 +649,7 @@ const steps = {
     const { splitTemplateText } = await import('./split-looks-core.mjs')
     const { map, aliases } = splitRules()
     let changed = 0
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const path = templatePath(id)
       const text = readFileSync(path, 'utf8')
       const out = splitTemplateText(text, map, aliases)
@@ -435,7 +663,7 @@ const steps = {
   ids(state) {
     let templates = 0
     let elements = 0
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const path = templatePath(id)
       const r = uniqueElementIds(readFileSync(path, 'utf8'))
       if (!r.renamed) continue
@@ -450,7 +678,7 @@ const steps = {
     // AUTHORING.md, Restylable templates rule 4: every colour a fill, stroke or text uses
     // is in the palette, however many that is
     let fixed = 0
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const path = templatePath(id)
       const out = completePaletteText(readFileSync(path, 'utf8'))
       if (!out) continue
@@ -461,7 +689,7 @@ const steps = {
   },
 
   validate(state) {
-    if (!newIds(state).length) return 'no new templates'
+    if (!processedIds(state).length) return 'no new or relaid templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
     // a page without roles is filled by the next step; anything else stops the import
     const errors = r.out.split('\n').filter((l) => l.startsWith('  - '))
@@ -476,26 +704,33 @@ const steps = {
   },
 
   roles(state) {
-    if (!newIds(state).length) return 'no new templates'
+    if (!processedIds(state).length) return 'no new or relaid templates'
     return (
-      tail(tool(state, ['tools/infer-roles.mjs', ...newIds(state), '--write']).out, 1) || 'done'
+      tail(tool(state, ['tools/infer-roles.mjs', ...processedIds(state), '--write']).out, 1) ||
+      'done'
     )
   },
 
   deco(state) {
-    if (!newIds(state).length) return 'no new templates'
+    if (!processedIds(state).length) return 'no new or relaid templates'
     // kinds Dot set are kept; sure kinds are written; unsure ones go to the review job
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const t = readJson(templatePath(id))
       state.decoBefore[id] = countDeco(t)
     }
     const unsure = join(state.work, 'deco-unsure.jsonl')
-    const r = tool(state, ['tools/infer-deco.mjs', ...newIds(state), '--write', '--unsure', unsure])
+    const r = tool(state, [
+      'tools/infer-deco.mjs',
+      ...processedIds(state),
+      '--write',
+      '--unsure',
+      unsure,
+    ])
     return r.out.trim().split('\n').slice(-2).join('; ')
   },
 
   revalidate(state) {
-    if (!newIds(state).length) return 'no new templates'
+    if (!processedIds(state).length) return 'no new or relaid templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
     if (r.code !== 0) stop(`the validator rejects annotated templates:\n${tail(r.out, 40)}`)
     return tail(r.out, 1)
@@ -513,6 +748,7 @@ const steps = {
       counts[lang] = (counts[lang] ?? 0) + 1
     }
     const und = Object.keys(state.langs).filter((id) => state.langs[id] === 'und')
+    if (!newIds(state).length) return 'no new templates'
     return `${Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `${k} ${v}`)
@@ -521,7 +757,8 @@ const steps = {
 
   restyle(state) {
     const manifest = readJson(MANIFEST).assets
-    const ids = new Set(newIds(state))
+    const ids = new Set(processedIds(state))
+    const fresh = new Set(newIds(state))
     const reportText = state.deliveries
       .flatMap((d) =>
         (existsSync(join(d.dir, 'notes')) ? readdirSync(join(d.dir, 'notes')) : [])
@@ -530,16 +767,22 @@ const steps = {
       )
       .join('\n')
     const assetsOf = new Map(
-      newIds(state).map((id) => [id, templateAssets(readJson(templatePath(id)))]),
+      processedIds(state).map((id) => [id, templateAssets(readJson(templatePath(id)))]),
     )
     const allAssets = new Set([...assetsOf.values()].flat())
-    const listed = parseReportSections(reportText, { ids, assets: allAssets })
+    // a conflicting relaid template is not imported, but Dot's cut-out lines for it still count
+    const conflicting = (state.relayoutConflicts ?? []).map((c) => c.id)
+    const listed = parseReportSections(reportText, {
+      ids: new Set([...ids, ...conflicting]),
+      assets: allAssets,
+    })
+    listed.notRestylable = listed.notRestylable.filter(([id]) => ids.has(id))
     const rows = {}
     const add = (id, why) => (rows[id] ??= []).push(why)
     for (const [id, why] of listed.notRestylable) add(id, `Dot: ${why}`)
     const noSubject = []
     const lines = {}
-    for (const id of newIds(state)) {
+    for (const id of processedIds(state)) {
       const t = readJson(templatePath(id))
       const p = pathLines(t)
       if (p.length) {
@@ -549,6 +792,8 @@ const steps = {
       const gaps = decoGaps(t)
       if (gaps.length)
         add(id, `${gaps.length} decoration element(s) without a deco kind after inference`)
+      // subjects and prompt hints concern the new pictures: relaid templates keep theirs
+      if (!fresh.has(id)) continue
       const hints = new Set()
       for (const name of assetsOf.get(id)) {
         const a = manifest[name]
@@ -566,6 +811,7 @@ const steps = {
       subjects: listed.subjects,
       noSubject: [...new Set(noSubject)],
       noSubjectUnlisted: owed,
+      cutouts: listed.cutouts,
     }
     writeJson(join(state.work, 'not-restylable.json'), rows)
     writeFileSync(
@@ -582,7 +828,43 @@ const steps = {
       state,
       listed.notRestylable.map(([id, why]) => [id, `Dot: ${why}`]),
     )
-    return `${marked} added to partly-restylable.json; ${Object.keys(rows).length} partly restylable (${listed.notRestylable.length} listed by Dot, ${Object.keys(lines).length} with path lines); ${listed.subjects.length} picture subjects from the report; ${owed.length} generated picture(s) without Subject: and not in the report; ${Object.keys(state.bakedHints).length} template(s) with baked-decoration hints in prompts`
+    return `${marked} added to partly-restylable.json; ${Object.keys(rows).length} partly restylable (${listed.notRestylable.length} listed by Dot, ${Object.keys(lines).length} with path lines); ${listed.subjects.length} picture subjects from the report; ${owed.length} generated picture(s) without Subject: and not in the report; ${Object.keys(state.bakedHints).length} template(s) with baked-decoration hints in prompts; ${listed.cutouts.length} cut-out(s) left for Tom`
+  },
+
+  sizes(state) {
+    // relaid templates keep their translations, whose texts may no longer fit the new
+    // layout; Dot's translations of new templates are measured again here (Chromium)
+    const translated = [...new Set((state.deliveredTranslations ?? []).map((r) => r.split('/')[1]))]
+    const ids = [...new Set([...relaidIds(state), ...translated])].sort()
+    if (!ids.length) return { skipped: 'no relaid or translated templates' }
+    const langs = ['en', 'fr', 'es', 'ja', 'ko', 'zh', 'zh-TW']
+    state.sizes = {}
+    const overflow = []
+    for (const lang of langs) {
+      for (const id of ids) backupOnce(state, `packages/templates/translations/${lang}/${id}.json`)
+      const r = tool(
+        state,
+        ['tools/translations.mjs', 'check', ...ids, '--lang', lang, '--fix-sizes'],
+        { allowFail: true },
+      )
+      const m = r.out.match(
+        /(\d+) template\(s\): (\d+) size\(s\) set, (\d+) text\(s\) still overflow/,
+      )
+      if (!m)
+        stop(`translations.mjs check --lang ${lang} failed (exit ${r.code}):\n${tail(r.out, 20)}`)
+      state.sizes[lang] = { templates: Number(m[1]), set: Number(m[2]), overflow: Number(m[3]) }
+      for (const line of r.out.split('\n'))
+        if (line.startsWith('⚠')) overflow.push(line.replace(/^⚠\s*/, '').trim())
+    }
+    state.sizesOverflow = overflow
+    // Traditional Chinese is generated (tools/zh-tw.mjs, docs/spec/i18n.md)
+    if (translated.length) tool(state, ['../../tools/zh-tw.mjs'])
+    return langs
+      .map(
+        (l) =>
+          `${l} ${state.sizes[l].templates}/${state.sizes[l].set} set/${state.sizes[l].overflow} over`,
+      )
+      .join(', ')
   },
 
   library(state) {
@@ -590,6 +872,9 @@ const steps = {
     // §12), a reason already there kept; then the records of every new picture
     const pending = join(state.work, 'library-exclude.pending.json')
     const listed = join(PKG, 'assets', 'library-exclude.json')
+    // both are restored by --rollback
+    backupOnce(state, 'packages/templates/assets/library-exclude.json')
+    backupOnce(state, 'packages/templates/assets/library.json')
     let added = 0
     if (existsSync(pending)) {
       const current = existsSync(listed) ? readJson(listed) : {}
@@ -606,7 +891,7 @@ const steps = {
       state,
       Object.entries(
         decorationPictureMarks(
-          newIds(state).map((id) => readJson(templatePath(id))),
+          processedIds(state).map((id) => readJson(templatePath(id))),
           readJson(listed),
         ),
       ),
@@ -645,9 +930,13 @@ const steps = {
     const ids = newIds(state)
     const templates = ids.map((id) => readJson(templatePath(id)))
     const base = (l) => String(l).split('-')[0]
+    // Dot's translations (package B) need no job; prepare tr skips them as well
+    const delivered = new Set(state.deliveredTranslations ?? [])
     const translations = {}
     for (const lang of TRANSLATED_LANGS)
-      translations[lang] = ids.filter((id) => base(state.langs?.[id] ?? 'und') !== lang)
+      translations[lang] = ids.filter(
+        (id) => base(state.langs?.[id] ?? 'und') !== lang && !delivered.has(`${lang}/${id}`),
+      )
     const work = {
       styles: templates.filter((t) => !t.styles?.length && !t.looks?.length).map((t) => t.id),
       tags: ids,
@@ -666,6 +955,23 @@ const steps = {
     const unsureCount = existsSync(work.decoUnsure)
       ? readFileSync(work.decoUnsure, 'utf8').split('\n').filter(Boolean).length
       : 0
+    // relaid templates as imported: a later delivery that redoes one may overwrite it while
+    // ours still equals this version (IMPORT.md, Relaid templates)
+    if (relaidIds(state).length) {
+      backupOnce(state, RELAYOUT_RECORD)
+      const abs = join(REPO, RELAYOUT_RECORD)
+      const record = existsSync(abs) ? readJson(abs) : {}
+      for (const [id, r] of Object.entries(state.relaid))
+        record[id] = {
+          delivery: r.delivery,
+          sha256: r.sha256,
+          imported: sha256File(templatePath(id)),
+        }
+      const sorted = Object.fromEntries(
+        Object.entries(record).sort(([a], [b]) => a.localeCompare(b)),
+      )
+      writeJson(abs, sorted, 2)
+    }
     writeFileSync(
       join(state.work, 'REPORT.md'),
       reportMarkdown(state, work, unsureCount, templates),
@@ -692,7 +998,7 @@ function reportMarkdown(state, work, unsureCount, templates) {
   for (const t of templates) byCat[t.category] = (byCat[t.category] ?? 0) + 1
   const lines = []
   const L = (s = '') => lines.push(s)
-  L(`# Import of Dot's deliveries ${state.deliveries.map((d) => d.seq).join(', ')}`)
+  L(`# Import of Dot's deliveries ${state.deliveries.map((d) => d.label).join(', ')}`)
   L()
   L(
     `Base commit reported by Dot: ${[...new Set(state.deliveries.map((d) => d.baseCommit))].join(', ')}`,
@@ -724,6 +1030,59 @@ function reportMarkdown(state, work, unsureCount, templates) {
     for (const c of state.collisions) L(`- ${c}`)
     L()
   }
+  const relaid = Object.entries(state.relaid ?? {})
+  const conflicts = state.relayoutConflicts ?? []
+  if (relaid.length || conflicts.length) {
+    L(`## Relaid templates: ${relaid.length}`)
+    L()
+    L(
+      "Dot's new layout of the listed pages. `overwritten`: ours was the base or a version Dot delivered; `merged`: Dot's pages taken where ours still equalled the base; `same`: ours was Dot's already.",
+    )
+    L()
+    L('| template | delivery | how | pages changed |')
+    L('| --- | --- | --- | --- |')
+    for (const [id, r] of relaid.sort(([a], [b]) => a.localeCompare(b)))
+      L(`| ${id} | ${r.delivery} | ${r.how} | ${r.pagesChanged.join(', ')} |`)
+    L()
+    L(`Pages relaid: ${relaid.reduce((n, [, r]) => n + r.pagesChanged.length, 0)}`)
+    L()
+    if (conflicts.length) {
+      L(`### Conflicts (not written): ${conflicts.length}`)
+      L()
+      L(
+        'Ours changed what Dot relaid since the base; merge by hand (base: the base commit, theirs: the unpacked delivery, ours: the repository).',
+      )
+      L()
+      for (const c of conflicts) L(`- ${c.id} (${c.delivery}): ${c.conflicts.join('; ')}`)
+      L()
+    }
+    if (state.sizes) {
+      L('### Translation sizes (`translations.mjs check --fix-sizes`, Chromium)')
+      L()
+      for (const [lang, r] of Object.entries(state.sizes))
+        L(
+          `- ${lang}: ${r.templates} template(s), ${r.set} size(s) set, ${r.overflow} text(s) still overflow`,
+        )
+      for (const line of state.sizesOverflow ?? []) L(`  - ${line}`)
+      L()
+    }
+  }
+  const cutouts = state.restyle?.cutouts ?? []
+  if (cutouts.length) {
+    L(`## Cut-outs for us to make: ${cutouts.length}`)
+    L()
+    L(
+      "Dot's report section 需要 Tom 抠图: the template already places the picture where its cut-out goes (IMAGES.md §13). Cut it out (`tools/images/cutout.mjs <picture> --place <template>:<element>:<page number>`), then point the element at the cut-out.",
+    )
+    L()
+    L('| template | page | element | picture | Dot wrote |')
+    L('| --- | --- | --- | --- | --- |')
+    for (const c of cutouts)
+      L(
+        `| ${c.template} | ${c.page ?? ''} | ${c.element ?? ''} | ${c.picture ?? ''} | ${c.line.replace(/\s*[|\t]\s*/g, ' / ')} |`,
+      )
+    L()
+  }
   const replacing = state.deliveries.filter((d) => d.replaces?.length)
   if (replacing.length) {
     L('## Corrections: templates a later delivery of the batch replaces')
@@ -732,7 +1091,7 @@ function reportMarkdown(state, work, unsureCount, templates) {
     L()
     for (const d of replacing)
       L(
-        `- ${d.seq}: ${d.replaces.length}: ${d.replaces.map((r) => basename(r, '.json')).join(', ')}`,
+        `- ${d.label}: ${d.replaces.length}: ${d.replaces.map((r) => basename(r, '.json')).join(', ')}`,
       )
     L()
   }
@@ -778,6 +1137,8 @@ function reportMarkdown(state, work, unsureCount, templates) {
   L()
   L(`- styles and looks (neither field): ${work.styles.length}`)
   L(`- tags en, then zh and fr: ${work.tags.length}`)
+  if (state.deliveredTranslations?.length)
+    L(`- translations Dot delivered (no job): ${state.deliveredTranslations.length} file(s)`)
   L(`- language unknown (und): ${work.lang.length}`)
   L(`- deco unsure: ${unsureCount}`)
   L(`- roles render review sample: ${work.rolesSample.length}`)
@@ -810,14 +1171,16 @@ function rollback(state) {
     else if (existsSync(abs)) unlinkSync(abs)
   }
   console.log(
-    `rollback: ${removed} imported file(s) removed, ${Object.keys(state.backups ?? {}).length} JSON map(s) restored; rebuilding the index…`,
+    `rollback: ${removed} imported file(s) removed, ${Object.keys(state.backups ?? {}).length} file(s) restored (maps, relaid templates, translations); rebuilding the index…`,
   )
   tool(state, ['scripts/build-index.mjs'])
   state.steps = {}
   state.created = []
   state.newIds = []
+  state.relaid = {}
+  state.backups = {}
   saveState(state.work, state)
-  console.log('rollback done; translations, roles and kinds lived only in the removed templates')
+  console.log('rollback done; relaid templates and their translations are as before the import')
 }
 
 function printStatus(state) {
@@ -850,7 +1213,7 @@ async function main() {
       stop('--status and --rollback need --work <dir> with a state.json')
     if (!inputs.length) stop('usage: import-delivery.mjs <zip|part|folder…> [--work <dir>]')
     const deliveries = deliveryFiles(inputs)
-    const label = `d${String(deliveries[0].seq).padStart(3, '0')}${deliveries.length > 1 ? `-${String(deliveries.at(-1).seq).padStart(3, '0')}` : ''}`
+    const label = `d${deliveries[0].label}${deliveries.length > 1 ? `-${deliveries.at(-1).label}` : ''}`
     const work = resolve(opts.work ?? join(REPO, '..', 'dot-import', label))
     mkdirSync(work, { recursive: true })
     state = loadState(work) ?? {
