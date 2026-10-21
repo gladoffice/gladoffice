@@ -218,7 +218,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 第一版不含 SVG 编辑器（第二版）。调研见 `../anim-in-gladoffice.md`：不用 Remotion、GSAP、ffmpeg.wasm；导出视频用浏览器 WebCodecs 加 Mediabunny（MPL-2.0）。
 
 - [ ] **自动动画（进行中，`feat/auto-animate`）**：按角色和版式编排入场动画（参照 `presentation-tidal-marsh-restoration-report-g2262`），视频模板加每页停留时间；数字滚动效果。先试 20 个，抠图合并后批量：全部 337 个视频模板、不在重排清单里的演示模板；Dot 重排的 702 个等 A 包导回后补。
-- [ ] **动效引擎（地基）**：每个效果是 t → 画面 的函数，一个时钟驱动；放映、HTML 导出、视频导出共用；每个效果单独文件，写明 PPTX 对应或退化方式；照顾“减少动态效果”。
+- [x] **动效引擎（地基）**（2026-10-21，`feat/motion-engine`，未合入 next）：每个效果是 t → 画面 的函数，一个时钟驱动；放映、HTML 导出、视频导出共用；每个效果单独文件，写明 PPTX 对应或退化方式；照顾“减少动态效果”。做法和「怎样加一个效果」见 `docs/spec/motion.md` 9.6：效果注册表在 `packages/artboard/src/animation/effects/`，现有全部效果和切换效果迁入，外观与原来逐帧一致（黄金测试）；采样器 `samplePage`；播放器用 Web Animations 播编译好的关键帧，可 `seek`；模型新字段（触发方式 loop/hover/scroll、参数、缓动、depth、页面镜头、文档 motion 种子）进了类型、`.glad` 解析和模板校验；第一个新效果是视差：幻灯片的镜头漂移（PPTX 写成每层一条路径）和网站的滚动视差（HTML 导出用浏览器的滚动驱动动画，没有就每帧读一次滚动位置）。留下的：视频导出的逐帧渲染（`samplePage` 已就绪）、设置里的「动态效果」开关（要翻译）、文字切分（随第一个文字效果）、Morph 还是自己那套。
 - [ ] **第一批**（视差提前到这一批，你要求多用视差，2026-10-21；B 包要求每批至少三分之一带图模板用视差）：视差（元素深度：网站滚动视差，幻灯片、视频和故事里分层漂移，PPTX 用路径动画；视差推入切换）、遮罩上滑、逐词/逐字（上浮、模糊、弹出）、荧光笔、下划线描出、里程表、翻牌、解码文字、霓虹；Ken Burns、形状揭示（圆、对角、百叶窗、撕纸边）、模糊变清晰、黑白变彩色、拍立得；描线画出、弹性缓动；漂浮、旋转、心跳循环；手绘抖动、剪纸定格、盖章、胶带、粉笔板书、水彩晕开、墨迹扩散。
 - [ ] **第二批**：图表生长（柱、线、饼）、进度条和环、卡片翻转、网格涟漪、地图路线加跟随物、条形图竞赛、礼花彩纸、飘落循环（雪、花瓣、落叶、气泡）、形状变形；新切换：PowerPoint 自带的翻页、幕布、涟漪、画廊、传送带，加墨迹、撕纸、缩放穿越、立方体。
 - [ ] **第三批（网站和镜头）**：滚动出现、悬停（抬起、放大、填色）、跑马灯、叠卡、钉住的滚动叙事、滚动控制播放、横向滚动、2.5D 照片（用抠图分层）、无限缩放。
@@ -261,10 +261,9 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
-
-
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
 - 待跑（2026-10-21，`feat/auto-animate`，三个浏览器都还没跑）：放映计时从幻灯片出现时算起、自动动画按钮换成新编排、`count-up` 效果：`slides-show`（「a timed slide advances on its own」）、`design`、`slides-editing` 里与动画面板和放映有关的用例。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
@@ -274,8 +273,6 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 队列已清空（2026-10-20 第四次）：风格图片站与缩略图、风格面板和选择框（正式构建、真实数据）、真引擎换风格、PPTX 的 `asvg:svgBlip`：默认模式 `style-picker`、`design`、`restyle`、`ornament-tiling`、`template-site` Firefox 41 过 2 跳过；图片站模式 `template-site`、`restyle`、`style-picker` Firefox 14/14、WebKit 13 过 1 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）。
 - 队列已清空（2026-10-21 第五次）：设计面板、画廊风格/视觉/尺寸筛选、按风格归类、图片库、风格缩略图跨域、复制提示词、风格与 AI、PPTX 空相框与 svgBlip、每种文档一种颜色等共 26 个用例（`agent-dock`、`agent-editors`、`ai-visibility`、`catalog-split`、`code`、`design`、`design-panel`、`file-menu`、`kind-colours`、`layout`、`long-lists`、`narrow-shell-dialogs`、`ornament-tiling`、`picture-library`、`roundtrip`、`shell`、`shell-basics`、`shell-exports`、`slides-background`、`slides-icons`、`slides-import`、`style-ai`、`style-picker`、`template-filters`、`template-site`、`template-translations`）：默认模式 Firefox 211 过 8 跳过、WebKit 210 过 9 跳过；图片站模式 Firefox 10 过 1 跳过、WebKit 9 过 2 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）；Chromium 在 2026-10-20 第四轮后各分支已过。
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
-
-
 
 ## 待做
 
