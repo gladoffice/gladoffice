@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: Apache-2.0
+// The frame loop of a video export (docs/spec/editors.md, Video and animated GIF export):
+// for each frame time, the pages it needs (asked for one page ahead, let go once passed),
+// the scene from the sampler, the clips' pictures, the drawing and the encoder. The same
+// loop runs in the worker and, where a worker cannot, on the page.
+import type { CapturedPage } from './layers'
+import { drawFrame, type Ctx2D, type DrawnPage, type Placement } from './draw'
+import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
+import { frameScene, type PageInput } from './scene'
+import type { FrameSink } from './encoder'
+
+export interface VideoJob {
+  plan: VideoPlan
+  fps: number
+  /** output px */
+  width: number
+  height: number
+  /** each planned page's placement in the frame */
+  placements: Placement[]
+  /** each planned page's texts (count ups), as [id, text] pairs */
+  texts: [string, string][][]
+}
+
+/** where pages come from: rendered on the page's main thread */
+export type PageSource = (planIndex: number) => Promise<CapturedPage>
+
+/** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
+export interface ClipReader {
+  frame(seconds: number): Promise<(CanvasImageSource & { width: number; height: number }) | null>
+  close(): void
+}
+
+/** a clip's frames, decoded with WebCodecs through Mediabunny; null when it cannot be */
+export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader | null> {
+  try {
+    // the clips Insert › Video takes: mp4, webm, mov
+    const { BlobSource, CanvasSink, Input, MATROSKA, MP4, QTFF, WEBM } = await import('./media')
+    const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, WEBM, MATROSKA] })
+    const track = await input.getPrimaryVideoTrack()
+    if (!track || !(await track.canDecode())) return null
+    const duration = await track.computeDuration()
+    const sink = new CanvasSink(track, { poolSize: 2 })
+    type Wrapped = { canvas: HTMLCanvasElement | OffscreenCanvas; timestamp: number }
+    let iter: AsyncGenerator<Wrapped> | null = null
+    let current: Wrapped | null = null
+    let next: Wrapped | null = null
+    const restart = async (s: number) => {
+      await iter?.return(undefined)
+      iter = sink.canvases(s)
+      current = (await iter.next()).value ?? null
+      next = (await iter.next()).value ?? null
+    }
+    return {
+      async frame(seconds) {
+        const end = Math.max(0, duration - 1e-3)
+        const s = loop && duration > 0 ? seconds % duration : Math.min(seconds, end)
+        // forwards in small steps: decode on; backwards or a jump: seek
+        if (!current || s < current.timestamp || s > current.timestamp + 2) await restart(s)
+        while (next && next.timestamp <= s + 1e-6) {
+          current = next
+          next = (await iter!.next()).value ?? null
+        }
+        return current?.canvas ?? null
+      },
+      close() {
+        void iter?.return(undefined)
+        input.dispose()
+      },
+    }
+  } catch {
+    return null
+  }
+}
+
+export interface RunHooks {
+  onProgress(done: number, total: number): void
+  signal?: AbortSignal
+  /** a note for the export notice (`poster`: a clip showed its poster) */
+  onNote?(note: string): void
+  /** on the page: give the browser a moment between frames */
+  yieldEvery?: number
+}
+
+/** a canvas of the frame's size, on the page or in a worker */
+export function makeCanvas(width: number, height: number): HTMLCanvasElement | OffscreenCanvas {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height)
+  const c = document.createElement('canvas')
+  c.width = width
+  c.height = height
+  return c
+}
+
+/** Every frame of `job` drawn on `canvas` and handed to `sink`. */
+export async function runFrames(
+  job: VideoJob,
+  source: PageSource,
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  sink: FrameSink,
+  hooks: RunHooks,
+): Promise<void> {
+  const ctx = canvas.getContext('2d') as Ctx2D
+  let buffer: { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D } | null = null
+  const bufferOf = () => {
+    if (!buffer) {
+      const c = makeCanvas(job.width, job.height)
+      buffer = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
+    }
+    return buffer
+  }
+  type Loaded = { drawn: DrawnPage; input: PageInput; readers: Map<string, ClipReader | null> }
+  const loading = new Map<number, Promise<Loaded>>()
+  const loaded = new Map<number, Loaded>()
+  const load = (i: number) => {
+    let p = loading.get(i)
+    if (!p) {
+      p = source(i).then(async (captured) => {
+        const readers = new Map<string, ClipReader | null>()
+        for (const c of captured.clips) readers.set(c.id, await clipReader(c.blob, c.loop))
+        const page: Loaded = {
+          drawn: {
+            meta: captured.meta,
+            layers: captured.layers,
+            placement: job.placements[i]!,
+            clips: new Map(),
+          },
+          input: { meta: captured.meta, texts: new Map(job.texts[i]) },
+          readers,
+        }
+        loaded.set(i, page)
+        return page
+      })
+      loading.set(i, p)
+    }
+    return p
+  }
+  const release = (i: number) => {
+    const page = loaded.get(i)
+    if (!page) return
+    for (const l of page.drawn.layers) {
+      close(l.picture?.image)
+      for (const p of l.texts?.values() ?? []) close(p.image)
+    }
+    for (const r of page.readers.values()) r?.close()
+    loaded.delete(i)
+    loading.delete(i)
+  }
+
+  const total = frameCount(job.plan, job.fps)
+  let since = performance.now()
+  try {
+    for (let n = 0; n < total; n++) {
+      if (hooks.signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
+      const t = frameTime(n, job.fps)
+      const at = videoAt(job.plan, t)
+      const first = at.previous?.index ?? at.current
+      for (const i of [...loaded.keys()]) if (i < first) release(i)
+      await load(at.current)
+      if (at.previous) await load(at.previous.index)
+      // the next page renders while this one encodes
+      if (at.current + 1 < job.plan.pages.length) void load(at.current + 1).catch(() => undefined)
+
+      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input)
+      for (const draw of scene) {
+        const page = loaded.get(draw.page)!
+        page.drawn.clips!.clear()
+        for (const op of draw.ops) {
+          const id = page.drawn.meta.layers[op.layer]?.media
+          if (op.clip === undefined || !id) continue
+          const reader = page.readers.get(id)
+          const frame = reader ? await reader.frame(op.clip) : null
+          if (!frame) hooks.onNote?.('poster')
+          page.drawn.clips!.set(id, frame)
+        }
+      }
+      drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, bufferOf)
+      await sink.add(n)
+      hooks.onProgress(n + 1, total)
+      if (hooks.yieldEvery && performance.now() - since > hooks.yieldEvery) {
+        await new Promise((r) => setTimeout(r, 0))
+        since = performance.now()
+      }
+    }
+  } finally {
+    for (const i of [...loaded.keys()]) release(i)
+    // pages still on their way are let go when they arrive
+    for (const [i, p] of loading) void p.then(() => release(i)).catch(() => undefined)
+  }
+}
+
+function close(image: CanvasImageSource | undefined) {
+  if (image && typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close()
+}

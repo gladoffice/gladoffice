@@ -3181,6 +3181,81 @@ and ends on the original text`, `count-up plays in the show and the HTML export`
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
 
+### Video and animated GIF export (Design and Slides)
+
+Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion.md 9.1 item 5): a
+deck, a design or a video template exports as a video or an animated GIF that plays what
+the show plays.
+
+- **Where:** the Export dialog of decks and designs (not websites and apps) has two more
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  Options: resolution (720p or 1080p: the short side of the frame, the long side follows
+  the page's shape; designs also have **Page size**, the page's own pixels capped at
+  3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
+  or 10 s, default 5) for pages without a time of their own, and Pages (all or the
+  current page, as the other formats). The dialog shows the length and frame count; a GIF
+  above 15 MB (estimated) warns that a video is much smaller.
+- **What plays** (`export/video/plan.ts`): the pages in order (hidden slides skipped),
+  each from its automatic sequence. A page with **Advance After** (`advanceAfter`, Slide
+  timings) plays as the show plays it: its first click build when its time has passed
+  and its automatic sequence has ended, each further build (and then the next page)
+  after the time again, never before the build before it has ended. A page without one
+  plays its click builds as if clicked at a fixed interval, each one second after the one
+  before has ended, and lasts the seconds per page or, when its animations take longer,
+  until 1.5 s after the last one ends. The next page's transition plays over the end of
+  the page before, whose clock runs on under it; `random` picks from the page's seed (the
+  show's rule, motion.md 1.7) and Morph plays as a fade (the notice says so). The first
+  page exported plays no transition. Loops, the camera and count ups play as in the
+  show; the frame for time `t` is a function of `t` alone (`samplePage` and
+  `sampleTimeline`, motion.md 1.7), so the same document always gives the same frames.
+- **Reduced motion does not apply:** the exported video is the full motion whatever the
+  Motion setting or the system preference (motion.md 1.5); a viewer's player is in
+  charge of a video, not ours.
+- **Frames** (`export/video/layers.ts`, `scene.ts`, `draw.ts`): each page is mounted once
+  with the renderer every export uses and split into layers in paint order: the background
+  and the still elements between animated ones, and every animated element, paragraph
+  of a By Paragraph build or camera layer on its own (an animated group carries its
+  children). Each layer is rasterised once through the PNG export's path (the page's
+  DOM as SVG, then a picture; fonts and pictures as the PNG has them), cropped to what it
+  draws; a count up's layer once per number it shows. A frame is drawn by compositing the
+  layers with the sampler's numbers for that time: opacity, moves, scale and turns about
+  each target's centre, inset and circle clips in the target's own box, nested targets
+  multiplied out, the page transition on the whole incoming page. Frame properties the
+  compositor does not know yet (new effects' filters, masks, strokes) are left out and
+  the notice names the effects. No clock and no screenshot of the live page are involved.
+- **Video and audio elements:** a video clip with a Play command shows its own frames from
+  that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
+  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
+  sound** in this step: no audio track is written; a document with clips gets the notice.
+- **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
+  unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
+  when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a
+  WebM request tries those first and MP4 after. When the chosen container cannot be
+  written the other one is, and the notice says so. Without WebCodecs, the browser's
+  MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
+  progress says it is real time). Without either the dialog says the browser cannot
+  export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  merge identical frames into one longer frame. No encoder is bundled (no x264,
+  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
+  or GIF is exported.
+- **Responsive and bounded:** the frames are composited and encoded in a worker on an
+  `OffscreenCanvas` where the browser has both (the page asks the main thread for each
+  page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
+  stream into the encoder (its back-pressure is awaited), so memory holds at most three
+  pages' layers and the encoded file. The Export button becomes a progress bar with
+  "Frame n of total" and Cancel, which stops the export and saves nothing.
+- **Browsers:** Chromium (Chrome, Edge), Firefox desktop and Safari 26 encode with
+  WebCodecs; others record with MediaRecorder or are told they cannot.
+- **Acceptance** (`export/video/*.test.ts`; E2E `e2e/web/video-export.spec.ts`):
+  `a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks,
+transitions`, `the seconds per page apply only to pages without their own time`,
+  `the same document gives the same frames twice and out of order`, `a frame composites
+the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
+frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
+export and saves nothing` (E2E).
+
 ### Paragraph controls (Slides P2)
 
 - **Which paragraphs:** while a box is being edited, a paragraph command applies to the

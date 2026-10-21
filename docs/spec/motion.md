@@ -149,7 +149,8 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   follow system / full / reduced / off; stored like the theme, in
   `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). The
   setting's control is not built yet (it needs translations); exported HTML follows the
-  system setting.
+  system setting. Video and GIF export do not follow either: a video always carries the
+  full motion (docs/spec/editors.md, Video and animated GIF export).
 - **Reduced:** every entrance becomes an opacity fade of 200 ms, staggers 40 ms; no
   translation, scale, rotation, blur, masks or camera; loops, parallax, scroll scrubbing,
   marquees, cursor trails and screen shakes are off; count-up, odometer, flip-board and
@@ -1779,7 +1780,12 @@ loops `wiggle`.
    budget. **Built**, except the setting's control (it needs translations).
 4. The model fields (1.9) in `types.ts`, the validator and `.glad` round trip. **Built**.
 5. The frame renderer for video export uses the same `sample` (the video export task in
-   TODO.md); every effect gets a seek test. **Open**: `samplePage` is ready for it.
+   TODO.md); every effect gets a seek test. **Built** (2026-10-21, docs/spec/editors.md,
+   Video and animated GIF export): the export samples each page's compiled timeline
+   (`sampleTimeline`) at every frame time and composites layers rasterised once; page
+   transitions are sampled by `transitionFrame` (`animation/transition-frame.ts`, from
+   the registry's transitions, as `transitionAnimation` picks them). It draws the frame
+   fields of 1.7 built so far; a field it does not draw is named in the export notice.
 
 ### 9.2 First effects (batch 1, about 30)
 
