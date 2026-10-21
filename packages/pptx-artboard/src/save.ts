@@ -4,6 +4,7 @@
 // rewritten, through the same writers as the export.
 import {
   masterGraphicsFor,
+  pageContext,
   sectionRanges,
   type ArtboardDocument,
   type CanvasElement,
@@ -53,6 +54,7 @@ import {
   writeLinks,
   writeTiming,
   animatedOf,
+  cameraAnimated,
   writeSections,
   writeTransition,
   type ExportNotice,
@@ -399,7 +401,12 @@ async function writeNewPage(
       : undefined
   const written = await writeElements(opened, index, own, load, notice, pages, slots)
   writeLinks(opened, index, doc, written)
-  const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
+  const animated = [
+    ...cameraAnimated(page, pageContext(doc, page), written, (effect) =>
+      notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    ),
+    ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
+  ]
   if (animated.length) writeTiming(opened, index, animated, notice)
   if (page.transition) writeTransition(opened, index, page.transition)
   if (page.advanceAfter !== undefined)
@@ -631,11 +638,14 @@ export async function savePptxOnto(
       if (page.backgroundImage)
         await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
     }
-    const animationsChanged = page.elements.some(
-      (e) =>
-        !same(e.animation, oldById.get(e.id)?.animation) ||
-        !same(e.animations, oldById.get(e.id)?.animations),
-    )
+    const animationsChanged =
+      !same(page.camera, old.camera) ||
+      page.elements.some(
+        (e) =>
+          !same(e.animation, oldById.get(e.id)?.animation) ||
+          !same(e.animations, oldById.get(e.id)?.animations) ||
+          (!!page.camera && !same(e.depth, oldById.get(e.id)?.depth)),
+      )
     if (replaced || animationsChanged) {
       const animated = page.elements.flatMap((e) => {
         const spids = map[e.id]
@@ -649,7 +659,15 @@ export async function savePptxOnto(
           }),
         )
       })
-      writeTiming(opened, index, animated, notice)
+      const targets = page.elements.flatMap((e) =>
+        (Array.isArray(map[e.id]) ? (map[e.id] as (number | null)[]) : []).flatMap((spid) =>
+          spid != null ? [{ spid, top: e.id }] : [],
+        ),
+      )
+      const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      )
+      writeTiming(opened, index, [...camera, ...animated], notice)
     }
     // Replacing a clip must not reset unmodeled playback settings such as mute.
     const retarget = (el: CanvasElement, before: unknown, after: unknown) => {

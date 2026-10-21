@@ -43,7 +43,7 @@ describe('buildTimeline', () => {
     })
     const c = createText({ animation: anim({ trigger: 'click', order: 2 }) })
     const t = buildTimeline(page([a, b, c]))
-    expect(t.auto).toEqual([{ id: b.id, effect: 'zoom', duration: 700, delay: 100 }])
+    expect(t.auto).toMatchObject([{ id: b.id, effect: 'zoom', duration: 700, delay: 100 }])
     expect(t.clicks.map((g) => g.map((s) => s.id))).toEqual([[c.id], [a.id]])
   })
 
@@ -122,9 +122,10 @@ describe('By Paragraph builds', () => {
 
   it('a box with one paragraph plays as one object', () => {
     const text = createText({ text: 'Only', animation: anim({ byParagraph: true }) })
-    expect(buildTimeline(page([text])).auto).toEqual([
-      { id: text.id, effect: 'fade', duration: 500, delay: 0 },
-    ])
+    const [only, ...rest] = buildTimeline(page([text])).auto
+    expect(only).toMatchObject({ id: text.id, effect: 'fade', duration: 500, delay: 0 })
+    expect(only!.paragraph).toBeUndefined()
+    expect(rest).toEqual([])
   })
 })
 

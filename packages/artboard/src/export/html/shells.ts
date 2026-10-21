@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { ANIMATION_CSS } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
+import { REDUCE_SOURCE } from '../../animation/reduce'
+import { HOOKS_SOURCE } from '../../animation/hooks'
 import type { Timeline } from '../../animation/timeline'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
@@ -106,12 +109,13 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
-    player = artboardPlayer(s, TIMELINES[i]);
+    player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION));
     if (how === 'back') player.finish();
     else {
       player.reset();
       player.playAuto();
       var tr = s.getAttribute('data-transition');
+      if (tr && MOTION !== 'full') tr = 'artboard-tr-fade 200ms linear both';
       s.style.animation = 'none';
       void s.offsetWidth;
       s.style.animation = tr && how === 'forward' ? tr : '';
@@ -160,6 +164,16 @@ const DECK_RUNTIME = `
 })();
 `
 
+/**
+ * The motion runtime every export carries (docs/spec/motion.md, 1.8): the player, the
+ * reduced-motion rule and the viewer's motion level (the system's reduced-motion setting).
+ */
+const MOTION_RUNTIME = `
+var artboardPlayer = ${PLAYER_SOURCE};
+var reduceTimeline = ${REDUCE_SOURCE};
+var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+`
+
 /** each exported clip plays at the volume set in the editor */
 const MEDIA_RUNTIME = `
 [].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
@@ -186,7 +200,7 @@ ${sections}
 <div class="artboard-progress"><i></i></div>
 <script>
 var TIMELINES = ${json(opts.timelines)};
-var artboardPlayer = ${PLAYER_SOURCE};
+${MOTION_RUNTIME}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
@@ -225,6 +239,7 @@ const PAGE_RUNTIME = `
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
+  var hooks = null;
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
@@ -234,12 +249,16 @@ const PAGE_RUNTIME = `
     inner.style.transform = 'scale(' + k + ')';
     frame.style.width = W * k + 'px';
     frame.style.height = H * k + 'px';
+    if (hooks) hooks.fit(k);
   }
+  var T = reduceTimeline(TIMELINE, MOTION);
+  // scroll parallax and hover (motion hooks), measured whenever the page is fitted
+  hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   fit();
   addEventListener('resize', fit);
-  var steps = TIMELINE.auto.concat.apply(TIMELINE.auto, TIMELINE.clicks);
+  var steps = T.auto.concat.apply(T.auto, T.clicks);
   if (mode !== 'site' || !('IntersectionObserver' in window)) {
-    var all = artboardPlayer(inner, { auto: steps, clicks: [] });
+    var all = artboardPlayer(inner, { auto: steps, clicks: [], camera: T.camera, loops: T.loops });
     all.reset();
     all.playAuto();
     return;
@@ -248,7 +267,7 @@ const PAGE_RUNTIME = `
   steps.forEach(function (step) {
     var el = inner.querySelector('[data-el-id="' + step.id + '"]');
     if (!el) return;
-    var one = { id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph, count: step.count };
+    var one = Object.assign({}, step, { delay: Math.min(step.delay, 400) });
     var p = artboardPlayer(inner, { auto: [one], clicks: [] });
     p.reset();
     var io = new IntersectionObserver(function (entries) {
@@ -277,7 +296,8 @@ export function pageHtml(
 </div>
 <script>
 var TIMELINE = ${json(opts.timeline)};
-var artboardPlayer = ${PLAYER_SOURCE};
+${MOTION_RUNTIME}
+var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
