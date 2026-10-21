@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+// The named easing set (docs/spec/motion.md, 1.4): each easing is a pure function of
+// progress, and the browser plays the same curve (a CSS easing, or keyframes sampled from
+// the function where CSS has none, as for springs and `on-twos`).
+
+export type Ease = (p: number) => number
+
+/** cubic-bezier as CSS computes it (Newton's method, then bisection) */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Ease {
+  const cx = 3 * x1
+  const bx = 3 * (x2 - x1) - cx
+  const ax = 1 - cx - bx
+  const cy = 3 * y1
+  const by = 3 * (y2 - y1) - cy
+  const ay = 1 - cy - by
+  const x = (t: number) => ((ax * t + bx) * t + cx) * t
+  const y = (t: number) => ((ay * t + by) * t + cy) * t
+  const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx
+  const solve = (p: number) => {
+    let t = p
+    for (let i = 0; i < 8; i++) {
+      const err = x(t) - p
+      if (Math.abs(err) < 1e-7) return t
+      const d = dx(t)
+      if (Math.abs(d) < 1e-6) break
+      t -= err / d
+    }
+    let lo = 0
+    let hi = 1
+    t = p
+    while (lo < hi) {
+      const v = x(t)
+      if (Math.abs(v - p) < 1e-7) return t
+      if (p > v) lo = t
+      else hi = t
+      t = (lo + hi) / 2
+      if (hi - lo < 1e-9) break
+    }
+    return t
+  }
+  return (p) => (p <= 0 ? 0 : p >= 1 ? 1 : y(solve(p)))
+}
+
+/** CSS `steps(n, end)` (or `start`): holds, then jumps */
+export const steps =
+  (n: number, at: 'end' | 'start' = 'end'): Ease =>
+  (p) =>
+    p >= 1
+      ? 1
+      : p <= 0
+        ? at === 'start'
+          ? 1 / n
+          : 0
+        : (Math.floor(p * n) + (at === 'start' ? 1 : 0)) / n
+
+/** a damped spring, closed form: any frame is computed on its own (1.4) */
+export interface Spring {
+  /** damping ratio ζ */
+  damping: number
+  /** natural frequency ω, rad/s */
+  omega: number
+}
+
+/** the spring's position at `s` seconds (0 at rest before, 1 settled) */
+export function springAt({ damping: z, omega: w }: Spring, s: number): number {
+  if (s <= 0) return 0
+  if (z >= 1) return 1 - Math.exp(-w * s) * (1 + w * s)
+  const wd = w * Math.sqrt(1 - z * z)
+  return 1 - Math.exp(-z * w * s) * (Math.cos(wd * s) + ((z * w) / wd) * Math.sin(wd * s))
+}
+
+/** the spring's settle time (within 0.1 %): 6.9 / (ζω), in ms rounded to 10 */
+export const springDuration = ({ damping, omega }: Spring) =>
+  Math.round(690 / (damping * omega)) * 10
+
+export const SPRINGS = {
+  'spring-gentle': { damping: 0.85, omega: 8 },
+  'spring-bouncy': { damping: 0.45, omega: 10 },
+  'spring-snappy': { damping: 0.7, omega: 18 },
+} satisfies Record<string, Spring>
+
+/** the cubic curves of the set; `classic` is the curve the kept effects have always used */
+const CURVES = {
+  settle: [0.22, 1, 0.36, 1],
+  reveal: [0.16, 1, 0.3, 1],
+  glide: [0.65, 0, 0.35, 1],
+  leave: [0.55, 0, 1, 0.45],
+  overshoot: [0.34, 1.56, 0.64, 1],
+  ink: [0.12, 0.8, 0.2, 1],
+  classic: [0.2, 0.7, 0.2, 1],
+  // CSS's own keywords
+  ease: [0.25, 0.1, 0.25, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+} satisfies Record<string, [number, number, number, number]>
+
+/** the ids an element's `easing` may name (docs/spec/motion.md, 1.4) */
+export const EASING_IDS = [
+  'settle',
+  'reveal',
+  'glide',
+  'leave',
+  'linear',
+  'overshoot',
+  'ink',
+  'classic',
+  'spring-gentle',
+  'spring-bouncy',
+  'spring-snappy',
+  'on-twos',
+  'on-threes',
+] as const
+export type EasingId = (typeof EASING_IDS)[number]
+
+/** frames a second of the stop-motion modifiers */
+export const STEPPED_FPS = { 'on-twos': 12, 'on-threes': 8 } as const
+
+/**
+ * The easing a name or a CSS easing stands for: a named easing of the set, a CSS keyword,
+ * `cubic-bezier(…)` or `steps(n[, end|start])`. Springs ease their whole run (a spring
+ * easing's run lasts its settle time). Unknown names are linear.
+ */
+export function easing(spec: string | undefined): Ease {
+  if (!spec || spec === 'linear') return (p) => Math.min(1, Math.max(0, p))
+  if (spec in CURVES) return cubicBezier(...CURVES[spec as keyof typeof CURVES])
+  if (spec in SPRINGS) {
+    const spring = SPRINGS[spec as keyof typeof SPRINGS]
+    const total = springDuration(spring) / 1000
+    return (p) => (p >= 1 ? 1 : springAt(spring, p * total))
+  }
+  const bezier = /^cubic-bezier\(([^)]*)\)$/.exec(spec)
+  if (bezier) {
+    const [a = 0, b = 0, c = 1, d = 1] = bezier[1]!.split(',').map(Number)
+    return cubicBezier(a, b, c, d)
+  }
+  const step = /^steps\((\d+)\s*(?:,\s*(end|start|jump-end|jump-start))?\)$/.exec(spec)
+  if (step) return steps(Number(step[1]), step[2]?.endsWith('start') ? 'start' : 'end')
+  return (p) => Math.min(1, Math.max(0, p))
+}
+
+/** The CSS easing that plays `spec` in the browser, or null when CSS has none (springs). */
+export function cssEasing(spec: string | undefined): string | null {
+  if (!spec || spec === 'linear') return 'linear'
+  if (spec in CURVES) return `cubic-bezier(${CURVES[spec as keyof typeof CURVES].join(',')})`
+  if (/^(cubic-bezier|steps)\(/.test(spec)) return spec
+  return null
+}
+
+/**
+ * Stop-motion time (`on-twos`: 12 fps, `on-threes`: 8 fps): progress held for each frame
+ * of the stepped rate, over an effect lasting `duration` ms.
+ */
+export function stepped(p: number, duration: number, fps: number): number {
+  if (p >= 1 || duration <= 0) return Math.min(1, Math.max(0, p))
+  const frame = 1000 / fps
+  return Math.max(0, Math.floor((p * duration) / frame) * frame) / duration
+}

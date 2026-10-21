@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: Apache-2.0
+// Scroll and hover hooks for exported websites (docs/spec/motion.md, 6.2 and 6.3).
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { artboardHooks, HOOKS_SOURCE } from './hooks'
+import { artboardPlayer } from './player'
+import type { Step } from './timeline'
+
+type Stub = {
+  currentTime: number | null
+  playbackRate: number
+  timeline: unknown
+  play: () => void
+}
+let made: Stub[] = []
+const fine = (on: boolean) =>
+  (window.matchMedia = ((q: string) => ({ matches: q.includes('fine') ? on : false })) as never)
+
+beforeEach(() => {
+  made = []
+  Object.assign(HTMLElement.prototype, {
+    animate() {
+      const a: Stub = {
+        currentTime: 0,
+        playbackRate: 1,
+        timeline: null,
+        play: vi.fn(),
+        pause: vi.fn(),
+      } as never
+      made.push(a)
+      return a
+    },
+  })
+})
+afterEach(() => {
+  delete (HTMLElement.prototype as { animate?: unknown }).animate
+  delete (globalThis as { ViewTimeline?: unknown }).ViewTimeline
+  vi.useRealTimers()
+})
+
+const scroll: Step = {
+  id: 'g',
+  effect: 'scroll-parallax',
+  duration: 1000,
+  delay: 0,
+  kind: 'scroll',
+  kf: [
+    { o: 0, y: -18 },
+    { o: 1, y: 18 },
+  ],
+  ease: 'linear',
+  add: true,
+  hold: true,
+  range: { top: 1000, height: 800 },
+}
+
+/** the viewport's height and the page's scroll position */
+const view = (height: number, y: number) => {
+  Object.defineProperty(window, 'innerHeight', { value: height, configurable: true })
+  Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+}
+
+function frame() {
+  const f = document.createElement('div')
+  f.innerHTML = '<div data-el-id="g"></div><div data-el-id="b"><a href="#">b</a></div>'
+  document.body.append(f)
+  return f
+}
+
+describe.each([
+  ['artboardHooks', artboardHooks],
+  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
+])('%s', (_, hooks) => {
+  it('without scroll-driven animations, one scroll position a frame sets the time', () => {
+    vi.useFakeTimers()
+    fine(true)
+    const f = frame()
+    view(800, 0)
+    const h = hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
+      auto: [],
+      clicks: [],
+      scroll: [scroll],
+    })
+    h.fit(0.5)
+    // the band is at 500–900 px on screen: (0 + 800 − 500) / (800 + 400)
+    expect(made[0]!.currentTime).toBeCloseTo(250, 6)
+    view(800, 300)
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(20)
+    // (300 + 800 − 500) / (800 + 400)
+    expect(made[0]!.currentTime).toBeCloseTo(500, 6)
+  })
+
+  it('touch devices move half as far', () => {
+    vi.useFakeTimers()
+    fine(false)
+    const f = frame()
+    view(800, 0)
+    const h = hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
+      auto: [],
+      clicks: [],
+      scroll: [scroll],
+    })
+    h.fit(0.5)
+    // scrolled past the band: progress 1 moves half as far, to 0.75 of the run
+    view(800, 1700)
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(20)
+    expect(made[0]!.currentTime).toBeCloseTo(750, 6)
+  })
+
+  it('with scroll-driven animations, a view timeline follows an unscaled stand-in for the band', () => {
+    fine(true)
+    const views: object[] = []
+    ;(globalThis as { ViewTimeline?: unknown }).ViewTimeline = class {
+      constructor(o: object) {
+        views.push(o)
+      }
+    }
+    const f = frame()
+    view(800, 0)
+    const h = hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
+      auto: [],
+      clicks: [],
+      scroll: [scroll],
+    })
+    h.fit(0.5)
+    expect(views).toHaveLength(1)
+    expect(made[0]!.timeline).toBeTruthy()
+    expect(made[0]!.play).toHaveBeenCalled()
+    const proxy = document.body.lastElementChild as HTMLElement
+    expect(proxy.getAttribute('aria-hidden')).toBe('true')
+    expect([proxy.style.top, proxy.style.height]).toEqual(['500px', '400px'])
+  })
+
+  it('hover states also show on keyboard focus', () => {
+    fine(true)
+    const f = frame()
+    const lift: Step = { ...scroll, id: 'b', kind: 'emphasis', add: undefined, range: undefined }
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [], clicks: [], hover: [lift] })
+    const b = f.querySelector('[data-el-id="b"]')!
+    b.dispatchEvent(new Event('pointerenter'))
+    expect(made[0]!.playbackRate).toBe(1)
+    b.dispatchEvent(new Event('pointerleave'))
+    expect(made[0]!.playbackRate).toBeCloseTo(-2 / 3, 6)
+    b.querySelector('a')!.focus()
+    expect(made[0]!.playbackRate).toBe(1)
+  })
+})

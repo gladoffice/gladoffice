@@ -10,6 +10,7 @@
  */
 
 import type { ElementRole, PageRole, SectionKind } from './roles'
+import type { EasingId } from './animation/easing'
 
 export type Fill = string | GradientFill
 
@@ -104,6 +105,8 @@ export type AnimationEffect =
   | 'shrink-turn'
   /** a motion path: the element travels along `ElementAnimation.path` */
   | 'path'
+  /** websites: moves by the element's depth as its section scrolls past (trigger `scroll`) */
+  | 'scroll-parallax'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -112,14 +115,46 @@ export interface ElementAnimation {
   duration: number
   /** ms after the previous animation of the same trigger group starts */
   delay: number
-  /** 'auto': plays when the page appears · 'click': waits for a click / next key */
-  trigger: 'auto' | 'click'
+  /**
+   * 'auto': plays when the page appears (a website: when scrolled into view) · 'click':
+   * waits for a click / next key · 'loop': repeats after the automatic sequence until the
+   * page leaves · 'hover': plays while the pointer is over the element or it has keyboard
+   * focus (websites and apps) · 'scroll': follows the scroll position (websites)
+   * (docs/spec/motion.md, 1.9)
+   */
+  trigger: 'auto' | 'click' | 'loop' | 'hover' | 'scroll'
   /** play order on the page (ascending) */
   order: number
   /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
   path?: string
   /** a text box's effect plays paragraph by paragraph (PowerPoint's Sequence › By Paragraph) */
   byParagraph?: boolean
+  /** the effect's parameters where they differ from its defaults (animation/effects) */
+  params?: Record<string, number | string | boolean>
+  /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
+  easing?: EasingId
+}
+
+/** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
+export interface PageCamera {
+  move: 'drift'
+  /** the move of a layer at depth ±1, as a share of the page width (0.01) */
+  amount?: number
+  /** ms; default: the automatic sequence plus 4 s, or the page's own time */
+  duration?: number
+  /** which way the camera travels; default: chosen from the document's seed */
+  direction?: 'right' | 'left' | 'up' | 'down'
+}
+
+/** what auto-animate chose for the document, and its motion seed (docs/spec/motion.md, 1.9) */
+export interface DocMotion {
+  /** seeds every effect's randomness; absent: the template id, else the document id */
+  seed?: string
+  /** the motion family (docs/spec/motion.md, 3) */
+  family?: string
+  /** the effects the document draws from (docs/spec/motion.md, 7.5) */
+  palette?: string[]
+  version?: number
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -274,6 +309,11 @@ interface ElementBase {
   animation?: ElementAnimation
   /** further effects on the same element (Add Animation), each with its own timing */
   animations?: ElementAnimation[]
+  /**
+   * how far the element is from the page plane, −1 far … 1 near, null fixed; absent:
+   * inferred (docs/spec/motion.md, 5.2; animation/depth.ts)
+   */
+  depth?: number | null
   /** what the element is for (docs/spec/template-semantics.md, Roles); none: decoration */
   role?: ElementRole
   /** with role `section`: the band of a web page it is */
@@ -925,6 +965,8 @@ export interface Page {
   custom?: string[]
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number
+  /** the page's camera move (docs/spec/motion.md, 5.1) */
+  camera?: PageCamera
   /** review comments on the page (schema 3) */
   comments?: PageComment[]
   /** a picture over `background` (docs/spec/editors.md, Format Background) */
@@ -1007,6 +1049,8 @@ export interface ArtboardDocument {
    * the template's design" applies it again
    */
   template?: string
+  /** the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9) */
+  motion?: DocMotion
   createdAt: number
   updatedAt: number
 }

@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: Apache-2.0
+// The sampler (docs/spec/motion.md, 1.7): what every animated element of a page looks like
+// at time `t`, as a pure function of the page, the time and the options. The live player
+// plays the same compiled timeline; the video export steps `t` frame by frame.
+import type { Page } from '../types'
+import { easing } from './easing'
+import { combine, frameAt, type MotionFrame } from './frame'
+import { reduceTimeline, type MotionLevel } from './reduce'
+import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
+
+export interface SampleOptions {
+  /** the page's size */
+  width: number
+  height: number
+  /** the document's motion seed (random.ts documentSeed) */
+  seed?: string
+  /** when each click group started, in ms on the page's clock; later clicks have not played */
+  clicks?: number[]
+  motion?: MotionLevel
+  /** websites: the scroll progress (0–1) of a step's band (default 0.5, at rest) */
+  scroll?: (range: { top: number; height: number }) => number
+  /** the elements the pointer or keyboard focus is on (their hover steps at full) */
+  hover?: string[]
+  /** the static state that exports draw (1.6): every entrance done, no exit, all at rest */
+  final?: boolean
+}
+
+/** an element (or one paragraph of it, keyed `id#paragraph`) at one moment */
+export interface ElementState extends MotionFrame {
+  /** shown: false before its entrance and after its exit */
+  visible: boolean
+  /** the opacity factor is on top of this, the target's own */
+  base: number
+  /** a count up: the element's text as it reads at this moment */
+  text?: string
+}
+
+const keyOf = (s: { id: string; paragraph?: number }) =>
+  s.paragraph == null ? s.id : `${s.id}#${s.paragraph}`
+
+/** the frame of a compiled step `local` ms into it (before: its first frame) */
+export function stepFrame(s: Step, local: number): MotionFrame {
+  if (!s.kf?.length) return {}
+  const loop = s.kind === 'loop' && s.duration > 0
+  const p = s.duration > 0 ? (loop ? (local % s.duration) / s.duration : local / s.duration) : 1
+  return frameAt(s.kf, local < 0 ? 0 : p, easing(s.ease), s.curve ? easing(s.curve) : undefined)
+}
+
+/**
+ * Every animated element of a compiled timeline at `t` (ms on the page's clock, the auto
+ * group starting at 0), as the player shows it: later animations replace a property,
+ * the camera and scroll parallax add to it.
+ */
+export function sampleTimeline(
+  timeline: Timeline,
+  t: number,
+  opts: Pick<SampleOptions, 'clicks' | 'scroll' | 'hover' | 'final'> & {
+    /** a count up's element text, by element id */
+    texts?: Map<string, string>
+  } = {},
+): Map<string, ElementState> {
+  const all = timeline.auto.concat(...timeline.clicks)
+  const out = new Map<string, ElementState>()
+  const state = (s: Step) => {
+    const key = keyOf(s)
+    let st = out.get(key)
+    if (!st) {
+      st = { visible: true, base: s.base ?? 1 }
+      out.set(key, st)
+    }
+    return st
+  }
+  // before anything plays: hidden until its entrance (media commands do not count)
+  const first = new Map<string, string>()
+  for (const s of all)
+    if (s.kind !== 'media' && !first.has(keyOf(s))) first.set(keyOf(s), s.kind ?? 'entrance')
+  for (const s of [...all, ...(timeline.camera ?? []), ...(timeline.scroll ?? [])])
+    if (s.kind !== 'media') state(s).visible = opts.final || first.get(keyOf(s)) !== 'entrance'
+  if (opts.final) return out
+
+  // what has started, in the order the player starts it
+  const runs: { s: Step; at: number }[] = []
+  const group = (steps: Step[] | undefined, at: number) => {
+    let start = 0
+    for (const s of steps ?? []) {
+      start += s.delay
+      runs.push({ s, at: at + start })
+    }
+  }
+  group(timeline.auto, 0)
+  group(timeline.camera, 0)
+  group(timeline.loops, groupEnd(timeline.auto))
+  timeline.clicks.forEach((steps, k) => {
+    const at = opts.clicks?.[k]
+    if (at !== undefined && at <= t) group(steps, at)
+  })
+
+  const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
+  const push = (s: Step, frame: MotionFrame) => {
+    const list = frames.get(keyOf(s)) ?? []
+    list.push({ frame, add: s.add })
+    frames.set(keyOf(s), list)
+  }
+  for (const { s, at } of runs) {
+    if (s.kind === 'media') continue
+    const local = t - at
+    const st = state(s)
+    if ((s.kind ?? 'entrance') === 'entrance') st.visible = true
+    const done = s.kind !== 'loop' && local >= s.duration
+    if (done && s.kind === 'exit') st.visible = false
+    if (!done || s.hold) push(s, stepFrame(s, local))
+    // a count up: the number for this moment, the text as written once it has played
+    const count = s.count
+    const text = opts.texts?.get(s.id)
+    if (count && count.frames.length && text !== undefined) {
+      const last = count.frames.length - 1
+      const i = Math.min(last, Math.max(0, Math.floor((local / s.duration) * last)))
+      const n = text.indexOf(count.number)
+      st.text =
+        local >= s.duration || n < 0
+          ? text
+          : text.slice(0, n) + count.frames[i] + text.slice(n + count.number.length)
+    }
+  }
+  for (const s of timeline.scroll ?? []) {
+    const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
+    push(s, stepFrame(s, p * s.duration))
+  }
+  for (const s of timeline.hover ?? [])
+    push(s, stepFrame(s, opts.hover?.includes(s.id) ? s.duration : 0))
+  for (const [key, list] of frames) Object.assign(out.get(key)!, combine(list))
+  return out
+}
+
+/**
+ * Every animated element of `page` at `t` (docs/spec/motion.md, 1.7): the page's timeline
+ * compiled for its size and seed, reduced to the motion level, then sampled.
+ */
+export function samplePage(page: Page, t: number, opts: SampleOptions): Map<string, ElementState> {
+  const timeline = reduceTimeline(
+    buildTimeline(page, { width: opts.width, height: opts.height, seed: opts.seed ?? '' }),
+    opts.motion ?? 'full',
+  )
+  const texts = new Map<string, string>()
+  const walk = (els: Page['elements']) => {
+    for (const el of els) {
+      if (el.type === 'text') texts.set(el.id, el.text)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  walk(page.elements)
+  return sampleTimeline(timeline, t, { ...opts, texts })
+}

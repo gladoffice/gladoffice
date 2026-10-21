@@ -663,3 +663,66 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     expect([t.role, t.deco, t.custom]).toEqual(['title', undefined, undefined])
   })
 })
+
+describe('motion fields (docs/spec/motion.md, 1.9)', () => {
+  it('documents without the new fields open, play and save unchanged', () => {
+    const doc = createDocument({ name: 'Plain', width: 800, height: 600 })
+    doc.pages[0].elements.push(
+      createText({
+        text: 'hi',
+        animation: { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 0 },
+      }),
+    )
+    const text = serializeDoc(doc)
+    expect(serializeDoc(parseGladOfficeFile(text))).toBe(text)
+  })
+
+  it('the motion fields survive saving and reopening; malformed ones are dropped', () => {
+    const doc = createDocument({ name: 'Moving', width: 1440, height: 900 })
+    doc.motion = { seed: 'abc', family: 'photo', palette: ['rise', 'drift'], version: 1 }
+    doc.pages[0].camera = { move: 'drift', amount: 0.01, duration: 6000, direction: 'up' }
+    const picture = createImage({
+      depth: -0.5,
+      animation: {
+        effect: 'scroll-parallax',
+        duration: 1000,
+        delay: 0,
+        trigger: 'scroll',
+        order: 0,
+        params: { strength: 0.3 },
+      },
+      animations: [
+        {
+          effect: 'pulse',
+          duration: 1200,
+          delay: 0,
+          trigger: 'loop',
+          order: 1,
+          easing: 'spring-gentle',
+        },
+      ],
+    })
+    doc.pages[0].elements.push(picture)
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.motion).toEqual(doc.motion)
+    expect(back.pages[0].camera).toEqual(doc.pages[0].camera)
+    expect(back.pages[0].elements[0]).toMatchObject({
+      depth: -0.5,
+      animation: picture.animation,
+      animations: picture.animations,
+    })
+
+    const bad = JSON.parse(serializeDoc(doc))
+    bad.motion = 'x'
+    bad.pages[0].camera = { move: 'orbit' }
+    bad.pages[0].elements[0].depth = 4
+    bad.pages[0].elements[0].animation.easing = 'wobbly'
+    bad.pages[0].elements[0].animations[0].trigger = 'whenever'
+    const cleaned = parseGladOfficeFile(JSON.stringify(bad))
+    expect(cleaned.motion).toBeUndefined()
+    expect(cleaned.pages[0].camera).toBeUndefined()
+    expect(cleaned.pages[0].elements[0].depth).toBeUndefined()
+    expect(cleaned.pages[0].elements[0].animation).toBeUndefined()
+    expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
+  })
+})

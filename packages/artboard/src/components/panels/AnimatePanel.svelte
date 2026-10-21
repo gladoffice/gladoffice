@@ -20,7 +20,15 @@
     type AnimationKind,
   } from '../../animation/effects'
   import { artboardPlayer } from '../../animation/player'
-  import { buildTimeline, listedSteps, moveStep, type Timeline } from '../../animation/timeline'
+  import {
+    buildTimeline,
+    listedSteps,
+    moveStep,
+    pageContext,
+    previewTimeline,
+    type Timeline,
+  } from '../../animation/timeline'
+  import { motionLevel, reduceTimeline } from '../../animation/reduce'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
@@ -40,8 +48,9 @@
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
    * or the page's animation list, transition and auto-animate.
    */
-  // count up has no label yet (it needs translations; TODO.md): it shows by its id
-  const EFFECT_LABEL: Record<Exclude<AnimationEffect, 'count-up'>, string> = {
+  // count up and scroll parallax have no labels yet (they need translations; TODO.md): they
+  // show by their ids
+  const EFFECT_LABEL: Record<Exclude<AnimationEffect, 'count-up' | 'scroll-parallax'>, string> = {
     fade: 'Fade',
     'fly-up': 'Fly up',
     'fly-down': 'Fly down',
@@ -69,7 +78,7 @@
     path: 'Motion path',
   }
   const effectLabel = (effect: AnimationEffect) =>
-    effect === 'count-up' ? effect : t(EFFECT_LABEL[effect])
+    effect === 'count-up' || effect === 'scroll-parallax' ? effect : t(EFFECT_LABEL[effect])
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
@@ -87,7 +96,7 @@
     stopPreview?.()
     const root = document.querySelector<HTMLElement>('.artboard-viewport')
     if (!root) return
-    const player = artboardPlayer(root, timeline)
+    const player = artboardPlayer(root, reduceTimeline(timeline, motionLevel()))
     let timer: ReturnType<typeof setTimeout> | undefined
     const stop = () => {
       if (stopPreview !== stop) return
@@ -106,8 +115,15 @@
     })
   }
 
-  const preview = (ids: string[], effect: AnimationEffect, duration: number) =>
-    previewOnCanvas({ auto: ids.map((id) => ({ id, effect, duration, delay: 0 })), clicks: [] })
+  const preview = (ids: string[], effect: AnimationEffect, duration: number, path?: string) =>
+    previewOnCanvas(
+      previewTimeline(
+        editor.page,
+        ids,
+        { effect, duration, ...(path ? { path } : {}) },
+        pageContext(editor.doc, editor.page),
+      ),
+    )
 
   function label(el: CanvasElement): string {
     if (el.type === 'text') return el.text.replace(/\s+/g, ' ').slice(0, 28) || t('Text')
@@ -201,11 +217,7 @@
           : fresh(nextOrder(page.elements), 'auto')
       })
     }
-    if (path)
-      previewOnCanvas({
-        auto: ids.map((id) => ({ id, effect, duration: 2000, delay: 0, path })),
-        clicks: [],
-      })
+    if (path) preview(ids, effect, 2000, path)
     else preview(ids, effect, durationOf(effect))
   }
   const patch = (p: Partial<ElementAnimation>) =>
@@ -218,7 +230,7 @@
   }
 
   // ── page: its animation list and transition
-  const timeline = $derived(buildTimeline(page))
+  const timeline = $derived(buildTimeline(page, pageContext(editor.doc, page)))
   // a By Paragraph build is listed once, by its first paragraph
   const steps = $derived(listedSteps(page))
 

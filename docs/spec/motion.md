@@ -6,7 +6,8 @@ Owner request, 2026-10-21 (TODO.md, the motion section: "all effects in, used we
 that are designed and recognisably GladOffice's own, not generic fades. This document is the
 design that drives two pieces of work:
 
-- the **motion engine** (`packages/motion`, TODO.md, the motion engine item) and its effects;
+- the **motion engine** (`packages/artboard/src/animation`, TODO.md, the motion engine item)
+  and its effects;
 - the **auto-animate choreographer** v2, which picks effects for each template from its
   styles, looks, roles and content, for about 7,200 templates in the animated categories.
 
@@ -20,8 +21,10 @@ template roles (docs/spec/template-semantics.md). Research decisions stand
 (`anim-in-gladoffice.md`): no Remotion, no GSAP, no ffmpeg.wasm; video export with WebCodecs
 and Mediabunny; every frame seekable, as HyperFrames' `seekFrame` is.
 
-Status: design. Nothing here is built. Section 9 orders the work; acceptance names in
-each section become tests when that part is built (spec first, test first).
+Status: design. The foundation (9.1) is built (2026-10-21, 9.6 says how and how to add an
+effect); the effects of section 2 beyond the kept ones are not, except `scroll-parallax`
+and the camera's `drift`. Section 9 orders the work; acceptance names in each section
+become tests when that part is built (spec first, test first).
 
 Contents:
 
@@ -121,6 +124,7 @@ pure function of progress.
 | `overshoot`  | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
 | `spring-*`   | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
 | `ink`        | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
+| `classic`    | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
 | `steps(n)`   | holds, as CSS `steps(n, end)`                                   | Dissolves, choppy windows, pixel effects                 |
 | `on-twos`    | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
 | `flicker(s)` | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
@@ -130,13 +134,22 @@ its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d 
 the effect's duration is the settle time `6.9 / (ζω)` (within 0.1 %), rounded to 10 ms.
 Presets: `spring-gentle` (ζ 0.85, ω 8 rad/s, about 1.0 s), `spring-bouncy` (ζ 0.45,
 ω 10, about 1.5 s, two visible bounces), `spring-snappy` (ζ 0.7, ω 18, about 0.55 s).
+The decay envelope is at 0.1 % at the settle time; the position is within 0.2 % and the
+last frame snaps to rest. A spring named as an element's `easing` is fitted to the
+element's duration (an effect whose default easing is a spring defaults to its settle
+time). CSS has no spring: the browser plays keyframes sampled at 60 fps. `on-twos` and
+`on-threes` step the effect's own easing; the browser plays one keyframe per held frame
+with `steps(1, end)` between them.
 Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
 `sy = 1 − k·v`, `sx = 1/sy`, `k` 0.08 by default, so volume is kept.
 
 ### 1.5 Reduced motion
 
 - The player reads `prefers-reduced-motion` and the app's own setting (Settings, Motion:
-  follow system / full / reduced / off; stored like the theme).
+  follow system / full / reduced / off; stored like the theme, in
+  `localStorage['gladoffice-motion']`; `motionLevel()` in `animation/reduce.ts`). The
+  setting's control is not built yet (it needs translations); exported HTML follows the
+  system setting.
 - **Reduced:** every entrance becomes an opacity fade of 200 ms, staggers 40 ms; no
   translation, scale, rotation, blur, masks or camera; loops, parallax, scroll scrubbing,
   marquees, cursor trails and screen shakes are off; count-up, odometer, flip-board and
@@ -198,6 +211,13 @@ offset the page applies). Two renderers read it: the live DOM renderer (inline s
 SVG masks; WAAPI keyframes sampled from `sample` for effects that only touch transform
 and opacity) and the frame renderer the video export uses. Both use the same numbers.
 
+Built so far (9.6): `opacity` (a factor on the element's own), `x`/`y` (px) and `xp`/`yp`
+(% of the box, page transitions), `scale`, `rotate`, and clips `inset` and `circle`; the
+sampler adds `visible` and count-up `text`. The other fields arrive with the first effect
+that needs them. Every effect, not only transform-and-opacity ones, plays as Web
+Animations from the same compiled keyframes the sampler reads, so the live player seeks
+too.
+
 ### 1.8 Performance budget
 
 - Compositor-only properties (transform, opacity) wherever the look allows; `clip-path`
@@ -226,7 +246,8 @@ and PowerPoint import are untouched.
 - `ElementAnimation.easing?: EasingId` (section 1.4), else the effect's default.
 - `ElementAnimation.split?: 'line' | 'word' | 'grapheme'` for text effects (graphemes
   through `Intl.Segmenter`; scripts that shape across letters, such as Arabic,
-  Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest).
+  Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest). Not built:
+  added with the first text effect (batch 1, item 5), as is `sync` (item 3).
 - `ElementAnimation.trigger` gains `'loop'` (starts after the page's automatic sequence,
   repeats until the page leaves), `'hover'` (websites and apps), and `'scroll'` (scrubbed
   by scroll position, websites). `'auto'` on a website still means "when scrolled into
@@ -235,23 +256,33 @@ and PowerPoint import are untouched.
   follows in time (a stat's count-up and its progress bar; a route's nodes).
 - `CanvasElement.depth?: number` from −1 (far) to 1 (near), 0 the page plane; inferred
   when absent (section 5.2).
-- `Page.camera?: { move: CameraMove, amount?: number, duration?: number }` (section 5).
+- `Page.camera?: { move: CameraMove, amount?: number, duration?: number, direction? }`
+  (section 5; built: `move: 'drift'`).
 - `PageTransition.params?` and the new `TransitionEffect` ids of section 2.11.
-- `ArtboardDocument.motion?: { family: string, palette: string[], seed: string,
-version: number }`: what auto-animate chose (section 7.5). The Design panel's Motion
+- `ArtboardDocument.motion?: { seed?, family?, palette?, version? }`: the motion seed
+  (1.7; absent: the template id, else the document id, `documentSeed`) and what
+  auto-animate chose (section 7.5). The Design panel's Motion
   item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
   family re-runs the choreographer with the new family and keeps hand-set effects
   (`custom: ['animation']`).
 
+The `.glad` parser drops a malformed motion field and keeps the rest of the document;
+the template validator reports it. Schema 3 stays: every field is optional.
+
 Acceptance: `documents without the new fields open, play and save unchanged`,
-`a template with motion fields passes the validator and the new fields are typed`.
+`a template with motion fields passes the validator and the new fields are typed`,
+`the motion fields survive saving and reopening; malformed ones are dropped`,
+`at most three loops a page and three parallax layers a section`.
 
 ---
 
 ## 2. Effect catalogue
 
-Each effect is one file in `packages/motion/src/effects/<id>.ts` exporting its `sample`,
-its defaults, the elements it suits, its PowerPoint fallback and its reduced form.
+Each effect is one file in `packages/artboard/src/animation/effects/<id>.ts` exporting its
+keyframes (or `sample`), its defaults, its PowerPoint fallback, its reduced form and its
+video notes (9.6). The engine lives in the artboard package, beside the model, the player
+and the exports it drives: a package of its own would import the model's types and be
+imported by it.
 
 How to read the tables:
 
@@ -279,10 +310,14 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   uses `rise` instead (a fly of 120 px reads as PowerPoint 2007).
 - `wipe` gains `from: 'left' | 'right' | 'top' | 'bottom'` (default left; PowerPoint
   wipe has the four directions); a vertical rail can then draw downwards instead of
-  fading (v1's workaround).
+  fading (v1's workaround). Built; PowerPoint gets the side only when `from` is set, so
+  existing exports are unchanged.
 - `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
   1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe.
 - `zoom` default scale from 0.6 to 0.85 (0.6 reads as a jump).
+- Not applied yet: the typewriter caret and the zoom retune would change how existing
+  templates look; the foundation keeps every kept effect exactly as it was (golden tests,
+  9.6). `zoom` already takes `from` as a parameter, so auto-animate v2 can write 0.85.
 
 ### 2.2 Generic entrances
 
@@ -581,7 +616,7 @@ The 1,097 styles group into **64 motion families**. Each family gives:
 
 1. A template's family comes from its first style that is not a profession style
    (`prof-*`); with only profession styles, from the profession tier (3.13).
-2. A style's family: its explicit entry in `packages/motion/data/families.json` (the
+2. A style's family: its explicit entry in `packages/artboard/src/animation/data/families.json` (the
    members listed in 3.3 to 3.13); else the default of its stylepick taxonomy category
    (3.2); a test checks that every id in `stylepick/data/styles.json` resolves
    (`every style resolves to one motion family`).
@@ -1076,6 +1111,16 @@ unless the template's style says otherwise.
   a speaker's slide must be still while they talk).
 - `drift`: a slow slide (2 % of the page width over the page's time), sideways or upwards
   (seeded; along the reading direction), with parallax by depth.
+  Built (`effects/drift.ts`): the page plane (depth 0) is the focal plane and stays still,
+  so text never moves; an element moves `amount × page width × depth` (amount 0.01: a
+  ground at −1 travels 1 %, a cut-out at +0.4 0.4 % the other way, 1.4 % apart) against
+  the camera's direction, eased `glide`, from the page's start: for the camera's
+  `duration`, else the page's `advanceAfter`, else the automatic sequence plus 4 s; then
+  it rests where it ended. `direction` (`right`, `left`, `up`, `down`) defaults to right
+  or up, chosen from `fnv1a(seed + ':' + pageId + ':camera')` (right-to-left reading
+  direction: not yet). The camera adds to the elements' own effects (an entrance on a
+  moving element is not cut short). Far pictures pan inside their own frame (5.2).
+  `push-in` and `pull-out` are not built yet.
 - `descend`: a tall page is travelled top to bottom in bands (memes, long infographics in
   video).
 - In presentations the camera is used on title, section, picture and closing pages only;
@@ -1107,6 +1152,17 @@ depth, so the subject floats above its own background. The background layer is s
 1.04 so its edges never show; the hole the subject leaves behind never shows because the
 cut-out moves at most 1.2 % of the page width relative to its ground.
 
+**Frames stay full** (built, `depth.ts` `cover`): a picture behind the page plane (depth
+< 0, not rotated) that the camera or scroll moves by (x, y) is scaled by
+`1 + 2 · max(|x| / width, |y| / height)` about its centre and clipped to its own box, so
+it pans inside its frame: no edge shows and nothing spills onto its neighbours. Inferred
+depths (`depthOf`): pictures that span the page's width or height edge to edge, and
+`deco: ground` pictures, are −1; other pictures of 15 % of the page or more −0.5;
+ornaments ±0.2 (corners +, edges −, else seeded); footers, page numbers, textures and
+masters `null`; everything else, solid grounds and bands included, 0. Cut-outs need the
+picture library (`method: "cutout"`), which the editor does not read: auto-animate
+writes their `depth` (7.2, step 8).
+
 ### 5.3 Transitions that carry continuity
 
 - **Morph** (exists): use where one object really travels (v1 AUTHORING taste).
@@ -1126,9 +1182,13 @@ cut-out moves at most 1.2 % of the page width relative to its ground.
 ### 5.4 PowerPoint
 
 - Page cameras: written only as the layers' motion paths when the slide has three or fewer
-  depth layers (one `path` per layer with distance × depth, timed with the slide, after
-  the entrance effects); otherwise left out (the slide is still). `push-in` is left out
-  (PowerPoint's grow on many shapes looks like a bug).
+  depth layers (one `path` per layer with distance × depth, timed with the slide);
+  otherwise left out (the slide is still). `push-in` is left out (PowerPoint's grow on
+  many shapes looks like a bug). Built (`cameraAnimated` in pptx-artboard): the paths
+  start with the slide, before its entrances, as the live camera does; an element that
+  touches the slide's edge stays still (PowerPoint cannot keep its edge out of view);
+  anything left out puts `drift` in the export notice. Saving onto an opened `.pptx`
+  rewrites the timing when the camera or a depth changes.
 - Parallax push: `push`. Zoom-through: `p14:flythrough` (zoom fallback). Match cuts: none.
 
 ### 5.5 When to use click steps
@@ -1179,6 +1239,19 @@ its section's passage. Ground and hero pictures −0.3, large pictures −0.15, 
 stickers +0.15, ornaments ±0.1, text 0. Touch devices: half the range. Parallax pictures
 are 1.1 × their frame so their edges never show. One section can have at most three
 parallax layers.
+
+Built (`effects/scroll-parallax.ts`, `hooks.ts`): an element animation `{ effect:
+'scroll-parallax', trigger: 'scroll' }`. Screen y grows downwards, so the move is
+`y = −(progress − 0.5) × depth × strength × range` (a far layer lags behind the page);
+the depths are 5.2's, times `strength` 0.3 (ground −1 → −0.3, large picture −0.5 →
+−0.15, cut-out +0.4 → +0.12, ornament ±0.2 → ±0.06). Progress runs from 0 when the band
+(the `role: section` element holding the element's centre, else its own box) enters at
+the viewport's bottom to 1 when it leaves at the top. Far pictures pan inside their frame
+(5.2, "Frames stay full") instead of being 1.1 × their frame. In exported HTML, a fine
+pointer and scroll-driven animations get a `ViewTimeline` on an unscaled, hidden
+stand-in for the band (the page itself is scaled to the window); elsewhere one scroll
+read a frame sets the animations' time (touch: half the move). Reduced motion: off.
+PowerPoint: nothing.
 
 ### 6.4 Marquee and sticky stacking
 
@@ -1410,7 +1483,7 @@ family's templates), `--v2` until v2 replaces v1, and `--frames` (renders the fi
 per page into the review folder). The validator checks the new fields (1.9), the gates and
 shares (7.6), the per-page limits (1.3) and that every effect id exists.
 
-Acceptance (`packages/motion` and `packages/templates` tests): `auto-animate picks the
+Acceptance (`packages/artboard` animation and `packages/templates` tests): `auto-animate picks the
 family of the first non-profession style`, `auto-animate gives a deck a palette of three
 to five personality effects`, `no two adjacent pages share a fingerprint`, `the signature
 is used only on hero elements`, `the gate gives the same answer for the same template id`,
@@ -1695,16 +1768,18 @@ loops `wiggle`.
 1. `packages/motion`: `sample` and `MotionFrame`, the easing set with closed-form springs
    and `on-twos`, seeded noise, text segmentation (`Intl.Segmenter`, the no-split scripts),
    depth inference, the timeline the player already builds (auto and click groups) plus
-   `loop`, `hover` and `scroll` triggers.
+   `loop`, `hover` and `scroll` triggers. **Built** in `packages/artboard/src/animation`
+   (9.6), except text segmentation (with the first text effect).
 2. The player switches from CSS keyframes to `sample` with one clock (live DOM renderer;
    WAAPI keyframes for transform-and-opacity effects); the kept effects re-implemented
-   with identical looks (their tests stay green).
+   with identical looks (their tests stay green). **Built**: every effect plays as Web
+   Animations from compiled keyframes; golden tests pin the old looks.
 3. Reduced motion and the app's Motion setting; static exports at the final state (they
    already are; a test pins it); the exported runtime's per-effect serialisation and size
-   budget.
-4. The model fields (1.9) in `types.ts`, the validator and `.glad` round trip.
+   budget. **Built**, except the setting's control (it needs translations).
+4. The model fields (1.9) in `types.ts`, the validator and `.glad` round trip. **Built**.
 5. The frame renderer for video export uses the same `sample` (the video export task in
-   TODO.md); every effect gets a seek test.
+   TODO.md); every effect gets a seek test. **Open**: `samplePage` is ready for it.
 
 ### 9.2 First effects (batch 1, about 30)
 
@@ -1797,3 +1872,95 @@ Decided by the coordinator under the owner's standing authority; the owner may r
    the pause toggle; the other humour families stop after 5 s.
 5. Exported websites of other families get no cross-page transitions; only the kitsch
    family uses one.
+
+### 9.6 The foundation as built (2026-10-21)
+
+**Where.** `packages/artboard/src/animation`, beside the model, the player and the exports
+it drives:
+
+| File              | What                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `registry.ts`     | `MotionEffect`: id, kind, default duration and easing, params, `keyframes(ctx)` or `sample(p, ctx)`, `holds`, `reduced`, `pptx`, `video`                                                                                                                                                                                                                      |
+| `effects/<id>.ts` | One module per effect (directional variants share one: `fly.ts`, `fly-out.ts`, `media.ts`); `effects/index.ts` is the registry (`EFFECTS`, `effectOf`); `effects/transitions.ts` the page transitions                                                                                                                                                         |
+| `easing.ts`       | The easing set (1.4): `easing(id)` as a function, `cssEasing(id)` for the browser, springs, `stepped` for on-twos                                                                                                                                                                                                                                             |
+| `random.ts`       | `fnv1a`, `mulberry32`, `documentSeed(doc)`, `seedOf(docSeed, elementId, index)`, `valueNoise`                                                                                                                                                                                                                                                                 |
+| `frame.ts`        | `MotionFrame` (1.7, the built fields), keyframes with explicit ends (`withEnds`), `frameAt` (each property between the keyframes that set it, eased per segment as CSS does), `combine`                                                                                                                                                                       |
+| `depth.ts`        | `depthOf` (5.2) and `cover` (frames stay full)                                                                                                                                                                                                                                                                                                                |
+| `timeline.ts`     | `buildTimeline(page, { width, height, seed })`: the auto and click groups as before, every step compiled (`compileEffect`: keyframes, CSS easings, the target's own opacity, `hold`, `add`, reduced form), plus the groups that run on their own (`camera`, `loops`, `hover`, `scroll`); `pageContext(doc, page)`                                             |
+| `sample.ts`       | The sampler: `samplePage(page, t, opts)` and `sampleTimeline`: each animated element (`id`, or `id#paragraph`) as a frame with `visible`, `base` opacity and count-up `text`; `opts.clicks` (when each click group started), `opts.scroll`, `opts.hover`, `opts.motion`, `opts.final` (the static state, 1.6)                                                 |
+| `player.ts`       | `artboardPlayer(root, timeline)`: one clock (`time`, `seek`, `resume`); each step's keyframes as Web Animations started from that clock (fill both; the camera and scroll with `composite: 'add'`), count-up text each frame, timers for end states; `animations(step)` for the hooks. Present mode, the Animate panel's preview and every HTML export run it |
+| `reduce.ts`       | `reduceTimeline(timeline, level)` (1.5) and `motionLevel()`                                                                                                                                                                                                                                                                                                   |
+| `hooks.ts`        | Scroll and hover for exported websites and apps (6.2, 6.3)                                                                                                                                                                                                                                                                                                    |
+| `keyframes.ts`    | The page transitions' CSS, generated from the registry; `transitionAnimation(effect, duration, level, seed)` (`random` picks from the seed)                                                                                                                                                                                                                   |
+
+**One engine, three players.** The compiled timeline is the single source: the sampler
+interpolates its keyframes with `easing.ts`; the browser plays the same keyframes with
+the same CSS easings. Effects carry no code into an export: their keyframes travel in the
+page's timeline JSON, and the export inlines only the player, the reduction and (sites
+and apps) the hooks, each serialised with `toString()`. Composition follows the browser:
+for each property the animation started last wins, the camera and scroll parallax add
+their move. One change from the first player: an element with two effects running at
+once plays both (the first player's second CSS animation replaced the first).
+
+**Not migrated.** Morph (`morph.ts`) still tweens between the two slides' boxes with its
+own Web Animations; it moves into the sampler with the transitions of batch 2. Reduced
+motion plays it in 200 ms, off not at all.
+
+**Budgets** (1.8, measured 2026-10-21). The exported runtime (player, reduction, hooks) is
+3.7 KB gzip unminified, 2.9 KB minified, (budget 14 KB, a test); the initial JS of the app is unchanged
+(`tools/check-web-build.mjs`: 75.1 KiB Brotli; the engine is in the lazy editor and the
+export). Thirty elements flying in at once in headless Chromium play at the frame rate the
+browser's own Web Animations of them get (50–54 against 52 fps on a loaded machine with
+software rendering; 60 when idle), with 0.03 ms of script a frame and no layout while they
+play (E2E, `thirty elements animate at 60 fps without layout`, which compares the two).
+Scale and rotation of thirty elements cost more frames than moves in software
+rendering, the browser's own animations alike.
+
+**Adding an effect** (batch 1 and later):
+
+1. Spec first: the effect's row in section 2 (params and defaults, reduced form,
+   PowerPoint, video) and its acceptance names.
+2. An element effect's id goes into `AnimationEffect` (`types.ts`), the `.glad` parser's
+   `EFFECTS` (`export/gladoffice-file.ts`) and the validator's `ANIMATION_EFFECTS`
+   (`packages/templates/scripts/validate-rules.mjs`); a camera move into `PageCamera.move`
+   (the same three places).
+3. `effects/<id>.ts` exports a `MotionEffect` and `effects/index.ts` lists it:
+   - `keyframes(ctx)`: frames relative to the element at rest; a property missing at 0
+     or 1 is at rest there (as CSS reads `from`/`to`); give both ends of a clip. The
+     easing applies to each segment unless `curve` (the whole run, motion paths);
+   - or `sample(p, ctx)` for procedural motion: `p` is already eased; pure (`ctx.seed`,
+     `random.ts`, never the clock or `Math.random`); the browser plays it sampled at 60 fps;
+   - `easing`: an id of 1.4, a CSS easing, or a function of the element (typewriter's
+     steps per character);
+   - `holds` if its end state stays; `reduced` (`fade`, `final`, `none`); `pptx` (a preset
+     of the engine with its side, `lossy` when PowerPoint plays something else, `null` for
+     nothing: the notice lists it); `video` notes.
+4. A frame property the engine does not draw yet (filter, mask, stroke, text segments):
+   add it to `MotionFrame` and `REST` (`frame.ts`; numbers and number lists interpolate),
+   to the player's `css()` (`player.ts`, which stays self-contained) and to `frameCss`
+   (`keyframes.ts`).
+5. Tests: a sampled look at a few times (`samplePage`), its reduced form, its PowerPoint
+   mapping; the registry's determinism and purity tests cover it on their own.
+6. The Animate panel's gallery lists the effects of `animation/effects.ts`; a new effect
+   joins it once its label is translated.
+
+Acceptance (`animation/*.test.ts`, pptx-artboard `motion.test.ts`, templates
+`motion-validate.test.ts`, E2E `motion.spec.ts`): `the kept effects sample as the first
+player's keyframes did` (one per effect, and per transition), `a motion path follows its
+path eased over the whole run`, `every effect returns the same frame for the same time and
+seed`, `sampling frames out of order gives the same frames as in order`, `no effect reads
+the clock or Math.random`, `springs are closed form and settled at their duration`, `on
+twos holds each frame for 1/12 s`, `seek shows any moment again, paused, and resume plays
+on from there`, `the camera starts with the page, adds to other motion and never holds up
+the sequence`, `a loop starts after the automatic sequence and repeats`, `drift moves each
+layer by its depth and keeps text still`, `parallax never shows a picture's edge`, `scroll
+parallax moves by depth over the section and keeps far pictures in their frame`, `a static
+export equals the page's final motion state`, `reduced: entrances fade in 200 ms with 40 ms
+staggers; no transforms, no camera`, `off: everything at its end state at once`, `hover
+states also show on keyboard focus`, `without scroll-driven animations, one scroll position
+a frame sets the time`, `touch devices move half as far`, `drift writes one motion path
+per depth layer, with the slide; edges and text stay`, `more than three depth layers: the
+slide stays still and the notice says so`, `scroll parallax and loops are left out and
+listed; a wipe keeps its side`, `the player, the reduction and the hooks fit the 14 KB
+budget`, `the browser shows what the sampler says` (E2E), `an exported website's parallax
+follows the scroll` (E2E), `thirty elements animate at 60 fps without layout` (E2E).

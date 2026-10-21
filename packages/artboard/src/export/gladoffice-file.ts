@@ -39,6 +39,7 @@ import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
+import { EASING_IDS } from '../animation/easing'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -237,7 +238,11 @@ const EFFECTS = new Set([
   'zoom-out',
   'shrink-turn',
   'path',
+  'scroll-parallax',
 ])
+const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
+const EASINGS = new Set<string>(EASING_IDS)
+const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const TRANSITIONS = new Set([
   'fade',
   'push',
@@ -262,11 +267,64 @@ function validAnimation(v: unknown): boolean {
     isFiniteNumber(a.duration) &&
     isFiniteNumber(a.delay) &&
     isFiniteNumber(a.order) &&
-    (a.trigger === 'auto' || a.trigger === 'click') &&
+    TRIGGERS.has(a.trigger as string) &&
     // a motion path: path commands and numbers only
     (a.path === undefined ||
-      (typeof a.path === 'string' && a.path.length <= 4000 && /^[MLCZmlcz0-9.,\s-]*$/.test(a.path)))
+      (typeof a.path === 'string' &&
+        a.path.length <= 4000 &&
+        /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
+    (a.params === undefined || validParams(a.params)) &&
+    (a.easing === undefined || EASINGS.has(a.easing as string))
   )
+}
+
+/** an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9) */
+function validParams(v: unknown): boolean {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
+  const entries = Object.entries(v)
+  return (
+    entries.length <= 16 &&
+    entries.every(
+      ([k, x]) =>
+        k.length <= 40 &&
+        (isFiniteNumber(x) || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 200)),
+    )
+  )
+}
+
+/** a depth from −1 (far) to 1 (near), or null (fixed) */
+const validDepth = (v: unknown) => v === null || (isFiniteNumber(v) && v >= -1 && v <= 1)
+
+/** a page camera (docs/spec/motion.md, 5.1) */
+function validCamera(v: unknown): boolean {
+  const c = v as Record<string, unknown> | null
+  return (
+    typeof c === 'object' &&
+    c !== null &&
+    c.move === 'drift' &&
+    (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
+    (c.duration === undefined ||
+      (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&
+    (c.direction === undefined || CAMERA_DIRECTIONS.has(c.direction as string))
+  )
+}
+
+/** the document's motion record: its seed and what auto-animate chose */
+function sanitizeMotion(raw: Record<string, unknown>) {
+  const m = raw.motion as Record<string, unknown> | undefined
+  if (m === undefined) return
+  if (typeof m !== 'object' || m === null || Array.isArray(m)) {
+    delete raw.motion
+    return
+  }
+  const clean: Record<string, unknown> = {}
+  if (typeof m.seed === 'string' && m.seed.length <= 200) clean.seed = m.seed
+  if (typeof m.family === 'string' && m.family.length <= 100) clean.family = m.family
+  if (Array.isArray(m.palette) && m.palette.every((x) => typeof x === 'string'))
+    clean.palette = m.palette.slice(0, 16)
+  if (isFiniteNumber(m.version)) clean.version = m.version
+  if (Object.keys(clean).length) raw.motion = clean
+  else delete raw.motion
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
@@ -530,6 +588,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
+  sanitizeMotion(raw)
   if (raw.defaultShape !== undefined) {
     if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
     else
@@ -584,6 +643,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (!ok) delete el.link
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
+      if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
       // what the element is for: a listed role, and a band only on a section
       if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
       if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
@@ -936,6 +996,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
     )
       delete p.transition
+    if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
     visit(page.elements)
   }
 }

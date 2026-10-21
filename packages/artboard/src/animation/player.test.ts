@@ -1,20 +1,79 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
-import type { Timeline } from './timeline'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { compileEffect, type Step, type Timeline } from './timeline'
 import { artboardPlayer, PLAYER_SOURCE } from './player'
 import { countUpFrames } from './countup'
+import { frameCss } from './keyframes'
+import { reduceTimeline } from './reduce'
+
+const CTX = { width: 1920, height: 1080, seed: 'test' }
+const BOX = { x: 0, y: 0, width: 200, height: 100, rotation: 0, type: 'text' as const }
+
+/** a step as buildTimeline compiles it */
+function step(id: string, effect: string, over: Partial<Step> & { text?: string } = {}): Step {
+  const { text, ...rest } = over
+  const duration = over.duration ?? 400
+  return {
+    id,
+    effect: effect as Step['effect'],
+    duration,
+    delay: 0,
+    ...compileEffect(
+      { effect, duration, ...(over.path ? { path: over.path } : {}) },
+      { ...BOX, id },
+      CTX,
+      {
+        text,
+      },
+    ),
+    ...rest,
+  }
+}
+
+/** Web Animations as jsdom lacks them: each call recorded, each animation a stub */
+type Stub = {
+  keyframes: Keyframe[]
+  options: KeyframeAnimationOptions
+  cancel: ReturnType<typeof vi.fn>
+  pause: ReturnType<typeof vi.fn>
+  play: ReturnType<typeof vi.fn>
+  currentTime: number | null
+  playbackRate: number
+  timeline: unknown
+}
+let animations: Stub[] = []
+beforeEach(() => {
+  animations = []
+  Object.assign(HTMLElement.prototype, {
+    animate(keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+      const a: Stub = {
+        keyframes,
+        options,
+        cancel: vi.fn(),
+        pause: vi.fn(),
+        play: vi.fn(),
+        currentTime: 0,
+        playbackRate: 1,
+        timeline: null,
+      }
+      animations.push(a)
+      return a
+    },
+  })
+})
+afterEach(() => {
+  delete (HTMLElement.prototype as { animate?: unknown }).animate
+  vi.useRealTimers()
+})
 
 function setup() {
   const root = document.createElement('div')
   root.innerHTML = ['a', 'b', 'c', 'd'].map((id) => `<div data-el-id="${id}">${id}</div>`).join('')
   const timeline: Timeline = {
-    auto: [{ id: 'a', effect: 'fly-up', duration: 600, delay: 0 }],
-    clicks: [
-      [{ id: 'b', effect: 'fade', duration: 400, delay: 0 }],
-      [{ id: 'c', effect: 'typewriter', duration: 400, delay: 0 }],
-    ],
+    auto: [step('a', 'fly-up', { duration: 600 })],
+    clicks: [[step('b', 'fade')], [step('c', 'typewriter', { text: 'c' })]],
   }
   const el = (id: string) => root.querySelector(`[data-el-id="${id}"]`) as HTMLElement
   return { root, timeline, el }
@@ -27,10 +86,7 @@ function run(make: typeof artboardPlayer) {
     root.innerHTML = '<div data-el-id="n"><p><span>$</span><span>1,900 t</span></p></div>'
     const span = root.querySelectorAll('span')[1]!
     const count = countUpFrames('$1,900 t', 1200)!
-    const p = make(root, {
-      auto: [{ id: 'n', effect: 'count-up', duration: 1200, delay: 0, count }],
-      clicks: [],
-    })
+    const p = make(root, { auto: [step('n', 'count-up', { duration: 1200, count })], clicks: [] })
     p.reset()
     void p.playAuto()
     expect(span.textContent).toBe('0 t')
@@ -46,33 +102,19 @@ function run(make: typeof artboardPlayer) {
     vi.advanceTimersByTime(100)
     p.finish()
     expect(span.textContent).toBe('1,900 t')
-    vi.useRealTimers()
   })
 
   it('count-up shows the final number with reduced motion', () => {
-    const was = window.matchMedia
-    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') })) as never
-    try {
-      const root = document.createElement('div')
-      root.innerHTML = '<div data-el-id="n">48 ha</div>'
-      const p = make(root, {
-        auto: [
-          {
-            id: 'n',
-            effect: 'count-up',
-            duration: 1200,
-            delay: 0,
-            count: countUpFrames('48 ha', 1200)!,
-          },
-        ],
-        clicks: [],
-      })
-      p.reset()
-      void p.playAuto()
-      expect(root.textContent).toBe('48 ha')
-    } finally {
-      window.matchMedia = was
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="n">48 ha</div>'
+    const timeline = {
+      auto: [step('n', 'count-up', { duration: 1200, count: countUpFrames('48 ha', 1200)! })],
+      clicks: [],
     }
+    const p = make(root, reduceTimeline(timeline, 'reduced'))
+    p.reset()
+    void p.playAuto()
+    expect(root.textContent).toBe('48 ha')
   })
 
   it('reset hides every animated element and nothing else', () => {
@@ -83,18 +125,23 @@ function run(make: typeof artboardPlayer) {
     expect(el('d').classList.contains('artboard-anim-hidden')).toBe(false)
   })
 
-  it('playAuto reveals auto steps with their animation, and resolves', async () => {
+  it("playAuto reveals auto steps with the sampler's keyframes, and resolves", async () => {
     vi.useFakeTimers()
     const { root, timeline, el } = setup()
     const p = make(root, timeline)
     p.reset()
     const done = p.playAuto()
     expect(el('a').classList.contains('artboard-anim-hidden')).toBe(false)
-    expect(el('a').style.animation).toContain('artboard-fly-up')
     expect(el('b').classList.contains('artboard-anim-hidden')).toBe(true)
+    // the keyframes the browser plays are the compiled frames, as CSS
+    const [fly] = animations
+    const s = timeline.auto[0]!
+    expect(fly!.keyframes).toEqual(
+      s.kf!.map((f) => ({ offset: f.o, easing: s.ease, ...frameCss(f) })),
+    )
+    expect(fly!.options).toMatchObject({ duration: 600, fill: 'both', delay: -0 })
     vi.advanceTimersByTime(700)
     await done
-    vi.useRealTimers()
   })
 
   it('an element id with quotes or brackets still animates', () => {
@@ -103,11 +150,7 @@ function run(make: typeof artboardPlayer) {
     const node = document.createElement('div')
     node.setAttribute('data-el-id', id)
     root.append(node)
-    const timeline: Timeline = {
-      auto: [],
-      clicks: [[{ id, effect: 'fade', duration: 400, delay: 0 }]],
-    }
-    const p = make(root, timeline)
+    const p = make(root, { auto: [], clicks: [[step(id, 'fade')]] })
     p.reset()
     expect(node.classList.contains('artboard-anim-hidden')).toBe(true)
     expect(p.next()).toBe(true)
@@ -127,14 +170,18 @@ function run(make: typeof artboardPlayer) {
   })
 
   it('drops the animation once it has played, so wipes leave nothing clipped', () => {
+    vi.useFakeTimers()
     const { root, timeline, el } = setup()
     const p = make(root, timeline)
     p.reset()
     p.next()
     p.next()
-    expect(el('c').style.animation).toContain('artboard-typewriter')
-    el('c').dispatchEvent(new Event('animationend'))
-    expect(el('c').style.animation).toBe('')
+    const wipe = animations.at(-1)!
+    expect(wipe.keyframes[0]).toMatchObject({ clipPath: 'inset(0% 100% 0% 0%)' })
+    // typewriter: one step per character, at least four
+    expect(wipe.keyframes[0]!.easing).toBe('steps(4,end)')
+    vi.advanceTimersByTime(400)
+    expect(wipe.cancel).toHaveBeenCalled()
     expect(el('c').classList.contains('artboard-anim-hidden')).toBe(false)
   })
 
@@ -145,39 +192,33 @@ function run(make: typeof artboardPlayer) {
     const video = root.querySelector('video')!
     const play = vi.fn(() => Promise.resolve())
     Object.assign(video, { play, pause: vi.fn() })
-    const player = make(root, {
-      auto: [],
-      clicks: [[{ id: 'm', effect: 'play', duration: 0, delay: 0 }]],
-    })
+    const player = make(root, { auto: [], clicks: [[step('m', 'play', { duration: 0 })]] })
     player.reset()
     expect(root.firstElementChild!.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
     vi.runAllTimers()
     expect(play).toHaveBeenCalledOnce()
-    vi.useRealTimers()
   })
 
   it('an emphasis plays on a shown element; an exit leaves it hidden', () => {
+    vi.useFakeTimers()
     const root = document.createElement('div')
     root.innerHTML = '<div data-el-id="e">e</div>'
     const e = root.firstElementChild as HTMLElement
     const player = make(root, {
       auto: [],
-      clicks: [
-        [{ id: 'e', effect: 'pulse', duration: 300, delay: 0 }],
-        [{ id: 'e', effect: 'fade-out', duration: 300, delay: 0 }],
-      ],
+      clicks: [[step('e', 'pulse', { duration: 300 })], [step('e', 'fade-out', { duration: 300 })]],
     })
     // it starts with an emphasis: it is on the slide from the start
     player.reset()
     expect(e.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
-    expect(e.style.animation).toContain('artboard-pulse')
-    e.dispatchEvent(new Event('animationend'))
+    expect(animations.at(-1)!.keyframes[1]).toMatchObject({ offset: 0.5, scale: '1.1' })
+    vi.advanceTimersByTime(300)
     expect(e.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
-    expect(e.style.animation).toContain('artboard-fade-out')
-    e.dispatchEvent(new Event('animationend'))
+    expect(animations.at(-1)!.keyframes.at(-1)).toMatchObject({ opacity: '0' })
+    vi.advanceTimersByTime(300)
     expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
     // the end state after an exit: gone
     player.reset()
@@ -190,11 +231,31 @@ function run(make: typeof artboardPlayer) {
     const p = make(root, timeline)
     p.reset()
     p.finish()
-    for (const id of ['a', 'b', 'c']) {
+    for (const id of ['a', 'b', 'c'])
       expect(el(id).classList.contains('artboard-anim-hidden')).toBe(false)
-      expect(el(id).style.animation).toBe('')
-    }
     expect(p.next()).toBe(false)
+  })
+
+  it('seek shows any moment again, paused, and resume plays on from there', () => {
+    vi.useFakeTimers()
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    void p.playAuto()
+    vi.advanceTimersByTime(1000)
+    p.seek(250)
+    expect(p.time()).toBe(250)
+    // the fly is mounted again, 250 ms into its run, and holds there
+    const fly = animations.at(-1)!
+    expect(fly.options.delay).toBe(-250)
+    expect(fly.pause).toHaveBeenCalled()
+    expect(el('a').classList.contains('artboard-anim-hidden')).toBe(false)
+    // before the page started, the entrance holds its first frame
+    p.seek(-10)
+    expect(animations.at(-1)!.options.delay).toBe(10)
+    p.resume()
+    vi.advanceTimersByTime(20)
+    expect(p.time()).toBeGreaterThanOrEqual(0)
   })
 }
 
@@ -210,27 +271,24 @@ describe('motion paths', () => {
   it('a motion path plays along its path and stays at its end', () => {
     const root = document.createElement('div')
     root.innerHTML = '<div data-el-id="m">m</div>'
-    document.body.appendChild(root)
     const m = root.firstElementChild as HTMLElement
-    const animate = vi.fn(() => ({ cancel: vi.fn() }))
-    Object.assign(m, { animate })
     const player = artboardPlayer(root, {
       auto: [],
-      clicks: [[{ id: 'm', effect: 'path', duration: 500, delay: 0, path: 'M0 0 L300 0' }]],
+      clicks: [[step('m', 'path', { duration: 500, path: 'M0 0 L300 0' })]],
     })
     player.reset()
     // a path does not hide the element before it plays
     expect(m.classList.contains('artboard-anim-hidden')).toBe(false)
     player.next()
-    expect(animate).toHaveBeenCalledOnce()
-    const frames = (animate.mock.calls[0] as unknown as [{ translate: string }[]])[0]
-    expect(frames.at(-1)!.translate).toBe('300px 0px')
+    expect(animations).toHaveLength(1)
+    expect(animations[0]!.keyframes.at(-1)!.translate).toBe('300px 0px')
+    // eased over the whole run, as the browser's own path animation was
+    expect(animations[0]!.options.easing).toBe('cubic-bezier(0.42,0,0.58,1)')
     // shown finished (going back to the slide): where the path ends
     player.finish()
     expect(m.style.translate).toBe('300px 0px')
     player.reset()
     expect(m.style.translate).toBe('')
-    root.remove()
   })
 })
 
@@ -244,8 +302,8 @@ describe('By Paragraph builds', () => {
     const p = artboardPlayer(root, {
       auto: [],
       clicks: [
-        [{ id: 't', effect: 'fade', duration: 400, delay: 0, paragraph: 0 }],
-        [{ id: 't', effect: 'fade', duration: 400, delay: 0, paragraph: 1, more: true }],
+        [step('t', 'fade', { paragraph: 0 })],
+        [step('t', 'fade', { paragraph: 1, more: true })],
       ],
     })
     p.reset()
@@ -255,7 +313,7 @@ describe('By Paragraph builds', () => {
     expect(para(1).classList.contains('artboard-anim-hidden')).toBe(true)
     p.next()
     expect(para(0).classList.contains('artboard-anim-hidden')).toBe(false)
-    expect(para(0).style.animation).toContain('artboard-fade')
+    expect(animations.at(-1)!.keyframes[0]).toMatchObject({ opacity: '0' })
     expect(para(1).classList.contains('artboard-anim-hidden')).toBe(true)
     p.next()
     expect(para(1).classList.contains('artboard-anim-hidden')).toBe(false)
@@ -263,5 +321,56 @@ describe('By Paragraph builds', () => {
     p.finish()
     expect(para(0).classList.contains('artboard-anim-hidden')).toBe(false)
     expect(para(1).classList.contains('artboard-anim-hidden')).toBe(false)
+  })
+})
+
+describe('the camera and loops', () => {
+  it('the camera starts with the page, adds to other motion and never holds up the sequence', async () => {
+    vi.useFakeTimers()
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="g">g</div><div data-el-id="t">t</div>'
+    const camera: Step = {
+      ...step('g', 'fade', { duration: 6000 }),
+      effect: 'drift',
+      kind: 'camera',
+      kf: [
+        { o: 0, x: 0, y: 0 },
+        { o: 1, x: 19.2, y: 0 },
+      ],
+      ease: 'linear',
+      add: true,
+      hold: true,
+    }
+    const p = artboardPlayer(root, {
+      auto: [step('t', 'fade', { duration: 500 })],
+      clicks: [],
+      camera: [camera],
+    })
+    p.reset()
+    let resolved = false
+    void p.playAuto().then(() => (resolved = true))
+    const moving = animations.find((a) => a.options.composite === 'add')!
+    expect(moving.keyframes.at(-1)).toMatchObject({ translate: '19.2px 0px' })
+    vi.advanceTimersByTime(600)
+    await Promise.resolve()
+    expect(resolved).toBe(true)
+    // the camera stays where it ended until the page leaves
+    vi.advanceTimersByTime(6000)
+    expect(moving.cancel).not.toHaveBeenCalled()
+  })
+
+  it('a loop starts after the automatic sequence and repeats', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="h">h</div><div data-el-id="t">t</div>'
+    const loop = { ...step('h', 'pulse', { duration: 1200 }), kind: 'loop' as const }
+    const p = artboardPlayer(root, {
+      auto: [step('t', 'fade', { duration: 500 })],
+      clicks: [],
+      loops: [loop],
+    })
+    p.reset()
+    void p.playAuto()
+    const repeating = animations.find((a) => a.options.iterations === Infinity)!
+    expect(repeating.options.delay).toBeCloseTo(500, -1)
   })
 })

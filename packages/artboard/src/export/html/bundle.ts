@@ -5,7 +5,8 @@ import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
-import { buildTimeline } from '../../animation/timeline'
+import { buildTimeline, pageContext } from '../../animation/timeline'
+import { documentSeed } from '../../animation/random'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { fillToCss } from '../../utils/fills'
@@ -100,7 +101,7 @@ export function buildHtmlFiles(
   const withFonts = embedded.fonts.length > 0
   const language = documentLanguage(documentText(doc), uiLang)
   const colors = designPalette(doc)
-  const timelines = doc.pages.map((p) => buildTimeline(p))
+  const timelines = doc.pages.map((p) => buildTimeline(p, pageContext(doc, p)))
   const title = (i: number) => {
     const name = doc.pages[i].name
     return name && kind !== 'deck' ? `${name} · ${doc.name}` : doc.name
@@ -128,7 +129,12 @@ export function buildHtmlFiles(
             markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
             height: pageHeight(doc, p),
             transition: p.transition
-              ? transitionAnimation(p.transition.effect, p.transition.duration)
+              ? transitionAnimation(
+                  p.transition.effect,
+                  p.transition.duration,
+                  'full',
+                  `${documentSeed(doc)}:${p.id}`,
+                )
               : undefined,
           }
         }),

@@ -11,7 +11,21 @@ import AnimatePanel from './AnimatePanel.svelte'
 afterEach(() => {
   vi.useRealTimers()
   document.body.replaceChildren()
+  delete (HTMLElement.prototype as { animate?: unknown }).animate
 })
+
+/** Web Animations as jsdom lacks them: the animations the preview starts */
+function recordAnimations() {
+  const runs: { cancel: ReturnType<typeof vi.fn> }[] = []
+  Object.assign(HTMLElement.prototype, {
+    animate() {
+      const a = { cancel: vi.fn(), pause: vi.fn(), play: vi.fn() }
+      runs.push(a)
+      return a
+    },
+  })
+  return runs
+}
 
 it('closing the pane stops its canvas preview and leaves no style behind', async () => {
   vi.useFakeTimers()
@@ -26,15 +40,16 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   node.dataset.elId = 'a'
   const styles = () => document.querySelectorAll('style').length
   const before = styles()
+  const runs = recordAnimations()
 
   const pane = render(AnimatePanel)
   flushSync()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
-  // the entrance is playing: the element starts hidden or animating
-  expect(node.classList.contains('artboard-anim-hidden') || !!node.style.animation).toBe(true)
+  // the entrance is playing on the canvas
+  expect(runs.length).toBeGreaterThan(0)
   pane.unmount()
   expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
-  expect(node.style.animation).toBe('')
+  expect(runs.every((a) => a.cancel.mock.calls.length > 0)).toBe(true)
   expect(styles()).toBe(before)
   // nothing of the preview runs on afterwards
   vi.advanceTimersByTime(10_000)

@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reduced motion (docs/spec/motion.md, 1.5): what a page plays when the viewer asks for
+// less motion, or none.
+import type { Step, Timeline } from './timeline'
+
+/** how much motion plays: everything, reduced (short fades), or none (final states) */
+export type MotionLevel = 'full' | 'reduced' | 'off'
+
+/**
+ * The timeline as it plays at `level`. Reduced: an entrance or an exit that has a fade
+ * form becomes a 200 ms fade (staggers at most 40 ms), the rest jump to their end state
+ * or do not play; the camera, loops, hover and scroll steps are off; a count up shows its
+ * number. Off: everything at its end state at once; clicks still reveal their steps.
+ *
+ * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
+ * must not reference anything outside its own body.
+ */
+export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline {
+  if (level === 'full') return timeline
+  const one = (s: Step): Step => {
+    const out: Step = { ...s, delay: level === 'off' ? 0 : Math.min(s.delay, 40) }
+    delete out.count
+    delete out.curve
+    if (s.kind === 'media') return out
+    if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
+      const exit = s.kind === 'exit'
+      out.duration = 200
+      out.ease = 'linear'
+      out.kf = [
+        { o: 0, opacity: exit ? 1 : 0 },
+        { o: 1, opacity: exit ? 0 : 1 },
+      ]
+      return out
+    }
+    out.duration = 0
+    // what stays (a motion path's end) jumps there; the rest does not move
+    if (!s.hold || s.rm === 'none') delete out.kf
+    return out
+  }
+  return {
+    auto: timeline.auto.map(one),
+    clicks: timeline.clicks.map((group) => group.map(one)),
+  }
+}
+
+/** the reduction's source, embedded in exported HTML */
+export const REDUCE_SOURCE = reduceTimeline.toString()
+
+/** where the app keeps the viewer's Motion setting (docs/spec/motion.md, 1.5) */
+export const MOTION_SETTING_KEY = 'gladoffice-motion'
+
+/**
+ * The motion level here: the app's Motion setting (`full`, `reduced`, `off`), else the
+ * system's `prefers-reduced-motion`.
+ */
+export function motionLevel(): MotionLevel {
+  try {
+    const set = globalThis.localStorage?.getItem(MOTION_SETTING_KEY)
+    if (set === 'full' || set === 'reduced' || set === 'off') return set
+  } catch {
+    // storage blocked: follow the system
+  }
+  const media = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  return media?.matches ? 'reduced' : 'full'
+}
