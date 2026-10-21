@@ -5,6 +5,19 @@
  * element, and the manifest record of the new picture.
  */
 
+/** the rembg models a cut-out may use (IMAGES.md, Cut-outs); the first is the default */
+export const CUTOUT_MODELS = ['birefnet-general', 'birefnet-general-lite', 'isnet-general-use']
+
+/** the `--model` argument checked against CUTOUT_MODELS (undefined: the default) */
+export function cutoutModel(arg) {
+  if (arg === undefined) return CUTOUT_MODELS[0]
+  const list = CUTOUT_MODELS.join(', ')
+  if (typeof arg !== 'string') throw new Error(`--model needs one of: ${list}`)
+  if (!CUTOUT_MODELS.includes(arg))
+    throw new Error(`unknown cut-out model "${arg}"; use one of: ${list}`)
+  return arg
+}
+
 /** the bounds of the pixels with alpha ≥ threshold, or null when there are none */
 export function alphaBox(alpha, width, height, threshold = 32) {
   let x0 = width

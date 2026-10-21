@@ -384,21 +384,54 @@ it (TASTE.md, Cut-outs and crops):
 asset (`<original>-cut.webp` by default), so other templates that use the original keep it.
 
 ```bash
-# once: a Python venv with rembg (CPU); the model downloads on first use
-python3 -m venv <dir>/venv && <dir>/venv/bin/pip install "rembg[cpu]" scipy
+# once: a Python venv with rembg (CPU) and the model's weights; prints two export lines
+tools/images/cutout-setup.sh [<dir>] [--model birefnet-general-lite]
 export GLADOFFICE_CUTOUT_PYTHON=<dir>/venv/bin/python U2NET_HOME=<dir>/models
 
 node tools/images/cutout.mjs <asset.webp> [--name <slug>] [--smooth 3] [--open 4] \
-  [--fade bottom:0.1] [--min-part 0.0005] [--margin 0.02] \
+  [--fade bottom:0.1] [--min-part 0.0005] [--margin 0.02] [--model birefnet-general] \
   [--place <template>:<element id>[:<page>]] [--dry-run] [--force]
 ```
 
-- **Model**: BiRefNet (`birefnet-general`, MIT; weights `BiRefNet-general-epoch_244.onnx`)
-  through rembg 2.0.85 (MIT) and onnxruntime on the CPU: about 17 s per picture with three
-  threads, plus 5 s to load the model. It runs only while a template is made, never in the
-  browser. Compared on the pilot pictures with ISNet (`isnet-general-use`, 1.4 s per
-  picture): ISNet left holes in flat light objects (a print in a tray, painted signs) and
-  kept parts of the ground; BiRefNet kept the objects whole.
+**Setup** (`tools/images/cutout-setup.sh`, bash on Linux, macOS or Windows): `<dir>` defaults
+to `~/.cache/gladoffice-cutout`. It makes `<dir>/venv` from Python 3.11 or later (`PYTHON`
+names another), installs rembg 2.0.85 with onnxruntime, numpy, Pillow and scipy, downloads the
+chosen model's weights into `<dir>/models` by cutting out a small test picture, checks that
+numpy and Pillow import (the cut-out checks measure pictures with the same Python,
+`tools/images/cutout-measure.py`) and prints the two `export` lines. Run it again at will:
+what is there is kept. Without network (pip or the download fails) it says so and exits
+non-zero: cut-outs cannot run there.
+
+**Outside makers** (working in their own sandbox) get a cut-out the first way that works:
+
+1. Generate the object on a transparent ground, when the image tool can, and import it as
+   usual. A picture that is 8 % or more transparent counts as a cut-out (below).
+2. Cut it out with the lite model: `cutout-setup.sh --model birefnet-general-lite`, then
+   `cutout.mjs` with `--model birefnet-general-lite`. It needs network for the setup and
+   8 GB of memory.
+3. List the picture in the delivery report for the owner to cut out.
+
+- **Model** (`--model`, one of three; the record's `generator` names the one used): BiRefNet
+  (`birefnet-general`, the default, MIT; weights `BiRefNet-general-epoch_244.onnx`, 970 MB)
+  through rembg 2.0.85 (MIT) and onnxruntime on the CPU: about 16 s per picture with three
+  threads, plus 5 s to load the model, and about 10 GB of memory. It runs only while a
+  template is made, never in the browser. Measured on the nine pilot pictures cut with a
+  model (2026-10-21, three threads):
+
+  | `--model`               | weights | per picture | load | memory | same as the default (IoU)            |
+  | ----------------------- | ------- | ----------- | ---- | ------ | ------------------------------------ |
+  | `birefnet-general`      | 970 MB  | 16 s        | 5 s  | 10 GB  | —                                    |
+  | `birefnet-general-lite` | 224 MB  | 7 s         | 4 s  | 8 GB   | 0.95–0.99 on six, 0.62–0.87 on three |
+  | `isnet-general-use`     | 179 MB  | 2 s         | 1 s  | 2 GB   | 0.18–0.99                            |
+
+  The lite model (BiRefNet on a smaller backbone, MIT) cuts as cleanly along edges, whiskers
+  and window bars; where it differs it draws the object's extent differently: it kept a
+  second object the default left out (tongs beside a tray, a jug behind a bowl, cut by the
+  picture's edge), dropped a part (a table under painted signs, a ribbon's end), and on one
+  flat illustration (a light crate on a light green ground) lost half the crate. Check
+  every lite cut-out by eye. ISNet left holes in flat light objects (a print in a tray,
+  painted signs) and kept parts of the ground: use it only for a quick look.
+
 - **A picture that is already transparent** (8 % or more of it) keeps its own outline: the
   model would only see its transparent ground as black. The tool then only cleans it.
 - **Cleaning** (`tools/images/cutout.py`): parts smaller than `--min-part` of the picture's
@@ -479,4 +512,5 @@ trim keeps a margin inside the picture`, `the object is placed where it showed i
 element`, `the visible part of a cropped picture`, `a side on the page edge is not an inner
 side`, `the ground behind a picture is the top solid shape under it, else the page`, `colour
 distance is CIE76 in L*a*b*`, `a circle or ellipse right behind a picture frames it`,
-`shapes above a picture move its visible edge`.
+`shapes above a picture move its visible edge`, `the model is one of the cut-out models,
+birefnet-general by default`.

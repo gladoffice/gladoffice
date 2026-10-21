@@ -7,6 +7,8 @@ import { checkAsset, loadAssets } from '../scripts/assets-core.mjs'
 import {
   alphaBox,
   alphaCoverage,
+  CUTOUT_MODELS,
+  cutoutModel,
   cutoutRecord,
   deltaE,
   framedBy,
@@ -53,6 +55,24 @@ function plane(width: number, height: number, box: { x: number; y: number; w: nu
     for (let x = box.x; x < box.x + box.w; x++) a[y * width + x] = 255
   return a
 }
+
+describe('cut-out models', () => {
+  it('the model is one of the cut-out models, birefnet-general by default', () => {
+    expect(CUTOUT_MODELS).toEqual([
+      'birefnet-general',
+      'birefnet-general-lite',
+      'isnet-general-use',
+    ])
+    expect(cutoutModel(undefined)).toBe('birefnet-general')
+    expect(cutoutModel('birefnet-general-lite')).toBe('birefnet-general-lite')
+    expect(cutoutModel('isnet-general-use')).toBe('isnet-general-use')
+    // a typo or another rembg model names the ones to use
+    expect(() => cutoutModel('birefnet-lite')).toThrow(/birefnet-general-lite/)
+    expect(() => cutoutModel('u2net')).toThrow(/unknown cut-out model "u2net"/)
+    // `--model` without a value
+    expect(() => cutoutModel(true)).toThrow(/--model needs one of/)
+  })
+})
 
 describe('cut-out records', () => {
   it('a cut-out names the picture it was cut from', () => {
