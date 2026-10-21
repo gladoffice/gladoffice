@@ -15,6 +15,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging       |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock     |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                    |
+| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations     |
 | [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process            |

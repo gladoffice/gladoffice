@@ -1783,17 +1783,16 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
   (`p:custDataLst` tags, which PowerPoint preserves) so a `.pptx` saved by GladOffice and
   reopened in GladOffice gets its motion back; PowerPoint itself plays the fallback.
 
-### 9.5 Open questions
+### 9.5 Decisions on the open questions (2026-10-21)
 
-Listed in TODO.md when this design is accepted:
+Decided by the coordinator under the owner's standing authority; the owner may revise.
 
-1. Websites outside the 60 % gate: hover states on links and buttons only, or nothing?
-   (This design assumes hover only: hover is an affordance, not decoration.)
-2. Placeholder transitions (7.8): may v2 replace a template's uniform transitions?
-3. Presentation loops: allowed on title, section and closing slides (this design), or
-   never in decks?
-4. The humour families' continuous loops stop after 5 s; is that right for
-   livestream-style templates, where the gaudiness is the point (they would then rely on
-   the pause toggle)?
-5. Website page transitions (only the kitsch family uses one here): should other families
-   get subtle cross-page transitions in the exported site (View Transitions)?
+1. Websites outside the 60 % gate get hover states on links and buttons only.
+2. v2 may replace a template's uniform placeholder transitions (the same transition and
+   duration on every page); varied hand-set transitions are kept.
+3. Presentation loops are allowed on title, section and closing slides only, subtle, and
+   never on content slides.
+4. Livestream-style templates loop continuously (the gaudiness is the point) and rely on
+   the pause toggle; the other humour families stop after 5 s.
+5. Exported websites of other families get no cross-page transitions; only the kitsch
+   family uses one.
