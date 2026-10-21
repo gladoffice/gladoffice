@@ -3436,8 +3436,9 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     opens its screen. The screens keep their own colours in both themes.
   - **Starting and leaving.** It starts on the page the editor is on, with the keyboard in
     the page (arrows, Page Down and Space scroll it). Esc (in the page or full screen's own
-    Esc) or the Exit presentation button in the bottom-right corner leaves; the editor is
-    still on the page it was on. Building waits for the export's fonts and charts; when
+    Esc) or the Exit presentation button in the bottom-right corner leaves; the editor then shows the
+    page last shown, as PowerPoint's slide show does (the page it was on when no link was
+    followed). Building waits for the export's fonts and charts; when
     that takes longer than 200 ms the spinner shows (an opacity animation with a 200 ms
     delay, so it appears even while the pages render on the main thread). A build that fails leaves Present
     with "Export failed: …".
@@ -3448,7 +3449,8 @@ the export's scripts and names no file`, `presented pages are the export's files
 by page, for a website and an app`, `a file the export does not have is no page`.
     - Unit (`packages/artboard/src/components/dialogs/WebPresent.test.ts`): `presenting a
 website starts on the current page and Esc in the page leaves on the same page`, `a
-link to another page opens it and a web link opens a new tab`, `an app is shown
+link to another page opens it and a web link opens a new tab`, `leaving selects the
+page last shown`, `an app is shown
 phone-sized, centred and scaled to fit`, `the spinner shows only when building takes
 longer than 200 ms`, `a failed build leaves Present and says so`, `Esc on the exit
 button leaves too`.

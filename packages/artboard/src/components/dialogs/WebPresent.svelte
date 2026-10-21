@@ -25,7 +25,7 @@
 
   const doc = untrack(() => editor.doc)
   const app = resolveKind(doc) === 'app'
-  /** the page the editor is on, where the show starts and the editor stays */
+  /** the page the editor is on, where the show starts */
   const start = untrack(() => editor.pageIndex)
 
   let site = $state.raw<PresentedExport | null>(null)
@@ -44,6 +44,9 @@
     // once: leaving full screen after the page's own Esc comes back here
     if (!ui.presenting) return
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    // the editor shows the page last shown, as PowerPoint's slide show does
+    const shownAt = site?.pages.indexOf(file) ?? -1
+    if (shownAt >= 0 && shownAt !== editor.pageIndex) editor.setPageIndex(shownAt)
     ui.presenting = false
     ui.reading = false
     ui.rehearse = false
