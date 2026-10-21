@@ -186,6 +186,16 @@ export type AnimationEffect =
   | 'blueprint-build'
   | 'glass-focus'
   | 'block-slam'
+  /** batch 2 (docs/spec/motion.md, 9.10): charts, orders, particles and ambient, morph */
+  | 'chart-grow'
+  | 'progress-fill'
+  | 'bar-race'
+  | 'card-flip'
+  | 'confetti'
+  | 'fall-loop'
+  | 'twinkle'
+  | 'breeze'
+  | 'shape-morph'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -269,6 +279,23 @@ export type TransitionEffect =
   | 'checkerboard'
   | 'blinds-tr'
   | 'newsflash'
+  /** batch 2 (docs/spec/motion.md, 2.11): PowerPoint 2010 and 2013's, then signatures */
+  | 'zoom-through'
+  | 'page-curl'
+  | 'curtains'
+  | 'ripple'
+  | 'gallery'
+  | 'conveyor'
+  | 'cube'
+  | 'press'
+  | 'pop-up-page'
+  | 'ink-wipe'
+  | 'torn-paper'
+  | 'seam'
+  | 'shutter'
+  | 'pixel-dissolve'
+  | 'scroll-roll'
+  | 'whip-pan'
 
 interface PageTransition {
   effect: TransitionEffect

@@ -93,6 +93,16 @@ import { textPop } from './text-pop'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
+// batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+import { barRace } from './bar-race'
+import { breeze } from './breeze'
+import { cardFlip } from './card-flip'
+import { chartGrow } from './chart-grow'
+import { confetti } from './confetti'
+import { fallLoop } from './fall-loop'
+import { progressFill } from './progress-fill'
+import { shapeMorph } from './shape-morph'
+import { twinkle } from './twinkle'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -203,6 +213,16 @@ const ALL: MotionEffect[] = [
   blueprintBuild,
   glassFocus,
   blockSlam,
+  // batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+  chartGrow,
+  progressFill,
+  barRace,
+  cardFlip,
+  confetti,
+  fallLoop,
+  twinkle,
+  breeze,
+  shapeMorph,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

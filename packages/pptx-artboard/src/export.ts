@@ -11,9 +11,9 @@ import {
   buildTimeline,
   effectOf,
   marksAsRuns,
-  TRANSITIONS,
   pageContext,
   effectsOf,
+  TRANSITIONS,
   paragraphBuild,
   sectionRanges,
   mediaExtension,
@@ -88,6 +88,7 @@ import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
 import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
+import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
 import { urlBytes } from './media'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
@@ -683,6 +684,8 @@ export type Animated = {
   media?: 'video' | 'audio'
   /** a By Paragraph build: the paragraphs it plays, in order */
   paragraphs?: number[]
+  /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
+  chart?: { type: string; categories: number }
 }
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
   effectsOf(el).map((animation) => {
@@ -692,8 +695,44 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
       animation,
       ...(el.type === 'media' ? { media: el.kind } : {}),
       ...(paragraphs.length ? { paragraphs } : {}),
+      ...(el.type === 'chart'
+        ? { chart: { type: el.chart.type, categories: el.chart.categories.length } }
+        : {}),
     }
   })
+
+/**
+ * Chart grow as PowerPoint's chart build by category (docs/spec/motion.md, 9.7): the
+ * background (axes, gridlines, legend), then each category 60 ms after the one before;
+ * columns wipe up, bars and lines from the left, pie wedges fade in.
+ */
+export function chartBuild(
+  first: SlideAnimation,
+  chart: { type: string; categories: number },
+  stagger = 60,
+): SlideAnimation[] {
+  const pie = chart.type === 'pie' || chart.type === 'doughnut'
+  const look: Pick<SlideAnimation, 'effect' | 'direction'> = pie
+    ? { effect: 'fade' }
+    : {
+        effect: 'wipe',
+        direction: chart.type === 'column' || chart.type === 'area' ? 'bottom' : 'left',
+      }
+  const n = chart.categories
+  const duration = Math.max(Math.round(first.durationMs / 2), first.durationMs - stagger * (n - 1))
+  const { direction: _side, ...base } = first
+  return [
+    { ...base, ...look, durationMs: duration, chart: { step: 'gridLegend' } },
+    ...Array.from({ length: n }, (_, i): SlideAnimation => ({
+      ...base,
+      ...look,
+      trigger: 'withPrev',
+      delayMs: i ? stagger : 0,
+      durationMs: duration,
+      chart: { step: 'category', index: i },
+    })),
+  ]
+}
 
 /**
  * The page camera as PowerPoint motion paths (docs/spec/motion.md, 5.4): each element off
@@ -789,7 +828,7 @@ function timing(
   const pending: SlideAnimation[] = []
   let group: string | null = null
   let start = 0
-  for (const { spid, animation, media, paragraphs } of sorted) {
+  for (const { spid, animation, media, paragraphs, chart } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -824,6 +863,10 @@ function timing(
       durationMs: animation.duration,
       delayMs: start,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
+    }
+    if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
+      out.push(...chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0))
+      continue
     }
     const [head, ...rest] = paragraphs ?? []
     out.push(head === undefined ? effect : { ...effect, paragraph: head })
@@ -1361,7 +1404,9 @@ export function writeTiming(
 
 /**
  * The page transition with its speed, or none. A transition the engine does not write
- * (the kitsch family's, docs/spec/motion.md, 9.8) becomes its nearest one and is `note`d.
+ * (the kitsch family's, docs/spec/motion.md, 9.8; batch 1's and batch 2's, 9.7 and 9.10)
+ * becomes its nearest one, `note`d when PowerPoint plays another; a batch-2 transition
+ * PowerPoint 2010 or 2013 has is written as its own, with the nearest as the fallback.
  */
 export function writeTransition(
   opened: OpenedPptx,
@@ -1372,16 +1417,29 @@ export function writeTransition(
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
+  const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
   type Kind = Parameters<typeof setSlideTransition>[1]
   setSlideTransition(
     live,
     effect === 'uncover'
       ? 'pull'
-      : nearest?.lossy
-        ? (nearest.effect as Kind)
+      : nearest?.lossy || native
+        ? (nearest!.effect as Kind)
         : ((effect ?? 'none') as Kind),
   )
+  if (native && transition) {
+    const spd = speed(transition.duration)
+    live.bodySuffix = live.bodySuffix.replace(
+      /<p:transition\b([^>]*)>([\s\S]*?)<\/p:transition>/,
+      (_m, attrs: string, inner: string) =>
+        '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+        `<mc:Choice xmlns:${native.ns}="${native.ns === 'p14' ? P14 : P15}" Requires="${native.ns}">` +
+        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${transition.duration}">${native.xml}</p:transition>` +
+        `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
+        '</mc:AlternateContent>',
+    )
+  }
   if (effect === 'morph' && transition)
     // PowerPoint's p159 namespace (2015/09), and the morph's own duration
     live.bodySuffix = live.bodySuffix

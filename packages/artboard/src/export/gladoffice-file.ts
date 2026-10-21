@@ -315,6 +315,16 @@ const EFFECTS = new Set([
   'blueprint-build',
   'glass-focus',
   'block-slam',
+  // batch 2 (docs/spec/motion.md, 9.10)
+  'chart-grow',
+  'progress-fill',
+  'bar-race',
+  'card-flip',
+  'confetti',
+  'fall-loop',
+  'twinkle',
+  'breeze',
+  'shape-morph',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -343,6 +353,23 @@ const TRANSITIONS = new Set([
   'checkerboard',
   'blinds-tr',
   'newsflash',
+  // batch 2 (docs/spec/motion.md, 2.11)
+  'zoom-through',
+  'page-curl',
+  'curtains',
+  'ripple',
+  'gallery',
+  'conveyor',
+  'cube',
+  'press',
+  'pop-up-page',
+  'ink-wipe',
+  'torn-paper',
+  'seam',
+  'shutter',
+  'pixel-dissolve',
+  'scroll-roll',
+  'whip-pan',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */

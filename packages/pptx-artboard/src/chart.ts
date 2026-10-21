@@ -168,6 +168,9 @@ export function chartToSvg(
     ...(data.marker ? { marker: data.marker } : {}),
     ...(data.barRadius && flatBars(data) ? { barRadius: data.barRadius } : {}),
     ...(data.type === 'bar' ? { horizontal: true } : {}),
+    // the marks in groups by category, for chart animations (docs/spec/motion.md, 9.7)
+    categories: data.categories.length,
+    ...(data.type === 'radar' ? { polar: true } : {}),
   })
 }
 
