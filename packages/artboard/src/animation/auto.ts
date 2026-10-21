@@ -56,8 +56,28 @@ interface Beat {
   byParagraph?: boolean
   /** a list revealed point by point, on clicks */
   clicks?: boolean
+  /** what the element is in its unit (AutoNote) */
+  part?: AutoPart
+  /** a timeline node's number along its rail */
+  node?: number
 }
-type BlockKind = 'unit' | 'title' | 'stat' | 'card' | 'item' | 'timeline' | 'picture'
+export type BlockKind = 'unit' | 'title' | 'stat' | 'card' | 'item' | 'timeline' | 'picture'
+export type AutoPart = 'rail' | 'node' | 'label' | 'card' | 'deco' | 'figure' | 'caption' | 'mark'
+/**
+ * What auto-animate made of an element it animated, for auto-animate v2
+ * (docs/spec/motion.md, 7.10): its unit's kind, its part in that unit, whether the unit is a
+ * large picture played first, and the unit's place in the page's sequence.
+ */
+export interface AutoNote {
+  block: BlockKind
+  part?: AutoPart
+  large?: boolean
+  unit: number
+  /** a timeline's rail is horizontal (rails and their nodes) */
+  flat?: boolean
+  /** a timeline node's or label's node number along the rail */
+  node?: number
+}
 interface Block {
   kind: BlockKind
   box: Box
@@ -158,6 +178,7 @@ export function autoAnimate(
   size: { width: number; height: number },
   index = 0,
   previous?: Page,
+  notes?: Map<string, AutoNote>,
 ): Page {
   const W = size.width
   const H = size.height
@@ -343,7 +364,7 @@ export function autoAnimate(
         kind: 'picture',
         box: union(mark.map((m) => m.box)),
         z: Math.min(...mark.map((m) => m.z)),
-        beats: mark.map((m) => ({ el: m.el, effect, duration, gap: 0 })),
+        beats: mark.map((m) => ({ el: m.el, effect, duration, gap: 0, part: 'mark' as const })),
         large: true,
       })
       const used = new Set(mark)
@@ -353,6 +374,7 @@ export function autoAnimate(
   }
 
   // ── a timeline: a rail with three or more nodes along it
+  let railFlat = true
   {
     let best: { rail: Item[]; clusters: Item[][]; flat: boolean } | null = null
     for (const rail of pool.filter(isRail)) {
@@ -431,7 +453,9 @@ export function autoAnimate(
         effect: railFx[0],
         duration: railFx[1],
         gap: 0,
+        part: 'rail' as const,
       }))
+      railFlat = flat
       clusters.forEach((cluster, k) => {
         const parts = [...cluster].sort((a, b) => a.z - b.z)
         parts.forEach((n, i) =>
@@ -440,6 +464,8 @@ export function autoAnimate(
             effect: n.el.type === 'text' ? 'fade' : 'zoom',
             duration: 400,
             gap: i ? 60 : k ? 200 : 300,
+            part: 'node',
+            node: k,
           }),
         )
         const own = (labels.get(k) ?? [])
@@ -449,7 +475,8 @@ export function autoAnimate(
               (a.el.type === 'shape' ? 0 : 1) - (b.el.type === 'shape' ? 0 : 1) ||
               Math.abs(cross(a.box) - cross(railBox)) - Math.abs(cross(b.box) - cross(railBox)),
           )
-        for (const l of own) beats.push({ el: l.el, effect: 'fade', duration: 400, gap: 120 })
+        for (const l of own)
+          beats.push({ el: l.el, effect: 'fade', duration: 400, gap: 120, part: 'label', node: k })
       })
       // decoration on the rail's nodes moved with them; nothing else on it
       blocks.push({
@@ -528,10 +555,10 @@ export function autoAnimate(
         })
         .filter((c) => c.d < Infinity)
         .sort((a, b) => a.d - b.d)[0]?.l
-      const beats = [beat(f, 0)]
+      const beats: Beat[] = [{ ...beat(f, 0), part: 'figure' }]
       if (label) {
         used.add(label)
-        beats.push({ ...beat(label, 300), effect: 'fade', duration: 500 })
+        beats.push({ ...beat(label, 300), effect: 'fade', duration: 500, part: 'label' })
       }
       out.push({ kind: 'stat', box: union([f.box, ...(label ? [label.box] : [])]), z: f.z, beats })
     }
@@ -571,8 +598,11 @@ export function autoAnimate(
     const own = members.filter((it) => !deco.includes(it))
     const nested = own.filter((it) => cards.includes(it)).map(cardBlock)
     const inner = [...nested, ...group(own.filter((it) => !cards.includes(it)))]
-    const first = beat(card, 0)
-    const beats: Beat[] = [first, ...deco.map((d) => ({ ...first, el: d.el, gap: 0 }))]
+    const first: Beat = { ...beat(card, 0), part: 'card' }
+    const beats: Beat[] = [
+      first,
+      ...deco.map((d) => ({ ...first, el: d.el, gap: 0, part: 'deco' as const })),
+    ]
     for (const b of readingOrder(inner))
       b.beats.forEach((x, i) => beats.push({ ...x, gap: i ? x.gap : 100 }))
     const large = inner.some((b) => b.large)
@@ -607,7 +637,7 @@ export function autoAnimate(
           Math.abs(h.box.y - (c.box.y + c.box.h)) <= h.box.h * 0.25),
     )
     if (!host) continue
-    host.beats.push({ ...c.beats[0]!, gap: 300 })
+    host.beats.push({ ...c.beats[0]!, gap: 300, part: 'caption' })
     host.box = union([host.box, c.box])
     blocks.splice(blocks.indexOf(c), 1)
   }
@@ -675,6 +705,18 @@ export function autoAnimate(
 
   const large = blocks.filter((b) => b.large).sort((a, b) => area(b.box) - area(a.box))
   const ordered = readingOrder(blocks.filter((b) => !b.large))
+  if (notes)
+    [...large, ...ordered].forEach((b, unit) => {
+      for (const x of b.beats)
+        notes.set(x.el.id, {
+          block: b.kind,
+          unit,
+          ...(x.part ? { part: x.part } : {}),
+          ...(b.large ? { large: true } : {}),
+          ...(b.kind === 'timeline' ? { flat: railFlat } : {}),
+          ...(x.node !== undefined ? { node: x.node } : {}),
+        })
+    })
 
   // ── clicks: data groups one click each, or one per band, three at most
   let clickGroups: Block[][] = []

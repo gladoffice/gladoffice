@@ -23,7 +23,8 @@ and Mediabunny; every frame seekable, as HyperFrames' `seekFrame` is.
 
 Status: design. The foundation (9.1) is built (2026-10-21, 9.6 says how and how to add an
 effect); the effects of section 2 beyond the kept ones are not, except `scroll-parallax`
-and the camera's `drift`. Section 9 orders the work; acceptance names in each section
+and the camera's `drift`. Auto-animate v2 is built (7.10): it chooses by effect id and
+plays an id not built yet as its fallback. Section 9 orders the work; acceptance names in each section
 become tests when that part is built (spec first, test first).
 
 Contents:
@@ -688,7 +689,7 @@ Template counts below are by the template's first non-profession style (7,214 te
 | `photo-studio`     | photo-studio, photo-flash, photo-highkey, photo-macro, photo-highspeed, west-african-studio-portrait; **low-key variant:** photo-lowkey, photo-bw | High key: **strobe** `light-sweep` across the product. Low key: **light pool** `spotlight` from the subject, then the text lit by the same light (fade with brightness)                                                                                                                              | `shutter`; low key: `fade` through black                             | none (`sheen` once on products) | Fits `scale-in` on products, `hover-zoom`. Never ink, chalk, stop-motion, confetti                                               |
 | `photo-cinematic`  | photo-cinematic, photo-gel-light, photo-longexposure, photo-icm, photo-double                                                                     | **Opening shot:** letterbox bars slide in (camera param `letterbox` 2.39:1, 600), slow `push-in`, title `text-blur` by word                                                                                                                                                                          | `whip-pan`, `film-burn` at section changes                           | `push-in`                       | Fits `rack-focus`, `text-blur`. Never squash-pop, highlighter, kitsch                                                            |
 | `photo-film`       | photo-film, photo-instant, photo-lomo, photo-slide-film, technicolor, direct-on-film                                                              | **Darkroom:** `film-develop`; instant photos `polaroid`                                                                                                                                                                                                                                              | `film-burn`                                                          | `gate-weave`                    | Fits `tape`, `colour-in`, `typewriter` captions. Never glass-focus, neon, decode                                                 |
-| `photo-process`    | the historical processes and photo-infrared, photo-sem, photo-thermal, photo-xray                                                                 | **The process itself:** cyanotype `film-develop` with `tone: cyan` from white (a sun print darkening); daguerreotype `sheen` (mirror plate); hand-tinted and autochrome `colour-in`; chronophotography a `stop-motion` frame strip; solarized `film-develop` with `curve: invert`; scientific `scan` | `circle` (a vintage iris); scientific `scan` wipe                    | none                            | Fits `typewriter` labels, `draw-on` callouts. Never pop, confetti                                                                |
+| `photo-process`    | the historical processes and photo-infrared, photo-sem, photo-thermal, photo-xray                                                                 | **The process itself:** cyanotype `film-develop` with `tone: cyan` from white (a sun print darkening); daguerreotype `sheen` (mirror plate); hand-tinted and autochrome `colour-in`; chronophotography a `stop-motion` frame strip; solarized `film-develop` with `curve: negate`; scientific `scan` | `circle` (a vintage iris); scientific `scan` wipe                    | none                            | Fits `typewriter` labels, `draw-on` callouts. Never pop, confetti                                                                |
 | `photo-screen`     | photo-webcam, photo-screen-moire (also borrowed by the humour families)                                                                           | **Bad connection:** `pixel-resolve` from 16 px, a frame or two dropped (`on-threes`)                                                                                                                                                                                                                 | `pixel-dissolve`                                                     | none                            | Fits `glitch-in`. Never elegant fades                                                                                            |
 
 ### 3.4 Painting (9 families, about 900 templates)
@@ -1491,6 +1492,300 @@ is used only on hero elements`, `the gate gives the same answer for the same tem
 the page's time`, `placeholder transitions are replaced and hand-set ones kept`,
 `auto-animate output is identical on two runs`.
 
+### 7.10 Auto-animate v2 as built (2026-10-21)
+
+7.1 to 7.9 made implementable. Where this section and the sections above differ, this one
+says what the code does and why.
+
+**Where.** `packages/artboard/src/animation/`:
+
+| File                       | What                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data/families.json`       | The 64 families (3.3 to 3.13): their slots, members and member variants; the stylepick taxonomy defaults (3.2); the humour tags (3.1, rule 5); the eleven groups of section 3                                |
+| `data/motion-effects.json` | Every effect id of section 2 as v2 sees it: kind, default duration, and its live fallback (its PowerPoint column); transitions under `t:<id>`                                                                |
+| `families.ts`              | `familyOf(template, categoryOf)` (3.1), `styleFamily`, `familySlots` (member variant and professional tier on top)                                                                                           |
+| `choreograph.ts`           | `choreograph(template, options)`: the plan; `applyPlan(doc, plan)`; `existingMotion` (7.8); `resolveEffect` (fallbacks); `levelOf` and `gateHash` (7.6); `timeLabel` (4.18)                                  |
+| `auto.ts`                  | v1, unchanged in what it writes; an optional `notes` map tells v2 what each animated element is in its unit (`block`, `part`: rail, node, label, card, deco, figure, caption, mark; `large`; `node`; `flat`) |
+
+The template tool (`packages/templates/tools/auto-animate.mjs --v2`, its core in
+`auto-animate-core.mjs`, the run and report in `auto-animate-v2.mjs`) and the tests read
+the same functions. v1 stays for the editor's Animate panel until v2 replaces it there.
+
+**Inputs and output.** `choreograph(t, { categoryOf, registered?, cutout?, parallax?, level? })`
+takes the template (id, category, styles, looks, tags, pages, `motion`), each style's
+taxonomy category (stylepick `styles.json`), whether a picture is a cut-out (the picture
+library's `cutout`), and whether the template is in its category's parallax set. It
+returns the plan: the level, the family, the palette, `doc.motion`
+(`{ family, palette, version: 2 }`, the palette being the slots the pages use), and per
+page each element's effects (the first is `animation`, a loop, hover or scroll effect
+goes in `animations`), the elements whose earlier auto-made effects come off, the
+transition (`undefined` keeps the page's own, `null` takes it away), the camera, the
+time and the depths it writes; and a report (intended ids, written ids, fallbacks,
+notes). Same input, same plan: every choice between equals hashes the template's id.
+
+**Gate (7.6).**
+
+| Category                                                | `gateHash(id) = fnv1a(id + ':motion') mod 1000` | Level                                                |
+| ------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| presentation, video, mobile-video, social-story         | any                                             | `full`                                               |
+| website                                                 | `< 600` / else                                  | `full` / `hover` (hover states only, 9.5 decision 1) |
+| mobile-app                                              | `< 300` / else                                  | `subtle` / `none`                                    |
+| social-post, banner, invitation, card, announcement     | `< 800` / else                                  | `intro` / `none`                                     |
+| logo                                                    | `< 800` / else                                  | `reveal` / `none`                                    |
+| every other category; any template with `writable-grid` | –                                               | `none` (print-first: the plan is skipped)            |
+
+A template that auto-animate animated before and that the gate now leaves out gets its
+auto-made effects, transitions and times taken off (v1's own draw differed from the
+gate); hand-made motion is never touched.
+
+**Family (3.1).** The first style that is not `prof-*`: its entry in a family's
+`members`, else its taxonomy category's default; tags `meme`, `tier list`, `alignment
+chart`, `starter pack`, `iceberg`, `galaxy brain`, `bingo` choose `meme`, and `parody`,
+`90s`, `retro web`, `under construction`, `web1`, `geocities` choose `kitsch-web`; the
+`printmaking` look moves a non-print family to the template's print style's family
+(else `relief-print`), the `textile` look to `weave-knit` (tags with knit, weave,
+carpet, rug, kilim, basket, bead) or `stitch-textile`. Only profession styles: the
+`professional` family, `warm` tier for food-drink, creative-services,
+retail-fashion-beauty, leisure-travel-events and education-culture-media, `luxury` for
+prof-luxury, prof-fragrance and prof-jewelry, else `calm`. A second style in another
+family is recorded as `secondary` (rule 4; not used on pages yet). Every one of the
+1,103 style ids resolves (`every style resolves to one motion family`); 3.3 to 3.13 list
+which members are explicit.
+
+**Slots.** Each family (and member variant) names:
+
+| Slot                                             | Use                                                                                                                                                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `S`                                              | The page hero's signature entrance; `cutoutS` for a cut-out hero, `svgS` for an SVG hero, `appS` for an app's first screen                                |
+| `title`                                          | A title signature (chalk, ink wash, neon, Art Deco, hand-lettering): the title takes it on signature pages and the hero picture takes `P`                 |
+| `T`                                              | Text effects (titles, web headings); one is picked by hash, skipping `never`                                                                              |
+| `P`                                              | Picture effects for non-hero pictures and for heroes on pages without the signature; one picked by hash                                                   |
+| `card`                                           | Cards, items and groups (default `rise`)                                                                                                                  |
+| `X`, `X2`                                        | Transitions: `X` between pages, `X2` into section and closing pages; `cut` is no transition                                                               |
+| `L`                                              | The document's one loop kind                                                                                                                              |
+| `camera`                                         | The page camera move (`drift`, `push-in`, `pull-out`)                                                                                                     |
+| `easing`                                         | An easing for personality entrances (`on-twos` for stop-motion families, `on-threes` for pixel and kitsch)                                                |
+| `count`                                          | `odometer` or `flip-board` instead of `count-up`                                                                                                          |
+| `accent`                                         | The deck's one accent: a `stamp` on the closing page's short label                                                                                        |
+| `stagger`                                        | A minimum delay between units (Swiss 80, comics 300, picture books 400, quiet 150)                                                                        |
+| `never`                                          | Effects the family never uses (filters `T` and `P`, the look modifiers, round-picture irises)                                                             |
+| `parallax`, `cuts`, `web-transition`, `lookSwap` | Lists parallax among its fits (7.6); reels cut every third page (4.18); websites keep page transitions (9.5, decision 5); looks may replace its signature |
+
+Humour families: the WordArt bounce (`kitsch-web`) and the caption slam (`meme`) are
+their `T`, so the hero picture keeps `S` (8.4, 8.10).
+
+**Look modifiers (7.3) as built.** A look changes the signature only of families whose
+signature is a generic reveal (`lookSwap`: photo-editorial, photo-aerial,
+photo-cinematic, natural-history, vector-flat, vector-3d, interface-ui, professional);
+material and assembly signatures stay.
+
+| Look                                                   | Change                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| `theatrical`                                           | `S` spotlight; `curtains` into the cover and the closing page |
+| `dark-ground`                                          | `S` spotlight                                                 |
+| `still-life`                                           | `S` light-sweep                                               |
+| `material-study`                                       | `S` carve                                                     |
+| `pattern-field`                                        | `S` pattern-grow                                              |
+| `two-color`                                            | `S` plate-register with two plates                            |
+| `packaging-inspired`, `record-sleeve`                  | `S` fold-unfold                                               |
+| `central-composition`                                  | `P` iris                                                      |
+| `color-block`                                          | `card` block-slam                                             |
+| `tactile-illustration`                                 | `easing` on-twos                                              |
+| `oversized-type`, `typographic`                        | a title signature `text-rise` by word, 1200, when none        |
+| `full-bleed`                                           | `camera` push-in                                              |
+| `negative-space`                                       | staggers × 1.3                                                |
+| `landscape-illustration`, `architectural-illustration` | the template joins the parallax candidates                    |
+| `writable-grid`                                        | no motion                                                     |
+
+A picture with a mask or a round frame reveals by `iris` wherever it is (the
+`shaped-pictures` rule, per element) unless the family never irises (the humour
+families). Not built: `split-layout`, `diagonal-layout`, `horizon-layout`, `asymmetric`
+directions, `frame-layout` (borders stay still, v1), `long-scroll` showpieces (batch 3),
+`manuscript-inspired`.
+
+**Content per page (7.4).** Decks and videos: the page role (`title` or a first page
+without one is the cover; `section`, `closing`, `content`, `two-content`, `comparison`,
+`picture`, `quote`, `stats`, `agenda`, `team`, `timeline`), the last page of three or
+more is the closing page, and a content page with a timeline or route is a timeline
+page. Websites, apps, logos and the intro categories are one kind each. A `meme` template
+tagged `tier list` is a tier list (4.24; the other formats play the family's generic plan).
+
+**The plan of a page.** v1 plans the page without its old effects (units, reading
+order, clicks, timelines, recurring headers and every never-animated element as in v1);
+v2 keeps its order, its clicks and its delays and decides each effect:
+
+| What (v1's unit and part, the element)                                                                                | Effect                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The hero picture (largest of 15 % of the page or more; websites: of a viewport, in the hero band) on a signature page | `S` (`cutoutS`, `svgS` where they apply); a material signature on a cover, section, closing or picture page plays at `scene` (1800)                |
+| The hero picture on other pages                                                                                       | `P` (iris when shaped)                                                                                                                             |
+| A ground hero (deco `ground`, or 85 % of the page)                                                                    | `fade` (900 on the first page, else 1400) and the page camera (4.2)                                                                                |
+| The title as hero, or a title                                                                                         | `title` on signature pages of title-signature families, else `T`                                                                                   |
+| A chart as hero, or a chart                                                                                           | `chart-grow`                                                                                                                                       |
+| A timeline's rail                                                                                                     | `route-draw` from the reading start (horizontal), `wipe` from the top (vertical), 1200                                                             |
+| A timeline's node / label                                                                                             | shapes `squash-pop` (else the family's card), pictures `iris`, text `rise`; labels `rise`                                                          |
+| A figure v1 counts up                                                                                                 | `count-up` (or the family's `count`), 1600 when it is a large figure                                                                               |
+| `quote`                                                                                                               | `text-blur` in families whose `T` lists it, else `text-rise`, 900                                                                                  |
+| `cta`                                                                                                                 | `scale-in`, easing `overshoot`, 500                                                                                                                |
+| Website headings outside cards                                                                                        | `T`, 700                                                                                                                                           |
+| Other text (subtitle, body, eyebrow, label, date…)                                                                    | `rise` with v1's duration; `brand`, `nav` fade                                                                                                     |
+| Rules (lines; shapes at most 12 px thick and six times longer)                                                        | `draw-on` from the page's side                                                                                                                     |
+| Other pictures, a picture's frame                                                                                     | `P` (800 when under 15 % of the page), iris when shaped                                                                                            |
+| Cards, their decoration, items, groups                                                                                | `card`                                                                                                                                             |
+| Icons; logos, QR codes; tables                                                                                        | `scale-in` 400; `fade`; `fade`                                                                                                                     |
+| App screens (`subtle`)                                                                                                | `rise` 8 px 280; the first screen's largest picture `appS` or `S` 450; `cta` `scale-in` 300; count-up 600; rules `draw-on` 240                     |
+| Logos (`reveal`)                                                                                                      | the mark: SVG and shapes `draw-on` 700, a raster mark `S` 900; the wordmark `track-in` (when `T` lists it) or `text-rise` 700; the rest `fade` 400 |
+
+Every page: elements in a website's `footer` band never animate; the first unit after a
+picture hero waits for a third of the hero's duration (900 at most); directional
+effects alternate sides page by page from the reading start (8.1); signature pages are
+the cover, section, closing and picture pages, every web page, intro and logo, and every
+other content page (signature fatigue, 7.7).
+
+**Routes (4.7).** A connector, ornament line or role-less shape drawn as a `path` across
+40 % of the page or more, with three or more nodes (shapes, pictures, cards whose centres
+lie within 6 % of the page of it; nodes within 3 % of the route's length are one node):
+the route `route-draw`s 300 after the title starts, at 600 px/s (1200 to 2600); each node
+starts when the head reaches it, its labels (text nearest it, within 13 % of the page)
+100 later (`rise` 320); an ornament line near the route's end `draw-on`s 500 when the head
+arrives. Routes are the one decoration that moves: they are content structure, as v1's
+rails are.
+
+**Tier lists (4.24, 8.10).** The top text `T` at 0; the `item` rows, top to bottom,
+`block-slam` from 300, 80 apart; the pictures in the rows `tier-drop` from 800, 140
+apart, best row first; the bottom text `T` at 2200 or after the last drop; the last
+item of the worst row takes the loop. Budget 3000.
+
+**Budgets (1.3).** The automatic sequence is fitted (delays scaled down to 40 ms at
+least, then durations to 70 % at most): presentations and videos 3000, 3600 on a cover,
+section, closing or picture page with a 1800 signature, 4000 with a timeline or route;
+intro 2500; logos 1500, 2400 with a signature; apps 600 (blocks 40 apart, at most eight
+staggered, durations cut to end by 600); websites none (each element plays as it is
+scrolled to).
+
+**Transitions.**
+
+| Where                                                                         | Transition                                                                                      |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Decks and videos, first page                                                  | `fade` 900 (from black)                                                                         |
+| The same picture as the page before (largest picture's `src`)                 | `morph` 900                                                                                     |
+| Reels of families with `cuts` (cinematic, neo-brutal, meme), every third page | none (a cut)                                                                                    |
+| `theatrical` look, cover and closing                                          | `curtains`                                                                                      |
+| Section and closing pages                                                     | `X2`; `parallax-push` when the template is in the parallax set and `X2` is a plain push or fade |
+| Other pages                                                                   | `X`; `parallax-push` when the template has cut-outs and the family lists parallax               |
+| Apps (`subtle`)                                                               | `fade` 300 into the first screen, `shared-axis` 300 after                                       |
+| Websites                                                                      | none, except `kitsch-web` (`X` from the second page)                                            |
+| Intro, logo                                                                   | none                                                                                            |
+
+Variety (7.7): adjacent deck pages must differ in two of transition, hero effect,
+content and side; a page that does not swaps its transition between `X` and `X2`.
+
+**Camera, depth and the parallax share.** Decks (cover, section, picture and closing
+pages), videos, stories and the intro categories get the page camera when the page has
+a ground hero (`camera` or `push-in`) or, in the parallax set, a picture of a quarter
+of the page, a ground or a cut-out (`camera` or `drift`); cut-outs get `depth` 0.4.
+Websites in the parallax set get `scroll-parallax` (trigger `scroll`) on the two largest
+pictures of each band of 15 % of a viewport or more (never nav or footer). Apps and logos
+never. The parallax set (`parallaxSet`, the tool draws it over every template, so a
+`--family` run gets the same set): per category, among the `full` and `intro` templates
+with a picture of a quarter of a page (websites: of a viewport), every template with
+cut-outs, then the families with `parallax`, then the rest, each by ascending gate hash,
+until 34 % intend parallax (a camera, scroll parallax or a parallax push; a parallax push
+plays as a push until it is built). The dry-run report prints the share intended and
+written now per category.
+
+**Loops.** The family's `L`, on: video, mobile-video and story pages; deck cover,
+section and closing pages; animated websites; intro pages. Targets: `ken-burns`,
+`deep-fry` the hero picture; `float` up to three cut-outs (one in intros); `wiggle`
+the first CTA; `neon-hum`, `glitter`, `rainbow-cycle` the title; `blink` a short label,
+eyebrow, caption, CTA or stat of six characters or fewer; `line-boil` the first SVG
+picture; the tier list's last item. Overlay loops (`fall-loop`, `twinkle`, `gate-weave`,
+`confetti`) and loops with no carrier are reported, not written. A loop not built plays
+its fallback (`rotate-loop` and `hourglass` spin, `heartbeat` pulse) or nothing.
+
+**Hover (websites).** `cta` → `hover-fill`, `nav` → `hover-underline`, `item` →
+`hover-lift`, with trigger `hover`; none is built yet, so nothing is written.
+
+**Times (4.18).** Video, mobile-video and story pages: when every page has a time label
+(`0–4초`, `00:00-00:10`, `4–8 s`: a clock range or a range with a unit; years never
+match) and the labels follow each other, the page's time is its slot minus its incoming
+transition; labels that do not follow each other are ignored and reported. Else the end
+of the sequence plus the reading time (250 ms a word, 120 ms a CJK character, 2.5 to 8 s),
+rounded to 100; stories at most 15 s; neighbours at least 300 apart (the page with more
+words gets 300 more); the sequence is fitted into 45 % of the time; the last page holds
+1000 more. A page's own time stays unless a label disagrees.
+
+**Existing motion (7.8) and re-runs.**
+
+| The template has                                                      | v2                                                                                                                                                   |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Element animations exactly as v1 plans them for the page without them | v1's work: replanned; v1's transitions and times are replaced                                                                                        |
+| `motion.version` 2                                                    | v2's work: replanned (a `--family` re-run as effects land)                                                                                           |
+| Any other element animations                                          | hand-made: skipped                                                                                                                                   |
+| The same transition and duration on every page                        | placeholders: replaced                                                                                                                               |
+| Varied transitions                                                    | hand-set: kept, except on a v2 re-run those v2 itself could have written (the family's transitions, as intended or as fallback, with v2's durations) |
+| Its own page times                                                    | kept (v1's are replaced; v2 keeps the times it wrote)                                                                                                |
+
+On the 7,214 templates (2026-10-21), the v1 check matches all 3,021 templates the first
+bulk run animated and none of the 27 hand-made ones. Writing a plan and planning again
+writes the same file (`auto-animate output is identical on two runs`).
+
+**Fallbacks (9.3).** An effect is built when the registry has it: an element effect in
+`EFFECTS` (`effects/index.ts`), a transition in `TRANSITIONS` (`effects/transitions.ts`),
+`morph` or `random`, a camera move as a camera-kind effect; looked up when the plan is
+made, so the same command writes more as effects land. An effect not built plays its
+`data/motion-effects.json` fallback, following the chain to a built one: the PowerPoint
+column of section 2, with parameters where the fallback has them (`scale-in` zooms from
+0.92, a material reveal wipes from its side, an axis effect flies from the reading start).
+Deliberate differences from the PowerPoint column: `odometer` falls back to `count-up`
+(both export as a fade), `window-drag` to `fly-right` (a path needs a path),
+`push-in`, `pull-out` and `depth-parallax` to `drift` (the built camera), loops without a
+repeating PowerPoint emphasis to nothing. A built effect gets only the parameters it
+declares. Planned "as if every effect existed" (`everyEffect`), the plan is what will be
+written once the catalogue is built: the golden storyboard plans and the report's
+"later" column use it.
+
+**Tool.**
+
+```bash
+node tools/auto-animate.mjs --v2 <id…>                      # these templates
+node tools/auto-animate.mjs --v2 --all                      # every template (the gates decide)
+node tools/auto-animate.mjs --v2 --family relief-print      # one family, as its effects land
+node tools/auto-animate.mjs --v2 --category website,banner  # categories
+node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
+```
+
+It edits `animation`, `animations`, `depth`, page `transition`, `advanceAfter` and
+`camera`, and the top-level `motion`, in the file's own formatting, validates each
+template it changes and leaves invalid ones as they were. `--exclude <list.json>` leaves
+templates out. The report (`packages/templates/reports/auto-animate-v2.md`) lists per
+category and family the templates animated, the parallax share, the effects written now
+and chosen later, and the fallbacks in use.
+
+**Not yet.** The secondary family's lent signature (3.1, rule 4); sweep-follow (captions
+on the reveal edge; they follow v1's order); `sync` of a figure with its bar; zoom-through
+and match cuts; the showy website pieces (6.4–6.7, batch 3); the meme formats other than
+the tier list; ornament assemblies (`fan-reveal` over a fan of shapes, nested ellipses):
+v1 keeps accents and borders still, so 8.9's fan waits for a rule that groups them; the
+review frames (`--frames`).
+
+Acceptance (`packages/artboard/src/animation/families.test.ts`, `choreograph.test.ts`,
+`packages/templates/src/auto-animate-v2.test.ts`): `there are 64 motion families in the
+eleven groups of section 3`, `every style resolves to one motion family`, `every effect a
+family names is in the catalogue, and plays now or falls back to one that does`,
+`auto-animate picks the family of the first non-profession style`, `the humour families
+come from their own styles or tags; looks pick print and textile families`, `the gate
+gives the same answer for the same template id`, `about 60 % of websites, 30 % of apps
+and 80 % of posts are animated`, `an effect not registered yet plays as its PowerPoint
+column's effect`, `the choreographer looks the registry up at run time`, `auto-animate
+gives a deck a palette of three to five personality effects`, `the signature is used
+only on hero elements`, `no two adjacent pages share a fingerprint`, `auto-animate v2
+never animates backgrounds, footers or ornaments`, `a time label sets the page's time`,
+`placeholder transitions are replaced and hand-set ones kept`, `auto-animate v2 skips
+hand-made animations and replans v1's`, `auto-animate output is identical on two runs`,
+the ten storyboards (8.1–8.10, golden plans), `the v2 writer edits motion fields in
+place, validates, and writes the same twice`, `at least a third of picture templates use
+parallax in each animated category`.
+
 ---
 
 ## 8. Ten storyboards
@@ -1500,6 +1795,15 @@ effects and order), and the five review frames of each page must look as describ
 are ms from the page's start (after its transition); "click n" is the n-th click step.
 Element names are the templates' roles and texts. Two storyboards use planned templates;
 their fixtures are described so the tests can build them now.
+
+As tested (7.10, `packages/templates/src/auto-animate-v2.test.ts`, golden plans planned
+as if every effect existed): each storyboard's family, palette, transitions, hero
+effects, order and times where 7.10 builds them. The tests force the gate for 8.5 and
+8.9 (their templates' hashes fall outside it). Not yet produced, so not asserted:
+sweep-follow captions, synced bars, the 8.4 detail picture's `popup-slam` (it takes `P`),
+8.8's paw-trail `parts-reveal` and tape, and 8.9's fan, ellipses and triangles (7.10,
+Not yet). In 8.4 the WordArt bounce is the kitsch family's `T`; in 8.5 `fold-up` is the
+paper family's app signature (`appS`).
 
 ### 8.1 Woodcut export deck: `presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368`
 
@@ -1836,7 +2140,7 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
 - **Batch 4:** `shader-bg`, `turntable-3d`.
 - **Auto-animate v2** can start with batch 1: families whose signatures are not built yet
   use their fallbacks (each signature's PowerPoint column is also its live fallback until
-  built), and the tool re-runs as effects land (`--family`).
+  built), and the tool re-runs as effects land (`--family`). **Built** (7.10).
 
 ### 9.4 What PowerPoint keeps
 
