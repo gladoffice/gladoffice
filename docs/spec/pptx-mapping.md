@@ -237,7 +237,7 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 - **SVG pictures:** a blip with the Office 2016 `asvg:svgBlip` extension opens as its SVG,
   not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
   SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
-  back the SVG, not the PNG`.
+back the SVG, not the PNG`.
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
@@ -278,6 +278,61 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   PowerPoint and are not written yet. A linked clip, or one the browser cannot play,
   shows its poster and is a hard trigger.
 
+#### Empty picture frames
+
+A picture frame without a picture (`ImageElement.src` empty: templates' "put your photo
+here" slots, role `picture`, `logo` or `qr`) has nothing PowerPoint can show as a picture.
+Export writes it as a shape that keeps the layout, and import turns that shape back into
+the frame (src/frame.ts). PowerPoint's picture placeholders (`<p:ph type="pic">`) are not
+used: they need a matching placeholder on the slide's layout and break when the slide
+changes layout.
+
+- **Export:** a `p:sp` with the frame's box, rotation and flips. Its geometry is the one a
+  picture with that frame's outline gets (`pictureGeometryXml`, Geometry above): a
+  rectangle, `roundRect` for a radius, `ellipse` for the circle, the mask's preset or
+  freeform (mirrored when flipped). It is filled `#E8EAF0` (the light grey of the editor's
+  empty frame; a document colour, the same in both themes) at the frame's opacity, and
+  outlined with the frame's own border, else 1 px (9525 EMU) of `#AAB2C5`. Shadow, glow,
+  reflection and soft edges are written as for a picture. Its text body is empty.
+- **Marker:** the shape's alternative text, `p:cNvPr descr`, is `gladoffice:frame`,
+  followed by a space and a JSON object when the frame has fields that differ from a new
+  frame's (`createImage`): `role`, `name`, `opacity`, `locked`, `radius`, `mask`,
+  `borderColor`, `borderWidth`, `filters`, `recolor`, `cropX`, `cropY`, `cropScale`,
+  `naturalAspect`, `picture`, `pictureOrigin`, `custom`. A typical template slot
+  is `gladoffice:frame {"role":"picture"}`. Its name is `Picture Frame N`. The alternative
+  text is the field PowerPoint, and LibreOffice when it saves the deck again (checked
+  with Impress 2026-10-21: every frame came back), keep, and the engine already carries
+  `descr` as editor-owned data (ink); a name is renamed more often.
+- **Import:** a `p:sp` whose `descr` starts with `gladoffice:frame` (on a slide, in a group,
+  on a layout or master) becomes an empty frame again: the box, rotation and flips from
+  the shape, its shadow and effects as a picture's, everything else from the JSON. Its
+  fill, outline and geometry are only for PowerPoint and are not read. The JSON is checked
+  key by key (strings, finite numbers, a `#RRGGBB` border colour, known filters and
+  recolour kinds); a value that does not fit is left out, and `src`, links, ids and any
+  other key are never taken from it, so a file cannot make the frame load a picture.
+  Moving, resizing, turning or flipping the frame in PowerPoint is kept.
+- **Pictures that cannot be written** (a source that does not load, a cross-origin URL, a
+  type `addPicture` does not take) are written the same way, so the layout survives, and
+  are still listed in the export notice.
+- **In a group:** groups are flattened on export (Groups below), so each frame is a
+  shape of its own on the slide. **Slide masters and layouts** are never written by
+  Export; a save writes a master's shapes only by moving or deleting them (Saving onto the
+  original), so a frame there keeps its original XML.
+- **Saving onto the original:** a frame that came from such a shape is written again
+  when changed (its original is a frame, not a picture that could not be drawn); a new
+  frame, also a new child in a kept group, is written as above.
+
+Acceptance (`tests/frame.test.ts`): `an empty rectangular frame is written as a grey shape
+with the frame's box and the marker`, `a rounded frame keeps its corner radius`, `a
+circle-masked frame is an ellipse`, `a masked frame uses the picture's mask geometry`,
+`frames in a group are written in their places`, `a picture that cannot be loaded leaves
+its frame`, `empty frames validate against the schema`, `export then import gives back
+the empty frames with the same box and shape`, `a marker frame inside a PowerPoint group
+comes back as a frame`, `a frame's payload cannot set its source`, `a changed frame saved
+onto its pptx is written again`; `tests/save-group.test.ts`: `a new empty frame in a kept
+group is written`; E2E (`e2e/web/design.spec.ts`): `an empty picture frame exports to
+PowerPoint as a marked frame`.
+
 ### Groups
 
 Source: `GroupElement` (E/types.ts:602) and `GroupRenderNode` (R/render-tree.ts:372).
@@ -314,14 +369,14 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 
 ### Charts, SmartArt, OLE, media, unknown objects
 
-| pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                 |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours, and the style fields (line width, marker, grid colour, text size; editors.md, Charts); `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx)                      |
-| Chartex chart without a renderer layout | the frame's `cx:chart` part (or the fallback shape PowerPoint stores beside it)                           | (a) waterfall, histogram, Pareto, box and whisker and treemap are read and drawn by `src/chartex.ts` as an SVG picture in the theme's accents (`object.chart`); the chart stays in the file while the picture is unchanged. Not yet editable, like every chart the model cannot edit. |
-| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. Without a drawing: (c) hard trigger.                                                                          |
-| OLE object                              | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (a) an `ImageElement` of the preview picture (`object.ole` in the report); the object itself stays in the file while the picture is unchanged, and an edited one saves as a picture. Without a preview picture: (c) hard trigger.                                                     |
-| Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                      |
-| Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                |
+| pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours, and the style fields (line width, marker, grid colour, text size; editors.md, Charts); `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx) |
+| Chartex chart without a renderer layout | the frame's `cx:chart` part (or the fallback shape PowerPoint stores beside it)                           | (a) waterfall, histogram, Pareto, box and whisker and treemap are read and drawn by `src/chartex.ts` as an SVG picture in the theme's accents (`object.chart`); the chart stays in the file while the picture is unchanged. Not yet editable, like every chart the model cannot edit.                                                                   |
+| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. Without a drawing: (c) hard trigger.                                                                                                                                            |
+| OLE object                              | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (a) an `ImageElement` of the preview picture (`object.ole` in the report); the object itself stays in the file while the picture is unchanged, and an edited one saves as a picture. Without a preview picture: (c) hard trigger.                                                                                                                       |
+| Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                                                                                        |
+| Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                                                                                  |
 
 ### Animations
 
@@ -483,7 +538,8 @@ child, in the group's child space`, `a changed video in a group keeps the other 
 and its playback options`, `a changed child of a group keeps its animation`, `locking a
 group, or hiding a child in it, keeps its objects`. A changed element's
      original is removed only once its new version is written: an object shown without
-     a picture (`src` empty), or one whose picture does not load, keeps its original
+     a picture (`src` empty) that did not come from an exported empty frame (Empty
+     picture frames), or one whose picture does not load, keeps its original
      (`a changed object without a picture stays, and the save says its change is lost`,
      `a changed picture that cannot be loaded stays on its slide`). In a kept group this
      applies child by child: an unchanged child without a preview simply stays, and a
@@ -738,12 +794,12 @@ These cases go in a short export notice, not in the import report.
   same. A group's opacity is multiplied into its children first. Opacity is lost on
   text, on gradient fills, on outlines, and on plain lines and connectors (a drawn line
   keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
-  picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
-  alphaModFix`, `a translucent recoloured SVG picture keeps its effects before
-  a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its SVG`,
+picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
+alphaModFix`, `a translucent recoloured SVG picture keeps its effects before
+a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its SVG`,
   `a group's opacity reaches the pictures in it`, `a shape's opacity reaches its picture
-  fill, with the fill's own transparency`, `a deck with translucent pictures and fills
-  validates`.
+fill, with the fill's own transparency`, `a deck with translucent pictures and fills
+validates`.
 - **`textTransform`** `lowercase` and `capitalize` are lost.
 - **Line caps** `square` and `bar` are lost.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
@@ -757,7 +813,8 @@ These cases go in a short export notice, not in the import report.
     longer editable;
   - generated icons and QR codes become plain pictures;
   - images with a cross-origin `http(s)` `src` are never fetched (no third-party
-    requests); they export as an empty frame and are listed in the notice.
+    requests); they export as an empty frame (Empty picture frames) and are listed in
+    the notice.
 - **Editable shape presets** become freeforms for library shapes outside the preset rule.
 - **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
 - **`locked`.**
