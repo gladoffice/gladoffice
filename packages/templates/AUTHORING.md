@@ -380,7 +380,10 @@ draw does not change; how it is built does:
    the very bottom of the page. Artwork pictures never contain the texture.
 4. Fills, strokes and text use the `palette` colours (or a palette colour with `opacity`);
    photos and artwork are exempt. List every such colour in `palette`, however many (a
-   palette has no upper limit), so a palette swap maps every colour.
+   palette has no upper limit), so a palette swap maps every colour. The validator reports
+   a hex colour of a fill, gradient stop, stroke or text that the palette does not list
+   (alpha ignored); `node tools/complete-palettes.mjs [template.json…]` appends the missing
+   ones, in order of first use, and changes nothing else.
 5. At most three font families with fixed jobs: one for the title and heading roles, one for
    body text, and an optional accent font on one role only. Don't switch families inside a
    text run.
@@ -870,7 +873,7 @@ templates carry it, a new one needs at least three, which keeps each language's 
 
 ## Pre-flight checklist (run mentally before validating)
 
-- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors, i18n.zh + i18n.fr complete
+- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors listing every colour used, i18n.zh + i18n.fr complete
 - [ ] every text box passes the overflow rules above (the longest word; fixed boxes' height)
 - [ ] every fontFamily is in the list, weight shipped, script matches the text language
 - [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only

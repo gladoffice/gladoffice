@@ -34,7 +34,7 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
-import { guardedEdit, setMember } from './delivery/jobs-core.mjs'
+import { completePaletteText } from './delivery/jobs-core.mjs'
 import { fileURLToPath } from 'node:url'
 import {
   DELIVER_JSON,
@@ -46,7 +46,6 @@ import {
   hasSubject,
   mergeFragment,
   normalizeAuthor,
-  completedPalette,
   parseMergeNote,
   parseReportSections,
   pathLines,
@@ -453,17 +452,9 @@ const steps = {
     let fixed = 0
     for (const id of newIds(state)) {
       const path = templatePath(id)
-      const text = readFileSync(path, 'utf8')
-      const palette = completedPalette(JSON.parse(text))
-      if (!palette) continue
-      writeFileSync(
-        path,
-        guardedEdit(
-          text,
-          (s) => setMember(s, [], 'palette', palette),
-          (x) => ({ ...x, palette }),
-        ),
-      )
+      const out = completePaletteText(readFileSync(path, 'utf8'))
+      if (!out) continue
+      writeFileSync(path, out)
       fixed++
     }
     return `${fixed} palette(s) completed`
