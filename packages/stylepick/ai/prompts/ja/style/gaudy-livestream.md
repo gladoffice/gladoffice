@@ -19,4 +19,4 @@ tier: short
 控えめさ、くすんだ色、実在のプラットフォーム、ロゴ、インターフェース、実在の人物、ギャンブルや景品の主張。
 
 ## 画像生成プロンプトのテンプレート
-`Gaudy livestream banner style showing {subject}: the subject in an ornate gold frame on a deep red ground, gold gradients, fireworks and glitter bursts in the corners, stacked ribbons, gift boxes and star stickers, heavy outlined gold and hot-pink banner shapes with glow that form no readable words, centred and loud. Invented, no real platform. No text, no readable letters, no logos, no people.`
+`Tacky small-town livestream banner showing {subject}: the subject pasted crookedly into a cheap shiny gold plastic frame on a loud red background, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, a fat outlined banner shape that forms no readable words, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No text, no readable letters, no logos, no people.`

@@ -19,4 +19,4 @@ tier: short
 절제, 칙칙한 색, 실제 플랫폼, 로고, 인터페이스, 실존 인물, 도박이나 경품 홍보.
 
 ## 이미지 프롬프트 템플릿
-`Gaudy livestream banner style showing {subject}: the subject in an ornate gold frame on a deep red ground, gold gradients, fireworks and glitter bursts in the corners, stacked ribbons, gift boxes and star stickers, heavy outlined gold and hot-pink banner shapes with glow that form no readable words, centred and loud. Invented, no real platform. No text, no readable letters, no logos, no people.`
+`Tacky small-town livestream banner showing {subject}: the subject pasted crookedly into a cheap shiny gold plastic frame on a loud red background, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, a fat outlined banner shape that forms no readable words, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No text, no readable letters, no logos, no people.`

@@ -19,4 +19,4 @@ Toma solo un título de texto artístico curvado en arcoíris con sombra paralel
 Interfaces, logotipos o nombres de productos reales, copias de clip art real, diseño plano moderno, contención sutil.
 
 ## Plantilla de prompt de imagen
-`Early-2000s office clip-art kitsch showing {subject}: cheerful generic vector clip-art objects with thick outlines and simple gradients, a curved rainbow word-art-like banner shape without readable words, a bevelled embossed button shape, a default blue-to-white gradient background, hard drop shadows, overly enthusiastic decoration. Invented clip art only. No text, no readable letters, no logos, no people.`
+`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow word-art banner shape in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No text, no readable letters, no logos, no people.`

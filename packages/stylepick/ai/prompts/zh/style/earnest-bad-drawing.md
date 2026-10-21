@@ -19,4 +19,4 @@ tier: short
 孩子气乱涂、刻意卡通风、熟练画技、恶意嘲讽、已知图像的复制品。
 
 ## 生图提示词模板
-`Earnestly bad drawing of {subject}: an adult's sincere but failed attempt at a realistic drawing in pencil and felt pen, wrong but confident proportions, collapsing perspective, careful clumsy lines with visible corrections, over-shaded patches, a smiling sun in a corner, small hand-drawn arrows with label-like squiggles that form no words. No text, no readable letters, no logos, no people.`
+`Hilariously bad drawing of {subject}: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words. Clearly unskilled and funny, the opposite of a competent sketch: no smooth shading, no accurate proportions, no pencil realism. No text, no readable letters, no logos, no people.`

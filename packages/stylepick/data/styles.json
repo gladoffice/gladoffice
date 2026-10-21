@@ -48431,7 +48431,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Office clip-art kitsch style: cheerful generic vector clip-art objects with thick outlines and simple gradients, a curved rainbow word-art-like banner shape without readable words, a bevelled embossed button shape, a default blue-to-white gradient background, hard drop shadows, overly enthusiastic decoration.",
+    "prompt": "Office clip-art kitsch style: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow word-art banner shape in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48473,7 +48473,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Stick-figure comic style: drawn with one black marker on white, objects as simple outlines, three uneven hand-drawn square panels, wobbly empty speech-bubble shapes, a few whiteboard arrows and question-mark-like squiggles, one red marker accent, no shading.",
+    "prompt": "Stick-figure comic style: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48516,7 +48516,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Earnest bad drawing style: an adult's sincere but failed attempt at a realistic drawing in pencil and felt pen, wrong but confident proportions, collapsing perspective, careful clumsy lines with visible corrections, over-shaded patches, a smiling sun in a corner, small hand-drawn arrows with label-like squiggles that form no words.",
+    "prompt": "Earnest bad drawing style: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48559,7 +48559,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Round-face meme sticker style: the subject drawn crudely in black on white with a round, slightly lumpy invented cartoon face with a wildly exaggerated expression attached, rough cut edges and a faint grey outline, one red highlight, and a huge heavy caption-like block of brush strokes above it that forms no readable words.",
+    "prompt": "Round-face meme sticker style: the subject crudely drawn in thick shaky black lines, a badly cut-out round invented cartoon face with a ridiculous exaggerated expression stuck onto it, jagged scissor edges and an uneven white sticker border, a slightly blurry low-resolution look, a huge heavy black brush-scrawl caption shape on top that forms no readable words, one cheap red highlight.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48604,7 +48604,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Gaudy livestream style: the subject in an ornate gold frame on a deep red ground, gold gradients, fireworks and glitter bursts in the corners, stacked ribbons, gift boxes and star stickers, heavy outlined gold and hot-pink banner shapes with glow that form no readable words, centred and loud.",
+    "prompt": "Gaudy livestream style: the subject pasted crookedly into a cheap shiny gold plastic frame on a loud red background, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, a fat outlined banner shape that forms no readable words, overcrowded and garish, low-budget and funny.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
