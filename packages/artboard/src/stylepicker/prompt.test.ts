@@ -22,6 +22,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** the woodcut card: the picker lists every style, so its controls are found within it */
+const woodcutCard = () =>
+  waitFor(() => {
+    const card = document.querySelector<HTMLElement>('[data-style-card="woodcut"]')
+    expect(card).toBeTruthy()
+    return card!
+  })
+
 it('gallery categories map to prompt kinds without guessing unsupported categories', () => {
   const groups = {
     deck: ['presentation'],
@@ -67,7 +75,9 @@ function picker(prompt: StylePickerService['prompt']) {
 it('copy prompt uses the live language and category and keeps the picker open', async () => {
   const prompt = vi.fn(async () => '# Woodcut\n\n## Palette\nInk on paper\n')
   const view = picker(prompt)
-  await fireEvent.click(await screen.findByRole('button', { name: 'Copy prompt' }))
+  await fireEvent.click(
+    await within(await woodcutCard()).findByRole('button', { name: 'Copy prompt' }),
+  )
   await waitFor(() =>
     expect(view.writeText).toHaveBeenCalledWith('# Woodcut\n\n## Palette\nInk on paper\n'),
   )
@@ -91,7 +101,7 @@ it('copy prompt reports loading and clipboard failures and can be retried', asyn
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValue('# Woodcut\n')
   const view = picker(prompt)
-  const button = await screen.findByRole('button', { name: 'Copy prompt' })
+  const button = await within(await woodcutCard()).findByRole('button', { name: 'Copy prompt' })
   await fireEvent.click(button)
   await waitFor(() =>
     expect(screen.getByRole('status').textContent).toContain(

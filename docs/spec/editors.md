@@ -2515,8 +2515,9 @@ worker once`, `a design look previews one item through applyItems`.
 ### Style picker (template gallery)
 
 "Choose a style" is only the template gallery's Style filter (owner decision, 2026-10-20;
-shell.md, Home › Templates › Gallery filters): it lists the styles the templates in scope
-have and never restyles anything. The editors do not open it (Design panel above); the
+shell.md, Home › Templates › Gallery filters): it lists every style, the ones the templates
+in scope have first (owner decision, 2026-10-21: browse all styles now), and never
+restyles anything. The editors do not open it (Design panel above); the
 gallery shows every template as designed.
 
 - **Services.** Artboard never imports stylepick. The host passes a `StylePickerService`
@@ -2551,8 +2552,10 @@ English`, `every build has the picker service, its data loaded only when asked`.
 
 - **Picker** (`StylePicker.svelte`, loaded on demand): a dialog (full screen on phones)
   for the gallery's Style filter. `counts` (style id → its number of templates among those
-  the gallery's other filters keep) decides what it lists: only those styles, each card
-  showing its count, All styles (its first tab) by count. The first choice, **Any style**,
+  the gallery's other filters keep) orders what it lists: every style, each card showing
+  its count, All styles (its first tab) by count, most first, then the styles without
+  templates (count 0) in the catalogue's order. Choosing a style without templates shows
+  the gallery's empty result. The first choice, **Any style**,
   is the default and clears the filter (`onPick(undefined)`). The lists as tabs (Recommended, All
   styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
   names first as they are typed, the template search's tokenizer), the category tree and
@@ -2588,8 +2591,8 @@ throws`, `recently used keeps the last 24, newest first, without repeats`, `a su
 of the tree filters by its full path`, `facet filters keep styles of the category, era,
 region, use, complexity and temperament`, `only the rows near the viewport render`,
   `person pictures are never square-cropped`, `the magnifier opens the full-size pictures
-without choosing the style`, `the Style filter lists the styles in scope with counts, and
-Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`); end to end
+without choosing the style`, `the Style filter lists every style, those in scope first with
+counts, and Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`); end to end
   `e2e/web/style-picker.spec.ts` and `e2e/web/template-filters.spec.ts`.
 
 ### Library pictures (Design and Slides)

@@ -35,7 +35,7 @@
   /**
    * The style picker (docs/spec/editors.md, Style picker), the template gallery's Style
    * filter: Any style, recommendations, search, More like this, the category tree and
-   * facets, Not sure?, favourites and recently used, over the styles `counts` names.
+   * facets, Not sure?, favourites and recently used, over every style (`counts` orders them).
    * Loaded on demand; `onPick(undefined)` is Any style.
    */
   let {
@@ -139,12 +139,11 @@
     }
   })
 
-  // the styles with templates, most templates first
+  // every style: the ones with templates first, most templates first, then the rest in
+  // the catalogue's order (a stable sort keeps it)
   const count = (id: string) => counts.get(id) ?? 0
   const cards = $derived(
-    (browse?.listStyles() ?? [])
-      .filter((c) => count(c.id) > 0)
-      .sort((a, b) => count(b.id) - count(a.id)),
+    (browse?.listStyles() ?? []).slice().sort((a, b) => count(b.id) - count(a.id)),
   )
   const byId = $derived(new Map(cards.map((c) => [c.id, c])))
   const tree = $derived(browse?.categoryTree() ?? [])

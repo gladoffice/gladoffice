@@ -71,7 +71,7 @@ const count = () => screen.getByTestId('template-count').textContent!.trim()
 
 describe('the gallery filters', () => {
   it(
-    'the Style filter lists the styles in scope with counts, and Any style clears it',
+    'the Style filter lists every style, those in scope first with counts, and Any style clears it',
     { timeout: 30_000 },
     async () => {
       await renderGallery()
@@ -89,12 +89,14 @@ describe('the gallery filters', () => {
         },
         { timeout: 15_000 },
       )
-      // only the styles templates have, most templates first, with their counts
+      // every style: the ones templates have first, most templates first, then the rest at 0
       const cards = [...picker.querySelectorAll<HTMLElement>('[data-style-card]')]
-      expect(cards.map((c) => c.dataset.styleCard)).toEqual(['ink-wash', 'woodcut'])
+      const ids = cards.map((c) => c.dataset.styleCard)
+      expect(ids.slice(0, 2)).toEqual(['ink-wash', 'woodcut'])
+      expect(ids).toContain('vaporwave')
       expect(
         cards.map((c) => c.querySelector('[data-template-count]')!.textContent!.trim()),
-      ).toEqual(['2', '2'])
+      ).toEqual(['2', '2', ...ids.slice(2).map(() => '0')])
       const anyStyle = picker.querySelector<HTMLButtonElement>('[data-any-style]')!
       expect(anyStyle.textContent).toContain('Any style')
       expect(anyStyle.getAttribute('aria-pressed')).toBe('true')

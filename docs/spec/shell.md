@@ -188,8 +188,8 @@ or at a custom size` (`e2e/web/shell.spec.ts`).
       templates; those with none are hidden (the chosen one stays). The button names the
       choice.
     - **Style:** a button opens the style picker in filter mode (editors.md, Style panel and
-      picker › Filter mode): only the styles the templates in scope have, each with its
-      number of templates. "Any style", the first choice and the default, clears it. A
+      picker › Filter mode): every style, the ones the templates in scope have first, each
+      with its number of templates (0 for the rest). "Any style", the first choice and the default, clears it. A
       chosen style shows the templates with it (`styles`) and a chip with its name and ✕,
       which clears it too.
     - **Looks:** a button (with the number chosen) opens a popover, a sheet on phones: a

@@ -264,6 +264,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
 - 待跑（2026-10-21，`feat/auto-animate`，三个浏览器都还没跑）：放映计时从幻灯片出现时算起、自动动画按钮换成新编排、`count-up` 效果：`slides-show`（「a timed slide advances on its own」）、`design`、`slides-editing` 里与动画面板和放映有关的用例。
@@ -278,7 +279,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
-- [ ] 画廊「Choose a style」筛选模式搜一个还没有模板的风格（如 anime）时什么都不显示，没有解释（你发现，2026-10-21）：改成提示「这个风格还没有模板」或把无模板的风格灰显（需要新界面文字和 21 种语言翻译）。B 包做完后 anime 五个风格各有模板。
+- [x] 画廊「Choose a style」现在列出全部风格（有模板的按数量排前，其余显示 0；你的决定，2026-10-21）。原条目：画廊「Choose a style」筛选模式搜一个还没有模板的风格（如 anime）时什么都不显示，没有解释（你发现，2026-10-21）：改成提示「这个风格还没有模板」或把无模板的风格灰显（需要新界面文字和 21 种语言翻译）。B 包做完后 anime 五个风格各有模板。
 - [ ] Animate gallery: add Count up (needs translations). 动画面板的「进入」效果库还没有 `count-up`（数字滚动），加进去需要 21 种语言的标签；现在有这个效果的元素在列表里按 id 显示（2026-10-21，`feat/auto-animate`）。
 - [x] **模板自动动画的批量运行（2026-10-21 完成第一轮，`81275e2d43`）**：3,001 个模板加了动画（视频 78、竖屏视频 247、故事 278、演示 968、网站 372、App 198、帖子 293、横幅 81、邀请函 139、贺卡 107、公告 97、Logo 142、去掉 YouTube 封面误加的切换 1）；已有手工动画的跳过。还要做：Dot 重排的 913 个导回后，同样的演示和网站命令去掉 `--exclude` 再跑。原条目：（2026-10-21，`feat/auto-animate`；规格 `docs/spec/editors.md`「Auto-animate」，用法 `packages/templates/AUTHORING.md`「Auto-animate」）：工具和 21 个样例已提交；等 `feat/cutout-bulk` 合并、Dot 的重排完成后，按 AUTHORING.md 里的分类表跑（命令见合并说明），重排名单里的演示和网站等重排后再跑同样的命令（`--share` 的抽样不受 `--exclude` 影响，前后选中的是同一批）。
 - [ ] **动效引擎（以后）**：网站的悬停效果和视差、路径的「描画」动画（现在时间线的轨道用左到右的擦除）、自上而下的擦除和条形图从底部长出（现在竖线和柱子用淡入或左右擦除）、导出 MP4/GIF 时按时间取帧（`countUpAt` 已是时间的函数）。网站的进入动画在 HTML 导出里已经是滚动到视野里才播放（`IntersectionObserver`）。
