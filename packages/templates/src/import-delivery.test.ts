@@ -350,7 +350,7 @@ describe('palette (AUTHORING.md, Restylable templates rule 4)', () => {
       ],
     }
     expect(completedPalette(t)).toEqual([...colours, '#777777', '#888888', '#999999'])
-    expect(completedPalette({ ...t, palette: completedPalette(t) })).toBeNull()
+    expect(completedPalette({ ...t, palette: completedPalette(t)! })).toBeNull()
   })
 })
 
