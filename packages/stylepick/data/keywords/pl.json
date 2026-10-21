@@ -3627,6 +3627,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "kiepski rysunek",
+        "źle narysowane",
+        "malarz duszy",
+        "śmieszny rysunek",
+        "nieudany realizm",
+        "kot-ziemniak",
+        "niezdarny szkic",
+        "brzydki, ale uroczy rysunek",
+        "amatorski rysunek",
+        "rysunek memiczny"
+      ],
+      "extra": [
+        "koślawy rysunek",
+        "pokraczny rysunek"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "wschodnioeuropejskie etykiety zapałczane",
@@ -4398,6 +4416,24 @@
         "warstwowe nasycone barwniki"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "krzykliwy",
+        "tandetny blichtr",
+        "baner transmisji na żywo",
+        "czerwień i złoto",
+        "fajerwerki",
+        "migający tekst",
+        "baner z brokatem",
+        "przesadzony",
+        "głośna promocja",
+        "świąteczny kicz"
+      ],
+      "extra": [
+        "pstrokaty",
+        "krzykliwa reklama"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9711,6 +9747,24 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clipart",
+        "WordArt",
+        "biurowy kicz",
+        "slajdy z początku lat 2000",
+        "tęczowy tekst z gradientem",
+        "trójwymiarowy WordArt",
+        "wypukłe przyciski",
+        "domyślny szablon slajdów",
+        "tandetna prezentacja",
+        "retro grafika biurowa"
+      ],
+      "extra": [
+        "stary PowerPoint",
+        "tandeta"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "klasyczne laserunki olejne",
@@ -13780,6 +13834,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "naklejka memiczna",
+        "naklejka reakcyjna",
+        "mem z okrągłą twarzą",
+        "mem z głową pandy",
+        "naklejka do czatu",
+        "mem z dużym podpisem",
+        "przesadzona mina",
+        "czarno-biały mem",
+        "reakcyjna buźka",
+        "paczka naklejek"
+      ],
+      "extra": [
+        "sticker",
+        "memiczna buźka"
+      ]
+    },
     "route-66": {
       "tr": [
         "przydrożna americana",
@@ -14700,6 +14772,24 @@
         "faktura farby w sprayu"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "ludzik z kresek",
+        "komiks z ludzikami z kresek",
+        "patyczak",
+        "rysunek na tablicy",
+        "proste kadry komiksu",
+        "dymki",
+        "strzałki rysowane ręcznie",
+        "minimalistyczny komiks",
+        "komiks z bazgrołów",
+        "szkic wyjaśniający"
+      ],
+      "extra": [
+        "ludziki z patyków",
+        "bazgroły"
+      ]
     },
     "sticker-bomb": {
       "tr": [

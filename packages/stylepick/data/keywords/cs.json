@@ -3627,6 +3627,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "špatná kresba",
+        "špatně nakreslené",
+        "malíř duše",
+        "vtipná kresba",
+        "nepovedený realismus",
+        "bramborová kočka",
+        "neobratná skica",
+        "ošklivě roztomilá kresba",
+        "amatérská kresba",
+        "memová kresba"
+      ],
+      "extra": [
+        "kostrbatá kresba",
+        "kresba od srdce"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "východoevropské zápalkové nálepky",
@@ -4398,6 +4416,24 @@
         "vrstvená sytá barviva"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "křiklavý",
+        "kýčovitý lesk",
+        "banner živého vysílání",
+        "červená a zlatá",
+        "ohňostroj",
+        "blikající text",
+        "banner s třpytkami",
+        "přehnaný",
+        "hlasitá reklama",
+        "sváteční kýč"
+      ],
+      "extra": [
+        "pozlátko",
+        "křiklavá reklama"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9706,6 +9742,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "klipart",
+        "WordArt",
+        "kancelářský kýč",
+        "slajdy z počátku 2000",
+        "duhový přechodový text",
+        "3D WordArt",
+        "vystouplá tlačítka",
+        "výchozí šablona snímků",
+        "kýčovitá prezentace",
+        "retro kancelářská grafika"
+      ],
+      "extra": [
+        "starý PowerPoint"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "klasická olejová lazura",
@@ -13779,6 +13832,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "memová nálepka",
+        "reakční nálepka",
+        "mem s kulatým obličejem",
+        "mem s hlavou pandy",
+        "chatová nálepka",
+        "mem s velkým titulkem",
+        "přehnaný výraz",
+        "černobílý mem",
+        "reakční obličej",
+        "balíček nálepek"
+      ],
+      "extra": [
+        "sticker",
+        "memový ksicht"
+      ]
+    },
     "route-66": {
       "tr": [
         "silniční americana",
@@ -14699,6 +14770,24 @@
         "textura spreje"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "panáček z čárek",
+        "komiks s panáčky z čárek",
+        "klacíkový panáček",
+        "kresba na tabuli",
+        "jednoduchá komiksová políčka",
+        "bubliny s textem",
+        "ručně kreslené šipky",
+        "minimalistický komiks",
+        "čmáraný komiks",
+        "vysvětlující skica"
+      ],
+      "extra": [
+        "čárkový panáček",
+        "čmáranice"
+      ]
     },
     "sticker-bomb": {
       "tr": [

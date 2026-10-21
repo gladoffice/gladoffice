@@ -19,4 +19,4 @@ N’empruntez qu’un fond étoilé en mosaïque ou un bouton gris biseauté.
 Les dégradés lisses et le flou modernes, une fenêtre de navigateur reconstituée, du faux texte de page lisible, le détail haute résolution, les vrais logos.
 
 ## Modèle de prompt d’image
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, centred column. No text, no logos, no faces, no browser windows.`
+`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`

@@ -19,4 +19,4 @@ tier: short
 現代的な滑らかなグラデーションやぼかし、再現したブラウザーのウィンドウ、読める偽のページ文章、高解像度の細部、実在のロゴ。
 
 ## 画像生成プロンプトのテンプレート
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, centred column. No text, no logos, no faces, no browser windows.`
+`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`

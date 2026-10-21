@@ -19,4 +19,4 @@ tier: short
 깔끔한 RGB 분리나 픽셀 소팅 글리치, 세련된 필름 그레인, 알아볼 수 없는 피사체, 읽을 수 있는 밈 자막.
 
 ## 이미지 프롬프트 템플릿
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`

@@ -4960,6 +4960,28 @@
         "why": "Let simple reflective solids and the receding checkerboard dominate beneath an empty sky."
       }
     },
+    "earnest-bad-drawing": {
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin clumsy line icons."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "asymmetric",
+          "picture-led"
+        ],
+        "why": "One proud drawing in the middle of the page."
+      },
+      "photos": {
+        "to": "high-key",
+        "why": "Bright plain photos next to the drawings."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Plain wobbly boxes, nothing polished."
+      }
+    },
     "eastern-europe-matchbox": {
       "charts": {
         "to": "bold",
@@ -6110,6 +6132,44 @@
       "shapes": {
         "to": "circle-frame",
         "why": "Radiating tied circles are a defining motif."
+      }
+    },
+    "gaudy-livestream": {
+      "charts": {
+        "to": "bold",
+        "why": "Loud bold bars."
+      },
+      "fonts": {
+        "to": "luckiest-guy-nunito-sans",
+        "why": "Heavy rounded display headings for outlined flashing text."
+      },
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Filled colourful stickers and badges."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "picture-led",
+          "dense-info"
+        ],
+        "why": "Everything centred and loud."
+      },
+      "lines": {
+        "to": "scroll-ornate",
+        "why": "Ornate gold frames."
+      },
+      "motion": {
+        "to": "showcase-spin",
+        "why": "Flashy spinning entrances."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Over-saturated glamour."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Double shadows on banners and badges."
       }
     },
     "gaussian-splat": {
@@ -13770,6 +13830,44 @@
         "why": "Arched doorways and smooth domes are the defining architectural forms."
       }
     },
+    "office-clipart-kitsch": {
+      "charts": {
+        "to": "bold",
+        "why": "Loud default-style charts."
+      },
+      "fonts": {
+        "to": "luckiest-guy-open-sans",
+        "why": "Bubbly word-art headings over a plain default-looking body."
+      },
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Filled colourful icons read as clip art."
+      },
+      "layout": {
+        "to": "balanced",
+        "alts": [
+          "airy-centred",
+          "picture-led"
+        ],
+        "why": "Centred-ish default slide arrangement."
+      },
+      "lines": {
+        "to": "heavy",
+        "why": "Thick outlines like clip art and word art."
+      },
+      "motion": {
+        "to": "showcase-spin",
+        "why": "Cheesy spinning entrances of early slide software."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Saturated default colour."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Hard drop shadows on every box, as in default office effects."
+      }
+    },
     "oil-classical": {
       "layout": {
         "to": "airy-centred",
@@ -19362,6 +19460,44 @@
         "why": "Subdued naturalistic colours retain traced footage's palette without forcing monochrome."
       }
     },
+    "round-face-meme": {
+      "charts": {
+        "to": "bold",
+        "why": "Blunt black-and-white charts."
+      },
+      "fonts": {
+        "to": "bangers-inter",
+        "why": "Heavy blunt caption face with a plain body."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Bold black icons."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "picture-led",
+          "type-led"
+        ],
+        "why": "One sticker face and one big caption, centred."
+      },
+      "lines": {
+        "to": "marker",
+        "why": "Rough black marker lines."
+      },
+      "motion": {
+        "to": "spring-pop",
+        "why": "Sticker-like pop."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Black-and-white sticker look."
+      },
+      "shapes": {
+        "to": "polaroid",
+        "why": "White sticker border around the picture."
+      }
+    },
     "route-66": {
       "layout": {
         "to": "picture-led",
@@ -20717,6 +20853,40 @@
       "lines": {
         "to": "bold",
         "why": "Solid hard-edged rules fit stencil layers without carved gouge texture."
+      }
+    },
+    "stick-figure-comic": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Whiteboard-thin lines."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Plain line icons like marker drawings."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "airy-left",
+          "asymmetric"
+        ],
+        "why": "Comic panels on a simple grid."
+      },
+      "lines": {
+        "to": "marker",
+        "why": "One black marker line throughout."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Panel-by-panel reveal."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Black-and-white like the drawings."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Hand-drawn panel boxes without fills."
       }
     },
     "sticker-bomb": {

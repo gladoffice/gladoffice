@@ -3623,6 +3623,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "slechte tekening",
+        "slecht getekend",
+        "zielenschilder",
+        "grappige tekening",
+        "mislukt realisme",
+        "aardappelkat",
+        "onhandige schets",
+        "lelijk-schattige tekening",
+        "amateurtekening",
+        "meme-tekening"
+      ],
+      "extra": [
+        "scheve tekening",
+        "prutswerk"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "Oost-Europese luciferetiketten",
@@ -4394,6 +4412,24 @@
         "gelaagde verzadigde verftinten"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "opzichtig",
+        "foute glamour",
+        "livestreambanner",
+        "rood en goud",
+        "vuurwerk",
+        "knipperende tekst",
+        "glitterbanner",
+        "overdreven",
+        "schreeuwerige reclame",
+        "feestelijke kitsch"
+      ],
+      "extra": [
+        "bling",
+        "protserig"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9698,6 +9734,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clipart",
+        "WordArt",
+        "kantoorkitsch",
+        "dia's uit de vroege jaren 2000",
+        "regenboogkleurverloop-tekst",
+        "3D-WordArt",
+        "reliëfknoppen",
+        "standaard dia-sjabloon",
+        "smakeloze presentatie",
+        "retro kantoorafbeeldingen"
+      ],
+      "extra": [
+        "oude PowerPoint"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "klassieke olieverflazuren",
@@ -13769,6 +13822,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "meme-sticker",
+        "reactiesticker",
+        "meme met rond gezicht",
+        "pandakop-meme",
+        "chatsticker",
+        "meme met groot bijschrift",
+        "overdreven uitdrukking",
+        "zwart-witmeme",
+        "reactiegezicht",
+        "stickerpakket"
+      ],
+      "extra": [
+        "stickerpack",
+        "memegezicht"
+      ]
+    },
     "route-66": {
       "tr": [
         "Americana langs de weg",
@@ -14691,6 +14762,24 @@
         "spuitbustextuur"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "streepjesmannetje",
+        "streepjesmannetjes-strip",
+        "lucifermannetje",
+        "whiteboardtekening",
+        "eenvoudige stripvakjes",
+        "tekstballonnen",
+        "handgetekende pijlen",
+        "minimalistische strip",
+        "krabbelstrip",
+        "uitlegschets"
+      ],
+      "extra": [
+        "stokmannetje",
+        "poppetjestrip"
+      ]
     },
     "sticker-bomb": {
       "tr": [

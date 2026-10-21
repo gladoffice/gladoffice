@@ -3628,6 +3628,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "disegno brutto",
+        "disegnato male",
+        "pittore dell'anima",
+        "disegno divertente",
+        "realismo fallito",
+        "gatto patata",
+        "schizzo maldestro",
+        "disegno brutto ma carino",
+        "disegno amatoriale",
+        "disegno meme"
+      ],
+      "extra": [
+        "disegno goffo",
+        "disegno da principiante"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "etichette di fiammiferi est-europee",
@@ -4397,6 +4415,24 @@
         "tinture sature sovrapposte"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "pacchiano",
+        "lusso pacchiano",
+        "banner per dirette",
+        "rosso e oro",
+        "fuochi d'artificio",
+        "testo lampeggiante",
+        "banner glitterato",
+        "esagerato",
+        "promo urlata",
+        "kitsch festivo"
+      ],
+      "extra": [
+        "sfarzoso",
+        "tamarro"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9703,6 +9739,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clip art",
+        "WordArt",
+        "kitsch da ufficio",
+        "slide dei primi anni 2000",
+        "testo sfumato arcobaleno",
+        "WordArt 3D",
+        "pulsanti in rilievo",
+        "modello di diapositiva predefinito",
+        "presentazione pacchiana",
+        "grafica d'ufficio retrò"
+      ],
+      "extra": [
+        "vecchio PowerPoint"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "velature a olio classiche",
@@ -13770,6 +13823,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "sticker meme",
+        "sticker reazione",
+        "meme faccia tonda",
+        "meme testa di panda",
+        "sticker per chat",
+        "meme con didascalia grande",
+        "espressione esagerata",
+        "meme in bianco e nero",
+        "faccia reazione",
+        "pacchetto di sticker"
+      ],
+      "extra": [
+        "faccina meme",
+        "adesivo"
+      ]
+    },
     "route-66": {
       "tr": [
         "Americana da strada",
@@ -14690,6 +14761,24 @@
         "texture da bomboletta spray"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "omino stecco",
+        "fumetto con omini stecco",
+        "stickman",
+        "disegno alla lavagna",
+        "vignette semplici",
+        "nuvolette dei dialoghi",
+        "frecce disegnate a mano",
+        "fumetto minimalista",
+        "fumetto scarabocchiato",
+        "schizzo esplicativo"
+      ],
+      "extra": [
+        "omino stilizzato",
+        "scarabocchi"
+      ]
     },
     "sticker-bomb": {
       "tr": [

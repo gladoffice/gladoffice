@@ -3627,6 +3627,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "desenho ruim",
+        "mal desenhado",
+        "desenhista da alma",
+        "desenho engraçado",
+        "realismo fracassado",
+        "gato batata",
+        "esboço desajeitado",
+        "desenho feio e fofo",
+        "desenho amador",
+        "desenho meme"
+      ],
+      "extra": [
+        "desenho tosco",
+        "desenho torto"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "rótulos de fósforos do Leste Europeu",
@@ -4398,6 +4416,24 @@
         "corantes saturados em camadas"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "espalhafatoso",
+        "glamour brega",
+        "banner de live",
+        "vermelho e dourado",
+        "fogos de artifício",
+        "texto piscante",
+        "banner com glitter",
+        "exagerado",
+        "promoção berrante",
+        "kitsch festivo"
+      ],
+      "extra": [
+        "cafona",
+        "ostentação"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9706,6 +9742,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clip-art",
+        "WordArt",
+        "kitsch de escritório",
+        "slides do início dos anos 2000",
+        "texto com gradiente arco-íris",
+        "WordArt 3D",
+        "botões em relevo",
+        "modelo de slide padrão",
+        "apresentação cafona",
+        "gráficos de escritório retrô"
+      ],
+      "extra": [
+        "PowerPoint antigo"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "veladuras clássicas a óleo",
@@ -13775,6 +13828,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "figurinha meme",
+        "figurinha de reação",
+        "meme de rosto redondo",
+        "meme de cabeça de panda",
+        "figurinha de chat",
+        "meme com legenda grande",
+        "expressão exagerada",
+        "meme em preto e branco",
+        "rosto de reação",
+        "pacote de figurinhas"
+      ],
+      "extra": [
+        "sticker",
+        "carinha meme"
+      ]
+    },
     "route-66": {
       "tr": [
         "Americana de estrada",
@@ -14697,6 +14768,24 @@
         "textura de tinta em spray"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "boneco palito",
+        "quadrinhos de boneco palito",
+        "homem-palito",
+        "desenho de quadro branco",
+        "quadros de quadrinhos simples",
+        "balões de fala",
+        "setas desenhadas à mão",
+        "quadrinhos minimalistas",
+        "quadrinhos de rabiscos",
+        "esboço explicativo"
+      ],
+      "extra": [
+        "bonequinho de palitos",
+        "tirinha"
+      ]
     },
     "sticker-bomb": {
       "tr": [
