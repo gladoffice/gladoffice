@@ -88,6 +88,7 @@ import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
 import { recolorXml } from './recolor'
+import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip, withSvgBlip } from './svg-blip'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -1045,6 +1046,36 @@ async function picture(
   return true
 }
 
+/**
+ * A picture frame without a picture (docs/spec/pptx-mapping.md, Empty picture frames): a
+ * light grey shape with the frame's box and outline, marked so it opens as the frame.
+ */
+function frame(slide: Slide, el: ImageElement): void {
+  const box = offset(el)
+  const border = el.borderWidth && el.borderColor ? hexColor(el.borderColor) : null
+  const added = addElement(slide, {
+    kind: 'rect',
+    offset: box,
+    fillColor: withOpacity(FRAME_FILL, el.opacity) ?? FRAME_FILL,
+    stroke: border
+      ? { color: border.slice(0, 7), widthEmu: emu(el.borderWidth!) }
+      : { color: FRAME_LINE, widthEmu: 9525 },
+    ...(el.flipH ? { flipH: true } : {}),
+    ...(el.flipV ? { flipV: true } : {}),
+  })
+  let xml = added.anchor.originalXml.replace(
+    /(<p:cNvPr id="(\d+)") name="Shape \d+"/,
+    (_, open: string, id: string) =>
+      `${open} name="Picture Frame ${id}" descr="${escapeXmlAttr(frameDescr(el))}"`,
+  )
+  // its outline as a picture's: a circle, rounded corners or a mask
+  const geometry = pictureGeometryXml(el, box.cx, box.cy)
+  if (geometry) xml = xml.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, geometry)
+  added.anchor.originalXml = xml
+  rotate(added, el.rotation)
+  addEffects(slide, added.id, el)
+}
+
 export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
   if (!link) return null
   if ('url' in link) return { kind: 'url' as const, url: link.url }
@@ -1072,9 +1103,9 @@ export async function writeElements(
   for (const top of elements) {
     for (const el of top.type === 'group' ? flatten(top) : [top]) {
       const ph = placeholders?.get(el.id)
-      // hidden elements, picture frames still waiting for a picture and empty placeholders
-      // have nothing to show (a layout's placeholder shows its prompt)
-      if (el.hidden || (el.type === 'image' && !el.src)) continue
+      // hidden elements and empty placeholders have nothing to show (a layout's
+      // placeholder shows its prompt)
+      if (el.hidden) continue
       if (el.type === 'text' && el.placeholder && !el.text && !ph) continue
       const slide = opened.deck.slides[index]!
       const zoomed = zoomName(el, written.length)
@@ -1168,8 +1199,13 @@ export async function writeElements(
         ])
         if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'image') {
-        if (!(await picture(opened, slide, el, load, zoomed)))
+        // a frame still waiting for its picture, or one whose picture cannot be written,
+        // keeps its place as a frame
+        if (!el.src) frame(slide, el)
+        else if (!(await picture(opened, slide, el, load, zoomed))) {
           notice.push({ page: index, kind: 'image-source', element: name })
+          frame(slide, el)
+        }
       } else notice.push({ page: index, kind: el.type, element: name })
       const live = opened.deck.slides[index]!
       const added = live.elements.length > count ? live.elements.at(-1) : undefined

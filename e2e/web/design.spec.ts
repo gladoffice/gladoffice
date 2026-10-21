@@ -5,7 +5,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
-import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
+import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
 import {
   closeActive,
   dropFile,
@@ -630,6 +630,39 @@ test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
   expect(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(slides)
   // shapes, lines and pictures (SVG rasterised) all made it into the file
   await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
+})
+
+test('an empty picture frame exports to PowerPoint as a marked frame', async ({
+  page,
+}, testInfo) => {
+  const doc = createDocument({ width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  doc.pages[0]!.elements.push(
+    createImage({ role: 'picture', radius: 'circle', x: 200, y: 100, width: 400, height: 400 }),
+  )
+  await dropFile(
+    page,
+    'Frames.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'slides')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export / }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
+  await dialog.getByTitle('Export as PowerPoint', { exact: true }).click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
+  const { strFromU8, unzipSync } = await import('fflate')
+  const slide = strFromU8(unzipSync(new Uint8Array(await readFile(path)))['ppt/slides/slide1.xml']!)
+  // the frame keeps its place: a grey ellipse that opens as the frame again
+  expect(slide).toMatch(/<p:cNvPr id="\d+" name="Picture Frame \d+" descr="gladoffice:frame /)
+  expect(slide).toContain('<a:prstGeom prst="ellipse">')
+  expect(slide).toContain(`<a:off x="${200 * 6350}" y="${100 * 6350}"/>`)
 })
 
 test('a design in Recent files shows a thumbnail of its first page', async ({ page }) => {

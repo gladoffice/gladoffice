@@ -73,6 +73,7 @@ import {
   readMediaTiming,
   retargetMediaTiming,
 } from './media-timing'
+import { frameMarkers } from './frame'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -112,6 +113,14 @@ const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
 
 const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
+
+/** an empty frame whose original shapes (`spids` in `xml`) are an exported empty frame,
+ * which is written again as one (docs/spec/pptx-mapping.md, Empty picture frames) */
+const fromFrame = (el: CanvasElement, xml: string, spids: number[] | undefined): boolean => {
+  if (el.type !== 'image' || el.src || !spids?.length) return false
+  const marked = frameMarkers(xml)
+  return spids.every((spid) => marked.has(spid))
+}
 
 const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
@@ -515,8 +524,14 @@ export async function savePptxOnto(
         patched.add(el.id)
       }
       // an object shown without a picture cannot be written again: its original stays
-      // (a move or resize is lost, never the object), and the save says so
-      else if (was && Array.isArray(mapped) && hasMissingPicture(el)) {
+      // (a move or resize is lost, never the object), and the save says so; an exported
+      // empty frame is written again as one
+      else if (
+        was &&
+        Array.isArray(mapped) &&
+        hasMissingPicture(el) &&
+        !fromFrame(el, findBySpid(opened, index, mapped[0]!)?.anchor.originalXml ?? '', mapped)
+      ) {
         kept.add(el.id)
         notice.push({ page: index, kind: 'image-source', element: el.name ?? el.id })
       }
@@ -900,8 +915,13 @@ async function patchGroup(
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */
   const write = async (c: CanvasElement): Promise<{ xml: string; spids: number[] } | null> => {
-    // an object shown without a picture cannot be written again
-    if (hasMissingPicture(c)) {
+    // an object shown without a picture cannot be written again (a new empty frame, or
+    // one that was an exported empty frame, is written as a frame)
+    if (
+      before.has(c.id) &&
+      hasMissingPicture(c) &&
+      !fromFrame(c, group().anchor.originalXml, spids[c.id])
+    ) {
       notice.push({ page: index, kind: 'image-source', element: c.name ?? c.id })
       return null
     }
