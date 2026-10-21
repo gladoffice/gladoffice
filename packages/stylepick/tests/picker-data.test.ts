@@ -44,6 +44,26 @@ describe('picker data', () => {
     expect(zh.terms).toContain(styles.find((s) => s.id === 'ukiyo-e')!.name.en)
   })
 
+  it('gives the styles a synonym group names every word of the group (data/synonyms.json)', () => {
+    const anime = searchData('en')
+      .filter((d) => d.terms.some((t) => /\b(anime|manga)\b/i.test(t)))
+      .map((d) => d.id)
+      .sort()
+    expect(anime).toContain('shoujo')
+    for (const [lang, word] of [
+      ['en', 'anime'],
+      ['en', 'manga'],
+      ['zh', '日漫'],
+      ['zh-TW', '日漫'],
+      ['ja', 'アニメ'],
+      ['ko', '애니'],
+      ['fr', 'manga'],
+    ] as const) {
+      const hits = searchData(lang).filter((d) => d.terms.includes(word))
+      expect(hits.map((d) => d.id).sort(), `${lang} ${word}`).toEqual(anime)
+    }
+  })
+
   it('stays within the budgets in every language', () => {
     for (const lang of LANGS) {
       expect(size(packBrowse(browseData(lang))), `browse ${lang}`).toBeLessThanOrEqual(80 * 1024)

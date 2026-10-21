@@ -286,6 +286,13 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
     [...poleOfTag.keys()],
     err,
   )
+  // Synonym groups (search): English words pick the styles, so each group needs some.
+  readJson<Record<string, string[]>[]>('data/synonyms.json', root).forEach((g, i) => {
+    if (!g.en?.length) err('data/synonyms.json', `group ${i}: no English words`)
+    for (const lang of Object.keys(g))
+      if (lang !== 'en' && !existsSync(join(root, 'data/names', `${lang}.json`)))
+        err('data/synonyms.json', `group ${i}: no language ${lang} in data/names`)
+  })
   // The category tree, facets and uses; a missing taxonomy file throws.
   const taxonomy = readJson<Taxonomy>('data/taxonomy.json', root)
   issues.push(...checkTaxonomy(taxonomy, styles as TaxonomyStyle[], TAXONOMY_LANGS))
