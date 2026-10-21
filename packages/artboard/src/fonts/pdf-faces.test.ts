@@ -23,6 +23,40 @@ const style = (fontFamily: string, fontWeight = '400', fontStyle = 'normal') =>
 
 // WOFF2 decoding and the subsetter's wasm take seconds when the suite runs in parallel
 describe('PDF faces', { timeout: 30_000 }, () => {
+  it("a PDF subset is pinned to the text's width and axes", async () => {
+    const page = createPage()
+    page.elements.push(
+      createText({ text: 'Wide', fontFamily: 'Archivo', fontWeight: 700, fontStretch: 125 }),
+      createText({ text: 'Wide', fontFamily: 'Archivo', fontWeight: 700 }),
+      createText({ text: 'Slant', fontFamily: 'Archivo', italic: true }),
+      createText({ text: 'Mono', fontFamily: 'Recursive', fontVariation: { MONO: 1 } }),
+    )
+    const fonts = await pdfFonts([page])
+    const fontkit = await loadFontkit()
+    const font = (url: string) => fontkit.create(fonts.bytes.get(url)!)
+    const computed = (extra: Partial<CSSStyleDeclaration>) =>
+      ({
+        fontFamily: 'Archivo',
+        fontWeight: '700',
+        fontStyle: 'normal',
+        ...extra,
+      }) as CSSStyleDeclaration
+    const advance = (url: string, char: string) =>
+      font(url).glyphForCodePoint(char.codePointAt(0)!).advanceWidth
+    const [wide] = fonts.choose(computed({ fontStretch: '125%' }))
+    const [normal] = fonts.choose(computed({ fontStretch: '100%' }))
+    expect(advance(wide!.url, 'W')).toBeGreaterThan(advance(normal!.url, 'W') * 1.1)
+    // a hosted italic face: drawn as it is, not slanted
+    const [italic] = fonts.choose(computed({ fontWeight: '400', fontStyle: 'italic' }))
+    expect(italic).toMatchObject({ italic: true })
+    expect(font(italic!.url).italicAngle).toBeLessThan(0)
+    // the variation settings as the browser computes them
+    const [mono] = fonts.choose(
+      computed({ fontFamily: 'Recursive', fontWeight: '400', fontVariationSettings: '"MONO" 1' }),
+    )
+    expect(advance(mono!.url, 'M')).toBe(advance(mono!.url, 'o'))
+  })
+
   it('GladOffice and granted device fonts give subset faces; the CJK fallback is Noto', async () => {
     localFontAccess([
       fontData('Device Sans', 'Regular', 'CarlitoGO', repoFont('Carlito-Regular.ttf')),

@@ -2141,6 +2141,12 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
   `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
   `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
 - **Batch 4:** `shader-bg`, `turntable-3d`.
+- **Variable-font effects (later, for TheGallery's Glyphaus):** `axis-morph` (entrance:
+  a text box's axes from → to, e.g. thin and narrow to heavy and wide over 1.25 s) and
+  `axis-lens` (hover: the letters near the pointer swell). They animate `fontWeight`,
+  `fontStretch` and `fontVariation`, which the text model, the rendering and the font
+  site already carry (editors.md, Font width and variable axes; fonts.md, Italics and
+  variable axes). PowerPoint and static exports show the final axes.
 - **Auto-animate v2** can start with batch 1: families whose signatures are not built yet
   use their fallbacks (each signature's PowerPoint column is also its live fallback until
   built), and the tool re-runs as effects land (`--family`). **Built** (7.10).

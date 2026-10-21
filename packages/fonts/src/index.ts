@@ -38,6 +38,7 @@ export {
   type SfntStyle,
 } from './sfnt-bytes'
 export { metricCompatible } from './metric-compatible'
+export { widthFamily } from './width'
 export { fallbackFamilies, fallbackRuns, fontStack } from './fallback'
 export {
   FONT_PICKER_STRINGS,

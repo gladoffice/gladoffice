@@ -753,7 +753,9 @@ Details for text elements:
   - `bold = fontWeight >= 600`;
   - `italic`, `underline`, `strike`;
   - `color`;
-  - `fontFamily`;
+  - `fontFamily`, or for a run with a `fontStretch` the hosted width sibling nearest to it
+    when that is nearer than the family's own normal width (`widthFamily`,
+    editors.md, Font width and variable axes);
   - `letterSpacing = em * pt`.
   - a run's resolved `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as
     typed (`all-caps text saves as PowerPoint caps, not as capital letters`).
@@ -801,6 +803,10 @@ a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its
 fill, with the fill's own transparency`, `a deck with translucent pictures and fills
 validates`.
 - **`textTransform`** `lowercase` and `capitalize` are lost.
+- **Font width and axes:** `fontStretch` becomes a hosted condensed or expanded sibling
+  family where one is nearer (Archivo Narrow, Barlow Condensed, …), else it is lost, as
+  `fontVariation` always is. PowerPoint has no width or axis setting; the text keeps its
+  family and weight, so this is not in the notice.
 - **Line caps** `square` and `bar` are lost.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to

@@ -34,6 +34,7 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     r.fontFamily !== undefined && `font-family:${fontStack(r.fontFamily)}`,
     r.fontSize !== undefined && `font-size:${r.fontSize}px`,
     r.fontWeight !== undefined && `font-weight:${r.fontWeight}`,
+    r.fontStretch !== undefined && `font-stretch:${r.fontStretch}%`,
     r.italic !== undefined && `font-style:${r.italic ? 'italic' : 'normal'}`,
     r.letterSpacing !== undefined && `letter-spacing:${r.letterSpacing}em`,
     r.textTransform !== undefined && `text-transform:${r.textTransform}`,

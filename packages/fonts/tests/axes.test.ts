@@ -6,6 +6,7 @@ import { loadFontkit } from '@gladoffice/pdf-text'
 import { HOSTED, type HostedFace } from '../src/hosted'
 import { ensureFont, facesForWeight, fontFaceRule } from '../src/loader'
 import { sfntBytes, type SfntStyle } from '../src/sfnt-bytes'
+import { widthFamily } from '../src/width'
 import { serveOwnOrigin, tables } from './helpers'
 
 beforeEach(() => void serveOwnOrigin())
@@ -94,3 +95,15 @@ it("a PDF subset is pinned to the text's width and axes", async () => {
   const [si, sm] = await Promise.all(['i', 'm'].map((c) => advance('Recursive', 400, c)))
   expect(si!.width).toBeLessThan(sm!.width)
 }, 60_000)
+
+it('pptx export names a hosted width sibling or leaves the width out', () => {
+  expect(widthFamily('Archivo')).toBe('Archivo')
+  expect(widthFamily('Archivo', 80)).toBe('Archivo Narrow')
+  expect(widthFamily('Archivo', 95)).toBe('Archivo')
+  expect(widthFamily('Archivo', 125)).toBe('Archivo')
+  expect(widthFamily('Barlow', 75)).toBe('Barlow Condensed')
+  expect(widthFamily('Barlow', 87)).toBe('Barlow Semi Condensed')
+  expect(widthFamily('Anybody', 50)).toBe('Anybody')
+  for (const family of ['Archivo Narrow', 'Barlow Condensed', 'Roboto Condensed', 'PT Sans Narrow'])
+    expect(HOSTED[family], family).toBeDefined()
+})

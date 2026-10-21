@@ -33,6 +33,8 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
     'fontFamily',
     'fontSize',
     'fontWeight',
+    'fontStretch',
+    'fontVariation',
     'italic',
     'underline',
     'strike',

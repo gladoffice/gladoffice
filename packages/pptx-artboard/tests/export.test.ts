@@ -97,6 +97,21 @@ describe('PPTX export', () => {
     expect(runs[3]!.letterSpacing).toBeCloseTo(3, 1)
   })
 
+  it('pptx export names a hosted width sibling or leaves the width out', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Widths' })
+    const text = createText({ text: 'narrow wide', fontFamily: 'Archivo', fontStretch: 125 })
+    text.paragraphs = [{ runs: [{ text: 'narrow', fontStretch: 80 }, { text: ' wide' }] }]
+    const odd = createText({ text: 'axes', fontFamily: 'Recursive', fontVariation: { MONO: 1 } })
+    doc.pages[0]!.elements.push(text, odd)
+    const { bytes, notice } = await exportPptx(doc)
+    expect(notice).toEqual([])
+    const opened = await openPptx(bytes)
+    const [box, other] = opened.deck.slides[0]!.elements as PptxText[]
+    const runs = box!.text!.paragraphs[0]!.runs
+    expect(runs.map((r) => r.fontFamily)).toEqual(['Archivo Narrow', 'Archivo'])
+    expect(other!.text!.paragraphs[0]!.runs[0]!.fontFamily).toBe('Recursive')
+  })
+
   it('a PPTX export splits a run where the fallback face changes', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Mixed scripts' })
     const text = createText({ text: '', fontFamily: 'Noto Sans SC', color: '#222222' })

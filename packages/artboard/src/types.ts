@@ -449,6 +449,7 @@ export type TextRunStyle = Partial<
     | 'fontFamily'
     | 'fontSize'
     | 'fontWeight'
+    | 'fontStretch'
     | 'italic'
     | 'underline'
     | 'strike'
@@ -499,6 +500,17 @@ export interface TextElement extends ElementBase {
   fontFamily: string
   fontSize: number
   fontWeight: number
+  /**
+   * the width, % of the face's normal width (CSS font-stretch), 50–200; 100 when absent.
+   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and
+   * variable axes)
+   */
+  fontStretch?: number
+  /**
+   * other variable-font axes by tag (font-variation-settings), e.g. { CASL: 1, slnt: -8 };
+   * never wght, wdth or ital (their own fields)
+   */
+  fontVariation?: Record<string, number>
   italic: boolean
   underline: boolean
   strike: boolean

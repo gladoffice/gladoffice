@@ -32,6 +32,7 @@ import {
 import { validStretch } from '../utils/crop'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
+import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
@@ -613,6 +614,13 @@ function sanitizeBasics(el: CanvasElement) {
   }
   if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
     delete el.textTransform
+  // a width and axes reach a style attribute: numbers in range, four-letter tags
+  if (el.type === 'text') {
+    if (el.fontStretch !== undefined && !isFontStretch(el.fontStretch)) delete el.fontStretch
+    const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
+    if (variation) el.fontVariation = variation
+    else delete el.fontVariation
+  }
   if (el.type === 'image') {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)

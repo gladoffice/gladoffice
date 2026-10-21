@@ -80,6 +80,7 @@ import {
   type TextRun,
 } from '@gladoffice/pptx-engine'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
+import { widthFamily } from '@gladoffice/fonts/width'
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { custGeomXml, type CustGeomPath } from '@gladoffice/pptx-engine/custgeom'
 import { pathToCustGeom } from './svg-path'
@@ -891,7 +892,8 @@ export function paragraphs(
         // all caps is a run property in PowerPoint: the letters stay as typed
         ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,
-        fontFamily: style.fontFamily,
+        // PowerPoint has no width: a hosted narrower sibling where one is nearer (editors.md)
+        fontFamily: widthFamily(style.fontFamily, style.fontStretch),
         bold: style.fontWeight >= 600,
         italic: style.italic,
         underline: style.underline,
@@ -915,7 +917,7 @@ export function paragraphs(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
-      return fallbackRuns(style.fontFamily, run.text).map((piece) => ({
+      return fallbackRuns(written.fontFamily!, run.text).map((piece) => ({
         ...written,
         text: piece.text,
         fontFamily: piece.family,
