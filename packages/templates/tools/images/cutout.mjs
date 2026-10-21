@@ -22,12 +22,13 @@ import {
   alphaBox,
   alphaCoverage,
   CUTOUT_MODELS,
+  cutoutGenerator,
   cutoutModel,
   cutoutRecord,
   placeObject,
   trimBox,
 } from './cutout-core.mjs'
-import { assertNewName, encodeWebp, parseArgs, today } from './lib.mjs'
+import { assertNewName, encodeWebp, insertManifestRecords, parseArgs, today } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const a = parseArgs(process.argv.slice(2))
@@ -91,14 +92,7 @@ try {
   const trimmed = new PNG({ width: keep.width, height: keep.height })
   PNG.bitblt(png, trimmed, keep.x, keep.y, keep.width, keep.height, 0, 0)
   const webp = await encodeWebp(PNG.sync.write(trimmed), { mime: 'image/png' })
-  const steps = [
-    // the model cutout.py ran, as the record's generator names it
-    run.model === 'existing alpha' ? "the picture's own transparency" : run.model,
-    Number(a.open) ? `open ${a.open}` : '',
-    Number(a.smooth) ? `smooth ${a.smooth}` : '',
-    a.fade ? `fade ${a.fade}` : '',
-  ].filter(Boolean)
-  const generator = `rembg ${run.rembg} cut-out: ${steps.join(', ')}`
+  const generator = cutoutGenerator(run, { open: a.open, smooth: a.smooth, fade: a.fade })
   const out = {
     name,
     original,
@@ -136,12 +130,13 @@ try {
     })
     const size = imageSize(webp, name)
     writeFileSync(join(ASSETS_ROOT, 'img', name), webp)
-    writeManifestAfter(original, name, {
-      ...record,
-      width: size.width,
-      height: size.height,
-      bytes: webp.length,
-    })
+    insertManifestRecords([
+      {
+        after: original,
+        name,
+        record: { ...record, width: size.width, height: size.height, bytes: webp.length },
+      },
+    ])
   }
   console.log(JSON.stringify(out))
 } finally {
@@ -159,14 +154,4 @@ function findElement(elements, id) {
     if (inner) return inner
   }
   return undefined
-}
-
-/** add a record right after its original's, leaving every other line of the manifest as it was */
-function writeManifestAfter(after, key, record) {
-  const path = join(ASSETS_ROOT, 'manifest.json')
-  const file = JSON.parse(readFileSync(path, 'utf8'))
-  const entries = Object.entries(file.assets).filter(([k]) => k !== key)
-  entries.splice(entries.findIndex(([k]) => k === after) + 1, 0, [key, record])
-  file.assets = Object.fromEntries(entries)
-  writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`)
 }

@@ -468,6 +468,56 @@ that would otherwise float, in the page's one light direction. When a template h
 picture left, drop the `shaped-pictures` look and its tag. Render before and after and look
 at both.
 
+**Fixing the catalogue in bulk** (`tools/images/cutout-fix.mjs`) does the same for the pages
+the candidates report flags `circled-cutout` or `masked-object` (below), one check per run:
+
+```bash
+node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cutout|masked-object \
+  --work <dir> [--exclude <list.json>] [--ids a,b] [--limit N] [--model birefnet-general] \
+  [--write] [--render] [--model-only]
+```
+
+- **Which pictures**: those the report flags with the check, still as scanned (the same
+  element shows the same picture), not rotated (nor in a rotated group), flipped or
+  `stretch`-cropped. `masked-object` takes only circles and ellipses (`radius: "circle"`, mask
+  `circle` or `ellipse`) and leaves scenes alone (library subjects `people/…`, `city/…`,
+  landscapes, the near-ground list): there the circle is the design. Templates named in
+  `--exclude` (a JSON list of ids or of `{ "template" }` records) and templates that already
+  show a cut-out are left out.
+- **`circled-cutout`** needs no model: the picture keeps its `src`; its mask,
+  `radius: "circle"` and border go, and the element shrinks to the object's box (alpha ≥ 32,
+  plus a 2 % margin) where and as large as it showed it, with the crop that shows just that box.
+- **`masked-object`**: every picture of the run goes through the model in one Python process
+  (`cutout.py`, three threads), then is cleaned, trimmed and recorded as `cutout.mjs` does
+  (`<original>-cut.webp`, the record right after the original's; a cut-out the manifest
+  already has is reused). A side of the picture the object runs into (more than 2 % of that
+  side opaque) fades out (`fade <side>:0.1`) unless its new place lies on the page's edge.
+  The element takes the cut-out where the object showed (the box `--place` gives), crop
+  `0.5 / 0.5 / 1`, `radius: 0`, no mask, no border. A `photo` asset without a shadow gets one
+  soft shadow straight below it (offset 2.5 % and blur 5 % of its height, black at 28 %);
+  illustrations take none.
+- **Rings**: circle and ellipse shapes without a `role` centred on the picture (centres within
+  30 % of its longer side: offset echoes count, width and height each 0.8–1.5 × the picture's), wherever they lie
+  in the z-order, are deleted: the backing disc and the outline rings. When no picture of
+  the template keeps a shape (a mask or `radius: "circle"`), the `shaped-pictures` look goes
+  with its tag `shaped pictures` and, in each translation, the tag that names it (one of
+  the look's names in `looks/i18n`, or a tag that stands at its index in the translations
+  whose tags line up with the English ones).
+- **Skipped** (listed with the reason in `<work>/<check>/skipped.json`): more than 3 % of the
+  object off the page; the object newly covering 3 % or more of a text box; more than 40 %
+  of the object hidden before (the circle showed a detail of something larger); the model's
+  object under 1 % or over 90 % of the picture; more than 12 % of the old circle dropped
+  although it is not ground (its CIE76 ΔE from the median colour of the dropped rim is over
+  20): the circle held a drawn scene, not an object on a plain ground.
+- **Edits** change only the touched keys, elements and array items in each template's text;
+  the rest of the file keeps its bytes (`tools/lib/json-text-edit.mjs`), and every edited
+  text must parse to the template the same edits give on the parsed object.
+- Without `--write` it only plans (`<work>/<check>/plan.json`). `--render` renders each changed
+  page before and after at scale 0.25 (a long page around the changed pictures) and writes
+  contact sheets of 24 pages, before beside after (`<work>/<check>/sheet-NN.jpg`).
+  `--model-only` stops after the model pass; its results stay in `<work>/alpha` and later runs
+  reuse them. Rebuild the picture library afterwards (`node scripts/build-library.mjs`).
+
 The validator checks a cut-out's record: `derivedFrom` names a picture in the manifest that
 is not itself a cut-out, and `cutoutBox` is a box of whole pixels.
 
@@ -514,3 +564,12 @@ side`, `the ground behind a picture is the top solid shape under it, else the pa
 distance is CIE76 in L*a*b*`, `a circle or ellipse right behind a picture frames it`,
 `shapes above a picture move its visible edge`, `the model is one of the cut-out models,
 birefnet-general by default`.
+
+Acceptance (`src/cutout-fix.test.ts`): `a text edit keeps every other byte`, `a deleted
+key or item takes its comma with it`, `a new key copies the object's layout`, `the crop
+shows just a part of the picture`, `rings are concentric circles without a role`, `a
+transparent picture in a circle shrinks to its object`, `a masked picture becomes its
+cut-out where the object showed`, `only a photo gets a shadow`, `an object off the page or
+over text is skipped`, `a detail shown in a circle is skipped`, `a cut-out that drops
+part of the picture is skipped`, `a side the object runs into fades unless it lies on the page edge`, `the shaped-pictures look and its tags go with
+the last shaped picture`, `the edited text parses to the edited template`.

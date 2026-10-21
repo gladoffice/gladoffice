@@ -56,12 +56,31 @@ export function registerAsset(name, file, entry, { force = false, root = ASSETS_
   return full
 }
 
-/** Decode any browser-readable image, downscale to maxSide, encode WebP under the byte budget */
+/**
+ * Add manifest records, each right after the record it names (`after`), leaving every other
+ * line of the manifest as it was. `records`: [{ after, name, record }]; a name already there
+ * is replaced in its new place.
+ */
+export function insertManifestRecords(records, { root = ASSETS_ROOT } = {}) {
+  const path = join(root, 'manifest.json')
+  const file = JSON.parse(readFileSync(path, 'utf8'))
+  const names = new Set(records.map((r) => r.name))
+  const entries = Object.entries(file.assets).filter(([k]) => !names.has(k))
+  for (const { after, name, record } of records)
+    entries.splice(entries.findIndex(([k]) => k === after) + 1, 0, [name, record])
+  file.assets = Object.fromEntries(entries)
+  writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`)
+}
+
+/**
+ * Decode any browser-readable image, downscale to maxSide, encode WebP under the byte budget.
+ * `page`: a browser page to use (else a browser is started for this one picture).
+ */
 export async function encodeWebp(
   input,
-  { maxSide = 2400, quality = 0.86, mime = 'image/png' } = {},
+  { maxSide = 2400, quality = 0.86, mime = 'image/png', page: open } = {},
 ) {
-  return withBrowser(async (page) => {
+  const run = async (page) => {
     const b64 = await page.evaluate(
       async ({ data, mime, maxSide, quality, limit }) => {
         const blob = await (await fetch(`data:${mime};base64,${data}`)).blob()
@@ -86,7 +105,8 @@ export async function encodeWebp(
       { data: input.toString('base64'), mime, maxSide, quality, limit: ASSET_LIMITS.rasterBytes },
     )
     return Buffer.from(b64, 'base64')
-  })
+  }
+  return open ? run(open) : withBrowser(run)
 }
 
 export const today = () => new Date().toISOString().slice(0, 10)
