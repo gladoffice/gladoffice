@@ -178,13 +178,15 @@ interface ReadBack {
   mime: string
   /** RGB at each probe, per sampled time */
   pixels: Rgb[][]
+  /** the mean luminance (0–255) of each area, per sampled time */
+  areas: number[][]
 }
 
 /** the file read back in the browser: Mediabunny demuxes, WebCodecs decodes */
 async function readBack(
   page: Page,
   bytes: Buffer,
-  probes: { t: number; at: [number, number][] }[],
+  probes: { t: number; at: [number, number][]; areas?: [number, number, number, number][] }[],
 ): Promise<ReadBack> {
   await page.addScriptTag({ content: MEDIABUNNY })
   return page.evaluate(
@@ -198,6 +200,7 @@ async function readBack(
       const stats = await track.computePacketStats()
       const sink = new mb.CanvasSink(track)
       const pixels: [number, number, number][][] = []
+      const areas: number[][] = []
       for (const probe of probes) {
         const wrapped = await sink.getCanvas(probe.t / 1000)
         const canvas = wrapped!.canvas as HTMLCanvasElement
@@ -211,6 +214,20 @@ async function readBack(
             return sum.map((v) => v / 25) as [number, number, number]
           }),
         )
+        areas.push(
+          (probe.areas ?? []).map(([x, y, w, h]) => {
+            const d = ctx.getImageData(
+              Math.round(x),
+              Math.round(y),
+              Math.round(w),
+              Math.round(h),
+            ).data
+            let sum = 0
+            for (let i = 0; i < d.length; i += 4)
+              sum += 0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!
+            return sum / (d.length / 4)
+          }),
+        )
       }
       return {
         duration: await input.computeDuration(),
@@ -220,6 +237,7 @@ async function readBack(
         codec: track.codec,
         mime: await input.getMimeType(),
         pixels,
+        areas,
       }
     },
     { b64: bytes.toString('base64'), probes },
@@ -292,6 +310,122 @@ for (const container of ['MP4', 'WebM'] as const) {
     expect(three.elements).toHaveLength(2)
   })
 }
+
+test('an effect one picture cannot carry is captured as the player shows it', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Rich motion', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const one = createPage(WHITE)
+  one.elements = [
+    // text segments rising in their lines: the player's own picture, frame by frame
+    createText({
+      id: 'title',
+      text: 'Segments rise',
+      x: 100,
+      y: 80,
+      width: 1700,
+      height: 220,
+      fontSize: 160,
+      color: '#101010',
+      animation: fx('text-rise', { duration: 1200 }),
+    }),
+    // a material mask, a blur, squash and stretch, typing dots and plates: the compositor
+    createShape({
+      id: 'ink',
+      x: 100,
+      y: 400,
+      width: 500,
+      height: 500,
+      fill: RED,
+      animation: fx('ink-roll', { duration: 1200 }),
+    }),
+    createShape({
+      id: 'focus',
+      x: 700,
+      y: 400,
+      width: 300,
+      height: 300,
+      fill: BLUE,
+      animation: fx('focus-in'),
+    }),
+    createShape({
+      id: 'pop',
+      x: 1100,
+      y: 400,
+      width: 300,
+      height: 300,
+      fill: GREEN,
+      animation: fx('squash-pop'),
+    }),
+    createShape({
+      id: 'chat',
+      x: 1500,
+      y: 400,
+      width: 300,
+      height: 200,
+      fill: YELLOW,
+      animation: fx('chat-pop'),
+    }),
+  ]
+  const two = createPage(DARK)
+  two.transition = { effect: 'cube', duration: 1000 }
+  two.elements = [
+    createShape({
+      id: 'plates',
+      x: 700,
+      y: 300,
+      width: 500,
+      height: 500,
+      fill: WHITE,
+      animation: fx('plate-register'),
+    }),
+  ]
+  doc.pages = [one, two]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['WebM', '720p', '30 fps', '3 s', 'All (2)'])
+  const bytes = await exportFile(page, dialog, testInfo)
+  const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+  const s = 720 / 1080
+  const area = (x: number, y: number, w: number, h: number): [number, number, number, number] => [
+    x * s,
+    y * s,
+    w * s,
+    h * s,
+  ]
+  const title = area(100, 80, 1700, 220)
+  const ink = area(100, 400, 500, 500)
+  const got = await readBack(page, bytes, [
+    { t: 0, at: [], areas: [title, ink] },
+    { t: 500, at: [], areas: [title] },
+    // the ink rolls on fast, then settles
+    { t: 133, at: [], areas: [ink] },
+    {
+      t: 2900,
+      at: [
+        [850 * s, 550 * s],
+        [1250 * s, 550 * s],
+      ],
+      areas: [title, ink],
+    },
+    { t: plan.pages[1]!.start + 2000, at: [[950 * s, 550 * s]], areas: [] },
+  ])
+  expect(got.frames).toBe(frameCount(plan, 30))
+  const [start, mid, inking, end] = got.areas as [number[], number[], number[], number[]]
+  // the title: nothing before it rises, part of it on the way, all of it at the end
+  expect(start[0]!).toBeGreaterThan(250)
+  expect(mid[0]!).toBeLessThan(start[0]! - 2)
+  expect(mid[0]!).toBeGreaterThan(end[0]! + 2)
+  // the ink roll: nothing, some, all of the red square (red is darker than white)
+  expect(start[1]!).toBeGreaterThan(250)
+  expect(inking[0]!).toBeLessThan(start[1]! - 5)
+  expect(inking[0]!).toBeGreaterThan(end[1]! + 5)
+  near(got.pixels[3]![0]!, hex(BLUE))
+  near(got.pixels[3]![1]!, hex(GREEN))
+  near(got.pixels[4]![0]!, hex(WHITE))
+})
 
 test('an animated deck exports to a looping GIF of the planned length', async ({
   page,

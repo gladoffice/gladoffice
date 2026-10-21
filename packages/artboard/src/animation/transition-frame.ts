@@ -29,3 +29,6 @@ export function transitionFrame(played: string, duration: number, t: number): Mo
   const p = duration > 0 ? Math.min(1, Math.max(0, t / duration)) : 1
   return frameAt(frames, p, easing(typeof tr.easing === 'string' ? tr.easing : undefined))
 }
+
+/** the transform origin of a played transition when it is not the page's centre (a 3-D turn) */
+export const transitionOrigin = (played: string): string | undefined => TRANSITIONS[played]?.origin

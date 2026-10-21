@@ -3219,15 +3219,34 @@ the show plays.
 - **Frames** (`export/video/layers.ts`, `scene.ts`, `draw.ts`): each page is mounted once
   with the renderer every export uses and split into layers in paint order: the background
   and the still elements between animated ones, and every animated element, paragraph
-  of a By Paragraph build or camera layer on its own (an animated group carries its
-  children). Each layer is rasterised once through the PNG export's path (the page's
-  DOM as SVG, then a picture; fonts and pictures as the PNG has them), cropped to what it
-  draws; a count up's layer once per number it shows. A frame is drawn by compositing the
-  layers with the sampler's numbers for that time: opacity, moves, scale and turns about
-  each target's centre, inset and circle clips in the target's own box, nested targets
-  multiplied out, the page transition on the whole incoming page. Frame properties the
-  compositor does not know yet (new effects' filters, masks, strokes) are left out and
-  the notice names the effects. No clock and no screenshot of the live page are involved.
+  of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
+  follower, a sheen) or camera layer on its own (an animated group carries its children).
+  Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
+  a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
+  up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
+  is drawn by compositing the layers with the sampler's numbers for that time
+  (motion.md 1.7), nested targets multiplied out:
+  - moves, scale, squash and stretch (`squash`, `sx`, `sy`) and turns about each target's
+    transform origin (its effect's `origin`, else the renderer's); 3-D turns (`rx`, `ry`)
+    are drawn flat, the turned axis shrinking by the cosine, without perspective, and the
+    notice names those effects and transitions;
+  - inset, circle and polygon clips in the target's own box; a spotlight (`spot`) and a
+    material reveal's generated mask frame (`mk`, drawn from the same mask engine) as soft
+    masks;
+  - the canvas filter for blur, brightness, grayscale, sepia, saturate, contrast and hue,
+    and drop shadows for a lift, a misregistered plate pair and a glow (in the element's
+    colour); a page shake moves the whole page;
+  - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
+    beside their element from their own frames.
+
+  What one picture cannot carry (text segments and character strips, overlays, a style
+  moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
+  any frame field the compositor does not know) is drawn as the live player shows it: while
+  such an effect plays, its layer is captured frame by frame from the mounted page with the
+  player's `seek` at that time (the planned clicks played on its clock), so it looks as the
+  show does. No wall clock is involved; the page transitions are drawn from their own
+  keyframes (`transitionFrame`, origin included), Morph alone as a fade.
+
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
   poster); a clip that cannot be decoded shows its poster and the notice says so. **No
@@ -3259,7 +3278,10 @@ the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, els
 MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
 frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
-export and saves nothing` (E2E).
+export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
+squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
+from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
+  (E2E).
 
 ### Paragraph controls (Slides P2)
 

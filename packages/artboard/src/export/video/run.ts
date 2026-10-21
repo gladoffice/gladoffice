@@ -4,7 +4,14 @@
 // the scene from the sampler, the clips' pictures, the drawing and the encoder. The same
 // loop runs in the worker and, where a worker cannot, on the page.
 import type { CapturedPage } from './layers'
-import { drawFrame, type Ctx2D, type DrawnPage, type Placement } from './draw'
+import {
+  drawFrame,
+  type Ctx2D,
+  type DrawnPage,
+  type Picture,
+  type Placement,
+  type Scratch,
+} from './draw'
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
@@ -21,8 +28,13 @@ export interface VideoJob {
   texts: [string, string][][]
 }
 
-/** where pages come from: rendered on the page's main thread */
-export type PageSource = (planIndex: number) => Promise<CapturedPage>
+/** where pages come from: rendered on the page's main thread, kept until released */
+export interface PageSource {
+  page(planIndex: number): Promise<CapturedPage>
+  /** a sampled layer of a page as the player shows it `local` ms into the page */
+  sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
+  release(planIndex: number): void
+}
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
 export interface ClipReader {
@@ -99,21 +111,29 @@ export async function runFrames(
   hooks: RunHooks,
 ): Promise<void> {
   const ctx = canvas.getContext('2d') as Ctx2D
-  let buffer: { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D } | null = null
-  const bufferOf = () => {
-    if (!buffer) {
+  const scratches = new Map<string, { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }>()
+  const scratch: Scratch = (name) => {
+    let s = scratches.get(name)
+    if (!s) {
       const c = makeCanvas(job.width, job.height)
-      buffer = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
+      s = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
+      scratches.set(name, s)
     }
-    return buffer
+    return s
   }
-  type Loaded = { drawn: DrawnPage; input: PageInput; readers: Map<string, ClipReader | null> }
+  type Loaded = {
+    drawn: DrawnPage
+    input: PageInput
+    readers: Map<string, ClipReader | null>
+    /** the moment each sampled layer's picture shows */
+    sampledAt: Map<number, number>
+  }
   const loading = new Map<number, Promise<Loaded>>()
   const loaded = new Map<number, Loaded>()
   const load = (i: number) => {
     let p = loading.get(i)
     if (!p) {
-      p = source(i).then(async (captured) => {
+      p = source.page(i).then(async (captured) => {
         const readers = new Map<string, ClipReader | null>()
         for (const c of captured.clips) readers.set(c.id, await clipReader(c.blob, c.loop))
         const page: Loaded = {
@@ -122,9 +142,11 @@ export async function runFrames(
             layers: captured.layers,
             placement: job.placements[i]!,
             clips: new Map(),
+            samples: new Map(),
           },
           input: { meta: captured.meta, texts: new Map(job.texts[i]) },
           readers,
+          sampledAt: new Map(),
         }
         loaded.set(i, page)
         return page
@@ -139,10 +161,13 @@ export async function runFrames(
     for (const l of page.drawn.layers) {
       close(l.picture?.image)
       for (const p of l.texts?.values() ?? []) close(p.image)
+      for (const p of l.boil?.values() ?? []) close(p.image)
     }
+    for (const p of page.drawn.samples?.values() ?? []) close(p?.image)
     for (const r of page.readers.values()) r?.close()
     loaded.delete(i)
     loading.delete(i)
+    source.release(i)
   }
 
   const total = frameCount(job.plan, job.fps)
@@ -164,6 +189,12 @@ export async function runFrames(
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
         for (const op of draw.ops) {
+          // a sampled layer: captured once for each moment it shows
+          if (op.sample !== undefined && page.sampledAt.get(op.layer) !== op.sample) {
+            close(page.drawn.samples!.get(op.layer)?.image)
+            page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, op.sample))
+            page.sampledAt.set(op.layer, op.sample)
+          }
           const id = page.drawn.meta.layers[op.layer]?.media
           if (op.clip === undefined || !id) continue
           const reader = page.readers.get(id)
@@ -172,7 +203,7 @@ export async function runFrames(
           page.drawn.clips!.set(id, frame)
         }
       }
-      drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, bufferOf)
+      drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
       await sink.add(n)
       hooks.onProgress(n + 1, total)
       if (hooks.yieldEvery && performance.now() - since > hooks.yieldEvery) {

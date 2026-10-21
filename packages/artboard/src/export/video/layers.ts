@@ -1,132 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // A page split into layers for the video export (docs/spec/editors.md, Video and animated
 // GIF export): the background and the still elements between animated ones, and each
-// animated element, paragraph or clip on its own, in paint order. Each layer is rasterised
-// once through the PNG export's path (the page as the exports render it, captured by
-// modern-screenshot with the page-picture fonts), cropped to what it draws.
+// animated element, paragraph, part or clip on its own, in paint order. Each layer is
+// rasterised once through the PNG export's path (the page as the exports render it,
+// captured by modern-screenshot with the page-picture fonts), cropped to what it draws; a
+// count up once per number, a boil once per frame. A layer whose effect canvas 2D cannot
+// draw from one picture (text segments, overlays, a computed style, a stroke drawn along
+// its length, an outline morph, a text mark) is captured as the player shows it, frame by
+// frame, while that effect plays: the page stays mounted for it until the export lets go.
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, MediaElement, Page } from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
-import { pictureFonts, withRenderedPage } from '../rasterize'
+import { artboardPlayer, type Player } from '../../animation/player'
+import { livePieces } from '../../animation/pieces'
+import { boilId } from '../../animation/parts'
+import { pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
-import {
-  IDENTITY,
-  mul,
-  rotation,
-  translate,
-  type LayerMeta,
-  type Mat,
-  type PageMeta,
-  type TargetGeom,
-} from './scene'
-
-const keyOf = (s: { id: string; paragraph?: number }) =>
-  s.paragraph == null ? s.id : `${s.id}#${s.paragraph}`
-
-/** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
-export function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
-  const targets = new Set<string>()
-  const clips = new Set<string>()
-  const steps: Step[] = [
-    ...timeline.auto,
-    ...timeline.clicks.flat(),
-    ...(timeline.camera ?? []),
-    ...(timeline.loops ?? []),
-  ]
-  for (const s of steps)
-    if (s.kind === 'media') {
-      if (s.effect === 'play') clips.add(s.id)
-    } else targets.add(keyOf(s))
-  return { targets, clips }
-}
-
-/** a paint-order piece of the page: one element (or its paragraph) and what moves it */
-interface Unit {
-  chain: string[]
-  el: CanvasElement
-  /** a paragraph of a By Paragraph build; 'own': the text box without those paragraphs */
-  part?: number | 'own'
-  media?: string
-}
-
-/** an element's box (0,0 – w,h) in page px, through its parent's matrix */
-const boxOf = (el: CanvasElement, parent: Mat): Mat =>
-  mul(
-    mul(parent, translate(el.x + el.width / 2, el.y + el.height / 2)),
-    mul(rotation(el.rotation || 0), translate(-el.width / 2, -el.height / 2)),
-  )
-
-/**
- * The page's layers in paint order with each target's geometry (paragraphs are measured
- * later, on the rendered page). Pure: the model and the timeline only.
- */
-export function splitLayers(
-  page: Page,
-  width: number,
-  height: number,
-  timeline: Timeline,
-): { meta: PageMeta; units: Unit[][]; paragraphs: Map<string, { id: string; index: number }> } {
-  const { targets, clips } = animatedTargets(timeline)
-  const geoms: Record<string, TargetGeom> = {}
-  const paragraphs = new Map<string, { id: string; index: number }>()
-  for (const key of targets) {
-    const hash = key.lastIndexOf('#')
-    if (hash > 0)
-      paragraphs.set(key, { id: key.slice(0, hash), index: Number(key.slice(hash + 1)) })
-  }
-  const units: Unit[] = []
-  const walk = (els: CanvasElement[], chain: string[], parent: Mat) => {
-    for (const el of els) {
-      if (el.hidden) continue
-      const box = boxOf(el, parent)
-      const media = el.type === 'media' && el.kind === 'video' && clips.has(el.id)
-      if (targets.has(el.id) || media)
-        geoms[el.id] = {
-          parent,
-          cx: el.x + el.width / 2,
-          cy: el.y + el.height / 2,
-          w: el.width,
-          h: el.height,
-          box,
-        }
-      const own = targets.has(el.id) ? [...chain, el.id] : chain
-      if (el.type === 'group') {
-        walk(el.children, own, box)
-        continue
-      }
-      const paras = [...paragraphs.entries()]
-        .filter(([, p]) => p.id === el.id)
-        .sort((a, b) => a[1].index - b[1].index)
-      if (paras.length) {
-        units.push({ chain: own, el, part: 'own' })
-        for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
-      } else units.push({ chain: own, el, ...(media ? { media: el.id } : {}) })
-    }
-  }
-  walk(page.elements, [], IDENTITY)
-
-  // consecutive pieces moved by the same targets share a layer; a clip is always its own
-  const groups: Unit[][] = [[]]
-  const chains: string[][] = [[]]
-  for (const u of units) {
-    const last = groups.length - 1
-    const prev = groups[last]!.at(-1)
-    const same = chains[last]!.join('\n') === u.chain.join('\n') && !u.media && !prev?.media
-    if (same) groups[last]!.push(u)
-    else {
-      groups.push([u])
-      chains.push(u.chain)
-    }
-  }
-  const full = { x: 0, y: 0, w: width, h: height }
-  const layers: LayerMeta[] = groups.map((g, i) => ({
-    chain: chains[i]!,
-    rect: full,
-    ...(g[0]?.media ? { media: g[0].media } : {}),
-  }))
-  return { meta: { width, height, targets: geoms, layers }, units: groups, paragraphs }
-}
+import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
+import { boxOf, splitLayers } from './split'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
@@ -134,6 +26,14 @@ export interface CapturedPage {
   layers: LayerPictures[]
   /** each playing clip's bytes, by element id */
   clips: { id: string; blob: Blob; loop: boolean }[]
+}
+
+/** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
+export interface PageSession {
+  page: CapturedPage
+  /** layer `layer` as the player shows it `local` ms into the page */
+  sample(layer: number, local: number): Promise<Picture | null>
+  close(): void
 }
 
 /** the count ups of a layer's targets: their element, number and frames */
@@ -194,161 +94,6 @@ async function clipBlob(el: MediaElement): Promise<Blob | null> {
   }
 }
 
-/**
- * Renders `page` once and captures each of its layers at `scale` (output px per page px):
- * the layer's own pieces shown, everything else hidden (`visibility`), the page's
- * background only under the first layer; a count up once per number it shows.
- */
-export async function capturePage(
-  page: Page,
-  width: number,
-  height: number,
-  timeline: Timeline,
-  opts: {
-    scale: number
-    number?: number
-    fonts?: ReturnType<typeof pictureFonts>
-  },
-): Promise<CapturedPage> {
-  const { meta, units, paragraphs } = splitLayers(page, width, height, timeline)
-  const counts = countsOf(timeline)
-  const shot = await import('modern-screenshot')
-  const layers = await withRenderedPage(
-    page,
-    width,
-    height,
-    async (root) => {
-      const elNodes = new Map<string, HTMLElement>()
-      for (const n of root.querySelectorAll<HTMLElement>('[data-el-id]'))
-        elNodes.set(n.getAttribute('data-el-id')!, n)
-      const paraNodes = (id: string, index: number) =>
-        [...(elNodes.get(id)?.querySelectorAll<HTMLElement>('[data-para-index]') ?? [])].filter(
-          (p) => p.getAttribute('data-para-index') === String(index),
-        )
-
-      // paragraphs' boxes in their text box, measured with every turn taken off
-      const turned: [HTMLElement, string][] = []
-      for (const n of elNodes.values()) {
-        turned.push([n, n.style.transform])
-        n.style.transform = 'none'
-      }
-      for (const [key, p] of paragraphs) {
-        const host = elNodes.get(p.id)
-        const node = paraNodes(p.id, p.index)[0]
-        const el = meta.targets[p.id]
-        if (!host || !node) continue
-        const a = host.getBoundingClientRect()
-        const b = node.getBoundingClientRect()
-        const x = b.left - a.left
-        const y = b.top - a.top
-        // the text box's own geometry, measured or from the model
-        const box =
-          el?.box ??
-          (() => {
-            const found = findElement(page.elements, p.id)
-            return found ? boxOf(found.el, found.parent) : IDENTITY
-          })()
-        meta.targets[key] = {
-          parent: box,
-          cx: x + b.width / 2,
-          cy: y + b.height / 2,
-          w: b.width,
-          h: b.height,
-          box: mul(box, translate(x, y)),
-        }
-      }
-      for (const [n, was] of turned) n.style.transform = was
-
-      // which layer each node paints in
-      const layerOfEl = new Map<HTMLElement, number>()
-      const layerOfPara = new Map<HTMLElement, number>()
-      units.forEach((group, i) => {
-        for (const u of group) {
-          const node = elNodes.get(u.el.id)
-          if (!node) continue
-          if (typeof u.part === 'number')
-            for (const p of paraNodes(u.el.id, u.part)) layerOfPara.set(p, i)
-          else layerOfEl.set(node, i)
-        }
-      })
-      const bgNodes = [...root.children].filter(
-        (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
-      )
-      const background = root.style.background
-      const show = (layer: number) => {
-        for (const [id, node] of elNodes) {
-          const own = layerOfEl.get(node)
-          // a group paints nothing of its own; its children say what shows
-          node.style.visibility =
-            own === layer && findElement(page.elements, id)?.el.type !== 'group'
-              ? 'visible'
-              : 'hidden'
-        }
-        for (const [p, i] of layerOfPara) p.style.visibility = i === layer ? 'visible' : 'hidden'
-        root.style.background = layer === 0 ? background : 'transparent'
-        for (const n of bgNodes) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
-      }
-
-      const options: Options & { autoDestruct: boolean } = {
-        scale: opts.scale,
-        font: await (opts.fonts ?? pictureFonts())(root),
-        autoDestruct: false,
-      }
-      const context = await shot.createContext(root, options)
-      try {
-        const out: LayerPictures[] = []
-        for (let i = 0; i < units.length; i++) {
-          show(i)
-          const picture = await crop(await shot.domToCanvas(context), opts.scale, i === 0)
-          const pictures: LayerPictures = { picture }
-          // a count up: its layer again for each number it shows
-          const last = meta.layers[i]!.chain.at(-1)
-          const count = last ? counts.get(last) : undefined
-          const textEl = last ? findElement(page.elements, last)?.el : undefined
-          const node = last ? elNodes.get(last) : undefined
-          if (count && node && textEl?.type === 'text') {
-            const textNode = findText(node, count.number)
-            const at = textEl.text.indexOf(count.number)
-            if (textNode && at >= 0) {
-              const original = textNode.data
-              const n = original.indexOf(count.number)
-              pictures.texts = new Map()
-              const keys: string[] = []
-              for (const frame of new Set(count.frames)) {
-                textNode.data =
-                  original.slice(0, n) + frame + original.slice(n + count.number.length)
-                const key =
-                  textEl.text.slice(0, at) + frame + textEl.text.slice(at + count.number.length)
-                const p = await crop(await shot.domToCanvas(context), opts.scale, false)
-                if (p) pictures.texts.set(key, p)
-                keys.push(key)
-              }
-              textNode.data = original
-              meta.layers[i]!.texts = keys
-            }
-          }
-          out.push(pictures)
-        }
-        return out
-      } finally {
-        shot.destroyContext(context)
-      }
-    },
-    opts.number,
-  )
-  for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
-
-  const clips: CapturedPage['clips'] = []
-  for (const layer of meta.layers) {
-    if (!layer.media) continue
-    const el = findElement(page.elements, layer.media)?.el
-    if (el?.type !== 'media') continue
-    const blob = await clipBlob(el)
-    if (blob) clips.push({ id: el.id, blob, loop: !!el.loop })
-  }
-  return { meta, layers, clips }
-}
-
 /** an element anywhere in the page, with its parent's matrix */
 function findElement(
   els: CanvasElement[],
@@ -371,4 +116,240 @@ function findText(root: HTMLElement, number: string): Text | null {
   for (let n = walker.nextNode(); n; n = walker.nextNode())
     if ((n as Text).data.includes(number)) return n as Text
   return null
+}
+
+/** a CSS transform origin as computed ("12px 30px") */
+const computedOrigin = (node: Element): [number, number] | null => {
+  const [x, y] = getComputedStyle(node).transformOrigin.split(' ').map(parseFloat)
+  return Number.isFinite(x) && Number.isFinite(y) ? [x!, y!] : null
+}
+
+/**
+ * Renders `page` and captures each of its layers at `scale` (output px per page px): the
+ * layer's own pieces shown, everything else hidden (`visibility`), the page's background
+ * only under the first layer; a count up once per number it shows, a boil once per frame.
+ * The page stays mounted for `sample` until `close`.
+ */
+export async function openPage(
+  page: Page,
+  width: number,
+  height: number,
+  timeline: Timeline,
+  opts: {
+    scale: number
+    number?: number
+    fonts?: ReturnType<typeof pictureFonts>
+    /** the planned click times (when sampled layers play) */
+    clicks?: number[]
+  },
+): Promise<PageSession> {
+  const clicks = opts.clicks ?? []
+  const { meta, units, measured } = splitLayers(page, width, height, timeline, clicks)
+  const counts = countsOf(timeline)
+  const shot = await import('modern-screenshot')
+  const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
+  // the player's hidden state, for the sampled layers
+  const hiddenCss = document.createElement('style')
+  hiddenCss.textContent = '.artboard-anim-hidden{opacity:0!important}'
+  root.parentElement!.appendChild(hiddenCss)
+  let context: Awaited<ReturnType<typeof shot.createContext>> | null = null
+  try {
+    const elNodes = new Map<string, HTMLElement>()
+    for (const n of root.querySelectorAll<HTMLElement>('[data-el-id]'))
+      elNodes.set(n.getAttribute('data-el-id')!, n)
+    const paraNodes = (id: string, index: number) =>
+      [...(elNodes.get(id)?.querySelectorAll<HTMLElement>('[data-para-index]') ?? [])].filter(
+        (p) => p.getAttribute('data-para-index') === String(index),
+      )
+    const partNodes = (id: string, part: string) =>
+      [...(elNodes.get(id)?.querySelectorAll<HTMLElement>('[data-motion-part]') ?? [])].filter(
+        (p) => p.getAttribute('data-motion-part') === part,
+      )
+    const nodesOf = (m: { id: string; index?: number; part?: string }) =>
+      m.part !== undefined ? partNodes(m.id, m.part) : paraNodes(m.id, m.index!)
+
+    // colours (a glow, pieces) as the page computes them
+    for (const [id, g] of Object.entries(meta.targets)) {
+      const n = elNodes.get(id)
+      if (n) g.color = getComputedStyle(n).color
+    }
+    // paragraphs' and parts' boxes in their element, measured with every turn taken off
+    const turned: [HTMLElement, string][] = []
+    for (const n of elNodes.values()) {
+      turned.push([n, n.style.transform])
+      n.style.transform = 'none'
+    }
+    for (const [key, m] of measured) {
+      const host = elNodes.get(m.id)
+      const node = nodesOf(m)[0]
+      if (!host || !node) continue
+      const a = host.getBoundingClientRect()
+      const b = node.getBoundingClientRect()
+      const x = b.left - a.left
+      const y = b.top - a.top
+      const found = findElement(page.elements, m.id)
+      const box = meta.targets[m.id]?.box ?? (found ? boxOf(found.el, found.parent) : IDENTITY)
+      // an SVG part turns about its own box only when it says so (transform-box)
+      const svg = node instanceof SVGElement
+      const origin =
+        !svg || getComputedStyle(node).transformBox === 'fill-box' ? computedOrigin(node) : null
+      meta.targets[key] = {
+        parent: box,
+        cx: x + (origin ? origin[0] : b.width / 2),
+        cy: y + (origin ? origin[1] : b.height / 2),
+        x,
+        y,
+        w: b.width,
+        h: b.height,
+        box: mul(box, translate(x, y)),
+        color: getComputedStyle(node).color,
+      }
+    }
+    for (const [n, was] of turned) n.style.transform = was
+
+    // which layer each node paints in
+    const layerOfEl = new Map<HTMLElement, number>()
+    const layerOfSub = new Map<HTMLElement, number>()
+    units.forEach((group, i) => {
+      for (const u of group) {
+        const node = elNodes.get(u.el.id)
+        if (!node) continue
+        if (typeof u.part === 'number')
+          for (const p of paraNodes(u.el.id, u.part)) layerOfSub.set(p, i)
+        else if (u.piece) for (const p of partNodes(u.el.id, u.piece)) layerOfSub.set(p, i)
+        else layerOfEl.set(node, i)
+      }
+    })
+    const groups = new Set(
+      [...elNodes.entries()]
+        .filter(([id]) => findElement(page.elements, id)?.el.type === 'group')
+        .map(([, n]) => n),
+    )
+    const bgNodes = [...root.children].filter(
+      (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
+    )
+    const background = root.style.background
+    const show = (layer: number) => {
+      for (const node of elNodes.values())
+        // a group paints nothing of its own; its children say what shows
+        node.style.visibility =
+          !groups.has(node) && layerOfEl.get(node) === layer ? 'visible' : 'hidden'
+      for (const [p, i] of layerOfSub) p.style.visibility = i === layer ? 'visible' : 'hidden'
+      root.style.background = layer === 0 ? background : 'transparent'
+      for (const n of bgNodes)
+        if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
+    }
+
+    const options: Options & { autoDestruct: boolean } = {
+      scale: opts.scale,
+      font: await (opts.fonts ?? pictureFonts())(root),
+      autoDestruct: false,
+    }
+    context = await shot.createContext(root, options)
+    const capture = async (whole = false) =>
+      crop(await shot.domToCanvas(context!), opts.scale, whole)
+
+    const layers: LayerPictures[] = []
+    for (let i = 0; i < units.length; i++) {
+      show(i)
+      const pictures: LayerPictures = { picture: await capture(i === 0) }
+      const lm = meta.layers[i]!
+      const last = lm.chain.at(-1)
+      const node = last ? elNodes.get(last) : undefined
+      // a count up: its layer again for each number it shows
+      const count = last ? counts.get(last) : undefined
+      const textEl = last ? findElement(page.elements, last)?.el : undefined
+      if (count && node && textEl?.type === 'text') {
+        const textNode = findText(node, count.number)
+        const at = textEl.text.indexOf(count.number)
+        if (textNode && at >= 0) {
+          const original = textNode.data
+          const n = original.indexOf(count.number)
+          pictures.texts = new Map()
+          const keys: string[] = []
+          for (const frame of new Set(count.frames)) {
+            textNode.data = original.slice(0, n) + frame + original.slice(n + count.number.length)
+            const key =
+              textEl.text.slice(0, at) + frame + textEl.text.slice(at + count.number.length)
+            const p = await capture()
+            if (p) pictures.texts.set(key, p)
+            keys.push(key)
+          }
+          textNode.data = original
+          lm.texts = keys
+        }
+      }
+      // a hand-drawn boil: its layer again through each of its filter's frames
+      if (lm.boil?.length && node && last) {
+        const was = node.style.filter
+        pictures.boil = new Map()
+        for (const k of lm.boil) {
+          node.style.filter = `url(#${boilId(last, k)})`
+          const p = await capture()
+          if (p) pictures.boil.set(k, p)
+        }
+        node.style.filter = was
+      }
+      layers.push(pictures)
+    }
+    for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
+
+    const clipList: CapturedPage['clips'] = []
+    for (const layer of meta.layers) {
+      if (!layer.media) continue
+      const el = findElement(page.elements, layer.media)?.el
+      if (el?.type !== 'media') continue
+      const blob = await clipBlob(el)
+      if (blob) clipList.push({ id: el.id, blob, loop: !!el.loop })
+    }
+
+    // the sampled layers: the player at the moment, the planned clicks played on its clock
+    let player: Player | null = null
+    let played = { clicks: 0, at: -1 }
+    const seek = (local: number) => {
+      if (!player || local < played.at) {
+        player?.cancel()
+        player = artboardPlayer(root, timeline, livePieces)
+        player.reset()
+        // the automatic sequence, the camera and the loops start with the page
+        void player.playAuto()
+        player.seek(0)
+        played = { clicks: 0, at: 0 }
+      }
+      while (
+        played.clicks < timeline.clicks.length &&
+        (clicks[played.clicks] ?? Infinity) <= local
+      ) {
+        player.seek(clicks[played.clicks]!)
+        player.next()
+        played.clicks++
+      }
+      player.seek(local)
+      played.at = local
+      // the page's own shake is the compositor's
+      for (const a of root.getAnimations()) a.cancel()
+    }
+    return {
+      page: { meta, layers, clips: clipList },
+      async sample(layer, local) {
+        seek(local)
+        show(layer)
+        // the player's generated pieces are drawn by the compositor
+        for (const n of root.querySelectorAll<HTMLElement>('i[aria-hidden="true"]'))
+          n.style.visibility = 'hidden'
+        return capture()
+      },
+      close() {
+        player?.cancel()
+        if (context) shot.destroyContext(context)
+        hiddenCss.remove()
+        dispose()
+      },
+    }
+  } catch (err) {
+    if (context) shot.destroyContext(context)
+    hiddenCss.remove()
+    dispose()
+    throw err
+  }
 }
