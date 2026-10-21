@@ -19,4 +19,4 @@ Borrow only one oversized crude reaction face in thick black lines.
 Known meme faces or characters, rude or offensive gestures, polished vector lines, colour fills everywhere, detailed backgrounds.
 
 ## Image prompt template
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No text, no readable letters, no logos, no people.`
+`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`

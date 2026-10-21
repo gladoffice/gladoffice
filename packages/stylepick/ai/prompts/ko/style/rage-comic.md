@@ -19,4 +19,4 @@ tier: short
 알려진 밈 얼굴이나 캐릭터, 무례하거나 불쾌한 손짓, 매끈한 벡터 선, 곳곳의 색 채우기, 세밀한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No text, no readable letters, no logos, no people.`
+`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`

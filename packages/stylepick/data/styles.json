@@ -48387,7 +48387,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Office clip-art kitsch style: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow word-art banner shape in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur.",
+    "prompt": "Office clip-art kitsch style: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48429,7 +48429,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Stick-figure comic style: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds.",
+    "prompt": "Stick-figure comic style: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48472,7 +48472,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Earnest bad drawing style: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words.",
+    "prompt": "Earnest bad drawing style: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48515,7 +48515,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Round-face meme sticker style: the subject crudely drawn in thick shaky black lines, a badly cut-out round invented cartoon face with a ridiculous exaggerated expression stuck onto it, jagged scissor edges and an uneven white sticker border, a slightly blurry low-resolution look, a huge heavy black brush-scrawl caption shape on top that forms no readable words, one cheap red highlight.",
+    "prompt": "Round-face meme sticker style: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48560,7 +48560,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Gaudy livestream style: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a big red slogan painted on the wall and red cloth banners strung across, the slogans and banners only blocky white and gold character-like strokes that form no readable characters, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny.",
+    "prompt": "Gaudy livestream style: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48605,7 +48605,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Rage comic style: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny.",
+    "prompt": "Rage comic style: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48647,7 +48647,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Moe illustration style: light-novel cover style, clean thin line art, soft airbrushed gradient shading, glossy highlights and gentle rim light, pastel pink, sky blue and cream, floating sparkles, petals and bokeh dots, a soft dreamy slightly blurred background, cute and luminous.",
+    "prompt": "Moe illustration style: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request.",
     "method": "image",
