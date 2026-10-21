@@ -83,6 +83,20 @@ export function placeObject(el, box, imgW, imgH) {
 }
 
 /**
+ * The record's generator: rembg's version and the steps (the model cutout.py ran, or the
+ * picture's own transparency; open, smooth, fade). `run` is cutout.py's line for the picture.
+ */
+export function cutoutGenerator(run, { open, smooth, fade } = {}) {
+  const steps = [
+    run.model === 'existing alpha' ? "the picture's own transparency" : run.model,
+    Number(open) ? `open ${open}` : '',
+    Number(smooth) ? `smooth ${smooth}` : '',
+    fade ? `fade ${fade}` : '',
+  ].filter(Boolean)
+  return `rembg ${run.rembg} cut-out: ${steps.join(', ')}`
+}
+
+/**
  * The manifest record of a cut-out: the original's provenance, the method and the box.
  * @param {string} originalName
  * @param {Record<string, any>} original its manifest record
@@ -105,6 +119,14 @@ export function cutoutRecord(originalName, original, { generator, box, createdAt
 }
 
 /* ---- cut-out candidates (tools/images/cutout-candidates.mjs, report only) ---- */
+
+/**
+ * Library subjects of scenes (places, views, people): near-ground leaves them out, and the
+ * bulk fix keeps their circles (the shaped crop is the design). These groups held 8 of the
+ * 10 false near-ground hits in the 40-page precision check (2026-10-21).
+ */
+export const SCENE_SUBJECTS =
+  /^(city|people)\/|^nature\/(sea-coast|countryside|mountains-water|sky-weather)|^sport\/outdoors|^business\/industry/
 
 /** the part of the picture an element shows, as fractions of the picture (cover crop) */
 export function visibleRegion(el) {

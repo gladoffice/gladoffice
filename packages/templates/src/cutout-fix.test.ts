@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: MIT
+import { describe, expect, it } from 'vitest'
+import { visibleRegion } from '../tools/images/cutout-core.mjs'
+import {
+  alphaGrid,
+  applyEdits,
+  assessPlacement,
+  circledEdit,
+  cutSides,
+  editText,
+  fadeAlpha,
+  flattenPage,
+  lookEdits,
+  maskedEdit,
+  pictureProblem,
+  placementProblem,
+  regionCrop,
+  ringsAround,
+  shapedTagNames,
+  sidesToFade,
+} from '../tools/images/cutout-fix-core.mjs'
+import { deleteAt, setAt } from '../tools/lib/json-text-edit.mjs'
+
+type El = Record<string, unknown> & { id: string; x: number; y: number; width: number; height: number }
+
+const picture = (over: Record<string, unknown> = {}): El => ({
+  id: 'pic',
+  type: 'image',
+  role: 'picture',
+  x: 100,
+  y: 100,
+  width: 400,
+  height: 400,
+  src: 'asset:bowl.webp',
+  cropX: 0.5,
+  cropY: 0.5,
+  cropScale: 1,
+  radius: 'circle',
+  naturalAspect: 1,
+  ...over,
+})
+const ring = (id: string, over: Record<string, unknown> = {}): El => ({
+  id,
+  type: 'shape',
+  shapeId: 'circle',
+  deco: 'border',
+  x: 90,
+  y: 90,
+  width: 420,
+  height: 420,
+  ...over,
+})
+const template = (elements: El[], over: Record<string, unknown> = {}) => ({
+  id: 't',
+  category: 'presentation',
+  width: 1000,
+  height: 800,
+  tags: ['bowls', 'shaped pictures'],
+  looks: ['illustration', 'shaped-pictures'],
+  i18n: { fr: { tags: ['bols', 'images découpées'] } },
+  pages: [{ id: 'p1', background: '#ffffff', elements }],
+  ...over,
+})
+const flatOf = (t: ReturnType<typeof template>) => flattenPage(t.pages[0], 0)
+/** a square alpha plane with an opaque block */
+const block = (size: number, x0: number, y0: number, x1: number, y1: number) => {
+  const a = new Uint8Array(size * size)
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) a[y * size + x] = 255
+  return a
+}
+
+describe('json text edits', () => {
+  const text = '{\n  "a": 1,\n  "b": {"x": 1.0, "y": [1, 2, 3]},\n  "c": "keep  this"\n}\n'
+
+  it('a text edit keeps every other byte', () => {
+    const out = setAt(text, ['b', 'x'], 2)
+    expect(out).toBe(text.replace('"x": 1.0', '"x": 2'))
+    expect(setAt(text, ['a'], { k: 'v' })).toBe(text.replace('"a": 1', '"a": {\n    "k": "v"\n  }'))
+  })
+
+  it('a deleted key or item takes its comma with it', () => {
+    expect(deleteAt(text, ['b', 'y', 1])).toBe(text.replace('[1, 2, 3]', '[1, 3]'))
+    expect(deleteAt(text, ['b', 'y', 0])).toBe(text.replace('[1, 2, 3]', '[2, 3]'))
+    expect(deleteAt(text, ['a'])).toBe(text.replace('  "a": 1,\n', ''))
+    expect(deleteAt(text, ['c'])).toBe(text.replace(',\n  "c": "keep  this"', ''))
+    expect(deleteAt('{"l": [7]}', ['l', 0])).toBe('{"l": []}')
+  })
+
+  it('a new key copies the object\'s layout', () => {
+    expect(setAt(text, ['d'], [1])).toBe(text.replace('this"\n}', 'this",\n  "d": [\n    1\n  ]\n}'))
+    expect(setAt(text, ['b', 'z'], 'rgba(0,0,0,0.3)')).toBe(
+      text.replace('[1, 2, 3]}', '[1, 2, 3], "z": "rgba(0,0,0,0.3)"}'),
+    )
+  })
+})
+
+describe('placement', () => {
+  it('the crop shows just a part of the picture', () => {
+    const region = { x0: 0.2, y0: 0.1, x1: 0.6, y1: 0.9 }
+    const crop = regionCrop(region)
+    // a box of the region's aspect (picture 1000 × 1000: 400 × 800) shows exactly the region
+    const shown = visibleRegion({ width: 200, height: 400, naturalAspect: 1, ...crop })
+    expect(shown.x0).toBeCloseTo(0.2, 3)
+    expect(shown.y0).toBeCloseTo(0.1, 3)
+    expect(shown.x1).toBeCloseTo(0.6, 3)
+    expect(shown.y1).toBeCloseTo(0.9, 3)
+    expect(regionCrop({ x0: 0, y0: 0, x1: 1, y1: 1 })).toEqual({ cropX: 0.5, cropY: 0.5, cropScale: 1 })
+  })
+
+  it('rings are concentric circles without a role', () => {
+    const t = template([
+      ring('disc', { deco: 'card', fill: '#eee' }),
+      ring('far', { x: 400, y: 400 }),
+      ring('big', { x: 0, y: 0, width: 700, height: 700 }),
+      ring('rolled', { role: 'picture' }),
+      ring('square', { shapeId: 'rect' }),
+      picture(),
+      ring('outline'),
+    ])
+    const flat = flatOf(t)
+    const pic = flat.find((f: { el: El }) => f.el.id === 'pic')
+    expect(ringsAround(pic, flat).map((f: { el: El }) => f.el.id)).toEqual(['disc', 'outline'])
+  })
+
+  it('a transparent picture in a circle shrinks to its object', () => {
+    // the object fills the middle half of a 1000 × 1000 picture, shown in a 400 px box at (100, 100)
+    const t = template([{ id: 'g', type: 'group', x: 50, y: 0, width: 600, height: 600, children: [picture({ x: 50, y: 100 })] }])
+    const pic = flatOf(t).find((f: { el: El }) => f.el.id === 'pic')
+    const edit = circledEdit(pic, { x: 250, y: 250, width: 500, height: 500 }, 1000, 1000)
+    expect(edit.box).toEqual({ x: 200, y: 200, width: 200, height: 200 })
+    // in the group's coordinates
+    expect(edit.set).toMatchObject({ x: 150, y: 200, width: 200, height: 200, radius: 0, cropScale: 2 })
+    expect(edit.set.cropX).toBeCloseTo(0.5)
+    expect(edit.unset).toEqual([])
+  })
+
+  it('a masked picture becomes its cut-out where the object showed', () => {
+    const pic = flatOf(template([picture({ mask: 'circle', borderColor: '#fff', borderWidth: 4 })]))[0]
+    const edit = maskedEdit(pic, {
+      name: 'bowl-cut.webp',
+      keep: { x: 100, y: 300, width: 800, height: 400 },
+      imgW: 1000,
+      imgH: 1000,
+      photo: false,
+    })
+    expect(edit.set).toMatchObject({
+      x: 140,
+      y: 220,
+      width: 320,
+      height: 160,
+      src: 'asset:bowl-cut.webp',
+      naturalAspect: 2,
+      cropX: 0.5,
+      cropY: 0.5,
+      cropScale: 1,
+      radius: 0,
+    })
+    expect(edit.unset).toEqual(['mask', 'borderColor', 'borderWidth'])
+  })
+
+  it('only a photo gets a shadow', () => {
+    const pic = flatOf(template([picture()]))[0]
+    const args = { name: 'b-cut.webp', keep: { x: 0, y: 0, width: 1000, height: 1000 }, imgW: 1000, imgH: 1000 }
+    expect(maskedEdit(pic, { ...args, photo: false }).set.shadow).toBeUndefined()
+    expect(maskedEdit(pic, { ...args, photo: true }).set.shadow).toEqual({
+      x: 0,
+      y: 10,
+      blur: 20,
+      color: 'rgba(0,0,0,0.28)',
+    })
+  })
+
+  it('an object off the page or over text is skipped', () => {
+    const grid = alphaGrid(block(10, 0, 0, 10, 10), 10, 10)
+    const old = { x: 100, y: 100, width: 200, height: 200, ellipse: true, ground: true }
+    const base = { grid, old, texts: [], pageWidth: 1000, pageHeight: 800 }
+    const inPlace = assessPlacement({ ...base, box: { x: 130, y: 130, width: 140, height: 140 } })
+    expect(placementProblem(inPlace)).toBeNull()
+    const off = assessPlacement({ ...base, box: { x: -50, y: 130, width: 140, height: 140 } })
+    expect(off.offPage).toBeGreaterThan(0.3)
+    expect(placementProblem(off)).toMatch(/off the page/)
+    const texts = [
+      { id: 'under', x: 150, y: 150, width: 100, height: 20 },
+      { id: 'beside', x: 280, y: 120, width: 300, height: 100 },
+    ]
+    const over = assessPlacement({ ...base, texts, box: { x: 100, y: 100, width: 300, height: 200 } })
+    // text the circle already covered does not count; text beside it does
+    expect(over.text.id).toBe('beside')
+    expect(placementProblem(over)).toMatch(/text beside/)
+  })
+
+  it('a detail shown in a circle is skipped', () => {
+    const grid = alphaGrid(block(10, 0, 0, 10, 10), 10, 10)
+    const old = { x: 100, y: 100, width: 100, height: 100, ellipse: true, ground: true }
+    const a = assessPlacement({ grid, old, texts: [], pageWidth: 1000, pageHeight: 800, box: { x: 50, y: 50, width: 200, height: 200 } })
+    expect(a.revealed).toBeGreaterThan(0.7)
+    expect(placementProblem(a)).toMatch(/hidden/)
+  })
+
+  it('a side the object runs into fades unless it lies on the page edge', () => {
+    const size = 100
+    const alpha = block(size, 30, 40, 70, 100)
+    expect(cutSides(alpha, size, size)).toEqual(['bottom'])
+    const keep = { x: 28, y: 38, width: 44, height: 62 }
+    const at = (y: number) => ({ box: { x: 100, y, width: 44, height: 62 }, keep, imgW: 100, imgH: 100, pageWidth: 1000, pageHeight: 800 })
+    expect(sidesToFade(['bottom'], at(100))).toEqual(['bottom'])
+    expect(sidesToFade(['bottom'], at(738))).toEqual([])
+    const faded = fadeAlpha(alpha, size, size, ['bottom'], 0.1)
+    expect(faded[99 * size + 50]).toBe(0)
+    expect(faded[95 * size + 50]).toBeLessThan(255)
+    expect(faded[60 * size + 50]).toBe(255)
+  })
+
+  it('pictures the scan flagged are left alone when rotated, flipped or a scene', () => {
+    const scenes = /^people\//
+    const at = (over: Record<string, unknown>, rotated = false) => ({ el: picture(over), rotated })
+    expect(pictureProblem(at({}, true), 'masked-object')).toBe('rotated')
+    expect(pictureProblem(at({ flipH: true }), 'masked-object')).toBe('flipped')
+    expect(pictureProblem(at({ mask: 'blob-1' }), 'masked-object')).toMatch(/not a circle/)
+    expect(pictureProblem(at({}), 'masked-object', { subject: 'people/portrait', scenes })).toMatch(/scene/)
+    expect(pictureProblem(at({}), 'masked-object', { subject: 'food/bowl', scenes })).toBeNull()
+  })
+})
+
+describe('template edits', () => {
+  it('the shaped-pictures look and its tags go with the last shaped picture', () => {
+    const t = template([picture()])
+    const names = shapedTagNames(
+      [t, template([], { id: 't2', i18n: { fr: { tags: ['x', 'Images découpées'] } } })],
+      { zh: ['异形图片'] },
+    )
+    expect([...names.get('fr')]).toEqual(['images découpées'])
+    expect([...names.get('zh')]).toEqual(['异形图片'])
+    expect(lookEdits(t, names)).toEqual([])
+    const flat = applyEdits(t, [{ page: 1, id: 'pic', set: { radius: 0 } }])
+    const ops = lookEdits(flat, names)
+    const out = applyEdits(flat, ops)
+    expect(out.looks).toEqual(['illustration'])
+    expect(out.tags).toEqual(['bowls'])
+    expect(out.i18n.fr.tags).toEqual(['bols'])
+  })
+
+  it('the edited text parses to the edited template', () => {
+    const t = template([ring('disc'), picture({ mask: 'circle', filters: { blur: 0 } }), ring('outline')])
+    const text = JSON.stringify(t, null, 2).replace('"naturalAspect": 1', '"naturalAspect": 1.0')
+    const ops = [
+      { page: 1, id: 'pic', set: { x: 120, src: 'asset:bowl-cut.webp', shadow: { x: 0, y: 4, blur: 8, color: 'rgba(0,0,0,0.28)' } }, unset: ['mask'] },
+      { page: 1, id: 'disc', remove: true },
+      { page: 1, id: 'outline', remove: true },
+      { removeItems: ['looks'], names: ['shaped-pictures'] },
+    ]
+    const out = editText(text, ops)
+    expect(JSON.parse(out)).toEqual(applyEdits(t, ops))
+    // untouched keys keep their spelling
+    expect(out).toContain('"naturalAspect": 1.0')
+    expect(out).toContain('"filters": {\n')
+    expect(() => editText(text, [{ page: 1, id: 'nope', remove: true }])).toThrow(/no element/)
+  })
+})

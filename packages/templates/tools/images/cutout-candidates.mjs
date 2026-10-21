@@ -34,6 +34,7 @@ import {
   hexToLab,
   innerSides,
   regionUnder,
+  SCENE_SUBJECTS,
   visibleRegion,
   visibleWindow,
 } from './cutout-core.mjs'
@@ -53,10 +54,6 @@ const T = {
   near: a.near ? String(a.near).split(',').map(Number) : [0, 20],
   hidden: 0.05,
 }
-// near-ground is about objects on a ground: scenes (places, views, people) are left out;
-// these groups held 8 of the 10 false hits in the 40-page precision check (2026-10-21)
-const SCENE_SUBJECTS =
-  /^(city|people)\/|^nature\/(sea-coast|countryside|mountains-water|sky-weather)|^sport\/outdoors|^business\/industry/
 // a subject that is itself a shaped or framed object (the owner's examples: a frame, a tray, a bowl)
 const SHAPED =
   /\b(frame|framed|tray|bowl|plate|dish|saucer|box|crate|tile|card|book|notebook|mirror|canvas|print|polaroid|basket|jar|jug|vase|pot|cup|mug|clock|coin|medal|badge|bottle|tin|package|parcel|envelope|cake|pie|wreath|lantern)\b/i
