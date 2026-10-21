@@ -31,8 +31,9 @@ const page = (elements: CanvasElement[], over: Partial<Page> = {}): Page => ({
 })
 /** one element with one effect, sampled at `t` */
 function one(el: CanvasElement, a: Partial<ElementAnimation>, seed = 'tmpl') {
-  const p = page([{ ...el, animation: anim(a) }])
-  return (t: number): ElementState => samplePage(p, t, { ...SIZE, seed }).get(el.id)!
+  // a fixed id: an effect's randomness is seeded by the element's id, which the factories make random
+  const p = page([{ ...el, id: 'el', animation: anim(a) }])
+  return (t: number): ElementState => samplePage(p, t, { ...SIZE, seed }).get('el')!
 }
 const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height })
 
