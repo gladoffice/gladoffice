@@ -275,7 +275,11 @@ self-contained.
 ### shaped pictures
 
 A picture does not have to be a rectangle. Cut it to a shape whenever the picture stands
-on its own (a portrait, a product, a scene inside a poster, a pair of photos):
+on its own (a portrait, a scene inside a poster, a pair of photos). An object with its own
+outline (a frame, a tray, a bowl, a box, a tile, a product) is not masked: it is a cut-out, a
+transparent picture placed directly on the page (TASTE.md §14; IMAGES.md, Cut-outs), with
+`naturalAspect` its own aspect, crop `0.5 / 0.5 / 1`, `radius: 0` and no `mask`, and no circle
+or ellipse shape behind it. Shapes:
 
 - a circle or an ellipse: `"radius": "circle"` (a non-square box gives an ellipse);
 - soft corners: `"radius": <px>`;
