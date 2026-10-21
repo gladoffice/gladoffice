@@ -2,14 +2,14 @@
 
 ## Direction
 
-Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature.
+Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Pill; overall mature, nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.33): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Mature** (-1.25): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
@@ -95,9 +95,9 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 A little of Humanist sans may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.333):
+Type scale (base 16 px, ratio 1.3):
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 12.3 · base 16 · lg 20.8 · xl 27 · 2xl 35.2 · 3xl 45.7 · 4xl 59.4
 
 ## Layout and spacing
 
@@ -105,13 +105,13 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 3/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 3/10, density 5/10, energy 4/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
+**Pill.** Make buttons, inputs and tags fully rounded and cards about 20 px. Shadows are light. The look is friendly, modern and approachable, pairing well with rounded type and bright colour. Inputs share the pill radius of buttons so a form reads as one family, and focus rings follow the same rounded shape. Avoid: Pill-shaped large containers, sharp-cornered elements next to pills, heavy borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -130,8 +130,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Baseline rules
 
@@ -228,6 +228,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
+- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins

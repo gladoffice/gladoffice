@@ -885,6 +885,7 @@
 {"id":"queenslander-house","group":"world-folk","en":"Queenslander house","zh":"昆士兰高脚木屋","byeskills":true},
 {"id":"quiet-luxury","group":"genre","en":"Quiet luxury","zh":"老钱风","byeskills":true},
 {"id":"quilling","group":"craft","en":"Paper quilling","zh":"衍纸","byeskills":true},
+{"id":"rage-comic","group":"digital","en":"Rage comic","zh":"暴走漫画","byeskills":true},
 {"id":"rajasthani-mirror","group":"world-folk","en":"Rajasthani mirror work","zh":"拉贾斯坦镜绣","byeskills":true},
 {"id":"rajput","group":"world-folk","en":"Rajput painting","zh":"拉杰普特绘画","byeskills":true},
 {"id":"ralli-quilt","group":"world-folk","en":"Ralli quilt","zh":"拉利拼布被","byeskills":true},

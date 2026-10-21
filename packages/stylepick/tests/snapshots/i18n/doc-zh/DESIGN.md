@@ -1,25 +1,25 @@
 ---
-name: "Illustrated map"
+name: "Medical devices"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#00838A"
-  secondary: "#DF5D31"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#7050A0"
-  text-secondary: "#735B9B"
+  primary: "#2058D4"
+  secondary: "#011A5B"
+  ground: "#F5F1E8"
+  panel: "#E8E4DB"
+  text: "#2058D4"
+  text-secondary: "#3765C6"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Alegreya Sans, sans-serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Illustrated map
+# Design System: Medical devices
 
 ## Overview
 
-**Creative North Star: "Illustrated map"**
+**Creative North Star: "Medical devices"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#00838A): main accent.
-- **Secondary** (#DF5D31): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#7050A0), **Secondary text** (#735B9B).
-- Dark mode: ground #081718, text #E0EEEF, primary #42AAB1.
+- **Primary** (#2058D4): main accent.
+- **Secondary** (#011A5B): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#2058D4), **Secondary text** (#3765C6).
+- Dark mode: ground #0F141D, text #E6EBF6, primary #5F94FF.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

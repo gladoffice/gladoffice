@@ -33058,5 +33058,35 @@
     "line": "#483535"
    }
   }
+ },
+ {
+  "id": "from-style:rage-comic",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#EFEFEF",
+    "text": "#111111",
+    "muted": "#717171",
+    "primary": "#E53935",
+    "accent": "#F89287",
+    "accent2": "#AB6860",
+    "line": "#CECECE"
+   },
+   "dark": {
+    "ground": "#55110F",
+    "surface": "#622924",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#E53935",
+    "accent": "#F89287",
+    "accent2": "#AB6860",
+    "line": "#743832"
+   }
+  }
  }
 ]

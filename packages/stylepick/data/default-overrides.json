@@ -18927,6 +18927,44 @@
         "why": "Narrow even strokes echo upright paper strips better than wide tape."
       }
     },
+    "rage-comic": {
+      "charts": {
+        "to": "bold",
+        "why": "Blunt black-and-grey charts."
+      },
+      "fonts": {
+        "to": "comic-neue-open-sans",
+        "why": "Comic-style captions with a plain body."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Bold black icons."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "airy-centred",
+          "picture-led"
+        ],
+        "why": "Comic panels on a simple grid."
+      },
+      "lines": {
+        "to": "marker",
+        "why": "Thick shaky black outlines."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Panel-by-panel reveal."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Black-and-white like the faces."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Crooked hand-drawn panel boxes."
+      }
+    },
     "rajasthani-mirror": {
       "charts": {
         "to": "dotted-grid",

@@ -1,6 +1,6 @@
 ---
-name: "Song court painting"
-description: "Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature."
+name: "Wu school"
+description: "Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
 colors:
   primary: "#6B3E26"
   secondary: "#B97B3A"
@@ -37,13 +37,13 @@ components:
     padding: "16px"
 ---
 
-# Design System: Song court painting
+# Design System: Wu school
 
 ## Overview
 
-**Creative North Star: "Song court painting"**
+**Creative North Star: "Wu school"**
 
-Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
+Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 

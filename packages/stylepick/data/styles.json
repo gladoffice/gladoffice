@@ -48625,5 +48625,47 @@
       "food-drink"
     ],
     "complexity": 5
+  },
+  {
+    "id": "rage-comic",
+    "family": "digital",
+    "name": {
+      "zh": "暴走漫画",
+      "en": "Rage comic"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-distorted",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rage comic style: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "digital-internet/internet-aesthetics",
+    "era": [
+      "2010s"
+    ],
+    "uses": [
+      "personal",
+      "education",
+      "technology"
+    ],
+    "complexity": 2
   }
 ]

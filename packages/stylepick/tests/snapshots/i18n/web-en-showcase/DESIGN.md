@@ -1,6 +1,6 @@
 ---
 name: "Bespoke tailor"
-description: "Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature."
+description: "Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Pill; overall mature, nostalgic."
 colors:
   primary: "#CCE1AB"
   secondary: "#E4B572"
@@ -11,15 +11,15 @@ colors:
 typography:
   display:
     fontFamily: "Newsreader, serif"
-    fontSize: "67.3px"
+    fontSize: "59.4px"
     lineHeight: 1.05
   body:
     fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Bespoke tailor"**
 
-Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature.
+Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Pill; overall mature, nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -60,27 +60,27 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.3: sm 12.3px, base 16px, lg 20.8px, xl 27px, 2xl 35.2px, 3xl 45.7px, 4xl 59.4px.
 
 ## Layout
 
-Layout center, density medium. Dials: variance 3, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout center, density medium. Dials: variance 3, density 5, energy 4. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 

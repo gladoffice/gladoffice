@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "animación en celuloide",
+        "manga",
         "anime de los noventa",
         "acetato de animación",
         "sombreado cel de dos tonos",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "El tiempo contigo",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA de los años 80",
+        "manga",
         "anime ciberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Mi vecino Totoro",
@@ -2111,6 +2115,7 @@
     "cel-3d": {
       "tr": [
         "3D con cel shading",
+        "manga",
         "sombreado toon",
         "renderizado no fotorrealista",
         "sombras de dos tonos",
@@ -2231,6 +2236,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "superdeformado",
         "personajes SD",
         "personajes de dos cabezas de alto",
@@ -4360,6 +4366,7 @@
     "gacha-art": {
       "tr": [
         "ilustración splash de gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4455,6 +4462,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "cómic dramático japonés",
         "manga de los años sesenta",
         "manga de los años setenta",
@@ -8108,6 +8116,7 @@
     "lofi-anime": {
       "tr": [
         "anime lo-fi",
+        "manga",
         "Lofi Girl",
         "ChilledCow",
         "chica de anime estudiando",
@@ -8425,6 +8434,7 @@
     "manga": {
       "tr": [
         "manga en blanco y negro",
+        "anime",
         "puntos de trama",
         "líneas de velocidad",
         "entintado con plumilla G",
@@ -8695,6 +8705,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "robots gigantes pilotados",
         "Gundam",
         "placas de blindaje robótico",
@@ -13455,6 +13467,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage comic",
+        "cara de rage",
+        "meme de cara de reacción",
+        "cómic de Paint",
+        "cómic meme de cuatro viñetas",
+        "cara de reacción tosca",
+        "cara de meme",
+        "cómic de caras graciosas",
+        "cómic meme de los 2010",
+        "cómic de trolls"
+      ],
+      "extra": [
+        "cómic meme",
+        "caras de reacción"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "bordado de espejos de Rajastán",
@@ -14228,6 +14258,7 @@
     "shonen-action": {
       "tr": [
         "manga shonen de batallas",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14245,6 +14276,7 @@
     "shoujo": {
       "tr": [
         "manga shōjo",
+        "anime",
         "manga para chicas",
         "líneas finas de pluma",
         "fondos florales de manga",
@@ -16054,6 +16086,7 @@
     "visual-novel": {
       "tr": [
         "fondo de novela visual",
+        "manga",
         "paisaje de anime",
         "fondos de juego pintados",
         "composición a la altura de los ojos",

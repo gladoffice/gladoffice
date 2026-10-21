@@ -1,25 +1,25 @@
 ---
-name: "Language school"
+name: "Modernist primitivism"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#848CAD"
-  secondary: "#A98189"
-  ground: "#F2F7FD"
-  panel: "#E3EAF3"
-  text: "#141B24"
-  text-secondary: "#636A73"
+  primary: "#009E56"
+  secondary: "#F0533C"
+  ground: "#F5F1E8"
+  panel: "#E8E4DB"
+  text: "#23305E"
+  text-secondary: "#58668E"
 typography:
   display:
-    fontFamily: "Silkscreen, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Gloock, serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Pixelify Sans, sans-serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "6px"
+  control: "6px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Language school
+# Design System: Modernist primitivism
 
 ## Overview
 
-**Creative North Star: "Language school"**
+**Creative North Star: "Modernist primitivism"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#848CAD): main accent.
-- **Secondary** (#A98189): second accent.
-- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #11131C, text #E8EBF6, primary #8E97B8.
+- **Primary** (#009E56): main accent.
+- **Secondary** (#F0533C): second accent.
+- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#23305E), **Secondary text** (#58668E).
+- Dark mode: ground #0D1610, text #E4EEE7, primary #30B36A.
 
 ## Typography
 
-**Display Font:** Silkscreen
-**Body Font:** Pixelify Sans
+**Display Font:** Gloock
+**Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 9, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 6px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 6px.
 
 ## Do's and Don'ts
 

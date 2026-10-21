@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "Folienanimation",
+        "Manga",
         "Anime der 1990er",
         "Animationsfolie",
         "zweistufiges Cel-Shading",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "Manga",
         "Your Name",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA der 1980er",
+        "Manga",
         "Cyberpunk-Anime",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "Manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Mein Nachbar Totoro",
@@ -2107,6 +2111,7 @@
     "cel-3d": {
       "tr": [
         "3D-Cel-Shading",
+        "Manga",
         "Toon-Shading",
         "nichtfotorealistisches Rendering",
         "zweistufige Schatten",
@@ -2227,6 +2232,7 @@
     "chibi": {
       "tr": [
         "Chibi",
+        "Manga",
         "Super-Deformed",
         "SD-Figuren",
         "zwei Köpfe hohe Figuren",
@@ -4356,6 +4362,7 @@
     "gacha-art": {
       "tr": [
         "Gacha-Splash-Art",
+        "Manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4451,6 +4458,7 @@
     "gekiga": {
       "tr": [
         "Gekiga",
+        "Anime",
         "japanische dramatische Comics",
         "Manga der 1960er",
         "Manga der 1970er",
@@ -8111,6 +8119,7 @@
     "lofi-anime": {
       "tr": [
         "Lo-Fi-Anime",
+        "Manga",
         "Lofi Girl",
         "ChilledCow",
         "lernendes Anime-Mädchen",
@@ -8428,6 +8437,7 @@
     "manga": {
       "tr": [
         "Schwarz-Weiß-Manga",
+        "Anime",
         "Rasterpunkte",
         "Geschwindigkeitslinien",
         "Tuschen mit G-Feder",
@@ -8698,6 +8708,8 @@
     "mecha": {
       "tr": [
         "Mecha",
+        "Anime",
+        "Manga",
         "pilotierte Riesenroboter",
         "Gundam",
         "Roboterpanzerplatten",
@@ -13458,6 +13470,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "Rage-Comic",
+        "Rage-Gesicht",
+        "Reaktionsgesicht-Meme",
+        "Paint-Comic",
+        "vierteiliger Meme-Comic",
+        "grobes Reaktionsgesicht",
+        "Meme-Gesicht",
+        "Comic mit lustigen Gesichtern",
+        "Meme-Comic der 2010er",
+        "Troll-Comic"
+      ],
+      "extra": [
+        "meme-comic",
+        "paint-comic"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "Spiegelstickerei aus Rajasthan",
@@ -14231,6 +14261,7 @@
     "shonen-action": {
       "tr": [
         "Shonen-Kampfmanga",
+        "Anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14248,6 +14279,7 @@
     "shoujo": {
       "tr": [
         "Shōjo-Manga",
+        "Anime",
         "Manga für Mädchen",
         "feine Federlinien",
         "florale Manga-Hintergründe",
@@ -16059,6 +16091,7 @@
     "visual-novel": {
       "tr": [
         "Visual-Novel-Hintergrund",
+        "Manga",
         "Anime-Landschaft",
         "gemalte Spielhintergründe",
         "Komposition auf Augenhöhe",

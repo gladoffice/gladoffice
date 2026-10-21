@@ -2,41 +2,40 @@
 
 ## 方向
 
-以插画地图为主，可以带一点田园诗；三色套印；古典衬线；图像主导版式、中密度；柔和；整体怀旧、光明。
+以医疗器械为主，可以带一点CAD视图渲染；单墨；人文无衬线；图像主导版式、中密度；像素；整体老成、人造。
 
 以上风格由用户亲自选定，不要另选视觉世界，也不要用自己的偏好改写。
 
 ## 气质
 
-- **怀旧**（-1.5）：温暖、略褪色的光，像老照片或印刷品。颜色温和地变旧。避免纯数码白，让底色微微偏暖。年代细节，印刷颗粒、纸张、包浆之类的模拟质感，经典的比例。年代字体和装饰少量用，当作调味。
-- **光明**（+1.25）：大部分画面是亮的：浅底、日光、从不深重的柔和阴影。颜色保持清爽而不沉重。阴影偏向底色的色相，而不是灰色。主体周围留足空间。区分元素靠颜色和间距，而不是深色框和粗线。页面虽浅，文字对比仍要足。
-- **甜美**（-1.17）：柔和温暖的光和温柔的颜色：粉、奶油、粉彩和清淡的花色。高光柔润如奶油，而不是锐利。圆润、精巧的形，小花或丝带之类的装饰要用得小心。装饰要小、要偶尔出现，才显得可爱。
+- **老成**（-1.75）：有分寸的光和讲究的配色：深沉的色调、低饱和的点缀，没有糖果般的亮色。阴影和质感含蓄、做工好。古典的比例、稳定的节奏、安静的自信。细节经得起第二眼。优先经典字体和稳定的间距，而不是新奇。
+- **人造**（+1.42）：受控的光：影棚光、屏幕光或霓虹。表面光滑、有涂层或印刷，颜色可以是合成的、饱和的。材质允许的地方可以有反射和光泽。网格、重复和精确对齐。形是几何的，边缘利落；图案干净地重复。用干净的对齐和统一的间距，让制造感显出来。
 
 ## 图像与插画
 
 图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。
 
-### 插画地图
+### 医疗器械
 
-**做法。**把主题画成一张手绘地图，俯视或略带倾斜。用等高线、排线山丘、虚线小路和波纹水线交代地形，再放几个侧视小地标，如一丛树、一座桥。羊皮纸色底上铺海绿、赭黄和苔绿的淡水彩。加罗盘和简单边框，标注位置留空。
+**做法。**主角是器械本身：白底或浅灰底的棚拍渲染或照片，光线均匀，配爆炸图和剖面图讲清原理。配色是蓝灰加白，再加一种信号色，常用蓝绿或橙，只留给指示灯和行动按钮。字体用中性无衬线，规格表清楚，网格严格，产品四周留足空白。
 
-**作为点缀时。**只借一条配等高线的虚线小路，或一个小罗盘。
+**作为点缀时。**只借浅灰底上的产品爆炸图。
 
-**避免。**能读的地名或假文字、卫星图式写实、地标太多又一样大、藏宝图套路、把真实国界当装饰。
+**避免。**发蓝光的全息人体、当装饰的双螺旋、戴口罩的外科医生、每个标题下的心电图线。
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
 
-### 点缀风格：田园诗
+### 点缀风格：CAD视图渲染
 
-从点缀风格只借用这些：只借压低的地平线、草地和开阔柔和的天空。
+从点缀风格只借用这些：只借带深色棱线的灰色实体着色。
 
 不要用 SVG 画插图，改用所选风格的位图图像。
 
 ## 配色
 
-**三色套印。**给每种墨分配职责，让重叠处生出额外的颜色，就像孔版和丝网印刷。欢迎小小的套版偏移。形保持平涂、带颗粒，露出纸色。文字用最深的墨或最深的叠印色。避免：平滑的数码渐变、超过三种墨、处处完美套准、正文用荧光墨。
+**单墨。**一切都用一种墨印在选定的纸上：实墨用于标题和关键形状，网点淡色用于面板和插图。纸色始终露出。墨色太浅不适合正文时，正文改用炭黑，墨只用于展示文字、形状和图片。避免：第二种墨、整页铺满盖住纸色、看起来不像印刷的数码渐变。
 
 默认模式：浅色。两套都要做。
 
@@ -44,69 +43,67 @@
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
-| 面板 | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
-| 正文 | `#7050A0` | `oklch(0.502 0.126 300)` | — |
-| 次要文字 | `#735B9B` | `oklch(0.522 0.101 300)` | — |
-| 主色 | `#00838A` | `oklch(0.555 0.094 201)` | 10% |
-| 副色 | `#DF5D31` | `oklch(0.638 0.173 38)` | 5% |
+| 底色 | `#F5F1E8` | `oklch(0.959 0.013 87)` | 60% |
+| 面板 | `#E8E4DB` | `oklch(0.92 0.013 87)` | 20% |
+| 正文 | `#2058D4` | `oklch(0.504 0.2 263)` | — |
+| 次要文字 | `#3765C6` | `oklch(0.528 0.16 263)` | — |
+| 主色 | `#2058D4` | `oklch(0.504 0.2 263)` | 10% |
+| 副色 | `#011A5B` | `oklch(0.254 0.12 263)` | 5% |
 
 ### 深色
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#081718` | `oklch(0.192 0.021 201)` | 60% |
-| 面板 | `#162526` | `oklch(0.251 0.02 201)` | 20% |
-| 正文 | `#E0EEEF` | `oklch(0.939 0.015 202)` | — |
-| 次要文字 | `#798384` | `oklch(0.602 0.012 204)` | — |
-| 主色 | `#42AAB1` | `oklch(0.681 0.095 201)` | 10% |
-| 副色 | `#EE6B3F` | `oklch(0.68 0.172 39)` | 5% |
+| 底色 | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
+| 面板 | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
+| 正文 | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
+| 次要文字 | `#7D8189` | `oklch(0.602 0.013 264)` | — |
+| 主色 | `#5F94FF` | `oklch(0.68 0.168 263)` | 10% |
+| 副色 | `#7097E2` | `oklch(0.68 0.12 263)` | 5% |
 
 | 组合 | 浅色 | 深色 |
 | --- | ---: | ---: |
-| ink / ground | 5.16 | 15.40 |
-| ink / panel | 4.57 | 13.30 |
-| ink2 / ground | 4.66 | 4.71 |
-| accent / ground | 3.74 | 6.65 |
-| accent2 / ground | 3.00 | 5.94 |
+| ink / ground | 5.47 | 15.45 |
+| ink / panel | 4.86 | 13.36 |
+| ink2 / ground | 4.85 | 4.72 |
+| accent / ground | 5.47 | 6.30 |
+| accent2 / ground | 14.33 | 6.34 |
 
 墨的职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件。始终露出纸色，叠印处用 multiply。
-
-`#7656A6`
 
 ```html
 <svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
   <feColorMatrix type="saturate" values="0"/>
   <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.000 0.914"/>
-    <feFuncG type="table" tableValues="0.514 0.914"/>
-    <feFuncB type="table" tableValues="0.541 0.898"/>
+    <feFuncR type="table" tableValues="0.125 0.961"/>
+    <feFuncG type="table" tableValues="0.345 0.945"/>
+    <feFuncB type="table" tableValues="0.831 0.910"/>
   </feComponentTransfer>
 </filter></svg>
 ```
 
 ### 状态色
 
-- 成功: `#1E7629` / `#419547`
-- 警告: `#8E5E00` / `#AC7300`
-- 错误: `#AE4440` / `#CD5F5A`
-- 信息: `#0B69B2` / `#3284D0`
+- 成功: `#267D2F` / `#419547`
+- 警告: `#956300` / `#AC7300`
+- 错误: `#B54A46` / `#C95C57`
+- 信息: `#166FB9` / `#3284D0`
 
 ### 图表配色
 
-- 分类: `#00787E` `#72AADD` `#6A5E9B` `#CB8EBB` `#985151` `#CD9963` `#6B6E25` `#71B78C`
-- 顺序: `#D2EEF0` `#A2D2D5` `#70B5BA` `#3799A0` `#007B81` `#005B60` `#003E41`
-- 发散: `#005257` `#008188` `#7AB0B3` `#E1EAEB` `#C69795` `#A15A59` `#722F30`
+- 分类: `#3161C9` `#D67CE1` `#B63137` `#D19A00` `#0B8010` `#00BAC6`
+- 顺序: `#DDE8FD` `#B6C8E9` `#91A8D5` `#6C89C0` `#496AAB` `#274B96` `#052B80`
+- 发散: `#0F3CA1` `#396BD3` `#83A4E5` `#E4E8EF` `#C49F55` `#916A00` `#5D4300`
 
 色弱检查：相邻的分类色在红色盲、绿色盲、蓝色盲模拟下都能区分。
 
 ## 字体
 
-**古典衬线。**标题用Newsreader，正文用Literata，中文用思源宋体。正文17到19 px、行距宽裕最舒服。强调用斜体，小号说明用小光学尺寸。适合阅读量大的页面、文化和传承类内容。避免：把古典衬线当成处处高级的外衣、行距太紧、正文用粗体。
+**人文无衬线。**标题用Alegreya Sans，正文用Source Sans 3，中文用思源黑体。小字号也读得自然，友好而不幼稚。标题用中等字重，行长保持舒适。避免：窄体或极端字重、长文全大写、再配另一款人文字体。
 
-- 展示: Newsreader
-- 正文: Literata
-- 中文搭配: Source Han Serif SC SemiBold / Source Han Serif SC
+- 展示: Alegreya Sans
+- 正文: Source Sans 3
+- 中文搭配: Source Han Sans SC Medium / Source Han Sans SC
 - 只用于代码和数据: JetBrains Mono / Sarasa Mono SC
 
 可以在一个辅助角色上带一点几何无衬线。
@@ -121,13 +118,13 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **中。**用基准间距阶梯，列表约五项，标题字号差清楚但不极端。相关的东西紧紧编组，组与组之间留足距离。这种密度适合大多数产品和内容页面。避免：处处同样的间距让层级变平、突然冒出很紧的一节。
 
-调节项：变化度 7/10，密度 5/10，能量 5/10。直接用这些值，不要重新推断。
+调节项：变化度 6/10，密度 5/10，能量 5/10。直接用这些值，不要重新推断。
 
 间距阶梯（px）： 4 8 12 16 24 32 48 64
 
 ## 组件与材质
 
-**柔和。**圆角12到16 px，不加边框，用柔和、带偏移和模糊的阴影表示层级。表面显得友好、可触摸。阴影颜色偏向底色色相，同一层级处处用同一种阴影。避免：硬偏移投影、随意混用圆角、处处都加阴影。
+**像素。**用clip-path切出阶梯状的角，2 px边框，加2 px的像素硬投影。尺寸保持在像素网格上，边缘才清楚。配像素展示字和有限的色板。避免：圆滑的圆角、模糊的阴影、打破网格的尺寸。
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -146,10 +143,8 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 文案口吻
 
-- 柔和、有音乐感的诗行，现在时，常是牧人的口吻或对同伴说话；满怀爱意地点出季节、花、羊群和简单的快乐。避免反讽和城市噪音。示范：来溪边坐坐吧，羊群认得回家的路，不用我们领。
-- 温暖、讲故事的语气。具体的回忆和贴合年代的用词，不要戏仿。
-- 温暖、平实、亲切。短句、节奏轻松；友好，但不要处处感叹号。
-- 温暖亲切。温和的幽默、柔软的形容词，不用讽刺。
+- 沉着、有见识。完整的句子、准确的用词，不用奶声奶气的话或流行语。
+- 精确、现代。用具体的名词，确实成立时用数字，不要乡土式的温情。
 
 ## 通用底线
 
@@ -235,7 +230,6 @@ button, input { border-radius: var(--bd-radius-control); }
 - 旋转成竖排的侧边文字和装饰性词语条
 - 叠在图片上的胶囊标签，以及装饰性的虚假摄影署名
 - 一排内部没有内容的彩色色块
-- 零模糊、带偏移的硬投影
 - 卡片或提示框一侧的粗彩色竖条
 - 用emoji或Unicode字形代替图标
 - 卡片套卡片
@@ -266,10 +260,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 参考图
 
-- `refs/lit-pastoral--scene.webp` https://byeskills.com/design/stimuli/img/lit-pastoral--scene.webp: 田园诗 (scene)
-- `refs/mexican-cantina--scene.webp` https://byeskills.com/design/stimuli/img/mexican-cantina--scene.webp: 墨西哥小酒馆 (scene)
-- `refs/gouache-flat--still.webp` https://byeskills.com/design/stimuli/img/gouache-flat--still.webp: 水粉平涂 (still)
-- `refs/photo-hand-tinted--still.webp` https://byeskills.com/design/stimuli/img/photo-hand-tinted--still.webp: 手工上色照片 (still)
+- `refs/cad-render--scene.webp` https://byeskills.com/design/stimuli/img/cad-render--scene.webp: CAD视图渲染 (scene)
+- `refs/soviet-mosaic--scene.webp` https://byeskills.com/design/stimuli/img/soviet-mosaic--scene.webp: 苏联现代主义马赛克 (scene)
+- `refs/hard-scifi--still.webp` https://byeskills.com/design/stimuli/img/hard-scifi--still.webp: 硬科幻 (still)
+- `refs/german-modern--still.webp` https://byeskills.com/design/stimuli/img/german-modern--still.webp: 德国现代功能主义 (still)
 
 参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。
 

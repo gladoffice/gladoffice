@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "hoạt hình cel",
+        "manga",
         "anime thập niên 1990",
         "tấm cel hoạt hình",
         "đổ bóng cel hai tông",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "Đứa con của thời tiết",
         "Khóa chặt cửa nào Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA thập niên 1980",
+        "manga",
         "anime cyberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Hàng xóm của tôi là Totoro",
@@ -2107,6 +2111,7 @@
     "cel-3d": {
       "tr": [
         "3D đổ bóng cel",
+        "manga",
         "đổ bóng hoạt hình",
         "kết xuất phi quang thực",
         "bóng hai tông",
@@ -2227,6 +2232,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "siêu biến dạng",
         "nhân vật SD",
         "nhân vật cao bằng hai đầu",
@@ -4354,6 +4360,7 @@
     "gacha-art": {
       "tr": [
         "splash art game gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4449,6 +4456,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "truyện tranh kịch tính Nhật Bản",
         "manga thập niên 1960",
         "manga thập niên 1970",
@@ -8104,6 +8112,7 @@
     "lofi-anime": {
       "tr": [
         "anime lo-fi",
+        "manga",
         "Lofi Girl",
         "ChilledCow",
         "cô gái anime học bài",
@@ -8421,6 +8430,7 @@
     "manga": {
       "tr": [
         "manga đen trắng",
+        "anime",
         "chấm tram",
         "đường tốc độ",
         "đi nét bằng ngòi G",
@@ -8691,6 +8701,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "robot khổng lồ có người lái",
         "Gundam",
         "tấm giáp robot",
@@ -13448,6 +13460,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "truyện tranh rage",
+        "mặt rage",
+        "meme mặt phản ứng",
+        "truyện tranh MS Paint",
+        "truyện tranh meme bốn khung",
+        "mặt phản ứng vẽ thô",
+        "mặt meme",
+        "truyện tranh mặt hài hước",
+        "truyện tranh meme thập niên 2010",
+        "truyện tranh troll"
+      ],
+      "extra": [
+        "truyện tranh meme",
+        "mặt phản ứng"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "thêu đính gương Rajasthan",
@@ -14221,6 +14251,7 @@
     "shonen-action": {
       "tr": [
         "manga shonen chiến đấu",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14238,6 +14269,7 @@
     "shoujo": {
       "tr": [
         "manga shoujo",
+        "anime",
         "truyện tranh thiếu nữ",
         "nét bút mảnh",
         "nền manga hoa lá",
@@ -16049,6 +16081,7 @@
     "visual-novel": {
       "tr": [
         "phông nền visual novel",
+        "manga",
         "phong cảnh anime",
         "nền game được vẽ",
         "bố cục ngang tầm mắt",
