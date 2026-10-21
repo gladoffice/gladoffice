@@ -53,7 +53,8 @@ export function setAt(text, path, value) {
   if (!obj || obj.type !== 'object') throw new Error(`no object at ${JSON.stringify(path)}`)
   const key = JSON.stringify(path.at(-1))
   const n = obj.entries.length
-  if (!n) return `${text.slice(0, obj.start)}{${key}: ${format(value, false)}}${text.slice(obj.end)}`
+  if (!n)
+    return `${text.slice(0, obj.start)}{${key}: ${format(value, false)}}${text.slice(obj.end)}`
   const last = obj.entries[n - 1]
   // the separator the object already uses between two keys
   const sep =
@@ -76,7 +77,9 @@ export function deleteAt(text, path) {
   let out
   if (spans.length === 1) {
     out =
-      text.slice(0, parent.start) + (parent.type === 'object' ? '{}' : '[]') + text.slice(parent.end)
+      text.slice(0, parent.start) +
+      (parent.type === 'object' ? '{}' : '[]') +
+      text.slice(parent.end)
   } else if (index > 0) out = text.slice(0, spans[index - 1].end) + text.slice(spans[index].end)
   else out = text.slice(0, spans[0].start) + text.slice(spans[1].start)
   return out

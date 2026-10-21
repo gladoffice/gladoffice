@@ -35,6 +35,7 @@ import {
   placeObject,
   SCENE_SUBJECTS,
   trimBox,
+  visibleRegion,
 } from './cutout-core.mjs'
 import {
   LIMITS,
@@ -44,6 +45,7 @@ import {
   circleMasked,
   circledEdit,
   cutSides,
+  droppedContent,
   editText,
   fadeAlpha,
   flattenPage,
@@ -76,7 +78,9 @@ const library = JSON.parse(readFileSync(join(ASSETS_ROOT, 'library.json'), 'utf8
 const report = JSON.parse(readFileSync(a.candidates, 'utf8'))
 const exclude = new Set(
   a.exclude
-    ? JSON.parse(readFileSync(a.exclude, 'utf8')).map((r) => (typeof r === 'string' ? r : r.template))
+    ? JSON.parse(readFileSync(a.exclude, 'utf8')).map((r) =>
+        typeof r === 'string' ? r : r.template,
+      )
     : [],
 )
 const only = a.ids ? new Set(String(a.ids).split(',')) : null
@@ -127,7 +131,9 @@ for (const slug of slugs) {
     else fixes.push({ slug, t, page: w.page, pic, flat, src: w.src })
   }
 }
-log(`${check}: ${fixes.length} pictures in ${slugs.length} templates; ${skipped.length} skipped; ${excluded} pages excluded`)
+log(
+  `${check}: ${fixes.length} pictures in ${slugs.length} templates; ${skipped.length} skipped; ${excluded} pages excluded`,
+)
 
 /* ---- 2. pixels: the object's box and alpha for each picture ---- */
 const accepted = [] // { fix, set, unset, box, rings, metrics }
@@ -215,7 +221,13 @@ if (check === 'circled-cutout') {
         const keep = manifest[name].cutoutBox
         const grid = alphaGrid(d.grid.data, d.grid.width, d.grid.height)
         for (const fix of uses) {
-          const edit = maskedEdit(fix.pic, { name, keep, imgW: meta.width, imgH: meta.height, photo })
+          const edit = maskedEdit(fix.pic, {
+            name,
+            keep,
+            imgW: meta.width,
+            imgH: meta.height,
+            photo,
+          })
           judge(fix, edit, grid, { ground: true }, { reused: name })
         }
         continue
@@ -230,7 +242,10 @@ if (check === 'circled-cutout') {
       if (!box0 || coverage < LIMITS.objectMin || coverage > LIMITS.objectMax) {
         for (const fix of uses)
           skipped.push(
-            skipOf(fix, `no clear object (the model kept ${Math.round(coverage * 100)} % of the picture)`),
+            skipOf(
+              fix,
+              `no clear object (the model kept ${Math.round(coverage * 100)} % of the picture)`,
+            ),
           )
         continue
       }
@@ -241,7 +256,14 @@ if (check === 'circled-cutout') {
       for (const fix of uses) {
         const { pageWidth, pageHeight } = pageSize(fix)
         const box = placeObject({ ...fix.pic.el, x: fix.pic.x, y: fix.pic.y }, keep0, width, height)
-        for (const s of sidesToFade(sides, { box, keep: keep0, imgW: width, imgH: height, pageWidth, pageHeight }))
+        for (const s of sidesToFade(sides, {
+          box,
+          keep: keep0,
+          imgW: width,
+          imgH: height,
+          pageWidth,
+          pageHeight,
+        }))
           fade.add(s)
       }
       if (fade.size) alpha = fadeAlpha(alpha, width, height, [...fade])
@@ -252,7 +274,16 @@ if (check === 'circled-cutout') {
       let used = false
       for (const fix of uses) {
         const edit = maskedEdit(fix.pic, { name, keep, imgW: width, imgH: height, photo })
-        used = judge(fix, edit, grid, { ground: true }, { fade: [...fade], coverage }) || used
+        // png.data still holds the model's alpha and, where it dropped a pixel, its colour
+        const dropped = droppedContent(
+          png.data,
+          width,
+          height,
+          visibleRegion(fix.pic.el),
+          circleMasked(fix.pic.el),
+        )
+        used =
+          judge(fix, edit, grid, { ground: true, dropped }, { fade: [...fade], coverage }) || used
       }
       if (!used) continue
       for (let i = 0; i < alpha.length; i++) png.data[i * 4 + 3] = alpha[i]
@@ -339,7 +370,11 @@ writeFileSync(
 )
 const reasons = {}
 for (const s of skipped) {
-  const r = s.reason.replace(/\d+ %/, 'N %').replace(/\(.*\)/, '').replace(/text \S+/, 'text').trim()
+  const r = s.reason
+    .replace(/\d+ %/, 'N %')
+    .replace(/\(.*\)/, '')
+    .replace(/text \S+/, 'text')
+    .trim()
   reasons[r] = (reasons[r] ?? 0) + 1
 }
 const perCategory = {}
@@ -350,7 +385,8 @@ const summary = {
   pages: new Set(plan.map((x) => `${x.template}#${x.page}`)).size,
   templates: edited.size,
   perCategory,
-  lookDropped: [...edited.values()].filter((e) => e.ops.some((o) => o.removeItems?.[0] === 'looks')).length,
+  lookDropped: [...edited.values()].filter((e) => e.ops.some((o) => o.removeItems?.[0] === 'looks'))
+    .length,
   newAssets: newAssets.length,
   newBytes: newAssets.reduce((s, x) => s + x.file.length, 0),
   skipped: skipped.length,
@@ -367,7 +403,9 @@ if (!a.write) process.exit(0)
 const renders = []
 for (const [slug, e] of edited)
   for (const [page, boxes] of e.pages) renders.push({ slug, page, boxes, category: e.category })
-renders.sort((x, y) => x.category.localeCompare(y.category) || x.slug.localeCompare(y.slug) || x.page - y.page)
+renders.sort(
+  (x, y) => x.category.localeCompare(y.category) || x.slug.localeCompare(y.slug) || x.page - y.page,
+)
 const renderDir = join(work, 'render')
 if (a.render) await renderAll('before', (slug) => JSON.parse(texts.get(slug)))
 for (const x of newAssets) writeFileSync(join(ASSETS_ROOT, 'img', x.name), x.file)
@@ -400,7 +438,7 @@ function skipOf(fix, reason) {
 }
 
 /** check the new place; keep the edit when it passes. Returns whether it did. */
-function judge(fix, edit, grid, { ground }, extra) {
+function judge(fix, edit, grid, { ground, dropped = 0 }, extra) {
   const { pageWidth, pageHeight } = pageSize(fix)
   const texts = fix.flat
     .filter((f) => f.el.type === 'text')
@@ -413,7 +451,10 @@ function judge(fix, edit, grid, { ground }, extra) {
     ellipse: circleMasked(fix.pic.el),
     ground,
   }
-  const assessed = assessPlacement({ grid, box: edit.box, old, texts, pageWidth, pageHeight })
+  const assessed = {
+    ...assessPlacement({ grid, box: edit.box, old, texts, pageWidth, pageHeight }),
+    dropped,
+  }
   const problem = placementProblem(assessed)
   if (problem) {
     skipped.push({ ...skipOf(fix, problem), assessed })
@@ -437,39 +478,42 @@ async function decodeAlpha(paths) {
     const out = []
     for (const path of paths) {
       const data = readFileSync(path).toString('base64')
-      const r = await page.evaluate(async ({ data }) => {
-        const blob = await (await fetch(`data:image/webp;base64,${data}`)).blob()
-        const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none' })
-        const c = new OffscreenCanvas(bmp.width, bmp.height)
-        const ctx = c.getContext('2d')
-        ctx.drawImage(bmp, 0, 0)
-        const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data
-        const W = bmp.width
-        const H = bmp.height
-        const k = Math.min(1, 400 / Math.max(W, H))
-        const gw = Math.max(1, Math.round(W * k))
-        const gh = Math.max(1, Math.round(H * k))
-        const grid = new Array(gw * gh).fill(0)
-        let x0 = W
-        let y0 = H
-        let x1 = -1
-        let y1 = -1
-        for (let y = 0; y < H; y++) {
-          const j = Math.min(gh - 1, Math.floor((y / H) * gh))
-          for (let x = 0; x < W; x++) {
-            const al = px[(y * W + x) * 4 + 3]
-            const i = Math.min(gw - 1, Math.floor((x / W) * gw))
-            if (al > grid[j * gw + i]) grid[j * gw + i] = al
-            if (al < 32) continue
-            if (x < x0) x0 = x
-            if (x > x1) x1 = x
-            if (y < y0) y0 = y
-            y1 = y
+      const r = await page.evaluate(
+        async ({ data }) => {
+          const blob = await (await fetch(`data:image/webp;base64,${data}`)).blob()
+          const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none' })
+          const c = new OffscreenCanvas(bmp.width, bmp.height)
+          const ctx = c.getContext('2d')
+          ctx.drawImage(bmp, 0, 0)
+          const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data
+          const W = bmp.width
+          const H = bmp.height
+          const k = Math.min(1, 400 / Math.max(W, H))
+          const gw = Math.max(1, Math.round(W * k))
+          const gh = Math.max(1, Math.round(H * k))
+          const grid = new Array(gw * gh).fill(0)
+          let x0 = W
+          let y0 = H
+          let x1 = -1
+          let y1 = -1
+          for (let y = 0; y < H; y++) {
+            const j = Math.min(gh - 1, Math.floor((y / H) * gh))
+            for (let x = 0; x < W; x++) {
+              const al = px[(y * W + x) * 4 + 3]
+              const i = Math.min(gw - 1, Math.floor((x / W) * gw))
+              if (al > grid[j * gw + i]) grid[j * gw + i] = al
+              if (al < 32) continue
+              if (x < x0) x0 = x
+              if (x > x1) x1 = x
+              if (y < y0) y0 = y
+              y1 = y
+            }
           }
-        }
-        const box = x1 < 0 ? null : { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
-        return { width: W, height: H, box, grid: { width: gw, height: gh, data: grid } }
-      }, { data })
+          const box = x1 < 0 ? null : { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
+          return { width: W, height: H, box, grid: { width: gw, height: gh, data: grid } }
+        },
+        { data },
+      )
       r.grid.data = Uint8Array.from(r.grid.data)
       out.push(r)
     }
@@ -510,7 +554,12 @@ async function renderAll(side, templateOf) {
             path: file,
             type: 'jpeg',
             quality: 80,
-            clip: { x: at.x, y: at.y + y * (at.height / height), width: at.width, height: h * (at.height / height) },
+            clip: {
+              x: at.x,
+              y: at.y + y * (at.height / height),
+              width: at.width,
+              height: h * (at.height / height),
+            },
           })
         } catch (err) {
           log(`${r.slug} p${r.page}: ${err.message}`)

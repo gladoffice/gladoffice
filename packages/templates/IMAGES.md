@@ -497,7 +497,7 @@ node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cu
   soft shadow straight below it (offset 2.5 % and blur 5 % of its height, black at 28 %);
   illustrations take none.
 - **Rings**: circle and ellipse shapes without a `role` centred on the picture (centres within
-  12 % of its longer side, width and height each 0.8–1.5 × the picture's), wherever they lie
+  30 % of its longer side: offset echoes count, width and height each 0.8–1.5 × the picture's), wherever they lie
   in the z-order, are deleted: the backing disc and the outline rings. When no picture of
   the template keeps a shape (a mask or `radius: "circle"`), the `shaped-pictures` look goes
   with its tag `shaped pictures` and, in each translation, the tag that names it (one of
@@ -506,7 +506,9 @@ node tools/images/cutout-fix.mjs --candidates candidates.json --check circled-cu
 - **Skipped** (listed with the reason in `<work>/<check>/skipped.json`): more than 3 % of the
   object off the page; the object newly covering 3 % or more of a text box; more than 40 %
   of the object hidden before (the circle showed a detail of something larger); the model's
-  object under 1 % or over 90 % of the picture.
+  object under 1 % or over 90 % of the picture; more than 12 % of the old circle dropped
+  although it is not ground (its CIE76 ΔE from the median colour of the dropped rim is over
+  20): the circle held a drawn scene, not an object on a plain ground.
 - **Edits** change only the touched keys, elements and array items in each template's text;
   the rest of the file keeps its bytes (`tools/lib/json-text-edit.mjs`), and every edited
   text must parse to the template the same edits give on the parsed object.
@@ -568,6 +570,6 @@ key or item takes its comma with it`, `a new key copies the object's layout`, `t
 shows just a part of the picture`, `rings are concentric circles without a role`, `a
 transparent picture in a circle shrinks to its object`, `a masked picture becomes its
 cut-out where the object showed`, `only a photo gets a shadow`, `an object off the page or
-over text is skipped`, `a detail shown in a circle is skipped`, `a side the object runs
-into fades unless it lies on the page edge`, `the shaped-pictures look and its tags go with
+over text is skipped`, `a detail shown in a circle is skipped`, `a cut-out that drops
+part of the picture is skipped`, `a side the object runs into fades unless it lies on the page edge`, `the shaped-pictures look and its tags go with
 the last shaped picture`, `the edited text parses to the edited template`.

@@ -5,7 +5,7 @@
  * skip a picture, and the edits of a template's text.
  */
 import { deleteAt, setAt, valueAt } from '../lib/json-text-edit.mjs'
-import { placeObject } from './cutout-core.mjs'
+import { deltaE, hexToLab, placeObject } from './cutout-core.mjs'
 
 export const LIMITS = {
   /** share of the object that may lie off the page */
@@ -14,6 +14,8 @@ export const LIMITS = {
   textCover: 0.03,
   /** share of the object that may have been hidden before (outside the old circle) */
   revealed: 0.4,
+  /** share of the old circle the cut-out may drop although it is not ground */
+  dropped: 0.12,
   /** the model's object: share of the picture it must cover, at least and at most */
   objectMin: 0.01,
   objectMax: 0.9,
@@ -23,7 +25,7 @@ export const LIMITS = {
   cutSide: 0.02,
   fade: 0.1,
   /** rings: centre within this share of the picture's longer side, size ratio min–max */
-  ringCentre: 0.12,
+  ringCentre: 0.3,
   ringMin: 0.8,
   ringMax: 1.5,
 }
@@ -114,7 +116,8 @@ export function pictureProblem(pic, check, { subject = '', scenes } = {}) {
 export function regionCrop(region) {
   const fw = region.x1 - region.x0
   const fh = region.y1 - region.y0
-  const at = (start, share) => (share < 0.9999 ? r4(Math.min(1, Math.max(0, start / (1 - share)))) : 0.5)
+  const at = (start, share) =>
+    share < 0.9999 ? r4(Math.min(1, Math.max(0, start / (1 - share)))) : 0.5
   return { cropX: at(region.x0, fw), cropY: at(region.y0, fh), cropScale: r4(1 / Math.max(fw, fh)) }
 }
 
@@ -245,12 +248,57 @@ export function assessPlacement({ grid, box, old, texts, pageWidth, pageHeight }
 /** why the assessed placement is skipped, or null */
 export function placementProblem(a, limits = LIMITS) {
   if (!a.object) return 'no object'
-  if (a.offPage > limits.offPage) return `${Math.round(a.offPage * 100)} % of the object off the page`
+  if (a.offPage > limits.offPage)
+    return `${Math.round(a.offPage * 100)} % of the object off the page`
   if (a.text.share >= limits.textCover)
     return `newly covers ${Math.round(a.text.share * 100)} % of text ${a.text.id}`
   if (a.revealed > limits.revealed)
     return `${Math.round(a.revealed * 100)} % of the object was hidden (the circle showed a detail)`
+  if ((a.dropped ?? 0) > limits.dropped)
+    return `the cut-out drops ${Math.round(a.dropped * 100)} % of the circle that is not ground`
   return null
+}
+
+/** sRGB 0–255 → CIE L*a*b* (D65) */
+function rgbLab(r, g, b) {
+  const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
+  return hexToLab(hex)
+}
+
+/**
+ * The share of the old circle (or box) the cut-out drops although it is not ground: pixels
+ * the model left transparent (alpha < 32) whose colour is more than ΔE 20 from the median
+ * colour of the dropped rim. `rgba` is the model's result at the original's size (the
+ * dropped pixels keep the original colours), `region` the part of the picture the element
+ * showed (fractions), `ellipse` whether a circle cut it.
+ */
+export function droppedContent(rgba, width, height, region, ellipse) {
+  const x0 = Math.floor(region.x0 * width)
+  const y0 = Math.floor(region.y0 * height)
+  const w = Math.max(1, Math.round((region.x1 - region.x0) * width))
+  const h = Math.max(1, Math.round((region.y1 - region.y0) * height))
+  const step = Math.max(1, Math.ceil(Math.max(w, h) / 160))
+  const rim = []
+  const dropped = []
+  let inner = 0
+  for (let y = y0; y < Math.min(height, y0 + h); y += step)
+    for (let x = x0; x < Math.min(width, x0 + w); x += step) {
+      const dx = (x + 0.5 - x0 - w / 2) / (w / 2)
+      const dy = (y + 0.5 - y0 - h / 2) / (h / 2)
+      const d = ellipse ? Math.hypot(dx, dy) : Math.max(Math.abs(dx), Math.abs(dy))
+      if (d > 1) continue
+      const i = (y * width + x) * 4
+      const lab = rgba[i + 3] < 128 ? rgbLab(rgba[i], rgba[i + 1], rgba[i + 2]) : null
+      if (d > 0.85 && lab) rim.push(lab)
+      if (d > 0.95) continue
+      inner++
+      if (lab && rgba[i + 3] < 32) dropped.push(lab)
+    }
+  if (!inner || !dropped.length) return 0
+  const ground = rim.length ? rim : dropped
+  const median = (k) => ground.map((l) => l[k]).sort((p, q) => p - q)[ground.length >> 1]
+  const g = [median(0), median(1), median(2)]
+  return r4(dropped.filter((l) => deltaE(l, g) > 20).length / inner)
 }
 
 /** the sides of a picture the object runs into (more than `share` of the side opaque) */
