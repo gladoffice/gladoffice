@@ -279,7 +279,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 待做
 
 - [ ] Animate gallery: add Count up (needs translations). 动画面板的「进入」效果库还没有 `count-up`（数字滚动），加进去需要 21 种语言的标签；现在有这个效果的元素在列表里按 id 显示（2026-10-21，`feat/auto-animate`）。
-- [ ] **模板自动动画的批量运行**（2026-10-21，`feat/auto-animate`；规格 `docs/spec/editors.md`「Auto-animate」，用法 `packages/templates/AUTHORING.md`「Auto-animate」）：工具和 21 个样例已提交；等 `feat/cutout-bulk` 合并、Dot 的重排完成后，按 AUTHORING.md 里的分类表跑（命令见合并说明），重排名单里的演示和网站等重排后再跑同样的命令（`--share` 的抽样不受 `--exclude` 影响，前后选中的是同一批）。
+- [x] **模板自动动画的批量运行（2026-10-21 完成第一轮，`81275e2d43`）**：3,001 个模板加了动画（视频 78、竖屏视频 247、故事 278、演示 968、网站 372、App 198、帖子 293、横幅 81、邀请函 139、贺卡 107、公告 142 中 97、Logo 142、去掉 YouTube 封面误加的切换 1）；已有手工动画的跳过。还要做：Dot 重排的 913 个导回后，同样的演示和网站命令去掉 `--exclude` 再跑。原条目：（2026-10-21，`feat/auto-animate`；规格 `docs/spec/editors.md`「Auto-animate」，用法 `packages/templates/AUTHORING.md`「Auto-animate」）：工具和 21 个样例已提交；等 `feat/cutout-bulk` 合并、Dot 的重排完成后，按 AUTHORING.md 里的分类表跑（命令见合并说明），重排名单里的演示和网站等重排后再跑同样的命令（`--share` 的抽样不受 `--exclude` 影响，前后选中的是同一批）。
 - [ ] **动效引擎（以后）**：网站的悬停效果和视差、路径的「描画」动画（现在时间线的轨道用左到右的擦除）、自上而下的擦除和条形图从底部长出（现在竖线和柱子用淡入或左右擦除）、导出 MP4/GIF 时按时间取帧（`countUpAt` 已是时间的函数）。网站的进入动画在 HTML 导出里已经是滚动到视野里才播放（`IntersectionObserver`）。
 
 - [ ] **以后做：界面动效、压力测试、手机端细节**（2026-10-20，参考 emilkowalski/skills，MIT；你说先记下来以后做）。都适合交给 Codex 按清单逐项排查，先列问题，修不修由你定：
