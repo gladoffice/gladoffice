@@ -43,7 +43,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
   type Run = { s: Step; at: number; nodes: HTMLElement[]; anims: Animation[][] }
   let runs: Run[] = []
   /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
-  let held: Animation[] = []
+  let held: { node: Element; a: Animation }[] = []
   const perf = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
   let origin = perf()
   let pausedAt: number | null = null
@@ -221,15 +221,16 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
       const done = s.kind !== 'loop' && local >= s.duration
       const list: Animation[] = []
-      if (!done || s.hold) {
-        const a = animate(el, s, local)
-        if (a) list.push(a)
-        for (const p of s.parts || [])
-          for (const n of partNodes(el, p.part)) {
-            const b = animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
-            if (b) list.push(b)
-          }
-      }
+      const moving = !done || s.hold
+      const a = moving ? animate(el, s, local) : null
+      if (a) list.push(a)
+      for (const p of s.parts || [])
+        for (const n of partNodes(el, p.part)) {
+          // its step has started: the part stops waiting at its first frame
+          held = held.filter((h) => h.node !== n || (h.a.cancel(), false))
+          const b = moving ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local) : null
+          if (b) list.push(b)
+        }
       run.anims[i] = list
       if (done) ended(run, i)
       else if (pausedAt === null && s.kind !== 'loop')
@@ -285,7 +286,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (raf) cancelFrame(raf)
     raf = 0
     for (const run of runs) for (const list of run.anims) for (const a of list) a.cancel()
-    for (const a of held) a.cancel()
+    for (const h of held) h.a.cancel()
     held = []
     counted.forEach((data, node) => (node.data = data))
     counted.clear()
@@ -304,7 +305,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
             if (!first) continue
             const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
             const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
-            if (a) held.push(a)
+            if (a) held.push({ node: n, a })
           }
       }
     }

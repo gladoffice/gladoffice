@@ -405,6 +405,8 @@ describe('parts (docs/spec/motion.md, 9.7)', () => {
     const drawn = animations.at(-1)!
     expect(drawn.keyframes.at(-1)).toMatchObject({ backgroundSize: '100% 100%' })
     expect(drawn.options.duration).toBe(500)
+    // no longer waiting: once the underline has drawn, the renderer's full one shows
+    expect(held.cancel).toHaveBeenCalled()
     // finished: the renderer's own state (the underline in full)
     p.finish()
     expect(held.cancel).toHaveBeenCalled()
