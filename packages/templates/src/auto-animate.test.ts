@@ -79,7 +79,11 @@ describe('auto-animate tool', () => {
   })
 
   it('the auto-animate tool writes animations without reformatting the file', () => {
-    for (const id of ['video-a-bowl-your-way-g10181', 'announcement-aida-silver-weather-g7084']) {
+    for (const id of [
+      'mobile-app-a-room-in-pencil-g10294',
+      'mobile-app-after-dark-listening-g6400',
+    ]) {
+      // app templates outside the 30 % share have no animation, so the tool plans them in full
       const text = read(id)
       const t = JSON.parse(text)
       const plan = planTemplate(t)
