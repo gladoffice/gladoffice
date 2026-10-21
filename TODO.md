@@ -249,6 +249,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-21，`feat/auto-animate`，三个浏览器都还没跑）：放映计时从幻灯片出现时算起、自动动画按钮换成新编排、`count-up` 效果：`slides-show`（「a timed slide advances on its own」）、`design`、`slides-editing` 里与动画面板和放映有关的用例。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
 - 队列已清空（2026-10-20 第二次）：可换风格的新字段（`design-keep-content`、`slides-keep-content`、`design`、`context-menu`、`file-menu`）、手绘线与复合线（`slides-text`、`slides-editing`、`slides-shapes`、`shell-exports`）、模板搜索提速（`catalog-split`、`shell`）、Phosphor 图标和图表字段（`slides-icons`、`slides-charts`、`html-media-export`、`narrow-slides-dialogs`、`corpus`）：Firefox 124/124、WebKit 124/124；Chromium 补跑 `design`、`slides-editing`（含打开 PPTX 和 .glad 时补装饰种类的用例，`e83c1825d`）、`html-media-export`、`narrow-slides-dialogs`、`corpus` 73/73。图片站拆分：`template-site` 只设模板站时 Firefox 5 过 1 跳过、WebKit 4 过 2 跳过，模板站加图片站时 `template-site` 和 `offline` Firefox 12/12、WebKit 11 过 1 跳过（跳过的都是按设计只在另一种模式或非 WebKit 下跑的用例）。没有偶发失败，没有产品问题；Firefox 首轮 4 条 `corpus` Sheets 用例失败只因新工作树缺未入库的 `apps/sheets/fixtures/generated/`，补上后单跑 24/24。仍待你做：在 PowerPoint 里打开导出的手绘线（自由曲线）和手绘描边（组合）看一眼。
@@ -261,6 +262,10 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 
 ## 待做
+
+- [ ] Animate gallery: add Count up (needs translations). 动画面板的「进入」效果库还没有 `count-up`（数字滚动），加进去需要 21 种语言的标签；现在有这个效果的元素在列表里按 id 显示（2026-10-21，`feat/auto-animate`）。
+- [ ] **模板自动动画的批量运行**（2026-10-21，`feat/auto-animate`；规格 `docs/spec/editors.md`「Auto-animate」，用法 `packages/templates/AUTHORING.md`「Auto-animate」）：工具和 21 个样例已提交；等 `feat/cutout-bulk` 合并、Dot 的重排完成后，按 AUTHORING.md 里的分类表跑（命令见合并说明），重排名单里的演示和网站等重排后再跑同样的命令（`--share` 的抽样不受 `--exclude` 影响，前后选中的是同一批）。
+- [ ] **动效引擎（以后）**：网站的悬停效果和视差、路径的「描画」动画（现在时间线的轨道用左到右的擦除）、自上而下的擦除和条形图从底部长出（现在竖线和柱子用淡入或左右擦除）、导出 MP4/GIF 时按时间取帧（`countUpAt` 已是时间的函数）。网站的进入动画在 HTML 导出里已经是滚动到视野里才播放（`IntersectionObserver`）。
 
 - [ ] **以后做：界面动效、压力测试、手机端细节**（2026-10-20，参考 emilkowalski/skills，MIT；你说先记下来以后做）。都适合交给 Codex 按清单逐项排查，先列问题，修不修由你定：
   - 界面动效规范（现在界面里动画很少，做动画时照这个来）：弹出类用缓出（ease-out，自定义曲线）不用缓入；界面动画 ≤ 300 ms；键盘触发的操作（撤销、命令面板）不加动画；弹层从触发点展开，不从 scale(0) 出现；第一个提示框之后的提示框不再延迟；只动 transform 和 opacity；尊重“减少动态效果”。写进 `docs/spec/quality.md` 或界面规则一节。

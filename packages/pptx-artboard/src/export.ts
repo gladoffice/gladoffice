@@ -667,6 +667,8 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
   zoom: { effect: 'zoom' },
   wipe: { effect: 'wipe' },
   typewriter: { effect: 'wipe' },
+  // PowerPoint has no count up: the figure fades in (docs/spec/editors.md, Count up)
+  'count-up': { effect: 'fade' },
   play: { effect: 'mediaPlay' },
   pause: { effect: 'mediaPause' },
   stop: { effect: 'mediaStop' },
@@ -723,7 +725,7 @@ export function slidePath(path: string, width: number, height: number): string {
  */
 function timing(
   animated: Animated[],
-  note: () => void,
+  note: (effect: string) => void,
   size: { width: number; height: number },
 ): SlideAnimation[] {
   const sorted = animated
@@ -745,7 +747,8 @@ function timing(
     if (first) out.push(...pending.splice(0))
     group = key
     start = first ? animation.delay : start + animation.delay
-    if (animation.effect === 'typewriter') note()
+    // effects PowerPoint plays as another one
+    if (animation.effect === 'typewriter' || animation.effect === 'count-up') note(animation.effect)
     const effect: SlideAnimation = {
       spid,
       ...EFFECTS[animation.effect],
@@ -1278,7 +1281,7 @@ export function writeTiming(
     slide,
     timing(
       animated,
-      () => notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
+      (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
       {
         width: opened.deck.size.cx / EMU_PER_PX,
         height: opened.deck.size.cy / EMU_PER_PX,

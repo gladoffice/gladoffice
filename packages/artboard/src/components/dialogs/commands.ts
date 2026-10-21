@@ -2,7 +2,8 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { editor, type AlignOp } from '../../store/editorStore.svelte'
 import { createLine, createShape, createText } from '../../utils/factory'
-import { autoAnimate } from '../../animation/auto'
+import { autoAnimate, modeForKind } from '../../animation/auto'
+import { resolveKind } from '../../export/html/kind'
 import { pageHeight } from '../../utils/pages'
 import { createQrImage } from '../../utils/generated'
 import { t } from '../../i18n'
@@ -179,7 +180,15 @@ export function buildCommands(): Command[] {
       keywords: 'animation entrance magic',
       run: () =>
         editor.mapDocument((d) => {
-          d.pages = d.pages.map((p) => autoAnimate(p, { width: d.width, height: pageHeight(d, p) }))
+          d.pages = d.pages.map((p, i) =>
+            autoAnimate(
+              p,
+              modeForKind(resolveKind(d)),
+              { width: d.width, height: pageHeight(d, p) },
+              i,
+              d.pages[i - 1],
+            ),
+          )
         }),
     },
     {

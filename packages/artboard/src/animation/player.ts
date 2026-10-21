@@ -107,9 +107,64 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       })
     return out
   }
+  /** text a count up is changing, with what it said (put back when the count ends) */
+  const counted = new Map<Text, string>()
+  let frames: number[] = []
+  const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+  const nextFrame = (fn: () => void): number =>
+    typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame(fn)
+      : (setTimeout(fn, 16) as unknown as number)
+  const cancelFrame = (id: number) =>
+    typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id)
+  /** a count up: the number in the element's text shows the frame for the time played */
+  function countUp(el: HTMLElement, s: Timeline['auto'][number], start: number) {
+    const count = s.count
+    if (!count || !count.frames.length) return
+    // reduced motion: the final number at once
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return
+    const walker = document.createTreeWalker(el, 4)
+    let node: Text | null = null
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+      if ((n as Text).data.indexOf(count.number) >= 0) {
+        node = n as Text
+        break
+      }
+    if (!node) return
+    const text = node
+    const original = counted.has(text) ? (counted.get(text) as string) : text.data
+    counted.set(text, original)
+    const at = original.indexOf(count.number)
+    const last = count.frames.length - 1
+    const show = (i: number) => {
+      text.data = original.slice(0, at) + count.frames[i] + original.slice(at + count.number.length)
+    }
+    show(0)
+    const from = clock() + start
+    const tick = () => {
+      const t = s.duration > 0 ? (clock() - from) / s.duration : 1
+      const i = Math.min(last, Math.max(0, Math.floor(t * last)))
+      show(i)
+      if (i < last) frames.push(nextFrame(tick))
+      else {
+        text.data = original
+        counted.delete(text)
+      }
+    }
+    frames.push(nextFrame(tick))
+  }
+  /** stop every count up and put its text back */
+  function endCounts() {
+    for (const id of frames) cancelFrame(id)
+    frames = []
+    counted.forEach((data, node) => (node.data = data))
+    counted.clear()
+  }
   function clearTimers() {
     for (const t of timers) clearTimeout(t)
     timers = []
+    endCounts()
   }
   /** start a group of steps; returns the ms until the last one ends */
   function play(steps: Timeline['auto']): number {
@@ -169,6 +224,7 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
         el.style.animation = `artboard-${s.effect} ${s.duration}ms ${easing} ${start}ms both`
         // an entrance shows the element; an emphasis or an exit plays on what is there
         if (kind === 'entrance') el.classList.remove('artboard-anim-hidden')
+        if (s.effect === 'count-up') countUp(el, s, start)
         // once played, drop the animation: its end state is the element itself, and a
         // lingering wipe would keep clipping shadows and italic overhangs
         const previous = ends.get(el)

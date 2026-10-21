@@ -3,6 +3,7 @@
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
 import { textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
+import { countUpFrames } from './countup'
 
 interface Step {
   id: string
@@ -18,6 +19,8 @@ interface Step {
   paragraph?: number
   /** a By Paragraph build's second and later paragraphs */
   more?: true
+  /** a count up: the number as written and the frames shown in its place (countup.ts) */
+  count?: { number: string; frames: string[] }
 }
 
 /** what plays when a page appears (`auto`) and on each click / next key (`clicks`) */
@@ -54,6 +57,10 @@ export function buildTimeline(page: Page): Timeline {
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: a.delay }
     if (n > 0) step.index = n
     if (a.effect === 'path' && a.path) step.path = a.path
+    if (a.effect === 'count-up' && el.type === 'text') {
+      const count = countUpFrames(el.text, a.duration)
+      if (count) step.count = count
+    }
     const rest = paragraphSteps(el, a, step)
     if (a.trigger !== 'click') {
       timeline.auto.push(step)

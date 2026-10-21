@@ -248,7 +248,8 @@ const PAGE_RUNTIME = `
   steps.forEach(function (step) {
     var el = inner.querySelector('[data-el-id="' + step.id + '"]');
     if (!el) return;
-    var p = artboardPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph }], clicks: [] });
+    var one = { id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph, count: step.count };
+    var p = artboardPlayer(inner, { auto: [one], clicks: [] });
     p.reset();
     var io = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;

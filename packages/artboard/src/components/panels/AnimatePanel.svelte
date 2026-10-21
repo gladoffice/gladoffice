@@ -2,7 +2,8 @@
 <script lang="ts">
   import { ArrowDown, ArrowUp, Play, Plus, Sparkles, Trash2 } from 'lucide'
   import { ANIMATION_CSS } from '../../animation/keyframes'
-  import { autoAnimate } from '../../animation/auto'
+  import { autoAnimate, modeForKind } from '../../animation/auto'
+  import { resolveKind } from '../../export/html/kind'
   import {
     EMPHASIS_EFFECTS,
     ENTRANCE_EFFECTS,
@@ -39,7 +40,8 @@
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
    * or the page's animation list, transition and auto-animate.
    */
-  const EFFECT_LABEL: Record<AnimationEffect, string> = {
+  // count up has no label yet (it needs translations; TODO.md): it shows by its id
+  const EFFECT_LABEL: Record<Exclude<AnimationEffect, 'count-up'>, string> = {
     fade: 'Fade',
     'fly-up': 'Fly up',
     'fly-down': 'Fly down',
@@ -66,6 +68,8 @@
     'shrink-turn': 'Shrink & turn',
     path: 'Motion path',
   }
+  const effectLabel = (effect: AnimationEffect) =>
+    effect === 'count-up' ? effect : t(EFFECT_LABEL[effect])
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
@@ -116,7 +120,7 @@
   const effectName = (effect: AnimationEffect) =>
     t('{kind}: {effect}', {
       kind: t(KIND_LABEL[animationKind(effect)]),
-      effect: t(EFFECT_LABEL[effect]),
+      effect: effectLabel(effect),
     })
 
   const ids = $derived(editor.selection)
@@ -228,7 +232,13 @@
     editor.mapDocument((d) => {
       d.pages = d.pages.map((p, i) =>
         all || i === editor.pageIndex
-          ? autoAnimate(p, { width: d.width, height: pageHeight(d, p) })
+          ? autoAnimate(
+              p,
+              modeForKind(resolveKind(d)),
+              { width: d.width, height: pageHeight(d, p) },
+              i,
+              d.pages[i - 1],
+            )
           : p,
       )
     })
@@ -336,7 +346,7 @@
             ? 'border-brand-400 bg-brand-50 text-brand-700'
             : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
         >
-          {t(EFFECT_LABEL[effect])}
+          {effectLabel(effect)}
         </button>
       {/each}
     </div>

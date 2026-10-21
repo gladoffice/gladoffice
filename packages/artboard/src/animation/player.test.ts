@@ -4,6 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Timeline } from './timeline'
 import { artboardPlayer, PLAYER_SOURCE } from './player'
+import { countUpFrames } from './countup'
 
 function setup() {
   const root = document.createElement('div')
@@ -20,6 +21,60 @@ function setup() {
 }
 
 function run(make: typeof artboardPlayer) {
+  it('count-up plays in the show and the HTML export', () => {
+    vi.useFakeTimers()
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="n"><p><span>$</span><span>1,900 t</span></p></div>'
+    const span = root.querySelectorAll('span')[1]!
+    const count = countUpFrames('$1,900 t', 1200)!
+    const p = make(root, {
+      auto: [{ id: 'n', effect: 'count-up', duration: 1200, delay: 0, count }],
+      clicks: [],
+    })
+    p.reset()
+    void p.playAuto()
+    expect(span.textContent).toBe('0 t')
+    vi.advanceTimersByTime(400)
+    const middle = Number(span.textContent!.replace(/\D/g, ''))
+    expect(middle).toBeGreaterThan(500)
+    expect(middle).toBeLessThan(1900)
+    vi.advanceTimersByTime(1000)
+    expect(span.textContent).toBe('1,900 t')
+    // finishing early shows the number as written
+    p.reset()
+    void p.playAuto()
+    vi.advanceTimersByTime(100)
+    p.finish()
+    expect(span.textContent).toBe('1,900 t')
+    vi.useRealTimers()
+  })
+
+  it('count-up shows the final number with reduced motion', () => {
+    const was = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') })) as never
+    try {
+      const root = document.createElement('div')
+      root.innerHTML = '<div data-el-id="n">48 ha</div>'
+      const p = make(root, {
+        auto: [
+          {
+            id: 'n',
+            effect: 'count-up',
+            duration: 1200,
+            delay: 0,
+            count: countUpFrames('48 ha', 1200)!,
+          },
+        ],
+        clicks: [],
+      })
+      p.reset()
+      void p.playAuto()
+      expect(root.textContent).toBe('48 ha')
+    } finally {
+      window.matchMedia = was
+    }
+  })
+
   it('reset hides every animated element and nothing else', () => {
     const { root, timeline, el } = setup()
     make(root, timeline).reset()

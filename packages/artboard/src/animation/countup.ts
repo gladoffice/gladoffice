@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Count up (docs/spec/editors.md, Count up): the first number of a short text rolls from 0
+ * to its value, keeping how it is written (prefix, suffix, separators, decimals, digits'
+ * script). The value at a time is a function of that time alone, so any frame can be drawn.
+ */
+
+/** the zero of each decimal-digit script the counter knows (Unicode `Nd` blocks) */
+const ZEROS = [
+  0x30, 0x660, 0x6f0, 0x7c0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xde6,
+  0xe50, 0xed0, 0xf20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80, 0x1a90, 0x1b50,
+  0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900, 0xa9d0, 0xa9f0, 0xaa50, 0xabf0, 0xff10,
+]
+
+/** the zero of a digit's script, or -1 when the character is not a digit */
+function zeroOf(ch: string): number {
+  const cp = ch.codePointAt(0) ?? 0
+  for (const z of ZEROS) if (cp >= z && cp < z + 10) return z
+  return -1
+}
+
+/** characters that group thousands or mark decimals between digits */
+const SEPARATORS = new Set(['.', ',', ' ', '\u00a0', '\u202f', "'", '\u066b', '\u066c'])
+const MONTHS =
+  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(\s|$)|\b(am|pm)\b/i
+
+export interface CountToken {
+  /** where the number is in the text */
+  start: number
+  end: number
+  /** its value */
+  value: number
+  decimals: number
+  /** the decimal mark, when it has decimals */
+  point: string
+  /** the grouping mark, and the group sizes from the right (the last one repeats) */
+  group: string
+  sizes: number[]
+  /** the digits' zero code point */
+  zero: number
+}
+
+/**
+ * The number a count up rolls: the first one of a text of 24 characters or fewer, or null
+ * when the text is not a figure (a year, date, time, phone number, version, range, "3rd"
+ * or rank).
+ */
+export function countToken(text: string): CountToken | null {
+  if (text.trim().length > 24 || MONTHS.test(text)) return null
+  const chars = Array.from(text)
+  // indices in UTF-16 units of each character
+  const at: number[] = []
+  let u = 0
+  for (const c of chars) {
+    at.push(u)
+    u += c.length
+  }
+  at.push(u)
+  const first = chars.findIndex((c) => zeroOf(c) >= 0)
+  if (first < 0) return null
+  const zero = zeroOf(chars[first]!)
+  const before = chars[first - 1] ?? ''
+  // a code or a version (v2, A4), a rank (#1, №1)
+  if (/[\p{L}#№]/u.test(before)) return null
+  // the run: digits of one script with single separators between them
+  const groups: string[] = []
+  const marks: string[] = []
+  let i = first
+  let digits = ''
+  for (; i < chars.length; i++) {
+    const c = chars[i]!
+    if (zeroOf(c) === zero) {
+      digits += String((c.codePointAt(0) ?? 0) - zero)
+      continue
+    }
+    if (SEPARATORS.has(c) && zeroOf(chars[i + 1] ?? '') === zero) {
+      groups.push(digits)
+      marks.push(c)
+      digits = ''
+      continue
+    }
+    break
+  }
+  groups.push(digits)
+  const rest = chars.slice(i).join('')
+  // a range, a date, a time, a phone number: another number joined right after this one
+  if (/^\s?[-\u2010-\u2015/:~.,]\s?\p{Nd}/u.test(rest)) return null
+  if (/^(st|nd|rd|th)\b/i.test(rest)) return null
+  // many digits outside the number: a phone number or a code
+  const all = chars.filter((c) => zeroOf(c) >= 0).length
+  const own = groups.join('').length
+  if (all > own && all >= 7) return null
+
+  // which mark is the decimal point: the last one, when it differs from the others or
+  // stands once before other than three digits
+  let point = ''
+  let decimals = ''
+  const kinds = [...new Set(marks)]
+  const last = marks.at(-1)
+  if (last !== undefined) {
+    const decimalLike = last === '.' || last === ',' || last === '\u066b'
+    const lastGroup = groups.at(-1)!
+    if (kinds.length > 1) {
+      if (!decimalLike || marks.filter((m) => m === last).length > 1) return null
+      point = last
+    } else if (marks.length === 1 && lastGroup.length !== 3) {
+      if (!decimalLike) return null
+      point = last
+    }
+    if (point) {
+      decimals = groups.pop()!
+      marks.pop()
+    }
+  }
+  const group = marks[0] ?? ''
+  if (marks.some((m) => m !== group)) return null
+  // thousands groups: three digits at the right, then twos or threes, one to three first
+  const sizes = groups
+    .slice(1)
+    .map((g) => g.length)
+    .reverse()
+  if (groups.length > 1) {
+    if (sizes[0] !== 3 || sizes.some((n) => n !== 2 && n !== 3)) return null
+    if (groups[0]!.length < 1 || groups[0]!.length > 3) return null
+  }
+  const whole = groups.join('')
+  // a year standing alone: no grouping, no currency, percent or multiplier
+  const yearLike = !group && !point && whole.length === 4 && +whole >= 1800 && +whole <= 2199
+  if (yearLike && !/\p{Sc}/u.test(text) && !/^\s?[%‰×x]/u.test(rest)) return null
+  return {
+    start: at[first]!,
+    end: at[i]!,
+    value: Number(`${whole}${decimals ? `.${decimals}` : ''}`),
+    decimals: decimals.length,
+    point,
+    group,
+    sizes: sizes.length ? sizes : [3],
+    zero,
+  }
+}
+
+/** a value written as the token writes its number */
+function format(token: CountToken, value: number): string {
+  const [whole = '0', fraction = ''] = value.toFixed(token.decimals).split('.')
+  let left = whole
+  const parts: string[] = []
+  if (token.group) {
+    let k = 0
+    while (left.length > (token.sizes[Math.min(k, token.sizes.length - 1)] ?? 3)) {
+      const n = token.sizes[Math.min(k, token.sizes.length - 1)] ?? 3
+      parts.unshift(left.slice(-n))
+      left = left.slice(0, -n)
+      k++
+    }
+  }
+  parts.unshift(left)
+  const latin = parts.join(token.group) + (fraction ? token.point + fraction : '')
+  return latin.replace(/[0-9]/g, (d) => String.fromCodePoint(token.zero + Number(d)))
+}
+
+/** eased out: fast at first, settling on the value */
+const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+
+/** The number at time `t` (0–1) of its count, written as the text writes it. */
+function numberAt(token: CountToken, t: number): string {
+  return format(token, token.value * ease(Math.min(1, Math.max(0, t))))
+}
+
+/** The text at time `t` (0–1) of a count up: its own text from t = 1 on. */
+export function countUpAt(text: string, t: number): string {
+  const token = countToken(text)
+  if (!token || t >= 1) return text
+  return text.slice(0, token.start) + numberAt(token, t) + text.slice(token.end)
+}
+
+/**
+ * The frames a player shows (one each 1/60 s of `duration`): the number as written
+ * (`number`, which the player finds in the element's text) and what stands in its place.
+ */
+export function countUpFrames(
+  text: string,
+  duration: number,
+): { number: string; frames: string[] } | null {
+  const token = countToken(text)
+  if (!token) return null
+  const number = text.slice(token.start, token.end)
+  const n = Math.max(2, Math.round((duration / 1000) * 60) + 1)
+  const frames = Array.from({ length: n }, (_, i) =>
+    i === n - 1 ? number : numberAt(token, i / (n - 1)),
+  )
+  return { number, frames }
+}

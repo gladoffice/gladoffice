@@ -461,7 +461,8 @@ Optional entrance animations (played in present mode and in the HTML export):
 "animation": { "effect": "fly-up", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
 ```
 
-- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`.
+- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`,
+  `count-up` (a figure's number rolls up from 0; exports to PowerPoint as a fade).
 - `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
 - `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
   (each click / → key reveals the next one; presentations only).
@@ -476,8 +477,54 @@ Optional entrance animations (played in present mode and in the HTML export):
   `name` on both slides. Use it where one object really travels (a cover mark that becomes
   the section anchor, a chart bar that grows into the next slide's subject), not as a
   default.
-- Taste: title first (fly-up 600), supporting text fades 120 ms apart, images zoom; never
-  animate full-page backgrounds; use `click` only for builds a speaker reveals.
+- Pages may set `"advanceAfter": 5200` (ms): the page moves on by itself that long after it
+  appears, once its animations have played (PowerPoint's Advance Slide › After).
+- Taste: the reference is `presentation-tidal-marsh-restoration-report-g2262`. Large
+  pictures first (fade 1400, zoom 1000 or wipe 1400), eyebrow fade 500, title fly-up 700–900,
+  body fade 600, small items 120–250 ms apart in reading order; a number with its label
+  (count-up, then the label's fade), revealed one group per click in a presentation; rules
+  wipe; never animate backgrounds, textures, footers or tiny ornaments; at most three clicks
+  and about 3 s of automatic sequence a page.
+
+### Auto-animate (`tools/auto-animate.mjs`)
+
+The choreographer (docs/spec/editors.md, Auto-animate) writes these for you:
+
+```bash
+node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category <a,b>] \
+  [--share <0–1>] [--exclude <list.json>] [--dry-run]
+```
+
+- It adds `animation` to elements and `transition` / `advanceAfter` to pages as text, in the
+  file's own formatting, and validates each template it changed. `--dry-run` reports what it
+  would do. `--exclude` takes a JSON list of ids (or of objects with `template` or `id`).
+- A template that already has an element animation is skipped whole: its animations are
+  hand-made. A page's own transition and time stay.
+- `--share` animates that share of the templates asked for, the same ones every run: a
+  draw weighted towards templates with pictures (cut-outs included) and several sections
+  or pages, made before `--exclude` and the skips, so a later run picks the same set.
+- By category (owner decisions, 2026-10-21):
+
+  | Categories                                                    | Mode                                                                                                                                                                   | Share |
+  | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+  | `presentation`                                                | presentation: title and structure with the slide; data groups (cards, items, figures: a comparison's two cards) and short lists on clicks; a transition on every slide | all   |
+  | `video`, `mobile-video`, `social-story`                       | video: everything with the page, page transitions, each page's time                                                                                                    | all   |
+  | `website`                                                     | web: scroll-reveal, showier motion (cards and headings rise, side pictures fly in)                                                                                     | 60 %  |
+  | `mobile-app`                                                  | app: quiet fades, screens fade into each other                                                                                                                         | 30 %  |
+  | `social-post`, `banner`, `invitation`, `card`, `announcement` | intro: a short sequence                                                                                                                                                | 80 %  |
+  | `logo`                                                        | logo: the mark, then the words, within 1.5 s                                                                                                                           | 80 %  |
+
+  `--all-video` takes every video, mobile-video and social-story template;
+  `--presentations` every presentation.
+
+- Print-first categories (poster, flyer, business card, résumé, letterhead, certificate,
+  document, worksheet, calendar, planner, menu, newsletter, brochure, infographic, photo
+  collage, quote, YouTube thumbnail, email, whiteboard) get no animations: the tool takes
+  away a page transition or time such a template has and leaves its element animations
+  alone. Static exports (PNG, PDF, print) always show the final state.
+- Video timing: a video page shows for its `advanceAfter`, counted from when it appears;
+  give a page more words and it stays longer. Re-run the tool on a template only after
+  removing its animations.
 
 ## Fonts
 

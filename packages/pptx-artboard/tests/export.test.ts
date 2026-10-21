@@ -318,6 +318,21 @@ describe('PPTX export', () => {
     ])
   })
 
+  it('count-up exports to PowerPoint as a fade', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Count' })
+    const figure = createText({ text: '1,900 t', x: 0, y: 100, width: 400, height: 120 })
+    figure.animation = { effect: 'count-up', duration: 1200, delay: 0, trigger: 'click', order: 0 }
+    doc.pages[0]!.elements.push(figure)
+    const result = await exportPptx(doc)
+    const slide = (await openPptx(result.bytes)).deck.slides[0]!
+    expect(
+      getSlideAnimations(slide).map(({ effect, durationMs }) => ({ effect, durationMs })),
+    ).toEqual([{ effect: 'fade', durationMs: 1200 }])
+    expect(result.notice).toEqual([{ page: 0, kind: 'animation-effect', element: 'count-up' }])
+    const back = (await importPptx(result.bytes)).doc.pages[0]!.elements
+    expect(back[0]!.animation).toMatchObject({ effect: 'fade', duration: 1200, trigger: 'click' })
+  })
+
   it('page links become slide jumps', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Links' })
     const second = createPage()

@@ -27,6 +27,7 @@ const ANIMATION_EFFECTS = new Set([
   'zoom',
   'wipe',
   'typewriter',
+  'count-up',
   'play',
   'pause',
   'stop',
@@ -833,6 +834,12 @@ export function validatePages(
         !(p.transition.duration >= 100 && p.transition.duration <= 3000))
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
+    // Advance Slide › After: how long the page shows before moving on by itself (ms)
+    if (
+      p.advanceAfter !== undefined &&
+      !(Number.isFinite(p.advanceAfter) && p.advanceAfter >= 500 && p.advanceAfter <= 60000)
+    )
+      errors.push(`page ${i}: advanceAfter must be a number of ms in 500–60000`)
     checkFill(errors, p.background, `page ${i} background`)
     if (p.backgroundImage !== undefined)
       checkPictureFill(errors, p.backgroundImage, `page ${i} background`)

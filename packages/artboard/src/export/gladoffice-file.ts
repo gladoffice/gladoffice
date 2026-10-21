@@ -219,6 +219,7 @@ const EFFECTS = new Set([
   'zoom',
   'wipe',
   'typewriter',
+  'count-up',
   'play',
   'pause',
   'stop',
