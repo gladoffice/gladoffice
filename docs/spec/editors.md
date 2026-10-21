@@ -1208,6 +1208,11 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     word typed in another language than the UI's is still found. Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A search reads the search data of the categories in its scope only, one file per
+    category (`search/<category>.json`), and each file has its own budget (quality.md,
+    Budgets: per category, no ceiling over all of them). A search in All templates
+    reads every category's file, in parallel, and ranks them as one catalogue, so its
+    results are those of one index over every template.
   - The catalogue derives search words from each template's pictures, by the kind the
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames

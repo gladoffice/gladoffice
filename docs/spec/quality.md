@@ -93,35 +93,62 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   `editor-preload.json`). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
-- Template catalogue and search data are split by category before the planned 7,750
-  templates. The existing file ceilings remain 700 KiB Brotli for catalogue data and
-  1,800 KiB for search data (quality 11); never raise them to fit growth. The global
-  summary contains only id, category and available text translations, with a separate
-  small set of Home shelf candidates. Together these must stay below 250 KiB Brotli. Each
-  category catalogue must stay below 256 KiB and each category search resource below
-  1,024 KiB. Both ceilings are sized for the planned 2,000 presentations, the largest
+- Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the
+  way the browser loads them: a category gallery fetches `catalog/<category>.json` (and the
+  reader's names file, `catalog/<category>.<lang>.json`), a search in it adds
+  `search/<category>.json` and the lexicon shards the query needs, and each file is
+  compressed, cached and reused on its own. The ceilings, Brotli quality 11, each file
+  alone (`CATALOGUE_BUDGETS` in `packages/templates/scripts/catalog-files.mjs`): a category
+  catalogue or names file below 256 KiB, a category search file below 1,024 KiB, a
+  per-language shard (`search/lexicon.<lang>.json`, `search/looks.<lang>.json`) below
+  128 KiB, and the global summary with the Home shelf candidates below 250 KiB together.
+  The category ceilings are sized for the planned 2,000 presentations, the largest
   category: about 110 bytes of catalogue and 450 bytes of search data each (owner,
   2026-10-17: the 100 and 512 KiB first set on 2026-10-15 did not allow for the planned
   counts; with 1,108 templates Presentation reached 120 KiB of catalogue and 555 KiB of
-  search data, half of it the category's lexicon). Unit acceptance:
-  `category files cover every template without duplicate metadata`,
-  `catalogue payloads stay within their Brotli budgets`. Search data never repeats what
-  the catalogue already holds: a translated tag equal to one of the template's own tags
-  (ignoring case) is left out, since search puts both in the same field (2026-10-21, with
-  7,214 templates: search extras 1,831.1 KiB → 1,799.5 KiB, which leaves no room for growth; acceptance:
-  `search data does not repeat a template's own tags`). The build checker
+  search data, half of it the category's lexicon). Never raise them to fit growth: a
+  category that outgrows one is split or its data trimmed. There is no ceiling over all
+  categories: the earlier 700 KiB for catalogue data and 1,800 KiB for search data were
+  dropped on 2026-10-21, when 7,214 templates had brought the search data, measured as
+  one merged file the browser never downloads, to 1,799.5 KiB. The global summary holds
+  only id, category and available text translations, with a separate small set of Home
+  shelf candidates. `tools/check-web-build.mjs` fails a build with a category file over
+  its ceiling, prints each category's sizes (Brotli and gzip) and the totals of All, and
   rejects category data bundled as JavaScript and missing category files in either mode.
-  With 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
+  Acceptance: `category files cover every template without duplicate metadata`,
+  `catalogue payloads stay within their Brotli budgets` (unit), `each category's template
+data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+- **All templates** is the sum of its categories and has no budget of its own: browsing it
+  fetches the 31 category catalogues, and a search in it the 31 category search files,
+  in parallel, only when the reader chooses All or searches from Home (never on Home's
+  load or when the search box takes focus); a category file already fetched for a
+  category view is reused, and the template service worker keeps each one for offline
+  use. With 7,214 templates (2026-10-21) browsing All fetches 935.5 KiB Brotli
+  (1,209.2 KiB gzip) of catalogue, and its first search 2,104.9 KiB Brotli (2,835.3 KiB
+  gzip) of search data plus the lexicon shards of the query (each 55–102 KiB), about
+  3.1 MiB together; the largest category, Presentation (1,686 templates), is 192.0 KiB
+  of catalogue and 467.2 KiB of search data, Whiteboard (54) 8.3 and 19.8 KiB. Search
+  data costs about 300 bytes Brotli per template. Acceptance: `Home search finds posters
+across categories`, which checks that an All search fetches each category's own files and
+  no combined file (`e2e/web/catalog-split.spec.ts`).
+- Search data never repeats what the catalogue already holds: a translated tag equal to
+  one of the template's own tags (ignoring case) is left out, since search puts both in
+  the same field (2026-10-21: 12,071 tags, 1,831.1 KiB → 1,799.5 KiB of merged search
+  data). With the per-category budget they would fit again (+36 KiB over all categories,
+  Presentation 467.2 → 472.3 KiB) but stay out on their own merits: they change no result
+  set, only add a second count of the same word to templates whose French or Chinese tag
+  happens to be spelled like the English one, which reordered 29 of 68 recorded queries.
+  Acceptance: `search data does not repeat a template's own tags`.
+- History: with 4,079 templates (2026-10-15), the previous global catalogue was 404.8 KiB;
   search extras were 884.5 KiB and the lexicon 364.8 KiB. The summary and Home shelf
   candidates then totalled 77.8 KiB. With 5,718 templates (2026-10-19) the summary is
   72.1 KiB; the shelf candidates went from 39.7 KiB (each language's single pick, with
   full metadata) to 56.2 KiB for the daily rotation's pools of 10 per category and
   language (shell.md, Home › Templates › Home strip), 128.3 KiB together, after keeping
   only what a card reads and names only in the languages whose pools hold the template
-  (with every field and name the same pools would be 215.5 KiB). Opening Poster adds 22.2 KiB of metadata; searching
-  that category adds 273.0 KiB, including its lexicon. The largest category,
-  Presentation, is 49.2 KiB of metadata and 380.0 KiB of search data. These are JSON
-  bytes compressed at Brotli quality 11. Since 2026-10-19 the categories share the
+  (with every field and name the same pools would be 215.5 KiB). Opening Poster then
+  added 22.2 KiB of metadata; searching that category added 273.0 KiB, including its
+  lexicon. Since 2026-10-19 the categories share the
   lexicon instead of each carrying the concepts it uses (the 31 copies had summed to
   5,400 KiB for a 364.7 KiB union), and it comes in one shard per language,
   `search/lexicon.<lang>.json`, each below 128 KiB: after the lexicon grew to 4,791 tag
@@ -130,11 +157,9 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   concepts are the keys), those of the writing systems a query uses (Han and kana: the
   Chinese, Japanese and Korean shards), and, when a Latin word matches nothing, the
   Latin-script ones. Concepts no template can match are left out. With 5,718 templates
-  the 26 shards are 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
-  KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `category
-files cover every template without duplicate metadata`, `catalogue payloads stay within
-their Brotli budgets`, `loads the shards of the query's writing system`. All-category
-  browsing/searching explicitly requests every category in scope; it is not part of Home's initial data load.
+  the 26 shards were 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
+  KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `loads the
+shards of the query's writing system`.
 - Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for

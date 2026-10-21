@@ -3,6 +3,33 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
 
+/**
+ * docs/spec/quality.md (Budgets): Brotli (quality 11) ceilings, in bytes, of the files the
+ * browser fetches, each file alone and counted per category; no ceiling covers every
+ * category (All templates is their sum). `summary` is `index.json` and `shelf.json`
+ * together.
+ */
+export const CATALOGUE_BUDGETS = {
+  catalogue: 256 * 1024,
+  search: 1024 * 1024,
+  shard: 128 * 1024,
+  summary: 250 * 1024,
+}
+
+/**
+ * The ceiling of one file below the template files by its path (`catalog/<category>.json`
+ * and its names files, `search/<category>.json`, the per-language `search/lexicon.<lang>.json`
+ * and `search/looks.<lang>.json`), or undefined for any other file.
+ * @param {string} path
+ * @returns {number | undefined}
+ */
+export function categoryFileBudget(path) {
+  if (/^catalog\/[a-z-]+(\.[a-zA-Z-]+)?\.json$/.test(path)) return CATALOGUE_BUDGETS.catalogue
+  if (/^search\/(lexicon|looks)\.[a-zA-Z-]+\.json$/.test(path)) return CATALOGUE_BUDGETS.shard
+  if (/^search\/[a-z-]+\.json$/.test(path)) return CATALOGUE_BUDGETS.search
+  return undefined
+}
+
 /** Build tools and the CLI read category metadata without a monolithic catalogue. */
 export function readCatalog(root) {
   return (
