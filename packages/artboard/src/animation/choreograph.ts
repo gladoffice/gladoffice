@@ -1,0 +1,1658 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Auto-animate v2 (docs/spec/motion.md, 7): the choreographer picks a template's motion
+ * from its family (its styles), its looks and its pages' content. It builds on v1
+ * (`autoAnimate`, auto.ts), which finds the units, their reading order, the clicks and the
+ * timelines; v2 decides the effects: the family's signature on each page's hero, the
+ * document's palette, transitions, the camera, loops and video times.
+ *
+ * Effects are chosen by id. An id the registry (effects/index.ts, effects/transitions.ts)
+ * does not have yet plays as its fallback, its PowerPoint column (9.3); so the same input
+ * gives a richer plan as effects land, and the same plan on every run (choices between
+ * equals hash the template's id, 7.7). Pure: plans, never edits its input.
+ */
+import type {
+  AnimationEffect,
+  CanvasElement,
+  DocMotion,
+  ElementAnimation,
+  Page,
+  PageCamera,
+  TextElement,
+  TransitionEffect,
+} from '../types'
+import { autoAnimate, type AnimateMode, type AutoNote } from './auto'
+import EFFECT_DATA from './data/motion-effects.json' with { type: 'json' }
+import { EFFECTS } from './effects/index'
+import { TRANSITIONS } from './effects/transitions'
+import {
+  familyOf,
+  familySlots,
+  specId,
+  type EffectSpec,
+  type FamilyChoice,
+  type FamilySlots,
+  type StyleCategories,
+} from './families'
+import { fnv1a } from './random'
+
+/** the motion v2 writes (`doc.motion.version`) */
+export const MOTION_VERSION = 2
+
+/** the choreography each animated category gets (v1's modes) */
+export const CATEGORY_MODES: Readonly<Record<string, AnimateMode>> = {
+  presentation: 'presentation',
+  video: 'video',
+  'mobile-video': 'video',
+  'social-story': 'video',
+  website: 'web',
+  'mobile-app': 'app',
+  'social-post': 'intro',
+  banner: 'intro',
+  invitation: 'intro',
+  card: 'intro',
+  announcement: 'intro',
+  logo: 'logo',
+}
+
+/**
+ * How much a template moves (7.6): `full` (presentations, videos, stories, 60 % of
+ * websites), `subtle` (30 % of apps), `intro` (80 % of posts, banners, invitations, cards,
+ * announcements), `reveal` (80 % of logos), `hover` (the other websites: hover states
+ * only), `none` (print-first categories and the rest).
+ */
+export type MotionLevel = 'full' | 'subtle' | 'intro' | 'reveal' | 'hover' | 'none'
+
+/** `fnv1a(templateId + ':motion') mod 1000`: the gate's deterministic draw */
+export const gateHash = (id: string) => fnv1a(`${id}:motion`) % 1000
+
+/** the share (per mille) of each gated category that animates */
+export const GATES: Readonly<Record<string, number>> = {
+  website: 600,
+  'mobile-app': 300,
+  'social-post': 800,
+  banner: 800,
+  invitation: 800,
+  card: 800,
+  announcement: 800,
+  logo: 800,
+}
+
+export function levelOf(category: string, id: string, looks: readonly string[] = []): MotionLevel {
+  const mode = CATEGORY_MODES[category]
+  if (!mode || looks.includes('writable-grid')) return 'none'
+  const gate = GATES[category]
+  const open = gate === undefined || gateHash(id) < gate
+  if (mode === 'web') return open ? 'full' : 'hover'
+  if (!open) return 'none'
+  return mode === 'app'
+    ? 'subtle'
+    : mode === 'intro'
+      ? 'intro'
+      : mode === 'logo'
+        ? 'reveal'
+        : 'full'
+}
+
+// ── the effect catalogue as v2 sees it (data/motion-effects.json)
+
+type Kind = 'element' | 'transition' | 'camera'
+interface EffectRow {
+  kind: string
+  ms: number
+  fallback: null | string | { effect: string; params?: Record<string, unknown> }
+  directional?: boolean
+  axis?: boolean
+  material?: boolean
+  overlay?: boolean
+}
+const ROWS = (EFFECT_DATA as unknown as { effects: Record<string, EffectRow> }).effects
+const rowOf = (id: string, kind: Kind) => ROWS[kind === 'transition' ? `t:${id}` : id]
+
+/** is an id registered in the engine, as an element effect, a transition or a camera move */
+export function isRegistered(id: string, kind: Kind): boolean {
+  if (kind === 'transition') return id in TRANSITIONS || id === 'morph' || id === 'random'
+  const e = EFFECTS[id]
+  if (!e) return false
+  return kind === 'camera' ? e.kind === 'camera' : e.kind !== 'camera' && e.kind !== 'transition'
+}
+
+/** what the choreographer asks whether an id is there */
+export type Registered = (id: string, kind: Kind) => boolean
+/** plans as if every effect of the catalogue were built ("later" reports, golden plans) */
+export const everyEffect: Registered = () => true
+
+/** an effect choice made concrete: what is written, and what was meant */
+export interface Resolved {
+  effect: string
+  params?: Record<string, number | string | boolean>
+  duration: number
+  easing?: string
+  /** the id the plan asked for (the fallback's origin) */
+  intended: string
+}
+
+type Params = Record<string, number | string | boolean>
+const plainParams = (p: Record<string, unknown> | undefined): Params | undefined => {
+  if (!p) return undefined
+  const out: Params = {}
+  for (const [k, v] of Object.entries(p))
+    if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') out[k] = v
+  return Object.keys(out).length ? out : undefined
+}
+
+export interface ResolveContext {
+  /** a directional effect's side (material reveals, wipes, draw-on) */
+  from?: 'left' | 'right' | 'top' | 'bottom'
+  /** an axis effect's axis and reading direction (grid-slide, block-slam, smear-in) */
+  rtl?: boolean
+  vertical?: boolean
+}
+
+/**
+ * An effect choice as written: the id when the registry has it (its parameters kept only
+ * where the effect declares them), else its fallback chain; `null` when nothing plays
+ * (a loop, hover or overlay not built yet).
+ */
+export function resolveEffect(
+  spec: EffectSpec,
+  kind: Kind,
+  registered: Registered,
+  ctx: ResolveContext = {},
+  ms?: number,
+): Resolved | null {
+  const intended = specId(spec)
+  const own: { params?: Record<string, unknown>; ms?: number; easing?: string } =
+    typeof spec === 'string' ? {} : spec
+  let id = intended
+  let params = plainParams(own.params)
+  const duration = ms ?? own.ms ?? rowOf(intended, kind)?.ms ?? 600
+  for (let hop = 0; hop < 4; hop++) {
+    if (registered(id, kind)) {
+      // a built effect takes only the parameters it declares (it may have landed with other
+      // names); a planned one ("later" reports) keeps the plan's
+      const built = kind !== 'transition' && registered !== everyEffect ? EFFECTS[id] : undefined
+      const knows = (k: string) => !built || Object.keys(built.params ?? {}).includes(k)
+      if (params && kind !== 'transition')
+        params = plainParams(Object.fromEntries(Object.entries(params).filter(([k]) => knows(k))))
+      if (ctx.from && (id === 'wipe' || rowOf(id, kind)?.directional) && kind === 'element')
+        if (knows('from') && ctx.from !== 'left') params = { ...params, from: ctx.from }
+      return {
+        effect: id,
+        ...(params && kind !== 'transition' ? { params } : {}),
+        duration,
+        ...(own.easing ? { easing: own.easing } : {}),
+        intended,
+      }
+    }
+    const row = rowOf(id, kind)
+    const fb = row?.fallback
+    if (!fb) return null
+    const axisFly = row?.axis
+    id = typeof fb === 'string' ? fb : fb.effect
+    params = typeof fb === 'string' ? undefined : plainParams(fb.params)
+    if (axisFly && id.startsWith('fly-'))
+      id = ctx.vertical ? 'fly-up' : ctx.rtl ? 'fly-right' : 'fly-left'
+  }
+  return null
+}
+
+// ── existing motion (7.8)
+
+/** what a template's motion already is, and what v2 may replace */
+export interface ExistingMotion {
+  /** element animations auto-animate did not make: the template is skipped */
+  handMade: boolean
+  /** who made the element animations there are */
+  by: 'none' | 'v1' | 'v2'
+  /** per page: its transition is hand-set and stays */
+  keepTransition: boolean[]
+  /** per page: its time is its own and stays (unless a time label disagrees) */
+  keepTime: boolean[]
+}
+
+export interface ChoreoInput {
+  id: string
+  category: string
+  name?: string
+  styles?: readonly string[]
+  looks?: readonly string[]
+  tags?: readonly string[]
+  width: number
+  height: number
+  pages: Page[]
+  motion?: DocMotion
+}
+
+const effectsOfEl = (el: CanvasElement) => [
+  ...(el.animation ? [el.animation] : []),
+  ...(el.animations ?? []),
+]
+function walkEls(els: readonly CanvasElement[], fn: (el: CanvasElement) => void) {
+  for (const el of els) {
+    fn(el)
+    if (el.type === 'group') walkEls(el.children, fn)
+  }
+}
+/** a page without element animations (and its time and transition, when asked) */
+function strip(page: Page, all = false): Page {
+  const bare = (els: CanvasElement[]): CanvasElement[] =>
+    els.map((el) => {
+      const { animation, animations, ...rest } = el as CanvasElement & {
+        animation?: unknown
+        animations?: unknown
+      }
+      void animation
+      void animations
+      const out = rest as CanvasElement
+      return out.type === 'group' ? { ...out, children: bare(out.children) } : out
+    })
+  const out: Page = { ...page, elements: bare(page.elements) }
+  if (all) {
+    delete out.transition
+    delete out.advanceAfter
+    delete out.camera
+  }
+  return out
+}
+const sizeOf = (t: ChoreoInput, page: Page) => ({ width: t.width, height: page.height ?? t.height })
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * Who made a template's motion (7.8): v2 when `motion.version` says so; v1 when its
+ * element animations are exactly what v1 plans for the page without them; else hand-made.
+ * A transition stays when it is hand-set: not v1's, not a uniform placeholder (the same
+ * transition and duration on every page), not v2's own.
+ */
+export function existingMotion(t: ChoreoInput, slots?: FamilySlots): ExistingMotion {
+  const mode = CATEGORY_MODES[t.category]
+  let animated = false
+  for (const p of t.pages) walkEls(p.elements, (el) => (animated ||= effectsOfEl(el).length > 0))
+  const transitions = t.pages.map((p) => p.transition)
+  const uniform =
+    transitions.every((tr) => tr) && transitions.every((tr) => same(tr, transitions[0]))
+  let by: ExistingMotion['by'] = 'none'
+  let v1Pages: Page[] | null = null
+  if ((t.motion?.version ?? 0) >= MOTION_VERSION) by = 'v2'
+  else if (animated && mode) {
+    const bare = t.pages.map((p) => strip(p, true))
+    v1Pages = bare.map((p, i) => autoAnimate(p, mode, sizeOf(t, p), i, bare[i - 1]))
+    const mine = new Map<string, string>()
+    const theirs = new Map<string, string>()
+    t.pages.forEach((p, i) =>
+      walkEls(p.elements, (el) => {
+        if (el.animations?.length) mine.set(`${i}/${el.id}+`, '')
+        if (el.animation) mine.set(`${i}/${el.id}`, JSON.stringify(el.animation))
+      }),
+    )
+    v1Pages.forEach((p, i) =>
+      walkEls(p.elements, (el) => {
+        if (el.animation) theirs.set(`${i}/${el.id}`, JSON.stringify(el.animation))
+      }),
+    )
+    by =
+      mine.size === theirs.size && [...mine].every(([k, v]) => theirs.get(k) === v) ? 'v1' : 'none'
+  }
+  const handMade = animated && by === 'none'
+  /** a transition v2 itself could have written: one of the family's, as intended or as a
+   * fallback, with the duration v2 gives it (a hand-set one has its own duration) */
+  const v2Transition = (i: number) => {
+    const tr = transitions[i]
+    if (!tr || !slots) return false
+    const specs: EffectSpec[] = [
+      slots.X,
+      slots.X2 ?? 'fade',
+      { effect: 'fade', ms: 900 },
+      { effect: 'morph', ms: 900 },
+      'parallax-push',
+      'curtains',
+      { effect: 'shared-axis', ms: 300 },
+      { effect: 'fade', ms: 300 },
+    ]
+    return specs.some((spec) => {
+      let id: string | undefined = specId(spec)
+      const ms = (typeof spec === 'string' ? undefined : spec.ms) ?? rowOf(id, 'transition')?.ms
+      for (let hop = 0; id && hop < 4; hop++) {
+        if (tr.effect === id && tr.duration === ms) return true
+        const fb: EffectRow['fallback'] | undefined = rowOf(id, 'transition')?.fallback
+        id = typeof fb === 'string' ? fb : fb?.effect
+      }
+      return false
+    })
+  }
+  const keepTransition = t.pages.map((p, i) => {
+    if (!p.transition) return false
+    if (uniform) return false
+    if (by === 'v1' && same(p.transition, v1Pages![i]!.transition)) return false
+    if (by === 'v2' && v2Transition(i)) return false
+    return true
+  })
+  const keepTime = t.pages.map((p, i) => {
+    if (p.advanceAfter === undefined) return false
+    // v1's own times are replanned; v2 keeps the times it wrote (a time label still wins)
+    return !(by === 'v1' && p.advanceAfter === v1Pages![i]!.advanceAfter)
+  })
+  return { handMade, by, keepTransition, keepTime }
+}
+
+// ── geometry
+
+interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+interface Placed {
+  el: CanvasElement
+  box: Box
+  /** the website band it sits in (its `section` kind, else '') */
+  section: string
+  sectionId: string
+}
+function place(page: Page): Map<string, Placed> {
+  const out = new Map<string, Placed>()
+  const walk = (
+    els: readonly CanvasElement[],
+    dx: number,
+    dy: number,
+    section: string,
+    sid: string,
+  ) => {
+    for (const el of els) {
+      const box = { x: el.x + dx, y: el.y + dy, w: el.width, h: el.height }
+      const sec = el.type === 'group' && el.role === 'section' ? (el.section ?? '') : section
+      const id = el.type === 'group' && el.role === 'section' ? el.id : sid
+      out.set(el.id, { el, box, section: sec, sectionId: id })
+      if (el.type === 'group') walk(el.children, box.x, box.y, sec, id)
+    }
+  }
+  walk(page.elements, 0, 0, '', '')
+  return out
+}
+const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h)
+
+// ── routes (4.7): a path that passes near three or more nodes
+
+interface Route {
+  route: Placed
+  /** px along the route, and its length */
+  length: number
+  /** each node's elements and where along the route (0–1) the head passes it */
+  nodes: { parts: Placed[]; at: number }[]
+  /** text near each node, by node */
+  labels: Map<number, Placed[]>
+  /** a flag, pin or summit at the route's end */
+  mark?: Placed
+}
+
+/** the points of a path's data (0–100 in its box) in page px: ends and control points */
+function pathPoints(p: Placed): { x: number; y: number }[] {
+  const el = p.el as CanvasElement & { path?: string }
+  const nums = (el.path ?? '').match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) ?? []
+  const out: { x: number; y: number }[] = []
+  for (let i = 0; i + 1 < nums.length; i += 2)
+    out.push({
+      x: p.box.x + (nums[i]! / 100) * p.box.w,
+      y: p.box.y + (nums[i + 1]! / 100) * p.box.h,
+    })
+  return out
+}
+
+/** the nearest point of a polyline to (x, y): its distance and its place along it (0–1) */
+function nearest(points: { x: number; y: number }[], x: number, y: number) {
+  let best = { d: Infinity, at: 0 }
+  let run = 0
+  const lengths: number[] = []
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!
+    const b = points[i]!
+    lengths.push(Math.hypot(b.x - a.x, b.y - a.y))
+  }
+  const total = lengths.reduce((s, l) => s + l, 0) || 1
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!
+    const b = points[i]!
+    const l = lengths[i - 1]!
+    const k = l
+      ? Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / (l * l)))
+      : 0
+    const d = Math.hypot(a.x + k * (b.x - a.x) - x, a.y + k * (b.y - a.y) - y)
+    if (d < best.d) best = { d, at: (run + k * l) / total }
+    run += l
+  }
+  return { ...best, total }
+}
+
+const HEADLINES = new Set(['title', 'subtitle', 'eyebrow', 'brand', 'nav', 'footer', 'date'])
+
+/**
+ * A route (4.7): a connector, ornament line or role-less shape drawn as a path across 40 %
+ * of the page or more, with three or more nodes (shapes, pictures, cards) whose centres lie
+ * within 6 % of the page of it; the text beside each node is its label.
+ */
+function findRoute(placed: Map<string, Placed>, W: number, H: number): Route | null {
+  const reach = 0.06 * Math.max(W, H)
+  let best: Route | null = null
+  for (const r of placed.values()) {
+    const el = r.el as CanvasElement & { path?: string }
+    if (el.type !== 'shape' || !el.path || el.hidden || el.role) continue
+    if (el.deco && el.deco !== 'connector' && el.deco !== 'ornament-line') continue
+    if (r.box.w < W * 0.4 && r.box.h < H * 0.4) continue
+    const points = pathPoints(r)
+    if (points.length < 3) continue
+    const nodes: { parts: Placed[]; at: number }[] = []
+    const texts: Placed[] = []
+    let mark: Placed | undefined
+    let length = 0
+    for (const o of placed.values()) {
+      if (o === r || o.el.hidden || (o.el.type === 'group' && o.el.role === 'section')) continue
+      if (HEADLINES.has(o.el.role ?? '') || o.el.deco === 'ground' || o.el.deco === 'texture')
+        continue
+      if (Math.max(o.box.w, o.box.h) > Math.max(W, H) * 0.3) continue
+      const c = nearest(points, o.box.x + o.box.w / 2, o.box.y + o.box.h / 2)
+      length = c.total
+      if (o.el.type === 'text') {
+        texts.push(o)
+        continue
+      }
+      if (c.d > reach) continue
+      if (o.el.deco === 'ornament-line' && c.at > 0.9) {
+        mark = o
+        continue
+      }
+      const near = nodes.find((n) => Math.abs(n.at - c.at) < 0.03)
+      if (near) near.parts.push(o)
+      else nodes.push({ parts: [o], at: c.at })
+    }
+    if (nodes.length < 3) continue
+    nodes.sort((a, b) => a.at - b.at)
+    const labels = new Map<number, Placed[]>()
+    for (const tx of texts) {
+      const cx = tx.box.x + tx.box.w / 2
+      const cy = tx.box.y + tx.box.h / 2
+      let k = -1
+      let d = Infinity
+      nodes.forEach((n, i) => {
+        for (const part of n.parts) {
+          const dd = Math.hypot(part.box.x + part.box.w / 2 - cx, part.box.y + part.box.h / 2 - cy)
+          if (dd < d) {
+            d = dd
+            k = i
+          }
+        }
+      })
+      if (k >= 0 && d <= reach * 2.2) labels.set(k, [...(labels.get(k) ?? []), tx])
+    }
+    if (!best || nodes.length > best.nodes.length)
+      best = { route: r, length, nodes, labels, ...(mark ? { mark } : {}) }
+  }
+  return best
+}
+
+// ── the plan
+
+/** what a page is (section 4) */
+export type ContentKind =
+  | 'cover'
+  | 'section'
+  | 'content'
+  | 'two-content'
+  | 'comparison'
+  | 'picture'
+  | 'quote'
+  | 'stats'
+  | 'agenda'
+  | 'team'
+  | 'timeline'
+  | 'chart'
+  | 'closing'
+  | 'web'
+  | 'app'
+  | 'post'
+  | 'banner'
+  | 'invitation'
+  | 'card'
+  | 'announcement'
+  | 'logo'
+  | 'meme'
+
+export interface Palette {
+  S: string
+  title?: string
+  T: string
+  P: string
+  X: string
+  X2?: string
+  L?: string
+}
+
+export interface PagePlan {
+  index: number
+  content: ContentKind
+  /** the page's hero element, and whether it took the signature */
+  hero?: string
+  signature: boolean
+  /** element id → its effects (the first is `animation`, the rest `animations`) */
+  elements: Map<string, ElementAnimation[]>
+  /** the elements v1's plan or an earlier run animated that this plan leaves still */
+  cleared: string[]
+  /** undefined: keep the page's own; null: take it away */
+  transition?: { effect: TransitionEffect; duration: number } | null
+  advanceAfter?: number | null
+  camera?: PageCamera | null
+  /** depths written where inference would be wrong (cut-outs, 5.2) */
+  depth: Map<string, number>
+  /** transition, hero effect, content, direction (7.7) */
+  fingerprint: [string, string, string, string]
+}
+
+export interface ChoreoReport {
+  /** the intended effect ids and how often (elements, transitions, cameras) */
+  intended: Record<string, number>
+  /** what is written now */
+  written: Record<string, number>
+  /** intended → written, where they differ */
+  fallbacks: Record<string, string>
+  /** rules that could not be met yet (a loop with no element to carry it, …) */
+  notes: string[]
+}
+
+export interface ChoreoPlan {
+  level: MotionLevel
+  mode: AnimateMode | null
+  family: FamilyChoice
+  palette: Palette
+  motion: DocMotion
+  parallax: boolean
+  /** the template has cut-out pictures (the parallax share takes these first) */
+  cutouts: boolean
+  /** a page has a picture of a quarter of the page or more (a viewport, websites) */
+  pictured: boolean
+  /** the plan moves layers by depth (a camera, scroll parallax, a parallax push): as
+   * intended, and as written now */
+  depthMotion: { intended: boolean; written: boolean }
+  existing: ExistingMotion
+  /** why nothing is planned: `print-first`, `hand-made`, `not gated` */
+  skip?: string
+  pages: PagePlan[]
+  report: ChoreoReport
+}
+
+export interface ChoreoOptions {
+  /** a style's stylepick taxonomy category */
+  categoryOf: StyleCategories
+  /** default: the engine's registry */
+  registered?: Registered
+  /** a picture is a cut-out (its library record) */
+  cutout?: (src: string) => boolean
+  /** the template is in its category's parallax set (7.6); default: its own rule */
+  parallax?: boolean
+  /** force the gate (tests) */
+  level?: MotionLevel
+}
+
+/** pick among equals by the template's id (7.7) */
+const pick = <T>(xs: readonly T[], key: string): T => xs[fnv1a(key) % xs.length]!
+
+const GENERIC = new Set(['focus-in', 'blur-in', 'rise', 'scale-in', 'iris', 'fade'])
+const CALM_TEXT = new Set(['text-blur'])
+const TEXT_ROLES_RISE = new Set([
+  'subtitle',
+  'body',
+  'eyebrow',
+  'label',
+  'caption',
+  'date',
+  'time',
+  'location',
+  'attribution',
+  'contact',
+  'stat-label',
+  'name',
+  'role-title',
+  'price',
+  'heading',
+])
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/g
+
+/** is the element an inlined or vector picture (an SVG asset) */
+const isSvg = (el: CanvasElement) => el.type === 'image' && /\.svg(\?|$)/i.test(el.src)
+
+/** words to read (CJK: by character, 4.18) */
+function readingTime(text: string): number {
+  const cjk = (text.match(CJK) ?? []).length
+  const rest = text.replace(CJK, ' ')
+  const words = rest.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+  return words * 250 + cjk * 120
+}
+
+/** a time range label on a page (4.18): seconds from and to, or null */
+export function timeLabel(text: string): [number, number] | null {
+  const digits = text.replace(/[\uff10-\uff19]/g, (d) =>
+    String.fromCharCode(d.charCodeAt(0) - 0xfee0),
+  )
+  const clock = /(\d{1,2}):(\d{2})\s*[-\u2013\u2014~\u301c]\s*(\d{1,2}):(\d{2})/.exec(digits)
+  if (clock) {
+    const [, m1, s1, m2, s2] = clock.map(Number) as number[]
+    const a = m1! * 60 + s1!
+    const b = m2! * 60 + s2!
+    return b > a ? [a, b] : null
+  }
+  const unit =
+    /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|s\b|sec\b|secs\b|seconds\b|\u0441\b|\u062b)/i.exec(
+      digits,
+    )
+  if (unit) {
+    const a = Number(unit[1])
+    const b = Number(unit[2])
+    return b > a && b - a <= 60 ? [a, b] : null
+  }
+  return null
+}
+
+/** the end of a sequence of steps (delays from the previous start) */
+function endOf(steps: readonly { delay: number; duration: number; tail?: number }[]): number {
+  let t = 0
+  let end = 0
+  for (const s of steps) {
+    t += s.delay
+    end = Math.max(end, t + s.duration + (s.tail ?? 0))
+  }
+  return end
+}
+
+/** steps fitted to a budget: delays scaled (40 ms at least), then durations to 70 % */
+function fit<S extends { delay: number; duration: number; tail?: number }>(
+  steps: S[],
+  budget: number,
+): S[] {
+  if (endOf(steps) <= budget) return steps
+  let out = steps
+  for (let f = 0.9; f > 0.05; f *= 0.9) {
+    out = steps.map((s) => ({ ...s, delay: s.delay ? Math.max(40, Math.round(s.delay * f)) : 0 }))
+    if (endOf(out) <= budget) return out
+  }
+  for (let f = 0.95; f >= 0.7; f -= 0.05)
+    if (endOf(out.map((s) => ({ ...s, duration: Math.round(s.duration * f) }))) <= budget)
+      return out.map((s) => ({ ...s, duration: Math.round(s.duration * f) }))
+  return out.map((s) => ({ ...s, duration: Math.round(s.duration * 0.7) }))
+}
+
+const deckRole = (page: Page, index: number, count: number): ContentKind | null => {
+  const r = page.role
+  if (r === 'title' || (index === 0 && !r)) return 'cover'
+  if (
+    r === 'section' ||
+    r === 'closing' ||
+    r === 'content' ||
+    r === 'two-content' ||
+    r === 'comparison' ||
+    r === 'picture' ||
+    r === 'quote' ||
+    r === 'stats' ||
+    r === 'agenda' ||
+    r === 'team' ||
+    r === 'timeline'
+  )
+    return r
+  if (index === count - 1 && count > 2) return 'closing'
+  return null
+}
+
+/**
+ * Plan a template's motion (7.2). The plan says, per page, the effects of each element,
+ * the transition, the camera and the time; `applyPlan` writes it into pages and the
+ * template tool into the file's text.
+ */
+export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
+  const registered = opts.registered ?? isRegistered
+  const looks = (t.looks ?? []).map((l) => l.toLowerCase())
+  const tags = (t.tags ?? []).map((x) => x.toLowerCase())
+  const family = familyOf(t, opts.categoryOf)
+  const slots = familySlots(family)
+  const mode = CATEGORY_MODES[t.category] ?? null
+  const level = opts.level ?? levelOf(t.category, t.id, looks)
+  const existing = existingMotion(t, slots)
+  const report: ChoreoReport = { intended: {}, written: {}, fallbacks: {}, notes: [] }
+  const never = new Set(slots.never)
+  const key = (slot: string, page = '') => `${t.id}:${page}:${slot}`
+
+  // ── the palette (7.5), with the look modifiers (7.3)
+  const usable = (s: EffectSpec) => !never.has(specId(s))
+  let S: EffectSpec = slots.S
+  let P: EffectSpec = pick(
+    slots.P.filter(usable).length ? slots.P.filter(usable) : slots.P,
+    key('P'),
+  )
+  const T: EffectSpec = pick(
+    slots.T.filter(usable).length ? slots.T.filter(usable) : slots.T,
+    key('T'),
+  )
+  let title: EffectSpec | undefined = slots.title
+  let card: EffectSpec = slots.card ?? 'rise'
+  let easing = slots.easing
+  let camera = slots.camera
+  // looks change the signature only of families whose signature is a generic reveal
+  const generic = !!slots.lookSwap && GENERIC.has(specId(S))
+  const swapS = (to: EffectSpec) => {
+    if (generic && usable(to)) S = to
+  }
+  // shaped pictures reveal through their own shape, element by element (`shaped` below)
+  if (looks.includes('central-composition') && slots.lookSwap && usable('iris')) P = 'iris'
+  if (looks.includes('theatrical')) swapS('spotlight')
+  if (looks.includes('dark-ground')) swapS('spotlight')
+  if (looks.includes('still-life')) swapS('light-sweep')
+  if (looks.includes('material-study')) swapS('carve')
+  if (looks.includes('pattern-field')) swapS('pattern-grow')
+  if (looks.includes('two-color')) swapS({ effect: 'plate-register', params: { plates: 2 } })
+  if (looks.includes('packaging-inspired') || looks.includes('record-sleeve')) swapS('fold-unfold')
+  if (looks.includes('color-block') && usable('block-slam')) card = 'block-slam'
+  if (looks.includes('tactile-illustration') && !easing) easing = 'on-twos'
+  if ((looks.includes('oversized-type') || looks.includes('typographic')) && !title)
+    title = { effect: 'text-rise', params: { split: 'word' }, ms: 1200 }
+  if (looks.includes('full-bleed') && !camera) camera = 'push-in'
+  const stagger = (slots.stagger ?? 0) * (looks.includes('negative-space') ? 1.3 : 1)
+  const palette: Palette = {
+    S: specId(S),
+    ...(title ? { title: specId(title) } : {}),
+    T: specId(T),
+    P: specId(P),
+    X: specId(slots.X),
+    ...(slots.X2 ? { X2: specId(slots.X2) } : {}),
+    ...(slots.L ? { L: specId(slots.L) } : {}),
+  }
+  const motion: DocMotion = {
+    family: family.family,
+    palette: [...new Set(Object.values(palette))],
+    version: MOTION_VERSION,
+  }
+  const plan: ChoreoPlan = {
+    level,
+    mode,
+    family,
+    palette,
+    motion,
+    parallax: false,
+    cutouts: false,
+    pictured: false,
+    depthMotion: { intended: false, written: false },
+    existing,
+    pages: [],
+    report,
+  }
+  if (!mode) return { ...plan, skip: 'print-first' }
+  if (existing.handMade) return { ...plan, skip: 'hand-made' }
+  if (level === 'none') {
+    if (existing.by === 'none') return { ...plan, skip: 'not gated' }
+    // outside the gate: what auto-animate wrote before comes off
+    plan.pages = t.pages.map((page, index) => {
+      const cleared: string[] = []
+      walkEls(page.elements, (el) => {
+        if (effectsOfEl(el).length) cleared.push(el.id)
+      })
+      return {
+        index,
+        content: 'content' as ContentKind,
+        signature: false,
+        elements: new Map(),
+        cleared,
+        ...(page.transition && !existing.keepTransition[index] ? { transition: null } : {}),
+        ...(page.advanceAfter !== undefined && !existing.keepTime[index]
+          ? { advanceAfter: null }
+          : {}),
+        depth: new Map(),
+        fingerprint: ['', '', '', ''] as [string, string, string, string],
+      }
+    })
+    return plan
+  }
+
+  // cut-outs: the picture library's records (5.2)
+  const isCutout = (el: CanvasElement) =>
+    el.type === 'image' && !el.deco && !!opts.cutout?.(el.src.replace(/^asset:/, ''))
+  let cutouts = false
+  for (const p of t.pages) walkEls(p.elements, (el) => (cutouts ||= isCutout(el)))
+  const parallax =
+    level !== 'subtle' &&
+    level !== 'reveal' &&
+    (opts.parallax ??
+      (cutouts ||
+        !!slots.parallax ||
+        looks.includes('landscape-illustration') ||
+        looks.includes('architectural-illustration')))
+  plan.parallax = parallax
+  plan.cutouts = cutouts
+  const X: EffectSpec = cutouts && slots.parallax ? 'parallax-push' : slots.X
+  // a deck or reel in the parallax set pushes its sections through its layers (5.3)
+  const X2: EffectSpec | undefined =
+    parallax &&
+    (mode === 'presentation' || mode === 'video') &&
+    ['push', 'fade'].includes(specId(slots.X2 ?? 'fade'))
+      ? 'parallax-push'
+      : slots.X2
+  palette.X = specId(X)
+  if (X2) palette.X2 = specId(X2)
+  motion.palette = [...new Set(Object.values(palette))]
+  const depthMove = (intended: string, written: string | undefined) => {
+    plan.depthMotion.intended = true
+    if (written && (written !== 'push' || intended !== 'parallax-push'))
+      plan.depthMotion.written = true
+  }
+
+  const count = (into: Record<string, number>, id: string) => {
+    into[id] = (into[id] ?? 0) + 1
+  }
+  const noted = (r: Resolved | null, intended: string) => {
+    count(report.intended, intended)
+    if (r) count(report.written, r.effect)
+    if (!r || r.effect !== intended) report.fallbacks[intended] = r?.effect ?? 'none'
+    return r
+  }
+  const element = (spec: EffectSpec, ctx: ResolveContext = {}, ms?: number) =>
+    noted(resolveEffect(spec, 'element', registered, ctx, ms), specId(spec))
+  const transitionOf = (spec: EffectSpec, ms?: number) =>
+    noted(resolveEffect(spec, 'transition', registered, {}, ms), specId(spec))
+
+  const n = t.pages.length
+  let contentPages = 0
+  let accentUsed = false
+  const timeLabels: ([number, number] | null)[] = []
+  const pageWords: number[] = []
+  const previousSrc: (string | undefined)[] = []
+
+  for (let index = 0; index < n; index++) {
+    const page = t.pages[index]!
+    const size = sizeOf(t, page)
+    const W = size.width
+    const H = size.height
+    // a website's page is long: its pictures are measured against a viewport
+    const pageArea = mode === 'web' ? W * Math.min(H, W * 0.5625) : W * H
+    const bare = strip(page)
+    const notes = new Map<string, AutoNote>()
+    const base =
+      level === 'hover'
+        ? bare
+        : autoAnimate(
+            bare,
+            mode,
+            size,
+            index,
+            index ? strip(t.pages[index - 1]!) : undefined,
+            notes,
+          )
+    const placed = place(page)
+    const quarter = (mode === 'web' ? W * W * 0.5625 : pageArea) * 0.25
+    for (const p of placed.values())
+      if (
+        p.el.type === 'image' &&
+        !p.el.hidden &&
+        p.el.deco !== 'texture' &&
+        area(p.box) >= quarter
+      )
+        plan.pictured = true
+    const v1 = new Map<string, ElementAnimation>()
+    walkEls(base.elements, (el) => {
+      if (el.animation) v1.set(el.id, el.animation)
+    })
+    const text = [...placed.values()].map((p) => (p.el.type === 'text' ? p.el.text : '')).join(' ')
+    pageWords.push(readingTime(text))
+    timeLabels.push(
+      [...placed.values()].reduce<[number, number] | null>(
+        (found, p) => found ?? (p.el.type === 'text' ? timeLabel(p.el.text) : null),
+        null,
+      ),
+    )
+
+    // ── what the page is (7.4)
+    const rtl = (text.match(/[\u0590-\u08ff]/g) ?? []).length > text.length / 4
+    const isMeme = family.family === 'meme' && tags.some((x) => x === 'tier list')
+    let memeLoop: Placed | undefined
+    let content: ContentKind
+    if (isMeme) content = 'meme'
+    else if (mode === 'presentation' || mode === 'video') {
+      content = deckRole(page, index, n) ?? 'content'
+      if (content === 'content' && [...notes.values()].some((x) => x.block === 'timeline'))
+        content = 'timeline'
+    } else if (mode === 'web') content = 'web'
+    else if (mode === 'app') content = 'app'
+    else if (mode === 'logo') content = 'logo'
+    else
+      content =
+        t.category === 'banner'
+          ? 'banner'
+          : t.category === 'invitation'
+            ? 'invitation'
+            : t.category === 'card'
+              ? 'card'
+              : t.category === 'announcement'
+                ? 'announcement'
+                : 'post'
+    const strong = ['cover', 'section', 'closing', 'picture'].includes(content)
+    if (!strong && (mode === 'presentation' || mode === 'video')) contentPages++
+
+    // ── the hero (4.1): the largest picture of 15 % or more, else the title, else a chart
+    const animated = [...v1.keys()].map((id) => placed.get(id)!).filter(Boolean)
+    const pictures = animated
+      .filter((p) => p.el.type === 'image' || (p.el.type === 'group' && p.el.role === 'picture'))
+      .sort((a, b) => area(b.box) - area(a.box))
+    const titleEl = animated.find((p) => p.el.type === 'text' && p.el.role === 'title')
+    const chart = animated.find((p) => p.el.type === 'chart' || p.el.role === 'chart')
+    const bigPicture =
+      pictures[0] && area(pictures[0].box) >= pageArea * 0.15 ? pictures[0] : undefined
+    // web: the hero band's largest picture
+    const heroPicture =
+      mode === 'web'
+        ? pictures.find((p) => ['hero', ''].includes(p.section) && area(p.box) >= pageArea * 0.15)
+        : bigPicture
+    const hero =
+      heroPicture ?? (mode === 'web' ? undefined : titleEl) ?? (mode === 'web' ? undefined : chart)
+    // a ground picture gets the page camera instead of a signature (4.2)
+    const groundHero =
+      !!heroPicture &&
+      mode !== 'web' &&
+      (heroPicture.el.deco === 'ground' || area(heroPicture.box) >= pageArea * 0.85)
+    // signature fatigue (7.7): cover, section, closing and every other content page
+    let signature =
+      level !== 'subtle' || index === 0
+        ? strong ||
+          mode === 'web' ||
+          mode === 'logo' ||
+          mode === 'intro' ||
+          (contentPages - 1) % 2 === 0
+        : false
+    if (level === 'subtle') signature = index === 0 && !!pictures[0]
+    const titleSignature = !!title && signature
+    // directional effects alternate sides page by page (8.1), the reading start first
+    const start: 'left' | 'right' = rtl ? 'right' : 'left'
+    const other: 'left' | 'right' = rtl ? 'left' : 'right'
+    const side = index % 2 ? other : start
+
+    // ── each element's effect
+    const out = new Map<string, ElementAnimation[]>()
+    const ctxOf = (p: Placed): ResolveContext => ({
+      from: p.box.h > p.box.w * 2 ? 'top' : side,
+      rtl,
+      vertical: p.box.h > p.box.w * 2,
+    })
+    let heroEffect = 'none'
+    /** a picture cut to a shape or a round one reveals through its own shape (7.3) */
+    const shaped = (el: CanvasElement) =>
+      usable('iris') &&
+      el.type === 'image' &&
+      (!!el.mask ||
+        el.radius === 'circle' ||
+        (typeof el.radius === 'number' && el.radius * 2 >= Math.min(el.width, el.height) * 0.98))
+    const pick1 = (p: Placed, a: ElementAnimation, note: AutoNote | undefined): Resolved | null => {
+      const el = p.el
+      const role = el.role ?? ''
+      const v1fx = a.effect
+      const large = !!note?.large
+      const inCard = note?.block === 'card' && note.part !== 'card'
+      // app screens: quiet (4.17)
+      if (level === 'subtle') {
+        if (p === pictures[0] && signature) return element(slots.appS ?? S, {}, 450)
+        if (v1fx === 'count-up') return element('count-up', {}, 600)
+        if (role === 'cta') return element('scale-in', {}, 300)
+        if (note?.part === 'rail' || (el.type === 'line' && !role))
+          return element('draw-on', ctxOf(p), 240)
+        return element({ effect: 'rise', params: { distance: 8 } }, {}, 280)
+      }
+      if (mode === 'logo') {
+        if (note?.part === 'mark' || (el.type !== 'text' && large))
+          return isSvg(el) || el.type === 'shape' || el.type === 'line'
+            ? element('draw-on', ctxOf(p), 700)
+            : element(S, ctxOf(p), 900)
+        if (role === 'brand' || role === 'title')
+          return element(
+            slots.T.some((x) => specId(x) === 'track-in') ? 'track-in' : 'text-rise',
+            {},
+            700,
+          )
+        return element('fade', {}, 400)
+      }
+      // the hero
+      if (p === hero) {
+        if (el.type === 'text') {
+          heroEffect = specId(titleSignature ? title! : T)
+          return element(titleSignature ? title! : T, ctxOf(p), index === 0 ? 900 : 800)
+        }
+        if (el.type === 'chart' || role === 'chart') {
+          heroEffect = 'chart-grow'
+          return element('chart-grow', {}, 1200)
+        }
+        if (groundHero) {
+          heroEffect = 'fade'
+          return element('fade', {}, index === 0 ? 900 : 1400)
+        }
+        const sig =
+          isCutout(el) && slots.cutoutS ? slots.cutoutS : isSvg(el) && slots.svgS ? slots.svgS : S
+        const useS = signature && !titleSignature
+        const spec = useS ? sig : shaped(el) ? 'iris' : P
+        heroEffect = specId(spec)
+        // a camera-only signature (2.5D parallax) reveals as the palette's picture effect
+        const r = rowOf(specId(spec), 'element')
+        if (r?.kind === 'camera') return element(P, ctxOf(p))
+        const scene = useS && strong && r?.material ? 1800 : undefined
+        return element(spec, ctxOf(p), scene)
+      }
+      if (note?.part === 'rail')
+        return note.flat
+          ? element('route-draw', { from: start }, 1200)
+          : element({ effect: 'wipe', params: { from: 'top' } }, {}, 1200)
+      if (note?.part === 'node') {
+        if (el.type === 'text') return element('rise', {}, 400)
+        if (el.type === 'image') return element('iris', {}, 400)
+        return element(usable('squash-pop') ? 'squash-pop' : card, {}, 400)
+      }
+      if (note?.part === 'label') return element('rise', {}, a.duration)
+      if (v1fx === 'count-up')
+        return element(slots.count ?? 'count-up', {}, large ? 1600 : a.duration)
+      if (el.type === 'text') {
+        const listed = a.byParagraph
+        if (role === 'title') return element(titleSignature ? title! : T, ctxOf(p), a.duration)
+        if (role === 'quote')
+          return element(
+            slots.T.some((x) => CALM_TEXT.has(specId(x))) ? 'text-blur' : 'text-rise',
+            {},
+            900,
+          )
+        if (role === 'cta') return element({ effect: 'scale-in', easing: 'overshoot' }, {}, 500)
+        if (role === 'heading' && !inCard && mode === 'web') return element(T, ctxOf(p), 700)
+        if (listed || TEXT_ROLES_RISE.has(role) || !role) return element('rise', {}, a.duration)
+        if (role === 'brand' || role === 'nav') return element('fade', {}, a.duration)
+        return element('rise', {}, a.duration)
+      }
+      if (el.type === 'chart' || role === 'chart') return element('chart-grow', {}, a.duration)
+      if (el.type === 'table' || role === 'table') return element('fade', {}, a.duration)
+      if (role === 'icon') return element('scale-in', {}, 400)
+      if (role === 'logo' || role === 'qr') return element('fade', {}, a.duration)
+      // rules draw on (v1 wiped the long ones and faded the short)
+      const thin = Math.min(p.box.w, p.box.h)
+      if (
+        note?.block !== 'picture' &&
+        note?.part !== 'card' &&
+        (el.type === 'line' ||
+          (el.type === 'shape' && thin <= 12 && Math.max(p.box.w, p.box.h) >= thin * 6))
+      )
+        return element('draw-on', ctxOf(p), a.duration)
+      if (
+        el.type === 'image' ||
+        (el.type === 'group' && role === 'picture') ||
+        note?.block === 'picture'
+      )
+        return element(
+          shaped(el) ? 'iris' : P,
+          ctxOf(p),
+          area(p.box) >= pageArea * 0.15 ? undefined : 800,
+        )
+      if (note?.part === 'card' || note?.part === 'deco' || el.type === 'group')
+        return element(card, ctxOf(p), a.duration)
+      return element('rise', {}, a.duration)
+    }
+
+    // the steps in v1's order: the automatic sequence, then the clicks
+    const ordered = [...v1.entries()].sort(([, a], [, b]) => a.order - b.order)
+    type Step = {
+      id: string
+      a: ElementAnimation
+      r: Resolved
+      delay: number
+      duration: number
+      tail?: number
+    }
+    const auto: Step[] = []
+    const clicks: Step[] = []
+    for (const [id, a] of ordered) {
+      const p = placed.get(id)
+      // a website's footer never animates (4.16)
+      if (!p || p.section === 'footer') continue
+      const note = notes.get(id)
+      const r = pick1(p, a, note)
+      if (!r) continue
+      let delay = a.delay
+      if (stagger && delay && a.trigger === 'auto') delay = Math.round(Math.max(delay, stagger))
+      const tail =
+        a.byParagraph && p.el.type === 'text'
+          ? ((p.el as TextElement).text.split('\n').filter((x) => x.trim()).length - 1) * a.duration
+          : 0
+      const step = { id, a, r, delay, duration: r.duration, tail }
+      ;(a.trigger === 'click' ? clicks : auto).push(step)
+    }
+    // a tier list (4.24): row labels slam in, the items drop into their rows best first
+    if (content === 'meme') {
+      const rows = [...placed.values()]
+        .filter((p) => p.el.type === 'group' && p.el.role === 'item')
+        .sort((a, b) => a.box.y - b.box.y)
+      const rowOf = (p: Placed) =>
+        rows.findIndex((r) => {
+          const cy = p.box.y + p.box.h / 2
+          return cy >= r.box.y && cy <= r.box.y + r.box.h
+        })
+      const stickers = [...placed.values()]
+        .filter((p) => p.el.type === 'image' && !p.el.deco && rowOf(p) >= 0)
+        .sort((a, b) => rowOf(a) - rowOf(b) || a.box.x - b.box.x)
+      const texts = [...placed.values()].filter(
+        (p) => p.el.type === 'text' && rowOf(p) < 0 && !rows.some((r) => r.el.id === p.sectionId),
+      )
+      const top = texts.sort((a, b) => a.box.y - b.box.y)[0]
+      const bottom = texts.at(-1)
+      const timed: { p: Placed; r: Resolved | null; start: number }[] = []
+      if (top) timed.push({ p: top, r: element(title ?? T, {}, 400), start: 0 })
+      rows.forEach((r, i) =>
+        timed.push({ p: r, r: element('block-slam', { rtl }, 600), start: 300 + 80 * i }),
+      )
+      stickers.forEach((p, k) =>
+        timed.push({ p, r: element('tier-drop', {}, 700), start: 800 + 140 * k }),
+      )
+      if (bottom && bottom !== top)
+        timed.push({
+          p: bottom,
+          r: element(title ?? T, {}, 400),
+          start: Math.max(2200, 800 + 140 * stickers.length + 300),
+        })
+      auto.length = 0
+      clicks.length = 0
+      let last = 0
+      for (const x of timed.filter((x) => x.r).sort((a, b) => a.start - b.start)) {
+        const a: ElementAnimation = {
+          effect: 'fade',
+          duration: x.r!.duration,
+          delay: 0,
+          trigger: 'auto',
+          order: 0,
+        }
+        auto.push({ id: x.p.el.id, a, r: x.r!, delay: x.start - last, duration: x.r!.duration })
+        last = x.start
+      }
+      // the worst row's last item keeps wiggling: the joke
+      const worst = stickers.at(-1)
+      if (worst && slots.L) memeLoop = worst
+    }
+    // a route draws at constant speed; its nodes appear as its head passes them (4.7)
+    const route =
+      mode === 'presentation' || mode === 'video' || mode === 'intro'
+        ? findRoute(placed, W, H)
+        : null
+    if (route) {
+      const members = new Set(
+        [
+          route.route,
+          route.mark,
+          ...route.nodes.flatMap((x) => x.parts),
+          ...[...route.labels.values()].flat(),
+        ]
+          .filter((x): x is Placed => !!x)
+          .map((x) => x.el.id),
+      )
+      let at = 0
+      const timed = auto.map((s) => ({ s, start: (at += s.delay) }))
+      const kept = timed.filter((x) => !members.has(x.s.id))
+      for (let i = clicks.length - 1; i >= 0; i--)
+        if (members.has(clicks[i]!.id)) clicks.splice(i, 1)
+      const titleAt = kept.find((x) => x.s.id === titleEl?.el.id)?.start ?? 0
+      const begin = titleAt + 300
+      const D = Math.round(Math.min(2600, Math.max(1200, (route.length / 600) * 1000)))
+      const add = (p: Placed, r: Resolved | null, start: number) => {
+        if (!r) return
+        const a: ElementAnimation = {
+          effect: 'fade',
+          duration: r.duration,
+          delay: 0,
+          trigger: 'auto',
+          order: 0,
+        }
+        kept.push({
+          s: { id: p.el.id, a, r, delay: 0, duration: r.duration },
+          start: Math.round(start),
+        })
+      }
+      add(route.route, element('route-draw', { from: start }, D), begin)
+      route.nodes.forEach((node, k) => {
+        const when = begin + node.at * D
+        for (const part of node.parts)
+          add(
+            part,
+            part.el.type === 'image'
+              ? element('iris', {}, 400)
+              : element(usable('squash-pop') ? 'squash-pop' : card, {}, 400),
+            when,
+          )
+        for (const label of route.labels.get(k) ?? [])
+          add(label, element('rise', {}, 320), when + 100)
+      })
+      if (route.mark) add(route.mark, element('draw-on', { from: 'bottom' }, 500), begin + D)
+      kept.sort((a, b) => a.start - b.start)
+      auto.length = 0
+      kept.forEach((x, i) => auto.push({ ...x.s, delay: x.start - (i ? kept[i - 1]!.start : 0) }))
+      if (content === 'content') content = 'timeline'
+    }
+    // the first text after a signature hero waits for its first third (4.2)
+    const heroStep = auto.find((s) => s.id === hero?.el.id)
+    if (heroStep && hero?.el.type !== 'text') {
+      const next = auto.indexOf(heroStep) + 1
+      const after = auto[next]
+      if (after && notes.get(after.id)?.large !== true)
+        after.delay = Math.max(after.delay, Math.min(900, Math.round(heroStep.duration / 3)))
+    }
+    // budgets (1.3)
+    const timeline =
+      content === 'timeline' || [...notes.values()].some((x) => x.block === 'timeline')
+    const budget =
+      mode === 'presentation' || mode === 'video'
+        ? timeline
+          ? 4000
+          : strong && (heroStep?.duration ?? 0) >= 1800
+            ? 3600
+            : 3000
+        : content === 'meme'
+          ? 3000
+          : mode === 'intro'
+            ? 2500
+            : mode === 'logo'
+              ? signature && specId(S) !== 'fade'
+                ? 2400
+                : 1500
+              : mode === 'app'
+                ? 600
+                : Infinity
+    // an app screen: blocks 40 ms apart (eight at most), everything within 600 ms (4.17)
+    if (level === 'subtle') {
+      let at = 0
+      auto.forEach((s, i) => {
+        s.delay = i === 0 ? 0 : i <= 8 && s.delay ? 40 : 0
+        at += s.delay
+        s.duration = Math.max(120, Math.min(s.duration, budget - at))
+      })
+    }
+    const fitted = budget < Infinity ? fit(auto, budget) : auto
+    const sequenceEnd = endOf(fitted)
+
+    let orderNo = 0
+    for (const s of fitted) {
+      const a: ElementAnimation = {
+        effect: s.r.effect as AnimationEffect,
+        duration: s.duration,
+        delay: s.delay,
+        trigger: 'auto',
+        order: orderNo++,
+        ...(s.a.byParagraph ? { byParagraph: true } : {}),
+        ...(s.r.params ? { params: s.r.params } : {}),
+        ...(easingFor(s.r, easing)
+          ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
+          : {}),
+      }
+      out.set(s.id, [a])
+    }
+    // clicks keep v1's groups
+    const clickOrders = [...new Set(clicks.map((s) => s.a.order))].sort((a, b) => a - b)
+    for (const s of clicks) {
+      const a: ElementAnimation = {
+        effect: s.r.effect as AnimationEffect,
+        duration: s.duration,
+        delay: s.a.delay,
+        trigger: 'click',
+        order: orderNo + clickOrders.indexOf(s.a.order),
+        ...(s.a.byParagraph ? { byParagraph: true } : {}),
+        ...(s.r.params ? { params: s.r.params } : {}),
+        ...(easingFor(s.r, easing)
+          ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
+          : {}),
+      }
+      out.set(s.id, [a])
+    }
+    orderNo += clickOrders.length
+
+    // the deck's one accent: a stamp on the closing page's short label (8.1)
+    if (slots.accent && !accentUsed && content === 'closing' && specId(slots.accent) === 'stamp') {
+      const label = [...placed.values()]
+        .filter(
+          (p) =>
+            p.el.type === 'text' &&
+            ['label', 'eyebrow', 'brand'].includes(p.el.role ?? '') &&
+            p.el.text.trim().length <= 12 &&
+            out.has(p.el.id),
+        )
+        .sort((a, b) => a.box.y - b.box.y)[0]
+      const r = label && element('stamp', {}, 400)
+      if (label && r) {
+        const own = out.get(label.el.id)![0]!
+        out.set(label.el.id, [
+          {
+            ...own,
+            effect: r.effect as AnimationEffect,
+            duration: r.duration,
+            ...(r.params ? { params: r.params } : {}),
+          },
+        ])
+        accentUsed = true
+      }
+    }
+
+    // ── loops (1.2, 7.5): by category, on the elements that carry them
+    const loopAllowed =
+      slots.L &&
+      (mode === 'video' ||
+        (mode === 'presentation' &&
+          (content === 'cover' || content === 'section' || content === 'closing')) ||
+        (mode === 'web' && level === 'full') ||
+        mode === 'intro')
+    if (loopAllowed) {
+      const L = slots.L!
+      const id = specId(L)
+      const row = rowOf(id, 'element')
+      const targets: Placed[] = memeLoop
+        ? [memeLoop]
+        : id === 'ken-burns' || id === 'deep-fry'
+          ? heroPicture && heroPicture.el.type === 'image'
+            ? [heroPicture]
+            : []
+          : id === 'float'
+            ? pictures
+                .filter((p) => isCutout(p.el) && out.has(p.el.id))
+                .slice(0, mode === 'intro' ? 1 : 3)
+            : id === 'wiggle'
+              ? animated.filter((p) => p.el.role === 'cta').slice(0, 1)
+              : id === 'neon-hum' || id === 'glitter' || id === 'rainbow-cycle'
+                ? titleEl
+                  ? [titleEl]
+                  : []
+                : id === 'blink'
+                  ? animated
+                      .filter(
+                        (p) =>
+                          p.el.type === 'text' &&
+                          ['label', 'eyebrow', 'caption', 'cta', 'stat'].includes(
+                            p.el.role ?? '',
+                          ) &&
+                          p.el.text.trim().length <= 6,
+                      )
+                      .slice(0, 1)
+                  : id === 'line-boil'
+                    ? pictures.filter((p) => isSvg(p.el) && out.has(p.el.id)).slice(0, 1)
+                    : []
+      if (!targets.length) report.notes.push(`${id}: no element carries the loop`)
+      for (const p of targets.slice(0, 3)) {
+        const r = element(L, {}, row?.ms)
+        if (!r) continue
+        const list = out.get(p.el.id) ?? []
+        list.push({
+          effect: r.effect as AnimationEffect,
+          duration: r.duration,
+          delay: 0,
+          trigger: 'loop',
+          order: orderNo++,
+          ...(r.params ? { params: r.params } : {}),
+        })
+        out.set(p.el.id, list)
+      }
+    }
+
+    // ── hover (6.2): websites; ids land with the website runtime
+    if (mode === 'web') {
+      for (const p of placed.values()) {
+        const role = p.el.role ?? ''
+        const hover =
+          role === 'cta'
+            ? 'hover-fill'
+            : role === 'nav'
+              ? 'hover-underline'
+              : role === 'item'
+                ? 'hover-lift'
+                : null
+        if (!hover || p.section === 'footer') continue
+        const r = element(hover, {}, 160)
+        if (!r) continue
+        const list = out.get(p.el.id) ?? []
+        list.push({
+          effect: r.effect as AnimationEffect,
+          duration: r.duration,
+          delay: 0,
+          trigger: 'hover',
+          order: orderNo++,
+        })
+        out.set(p.el.id, list)
+      }
+    }
+
+    // ── depth and the camera (5), parallax (6.3, 7.6)
+    const depth = new Map<string, number>()
+    let pageCamera: PageCamera | null | undefined
+    const bigEnough = (p: Placed) => area(p.box) >= pageArea * 0.25
+    if (parallax && mode === 'web' && level === 'full') {
+      const viewport = W * W * 0.5625
+      const bands = new Map<string, Placed[]>()
+      for (const p of placed.values())
+        if (
+          p.el.type === 'image' &&
+          !p.el.hidden &&
+          p.section !== 'footer' &&
+          p.section !== 'nav' &&
+          area(p.box) >= viewport * 0.15
+        )
+          bands.set(p.sectionId, [...(bands.get(p.sectionId) ?? []), p])
+      for (const list of bands.values())
+        for (const p of list.sort((a, b) => area(b.box) - area(a.box)).slice(0, 2)) {
+          const r = element('scroll-parallax')
+          depthMove('scroll-parallax', r?.effect)
+          if (!r) continue
+          const own = out.get(p.el.id) ?? []
+          own.push({
+            effect: r.effect as AnimationEffect,
+            duration: 1000,
+            delay: 0,
+            trigger: 'scroll',
+            order: orderNo++,
+          })
+          out.set(p.el.id, own)
+          if (isCutout(p.el)) depth.set(p.el.id, 0.4)
+        }
+    } else if (mode === 'presentation' || mode === 'video' || mode === 'intro') {
+      const eligible =
+        mode !== 'presentation' || ['cover', 'section', 'picture', 'closing'].includes(content)
+      const layered = [...placed.values()].some(
+        (p) => p.el.type === 'image' && (bigEnough(p) || p.el.deco === 'ground' || isCutout(p.el)),
+      )
+      // the parallax set's pictures, and any ground picture as a page's hero (4.2)
+      if (eligible && ((parallax && layered) || groundHero)) {
+        const move = camera ?? (groundHero ? 'push-in' : 'drift')
+        const r = noted(resolveEffect(move, 'camera', registered), move)
+        depthMove(move, r?.effect)
+        if (r) pageCamera = { move: r.effect as PageCamera['move'] }
+        for (const p of placed.values()) if (isCutout(p.el) && !p.el.deco) depth.set(p.el.id, 0.4)
+      }
+    }
+    if (pageCamera === undefined && page.camera && existing.by !== 'none') pageCamera = null
+
+    // ── the transition (7.5, 4.18, 5.3)
+    let transition: PagePlan['transition']
+    const src = pictures[0]?.el.type === 'image' ? pictures[0].el.src : undefined
+    previousSrc.push(src)
+    const keepOwn = existing.keepTransition[index]
+    if (!keepOwn) {
+      let spec: EffectSpec | null = null
+      if (mode === 'presentation' || mode === 'video') {
+        if (index === 0) spec = { effect: 'fade', ms: 900 }
+        else if (src && src === previousSrc[index - 1]) spec = { effect: 'morph', ms: 900 }
+        else if (slots.cuts && mode === 'video' && index % 3 === 2) spec = null
+        else if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
+          spec = 'curtains'
+        else if ((content === 'section' || content === 'closing') && X2) spec = X2
+        else spec = X
+        if (spec && specId(spec) === 'cut') spec = null
+      } else if (mode === 'app' && level === 'subtle')
+        spec = index === 0 ? { effect: 'fade', ms: 300 } : { effect: 'shared-axis', ms: 300 }
+      else if (mode === 'web' && level === 'full' && slots['web-transition'] && index > 0)
+        spec = slots.X
+      const r = spec ? transitionOf(spec) : null
+      if (spec && specId(spec) === 'parallax-push') depthMove('parallax-push', r?.effect)
+      transition = r
+        ? {
+            effect: r.effect as TransitionEffect,
+            duration: Math.min(3000, Math.max(100, r.duration)),
+          }
+        : page.transition
+          ? null
+          : undefined
+    }
+
+    plan.pages.push({
+      index,
+      content,
+      ...(hero ? { hero: hero.el.id } : {}),
+      signature,
+      elements: out,
+      cleared: [],
+      ...(transition !== undefined ? { transition } : {}),
+      ...(pageCamera !== undefined ? { camera: pageCamera } : {}),
+      depth,
+      fingerprint: [
+        transition === undefined ? (page.transition?.effect ?? '') : (transition?.effect ?? 'cut'),
+        heroEffect,
+        content,
+        side,
+      ],
+      advanceAfter: sequenceEnd,
+    })
+    // elements an earlier auto-animate run animated that stay still now
+    walkEls(page.elements, (el) => {
+      if (effectsOfEl(el).length && !out.has(el.id)) plan.pages.at(-1)!.cleared.push(el.id)
+    })
+  }
+
+  // the palette the document draws from: the slots its pages use (7.5)
+  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
+
+  // ── variety (7.7): adjacent pages differ in at least two of the four
+  for (let i = 1; i < plan.pages.length; i++) {
+    const a = plan.pages[i - 1]!.fingerprint
+    const b = plan.pages[i]!.fingerprint
+    const diff = a.filter((x, k) => x !== b[k]).length
+    if (diff >= 2 || mode !== 'presentation') continue
+    const pg = plan.pages[i]!
+    if (pg.transition && X2 && !existing.keepTransition[i]) {
+      const swap = specId(X2) === pg.transition.effect ? X : X2
+      const r = resolveEffect(swap, 'transition', registered)
+      if (r && r.effect !== pg.transition.effect) {
+        pg.transition = {
+          effect: r.effect as TransitionEffect,
+          duration: Math.min(3000, Math.max(100, r.duration)),
+        }
+        pg.fingerprint[0] = r.effect
+      }
+    }
+  }
+
+  // ── times (4.18): video, mobile video and stories
+  for (const pg of plan.pages) {
+    const end = pg.advanceAfter ?? 0
+    delete pg.advanceAfter
+    if (mode !== 'video' || level !== 'full') continue
+    pg.advanceAfter =
+      Math.round((end + Math.min(8000, Math.max(2500, pageWords[pg.index]!))) / 100) * 100
+  }
+  if (mode === 'video' && level === 'full') {
+    // time labels win when every page has one and they follow each other
+    const labelled =
+      timeLabels.every((l) => l) &&
+      timeLabels.every((l, i) => i === 0 || l![0] === timeLabels[i - 1]![1])
+    if (timeLabels.some((l) => l) && !labelled) report.notes.push('time labels disagree: ignored')
+    for (const pg of plan.pages) {
+      const own = t.pages[pg.index]!.advanceAfter
+      if (labelled) {
+        const [a, b] = timeLabels[pg.index]!
+        const incoming =
+          pg.transition?.duration ??
+          (pg.transition === undefined ? (t.pages[pg.index]!.transition?.duration ?? 0) : 0)
+        pg.advanceAfter = Math.max(500, Math.round((b - a) * 1000 - incoming))
+      } else if (existing.keepTime[pg.index] && own !== undefined) delete pg.advanceAfter
+      if (t.category === 'social-story' && pg.advanceAfter)
+        pg.advanceAfter = Math.min(15000, pg.advanceAfter)
+    }
+    // rhythm: neighbours differ by 300 ms at least (unless labelled)
+    if (!labelled)
+      for (let i = 1; i < plan.pages.length; i++) {
+        const a = plan.pages[i - 1]!
+        const b = plan.pages[i]!
+        if (a.advanceAfter && b.advanceAfter && Math.abs(a.advanceAfter - b.advanceAfter) < 300) {
+          const longer = pageWords[i]! >= pageWords[i - 1]! ? b : a
+          longer.advanceAfter = Math.min(60000, longer.advanceAfter! + 300)
+        }
+      }
+    // the sequence ends within 45 % of the page's time
+    for (const pg of plan.pages) {
+      const time = pg.advanceAfter ?? t.pages[pg.index]!.advanceAfter
+      if (!time) continue
+      const autoSteps = [...pg.elements.entries()]
+        .map(([id, list]) => ({ id, a: list[0]! }))
+        .filter((s) => s.a.trigger === 'auto')
+        .sort((x, y) => x.a.order - y.a.order)
+      const steps = autoSteps.map((s) => ({ delay: s.a.delay, duration: s.a.duration }))
+      const limit = Math.round(time * 0.45)
+      if (endOf(steps) > limit) {
+        const fitted = fit(steps, limit)
+        autoSteps.forEach((s, k) => {
+          s.a.delay = fitted[k]!.delay
+          s.a.duration = Math.max(100, fitted[k]!.duration)
+        })
+      }
+    }
+    // the last page holds a second longer
+    const last = plan.pages.at(-1)
+    if (last?.advanceAfter) last.advanceAfter = Math.min(60000, last.advanceAfter + 1000)
+  }
+  return plan
+}
+
+/** a family easing (stop-motion on twos) for personality entrances; a spec's own wins */
+function easingFor(r: Resolved, family: string | undefined): string | undefined {
+  if (r.easing) return r.easing
+  if (!family) return undefined
+  const row = ROWS[r.intended]
+  if (!row || row.kind !== 'entrance') return undefined
+  if (['rise', 'fade', 'count-up', 'text-rise', 'text-blur', 'typewriter'].includes(r.intended))
+    return undefined
+  return family
+}
+
+/** a plan written into the pages (the editor, the tests): a new document, the input as it is */
+export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
+  doc: D,
+  plan: ChoreoPlan,
+): D {
+  if (plan.skip) return doc
+  const pages = doc.pages.map((page, i) => {
+    const pg = plan.pages.find((p) => p.index === i)
+    if (!pg) return page
+    const set = (els: CanvasElement[]): CanvasElement[] =>
+      els.map((el) => {
+        const list = pg.elements.get(el.id)
+        let next = el as CanvasElement & {
+          animation?: ElementAnimation
+          animations?: ElementAnimation[]
+        }
+        if (list || pg.cleared.includes(el.id)) {
+          const { animation, animations, ...rest } = next
+          void animation
+          void animations
+          next = rest as typeof next
+        }
+        if (list?.length) {
+          next = { ...next, animation: list[0]! }
+          if (list.length > 1) next.animations = list.slice(1)
+        }
+        const d = pg.depth.get(el.id)
+        if (d !== undefined) next = { ...next, depth: d }
+        return next.type === 'group' ? { ...next, children: set(next.children) } : next
+      })
+    const out: Page = { ...page, elements: set(page.elements) }
+    if (pg.transition === null) delete out.transition
+    else if (pg.transition) out.transition = pg.transition
+    if (pg.advanceAfter === null) delete out.advanceAfter
+    else if (pg.advanceAfter !== undefined) out.advanceAfter = pg.advanceAfter
+    if (pg.camera === null) delete out.camera
+    else if (pg.camera) out.camera = pg.camera
+    return out
+  })
+  return { ...doc, pages, motion: { ...doc.motion, ...plan.motion } }
+}

@@ -526,6 +526,29 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 
+**v2, the family choreographer** (docs/spec/motion.md, 7.10): picks each template's
+effects from its motion family (its first non-profession style), looks and content, and
+records `motion` (`family`, `palette`, `version: 2`) at the top of the file:
+
+```bash
+node tools/auto-animate.mjs --v2 <id…>                      # these templates
+node tools/auto-animate.mjs --v2 --all                      # every template; the gates decide
+node tools/auto-animate.mjs --v2 --family relief-print      # one family, again as its effects land
+node tools/auto-animate.mjs --v2 --category website,banner  # categories
+node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
+```
+
+- It replans what v1 or an earlier v2 run wrote (v1's work is recognised by planning v1
+  again), skips hand-made motion, replaces uniform placeholder transitions and keeps
+  varied hand-set ones and a page's own time.
+- The gates decide by the template's id (all presentations, videos and stories; 60 % of
+  websites, the others hover only; 30 % of apps; 80 % of posts, banners, invitations,
+  cards, announcements and logos); a template outside them loses what auto-animate gave
+  it before. A third of the picture templates of each category get parallax.
+- Effects not built yet are written as their PowerPoint fallback; run the family again
+  when its effects land (`--family`). Don't hand-edit v2's effects: the next run replaces
+  them (a template whose animations are not auto-animate's is left alone).
+
 ## Fonts
 
 Use EXACT `fontFamily` strings below (weights in parentheses). Only these families are
