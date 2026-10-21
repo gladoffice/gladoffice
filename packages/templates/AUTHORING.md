@@ -379,8 +379,8 @@ it is built does:
 3. Page texture (paper, grain, cloth) is the page `background` or one full-bleed element at
    the very bottom of the page. Artwork pictures never contain the texture.
 4. Fills, strokes and text use the `palette` colours (or a palette colour with `opacity`);
-   photos and artwork are exempt. List every such colour in `palette`, so a palette swap
-   maps every colour.
+   photos and artwork are exempt. List every such colour in `palette`, however many (a
+   palette has no upper limit), so a palette swap maps every colour.
 5. At most three font families with fixed jobs: one for the title and heading roles, one for
    body text, and an optional accent font on one role only. Don't switch families inside a
    text run.

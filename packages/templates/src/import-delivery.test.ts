@@ -14,6 +14,7 @@ import {
   parseMergeNote,
   parseReportSections,
   paletteGaps,
+  completedPalette,
   pathLines,
   planCopy,
   rewriteAuthor,
@@ -332,6 +333,24 @@ describe('palette (AUTHORING.md, Restylable templates rule 4)', () => {
       ],
     }
     expect(paletteGaps(t)).toEqual(['#FFFFFF', '#445566', '#778899'])
+  })
+
+  it('completes a palette past six colours', () => {
+    const colours = ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666']
+    const t = {
+      palette: colours,
+      pages: [
+        {
+          elements: ['#777777', '#888888', '#999999', '#111111'].map((fill, i) => ({
+            id: `e${i}`,
+            type: 'shape',
+            fill,
+          })),
+        },
+      ],
+    }
+    expect(completedPalette(t)).toEqual([...colours, '#777777', '#888888', '#999999'])
+    expect(completedPalette({ ...t, palette: completedPalette(t) })).toBeNull()
   })
 })
 

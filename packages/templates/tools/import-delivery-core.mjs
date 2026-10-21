@@ -472,6 +472,17 @@ export function paletteGaps(template) {
 }
 
 /**
+ * The palette with every missing colour appended (`paletteGaps`), however long that makes
+ * it, or null when nothing is missing.
+ * @param {{ palette?: string[], pages: { background?: unknown, elements: any[] }[] }} template
+ * @returns {string[] | null}
+ */
+export function completedPalette(template) {
+  const gaps = paletteGaps(template)
+  return gaps.length ? [...(template.palette ?? []), ...gaps] : null
+}
+
+/**
  * Decoration left without a kind: elements without `role` or `deco`, not under a group
  * that has a kind, other than groups (a group holding content is not decoration).
  * @param {{ pages: { elements: any[] }[] }} template
