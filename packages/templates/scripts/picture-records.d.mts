@@ -78,6 +78,9 @@ export function serializeLibrary(library: {
   pictures: Record<string, LibraryRecord>
 }): string
 export function inLibrary(record: { library?: boolean }): boolean
+export function libraryCutout(library: {
+  pictures: Record<string, { cutout?: boolean }>
+}): (src: unknown) => boolean
 export function checkLibrary(
   manifest: Record<string, Record<string, unknown>>,
   library: { version: number; measure: number; pictures: Record<string, LibraryRecord> },

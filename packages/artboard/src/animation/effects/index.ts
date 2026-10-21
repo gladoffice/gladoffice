@@ -21,6 +21,88 @@ import { wipe } from './wipe'
 import { wipeOut } from './wipe-out'
 import { zoom } from './zoom'
 import { zoomOut } from './zoom-out'
+// batch 1, part 1 (docs/spec/motion.md, 9.7)
+import { cutoutDrop } from './cutout-drop'
+import { depthParallax } from './depth-parallax'
+import { drawOn } from './draw-on'
+import { drop } from './drop'
+import { float } from './float'
+import { heartbeat } from './heartbeat'
+import { highlighter } from './highlighter'
+import { hoverFill, hoverLift, hoverUnderline, hoverZoom } from './hover'
+import { lineBoil } from './line-boil'
+import { parallaxPush } from './parallax-push'
+import { pullOut, pushIn } from './push'
+import { rise } from './rise'
+import { rotateLoop } from './rotate-loop'
+import { routeDraw } from './route-draw'
+import { scaleIn } from './scale-in'
+import { sheen } from './sheen'
+import { squashPop } from './squash-pop'
+import { stamp } from './stamp'
+import { stopMotion } from './stop-motion'
+import { tape } from './tape'
+import { underlineDraw } from './underline-draw'
+// the humour families (docs/spec/motion.md, 3.12 and 9.8)
+import { annotate } from './annotate'
+import { blink } from './blink'
+import { captionSlam } from './caption-slam'
+import { chatPop } from './chat-pop'
+import { crashZoom } from './crash-zoom'
+import { cursorTrail } from './cursor-trail'
+import { danmaku } from './danmaku'
+import { deepFry } from './deep-fry'
+import { fireworks } from './fireworks'
+import { glitter } from './glitter'
+import { hourglass } from './hourglass'
+import { popupSlam } from './popup-slam'
+import { rainbowCycle } from './rainbow-cycle'
+import { stuckProgress } from './stuck-progress'
+import { tierDrop } from './tier-drop'
+import { windowDrag } from './window-drag'
+import { wordartBounce } from './wordart-bounce'
+// masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
+import { blinds } from './blinds'
+import { blockSlam } from './block-slam'
+import { blueprintBuild } from './blueprint-build'
+import { chalkWrite } from './chalk-write'
+import { colourIn } from './colour-in'
+import { decode } from './decode'
+import { diagonalWipe } from './diagonal-wipe'
+import { fanReveal } from './fan-reveal'
+import { filmDevelop } from './film-develop'
+import { flipBoard } from './flip-board'
+import { focusIn } from './focus-in'
+import { foldUp } from './fold-up'
+import { glassFocus } from './glass-focus'
+import { gridPush } from './grid-push'
+import { gridSlide } from './grid-slide'
+import { iris } from './iris'
+import { kenBurns } from './ken-burns'
+import { layerStack } from './layer-stack'
+import { lightSweep } from './light-sweep'
+import { brushReveal, hatchIn, inkBleed, inkRoll, scribbleIn } from './material'
+import { neonOn } from './neon-on'
+import { odometer } from './odometer'
+import { partsReveal } from './parts-reveal'
+import { plateRegister } from './plate-register'
+import { polaroid } from './polaroid'
+import { spotlight } from './spotlight'
+import { textBlur } from './text-blur'
+import { textPop } from './text-pop'
+import { textRise } from './text-rise'
+import { tornReveal } from './torn-reveal'
+import { trackIn } from './track-in'
+// batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+import { barRace } from './bar-race'
+import { breeze } from './breeze'
+import { cardFlip } from './card-flip'
+import { chartGrow } from './chart-grow'
+import { confetti } from './confetti'
+import { fallLoop } from './fall-loop'
+import { progressFill } from './progress-fill'
+import { shapeMorph } from './shape-morph'
+import { twinkle } from './twinkle'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -51,6 +133,96 @@ const ALL: MotionEffect[] = [
   path,
   scrollParallax,
   drift,
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  rise,
+  scaleIn,
+  drop,
+  squashPop,
+  stopMotion,
+  stamp,
+  tape,
+  cutoutDrop,
+  drawOn,
+  lineBoil,
+  underlineDraw,
+  highlighter,
+  routeDraw,
+  float,
+  rotateLoop,
+  heartbeat,
+  sheen,
+  hoverLift,
+  hoverZoom,
+  hoverFill,
+  hoverUnderline,
+  pushIn,
+  pullOut,
+  depthParallax,
+  parallaxPush,
+  // the humour families
+  windowDrag,
+  popupSlam,
+  wordartBounce,
+  captionSlam,
+  crashZoom,
+  annotate,
+  tierDrop,
+  chatPop,
+  danmaku,
+  deepFry,
+  blink,
+  rainbowCycle,
+  glitter,
+  stuckProgress,
+  hourglass,
+  fireworks,
+  cursorTrail,
+  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
+  iris,
+  diagonalWipe,
+  blinds,
+  tornReveal,
+  focusIn,
+  colourIn,
+  kenBurns,
+  polaroid,
+  filmDevelop,
+  spotlight,
+  lightSweep,
+  textRise,
+  textBlur,
+  textPop,
+  trackIn,
+  odometer,
+  flipBoard,
+  decode,
+  chalkWrite,
+  neonOn,
+  inkRoll,
+  brushReveal,
+  hatchIn,
+  scribbleIn,
+  inkBleed,
+  plateRegister,
+  layerStack,
+  foldUp,
+  gridSlide,
+  gridPush,
+  partsReveal,
+  fanReveal,
+  blueprintBuild,
+  glassFocus,
+  blockSlam,
+  // batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+  chartGrow,
+  progressFill,
+  barRace,
+  cardFlip,
+  confetti,
+  fallLoop,
+  twinkle,
+  breeze,
+  shapeMorph,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

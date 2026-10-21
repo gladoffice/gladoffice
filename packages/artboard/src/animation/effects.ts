@@ -97,7 +97,15 @@ export function animationKind(effect: AnimationEffect): AnimationKind {
   if (EXIT_EFFECTS.includes(effect)) return 'exit'
   if (MEDIA_EFFECTS.includes(effect)) return 'media'
   if (effect === 'path') return 'path'
-  return 'entrance'
+  // the registry's kind; loops, hover and the camera stress what is there
+  const kind = effectOf(effect).kind
+  return kind === 'entrance' || kind === 'exit'
+    ? kind
+    : kind === 'media' || kind === 'path'
+      ? kind
+      : kind === 'scroll'
+        ? 'entrance'
+        : 'emphasis'
 }
 
 /** every effect of an element: its first one, then the ones added after it */

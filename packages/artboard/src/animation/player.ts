@@ -2,6 +2,10 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { Step, Timeline } from './timeline'
+import type { Pieces, PiecesHost } from './pieces'
+
+/** exported HTML defines this when its pages need the runtime pieces (shells.ts) */
+declare const motionPieces: ((host: PiecesHost) => Pieces) | undefined
 
 export type Player = {
   /** hide every animated element (the page's start state) */
@@ -33,15 +37,28 @@ export type Player = {
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body (no imports, no helpers).
  */
-export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
+export function artboardPlayer(
+  root: HTMLElement,
+  timeline: Timeline,
+  pieces?: (host: PiecesHost) => Pieces,
+): Player {
   const HIDDEN = 'artboard-anim-hidden'
   let clickIndex = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   let raf = 0
   const all = timeline.auto.concat(...timeline.clicks)
   /** a step played at clock time `at` on its targets, with the animations it runs */
-  type Run = { s: Step; at: number; nodes: HTMLElement[]; anims: Animation[][] }
+  type Run = {
+    s: Step
+    at: number
+    nodes: HTMLElement[]
+    anims: Animation[][]
+    /** the step's generated pieces on the page */
+    bits?: HTMLElement[]
+  }
   let runs: Run[] = []
+  /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
+  let held: { node: Element; a: Animation }[] = []
   const perf = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
   let origin = perf()
   let pausedAt: number | null = null
@@ -83,8 +100,29 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       })
     return out
   }
-  /** a keyframe as CSS: opacity on the target's own, moves, scale, turn and clip */
-  function css(f: NonNullable<Step['kf']>[number], s: Step): Keyframe {
+  /** a part of a target: its SVG geometry (`stroke`, `fill`) or what the renderer marked */
+  function partNodes(el: HTMLElement, part: string): HTMLElement[] {
+    const geometry = part === 'stroke' || part === 'fill'
+    const found = el.querySelectorAll(
+      geometry
+        ? 'path,line,polyline,polygon,rect,circle,ellipse'
+        : part === 'outline'
+          ? '[data-shape-d]'
+          : '[data-motion-part="' + part + '"]',
+    )
+    return Array.prototype.filter.call(
+      found,
+      (n: HTMLElement) =>
+        !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
+    )
+  }
+  /** a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter */
+  function css(
+    f: NonNullable<Step['kf']>[number],
+    s: Step,
+    length?: number,
+    own?: string,
+  ): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     if (f.opacity !== undefined)
@@ -93,27 +131,236 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
       out.translate = len(f.x, f.xp) + ' ' + len(f.y, f.yp)
-    if (f.scale !== undefined) out.scale = String(r(f.scale))
+    if (
+      f.scale !== undefined ||
+      f.squash !== undefined ||
+      f.sy !== undefined ||
+      f.sx !== undefined
+    ) {
+      const k = f.scale === undefined ? 1 : f.scale
+      const q = f.squash === undefined ? 1 : f.squash
+      const h = f.sy === undefined ? 1 : f.sy
+      const w = f.sx === undefined ? 1 : f.sx
+      out.scale =
+        f.squash === undefined && f.sy === undefined && f.sx === undefined
+          ? String(r(k))
+          : r((k / q) * w) + ' ' + r(k * q * h)
+    }
+    // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10)
+    if (f.rx !== undefined || f.ry !== undefined)
+      out.transform =
+        'perspective(' +
+        r(f.pz || 1600) +
+        'px) ' +
+        (own || '') +
+        ' rotateX(' +
+        r(f.rx || 0) +
+        'deg) rotateY(' +
+        r(f.ry || 0) +
+        'deg)'
+    if (f.pts) {
+      const d: string[] = []
+      for (let i = 0; i + 1 < f.pts.length; i += 2) d.push(r(f.pts[i]!) + ' ' + r(f.pts[i + 1]!))
+      out.d = 'path("M' + d.join('L') + 'Z")'
+    }
     if (f.rotate !== undefined) out.rotate = r(f.rotate) + 'deg'
     if (f.inset) out.clipPath = 'inset(' + f.inset.map((n) => r(n) + '%').join(' ') + ')'
     if (f.circle)
       out.clipPath =
         'circle(' + r(f.circle[0]) + '% at ' + r(f.circle[1]) + '% ' + r(f.circle[2]) + '%)'
+    if (f.polygon) {
+      const pts: string[] = []
+      for (let i = 0; i + 1 < f.polygon.length; i += 2)
+        pts.push(r(f.polygon[i]!) + '% ' + r(f.polygon[i + 1]!) + '%')
+      out.clipPath = 'polygon(' + pts.join(',') + ')'
+    }
+    // batch 1, part 2: a soft radial mask, a mask sprite's frame (docs/spec/motion.md, 9.9)
+    if (f.spot)
+      out.maskImage =
+        'radial-gradient(circle ' +
+        r(f.spot[0]) +
+        'px at ' +
+        r(f.spot[1]) +
+        '% ' +
+        r(f.spot[2]) +
+        '%,#000 ' +
+        r(f.spot[0] * (1 - f.spot[3] / 100)) +
+        'px,transparent ' +
+        r(f.spot[0]) +
+        'px)'
+    if (f.mk !== undefined && s.mask) {
+      const n = s.mask.n - 1
+      out.maskPosition = (n > 0 ? (Math.round(f.mk * n) / n) * 100 : 0) + '% 0%'
+    }
+    if (s.origin) out.transformOrigin = s.origin
+    // one CSS filter from every field that draws through it
+    const filter: string[] = []
+    if (f.bright !== undefined || f.gray !== undefined || f.sepia !== undefined)
+      filter.push(
+        'brightness(' +
+          r(f.bright === undefined ? 1 : f.bright) +
+          ') grayscale(' +
+          r(f.gray || 0) +
+          ') sepia(' +
+          r(f.sepia || 0) +
+          ')',
+      )
+    if (
+      f.blur !== undefined ||
+      f.saturate !== undefined ||
+      f.contrast !== undefined ||
+      f.hue !== undefined
+    )
+      filter.push(
+        'blur(' +
+          r(f.blur || 0) +
+          'px) saturate(' +
+          r(f.saturate === undefined ? 1 : f.saturate) +
+          ') contrast(' +
+          r(f.contrast === undefined ? 1 : f.contrast) +
+          ') hue-rotate(' +
+          r(f.hue || 0) +
+          'deg)',
+      )
+    // batch 1, part 1 (docs/spec/motion.md, 9.7)
+    if (f.lift !== undefined)
+      filter.push(
+        'drop-shadow(0 ' +
+          r(f.lift * 0.6) +
+          'px ' +
+          r(f.lift) +
+          'px rgba(0,0,0,' +
+          r(Math.min(0.28, f.lift * 0.02)) +
+          '))',
+      )
+    if (f.plates) {
+      const [dx, dy] = f.plates
+      const a = r(Math.min(0.55, Math.hypot(dx, dy) / 12))
+      filter.push(
+        'drop-shadow(' + r(dx) + 'px ' + r(dy) + 'px 0 rgba(255,72,176,' + a + '))',
+        'drop-shadow(' + r(-dx) + 'px ' + r(-dy) + 'px 0 rgba(0,120,191,' + a + '))',
+      )
+    }
+    if (f.glow !== undefined) filter.push('drop-shadow(0 0 ' + r(f.glow) + 'px currentColor)')
+    if (f.boil !== undefined && f.boil >= 0)
+      filter.push('url(#gb-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.boil) + ')')
+    if (filter.length) out.filter = filter.join(' ')
+    else if (f.boil !== undefined) out.filter = 'none'
+    if (f.draw !== undefined && length) {
+      out.strokeDasharray = r(length) + ' ' + r(length)
+      out.strokeDashoffset = String(r(length * (1 - f.draw)))
+    }
+    if (f.mark !== undefined) out.backgroundSize = r(f.mark * 100) + '% 100%'
+    if (f.fill !== undefined) out.fillOpacity = String(r(f.fill))
+    return out
+  }
+  const P = (pieces || (typeof motionPieces === 'function' ? motionPieces : null))?.({
+    css: (f, ease) => css(f, { ease } as Step),
+    paused: () => pausedAt !== null,
+  })
+  /** how long a step runs: a loop until the page leaves, or its periods (`reps`) */
+  function span(s: Step): number {
+    return s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
+  }
+  /** Web Animations options for a step `local` ms into it */
+  function timing(s: Step, local: number, fill: FillMode): KeyframeAnimationOptions {
+    return {
+      duration: Math.max(0, s.duration),
+      delay: -local,
+      fill,
+      easing: s.curve || 'linear',
+      iterations: s.kind === 'loop' ? s.reps || Infinity : 1,
+      composite: s.add ? 'add' : 'replace',
+    }
+  }
+  /**
+   * The step's page shake (caption slam) on the root and its pieces (typing dots, sparks,
+   * trail copies) beside `el`, played on the same clock
+   */
+  function extras(run: Run, el: HTMLElement, local: number): Animation[] {
+    const s = run.s
+    const out: Animation[] = []
+    const kf = s.kf || []
+    if (kf.some((f) => f.shake) && typeof root.animate === 'function') {
+      const shake = root.animate(
+        kf.map((f) => ({
+          offset: f.o,
+          easing: s.ease || 'linear',
+          translate: f.shake ? f.shake[0] + 'px ' + f.shake[1] + 'px' : '0px 0px',
+        })),
+        { ...timing(s, local, 'both'), composite: 'add' },
+      )
+      out.push(shake)
+    }
+    const parent = el.parentNode
+    // in order after the element
+    let after: Node = el
+    for (const p of s.pieces || []) {
+      if (!parent || typeof el.animate !== 'function') break
+      let n: HTMLElement
+      if (p.look === 'ghost') {
+        n = el.cloneNode(true) as HTMLElement
+        n.removeAttribute('data-el-id')
+        n.classList.remove(HIDDEN)
+        Array.prototype.forEach.call(n.querySelectorAll('[data-el-id]'), (c: HTMLElement) =>
+          c.removeAttribute('data-el-id'),
+        )
+      } else {
+        n = document.createElement('i')
+        n.style.background = p.color || 'currentColor'
+        // batch 2's paper, leaves, petals and bubbles have rounded corners of their own
+        const round = (
+          { dot: '50%', paper: '1px', leaf: '0 80%', petal: '0 70%', bubble: '50%' } as Record<
+            string,
+            string
+          >
+        )[p.look]
+        if (round) n.style.borderRadius = round
+        else
+          n.style.clipPath =
+            'polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
+        if (p.look === 'bubble') {
+          n.style.background = 'transparent'
+          n.style.border = '1.5px solid ' + (p.color || 'currentColor')
+          n.style.boxSizing = 'border-box'
+        }
+      }
+      n.setAttribute('aria-hidden', 'true')
+      n.style.position = 'absolute'
+      n.style.left = (parseFloat(el.style.left) || 0) + p.x + 'px'
+      n.style.top = (parseFloat(el.style.top) || 0) + p.y + 'px'
+      n.style.width = p.w + 'px'
+      n.style.height = p.h + 'px'
+      n.style.pointerEvents = 'none'
+      // unseen until its step starts; gone when it ends
+      n.style.opacity = '0'
+      parent.insertBefore(n, after.nextSibling)
+      after = n
+      ;(run.bits = run.bits || []).push(n)
+      const a = n.animate(
+        p.kf.map((f) => css(f, { ease: 'linear' } as Step)),
+        timing({ ...s, add: undefined }, local, 'forwards'),
+      )
+      if (pausedAt !== null) a.pause()
+      out.push(a)
+    }
     return out
   }
   /** the step's animation on one node, `local` ms into it (negative: not started yet) */
   function animate(el: HTMLElement, s: Step, local: number): Animation | null {
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
+    // a stroke draws along the node's own length
+    const geometry = el as unknown as { getTotalLength?: () => number }
+    let len = 0
+    if (s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
+      try {
+        len = geometry.getTotalLength()
+      } catch {
+        len = 0
+      }
     const a = el.animate(
-      s.kf.map((f) => css(f, s)),
-      {
-        duration: Math.max(0, s.duration),
-        delay: -local,
-        fill: 'both',
-        easing: s.curve || 'linear',
-        iterations: s.kind === 'loop' ? Infinity : 1,
-        composite: s.add ? 'add' : 'replace',
-      },
+      s.kf.map((f) => css(f, s, len, el.style.transform)),
+      timing(s, local, 'both'),
     )
     if (pausedAt !== null) a.pause()
     return a
@@ -124,7 +371,14 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (!run.s.hold) {
       for (const a of run.anims[i] || []) a.cancel()
       run.anims[i] = []
+      if (i === 0) drop(run)
+      if (P) P.restore(run.nodes[i]!)
     }
+  }
+  /** take a run's pieces off the page */
+  function drop(run: Run) {
+    for (const n of run.bits || []) if (n.parentNode) n.parentNode.removeChild(n)
+    run.bits = []
   }
   /** put a run on the page as the clock stands: its animations, and timers for its end */
   function mount(run: Run) {
@@ -151,12 +405,28 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       // an entrance shows the element (its first frame holds until it starts); an
       // emphasis or an exit plays on what is there
       if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
-      const done = s.kind !== 'loop' && local >= s.duration
-      const a = done && !s.hold ? null : animate(el, s, local)
-      run.anims[i] = a ? [a] : []
+      const end = span(s)
+      const done = local >= end
+      const list: Animation[] = []
+      const moving = !done || s.hold
+      // segments, masks and overlays first: the element's own animation steps the mask
+      if (moving && P && (s.seg || s.mask || s.ov || s.sty)) list.push(...P.mount(el, s, local))
+      const a = moving ? animate(el, s, local) : null
+      if (a) list.push(a)
+      for (const p of s.parts || [])
+        for (const n of partNodes(el, p.part)) {
+          // its step has started: the part stops waiting at its first frame
+          held = held.filter((h) => h.node !== n || (h.a.cancel(), false))
+          const b = moving
+            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
+            : null
+          if (b) list.push(b)
+        }
+      run.anims[i] = list
+      if (!done && i === 0) run.anims[i] = run.anims[i]!.concat(extras(run, el, local))
       if (done) ended(run, i)
-      else if (pausedAt === null && s.kind !== 'loop')
-        timers.push(setTimeout(() => ended(run, i), s.duration - local))
+      else if (pausedAt === null && end < Infinity)
+        timers.push(setTimeout(() => ended(run, i), end - local))
     })
   }
 
@@ -207,7 +477,13 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     timers = []
     if (raf) cancelFrame(raf)
     raf = 0
-    for (const run of runs) for (const list of run.anims) for (const a of list) a.cancel()
+    for (const run of runs) {
+      for (const list of run.anims) for (const a of list) a.cancel()
+      drop(run)
+    }
+    for (const h of held) h.a.cancel()
+    held = []
+    if (P) P.restoreAll()
     counted.forEach((data, node) => (node.data = data))
     counted.clear()
   }
@@ -218,6 +494,15 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       for (const el of nodes(s)) {
         if (edgeKind(s, false) === 'entrance') el.classList.add(HIDDEN)
         else el.classList.remove(HIDDEN)
+        // a part waits at its first frame (an underline is not there before it is drawn)
+        for (const p of s.parts || [])
+          for (const n of partNodes(el, p.part)) {
+            const first = p.kf[0]
+            if (!first) continue
+            const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
+            const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
+            if (a) held.push({ node: n, a })
+          }
       }
     }
   }
@@ -329,13 +614,18 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     },
     animations(step) {
       const out: Animation[] = []
+      const was = pausedAt
+      pausedAt = 0
       for (const el of nodes(step)) {
-        const was = pausedAt
-        pausedAt = 0
         const a = animate(el, step, 0)
-        pausedAt = was
         if (a) out.push(a)
+        for (const p of step.parts || [])
+          for (const n of partNodes(el, p.part)) {
+            const b = animate(n, { ...step, kf: p.kf, ease: p.ease, curve: p.curve }, 0)
+            if (b) out.push(b)
+          }
       }
+      pausedAt = was
       return out
     },
   }

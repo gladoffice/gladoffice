@@ -1,0 +1,492 @@
+// SPDX-License-Identifier: Apache-2.0
+// The runtime pieces of the effects one element node cannot play alone (docs/spec/motion.md,
+// 9.9): text segments and character strips, an element's parts, generated overlays,
+// material mask sprites and computed-style moves. The player mounts them for a step and
+// puts the element back as it was when the step ends.
+import type { MotionKeyframe } from './frame'
+import { materialMask } from './material'
+import { segmentText } from './segment'
+
+/** one segment's own keyframes over the whole effect, and a character strip over it */
+export interface SegmentCell {
+  /** keyframes of the segment (o: share of the effect) and their easing */
+  k?: MotionKeyframe[]
+  e?: string
+  /** the strip's characters, one a line, and its keyframes (`yp` moves it) */
+  x?: string
+  xk?: MotionKeyframe[]
+  xe?: string
+}
+
+export interface SegmentPlan {
+  /** 'line', 'word', 'grapheme' (the element's text) or 'parts' (its parts) */
+  by: string
+  /** how many segments the compiled text has (the sampler's count; play time counts again) */
+  n?: number
+  /** keyframes of each segment and their easing */
+  kf?: MotionKeyframe[]
+  e?: string
+  /** ms between segments; a segment's run in ms, else at least `m` of the effect */
+  st?: number
+  d?: number
+  m?: number
+  /** each segment rises inside a clip of its own line box (text-rise) */
+  c?: true
+  /** transform origin of each segment */
+  o?: string
+  /** explicit keyframes per segment (strips) instead of `kf` */
+  per?: SegmentCell[]
+  /** a caret follows the typed segments (typewriter) */
+  caret?: true
+}
+
+/** a generated mask: the material pattern, its size, frames and the progress of each */
+export interface MaskPlan {
+  p: string
+  s: number
+  w: number
+  h: number
+  n: number
+  ps: number[]
+  q: Record<string, string | number | boolean>
+  /** the side a wipe comes from when the mask cannot play */
+  from: string
+}
+
+/**
+ * A generated child: its CSS and CSS keyframes (`out`: placed beside the element, in its
+ * parent, so the element's own fade leaves it be)
+ */
+export interface OverlayPlan {
+  st: string
+  kf: Record<string, string | number | undefined>[]
+  out?: true
+}
+
+/** a computed style animated to its own value: letter spacing from wider, backdrop filter from none */
+export interface StylePlan {
+  p: 'letterSpacing' | 'backdropFilter'
+  add?: number
+  e?: string
+}
+
+/** the step fields the pieces read */
+export interface PieceStep {
+  duration: number
+  seg?: SegmentPlan
+  mask?: MaskPlan
+  ov?: OverlayPlan[]
+  sty?: StylePlan
+}
+
+export type Pieces = {
+  /** what a step needs beyond the element's own animation, `local` ms into the step */
+  mount(el: HTMLElement, s: PieceStep, local: number): Animation[]
+  /** put an element back as it was */
+  restore(el: HTMLElement): void
+  restoreAll(): void
+}
+
+/** what the player lends the pieces: its keyframe CSS and whether it is paused */
+export interface PiecesHost {
+  css(f: MotionKeyframe, ease: string): Keyframe
+  paused(): boolean
+}
+
+/**
+ * The pieces for one player.
+ *
+ * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
+ * must not reference anything outside its own body (the mask engine and the segmenter
+ * come in as arguments).
+ */
+export function artboardPieces(
+  host: PiecesHost,
+  mask: typeof materialMask | null,
+  segment: typeof segmentText,
+): Pieces {
+  const undo = new Map<HTMLElement, (() => void)[]>()
+  const sprites = new Map<string, string | null>()
+  const DRAWN = /^(path|g|circle|ellipse|rect|line|polyline|polygon|text|image|use)$/
+
+  /** a mask sprite: one frame of the pattern per step, side by side */
+  function sprite(m: MaskPlan): string | null {
+    const key = [m.p, m.s, m.w, m.h, m.ps.join(), JSON.stringify(m.q)].join('|')
+    if (sprites.has(key)) return sprites.get(key) as string | null
+    let url: string | null = null
+    try {
+      const ok =
+        mask &&
+        typeof CSS !== 'undefined' &&
+        CSS.supports &&
+        CSS.supports('mask-image', 'linear-gradient(#000,#000)')
+      const canvas = ok ? document.createElement('canvas') : null
+      const g = canvas && canvas.getContext('2d')
+      if (canvas && g && mask) {
+        canvas.width = m.w * m.n
+        canvas.height = m.h
+        const map = mask(m.p, m.s, m.w, m.h, m.q)
+        const img = g.createImageData(canvas.width, m.h)
+        for (let k = 0; k < m.n; k++)
+          for (let y = 0; y < m.h; y++)
+            for (let x = 0; x < m.w; x++) {
+              const a = ((m.ps[k] as number) * 1.08 - (map[y * m.w + x] as number)) / 0.08
+              img.data[(y * canvas.width + k * m.w + x) * 4 + 3] =
+                a <= 0 ? 0 : a >= 1 ? 255 : a * 255
+            }
+        g.putImageData(img, 0, 0)
+        url = canvas.toDataURL()
+      }
+    } catch {
+      url = null
+    }
+    sprites.set(key, url)
+    return url
+  }
+
+  /** the element's own text nodes (not list markers, strips or SVG text) */
+  function textNodes(el: HTMLElement): Text[] {
+    const out: Text[] = []
+    const walker = document.createTreeWalker(el, 4)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      let skip = false
+      for (let p = n.parentElement; p && p !== el; p = p.parentElement)
+        if (p.namespaceURI !== el.namespaceURI || p.hasAttribute('data-list-marker')) skip = true
+      if (!skip && (n as Text).data) out.push(n as Text)
+    }
+    return out
+  }
+
+  /** wrap the text in segment spans; the spans of each animated segment, in order */
+  function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
+    const texts = textNodes(el)
+    const segs = segment(texts.map((t) => t.data).join(''), by)
+    const units: HTMLElement[][] = []
+    let at = 0
+    let i = 0
+    let base = 0
+    const ranges = segs.map((s) => {
+      const r = { a: at, b: at + s.s.length, w: s.w, i: s.w >= 0 ? i++ : -1 }
+      at = r.b
+      return r
+    })
+    for (const t of texts) {
+      const end = base + t.data.length
+      const made: Node[] = []
+      let word: HTMLElement | null = null
+      let wordOf = -2
+      for (const r of ranges) {
+        if (r.b <= base || r.a >= end) continue
+        const piece = t.data.slice(Math.max(r.a, base) - base, Math.min(r.b, end) - base)
+        if (r.i < 0) {
+          made.push(document.createTextNode(piece))
+          word = null
+          wordOf = -2
+          continue
+        }
+        const span = document.createElement('span')
+        span.textContent = piece
+        span.style.display = 'inline-block'
+        let outer = span
+        if (clip) {
+          outer = document.createElement('span')
+          outer.style.display = 'inline-block'
+          outer.style.clipPath = 'inset(-0.3em -0.5em 0 -0.5em)'
+          outer.appendChild(span)
+        }
+        if (by === 'grapheme') {
+          if (!word || wordOf !== r.w) {
+            word = document.createElement('span')
+            word.style.whiteSpace = 'nowrap'
+            made.push(word)
+            wordOf = r.w
+          }
+          word.appendChild(outer)
+        } else made.push(outer)
+        ;(units[r.i] = units[r.i] || []).push(span)
+      }
+      base = end
+      const parent = t.parentNode
+      if (!parent || !made.length) continue
+      for (const n of made) parent.insertBefore(n, t)
+      parent.removeChild(t)
+      undos.push(() => {
+        const first = made[0] as Node
+        if (first.parentNode) first.parentNode.insertBefore(t, first)
+        for (const n of made) if (n.parentNode) n.parentNode.removeChild(n)
+      })
+    }
+    return units.filter(Boolean)
+  }
+
+  /** the element's parts: a group's children, else an inline SVG's drawn children */
+  function parts(el: HTMLElement): Element[] {
+    const kids = Array.prototype.filter.call(
+      el.querySelectorAll('[data-el-id]'),
+      (n: Element) => n.parentElement && n.parentElement.parentElement === el,
+    ) as Element[]
+    if (kids.length) return kids
+    let root: Element | null = el.querySelector('svg')
+    const drawn = (r: Element) =>
+      Array.prototype.filter.call(r.children, (c: Element) => DRAWN.test(c.localName)) as Element[]
+    while (root && drawn(root).length === 1 && drawn(root)[0]!.localName === 'g')
+      root = drawn(root)[0]!
+    return root ? drawn(root) : []
+  }
+
+  function restore(el: HTMLElement) {
+    const list = undo.get(el)
+    if (!list) return
+    undo.delete(el)
+    for (let i = list.length - 1; i >= 0; i--) list[i]!()
+  }
+
+  function mount(el: HTMLElement, s: PieceStep, local: number): Animation[] {
+    restore(el)
+    const out: Animation[] = []
+    const undos: (() => void)[] = []
+    undo.set(el, undos)
+    const D = Math.max(1, s.duration)
+    const play = (
+      node: Element,
+      frames: Keyframe[],
+      duration: number,
+      delay: number,
+      iterations?: number,
+    ) => {
+      if (typeof (node as HTMLElement).animate !== 'function') return
+      const a = (node as HTMLElement).animate(frames, {
+        duration: Math.max(1, duration),
+        delay: delay - local,
+        fill: 'both',
+        iterations: iterations || 1,
+      })
+      if (host.paused()) a.pause()
+      out.push(a)
+    }
+    const frames = (list: MotionKeyframe[], e?: string) =>
+      list.map((f) => host.css(f, e || 'linear'))
+    const style = (node: HTMLElement | SVGElement, prop: string, value: string) => {
+      const was = node.style.getPropertyValue(prop)
+      node.style.setProperty(prop, value)
+      undos.push(() => {
+        if (was) node.style.setProperty(prop, was)
+        else node.style.removeProperty(prop)
+      })
+    }
+
+    if (s.mask) {
+      const url = sprite(s.mask)
+      if (url) {
+        style(el, 'mask-image', 'url("' + url + '")')
+        style(el, 'mask-size', s.mask.n * 100 + '% 100%')
+        style(el, 'mask-repeat', 'no-repeat')
+        style(el, 'mask-position', '0% 0%')
+      } else {
+        // no mask here: a wipe from the same side, with the same timing
+        const hide: Record<string, string> = {
+          left: '0 100% 0 0',
+          right: '0 0 0 100%',
+          top: '0 0 100% 0',
+          bottom: '100% 0 0 0',
+        }
+        play(
+          el,
+          [
+            { clipPath: 'inset(' + (hide[s.mask.from] || hide.left) + ')' },
+            { clipPath: 'inset(0 0 0 0)' },
+          ],
+          D,
+          0,
+        )
+      }
+    }
+
+    if (s.sty) {
+      const p = s.sty.p
+      const read = (n: Element | null) =>
+        n ? (getComputedStyle(n) as unknown as Record<string, string>)[p] || '' : ''
+      let node = (p === 'letterSpacing' ? el.firstElementChild : el) as HTMLElement | null
+      // a backdrop filter: the element's own, else its first part that has one
+      if (p === 'backdropFilter' && (!read(node) || read(node) === 'none'))
+        node =
+          (Array.prototype.slice.call(el.querySelectorAll('*'), 0, 40) as HTMLElement[]).filter(
+            (n) => read(n) && read(n) !== 'none',
+          )[0] || null
+      const own = read(node)
+      if (node && p === 'letterSpacing') {
+        const v = own === 'normal' || !own ? '0px' : own
+        play(
+          node,
+          [
+            {
+              letterSpacing: 'calc(' + v + ' + ' + (s.sty.add || 0.3) + 'em)',
+              easing: s.sty.e || 'linear',
+            },
+            { letterSpacing: v },
+          ],
+          D,
+          0,
+        )
+      } else if (node && own && own !== 'none')
+        play(
+          node,
+          [
+            {
+              backdropFilter: own.replace(/blur\([^)]*\)/g, 'blur(0px)'),
+              easing: s.sty.e || 'linear',
+            },
+            { backdropFilter: own },
+          ],
+          D,
+          0,
+        )
+    }
+
+    for (const o of s.ov || []) {
+      const div = document.createElement('div')
+      div.setAttribute('aria-hidden', 'true')
+      div.style.cssText = 'position:absolute;pointer-events:none;' + o.st
+      if (o.out && el.parentNode) el.parentNode.insertBefore(div, el.nextSibling)
+      else el.appendChild(div)
+      undos.push(() => div.remove())
+      play(div, o.kf as Keyframe[], D, 0)
+    }
+
+    const seg = s.seg
+    if (seg) {
+      const by = seg.by
+      let units: Element[][] =
+        by === 'parts'
+          ? parts(el).map((p) => [p])
+          : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
+      if (by === 'line' && units.length) {
+        // the words of each line rise together: lines found once, before anything moves
+        const lines: Element[][] = []
+        let top = -1e9
+        for (const u of units) {
+          const r = (u[0] as HTMLElement).getBoundingClientRect()
+          if (r.top > top + r.height / 2 || !lines.length) {
+            lines.push([])
+            top = r.top
+          }
+          lines[lines.length - 1]!.push(...u)
+        }
+        units = lines
+      }
+      if (by === 'parts')
+        for (const u of units)
+          if (u[0] instanceof SVGElement) {
+            style(u[0], 'transform-box', 'fill-box')
+            style(u[0], 'transform-origin', 'center')
+          }
+      const n = units.length
+      if (!n) play(el, [{ opacity: 0 }, { opacity: 1 }], D, 0)
+      if (seg.per)
+        units.forEach((u, i) => {
+          const cell = seg.per![i]
+          if (!cell) return
+          for (const node of u as HTMLElement[]) {
+            if (cell.k) play(node, frames(cell.k, cell.e), D, 0)
+            if (cell.x === undefined) continue
+            // a strip of characters over the grapheme, which keeps its place meanwhile
+            const strip = document.createElement('span')
+            strip.setAttribute('aria-hidden', 'true')
+            strip.textContent = cell.x
+            strip.style.cssText =
+              'position:absolute;left:0;top:0;width:100%;white-space:pre;text-align:center;color:' +
+              getComputedStyle(node).color
+            style(node, 'position', 'relative')
+            style(node, 'clip-path', 'inset(0 -0.2em)')
+            style(node, 'color', 'transparent')
+            style(node, '-webkit-text-fill-color', 'transparent')
+            node.appendChild(strip)
+            undos.push(() => strip.remove())
+            if (cell.xk) play(strip, frames(cell.xk, cell.xe), D, 0)
+          }
+        })
+      else if (seg.kf && n) {
+        const st0 = seg.st || 0
+        let d = seg.d || Math.max(D * (seg.m || 0.5), D - st0 * (n - 1))
+        d = Math.min(d, D)
+        const st = n > 1 ? Math.min(st0, (D - d) / (n - 1)) : 0
+        if (!seg.d && n > 1) d = D - st * (n - 1)
+        const kf = frames(seg.kf, seg.e)
+        units.forEach((u, i) => {
+          for (const node of u) {
+            if (seg.o) style(node as HTMLElement, 'transform-origin', seg.o)
+            play(node, kf, d, i * st)
+          }
+        })
+        if (seg.caret) {
+          // a 2 px caret after the last typed grapheme, blinking at 1 Hz
+          const box = el.getBoundingClientRect()
+          const k = box.width ? el.offsetWidth / box.width : 1
+          const rtl = getComputedStyle(el).direction === 'rtl'
+          const caret = document.createElement('span')
+          caret.setAttribute('aria-hidden', 'true')
+          const first = (units[0]![0] as HTMLElement).getBoundingClientRect()
+          caret.style.cssText =
+            'position:absolute;left:0;top:0;width:2px;background:currentColor;height:' +
+            first.height * k +
+            'px'
+          el.appendChild(caret)
+          undos.push(() => caret.remove())
+          const at = (r: DOMRect, end: boolean) =>
+            'translate(' +
+            ((end !== rtl ? r.right : r.left) - box.left) * k +
+            'px,' +
+            (r.top - box.top) * k +
+            'px)'
+          const moves: Keyframe[] = [
+            { offset: 0, transform: at(first, false), easing: 'steps(1,end)' },
+          ]
+          units.forEach((u, i) =>
+            moves.push({
+              offset: Math.min(1, (i * st + d) / D),
+              transform: at((u[0] as HTMLElement).getBoundingClientRect(), true),
+              easing: 'steps(1,end)',
+            }),
+          )
+          play(caret, moves, D, 0)
+          play(
+            caret,
+            [
+              { opacity: 1 },
+              { opacity: 1, offset: 0.5 },
+              { opacity: 0, offset: 0.5 },
+              { opacity: 0 },
+            ],
+            1000,
+            0,
+            Infinity,
+          )
+        }
+      }
+    }
+    return out
+  }
+
+  return {
+    mount,
+    restore,
+    restoreAll() {
+      undo.forEach((_, el) => restore(el))
+    },
+  }
+}
+
+/** the pieces' source, embedded in exported HTML */
+export const PIECES_SOURCE = artboardPieces.toString()
+
+/** the pieces the app's players use (present mode, the Animate panel's preview) */
+export const livePieces = (host: PiecesHost): Pieces =>
+  artboardPieces(host, materialMask, segmentText)
+
+/** the steps of a timeline that need the pieces, and whether any needs the mask engine */
+export function piecesNeeded(steps: readonly PieceStep[]): { pieces: boolean; mask: boolean } {
+  return {
+    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty),
+    mask: steps.some((s) => s.mask),
+  }
+}

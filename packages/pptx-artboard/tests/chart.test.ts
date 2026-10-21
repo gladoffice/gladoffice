@@ -297,3 +297,26 @@ describe('chart style fields', () => {
       expect(p!.chart[key], key).toBeUndefined()
   })
 })
+
+describe('chart animations (docs/spec/motion.md, 9.10)', () => {
+  it('the chart SVG groups its marks by category', () => {
+    const column = chartToSvg(sampleChart('column'), 960, 540)
+    // three series' bars in each of the four categories, rising from their baseline
+    for (const i of [0, 1, 2, 3]) {
+      const groups = [
+        ...column.matchAll(new RegExp(`<g data-para-index="${i}" style="([^"]*)">(.*?)</g>`, 'g')),
+      ]
+      expect(groups.length, `category ${i}`).toBeGreaterThan(0)
+      expect(groups[0]![1]).toBe('transform-box:fill-box;transform-origin:50% 100%')
+      expect(groups.map((g) => g[2]!.match(/<rect /g)!.length).reduce((a, b) => a + b)).toBe(3)
+    }
+    // a line's lines are the rest, its points belong to their categories
+    const line = chartToSvg(sampleChart('line'), 960, 540)
+    expect(line).toMatch(/<g data-para-index="4"><polyline/)
+    expect(line).toMatch(/<g data-para-index="0" style="[^"]*50% 50%"><circle/)
+    // a pie's wedges are the rest
+    expect(chartToSvg(sampleChart('pie'), 600, 600)).toMatch(/<g data-para-index="4"><path/)
+    // horizontal bars grow from the left
+    expect(chartToSvg(sampleChart('bar'), 960, 540)).toContain('transform-origin:0% 50%')
+  })
+})

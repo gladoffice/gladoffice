@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { ANIMATION_CSS } from '../../animation/keyframes'
+import { exportAnimationCss } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import type { Timeline } from '../../animation/timeline'
+import type { RevealItem } from '../../animation/reveal'
+import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
+import { MATERIAL_SOURCE } from '../../animation/material'
+import { SEGMENT_SOURCE } from '../../animation/segment'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -37,7 +41,11 @@ export interface HeadOptions {
   background?: string
 }
 
-function head({ title, lang, dir, fonts: withFonts, css }: HeadOptions): string {
+function head(
+  { title, lang, dir, fonts: withFonts, css }: HeadOptions,
+  /** the page transitions the document plays (CSS animation values) */
+  transitions: (string | undefined)[] = [],
+): string {
   const fonts = withFonts ? '<link rel="stylesheet" href="fonts/fonts.css">' : ''
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}"${dir === 'rtl' ? ' dir="rtl"' : ''}>
@@ -52,7 +60,7 @@ ${fonts}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 img{display:block}
-${ANIMATION_CSS}
+${exportAnimationCss(transitions)}
 ${css}
 </style>
 </head>`
@@ -174,6 +182,24 @@ var reduceTimeline = ${REDUCE_SOURCE};
 var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
 `
 
+/**
+ * The runtime pieces (docs/spec/motion.md, 9.9), only when a page needs them: segments,
+ * overlays and style moves, with the material mask engine when a page reveals by material.
+ * The player finds them as `motionPieces`.
+ */
+function piecesRuntime(timelines: Timeline[]): string {
+  const steps = timelines.flatMap((t) => [
+    ...t.auto,
+    ...t.clicks.flat(),
+    ...(t.loops ?? []),
+    ...(t.hover ?? []),
+    ...(t.scroll ?? []),
+  ])
+  const need = piecesNeeded(steps)
+  if (!need.pieces) return ''
+  return `var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}); };`
+}
+
 /** each exported clip plays at the volume set in the editor */
 const MEDIA_RUNTIME = `
 [].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
@@ -192,7 +218,10 @@ export function deckHtml(
         }>${s.markup}</section>`,
     )
     .join('\n')
-  return `${head({ ...opts, css: DECK_CSS + opts.css })}
+  return `${head(
+    { ...opts, css: DECK_CSS + opts.css },
+    opts.slides.map((s) => s.transition),
+  )}
 <body>
 <div class="artboard-stage" data-width="${opts.width}">
 ${sections}
@@ -201,6 +230,7 @@ ${sections}
 <script>
 var TIMELINES = ${json(opts.timelines)};
 ${MOTION_RUNTIME}
+${piecesRuntime(opts.timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>
@@ -232,52 +262,103 @@ body{background:#eceef3;min-height:100vh}
 `,
 }
 
-/** fits the page to the window width (sites fill it; apps and designs never upscale) */
+/**
+ * Fits the page to the window width (sites fill it; apps and designs never upscale) and
+ * plays it: apps and designs at once; websites reveal each element as it scrolls into view
+ * (docs/spec/motion.md, 6.1 and 9.7: one scroll read a frame against the places measured
+ * on fit; an element starts when its top passes 85 % of the viewport, with its section;
+ * one scrolled past appears at once). Loops get a pause toggle (1.5).
+ */
 const PAGE_RUNTIME = `
 (function () {
   var frame = document.querySelector('.artboard-frame');
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
-  var hooks = null;
+  var hooks = null, check = null, k = 1, top = 0, queued = 0;
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
     var avail = mode === 'site' ? vw : Math.min(vw - (mode === 'design' ? 64 : 0), W);
-    var k = mode === 'site' ? vw / W : Math.min(1, avail / W);
+    k = mode === 'site' ? vw / W : Math.min(1, avail / W);
     if (mode === 'app' && vw <= 500) k = vw / W;
     inner.style.transform = 'scale(' + k + ')';
     frame.style.width = W * k + 'px';
     frame.style.height = H * k + 'px';
+    top = frame.getBoundingClientRect().top + scrollY;
     if (hooks) hooks.fit(k);
+    if (check) check();
   }
   var T = reduceTimeline(TIMELINE, MOTION);
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   fit();
   addEventListener('resize', fit);
-  var steps = T.auto.concat.apply(T.auto, T.clicks);
-  if (mode !== 'site' || !('IntersectionObserver' in window)) {
-    var all = artboardPlayer(inner, { auto: steps, clicks: [], camera: T.camera, loops: T.loops });
+  if (mode !== 'site') {
+    var all = artboardPlayer(inner, { auto: T.auto.concat.apply(T.auto, T.clicks), clicks: [], camera: T.camera, loops: T.loops });
     all.reset();
     all.playAuto();
-    return;
+  } else {
+    if (T.loops) artboardPlayer(inner, { auto: [], clicks: [], loops: T.loops }).playAuto();
+    // reduced motion shows everything
+    if (MOTION === 'full') {
+      var started = {};
+      var items = REVEAL.map(function (it) {
+        var p = artboardPlayer(inner, { auto: it.steps, clicks: [] });
+        p.reset();
+        return { it: it, p: p, done: false };
+      });
+      check = function () {
+        queued = 0;
+        var y = scrollY, vh = innerHeight, now = performance.now();
+        items.forEach(function (x) {
+          if (x.done) return;
+          // scrolled past before its turn: there at once
+          if (top + x.it.bottom * k < y) { x.done = true; x.p.finish(); return; }
+          if (top + x.it.top * k > y + vh * 0.85) return;
+          x.done = true;
+          var s = started[x.it.section];
+          if (s === undefined) s = started[x.it.section] = now;
+          setTimeout(function () { x.p.playAuto(); }, Math.max(0, s + x.it.at - now));
+        });
+      };
+      addEventListener('scroll', function () {
+        if (!queued) queued = requestAnimationFrame(check);
+      }, { passive: true });
+      check();
+    }
   }
-  // websites: each element plays its entrance when it scrolls into view
-  steps.forEach(function (step) {
-    var el = inner.querySelector('[data-el-id="' + step.id + '"]');
-    if (!el) return;
-    var one = Object.assign({}, step, { delay: Math.min(step.delay, 400) });
-    var p = artboardPlayer(inner, { auto: [one], clicks: [] });
-    p.reset();
-    var io = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      p.playAuto();
-    }, { threshold: 0.15 });
-    io.observe(el);
-  });
+  if (PAUSE && T.loops && T.loops.length && document.getAnimations) {
+    var KEY = 'gladoffice-motion-paused', paused = false;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'artboard-pause';
+    b.setAttribute('aria-label', PAUSE);
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="p" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="r" d="M5 3l8 5-8 5z"/></svg>';
+    var set = function (on) {
+      paused = on;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      document.getAnimations().forEach(function (a) {
+        var t = a.effect && a.effect.getTiming();
+        if (t && t.iterations === Infinity) { if (on) a.pause(); else a.play(); }
+      });
+      try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
+    };
+    b.addEventListener('click', function () { set(!paused); });
+    document.body.appendChild(b);
+    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
+  }
 })();
+`
+
+/** the pause toggle for continuous motion (docs/spec/motion.md, 1.5) */
+const PAUSE_CSS = `
+.artboard-pause{position:fixed;right:12px;bottom:12px;z-index:5;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.artboard-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.artboard-pause path{fill:currentColor}
+.artboard-pause .r,.artboard-pause[aria-pressed=true] .p{display:none}
+.artboard-pause[aria-pressed=true] .r{display:inline}
 `
 
 export function pageHtml(
@@ -287,16 +368,23 @@ export function pageHtml(
     height: number
     markup: string
     timeline: Timeline
+    /** websites: each element's scroll reveal (animation/reveal.ts) */
+    reveal?: RevealItem[]
+    /** the pause toggle's label in the document's language (shown when the page loops) */
+    pause?: string
   },
 ): string {
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
 <body>
 <div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
 <div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>
 var TIMELINE = ${json(opts.timeline)};
+var REVEAL = ${json(opts.reveal ?? [])};
+var PAUSE = ${json(opts.pause ?? null)};
 ${MOTION_RUNTIME}
+${piecesRuntime([opts.timeline])}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}

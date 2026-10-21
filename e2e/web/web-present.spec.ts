@@ -145,11 +145,10 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
 
   await page.keyboard.press('Escape')
   await expect(present).toHaveCount(0)
-  // back in the editor, on the page it was on
-  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toHaveAttribute(
-    'data-chosen',
-    'true',
-  )
+  // back in the editor, on the page last shown (the link's page), as PowerPoint does
+  const chosen = frame.locator('[data-page-thumb][data-chosen="true"]')
+  await expect(chosen).toHaveCount(1)
+  expect(await chosen.getAttribute('data-page-index')).not.toBe('1')
 })
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {

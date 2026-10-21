@@ -157,6 +157,16 @@ export function serializeExclusions(listed) {
 export const inLibrary = (record) => record.library !== false
 
 /**
+ * Whether a template picture (`asset:<name>`) is a cut-out by the library's flags: the 2.5D
+ * photo's depths come from it (docs/spec/motion.md, 9.7; artboard `cutoutDepths`).
+ * @param {{ pictures: Record<string, { cutout?: boolean }> }} library
+ */
+export const libraryCutout = (library) => (src) =>
+  typeof src === 'string' &&
+  src.startsWith('asset:') &&
+  library.pictures[src.slice('asset:'.length)]?.cutout === true
+
+/**
  * Problems of `assets/library.json` against the manifest and the templates: a picture
  * without a record, a record without a picture, a record whose picture changed (bytes or
  * size) or whose derived fields are out of date, and malformed measurements.

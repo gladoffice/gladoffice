@@ -3024,6 +3024,11 @@ has them. The Animate panel's Auto-animate this page / all pages and the command
 palette's Auto-animate all pages run it; `packages/templates/tools/auto-animate.mjs`
 runs it on templates (AUTHORING.md, Auto-animate).
 
+- **v2** (docs/spec/motion.md, 7.10): `choreograph` in
+  `packages/artboard/src/animation/choreograph.ts` builds on this function (its optional
+  `notes` map says what each animated element is in its unit) and picks the effects by
+  the template's motion family, its looks and its pages' content; the template tool runs
+  it with `--v2`. The Animate panel still runs v1.
 - **Function:** `autoAnimate(page, mode, size, index, previous)` in
   `packages/artboard/src/animation/auto.ts`, pure (a new page, the input unchanged).
   `index` is the page's place in the document and `previous` the page before it. Effects

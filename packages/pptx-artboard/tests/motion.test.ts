@@ -2,10 +2,18 @@
 // The motion engine in PowerPoint (docs/spec/motion.md, 5.4 and 9.4): the registry's
 // presets, the page camera as motion paths per depth layer, and what PowerPoint has not.
 import { describe, expect, it } from 'vitest'
-import { createDocument, createImage, createShape, createText } from '@gladoffice/artboard/model'
+import {
+  createChart,
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+  type TextElement,
+} from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx } from '../src/index'
+import { exportPptx, importPptx } from '../src/index'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
   ({ effect, duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
@@ -65,5 +73,346 @@ describe('effects PowerPoint does not have', () => {
     const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
     expect(anims.map((x) => [x.effect, x.direction])).toEqual([['wipe', 'top']])
     expect(result.notice.map((n) => n.element)).toEqual(['scroll-parallax', 'pulse'])
+  })
+})
+
+describe('batch 1 in PowerPoint (docs/spec/motion.md, 9.7)', () => {
+  it('new effects are written as their nearest PowerPoint preset and listed', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
+    const effects = [
+      ['rise', 'fade', undefined],
+      ['scale-in', 'zoom', undefined],
+      ['drop', 'flyIn', 'top'],
+      ['squash-pop', 'zoom', undefined],
+      ['stop-motion', 'fade', undefined],
+      ['stamp', 'zoom', undefined],
+      ['tape', 'fade', undefined],
+      ['cutout-drop', 'flyIn', 'top'],
+      ['draw-on', 'wipe', 'left'],
+      ['route-draw', 'wipe', 'left'],
+    ] as const
+    effects.forEach(([effect], i) => {
+      const el = createShape({ x: 100 + i * 150, y: 100, width: 100, height: 100 })
+      el.animation = fx(effect, { order: i })
+      doc.pages[0]!.elements.push(el)
+    })
+    const loose = createShape({ x: 100, y: 600, width: 100, height: 100 })
+    loose.animation = fx('hover-lift', { trigger: 'hover' })
+    const shine = createShape({ x: 300, y: 600, width: 100, height: 100 })
+    shine.animation = fx('sheen', { order: 20 })
+    doc.pages[0]!.elements.push(loose, shine)
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction])).toEqual(
+      effects.map(([, preset, side]) => [preset, side]),
+    )
+    expect(result.notice.map((n) => n.element).sort()).toEqual(
+      [...effects.map(([effect]) => effect), 'hover-lift', 'sheen'].sort(),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it("highlight and underline are written as the runs' own", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Marks' })
+    const marked = createText({ text: 'Key words', x: 100, y: 100, width: 600, height: 80 })
+    marked.animation = fx('highlighter')
+    const lined = createText({ text: 'Call to action', x: 100, y: 300, width: 600, height: 80 })
+    lined.animation = fx('underline-draw')
+    doc.pages[0]!.elements.push(marked, lined)
+    const result = await exportPptx(doc)
+    const { doc: back } = await importPptx(result.bytes)
+    const [a, b] = back.pages[0]!.elements as TextElement[]
+    expect(a!.paragraphs?.[0]?.runs.every((r) => r.highlight === '#fff5c1')).toBe(true)
+    expect(b!.underline || b!.paragraphs?.[0]?.runs.every((r) => r.underline)).toBe(true)
+    expect(result.notice.map((n) => n.element).sort()).toEqual(['highlighter', 'underline-draw'])
+  })
+
+  it('new transitions are written as their nearest PowerPoint transition and listed', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Transitions' })
+    const effects = [
+      'parallax-push',
+      'brush-wipe',
+      'plate-slide',
+      'eraser-wipe',
+      'grid-push',
+    ] as const
+    doc.pages = effects.map((effect) => ({
+      ...createPage(),
+      transition: { effect, duration: 900 },
+    }))
+    const result = await exportPptx(doc)
+    const { doc: back } = await importPptx(result.bytes)
+    expect(back.pages.map((p) => p.transition?.effect)).toEqual([
+      'push',
+      'wipe',
+      'push',
+      'wipe',
+      'push',
+    ])
+    expect(result.notice.map((n) => [n.page, n.element])).toEqual(effects.map((e, i) => [i, e]))
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('push-in and pull-out are left out and listed; depth parallax moves the pictures', async () => {
+    for (const move of ['push-in', 'pull-out'] as const) {
+      const doc = createDocument({ width: 1920, height: 1080, name: 'Push' })
+      doc.pages[0]!.elements.push(createImage({ x: 200, y: 150, width: 900, height: 600, src: '' }))
+      doc.pages[0]!.camera = { move }
+      const result = await exportPptx(doc, { loadImage: async () => null })
+      expect(getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)).toEqual([])
+      expect(result.notice).toEqual([{ page: 0, kind: 'animation-effect', element: move }])
+    }
+    const doc = createDocument({ width: 1920, height: 1080, name: '2.5D' })
+    const ground = {
+      ...createImage({ x: 100, y: 100, width: 1200, height: 800, src: '' }),
+      depth: -0.6,
+    }
+    const subject = {
+      ...createImage({ x: 500, y: 300, width: 300, height: 400, src: '' }),
+      depth: 0.5,
+    }
+    const badge = { ...createShape({ x: 1500, y: 200, width: 100, height: 100 }), depth: 0.4 }
+    doc.pages[0]!.elements.push(ground, subject, badge)
+    doc.pages[0]!.camera = { move: 'depth-parallax', direction: 'right' }
+    const result = await exportPptx(doc, { loadImage: async () => null })
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    // the two pictures travel; the badge (a shape) stays
+    expect(anims.map((a) => a.effect)).toEqual(['motionPath', 'motionPath'])
+    expect(result.notice).toEqual([])
+  })
+})
+
+describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
+  it('humour effects export as their nearest presets and the notice lists them', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Humour' })
+    const effects: [string, Record<string, unknown>?][] = [
+      ['window-drag', { params: { from: 'right' } }],
+      ['popup-slam'],
+      ['wordart-bounce'],
+      ['caption-slam'],
+      ['crash-zoom'],
+      ['annotate'],
+      ['tier-drop'],
+      ['chat-pop'],
+      ['stuck-progress'],
+      ['fireworks'],
+      ['blink', { trigger: 'loop' }],
+    ]
+    effects.forEach(([effect, extra], i) => {
+      const el = createShape({ x: 100 + (i % 6) * 280, y: 100 + Math.floor(i / 6) * 400 })
+      el.animation = fx(effect, { order: i, ...extra })
+      doc.pages[0]!.elements.push(el)
+    })
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction ?? null])).toEqual([
+      ['flyIn', 'right'],
+      ['zoom', null],
+      ['bounce', null],
+      ['zoom', null],
+      ['zoom', null],
+      ['wipe', 'left'],
+      ['bounce', null],
+      ['zoom', null],
+      ['wipe', 'left'],
+    ])
+    // what PowerPoint has not (left out, listed first) and what it plays as another preset
+    expect(result.notice.map((n) => n.element).sort()).toEqual(effects.map(([e]) => e).sort())
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('the kitsch transitions play and export as their nearest PowerPoint transition', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Kitsch' })
+    doc.pages = (['checkerboard', 'blinds-tr', 'newsflash', 'fade'] as const).map((effect) => ({
+      ...createDocument({ width: 1920, height: 1080, name: 'p' }).pages[0]!,
+      transition: { effect, duration: 900 },
+    }))
+    const result = await exportPptx(doc)
+    const slides = (await openPptx(result.bytes)).deck.slides
+    expect(slides[0]!.bodySuffix).toContain('<p:dissolve')
+    expect(slides[1]!.bodySuffix).toContain('<p:wipe')
+    expect(slides[2]!.bodySuffix).toContain('<p:zoom')
+    expect(slides[3]!.bodySuffix).toContain('<p:fade')
+    expect(result.notice).toEqual([
+      { page: 0, kind: 'animation-effect', element: 'checkerboard' },
+      { page: 1, kind: 'animation-effect', element: 'blinds-tr' },
+      { page: 2, kind: 'animation-effect', element: 'newsflash' },
+    ])
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+})
+
+describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.9)', () => {
+  it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
+    const cases: [string, Record<string, unknown>, string, string | undefined][] = [
+      ['iris', {}, 'zoom', undefined],
+      ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
+      ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
+      // PowerPoint's own side (the bottom) reads back as no side
+      ['text-rise', {}, 'flyIn', undefined],
+      ['block-slam', { params: { from: 'right' } }, 'flyIn', 'right'],
+      ['grid-push', {}, 'wipe', undefined],
+      ['odometer', {}, 'fade', undefined],
+      ['ink-bleed', {}, 'fade', undefined],
+    ]
+    cases.forEach(([effect, extra], i) => {
+      const el = createShape({ x: 100 + i * 200, y: 100, width: 150, height: 100 })
+      el.animation = fx(effect, extra)
+      doc.pages[0]!.elements.push(el)
+    })
+    // Ken Burns has no preset: the picture stays still, and the notice says so
+    const still = createImage({ x: 0, y: 600, width: 400, height: 300, src: '' })
+    still.animation = fx('ken-burns', { trigger: 'loop' })
+    doc.pages[0]!.elements.push(still)
+    const result = await exportPptx(doc, { loadImage: async () => null })
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction])).toEqual(cases.map(([, , e, d]) => [e, d]))
+    expect(
+      result.notice
+        .filter((n) => n.kind === 'animation-effect')
+        .map((n) => n.element)
+        .sort(),
+    ).toEqual([...cases.map(([e]) => e), 'ken-burns'].sort())
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it("a wipe's side survives PowerPoint import", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Wipes' })
+    const sides = ['top', 'right', 'left'] as const
+    sides.forEach((from, i) => {
+      const el = createShape({ x: 100 + i * 300, y: 100, width: 200, height: 100 })
+      el.animation = fx('wipe', { params: { from }, order: i })
+      doc.pages[0]!.elements.push(el)
+    })
+    const out = createShape({ x: 100, y: 500, width: 200, height: 100 })
+    out.animation = fx('wipe-out', { params: { to: 'right' }, order: 3 })
+    doc.pages[0]!.elements.push(out)
+    const { doc: back } = await importPptx((await exportPptx(doc)).bytes, { name: 'Back' })
+    const effects = back.pages[0]!.elements.map((el) => [
+      el.animation?.effect,
+      el.animation?.params,
+    ])
+    expect(effects).toEqual([
+      ['wipe', { from: 'top' }],
+      ['wipe', { from: 'right' }],
+      ['wipe', { from: 'left' }],
+      ['wipe-out', { to: 'right' }],
+    ])
+  })
+})
+
+describe('batch 2 in PowerPoint (docs/spec/motion.md, 9.10)', () => {
+  it("chart-grow writes PowerPoint's chart build by category", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Charts' })
+    const chart = createChart({ type: 'column' })
+    chart.animation = fx('chart-grow', { duration: 1200 })
+    doc.pages[0]!.elements.push(chart)
+    const result = await exportPptx(doc)
+    const slide = (await openPptx(result.bytes)).deck.slides[0]!
+    const anims = getSlideAnimations(slide)
+    // the background, then the four categories 60 ms apart, wiping up (PowerPoint's own side)
+    expect(anims.map((a) => [a.effect, a.direction, a.trigger, a.chart])).toEqual([
+      ['wipe', undefined, 'afterPrev', { step: 'gridLegend' }],
+      ...[0, 1, 2, 3].map((i) => ['wipe', undefined, 'withPrev', { step: 'category', index: i }]),
+    ])
+    expect(anims.slice(1).map((a) => a.delayMs)).toEqual([0, 60, 60, 60])
+    expect(slide.bodySuffix).toMatch(
+      /<p:bldGraphic spid="\d+" grpId="0"><p:bldSub><a:bldChart bld="category"\/><\/p:bldSub><\/p:bldGraphic>/,
+    )
+    expect(slide.bodySuffix).toContain(
+      '<a:chart seriesIdx="-4" categoryIdx="2" bldStep="category"/>',
+    )
+    expect(slide.bodySuffix).not.toContain('<p:bldP ')
+    expect(result.notice).toEqual([])
+    // a pie's wedges fade in one by one
+    const pie = createDocument({ width: 1920, height: 1080, name: 'Pie' })
+    const p = createChart({ type: 'pie' })
+    p.animation = fx('chart-grow', { duration: 1200 })
+    pie.pages[0]!.elements.push(p)
+    const pies = getSlideAnimations((await openPptx((await exportPptx(pie)).bytes)).deck.slides[0]!)
+    expect(pies.every((a) => a.effect === 'fade')).toBe(true)
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('native PowerPoint transitions are written with a fallback and read back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Native' })
+    const native = {
+      'zoom-through': ['<p14:flythrough/>', '<p:zoom/>'],
+      'page-curl': ['<p15:prstTrans prst="pageCurlDouble"/>', '<p:wipe dir="l"/>'],
+      curtains: ['<p15:prstTrans prst="curtains"/>', '<p:split orient="horz" dir="out"/>'],
+      ripple: ['<p14:ripple/>', '<p:circle/>'],
+      gallery: ['<p14:gallery/>', '<p:push dir="u"/>'],
+      conveyor: ['<p14:conveyor/>', '<p:push dir="u"/>'],
+      cube: ['<p14:prism/>', '<p:push dir="u"/>'],
+      press: ['<p15:prstTrans prst="peelOff"/>', '<p:wipe dir="l"/>'],
+      'pop-up-page': ['<p15:prstTrans prst="origami"/>', '<p:fade/>'],
+    } as const
+    const ids = Object.keys(native) as (keyof typeof native)[]
+    doc.pages = ids.map((effect) => ({ ...createPage(), transition: { effect, duration: 1200 } }))
+    const result = await exportPptx(doc)
+    const slides = (await openPptx(result.bytes)).deck.slides
+    ids.forEach((id, i) => {
+      const body = slides[i]!.bodySuffix
+      const [own, fallback] = native[id]
+      expect(body, id).toContain(own)
+      expect(body, id).toMatch(
+        /<mc:Choice [^>]*Requires="p1[45]"><p:transition [^>]*p14:dur="1200"/,
+      )
+      expect(body, id).toContain(`<mc:Fallback><p:transition spd="slow">${fallback}</p:transition>`)
+    })
+    // PowerPoint plays them: nothing to list
+    expect(result.notice).toEqual([])
+    const { doc: back } = await importPptx(result.bytes)
+    expect(back.pages.map((p) => p.transition)).toEqual(
+      ids.map((effect) => ({ effect, duration: 1200 })),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('the signature transitions export as their nearest PowerPoint transition and are listed', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Signature' })
+    const nearest = {
+      'ink-wipe': 'fade',
+      'torn-paper': 'split',
+      seam: 'split',
+      shutter: 'circle',
+      'pixel-dissolve': 'dissolve',
+      'scroll-roll': 'wipe',
+      'whip-pan': 'push',
+    } as const
+    const ids = Object.keys(nearest) as (keyof typeof nearest)[]
+    doc.pages = ids.map((effect) => ({ ...createPage(), transition: { effect, duration: 900 } }))
+    const result = await exportPptx(doc)
+    const { doc: back } = await importPptx(result.bytes)
+    expect(back.pages.map((p) => p.transition?.effect)).toEqual(ids.map((id) => nearest[id]))
+    expect(result.notice.map((n) => [n.page, n.element])).toEqual(ids.map((e, i) => [i, e]))
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('particles, loops, morphs and the bar race are left out and listed; card flip is Grow & Turn', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 2' })
+    const els = (['confetti', 'shape-morph', 'card-flip', 'progress-fill'] as const).map(
+      (effect, i) => {
+        const el = createShape({ x: 100 + i * 300, y: 100, width: 200, height: 100 })
+        el.animation = fx(effect)
+        return el
+      },
+    )
+    const loop = createShape({ x: 100, y: 500, width: 200, height: 200 })
+    loop.animation = fx('fall-loop', { trigger: 'loop' })
+    doc.pages[0]!.elements.push(...els, loop)
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction])).toEqual([
+      ['flipIn', undefined],
+      ['wipe', 'left'],
+    ])
+    expect(result.notice.map((n) => n.element)).toEqual([
+      'confetti',
+      'shape-morph',
+      'fall-loop',
+      'card-flip',
+    ])
   })
 })

@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+// The hover vocabulary (docs/spec/motion.md, 6.2): each plays forwards while the pointer or
+// keyboard focus is on its element and back when it leaves (hooks.ts); 0 is at rest.
+import type { MotionEffect } from '../registry'
+import { pageUnit, r3 } from './units'
+
+const hover = (id: string, rest: Partial<MotionEffect>): MotionEffect => ({
+  id,
+  kind: 'hover',
+  duration: 160,
+  easing: 'settle',
+  reduced: 'none',
+  pptx: null,
+  video: 'the element at rest (a video has no pointer)',
+  ...rest,
+})
+
+/** a card rises 6 px, its shadow deepening */
+export const hoverLift = hover('hover-lift', {
+  keyframes: (ctx) => [
+    { o: 0, y: 0, lift: 0 },
+    { o: 1, y: r3(-6 * pageUnit(ctx.page)), lift: r3(10 * pageUnit(ctx.page)) },
+  ],
+})
+
+/** the inside of the frame needed to keep a scale of `s` within the frame, each side in % */
+const keep = (s: number) => r3(50 * (1 - 1 / s))
+
+/** a picture scales 1.05 inside its own frame */
+export const hoverZoom = hover('hover-zoom', {
+  keyframes: () => [
+    { o: 0, scale: 1, inset: [0, 0, 0, 0] },
+    { o: 1, scale: 1.05, inset: [keep(1.05), keep(1.05), keep(1.05), keep(1.05)] },
+  ],
+})
+
+/** a fill comes in from the side the pointer entered by (hooks.ts turns it) */
+export const hoverFill = hover('hover-fill', {
+  // a dark tint; templates set their accent
+  params: { color: 'rgba(0,0,0,0.16)' },
+  parts: () => ({
+    'hover-fill': [
+      { o: 0, inset: [0, 100, 0, 0] },
+      { o: 1, inset: [0, 0, 0, 0] },
+    ],
+  }),
+})
+
+/** the runs' underline draws from the left (and leaves to the right, hooks.ts) */
+export const hoverUnderline = hover('hover-underline', {
+  params: { style: 'straight', width: 0.06 },
+  parts: () => ({
+    mark: [
+      { o: 0, mark: 0 },
+      { o: 1, mark: 1 },
+    ],
+  }),
+})

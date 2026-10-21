@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildTimeline } from '../../artboard/src/animation/timeline'
@@ -79,11 +79,14 @@ describe('auto-animate tool', () => {
   })
 
   it('the auto-animate tool writes animations without reformatting the file', () => {
-    for (const id of [
-      'mobile-app-a-room-in-pencil-g10294',
-      'mobile-app-after-dark-listening-g6400',
-    ]) {
-      // app templates outside the 30 % share have no animation, so the tool plans them in full
+    // two app templates the gates left without motion, so the tool plans them in full
+    const plain = readdirSync(dir)
+      .filter((f) => f.startsWith('mobile-app-'))
+      .map((f) => f.slice(0, -'.json'.length))
+      .filter((id) => !/"(animation|transition)"/.test(read(id)))
+      .slice(0, 2)
+    expect(plain).toHaveLength(2)
+    for (const id of plain) {
       const text = read(id)
       const t = JSON.parse(text)
       const plan = planTemplate(t)

@@ -100,7 +100,7 @@ const CLASSIC = bezier(0.2, 0.7, 0.2, 1)
 const EASE_OUT = bezier(0, 0, 0.58, 1)
 const steps = (n: number) => (p: number) => (p >= 1 ? 1 : Math.floor(p * n) / n)
 
-const REST: Required<MotionFrame> = {
+const REST: MotionFrame = {
   opacity: 1,
   x: 0,
   y: 0,

@@ -58,6 +58,16 @@ export function t(source: string, params?: Params): string {
   )
 }
 
+/**
+ * An interface string in a language other than the active one (an export written in its
+ * document's language), its dictionary fetched first; English where it has none.
+ */
+export async function textIn(lang: string, source: MessageKey): Promise<string> {
+  const code = await loadLang(lang)
+  const text = tables[code]?.[source] ?? source
+  return text === source ? text.split('|')[0]! : text
+}
+
 /** Stored names are document content; callers identify built-in UI names explicitly. */
 export function shownName(name: string, builtIn = false): string {
   return builtIn ? t(name) : name

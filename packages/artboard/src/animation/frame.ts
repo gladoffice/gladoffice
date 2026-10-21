@@ -21,6 +21,53 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  // the humour effects' fields (docs/spec/motion.md, 9.8)
+  /** filter: blur in px, saturate and contrast as factors, hue-rotate in degrees */
+  blur?: number
+  saturate?: number
+  contrast?: number
+  hue?: number
+  /** a vertical scale factor, the horizontal its inverse (squash and stretch keep volume) */
+  squash?: number
+  /** clip-path polygon: x y pairs in % of the box (both ends given, the same count) */
+  polygon?: number[]
+  /** a page offset in px [x, y]: the page shakes, the element does not */
+  shake?: [number, number]
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  /** px the element is lifted: a soft drop shadow below it */
+  lift?: number
+  /** two colour plates offset by (dx, dy) px and (−dx, −dy): misregistration */
+  plates?: [number, number]
+  /** a part's stroke drawn so far, along its length (0–1) */
+  draw?: number
+  /** a text mark (highlight, underline) shown so far, in reading order (0–1) */
+  mark?: number
+  /** a factor on a part's fill opacity */
+  fill?: number
+  /** the hand-drawn boil's frame (0, 1, 2 …); −1: none */
+  boil?: number
+  // batch 1, part 2: masks, pictures and text (docs/spec/motion.md, 9.9)
+  /** a factor on the element's height alone (a pop-up standing up, a flap flipping) */
+  sy?: number
+  /** filter: brightness as a factor, grayscale and sepia as amounts (0–1) */
+  bright?: number
+  gray?: number
+  sepia?: number
+  /** filter: a glow in the text colour, px */
+  glow?: number
+  /** a soft radial mask: [radius px, cx %, cy %, feather %] (both ends given) */
+  spot?: [number, number, number, number]
+  /** a generated mask's frame, 0–1 (the step's `mask`, pieces.ts) */
+  mk?: number
+  // batch 2: charts, particles, morph and transitions (docs/spec/motion.md, 9.10)
+  /** a turn about the x or y axis, degrees, in perspective (`pz` px, else 1600) */
+  rx?: number
+  ry?: number
+  pz?: number
+  /** a factor on the element's width alone (a bar racing) */
+  sx?: number
+  /** a shape's outline as x y pairs in its 0–100 box (its `outline` part's `d`) */
+  pts?: number[]
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -31,9 +78,16 @@ export interface MotionKeyframe extends MotionFrame {
 export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
+export const REST: Required<
+  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts'>
+> & {
   inset: [number, number, number, number]
   circle: [number, number, number]
+  polygon: number[]
+  shake: [number, number]
+  plates: [number, number]
+  spot: [number, number, number, number]
+  pts: number[]
 } = {
   opacity: 1,
   x: 0,
@@ -44,9 +98,73 @@ export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  blur: 0,
+  saturate: 1,
+  contrast: 1,
+  hue: 0,
+  squash: 1,
+  polygon: [0, 0, 100, 0, 100, 100, 0, 100],
+  shake: [0, 0],
+  lift: 0,
+  plates: [0, 0],
+  draw: 1,
+  mark: 1,
+  fill: 1,
+  boil: -1,
+  sy: 1,
+  bright: 1,
+  gray: 0,
+  sepia: 0,
+  glow: 0,
+  spot: [0, 50, 50, 0],
+  mk: 1,
+  // batch 2 (an outline has no rest of its own: effects give both ends)
+  rx: 0,
+  ry: 0,
+  pz: 1600,
+  sx: 1,
+  pts: [],
 }
 
-const PROPS: FrameProp[] = ['opacity', 'x', 'y', 'xp', 'yp', 'scale', 'rotate', 'inset', 'circle']
+const PROPS: FrameProp[] = [
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'rotate',
+  'inset',
+  'circle',
+  'blur',
+  'saturate',
+  'contrast',
+  'hue',
+  'squash',
+  'polygon',
+  'shake',
+  // batch 1, part 1
+  'lift',
+  'plates',
+  'draw',
+  'mark',
+  'fill',
+  'boil',
+  // batch 1, part 2
+  'sy',
+  'bright',
+  'gray',
+  'sepia',
+  'glow',
+  'spot',
+  'mk',
+  // batch 2
+  'rx',
+  'ry',
+  'pz',
+  'sx',
+  'pts',
+]
 
 /** the properties a list of keyframes animates */
 export function propsOf(frames: readonly MotionFrame[]): FrameProp[] {
@@ -124,6 +242,17 @@ export function combine(frames: readonly { frame: MotionFrame; add?: boolean }[]
 export function isRest(frame: MotionFrame, tolerance = 1e-6): boolean {
   return propsOf([frame]).every((p) => {
     const v = frame[p]!
+    // a clip polygon is at rest when it holds the whole box
+    if (p === 'polygon') {
+      const xs = (v as number[]).filter((_, i) => i % 2 === 0)
+      const ys = (v as number[]).filter((_, i) => i % 2 === 1)
+      return (
+        Math.min(...xs) <= tolerance &&
+        Math.max(...xs) >= 100 - tolerance &&
+        Math.min(...ys) <= tolerance &&
+        Math.max(...ys) >= 100 - tolerance
+      )
+    }
     const r = REST[p]
     return Array.isArray(v)
       ? v.every((n, i) => Math.abs(n - (r as number[])[i]!) <= tolerance)

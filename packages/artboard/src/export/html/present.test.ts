@@ -96,7 +96,8 @@ describe('Present for websites and apps', () => {
         (s) => s.textContent,
       ),
     )
-    expect(scripts.join('')).toContain('IntersectionObserver')
+    // the scroll reveal runs (docs/spec/motion.md, 9.7)
+    expect(scripts.join('')).toContain('var REVEAL = ')
     expect(html).not.toMatch(/(src|href|poster)="(assets|fonts)\//)
     expect(html).not.toMatch(/url\("?(assets|fonts|inter)\//)
     expect(html).not.toContain('tokens.css')

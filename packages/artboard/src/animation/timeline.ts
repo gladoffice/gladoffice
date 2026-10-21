@@ -7,6 +7,7 @@ import type {
   CanvasElement,
   ElementAnimation,
   Page,
+  PageCamera,
 } from '../types'
 import { pageHeight } from '../utils/pages'
 import { textParagraphs } from '../text/runs'
@@ -14,15 +15,19 @@ import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { frameAt, withEnds, type MotionKeyframe } from './frame'
-import type { EffectContext, MotionKind } from './registry'
+import type { EffectContext, MotionKind, ParamValue, Piece, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { DRIFT_DIRECTIONS } from './effects/drift'
-import { depthOf } from './depth'
+import { HIDDEN_FROM } from './effects/wipe'
+import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
+import { strokeRoute } from './parts'
+import { partTimes } from './chart-parts'
+import { pathPoints } from './effects/path'
 
 export interface Step {
   id: string
-  effect: AnimationEffect | 'drift'
+  effect: AnimationEffect | PageCamera['move'] | 'parallax-push'
   duration: number
   /** ms after the previous step of the same group starts (the first: after the group starts) */
   delay: number
@@ -54,6 +59,28 @@ export interface Step {
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
   range?: { top: number; height: number }
+  /** a loop that stops: how many periods it plays (docs/spec/motion.md, 9.8) */
+  reps?: number
+  /** generated overlay parts with their keyframes (registry.ts Piece) */
+  pieces?: Piece[]
+  /** parts of the target the step moves too, with the step's timing (docs/spec/motion.md, 9.7) */
+  parts?: StepPart[]
+  // what the runtime pieces play (pieces.ts, docs/spec/motion.md, 9.9)
+  seg?: RuntimePlan['seg']
+  mask?: RuntimePlan['mask']
+  ov?: RuntimePlan['ov']
+  sty?: RuntimePlan['sty']
+  origin?: string
+  /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
+  chartPart?: true
+}
+
+/** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
+export interface StepPart {
+  part: string
+  kf: MotionKeyframe[]
+  ease: string
+  curve?: string
 }
 
 /**
@@ -89,7 +116,7 @@ const SAMPLE_FPS = 60
  */
 export function compileEffect(
   a: { effect: string; duration: number } & Partial<
-    Pick<ElementAnimation, 'params' | 'easing' | 'path'>
+    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger' | 'split'>
   >,
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
@@ -101,8 +128,28 @@ export function compileEffect(
     text?: string
     at?: { x: number; y: number }
     depth?: number | null
+    part?: { index: number; count: number }
+    /** a chart's data (batch 2's chart effects) */
+    chart?: EffectContext['chart']
+    /** the element's own stroke (parts.ts strokeRoute) and whether it is a drawn kind */
+    route?: string
+    drawn?: true
   } = {},
-): Pick<Step, 'kind' | 'kf' | 'ease' | 'curve' | 'base' | 'hold' | 'add' | 'rm'> {
+): Pick<
+  Step,
+  | 'kind'
+  | 'kf'
+  | 'ease'
+  | 'curve'
+  | 'base'
+  | 'hold'
+  | 'add'
+  | 'rm'
+  | 'reps'
+  | 'pieces'
+  | 'parts'
+  | keyof RuntimePlan
+> {
   const effect = effectOf(a.effect)
   const page = { width: ctx.width, height: ctx.height }
   const ectx: EffectContext = {
@@ -116,45 +163,105 @@ export function compileEffect(
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),
+    ...(a.trigger === 'loop' ? { loop: true } : {}),
+    ...(extra.part ? { part: extra.part } : {}),
+    ...(extra.route ? { route: extra.route } : {}),
+    ...(extra.drawn ? { drawn: true as const } : {}),
+    ...(a.split ? { split: a.split } : {}),
+    ...(a.easing ? { easing: a.easing } : {}),
+    ...(extra.chart ? { chart: extra.chart } : {}),
   }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
-  const fps = a.easing === 'on-twos' || a.easing === 'on-threes' ? STEPPED_FPS[a.easing] : 0
+  // an effect stepped by default (`fps`) is smooth when the element names another easing
+  const fps =
+    a.easing === 'on-twos' || a.easing === 'on-threes'
+      ? STEPPED_FPS[a.easing]
+      : a.easing
+        ? 0
+        : (effect.fps ?? 0)
   const spec = fps ? own : (a.easing ?? own)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (effect.holds) out.hold = true
+  // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
+  const stop = Number(ectx.params.stop)
+  if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
+    out.reps = Math.max(1, Math.floor(stop / a.duration))
+  const pieces = effect.pieces?.(ectx).slice(0, 64) ?? []
+  if (pieces.length) out.pieces = pieces.map((p) => ({ ...p, kf: withEnds(p.kf) }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
+  if (effect.runtime) Object.assign(out, effect.runtime(ectx))
   let frames: MotionKeyframe[] = []
   if (effect.keyframes) {
     const kf = effect.keyframes(ectx)
     frames = kf.length ? withEnds(kf) : []
   }
-  // played as written: CSS has the easing and the effect is keyframes
-  if (css && !fps && !effect.sample) {
-    if (frames.length) {
-      out.kf = frames
-      if (effect.curve) {
-        out.curve = css
-        out.ease = 'linear'
-      } else out.ease = css
-    }
-    return out
-  }
-  // sampled: one keyframe per frame (a stepped easing holds each of its frames)
   const ease: Ease = easing(spec)
   const segment = effect.curve ? easing('linear') : ease
   const whole = effect.curve ? ease : undefined
   const rate = fps || SAMPLE_FPS
   const n = Math.max(2, Math.min(240, Math.ceil((a.duration / 1000) * rate)))
-  const at = (p: number) => {
-    const q = fps ? stepped(p, a.duration, fps) : p
-    if (effect.sample) return effect.sample(whole ? whole(q) : ease(q), ectx)
-    return frameAt(frames, q, segment, whole)
+  // stepped: one keyframe at the start of each held frame (and the end), so a frame
+  // shows for its whole 1/12 or 1/8 s whatever the duration
+  const frame = fps && n < 240 ? 1000 / fps / a.duration : 1 / n
+  /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
+  const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const o = Math.min(1, i * frame)
+      return { o, ...at(fps ? stepped(o, a.duration, fps) : o) }
+    }) as MotionKeyframe[]
+  /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */
+  const play = (kf: MotionKeyframe[]): Pick<Step, 'kf' | 'ease' | 'curve'> => {
+    if (css && !fps) return effect.curve ? { kf, curve: css, ease: 'linear' } : { kf, ease: css }
+    return {
+      kf: sampled((q) => frameAt(kf, q, segment, whole)),
+      ease: fps ? 'steps(1,end)' : 'linear',
+    }
   }
-  if (!effect.sample && !frames.length) return out
-  out.kf = Array.from({ length: n + 1 }, (_, i) => ({ o: i / n, ...at(i / n) }))
-  out.ease = fps ? 'steps(1,end)' : 'linear'
+  const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] =>
+    kf.length ? [{ part, ...(play(withEnds(kf)) as Omit<StepPart, 'part'>) }] : [],
+  )
+  if (parts.length) out.parts = parts
+  if (effect.sample) {
+    out.kf = sampled((q) => effect.sample!(whole ? whole(q) : ease(q), ectx))
+    out.ease = fps ? 'steps(1,end)' : 'linear'
+  } else if (frames.length) Object.assign(out, play(frames))
+  // a material mask shows one whole sprite frame at a time
+  if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
+}
+
+/** a chart's data as batch 2's chart effects read it, and the part a step plays (chart-parts.ts) */
+function chartOf(
+  el: CanvasElement,
+  paragraph: number | undefined,
+): { chart?: EffectContext['chart']; part?: { index: number; count: number } } {
+  if (el.type !== 'chart') return {}
+  const chart = {
+    type: el.chart.type,
+    categories: el.chart.categories.length,
+    values: el.chart.series[0]?.values ?? [],
+  }
+  if (paragraph === undefined) return { chart }
+  return { chart, part: { index: paragraph, count: chart.categories } }
+}
+
+/**
+ * An effect on a chart's parts (chart-parts.ts): `step` becomes the rest of the chart (the
+ * part numbered after the categories) and the categories' steps are returned, to play
+ * right after it in the same group.
+ */
+function chartSteps(el: CanvasElement, a: ElementAnimation, step: Step): Step[] {
+  const [rest, ...cats] = partTimes(el, a) ?? []
+  if (!rest) return []
+  Object.assign(step, { paragraph: rest.index, delay: rest.delay, duration: rest.duration })
+  return cats.map((c) => ({
+    ...step,
+    paragraph: c.index,
+    delay: c.delay,
+    duration: c.duration,
+    chartPart: true as const,
+  }))
 }
 
 /** the text a step plays on: the element's, or one paragraph's (line breaks left out) */
@@ -226,6 +333,12 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       const group = a.trigger === 'loop' ? 'loops' : a.trigger
       if (a.trigger === 'scroll') step.range = scrollRange(page, el)
       ;(own[group] ??= []).push(step)
+      // an effect on each paragraph (danmaku) loops each of them
+      if (a.trigger === 'loop' && effectOf(a.effect).paragraphs)
+        for (const more of paragraphSteps(el, a, step)) {
+          source.set(more, { el, a })
+          own.loops!.push(more)
+        }
       continue
     }
     if (a.effect === 'count-up' && el.type === 'text') {
@@ -234,20 +347,24 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     }
     const rest = paragraphSteps(el, a, step)
     for (const more of rest) source.set(more, { el, a })
+    // a chart's categories play in the effect's own group (batch 2)
+    const cats = chartSteps(el, a, step)
+    for (const cat of cats) source.set(cat, { el, a })
     if (a.trigger !== 'click') {
-      timeline.auto.push(step)
+      timeline.auto.push(step, ...cats)
       for (const more of rest) timeline.auto.push(more)
       continue
     }
     if (a.order !== lastClickOrder) {
       flushClicks()
-      timeline.clicks.push([step])
+      timeline.clicks.push([step, ...cats])
       lastClickOrder = a.order
-    } else timeline.clicks[timeline.clicks.length - 1].push(step)
+    } else timeline.clicks[timeline.clicks.length - 1].push(step, ...cats)
     pending.push(...rest)
   }
   flushClicks()
-  timeline.auto = autoInTurn(timeline.auto)
+  timeline.auto = synced(autoInTurn(timeline.auto), source, page)
+  timeline.clicks = timeline.clicks.map((group) => synced(group, source, page))
 
   // compiled in play order: a motion path starts where the element's earlier paths left it
   const moved = new Map<string, { x: number; y: number }>()
@@ -255,19 +372,35 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     const { el, a } = source.get(step)!
     const key = step.paragraph === undefined ? step.id : `${step.id}#${step.paragraph}`
     const at = moved.get(key)
+    // an effect played on each paragraph knows which one it is
+    const parts = step.paragraph !== undefined && effectOf(a.effect).paragraphs
+    const paras = parts ? paragraphBuild(el, a) : []
+    // a chart's part plays for its own time
+    const charted = el.type === 'chart' && step.paragraph !== undefined
     Object.assign(
       step,
-      compileEffect(a, { ...el, opacity: step.paragraph === undefined ? el.opacity : 1 }, ctx, {
-        index: step.index ?? 0,
-        text: textOf(el, step.paragraph),
-        depth: depthOf(el, size),
-        ...(at ? { at } : {}),
-      }),
+      compileEffect(
+        charted ? { ...a, duration: step.duration } : a,
+        { ...el, opacity: step.paragraph === undefined ? el.opacity : 1 },
+        ctx,
+        {
+          index: step.index ?? 0,
+          text: textOf(el, step.paragraph),
+          depth: depthOf(el, size),
+          ...(at ? { at } : {}),
+          ...(paras.length
+            ? { part: { index: paras.indexOf(step.paragraph!), count: paras.length } }
+            : {}),
+          ...strokeOf(el),
+          ...chartOf(el, step.paragraph),
+        },
+      ),
     )
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
   for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
+  for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
   for (const group of ['loops', 'hover', 'scroll'] as const)
     if (own[group]?.length) {
       own[group].forEach(compile)
@@ -275,9 +408,158 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       if (group === 'loops') for (const step of own[group]) step.kind = 'loop'
       timeline[group] = own[group]
     }
-  const camera = cameraSteps(page, ctx, groupEnd(timeline.auto))
+  const camera = [...cameraSteps(page, ctx, groupEnd(timeline.auto)), ...transitionSteps(page, ctx)]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/** generated masks a page plays at once (docs/spec/motion.md, 1.8) */
+export const MASK_BUDGET = 2
+
+/**
+ * At most two material masks at once (docs/spec/motion.md, 9.9): a mask step that starts
+ * while two others play becomes a wipe from the same side, with the same timing.
+ */
+function maskBudget(steps: Step[]): void {
+  let start = 0
+  const playing: { end: number }[] = []
+  for (const s of steps) {
+    start += s.delay
+    if (!s.mask) continue
+    const now = playing.filter((p) => p.end > start)
+    if (now.length < MASK_BUDGET) {
+      playing.push({ end: start + s.duration })
+      continue
+    }
+    s.kf = withEnds([{ o: 0, inset: HIDDEN_FROM[s.mask.from] ?? HIDDEN_FROM.left! }])
+    s.ease = cssEasing('reveal')!
+    delete s.mask
+  }
+}
+
+/** what draw-on and route-draw draw: the element's own stroke, and whether it is a drawn kind */
+function strokeOf(el: CanvasElement): { route?: string; drawn?: true } {
+  const route = strokeRoute(el)
+  const drawn = (el.type === 'line' || el.type === 'shape') && !!el.strokeKind
+  return { ...(route ? { route } : {}), ...(drawn ? { drawn: true as const } : {}) }
+}
+
+/** the element's box in page px (a group's children are placed in their group) */
+function placed(page: Page, id: string): CanvasElement | undefined {
+  const find = (els: CanvasElement[], dx: number, dy: number): CanvasElement | undefined => {
+    for (const el of els) {
+      if (el.id === id) return { ...el, x: el.x + dx, y: el.y + dy }
+      if (el.type === 'group') {
+        const inner = find(el.children, dx + el.x, dy + el.y)
+        if (inner) return inner
+      }
+    }
+    return undefined
+  }
+  return find(page.elements, 0, 0)
+}
+
+/**
+ * ms into a route-draw until its head reaches the point of the route nearest `node`'s
+ * centre: the route's points along its length, the step's easing inverted.
+ */
+function headTime(
+  lead: Step,
+  route: CanvasElement,
+  node: CanvasElement,
+  a: ElementAnimation,
+): number {
+  const d = strokeRoute(route)
+  if (!d) return 0
+  const points = pathPoints(d, 64)
+  // the route's points on the page: its box, turned about its centre
+  const cx = route.x + route.width / 2
+  const cy = route.y + route.height / 2
+  const turn = ((route.rotation || 0) * Math.PI) / 180
+  const onPage = points.map((p) => {
+    const x = route.x + p.x - cx
+    const y = route.y + p.y - cy
+    return {
+      x: cx + x * Math.cos(turn) - y * Math.sin(turn),
+      y: cy + x * Math.sin(turn) + y * Math.cos(turn),
+    }
+  })
+  const nx = node.x + node.width / 2
+  const ny = node.y + node.height / 2
+  let best = 0
+  onPage.forEach((p, i) => {
+    const b = onPage[best]!
+    if (Math.hypot(p.x - nx, p.y - ny) < Math.hypot(b.x - nx, b.y - ny)) best = i
+  })
+  const share = best / (onPage.length - 1)
+  // the head is at `ease(t)` of the length: find t
+  const ease = easing(a.easing ?? 'glide')
+  let lo = 0
+  let hi = 1
+  for (let k = 0; k < 30; k++) {
+    const mid = (lo + hi) / 2
+    if (ease(mid) < share) lo = mid
+    else hi = mid
+  }
+  return Math.round(((lo + hi) / 2) * lead.duration)
+}
+
+/**
+ * A group with its synced steps (docs/spec/motion.md, 9.7): a step whose effect has `sync`
+ * starts with the first step of the element it names (on a route-draw: when the head
+ * reaches it), plus its own delay; the group is re-ordered by start time.
+ */
+function synced(
+  steps: Step[],
+  source: Map<Step, { el: CanvasElement; a: ElementAnimation }>,
+  page: Page,
+): Step[] {
+  if (!steps.some((s) => source.get(s)?.a.sync !== undefined)) return steps
+  const start = new Map<Step, number>()
+  let at = 0
+  for (const s of steps) {
+    at += s.delay
+    start.set(s, at)
+  }
+  for (const s of steps) {
+    const { a } = source.get(s)!
+    if (a.sync === undefined || a.sync === s.id) continue
+    const lead = steps.find((x) => x.id === a.sync && !x.more)
+    if (!lead) continue
+    const leadA = source.get(lead)!.a
+    const route = leadA.effect === 'route-draw' ? placed(page, lead.id) : undefined
+    const node = placed(page, s.id)
+    const offset = route && node ? headTime(lead, route, node, leadA) : 0
+    start.set(s, start.get(lead)! + offset + a.delay)
+  }
+  const sorted = [...steps].sort((x, y) => start.get(x)! - start.get(y)!)
+  let prev = 0
+  for (const s of sorted) {
+    s.delay = start.get(s)! - prev
+    prev = start.get(s)!
+  }
+  return sorted
+}
+
+/**
+ * The layers of a `parallax-push` transition (docs/spec/motion.md, 9.7): every element off
+ * the page plane travels by its depth on top of the page's push, for the transition's time.
+ */
+function transitionSteps(page: Page, ctx: TimelineContext): Step[] {
+  const tr = page.transition
+  if (tr?.effect !== 'parallax-push') return []
+  const size = { width: ctx.width, height: ctx.height }
+  return page.elements.flatMap((el): Step[] => {
+    const depth = el.hidden ? null : depthOf(el, size)
+    if (!depth) return []
+    const step: Step = { id: el.id, effect: 'parallax-push', duration: tr.duration, delay: 0 }
+    Object.assign(
+      step,
+      compileEffect({ effect: 'parallax-push', duration: tr.duration }, el, ctx, { depth }),
+      { add: true },
+    )
+    return step.kf ? [step] : []
+  })
 }
 
 /**
@@ -287,33 +569,33 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
  */
 function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] {
   const camera = page.camera
-  if (camera?.move !== 'drift') return []
+  if (!camera) return []
+  const move = camera.move
   const size = { width: ctx.width, height: ctx.height }
   const duration = camera.duration ?? page.advanceAfter ?? autoEnd + 4000
+  // push in and pull out scale about the page's focus; drift and depth parallax slide
+  const pushing = move === 'push-in' || move === 'pull-out'
+  const focus = pushing ? cameraFocus(page, size) : null
   const directions = Object.keys(DRIFT_DIRECTIONS)
   // along the reading direction or upwards, chosen from the seed
   const direction =
     camera.direction ?? (fnv1a(`${ctx.seed}:${page.id}:camera`) % 2 ? 'up' : 'right')
+  if (!pushing && !directions.includes(direction)) return []
   const steps: Step[] = []
   for (const el of page.elements) {
     if (el.hidden) continue
     const depth = depthOf(el, size)
-    if (!depth || !directions.includes(direction)) continue
-    const step: Step = { id: el.id, effect: 'drift', duration, delay: 0 }
-    Object.assign(
-      step,
-      compileEffect(
-        {
-          effect: 'drift',
-          duration,
-          params: { direction, ...(camera.amount !== undefined ? { amount: camera.amount } : {}) },
-        },
-        el,
-        ctx,
-        { depth },
-      ),
-      { add: true, hold: true },
-    )
+    // the push moves the page plane too; the slides leave it still, depth parallax all
+    // but pictures (docs/spec/motion.md, 9.7)
+    if (pushing ? depth === null : !depth) continue
+    if (move === 'depth-parallax' && el.type !== 'image') continue
+    const params: Record<string, ParamValue> = focus ? { ox: focus.x, oy: focus.y } : { direction }
+    if (camera.amount !== undefined) params.amount = camera.amount
+    const step: Step = { id: el.id, effect: move, duration, delay: 0 }
+    Object.assign(step, compileEffect({ effect: move, duration, params }, el, ctx, { depth }), {
+      add: true,
+      hold: true,
+    })
     if (step.kf) steps.push(step)
   }
   return steps
@@ -324,7 +606,7 @@ function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] 
  * with more than one (none when the effect plays as one object).
  */
 export function paragraphBuild(el: CanvasElement, a: ElementAnimation): number[] {
-  if (!a.byParagraph || el.type !== 'text') return []
+  if (!(a.byParagraph || effectOf(a.effect).paragraphs) || el.type !== 'text') return []
   const kind = animationKind(a.effect)
   if (kind === 'media' || kind === 'path') return []
   const lines = textParagraphs(el).flatMap((p, i) => (p.runs.some((r) => r.text.trim()) ? [i] : []))
@@ -366,7 +648,10 @@ export function listedSteps(page: Page): (Step & { click: boolean; effect: Anima
   return [
     ...timeline.auto.map((s) => ({ ...s, click: false })),
     ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
-  ].filter((s) => !s.more) as (Step & { click: boolean; effect: AnimationEffect })[]
+  ].filter((s) => !s.more && !s.chartPart) as (Step & {
+    click: boolean
+    effect: AnimationEffect
+  })[]
 }
 
 /**
@@ -433,9 +718,19 @@ export function previewTimeline(
       const count = countUpFrames(el.text, a.duration)
       if (count) step.count = count
     }
-    return [
-      Object.assign(step, compileEffect(a, el, ctx, { text: textOf(el), depth: depthOf(el, ctx) })),
-    ]
+    // an effect on a chart's parts previews on them (batch 2)
+    const cats = chartSteps(el, { ...a, delay: 0, trigger: 'auto', order: 0 }, step)
+    return [step, ...cats].map((s) =>
+      Object.assign(
+        s,
+        compileEffect({ ...a, duration: s.duration }, el, ctx, {
+          text: textOf(el),
+          depth: depthOf(el, ctx),
+          ...strokeOf(el),
+          ...chartOf(el, s.paragraph),
+        }),
+      ),
+    )
   })
   return { auto, clicks: [] }
 }

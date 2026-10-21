@@ -19,4 +19,4 @@ N’empruntez qu’un seul visage de réaction grossier et surdimensionné, en t
 Les visages ou personnages de mèmes connus, les gestes grossiers ou offensants, les traits vectoriels léchés, les aplats de couleur partout, les fonds détaillés.
 
 ## Modèle de prompt d’image
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No text, no readable letters, no logos, no people.`
+`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`

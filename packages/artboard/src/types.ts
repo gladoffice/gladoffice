@@ -107,6 +107,95 @@ export type AnimationEffect =
   | 'path'
   /** websites: moves by the element's depth as its section scrolls past (trigger `scroll`) */
   | 'scroll-parallax'
+  /** batch 1, part 1 (docs/spec/motion.md, 9.7): springs and handmade entrances */
+  | 'rise'
+  | 'scale-in'
+  | 'drop'
+  | 'squash-pop'
+  | 'stop-motion'
+  | 'stamp'
+  | 'tape'
+  | 'cutout-drop'
+  /** drawing lines: strokes, text marks and routes */
+  | 'draw-on'
+  | 'line-boil'
+  | 'underline-draw'
+  | 'highlighter'
+  | 'route-draw'
+  /** loops (trigger `loop`; `sheen` also plays once) */
+  | 'float'
+  | 'rotate-loop'
+  | 'heartbeat'
+  | 'sheen'
+  /** websites and apps: trigger `hover` */
+  | 'hover-lift'
+  | 'hover-zoom'
+  | 'hover-fill'
+  | 'hover-underline'
+  /** the humour families (docs/spec/motion.md, 3.12 and 9.8) */
+  | 'window-drag'
+  | 'popup-slam'
+  | 'wordart-bounce'
+  | 'caption-slam'
+  | 'crash-zoom'
+  | 'annotate'
+  | 'tier-drop'
+  | 'chat-pop'
+  | 'danmaku'
+  | 'deep-fry'
+  | 'blink'
+  | 'rainbow-cycle'
+  | 'glitter'
+  | 'stuck-progress'
+  | 'hourglass'
+  | 'fireworks'
+  | 'cursor-trail'
+  /** masks and pictures, text and numbers, material reveals and assembly signatures (docs/spec/motion.md, 9.9) */
+  | 'iris'
+  | 'diagonal-wipe'
+  | 'blinds'
+  | 'torn-reveal'
+  | 'focus-in'
+  | 'colour-in'
+  | 'ken-burns'
+  | 'polaroid'
+  | 'film-develop'
+  | 'spotlight'
+  | 'light-sweep'
+  | 'text-rise'
+  | 'text-blur'
+  | 'text-pop'
+  | 'track-in'
+  | 'odometer'
+  | 'flip-board'
+  | 'decode'
+  | 'chalk-write'
+  | 'neon-on'
+  | 'ink-roll'
+  | 'brush-reveal'
+  | 'hatch-in'
+  | 'scribble-in'
+  | 'ink-bleed'
+  | 'plate-register'
+  | 'layer-stack'
+  | 'fold-up'
+  | 'grid-slide'
+  | 'grid-push'
+  | 'parts-reveal'
+  | 'fan-reveal'
+  | 'blueprint-build'
+  | 'glass-focus'
+  | 'block-slam'
+  /** batch 2 (docs/spec/motion.md, 9.10): charts, orders, particles and ambient, morph */
+  | 'chart-grow'
+  | 'progress-fill'
+  | 'bar-race'
+  | 'card-flip'
+  | 'confetti'
+  | 'fall-loop'
+  | 'twinkle'
+  | 'breeze'
+  | 'shape-morph'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -133,12 +222,21 @@ export interface ElementAnimation {
   params?: Record<string, number | string | boolean>
   /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
   easing?: EasingId
+  /**
+   * the id of an element on the same page whose effect this one follows in time: it
+   * starts with it, or when a route-draw's head reaches this element (docs/spec/motion.md, 9.7)
+   */
+  sync?: string
+  /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
+  split?: 'line' | 'word' | 'grapheme'
 }
 
 /** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
 export interface PageCamera {
-  move: 'drift'
-  /** the move of a layer at depth ±1, as a share of the page width (0.01) */
+  /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
+  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
+  /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
+   * pull-out: the page plane's scale change (0.05, 0.06) */
   amount?: number
   /** ms; default: the automatic sequence plus 4 s, or the page's own time */
   duration?: number
@@ -171,6 +269,33 @@ export type TransitionEffect =
   | 'random'
   /** PowerPoint's Morph: what the slides share moves between them (a fade elsewhere) */
   | 'morph'
+  /** batch 1 (docs/spec/motion.md, 9.7): PowerPoint plays its nearest transition */
+  | 'parallax-push'
+  | 'brush-wipe'
+  | 'plate-slide'
+  | 'eraser-wipe'
+  | 'grid-push'
+  /** the kitsch family's (docs/spec/motion.md, 3.12): PowerPoint 2003's checkerboard, blinds, newsflash */
+  | 'checkerboard'
+  | 'blinds-tr'
+  | 'newsflash'
+  /** batch 2 (docs/spec/motion.md, 2.11): PowerPoint 2010 and 2013's, then signatures */
+  | 'zoom-through'
+  | 'page-curl'
+  | 'curtains'
+  | 'ripple'
+  | 'gallery'
+  | 'conveyor'
+  | 'cube'
+  | 'press'
+  | 'pop-up-page'
+  | 'ink-wipe'
+  | 'torn-paper'
+  | 'seam'
+  | 'shutter'
+  | 'pixel-dissolve'
+  | 'scroll-roll'
+  | 'whip-pan'
 
 interface PageTransition {
   effect: TransitionEffect

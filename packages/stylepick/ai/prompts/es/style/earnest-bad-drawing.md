@@ -2,21 +2,21 @@
 id: earnest-bad-drawing
 dimension: style
 name: "Dibujo malo y sincero"
-summary: "El intento sincero y fallido de un adulto por dibujar con realismo: proporciones erróneas, un gato-patata, un sol con cara y rótulos esperanzados."
-swatch: ["#FFFFFF", "#2B2B2B", "#F28C28", "#3A7BD5", "#6CBF4A"]
+summary: "Líneas finas y temblorosas sobre blanco, tan mal dibujadas que parecen garabatos de un bebé, con un ratón que se resbala o la mano equivocada."
+swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
 ---
 
 ## Cómo funciona
-Dibuja como un adulto que se esforzó mucho y fracasó: el objetivo es el realismo, el resultado es cómico. Las proporciones son erróneas pero seguras: una tetera tan alta como un jarrón, un gato con forma de patata, una perspectiva que se derrumba a mitad de camino. Las líneas son cuidadosas pero torpes, con correcciones visibles y manchas sobresombreadas. Un sol puede tener cara. Pequeñas flechas y rótulos manuscritos explican qué es cada cosa. Se distingue del dibujo infantil: temas de adultos, un intento de detalle y un esfuerzo sincero que sale mal.
+Dibuja con una sola línea negra fina sobre blanco liso, lo peor posible: como si lo hubiera garabateado un niño de un año, el ratón se resbalara en cada trazo o un diestro usara la mano izquierda o un pie. Los contornos tiemblan, se cortan, se pasan y nunca se cierran; las formas apenas se reconocen, los tamaños y las posiciones están disparatadamente mal y las cosas flotan. Sin relleno de color, sin sombreado, sin textura y con mucho blanco vacío. La gracia está en lo malo que es, nunca en burlarse de nadie.
 
 ## Como acento
-Toma solo una flecha sincera que rotula un objeto mal dibujado.
+Toma solo un dibujo de línea fina, temblorosa y apenas reconocible de un objeto sobre blanco.
 
 ## Evita
-Garabatos infantiles, estilo de dibujos animados deliberado, dibujo hábil, burla cruel, copias de imágenes conocidas.
+Líneas hábiles, rellenos de color, sombreado, papel con textura, estilo de dibujos animados tierno, burla cruel, copias de imágenes conocidas.
 
 ## Plantilla de prompt de imagen
-`Hilariously bad drawing of {subject}: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words. Clearly unskilled and funny, the opposite of a competent sketch: no smooth shading, no accurate proportions, no pencil realism. No text, no readable letters, no logos, no people.`
+`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`

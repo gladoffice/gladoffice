@@ -32949,13 +32949,13 @@
   "values": {
    "light": {
     "ground": "#FFFFFF",
-    "surface": "#F1F1F1",
-    "text": "#2B2B2B",
-    "muted": "#838383",
+    "surface": "#EFEFEF",
+    "text": "#1A1A1A",
+    "muted": "#777777",
     "primary": "#3A7BD5",
-    "accent": "#6CBF4A",
-    "accent2": "#F28C28",
-    "line": "#D5D5D5"
+    "accent": "#89B1E9",
+    "accent2": "#6580A4",
+    "line": "#D1D1D1"
    },
    "dark": {
     "ground": "#042C5E",
@@ -32963,8 +32963,8 @@
     "text": "#E6EFFC",
     "muted": "#7C93B4",
     "primary": "#3A7BD5",
-    "accent": "#6CBF4A",
-    "accent2": "#F28C28",
+    "accent": "#89B1E9",
+    "accent2": "#6580A4",
     "line": "#2C4D7A"
    }
   }
