@@ -10,6 +10,7 @@ import {
   cropGeometry,
   buildTimeline,
   effectOf,
+  TRANSITIONS,
   pageContext,
   effectsOf,
   paragraphBuild,
@@ -789,8 +790,10 @@ function timing(
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
-    // a wipe from a side the element names (docs/spec/motion.md, 2.1)
-    const from = animation.effect === 'wipe' ? animation.params?.from : undefined
+    // a wipe from a side the element names (docs/spec/motion.md, 2.1); so are a dragged
+    // window's fly and an annotation's wipe (9.8)
+    const sided = ['wipe', 'window-drag', 'annotate'].includes(animation.effect)
+    const from = sided ? animation.params?.from : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
         ? from
@@ -1340,15 +1343,29 @@ export function writeTiming(
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
-/** The page transition with its speed, or none. */
+/**
+ * The page transition with its speed, or none. A transition the engine does not write
+ * (the kitsch family's, docs/spec/motion.md, 9.8) becomes its nearest one and is `note`d.
+ */
 export function writeTransition(
   opened: OpenedPptx,
   index: number,
   transition: Page['transition'],
+  note: (effect: string) => void = () => undefined,
 ): void {
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
-  setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
+  if (effect && nearest?.lossy) note(effect)
+  type Kind = Parameters<typeof setSlideTransition>[1]
+  setSlideTransition(
+    live,
+    effect === 'uncover'
+      ? 'pull'
+      : nearest?.lossy
+        ? (nearest.effect as Kind)
+        : ((effect ?? 'none') as Kind),
+  )
   if (effect === 'morph' && transition)
     // PowerPoint's p159 namespace (2015/09), and the morph's own duration
     live.bodySuffix = live.bodySuffix
@@ -1396,7 +1413,10 @@ export async function exportPptx(
       ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
     ]
     if (animated.length) writeTiming(opened, index, animated, notice)
-    if (page.transition) writeTransition(opened, index, page.transition)
+    if (page.transition)
+      writeTransition(opened, index, page.transition, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      )
     if (page.advanceAfter !== undefined)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)

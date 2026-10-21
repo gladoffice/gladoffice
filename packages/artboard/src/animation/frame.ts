@@ -21,6 +21,18 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  // the humour effects' fields (docs/spec/motion.md, 9.8)
+  /** filter: blur in px, saturate and contrast as factors, hue-rotate in degrees */
+  blur?: number
+  saturate?: number
+  contrast?: number
+  hue?: number
+  /** a vertical scale factor, the horizontal its inverse (squash and stretch keep volume) */
+  squash?: number
+  /** clip-path polygon: x y pairs in % of the box (both ends given, the same count) */
+  polygon?: number[]
+  /** a page offset in px [x, y]: the page shakes, the element does not */
+  shake?: [number, number]
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -31,9 +43,11 @@ export interface MotionKeyframe extends MotionFrame {
 export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
+export const REST: Required<Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake'>> & {
   inset: [number, number, number, number]
   circle: [number, number, number]
+  polygon: number[]
+  shake: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -44,9 +58,33 @@ export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  blur: 0,
+  saturate: 1,
+  contrast: 1,
+  hue: 0,
+  squash: 1,
+  polygon: [0, 0, 100, 0, 100, 100, 0, 100],
+  shake: [0, 0],
 }
 
-const PROPS: FrameProp[] = ['opacity', 'x', 'y', 'xp', 'yp', 'scale', 'rotate', 'inset', 'circle']
+const PROPS: FrameProp[] = [
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'rotate',
+  'inset',
+  'circle',
+  'blur',
+  'saturate',
+  'contrast',
+  'hue',
+  'squash',
+  'polygon',
+  'shake',
+]
 
 /** the properties a list of keyframes animates */
 export function propsOf(frames: readonly MotionFrame[]): FrameProp[] {

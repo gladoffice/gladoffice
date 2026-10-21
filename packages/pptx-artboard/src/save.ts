@@ -408,7 +408,10 @@ async function writeNewPage(
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
   if (animated.length) writeTiming(opened, index, animated, notice)
-  if (page.transition) writeTransition(opened, index, page.transition)
+  if (page.transition)
+    writeTransition(opened, index, page.transition, (effect) =>
+      notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    )
   if (page.advanceAfter !== undefined)
     setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
@@ -688,7 +691,10 @@ export async function savePptxOnto(
       live.bodySuffix = timing
       live.structureDirty = true
     }
-    if (!same(page.transition, old.transition)) writeTransition(opened, index, page.transition)
+    if (!same(page.transition, old.transition))
+      writeTransition(opened, index, page.transition, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      )
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)

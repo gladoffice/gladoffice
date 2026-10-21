@@ -1964,3 +1964,107 @@ slide stays still and the notice says so`, `scroll parallax and loops are left o
 listed; a wipe keeps its side`, `the player, the reduction and the hooks fit the 14 KB
 budget`, `the browser shows what the sampler says` (E2E), `an exported website's parallax
 follows the scroll` (E2E), `thirty elements animate at 60 fps without layout` (E2E).
+
+### 9.8 The humour effects as built (2026-10-21)
+
+The twenty effects of the humour families (3.12, the H rows of section 2) are built on the
+foundation of 9.6, one module each under `effects/` (the three transitions in
+`effects/transitions.ts`). Where the build differs from its row in section 2, this section
+decides.
+
+**What the engine gained for them** (each a general mechanism, not a special case):
+
+- **Frame fields:** `blur` (px), `saturate`, `contrast` and `hue` (degrees), played as one
+  CSS `filter` (all four functions in a fixed order, so the browser interpolates them);
+  `squash` (vertical scale with the horizontal its inverse, so volume is kept, 1.4);
+  `polygon` (a `clip-path: polygon()`, a flat list of x y pairs in % of the box; give both
+  ends, with the same number of points); `shake` (a page offset in px: the player moves
+  the page's root with it, added to the root's own place; the sampler reports it on the
+  element's state).
+- **Pieces** (`MotionEffect.pieces(ctx)`, `Step.pieces`): generated overlay parts that
+  are not in the document: a `dot`, a four-point `spark` or a `ghost` (a copy of the
+  element), each with its box from the element's top-left corner, a colour and its own
+  keyframes on the step's clock. The player puts them beside the element (siblings, so
+  they show while the element waits hidden), plays them on the same clock and removes
+  them when the step ends, on seek, cancel and finish; the sampler returns their frames
+  (`ElementState.pieces`). Static exports never show them (1.6). At most 64 pieces an
+  element.
+- **Stepped by default:** `MotionEffect.fps` (12 `on-twos`, 8 `on-threes`) steps an
+  effect unless the element names another easing.
+- **Loops that stop:** an effect's `stop` parameter (ms) ends a loop after the whole
+  periods that fit in it (`Step.reps`); `stop: 0` loops until the page leaves. The humour
+  loops default to 5000 (9.5); a livestream template writes `stop: 0` and relies on the
+  pause toggle (1.5), as `danmaku` does by default.
+- **One effect per paragraph:** `MotionEffect.paragraphs` plays a text box's effect on
+  each of its paragraphs as its own step (a By Paragraph build, also as a loop), with
+  `ctx.part` (`index`, `count`) and the paragraph's text.
+- **As a loop:** `ctx.loop` tells an effect it plays with the `loop` trigger
+  (`wordart-bounce` then plays its wave instead of its entrance).
+- **Websites:** an exported website plays its loops (they start with the page);
+  `cursor-trail` lives in the hooks (6.2), on hover steps.
+- **Transition CSS on demand:** an HTML export carries the keyframes of the transitions
+  its pages use only (the checkerboard's are 10 KB).
+
+**Decisions where the build differs from section 2:**
+
+- `wordart-bounce` moves the text box as one (a drop with a bounce, the hue swept from the
+  far side of the wheel) until text segmentation lands (1.9, `split`); its rainbow
+  gradient is the template's own text fill. Played as a loop it is the slow wave and the
+  hue cycle (`wave` 0.2 em as 10 % of the box height, `cycle` 4000). PowerPoint: Bounce.
+- `crash-zoom` is an entrance on the picture itself, not a page camera: the picture
+  punches into `focus` (`fx` 0.5, `fy` 0.4 of the box, where faces are) inside its own
+  frame (a clip keeps it there), 3 steps on threes with a blur on each jump, holds, and
+  releases to rest (1.6). PowerPoint: zoom.
+- `annotate` draws its own element: the red circle, arrow, underline or cross is a shape
+  or line of the page (so a static export shows it), not a generated overlay. A circle is
+  uncovered by a sweep around its centre from a seeded start angle (one stroke, a little
+  past the start), with a boil of ±0.6° on twos; an arrow, an underline and a cross are
+  wiped from `from` (left). PowerPoint: wipe from `from`.
+- `tier-drop` and its wobble: `wobble: true` (the worst row) rocks ±4° on twos after
+  landing. PowerPoint: Bounce, PowerPoint's own drop and rebound.
+- `window-drag` starts from the side `from` (left), a quarter of the page away, on a
+  seeded wobbly path. PowerPoint: fly in from `from`.
+- `stuck-progress` is an entrance (the bar is hidden until it fills); `stuck: true` sits
+  at 99 % until the effect ends. Played as a loop it fills again each period.
+- `chat-pop`'s typing time is `typing` ± 200 ms, seeded; its dots are grey (`dots`,
+  `#8e8e93`) at the bubble's lower corner on its side.
+- `fireworks` draws its shells and sparks as pieces in the element's box (3 shells of 16
+  sparks), not a canvas; shells launch at least 350 ms apart, so no more than three bursts
+  fall in a second.
+- `glitter` (12 sparks), `hourglass` (2 s a flip, three grains of sand) and the bursts take
+  their colours from parameters (document colours, never chrome tokens).
+- `cursor-trail` is a `hover` effect: stars follow a fine pointer over the element (put it
+  on a full-page section for the whole page); none on touch, none under reduced motion.
+- `danmaku` reads its box's paragraphs as the comments: the box is the band they fly in
+  (its height split into `lanes`), each line enters at the page's right edge and leaves
+  past its left at a seeded speed, in a seeded lane, staggered by `density`.
+- The three transitions: `checkerboard` (8 × 6 cells, the second half of each row's cells
+  after the first), `blinds-tr` (6 bars growing down) and `newsflash` (two turns from the
+  centre) play in present mode and every export; PowerPoint gets the nearest transition
+  the engine writes (dissolve, wipe and zoom) and the notice lists the page's transition,
+  until the engine writes Checker, Blinds and Newsflash (9.4). `random` never picks them.
+
+**Flash safety.** A test samples every humour effect at 120 frames a second for 6 s on
+many seeds and counts opposing luminance changes of 10 % or more (opacity times brightness
+and contrast): no more than three flashes in any second. `blink` caps its `rate` at 3 Hz,
+`deep-fry` its `pulse` at 3 Hz.
+
+Acceptance (`animation/humour.test.ts`, pptx-artboard `motion.test.ts`, templates
+`motion-validate.test.ts`, E2E `motion-humour.spec.ts`): `a dialog slams in three frames
+and shakes twice`, `a caption slams and the page shakes for four frames`, `a window is
+dragged in on threes with fading trail copies`, `crash zoom punches into its focus inside
+the frame and releases`, `annotate draws a circle in one sweep from a seeded start`,
+`tier drop falls from above the page, squashes and settles; the worst row wobbles`, `chat
+pop types for a seeded time, then pops from its side`, `danmaku flies each paragraph right
+to left in seeded lanes`, `deep fry pulses and jitters on threes`, `blink is on at rest
+and at its end`, `rainbow cycle turns the hue once a period`, `glitter twinkles seeded
+sparks over the element`, `stuck progress jumps to 99 %, holds, then fills`, `the
+hourglass flips every 2 s with falling grains`, `fireworks burst seeded shells inside the
+element's box`, `wordart bounces in, then waves and cycles its hue as a loop`, `humour
+loops stop after 5 s unless stop is 0`, `no humour effect flashes more than three times a
+second`, `reduced: humour entrances fade; loops, shakes and pieces are off`, `pieces are
+placed beside the element, play on the clock and are removed`, `the page shakes with
+caption slam`, `cursor trail follows a fine pointer on websites only`, `the kitsch
+transitions play and export as their nearest PowerPoint transition`, `humour effects
+export as their nearest presets and the notice lists them`, `cursor trail is a hover
+effect` (validator), `humour effects play in a deck and an exported website` (E2E).

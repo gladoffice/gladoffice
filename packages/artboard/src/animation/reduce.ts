@@ -21,6 +21,8 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     const out: Step = { ...s, delay: level === 'off' ? 0 : Math.min(s.delay, 40) }
     delete out.count
     delete out.curve
+    // generated pieces (sparks, typing dots, trail copies) are motion too (9.8)
+    delete out.pieces
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'
