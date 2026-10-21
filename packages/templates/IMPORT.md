@@ -12,23 +12,37 @@ a dry run of 20 templates in two deliveries (one split into 11 parts), and extra
 ## What a delivery is
 
 `gladoffice_delta.py deliver` (Dot's handoff kit) writes
-`gladoffice-templates-delta-<NNN>-<stamp>.zip`; above 500 MB it is split into
+`gladoffice-templates-delta-<label>-<stamp>.zip`. The label is a number `NNN` (deliveries
+001–019) or, from the packages of 2026-10-21 on, a series and a number: `A01`, `A02` …
+(package A, relaid pages of existing templates) and `B01` … (package B, new templates);
+summary.json then says `"delivery": "A01", "series": "A"`. Deliveries are imported in
+order: the numbered ones, then series A, then B, each by number. Above 500 MB a zip is split into
 `<zip>.part001…` with a merge note (`<name>-` plus "merge note" in Chinese, `.txt`; each part's and the whole file's
 size and SHA-256). Inside:
 
 - `files/packages/templates/templates/*.json`, `files/packages/templates/assets/img/*`,
-  `files/packages/templates/assets/src/*`: new templates, pictures and picture sources;
+  `files/packages/templates/assets/src/*`: new templates, pictures and picture sources (in
+  series A only cut-outs of base pictures, IMAGES.md §13);
+- `relayout/files/packages/templates/templates/*.json` (series A): base templates Dot relaid,
+  with `relayout/relayout.json` (the same as summary.json `relayout`): per file the template,
+  `baseSha256`, `sha256` and `pagesChanged`; `notes/relayout-ids.txt` and summary.json
+  `relayoutTemplates` list them (see Relaid templates);
+- `translations/files/packages/templates/translations/<lang>/<id>.json` (series B): Dot's
+  translations of the new templates, never zh-TW; summary.json `translations` lists them;
 - `json-additions.json`: the keys to add to `assets/manifest.json` (picture records) and to
   `remakes/*.json` (old → new template), never whole files;
 - `summary.json`: delivery number, base commit, template ids and every file's SHA-256 (the
   ledger of that delivery); `notes/template-ids.txt`; `notes/<delivery report>*.txt` (the file name is Chinese), Dot's report,
   with the sections "picture subjects" (`asset<TAB>subject` for pictures whose prompt has no
-  `Subject:`) and "not fully restylable" (`template id<TAB>reason`, decoration or texture that
-  cannot be separated without redrawing); the exact Chinese file and section names are
-  in `tools/import-delivery.mjs`.
+  `Subject:`), "not fully restylable" (`template id<TAB>reason`, or the id alone; decoration
+  or texture that cannot be separated without redrawing; "未完全可换风格" until delivery 019,
+  "未完全可换设计" from package A on) and "需要 Tom 抠图", pictures Dot could not cut out
+  (template, page, element and picture on one line); the exact Chinese file and section
+  names are in `tools/import-delivery-core.mjs` (`parseReportSections`). Packages A and B
+  add `notes/TODO-dot-excerpt.md`, the checks Dot could not run.
 
 Dot's own ledger, `dot-ledger/delivered.json`, has the SHA-256 of every file ever
-delivered (`files`) and of every manifest or remakes value (`keys`, `<file>#<key>`, hashed as
+delivered (`files`: new files, relaid templates and translations) and of every manifest or remakes value (`keys`, `<file>#<key>`, hashed as
 Python's `json.dumps(value, sort_keys=True)`); pass it with `--ledger` when Dot sends it.
 
 **Deliveries are ordered increments.** A later delivery may replace a template an earlier
@@ -60,7 +74,8 @@ node tools/import-delivery.mjs ~/Downloads/dot-012/ [--ledger delivered.json]
 node tools/import-delivery.mjs --work ../../../dot-import/d012-015 --status
 ```
 
-The work folder defaults to `dot-import/d<first>-<last>` next to the repository. It holds
+The work folder defaults to `dot-import/d<first>-<last>` next to the repository (labels:
+`d012-015`, `dA01-A03`), with each delivery unpacked in `unpacked/<label>`. It holds
 `state.json`, the unpacked deliveries, `tools.log`, `new-ids.txt`, `model-work.json` (and the
 same lists as `ids-*.txt`), `deco-unsure.jsonl`, `not-restylable.json`,
 `picture-subjects.tsv`, `library-exclude.pending.json` and `REPORT.md`.
@@ -68,29 +83,32 @@ same lists as `ids-*.txt`), `deco-unsure.jsonl`, `not-restylable.json`,
 Each step records itself in `state.json`; a rerun skips the steps already done, so after a
 failure fix the cause and run the same command again. `--redo <step>` runs one step again,
 `--from <step>` that step and every later one, `--until <step>` stops after it.
-`--rollback` removes every file the import created, restores the manifest and remakes maps
-from the step's backups and rebuilds the index (translations and annotations lived only in
-the removed templates). Steps that change nothing never fail a rerun.
+`--rollback` removes every file the import created, restores every file it changed from
+the work folder's backups (the manifest and remakes maps, relaid templates, the translation
+files the size check changed, `partly-restylable.json`, `reports/relayout-imported.json`)
+and rebuilds the index. Steps that change nothing never fail a rerun.
 
-| step       | what it does and checks                                                                                                                                                                  |           20 templates |                    1,400 (estimate) | on failure                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------: | ----------------------------------: | ---------------------------------------------------- |
-| unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                     |                  1.0 s |                2–4 min (about 4 GB) | download the named part again                        |
-| verify     | every file against `summary.json` and `--ledger` (last versions; keys too); only the three delivery folders; ids list matches                                                            |                  0.1 s |                                30 s | ask Dot; never edit a delivery                       |
-| copy       | new files only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied                                               |                  0.4 s |                             1–2 min | see Collisions                                       |
-| author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |                  0.0 s |                                 1 s | anything still invalid is listed: fix by hand, rerun |
-| looks      | `styles` through stylepick's `data/template-id-map.json` (`splitTemplateText`, template-semantics.md, Styles and looks): looks move to `looks`, old ids become their target              |                  0.2 s |                                 1 s | —                                                    |
-| ids        | element ids unique within each page: later repeats become `<id>-2`, `<id>-3` … (as in 80277b39b); only ids change                                                                        |                  0.1 s |                                 2 s | —                                                    |
-| palette    | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), however many; `tools/complete-palettes.mjs` runs it on any template      |                  0.2 s |                                 3 s | —                                                    |
-| validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
-| roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |                  0.5 s |                                15 s | —                                                    |
-| deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |                  0.6 s |                                20 s | —                                                    |
-| revalidate | the validator again, now strict                                                                                                                                                          |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
-| lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                        |                  0.1 s |                                 5 s | —                                                    |
-| restyle    | old-standard checks (below); Dot's "not fully restylable" list joins `partly-restylable.json`                                                                                            |                  0.2 s |                                10 s | —                                                    |
-| library    | adds `library-exclude.pending.json` to `assets/library-exclude.json` (a reason already there kept), then `scripts/build-library.mjs`: records of the new pictures (IMAGES.md §12)        | about 10 s + measuring | about 10 s + 2,000 pictures in 25 s | the builder's message                                |
-| index      | `build-index.mjs`: catalogue, search data, shelf, style lexicon check                                                                                                                    |                   27 s |                                40 s | a size budget: see `docs/spec/quality.md`            |
-| check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                     |          20 s (+160 s) |                       25 s (+4 min) | see below                                            |
-| report     | `REPORT.md`, `model-work.json`                                                                                                                                                           |                  0.1 s |                                 1 s | —                                                    |
+| step       | what it does and checks                                                                                                                                                                                                                                                                            |           20 templates |                    1,400 (estimate) | on failure                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------: | ----------------------------------: | ---------------------------------------------------- |
+| unpack     | joins parts; each part and the joined zip against the merge note (size, SHA-256); `unzip -t`; unzips                                                                                                                                                                                               |                  1.0 s |                2–4 min (about 4 GB) | download the named part again                        |
+| verify     | every file against `summary.json` and `--ledger` (last versions; keys too); only the three delivery folders; ids list matches; relaid templates and translations as below                                                                                                                          |                  0.1 s |                                30 s | ask Dot; never edit a delivery                       |
+| copy       | new files and Dot's translations only; identical files skipped; a file or manifest key that exists with other contents is a collision, and then nothing is copied; a cut-out's record goes right after its original's (IMAGES.md §13), any other at the end, no other line of the manifest changes |                  0.4 s |                             1–2 min | see Collisions                                       |
+| relayout   | relaid templates: overwritten, merged page by page, or a conflict (Relaid templates)                                                                                                                                                                                                               |                        |                                     | merge a conflict by hand                             |
+| author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting                                                                                                           |                  0.0 s |                                 1 s | anything still invalid is listed: fix by hand, rerun |
+| looks      | `styles` through stylepick's `data/template-id-map.json` (`splitTemplateText`, template-semantics.md, Styles and looks): looks move to `looks`, old ids become their target                                                                                                                        |                  0.2 s |                                 1 s | —                                                    |
+| ids        | element ids unique within each page: later repeats become `<id>-2`, `<id>-3` … (as in 80277b39b); only ids change                                                                                                                                                                                  |                  0.1 s |                                 2 s | —                                                    |
+| palette    | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), however many; `tools/complete-palettes.mjs` runs it on any template                                                                                                                |                  0.2 s |                                 3 s | —                                                    |
+| validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                                                                                                                           |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
+| roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                                                                                                                                        |                  0.5 s |                                15 s | —                                                    |
+| deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                                                                                                                                     |                  0.6 s |                                20 s | —                                                    |
+| revalidate | the validator again, now strict                                                                                                                                                                                                                                                                    |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
+| lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                                                                                                                                  |                  0.1 s |                                 5 s | —                                                    |
+| restyle    | old-standard checks (below); Dot's "not fully restylable" list joins `partly-restylable.json`; "需要 Tom 抠图" into `REPORT.md`                                                                                                                                                                    |                  0.2 s |                                10 s | —                                                    |
+| sizes      | `translations.mjs check <ids> --lang <l> --fix-sizes` (Chromium) for en, fr, es, ja, ko, zh and zh-TW on the relaid templates and those Dot translated; then `tools/zh-tw.mjs`                                                                                                                     |                        |                                     | an overflow is listed in `REPORT.md`                 |
+| library    | adds `library-exclude.pending.json` to `assets/library-exclude.json` (a reason already there kept), then `scripts/build-library.mjs`: records of the new pictures (IMAGES.md §12)                                                                                                                  | about 10 s + measuring | about 10 s + 2,000 pictures in 25 s | the builder's message                                |
+| index      | `build-index.mjs`: catalogue, search data, shelf, style lexicon check                                                                                                                                                                                                                              |                   27 s |                                40 s | a size budget: see `docs/spec/quality.md`            |
+| check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                                                                                                                               |          20 s (+160 s) |                       25 s (+4 min) | see below                                            |
+| report     | `REPORT.md`, `model-work.json`                                                                                                                                                                                                                                                                     |                  0.1 s |                                 1 s | —                                                    |
 
 Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
 moving gigabytes.
@@ -100,6 +118,58 @@ other contents stops the copy step before anything is written. That means Dot ch
 base file or reused a name. `--skip-collisions` imports the rest and lists the collisions
 in the report. A skipped template's new pictures are still copied. Never overwrite a base
 file from a delivery.
+
+The steps from `author` to `restyle`, and `library`'s marks, run on the new and the relaid
+templates. `lang`, the tags, styles and translation jobs and the roles sample take the new
+templates only.
+
+### Relaid templates (package A)
+
+Package A relays out monotonous pages of 913 existing templates (3,096 pages). Dot's list is
+tracked at `reports/relayout-list.json` (the `relayout-list.json` of the tasks zip, base
+f415828b26: `template`, `pages` = the page ids Dot may change). Dot changes only the
+layout of those pages, plus `looks` and `palette`; texts, element ids, speaker notes,
+pictures (or their cut-outs), page ids and order, translations and every other field stay.
+
+- **verify** checks each `relayout/files/<path>` against `relayout/relayout.json`, summary.json
+  (`relayout`, `relayoutTemplates`), `notes/relayout-ids.txt`, the relayout list (the
+  template and every page of `pagesChanged`) and the ledger. It reads the base version
+  (`git show <baseCommit>:<path>`; its SHA-256 must be `baseSha256`) and checks Dot's rules
+  again (`relayoutProblems`, the same as `gladoffice_delta.py`): only listed pages
+  changed, and exactly those of `pagesChanged`; page ids and order kept; on each, every
+  text by its element id, the speaker notes and every picture, a cut-out counting as the
+  picture it was cut from (`derivedFrom`, with the delivered manifest records); no
+  top-level field changed but `looks` and `palette`. Series A delivers no new template.
+- **relayout** writes the last version of each relaid template of the run:
+  - **overwritten** when ours (the file before this import) is the base (`baseSha256`), a
+    version an earlier delivery of the run sent, or the version recorded in
+    `reports/relayout-imported.json` (Dot's, or ours right after that import), so a later
+    A delivery may redo a template;
+  - else **merged** three ways per page (base: the template at `baseCommit`; theirs: Dot's;
+    ours): Dot's pages of `pagesChanged`, and Dot's `looks` and `palette`, are taken where
+    ours still equals the base; everything else stays ours. The result is ours' text with
+    Dot's page texts put in;
+  - else a **conflict** (ours changed a page or field Dot changed too, or the page is gone):
+    listed in `REPORT.md`, not written. Merge it by hand from the unpacked delivery.
+- The report step records each relaid template in the tracked
+  `reports/relayout-imported.json` (`delivery`, Dot's `sha256`, `imported`: ours after the
+  import's steps). Commit it with the templates.
+- **sizes**: the relaid templates keep their translations, which must still fit the new
+  layout. Overflowing texts are stepped down (`--fix-sizes`, at least 70 %); what still
+  overflows is listed in `REPORT.md` for a shorter translation.
+- `REPORT.md` has a "Relaid templates" section (template, delivery, overwritten or merged,
+  pages changed; the conflicts; the size checks) and "Cut-outs for us to make", Dot's
+  "需要 Tom 抠图" lines.
+
+### Translations of new templates (package B)
+
+Dot translates the new templates of package B (en, fr, es, ja, ko, zh; never zh-TW) and runs
+the size check. **verify** checks each file against summary.json `translations` and the
+ledger, and that its template is one the run delivers. **copy** copies them under the
+same rule as every file (new files only; a colliding template's translations are not
+copied). The `sizes` step measures them again in Chromium, then `tools/zh-tw.mjs` runs.
+`model-work.json` leaves them out of the translation lists, and `jobs.mjs prepare tr`
+skips a translated template and language anyway.
 
 **Template tests in the dry run.** All pass except `Home shelf candidates give every UI
 language the rotation of the full catalogue`. That failure comes from the dry run's
@@ -145,8 +215,9 @@ docs/spec/template-semantics.md, Visual styles).
 ### Commit the mechanical import
 
 ```bash
-git add packages/templates/templates packages/templates/assets packages/templates/remakes
-git commit   # feat(templates): add Dot's deliveries NNN to MMM, N new templates
+git add packages/templates/templates packages/templates/assets packages/templates/remakes \
+  packages/templates/translations packages/templates/reports/relayout-imported.json
+git commit   # feat(templates): add Dot's deliveries NNN to MMM, N new templates (A: N relaid templates)
 git add packages/templates/src && git commit   # the rebuilt catalogue, as in f17723d08
 ```
 
@@ -219,7 +290,7 @@ shard whose output fails a check and says why.
 ## 3. Finish
 
 1. `node tools/import-delivery.mjs --work $W --from restyle` refreshes the old-standard
-   lists after the deco review and runs the library step again.
+   lists after the deco review and runs the size check and the library step again.
 2. `bun run validate`, `node scripts/build-index.mjs`, the template tests
    (`bunx vitest run --testTimeout 120000` in `packages/templates`), and
    `bun run check:english-comments`.

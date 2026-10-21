@@ -6,13 +6,53 @@
  * restylable one. No file system access here, so the tests can drive every rule.
  */
 import { createHash } from 'node:crypto'
+import { parseWithOffsets } from './infer-roles-core.mjs'
 
-/** A delivery zip as gladoffice_delta.py names it: gladoffice-templates-delta-<NNN>-<stamp>.zip */
-export const DELIVERY_ZIP = /^gladoffice-templates-delta-(\d{3,})-[\w-]+\.zip$/
+/*
+ * A delivery's label: the numbered form `NNN` (deliveries 001–019) or a series label `A01`,
+ * `B01` (packages A and B; gladoffice_delta.py writes `<series><NN>`).
+ */
+/** A delivery zip as gladoffice_delta.py names it: gladoffice-templates-delta-<label>-<stamp>.zip */
+export const DELIVERY_ZIP = /^gladoffice-templates-delta-([AB]\d{2,}|\d{3,})-[\w-]+\.zip$/
 /** One of its parts: <zip>.partNNN */
-export const DELIVERY_PART = /^(gladoffice-templates-delta-\d{3,}-[\w-]+\.zip)\.part(\d{3})$/
+export const DELIVERY_PART =
+  /^(gladoffice-templates-delta-(?:[AB]\d{2,}|\d{3,})-[\w-]+\.zip)\.part(\d{3})$/
 /** Its merge note: <zip without .zip>- plus "merge note" in Chinese, .txt (MERGE_NOTE) */
-export const MERGE_NOTE = /^(gladoffice-templates-delta-\d{3,}-[\w-]+)-合并说明\.txt$/
+export const MERGE_NOTE =
+  /^(gladoffice-templates-delta-(?:[AB]\d{2,}|\d{3,})-[\w-]+)-合并说明\.txt$/
+
+/**
+ * A label's series ('' for the numbered form, else A or B) and number.
+ * @param {string} label
+ */
+export function parseLabel(label) {
+  const m = /^([AB]?)(\d+)$/.exec(label)
+  if (!m) throw new Error(`not a delivery label: ${label}`)
+  return { label, series: m[1], seq: Number(m[2]) }
+}
+
+/** Delivery order: the numbered deliveries first, then series A, then B, each by number. */
+export function compareLabels(a, b) {
+  const x = parseLabel(a)
+  const y = parseLabel(b)
+  return x.series.localeCompare(y.series) || x.seq - y.seq
+}
+
+/**
+ * Whether summary.json names this delivery: `"delivery": "A01"` (with `"series": "A"`), or
+ * the number of a numbered delivery (`12` or `"012"`).
+ * @param {{ delivery?: unknown, series?: unknown }} summary
+ * @param {string} label
+ */
+export function summaryNamesDelivery(summary, label) {
+  if (summary.delivery === undefined) return true
+  const { series, seq } = parseLabel(label)
+  if (!series) return Number(summary.delivery) === seq
+  return (
+    String(summary.delivery) === label &&
+    (summary.series === undefined || summary.series === series)
+  )
+}
 
 /** Repository paths a delivery may write (gladoffice_delta.py DELIVER_FILES). */
 export const DELIVER_PREFIXES = [
@@ -27,16 +67,17 @@ export const DELIVER_JSON = [
 ]
 
 /**
- * Groups file names (no directories) into deliveries: { seq, zip, parts, note } by
- * delivery number. A delivery is a whole zip, or parts with their merge note.
+ * Groups file names (no directories) into deliveries: { label, series, seq, zip, parts,
+ * note }, in delivery order (`compareLabels`). A delivery is a whole zip, or parts with their
+ * merge note.
  * @param {string[]} names
  */
 export function groupDeliveryFiles(names) {
   const byZip = new Map()
   const get = (zip) => {
     if (!byZip.has(zip)) {
-      const seq = Number(zip.match(DELIVERY_ZIP)?.[1])
-      byZip.set(zip, { seq, zip, whole: false, parts: [], note: null })
+      const label = zip.match(/^gladoffice-templates-delta-([AB]?\d+)-/)[1]
+      byZip.set(zip, { ...parseLabel(label), zip, whole: false, parts: [], note: null })
     }
     return byZip.get(zip)
   }
@@ -46,10 +87,12 @@ export function groupDeliveryFiles(names) {
     else if ((m = name.match(DELIVERY_PART))) get(m[1]).parts.push(name)
     else if ((m = name.match(MERGE_NOTE))) get(`${m[1]}.zip`).note = name
   }
-  const out = [...byZip.values()].sort((a, b) => a.seq - b.seq || a.zip.localeCompare(b.zip))
+  const out = [...byZip.values()].sort(
+    (a, b) => compareLabels(a.label, b.label) || a.zip.localeCompare(b.zip),
+  )
   for (const d of out) d.parts.sort()
-  const seqs = out.map((d) => d.seq)
-  const dup = seqs.find((s, i) => seqs.indexOf(s) !== i)
+  const labels = out.map((d) => d.label)
+  const dup = labels.find((s, i) => labels.indexOf(s) !== i)
   if (dup !== undefined) throw new Error(`two deliveries numbered ${dup}`)
   return out
 }
@@ -113,27 +156,28 @@ export function verifyEntries(entries, summary, ledger, later = new Set()) {
 /**
  * Deliveries of one batch are ordered increments: a later delivery may replace a file an
  * earlier one delivered (Dot's corrections, e.g. 013's eight corrected templates, 014's
- * author fixes, 016's role fixes). Returns the last version of every path, the paths each
- * delivery replaces, and for each delivery the paths a later one replaces.
- * @param {{ seq: number, entries: Record<string, string> }[]} deliveries in delivery order
- * @returns {{ final: Record<string, { seq: number, sha: string }>, replaced: Record<number, string[]>, later: Record<number, Set<string>> }}
+ * author fixes, 016's role fixes; a later A delivery may redo a relaid template). Returns
+ * the last version of every path, the paths each delivery replaces, and for each delivery
+ * the paths a later one replaces, all by delivery label.
+ * @param {{ label: string, entries: Record<string, string> }[]} deliveries in delivery order
+ * @returns {{ final: Record<string, { label: string, sha: string }>, replaced: Record<string, string[]>, later: Record<string, Set<string>> }}
  */
 export function finalVersions(deliveries) {
-  /** @type {Record<string, { seq: number, sha: string }>} */
+  /** @type {Record<string, { label: string, sha: string }>} */
   const final = {}
-  /** @type {Record<number, string[]>} */
+  /** @type {Record<string, string[]>} */
   const replaced = {}
-  /** @type {Record<number, Set<string>>} */
+  /** @type {Record<string, Set<string>>} */
   const later = {}
   for (const d of deliveries) {
-    later[d.seq] = new Set()
+    later[d.label] = new Set()
     for (const [rel, sha] of Object.entries(d.entries)) {
       const prev = final[rel]
       if (prev) {
-        ;(replaced[d.seq] ??= []).push(rel)
-        later[prev.seq].add(rel)
+        ;(replaced[d.label] ??= []).push(rel)
+        later[prev.label].add(rel)
       }
-      final[rel] = { seq: d.seq, sha }
+      final[rel] = { label: d.label, sha }
     }
   }
   return { final, replaced, later }
@@ -344,31 +388,55 @@ export function uniqueElementIds(text) {
   return { text: out, renamed: rename.size }
 }
 
+const PICTURE_NAME = /\.(webp|png|jpe?g|avif|svg)$/i
+
 /**
- * The two sections of Dot's delivery report that list what is still owed (the addendum of
- * 2026-10-20): "picture subjects", one `asset<TAB>subject` per line, and "not fully
- * restylable", one * `template id` and a reason per line. A section runs until the next heading-like line.
+ * The sections of Dot's delivery report that list what is still owed (the addendum of
+ * 2026-10-20 and packages A and B): "picture subjects", one `asset<TAB>subject` per line;
+ * "not fully restylable" (named "未完全可换风格", from package A on "未完全可换设计"), one
+ * template id per line, with or without a reason; and "需要 Tom 抠图" (cut-outs for Tom),
+ * one picture per line with its template, page and element. A section runs until the next
+ * heading-like line.
  * @param {string} text
  * @param {{ ids?: Set<string>, assets?: Set<string> }} [known] restrict to these names
  */
 export function parseReportSections(text, known = {}) {
   const subjects = []
   const notRestylable = []
+  /** @type {{ template: string, page: string | null, element: string | null, picture: string | null, line: string }[]} */
+  const cutouts = []
   let section = null
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim()
     if (!line) continue
-    if (/配图主题/.test(line) && line.length < 40) {
-      section = 'subjects'
-      continue
-    }
-    if (/未完全可换风格/.test(line) && line.length < 40) {
-      section = 'restyle'
-      continue
+    if (line.length < 40) {
+      const heading = /配图主题/.test(line)
+        ? 'subjects'
+        : /未完全可换(?:风格|设计)/.test(line)
+          ? 'restyle'
+          : /需要\s*Tom\s*抠图/i.test(line)
+            ? 'cutouts'
+            : null
+      if (heading) {
+        section = heading
+        continue
+      }
     }
     // the count and format line under a heading ("138 entries; one per line: …" in Chinese) does not end the section
     if (section && /^共\s*\d+\s*条/.test(line)) continue
     const cleaned = line.replace(/^[-*•·\d.)、\s]+(?=[a-z0-9])/i, '')
+    if (section === 'cutouts') {
+      const entry = cutoutEntry(cleaned, known)
+      if (entry) cutouts.push({ ...entry, line })
+      // a line without a template ends the section (a new heading or a sentence)
+      else if (!/^[a-z0-9]/i.test(cleaned)) section = null
+      continue
+    }
+    const bare = cleaned.match(/^[a-z0-9][a-z0-9._-]*$/i)
+    if (section === 'restyle' && bare) {
+      if (!known.ids || known.ids.has(bare[0])) notRestylable.push([bare[0], ''])
+      continue
+    }
     const m = cleaned.match(/^([a-z0-9][a-z0-9._-]*)(?:\t+|\s*[:：|]\s*|\s+)(.+)$/i)
     if (!m) {
       // a line that is not an entry ends the section (a new heading or a sentence)
@@ -383,7 +451,26 @@ export function parseReportSections(text, known = {}) {
       if (!known.ids || known.ids.has(name)) notRestylable.push([name, rest.trim()])
     }
   }
-  return { subjects, notRestylable }
+  return { subjects, notRestylable, cutouts }
+}
+
+/**
+ * One line of "需要 Tom 抠图": the picture (a file name), the template (a known id, else the
+ * first name) and, after the template, the page and the element, in any separator (tab,
+ * `|`, `/`, comma, colon, Chinese punctuation). Words that are not names are skipped.
+ */
+function cutoutEntry(line, known) {
+  const names = line
+    .split(/[\s|/,，;；:：、()（）[\]【】<>《》"'“”]+/)
+    .filter((w) => /^[a-z0-9][\w.-]*$/i.test(w))
+  const picture = names.find((w) => PICTURE_NAME.test(w) || known.assets?.has(w)) ?? null
+  const rest = names.filter((w) => w !== picture)
+  const at = rest.findIndex((w) =>
+    known.ids ? known.ids.has(w) : /^[a-z]+(?:-[a-z0-9]+)+$/.test(w) && !PICTURE_NAME.test(w),
+  )
+  if (at < 0) return null
+  const [template, page = null, element = null] = rest.slice(at)
+  return { template, page, element, picture }
 }
 
 /** Every element of a page tree, with whether a group above it carries a `deco` kind. */
@@ -557,4 +644,410 @@ export function rolesSample(templates, share = 0.02) {
     if (!any) break
   }
   return out
+}
+
+// ---------------------------------------------------------------- relaid templates (package A)
+
+/** Equal JSON values, object keys in any order (Python's `==` on parsed JSON). */
+export function sameJson(a, b) {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  if (Array.isArray(a)) return a.length === b.length && a.every((v, i) => sameJson(v, b[i]))
+  const ka = Object.keys(a)
+  return ka.length === Object.keys(b).length && ka.every((k) => k in b && sameJson(a[k], b[k]))
+}
+
+/** Top-level fields a relayout may change besides its pages (gladoffice_delta.py RELAYOUT_MAY_CHANGE). */
+export const RELAYOUT_FIELDS = ['looks', 'palette']
+
+/** element id → text of every text element of a page tree, groups included */
+function pageTexts(elements, out = new Map()) {
+  for (const el of elements ?? []) {
+    if (typeof el?.text === 'string') out.set(el.id, el.text)
+    pageTexts(el?.children, out)
+  }
+  return out
+}
+
+/** The pictures a page shows, a cut-out counted as the picture it was cut from. */
+function pagePictures(page, manifest) {
+  const out = new Set()
+  for (const m of JSON.stringify(page).matchAll(/asset:([^"\s)]+)/g)) {
+    const meta = manifest[m[1]] ?? {}
+    out.add(meta.method === 'cutout' && meta.derivedFrom ? meta.derivedFrom : m[1])
+  }
+  return out
+}
+
+/**
+ * Dot's relayout rules, checked again on our side (gladoffice_delta.py relayout_problems):
+ * only listed pages change; page ids and their order stay; on a changed page every text
+ * keeps its element id, the speaker notes stay and every picture is still shown (or a
+ * cut-out of it); no top-level field changes but `looks` and `palette`.
+ * @param {any} base the template at Dot's base commit
+ * @param {any} next Dot's relaid template
+ * @param {string[]} pages the page ids the relayout list allows
+ * @param {Record<string, any>} manifest picture records (cut-outs included)
+ * @returns {{ problems: string[], changed: string[] }}
+ */
+export function relayoutProblems(base, next, pages, manifest) {
+  const problems = []
+  for (const k of [...new Set([...Object.keys(base), ...Object.keys(next)])].sort())
+    if (k !== 'pages' && !RELAYOUT_FIELDS.includes(k) && !sameJson(base[k], next[k]))
+      problems.push(
+        `field "${k}" changed (a relayout changes only the listed pages, looks and palette)`,
+      )
+  const oldPages = base.pages ?? []
+  const newPages = next.pages ?? []
+  if (oldPages.map((p) => p.id).join('\n') !== newPages.map((p) => p.id).join('\n')) {
+    problems.push('page ids or their order changed')
+    return { problems, changed: [] }
+  }
+  const changed = []
+  for (const [i, old] of oldPages.entries()) {
+    const now = newPages[i]
+    if (sameJson(old, now)) continue
+    changed.push(old.id)
+    if (!pages.includes(old.id)) {
+      problems.push(`page ${old.id} changed but is not in the relayout list`)
+      continue
+    }
+    const a = pageTexts(old.elements)
+    const b = pageTexts(now.elements)
+    const lost = [...a].filter(([id, text]) => b.get(id) !== text).map(([id]) => id)
+    const extra = [...b.keys()].filter((id) => !a.has(id))
+    if (lost.length || extra.length)
+      problems.push(
+        `page ${old.id}: texts or text element ids changed${lost.length ? ` (changed or gone: ${lost.slice(0, 5).join(', ')})` : ''}${extra.length ? ` (new: ${extra.slice(0, 5).join(', ')})` : ''}`,
+      )
+    if (!sameJson(old.notes, now.notes)) problems.push(`page ${old.id}: speaker notes changed`)
+    const shown = pagePictures(now, manifest)
+    const gone = [...pagePictures(old, manifest)].filter((n) => !shown.has(n)).sort()
+    if (gone.length)
+      problems.push(
+        `page ${old.id}: pictures no longer shown (keep each one, or a cut-out of it): ${gone.slice(0, 5).join(', ')}`,
+      )
+  }
+  return { problems, changed }
+}
+
+/**
+ * Checks the relaid templates of one delivery (relayout/files) against relayout/relayout.json,
+ * summary.json (`relayout`, `relayoutTemplates`), notes/relayout-ids.txt, the relayout list
+ * and, when given, Dot's ledger.
+ * @param {Record<string, string>} entries repository path → SHA-256 of the extracted bytes
+ * @param {Record<string, { template: string, baseSha256: string, sha256: string, pagesChanged: string[] }>} relayout relayout/relayout.json
+ * @param {{ relayout?: object, relayoutTemplates?: string[] }} summary
+ * @param {string[] | null} ids notes/relayout-ids.txt
+ * @param {Map<string, string[]>} list template id → the page ids the relayout list allows
+ * @param {Record<string, string>} [ledger] Dot's delivered.json `files`
+ * @param {Set<string>} [later] paths a later delivery of the batch replaces
+ * @returns {string[]} problems
+ */
+export function verifyRelayout(entries, relayout, summary, ids, list, ledger, later = new Set()) {
+  const problems = []
+  const T = DELIVER_PREFIXES[0]
+  if (!sameJson(relayout, summary.relayout ?? {}))
+    problems.push('relayout/relayout.json and summary.json `relayout` differ')
+  const listedIds = new Set(ids ?? [])
+  const summaryIds = new Set(summary.relayoutTemplates ?? [])
+  for (const [rel, sha] of Object.entries(entries)) {
+    if (!rel.startsWith(T) || !rel.endsWith('.json') || rel.includes('..') || rel.includes('\\')) {
+      problems.push(`${rel}: not a template a relayout may change`)
+      continue
+    }
+    const id = rel.slice(T.length, -5)
+    const info = relayout[rel]
+    if (!info) {
+      problems.push(`${rel}: delivered but not in relayout/relayout.json`)
+      continue
+    }
+    if (info.sha256 !== sha) problems.push(`${rel}: SHA-256 differs from relayout/relayout.json`)
+    if (info.template !== id) problems.push(`${rel}: relayout.json names template ${info.template}`)
+    if (!listedIds.has(id)) problems.push(`${rel}: not in notes/relayout-ids.txt`)
+    if (!summaryIds.has(id)) problems.push(`${rel}: not in summary.json relayoutTemplates`)
+    const allowed = list.get(id)
+    if (!allowed) problems.push(`${rel}: ${id} is not in the relayout list`)
+    else {
+      const changed = info.pagesChanged ?? []
+      if (!changed.length) problems.push(`${rel}: no page changed`)
+      const unlisted = changed.filter((p) => !allowed.includes(p))
+      if (unlisted.length)
+        problems.push(`${rel}: pages ${unlisted.join(', ')} are not in the relayout list`)
+    }
+    if (ledger && !later.has(rel) && ledger[rel] !== sha)
+      problems.push(`${rel}: ${ledger[rel] ? 'SHA-256 differs from' : 'missing in'} Dot's ledger`)
+  }
+  for (const rel of Object.keys(relayout))
+    if (!(rel in entries)) problems.push(`${rel}: in relayout/relayout.json but not delivered`)
+  const delivered = Object.keys(entries)
+    .map((r) => r.slice(T.length, -5))
+    .sort()
+  for (const [name, set] of [
+    ['notes/relayout-ids.txt', listedIds],
+    ['summary.json relayoutTemplates', summaryIds],
+  ])
+    if ([...set].sort().join('\n') !== delivered.join('\n'))
+      problems.push(`${name} (${set.size}) and the relaid templates (${delivered.length}) differ`)
+  return problems
+}
+
+const indentAt = (text, pos) => {
+  const lineStart = text.lastIndexOf('\n', pos - 1) + 1
+  const lead = text.slice(lineStart, pos)
+  return /^[ \t]*$/.test(lead) ? lead : null
+}
+
+/** `snippet` (a value cut from a file where it started at indent `from`) for indent `to`. */
+const reindent = (snippet, from, to) =>
+  from === null || to === null || from === to
+    ? snippet
+    : snippet.replace(/\n([ \t]*)/g, (_, lead) =>
+        lead.startsWith(from) ? `\n${to}${lead.slice(from.length)}` : `\n${lead}`,
+      )
+
+const applyTextEdits = (text, edits) => {
+  let out = text
+  for (const e of [...edits].sort((a, b) => b.pos - a.pos))
+    out = out.slice(0, e.pos) + e.str + out.slice(e.end ?? e.pos)
+  return out
+}
+
+/**
+ * Three-way merge of a relaid template, page by page (base: the template at Dot's base
+ * commit; theirs: Dot's; ours: the repository's). Dot's pages in `pagesChanged`, and Dot's
+ * `looks` and `palette`, are taken where ours still equals the base; ours is kept everywhere
+ * else. Anything Dot changed that ours changed too is a conflict, and then nothing is
+ * written. The result is ours' text with Dot's page and field texts put in.
+ * @param {{ baseText: string, theirsText: string, oursText: string, pagesChanged: string[] }} input
+ * @returns {{ text: string | null, took: string[], conflicts: string[] }}
+ */
+export function mergeRelayout({ baseText, theirsText, oursText, pagesChanged }) {
+  const base = JSON.parse(baseText)
+  const theirs = JSON.parse(theirsText)
+  const ours = JSON.parse(oursText)
+  const oursRoot = parseWithOffsets(oursText)
+  const theirsRoot = parseWithOffsets(theirsText)
+  const oursPages = memberOf(oursRoot, 'pages')?.value.items ?? []
+  const theirsPages = memberOf(theirsRoot, 'pages')?.value.items ?? []
+  const want = structuredClone(ours)
+  const took = []
+  const conflicts = []
+  const edits = []
+  // Dot's text where both files indent alike, else Dot's value in ours' indentation
+  const unit = (text, root) => (root.members[0] ? indentAt(text, root.members[0].keyStart) : null)
+  const oursUnit = unit(oursText, oursRoot)
+  const alike = oursUnit === unit(theirsText, theirsRoot)
+  /** Dot's value `node` (parsed: `value`), from a line indented `from`, for a line indented `to` */
+  const put = (node, value, from, to) =>
+    alike
+      ? reindent(theirsText.slice(node.start, node.end), from, to)
+      : JSON.stringify(value, null, oursUnit ?? undefined).replace(/\n/g, `\n${to ?? ''}`)
+  for (const pid of pagesChanged) {
+    const b = base.pages.findIndex((p) => p.id === pid)
+    const t = theirs.pages.findIndex((p) => p.id === pid)
+    const o = ours.pages.findIndex((p) => p.id === pid)
+    if (b < 0 || t < 0) conflicts.push(`page ${pid}: not in the base or in Dot's template`)
+    else if (o < 0) conflicts.push(`page ${pid}: no longer in our template`)
+    else if (sameJson(ours.pages[o], theirs.pages[t])) continue
+    else if (!sameJson(ours.pages[o], base.pages[b]))
+      conflicts.push(`page ${pid}: changed on our side since the base`)
+    else {
+      const node = oursPages[o]
+      edits.push({
+        pos: node.start,
+        end: node.end,
+        str: put(
+          theirsPages[t],
+          theirs.pages[t],
+          indentAt(theirsText, theirsPages[t].start),
+          indentAt(oursText, node.start),
+        ),
+      })
+      want.pages[o] = theirs.pages[t]
+      took.push(`page ${pid}`)
+    }
+  }
+  for (const field of RELAYOUT_FIELDS) {
+    if (sameJson(theirs[field], base[field]) || sameJson(ours[field], theirs[field])) continue
+    if (!sameJson(ours[field], base[field])) {
+      conflicts.push(`${field}: changed on our side since the base`)
+      continue
+    }
+    const o = memberOf(oursRoot, field)
+    const t = memberOf(theirsRoot, field)
+    if (o && t)
+      edits.push({
+        pos: o.value.start,
+        end: o.value.end,
+        str: put(
+          t.value,
+          theirs[field],
+          indentAt(theirsText, t.keyStart),
+          indentAt(oursText, o.keyStart),
+        ),
+      })
+    else if (o) {
+      // Dot dropped the field: remove the member and the separator before (or after) it
+      const i = oursRoot.members.indexOf(o)
+      const prev = oursRoot.members[i - 1]
+      const next = oursRoot.members[i + 1]
+      edits.push(
+        prev
+          ? { pos: prev.value.end, end: o.value.end, str: '' }
+          : { pos: o.keyStart, end: next.keyStart, str: '' },
+      )
+    } else {
+      // a field ours lacks: after the member it follows in Dot's file, else last
+      const ti = theirsRoot.members.indexOf(t)
+      const after = theirsRoot.members
+        .slice(0, ti)
+        .reverse()
+        .map((m) => memberOf(oursRoot, m.key))
+        .find(Boolean)
+      const anchor = after ?? oursRoot.members.at(-1)
+      const ai = oursRoot.members.indexOf(anchor)
+      const near = oursRoot.members[ai + 1] ?? oursRoot.members[ai - 1]
+      const sep = near
+        ? ai + 1 < oursRoot.members.length
+          ? oursText.slice(anchor.value.end, near.keyStart)
+          : oursText.slice(near.value.end, anchor.keyStart)
+        : ', '
+      const colon = oursText.slice(anchor.keyEnd, anchor.valueStart)
+      const value = put(
+        t.value,
+        theirs[field],
+        indentAt(theirsText, t.keyStart),
+        indentAt(oursText, anchor.keyStart),
+      )
+      edits.push({ pos: anchor.value.end, str: `${sep}${JSON.stringify(field)}${colon}${value}` })
+    }
+    if (field in theirs) want[field] = theirs[field]
+    else delete want[field]
+    took.push(field)
+  }
+  if (conflicts.length) return { text: null, took: [], conflicts }
+  let text = applyTextEdits(oursText, edits)
+  // the text edits must give exactly the merged template; else write it out whole
+  if (!sameJson(JSON.parse(text), want)) text = `${JSON.stringify(want, null, 2)}\n`
+  return { text, took, conflicts }
+}
+
+const memberOf = (obj, key) =>
+  obj?.type === 'object' ? obj.members.find((m) => m.key === key) : undefined
+
+/**
+ * A JSON map's text with `entries` added, every other line kept: a cut-out record goes right
+ * after its original's (IMAGES.md §13; after the cut-outs of the same original this call
+ * already placed, in their order), any other record at the end. Values are written in the
+ * file's own indentation.
+ * @param {string} text the file
+ * @param {string | null} field the map's member of the top-level object (`assets`), or null for the top level
+ * @param {Record<string, unknown>} entries new keys only
+ * @param {(key: string, value: any) => string | null | undefined} [anchorOf] the key to follow
+ */
+export function insertEntries(
+  text,
+  field,
+  entries,
+  anchorOf = (_, v) => (v?.method === 'cutout' ? v.derivedFrom : null),
+) {
+  const keys = Object.keys(entries)
+  if (!keys.length) return text
+  const doc = JSON.parse(text)
+  const target = field ? doc[field] : doc
+  const root = parseWithOffsets(text)
+  const obj = field ? memberOf(root, field)?.value : root
+  if (!obj || obj.type !== 'object' || !obj.members.length) {
+    Object.assign(target ?? (doc[field] = {}), entries)
+    return `${JSON.stringify(doc, null, 2)}\n`
+  }
+  // the existing member each new key follows (its group), in order within the group
+  const groups = new Map()
+  const groupOf = new Map()
+  const chainEnd = new Map()
+  const last = obj.members.at(-1).key
+  for (const key of keys) {
+    if (key in target) throw new Error(`${key} is already in the map`)
+    const want = anchorOf(key, entries[key])
+    if (want && groupOf.has(want)) {
+      // after a key this call places, and after the keys already following it
+      const list = groups.get(groupOf.get(want))
+      list.splice(list.indexOf(chainEnd.get(want) ?? want) + 1, 0, key)
+      chainEnd.set(want, key)
+      groupOf.set(key, groupOf.get(want))
+      continue
+    }
+    const anchor = want && target[want] !== undefined ? want : last
+    if (!groups.has(anchor)) groups.set(anchor, [])
+    groups.get(anchor).push(key)
+    groupOf.set(key, anchor)
+  }
+  const indent = indentAt(text, obj.members[0].keyStart)
+  const firstObj = obj.members.find((m) => m.value.type === 'object' && m.value.members.length)
+  const inner = firstObj && indentAt(text, firstObj.value.members[0].keyStart)
+  const unit =
+    indent !== null && inner && inner.startsWith(indent) && inner.length > indent.length
+      ? inner.slice(indent.length)
+      : 2
+  const sep =
+    obj.members.length > 1
+      ? text.slice(obj.members[0].value.end, obj.members[1].keyStart)
+      : indent !== null
+        ? `,\n${indent}`
+        : ', '
+  const colon = text.slice(obj.members[0].keyEnd, obj.members[0].valueStart)
+  const write = (key) => {
+    const json = JSON.stringify(entries[key], null, unit)
+    return `${JSON.stringify(key)}${colon}${indent === null ? JSON.stringify(entries[key]) : json.replace(/\n/g, `\n${indent}`)}`
+  }
+  const edits = [...groups].map(([anchor, list]) => ({
+    pos: memberOf(obj, anchor).value.end,
+    str: list.map((k) => sep + write(k)).join(''),
+  }))
+  const out = applyTextEdits(text, edits)
+  if (
+    !sameJson(JSON.parse(out), {
+      ...doc,
+      ...(field ? { [field]: { ...target, ...entries } } : entries),
+    })
+  )
+    throw new Error('inserting the entries changed more than the entries')
+  return out
+}
+
+/** Languages Dot may deliver translations in (Traditional Chinese is generated here). */
+export const DELIVERED_TRANSLATION_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
+
+/**
+ * Checks a delivery's translation files (translations/files) against summary.json
+ * `translations` and, when given, Dot's ledger: only `<lang>/<id>.json` of a language Dot
+ * translates (never zh-TW), each for a template the batch delivers.
+ * @param {Record<string, string>} entries repository path → SHA-256 of the extracted bytes
+ * @param {{ translations?: Record<string, string> }} summary
+ * @param {Set<string>} templates ids of the templates the batch delivers
+ * @param {Record<string, string>} [ledger]
+ * @param {Set<string>} [later]
+ * @returns {string[]} problems
+ */
+export function verifyTranslations(entries, summary, templates, ledger, later = new Set()) {
+  const problems = []
+  const re = new RegExp(
+    `^packages/templates/translations/(${DELIVERED_TRANSLATION_LANGS.join('|')})/([a-z0-9][a-z0-9._-]*)\\.json$`,
+  )
+  const listed = summary.translations ?? {}
+  for (const [rel, sha] of Object.entries(entries)) {
+    const m = rel.match(re)
+    if (!m) problems.push(`${rel}: not a translation file a delivery may write`)
+    else if (!templates.has(m[2]))
+      problems.push(`${rel}: a translation of a template the batch does not deliver`)
+    if (!listed[rel]) problems.push(`${rel}: delivered but not in summary.json translations`)
+    else if (listed[rel] !== sha) problems.push(`${rel}: SHA-256 differs from summary.json`)
+    if (ledger && !later.has(rel) && ledger[rel] !== sha)
+      problems.push(`${rel}: ${ledger[rel] ? 'SHA-256 differs from' : 'missing in'} Dot's ledger`)
+  }
+  for (const rel of Object.keys(listed))
+    if (!(rel in entries)) problems.push(`${rel}: in summary.json translations but not delivered`)
+  return problems
 }

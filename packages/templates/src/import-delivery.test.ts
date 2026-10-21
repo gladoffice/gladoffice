@@ -23,6 +23,14 @@ import {
   ledgerKeyDigest,
   verifyEntries,
   verifyKeys,
+  compareLabels,
+  insertEntries,
+  mergeRelayout,
+  relayoutProblems,
+  sameJson,
+  summaryNamesDelivery,
+  verifyRelayout,
+  verifyTranslations,
 } from '../tools/import-delivery-core.mjs'
 import { authorProblem } from '../scripts/validate-core.mjs'
 
@@ -40,6 +48,7 @@ describe('delivery files', () => {
       'gladoffice-templates-delta-013-20261020-200000-合并说明.txt',
       'README.txt',
     ])
+    expect(groups.map((g) => g.label)).toEqual(['012', '013'])
     expect(groups.map((g) => g.seq)).toEqual([12, 13])
     expect(groups[0].whole).toBe(true)
     expect(groups[1].whole).toBe(false)
@@ -53,7 +62,7 @@ describe('delivery files', () => {
         'gladoffice-templates-delta-012-20261020-190000.zip',
         'gladoffice-templates-delta-012-20261021-090000.zip',
       ]),
-    ).toThrow(/two deliveries numbered 12/)
+    ).toThrow(/two deliveries numbered 012/)
   })
 
   it('reads sizes and SHA-256 from a merge note', () => {
@@ -74,6 +83,36 @@ describe('delivery files', () => {
         { name: 'gladoffice-templates-delta-013-x.zip.part002', sha256: sha('c'), size: 200 },
       ],
     })
+  })
+})
+
+describe('delivery labels (packages A and B)', () => {
+  it('reads series labels A01 and B01 beside the numbered form and orders by series, then number', () => {
+    const groups = groupDeliveryFiles([
+      'gladoffice-templates-delta-B01-20261028-100000.zip',
+      'gladoffice-templates-delta-A10-20261024-100000.zip',
+      'gladoffice-templates-delta-A02-20261022-100000.zip.part001',
+      'gladoffice-templates-delta-A02-20261022-100000-合并说明.txt',
+      'gladoffice-templates-delta-019-20261021-090000.zip',
+      'gladoffice-templates-delta-A1-x.zip',
+      'gladoffice-templates-delta-C01-x.zip',
+    ])
+    expect(groups.map((g) => g.label)).toEqual(['019', 'A02', 'A10', 'B01'])
+    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B'])
+    expect(groups[1].parts).toHaveLength(1)
+    expect(groups[1].note).toMatch(/合并说明/)
+    expect(['B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual(['019', 'A01', 'A02', 'B01'])
+  })
+
+  it("checks summary.json's delivery label: A01 as a string with its series, a number for the old form", () => {
+    expect(summaryNamesDelivery({ delivery: 'A01', series: 'A' }, 'A01')).toBe(true)
+    expect(summaryNamesDelivery({ delivery: 'A02', series: 'A' }, 'A01')).toBe(false)
+    expect(summaryNamesDelivery({ delivery: 'A01', series: 'B' }, 'A01')).toBe(false)
+    expect(summaryNamesDelivery({ delivery: 1 }, 'A01')).toBe(false)
+    expect(summaryNamesDelivery({ delivery: 12 }, '012')).toBe(true)
+    expect(summaryNamesDelivery({ delivery: '012' }, '012')).toBe(true)
+    expect(summaryNamesDelivery({ delivery: 13 }, '012')).toBe(false)
+    expect(summaryNamesDelivery({}, 'B01')).toBe(true)
   })
 })
 
@@ -170,18 +209,21 @@ describe('copying without overwriting', () => {
 describe('deliveries of one batch in order', () => {
   it('keeps the last version of a file and lists what each delivery replaces', () => {
     const r = finalVersions([
-      { seq: 12, entries: { [`${T}poster-a.json`]: sha('1'), [`${IMG}a.webp`]: sha('2') } },
-      { seq: 13, entries: { [`${T}poster-a.json`]: sha('3'), [`${T}poster-b.json`]: sha('4') } },
-      { seq: 14, entries: { [`${T}poster-a.json`]: sha('5') } },
+      { label: '012', entries: { [`${T}poster-a.json`]: sha('1'), [`${IMG}a.webp`]: sha('2') } },
+      {
+        label: '013',
+        entries: { [`${T}poster-a.json`]: sha('3'), [`${T}poster-b.json`]: sha('4') },
+      },
+      { label: 'A01', entries: { [`${T}poster-a.json`]: sha('5') } },
     ])
     expect(r.final).toEqual({
-      [`${T}poster-a.json`]: { seq: 14, sha: sha('5') },
-      [`${IMG}a.webp`]: { seq: 12, sha: sha('2') },
-      [`${T}poster-b.json`]: { seq: 13, sha: sha('4') },
+      [`${T}poster-a.json`]: { label: 'A01', sha: sha('5') },
+      [`${IMG}a.webp`]: { label: '012', sha: sha('2') },
+      [`${T}poster-b.json`]: { label: '013', sha: sha('4') },
     })
-    expect(r.replaced).toEqual({ 13: [`${T}poster-a.json`], 14: [`${T}poster-a.json`] })
-    expect([...r.later[12]]).toEqual([`${T}poster-a.json`])
-    expect([...r.later[14]]).toEqual([])
+    expect(r.replaced).toEqual({ '013': [`${T}poster-a.json`], A01: [`${T}poster-a.json`] })
+    expect([...r.later['012']]).toEqual([`${T}poster-a.json`])
+    expect([...r.later.A01]).toEqual([])
   })
 
   it('merges json-additions key by key, a later delivery overriding an earlier one', () => {
@@ -427,5 +469,326 @@ describe('old-standard checks', () => {
     expect(rolesSample([...ts].reverse())).toEqual(a)
     const cats = new Set(a.map((id) => ts.find((t) => t.id === id)!.category))
     expect(cats.size).toBe(4)
+  })
+})
+
+// a small template as the relayout tests see it: p1 is listed for relayout, p2 is not
+const page = (id: string, x: number, extra: object = {}) => ({
+  id,
+  elements: [
+    { id: `${id}-title`, type: 'text', role: 'title', text: `Title ${id}`, x, y: 10 },
+    { id: `${id}-pic`, type: 'image', role: 'picture', src: 'asset:bowl.webp', x: 0, y: 0 },
+  ],
+  notes: `Notes ${id}`,
+  ...extra,
+})
+const tpl = (pages: object[], extra: object = {}) => ({
+  id: 'presentation-x-g1',
+  category: 'presentation',
+  palette: ['#112233'],
+  looks: ['split-layout'],
+  tags: ['a'],
+  pages,
+  ...extra,
+})
+const manifest = {
+  'bowl.webp': { kind: 'photo' },
+  'bowl-cut.webp': { kind: 'photo', method: 'cutout', derivedFrom: 'bowl.webp' },
+}
+
+describe('relaid templates: the rules Dot checks, checked again', () => {
+  const base = tpl([page('p1', 10), page('p2', 10)])
+
+  it('accepts a new layout of a listed page that keeps texts, notes, ids and pictures (or their cut-outs)', () => {
+    const p1 = page('p1', 300)
+    p1.elements[1].src = 'asset:bowl-cut.webp'
+    p1.elements.push({ id: 'p1-blob', type: 'shape', deco: 'shape', x: 5, y: 5 } as never)
+    const next = tpl([p1, page('p2', 10)], { looks: [], palette: ['#112233', '#445566'] })
+    expect(relayoutProblems(base, next, ['p1'], manifest)).toEqual({
+      problems: [],
+      changed: ['p1'],
+    })
+  })
+
+  it('rejects an unlisted page, a changed text, notes, a lost picture, another order or another field', () => {
+    const p1 = page('p1', 300)
+    p1.elements[0].text = 'Another title'
+    p1.notes = 'other notes'
+    p1.elements.pop()
+    const next = tpl([p1, page('p2', 99)], { tags: ['b'] })
+    const r = relayoutProblems(base, next, ['p1'], manifest)
+    expect(r.changed).toEqual(['p1', 'p2'])
+    expect(r.problems.join('\n')).toMatch(/field "tags" changed/)
+    expect(r.problems.join('\n')).toMatch(
+      /page p1: texts or text element ids changed \(changed or gone: p1-title\)/,
+    )
+    expect(r.problems.join('\n')).toMatch(/page p1: speaker notes changed/)
+    expect(r.problems.join('\n')).toMatch(/page p1: pictures no longer shown .*: bowl.webp/)
+    expect(r.problems.join('\n')).toMatch(/page p2 changed but is not in the relayout list/)
+    expect(
+      relayoutProblems(base, tpl([page('p2', 10), page('p1', 10)]), ['p1'], manifest).problems,
+    ).toEqual(['page ids or their order changed'])
+  })
+
+  it('checks relaid files against relayout.json, summary.json, the ids list, the relayout list and the ledger', () => {
+    const rel = `${T}presentation-x-g1.json`
+    const info = {
+      template: 'presentation-x-g1',
+      baseSha256: sha('0'),
+      sha256: sha('1'),
+      pagesChanged: ['p1'],
+    }
+    const relayout = { [rel]: info }
+    const summary = { relayout, relayoutTemplates: ['presentation-x-g1'] }
+    const list = new Map([['presentation-x-g1', ['p1', 'p3']]])
+    const entries = { [rel]: sha('1') }
+    expect(
+      verifyRelayout(entries, relayout, summary, ['presentation-x-g1'], list, { [rel]: sha('1') }),
+    ).toEqual([])
+    const bad = verifyRelayout(
+      { [rel]: sha('2'), [`${T}poster-y-g2.json`]: sha('3') },
+      { [rel]: { ...info, pagesChanged: ['p1', 'p2'] } },
+      summary,
+      ['presentation-x-g1'],
+      list,
+      { [rel]: sha('1') },
+    ).join('\n')
+    expect(bad).toMatch(/relayout.json and summary.json `relayout` differ/)
+    expect(bad).toMatch(/presentation-x-g1.json: SHA-256 differs from relayout\/relayout.json/)
+    expect(bad).toMatch(/pages p2 are not in the relayout list/)
+    expect(bad).toMatch(/presentation-x-g1.json: SHA-256 differs from Dot's ledger/)
+    expect(bad).toMatch(/poster-y-g2.json: delivered but not in relayout\/relayout.json/)
+    expect(bad).toMatch(/notes\/relayout-ids.txt \(1\) and the relaid templates \(2\) differ/)
+    // a later delivery of the batch redoes the template: the ledger has only the last version
+    expect(
+      verifyRelayout(
+        entries,
+        relayout,
+        summary,
+        ['presentation-x-g1'],
+        list,
+        { [rel]: sha('9') },
+        new Set([rel]),
+      ),
+    ).toEqual([])
+    expect(
+      verifyRelayout(
+        entries,
+        relayout,
+        summary,
+        ['presentation-x-g1'],
+        new Map(),
+        undefined,
+      ).join(),
+    ).toMatch(/is not in the relayout list/)
+  })
+})
+
+describe('relaid templates: three-way merge per page', () => {
+  const text = (t: object) => `${JSON.stringify(t, null, 2)}\n`
+  const base = tpl([page('p1', 10), page('p2', 10), page('p3', 10)])
+  const theirs = tpl([page('p1', 400), page('p2', 10), page('p3', 10)], {
+    looks: [],
+    palette: ['#112233', '#445566'],
+  })
+
+  it("takes Dot's relaid pages, looks and palette where ours still equals the base and keeps ours elsewhere", () => {
+    // ours changed p2 (not relaid) and its tags since the base, in its own one-space format
+    const ours = tpl([page('p1', 10), page('p2', 77), page('p3', 10)], { tags: ['a', 'b'] })
+    const oursText = `${JSON.stringify(ours, null, 1)}\n`
+    const r = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(theirs),
+      oursText,
+      pagesChanged: ['p1'],
+    })
+    expect(r.conflicts).toEqual([])
+    expect(r.took).toEqual(['page p1', 'looks', 'palette'])
+    const merged = JSON.parse(r.text!)
+    expect(
+      sameJson(merged, {
+        ...ours,
+        pages: [theirs.pages[0], ours.pages[1], ours.pages[2]],
+        looks: [],
+        palette: theirs.palette,
+      }),
+    ).toBe(true)
+    // ours' formatting is kept: Dot's page is written in ours' one-space indentation
+    expect(r.text).toBe(`${JSON.stringify(merged, null, 1)}\n`)
+  })
+
+  it('reports a conflict when ours changed a page Dot relaid, and writes nothing', () => {
+    const ours = tpl([page('p1', 55), page('p2', 10), page('p3', 10)])
+    const r = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(theirs),
+      oursText: text(ours),
+      pagesChanged: ['p1'],
+    })
+    expect(r.text).toBeNull()
+    expect(r.conflicts).toEqual(['page p1: changed on our side since the base'])
+  })
+
+  it('reports a conflict on looks or palette changed on both sides, and accepts an equal change', () => {
+    const ours = tpl([page('p1', 10), page('p2', 10), page('p3', 10)], {
+      palette: ['#112233', '#ABCDEF'],
+      looks: [],
+    })
+    const r = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(theirs),
+      oursText: text(ours),
+      pagesChanged: ['p1'],
+    })
+    expect(r.conflicts).toEqual(['palette: changed on our side since the base'])
+  })
+
+  it("adds a field ours lacks and drops one Dot dropped, in ours' text", () => {
+    const noLooks = { ...base } as Record<string, unknown>
+    delete noLooks.looks
+    const dotDropped = { ...theirs } as Record<string, unknown>
+    delete dotDropped.looks
+    const r = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(dotDropped),
+      oursText: text(base),
+      pagesChanged: ['p1'],
+    })
+    expect(JSON.parse(r.text!)).not.toHaveProperty('looks')
+    expect(r.text).toBe(text({ ...noLooks, palette: theirs.palette, pages: dotDropped.pages }))
+    const back = mergeRelayout({
+      baseText: text(noLooks),
+      theirsText: text(theirs),
+      oursText: text(noLooks),
+      pagesChanged: ['p1'],
+    })
+    expect(JSON.parse(back.text!).looks).toEqual([])
+  })
+})
+
+describe('manifest records placed by the import', () => {
+  const manifestText = `${JSON.stringify(
+    {
+      version: 1,
+      assets: {
+        'a.webp': { kind: 'photo', width: 10 },
+        'bowl.webp': { kind: 'photo', width: 20 },
+        'c.webp': { kind: 'graphic', width: 30 },
+      },
+    },
+    null,
+    2,
+  )}\n`
+
+  it('puts each cut-out record right after its original (IMAGES.md §13) and other records at the end, changing no other line', () => {
+    const cutB = {
+      kind: 'photo',
+      method: 'cutout',
+      derivedFrom: 'bowl.webp',
+      cutoutBox: { x: 1, y: 2, width: 3, height: 4 },
+    }
+    const cutA = { ...cutB, cutoutBox: { x: 0, y: 0, width: 5, height: 5 } }
+    const out = insertEntries(manifestText, 'assets', {
+      'bowl-cut-b.webp': cutB,
+      'new.webp': { kind: 'photo' },
+      'bowl-cut-a.webp': cutA,
+    })
+    expect(Object.keys(JSON.parse(out).assets)).toEqual([
+      'a.webp',
+      'bowl.webp',
+      'bowl-cut-b.webp',
+      'bowl-cut-a.webp',
+      'c.webp',
+      'new.webp',
+    ])
+    // the result is the file as JSON.stringify(…, 2) writes it: every old line kept
+    expect(out).toBe(`${JSON.stringify(JSON.parse(out), null, 2)}\n`)
+    const old = manifestText.split('\n')
+    expect(old.every((l) => out.split('\n').includes(l))).toBe(true)
+  })
+
+  it('refuses a key that is already there', () => {
+    expect(() => insertEntries(manifestText, 'assets', { 'a.webp': { kind: 'photo' } })).toThrow(
+      /already/,
+    )
+  })
+
+  it('adds keys to a top-level map (remakes) at the end', () => {
+    const remakes = `{\n  "old-a": "new-a"\n}\n`
+    expect(insertEntries(remakes, null, { 'old-b': 'new-b' })).toBe(
+      `{\n  "old-a": "new-a",\n  "old-b": "new-b"\n}\n`,
+    )
+  })
+})
+
+describe("Dot's delivery report: packages A and B", () => {
+  it('reads "未完全可换设计" with a bare template id or one with a reason', () => {
+    const report = [
+      '未完全可换设计（2 条）',
+      'presentation-x-g1',
+      '- presentation-y-g2\t纸纹画在配图里',
+      '以上。',
+      'presentation-z-g3',
+    ].join('\n')
+    expect(parseReportSections(report).notRestylable).toEqual([
+      ['presentation-x-g1', ''],
+      ['presentation-y-g2', '纸纹画在配图里'],
+    ])
+  })
+
+  it('reads "需要 Tom 抠图": template, page, element and picture in any separator', () => {
+    const report = [
+      '需要 Tom 抠图（3 条）',
+      'presentation-x-g1\tp3\tp3-pic\tbowl.webp\tlite 模型丢了碗沿',
+      '- 模板 presentation-y-g2，页面 cover，元素 hero：tray.webp（破洞）',
+      'kettle.webp | presentation-z-g3 | p2 | p2-img',
+      '交付说明结束。',
+      'presentation-w-g4\tp1\tx\tw.webp',
+    ].join('\n')
+    const ids = new Set([
+      'presentation-x-g1',
+      'presentation-y-g2',
+      'presentation-z-g3',
+      'presentation-w-g4',
+    ])
+    const cutouts = parseReportSections(report, { ids }).cutouts
+    expect(cutouts[0].line).toBe('presentation-x-g1\tp3\tp3-pic\tbowl.webp\tlite 模型丢了碗沿')
+    expect(
+      cutouts.map(({ template, page, element, picture }) => ({ template, page, element, picture })),
+    ).toEqual([
+      { template: 'presentation-x-g1', page: 'p3', element: 'p3-pic', picture: 'bowl.webp' },
+      { template: 'presentation-y-g2', page: 'cover', element: 'hero', picture: 'tray.webp' },
+      { template: 'presentation-z-g3', page: 'p2', element: 'p2-img', picture: 'kettle.webp' },
+    ])
+  })
+})
+
+describe('translations delivered with new templates (package B)', () => {
+  const rel = 'packages/templates/translations/fr/poster-a-g30001.json'
+
+  it('accepts translation files of delivered templates that match summary.json and the ledger', () => {
+    const entries = { [rel]: sha('1') }
+    expect(
+      verifyTranslations(entries, { translations: entries }, new Set(['poster-a-g30001']), entries),
+    ).toEqual([])
+  })
+
+  it('rejects zh-TW, a template the batch does not deliver, a changed or unlisted file', () => {
+    const tw = 'packages/templates/translations/zh-TW/poster-a-g30001.json'
+    const other = 'packages/templates/translations/fr/poster-old-g1.json'
+    const problems = verifyTranslations(
+      { [rel]: sha('2'), [tw]: sha('3'), [other]: sha('4') },
+      { translations: { [rel]: sha('1'), [other]: sha('4') } },
+      new Set(['poster-a-g30001']),
+      { [rel]: sha('1'), [other]: sha('4') },
+    ).join('\n')
+    expect(problems).toMatch(/fr\/poster-a-g30001.json: SHA-256 differs from summary.json/)
+    expect(problems).toMatch(
+      /zh-TW\/poster-a-g30001.json: not a translation file a delivery may write/,
+    )
+    expect(problems).toMatch(
+      /poster-old-g1.json: a translation of a template the batch does not deliver/,
+    )
+    expect(problems).toMatch(/fr\/poster-a-g30001.json: SHA-256 differs from Dot's ledger/)
   })
 })
