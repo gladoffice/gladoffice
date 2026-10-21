@@ -112,6 +112,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
     if (problem) errors.push(`author "${t.author}": ${problem}`)
   }
   if (!Array.isArray(t.tags) || t.tags.length < 3) errors.push('at least 3 tags required')
+  errors.push(...gallerySourceProblems(t))
   if (t.styles !== undefined) {
     if (!Array.isArray(t.styles)) errors.push('styles must be an array of style ids')
     else
@@ -192,6 +193,43 @@ export function validateTemplate(t, fname, cat, notes = []) {
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
     errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
+  return errors
+}
+
+const GALLERY_ID = /^website-([a-z0-9]+)-tg(\d\d)$/
+const GALLERY_COPYRIGHT = 'Copyright (c) 2026 Kyle Provost'
+
+/**
+ * A template imported from TheGallery (docs/spec/template-semantics.md, Imported website
+ * templates) carries `source`, its credit, and no other template does; `notes` are strings.
+ */
+export function gallerySourceProblems(t) {
+  const errors = []
+  const m = GALLERY_ID.exec(String(t.id))
+  const s = t.source
+  if (s !== undefined && !m)
+    errors.push('source is only for templates imported from TheGallery (website-<site>-tg<NN>)')
+  else if (m) {
+    const site = m[1]
+    const want = {
+      collection: 'TheGallery',
+      site,
+      url: `https://github.com/GuyWithTwoCats/TheGallery/tree/main/sites/${site}`,
+      license: 'MIT',
+      copyright: GALLERY_COPYRIGHT,
+    }
+    const ok =
+      s !== null &&
+      typeof s === 'object' &&
+      Object.keys(s).length === 5 &&
+      Object.entries(want).every(([k, v]) => s[k] === v)
+    if (!ok) errors.push(`source must credit TheGallery: ${JSON.stringify(want)}`)
+  }
+  if (
+    t.notes !== undefined &&
+    !(Array.isArray(t.notes) && t.notes.every((n) => typeof n === 'string' && n.trim()))
+  )
+    errors.push('notes must be a list of non-empty strings')
   return errors
 }
 

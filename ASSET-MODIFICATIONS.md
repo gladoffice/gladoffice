@@ -216,6 +216,27 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+### TheGallery websites
+
+Website templates with `"source": { "collection": "TheGallery", … }` are rebuilt from
+the sites of TheGallery (https://github.com/GuyWithTwoCats/TheGallery, MIT, Copyright (c)
+2026 Kyle Provost; the licence is in `NOTICE`). Changes, per
+`docs/spec/template-semantics.md` (Imported website templates):
+
+- Rebuilt as native template elements at 1440 × 900, the single long page split into
+  2-4 pages at the nav's targets, pinned tracks collapsed to their stage.
+- Content cleaned: credits to Claude removed; real organisations, street addresses,
+  phone numbers, domains and record numbers replaced with invented ones (each
+  replacement is listed in `packages/templates/tools/gallery/sites/<site>.json`); live
+  data made static.
+- Fonts: our hosted copies of the same OFL families, or the closest hosted family; the
+  sites' WOFF2 files are not used.
+- Motion: our own effects instead of the sites' scripts.
+- Pictures (`assets/img/<site>-*.webp`): rendered by `tools/images/art.mjs` from sources in
+  `assets/src/<site>-*.html` adapted from the sites' code (a shader ported to raw WebGL,
+  an SVG drawing snapshotted in its final state with its text and line work removed),
+  `license: "MIT"` with a `credit` in `assets/manifest.json`.
+
 ## PDF editor assets (apps/pdf/assets)
 
 - `fonts/RareHan.ttf.gz`: gladoffice-pdf's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed from "GladOffice PDF Rare Han" to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
