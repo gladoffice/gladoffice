@@ -105,9 +105,12 @@ const look = (site: FrameLocator, id: string) =>
       (x) => x.getAttribute('data-el-id') === id,
     )!
     const s = getComputedStyle(n)
+    const r = n.getBoundingClientRect()
     return {
       opacity: Number(s.opacity),
-      top: n.getBoundingClientRect().top / k,
+      top: r.top / k,
+      // the middle, which a scale about the centre leaves in place
+      mid: (r.top + r.height / 2) / k,
       scale: s.scale,
     }
   }, id)
@@ -148,12 +151,12 @@ test('website Present scrubs, pins, stacks and follows in-page links', async ({
   expect(mid).toBeLessThan(0.7)
   // the stack below starts a viewport later
   await scrollTo(site, 2700 + vh + 100 + 300)
-  // card 0 sticks at the viewport's top
-  expect(Math.abs((await look(site, 'c0')).top)).toBeLessThan(2)
-  // card 1 comes in: card 0 shrinks
+  // card 0 (500 px tall) sticks at the viewport's top, while card 1 coming in shrinks it
+  expect(Math.abs((await look(site, 'c0')).mid - 250)).toBeLessThan(2)
+  // card 1 at its place, 40 px lower: card 0 has shrunk
   await scrollTo(site, 2700 + vh + 800 - 40)
-  expect(Math.abs((await look(site, 'c1')).top - 40)).toBeLessThan(2)
-  expect(Math.abs((await look(site, 'c0')).top)).toBeLessThan(2)
+  expect(Math.abs((await look(site, 'c1')).mid - 290)).toBeLessThan(2)
+  expect(Math.abs((await look(site, 'c0')).mid - 250)).toBeLessThan(2)
   expect((await look(site, 'c0')).scale).toMatch(/^0\.96/)
   await page.screenshot({ path: testInfo.outputPath('stacked.png') })
 

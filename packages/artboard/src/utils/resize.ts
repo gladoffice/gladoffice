@@ -134,11 +134,12 @@ export function resizePageContent(
  * Deep copy of a page with fresh ids for the page and every element; connectors stay
  * glued to the copies of their elements.
  */
-export function clonePageWithNewIds(
-  page: Page,
-  /** filled with each old element id's new one */
-  ids = new Map<string, string>(),
-): Page {
+export function clonePageWithNewIds(page: Page): Page {
+  return clonePageMappingIds(page, new Map())
+}
+
+/** `clonePageWithNewIds`, filling `ids` with each old element id's new one */
+export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = uid()
   const lines: LineElement[] = []
@@ -170,7 +171,7 @@ export function copyPages(
   const elementIds = new Map<string, Map<string, string>>()
   const pages = doc.pages.map((p) => {
     const ids = new Map<string, string>()
-    const copy = clonePageWithNewIds(p, ids)
+    const copy = clonePageMappingIds(p, ids)
     idMap.set(p.id, copy.id)
     elementIds.set(p.id, ids)
     if (to) {

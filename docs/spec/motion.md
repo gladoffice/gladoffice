@@ -2726,8 +2726,9 @@ colour and back. Present (6.9) plays everything, being the export.
 **In-page links.** `ElementLink` gains `{ page, element }`: a link to an element (usually a
 section) of a page. The HTML export gives the target an `id` (`s-` and its id, characters
 other than letters, digits, `-` and `_` as `_`) and the link the `href` `#s-…`, or
-`page.html#s-…` on another page; the browser scrolls there, smoothly unless the viewer
-asks for reduced motion (`scroll-behavior`). Present follows them inside the frame, and a
+`page.html#s-…` on another page; a click scrolls there, smoothly unless the viewer asks
+for reduced motion (the page runtime; other scrolling stays instant), and a page opened at
+`#s-…` starts there. Present follows them inside the frame, and a
 link to another page opens that page at the element. Deck shows, PowerPoint (a link to the
 slide) and the other exports go to the page; PDF and PNG write no page links (as before).
 The link popover offers the target page's sections. The validator checks that the element

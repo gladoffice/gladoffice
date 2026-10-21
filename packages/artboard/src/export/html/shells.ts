@@ -247,7 +247,6 @@ export type PageMode = 'site' | 'app' | 'design'
 const PAGE_CSS: Record<PageMode, string> = {
   site: `
 html{overflow-x:hidden}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .artboard-frame{position:relative;overflow:hidden;width:100%}
 .artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 `,
@@ -335,7 +334,16 @@ const PAGE_RUNTIME = `
       check();
     }
   }
-  // Present opens a page at an element (docs/spec/motion.md, 9.10, In-page links)
+  // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
+  // opens a page at an element (docs/spec/motion.md, 9.10, In-page links)
+  addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
+    var to = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!to) return;
+    e.preventDefault();
+    to.scrollIntoView({ behavior: MOTION === 'full' ? 'smooth' : 'auto' });
+    if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
+  });
   var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || '');
   if (anchor) anchor.scrollIntoView();
   if (PAUSE && T.loops && T.loops.length && document.getAnimations) {
