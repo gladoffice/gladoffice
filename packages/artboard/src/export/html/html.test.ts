@@ -492,11 +492,19 @@ describe('scroll motion and in-page links in the HTML export (docs/spec/motion.m
       children: [],
     } as unknown as GroupElement
     d.pages[0].elements = [
-      createText({ id: 'nav', text: 'Contact', link: { page: d.pages[0].id, element: 'contact form' } }),
+      createText({
+        id: 'nav',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
       section,
     ]
     d.pages[1].elements = [
-      createText({ id: 'back', text: 'Contact', link: { page: d.pages[0].id, element: 'contact form' } }),
+      createText({
+        id: 'back',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
     ]
     const files = buildHtmlFiles(d)
     const home = new DOMParser().parseFromString(html(files), 'text/html')
@@ -516,6 +524,8 @@ describe('scroll motion and in-page links in the HTML export (docs/spec/motion.m
       createText({ id: 'go', text: 'Go', link: { page: d.pages[2].id, element: 'x' } }),
     ]
     const page = html(buildHtmlFiles(d))
-    expect(page).toMatch(/<a[^>]*data-el-id="go"[^>]*href="#3"|<a[^>]*href="#3"[^>]*data-el-id="go"/)
+    expect(page).toMatch(
+      /<a[^>]*data-el-id="go"[^>]*href="#3"|<a[^>]*href="#3"[^>]*data-el-id="go"/,
+    )
   })
 })

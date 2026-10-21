@@ -4,8 +4,7 @@ import type { MessageKey } from '../en'
 export default {
   'Copy prompt': '复制提示词',
   'The prompt could not be loaded. Try again.': '无法加载提示词。请重试。',
-  'Could not copy. Allow clipboard access and try again.':
-    '无法复制。请允许访问剪贴板后重试。',
+  'Could not copy. Allow clipboard access and try again.': '无法复制。请允许访问剪贴板后重试。',
   // ── animation
   none: '无',
   // ── canvas
@@ -881,8 +880,11 @@ export default {
   'Page color by section': 'Page color by section',
   'Fade out on scroll': 'Fade out on scroll',
   'Number by scroll': 'Number by scroll',
-  'Marquee': 'Marquee',
+  Marquee: 'Marquee',
   'Tilt on hover': 'Tilt on hover',
+  'Go to section': 'Go to section',
+  'Top of the page': 'Top of the page',
+  'Section {n}': 'Section {n}',
   'Line right': '向右直线',
   'Line down': '向下直线',
   'Diagonal down right': '对角线向右下',
@@ -1487,8 +1489,7 @@ export default {
   'Start again': '重新开始',
   // English placeholders until the translator's pass
   'Back to the template’s design': '恢复模板的原始设计',
-  'Another template’s layout; your content stays.':
-    '使用另一个模板的版式，保留你的内容。',
+  'Another template’s layout; your content stays.': '使用另一个模板的版式，保留你的内容。',
   'Change layout': '更换版式',
   'Show more': '显示更多',
   'The design could not be changed.': '无法更改设计。',

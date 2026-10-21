@@ -14,7 +14,14 @@ import { fnv1a, mulberry32 } from './random'
 type Params = Record<string, number | string | boolean>
 
 /** the effects whose parts MotionParts.svelte draws */
-const DRAWN_PARTS = new Set(['tape', 'route-draw', 'sheen', 'hover-fill', 'line-boil', 'hover-tilt'])
+const DRAWN_PARTS = new Set([
+  'tape',
+  'route-draw',
+  'sheen',
+  'hover-fill',
+  'line-boil',
+  'hover-tilt',
+])
 
 /** does the element have an effect that adds parts to it */
 export const hasParts = (el: Pick<CanvasElement, 'animation' | 'animations'>) =>

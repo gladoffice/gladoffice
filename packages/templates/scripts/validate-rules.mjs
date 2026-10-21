@@ -653,7 +653,8 @@ function checkElement(errors, el, W, H, path, cat) {
           HOVER_EFFECTS.has(a.params.of) ||
           LOOP_EFFECTS.has(a.params.of))) ||
       (a.effect === 'pin-scrub' && el.type !== 'group') ||
-      (a.effect === 'scroll-theme' && !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(a.params?.color ?? '')) ||
+      (a.effect === 'scroll-theme' &&
+        !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(a.params?.color ?? '')) ||
       !Number.isInteger(a.order) ||
       (a.effect === 'path'
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)

@@ -42,8 +42,13 @@ const group = (over: Partial<GroupElement>): GroupElement => ({
   children: [],
   ...over,
 })
-const section = (id: string, y: number, height: number, children: CanvasElement[] = [], over = {}) =>
-  group({ id, y, height, role: 'section', children, ...over })
+const section = (
+  id: string,
+  y: number,
+  height: number,
+  children: CanvasElement[] = [],
+  over = {},
+) => group({ id, y, height, role: 'section', children, ...over })
 const page = (elements: CanvasElement[], over: Partial<Page> = {}): Page => ({
   ...createPage(),
   height: 4000,
@@ -53,7 +58,8 @@ const page = (elements: CanvasElement[], over: Partial<Page> = {}): Page => ({
 /** an element's state with the viewport's top at `v` (page px) */
 const seen = (p: Page, v: number, id: string, opts = {}) =>
   samplePage(p, 0, { ...CTX, view: { top: v, height: VH }, ...opts }).get(id)
-const close = (a: number | undefined, b: number, d = 0.01) => expect(a ?? NaN).toBeCloseTo(b, -Math.log10(d))
+const close = (a: number | undefined, b: number, d = 0.01) =>
+  expect(a ?? NaN).toBeCloseTo(b, -Math.log10(d))
 
 describe('scroll math', () => {
   it("a window's progress is a pure function of the viewport", () => {
@@ -133,10 +139,14 @@ describe('scroll math', () => {
 })
 
 describe('scroll effects on a page', () => {
-  const hero = () => createText({ id: 'title', x: 100, y: 1100, width: 800, height: 100, text: 'Hello' })
+  const hero = () =>
+    createText({ id: 'title', x: 100, y: 1100, width: 800, height: 100, text: 'Hello' })
 
   it('scroll scrub plays its effect over its slice of the band and back', () => {
-    const t = { ...hero(), animation: fx('scroll-scrub', { easing: 'linear', params: { of: 'fade', from: 0, to: 0.5 } }) }
+    const t = {
+      ...hero(),
+      animation: fx('scroll-scrub', { easing: 'linear', params: { of: 'fade', from: 0, to: 0.5 } }),
+    }
     const p = page([section('s', 1000, 800, [{ ...t, y: 100 }])])
     // passage 0 at 1000 − 900 = 100; 0.5 at 1000 + 400 − 450 = 950
     close(seen(p, 0, 'title')?.opacity, 0)
@@ -159,7 +169,10 @@ describe('scroll effects on a page', () => {
   it('scroll scrub rides a path', () => {
     const t = {
       ...hero(),
-      animation: fx('scroll-scrub', { params: { of: 'path', from: 0, to: 1 }, path: 'M0 0 L400 0' }),
+      animation: fx('scroll-scrub', {
+        params: { of: 'path', from: 0, to: 1 },
+        path: 'M0 0 L400 0',
+      }),
     }
     const p = page([t])
     const half = seen(p, 1100 + 50 - 0.5 * 100 + 0 - 450, 'title')
@@ -169,9 +182,15 @@ describe('scroll effects on a page', () => {
 
   it('a pinned section holds still for its length while the page below moves down', () => {
     const p = page([
-      section('stage', 900, 900, [createShape({ id: 'part', x: 0, y: 0, width: 100, height: 100 })], {
-        animation: fx('pin-scrub', { params: { length: 2 } }),
-      }),
+      section(
+        'stage',
+        900,
+        900,
+        [createShape({ id: 'part', x: 0, y: 0, width: 100, height: 100 })],
+        {
+          animation: fx('pin-scrub', { params: { length: 2 } }),
+        },
+      ),
       createText({ id: 'below', x: 0, y: 2000, width: 400, height: 80, text: 'Next' }),
     ])
     const tl = buildTimeline(p, CTX)
@@ -200,7 +219,9 @@ describe('scroll effects on a page', () => {
       ...createShape({ id, x: 200, y, width: 1000, height: 500 }),
       animation: fx('sticky-stack'),
     })
-    const p = page([section('stack', 0, 2400, [card('c0', 100), card('c1', 800), card('c2', 1500)])])
+    const p = page([
+      section('stack', 0, 2400, [card('c0', 100), card('c1', 800), card('c2', 1500)]),
+    ])
     // card 0 sticks at the top (gap 0), card 1 40 px lower, card 2 80 px lower
     expect(seen(p, 600, 'c0')?.y).toBe(500)
     expect(seen(p, 600, 'c1')?.y ?? 0).toBe(0)
@@ -234,7 +255,10 @@ describe('scroll effects on a page', () => {
   })
 
   it('a fixed backdrop stays at its place on the screen while the page scrolls', () => {
-    const sky = { ...createImage({ id: 'sky', x: 0, y: 0, width: W, height: 900 }), animation: fx('fixed-backdrop') }
+    const sky = {
+      ...createImage({ id: 'sky', x: 0, y: 0, width: W, height: 900 }),
+      animation: fx('fixed-backdrop'),
+    }
     const p = page([sky, section('a', 900, 900)])
     expect(seen(p, 1500, 'sky')?.y).toBe(1500)
     expect(seen(p, 9000, 'sky')?.y).toBe(4000 - 900)
@@ -248,7 +272,9 @@ describe('scroll effects on a page', () => {
   it('scroll theme steps carry their section’s top and colour', () => {
     const p = page([
       section('a', 0, 1000),
-      section('b', 1000, 1000, [], { animation: fx('scroll-theme', { params: { color: '#112233' } }) }),
+      section('b', 1000, 1000, [], {
+        animation: fx('scroll-theme', { params: { color: '#112233' } }),
+      }),
     ])
     const s = buildTimeline(p, CTX).scrub!
     expect(s).toHaveLength(1)
@@ -330,7 +356,9 @@ describe('marquee and hover tilt', () => {
     expect(at.pieces?.[0]?.frame.x).toBeCloseTo(-360, 1)
     // to the right: from the other side
     const right = buildTimeline(
-      page([{ ...band, animation: fx('marquee', { trigger: 'loop', params: { direction: 'right' } }) }]),
+      page([
+        { ...band, animation: fx('marquee', { trigger: 'loop', params: { direction: 'right' } }) },
+      ]),
       CTX,
     ).loops![0]!
     expect(right.kf!.at(-1)!.x).toBe(1440)
@@ -339,25 +367,39 @@ describe('marquee and hover tilt', () => {
   })
 
   it('hover tilt turns towards the pointer and its sheen comes in', () => {
-    const card = { ...createShape({ id: 'card', width: 400, height: 300 }), animation: fx('hover-tilt', { trigger: 'hover', duration: 160 }) }
+    const card = {
+      ...createShape({ id: 'card', width: 400, height: 300 }),
+      animation: fx('hover-tilt', { trigger: 'hover', duration: 160 }),
+    }
     const tl = buildTimeline(page([card]), CTX)
     const s = tl.hover![0]!
     expect(s.kf!.at(-1)!.tilt).toEqual([4, 0])
     expect(s.parts?.map((p) => p.part)).toEqual(['sheen'])
-    expect(samplePage(page([card]), 0, { ...CTX, hover: ['card'] }).get('card')?.tilt).toEqual([4, 0])
+    expect(samplePage(page([card]), 0, { ...CTX, hover: ['card'] }).get('card')?.tilt).toEqual([
+      4, 0,
+    ])
   })
 })
 
 describe('the scroll runtime', () => {
   it('the scroll module is exported only when a page uses it', () => {
-    const plain = buildTimeline(page([{ ...createImage({ id: 'i' }), animation: fx('scroll-parallax') }]), CTX)
+    const plain = buildTimeline(
+      page([{ ...createImage({ id: 'i' }), animation: fx('scroll-parallax') }]),
+      CTX,
+    )
     expect(scrollNeeded(plain)).toBe(false)
-    const fade = buildTimeline(page([{ ...createImage({ id: 'i' }), animation: fx('scroll-fade') }]), CTX)
+    const fade = buildTimeline(
+      page([{ ...createImage({ id: 'i' }), animation: fx('scroll-fade') }]),
+      CTX,
+    )
     expect(scrollNeeded(fade)).toBe(true)
   })
 
   it('the editor previews scrubbed steps as a simulated scroll', () => {
-    const t = { ...createText({ id: 't', y: 1100, height: 100, text: 'x' }), animation: fx('scroll-scrub') }
+    const t = {
+      ...createText({ id: 't', y: 1100, height: 100, text: 'x' }),
+      animation: fx('scroll-scrub'),
+    }
     const p = page([section('s', 1000, 800, [{ ...t, y: 100 }])])
     const sim = simulatedScroll(buildTimeline(p, CTX), VH)
     // passage 0 at 100, 0.5 at 950: 600 px/s
@@ -412,5 +454,34 @@ describe('the registry', () => {
       'hover-tilt': 'hover',
     })
     for (const id of Object.keys(kinds)) expect(EFFECTS[id]!.pptx).toBeNull()
+  })
+})
+
+describe('in-page links', () => {
+  it('a link to an element follows the element when a template becomes a document', async () => {
+    const { docFromTemplate } = await import('../utils/factory')
+    const { copyPages } = await import('../utils/resize')
+    const nav = createText({
+      id: 'nav',
+      text: 'Contact',
+      link: { page: 'home', element: 'contact' },
+    })
+    const t = {
+      id: 'website-t',
+      name: 'T',
+      category: 'website',
+      width: 1440,
+      height: 900,
+      pages: [{ ...createPage(), id: 'home', elements: [nav, section('contact', 900, 900)] }],
+    }
+    const doc = docFromTemplate(t as never)
+    const [home] = doc.pages
+    const link = home!.elements[0]!.link as { page: string; element: string }
+    expect(link.page).toBe(home!.id)
+    expect(link.element).toBe(home!.elements[1]!.id)
+    expect(link.element).not.toBe('contact')
+    const [copy] = copyPages(doc)
+    const moved = copy!.elements[0]!.link as { page: string; element: string }
+    expect(moved).toEqual({ page: copy!.id, element: copy!.elements[1]!.id })
   })
 })

@@ -246,7 +246,9 @@ describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.10)', () =
         group(
           'stage',
           [
-            shape('a', { animation: scroll('scroll-scrub', { params: { of: 'draw-on', from: 0.2, to: 0.6 } }) }),
+            shape('a', {
+              animation: scroll('scroll-scrub', { params: { of: 'draw-on', from: 0.2, to: 0.6 } }),
+            }),
             shape('b', { animation: scroll('sticky-stack') }),
             shape('c', { animation: scroll('h-scroll') }),
             shape('d', { animation: scroll('scroll-fade') }),
@@ -284,7 +286,11 @@ describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.10)', () =
       width: 1440,
       height: 900,
       pages: [
-        { id: 'p1', background: '#ffffff', elements: [shape('nav', { link }), group('contact', [shape('x')])] },
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [shape('nav', { link }), group('contact', [shape('x')])],
+        },
         { id: 'p2', background: '#ffffff', elements: [group('team', [shape('y')])] },
       ],
     })

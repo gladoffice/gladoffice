@@ -3,7 +3,8 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Copiar prompt',
-  'The prompt could not be loaded. Try again.': 'Não foi possível carregar o prompt. Tente novamente.',
+  'The prompt could not be loaded. Try again.':
+    'Não foi possível carregar o prompt. Tente novamente.',
   'Could not copy. Allow clipboard access and try again.':
     'Não foi possível copiar. Permita o acesso à área de transferência e tente novamente.',
   // ── animation
@@ -894,8 +895,11 @@ export default {
   'Page color by section': 'Page color by section',
   'Fade out on scroll': 'Fade out on scroll',
   'Number by scroll': 'Number by scroll',
-  'Marquee': 'Marquee',
+  Marquee: 'Marquee',
   'Tilt on hover': 'Tilt on hover',
+  'Go to section': 'Go to section',
+  'Top of the page': 'Top of the page',
+  'Section {n}': 'Section {n}',
   'Line right': 'Linha para a direita',
   'Line down': 'Linha para baixo',
   'Diagonal down right': 'Diagonal para baixo e para a direita',

@@ -124,8 +124,7 @@
     effect: AnimationEffect,
     was: ElementAnimation['trigger'],
   ): ElementAnimation['trigger'] => {
-    if (!WEB_EFFECTS.includes(effect))
-      return was === 'auto' || was === 'click' ? was : 'auto'
+    if (!WEB_EFFECTS.includes(effect)) return was === 'auto' || was === 'click' ? was : 'auto'
     const kind = effectOf(effect).kind
     return kind === 'loop' ? 'loop' : kind === 'hover' ? 'hover' : 'scroll'
   }
@@ -179,13 +178,13 @@
     effect === 'scroll-theme'
       ? previewColor(ids)
       : previewOnCanvas(
-      previewTimeline(
-        editor.page,
-        ids,
-        { effect, duration, ...(path ? { path } : {}) },
-        pageContext(editor.doc, editor.page),
-      ),
-    )
+          previewTimeline(
+            editor.page,
+            ids,
+            { effect, duration, ...(path ? { path } : {}) },
+            pageContext(editor.doc, editor.page),
+          ),
+        )
 
   function label(el: CanvasElement): string {
     if (el.type === 'text') return el.text.replace(/\s+/g, ' ').slice(0, 28) || t('Text')

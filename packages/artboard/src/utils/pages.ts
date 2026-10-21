@@ -30,13 +30,24 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement) => void) {
   }
 }
 
-/** point page links at new page ids (after re-iding pages), in place */
-export function remapPageLinks(pages: Page[], idMap: Map<string, string>): void {
+/**
+ * point page links at new page ids (after re-iding pages), in place; a link to an element
+ * of a page (docs/spec/motion.md, 9.10) follows that page's new element ids
+ * (`elementIds`: old page id → old element id → new element id)
+ */
+export function remapPageLinks(
+  pages: Page[],
+  idMap: Map<string, string>,
+  elementIds?: Map<string, Map<string, string>>,
+): void {
   for (const p of pages)
     visit(p.elements, (el) => {
       if (el.link && 'page' in el.link) {
-        const to = idMap.get(el.link.page)
-        if (to) el.link = { page: to }
+        const { page, element } = el.link
+        const to = idMap.get(page)
+        if (!to) return
+        el.link = { page: to }
+        if (element) el.link.element = elementIds?.get(page)?.get(element) ?? element
       }
     })
 }

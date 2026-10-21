@@ -50,9 +50,16 @@ function mount(page: Page) {
   frame.appendChild(inner)
   document.body.appendChild(frame)
   const timeline = buildTimeline(page, { width: 1440, height: 4000, seed: 's' })
-  const sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), timeline, scrollMath)
+  const sc = artboardScroll(
+    frame,
+    artboardPlayer(inner, { auto: [], clicks: [] }),
+    timeline,
+    scrollMath,
+  )
   const node = (id: string) =>
-    [...frame.querySelectorAll<HTMLElement>('[data-el-id]')].find((n) => n.getAttribute('data-el-id') === id)!
+    [...frame.querySelectorAll<HTMLElement>('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === id,
+    )!
   Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
   const extra = sc.fit(1)
   /** scroll to `y` (screen px): one frame later the module has followed */
@@ -103,7 +110,10 @@ describe('the scroll module on a page', () => {
     const page: Page = {
       ...createPage(),
       elements: [
-        { ...createImage({ id: 'sky', y: 0, width: 1440, height: 900 }), animation: fx('fixed-backdrop') },
+        {
+          ...createImage({ id: 'sky', y: 0, width: 1440, height: 900 }),
+          animation: fx('fixed-backdrop'),
+        },
         section('night', 1500, 1000, {
           animation: fx('scroll-theme', { color: '#102030' }),
           children: [
