@@ -20,7 +20,7 @@ export const ASSET_LIMITS = {
   templateBytes: 1_500_000,
 }
 const KINDS = new Set(['photo', 'illustration', 'texture', 'pattern', 'graphic'])
-const METHODS = new Set(['native', 'api', 'code'])
+const METHODS = new Set(['native', 'api', 'code', 'cutout'])
 
 export function loadAssets(root = ASSETS_ROOT) {
   const manifestPath = join(root, 'manifest.json')
@@ -135,7 +135,7 @@ export function checkAsset(name, assets) {
   if (isSvg) for (const p of svgProblems(buf.toString('utf8'))) errors.push(`asset "${name}": ${p}`)
   if (!KINDS.has(meta.kind))
     errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
-  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code`)
+  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code|cutout`)
   for (const k of ['generator', 'author', 'license']) {
     if (typeof meta[k] !== 'string' || !meta[k].trim())
       errors.push(`asset "${name}": ${k} required`)
@@ -144,9 +144,26 @@ export function checkAsset(name, assets) {
     errors.push(`asset "${name}": createdAt YYYY-MM-DD required`)
   if ((meta.method === 'api' || meta.method === 'native') && !meta.prompt?.trim())
     errors.push(`asset "${name}": prompt required for ${meta.method} images`)
+  if (meta.method === 'cutout') errors.push(...cutoutProblems(name, meta, assets.manifest))
   if (meta.method === 'code' && (!meta.source || !existsSync(join(assets.root, meta.source))))
     errors.push(
       `asset "${name}": source file required for code images (got "${meta.source ?? ''}")`,
     )
   return errors
 }
+
+/** a cut-out (IMAGES.md, Cut-outs) names its original, which is no cut-out, and the kept box */
+function cutoutProblems(name, meta, manifest) {
+  const from = meta.derivedFrom
+  const original = typeof from === 'string' ? manifest[from] : undefined
+  if (!original) return [`asset "${name}": derivedFrom must name a picture in the manifest`]
+  const errors = []
+  if (original.method === 'cutout')
+    errors.push(`asset "${name}": derivedFrom "${from}" is itself a cut-out`)
+  const box = meta.cutoutBox
+  const whole = (v) => Number.isInteger(v) && v >= 0
+  if (!box || !['x', 'y', 'width', 'height'].every((k) => whole(box[k])) || !box.width || !box.height)
+    errors.push(`asset "${name}": cutoutBox {x, y, width, height} required for a cut-out`)
+  return errors
+}
+

@@ -125,18 +125,20 @@ Code art can be gorgeous when it commits to a medium:
 
 `assets/manifest.json` records every file in `assets/img/`:
 
-| field                        | meaning                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `kind`                       | `photo` · `illustration` · `texture` · `pattern` · `graphic`                                   |
-| `method`                     | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`)                     |
-| `generator`                  | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium`       |
-| `prompt`                     | exact prompt — required for `native` and `api`                                                 |
-| `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code` |
-| `author`                     | the model that made the image                                                                  |
-| `license`                    | default `CC0-1.0`                                                                              |
-| `createdAt`                  | `YYYY-MM-DD`                                                                                   |
-| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                            |
-| `description`                | optional alt-text style description                                                            |
+| field                        | meaning                                                                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `kind`                       | `photo` · `illustration` · `texture` · `pattern` · `graphic`                                                     |
+| `method`                     | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`) · `cutout` (`cutout.mjs`, section 13) |
+| `derivedFrom`                | a cut-out's original picture (its asset name) — required for `cutout`                                            |
+| `cutoutBox`                  | a cut-out's `{x, y, width, height}`: the part of the original it keeps, in the original's pixels                 |
+| `generator`                  | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium`                         |
+| `prompt`                     | exact prompt — required for `native` and `api`; a cut-out keeps its original's                                   |
+| `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code`                   |
+| `author`                     | the model that made the image                                                                                    |
+| `license`                    | default `CC0-1.0`                                                                                                |
+| `createdAt`                  | `YYYY-MM-DD`                                                                                                     |
+| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                              |
+| `description`                | optional alt-text style description                                                                              |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -363,3 +365,106 @@ the prompt`, `a picture is measured only when it is new or changed`, `running th
 twice changes nothing`, `pictures used as logos, decoration or listed are not in the library`,
 `styles are the union of the templates that use a picture`, `every picture has an up-to-date
 library record`.
+
+## 13. Cut-outs
+
+A picture of an object on a plain or near-plain ground often looks better as a **cut-out**:
+the object alone on a transparent ground, standing directly on the page. Two cases call for
+it (TASTE.md, Cut-outs and crops):
+
+- a circle, ellipse or other mask (or a circle or ellipse shape placed right behind the
+  picture) around a picture that already shows a framed or shaped object (a square frame, a
+  tray, an oval bowl): the design then reads as "a circle around a square". Cut the object
+  out and drop the mask and the shape;
+- a picture whose ground is close to, but not the same as, the page colour behind it (a red
+  table photographed on a red slide): the picture's edge shows as a slightly different
+  rectangle. Cut the object out, or set the contrast on purpose.
+
+`tools/images/cutout.mjs` makes the cut-out. It never changes the original: it writes a new
+asset (`<original>-cut.webp` by default), so other templates that use the original keep it.
+
+```bash
+# once: a Python venv with rembg (CPU); the model downloads on first use
+python3 -m venv <dir>/venv && <dir>/venv/bin/pip install "rembg[cpu]" scipy
+export GLADOFFICE_CUTOUT_PYTHON=<dir>/venv/bin/python U2NET_HOME=<dir>/models
+
+node tools/images/cutout.mjs <asset.webp> [--name <slug>] [--smooth 3] [--open 4] \
+  [--fade bottom:0.1] [--min-part 0.0005] [--margin 0.02] \
+  [--place <template>:<element id>[:<page>]] [--dry-run] [--force]
+```
+
+- **Model**: BiRefNet (`birefnet-general`, MIT; weights `BiRefNet-general-epoch_244.onnx`)
+  through rembg 2.0.85 (MIT) and onnxruntime on the CPU: about 17 s per picture with three
+  threads, plus 5 s to load the model. It runs only while a template is made, never in the
+  browser. Compared on the pilot pictures with ISNet (`isnet-general-use`, 1.4 s per
+  picture): ISNet left holes in flat light objects (a print in a tray, painted signs) and
+  kept parts of the ground; BiRefNet kept the objects whole.
+- **A picture that is already transparent** (8 % or more of it) keeps its own outline: the
+  model would only see its transparent ground as black. The tool then only cleans it.
+- **Cleaning** (`tools/images/cutout.py`): parts smaller than `--min-part` of the picture's
+  area are dropped (specks); `--open <px>` removes debris thinner than twice that along an
+  outline (a dotted fringe above a bowl's rim); `--smooth <px>` blurs the mask by that many
+  pixels and sharpens it again, which removes the ragged edge left where a light object meets
+  a light ground (leave it at 0 for fur, feathers and leaves). The colours along the edge
+  of a model's cut-out are freed of the old ground (the ground near each edge pixel is
+  estimated and subtracted), so a white ground leaves no white fringe on a dark page.
+- **Cut edges**: where the original's edge cuts through the object (a ribbon running out of
+  the picture), the cut-out has a straight edge there. Place that edge on the page's edge or
+  under a band, or fade it out: `--fade bottom:0.1` fades the alpha over the last tenth of
+  the longer side (`top`, `right`, `bottom`, `left`, comma-separated).
+- **Trim**: the result is cut to the object's bounds (alpha ≥ 32) plus `--margin` (a share
+  of the longer side), then encoded as WebP with alpha within the raster limit (section 5).
+- **Record**: `assets/manifest.json` gets the new record right after its original's (no other
+  line changes): `method: "cutout"`, `derivedFrom` (the original), `cutoutBox` (the kept
+  part, in the original's pixels), `generator` (rembg's version and the steps: the model or
+  the picture's own transparency, `open`, `smooth`, `fade`), and the original's `kind`,
+  `prompt`, `author` and `license`. The library record (section 12) follows at the next
+  build (`node scripts/build-library.mjs`); it is marked `cutout`.
+- **Output**: one JSON line: the new asset's name and size, the object's box in the
+  original (pixels and fractions), its coverage (the share of the original that is
+  opaque, alpha ≥ 128) and, with `--place`, the box on the page where the kept part now
+  appears in that element (the cover crop of AUTHORING.md, image with artwork) — the box to
+  give the cut-out so it keeps its place. `--dry-run` prints the same without writing.
+
+Then edit the element by hand: `src` to the cut-out, `naturalAspect` to its aspect, crop
+back to `0.5 / 0.5 / 1` (or a crop that hides a cut edge), `radius: 0`, no `mask`, no
+border, and delete the circle or ellipse shapes that framed it; size and place it so the
+composition still works and text stays clear; keep its `role` and its place in the z-order.
+A soft `shadow` follows the cut-out's outline, not its box: use it for photographed objects
+that would otherwise float, in the page's one light direction. When a template has no shaped
+picture left, drop the `shaped-pictures` look and its tag. Render before and after and look
+at both.
+
+The validator checks a cut-out's record: `derivedFrom` names a picture in the manifest that
+is not itself a cut-out, and `cutoutBox` is a box of whole pixels.
+
+**Finding candidates** (report only, never edits a template):
+
+```bash
+node tools/images/cutout-candidates.mjs --out candidates.json [--sample 200] [--seed 1] [--alpha-dir <dir>]
+```
+
+For every artwork picture (role `picture`, a raster asset, not transparent) it measures the
+visible part of the picture (`tools/images/cutout-measure.py`, the picture at 256 px, CIE
+L\*a\*b\*) and flags, per page:
+
+- `masked-object`: a circle, ellipse, shape mask or rounded corners, the rim just inside the
+  outline uniform (70 % of its pixels within ΔE 12 of its median; 50 % when the subject
+  sentence names a shaped thing: a frame, tray, bowl, box, tile, book…) and the middle
+  different (median ΔE ≥ 15): an object on a plain ground;
+- `circled-cutout`: a picture that is already transparent, given a circle, ellipse or
+  shape mask, or a circle or ellipse shape right behind it (the same box within 8 %);
+- `near-ground`: along the picture's sides that lie inside the page, the edge colour against
+  the colour just outside (the topmost plain solid rectangle or ellipse below the picture,
+  else the page background): median ΔE76 from 2 to 15;
+- `cut-subject` (with `--sample N`: N pictures whose crop hides 8 % or more of them, cut out
+  with the model): the crop cuts through the object (object pixels on both sides of a crop
+  edge), 5 % or more of the object is hidden, and the object covers under 60 % of the
+  picture.
+
+Acceptance (`src/cutout.test.ts`): `a cut-out names the picture it was cut from`, `a
+cut-out record keeps the original provenance`, `the object box is where the alpha is`, `the
+trim keeps a margin inside the picture`, `the object is placed where it showed in the
+element`, `the visible part of a cropped picture`, `a side on the page edge is not an inner
+side`, `the ground behind a picture is the top solid shape under it, else the page`, `colour
+distance is CIE76 in L*a*b*`, `a circle or ellipse right behind a picture frames it`.
