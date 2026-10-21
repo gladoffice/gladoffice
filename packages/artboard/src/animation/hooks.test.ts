@@ -118,6 +118,7 @@ describe.each([
       }
     }
     const f = frame()
+    view(800, 0)
     const h = hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
       auto: [],
       clicks: [],
@@ -127,7 +128,7 @@ describe.each([
     expect(views).toHaveLength(1)
     expect(made[0]!.timeline).toBeTruthy()
     expect(made[0]!.play).toHaveBeenCalled()
-    const proxy = f.lastElementChild as HTMLElement
+    const proxy = document.body.lastElementChild as HTMLElement
     expect(proxy.getAttribute('aria-hidden')).toBe('true')
     expect([proxy.style.top, proxy.style.height]).toEqual(['500px', '400px'])
   })

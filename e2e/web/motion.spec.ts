@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: Apache-2.0
+// The motion engine in the browser (docs/spec/motion.md, 9.6): the exported player shows
+// what the sampler computes, an exported website's parallax follows the scroll, and a
+// busy page animates on the compositor without layout.
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import {
+  createDocument,
+  createImage,
+  createShape,
+  createText,
+} from '../../packages/artboard/src/utils/factory'
+import { samplePage } from '../../packages/artboard/src/animation/sample'
+import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
+  ({ effect, duration: 800, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation
+
+/** export a document as HTML through the app and unzip it; the folder's index.html */
+async function exportHtml(page: Page, testInfo: TestInfo, doc: ArtboardDocument) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(
+    page,
+    'Motion.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as HTML').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const zip = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(zip)
+  const { unzipSync } = await import('fflate')
+  const dir = testInfo.outputPath('site')
+  for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(readFileSync(zip))))) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true })
+    writeFileSync(join(dir, name), bytes)
+  }
+  return pathToFileURL(join(dir, 'index.html')).href
+}
+
+/** an element's motion as the browser computes it */
+type Seen = {
+  opacity: number
+  x: number
+  y: number
+  scale: number
+  rotate: number
+  inset: number[]
+}
+const seen = (page: Page, id: string) =>
+  page.evaluate((id): Seen => {
+    const el = [...document.querySelectorAll<HTMLElement>('.is-current [data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === id,
+    )!
+    const cs = getComputedStyle(el)
+    const [x = 0, y = 0] = cs.translate === 'none' ? [] : cs.translate.split(' ').map(parseFloat)
+    const clip = /inset\(([^)]*)\)/.exec(cs.clipPath)
+    return {
+      opacity: Number(cs.opacity),
+      x,
+      y,
+      scale: cs.scale === 'none' ? 1 : parseFloat(cs.scale),
+      rotate: cs.rotate === 'none' ? 0 : parseFloat(cs.rotate),
+      inset: clip
+        ? clip[1]!.split(/\s+/).map(parseFloat).concat(0, 0, 0).slice(0, 4)
+        : [0, 0, 0, 0],
+    }
+  }, id)
+
+test('the browser shows what the sampler says', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Sampled', width: 1280, height: 720 })
+  doc.kind = 'deck'
+  const rise = createText({
+    text: 'Rise',
+    x: 80,
+    y: 80,
+    width: 300,
+    height: 80,
+    animation: fx('fly-up'),
+  })
+  const grow = createShape({
+    x: 80,
+    y: 260,
+    width: 200,
+    height: 120,
+    animation: fx('zoom', { delay: 100 }),
+  })
+  const wipe = createShape({
+    x: 320,
+    y: 260,
+    width: 200,
+    height: 120,
+    animation: fx('wipe', { delay: 200 }),
+  })
+  const turn = createShape({
+    x: 80,
+    y: 450,
+    width: 120,
+    height: 120,
+    animation: fx('teeter', { duration: 1000 }),
+  })
+  const picture = createImage({ src: PNG, x: 600, y: 200, width: 600, height: 400 })
+  doc.pages[0]!.elements = [rise, grow, wipe, turn, picture]
+  doc.pages[0]!.camera = { move: 'drift', direction: 'right' }
+  const url = await exportHtml(page, testInfo, doc)
+
+  const shown = await context.newPage()
+  await shown.goto(url)
+  // the page has played; then the same timeline is played again and held at moments
+  await shown.waitForTimeout(1500)
+  for (const t of [0, 250, 600, 950, 3000]) {
+    await shown.evaluate((t) => {
+      for (const a of document.getAnimations()) a.cancel()
+      const w = window as unknown as {
+        artboardPlayer: (
+          root: Element,
+          timeline: unknown,
+        ) => { reset(): void; playAuto(): void; seek(t: number): void }
+        TIMELINES: unknown[]
+      }
+      const p = w.artboardPlayer(
+        document.querySelector('.artboard-slide.is-current')!,
+        w.TIMELINES[0],
+      )
+      p.reset()
+      p.playAuto()
+      p.seek(t)
+    }, t)
+    const states = samplePage(doc.pages[0]!, t, { width: 1280, height: 720 })
+    for (const el of [rise, grow, wipe, turn, picture]) {
+      const want = states.get(el.id)!
+      const got = await seen(shown, el.id)
+      const where = `${el.id} at ${t} ms`
+      expect(got.opacity, where).toBeCloseTo(want.base * (want.opacity ?? 1), 2)
+      expect(got.x, where).toBeCloseTo(want.x ?? 0, 1)
+      expect(got.y, where).toBeCloseTo(want.y ?? 0, 1)
+      expect(got.scale, where).toBeCloseTo(want.scale ?? 1, 3)
+      expect(got.rotate, where).toBeCloseTo(want.rotate ?? 0, 1)
+      ;(want.inset ?? [0, 0, 0, 0]).forEach((v, i) => expect(got.inset[i], where).toBeCloseTo(v, 1))
+    }
+  }
+})
+
+for (const native of [true, false])
+  test(`an exported website's parallax follows the scroll (${native ? 'scroll-driven animations' : 'one scroll read a frame'})`, async ({
+    page,
+    context,
+  }, testInfo) => {
+    test.setTimeout(120_000)
+    const doc = createDocument({ name: 'Parallax', width: 1440, height: 3000 })
+    doc.kind = 'site'
+    const section = {
+      ...createShape({ x: 0, y: 1000, width: 1440, height: 800, fill: '#223344' }),
+      role: 'section' as const,
+    }
+    const ground = {
+      ...createImage({ src: PNG, x: 0, y: 1000, width: 1440, height: 800 }),
+      depth: -1,
+      animation: fx('scroll-parallax', { trigger: 'scroll', duration: 1000 }),
+    }
+    doc.pages[0]!.elements = [
+      createText({ text: 'Top', x: 80, y: 80, width: 600, height: 100 }),
+      section,
+      ground,
+    ]
+    const url = await exportHtml(page, testInfo, doc)
+
+    const site = await context.newPage()
+    if (!native)
+      await site.addInitScript(() => delete (window as { ViewTimeline?: unknown }).ViewTimeline)
+    await site.setViewportSize({ width: 1440, height: 900 })
+    await site.goto(url)
+    const k = await site.evaluate(
+      () => document.querySelector('.artboard-frame')!.getBoundingClientRect().width / 1440,
+    )
+    for (const y of [0, 500, 1100, 1700, 2400]) {
+      await site.evaluate((y) => window.scrollTo(0, y), y)
+      await site.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      )
+      const at = await site.evaluate(() => ({ y: scrollY, vh: innerHeight }))
+      const p = Math.min(1, Math.max(0, (at.y + at.vh - 1000 * k) / (at.vh + 800 * k)))
+      const got = await site.evaluate(() => {
+        const el = document.querySelectorAll<HTMLElement>('[data-el-id]')[2]!
+        const cs = getComputedStyle(el)
+        return {
+          y: cs.translate === 'none' ? 0 : parseFloat(cs.translate.split(' ')[1] ?? '0'),
+          clip: cs.clipPath,
+        }
+      })
+      // a ground picture (depth −1, × 0.3) moves 36 px over its section's passage
+      expect(got.y, `at ${at.y}`).toBeCloseTo((p - 0.5) * 36, 0)
+      // panning inside its own frame
+      if (Math.abs(p - 0.5) > 0.05) expect(got.clip).toMatch(/^inset\(/)
+    }
+  })
+
+test('thirty elements animate at 60 fps without layout', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Busy', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  // the same fly up on every element, 20 ms apart, so the browser's own animation of them
+  // is the same motion
+  doc.pages[0]!.elements = Array.from({ length: 30 }, (_, i) =>
+    createShape({
+      x: 60 + (i % 6) * 300,
+      y: 60 + Math.floor(i / 6) * 200,
+      width: 240,
+      height: 150,
+      fill: '#3366aa',
+      animation: fx('fly-up', { duration: 1500, delay: i ? 20 : 0 }),
+    }),
+  )
+  const url = await exportHtml(page, testInfo, doc)
+  const shown = await context.newPage()
+  await shown.goto(url)
+  await shown.waitForTimeout(2500)
+  const cdp = await context.newCDPSession(shown)
+  await cdp.send('Performance.enable')
+  const metric = async () =>
+    Object.fromEntries(
+      (
+        (await cdp.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] }
+      ).metrics.map((m) => [m.name, m.value]),
+    )
+  /**
+   * Frames a second over 1.5 s while `mode` plays: nothing, the engine's player, or the
+   * browser's own animation of the same elements (a fly up on each, the same stagger)
+   */
+  const run = (mode: 'idle' | 'engine' | 'plain') =>
+    shown.evaluate(
+      (mode) =>
+        new Promise<number>((resolve) => {
+          for (const a of document.getAnimations()) a.cancel()
+          const slide = document.querySelector('.artboard-slide.is-current')!
+          const w = window as unknown as {
+            artboardPlayer: (
+              root: Element,
+              timeline: unknown,
+            ) => { reset(): void; playAuto(): void }
+            TIMELINES: unknown[]
+          }
+          if (mode === 'engine') {
+            const p = w.artboardPlayer(slide, w.TIMELINES[0])
+            p.reset()
+            p.playAuto()
+          }
+          if (mode === 'plain')
+            slide.querySelectorAll<HTMLElement>('[data-el-id]').forEach((n, i) =>
+              n.animate(
+                [
+                  { opacity: 0, translate: '0px 120px' },
+                  { opacity: 1, translate: '0px 0px' },
+                ],
+                { duration: 1500, delay: i * 20, fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' },
+              ),
+            )
+          const times: number[] = []
+          const tick = (now: number) => {
+            times.push(now)
+            if (now - times[0]! < 1500) requestAnimationFrame(tick)
+            else resolve(((times.length - 1) * 1000) / (now - times[0]!))
+          }
+          requestAnimationFrame(tick)
+        }),
+      mode,
+    )
+  const idle = await run('idle')
+  const plain = await run('plain')
+  const before = await metric()
+  const fps = await run('engine')
+  const after = await metric()
+  const frames = (fps * 1.5) | 0
+  const layouts = after.LayoutCount! - before.LayoutCount!
+  const script = ((after.ScriptDuration! - before.ScriptDuration!) * 1000) / frames
+  testInfo.annotations.push({
+    type: 'performance',
+    description: `engine ${fps.toFixed(1)} fps, the browser's own animation ${plain.toFixed(1)} fps, idle ${idle.toFixed(1)} fps; ${layouts} layouts, ${script.toFixed(2)} ms script a frame`,
+  })
+  console.log(testInfo.annotations.at(-1)!.description)
+  // the engine costs no frames over the browser's own animation of the same elements (60
+  // fps on an unloaded machine; headless rendering here is software)
+  expect(fps).toBeGreaterThan(plain * 0.85)
+  // the motion runs on the compositor: no layout while it plays, almost no script
+  expect(layouts).toBeLessThanOrEqual(3)
+  expect(script).toBeLessThan(2)
+})

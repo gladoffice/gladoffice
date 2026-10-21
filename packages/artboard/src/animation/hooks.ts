@@ -13,7 +13,8 @@ export interface Hooks {
 /**
  * Binds the timeline's scroll and hover steps inside `frame`, through `player`'s
  * animations. Scroll uses the browser's scroll-driven animations (a view timeline on an
- * unscaled stand-in for each band) where it has them and a fine pointer; elsewhere one
+ * unscaled stand-in for each band, placed in the document) where it has them and a fine
+ * pointer; elsewhere one
  * scroll position a frame sets the animations' time (touch: half the move). No layout is
  * read while scrolling.
  *
@@ -33,7 +34,8 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       proxy.setAttribute('aria-hidden', 'true')
       proxy.style.cssText =
         'position:absolute;left:0;width:1px;visibility:hidden;pointer-events:none'
-      frame.appendChild(proxy)
+      // in the document, not the frame: a clipped frame is a scroll container of its own
+      document.body.appendChild(proxy)
       const view = new View({ subject: proxy, axis: 'block' })
       for (const a of anims) {
         a.timeline = view
@@ -108,8 +110,8 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         it.top = top + range.top * k
         it.height = range.height * k
         if (it.proxy) {
-          it.proxy.style.top = range.top * k + 'px'
-          it.proxy.style.height = range.height * k + 'px'
+          it.proxy.style.top = it.top + 'px'
+          it.proxy.style.height = it.height + 'px'
         }
       }
       scrolled()
