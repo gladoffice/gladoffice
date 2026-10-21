@@ -14,7 +14,8 @@
     Sparkles,
   } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { htmlLang } from '@gladoffice/i18n'
+  import { locale, t } from '../../i18n'
   import { pictureFonts, rasterizePage } from '../../export/rasterize'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
@@ -170,7 +171,10 @@
       } else if (format === 'html') {
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
-        saved = await save(await exportHtml(doc, kind, { onMissingFonts }), `${name}-html.zip`)
+        saved = await save(
+          await exportHtml(doc, kind, { onMissingFonts, uiLang: htmlLang(locale.current) }),
+          `${name}-html.zip`,
+        )
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
         const [{ exportSvg }, { measureTextLines }] = await Promise.all([

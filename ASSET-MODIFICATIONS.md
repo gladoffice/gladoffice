@@ -324,3 +324,13 @@ coverage, copied unchanged from the review reproduction directory, and are MIT:
 - `apps/sheets/tests/fixtures/converted.ods`: a small conversion and formula fixture.
 
 These fixtures contain no user documents or third-party assets.
+
+## Template cut-outs
+
+Template pictures with `"method": "cutout"` in `packages/templates/assets/manifest.json`
+(`<original>-cut.webp`) are derived from the template picture named in their `derivedFrom`,
+which stays unchanged: the object is cut out on a transparent ground with
+`packages/templates/tools/images/cutout.mjs` (rembg 2.0.85, MIT, running the BiRefNet
+`birefnet-general` model, MIT, on the CPU while a template is made), trimmed and re-encoded as
+WebP. They keep the original's licence (`CC0-1.0`). The model and its weights are build-time
+tools, never shipped or fetched at run time (packages/templates/IMAGES.md, Cut-outs).

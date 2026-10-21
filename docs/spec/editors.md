@@ -39,7 +39,12 @@ provider is configured.
   keeps the existing local fallback or reports an unsupported operation.
   File lifecycle actions also receive their host explicitly. HTML export builds
   the same standalone document in both UIs and reports cancellation or failure
-  without sending content to another editor's host.
+  without sending content to another editor's host. Its `<html lang>` is the language
+  of the document's text, as for Design's HTML export (Design, HTML export language):
+  detected from the text, else the interface language; a right-to-left language adds
+  `dir="rtl"` while the document keeps its own layout direction (`dir="ltr"` on the
+  content when the editor lays it out left to right). Acceptance: `Docs HTML export
+declares the language of a Chinese, an Arabic and an English document`.
   Opening may temporarily change the editor while it hydrates. Those intermediate
   dirty reports do not reach the shell, even when the user opens preferences or
   shortcut help before parsing finishes. Once serialization is ready, the latest
@@ -1175,6 +1180,21 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An expo
   that fails keeps the Export dialog open and says so in it ("Export failed: …" with
   the reason) until the next try or another format is picked. Acceptance: `a failed
 export shows its error in the dialog` (`panels.test.ts`).
+- **HTML export language.** Every page of the HTML export (deck, website, app screens and
+  their overview, design pages) declares the language of the document's text, not the
+  interface's: `<html lang>` is the language its text is written in, detected without a
+  model (`documentLanguage` in `packages/templates/scripts/detect-lang.mjs`, the detection
+  the template catalogue uses), else the interface language when the text is too short to
+  tell; a detected language that the interface language narrows keeps the interface's
+  region or script (Chinese text with the interface in Traditional Chinese is `zh-TW`).
+  A right-to-left language (Arabic, Persian, Urdu, Hebrew …) adds `dir="rtl"`; the pages
+  themselves stay laid out as on the canvas (`dir="ltr"` on each page, each paragraph's own
+  direction). Designs carry no language field: one copied from a template would go stale
+  as the text is rewritten, translated or replaced keeping content, so the text decides.
+  Acceptance: `the HTML export declares the language of a Chinese, an Arabic and an
+English design`, `the HTML export falls back to the interface language when the text
+cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's language`
+  (E2E, `e2e/web/html-media-export.spec.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
@@ -1208,6 +1228,11 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     word typed in another language than the UI's is still found. Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A search reads the search data of the categories in its scope only, one file per
+    category (`search/<category>.json`), and each file has its own budget (quality.md,
+    Budgets: per category, no ceiling over all of them). A search in All templates
+    reads every category's file, in parallel, and ranks them as one catalogue, so its
+    results are those of one index over every template.
   - The catalogue derives search words from each template's pictures, by the kind the
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames

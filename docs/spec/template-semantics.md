@@ -190,6 +190,26 @@ compound lines).
   page field). An element never has both `role` and `deco`; one with `deco` is still
   decoration for Keeping content. `deco` is optional for now: the validator requires it
   on decoration once every template is annotated.
+- **Partly restylable templates** (owner, 2026-10-21): a template whose decoration or
+  texture is painted into a picture (paper grain or pencil strokes inside an
+  illustration, a frame around an empty middle, a texture or ornament drawn as a
+  picture) is listed in `packages/templates/partly-restylable.json` (template id →
+  reason, in id order). Changing its design items (colour, fonts, lines…; editors.md,
+  Changing design items) changes its elements, never what is in the picture, so that
+  part keeps its look. Whole-style restyling is gone: the mark says only that. Two
+  sources fill it: the "not fully restylable" list of a Dot delivery report (its Chinese
+  heading is in `tools/import-delivery-core.mjs`), which the import's `restyle` step
+  adds with the reason `Dot: …` (IMPORT.md), and every template that uses a picture the picture library
+  leaves out as a frame, texture or ornament (`assets/library-exclude.json`, IMAGES.md
+  §12), which the import's `library` step adds with the picture and why. A reason
+  already there is kept. The validator (`scripts/validate.mjs`, full run) fails when
+  an id is not a template, a reason is empty, the ids are out of order, or a template
+  with such a picture is not listed. Nothing reads the mark yet; a hint where design
+  items are changed (the Design panel, editors.md) or a gallery card could read it once
+  the catalogue carries it. Acceptance: `partly restylable marks name existing
+templates, each with a reason`, `a template with a decoration picture must be marked`,
+  `a delivery's list joins the marks, earlier reasons kept`
+  (`packages/templates/src/partly-restylable.test.ts`).
 - **Drawn and compound lines:** shapes and lines take `strokeKind` (`hand-drawn`, `yarn`,
   `stitch`, `chalk`, `woodcut`, `brush`, `crayon`, and the realistic kinds
   `machine-stitch`, `sashiko`, `back-stitch`, `darning`, `topstitch`, `saddle-stitch`,

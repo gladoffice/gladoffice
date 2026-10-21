@@ -355,3 +355,41 @@ describe('exportHtml', () => {
     expect(Object.keys(entries)).toContain('index.html')
   })
 })
+
+describe('HTML export language (docs/spec/editors.md, HTML export language)', () => {
+  const written = (words: string, kind: 'deck' | 'site' | 'app' | 'design') => {
+    const d = createDocument({ width: 800, height: 600 })
+    d.pages.push(createPage())
+    d.kind = kind
+    d.pages[0].elements = [createText({ text: words })]
+    d.pages[1].elements = [createText({ text: words })]
+    return d
+  }
+  const htmlTags = (files: Map<string, string | Uint8Array>) =>
+    [...files.keys()]
+      .filter((path) => path.endsWith('.html'))
+      .map((path) => (files.get(path) as string).match(/<html[^>]*>/)?.[0])
+
+  it('the HTML export declares the language of a Chinese, an Arabic and an English design', () => {
+    const cases = [
+      ['春节快乐，万事如意，欢迎光临我们的新店', '<html lang="zh">'],
+      ['مرحبا بكم في معرض الكتاب السنوي', '<html lang="ar" dir="rtl">'],
+      ['Join us for a night of music and good food', '<html lang="en">'],
+    ] as const
+    for (const kind of ['deck', 'site', 'app', 'design'] as const)
+      for (const [words, tag] of cases) {
+        const tags = htmlTags(buildHtmlFiles(written(words, kind), kind, undefined, 'fr'))
+        expect(tags.length, kind).toBeGreaterThan(0)
+        for (const t of tags) expect(t, `${kind}: ${words}`).toBe(tag)
+      }
+  })
+
+  it('the HTML export falls back to the interface language when the text cannot tell', () => {
+    expect(
+      htmlTags(buildHtmlFiles(written('2026', 'design'), 'design', undefined, 'zh-TW')),
+    ).toEqual(['<html lang="zh-TW">', '<html lang="zh-TW">'])
+    // the pages keep the canvas layout in a right-to-left export
+    const html = buildHtmlFiles(written('مرحبا بكم في معرض الكتاب السنوي', 'deck'), 'deck')
+    expect(html.get('index.html')).toContain('data-artboard-page="" dir="ltr"')
+  })
+})

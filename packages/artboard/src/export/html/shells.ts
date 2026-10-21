@@ -25,16 +25,19 @@ function json(value: unknown): string {
 
 export interface HeadOptions {
   title: string
+  /** the language of the document's text (docs/spec/editors.md, HTML export language) */
+  lang: string
+  dir: 'ltr' | 'rtl'
   /** link fonts/fonts.css (the fonts travel inside the export) */
   fonts: boolean
   css: string
   background?: string
 }
 
-function head({ title, fonts: withFonts, css }: HeadOptions): string {
+function head({ title, lang, dir, fonts: withFonts, css }: HeadOptions): string {
   const fonts = withFonts ? '<link rel="stylesheet" href="fonts/fonts.css">' : ''
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(lang)}"${dir === 'rtl' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

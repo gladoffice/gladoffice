@@ -3,7 +3,8 @@
  * bun tools/subjects/build-picture-subjects.ts <labels dir> — data/picture-subjects.json: every
  * picture's subject (docs/spec/stylepick.md 6). Template pictures come from the labelling shards
  * (`shard-NN.json`, one subject id per picture name, written by Codex; prepared by
- * label-shards.ts) over the committed labels; style pictures by their theme. Fails unless every picture has exactly one known subject.
+ * label-shards.ts) over the committed labels; style pictures by their theme; a derived picture
+ * (`derivedFrom`, a cut-out) by its source. Fails unless every picture has exactly one known subject.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,15 +22,19 @@ export function pictureSubjects(labels: Record<string, string>) {
   const known = new Set(
     readJson<SubjectData>('data/subjects.json').groups.flatMap((g) => g.subjects.map((s) => s.id)),
   )
-  const assets = readJson<{ assets: Record<string, { origin?: string }> }>(
+  const assets = readJson<{ assets: Record<string, { origin?: string; derivedFrom?: string }> }>(
     '../templates/assets/manifest.json',
   ).assets
   const out: Record<string, string> = {}
   const problems: string[] = []
   for (const name of Object.keys(assets).sort()) {
     const style = /--(still|scene|person)\.webp$/.exec(name)
+    // a derived picture (a cut-out) shows what its source shows
+    const from = assets[name]!.derivedFrom
     const subject =
-      assets[name]!.origin === 'stylepick' && style ? THEME_SUBJECT[style[1]!] : labels[name]
+      assets[name]!.origin === 'stylepick' && style
+        ? THEME_SUBJECT[style[1]!]
+        : (labels[name] ?? (from ? labels[from] : undefined))
     if (!subject) problems.push(`${name}: no subject`)
     else if (!known.has(subject)) problems.push(`${name}: unknown subject ${subject}`)
     else out[name] = subject

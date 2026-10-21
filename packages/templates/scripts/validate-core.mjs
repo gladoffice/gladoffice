@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
+import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import {
   checkColor,
   SYSTEM_FONTS,
@@ -141,7 +142,15 @@ export function validateTemplate(t, fname, cat, notes = []) {
     errors.push('bad dimensions')
   if (!Array.isArray(t.palette) || t.palette.length < 2)
     errors.push('palette of >=2 colors required')
-  else t.palette.forEach((c) => checkColor(errors, c, 'palette'))
+  else {
+    t.palette.forEach((c) => checkColor(errors, c, 'palette'))
+    // AUTHORING.md, Restylable templates rule 4: a palette swap maps every colour
+    const gaps = Array.isArray(t.pages) ? paletteGaps(t) : []
+    if (gaps.length)
+      errors.push(
+        `palette misses ${gaps.length} colour(s) its fills, strokes or text use: ${gaps.join(', ')} (node tools/complete-palettes.mjs)`,
+      )
+  }
   if (typeof t.i18n !== 'object' || t.i18n === null) {
     errors.push('i18n object with zh and fr entries required')
   } else {

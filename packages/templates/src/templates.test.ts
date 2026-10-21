@@ -3,17 +3,12 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { brotliCompressSync, constants } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import MiniSearch from 'minisearch'
 // shared with the CLI validator (scripts/validate.mjs) so rules never drift
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const brotliBytes = (file: string) =>
-  brotliCompressSync(readFileSync(join(here, file)), {
-    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-  }).length
 const templatesDir = join(here, '..', 'templates')
 
 const files = readdirSync(templatesDir)
@@ -140,16 +135,10 @@ describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
 })
 
 describe('catalog payloads', () => {
-  // docs/spec/quality.md (Budgets): what the browser downloads, about 7,000 templates' worth
-  it('keeps the eagerly-loaded index small', () => {
-    expect(brotliBytes('index.json')).toBeLessThanOrEqual(700 * 1024)
-  }, 30_000)
-  // one Brotli pass at quality 11 over several megabytes takes seconds
+  // docs/spec/quality.md (Budgets): the budgets are per category (catalog.test.ts), with no
+  // ceiling over all categories
   it('puts heavy search fields in category search data, one entry per template', () => {
     const data = TEST_SEARCH.extras as Record<string, { x?: string }>
-    expect(
-      brotliCompressSync(Buffer.from(JSON.stringify(TEST_SEARCH.extras))).length,
-    ).toBeLessThanOrEqual(1_800 * 1024)
     expect(Object.keys(data).sort()).toEqual(index.map((m) => m.id).sort())
     for (const [id, e] of Object.entries(data))
       expect((e.x ?? '').length, id).toBeLessThanOrEqual(200)

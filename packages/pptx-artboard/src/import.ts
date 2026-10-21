@@ -112,6 +112,7 @@ import { readComments, type CommentRef } from './comments'
 import { pictureRecolor } from './recolor'
 import { readEmbeddedFontFiles, readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
 import { readTheme } from './theme'
+import { frameFields, frameMarkers } from './frame'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -214,6 +215,8 @@ interface SlideContext {
   tableStyles: TableStyleContext
   /** the page size in px */
   size: { width: number; height: number }
+  /** shapes marked as empty picture frames, by engine element id: their marker */
+  frames?: Map<string, string>
   /** connectors glued to shapes, resolved once the slide's elements exist */
   glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
 }
@@ -229,6 +232,22 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
   for (const el of els ?? []) {
     into.set(el.id, el)
     if (el.type === 'group') indexElements(el.children, into)
+  }
+}
+
+/** the shapes of these top-level elements, group children included, marked as empty
+ * picture frames (docs/spec/pptx-mapping.md, Empty picture frames) */
+function indexFrames(els: SlideElement[] | undefined, into: Map<string, string>) {
+  for (const top of els ?? []) {
+    const markers = frameMarkers(top.anchor?.originalXml ?? '')
+    if (!markers.size) continue
+    const visit = (el: SlideElement) => {
+      const spid = elementSpid(el) ?? (Number(el.nvId) || null)
+      const marker = spid != null ? markers.get(spid) : undefined
+      if (marker && el.type !== 'group') into.set(el.id, marker)
+      if (el.type === 'group') el.children.forEach(visit)
+    }
+    visit(top)
   }
 }
 
@@ -1221,11 +1240,32 @@ function forEachImage(els: CanvasElement[], fn: (el: ImageElement) => void) {
   }
 }
 
+/** a shape marked as an empty picture frame: the frame again, in the shape's box */
+function frameNode(node: ShapeRenderNode, marker: string): CanvasElement {
+  const { x, y, w, h, flipH, flipV } = node.box
+  const el = createImage({
+    ...frameFields(marker),
+    x: round(x),
+    y: round(y),
+    width: round(w),
+    height: round(h),
+    flipH,
+    flipV,
+  })
+  const sh = shadow(node.shadow)
+  if (sh) el.shadow = sh
+  Object.assign(el, fxOf(node))
+  return placed(el, node)
+}
+
 function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | null {
   switch (node.type) {
     case 'shape':
-    case 'text':
+    case 'text': {
+      const marker = ctx.frames?.get(node.sourceId)
+      if (marker) return frameNode(node as ShapeRenderNode, marker)
       return shapeNode(node as ShapeRenderNode, ctx)
+    }
     case 'picture':
       return pictureNode(node as PictureRenderNode, ctx)
     case 'group':
@@ -1592,6 +1632,9 @@ export async function importPptx(
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
+    const frames = new Map<string, string>()
+    indexFrames(slide.elements, frames)
+    indexFrames(slide.decorations, frames)
     const ctx: SlideContext = {
       index,
       byId,
@@ -1603,6 +1646,7 @@ export async function importPptx(
       bySpid: new Map(),
       childSpids: new Map(),
       links: new Map(),
+      frames,
       size: { width, height },
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
@@ -1695,6 +1739,8 @@ export async function importPptx(
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
     indexElements(partSlide.elements, byId)
+    const frames = new Map<string, string>()
+    indexFrames(partSlide.elements, frames)
     const ctx: SlideContext = {
       index: 0,
       byId,
@@ -1706,6 +1752,7 @@ export async function importPptx(
       tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
       links: new Map(),
+      frames,
       palette,
       size: { width, height },
     }

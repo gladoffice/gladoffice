@@ -275,7 +275,11 @@ self-contained.
 ### shaped pictures
 
 A picture does not have to be a rectangle. Cut it to a shape whenever the picture stands
-on its own (a portrait, a product, a scene inside a poster, a pair of photos):
+on its own (a portrait, a scene inside a poster, a pair of photos). An object with its own
+outline (a frame, a tray, a bowl, a box, a tile, a product) is not masked: it is a cut-out, a
+transparent picture placed directly on the page (TASTE.md §14; IMAGES.md, Cut-outs), with
+`naturalAspect` its own aspect, crop `0.5 / 0.5 / 1`, `radius: 0` and no `mask`, and no circle
+or ellipse shape behind it. Shapes:
 
 - a circle or an ellipse: `"radius": "circle"` (a non-square box gives an ellipse);
 - soft corners: `"radius": <px>`;
@@ -366,9 +370,9 @@ only their edits write it, and the validator rejects it.
 
 ## Restylable templates
 
-Users will switch a whole document to another visual style (colours, fonts, lines, shapes,
-ornaments, texture, motion; docs/spec/stylepick.md). The look you draw does not change; how
-it is built does:
+Users change a document's look one design item at a time (colour, fonts, lines, shapes,
+icons, charts, photos, motion; docs/spec/editors.md, Changing design items). The look you
+draw does not change; how it is built does:
 
 1. Every content element has its correct `role`. A styled element without a role is pure
    decoration.
@@ -379,8 +383,11 @@ it is built does:
 3. Page texture (paper, grain, cloth) is the page `background` or one full-bleed element at
    the very bottom of the page. Artwork pictures never contain the texture.
 4. Fills, strokes and text use the `palette` colours (or a palette colour with `opacity`);
-   photos and artwork are exempt. List every such colour in `palette`, so a palette swap
-   maps every colour.
+   photos and artwork are exempt. List every such colour in `palette`, however many (a
+   palette has no upper limit), so a palette swap maps every colour. The validator reports
+   a hex colour of a fill, gradient stop, stroke or text that the palette does not list
+   (alpha ignored); `node tools/complete-palettes.mjs [template.json…]` appends the missing
+   ones, in order of first use, and changes nothing else.
 5. At most three font families with fixed jobs: one for the title and heading roles, one for
    body text, and an optional accent font on one role only. Don't switch families inside a
    text run.
@@ -390,6 +397,14 @@ it is built does:
    after generation.
 7. Hand-drawn and textured lines are native: `strokeKind` on a line, or on a shape for its
    outline (Lines, edges and depth › Drawn lines). Never draw them as paths or pictures.
+
+A template that cannot keep rules 2 and 3 (its texture or decoration is painted into a
+picture and cannot come out without redrawing it) is **partly restylable**: list it in
+`partly-restylable.json` with the reason (`"<id>": "<what is in which picture>"`, in id
+order). Changing design items then leaves what is in the picture as it is; that is all the
+mark means. A template that uses a picture the library leaves out as a frame, texture or
+ornament (`assets/library-exclude.json`) must be listed; the validator checks it
+(docs/spec/template-semantics.md, Visual styles).
 
 ## Websites (multi-page, scrolling)
 
@@ -862,7 +877,7 @@ templates carry it, a new one needs at least three, which keeps each language's 
 
 ## Pre-flight checklist (run mentally before validating)
 
-- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors, i18n.zh + i18n.fr complete
+- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors listing every colour used, i18n.zh + i18n.fr complete
 - [ ] every text box passes the overflow rules above (the longest word; fixed boxes' height)
 - [ ] every fontFamily is in the list, weight shipped, script matches the text language
 - [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only

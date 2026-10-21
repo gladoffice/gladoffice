@@ -195,9 +195,25 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 - [x] 设计面板（2026-10-20，`feat/design-panel`，未合入 next）：按你的决定放弃整套换风格，编辑器里一次只换一项设计：颜色、字体搭配、线条与边框、形状与相框、图标、图表、照片处理、动效（纹理和装饰不再提供）；「布局」就是现有的换布局（打开模板面板，保留内容套用别的模板）。左栏「风格」改为「设计」面板：每项列出选项，当前项在前，每个选项用当前页实时预览，一次 24 个、可「显示更多」；选一项只改这一项，一步撤销；「回到模板的设计」重新套用来源模板、保留内容并清掉设计记录，不知道来源模板时禁用并说明原因；右键「恢复设计」（原「恢复风格」）。文档记录 `design { items, version, photoColour? }` 取代 `style`，打开旧 `.glad` 时自动迁移（去掉纹理、装饰、布局三项），`stylePictures` 丢弃。删掉：编辑器里的风格选择框、整套套用风格、带风格新建文档、收藏风格、「图片跟随风格」和「同时更换图片」；替换图片的推荐改为「推荐」，按图片主题和来源模板的风格排序。AI：`restyle_design` 只收 `items`（选项名错了会回给它该项的可选项），删掉 `search_styles` 和系统提示里的风格说明；`gladoffice guide style <风格id>` 改为打印该风格的说明。接的是 next 上 stylepick 的真实 `applyItems`（含 `current`）。留给画廊那边的：`style-picker.spec.ts` 里画廊那条用例的后半段还在找编辑器的风格面板，会失败；外壳把画廊选的风格传给编辑器的那条线（`Tab.style`、`createTab` 的 `style`、`protocol.ts` 的 `style`）现在没人用了，画廊改成纯筛选时一起删；`packages/templates` 的校验器还查文档的旧 `style`，应改查 `design`。新界面文字 8 条暂用英文占位，等翻译。
 
+## 抠图试点与给 Dot 的下一份说明：配图与抠图规则（草案，2026-10-21，`feat/cutout-pilot`）
+
+主人反馈（所有类别）：很多图片外面套圆/椭圆，可图片本身已是方框、托盘、碗这类有形物体（"圆里套方"）；有的裁切把主体切掉（Abuja 的苍鹭头）；很多图片的底色接近但不等于页面底色（红桌子照片放红色幻灯片）。一句话：很多图应该抠图。
+
+- [x] 抠图工具：`packages/templates/tools/images/cutout.mjs`（+ `cutout.py`），rembg 2.0.85 + BiRefNet `birefnet-general`（均 MIT，CPU，只在做模板时跑，运行时不请求任何外部资源）。与 ISNet 对比后选 BiRefNet（ISNet 会在托盘里的照片、木牌上挖洞）。约 17 秒/张（3 线程）。新资源 `<原名>-cut.webp`，原图保留；清单记录 `method: "cutout"`、`derivedFrom`、`cutoutBox`。规格：IMAGES.md §13；验证器已认 `cutout`。venv 和模型权重在 `../cutout-work/`（不进仓库）。
+- [x] 试点 9 个模板已改（11 张抠图）：Crate Stories（p1、p6 去圆框）、Aida 暗室（去 pill 遮罩和边框，托盘加柔影）、Career Evidence（碗和瓷砖原本就是透明图，去掉椭圆底和描边环，清理边缘杂点）、Abuja 苍鹭（cropY 0.5→0.2，头完整）、Brightside（p1、p2、p6 抠出碗和配料，加柔影；p3、p5 奶油底保留照片）、Concrete（楼体抠出，从青色带后升起）、Open Jewel Box（戒指盒抠出，丝带下端渐隐）、Void Tiger（虎和喜鹊抠出）、Prairie 横幅（路牌一组抠出）。前后对比见交付报告里的 `before-after.png`。
+- [ ] 全库检测（仅报告，未改）：`tools/images/cutout-candidates.mjs`，结果在 `cutout-work/candidates.json`。13,591 张作品图中 5,164 页（3,149 个模板、4,049 张图）被标记：圆框套物体 786 页，透明图外套圆 385 页，近同底色 4,323 页（ΔE≤20；≤10 为 2,466 页）。随机 40 页人工看：严格 21/40 为真（另 9 页两可）；把风景、城市、人物类主题排除后（已写进脚本）同一样本为 21/30 真、7 两可。基于模型的"主体被裁"和"遮罩内有物体"两项在 260 张抽样上几乎全中，区分度不够，暂不用。全量抠图约 3,900 张 × 17 秒 ≈ 18.5 小时（单进程 3 线程），3 个进程约 6 小时；新增图片约 470 MB。手工逐页调整才是大头，需要先做自动摆放 + 渲染复核流程。**要你决定**：是否全量做、先做哪几类（建议先做"透明图外套圆"385 页和"圆框套物体"786 页，判断最准）。
+- **给 Dot 的下一份说明：配图与抠图规则（草案）**（已写进本分支的 TASTE.md §14 和 AUTHORING.md「shaped pictures」；Dot 的说明另行转达）：
+  1. 主体是单个物体或一小组物体（箱子、碗、托盘、首饰盒、工具、植物、动物、建筑模型）时，图片按抠图来做：生成时就单独放在纯色底上，模板里作为透明抠图直接放在页面上，不再套自己的底色矩形或圆。抠图算作 §11 的"异形图片"。
+  2. 有自身轮廓的物体（相框、托盘、盘子、碗、盒子、瓷砖、书、卡片）外面不加圆形、椭圆或形状遮罩，也不在背后垫圆形。遮罩只用于照片和场景（肖像、风景、地点），且是有意为之。
+  3. 主体完整留在裁切框内，四周留至少 5% 的边：头、喙、手、翅尖、碗沿、楼顶。按版位比例检查裁切；放不下就用抠图或换图。
+  4. 图片底色和旁边的页面颜色接近（ΔE 约 20 以内）算错：要么抠图，要么刻意拉开对比（明显不同的色调或明度、边框、整块满版）。
+  5. 原图边缘切到物体的地方（丝带、桌面伸出画面），放在页面边缘或色带下面，或者渐隐。
+  6. 拍摄类抠图可加一层柔影，方向与页面光源一致；扁平插画一般不加。
+  7. 提示词写法（物体）："Isolated object, centred, at least 12 % empty margin on every side, on a plain flat #RRGGBB background, no cast shadow on the background, no floor line, no table edge, no vignette, no frame or border, nothing touching or cut by the image edge." 底色选得离物体颜色和页面颜色都远：白色或浅色物体用中灰 `#808080`，深色物体用浅灰 `#E6E6E6`（白物体放白底最难抠）。工具支持时直接要透明背景。要做异形裁切的场景写 "for a circular crop: the subject inside the central 60 %, nothing important near the corners"。所有图片都写明版位比例和页面怎么裁，要求主体完整落在裁切内并留边。
+
 ## 需要你决定
 
-- 【2026-10-21，`feat/dot-012-019`】模板搜索数据已到 1,800 KiB 上限（7,214 个模板，去掉与本身标签相同的译文标签后 1,799.5 KiB），再加模板就超。可选：上限改为按类别文件计（每类已有 1,024 KiB 上限），或再压缩搜索数据（如外观／画风名改由前端从 id 查）。另：017 里 138 个模板 Dot 标为「未完全可换风格」（纹理画在配图里），去留和做法等你定。
+- [x] 【2026-10-21，`fix/search-budget-palette`，你的三个决定】(1) 模板目录和搜索数据**按类别计预算**，不再有覆盖全部类别的上限：每个文件单独算（Brotli 11）——类别目录和名称文件 256 KiB、类别搜索文件 1,024 KiB、词库／外观分语言文件 128 KiB、摘要加首页候选 250 KiB（`catalog-files.mjs` 的 `CATALOGUE_BUDGETS`），`check-web-build` 超了就失败，并打印每类大小和「全部模板」合计。原来的 1,800 KiB 是把各类搜索数据拼成一个文件算的（1,793 KiB），浏览器从来不下载这样的文件；「全部模板」实际按类别并行取 31 个文件：浏览 935.8 KiB、首次搜索再加 2,104.7 KiB（gzip 2,835 KiB）和查询需要的词库分片，共 3.0–3.3 MiB；本机预览 Chromium 首次搜索 1.7 s（英文）／2.8 s（中文）出结果。最大类演示文稿 192.3／467.1 KiB。与本身标签相同的译文标签**没有恢复**：放得下（+36 KiB），但不改变任何结果集合，只按「法文碰巧和英文拼法相同」给部分模板加权，68 个记录查询里 29 个顺序会变；本次改动前后这 68 个查询结果完全相同。(2) 调色板**不再限六色**：导入的 palette 步骤去掉上限，那 23 个模板补齐（7–15 色，最多的是 `presentation-a-walking-notebook-hoi-an-g10433`）；校验器本来就没有上限，颜色筛选、搜索颜色词、目录都正常。另：更早交付的 1,341 个模板调色板也缺颜色（规则 4），已于 2026-10-21 在 `fix/palettes-html-lang` 补齐（见下文「调色板补齐」）。(3) **「部分可换风格」标记**：`packages/templates/partly-restylable.json`（模板 id → 原因），620 个：Dot 在 017 列的 138 个，加上用了被图片库按画框／纹理／装饰排除的配图的 482 个（其中 012–019 的 70 个，更早交付的 412 个）。完整校验会查 id 存在、有原因、按 id 排序、用这类配图的模板都已标记；Dot 导入的 restyle 步骤追加报告里的「未完全可换风格」，library 步骤追加用这类配图的新模板。界面暂不显示；以后可在设计面板（改设计项时）或模板卡片上读它提示（需要先让目录带上这个字段）。
 - 【2026-10-20，`feat/template-looks`】screen-print 按 stylepick 的映射改写成 gig-poster 后，这些模板的风格名「Screen-printed gig poster」带 poster，搜「复古海报」「affiche rétro」会多出贺卡、作业纸等非海报模板。可选：映射改为别的版画风格，或给 gig-poster 的搜索名去掉 poster。
 - [x] 删除画廊布局匹配死代码（2026-10-20，`codex/dead-layoutfit`）：移除 artboard 评分器、模板特征加载和生成、31 个分类特征文件及其测试、构建检查和过时规格。保留 Dot 导入、目录/搜索/图片生成、角色和装饰推断及相关测试；`packages/stylepick` 零改动。templates、artboard、web 单测、全仓类型检查、模板校验、lint/格式/英文注释/主题检查、生产构建和预算检查通过；4219 端口 Chromium 7 项通过、2 项独立资源站模式用例按条件跳过。两条无关单测超时，单独复跑通过（偶发）。
 - 【2026-10-20，`feat/template-looks`】模板站模式的本地预览里，画廊「风格」挑选框里的风格图片加载失败（`net::ERR_FAILED`，图片地址 `http://127.0.0.1:<模板站>/img/thumb/…` 直接访问是 200）；普通构建正常。没有查，可能只是本地两个端口的问题，部署前要在模板站上看一眼。
@@ -227,28 +243,20 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
-- 待跑（2026-10-20，`codex/picker-thumbs`）：`e2e/web/template-site.spec.ts` 的 Firefox、WebKit，覆盖图片站模式和仅模板站模式下风格选择器缩略图、放大图与引导图的加载。
+
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
-- 待跑（2026-10-20，`codex/style-prompt-ui`）：`style-picker`、`template-filters`、`style-ai` 的 Firefox 和 WebKit；真实剪贴板权限用例只在 Chromium 跑，其余界面操作随多浏览器队列。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
 - 队列已清空（2026-10-20 第二次）：可换风格的新字段（`design-keep-content`、`slides-keep-content`、`design`、`context-menu`、`file-menu`）、手绘线与复合线（`slides-text`、`slides-editing`、`slides-shapes`、`shell-exports`）、模板搜索提速（`catalog-split`、`shell`）、Phosphor 图标和图表字段（`slides-icons`、`slides-charts`、`html-media-export`、`narrow-slides-dialogs`、`corpus`）：Firefox 124/124、WebKit 124/124；Chromium 补跑 `design`、`slides-editing`（含打开 PPTX 和 .glad 时补装饰种类的用例，`e83c1825d`）、`html-media-export`、`narrow-slides-dialogs`、`corpus` 73/73。图片站拆分：`template-site` 只设模板站时 Firefox 5 过 1 跳过、WebKit 4 过 2 跳过，模板站加图片站时 `template-site` 和 `offline` Firefox 12/12、WebKit 11 过 1 跳过（跳过的都是按设计只在另一种模式或非 WebKit 下跑的用例）。没有偶发失败，没有产品问题；Firefox 首轮 4 条 `corpus` Sheets 用例失败只因新工作树缺未入库的 `apps/sheets/fixtures/generated/`，补上后单跑 24/24。仍待你做：在 PowerPoint 里打开导出的手绘线（自由曲线）和手绘描边（组合）看一眼。
 - 队列已清空（2026-10-20 第三次）：可换风格的 artboard 一方、文字副本跟随原文、保留手设背景、页面图片字体（WebKit 中文字体导出修复 `2a29b0aeb`）、真实线条，共 20 个用例（`slides-icons`、`slides-charts`、`slides-tables`、`slides-background`、`design-keep-content`、`slides-keep-content`、`shell-exports`、`agent-render`、`design`、`slides-text`、`slides-editing`、`slides-shapes`、`slides-pdf-rtl`、`xiaolai-fonts`、`slides-import`、`sheets-output`、`sheets-fonts`、`html-media-export`、`context-menu`、`chinese-fonts`），在合并后的 next 上：Chromium 102/102、Firefox 102/102、WebKit 101 过 1 跳过（按设计跳过）。`font-site` 已在修复前跑过 Firefox 4/4、WebKit 3 过 1 跳过。没有偶发失败。
 - [x] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**（2026-10-20，`perf/search-speed`）：原来 WebKit 约 29–32 秒、Firefox 13–15 秒、Chromium 4.4–4.8 秒。三处改动，搜索结果与原来逐条相同（1,500 条抽样查询比对）：索引里每个中日韩字存成 4 个 U+0080–U+009F 字符，根节点不再有 5,051 个子节点；不含中日韩字的查询用不含中日韩词的索引（只占一半词元，字段长度照算，所以打分不变），第一次出现中日韩查询时再建完整索引；词表分片和索引同时加载。现在画廊画完卡片后输入，WebKit 1.9–2.0 秒、Firefox 2.1–2.5 秒、Chromium 1.4–1.5 秒出结果；画廊刚打开就立刻输入时，WebKit 因同时在画卡片约慢 1.5–2 秒。Bun 建索引 15 → 1.3 秒（含中日韩 1.7 秒），Node 4.5 → 约 1.1 秒。见 `docs/spec/editors.md` 模板搜索一节。 E2E：Chromium `template-translations`、`catalog-split`、`shell` 25/25，WebKit `template-translations` 3/3；`catalog-split`、`shell` Firefox、WebKit 已过（2026-10-20 第二次清队列）。
 - 队列已清空（2026-10-20 第四次）：风格图片站与缩略图、风格面板和选择框（正式构建、真实数据）、真引擎换风格、PPTX 的 `asvg:svgBlip`：默认模式 `style-picker`、`design`、`restyle`、`ornament-tiling`、`template-site` Firefox 41 过 2 跳过；图片站模式 `template-site`、`restyle`、`style-picker` Firefox 14/14、WebKit 13 过 1 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）。
-- 待跑：`style-ai`（新，风格与 AI；Chromium 已过 1/1）、`restyle`、`agent-editors`（`feat/style-ai` 改了 artboard 代理的系统提示、`write_content` 和 `design_read`），Firefox、WebKit。
-- 待跑（2026-10-20，`fix/pptx-opacity-svg`：PPTX 写图片不透明度、SVG 填充和背景图带 `asvg:svgBlip`）：`shell-exports`、`slides-background`、`slides-icons`、`restyle`、`slides-import` 的 Firefox 和 WebKit；Chromium 22/22 已过。
+- 队列已清空（2026-10-21 第五次）：设计面板、画廊风格/视觉/尺寸筛选、按风格归类、图片库、风格缩略图跨域、复制提示词、风格与 AI、PPTX 空相框与 svgBlip、每种文档一种颜色等共 26 个用例（`agent-dock`、`agent-editors`、`ai-visibility`、`catalog-split`、`code`、`design`、`design-panel`、`file-menu`、`kind-colours`、`layout`、`long-lists`、`narrow-shell-dialogs`、`ornament-tiling`、`picture-library`、`roundtrip`、`shell`、`shell-basics`、`shell-exports`、`slides-background`、`slides-icons`、`slides-import`、`style-ai`、`style-picker`、`template-filters`、`template-site`、`template-translations`）：默认模式 Firefox 211 过 8 跳过、WebKit 210 过 9 跳过；图片站模式 Firefox 10 过 1 跳过、WebKit 9 过 2 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）；Chromium 在 2026-10-20 第四轮后各分支已过。
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
-- 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）、`restyle`、`style-picker`（换风格现在也换图）Firefox、WebKit；Chromium 10/10 已过。
-- 待跑（2026-10-20，`feat/kind-colours`）：`kind-colours`（新）、`shell`、`shell-basics`、`file-menu`、`code`、`ai-visibility`、`agent-dock`、`design`、`layout`、`narrow-shell-dialogs` 的 Firefox 和 WebKit；Chromium 已过。
-- 待跑（2026-10-20，`fix/picker-feedback`）：`style-picker`（As designed、放大镜灯箱、调过的收藏）Firefox、WebKit；Chromium 已过。
 
-- 待跑（2026-10-20，`feat/design-panel`）：`design-panel`（新）、`style-ai`、`picture-library`、`style-picker`（只剩画廊里的选择框）、`agent-editors` 的 Firefox 和 WebKit；Chromium 已过：`design-panel` 5/5、`style-ai` 1/1、`picture-library` 1/1、`agent-editors` 4/4、`ornament-tiling` 6/6、`style-picker` 放大镜 1/1（画廊那条按预期失败，见上）。原 `restyle` 用例已删，由 `design-panel` 取代。
 
-- 待跑（2026-10-20，`feat/classify-styles`）：`template-filters`、`style-picker`、`picture-library` 的 Firefox 和 WebKit；Chromium 已过 `template-filters` 1/1、`style-picker` 2/2。
-- 待跑（2026-10-20，`feat/template-looks`）：`template-filters`（新：尺寸、风格、视觉三个筛选）、`style-picker`（放大镜一条改为从画廊「风格」筛选打开，换成木刻）、`picture-library`、`catalog-split`、`shell`、`long-lists`、`template-site`（模板站模式）的 Firefox 和 WebKit；Chromium 已过：`template-filters` 1/1、`style-picker` 1/1、`picture-library` 1/1、`design-panel` 5/5、`catalog-split` 8/8、`shell` 14/14、`template-translations` 3/3、`template-site` 7 过 1 跳过。
 
 ## 待做
 
@@ -339,9 +347,13 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
   默认和模板站两种生产构建、包图与预算检查通过（均带 2026-10-15 转换器；首屏默认 67.5 KiB、模板站模式 67.4 KiB Brotli；模板站 11,675 个文件）。模板站专项：Chromium 5 通过、Firefox 5 通过、WebKit 4 通过、1 跳过。全量中的跳过来自：旧转换器对比包缺失、当前转换器可用时不适用的“缺失转换器”分支、仅 Chromium 的 CDP 限速和性能检查、Linux WebKit 的 HTML 剪贴板与 MediaStream 限制，以及另跑的模板站模式和 WebKit 离线模拟限制。WebKit 的一般离线套件仅覆盖在线预取和缓存部分；本次分类搜索另用真实服务器停机验证离线刷新，没有新增跳过。测试服务器 4270、4271 已停止，默认构建目录已恢复。
 
+- [x] **PPTX 空相框丢失（已修，2026-10-21，`fix/pptx-empty-frames`）**：Dot 报告的已知限制「部分空照片框导出 PPTX 时被省略」。没有图片的相框（模板的「放照片」位置）现在导出为浅灰形状（填充 `#E8EAF0`，有边框用相框自己的边框，否则 1 px `#AAB2C5`），位置、大小、旋转、翻转、圆角、圆形和异形（19 种遮罩，与图片同一套几何）都保留；替代文字 `descr="gladoffice:frame {…}"` 标记它，并带上与新相框不同的字段（角色、遮罩、圆角、边框、滤镜、裁切等），GladOffice 打开时还原为空相框（字段逐个校验，`src` 等不会从中读取）。没用 PowerPoint 的图片占位符。读不到图片的图片也留下这样的相框（仍在导出提示里）。保存回原 PPTX：改过的这类相框重新写出，组里新加的空相框也写出。规格 `docs/spec/pptx-mapping.md`「Empty picture frames」。验证：pptx-artboard 371 条通过、2 条跳过（含 xmllint 架构检查）、artboard 921 条、类型检查通过；LibreOffice 渲染目视正常，经 Impress 另存一次再打开，8 个相框全部还原；Chromium E2E 51/51。需要你在 PowerPoint 里打开导出的相框看一眼、另存后再用 GladOffice 打开。
+
+- [x] **调色板补齐（2026-10-21，`fix/palettes-html-lang`）**：更早交付的 1,341 个模板（共 7,214 个）调色板缺颜色（AUTHORING.md 规则 4：填充、渐变色标、描边和文字用到的每个颜色都要列出）。导入 palette 步骤的逻辑提成 `completePaletteText`（`tools/delivery/jobs-core.mjs`），新命令 `node tools/complete-palettes.mjs [templates/<id>.json…]`（不给参数就跑全部模板）只按首次出现的顺序追加缺的颜色；校验器现在会报缺的颜色（「palette misses N colour(s) …」），以后新模板缺色会直接不过。结果：1,341 个模板补了 2,797 个颜色；逐个解析前后对比，只有 `palette` 变，旧调色板都是新调色板的前缀。补完后中位数 6 色，超过 15 色的 22 个，最多 57 色（`mobile-app-halfmile-dawn-run-summary-g2006`，公里点是一串渐变色）。目录和搜索数据已重建：全部模板目录 945.9 KiB Brotli（原 935.8）、搜索 2,105.3 KiB（原 2,104.7），最大类演示文稿 193.9／467.4 KiB，都在每类 256／1,024 KiB 预算内。颜色筛选照常工作，各颜色族模板数增加：白 4,630→4,930、黑 626→917，其余八族各多 4–29 个。
+- [x] **HTML 导出 lang 写死 en（已修，2026-10-21，`fix/palettes-html-lang`）**：Dot 报告的已知限制（018 报告 B179：非英文模板导出成 `<html lang="en">`）。设计、网站、应用（含总览页）、幻灯片的 HTML 导出（artboard `export/html/shells.ts` 原来写死 `lang="en"`）和 Docs 的 HTML 导出（原来用界面语言）现在声明文档文字的语言：先按文字检测（模板目录用的同一套无模型检测 `detectLanguage`，新加 `documentLanguage`，`packages/templates/scripts/detect-lang.mjs`，只读前 10,000 个字符），文字太少判断不了就用界面语言；界面语言是检测结果的细分时保留界面语言（界面繁中、文字中文 → `zh-TW`）。阿拉伯文、波斯文、乌尔都文、希伯来文等加 `dir="rtl"`，页面本身仍按画布排版（每页 `dir="ltr"`；Docs 编辑器从左到右排版时正文 `div` 加 `dir="ltr"`）。设计文档没有加 `lang` 字段：从模板带来的语言在改写、翻译或保留内容换模板之后会过时，所以由文字决定。规格 `docs/spec/editors.md`「HTML export language」和 Docs UI 一节。测试：中文、阿拉伯文、英文三种设计和文档，加界面语言托底；E2E `e2e/web/html-media-export.spec.ts`「a deck exported as HTML declares its text's language」（Chromium）。CLI 的 `convert` 转 HTML（Markdown、Word）本来就不写 `lang`，没有改。
+
 ## 已知限制
 
-- 导出 PPTX 时没有图片的相框（空照片框）会被跳过，不提示（`packages/pptx-artboard/src/export.ts` `writeElements`）；圆形和异形图片已能保持形状（be51d181e）。
 - 跨格式另存会丢撤销历史和 AI 对话。
 - 幻灯片和设计里的视频、音频以 data URL 存在文档里，超过约 400 MB 的文件插入不了（提示「无法导入」）。要支持需改为单独存放媒体。
 - WebKit（Linux）的剪贴板不能带 HTML，对应测试跳过；Playwright WebKit 不能播放 MediaStream，也不能模拟离线导航。

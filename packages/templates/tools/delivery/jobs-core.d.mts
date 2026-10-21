@@ -97,3 +97,5 @@ export function sheetPlan(templates: { id: string; pages: unknown[] }[]): {
   sheet: string
   cell: number
 }[]
+/** a template's JSON text with its palette completed, only `palette` changed, or null */
+export function completePaletteText(text: string): string | null

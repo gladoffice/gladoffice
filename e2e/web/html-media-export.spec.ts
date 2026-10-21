@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createDocument, createPage } from '../../packages/artboard/src/utils/factory'
+import { createDocument, createPage, createText } from '../../packages/artboard/src/utils/factory'
 import { createMedia } from '../../packages/artboard/src/media/media'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 
@@ -90,4 +90,49 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   const audio = exported.locator('.artboard-slide.is-current audio')
   await audio.evaluate((a: HTMLAudioElement) => a.play())
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0)
+})
+
+// docs/spec/editors.md, HTML export language: the text's language, not the interface's
+test("a deck exported as HTML declares its text's language", async ({
+  page,
+  context,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const deck = createDocument({ width: 1280, height: 720, name: 'Arabic deck' })
+  deck.kind = 'deck'
+  deck.pages[0]!.elements = [
+    createText({ text: 'مرحبا بكم في معرض الكتاب السنوي', x: 100, y: 100, width: 800 }),
+  ]
+  await dropFile(
+    page,
+    'Arabic.glad',
+    Buffer.from(JSON.stringify(deck)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'slides')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as HTML').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const zipPath = testInfo.outputPath('arabic-html.zip')
+  await (await next).saveAs(zipPath)
+  const { unzipSync } = await import('fflate')
+  const files = unzipSync(new Uint8Array(readFileSync(zipPath)))
+  const dir = testInfo.outputPath('arabic')
+  for (const [name, bytes] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true })
+    writeFileSync(join(dir, name), bytes)
+  }
+  const exported = await context.newPage()
+  await exported.goto(pathToFileURL(join(dir, 'index.html')).href)
+  const root = await exported.evaluate(() => ({
+    lang: document.documentElement.lang,
+    dir: document.documentElement.dir,
+    page: getComputedStyle(document.querySelector('[data-artboard-page]')!).direction,
+  }))
+  // the slide keeps the canvas layout; the language and its direction are declared
+  expect(root).toEqual({ lang: 'ar', dir: 'rtl', page: 'ltr' })
 })

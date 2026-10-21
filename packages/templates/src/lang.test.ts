@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { detectLanguage, detectTemplateLanguage, templateText } from '../scripts/detect-lang.mjs'
+import {
+  detectLanguage,
+  detectTemplateLanguage,
+  documentLanguage,
+  templateText,
+} from '../scripts/detect-lang.mjs'
 import { readFamilies, readTemplate } from '../scripts/build-translations.mjs'
 import { TEST_INDEX as index } from './test-catalog'
 
@@ -100,5 +105,39 @@ describe('catalog index', () => {
       expect(m.pageCount, m.id).toBeGreaterThanOrEqual(1)
       expect(m.photos, m.id).toBeGreaterThanOrEqual(0)
     }
+  })
+})
+
+describe('documentLanguage (the language an HTML export declares)', () => {
+  it('is the language of the text, whatever the interface language', () => {
+    expect(documentLanguage('春节快乐，万事如意，欢迎光临我们的新店', 'en')).toEqual({
+      lang: 'zh',
+      dir: 'ltr',
+    })
+    expect(documentLanguage('مرحبا بكم في معرض الكتاب السنوي', 'en')).toEqual({
+      lang: 'ar',
+      dir: 'rtl',
+    })
+    expect(documentLanguage('Join us for a night of music and good food', 'fr')).toEqual({
+      lang: 'en',
+      dir: 'ltr',
+    })
+  })
+
+  it('falls back to the interface language when the text cannot tell', () => {
+    expect(documentLanguage('2026 · 01', 'he')).toEqual({ lang: 'he', dir: 'rtl' })
+    expect(documentLanguage('', 'fr')).toEqual({ lang: 'fr', dir: 'ltr' })
+  })
+
+  it("keeps the interface language's region or script when it narrows the text's language", () => {
+    expect(documentLanguage('春节快乐，万事如意，欢迎光临我们的新店', 'zh-TW').lang).toBe('zh-TW')
+    expect(documentLanguage('Join us for a night of music and good food', 'en-GB').lang).toBe(
+      'en-GB',
+    )
+  })
+
+  it('reads only the start of a long text', () => {
+    const text = 'Join us for a night of music and good food. '.repeat(200) + '春'.repeat(100_000)
+    expect(documentLanguage(text, 'fr').lang).toBe('en')
   })
 })

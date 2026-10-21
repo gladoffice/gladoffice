@@ -35,14 +35,14 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-async function exportContext() {
+async function exportContext(text = 'Exported content') {
   setModuleLang('en')
   const editor = new Editor({
     element: document.body.appendChild(document.createElement('div')),
     extensions: editorExtensions,
     content: {
       type: 'doc',
-      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'Exported content' }] }],
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
     },
   })
   editors.push(editor)
@@ -72,6 +72,28 @@ it('Docs HTML export uses the injected host and preserves document content', asy
   expect(html).not.toContain('contenteditable')
   expect(second.host.exportFile).not.toHaveBeenCalled()
   expect(first.setStatus).toHaveBeenLastCalledWith(expect.stringContaining('Report.html'))
+})
+
+it('Docs HTML export declares the language of a Chinese, an Arabic and an English document', async () => {
+  const cases = [
+    ['春节快乐，万事如意，欢迎光临我们的新店', '<html lang="zh">'],
+    ['مرحبا بكم في معرض الكتاب السنوي', '<html lang="ar" dir="rtl">'],
+    ['Join us for a night of music and good food', '<html lang="en">'],
+  ] as const
+  for (const [text, tag] of cases) {
+    const context = await exportContext(text)
+    setModuleLang('fr')
+    expect(await exportHtml(context)).toBe(true)
+    const html = exportedText(context.host)
+    expect(html.match(/<html[^>]*>/)?.[0], text).toBe(tag)
+    // the content keeps the editor's own layout direction
+    if (tag.includes('rtl')) expect(html).toMatch(/<div class="doc" dir="ltr"/)
+  }
+  // too little text to tell: the interface language
+  const context = await exportContext('2026')
+  setModuleLang('fr')
+  expect(await exportHtml(context)).toBe(true)
+  expect(exportedText(context.host)).toContain('<html lang="fr">')
 })
 
 it('Docs HTML export reports cancellation and host failures', async () => {

@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createImage,
   createShape,
   type CanvasElement,
   type GroupElement,
@@ -496,6 +497,34 @@ describe('a changed group saved onto the original pptx', () => {
     const again = await open(saved.bytes)
     expect(again.group.children[1]).toMatchObject({
       type: 'shape',
+      x: 10,
+      y: 20,
+      width: 50,
+      height: 30,
+    })
+    await valid(saved.bytes)
+  })
+
+  it('a new empty frame in a kept group is written', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.children.push(
+      createImage({ role: 'picture', radius: 'circle', x: 10, y: 20, width: 50, height: 30 }),
+    )
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const before = childrenOf(slideOf(original))
+    const after = childrenOf(slideOf(saved.bytes))
+    for (const id of before.keys()) expect(after.get(id), id).toBe(before.get(id))
+    const added = [...after.entries()].find(([id]) => !before.has(id))?.[1]
+    expect(added).toContain('descr="gladoffice:frame')
+    expect(added).toContain('prst="ellipse"')
+    const again = await open(saved.bytes)
+    expect(again.group.children.at(-1)).toMatchObject({
+      type: 'image',
+      src: '',
+      role: 'picture',
+      radius: 'circle',
       x: 10,
       y: 20,
       width: 50,

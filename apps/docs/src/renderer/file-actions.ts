@@ -94,6 +94,7 @@ import { documentFonts, loadGladOfficeFonts, gladofficeFamily } from './gladoffi
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml } from './html-export'
+import { documentLanguage } from '@gladoffice/templates/detect-lang'
 
 /** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
 export type PdfTake = (pdf: Uint8Array) => void
@@ -1075,7 +1076,11 @@ export async function exportHtml(
   )
   const html = buildStandaloneHtml(root, {
     title: fileStem(doc.fileName),
-    lang: getLang(),
+    // the language of the document's text, else the interface's (docs/spec/editors.md)
+    ...documentLanguage(
+      editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
+      getLang(),
+    ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
   })
   const name = `${fileStem(doc.fileName)}.html`

@@ -6,6 +6,7 @@
  * and src/delivery-jobs.test.ts.
  */
 import { member, parseWithOffsets } from '../infer-roles-core.mjs'
+import { completedPalette } from '../import-delivery-core.mjs'
 import { DECO_KINDS, ELEMENT_ROLES, ORNAMENT_KINDS } from '../../scripts/validate-rules.mjs'
 
 /** model, effort and templates per shard of each kind (owner rules, AGENTS.md) */
@@ -536,6 +537,22 @@ export function guardedEdit(text, edit, expected) {
   if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(want))
     throw new Error('the edit changed more than the intended fields')
   return out
+}
+
+/**
+ * A template's JSON text with its palette completed (`completedPalette`), every other byte
+ * kept and proved unchanged by parsing, or null when nothing is missing.
+ * @param {string} text
+ * @returns {string | null}
+ */
+export function completePaletteText(text) {
+  const palette = completedPalette(JSON.parse(text))
+  if (!palette) return null
+  return guardedEdit(
+    text,
+    (s) => setMember(s, [], 'palette', palette),
+    (x) => ({ ...x, palette }),
+  )
 }
 
 /** where an element sits: [index path of pages[p].elements…] by element id */

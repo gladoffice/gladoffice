@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis, useTemplate } from './helpers'
+import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** every category of the catalogue (packages/templates/src/index.json) */
+const categories = [
+  ...new Set(
+    (
+      JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')) as {
+        category: string
+      }[]
+    ).map((m) => m.category),
+  ),
+].sort()
 
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
@@ -64,11 +77,27 @@ test('a category gallery searches and opens a template without other categories'
 })
 
 test('Home search finds posters across categories', async ({ page }) => {
+  const paths = categoryPaths(page)
   await page.goto('/')
   await page.locator('#template-search').fill('海报')
+  expect([...paths]).toEqual([])
   await page.locator('#template-search').press('Enter')
   await expect(gallery(page).getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
   await expect(gallery(page).getByTestId('template-count')).toContainText(/\d+ templates/)
+  // an All-templates search loads every category's own files (quality.md, Budgets): no
+  // combined file, nothing but the category files and the query's lexicon shards
+  const own = (folder: string) =>
+    [...paths].filter((path) => new RegExp(`^/${folder}/[a-z-]+\\.json$`).test(path)).sort()
+  expect(own('catalog')).toEqual(categories.map((c) => `/catalog/${c}.json`))
+  expect(own('search')).toEqual(categories.map((c) => `/search/${c}.json`))
+  expect(
+    [...paths].filter((path) => !/^\/(catalog|search)\/[a-z-]+\.json$/.test(path)).sort(),
+  ).toEqual([
+    '/search/lexicon.ja.json',
+    '/search/lexicon.ko.json',
+    '/search/lexicon.zh-TW.json',
+    '/search/lexicon.zh.json',
+  ])
   await useTemplate(gallery(page).getByTestId('template-card').first())
   await expect(
     page

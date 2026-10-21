@@ -207,3 +207,21 @@ describe('pages, links and animations', () => {
     expect(errs(site([], { transition: { effect: 'cube', duration: 500 } }))).toMatch(/transition/)
   })
 })
+
+describe('palette rule (AUTHORING.md, Restylable templates rule 4)', () => {
+  it('names the fill, stroke and text colours the palette does not list', () => {
+    const t = tpl('')
+    t.pages[0].elements.push({
+      ...img(''),
+      id: 's1',
+      type: 'shape',
+      role: undefined,
+      fill: '#ff0000',
+      stroke: '#00ff0080',
+    } as never)
+    const errors = validateTemplate(t, 'poster-asset-test.json', cat)
+    expect(errors.filter((e) => /palette/.test(e))).toEqual([
+      'palette misses 2 colour(s) its fills, strokes or text use: #ff0000, #00ff00 (node tools/complete-palettes.mjs)',
+    ])
+  })
+})

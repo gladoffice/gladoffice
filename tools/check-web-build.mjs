@@ -2,7 +2,9 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { resolve, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gzipSync } from 'node:zlib'
+import { brotliCompress, constants, gzipSync } from 'node:zlib'
+import { promisify } from 'node:util'
+import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.mjs'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -43,6 +45,83 @@ export const ENGINE_GZIP = 40 * 1024
 // its data hash is shared with the picker entry, so it may be a chunk of its own
 const engineModule = /packages\/stylepick\/src\/engine\/(?!data-hash\.)/
 const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
+
+/**
+ * quality.md (Budgets): each file of the template catalogue and search data within its
+ * own Brotli ceiling (`categoryFileBudget`), counted per category; `files` as
+ * `{ path, brotli }` below the template files (`catalog/…`, `search/…`). No ceiling covers
+ * every category: All templates is their sum (`templateDataSizes`).
+ */
+export function templateDataErrors(files) {
+  if (!files.some((file) => file.path.startsWith('catalog/')))
+    return ['Missing the template catalogue (catalog/<category>.json)']
+  const errors = []
+  for (const { path, brotli } of files) {
+    const budget = categoryFileBudget(path)
+    if (budget !== undefined && brotli >= budget)
+      errors.push(
+        `${path} is ${(brotli / 1024).toFixed(1)} KiB Brotli, over its budget of ${budget / 1024} KiB.`,
+      )
+  }
+  return errors
+}
+
+/**
+ * Each category's catalogue and search file sizes (`{ brotli, gzip }`), the totals that
+ * All templates fetches (every category's catalogue, then every category's search file),
+ * and the per-language lexicon shards; names files are left out (one language's at a time).
+ */
+export function templateDataSizes(files) {
+  const zero = () => ({ brotli: 0, gzip: 0 })
+  const byCategory = new Map()
+  const all = { catalogue: zero(), search: zero() }
+  const shards = { count: 0, brotli: 0, largest: 0 }
+  for (const { path, brotli, gzip } of files) {
+    if (/^search\/lexicon\.[a-zA-Z-]+\.json$/.test(path)) {
+      shards.count++
+      shards.brotli += brotli
+      shards.largest = Math.max(shards.largest, brotli)
+      continue
+    }
+    const match = path.match(/^(catalog|search)\/([a-z-]+)\.json$/)
+    if (!match) continue
+    const kind = match[1] === 'catalog' ? 'catalogue' : 'search'
+    const category = match[2]
+    if (!byCategory.has(category))
+      byCategory.set(category, { category, catalogue: zero(), search: zero() })
+    byCategory.get(category)[kind] = { brotli, gzip }
+    all[kind].brotli += brotli
+    all[kind].gzip += gzip
+  }
+  const categories = [...byCategory.values()].sort((a, b) => (a.category < b.category ? -1 : 1))
+  return { categories, all, shards }
+}
+
+const brotli11 = promisify(brotliCompress)
+
+/** The category data files below `root` with their Brotli (quality 11) and gzip sizes. */
+async function measureTemplateData(root) {
+  const paths = ['catalog', 'search'].flatMap((folder) =>
+    existsSync(resolve(root, folder))
+      ? readdirSync(resolve(root, folder))
+          .filter((name) => name.endsWith('.json'))
+          .map((name) => `${folder}/${name}`)
+      : [],
+  )
+  // the thread pool compresses several files at once
+  return Promise.all(
+    paths.map(async (path) => {
+      const bytes = readFileSync(resolve(root, path))
+      const brotli = await brotli11(bytes, {
+        params: {
+          [constants.BROTLI_PARAM_QUALITY]: 11,
+          [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length,
+        },
+      })
+      return { path, brotli: brotli.length, gzip: gzipSync(bytes, { level: 9 }).length }
+    }),
+  )
+}
 
 /**
  * The style picker's rules (quality.md, Budgets: stylepick picker): the chunk with the picker
@@ -300,9 +379,9 @@ export function preloadErrors(preload, sizeOf) {
   return errors
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
 
-function main() {
+async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const dist = resolve(root, process.argv[2] ?? 'dist')
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
@@ -462,6 +541,18 @@ function main() {
   ))
     if (!existsSync(resolve(templateRoot, 'search', `lexicon.${lang}.json`)))
       errors.push(`Missing template search/lexicon.${lang}.json`)
+  const templateData = await measureTemplateData(templateRoot)
+  errors.push(...templateDataErrors(templateData))
+  const sizes = templateDataSizes(templateData)
+  const kib = (size) =>
+    `${(size.brotli / 1024).toFixed(1)} KiB Brotli (${(size.gzip / 1024).toFixed(1)} gzip)`
+  console.log(
+    `template data per category, catalogue / search:\n${sizes.categories
+      .map((c) => `  ${c.category}: ${kib(c.catalogue)} / ${kib(c.search)}`)
+      .join(
+        '\n',
+      )}\nAll templates: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
+  )
   if (!worker.includes("'gladoffice-templates'"))
     errors.push('Service worker has no template cache')
   if (!worker.includes("'gladoffice-fonts'")) errors.push('Service worker has no font cache')
