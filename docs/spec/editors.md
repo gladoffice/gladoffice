@@ -2810,7 +2810,9 @@ saved`.
   panel's transition section sets it (empty: on click only).
 - **The show:** a slide with a time moves on by itself once its own animations have
   played and the time has passed (to its next click build, else the next slide); a click
-  or a key still moves on at once.
+  or a key still moves on at once. As in PowerPoint, the time counts from when the slide
+  appears, so animations longer than the time only make it wait for them; after a click
+  build the slide waits its whole time again.
 - **Rehearse Timings:** the Animate panel starts a show with a timer in the corner; each
   slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
   them on every slide shown (one undo step). The show ends the same way, asking once,
@@ -2980,7 +2982,7 @@ view move with the same keys`.
 
 ### Emphasis and exit animations (Slides P2)
 
-- **Effects:** entrance (fade, fly in from four sides, zoom, wipe, typewriter), emphasis
+- **Effects:** entrance (fade, fly in from four sides, zoom, wipe, typewriter, count up), emphasis
   (`pulse`, `spin`, `grow` (Grow/Shrink), `teeter`) and exit (`disappear`, `fade-out`,
   `fly-out-down`, `fly-out-up`, `fly-out-left`, `fly-out-right`, `wipe-out`,
   `zoom-out`, `shrink-turn`), plus play, pause and stop for media. The effect's name says
@@ -3007,6 +3009,171 @@ view move with the same keys`.
 brackets still animates`, `add animation lists several effects on one element` (E2E),
   `moving a step keeps the steps one click reveals together`, `closing the pane stops its
 canvas preview and leaves no style behind`.
+
+### Auto-animate (Design and Slides)
+
+Owner request, 2026-10-21: one choreographer gives a page good entrance animations, the
+way the hand-made reference template (`presentation-tidal-marsh-restoration-report-g2262`)
+has them. The Animate panel's Auto-animate this page / all pages and the command
+palette's Auto-animate all pages run it; `packages/templates/tools/auto-animate.mjs`
+runs it on templates (AUTHORING.md, Auto-animate).
+
+- **Function:** `autoAnimate(page, mode, size, index, previous)` in
+  `packages/artboard/src/animation/auto.ts`, pure (a new page, the input unchanged).
+  `index` is the page's place in the document and `previous` the page before it. Effects
+  are only `AnimationEffect`s and `TransitionEffect`s PowerPoint export already writes
+  (count up exports as a fade, Count up below).
+- **Modes** (`modeForKind` gives the editor's: deck, site, app, design):
+  - `presentation`: title and structure with the slide, data groups on clicks.
+  - `video` (video, mobile video, story templates): everything with the page, page
+    transitions and each page's time.
+  - `web` (websites): everything with the page; the HTML export plays each element as it
+    scrolls into view (`trigger: 'auto'` on a website, Websites below), so its sequence is
+    not squeezed into a budget. Cards, items and headings rise (fly up), a picture on one
+    side of the page flies in from it.
+  - `app` (app screens): quiet: every effect a fade of 400 ms at most, delays shortened,
+    screens fade into each other (300 ms); the tab bar and the status bar's clock stay.
+  - `intro` (designs: social posts, banners, invitations, cards, announcements): a short
+    sequence (2.5 s at most), no transitions.
+  - `logo`: the mark's pieces appear together (a single piece zooms, several fade,
+    600 ms), then the words; 1.5 s at most.
+- **Kept:** an element that already has an effect keeps it and is left out; the new
+  effects play after the page's highest order. A page's own `transition` and
+  `advanceAfter` are kept. What the page before shows in the same place (the same id, box
+  and text or picture: a recurring brand or header) stays as it is.
+- **Never animated:** hidden and master elements; footers and page numbers; faint
+  elements (opacity under 0.35); decoration of kind `ground`, `texture`, `border`,
+  `ornament`, `ornament-line`, `connector` and `drawing`, and decorated pictures (unless
+  the decoration moves with a card, is part of a logo's mark or is a timeline's rail,
+  below); a shape that is a backdrop (it covers 40 % of the page or more, or touches two
+  page edges: scrims, panels, bands); a shape that is neither a rule nor a card (tiny
+  ornaments, accents).
+- **Units:** what plays as one step.
+  - A _card_: a shape (deco `card`, `accent` or none) that is not a backdrop and holds
+    content (an element with a role, a text, a picture or a group whose centre lies in its
+    box, above it, at most 1.25 times its size: a frame or an echo behind a picture
+    counts). Everything above it whose centre lies in its box moves with it: its
+    decoration plays with the card (same effect, same start), its content follows in
+    reading order, 100 ms apart. A card of words is a data group; a frame round a picture
+    plays as the picture.
+  - A _stat group_: a figure (role `stat`, or a short countable text at least 4.5 % of the
+    page height that is mostly its number, with no role or role `label`, `heading`,
+    `subtitle` or `eyebrow`) and the nearest `stat-label`, `label` or `caption` just below
+    it, above it or beside it. The label fades in (500 ms) 300 ms after the figure.
+  - A _caption_ follows the picture, item or card it sits under or over (300 ms after);
+    a chart's small value and axis labels (`stat`, `label`, `caption`, `date` under 6 % of
+    the page height) follow their bar. A large picture plays first, so its caption is read
+    in its place.
+  - A _collection_: each `item` group plays as one unit, in reading order. Other groups
+    play as one unit; `section` groups (websites) are read through.
+  - A _timeline_: a rail (a line, or a shape at least 8 times longer than thick, 40 % of
+    the page's width or height or more; parallel rails in its band go with it) with three
+    or more nodes along it (elements whose centre lies in the rail's band, clustered by
+    position). The rail draws on (wipe 1200 ms; a vertical rail fades, 800 ms, as there is
+    no downward wipe), then the nodes appear one by one along it (zoom 400 ms for shapes
+    and pictures, fade 400 ms for text; a node's parts together), each node's labels (the
+    content nearest that node across the rail, within 30 % of the page) fading in right
+    after it. Timelines play with the page in every mode.
+- **Effects by role and size:**
+  - Pictures (`picture`, `video` and role-less images): covering 85 % of the page or more
+    fade (1400 ms); a full-width band (90 % of the width) wipes (1400 ms); one on a side
+    edge at least 60 % of the page high flies in from that side (1000 ms) on the first
+    page and every other page after it (always on the web), and zooms (1000 ms) on the
+    others; 15 % of the page or more zooms (1000 ms); smaller ones zoom (700 ms). Charts
+    wipe (1000 ms), tables fade (600 ms), logos and QR codes fade (500 ms), icons fade
+    (400 ms).
+  - Text: `title` flies up (900 ms on the first page or a `title` page, 700 ms
+    elsewhere); `subtitle`, `body`, `list` and role-less text fade (600 ms), `quote` fades
+    (900 ms); a figure counts up (1200 ms) when its number is 10 or more or has decimals,
+    else a `stat` flies up (600 ms); `cta` zooms (500 ms); every other role fades
+    (500 ms). A role-less text is the title when no text has that role and it is the
+    page's largest, at least 1.6 times its median size.
+  - Rules (a line, or a shape at most 12 px across and 6 times longer; 24 px long at
+    least): horizontal ones wipe (1200 ms from half the page width, 700 ms from 8 %),
+    shorter ones fade (400 ms); vertical ones fade (500 ms).
+  - Cards, items and other groups fly up (600 ms) in presentations, videos and websites
+    and fade (500 ms) elsewhere.
+- **Order:** large pictures (15 % of the page or more, a card holding one, a logo's mark)
+  first, the largest first, 200 ms apart; then every other unit in reading order. Reading
+  order cuts the page recursively at its empty gaps at least half as wide as the widest,
+  across (bands, top to bottom) or down (columns, left to right; right to left when most
+  of the page's letters are in a right-to-left script or its paragraphs are right to
+  left), whichever gap is wider. Two columns whose blocks alternate from top to bottom (a
+  zigzag) read top to bottom. Blocks that cannot be cut: a lower one first where they
+  overlap, then side by side across (a rule first, an axis before its bars), else top to
+  bottom.
+- **Delays** (from the previous step's start): 300 ms after the last large picture; 250 ms
+  after a title; 200 ms after a card, stat group, item or timeline; 120 ms between units
+  in the same band; 150 ms otherwise. The page's sequence (later paragraphs of By
+  Paragraph builds included) ends within the mode's budget (3 s; 2.5 s for an intro,
+  1.2 s for an app, 1.5 s for a logo): longer ones have their delays scaled down (40 ms
+  at least).
+- **Clicks** (presentations only; never on a `title` or `section` page): cards of words,
+  collection items and stat groups whose figure has role `stat` and is at least 6 % of the
+  page high are data groups. Two or three on a page are revealed one click each; four or
+  more, one click per band when that makes three clicks or fewer; otherwise they play
+  with the page. A page never has more than three clicks.
+- **By paragraph** (presentations only): a bulleted or numbered text (`list`, or a text
+  with list style) of two to five paragraphs builds by paragraph (fade, 400 ms each); with
+  three or fewer and no data group waiting for a click, point by point on clicks.
+- **Transitions and time:** a presentation or video page without a transition gets one:
+  the first page fades (900 ms), then pages alternate push and fade (700 ms). A video
+  page gets `advanceAfter` = the end of its sequence + reading time (250 ms a word of the
+  page's text, 2.5 s at least and 8 s at most), rounded to 100 ms.
+- **Websites:** the HTML export already plays each element's `auto` effect when it
+  scrolls into view (an `IntersectionObserver`, delays capped at 400 ms); present mode
+  and the editor play them with the page. Hover effects and parallax are for the motion
+  engine (TODO.md).
+- **Acceptance** (`packages/artboard/src/animation/auto.test.ts`): `auto-animate shows
+large pictures first, then the text in reading order`, `auto-animate never animates
+backgrounds, textures, footers or tiny ornaments`, `auto-animate moves a card's contents
+with the card`, `auto-animate keeps a number and its label together and counts the
+number up`, `auto-animate reads columns right to left on a right-to-left page`,
+  `auto-animate draws rules on with a wipe`, `auto-animate reveals two or three data
+groups one click each in a presentation`, `auto-animate keeps a page at three clicks or
+fewer`, `auto-animate builds a bulleted list by paragraph in a presentation`,
+  `auto-animate plays everything with the page in a video and times the page`,
+  `auto-animate alternates fade and push transitions and keeps a page's own`,
+  `auto-animate keeps the page's sequence within three seconds`, `auto-animate draws a
+timeline's rail, then its nodes one by one with their labels`, `auto-animate leaves what
+the page before shows in the same place`, `auto-animate keeps existing animations and
+does not change its input`; and (`packages/templates/src/auto-animate.test.ts`)
+  `auto-animate gives the reference template a choreography like its own`, `the
+auto-animate tool writes animations without reformatting the file`, `the auto-animate
+tool skips templates that already have animations`, `the auto-animate tool takes
+transitions off print-first templates`.
+
+### Count up (Design and Slides)
+
+Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it plays.
+
+- **Effect `count-up`** (an entrance): the element fades in quickly while the first
+  number of its text counts from 0 to its value, eased out (fast, then settling), sampled
+  each frame. The value at a time is a function of that time alone (`countUpAt(text, t)`
+  in `animation/countup.ts`), so an export can seek to any frame; at the end the text is
+  exactly its own again. Default duration 1200 ms.
+- **What counts:** the first number of a text of 24 characters or fewer. Everything
+  around it stays as written (prefix, suffix, units: `$3.2M`, `12.5%`, `+48`, `3.5×`);
+  the number keeps its decimals, its separators and their grouping (`1,234`, `1 234`,
+  `12,34,567`) and its digits' script (Arabic-Indic, Devanagari, Thai, full-width…) while
+  it counts. Never counted (the text simply fades): years (four digits from 1800 to 2199
+  without a separator, a currency sign or a percent or multiplier sign), dates, times,
+  phone numbers, version numbers, ranges (`2019–2026`), ordinals (`3rd`) and ranks
+  (`#1`).
+- **Playing:** in the show, the canvas preview and the HTML export (the timeline carries
+  the frames, so the exported player stays self-contained). With reduced motion the
+  final number shows at once.
+- **PowerPoint:** PowerPoint has no count up; it exports as a fade, with the export notice
+  that typewriter effects get, and comes back as a fade.
+- **Animate panel:** count up is not in the gallery yet (its label needs translations;
+  TODO.md); an element that has it lists it by its id under Entrance.
+- **Acceptance** (`animation/countup.test.ts`, `player.test.ts`, pptx-artboard
+  `export.test.ts`): `count-up keeps the number's prefix, suffix, separators and
+decimals`, `count-up keeps non-Latin digits in their script`, `count-up never counts
+years, dates, times, phone numbers, versions or ranges`, `count-up is a function of time
+and ends on the original text`, `count-up plays in the show and the HTML export`,
+  `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
+as a fade`.
 
 ### Paragraph controls (Slides P2)
 

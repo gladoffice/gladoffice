@@ -35,9 +35,10 @@ export const EXIT_EFFECTS: AnimationEffect[] = [
   'shrink-turn',
 ]
 export const MEDIA_EFFECTS: AnimationEffect[] = ['play', 'pause', 'stop']
-/** every effect the editor plays */
+/** every effect the editor plays (count up is not in the Animate panel's gallery yet) */
 export const ANIMATION_EFFECTS: AnimationEffect[] = [
   ...ENTRANCE_EFFECTS,
+  'count-up',
   ...EMPHASIS_EFFECTS,
   ...EXIT_EFFECTS,
   ...MEDIA_EFFECTS,
@@ -53,6 +54,7 @@ const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
   zoom: 700,
   wipe: 700,
   typewriter: 1200,
+  'count-up': 1200,
   play: 0,
   pause: 0,
   stop: 0,

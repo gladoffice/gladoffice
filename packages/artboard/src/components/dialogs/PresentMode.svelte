@@ -240,14 +240,16 @@
       const from = morphFrom
       if (from && nav === 'forward' && page.transition?.effect === 'morph')
         playMorph(node, morphPairs(from, page), page, page.transition.duration)
-      // Advance Slide › After: once its own animations have played, the slide moves on by
+      // Advance Slide › After: once its own animations have played and its time (counted
+      // from when it appeared, as PowerPoint counts it) has passed, the slide moves on by
       // itself (to its next click build, then the next slide); not while rehearsing
       let timer: ReturnType<typeof setTimeout> | undefined
       let stopped = false
       const wait = page.advanceAfter
       const shown = index
-      const tick = () => {
-        if (wait === undefined || rehearsing || stopped) return
+      const appeared = Date.now()
+      const tick = (ms = wait) => {
+        if (wait === undefined || ms === undefined || rehearsing || stopped) return
         timer = setTimeout(() => {
           // this slide's timer only: once the show has moved on it stops
           if (stopped || index !== shown) return
@@ -255,14 +257,14 @@
           forward()
           // still on this slide (a build played): wait again
           if (index === shown && !ended) tick()
-        }, wait)
+        }, ms)
       }
       if (nav === 'back') {
         p.finish()
         tick()
       } else {
         p.reset()
-        void p.playAuto().then(tick)
+        void p.playAuto().then(() => tick(Math.max(0, (wait ?? 0) - (Date.now() - appeared))))
       }
       return () => {
         stopped = true

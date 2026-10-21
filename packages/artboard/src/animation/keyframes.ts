@@ -14,6 +14,7 @@ export const ANIMATION_CSS = `
 @keyframes artboard-fly-right{from{opacity:0;translate:160px 0}}
 @keyframes artboard-zoom{from{opacity:0;scale:.6}}
 @keyframes artboard-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes artboard-count-up{from{opacity:0}20%{opacity:1}}
 @keyframes artboard-typewriter{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes artboard-pulse{50%{scale:1.1}}
 @keyframes artboard-spin{to{rotate:360deg}}

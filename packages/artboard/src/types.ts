@@ -81,6 +81,8 @@ export type AnimationEffect =
   | 'zoom'
   | 'wipe'
   | 'typewriter'
+  /** a figure's number rolls up from 0 while it fades in (animation/countup.ts) */
+  | 'count-up'
   /** media only: PowerPoint's Play, Pause and Stop media animations */
   | 'play'
   | 'pause'
