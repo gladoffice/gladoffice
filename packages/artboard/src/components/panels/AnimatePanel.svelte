@@ -48,8 +48,8 @@
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
    * or the page's animation list, transition and auto-animate.
    */
-  // effects without a label yet (count up, scroll parallax and the motion engine's new
-  // ones need translations; TODO.md) show by their ids
+  // count up, scroll parallax and the newer effects have no labels yet (they need
+  // translations; TODO.md): they show by their ids
   const EFFECT_LABEL: Partial<Record<AnimationEffect, string>> = {
     fade: 'Fade',
     'fly-up': 'Fly up',

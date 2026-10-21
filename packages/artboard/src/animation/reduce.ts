@@ -23,6 +23,8 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     delete out.curve
     // parts show as the renderer draws them: their final state
     delete out.parts
+    // generated pieces (sparks, typing dots, trail copies) are motion too (9.8)
+    delete out.pieces
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'

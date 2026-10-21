@@ -183,3 +183,25 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
     )
   })
 })
+
+describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
+  it('humour effects and kitsch transitions are known; cursor trail is a hover effect', () => {
+    expect(
+      errorsOf(
+        doc(
+          [
+            shape('a', { animation: fx({ effect: 'popup-slam' }) }),
+            shape('b', {
+              animation: fx({ effect: 'blink', trigger: 'loop', params: { stop: 0 } }),
+            }),
+            shape('c', { animation: fx({ effect: 'cursor-trail', trigger: 'hover' }) }),
+          ],
+          { transition: { effect: 'checkerboard', duration: 900 } },
+        ),
+      ),
+    ).toEqual([])
+    const errors = errorsOf(doc([shape('a', { animation: fx({ effect: 'cursor-trail' }) })]))
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toMatch(/invalid animation/)
+  })
+})

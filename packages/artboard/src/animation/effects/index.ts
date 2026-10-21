@@ -43,6 +43,24 @@ import { stamp } from './stamp'
 import { stopMotion } from './stop-motion'
 import { tape } from './tape'
 import { underlineDraw } from './underline-draw'
+// the humour families (docs/spec/motion.md, 3.12 and 9.8)
+import { annotate } from './annotate'
+import { blink } from './blink'
+import { captionSlam } from './caption-slam'
+import { chatPop } from './chat-pop'
+import { crashZoom } from './crash-zoom'
+import { cursorTrail } from './cursor-trail'
+import { danmaku } from './danmaku'
+import { deepFry } from './deep-fry'
+import { fireworks } from './fireworks'
+import { glitter } from './glitter'
+import { hourglass } from './hourglass'
+import { popupSlam } from './popup-slam'
+import { rainbowCycle } from './rainbow-cycle'
+import { stuckProgress } from './stuck-progress'
+import { tierDrop } from './tier-drop'
+import { windowDrag } from './window-drag'
+import { wordartBounce } from './wordart-bounce'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -99,6 +117,24 @@ const ALL: MotionEffect[] = [
   pullOut,
   depthParallax,
   parallaxPush,
+  // the humour families
+  windowDrag,
+  popupSlam,
+  wordartBounce,
+  captionSlam,
+  crashZoom,
+  annotate,
+  tierDrop,
+  chatPop,
+  danmaku,
+  deepFry,
+  blink,
+  rainbowCycle,
+  glitter,
+  stuckProgress,
+  hourglass,
+  fireworks,
+  cursorTrail,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

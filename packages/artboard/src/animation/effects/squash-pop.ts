@@ -15,7 +15,7 @@ export const squashPop: MotionEffect = {
   easing: 'linear',
   params: { k: 0.08 },
   sample: (p, ctx) => {
-    if (p >= 1) return { opacity: 1, scale: 1, stretch: 1 }
+    if (p >= 1) return { opacity: 1, scale: 1, squash: 1 }
     const s = (Math.max(0, p) * springDuration(SPRING)) / 1000
     const h = 0.002
     // the spring's speed in its own time (sizes per 1/ω s)
@@ -25,7 +25,7 @@ export const squashPop: MotionEffect = {
     return {
       opacity: r3(Math.min(1, p * 8)),
       scale: r3(Math.max(0, springAt(SPRING, s))),
-      stretch: r3(1 + (3 * Number(ctx.params.k) * v) / SPRING.omega),
+      squash: r3(1 + (3 * Number(ctx.params.k) * v) / SPRING.omega),
     }
   },
   reduced: 'fade',

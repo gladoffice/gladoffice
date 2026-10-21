@@ -21,13 +21,21 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  // the humour effects' fields (docs/spec/motion.md, 9.8)
+  /** filter: blur in px, saturate and contrast as factors, hue-rotate in degrees */
+  blur?: number
+  saturate?: number
+  contrast?: number
+  hue?: number
+  /** a vertical scale factor, the horizontal its inverse (squash and stretch keep volume) */
+  squash?: number
+  /** clip-path polygon: x y pairs in % of the box (both ends given, the same count) */
+  polygon?: number[]
+  /** a page offset in px [x, y]: the page shakes, the element does not */
+  shake?: [number, number]
   // batch 1, part 1 (docs/spec/motion.md, 9.7)
-  /** a vertical stretch; the width takes its inverse (squash and stretch keeps volume) */
-  stretch?: number
   /** px the element is lifted: a soft drop shadow below it */
   lift?: number
-  /** clip-path polygon: x y pairs, each in % of the box */
-  polygon?: number[]
   /** two colour plates offset by (dx, dy) px and (−dx, −dy): misregistration */
   plates?: [number, number]
   /** a part's stroke drawn so far, along its length (0–1) */
@@ -48,10 +56,13 @@ export interface MotionKeyframe extends MotionFrame {
 export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'plates'>> & {
+export const REST: Required<
+  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates'>
+> & {
   inset: [number, number, number, number]
   circle: [number, number, number]
   polygon: number[]
+  shake: [number, number]
   plates: [number, number]
 } = {
   opacity: 1,
@@ -63,9 +74,14 @@ export const REST: Required<Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | '
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
-  stretch: 1,
-  lift: 0,
+  blur: 0,
+  saturate: 1,
+  contrast: 1,
+  hue: 0,
+  squash: 1,
   polygon: [0, 0, 100, 0, 100, 100, 0, 100],
+  shake: [0, 0],
+  lift: 0,
   plates: [0, 0],
   draw: 1,
   mark: 1,
@@ -83,10 +99,15 @@ const PROPS: FrameProp[] = [
   'rotate',
   'inset',
   'circle',
-  // batch 1, part 1
-  'stretch',
-  'lift',
+  'blur',
+  'saturate',
+  'contrast',
+  'hue',
+  'squash',
   'polygon',
+  'shake',
+  // batch 1, part 1
+  'lift',
   'plates',
   'draw',
   'mark',

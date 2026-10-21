@@ -4,7 +4,8 @@
 // `random` picks one from the page's seed.
 import { easing } from '../easing'
 import { fnv1a, mulberry32 } from '../random'
-import type { MotionEffect } from '../registry'
+import type { MotionEffect, PptxMapping } from '../registry'
+import { blindsTr, checkerboard, newsflash } from './kitsch-transitions'
 
 const transition = (
   id: string,
@@ -46,9 +47,24 @@ export const TRANSITIONS: Record<string, MotionEffect> = {
   dissolve: transition('dissolve', () => [{ o: 0, opacity: 0 }], 'steps(8,end)'),
   // batch 1 (docs/spec/motion.md, 9.7): PowerPoint plays the nearest of its own
   ...batch1(),
+  // the kitsch family's (docs/spec/motion.md, 3.12 and 9.8)
+  checkerboard: {
+    ...transition('checkerboard', checkerboard, 'linear'),
+    ...kitsch(900, 'dissolve'),
+  },
+  'blinds-tr': { ...transition('blinds-tr', blindsTr, 'ease-out'), ...kitsch(800, 'wipe') },
+  newsflash: { ...transition('newsflash', newsflash, 'ease-out'), ...kitsch(1000, 'zoom') },
 }
 
-/** what `random` picks from: PowerPoint's own */
+/** a kitsch transition's own time and PowerPoint's nearest transition (the notice lists it) */
+function kitsch(duration: number, nearest: string): { duration: number; pptx: PptxMapping } {
+  return { duration, pptx: { effect: nearest, lossy: true } }
+}
+
+/** the kitsch transitions: `random` never picks them; exports carry their CSS when used */
+export const KITSCH_TRANSITIONS = ['checkerboard', 'blinds-tr', 'newsflash']
+
+/** what `random` picks from: PowerPoint's own (not the kitsch ones, not batch 1's) */
 export const PLAYED_TRANSITIONS = [
   'fade',
   'push',

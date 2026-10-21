@@ -798,8 +798,10 @@ function timing(
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
-    // a wipe from a side the element names (docs/spec/motion.md, 2.1)
-    const from = animation.effect === 'wipe' ? animation.params?.from : undefined
+    // a wipe from a side the element names (docs/spec/motion.md, 2.1); so are a dragged
+    // window's fly and an annotation's wipe (9.8)
+    const sided = ['wipe', 'window-drag', 'annotate'].includes(animation.effect)
+    const from = sided ? animation.params?.from : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
         ? from
@@ -1351,24 +1353,27 @@ export function writeTiming(
 }
 
 /**
- * The page transition with its speed, or none. A transition PowerPoint does not have is
- * written as its nearest (docs/spec/motion.md, 9.7) and `note` hears it.
+ * The page transition with its speed, or none. A transition the engine does not write
+ * (the kitsch family's, docs/spec/motion.md, 9.8) becomes its nearest one and is `note`d.
  */
 export function writeTransition(
   opened: OpenedPptx,
   index: number,
   transition: Page['transition'],
-  note?: (effect: string) => void,
+  note: (effect: string) => void = () => undefined,
 ): void {
   const live = opened.deck.slides[index]!
-  const nearest = transition ? TRANSITIONS[transition.effect]?.pptx : undefined
-  if (transition && nearest?.lossy) note?.(transition.effect)
-  const effect = nearest?.lossy ? (nearest.effect as 'push' | 'wipe') : transition?.effect
+  const effect = transition?.effect
+  const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
+  if (effect && nearest?.lossy) note(effect)
+  type Kind = Parameters<typeof setSlideTransition>[1]
   setSlideTransition(
     live,
-    (effect === 'uncover' ? 'pull' : (effect ?? 'none')) as Parameters<
-      typeof setSlideTransition
-    >[1],
+    effect === 'uncover'
+      ? 'pull'
+      : nearest?.lossy
+        ? (nearest.effect as Kind)
+        : ((effect ?? 'none') as Kind),
   )
   if (effect === 'morph' && transition)
     // PowerPoint's p159 namespace (2015/09), and the morph's own duration

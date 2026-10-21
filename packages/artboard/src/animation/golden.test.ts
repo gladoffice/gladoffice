@@ -100,7 +100,7 @@ const CLASSIC = bezier(0.2, 0.7, 0.2, 1)
 const EASE_OUT = bezier(0, 0, 0.58, 1)
 const steps = (n: number) => (p: number) => (p >= 1 ? 1 : Math.floor(p * n) / n)
 
-const REST: Required<MotionFrame> = {
+const REST: MotionFrame = {
   opacity: 1,
   x: 0,
   y: 0,
@@ -110,15 +110,6 @@ const REST: Required<MotionFrame> = {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
-  // the fields batch 1 added; no kept effect sets them
-  stretch: 1,
-  lift: 0,
-  polygon: [0, 0, 100, 0, 100, 100, 0, 100],
-  plates: [0, 0],
-  draw: 1,
-  mark: 1,
-  fill: 1,
-  boil: -1,
 }
 
 /** the old CSS animation at progress p: each property between the stops that set it */

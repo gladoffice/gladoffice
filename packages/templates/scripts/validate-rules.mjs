@@ -68,6 +68,24 @@ const ANIMATION_EFFECTS = new Set([
   'hover-zoom',
   'hover-fill',
   'hover-underline',
+  // the humour families (docs/spec/motion.md, 9.8)
+  'window-drag',
+  'popup-slam',
+  'wordart-bounce',
+  'caption-slam',
+  'crash-zoom',
+  'annotate',
+  'tier-drop',
+  'chat-pop',
+  'danmaku',
+  'deep-fry',
+  'blink',
+  'rainbow-cycle',
+  'glitter',
+  'stuck-progress',
+  'hourglass',
+  'fireworks',
+  'cursor-trail',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -89,8 +107,15 @@ const EASINGS = new Set([
 ])
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set(['scroll-parallax'])
-// effects that play only on hover, and loops that play only as loops (docs/spec/motion.md, 9.7)
-const HOVER_EFFECTS = new Set(['hover-lift', 'hover-zoom', 'hover-fill', 'hover-underline'])
+// effects that play only on hover (the pointer's), and loops that play only as loops
+// (docs/spec/motion.md, 9.7 and 9.8)
+const HOVER_EFFECTS = new Set([
+  'hover-lift',
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
+  'cursor-trail',
+])
 const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
@@ -126,6 +151,10 @@ const TRANSITIONS = new Set([
   'plate-slide',
   'eraser-wipe',
   'grid-push',
+  // the kitsch family's
+  'checkerboard',
+  'blinds-tr',
+  'newsflash',
 ])
 const CHART_TYPES = new Set([
   'column',

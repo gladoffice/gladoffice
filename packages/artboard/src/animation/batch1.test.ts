@@ -98,7 +98,7 @@ describe('springs and handmade entrances', () => {
   it('squash-pop stretches as it grows and squashes as it springs back, keeping volume', () => {
     const el = { ...createShape(), animation: anim({ effect: 'squash-pop', duration: 1530 }) }
     const p = page([el])
-    const stretches = Array.from({ length: 50 }, (_, i) => at(p, i * 30, el.id)!.stretch!)
+    const stretches = Array.from({ length: 50 }, (_, i) => at(p, i * 30, el.id)!.squash!)
     expect(Math.max(...stretches)).toBeGreaterThan(1.05)
     expect(Math.min(...stretches)).toBeLessThan(0.98)
     expect(isRest(at(p, 1529, el.id)!, 2e-3)).toBe(true)

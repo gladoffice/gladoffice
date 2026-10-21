@@ -13,7 +13,8 @@ export const tape: MotionEffect = {
   kind: 'entrance',
   duration: 700,
   // each frame holds for 1/12 s (timeline.ts samples it on twos)
-  easing: 'on-twos',
+  easing: 'linear',
+  fps: 12,
   // the tape's colour, at 60 % (the renderer draws it)
   params: { color: '#efe3c2' },
   sample: (q, ctx) => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Stop motion (docs/spec/motion.md, 2.7): an entrance (`of`, rise by default) played at
-// `fps` with a seeded jitter per held frame, as stop-motion animation is shot; the last
-// frame is the element at rest.
+// 12 frames a second (8 with the element's `on-threes`) with a seeded jitter per held
+// frame, as stop-motion animation is shot; the last frame is the element at rest.
 import { easing } from '../easing'
 import { frameAt, withEnds, type MotionFrame } from '../frame'
 import { fnv1a, mulberry32 } from '../random'
@@ -14,15 +14,16 @@ export const stopMotion: MotionEffect = {
   id: 'stop-motion',
   kind: 'entrance',
   duration: 700,
-  // each frame holds (timeline.ts samples it at its rate); time runs linearly into it
-  easing: ({ params }) => (Number(params.fps) === 8 ? 'on-threes' : 'on-twos'),
-  // `fps`: 12 (on twos) or 8 (on threes)
-  params: { of: 'rise', fps: 12, jitter: 1.5 },
+  // time runs linearly into it; each frame holds for 1/12 s (on threes: the element's
+  // `on-threes` easing), as timeline.ts samples it
+  easing: 'linear',
+  fps: 12,
+  params: { of: 'rise', jitter: 1.5 },
   sample: (p, ctx) => {
     const named = EFFECTS[String(ctx.params.of)]
     const base = named && named.kind === 'entrance' && named.id !== 'stop-motion' ? named : rise
-    const fps = Number(ctx.params.fps) === 8 ? 8 : 12
-    // `p` is already held at the frame (timeline.ts)
+    // `p` is already held at the frame (timeline.ts); the jitter changes each 1/12 s
+    const fps = 12
     const q = p
     const own = { ...ctx, params: { ...base.params } }
     const ease = easing(typeof base.easing === 'function' ? base.easing(own) : base.easing)

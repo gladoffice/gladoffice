@@ -261,6 +261,24 @@ const EFFECTS = new Set([
   'hover-zoom',
   'hover-fill',
   'hover-underline',
+  // the humour families (docs/spec/motion.md, 9.8)
+  'window-drag',
+  'popup-slam',
+  'wordart-bounce',
+  'caption-slam',
+  'crash-zoom',
+  'annotate',
+  'tier-drop',
+  'chat-pop',
+  'danmaku',
+  'deep-fry',
+  'blink',
+  'rainbow-cycle',
+  'glitter',
+  'stuck-progress',
+  'hourglass',
+  'fireworks',
+  'cursor-trail',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const EASINGS = new Set<string>(EASING_IDS)
@@ -284,6 +302,10 @@ const TRANSITIONS = new Set([
   'plate-slide',
   'eraser-wipe',
   'grid-push',
+  // the kitsch family's
+  'checkerboard',
+  'blinds-tr',
+  'newsflash',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */

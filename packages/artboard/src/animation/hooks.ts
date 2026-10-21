@@ -71,11 +71,50 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
     )
 
   for (const s of timeline.hover || []) {
-    const anims = player.animations(s)
     const nodes: HTMLElement[] = Array.prototype.filter.call(
       frame.querySelectorAll('[data-el-id]'),
       (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
     )
+    // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8)
+    const star = s.effect === 'cursor-trail' && s.pieces ? s.pieces[0] : null
+    if (star) {
+      let last = 0
+      let alive = 0
+      for (const n of nodes)
+        n.addEventListener('pointermove', (e) => {
+          const now = e.timeStamp
+          if (!fine || alive >= 12 || now - last < 50) return
+          last = now
+          const i = document.createElement('i')
+          i.setAttribute('aria-hidden', 'true')
+          i.style.cssText =
+            'position:fixed;pointer-events:none;z-index:2147483647;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
+          i.style.left = e.clientX + star.x + 'px'
+          i.style.top = e.clientY + star.y + 'px'
+          i.style.width = star.w + 'px'
+          i.style.height = star.h + 'px'
+          i.style.background = star.color || 'currentColor'
+          document.body.appendChild(i)
+          alive++
+          const gone = () => {
+            if (i.parentNode) {
+              i.parentNode.removeChild(i)
+              alive--
+            }
+          }
+          if (typeof i.animate !== 'function') return void setTimeout(gone, s.duration)
+          const kf = star.kf.map((f) => ({
+            offset: f.o,
+            opacity: String(f.opacity === undefined ? 1 : f.opacity),
+            scale: String(f.scale === undefined ? 1 : f.scale),
+            rotate: (f.rotate || 0) + 'deg',
+            translate: '0px ' + (f.y || 0) + 'px',
+          }))
+          i.animate(kf, { duration: s.duration, fill: 'forwards' }).onfinish = gone
+        })
+      continue
+    }
+    const anims = player.animations(s)
     /** an animation's part (docs/spec/motion.md, 9.7), or '' for the element itself */
     const part = (a: Animation) =>
       ((a.effect as KeyframeEffect | null)?.target as HTMLElement | null)?.getAttribute?.(

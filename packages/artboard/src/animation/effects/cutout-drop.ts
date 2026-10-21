@@ -13,7 +13,8 @@ export const cutoutDrop: MotionEffect = {
   kind: 'entrance',
   duration: 900,
   // each frame holds for 1/12 s (timeline.ts samples it on twos)
-  easing: 'on-twos',
+  easing: 'linear',
+  fps: 12,
   params: { flutter: 2 },
   sample: (q, ctx) => {
     const k = 1 - settle(q)

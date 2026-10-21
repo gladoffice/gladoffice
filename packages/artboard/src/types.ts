@@ -132,6 +132,24 @@ export type AnimationEffect =
   | 'hover-zoom'
   | 'hover-fill'
   | 'hover-underline'
+  /** the humour families (docs/spec/motion.md, 3.12 and 9.8) */
+  | 'window-drag'
+  | 'popup-slam'
+  | 'wordart-bounce'
+  | 'caption-slam'
+  | 'crash-zoom'
+  | 'annotate'
+  | 'tier-drop'
+  | 'chat-pop'
+  | 'danmaku'
+  | 'deep-fry'
+  | 'blink'
+  | 'rainbow-cycle'
+  | 'glitter'
+  | 'stuck-progress'
+  | 'hourglass'
+  | 'fireworks'
+  | 'cursor-trail'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -209,6 +227,10 @@ export type TransitionEffect =
   | 'plate-slide'
   | 'eraser-wipe'
   | 'grid-push'
+  /** the kitsch family's (docs/spec/motion.md, 3.12): PowerPoint 2003's checkerboard, blinds, newsflash */
+  | 'checkerboard'
+  | 'blinds-tr'
+  | 'newsflash'
 
 interface PageTransition {
   effect: TransitionEffect
