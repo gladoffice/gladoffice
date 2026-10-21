@@ -1,25 +1,25 @@
 ---
-name: "Coworking"
+name: "CRT screen"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#004A54"
-  secondary: "#2F8D9C"
-  ground: "#ECFAFC"
-  panel: "#DAEEF1"
-  text: "#071E22"
-  text-secondary: "#5A6D71"
+  primary: "#8BA361"
+  secondary: "#67A88C"
+  ground: "#12150B"
+  panel: "#1F2319"
+  text: "#E9EDE2"
+  text-secondary: "#7F827A"
 typography:
   display:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Big Shoulders Display, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Source Sans 3, sans-serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "4px"
-  control: "4px"
+  md: "14px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,25 +37,25 @@ components:
     padding: "16px"
 ---
 
-# Design System: Coworking
+# Design System: CRT screen
 
 ## Overview
 
-**Creative North Star: "Coworking"**
+**Creative North Star: "CRT screen"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#004A54): main accent.
-- **Secondary** (#2F8D9C): second accent.
-- **Ground** (#ECFAFC) and **Panel** (#DAEEF1): surfaces. **Text** (#071E22), **Secondary text** (#5A6D71).
-- Dark mode: ground #081619, text #E0EEF1, primary #67A4AF.
+- **Primary** (#8BA361): main accent.
+- **Secondary** (#67A88C): second accent.
+- **Ground** (#12150B) and **Panel** (#1F2319): surfaces. **Text** (#E9EDE2), **Secondary text** (#7F827A).
+- Dark mode: ground #12150B, text #E9EDE2, primary #8BA361.
 
 ## Typography
 
-**Display Font:** Alegreya Sans
-**Body Font:** Source Sans 3
+**Display Font:** Big Shoulders Display
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
@@ -66,19 +66,19 @@ Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4,
 
 ## Elevation & Depth
 
-Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 4px.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 4px.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 

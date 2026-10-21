@@ -1,7 +1,7 @@
 ---
 id: office-clipart-kitsch
 dimension: style
-name: "千禧年办公剪贴画风"
+name: "办公软件剪贴画风"
 summary: "2000年代初办公文档全力以赴：彩虹立体艺术字、剪贴画人物、浮雕按钮和默认渐变。"
 swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]

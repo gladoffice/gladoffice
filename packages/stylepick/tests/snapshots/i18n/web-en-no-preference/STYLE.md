@@ -2,33 +2,35 @@
 
 ## Direction
 
-Point-cloud scan, with a little Glassmorphism; From the illustration; Image-led layout, medium density.
+Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-—
+- **Bold** (+1.25): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
+- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Point-cloud scan
+### Mexican cantina graphics
 
-**How it works.** Build every surface from tiny round points, dense enough to read as form but sparse enough for the far side to show through. Keep what scanners really produce: holes where something blocked the view, ragged edges, a thin scatter of stray points, scan rings on the ground. Colour points by height along one ramp, blue to yellow, or by sampled true colour. Float the subject in a near-black void, seen from three-quarters.
+**How it works.** Draw one object per panel, like an old printed card game: a bottle, a cactus, a rooster, a sun, each with a thick black outline and flat fills. Use papel-picado colours, hot pink, turquoise, marigold, chilli red and green, on a cream ground, then age it with chipped enamel, paint worn to plaster and slight misregistration. Frame each panel with a plain border and repeat panels in a grid.
 
-**As an accent.** Borrow only a sparse cloud of coloured points fading at the edges.
+**As an accent.** Borrow only one black-outlined object in a framed panel, or the chipped-paint texture.
 
-**Avoid.** Solid shaded surfaces, perfectly even spacing, glowing lines between points, cyan-only palettes.
+**Avoid.** Sombreros and moustaches, skulls as easy decoration, fake rustic fonts everywhere, glossy new surfaces.
 
 Image prompt template (replace {subject}):
 
-`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
+`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
 
-### Accent style: Glassmorphism
+### Accent style: African tropical modernism
 
-Borrow only this from the accent style: Borrow only one frosted panel over a single blurred colour blob.
+Borrow only this from the accent style: Borrow only a perforated breeze-block pattern casting its shadow.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -85,9 +87,9 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-Type scale (base 16 px, ratio 1.333):
+Type scale (base 16 px, ratio 1.367):
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -95,7 +97,7 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -109,7 +111,9 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Copy voice
 
-—
+- Direct and confident. Active verbs, short sentences, no hedging.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Baseline rules
 
@@ -227,10 +231,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
-- `refs/felt--scene.webp` https://byeskills.com/design/stimuli/img/felt--scene.webp: Needle felt (scene)
-- `refs/glassmorphism--still.webp` https://byeskills.com/design/stimuli/img/glassmorphism--still.webp: Glassmorphism (still)
-- `refs/prof-devtools--still.webp` https://byeskills.com/design/stimuli/img/prof-devtools--still.webp: Developer tools (still)
+- `refs/outback-vernacular--scene.webp` https://byeskills.com/design/stimuli/img/outback-vernacular--scene.webp: Outback vernacular (scene)
+- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
+- `refs/african-tropical-modernism--still.webp` https://byeskills.com/design/stimuli/img/african-tropical-modernism--still.webp: African tropical modernism (still)
+- `refs/curacao-gables--still.webp` https://byeskills.com/design/stimuli/img/curacao-gables--still.webp: Curaçao gabled facades (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

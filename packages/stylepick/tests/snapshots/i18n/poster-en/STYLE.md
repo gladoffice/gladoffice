@@ -2,17 +2,16 @@
 
 ## Direction
 
-Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
 - **Nostalgic** (-1.92): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Restrained** (-1.5): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
-- **Natural** (-1.42): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
-- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Mature** (-1.5): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Natural** (-1.33): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Restrained** (-1.33): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
 
 ## Imagery and illustration
 
@@ -30,9 +29,9 @@ Image prompt template (replace {subject}):
 
 `Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
 
-### Accent style: Arts and Crafts
+### Accent style: American luminism
 
-Borrow only this from the accent style: Borrow only a band of twining leaves in muted green and indigo.
+Borrow only this from the accent style: Borrow only a wide band of glowing pale-gold sky above a flat horizon.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -139,10 +138,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
-- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
-- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 
 ## Baseline rules
 
@@ -261,7 +259,7 @@ Never, whatever the style:
 - `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: American luminism (scene)
 - `refs/isotype--scene.webp` https://byeskills.com/design/stimuli/img/isotype--scene.webp: Isotype (scene)
 - `refs/ceramic-blue--still.webp` https://byeskills.com/design/stimuli/img/ceramic-blue--still.webp: Blue-and-white porcelain (still)
-- `refs/abomey-applique--still.webp` https://byeskills.com/design/stimuli/img/abomey-applique--still.webp: Abomey appliqué (still)
+- `refs/lit-chuci--still.webp` https://byeskills.com/design/stimuli/img/lit-chuci--still.webp: Chu-style sao verse (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

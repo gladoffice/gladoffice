@@ -2,33 +2,34 @@
 
 ## Direction
 
-Shibori, with a little Paint-on-glass animation; Curated palette; Brush script; Centred layout, medium density; Neo-brutal; overall natural.
+Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Natural** (-1): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
+- **Nostalgic** (-1.33): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Shibori
+### Bespoke tailor
 
-**How it works.** Render the subject as dyed cloth, not as a drawing. Choose one binding method per area: diagonal streaks from wrapping cloth around a pole, a repeating grid of squares from folding and clamping, rows of small rings from stitching and gathering. Edges must feather where dye has seeped. Use only indigo in three or four depths on white, and keep about half the cloth light. Let the subject appear as a resist silhouette.
+**How it works.** Show the cutting table, not the finished suit: chalk lines on cloth, paper patterns on hooks, shears, pins, swatch books, a half-made jacket with basting stitches. Keep colours to the cloth itself, charcoal, navy, grey flannel, tan canvas, with chalk white for type and rules. Set a classic serif with generous spacing and keep layouts calm, like a cutter's order book.
 
-**As an accent.** Borrow only a pole-wrapped diagonal streak pattern in indigo.
+**As an accent.** Borrow only a chalk line drawn across dark cloth.
 
-**Avoid.** Rainbow tie-dye spirals, crisp vector edges, more than one hue, printed imitations.
+**Avoid.** A man adjusting his cufflinks, scissors-and-needle icons, gold crests, generic pinstripe backgrounds.
 
 Image prompt template (replace {subject}):
 
-`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
+`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
 
-### Accent style: Paint-on-glass animation
+### Accent style: French bistro
 
-Borrow only this from the accent style: Borrow only one smeared, backlit brushstroke texture behind the content.
+Borrow only this from the accent style: Borrow only a woven rattan pattern or a red-and-white awning stripe.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -42,61 +43,61 @@ Default mode: dark. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F9F4F0` | `oklch(0.97 0.008 61)` | 60% |
-| Panel | `#EDE7E0` | `oklch(0.931 0.011 72)` | 20% |
-| Text | `#211911` | `oklch(0.221 0.02 67)` | — |
-| Secondary text | `#6F6760` | `oklch(0.519 0.015 64)` | — |
-| Accent | `#BB7E35` | `oklch(0.642 0.116 68)` | 10% |
-| Second accent | `#7690A2` | `oklch(0.64 0.04 238)` | 5% |
+| Ground | `#F4F6F0` | `oklch(0.97 0.008 122)` | 60% |
+| Panel | `#E6E9E1` | `oklch(0.93 0.011 123)` | 20% |
+| Text | `#181C12` | `oklch(0.219 0.02 126)` | — |
+| Secondary text | `#666A61` | `oklch(0.518 0.015 127)` | — |
+| Accent | `#829562` | `oklch(0.642 0.075 125)` | 10% |
+| Second accent | `#B38643` | `oklch(0.65 0.101 75)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#101B25` | `oklch(0.217 0.025 247)` | 60% |
-| Panel | `#243746` | `oklch(0.327 0.036 243)` | 20% |
-| Text | `#F4EFE5` | `oklch(0.953 0.014 85)` | — |
-| Secondary text | `#8A867F` | `oklch(0.621 0.011 82)` | — |
-| Accent | `#EDAD66` | `oklch(0.793 0.116 68)` | 10% |
-| Second accent | `#88A2B5` | `oklch(0.699 0.04 240)` | 5% |
+| Ground | `#0D1A0D` | `oklch(0.201 0.031 144)` | 60% |
+| Panel | `#192919` | `oklch(0.261 0.036 144)` | 20% |
+| Text | `#ECEDDE` | `oklch(0.941 0.02 110)` | — |
+| Secondary text | `#838479` | `oklch(0.609 0.016 111)` | — |
+| Accent | `#CCE1AB` | `oklch(0.881 0.075 125)` | 10% |
+| Second accent | `#E4B572` | `oklch(0.801 0.101 75)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.87 | 15.20 |
-| ink / panel | 14.12 | 10.72 |
-| ink2 / ground | 5.08 | 4.81 |
-| accent / ground | 3.13 | 8.93 |
-| accent2 / ground | 3.06 | 6.54 |
+| ink / ground | 15.89 | 15.15 |
+| ink / panel | 14.10 | 12.92 |
+| ink2 / ground | 5.08 | 4.73 |
+| accent / ground | 3.00 | 12.75 |
+| accent2 / ground | 3.01 | 9.53 |
 
 ### Status colours
 
 - Success: `#298032` / `#419547`
-- Warning: `#996600` / `#B27911`
-- Error: `#B84D49` / `#D0625D`
-- Info: `#1B72BC` / `#3587D3`
+- Warning: `#996600` / `#AF7609`
+- Error: `#B84D49` / `#CD5F5A`
+- Info: `#1B72BC` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#935A00` `#90B260` `#007972` `#66ABE9` `#7B559C` `#E28597`
-- Sequential: `#F6E5D3` `#DEC2A5` `#C6A078` `#AD7E4B` `#955E12` `#714400` `#4D2D00`
-- Diverging: `#663D00` `#9D6210` `#C29D76` `#ECE7E1` `#82A9CE` `#3076B1` `#004A7E`
+- Categorical: `#5D7235` `#5BB7AC` `#386E99` `#B296D2` `#945262` `#CC9967`
+- Sequential: `#E3ECD6` `#C0CEAA` `#9DB080` `#7D9355` `#5D7627` `#425900` `#2C3C00`
+- Diverging: `#3D5010` `#657B3E` `#9DAB86` `#E6E9E2` `#AC9DC0` `#7E649C` `#533A6E`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
+**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
 
-- Display: Kaushan Script
-- Body: Alegreya Sans
-- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
+- Display: Newsreader
+- Body: Literata
+- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Handwritten may appear in one supporting role.
+A little of Humanist sans may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
@@ -104,13 +105,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 3/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 3/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
+**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -129,7 +130,8 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 
@@ -216,6 +218,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -225,7 +228,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -245,10 +247,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
-- `refs/bada-shanren--scene.webp` https://byeskills.com/design/stimuli/img/bada-shanren--scene.webp: Bada Shanren (scene)
-- `refs/shibori--still.webp` https://byeskills.com/design/stimuli/img/shibori--still.webp: Shibori (still)
-- `refs/sand-animation--still.webp` https://byeskills.com/design/stimuli/img/sand-animation--still.webp: Sand animation (still)
+- `refs/maki-e--scene.webp` https://byeskills.com/design/stimuli/img/maki-e--scene.webp: Maki-e lacquer (scene)
+- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
+- `refs/french-bistro--still.webp` https://byeskills.com/design/stimuli/img/french-bistro--still.webp: French bistro (still)
+- `refs/prof-jewelry--still.webp` https://byeskills.com/design/stimuli/img/prof-jewelry--still.webp: Jewelry (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

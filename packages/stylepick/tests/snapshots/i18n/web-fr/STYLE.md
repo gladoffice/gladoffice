@@ -2,43 +2,39 @@
 
 ## Direction
 
-Édition, avec une touche de Timbre-poste ; Monochrome ; Sans grotesque ; Image d’abord (mise en page), Équilibré (densité) ; Pixel ; dans l’ensemble mûr, lumineux.
+Nabis, avec une touche de Color field ; Deux encres ; Arrondi ; Deux colonnes (mise en page), Équilibré (densité) ; Néo-brutal ; dans l’ensemble déformé.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Mûr** (-1.33) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
-- **Lumineux** (+1.17) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Réaliste** (-1) : La lumière se comporte de façon physique : une source cohérente, des ombres et des reflets crédibles. Les couleurs restent proches de ce que voit l’œil. Textures et matières se lisent correctement à la taille où elles sont montrées. Perspective et proportions naturelles. Cadrages et points de vue sont ceux qu’un appareil ou un observateur pourrait avoir. Évitez les raccourcis stylisés comme les contours autour de tout.
+- **Déformé** (+1.33) : Lumière et couleur peuvent être expressives plutôt que physiques : un ciel vert, une ombre rouge. La cohérence à l’intérieur de l’image compte plus que l’exactitude. Choisissez un type de déformation et appliquez-le de façon cohérente sur toute la page. Les proportions s’étirent, la perspective bascule, les formes se brisent en plans. Gardez le sujet reconnaissable même plié. Gardez le texte non déformé et lisible même quand les images se tordent.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Édition
+### Nabis
 
-**Technique.** Faites de la couverture l’héroïne : à plat et de face, ou en vrai livre avec l’épaisseur du dos et une ombre douce, sur fond blanc cassé ou papier non couché. Titres dans un serif de labeur classique, avec vraie italique et chiffres elzéviriens ; texte courant dans le même serif ou un sans discret. Colonnes étroites et marges larges, comme une page de livre. Une seule encre par saison ou par collection.
+**Technique.** Aplatissez un intérieur intime, pièce sous la lampe, table, fenêtre, en zones de motifs : papier peint rayé, nappe à carreaux, rideau fleuri, chacun posé par petites touches plates. Laissez les motifs se toucher pour que objets et fond se fondent en une seule surface décorative. Tons précieux éteints, prune, olive, ocre, vieux rose, bleu ardoise, mats comme une détrempe sur carton. Cadrez serré, relevez le sol, réduisez les ombres à des aplats plus sombres.
 
-**En appoint.** N’empruntez qu’un titre en serif avec son italique sur un fond de papier non couché.
+**En appoint.** N’empruntez qu’un patchwork serré de motifs éteints côte à côte.
 
-**À éviter.** Piles de livres reliés cuir, livre ouvert qui s’illumine et perd ses pages, tasse de café à côté, plume d’oie, carrousels de couvertures sans hiérarchie.
+**À éviter.** Perspective profonde, modelé, couleurs saturées, visages détaillés, grands murs nus.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
+`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
 
-### Style d’appoint : Timbre-poste
+### Style d’appoint : Color field
 
-N’empruntez au style d’appoint que ceci : N’empruntez que la dentelure autour d’une petite image encadrée.
+N’empruntez au style d’appoint que ceci : N’empruntez qu’un champ de couleur aux bords doux derrière le contenu.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Monochrome.** Choisissez une teinte et tirez-en toutes les couleurs : une teinte pâle pour le fond, un palier moyen pour les panneaux, une ombre profonde pour le texte et un palier saturé pour l’emphase. Les neutres portent une trace de la même teinte. La hiérarchie vient de la clarté, vérifiez donc que chaque palier est bien distinct. À éviter : Des paliers trop proches pour être distingués, une teinte étrangère introduite sans nécessité pour les alertes, des neutres gris plats qui cassent la famille.
-
-**Clair.** Utilisez des couleurs claires et aériennes pour les grandes zones et des versions un peu plus profondes pour les accents et boutons. Gardez le texte foncé pour le contraste. La palette convient aux scènes de jour et aux interfaces amicales ; associez-la à une typographie nette et à des ombres douces. À éviter : Des tons moyens boueux, des accents très foncés qui alourdissent, trop de couleurs à la fois.
+**Deux encres.** Donnez à l’encre principale 70 à 85 % de la surface imprimée, illustrations et titres, et gardez la seconde pour les dates, étiquettes ou un objet choisi. Là où elles se superposent, multipliez-les en une couleur plus sombre ; cette surimpression n’est pas une nouvelle encre. Gardez le papier visible sur toute la page. À éviter : Employer les deux encres à égalité, une troisième couleur qui apparaît, le texte courant dans une encre claire.
 
 Mode par défaut : clair. Livrez les deux jeux.
 
@@ -46,75 +42,88 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F9F4FF` | `oklch(0.974 0.015 306)` | 60% |
-| Panneau | `#EDE6F5` | `oklch(0.935 0.021 307)` | 20% |
-| Texte | `#1E1726` | `oklch(0.22 0.03 305)` | — |
-| Texte secondaire | `#6D6675` | `oklch(0.522 0.025 307)` | — |
-| Accent | `#9E7EC3` | `oklch(0.65 0.106 305)` | 10% |
-| Second accent | `#8970A6` | `oklch(0.59 0.085 305)` | 5% |
+| Fond | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
+| Panneau | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
+| Texte | `#302D2E` | `oklch(0.301 0.005 355)` | — |
+| Texte secondaire | `#626060` | `oklch(0.491 0.003 17)` | — |
+| Accent | `#399463` | `oklch(0.599 0.115 157)` | 10% |
+| Second accent | `#302D2E` | `oklch(0.301 0.005 355)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
-| Panneau | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
-| Texte | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
-| Texte secondaire | `#828087` | `oklch(0.604 0.011 299)` | — |
-| Accent | `#A787CD` | `oklch(0.679 0.106 305)` | 10% |
-| Second accent | `#A58BC3` | `oklch(0.681 0.086 305)` | 5% |
+| Fond | `#0C1710` | `oklch(0.191 0.021 156)` | 60% |
+| Panneau | `#1A251E` | `oklch(0.251 0.02 157)` | 20% |
+| Texte | `#E4EEE7` | `oklch(0.94 0.014 156)` | — |
+| Texte secondaire | `#7C837E` | `oklch(0.603 0.011 155)` | — |
+| Accent | `#54AD7B` | `oklch(0.679 0.114 157)` | 10% |
+| Second accent | `#9B9798` | `oklch(0.68 0.005 0)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.10 | 15.44 |
-| ink / panel | 14.30 | 13.47 |
-| ink2 / ground | 5.10 | 4.74 |
-| accent / ground | 3.12 | 6.15 |
-| accent2 / ground | 3.94 | 6.23 |
+| ink / ground | 11.20 | 15.43 |
+| ink / panel | 9.91 | 13.32 |
+| ink2 / ground | 5.13 | 4.72 |
+| accent / ground | 3.09 | 6.67 |
+| accent2 / ground | 11.20 | 6.35 |
+
+Rôle des encres : l’encre principale porte l’illustration et les titres ; la seconde ne marque que dates, notes ou un objet choisi. Le papier reste visible ; les superpositions se font en multiply.
+
+```html
+<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.224 0.914"/>
+    <feFuncG type="table" tableValues="0.580 0.914"/>
+    <feFuncB type="table" tableValues="0.388 0.898"/>
+  </feComponentTransfer>
+</filter></svg>
+```
 
 ### Couleurs d’état
 
-- Succès: `#417C44` / `#74B075`
-- Avertissement: `#95681C` / `#C5954F`
-- Erreur: `#A95A54` / `#D8847D`
-- Information: `#3A72A9` / `#6AA3DD`
+- Succès: `#1E7629` / `#419547`
+- Avertissement: `#8E5E00` / `#AC7300`
+- Erreur: `#AE4440` / `#CD5F5A`
+- Information: `#0B69B2` / `#3284D0`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#77589A` `#DD889C` `#925A18` `#95B064` `#007A70` `#68ABE3`
-- Séquentielles: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613888` `#481271`
-- Divergentes: `#553675` `#8061A3` `#AE9BC5` `#E9E6ED` `#9BAC80` `#637C31` `#3B5000`
+- Catégorielles: `#1A7C4D` `#35B6D3` `#5861AA` `#D288BF` `#A04E37` `#B9A448`
+- Séquentielles: `#D9EEE0` `#AED2BA` `#83B596` `#589A73` `#267E51` `#006037` `#004124`
+- Divergentes: `#005631` `#278555` `#81B293` `#E3EAE5` `#C194B5` `#9B558A` `#6C2B5E`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
 ## Typographie
 
-**Sans grotesque.** Composez les titres en Schibsted Grotesk et le texte en Hanken Grotesk, avec Source Han Sans Heavy pour les titres chinois. De grands titres serrés en graisse forte lui donnent de la présence ; le texte courant reste régulier et confortable. Il convient aux marques éditoriales, culturelles et assurées. À éviter : Un interlettrage très large sur les titres, des graisses fines pour le titrage, des scripts décoratifs à côté.
+**Arrondi.** Utilisez Fredoka pour les titres et Nunito pour le texte, avec ZCOOL KuaiLe pour les titres chinois ludiques et Source Han Sans pour le texte. Les polices arrondies s’associent naturellement aux boutons pilule, aux angles doux et aux couleurs vives. Gardez des graisses moyennes à grasses pour les titres. À éviter : L’arrondi dans des contextes juridiques ou financiers sérieux, les graisses très fines, le mélange avec des titrages géométriques tranchants.
 
-- Titrage: Schibsted Grotesk
-- Texte: Hanken Grotesk
-- Association chinoise: Source Han Sans SC Heavy / Source Han Sans SC
+- Titrage: Fredoka
+- Texte: Nunito
+- Association chinoise: ZCOOL KuaiLe / Source Han Sans SC
 - Code et données uniquement: JetBrains Mono / Sarasa Mono SC
 
-Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
+Une touche de Serif à l’ancienne peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.367) :
+Échelle typographique (base 16 px, rapport 1.3) :
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12.3 · base 16 · lg 20.8 · xl 27 · 2xl 35.2 · 3xl 45.7 · 4xl 59.4
 
 ## Mise en page et espacements
 
-**Image d’abord.** Ouvrez avec des images en grands cadres ou une grille de quelques pièces, et rassemblez le texte en un petit groupe bien aligné dans un coin ou sous les images. Les légendes sont courtes. Cette mise en page convient aux portfolios, aux produits très visuels et aux vitrines. À éviter : Un texte minuscule illisible, trop d’images de même taille, un décor qui rivalise avec les images.
+**Deux colonnes.** Divisez la vue en deux colonnes, texte d’un côté et image de l’autre, alignés sur une ligne de base ou un haut communs. Le partage peut alterner d’une section à l’autre, mais jamais plus de deux fois de suite. Sur mobile, les colonnes s’empilent avec l’image toujours avant ou toujours après. À éviter : Des partages moitié-moitié sans hiérarchie, trois sections partagées de suite, des images serrées dans une colonne étroite.
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 6/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 5/10, densité 5/10, énergie 4/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
 ## Composants et matières
 
-**Pixel.** Découpez les angles en escalier avec clip-path, utilisez des bordures de 2 px et une ombre pixel dure de 2 px. Gardez les tailles sur une grille de pixels pour des bords nets. Associez à une police pixel et à une palette limitée. À éviter : Les angles arrondis lisses, les ombres floues, des tailles qui cassent la grille.
+**Néo-brutal.** Utilisez des bordures sombres de 3 px, peu ou pas de rayon et une ombre décalée dure de 4 px dans la couleur du texte. Remplissez les blocs de couleur saturée plate. Gardez la direction et la taille du décalage identiques partout pour que cela se lise comme un système. À éviter : Les ombres floues, des décalages incohérents, une douceur pastel qui affaiblit l’impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -123,24 +132,17 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Animation
 
-**Spectacle.** Dépensez toute l’animation sur un élément signature, comme un fond génératif, un objet 3D ou un récit au défilement, et gardez l’animation d’interface minimale. Chargement, défilement et survol forment une seule chorégraphie. Avec la réduction des animations, la signature devient une image fixe soignée. À éviter : Des effets épars partout, une animation sans rôle, ignorer la réduction des animations.
+**Calme.** Faites apparaître et disparaître les éléments par l’opacité seule, en environ 200 ms avec une courbe ease-out. Pas de déplacement, de mise à l’échelle ni de rebond. Une animation calme respecte l’attention et convient aux interfaces sérieuses et de lecture. Les changements d’état comme un panneau qui s’ouvre restent en fondu, pour qu’on voie ce qui a changé, mais rien ne traverse l’écran. À éviter : Les glissements, les rebonds, la parallaxe, une animation qui retarde la lecture.
 
-- duration: 600ms
-- easing: `cubic-bezier(0.16, 1, 0.3, 1)`
-- enter: one signature element; everything else opacity only
-
-Technique signature : Tracé et morphing SVG. Fiche : https://byeskills.com/fr/design/svg-animation
-Méthode complète pour une page vitrine : https://byeskills.com/fr/design/showcase-site
-
-Animez des traits SVG qui se dessinent, des formes qui se transforment entre deux états ou des masques qui révèlent des images. Gardez peu de tracés et utilisez la palette de la page et une seule épaisseur de trait. Contrôlez la qualité du rendu comme pour toute illustration SVG. Jouez le tracé une fois à l’entrée plutôt qu’en boucle. À éviter : Des centaines de petits tracés, des épaisseurs incohérentes, des morphings entre formes sans rapport.
+- duration: 200ms
+- easing: `ease-out`
+- enter: opacity
 
 Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un élément signature devient une image fixe soignée.
 
 ## Ton des textes
 
-- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
-- Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
-- Factuel et précis. Dites exactement ce qu’est une chose et ce qu’elle fait ; pas d’exagération.
+- Des choix de mots ludiques ou étranges, des métaphores inattendues, des phrases au rythme changeant. Gardez un sens clair.
 
 ## Règles de base
 
@@ -257,10 +259,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/outback-vernacular--scene.webp` https://byeskills.com/design/stimuli/img/outback-vernacular--scene.webp: Vernaculaire de l’outback (scene)
-- `refs/plotter-art--scene.webp` https://byeskills.com/design/stimuli/img/plotter-art--scene.webp: Dessin au traceur (scene)
-- `refs/letterpress--still.webp` https://byeskills.com/design/stimuli/img/letterpress--still.webp: Typographie au plomb (still)
-- `refs/prof-newsroom--still.webp` https://byeskills.com/design/stimuli/img/prof-newsroom--still.webp: Médias d’information (still)
+- `refs/child-drawing-mono--scene.webp` https://byeskills.com/design/stimuli/img/child-drawing-mono--scene.webp: Dessin d’enfant au crayon (scene)
+- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Nuage de points (scene)
+- `refs/color-field--still.webp` https://byeskills.com/design/stimuli/img/color-field--still.webp: Color field (still)
+- `refs/photo-tiltshift--still.webp` https://byeskills.com/design/stimuli/img/photo-tiltshift--still.webp: Photo à bascule, effet maquette (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 

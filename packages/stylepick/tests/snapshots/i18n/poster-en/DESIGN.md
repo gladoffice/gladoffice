@@ -1,6 +1,6 @@
 ---
 name: "Song court painting"
-description: "Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
+description: "Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature."
 colors:
   primary: "#6B3E26"
   secondary: "#B97B3A"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Song court painting"**
 
-Song court painting, with a little Arts and Crafts; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 

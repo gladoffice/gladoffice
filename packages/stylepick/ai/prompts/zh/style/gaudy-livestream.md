@@ -1,7 +1,7 @@
 ---
 id: gaudy-livestream
 dimension: style
-name: "土味直播"
+name: "土味直播风"
 summary: "小镇直播间的华丽：大红配金色、烟花、闪亮横幅、闪烁的描边字和层层叠叠的贴纸。"
 swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]

@@ -1,25 +1,25 @@
 ---
-name: "Topographic contour lines"
-description: "Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained."
+name: "Hudson River School"
+description: "Hudson River School, with a little Mid-century modern house; Two inks; Pixel; Dense layout, medium density; Sharp; overall mature, light."
 colors:
-  primary: "#B26DF6"
-  secondary: "#E557B1"
-  ground: "#F2F7FD"
-  panel: "#E3EAF3"
-  text: "#141B24"
-  text-secondary: "#636A73"
+  primary: "#008A4B"
+  secondary: "#8F3434"
+  ground: "#E9E9E5"
+  panel: "#DCDCD8"
+  text: "#8F3434"
+  text-secondary: "#9C524F"
 typography:
   display:
-    fontFamily: "Kaushan Script, cursive"
+    fontFamily: "Silkscreen, sans-serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Topographic contour lines
+# Design System: Hudson River School
 
 ## Overview
 
-**Creative North Star: "Topographic contour lines"**
+**Creative North Star: "Hudson River School"**
 
-Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained.
+Hudson River School, with a little Mid-century modern house; Two inks; Pixel; Dense layout, medium density; Sharp; overall mature, light.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#B26DF6): main accent.
-- **Secondary** (#E557B1): second accent.
-- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #16121B, text #EDE9F3, primary #B571FA.
+- **Primary** (#008A4B): main accent.
+- **Secondary** (#8F3434): second accent.
+- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#8F3434), **Secondary text** (#9C524F).
+- Dark mode: ground #0D1610, text #E4EEE7, primary #42B16F.
 
 ## Typography
 
-**Display Font:** Kaushan Script
-**Body Font:** Alegreya Sans
+**Display Font:** Silkscreen
+**Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 3, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 0 (controls 0); border 1px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 
