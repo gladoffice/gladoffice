@@ -3631,6 +3631,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "dibujo malo",
+        "mal dibujado",
+        "dibujante del alma",
+        "dibujo gracioso",
+        "realismo fallido",
+        "gato patata",
+        "boceto torpe",
+        "dibujo feo y adorable",
+        "dibujo amateur",
+        "dibujo meme"
+      ],
+      "extra": [
+        "dibujo cutre",
+        "dibujo mal hecho"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "etiquetas de cerillas de Europa del Este",
@@ -4400,6 +4418,24 @@
         "tintes saturados superpuestos"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "chillón",
+        "glamour hortera",
+        "banner de livestream",
+        "rojo y dorado",
+        "fuegos artificiales",
+        "texto parpadeante",
+        "banner con purpurina",
+        "exagerado",
+        "promoción estridente",
+        "kitsch festivo"
+      ],
+      "extra": [
+        "recargado",
+        "ostentoso"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9710,6 +9746,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clip art",
+        "WordArt",
+        "kitsch de oficina",
+        "diapositivas de principios de los 2000",
+        "texto con degradado arcoíris",
+        "WordArt 3D",
+        "botones en relieve",
+        "plantilla de diapositivas predeterminada",
+        "presentación hortera",
+        "gráficos de oficina retro"
+      ],
+      "extra": [
+        "PowerPoint antiguo"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "veladuras clásicas al óleo",
@@ -13777,6 +13830,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "sticker meme",
+        "sticker de reacción",
+        "meme de cara redonda",
+        "meme de cabeza de panda",
+        "sticker de chat",
+        "meme con texto grande",
+        "expresión exagerada",
+        "meme en blanco y negro",
+        "cara de reacción",
+        "paquete de stickers"
+      ],
+      "extra": [
+        "pegatina",
+        "carita de meme"
+      ]
+    },
     "route-66": {
       "tr": [
         "Americana de carretera",
@@ -14699,6 +14770,24 @@
         "textura de pintura en aerosol"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "monigote de palitos",
+        "cómic de monigotes de palitos",
+        "hombre palo",
+        "dibujo en pizarra blanca",
+        "viñetas de cómic sencillas",
+        "bocadillos de diálogo",
+        "flechas dibujadas a mano",
+        "cómic minimalista",
+        "cómic de garabatos",
+        "boceto explicativo"
+      ],
+      "extra": [
+        "monigote",
+        "muñequitos de palo"
+      ]
     },
     "sticker-bomb": {
       "tr": [

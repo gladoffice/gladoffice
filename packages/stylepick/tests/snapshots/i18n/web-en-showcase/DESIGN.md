@@ -1,25 +1,25 @@
 ---
-name: "Shibori"
-description: "Shibori, with a little Paint-on-glass animation; Curated palette; Brush script; Centred layout, medium density; Neo-brutal; overall natural."
+name: "Bespoke tailor"
+description: "Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature."
 colors:
-  primary: "#EDAD66"
-  secondary: "#88A2B5"
-  ground: "#101B25"
-  panel: "#243746"
-  text: "#F4EFE5"
-  text-secondary: "#8A867F"
+  primary: "#CCE1AB"
+  secondary: "#E4B572"
+  ground: "#0D1A0D"
+  panel: "#192919"
+  text: "#ECEDDE"
+  text-secondary: "#838479"
 typography:
   display:
-    fontFamily: "Kaushan Script, cursive"
-    fontSize: "76.4px"
+    fontFamily: "Newsreader, serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Alegreya Sans, sans-serif"
+    fontFamily: "Literata, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "16px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Shibori
+# Design System: Bespoke tailor
 
 ## Overview
 
-**Creative North Star: "Shibori"**
+**Creative North Star: "Bespoke tailor"**
 
-Shibori, with a little Paint-on-glass animation; Curated palette; Brush script; Centred layout, medium density; Neo-brutal; overall natural.
+Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#EDAD66): main accent.
-- **Secondary** (#88A2B5): second accent.
-- **Ground** (#101B25) and **Panel** (#243746): surfaces. **Text** (#F4EFE5), **Secondary text** (#8A867F).
-- Dark mode: ground #101B25, text #F4EFE5, primary #EDAD66.
+- **Primary** (#CCE1AB): main accent.
+- **Secondary** (#E4B572): second accent.
+- **Ground** (#0D1A0D) and **Panel** (#192919): surfaces. **Text** (#ECEDDE), **Secondary text** (#838479).
+- Dark mode: ground #0D1A0D, text #ECEDDE, primary #CCE1AB.
 
 ## Typography
 
-**Display Font:** Kaushan Script
-**Body Font:** Alegreya Sans
+**Display Font:** Newsreader
+**Body Font:** Literata
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout center, density medium. Dials: variance 3, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout center, density medium. Dials: variance 3, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 

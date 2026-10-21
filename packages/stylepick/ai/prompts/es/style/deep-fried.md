@@ -19,4 +19,4 @@ Toma solo una foto sobresaturada, con bloques y daños de compresión JPEG.
 Glitch limpio de separación RGB o pixel sorting, grano de película refinado, sujeto irreconocible, leyendas de meme legibles.
 
 ## Plantilla de prompt de imagen
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`

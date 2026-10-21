@@ -48407,5 +48407,223 @@
       "personal"
     ],
     "complexity": 2
+  },
+  {
+    "id": "office-clipart-kitsch",
+    "family": "design",
+    "name": {
+      "zh": "办公软件剪贴画风",
+      "en": "Office clip-art kitsch"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Office clip-art kitsch style: cheerful generic vector clip-art objects with thick outlines and simple gradients, a curved rainbow word-art-like banner shape without readable words, a bevelled embossed button shape, a default blue-to-white gradient background, hard drop shadows, overly enthusiastic decoration.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "digital-internet/internet-aesthetics",
+    "era": [
+      "2000s"
+    ],
+    "uses": [
+      "business",
+      "education",
+      "personal"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "stick-figure-comic",
+    "family": "drawing",
+    "name": {
+      "zh": "火柴人漫画",
+      "en": "Stick-figure comic"
+    },
+    "core": false,
+    "tags": [
+      "intensity-restrained",
+      "maturity-childlike"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Stick-figure comic style: drawn with one black marker on white, objects as simple outlines, three uneven hand-drawn square panels, wobbly empty speech-bubble shapes, a few whiteboard arrows and question-mark-like squiggles, one red marker accent, no shading.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "drawing/doodle-cartoon",
+    "era": [
+      "2000s",
+      "2010s",
+      "timeless"
+    ],
+    "uses": [
+      "education",
+      "business",
+      "personal"
+    ],
+    "complexity": 1
+  },
+  {
+    "id": "earnest-bad-drawing",
+    "family": "drawing",
+    "name": {
+      "zh": "灵魂画手",
+      "en": "Earnest bad drawing"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-distorted"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Earnest bad drawing style: an adult's sincere but failed attempt at a realistic drawing in pencil and felt pen, wrong but confident proportions, collapsing perspective, careful clumsy lines with visible corrections, over-shaded patches, a smiling sun in a corner, small hand-drawn arrows with label-like squiggles that form no words.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "drawing/doodle-cartoon",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "personal",
+      "education",
+      "children"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "round-face-meme",
+    "family": "digital",
+    "name": {
+      "zh": "圆脸表情包",
+      "en": "Round-face meme sticker"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-distorted",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Round-face meme sticker style: the subject drawn crudely in black on white with a round, slightly lumpy invented cartoon face with a wildly exaggerated expression attached, rough cut edges and a faint grey outline, one red highlight, and a huge heavy caption-like block of brush strokes above it that forms no readable words.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 5,
+    "category": "digital-internet/internet-aesthetics",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "personal",
+      "education",
+      "technology"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "gaudy-livestream",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "土味直播风",
+      "en": "Gaudy livestream"
+    },
+    "core": false,
+    "tags": [
+      "intensity-exaggerated",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gaudy livestream style: the subject in an ornate gold frame on a deep red ground, gold gradients, fireworks and glitter bursts in the corners, stacked ribbons, gift boxes and star stickers, heavy outlined gold and hot-pink banner shapes with glow that form no readable words, centred and loud.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 5,
+    "category": "digital-internet/internet-aesthetics",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "fashion-retail",
+      "festival-holiday",
+      "food-drink"
+    ],
+    "complexity": 5
   }
 ]

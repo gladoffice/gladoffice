@@ -2,34 +2,34 @@
 
 ## Direction
 
-Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature.
+Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Artificial** (+1.17): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Mature** (-1.08): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1.42): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Spatialism
+### Gothic
 
-**How it works.** Paint the whole surface in one flat, saturated colour, red, white, blue or black, then open it: one to five clean vertical slits, or a scattered constellation of punctures. Show the canvas edges curling slightly inward and the dark depth behind each opening. Light from the front at an angle, so the cuts catch thin highlights and shadows. Leave most of the surface untouched; the openings are the only event.
+**How it works.** Build everything on vertical lines: pointed arches, tall narrow windows, ribbed vaults, wrought-iron railings and black lace patterns. Keep the frame dark, mostly black and charcoal, with deep crimson as the single rich colour, and let moonlight or candlelight pick out edges in cold silver or warm gold. Use strong contrast and put ornate detail at the edges, leaving a dark, quiet centre.
 
-**As an accent.** Borrow only a single clean slit or a line of small punctures in a flat colour field.
+**As an accent.** Borrow only one pointed-arch shape or black lace pattern with a deep crimson accent.
 
-**Avoid.** Ragged violent tearing, several colours, painted imagery, all-over texture, holes arranged as decoration.
+**Avoid.** Gore, skull piles, crucifixes and saints as decoration, Halloween orange, cheap plastic textures.
 
 Image prompt template (replace {subject}):
 
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
 
-### Accent style: New Aesthetic
+### Accent style: Atmospheric horror
 
-Borrow only this from the accent style: Borrow only one thin empty detection box around an object, with no label.
+Borrow only this from the accent style: Borrow only one dim, uneven light source casting long shadows across empty space.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -86,14 +86,14 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Geometric sans.** Set headings in Sora and body text in Figtree, with Source Han Sans for Chinese. Use generous size steps and medium to bold weights for display, regular for text. Tracking can tighten slightly on large headings. The voice feels precise and contemporary, so pair it with clear grids and restrained ornament. Avoid: Ultra-light weights for body text, all-caps paragraphs, mixing in a second geometric face.
+**High-contrast serif.** Use Gloock for display at large sizes only and Newsreader for body text, with Source Han Serif Heavy for Chinese headings. The hairlines need size and good contrast to survive, so keep display type big and on calm grounds. Avoid: Didone at small sizes, on busy images or low-contrast grounds, as body text.
 
-- Display: Sora
-- Body: Figtree
-- Chinese pairing: Source Han Sans SC Bold / Source Han Sans SC
+- Display: Gloock
+- Body: Newsreader
+- Chinese pairing: Source Han Serif SC Heavy / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Rounded may appear in one supporting role.
+A little of Pixel may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -130,7 +130,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
@@ -246,10 +246,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
-- `refs/mexican-color-walls--scene.webp` https://byeskills.com/design/stimuli/img/mexican-color-walls--scene.webp: Mexican emotional architecture (scene)
-- `refs/spatialism--still.webp` https://byeskills.com/design/stimuli/img/spatialism--still.webp: Spatialism (still)
-- `refs/lit-dystopia--still.webp` https://byeskills.com/design/stimuli/img/lit-dystopia--still.webp: Dystopian fiction (still)
+- `refs/lit-gothic-novel--scene.webp` https://byeskills.com/design/stimuli/img/lit-gothic-novel--scene.webp: Gothic novel (scene)
+- `refs/plakatstil--scene.webp` https://byeskills.com/design/stimuli/img/plakatstil--scene.webp: Plakatstil (scene)
+- `refs/gothic--still.webp` https://byeskills.com/design/stimuli/img/gothic--still.webp: Gothic (still)
+- `refs/baroque--still.webp` https://byeskills.com/design/stimuli/img/baroque--still.webp: Baroque tenebrism (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

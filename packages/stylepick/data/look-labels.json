@@ -112,6 +112,154 @@
     ],
     "zh": "抽象"
   },
+  "alignment-chart": {
+    "ar": [
+      "مخطط الميول الأخلاقية",
+      "ألاينمنت تشارت",
+      "خيّر نظامي شرير فوضوي",
+      "جدول 3×3"
+    ],
+    "bn": [
+      "অ্যালাইনমেন্ট চার্ট",
+      "৩×৩ চার্ট",
+      "ভালো-খারাপ চার্ট",
+      "লফুল চ্যাওটিক"
+    ],
+    "cs": [
+      "Tabulka alignmentů",
+      "alignment chart",
+      "zákonný dobrý chaotický zlý",
+      "mřížka 3×3"
+    ],
+    "de": [
+      "Alignment-Chart",
+      "gesinnungstabelle",
+      "rechtschaffen gut chaotisch böse",
+      "3×3-raster"
+    ],
+    "el": [
+      "Πίνακας alignment",
+      "alignment chart",
+      "νόμιμος καλός χαοτικός κακός",
+      "πλέγμα 3×3"
+    ],
+    "en": "Alignment chart",
+    "es": [
+      "Tabla de alineamientos",
+      "alignment chart",
+      "legal bueno caótico malvado",
+      "cuadrícula 3×3"
+    ],
+    "fa": [
+      "جدول آلاینمنت",
+      "alignment chart",
+      "خوب قانونمند بد آشوب‌گر",
+      "جدول ۳×۳"
+    ],
+    "fr": [
+      "Tableau d’alignements",
+      "alignment chart",
+      "loyal bon chaotique mauvais",
+      "grille 3×3"
+    ],
+    "he": [
+      "טבלת אלייגנמנט",
+      "alignment chart",
+      "חוקי טוב כאוטי רע",
+      "רשת 3×3"
+    ],
+    "hi": [
+      "अलाइनमेंट चार्ट",
+      "alignment chart",
+      "३×३ ग्रिड",
+      "अच्छा बुरा अराजक"
+    ],
+    "id": [
+      "Bagan alignment",
+      "alignment chart",
+      "lawful good chaotic evil",
+      "kisi 3×3"
+    ],
+    "it": [
+      "Tabella degli allineamenti",
+      "alignment chart",
+      "legale buono caotico malvagio",
+      "griglia 3×3"
+    ],
+    "ja": [
+      "アラインメントチャート",
+      "属性チャート",
+      "善悪九分割",
+      "秩序と混沌"
+    ],
+    "ko": [
+      "얼라인먼트 차트",
+      "선악 9칸표",
+      "질서 선 혼돈 악",
+      "3×3 표"
+    ],
+    "ms": [
+      "Carta alignment",
+      "alignment chart",
+      "baik berhukum jahat kacau",
+      "grid 3×3"
+    ],
+    "nl": [
+      "Alignment-chart",
+      "alignmenttabel",
+      "lawful good chaotic evil",
+      "raster 3×3"
+    ],
+    "pl": [
+      "Tabela charakterów",
+      "alignment chart",
+      "praworządny dobry chaotyczny zły",
+      "siatka 3×3"
+    ],
+    "pt": [
+      "Tabela de alinhamento",
+      "alignment chart",
+      "leal bom caótico mau",
+      "grade 3×3"
+    ],
+    "ru": [
+      "Таблица мировоззрений",
+      "alignment chart",
+      "законопослушный добрый хаотичный злой",
+      "сетка 3×3"
+    ],
+    "sv": [
+      "Alignment-tabell",
+      "alignment chart",
+      "laglydig god kaotisk ond",
+      "3×3-rutnät"
+    ],
+    "th": [
+      "ตารางอไลน์เมนต์",
+      "alignment chart",
+      "ดีเป็นระเบียบ ชั่วโกลาหล",
+      "ตาราง 3×3"
+    ],
+    "tr": [
+      "Hizalanma tablosu",
+      "alignment chart",
+      "yasalcı iyi kaotik kötü",
+      "3×3 ızgara"
+    ],
+    "uk": [
+      "Таблиця світоглядів",
+      "alignment chart",
+      "законний добрий хаотичний злий",
+      "сітка 3×3"
+    ],
+    "vi": [
+      "Bảng alignment",
+      "alignment chart",
+      "thiện trật tự ác hỗn loạn",
+      "lưới 3×3"
+    ],
+    "zh": "阵营九宫格"
+  },
   "architectural-illustration": {
     "ar": [
       "رسم توضيحي معماري",
@@ -336,6 +484,138 @@
       "bố cục lệch"
     ],
     "zh": "不对称"
+  },
+  "bingo-card": {
+    "ar": [
+      "بطاقة بينغو",
+      "بنغو",
+      "شبكة بينغو",
+      "شبكة 5×5"
+    ],
+    "bn": [
+      "বিঙ্গো কার্ড",
+      "বিঙ্গো ছক",
+      "৫×৫ বিঙ্গো"
+    ],
+    "cs": [
+      "Bingo karta",
+      "bingo",
+      "bingo mřížka 5×5"
+    ],
+    "de": [
+      "Bingokarte",
+      "bingo",
+      "bingo-raster",
+      "5×5-bingo"
+    ],
+    "el": [
+      "Κάρτα μπίνγκο",
+      "μπίνγκο",
+      "πλέγμα 5×5"
+    ],
+    "en": "Bingo card",
+    "es": [
+      "Cartón de bingo",
+      "bingo",
+      "cuadrícula 5×5",
+      "bingo de cosas típicas"
+    ],
+    "fa": [
+      "کارت بینگو",
+      "بینگو",
+      "جدول ۵×۵"
+    ],
+    "fr": [
+      "Carte de bingo",
+      "bingo",
+      "grille 5×5"
+    ],
+    "he": [
+      "כרטיס בינגו",
+      "בינגו",
+      "רשת 5×5"
+    ],
+    "hi": [
+      "बिंगो कार्ड",
+      "बिंगो",
+      "५×५ ग्रिड"
+    ],
+    "id": [
+      "Kartu bingo",
+      "bingo",
+      "kisi 5×5"
+    ],
+    "it": [
+      "Cartella del bingo",
+      "bingo",
+      "tombola",
+      "griglia 5×5"
+    ],
+    "ja": [
+      "ビンゴカード",
+      "あるあるビンゴ",
+      "ビンゴ表",
+      "5×5ビンゴ"
+    ],
+    "ko": [
+      "빙고판",
+      "빙고",
+      "5×5 빙고",
+      "빙고 카드"
+    ],
+    "ms": [
+      "Kad bingo",
+      "bingo",
+      "grid 5×5"
+    ],
+    "nl": [
+      "Bingokaart",
+      "bingo",
+      "bingoraster",
+      "5×5"
+    ],
+    "pl": [
+      "Karta bingo",
+      "bingo",
+      "siatka 5×5"
+    ],
+    "pt": [
+      "Cartela de bingo",
+      "bingo",
+      "grade 5×5"
+    ],
+    "ru": [
+      "Карточка бинго",
+      "бинго",
+      "сетка 5×5"
+    ],
+    "sv": [
+      "Bingobricka",
+      "bingo",
+      "bingorutnät",
+      "5×5"
+    ],
+    "th": [
+      "การ์ดบิงโก",
+      "บิงโก",
+      "ตาราง 5×5"
+    ],
+    "tr": [
+      "Bingo kartı",
+      "bingo",
+      "5×5 ızgara"
+    ],
+    "uk": [
+      "Картка бінго",
+      "бінго",
+      "сітка 5×5"
+    ],
+    "vi": [
+      "Thẻ bingo",
+      "bingo",
+      "lưới 5×5"
+    ],
+    "zh": "宾果卡"
   },
   "central-composition": {
     "ar": [
@@ -578,6 +858,154 @@
       "phối khối màu"
     ],
     "zh": "色块"
+  },
+  "danmaku-overlay": {
+    "ar": [
+      "طبقة تعليقات الدانماكو",
+      "دانماكو",
+      "تعليقات متدفقة",
+      "تعليقات المشاهدين"
+    ],
+    "bn": [
+      "ড্যানমাকু ওভারলে",
+      "ড্যানমাকু",
+      "ভাসমান মন্তব্য",
+      "স্ক্রলিং কমেন্ট"
+    ],
+    "cs": [
+      "Překryv danmaku",
+      "danmaku",
+      "plynoucí komentáře",
+      "komentáře diváků"
+    ],
+    "de": [
+      "Danmaku-Overlay",
+      "danmaku",
+      "laufende kommentare",
+      "zuschauerkommentare"
+    ],
+    "el": [
+      "Επικάλυψη danmaku",
+      "danmaku",
+      "κυλιόμενα σχόλια",
+      "σχόλια θεατών"
+    ],
+    "en": "Danmaku overlay",
+    "es": [
+      "Superposición de danmaku",
+      "danmaku",
+      "comentarios en pantalla",
+      "comentarios flotantes"
+    ],
+    "fa": [
+      "لایه دنماکو",
+      "دنماکو",
+      "کامنت‌های شناور",
+      "نظرات بیننده"
+    ],
+    "fr": [
+      "Calque danmaku",
+      "danmaku",
+      "commentaires défilants",
+      "commentaires des spectateurs"
+    ],
+    "he": [
+      "שכבת דנמאקו",
+      "דנמאקו",
+      "תגובות גולשות",
+      "תגובות צופים"
+    ],
+    "hi": [
+      "डानमाकू ओवरले",
+      "डानमाकू",
+      "उड़ते कमेंट",
+      "दर्शकों के कमेंट"
+    ],
+    "id": [
+      "Overlay danmaku",
+      "danmaku",
+      "komentar bergulir",
+      "komentar penonton"
+    ],
+    "it": [
+      "Sovrapposizione danmaku",
+      "danmaku",
+      "commenti scorrevoli",
+      "commenti degli spettatori"
+    ],
+    "ja": [
+      "弾幕コメント",
+      "弾幕",
+      "流れるコメント",
+      "コメント弾幕"
+    ],
+    "ko": [
+      "탄막 댓글",
+      "탄막",
+      "흐르는 댓글",
+      "시청자 댓글"
+    ],
+    "ms": [
+      "Tindihan danmaku",
+      "danmaku",
+      "komen bergerak",
+      "komen penonton"
+    ],
+    "nl": [
+      "Danmaku-overlay",
+      "danmaku",
+      "scrollende reacties",
+      "kijkersreacties"
+    ],
+    "pl": [
+      "Nakładka danmaku",
+      "danmaku",
+      "przesuwające się komentarze",
+      "komentarze widzów"
+    ],
+    "pt": [
+      "Sobreposição de danmaku",
+      "danmaku",
+      "comentários rolantes",
+      "comentários do público"
+    ],
+    "ru": [
+      "Наложение данмаку",
+      "данмаку",
+      "бегущие комментарии",
+      "комментарии зрителей"
+    ],
+    "sv": [
+      "Danmaku-överlägg",
+      "danmaku",
+      "rullande kommentarer",
+      "tittarkommentarer"
+    ],
+    "th": [
+      "คอมเมนต์ลอยผ่านจอ",
+      "ดานมาคุ",
+      "danmaku",
+      "คอมเมนต์วิ่ง"
+    ],
+    "tr": [
+      "Danmaku katmanı",
+      "danmaku",
+      "akan yorumlar",
+      "izleyici yorumları"
+    ],
+    "uk": [
+      "Накладка данмаку",
+      "данмаку",
+      "коментарі, що біжать",
+      "коментарі глядачів"
+    ],
+    "vi": [
+      "Lớp bình luận danmaku",
+      "danmaku",
+      "bình luận chạy ngang",
+      "bình luận người xem"
+    ],
+    "zh": "弹幕叠加"
   },
   "dark-ground": {
     "ar": [
@@ -1056,6 +1484,546 @@
     ],
     "zh": "杂志式版面"
   },
+  "fake-chat": {
+    "ar": [
+      "محادثة مزيفة",
+      "لقطة دردشة وهمية",
+      "محادثة واتساب مزيفة",
+      "ميم محادثة"
+    ],
+    "bn": [
+      "ভুয়া চ্যাট স্ক্রিনশট",
+      "বানানো চ্যাট",
+      "নকল মেসেজ",
+      "চ্যাট মিম"
+    ],
+    "cs": [
+      "Falešný chat",
+      "smyšlený screenshot konverzace",
+      "falešná zpráva",
+      "chat mem"
+    ],
+    "de": [
+      "Gefälschter Chatverlauf",
+      "fake-chat",
+      "erfundener screenshot"
+    ],
+    "el": [
+      "Ψεύτικη συνομιλία",
+      "ψεύτικο στιγμιότυπο μηνυμάτων",
+      "φτιαχτή συνομιλία",
+      "chat μιμίδιο"
+    ],
+    "en": "Fake chat screenshot",
+    "es": [
+      "Chat falso",
+      "captura de chat inventada",
+      "conversación falsa",
+      "chat meme"
+    ],
+    "fa": [
+      "چت ساختگی",
+      "اسکرین‌شات چت جعلی",
+      "گفتگوی ساختگی",
+      "چت میم"
+    ],
+    "fr": [
+      "Faux chat",
+      "fausse conversation",
+      "capture de messagerie inventée"
+    ],
+    "he": [
+      "צ׳אט מזויף",
+      "צילום מסך של שיחה מומצאת",
+      "שיחה מזויפת",
+      "מם צ׳אט"
+    ],
+    "hi": [
+      "नकली चैट स्क्रीनशॉट",
+      "फ़र्ज़ी चैट",
+      "बनावटी बातचीत",
+      "व्हाट्सऐप चैट मीम"
+    ],
+    "id": [
+      "Chat palsu",
+      "tangkapan layar chat rekaan",
+      "percakapan palsu",
+      "meme chat"
+    ],
+    "it": [
+      "Chat finta",
+      "screenshot di chat inventata",
+      "conversazione finta",
+      "meme chat"
+    ],
+    "ja": [
+      "偽チャット画面",
+      "トーク画面風",
+      "フェイクチャット",
+      "チャット風スクショ"
+    ],
+    "ko": [
+      "가짜 채팅 캡처",
+      "대화 캡처",
+      "채팅 짤"
+    ],
+    "ms": [
+      "Sembang palsu",
+      "tangkapan skrin sembang rekaan",
+      "perbualan palsu",
+      "meme sembang"
+    ],
+    "nl": [
+      "Nepchat",
+      "verzonnen chatscreenshot",
+      "nepgesprek",
+      "chat-meme"
+    ],
+    "pl": [
+      "Fałszywy czat",
+      "wymyślony zrzut rozmowy",
+      "fałszywa rozmowa",
+      "mem z czatem"
+    ],
+    "pt": [
+      "Conversa falsa",
+      "print de conversa inventado",
+      "chat falso",
+      "meme de chat"
+    ],
+    "ru": [
+      "Поддельная переписка",
+      "фейковый чат",
+      "скриншот чата",
+      "выдуманный диалог"
+    ],
+    "sv": [
+      "Fejkad chatt",
+      "påhittad chattskärmdump",
+      "fejkad konversation",
+      "chattmem"
+    ],
+    "th": [
+      "แชตปลอม",
+      "สกรีนช็อตแชตสมมติ",
+      "แชตมีม",
+      "บทสนทนาปลอม"
+    ],
+    "tr": [
+      "Sahte sohbet",
+      "uydurma sohbet ekran görüntüsü",
+      "sahte konuşma",
+      "sohbet memi"
+    ],
+    "uk": [
+      "Підроблене листування",
+      "фейковий чат",
+      "скриншот чату",
+      "вигаданий діалог"
+    ],
+    "vi": [
+      "Đoạn chat giả",
+      "ảnh chụp chat tự bịa",
+      "tin nhắn giả",
+      "meme chat"
+    ],
+    "zh": "假聊天截图"
+  },
+  "fake-error-dialog": {
+    "ar": [
+      "رسالة خطأ مزيفة",
+      "نافذة خطأ ساخرة",
+      "خطأ النظام"
+    ],
+    "bn": [
+      "ভুয়া এরর বার্তা",
+      "নকল এরর ডায়ালগ",
+      "এরর পপআপ"
+    ],
+    "cs": [
+      "Falešné chybové okno",
+      "chybová hláška",
+      "vtipná chyba systému"
+    ],
+    "de": [
+      "Gefälschte Fehlermeldung",
+      "fehlerdialog",
+      "witzige fehlermeldung",
+      "windows-fehler"
+    ],
+    "el": [
+      "Ψεύτικο παράθυρο σφάλματος",
+      "μήνυμα σφάλματος",
+      "αστείο σφάλμα συστήματος"
+    ],
+    "en": "Fake error dialog",
+    "es": [
+      "Cuadro de error falso",
+      "mensaje de error",
+      "error gracioso del sistema"
+    ],
+    "fa": [
+      "پنجره خطای جعلی",
+      "پیام خطا",
+      "خطای طنز"
+    ],
+    "fr": [
+      "Fausse boîte d’erreur",
+      "message d’erreur",
+      "erreur système drôle"
+    ],
+    "he": [
+      "הודעת שגיאה מזויפת",
+      "חלון שגיאה",
+      "שגיאת מערכת מצחיקה"
+    ],
+    "hi": [
+      "नकली एरर डायलॉग",
+      "एरर मैसेज",
+      "मज़ेदार एरर"
+    ],
+    "id": [
+      "Kotak dialog error palsu",
+      "pesan error",
+      "error lucu"
+    ],
+    "it": [
+      "Finestra di errore finta",
+      "messaggio di errore",
+      "errore di sistema buffo"
+    ],
+    "ja": [
+      "偽エラーダイアログ",
+      "エラー画面ネタ",
+      "エラーメッセージ風",
+      "ダイアログ風"
+    ],
+    "ko": [
+      "가짜 오류 창",
+      "오류 메시지 짤",
+      "웃긴 오류창"
+    ],
+    "ms": [
+      "Dialog ralat palsu",
+      "mesej ralat",
+      "ralat kelakar"
+    ],
+    "nl": [
+      "Nepfoutmelding",
+      "foutvenster",
+      "grappige systeemfout"
+    ],
+    "pl": [
+      "Fałszywe okno błędu",
+      "komunikat o błędzie",
+      "zabawny błąd systemu"
+    ],
+    "pt": [
+      "Caixa de erro falsa",
+      "mensagem de erro",
+      "erro engraçado do sistema"
+    ],
+    "ru": [
+      "Фейковое окно ошибки",
+      "сообщение об ошибке",
+      "смешная ошибка системы"
+    ],
+    "sv": [
+      "Fejkad felruta",
+      "felmeddelande",
+      "rolig systemfel"
+    ],
+    "th": [
+      "กล่องข้อผิดพลาดปลอม",
+      "error ตลก",
+      "หน้าต่างแจ้งเตือนผิดพลาด"
+    ],
+    "tr": [
+      "Sahte hata penceresi",
+      "hata mesajı",
+      "komik sistem hatası"
+    ],
+    "uk": [
+      "Фейкове вікно помилки",
+      "повідомлення про помилку",
+      "смішна помилка системи"
+    ],
+    "vi": [
+      "Hộp thoại lỗi giả",
+      "thông báo lỗi",
+      "lỗi hệ thống hài hước"
+    ],
+    "zh": "假报错弹窗"
+  },
+  "fake-headline": {
+    "ar": [
+      "عنوان خبر مزيف",
+      "خبر عاجل ساخر",
+      "عنوان صحفي وهمي"
+    ],
+    "bn": [
+      "ভুয়া খবরের শিরোনাম",
+      "নকল হেডলাইন",
+      "মজার সংবাদ শিরোনাম"
+    ],
+    "cs": [
+      "Falešný novinový titulek",
+      "fake news titulek",
+      "vymyšlená zpráva"
+    ],
+    "de": [
+      "Gefälschte Schlagzeile",
+      "fake-news-schlagzeile",
+      "erfundene nachricht",
+      "zeitungsüberschrift"
+    ],
+    "el": [
+      "Ψεύτικος τίτλος ειδήσεων",
+      "fake news τίτλος",
+      "φανταστικό δημοσίευμα"
+    ],
+    "en": "Fake news headline",
+    "es": [
+      "Titular de noticia falso",
+      "titular inventado",
+      "fake news",
+      "titular de periódico"
+    ],
+    "fa": [
+      "تیتر خبر جعلی",
+      "تیتر ساختگی",
+      "خبر فیک",
+      "تیتر روزنامه"
+    ],
+    "fr": [
+      "Faux titre de presse",
+      "fake news",
+      "titre inventé",
+      "une de journal"
+    ],
+    "he": [
+      "כותרת חדשות מזויפת",
+      "פייק ניוז",
+      "כותרת מומצאת",
+      "כותרת עיתון"
+    ],
+    "hi": [
+      "नकली समाचार शीर्षक",
+      "फेक न्यूज़ हेडलाइन",
+      "फ़र्ज़ी ख़बर",
+      "अख़बार की सुर्खी"
+    ],
+    "id": [
+      "Judul berita palsu",
+      "berita hoaks",
+      "judul rekaan",
+      "headline koran"
+    ],
+    "it": [
+      "Titolo di giornale finto",
+      "fake news",
+      "titolo inventato",
+      "prima pagina"
+    ],
+    "ja": [
+      "偽ニュース見出し",
+      "ニュース記事風",
+      "ネタ記事",
+      "フェイクニュース風"
+    ],
+    "ko": [
+      "가짜 뉴스 헤드라인",
+      "가짜 기사 제목",
+      "낚시 기사",
+      "뉴스 제목 짤"
+    ],
+    "ms": [
+      "Tajuk berita palsu",
+      "berita palsu",
+      "tajuk rekaan",
+      "tajuk akhbar"
+    ],
+    "nl": [
+      "Nepkrantenkop",
+      "fake news",
+      "verzonnen kop",
+      "krantenkop"
+    ],
+    "pl": [
+      "Fałszywy nagłówek wiadomości",
+      "fake news",
+      "wymyślony nagłówek",
+      "tytuł z gazety"
+    ],
+    "pt": [
+      "Manchete falsa",
+      "fake news",
+      "manchete inventada",
+      "título de jornal"
+    ],
+    "ru": [
+      "Фейковый заголовок новости",
+      "фейк-ньюс",
+      "выдуманный заголовок",
+      "заголовок газеты"
+    ],
+    "sv": [
+      "Fejkad rubrik",
+      "fejknyheter",
+      "påhittad rubrik",
+      "tidningsrubrik"
+    ],
+    "th": [
+      "พาดหัวข่าวปลอม",
+      "ข่าวปลอม",
+      "พาดหัวล้อเล่น"
+    ],
+    "tr": [
+      "Sahte haber başlığı",
+      "fake news",
+      "uydurma manşet",
+      "gazete başlığı"
+    ],
+    "uk": [
+      "Фейковий заголовок новини",
+      "фейк-ньюс",
+      "вигаданий заголовок",
+      "заголовок газети"
+    ],
+    "vi": [
+      "Tiêu đề tin tức giả",
+      "fake news",
+      "tiêu đề tự bịa",
+      "tít báo"
+    ],
+    "zh": "假新闻标题"
+  },
+  "fake-receipt": {
+    "ar": [
+      "إيصال ساخر",
+      "فاتورة مزيفة",
+      "إيصال مشاعر"
+    ],
+    "bn": [
+      "মজার রসিদ",
+      "ভুয়া রসিদ",
+      "ক্যাশ মেমো মিম"
+    ],
+    "cs": [
+      "Vtipná účtenka",
+      "falešný paragon",
+      "účtenka mem"
+    ],
+    "de": [
+      "Scherz-Kassenbon",
+      "kassenbon",
+      "fake-quittung",
+      "bon-meme"
+    ],
+    "el": [
+      "Αστεία απόδειξη",
+      "ψεύτικη απόδειξη",
+      "απόδειξη συναισθημάτων"
+    ],
+    "en": "Fake receipt",
+    "es": [
+      "Ticket de broma",
+      "recibo falso",
+      "ticket de compra",
+      "ticket de sentimientos"
+    ],
+    "fa": [
+      "رسید شوخی",
+      "فیش جعلی",
+      "رسید خرید خنده‌دار"
+    ],
+    "fr": [
+      "Ticket de caisse humoristique",
+      "faux ticket",
+      "faux reçu"
+    ],
+    "he": [
+      "קבלה מצחיקה",
+      "קבלה מזויפת",
+      "קבלה של רגשות"
+    ],
+    "hi": [
+      "मज़ेदार रसीद",
+      "नकली बिल",
+      "भावनाओं की रसीद"
+    ],
+    "id": [
+      "Struk lucu",
+      "struk palsu",
+      "struk perasaan"
+    ],
+    "it": [
+      "Scontrino scherzoso",
+      "scontrino finto",
+      "scontrino dei sentimenti"
+    ],
+    "ja": [
+      "ネタレシート",
+      "偽レシート",
+      "レシート風"
+    ],
+    "ko": [
+      "장난 영수증",
+      "가짜 영수증",
+      "감정 영수증"
+    ],
+    "ms": [
+      "Resit lawak",
+      "resit palsu",
+      "resit perasaan"
+    ],
+    "nl": [
+      "Grappige kassabon",
+      "nepkassabon",
+      "bon-meme"
+    ],
+    "pl": [
+      "Żartobliwy paragon",
+      "fałszywy paragon",
+      "paragon uczuć"
+    ],
+    "pt": [
+      "Recibo de brincadeira",
+      "nota fiscal falsa",
+      "cupom de sentimentos"
+    ],
+    "ru": [
+      "Шуточный чек",
+      "фейковый чек",
+      "чек эмоций"
+    ],
+    "sv": [
+      "Skämtkvitto",
+      "fejkat kvitto",
+      "känslokvitto"
+    ],
+    "th": [
+      "ใบเสร็จตลก",
+      "ใบเสร็จปลอม",
+      "ใบเสร็จความรู้สึก"
+    ],
+    "tr": [
+      "Şaka fişi",
+      "sahte fiş",
+      "duygu fişi"
+    ],
+    "uk": [
+      "Жартівливий чек",
+      "фейковий чек",
+      "чек емоцій"
+    ],
+    "vi": [
+      "Hóa đơn hài hước",
+      "hóa đơn giả",
+      "hóa đơn cảm xúc"
+    ],
+    "zh": "搞笑小票"
+  },
   "frame-layout": {
     "ar": [
       "تكوين مؤطر",
@@ -1305,6 +2273,154 @@
     ],
     "zh": "满版"
   },
+  "galaxy-brain": {
+    "ar": [
+      "مستويات الدماغ المجري",
+      "غالاكسي براين",
+      "الدماغ المتوهج",
+      "ميم الدماغ"
+    ],
+    "bn": [
+      "গ্যালাক্সি ব্রেন",
+      "মস্তিষ্কের স্তর",
+      "জ্বলন্ত মস্তিষ্ক মিম",
+      "ব্রেইন মিম"
+    ],
+    "cs": [
+      "Úrovně galaxy brain",
+      "galaxy brain",
+      "zářící mozek",
+      "mem s mozkem"
+    ],
+    "de": [
+      "Galaxy-Brain-Stufen",
+      "galaxy brain",
+      "gehirn-meme",
+      "leuchtendes gehirn"
+    ],
+    "el": [
+      "Επίπεδα galaxy brain",
+      "galaxy brain",
+      "λαμπερός εγκέφαλος",
+      "μιμίδιο εγκεφάλου"
+    ],
+    "en": "Galaxy-brain levels",
+    "es": [
+      "Niveles de cerebro galaxia",
+      "galaxy brain",
+      "cerebro brillante",
+      "meme del cerebro"
+    ],
+    "fa": [
+      "مراحل مغز کهکشانی",
+      "گلکسی برین",
+      "مغز درخشان",
+      "میم مغز"
+    ],
+    "fr": [
+      "Niveaux de cerveau galaxie",
+      "galaxy brain",
+      "cerveau lumineux",
+      "mème du cerveau"
+    ],
+    "he": [
+      "רמות גלקסי ברין",
+      "גלקסי ברין",
+      "מוח זוהר",
+      "מם מוח"
+    ],
+    "hi": [
+      "गैलेक्सी ब्रेन स्तर",
+      "गैलेक्सी ब्रेन",
+      "चमकता दिमाग",
+      "ब्रेन मीम"
+    ],
+    "id": [
+      "Tingkat galaxy brain",
+      "galaxy brain",
+      "otak bersinar",
+      "meme otak"
+    ],
+    "it": [
+      "Livelli di galaxy brain",
+      "galaxy brain",
+      "cervello luminoso",
+      "meme del cervello"
+    ],
+    "ja": [
+      "宇宙脳ミーム",
+      "銀河脳",
+      "脳みそ進化",
+      "ギャラクシーブレイン"
+    ],
+    "ko": [
+      "갤럭시 브레인",
+      "우주 뇌 밈",
+      "빛나는 뇌",
+      "뇌 진화 밈"
+    ],
+    "ms": [
+      "Tahap galaxy brain",
+      "galaxy brain",
+      "otak bercahaya",
+      "meme otak"
+    ],
+    "nl": [
+      "Galaxy-brain-niveaus",
+      "galaxy brain",
+      "stralend brein",
+      "brein-meme"
+    ],
+    "pl": [
+      "Poziomy galaxy brain",
+      "galaxy brain",
+      "świecący mózg",
+      "mem z mózgiem"
+    ],
+    "pt": [
+      "Níveis de cérebro galáctico",
+      "galaxy brain",
+      "cérebro brilhante",
+      "meme do cérebro"
+    ],
+    "ru": [
+      "Уровни галактического мозга",
+      "галактический мозг",
+      "светящийся мозг",
+      "мем с мозгом"
+    ],
+    "sv": [
+      "Galaxy brain-nivåer",
+      "galaxy brain",
+      "lysande hjärna",
+      "hjärnmem"
+    ],
+    "th": [
+      "มีมสมองกาแล็กซี",
+      "galaxy brain",
+      "สมองเรืองแสง",
+      "ระดับสมอง"
+    ],
+    "tr": [
+      "Galaxy brain seviyeleri",
+      "galaxy brain",
+      "parlayan beyin",
+      "beyin memi"
+    ],
+    "uk": [
+      "Рівні галактичного мозку",
+      "галактичний мозок",
+      "мозок, що світиться",
+      "мем із мозком"
+    ],
+    "vi": [
+      "Các cấp galaxy brain",
+      "galaxy brain",
+      "não phát sáng",
+      "meme bộ não"
+    ],
+    "zh": "大脑进化梗图"
+  },
   "geometric": {
     "ar": [
       "هندسي",
@@ -1534,6 +2650,153 @@
     ],
     "zh": "地平线构图"
   },
+  "iceberg-chart": {
+    "ar": [
+      "مخطط جبل الجليد",
+      "جبل الجليد",
+      "آيسبرغ",
+      "طبقات المعرفة"
+    ],
+    "bn": [
+      "আইসবার্গ চার্ট",
+      "হিমশৈল চার্ট",
+      "আইসবার্গ মিম"
+    ],
+    "cs": [
+      "Graf ledovce",
+      "ledovec",
+      "iceberg",
+      "vrstvy znalostí"
+    ],
+    "de": [
+      "Eisberg-Diagramm",
+      "eisberg",
+      "eisberg-meme",
+      "wissensebenen"
+    ],
+    "el": [
+      "Διάγραμμα παγόβουνου",
+      "παγόβουνο",
+      "iceberg",
+      "επίπεδα γνώσης"
+    ],
+    "en": "Iceberg chart",
+    "es": [
+      "Gráfico de iceberg",
+      "iceberg",
+      "meme del iceberg",
+      "niveles de conocimiento"
+    ],
+    "fa": [
+      "نمودار کوه یخ",
+      "کوه یخ",
+      "آیس‌برگ",
+      "لایه‌های دانش"
+    ],
+    "fr": [
+      "Diagramme iceberg",
+      "iceberg",
+      "mème iceberg",
+      "niveaux de connaissance"
+    ],
+    "he": [
+      "תרשים קרחון",
+      "קרחון",
+      "אייסברג",
+      "שכבות ידע"
+    ],
+    "hi": [
+      "आइसबर्ग चार्ट",
+      "आइसबर्ग",
+      "हिमखंड चार्ट",
+      "ज्ञान की परतें"
+    ],
+    "id": [
+      "Bagan gunung es",
+      "gunung es",
+      "iceberg",
+      "lapisan pengetahuan"
+    ],
+    "it": [
+      "Grafico iceberg",
+      "iceberg",
+      "meme dell'iceberg",
+      "livelli di conoscenza"
+    ],
+    "ja": [
+      "氷山チャート",
+      "氷山の一角",
+      "氷山表",
+      "アイスバーグ"
+    ],
+    "ko": [
+      "빙산 차트",
+      "빙산 밈",
+      "빙산",
+      "지식의 층"
+    ],
+    "ms": [
+      "Carta gunung ais",
+      "gunung ais",
+      "iceberg",
+      "lapisan pengetahuan"
+    ],
+    "nl": [
+      "Ijsbergdiagram",
+      "ijsberg",
+      "ijsberg-meme",
+      "kennislagen"
+    ],
+    "pl": [
+      "Wykres góry lodowej",
+      "góra lodowa",
+      "iceberg",
+      "poziomy wiedzy"
+    ],
+    "pt": [
+      "Gráfico de iceberg",
+      "iceberg",
+      "meme do iceberg",
+      "camadas de conhecimento"
+    ],
+    "ru": [
+      "Диаграмма айсберга",
+      "айсберг",
+      "мем-айсберг",
+      "уровни знаний"
+    ],
+    "sv": [
+      "Isbergsdiagram",
+      "isberg",
+      "isbergsmem",
+      "kunskapslager"
+    ],
+    "th": [
+      "แผนภูมิภูเขาน้ำแข็ง",
+      "ภูเขาน้ำแข็ง",
+      "iceberg",
+      "ระดับความรู้"
+    ],
+    "tr": [
+      "Buz dağı grafiği",
+      "buz dağı",
+      "iceberg",
+      "bilgi katmanları"
+    ],
+    "uk": [
+      "Діаграма айсберга",
+      "айсберг",
+      "мем-айсберг",
+      "рівні знань"
+    ],
+    "vi": [
+      "Biểu đồ tảng băng",
+      "tảng băng",
+      "iceberg",
+      "tầng kiến thức"
+    ],
+    "zh": "冰山图"
+  },
   "illustration": {
     "ar": [
       "الرسم التوضيحي",
@@ -1637,6 +2900,540 @@
       "tranh minh họa"
     ],
     "zh": "插画"
+  },
+  "image-macro": {
+    "ar": [
+      "تعليق ميم على صورة",
+      "ميم إمباكت",
+      "نص علوي وسفلي",
+      "image macro"
+    ],
+    "bn": [
+      "ইমেজ ম্যাক্রো ক্যাপশন",
+      "মিম ক্যাপশন",
+      "ইমপ্যাক্ট ফন্ট",
+      "ওপর-নিচে লেখা"
+    ],
+    "cs": [
+      "Popisek image macro",
+      "mem s bílým textem",
+      "impact font",
+      "horní a spodní text"
+    ],
+    "de": [
+      "Bildunterschrift im Meme-Stil",
+      "image macro",
+      "impact-schrift",
+      "text oben und unten"
+    ],
+    "el": [
+      "Λεζάντα image macro",
+      "μιμίδιο με άσπρα γράμματα",
+      "impact",
+      "κείμενο πάνω και κάτω"
+    ],
+    "en": "Image-macro caption",
+    "es": [
+      "Pie de foto estilo meme",
+      "image macro",
+      "fuente impact",
+      "texto arriba y abajo"
+    ],
+    "fa": [
+      "زیرنویس ایمیج مکرو",
+      "میم متن سفید",
+      "فونت ایمپکت",
+      "متن بالا و پایین"
+    ],
+    "fr": [
+      "Légende de mème image",
+      "image macro",
+      "police impact",
+      "texte en haut et en bas"
+    ],
+    "he": [
+      "כיתוב מם תמונה",
+      "image macro",
+      "גופן אימפקט",
+      "טקסט למעלה ולמטה"
+    ],
+    "hi": [
+      "इमेज मैक्रो कैप्शन",
+      "मीम कैप्शन",
+      "इम्पैक्ट फ़ॉन्ट",
+      "ऊपर-नीचे टेक्स्ट"
+    ],
+    "id": [
+      "Teks meme gambar",
+      "image macro",
+      "font impact",
+      "teks atas dan bawah"
+    ],
+    "it": [
+      "Didascalia da image macro",
+      "image macro",
+      "font impact",
+      "testo sopra e sotto"
+    ],
+    "ja": [
+      "画像ミーム風キャプション",
+      "インパクトフォント",
+      "上下キャプション",
+      "縁取り文字"
+    ],
+    "ko": [
+      "이미지 매크로 자막",
+      "밈 자막",
+      "임팩트 폰트",
+      "위아래 글자"
+    ],
+    "ms": [
+      "Kapsyen meme imej",
+      "image macro",
+      "fon impact",
+      "teks atas dan bawah"
+    ],
+    "nl": [
+      "Image-macro-bijschrift",
+      "image macro",
+      "impact-lettertype",
+      "tekst boven en onder"
+    ],
+    "pl": [
+      "Podpis w stylu image macro",
+      "image macro",
+      "font impact",
+      "tekst u góry i u dołu"
+    ],
+    "pt": [
+      "Legenda de imagem-meme",
+      "image macro",
+      "fonte impact",
+      "texto em cima e embaixo"
+    ],
+    "ru": [
+      "Подпись в стиле имидж-макро",
+      "имидж-макро",
+      "шрифт impact",
+      "текст сверху и снизу"
+    ],
+    "sv": [
+      "Bildtext i memestil",
+      "image macro",
+      "impact-typsnitt",
+      "text upptill och nedtill"
+    ],
+    "th": [
+      "แคปชันมีมตัวอักษรใหญ่",
+      "image macro",
+      "ฟอนต์ Impact",
+      "ตัวหนังสือบนล่าง"
+    ],
+    "tr": [
+      "Image macro yazısı",
+      "image macro",
+      "impact yazı tipi",
+      "üstte ve altta yazı"
+    ],
+    "uk": [
+      "Підпис у стилі імідж-макро",
+      "імідж-макро",
+      "шрифт impact",
+      "текст зверху й знизу"
+    ],
+    "vi": [
+      "Chú thích ảnh meme",
+      "image macro",
+      "font impact",
+      "chữ trên dưới"
+    ],
+    "zh": "上下大字梗图"
+  },
+  "joke-certificate": {
+    "ar": [
+      "شهادة تقدير ساخرة",
+      "شهادة فكاهية",
+      "جائزة سخيفة"
+    ],
+    "bn": [
+      "মজার সার্টিফিকেট",
+      "মজার পুরস্কারপত্র",
+      "ভুয়া সনদ"
+    ],
+    "cs": [
+      "Vtipný diplom",
+      "legrační certifikát",
+      "falešné ocenění"
+    ],
+    "de": [
+      "Scherz-Urkunde",
+      "urkunde",
+      "lustige auszeichnung",
+      "fake-urkunde"
+    ],
+    "el": [
+      "Αστείο πιστοποιητικό",
+      "χιουμοριστικό δίπλωμα",
+      "ψεύτικο βραβείο"
+    ],
+    "en": "Joke award certificate",
+    "es": [
+      "Diploma de broma",
+      "certificado gracioso",
+      "premio absurdo",
+      "diploma falso"
+    ],
+    "fa": [
+      "تقدیرنامه شوخی",
+      "گواهی طنز",
+      "جایزه مضحک"
+    ],
+    "fr": [
+      "Faux diplôme humoristique",
+      "certificat drôle",
+      "fausse récompense"
+    ],
+    "he": [
+      "תעודת הוקרה מצחיקה",
+      "תעודה מזויפת",
+      "פרס מגוחך"
+    ],
+    "hi": [
+      "मज़ेदार प्रमाणपत्र",
+      "फ़र्ज़ी सर्टिफ़िकेट",
+      "अजीब सम्मान पत्र"
+    ],
+    "id": [
+      "Sertifikat lelucon",
+      "piagam lucu",
+      "penghargaan konyol"
+    ],
+    "it": [
+      "Attestato scherzoso",
+      "diploma buffo",
+      "premio assurdo",
+      "falso attestato"
+    ],
+    "ja": [
+      "ネタ賞状",
+      "おもしろ賞状",
+      "表彰状ネタ",
+      "賞状"
+    ],
+    "ko": [
+      "장난 상장",
+      "웃긴 상장",
+      "가짜 상장",
+      "어이없는 시상"
+    ],
+    "ms": [
+      "Sijil lawak",
+      "sijil kelakar",
+      "anugerah tak masuk akal"
+    ],
+    "nl": [
+      "Grappige oorkonde",
+      "oorkonde",
+      "nepdiploma",
+      "absurde prijs"
+    ],
+    "pl": [
+      "Żartobliwy dyplom",
+      "śmieszny certyfikat",
+      "fałszywa nagroda",
+      "absurdalne wyróżnienie"
+    ],
+    "pt": [
+      "Certificado de brincadeira",
+      "diploma engraçado",
+      "prêmio absurdo",
+      "certificado falso"
+    ],
+    "ru": [
+      "Шуточный диплом",
+      "смешная грамота",
+      "фейковая награда",
+      "нелепая награда"
+    ],
+    "sv": [
+      "Skämtdiplom",
+      "roligt diplom",
+      "fejkat pris",
+      "absurd utmärkelse"
+    ],
+    "th": [
+      "เกียรติบัตรตลก",
+      "ใบประกาศล้อเล่น",
+      "รางวัลบ้าๆ"
+    ],
+    "tr": [
+      "Şaka sertifikası",
+      "komik teşekkür belgesi",
+      "sahte ödül",
+      "saçma başarı belgesi"
+    ],
+    "uk": [
+      "Жартівливий диплом",
+      "смішна грамота",
+      "фейкова нагорода",
+      "безглузда нагорода"
+    ],
+    "vi": [
+      "Giấy khen hài hước",
+      "bằng khen vui",
+      "giải thưởng vô lý",
+      "giấy khen giả"
+    ],
+    "zh": "搞笑奖状"
+  },
+  "joke-flowchart": {
+    "ar": [
+      "مخطط انسيابي ساخر",
+      "مخطط تدفق فكاهي",
+      "ميم المخطط الانسيابي"
+    ],
+    "bn": [
+      "মজার ফ্লোচার্ট",
+      "ফ্লোচার্ট মিম",
+      "হাস্যকর প্রবাহচিত্র"
+    ],
+    "cs": [
+      "Vtipný vývojový diagram",
+      "flowchart mem",
+      "vývojový diagram"
+    ],
+    "de": [
+      "Witziges Flussdiagramm",
+      "flowchart-meme",
+      "flussdiagramm",
+      "entscheidungsbaum-witz"
+    ],
+    "el": [
+      "Αστείο διάγραμμα ροής",
+      "διάγραμμα ροής μιμίδιο",
+      "flowchart"
+    ],
+    "en": "Joke flowchart",
+    "es": [
+      "Diagrama de flujo gracioso",
+      "flowchart meme",
+      "diagrama de flujo"
+    ],
+    "fa": [
+      "فلوچارت طنز",
+      "فلوچارت میم",
+      "نمودار جریان خنده‌دار"
+    ],
+    "fr": [
+      "Organigramme comique",
+      "logigramme drôle",
+      "flowchart mème"
+    ],
+    "he": [
+      "תרשים זרימה מצחיק",
+      "פלואו צ׳ארט מם",
+      "תרשים זרימה"
+    ],
+    "hi": [
+      "मज़ेदार फ़्लोचार्ट",
+      "फ्लोचार्ट मीम",
+      "हास्य फ़्लोचार्ट"
+    ],
+    "id": [
+      "Diagram alir lucu",
+      "flowchart meme",
+      "bagan alir konyol"
+    ],
+    "it": [
+      "Diagramma di flusso comico",
+      "flowchart meme",
+      "schema di flusso buffo"
+    ],
+    "ja": [
+      "ネタ用フローチャート",
+      "フローチャートミーム",
+      "おもしろ診断チャート"
+    ],
+    "ko": [
+      "웃긴 순서도",
+      "플로우차트 밈",
+      "순서도 짤"
+    ],
+    "ms": [
+      "Carta alir lucu",
+      "flowchart meme",
+      "carta alir kelakar"
+    ],
+    "nl": [
+      "Grappig stroomdiagram",
+      "flowchart-meme",
+      "stroomschema"
+    ],
+    "pl": [
+      "Śmieszny schemat blokowy",
+      "schemat blokowy mem",
+      "flowchart"
+    ],
+    "pt": [
+      "Fluxograma engraçado",
+      "fluxograma meme",
+      "fluxograma de piada"
+    ],
+    "ru": [
+      "Смешная блок-схема",
+      "блок-схема мем",
+      "флоучарт"
+    ],
+    "sv": [
+      "Roligt flödesschema",
+      "flowchart-mem",
+      "flödesdiagram"
+    ],
+    "th": [
+      "โฟลว์ชาร์ตตลก",
+      "โฟลว์ชาร์ตมีม",
+      "ผังงานตลก"
+    ],
+    "tr": [
+      "Komik akış şeması",
+      "flowchart mem",
+      "akış diyagramı"
+    ],
+    "uk": [
+      "Смішна блок-схема",
+      "блок-схема мем",
+      "флоучарт"
+    ],
+    "vi": [
+      "Sơ đồ khối hài hước",
+      "flowchart meme",
+      "lưu đồ vui"
+    ],
+    "zh": "搞笑流程图"
+  },
+  "joke-venn": {
+    "ar": [
+      "مخطط فن ساخر",
+      "مخطط فن",
+      "دوائر متداخلة"
+    ],
+    "bn": [
+      "মজার ভেন ডায়াগ্রাম",
+      "ভেন ডায়াগ্রাম",
+      "ভেন চিত্র মিম"
+    ],
+    "cs": [
+      "Vtipný Vennův diagram",
+      "venn",
+      "průnik kruhů"
+    ],
+    "de": [
+      "Witziges Venn-Diagramm",
+      "venn-diagramm",
+      "mengendiagramm-meme"
+    ],
+    "el": [
+      "Αστείο διάγραμμα Venn",
+      "διάγραμμα Venn",
+      "επικαλυπτόμενοι κύκλοι"
+    ],
+    "en": "Joke Venn diagram",
+    "es": [
+      "Diagrama de Venn gracioso",
+      "diagrama de venn",
+      "círculos superpuestos"
+    ],
+    "fa": [
+      "نمودار ون طنز",
+      "نمودار ون",
+      "دایره‌های هم‌پوشان"
+    ],
+    "fr": [
+      "Diagramme de Venn comique",
+      "diagramme de venn",
+      "cercles qui se chevauchent"
+    ],
+    "he": [
+      "דיאגרמת ון מצחיקה",
+      "דיאגרמת ון",
+      "מעגלים חופפים"
+    ],
+    "hi": [
+      "मज़ेदार वेन आरेख",
+      "वेन डायग्राम",
+      "वेन डायग्राम मीम"
+    ],
+    "id": [
+      "Diagram Venn lucu",
+      "diagram venn",
+      "lingkaran beririsan"
+    ],
+    "it": [
+      "Diagramma di Venn comico",
+      "diagramma di venn",
+      "cerchi sovrapposti"
+    ],
+    "ja": [
+      "ネタ用ベン図",
+      "ベン図ミーム",
+      "おもしろベン図"
+    ],
+    "ko": [
+      "웃긴 벤 다이어그램",
+      "벤다이어그램",
+      "벤 다이어그램 밈"
+    ],
+    "ms": [
+      "Rajah Venn lucu",
+      "rajah venn",
+      "bulatan bertindih"
+    ],
+    "nl": [
+      "Grappig vendiagram",
+      "venndiagram",
+      "overlappende cirkels"
+    ],
+    "pl": [
+      "Śmieszny diagram Venna",
+      "diagram venna",
+      "nakładające się koła"
+    ],
+    "pt": [
+      "Diagrama de Venn engraçado",
+      "diagrama de venn",
+      "círculos sobrepostos"
+    ],
+    "ru": [
+      "Смешная диаграмма Венна",
+      "круги Эйлера",
+      "пересекающиеся круги"
+    ],
+    "sv": [
+      "Roligt venndiagram",
+      "venndiagram",
+      "överlappande cirklar"
+    ],
+    "th": [
+      "แผนภาพเวนน์ตลก",
+      "แผนภาพเวนน์",
+      "วงกลมซ้อนกัน"
+    ],
+    "tr": [
+      "Komik Venn şeması",
+      "venn diyagramı",
+      "kesişen daireler"
+    ],
+    "uk": [
+      "Смішна діаграма Венна",
+      "кола Ейлера",
+      "кола, що перетинаються"
+    ],
+    "vi": [
+      "Sơ đồ Venn hài hước",
+      "biểu đồ venn",
+      "vòng tròn giao nhau"
+    ],
+    "zh": "搞笑韦恩图"
   },
   "landscape-illustration": {
     "ar": [
@@ -2721,6 +4518,154 @@
     ],
     "zh": "图案铺底"
   },
+  "popup-ad-parody": {
+    "ar": [
+      "محاكاة ساخرة لإعلان منبثق",
+      "إعلانات منبثقة مزعجة",
+      "إعلان وهمي",
+      "بوب أب"
+    ],
+    "bn": [
+      "পপ-আপ বিজ্ঞাপনের প্যারোডি",
+      "পপআপ বিজ্ঞাপন",
+      "ভুয়া বিজ্ঞাপন",
+      "বিজ্ঞাপন ব্যঙ্গ"
+    ],
+    "cs": [
+      "Parodie vyskakovací reklamy",
+      "popup reklama",
+      "falešná reklama",
+      "otravná reklama"
+    ],
+    "de": [
+      "Pop-up-Werbung als Parodie",
+      "pop-up",
+      "fake-werbung",
+      "nervige werbung"
+    ],
+    "el": [
+      "Παρωδία αναδυόμενης διαφήμισης",
+      "pop-up διαφήμιση",
+      "ψεύτικη διαφήμιση",
+      "ενοχλητική διαφήμιση"
+    ],
+    "en": "Pop-up ad parody",
+    "es": [
+      "Parodia de anuncio emergente",
+      "anuncio pop-up",
+      "publicidad falsa",
+      "popup molesto"
+    ],
+    "fa": [
+      "هجو آگهی پاپ‌آپ",
+      "تبلیغ پاپ‌آپ",
+      "تبلیغ جعلی",
+      "تبلیغ مزاحم"
+    ],
+    "fr": [
+      "Parodie de pub pop-up",
+      "pub pop-up",
+      "fausse pub",
+      "publicité intrusive"
+    ],
+    "he": [
+      "פרודיה על פרסומת קופצת",
+      "פופאפ",
+      "פרסומת מזויפת",
+      "פרסומת מעצבנת"
+    ],
+    "hi": [
+      "पॉप-अप विज्ञापन पैरोडी",
+      "पॉप-अप ऐड",
+      "नकली विज्ञापन",
+      "परेशान करने वाला विज्ञापन"
+    ],
+    "id": [
+      "Parodi iklan pop-up",
+      "iklan popup",
+      "iklan palsu",
+      "iklan mengganggu"
+    ],
+    "it": [
+      "Parodia del pop-up pubblicitario",
+      "pubblicità pop-up",
+      "finta pubblicità",
+      "pubblicità invadente"
+    ],
+    "ja": [
+      "ポップアップ広告パロディ",
+      "迷惑広告",
+      "偽広告",
+      "ポップアップ広告"
+    ],
+    "ko": [
+      "팝업 광고 패러디",
+      "팝업 광고",
+      "가짜 광고",
+      "낚시 광고"
+    ],
+    "ms": [
+      "Parodi iklan pop timbul",
+      "iklan pop-up",
+      "iklan palsu",
+      "iklan mengganggu"
+    ],
+    "nl": [
+      "Parodie op pop-upreclame",
+      "pop-up",
+      "nepreclame",
+      "vervelende reclame"
+    ],
+    "pl": [
+      "Parodia wyskakującej reklamy",
+      "reklama pop-up",
+      "fałszywa reklama",
+      "natrętna reklama"
+    ],
+    "pt": [
+      "Paródia de anúncio pop-up",
+      "propaganda pop-up",
+      "anúncio falso",
+      "propaganda chata"
+    ],
+    "ru": [
+      "Пародия на всплывающую рекламу",
+      "всплывающий баннер",
+      "фейковая реклама",
+      "попап"
+    ],
+    "sv": [
+      "Parodi på popup-reklam",
+      "popup-annons",
+      "falsk reklam",
+      "irriterande reklam"
+    ],
+    "th": [
+      "ล้อเลียนโฆษณาป๊อปอัป",
+      "โฆษณาป๊อปอัป",
+      "โฆษณาปลอม",
+      "โฆษณาน่ารำคาญ"
+    ],
+    "tr": [
+      "Pop-up reklam parodisi",
+      "açılır reklam",
+      "sahte reklam",
+      "can sıkıcı reklam"
+    ],
+    "uk": [
+      "Пародія на спливаючу рекламу",
+      "спливаюча реклама",
+      "фейкова реклама",
+      "поп-ап"
+    ],
+    "vi": [
+      "Nhại quảng cáo pop-up",
+      "quảng cáo popup",
+      "quảng cáo giả",
+      "quảng cáo phiền"
+    ],
+    "zh": "弹窗广告恶搞"
+  },
   "printmaking": {
     "ar": [
       "فن الحفر والطباعة",
@@ -2982,6 +4927,136 @@
     ],
     "zh": "唱片封套"
   },
+  "screenshot-annotation": {
+    "ar": [
+      "تعليقات على لقطة الشاشة",
+      "دوائر حمراء وأسهم",
+      "لقطة شاشة معلّمة",
+      "تعليم لقطة شاشة"
+    ],
+    "bn": [
+      "স্ক্রিনশটে চিহ্ন",
+      "স্ক্রিনশট অ্যানোটেশন",
+      "লাল বৃত্ত ও তীর",
+      "স্ক্রিনশট মার্কআপ"
+    ],
+    "cs": [
+      "Anotace snímku obrazovky",
+      "červené kroužky a šipky",
+      "označený screenshot"
+    ],
+    "de": [
+      "Screenshot-Markierung",
+      "screenshot mit roten kreisen",
+      "rote pfeile",
+      "screenshot beschriften"
+    ],
+    "el": [
+      "Σχολιασμός στιγμιότυπου",
+      "κόκκινοι κύκλοι και βέλη",
+      "screenshot με σημάνσεις"
+    ],
+    "en": "Screenshot annotation",
+    "es": [
+      "Captura con anotaciones",
+      "círculos y flechas rojas",
+      "captura marcada",
+      "captura de pantalla anotada"
+    ],
+    "fa": [
+      "حاشیه‌نویسی اسکرین‌شات",
+      "دایره و فلش قرمز",
+      "اسکرین‌شات علامت‌دار"
+    ],
+    "fr": [
+      "Annotation de capture d’écran",
+      "cercles et flèches rouges",
+      "capture annotée"
+    ],
+    "he": [
+      "סימון על צילום מסך",
+      "עיגולים וחצים אדומים",
+      "צילום מסך מסומן"
+    ],
+    "hi": [
+      "स्क्रीनशॉट पर निशान",
+      "लाल घेरे और तीर",
+      "स्क्रीनशॉट एनोटेशन"
+    ],
+    "id": [
+      "Anotasi tangkapan layar",
+      "lingkaran dan panah merah",
+      "screenshot bertanda"
+    ],
+    "it": [
+      "Annotazione su screenshot",
+      "cerchi e frecce rosse",
+      "screenshot commentato"
+    ],
+    "ja": [
+      "スクショ書き込み",
+      "スクリーンショット注釈",
+      "赤丸と矢印",
+      "赤ペン加工"
+    ],
+    "ko": [
+      "스크린샷 표시",
+      "빨간 동그라미 화살표",
+      "캡처 표시",
+      "캡처 주석"
+    ],
+    "ms": [
+      "Anotasi tangkapan skrin",
+      "bulatan dan anak panah merah",
+      "tangkapan skrin bertanda"
+    ],
+    "nl": [
+      "Screenshot met markeringen",
+      "rode cirkels en pijlen",
+      "screenshot annotatie"
+    ],
+    "pl": [
+      "Adnotacje na zrzucie ekranu",
+      "czerwone kółka i strzałki",
+      "zrzut ekranu z oznaczeniami"
+    ],
+    "pt": [
+      "Anotação em captura de tela",
+      "círculos e setas vermelhas",
+      "print marcado"
+    ],
+    "ru": [
+      "Разметка скриншота",
+      "красные круги и стрелки",
+      "скриншот с пометками"
+    ],
+    "sv": [
+      "Skärmdump med markeringar",
+      "röda cirklar och pilar",
+      "kommenterad skärmdump"
+    ],
+    "th": [
+      "ขีดเขียนบนภาพหน้าจอ",
+      "วงกลมแดงลูกศร",
+      "สกรีนช็อตมาร์ก"
+    ],
+    "tr": [
+      "Ekran görüntüsü işaretleme",
+      "kırmızı daire ve oklar",
+      "işaretli ekran görüntüsü"
+    ],
+    "uk": [
+      "Розмітка скриншота",
+      "червоні кола й стрілки",
+      "скриншот із позначками"
+    ],
+    "vi": [
+      "Chú thích ảnh chụp màn hình",
+      "khoanh tròn đỏ mũi tên",
+      "ảnh chụp màn hình đánh dấu"
+    ],
+    "zh": "截图标注"
+  },
   "shaped-pictures": {
     "ar": [
       "صور مقصوصة بأشكال",
@@ -3238,6 +5313,143 @@
     ],
     "zh": "分栏对开"
   },
+  "starter-pack": {
+    "ar": [
+      "ستارتر باك",
+      "حزمة البداية",
+      "أغراض نمطية",
+      "ميم ستارتر باك"
+    ],
+    "bn": [
+      "স্টার্টার প্যাক",
+      "স্টার্টার প্যাক মিম",
+      "সাধারণ জিনিসের তালিকা"
+    ],
+    "cs": [
+      "Starter pack",
+      "typická výbava",
+      "starter pack mem"
+    ],
+    "de": [
+      "Starter-Pack",
+      "starterpack",
+      "typische dinge",
+      "starter-pack-meme"
+    ],
+    "el": [
+      "Starter pack",
+      "τυπικά αντικείμενα",
+      "μιμίδιο starter pack"
+    ],
+    "en": "Starter pack",
+    "es": [
+      "Starter pack",
+      "kit básico",
+      "cosas típicas",
+      "meme starter pack"
+    ],
+    "fa": [
+      "استارتر پک",
+      "اقلام معمول",
+      "میم استارتر پک"
+    ],
+    "fr": [
+      "Starter pack",
+      "kit de base",
+      "objets typiques"
+    ],
+    "he": [
+      "סטארטר פאק",
+      "פריטים אופייניים",
+      "מם סטארטר פאק"
+    ],
+    "hi": [
+      "स्टार्टर पैक",
+      "स्टार्टर पैक मीम",
+      "आम चीज़ों की सूची"
+    ],
+    "id": [
+      "Starter pack",
+      "paket pemula",
+      "barang khas",
+      "meme starter pack"
+    ],
+    "it": [
+      "Starter pack",
+      "kit base",
+      "oggetti tipici",
+      "meme starter pack"
+    ],
+    "ja": [
+      "スターターパック",
+      "スターターパックミーム",
+      "あるあるセット"
+    ],
+    "ko": [
+      "스타터팩",
+      "스타터팩 밈",
+      "전형적인 템 모음"
+    ],
+    "ms": [
+      "Starter pack",
+      "pek permulaan",
+      "barang tipikal",
+      "meme starter pack"
+    ],
+    "nl": [
+      "Starterpack",
+      "starter pack",
+      "typische spullen",
+      "starterpack-meme"
+    ],
+    "pl": [
+      "Starter pack",
+      "zestaw startowy",
+      "typowe rzeczy",
+      "mem starter pack"
+    ],
+    "pt": [
+      "Starter pack",
+      "kit básico",
+      "itens típicos",
+      "meme starter pack"
+    ],
+    "ru": [
+      "Стартер-пак",
+      "стартовый набор",
+      "типичные вещи",
+      "мем стартер пак"
+    ],
+    "sv": [
+      "Starter pack",
+      "startpaket",
+      "typiska saker",
+      "starter pack-mem"
+    ],
+    "th": [
+      "สตาร์เตอร์แพ็ก",
+      "ของประจำตัว",
+      "มีมสตาร์เตอร์แพ็ก"
+    ],
+    "tr": [
+      "Starter pack",
+      "başlangıç paketi",
+      "tipik eşyalar",
+      "starter pack mem"
+    ],
+    "uk": [
+      "Стартер-пак",
+      "стартовий набір",
+      "типові речі",
+      "мем стартер пак"
+    ],
+    "vi": [
+      "Starter pack",
+      "bộ đồ đặc trưng",
+      "meme starter pack"
+    ],
+    "zh": "标配套装"
+  },
   "still-life": {
     "ar": [
       "طبيعة صامتة",
@@ -3472,6 +5684,154 @@
       "tactile illustration"
     ],
     "zh": "质感插画"
+  },
+  "textbook-doodles": {
+    "ar": [
+      "خربشات على كتاب مدرسي",
+      "شخابيط الكتب المدرسية",
+      "شارب ونظارة على الصور",
+      "رسم في الكتب"
+    ],
+    "bn": [
+      "পাঠ্যবইয়ের আঁকিবুঁকি",
+      "বইয়ে আঁকিবুঁকি",
+      "গোঁফ চশমা আঁকা",
+      "খাতার কোণে আঁকা"
+    ],
+    "cs": [
+      "Čmáranice v učebnici",
+      "kresby v učebnici",
+      "knírek a brýle",
+      "škrábance na fotkách"
+    ],
+    "de": [
+      "Schulbuch-Kritzeleien",
+      "schulbuch kritzeleien",
+      "schnurrbart und brille",
+      "kritzeleien im heft"
+    ],
+    "el": [
+      "Σκαριφήματα σε σχολικό βιβλίο",
+      "μουστάκια και γυαλιά",
+      "ζωγραφιές στο βιβλίο",
+      "μουτζούρες"
+    ],
+    "en": "Textbook doodles",
+    "es": [
+      "Garabatos en el libro de texto",
+      "bigotes y gafas",
+      "garabatos en libros",
+      "dibujos en cuadernos"
+    ],
+    "fa": [
+      "خط‌خطی روی کتاب درسی",
+      "سبیل و عینک",
+      "نقاشی روی کتاب",
+      "شیطنت در کتاب"
+    ],
+    "fr": [
+      "Gribouillis de manuel scolaire",
+      "moustaches et lunettes",
+      "dessins dans les livres",
+      "griffonnages"
+    ],
+    "he": [
+      "שרבוטים בספר לימוד",
+      "שפם ומשקפיים",
+      "ציורים בספרים",
+      "שרבוטים בשוליים"
+    ],
+    "hi": [
+      "किताबों की ख़ुराफ़ात",
+      "किताब पर डूडल",
+      "मूँछ और चश्मा",
+      "कॉपी में डूडल"
+    ],
+    "id": [
+      "Coretan di buku pelajaran",
+      "kumis dan kacamata",
+      "coretan buku",
+      "corat-coret buku"
+    ],
+    "it": [
+      "Scarabocchi sul libro di testo",
+      "baffi e occhiali",
+      "scarabocchi sui libri",
+      "disegni sul quaderno"
+    ],
+    "ja": [
+      "教科書の落書き",
+      "教科書落書き",
+      "ひげと眼鏡の落書き",
+      "落書き写真"
+    ],
+    "ko": [
+      "교과서 낙서",
+      "수염 안경 낙서",
+      "책에 낙서",
+      "교과서 낙서 짤"
+    ],
+    "ms": [
+      "Conteng buku teks",
+      "misai dan cermin mata",
+      "conteng buku",
+      "lukisan dalam buku"
+    ],
+    "nl": [
+      "Krabbels in schoolboek",
+      "snor en bril",
+      "krabbels in boeken",
+      "tekeningen in schrift"
+    ],
+    "pl": [
+      "Bazgroły w podręczniku",
+      "wąsy i okulary",
+      "bazgroły w książce",
+      "rysunki w zeszycie"
+    ],
+    "pt": [
+      "Rabiscos no livro didático",
+      "bigode e óculos",
+      "rabiscos no caderno",
+      "desenhos nos livros"
+    ],
+    "ru": [
+      "Каракули в учебнике",
+      "усы и очки",
+      "рисунки в учебнике",
+      "каракули на полях"
+    ],
+    "sv": [
+      "Klotter i läroboken",
+      "mustasch och glasögon",
+      "klotter i böcker",
+      "ritade gubbar i boken"
+    ],
+    "th": [
+      "ลายเส้นขีดเขียนในหนังสือเรียน",
+      "วาดหนวดใส่แว่น",
+      "ขีดเขียนในหนังสือ",
+      "วาดเล่นในสมุด"
+    ],
+    "tr": [
+      "Ders kitabı karalamaları",
+      "bıyık ve gözlük",
+      "kitaba karalama",
+      "defter çizimleri"
+    ],
+    "uk": [
+      "Каракулі в підручнику",
+      "вуса й окуляри",
+      "малюнки в підручнику",
+      "каракулі на полях"
+    ],
+    "vi": [
+      "Vẽ bậy sách giáo khoa",
+      "vẽ ria mép đeo kính",
+      "vẽ bậy vào sách",
+      "hình vẽ trong vở"
+    ],
+    "zh": "课本涂鸦"
   },
   "textile": {
     "ar": [
@@ -3736,6 +6096,150 @@
     ],
     "zh": "剧场风"
   },
+  "tier-list": {
+    "ar": [
+      "تير ليست",
+      "قائمة المستويات",
+      "ترتيب من S إلى F",
+      "تصنيف المستويات"
+    ],
+    "bn": [
+      "টিয়ার লিস্ট",
+      "র‍্যাঙ্কিং তালিকা",
+      "S থেকে F",
+      "টিয়ার র‍্যাঙ্ক"
+    ],
+    "cs": [
+      "Tier list",
+      "žebříček",
+      "tierlist",
+      "hodnocení S až F"
+    ],
+    "de": [
+      "Tier List",
+      "tierliste",
+      "ranking s bis f",
+      "tierlist"
+    ],
+    "el": [
+      "Tier list",
+      "κατάταξη S έως F",
+      "λίστα βαθμίδων",
+      "tierlist"
+    ],
+    "en": "Tier list",
+    "es": [
+      "Tier list",
+      "ranking S a F",
+      "lista de niveles",
+      "tierlist"
+    ],
+    "fa": [
+      "تیر لیست",
+      "رتبه‌بندی S تا F",
+      "جدول سطح‌بندی",
+      "tier list"
+    ],
+    "fr": [
+      "Tier list",
+      "classement S à F",
+      "liste de niveaux",
+      "tierlist"
+    ],
+    "he": [
+      "טיר ליסט",
+      "דירוג S עד F",
+      "רשימת דרגות",
+      "tier list"
+    ],
+    "hi": [
+      "टियर लिस्ट",
+      "रैंकिंग S से F",
+      "टियर रैंक"
+    ],
+    "id": [
+      "Tier list",
+      "peringkat S sampai F",
+      "daftar tingkatan"
+    ],
+    "it": [
+      "Tier list",
+      "classifica da S a F",
+      "lista a livelli"
+    ],
+    "ja": [
+      "ティアリスト",
+      "ティア表",
+      "ランク表",
+      "tier list"
+    ],
+    "ko": [
+      "티어표",
+      "티어리스트",
+      "줄세우기",
+      "s급부터 f급"
+    ],
+    "ms": [
+      "Senarai tier",
+      "tier list",
+      "kedudukan S hingga F",
+      "ranking tier"
+    ],
+    "nl": [
+      "Tierlijst",
+      "tier list",
+      "ranglijst s tot f",
+      "tierlist"
+    ],
+    "pl": [
+      "Tier lista",
+      "tierlista",
+      "ranking od S do F",
+      "lista poziomów"
+    ],
+    "pt": [
+      "Tier list",
+      "ranking de S a F",
+      "lista de tiers",
+      "tierlist"
+    ],
+    "ru": [
+      "Тир-лист",
+      "тирлист",
+      "рейтинг от S до F",
+      "список по уровням"
+    ],
+    "sv": [
+      "Tierlista",
+      "tier list",
+      "rankning från S till F",
+      "nivålista"
+    ],
+    "th": [
+      "เทียร์ลิสต์",
+      "จัดอันดับ S ถึง F",
+      "tier list",
+      "ตารางจัดอันดับ"
+    ],
+    "tr": [
+      "Tier list",
+      "seviye listesi",
+      "S-F sıralaması",
+      "tierlist"
+    ],
+    "uk": [
+      "Тир-лист",
+      "тирлист",
+      "рейтинг від S до F",
+      "список за рівнями"
+    ],
+    "vi": [
+      "Tier list",
+      "bảng xếp hạng S đến F",
+      "xếp hạng tier"
+    ],
+    "zh": "梯队排行"
+  },
   "two-color": {
     "ar": [
       "بلونين",
@@ -3868,6 +6372,154 @@
       "bố cục hai màu"
     ],
     "zh": "双色"
+  },
+  "two-panel-comparison": {
+    "ar": [
+      "مقارنة بلوحتين",
+      "التوقعات مقابل الواقع",
+      "قبل وبعد",
+      "أنا مقابل هم"
+    ],
+    "bn": [
+      "দুই প্যানেলের তুলনা",
+      "প্রত্যাশা বনাম বাস্তবতা",
+      "আগে ও এখন",
+      "আমি বনাম তারা"
+    ],
+    "cs": [
+      "Srovnání ve dvou panelech",
+      "očekávání vs. realita",
+      "dřív a teď",
+      "já vs. oni"
+    ],
+    "de": [
+      "Zweiteiliger Vergleich",
+      "erwartung vs. realität",
+      "früher und heute",
+      "ich vs. die"
+    ],
+    "el": [
+      "Σύγκριση δύο καρέ",
+      "προσδοκία εναντίον πραγματικότητας",
+      "τότε και τώρα",
+      "εγώ εναντίον αυτών"
+    ],
+    "en": "Two-panel comparison",
+    "es": [
+      "Comparación en dos viñetas",
+      "expectativa vs. realidad",
+      "antes y ahora",
+      "yo vs. ellos"
+    ],
+    "fa": [
+      "مقایسه دو قاب",
+      "انتظار در برابر واقعیت",
+      "قبل و حالا",
+      "من در برابر آنها"
+    ],
+    "fr": [
+      "Comparaison en deux cases",
+      "attente vs réalité",
+      "avant et maintenant",
+      "moi vs eux"
+    ],
+    "he": [
+      "השוואה בשני פאנלים",
+      "ציפיות מול מציאות",
+      "פעם והיום",
+      "אני מול הם"
+    ],
+    "hi": [
+      "दो पैनल की तुलना",
+      "उम्मीद बनाम हकीकत",
+      "तब और अब",
+      "मैं बनाम वे"
+    ],
+    "id": [
+      "Perbandingan dua panel",
+      "ekspektasi vs realita",
+      "dulu vs sekarang",
+      "aku vs mereka"
+    ],
+    "it": [
+      "Confronto a due vignette",
+      "aspettativa vs realtà",
+      "prima e ora",
+      "io vs loro"
+    ],
+    "ja": [
+      "二コマ比較",
+      "理想と現実",
+      "ビフォーアフター",
+      "比較ミーム"
+    ],
+    "ko": [
+      "2컷 비교",
+      "기대 vs 현실",
+      "과거 vs 현재",
+      "나 vs 그들"
+    ],
+    "ms": [
+      "Perbandingan dua panel",
+      "jangkaan vs realiti",
+      "dulu vs sekarang",
+      "saya vs mereka"
+    ],
+    "nl": [
+      "Vergelijking in twee vakken",
+      "verwachting vs. realiteit",
+      "toen en nu",
+      "ik vs. zij"
+    ],
+    "pl": [
+      "Porównanie w dwóch kadrach",
+      "oczekiwania vs rzeczywistość",
+      "kiedyś i dziś",
+      "ja vs oni"
+    ],
+    "pt": [
+      "Comparação em dois quadros",
+      "expectativa vs realidade",
+      "antes e agora",
+      "eu vs eles"
+    ],
+    "ru": [
+      "Сравнение в два кадра",
+      "ожидание и реальность",
+      "раньше и сейчас",
+      "я и они"
+    ],
+    "sv": [
+      "Jämförelse i två rutor",
+      "förväntan mot verklighet",
+      "förr och nu",
+      "jag mot dem"
+    ],
+    "th": [
+      "เปรียบเทียบสองช่อง",
+      "คาดหวังกับความจริง",
+      "ก่อนกับตอนนี้",
+      "ฉันกับพวกเขา"
+    ],
+    "tr": [
+      "İki kareli karşılaştırma",
+      "beklenti vs gerçek",
+      "eskiden ve şimdi",
+      "ben vs onlar"
+    ],
+    "uk": [
+      "Порівняння у два кадри",
+      "очікування й реальність",
+      "раніше і тепер",
+      "я і вони"
+    ],
+    "vi": [
+      "So sánh hai khung",
+      "kỳ vọng vs thực tế",
+      "ngày xưa và bây giờ",
+      "tôi vs họ"
+    ],
+    "zh": "双格对比"
   },
   "typographic": {
     "ar": [

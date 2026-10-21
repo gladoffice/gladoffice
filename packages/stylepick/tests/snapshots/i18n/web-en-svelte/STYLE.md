@@ -2,57 +2,42 @@
 
 ## Direction
 
-Topographic contour lines, with a little Bada Shanren; Analogous; Brush script; Editorial layout, medium density; Neo-brutal; overall light, restrained.
+Hudson River School, with a little Mid-century modern house; Two inks; Pixel; Dense layout, medium density; Sharp; overall mature, light.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Light** (+1.42): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Restrained** (-1.33): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
-- **Mature** (-1): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1.58): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Realistic** (-1.17): Light behaves physically: one consistent source, believable shadows and reflections. Colours stay close to what the eye sees. Textures and materials read correctly at the size they are shown. Natural perspective and proportions. Crops and viewpoints are ones a camera or an observer could have. Avoid stylised shortcuts such as outlines around everything.
+- **Nostalgic** (-1.08): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Topographic contour lines
+### Hudson River School
 
-**How it works.** Treat the subject as terrain seen from above and describe its shape only with nested closed lines of equal height. Lines crowd where the form is steep and spread out where it is flat; every fifth line is slightly heavier. Use thin ink in one or two colours, brown for land and blue for water, on a pale ground. No fills and no shading: line spacing carries all the volume.
+**How it works.** Paint in oils with fine, almost invisible brushwork. Put the viewer on a high ledge with a detailed foreground of rocks, a broken tree trunk and ferns, then drop into a wide valley with a winding river and distant mountains. Low light turns the middle distance into golden haze. Fade toward the horizon in at least five steps of atmosphere. The sky takes half the canvas; any figures stay tiny.
 
-**As an accent.** Borrow only a patch of nested contour lines as a background texture.
+**As an accent.** Borrow only the golden atmospheric haze over a distant horizon.
 
-**Avoid.** Random wobbly squiggles, filled colour layers, lines that cross, a literal map with labels.
+**Avoid.** Flat or stylized forms, thick visible brushstrokes, cold blue daylight, crowds, tight crops without depth.
 
 Image prompt template (replace {subject}):
 
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
 
-### Accent style: Bada Shanren
+### Accent style: Mid-century modern house
 
-Borrow only this from the accent style: Borrow only one lonely, top-heavy form drawn in a few round strokes.
+Borrow only this from the accent style: Borrow only the mustard, olive and walnut palette, or one thin tapered-leg silhouette.
 
-This style may use SVG illustration, but every SVG must pass this check:
-
-Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.
-
-- It is recognisable at a glance, including at 300 px wide
-- Restraint: at most one main illustration plus up to three small ones per view; do not fill empty space with SVG
-- Not fussy: no swarms of tiny shapes, scattered decorative dots or meaningless curves; usually no more than 60 paths and shapes per illustration
-- Colours come only from the current palette, at most five
-- Consistent strokes: at most two stroke widths per page, with consistent caps and joins
-- Clean shapes: no holes, misalignments, accidental overlaps or clipped edges
-- It matches the chosen style and the rest of the page; it does not look like clip art from elsewhere
-- Usually under 30 KB per file, with no embedded bitmaps
-
-Fix it once and check again. If it still fails, simplify to fewer shapes, switch to a raster illustration, or remove it. Never leave an ugly SVG in place.
+Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Analogous.** Use the main colour for the largest coloured areas and the two neighbours as supporting accents, so the palette feels harmonious and natural, like light at a particular time of day. Neutrals lean toward the same temperature. Vary lightness between the three so they do not blur together. Avoid: Equal amounts of all three, all three at the same lightness, a stray complementary colour that breaks the harmony.
-
-**Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
+**Two inks.** Give the main ink 70 to 85 percent of the printed area, illustrations and headings, and keep the second ink for dates, labels or one chosen object. Where they overlap, multiply them into a darker colour; that overprint is not a new ink. Keep paper visible across the page. Avoid: Using both inks equally, a third colour appearing, body text in a light ink.
 
 Default mode: light. Ship both sets.
 
@@ -60,57 +45,70 @@ Default mode: light. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F2F7FD` | `oklch(0.974 0.01 253)` | 60% |
-| Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
-| Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
-| Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
-| Accent | `#B26DF6` | `oklch(0.669 0.201 305)` | 10% |
-| Second accent | `#E557B1` | `oklch(0.67 0.199 345)` | 5% |
+| Ground | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
+| Panel | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
+| Text | `#8F3434` | `oklch(0.455 0.124 23)` | — |
+| Secondary text | `#9C524F` | `oklch(0.527 0.099 23)` | — |
+| Accent | `#008A4B` | `oklch(0.556 0.14 154)` | 10% |
+| Second accent | `#8F3434` | `oklch(0.455 0.124 23)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
-| Panel | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
-| Text | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
-| Secondary text | `#828087` | `oklch(0.604 0.011 299)` | — |
-| Accent | `#B571FA` | `oklch(0.68 0.2 305)` | 10% |
-| Second accent | `#E95AB4` | `oklch(0.68 0.2 345)` | 5% |
+| Ground | `#0D1610` | `oklch(0.189 0.018 155)` | 60% |
+| Panel | `#1A251D` | `oklch(0.251 0.022 153)` | 20% |
+| Text | `#E4EEE7` | `oklch(0.94 0.014 156)` | — |
+| Secondary text | `#7C837E` | `oklch(0.603 0.011 155)` | — |
+| Accent | `#42B16F` | `oklch(0.68 0.141 154)` | 10% |
+| Second accent | `#DA7773` | `oklch(0.679 0.124 23)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 16.09 | 15.44 |
-| ink / panel | 14.30 | 13.47 |
-| ink2 / ground | 5.08 | 4.74 |
-| accent / ground | 3.04 | 5.90 |
-| accent2 / ground | 3.08 | 5.80 |
+| ink / ground | 6.37 | 15.52 |
+| ink / panel | 5.64 | 13.33 |
+| ink2 / ground | 4.62 | 4.74 |
+| accent / ground | 3.64 | 6.80 |
+| accent2 / ground | 6.37 | 6.03 |
+
+Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
+
+```html
+<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.000 0.914"/>
+    <feFuncG type="table" tableValues="0.541 0.914"/>
+    <feFuncB type="table" tableValues="0.294 0.898"/>
+  </feComponentTransfer>
+</filter></svg>
+```
 
 ### Status colours
 
-- Success: `#008320` / `#20B339`
-- Warning: `#986600` / `#C78600`
-- Error: `#D42F34` / `#F85452`
-- Info: `#0074C8` / `#1999FF`
+- Success: `#1E7629` / `#419547`
+- Warning: `#8E5E00` / `#AC7300`
+- Error: `#AE4440` / `#C95C57`
+- Info: `#0B69B2` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#8048B6` `#F97097` `#965800` `#8DB622` `#007A70` `#3AACFF`
-- Sequential: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613988` `#481271`
-- Diverging: `#5E218F` `#8951C0` `#B394D8` `#E9E6ED` `#96B067` `#607E00` `#3C5000`
+- Categorical: `#007E44` `#00B8D5` `#515FB8` `#D981C9` `#AA432D` `#C2A21F`
+- Sequential: `#D9EEDF` `#AFD1B9` `#85B594` `#5B9970` `#2C7E4D` `#006033` `#004120`
+- Diverging: `#00572D` `#00884A` `#7AB48D` `#E3EAE5` `#C591BB` `#A14E93` `#712166`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Brush script.** Set only big headings and one or two key words in Kaushan Script, at least three times the body size and no more than two lines, with Alegreya Sans for text. For Chinese use Ma Shan Zheng or Zhi Mang Xing for display and LXGW WenKai for text. Do not add tracking, outlines or shadows to brush lettering. Avoid: Brush script for body text, mixing it with another display face, borrowing Latin glyphs from a Chinese brush font.
+**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
 
-- Display: Kaushan Script
-- Body: Alegreya Sans
-- Chinese pairing: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
+- Display: Silkscreen
+- Body: Pixelify Sans
+- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Geometric sans may appear in one supporting role.
+A little of Rounded may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.367):
 
@@ -118,17 +116,17 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
-**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
+**Dense.** Organise content in clear columns, lists and cards with a sidebar or top navigation. Use tight but consistent spacing and strong typographic hierarchy so dense information stays scannable. Images are small and supporting. Use sticky headers for long tables. Avoid: Cramped text without hierarchy, decorative empty space, nested cards inside cards.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 3/10, density 6/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
+**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -137,19 +135,19 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Motion
 
-**Spring.** Let elements and pressed buttons settle with a small springy overshoot, scaling from 0.96 to 1 over about 450 ms. Keep the overshoot subtle. It feels lively and playful without being chaotic. Use the spring for entrances and presses only; hovers stay simple. Avoid: Big bounces, wobbling text, springs on every hover.
+**Stop-motion.** Animate with steps(4) timing so movement looks frame by frame, and add a tiny seeded rotation of about one degree on entry. It feels handmade, like paper or clay animation. Keep it to entrances and small accents. Avoid: Smooth tweening that breaks the effect, random rotation on every render, long sequences.
 
-- duration: 450ms
-- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
-- enter: opacity, scale(0.96)
+- duration: 400ms
+- easing: `steps(4)`
+- enter: opacity, rotate(±1deg) seeded
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
 ## Copy voice
 
-- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Factual and specific. Say exactly what something is and does; no hype.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Industry conventions
@@ -245,6 +243,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
+- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -262,6 +261,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
+- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:
@@ -274,10 +274,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/bada-shanren--scene.webp` https://byeskills.com/design/stimuli/img/bada-shanren--scene.webp: Bada Shanren (scene)
-- `refs/prof-pharma--scene.webp` https://byeskills.com/design/stimuli/img/prof-pharma--scene.webp: Pharmaceutical (scene)
-- `refs/contour-lines--still.webp` https://byeskills.com/design/stimuli/img/contour-lines--still.webp: Topographic contour lines (still)
-- `refs/isotype--still.webp` https://byeskills.com/design/stimuli/img/isotype--still.webp: Isotype (still)
+- `refs/hudson-river--scene.webp` https://byeskills.com/design/stimuli/img/hudson-river--scene.webp: Hudson River School (scene)
+- `refs/prof-research-lab--scene.webp` https://byeskills.com/design/stimuli/img/prof-research-lab--scene.webp: Research institute (scene)
+- `refs/midcentury-modern-house--still.webp` https://byeskills.com/design/stimuli/img/midcentury-modern-house--still.webp: Mid-century modern house (still)
+- `refs/gongbi--still.webp` https://byeskills.com/design/stimuli/img/gongbi--still.webp: Gongbi fine brush (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

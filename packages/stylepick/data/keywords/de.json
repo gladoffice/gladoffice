@@ -3625,6 +3625,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "schlechte Zeichnung",
+        "schlecht gezeichnet",
+        "Seelenmaler",
+        "lustige Zeichnung",
+        "gescheiterter Realismus",
+        "Kartoffelkatze",
+        "ungelenke Skizze",
+        "hässlich-süße Zeichnung",
+        "Amateurzeichnung",
+        "Meme-Zeichnung"
+      ],
+      "extra": [
+        "Krakelzeichnung",
+        "Möchtegern-Realismus"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "osteuropäische Zündholzetiketten",
@@ -4396,6 +4414,24 @@
         "geschichtete satte Färbungen"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "grell",
+        "kitschiger Glamour",
+        "Livestream-Banner",
+        "Rot und Gold",
+        "Feuerwerk",
+        "blinkender Text",
+        "Glitzer-Banner",
+        "übertrieben",
+        "marktschreierische Werbung",
+        "festlicher Kitsch"
+      ],
+      "extra": [
+        "protzig",
+        "Glitzerkitsch"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9711,6 +9747,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "Clipart",
+        "WordArt",
+        "Büro-Kitsch",
+        "Folien aus den frühen 2000ern",
+        "Regenbogenverlauf-Text",
+        "3D-WordArt",
+        "geprägte Schaltflächen",
+        "Standard-Folienvorlage",
+        "kitschige Präsentation",
+        "Retro-Bürografik"
+      ],
+      "extra": [
+        "altes PowerPoint"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "klassische Öl-Lasurmalerei",
@@ -13780,6 +13833,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "Meme-Sticker",
+        "Reaktions-Sticker",
+        "Rundgesicht-Meme",
+        "Pandakopf-Meme",
+        "Chat-Sticker",
+        "Meme mit großer Bildunterschrift",
+        "übertriebener Gesichtsausdruck",
+        "Schwarz-Weiß-Meme",
+        "Reaktionsgesicht",
+        "Sticker-Pack"
+      ],
+      "extra": [
+        "Sticker",
+        "Meme-Gesicht"
+      ]
+    },
     "route-66": {
       "tr": [
         "Roadside Americana",
@@ -14702,6 +14773,24 @@
         "Sprühdosentextur"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "Strichmännchen",
+        "Strichmännchen-Comic",
+        "Strichfigur",
+        "Whiteboard-Zeichnung",
+        "einfache Comicpanels",
+        "Sprechblasen",
+        "handgezeichnete Pfeile",
+        "minimalistischer Comic",
+        "Kritzel-Comic",
+        "Erklär-Skizze"
+      ],
+      "extra": [
+        "Strichmenschen",
+        "Kritzelei"
+      ]
     },
     "sticker-bomb": {
       "tr": [

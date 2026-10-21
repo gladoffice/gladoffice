@@ -1,6 +1,6 @@
 ---
-name: "Spatialism"
-description: "Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature."
+name: "Gothic"
+description: "Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature."
 colors:
   primary: "#B8432F"
   secondary: "#AF8100"
@@ -10,11 +10,11 @@ colors:
   text-secondary: "#696765"
 typography:
   display:
-    fontFamily: "Sora, sans-serif"
+    fontFamily: "Gloock, serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Figtree, sans-serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,13 +37,13 @@ components:
     padding: "16px"
 ---
 
-# Design System: Spatialism
+# Design System: Gothic
 
 ## Overview
 
-**Creative North Star: "Spatialism"**
+**Creative North Star: "Gothic"**
 
-Spatialism, with a little New Aesthetic; From the illustration; Geometric sans; Full bleed layout, medium density; Pixel; overall artificial, mature.
+Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -56,8 +56,8 @@ This design system was chosen by the user with the byeskills visual taste test. 
 
 ## Typography
 
-**Display Font:** Sora
-**Body Font:** Figtree
+**Display Font:** Gloock
+**Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.

@@ -1,25 +1,25 @@
 ---
-name: "Poto-Poto school"
+name: "Language school"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#009E56"
-  secondary: "#F0533C"
-  ground: "#F5F1E8"
-  panel: "#E8E4DB"
-  text: "#23305E"
-  text-secondary: "#58668E"
+  primary: "#848CAD"
+  secondary: "#A98189"
+  ground: "#F2F7FD"
+  panel: "#E3EAF3"
+  text: "#141B24"
+  text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Gloock, serif"
-    fontSize: "86.1px"
+    fontFamily: "Silkscreen, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "16px"
-  control: "12px"
+  md: "0"
+  control: "0"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Poto-Poto school
+# Design System: Language school
 
 ## Overview
 
-**Creative North Star: "Poto-Poto school"**
+**Creative North Star: "Language school"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#009E56): main accent.
-- **Secondary** (#F0533C): second accent.
-- **Ground** (#F5F1E8) and **Panel** (#E8E4DB): surfaces. **Text** (#23305E), **Secondary text** (#58668E).
-- Dark mode: ground #0D1610, text #E4EEE7, primary #30B36A.
+- **Primary** (#848CAD): main accent.
+- **Secondary** (#A98189): second accent.
+- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
+- Dark mode: ground #11131C, text #E8EBF6, primary #8E97B8.
 
 ## Typography
 
-**Display Font:** Gloock
-**Body Font:** Newsreader
+**Display Font:** Silkscreen
+**Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 0.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 16px.
+- **Background:** panel. **Corner Style:** 0.
 
 ## Do's and Don'ts
 

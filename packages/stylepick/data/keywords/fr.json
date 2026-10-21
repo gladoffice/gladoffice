@@ -3629,6 +3629,24 @@
       ],
       "extra": []
     },
+    "earnest-bad-drawing": {
+      "tr": [
+        "dessin raté",
+        "mal dessiné",
+        "peintre de l'âme",
+        "dessin drôle",
+        "réalisme raté",
+        "chat patate",
+        "croquis maladroit",
+        "dessin moche mais mignon",
+        "dessin d'amateur",
+        "dessin mème"
+      ],
+      "extra": [
+        "dessin nul",
+        "dessin pourri"
+      ]
+    },
     "eastern-europe-matchbox": {
       "tr": [
         "étiquettes d’allumettes est-européennes",
@@ -4400,6 +4418,24 @@
         "teintures saturées superposées"
       ],
       "extra": []
+    },
+    "gaudy-livestream": {
+      "tr": [
+        "tape-à-l'œil",
+        "glamour kitsch",
+        "bannière de livestream",
+        "rouge et or",
+        "feux d'artifice",
+        "texte clignotant",
+        "bannière pailletée",
+        "outrancier",
+        "promo tapageuse",
+        "kitsch festif"
+      ],
+      "extra": [
+        "clinquant",
+        "bling-bling"
+      ]
     },
     "gaussian-splat": {
       "tr": [
@@ -9706,6 +9742,23 @@
       ],
       "extra": []
     },
+    "office-clipart-kitsch": {
+      "tr": [
+        "clipart",
+        "WordArt",
+        "kitsch de bureau",
+        "diapositives du début des années 2000",
+        "texte dégradé arc-en-ciel",
+        "WordArt 3D",
+        "boutons en relief",
+        "modèle de diapositive par défaut",
+        "présentation ringarde",
+        "graphismes de bureau rétro"
+      ],
+      "extra": [
+        "vieux PowerPoint"
+      ]
+    },
     "oil-classical": {
       "tr": [
         "glacis à l'huile classiques",
@@ -13779,6 +13832,24 @@
       ],
       "extra": []
     },
+    "round-face-meme": {
+      "tr": [
+        "sticker mème",
+        "sticker de réaction",
+        "mème visage rond",
+        "mème tête de panda",
+        "sticker de chat",
+        "mème à grande légende",
+        "expression exagérée",
+        "mème noir et blanc",
+        "visage de réaction",
+        "pack de stickers"
+      ],
+      "extra": [
+        "bouille de mème",
+        "autocollant mème"
+      ]
+    },
     "route-66": {
       "tr": [
         "Americana de bord de route",
@@ -14701,6 +14772,24 @@
         "texture de bombe aérosol"
       ],
       "extra": []
+    },
+    "stick-figure-comic": {
+      "tr": [
+        "bonhomme allumette",
+        "BD de bonhommes allumettes",
+        "bonhomme bâton",
+        "dessin sur tableau blanc",
+        "cases de BD simples",
+        "bulles de dialogue",
+        "flèches dessinées à la main",
+        "BD minimaliste",
+        "BD gribouillée",
+        "croquis explicatif"
+      ],
+      "extra": [
+        "bonhomme en traits",
+        "gribouillis"
+      ]
     },
     "sticker-bomb": {
       "tr": [

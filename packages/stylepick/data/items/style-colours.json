@@ -32908,5 +32908,155 @@
     "line": "#743831"
    }
   }
+ },
+ {
+  "id": "from-style:office-clipart-kitsch",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#F0F0F0",
+    "text": "#1F1F1F",
+    "muted": "#7B7B7B",
+    "primary": "#1E5BD8",
+    "accent": "#2E9E44",
+    "accent2": "#F2A10F",
+    "line": "#D2D2D2"
+   },
+   "dark": {
+    "ground": "#102A5F",
+    "surface": "#243C69",
+    "text": "#E7EFFC",
+    "muted": "#7E92B4",
+    "primary": "#306EED",
+    "accent": "#2E9E44",
+    "accent2": "#F2A10F",
+    "line": "#324B7B"
+   }
+  }
+ },
+ {
+  "id": "from-style:stick-figure-comic",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#EFEFEF",
+    "text": "#111111",
+    "muted": "#717171",
+    "primary": "#E0362C",
+    "accent": "#2A6FDB",
+    "accent2": "#255198",
+    "line": "#CECECE"
+   },
+   "dark": {
+    "ground": "#55110D",
+    "surface": "#622922",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#E0362C",
+    "accent": "#3075E2",
+    "accent2": "#4775BF",
+    "line": "#743831"
+   }
+  }
+ },
+ {
+  "id": "from-style:earnest-bad-drawing",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#F1F1F1",
+    "text": "#2B2B2B",
+    "muted": "#838383",
+    "primary": "#3A7BD5",
+    "accent": "#6CBF4A",
+    "accent2": "#F28C28",
+    "line": "#D5D5D5"
+   },
+   "dark": {
+    "ground": "#042C5E",
+    "surface": "#1E3D69",
+    "text": "#E6EFFC",
+    "muted": "#7C93B4",
+    "primary": "#3A7BD5",
+    "accent": "#6CBF4A",
+    "accent2": "#F28C28",
+    "line": "#2C4D7A"
+   }
+  }
+ },
+ {
+  "id": "from-style:round-face-meme",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFFFF",
+    "surface": "#EFEFEF",
+    "text": "#111111",
+    "muted": "#717171",
+    "primary": "#FF3B30",
+    "accent": "#FFD60A",
+    "accent2": "#AF9425",
+    "line": "#CECECE"
+   },
+   "dark": {
+    "ground": "#55110D",
+    "surface": "#622922",
+    "text": "#FCEAE7",
+    "muted": "#B1857E",
+    "primary": "#FF3B30",
+    "accent": "#FFD60A",
+    "accent2": "#AF9425",
+    "line": "#743831"
+   }
+  }
+ },
+ {
+  "id": "from-style:gaudy-livestream",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFF4D6",
+    "surface": "#EFE4C7",
+    "text": "#1A0A0A",
+    "muted": "#7E6463",
+    "primary": "#FF2D6F",
+    "accent": "#B3001B",
+    "accent2": "#F7C531",
+    "line": "#CFC5AA"
+   },
+   "dark": {
+    "ground": "#261515",
+    "surface": "#342424",
+    "text": "#FCEAE9",
+    "muted": "#948180",
+    "primary": "#FF2D6F",
+    "accent": "#C8272E",
+    "accent2": "#F7C531",
+    "line": "#483535"
+   }
+  }
  }
 ]

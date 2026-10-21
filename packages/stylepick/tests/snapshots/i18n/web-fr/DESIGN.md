@@ -1,25 +1,25 @@
 ---
-name: "Publishing"
+name: "Les Nabis"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#9E7EC3"
-  secondary: "#8970A6"
-  ground: "#F9F4FF"
-  panel: "#EDE6F5"
-  text: "#1E1726"
-  text-secondary: "#6D6675"
+  primary: "#399463"
+  secondary: "#302D2E"
+  ground: "#E9E9E5"
+  panel: "#DCDCD8"
+  text: "#302D2E"
+  text-secondary: "#626060"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Fredoka, sans-serif"
+    fontSize: "59.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Nunito, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "2px"
+  control: "2px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Publishing
+# Design System: Les Nabis
 
 ## Overview
 
-**Creative North Star: "Publishing"**
+**Creative North Star: "Les Nabis"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#9E7EC3): main accent.
-- **Secondary** (#8970A6): second accent.
-- **Ground** (#F9F4FF) and **Panel** (#EDE6F5): surfaces. **Text** (#1E1726), **Secondary text** (#6D6675).
-- Dark mode: ground #16121B, text #EDE9F3, primary #A787CD.
+- **Primary** (#399463): main accent.
+- **Secondary** (#302D2E): second accent.
+- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#302D2E), **Secondary text** (#626060).
+- Dark mode: ground #0C1710, text #E4EEE7, primary #54AD7B.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Fredoka
+**Body Font:** Nunito
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.3: sm 12.3px, base 16px, lg 20.8px, xl 27px, 2xl 35.2px, 3xl 45.7px, 4xl 59.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 5, density 5, energy 4. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `2px 2px 0 var(--bd-ink)`.
+Shadow: `4px 4px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 2px solid var(--bd-ink).
+Radius 2px (controls 2px); border 3px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 2px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 2px.
 
 ## Do's and Don'ts
 

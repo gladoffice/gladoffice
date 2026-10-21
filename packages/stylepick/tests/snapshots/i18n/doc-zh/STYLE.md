@@ -2,41 +2,41 @@
 
 ## 方向
 
-以景泰蓝为主，可以带一点泼彩；双墨；书法毛笔；图像主导版式、中密度；纸感；整体老成、怀旧。
+以插画地图为主，可以带一点田园诗；三色套印；古典衬线；图像主导版式、中密度；柔和；整体怀旧、光明。
 
 以上风格由用户亲自选定，不要另选视觉世界，也不要用自己的偏好改写。
 
 ## 气质
 
-- **老成**（-1.5）：有分寸的光和讲究的配色：深沉的色调、低饱和的点缀，没有糖果般的亮色。阴影和质感含蓄、做工好。古典的比例、稳定的节奏、安静的自信。细节经得起第二眼。优先经典字体和稳定的间距，而不是新奇。
 - **怀旧**（-1.5）：温暖、略褪色的光，像老照片或印刷品。颜色温和地变旧。避免纯数码白，让底色微微偏暖。年代细节，印刷颗粒、纸张、包浆之类的模拟质感，经典的比例。年代字体和装饰少量用，当作调味。
-- **大胆**（+1.25）：高对比、饱和色、强烈的形。光果断。挑两三种强色，在大面积上全力使用。大字、重字重、强烈的色块和清楚的视觉中心。认定一个方向。每个画面让一个超大元素作支点，其余牢牢对齐它。
+- **光明**（+1.25）：大部分画面是亮的：浅底、日光、从不深重的柔和阴影。颜色保持清爽而不沉重。阴影偏向底色的色相，而不是灰色。主体周围留足空间。区分元素靠颜色和间距，而不是深色框和粗线。页面虽浅，文字对比仍要足。
+- **甜美**（-1.17）：柔和温暖的光和温柔的颜色：粉、奶油、粉彩和清淡的花色。高光柔润如奶油，而不是锐利。圆润、精巧的形，小花或丝带之类的装饰要用得小心。装饰要小、要偶尔出现，才显得可爱。
 
 ## 图像与插画
 
 图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。
 
-### 景泰蓝
+### 插画地图
 
-**做法。**用粗细一致的鎏金细丝把每个形状分成小格，每格填一种平整光亮的釉色。底色多为孔雀蓝或钴蓝，缠枝莲、牡丹、云纹、回纹用珊瑚红、黄、白、绿，只在格内略分深浅。所有边缘都有一道细亮金线，抛光表面带小高光。可画成瓶、盒、盘，或把掐丝纹铺在主体上。
+**做法。**把主题画成一张手绘地图，俯视或略带倾斜。用等高线、排线山丘、虚线小路和波纹水线交代地形，再放几个侧视小地标，如一丛树、一座桥。羊皮纸色底上铺海绿、赭黄和苔绿的淡水彩。加罗盘和简单边框，标注位置留空。
 
-**作为点缀时。**只借孔雀蓝底配细金线勾出的平涂色格。
+**作为点缀时。**只借一条配等高线的虚线小路，或一个小罗盘。
 
-**避免。**金丝粗细不均、跨格渐变、哑光颜料感、龙凤堆满、塑料质感。
+**避免。**能读的地名或假文字、卫星图式写实、地标太多又一样大、藏宝图套路、把真实国界当装饰。
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
+`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
 
-### 点缀风格：泼彩
+### 点缀风格：田园诗
 
-从点缀风格只借用这些：只借一团石青石绿洇色，穿过一根细墨线。
+从点缀风格只借用这些：只借压低的地平线、草地和开阔柔和的天空。
 
 不要用 SVG 画插图，改用所选风格的位图图像。
 
 ## 配色
 
-**双墨。**主墨占印刷面积的七到八成半，用于插图和标题；副墨只用于日期、标注或一个被选中的物件。两种墨重叠处正片叠底出更深的颜色，叠出来的不算新墨。整页始终露出纸色。避免：两种墨平均使用、出现第三种颜色、正文用浅色墨。
+**三色套印。**给每种墨分配职责，让重叠处生出额外的颜色，就像孔版和丝网印刷。欢迎小小的套版偏移。形保持平涂、带颗粒，露出纸色。文字用最深的墨或最深的叠印色。避免：平滑的数码渐变、超过三种墨、处处完美套准、正文用荧光墨。
 
 默认模式：浅色。两套都要做。
 
@@ -44,76 +44,76 @@
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#F5F1E8` | `oklch(0.959 0.013 87)` | 60% |
-| 面板 | `#E8E4DB` | `oklch(0.92 0.013 87)` | 20% |
-| 正文 | `#2148B8` | `oklch(0.449 0.182 265)` | — |
-| 次要文字 | `#4065BE` | `oklch(0.526 0.146 265)` | — |
-| 主色 | `#2148B8` | `oklch(0.449 0.182 265)` | 10% |
-| 副色 | `#C65F38` | `oklch(0.604 0.142 41)` | 5% |
+| 底色 | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
+| 面板 | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
+| 正文 | `#7050A0` | `oklch(0.502 0.126 300)` | — |
+| 次要文字 | `#735B9B` | `oklch(0.522 0.101 300)` | — |
+| 主色 | `#00838A` | `oklch(0.555 0.094 201)` | 10% |
+| 副色 | `#DF5D31` | `oklch(0.638 0.173 38)` | 5% |
 
 ### 深色
 
 | 角色 | HEX | OKLCH | 用途 |
 | --- | --- | --- | --- |
-| 底色 | `#0F141D` | `oklch(0.191 0.02 262)` | 60% |
-| 面板 | `#1D222B` | `oklch(0.251 0.019 262)` | 20% |
-| 正文 | `#E6EBF6` | `oklch(0.939 0.016 266)` | — |
-| 次要文字 | `#7D8189` | `oklch(0.602 0.013 264)` | — |
-| 主色 | `#6492FF` | `oklch(0.679 0.169 265)` | 10% |
-| 副色 | `#E0764F` | `oklch(0.679 0.143 41)` | 5% |
+| 底色 | `#081718` | `oklch(0.192 0.021 201)` | 60% |
+| 面板 | `#162526` | `oklch(0.251 0.02 201)` | 20% |
+| 正文 | `#E0EEEF` | `oklch(0.939 0.015 202)` | — |
+| 次要文字 | `#798384` | `oklch(0.602 0.012 204)` | — |
+| 主色 | `#42AAB1` | `oklch(0.681 0.095 201)` | 10% |
+| 副色 | `#EE6B3F` | `oklch(0.68 0.172 39)` | 5% |
 
 | 组合 | 浅色 | 深色 |
 | --- | ---: | ---: |
-| ink / ground | 6.94 | 15.45 |
-| ink / panel | 6.17 | 13.36 |
-| ink2 / ground | 4.87 | 4.72 |
-| accent / ground | 6.94 | 6.24 |
-| accent2 / ground | 3.66 | 6.04 |
+| ink / ground | 5.16 | 15.40 |
+| ink / panel | 4.57 | 13.30 |
+| ink2 / ground | 4.66 | 4.71 |
+| accent / ground | 3.74 | 6.65 |
+| accent2 / ground | 3.00 | 5.94 |
 
 墨的职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件。始终露出纸色，叠印处用 multiply。
+
+`#7656A6`
 
 ```html
 <svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
   <feColorMatrix type="saturate" values="0"/>
   <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.129 0.961"/>
-    <feFuncG type="table" tableValues="0.282 0.945"/>
-    <feFuncB type="table" tableValues="0.722 0.910"/>
+    <feFuncR type="table" tableValues="0.000 0.914"/>
+    <feFuncG type="table" tableValues="0.514 0.914"/>
+    <feFuncB type="table" tableValues="0.541 0.898"/>
   </feComponentTransfer>
 </filter></svg>
 ```
 
-**质感: 金属。**用多段线性渐变加一像素高光边模拟金属，只用于展示文字、细线和小装饰元素。选一种金属并保持一致。它最多只需要悬停时一道缓慢、含蓄的光泽。
-
 ### 状态色
 
-- 成功: `#267D2F` / `#419547`
-- 警告: `#956300` / `#AC7300`
-- 错误: `#B54A46` / `#C95C57`
-- 信息: `#166FB9` / `#3284D0`
+- 成功: `#1E7629` / `#419547`
+- 警告: `#8E5E00` / `#AC7300`
+- 错误: `#AE4440` / `#CD5F5A`
+- 信息: `#0B69B2` / `#3284D0`
 
 ### 图表配色
 
-- 分类: `#3760C9` `#D97BDE` `#B63132` `#CF9C00` `#008020` `#00BAC9`
-- 顺序: `#DEE8FD` `#B8C8E9` `#92A8D5` `#6E88C0` `#4C69AB` `#2C4A96` `#0E2981`
-- 发散: `#193BA1` `#3F69D3` `#85A3E5` `#E4E8EF` `#C2A055` `#906B00` `#5C4300`
+- 分类: `#00787E` `#72AADD` `#6A5E9B` `#CB8EBB` `#985151` `#CD9963` `#6B6E25` `#71B78C`
+- 顺序: `#D2EEF0` `#A2D2D5` `#70B5BA` `#3799A0` `#007B81` `#005B60` `#003E41`
+- 发散: `#005257` `#008188` `#7AB0B3` `#E1EAEB` `#C69795` `#A15A59` `#722F30`
 
 色弱检查：相邻的分类色在红色盲、绿色盲、蓝色盲模拟下都能区分。
 
 ## 字体
 
-**书法毛笔。**只在大标题和一两个关键词上用Kaushan Script，字号至少是正文的三倍，不超过两行，正文用Alegreya Sans。中文展示用马善政或志莽行书，正文用霞鹜文楷。毛笔字不加字距，不做描边或阴影。避免：正文用毛笔字、把毛笔字和另一种展示字混排、英文标题借用中文毛笔字体里的拉丁字形。
+**古典衬线。**标题用Newsreader，正文用Literata，中文用思源宋体。正文17到19 px、行距宽裕最舒服。强调用斜体，小号说明用小光学尺寸。适合阅读量大的页面、文化和传承类内容。避免：把古典衬线当成处处高级的外衣、行距太紧、正文用粗体。
 
-- 展示: Kaushan Script
-- 正文: Alegreya Sans
-- 中文搭配: Ma Shan Zheng或Zhi Mang Xing / LXGW WenKai
+- 展示: Newsreader
+- 正文: Literata
+- 中文搭配: Source Han Serif SC SemiBold / Source Han Serif SC
 - 只用于代码和数据: JetBrains Mono / Sarasa Mono SC
 
-可以在一个辅助角色上带一点人文无衬线。
+可以在一个辅助角色上带一点几何无衬线。
 
-字号阶梯（基准 16 px，比例 1.367）：
+字号阶梯（基准 16 px，比例 1.333）：
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## 版式与间距
 
@@ -121,13 +121,13 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **中。**用基准间距阶梯，列表约五项，标题字号差清楚但不极端。相关的东西紧紧编组，组与组之间留足距离。这种密度适合大多数产品和内容页面。避免：处处同样的间距让层级变平、突然冒出很紧的一节。
 
-调节项：变化度 7/10，密度 5/10，能量 6/10。直接用这些值，不要重新推断。
+调节项：变化度 7/10，密度 5/10，能量 5/10。直接用这些值，不要重新推断。
 
 间距阶梯（px）： 4 8 12 16 24 32 48 64
 
 ## 组件与材质
 
-**纸感。**卡片4 px圆角，细而略带不规则的边框（用SVG湍流滤镜），阴影很浅。面板上叠一层含蓄的纸纹。效果有手作感、可触摸，但不凌乱。避免：妨碍阅读的厚重纹理、过分锐利的数码边框、光泽高光。
+**柔和。**圆角12到16 px，不加边框，用柔和、带偏移和模糊的阴影表示层级。表面显得友好、可触摸。阴影颜色偏向底色色相，同一层级处处用同一种阴影。避免：硬偏移投影、随意混用圆角、处处都加阴影。
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -146,9 +146,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 文案口吻
 
-- 沉着、有见识。完整的句子、准确的用词，不用奶声奶气的话或流行语。
+- 柔和、有音乐感的诗行，现在时，常是牧人的口吻或对同伴说话；满怀爱意地点出季节、花、羊群和简单的快乐。避免反讽和城市噪音。示范：来溪边坐坐吧，羊群认得回家的路，不用我们领。
 - 温暖、讲故事的语气。具体的回忆和贴合年代的用词，不要戏仿。
-- 直接、自信。主动动词、短句、不含糊其辞。
+- 温暖、平实、亲切。短句、节奏轻松；友好，但不要处处感叹号。
+- 温暖亲切。温和的幽默、柔软的形容词，不用讽刺。
 
 ## 通用底线
 
@@ -265,10 +266,10 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## 参考图
 
-- `refs/jimo--scene.webp` https://byeskills.com/design/stimuli/img/jimo--scene.webp: 积墨 (scene)
-- `refs/jamaican-dancehall--scene.webp` https://byeskills.com/design/stimuli/img/jamaican-dancehall--scene.webp: 牙买加舞厅海报 (scene)
-- `refs/pocai--still.webp` https://byeskills.com/design/stimuli/img/pocai--still.webp: 泼彩 (still)
-- `refs/brick-expressionism--still.webp` https://byeskills.com/design/stimuli/img/brick-expressionism--still.webp: 砖表现主义建筑 (still)
+- `refs/lit-pastoral--scene.webp` https://byeskills.com/design/stimuli/img/lit-pastoral--scene.webp: 田园诗 (scene)
+- `refs/mexican-cantina--scene.webp` https://byeskills.com/design/stimuli/img/mexican-cantina--scene.webp: 墨西哥小酒馆 (scene)
+- `refs/gouache-flat--still.webp` https://byeskills.com/design/stimuli/img/gouache-flat--still.webp: 水粉平涂 (still)
+- `refs/photo-hand-tinted--still.webp` https://byeskills.com/design/stimuli/img/photo-hand-tinted--still.webp: 手工上色照片 (still)
 
 参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。
 

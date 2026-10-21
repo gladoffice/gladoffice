@@ -1,6 +1,6 @@
 ---
-name: "Point-cloud scan"
-description: "Point-cloud scan, with a little Glassmorphism; From the illustration; Image-led layout, medium density."
+name: "Mexican cantina graphics"
+description: "Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light."
 colors:
   primary: "#B8432F"
   secondary: "#AF8100"
@@ -11,7 +11,7 @@ colors:
 typography:
   display:
     fontFamily: "serif"
-    fontSize: "67.3px"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
     fontFamily: "sans-serif"
@@ -37,13 +37,13 @@ components:
     padding: "16px"
 ---
 
-# Design System: Point-cloud scan
+# Design System: Mexican cantina graphics
 
 ## Overview
 
-**Creative North Star: "Point-cloud scan"**
+**Creative North Star: "Mexican cantina graphics"**
 
-Point-cloud scan, with a little Glassmorphism; From the illustration; Image-led layout, medium density.
+Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
@@ -60,11 +60,11 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** see STYLE.md
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

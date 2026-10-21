@@ -19,4 +19,4 @@ tier: short
 현대적인 매끈한 그라데이션과 흐림, 재현한 브라우저 창, 읽을 수 있는 가짜 페이지 글, 고해상도 세부, 실제 로고.
 
 ## 이미지 프롬프트 템플릿
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, centred column. No text, no logos, no faces, no browser windows.`
+`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
