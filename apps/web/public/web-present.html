@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!--
+  Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
+  the frame the design editor writes each page of the HTML export into. It is sandboxed
+  (allow-scripts only) and has its own CSP (_headers): it loads nothing, and runs only
+  this script, by hash, and blob: scripts. Editing the script changes its hash there.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GladOffice</title>
+  </head>
+  <body>
+    <script>
+      ;(function () {
+        var host = parent
+        function send(message) {
+          host.postMessage(message, '*')
+        }
+        addEventListener('message', function (event) {
+          var data = event.data
+          if (event.source !== host || !data || data.type !== 'gladoffice-present-page') return
+          var page = new DOMParser().parseFromString(String(data.html), 'text/html')
+          // no inline script runs here: each becomes a blob: script, in the same place
+          ;[].forEach.call(page.querySelectorAll('script'), function (script) {
+            var copy = page.createElement('script')
+            if (!script.src)
+              copy.src = URL.createObjectURL(
+                new Blob([script.textContent], { type: 'text/javascript' }),
+              )
+            script.replaceWith(copy)
+          })
+          document.open()
+          document.write('<!doctype html>' + page.documentElement.outerHTML)
+          document.close()
+          // a link never navigates the frame: the editor opens the page, or a new tab
+          function follow(event) {
+            if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return
+            var link = event.target && event.target.closest && event.target.closest('a[href]')
+            if (!link) return
+            var href = link.getAttribute('href')
+            if (href.charAt(0) === '#') return
+            event.preventDefault()
+            send({ type: 'gladoffice-present-link', href: href })
+          }
+          document.addEventListener('click', follow)
+          document.addEventListener('auxclick', follow)
+          addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') send({ type: 'gladoffice-present-escape' })
+          })
+          focus()
+        })
+        send({ type: 'gladoffice-present-ready' })
+      })()
+    </script>
+  </body>
+</html>

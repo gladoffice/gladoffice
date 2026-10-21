@@ -224,7 +224,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] **第三批（网站和镜头）**：滚动出现、悬停（抬起、放大、填色）、跑马灯、叠卡、钉住的滚动叙事、滚动控制播放、横向滚动、2.5D 照片（用抠图分层）、无限缩放。
 - [ ] **第四批**：动态着色器背景（WebGPU，按需加载，PPTX/PDF 用静态画面）、3D 模型转台（GLB，自托管）。
 - [ ] **幽默、表情包、丑陋复古风格（你的决定，2026-10-21，修订）**：新风格 8 个进“Choose a style”：90 年代桌面界面、鼠标画（含画图板涂鸦）、艺术字和剪贴画、火柴人漫画（含白板丑图）、灵魂画手、圆脸大字表情包、低画质梗图（过度锐化加截图的截图）、土味直播风。并入现有风格：闪粉主页→早期网页，故意丑配色→反设计，颜文字→字符画，餐巾纸草图→圆珠笔涂写。新 looks 19 个：截图标注、弹幕满屏、经典图片配字、弹窗广告恶搞、课本涂鸦，加两格对比、等级榜、阵营九宫格、新手入门包、冰山图、大脑升级、宾果卡、恶搞流程图、恶搞维恩图、假聊天截图、假错误弹窗、假新闻标题、假收据、搞笑奖状。8 个新风格各至少一个演示和一个网站。负责风格库的会话写定义、提示词和 Dot 样图包；样图和 58 个幽默模板随 B 包（你定的数量：社交帖子 18、社交故事 5、演示 10、网站 8、贺卡 2、证书 2、海报和传单 4、YouTube 封面 5、竖屏视频 4；其他类别不做）；动效设计里有这一类的招牌动效。不用真实梗图、角色、商标和截图；字体用开源相似字体。名称的其他语言随 B 包交 Dot 翻译。A 包不变。
-- [ ] **网站和 App 的放映（你的要求，2026-10-21）**：网站文档按「放映」时全屏显示导出的 HTML 网页（复用 HTML 导出，可滚动，滚动出现、悬停、视差都播放，导航链接可跳转，Esc 退出），和在浏览器里打开导出文件效果基本一致；App 文档全屏显示可点击原型（手机比例居中）；幻灯片和 Design 保持逐页放映。等 `feat/auto-animate` 合并后做（同一块代码）。
+- [x] **网站和 App 的放映（你的要求，2026-10-21；已完成，分支 `feat/web-present`，未合并）**：网站文档按「放映」时全屏显示导出的 HTML 网页（复用 HTML 导出，可滚动，滚动出现、悬停、视差都播放，导航链接可跳转，Esc 退出），和在浏览器里打开导出文件效果基本一致；App 文档全屏显示可点击原型（手机比例居中）；幻灯片和 Design 保持逐页放映。等 `feat/auto-animate` 合并后做（同一块代码）。
+  - 做法（规格 `docs/spec/editors.md`「Website & App design › Present」）：复用 HTML 导出的文件（`exportHtmlFiles`），每页内联成一个自包含文档，放进只允许脚本的沙箱框架 `apps/web/public/web-present.html`（自己的 CSP：什么都不加载，只运行它自己的引导脚本和 `blob:` 脚本）。站内链接在框架里换页，外部链接开新标签页；Esc 或右下角按钮退出，编辑器停在原来那页。部署要注意：`_headers` 里这个路径的 CSP 要替换而不是叠加全站 CSP（Cloudflare Pages 用 `!` 行，已写好）。
 - [ ] **导出视频和 GIF**：MP4（H.264，浏览器支持时），否则 WebM，再否则 MediaRecorder；进度条，可取消。
 - [ ] **模板里用好**：自动动画按风格和内容选效果（手绘→抖动、描线；拼贴→胶带、盖章、剪纸；水墨水彩→墨迹、晕开；黑板→粉笔；生日获奖→礼花；节日季节→飘落；数据→数字滚动、图表生长；时间线旅行→描线、地图路线；科技→解码、霓虹；抠图→视差、2.5D；网站→滚动出现、悬停、视差、跑马灯）。范围（你的决定，2026-10-21）：演示、网站、App、视频、竖屏视频、社交故事（按竖屏视频处理：全自动、每页停留时间、可导出 MP4/GIF）、社交帖子、横幅、邀请函、贺卡、公告、Logo（出场动画）；以打印为主的类别不加，YouTube 封面误加的切换去掉。各类比例（你的决定，2026-10-21）：演示几乎全部都有（每页换页动画、换页时的出场动画、不换页时点击出现的动画）；网站过半（约 60%）有滚动出现、悬停、视差等酷炫效果；App 少得多也克制（约 30%，屏幕间过渡和少量出场）；视频、竖屏视频、故事全部；帖子、横幅、邀请函、贺卡、公告、Logo 多数有简短出场。网站的滚动出现和悬停提前到第一批。时间线（36 个 `tl` 模板及其他带时间线的页面）在可加动画的类别里：线先画出，节点沿线逐个出现，标签紧跟节点。Dot 的 B 包：新模板先跑自动动画再微调。
 - [ ] **界面翻译**：动画面板新增约 50 个效果名，需 21 种语言（Codex 恢复后，或交给 Dot）；之前先不在面板列表里显示新效果，模板照样能用。
@@ -261,10 +262,9 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
-
-
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/auto-animate`，三个浏览器都还没跑）：放映计时从幻灯片出现时算起、自动动画按钮换成新编排、`count-up` 效果：`slides-show`（「a timed slide advances on its own」）、`design`、`slides-editing` 里与动画面板和放映有关的用例。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
@@ -274,8 +274,6 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 队列已清空（2026-10-20 第四次）：风格图片站与缩略图、风格面板和选择框（正式构建、真实数据）、真引擎换风格、PPTX 的 `asvg:svgBlip`：默认模式 `style-picker`、`design`、`restyle`、`ornament-tiling`、`template-site` Firefox 41 过 2 跳过；图片站模式 `template-site`、`restyle`、`style-picker` Firefox 14/14、WebKit 13 过 1 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）。
 - 队列已清空（2026-10-21 第五次）：设计面板、画廊风格/视觉/尺寸筛选、按风格归类、图片库、风格缩略图跨域、复制提示词、风格与 AI、PPTX 空相框与 svgBlip、每种文档一种颜色等共 26 个用例（`agent-dock`、`agent-editors`、`ai-visibility`、`catalog-split`、`code`、`design`、`design-panel`、`file-menu`、`kind-colours`、`layout`、`long-lists`、`narrow-shell-dialogs`、`ornament-tiling`、`picture-library`、`roundtrip`、`shell`、`shell-basics`、`shell-exports`、`slides-background`、`slides-icons`、`slides-import`、`style-ai`、`style-picker`、`template-filters`、`template-site`、`template-translations`）：默认模式 Firefox 211 过 8 跳过、WebKit 210 过 9 跳过；图片站模式 Firefox 10 过 1 跳过、WebKit 9 过 2 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）；Chromium 在 2026-10-20 第四轮后各分支已过。
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
-
-
 
 ## 待做
 

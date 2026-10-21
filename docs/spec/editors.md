@@ -3404,6 +3404,59 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     carries `.gladoffice-ai`, so it is hidden until a provider is configured.
     A failure is told in the UI language: provider failures with the AI panel's own
     messages per failure kind (`agentPanelErrorKey`), never the provider's text.
+- **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
+  Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
+  export full screen, and it behaves as the exported files do in a browser: it scrolls,
+  plays scroll reveals and hovers (and whatever later runtime the export gains), and
+  follows links between the site's pages. Decks and designs keep the page-by-page show.
+  - **The same export.** The pages are the HTML export's own files
+    (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
+    is turned into one self-contained document (`presentedExport`,
+    `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
+    pictures, clips and font files as data URLs, its scripts as they are. Nothing is
+    requested from the network: the document's pictures are already its own data
+    (Library pictures are inlined when a template opens), and the fonts are the ones the
+    export carries.
+  - **The frame.** The page runs in a frame sandboxed to `allow-scripts` only (an opaque
+    origin, so it cannot reach the editor, its storage or the user's files). The frame is
+    our own static page `web-present.html` (`apps/web/public/`), which receives each page
+    by `postMessage`, turns its inline scripts into `blob:` scripts and writes it. A
+    `srcdoc` or `blob:` frame cannot be used: it inherits the app's CSP, which forbids
+    inline scripts, and the export's pages need theirs. `web-present.html` has its own
+    CSP (`apps/web/public/_headers`): `default-src 'none'`, scripts only its own
+    bootstrap (by hash) and `blob:`, styles inline, pictures, clips and fonts only
+    `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
+    desktop app's single CSP already allows `blob:` scripts.
+  - **Links.** A link to another page of the site opens that page in the frame, from its
+    top. A web, mail or phone link opens in a new tab, as in the export and the slide show
+    (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
+  - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
+    in a phone-sized frame (the document's width and height), scaled to fit the window and
+    centred on the editor's own backdrop (chrome tokens, light or dark); a link hotspot
+    opens its screen. The screens keep their own colours in both themes.
+  - **Starting and leaving.** It starts on the page the editor is on, with the keyboard in
+    the page (arrows, Page Down and Space scroll it). Esc (in the page or full screen's own
+    Esc) or the Exit presentation button in the bottom-right corner leaves; the editor is
+    still on the page it was on. Building waits for the export's fonts and charts; when
+    that takes longer than 200 ms the spinner shows (an opacity animation with a 200 ms
+    delay, so it appears even while the pages render on the main thread). A build that fails leaves Present
+    with "Export failed: …".
+  - Acceptance:
+    - Unit (`packages/artboard/src/export/html/present.test.ts`): `a presented page is the
+exported page with its stylesheets, fonts and pictures inline`, `a presented page keeps
+the export's scripts and names no file`, `presented pages are the export's files, page
+by page, for a website and an app`, `a file the export does not have is no page`.
+    - Unit (`packages/artboard/src/components/dialogs/WebPresent.test.ts`): `presenting a
+website starts on the current page and Esc in the page leaves on the same page`, `a
+link to another page opens it and a web link opens a new tab`, `an app is shown
+phone-sized, centred and scaled to fit`, `the spinner shows only when building takes
+longer than 200 ms`, `a failed build leaves Present and says so`, `Esc on the exit
+button leaves too`.
+    - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
+own bootstrap and blob scripts and loads nothing`.
+    - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
+full screen and Esc leaves`, `presenting an app shows its clickable prototype
+phone-sized`.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`

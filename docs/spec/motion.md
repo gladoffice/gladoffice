@@ -1229,7 +1229,8 @@ one scrubbed section a page. Reduced motion: final state.
 
 "Present" on a website document shows its exported HTML full screen (TODO.md, owner
 request 2026-10-21): the same export (`packages/artboard/src/export/html`) rendered into a
-sandboxed full-screen frame from memory (a blob URL, no network), so it scrolls, reveals,
+sandboxed full-screen frame from memory (no network; docs/spec/editors.md, Website &
+App design › Present), so it scrolls, reveals,
 hovers, parallaxes and follows nav links between the site's pages as the exported files
 do in a browser; Esc leaves. App documents present as a clickable prototype (a phone frame
 centred, the screens linked as in the export); decks and designs keep page-by-page shows.

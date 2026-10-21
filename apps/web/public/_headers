@@ -21,3 +21,12 @@
 
 /licenses/*
   Content-Type: text/plain; charset=utf-8
+
+# Present for websites and apps: the sandboxed frame runs the exported pages' scripts and
+# loads nothing (docs/spec/editors.md, Website & App design > Present). Its own policy
+# replaces the site's ("!" detaches the one above on Cloudflare Pages); the hash is its
+# bootstrap script's (apps/web/tests/static-headers.test.ts). The splat also matches the
+# address without .html that hosts with pretty URLs redirect to.
+/web-present*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-vM7ijSN0+jXCjkzlKuBrzZKoKf1xEA4H/miO8CzXrzc=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'

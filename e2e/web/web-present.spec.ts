@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: Apache-2.0
+// Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
+// the HTML export full screen, in a sandboxed frame that loads nothing.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { fallbackFileApis } from './helpers'
+
+async function designReady(page: Page) {
+  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+}
+
+/** a new website, made from the first template the editor's Templates panel finds */
+async function fromTemplate(page: Page, query: string, category?: RegExp) {
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  const frame = await designReady(page)
+  const search = frame.getByPlaceholder('Search templates')
+  await expect(async () => {
+    if (!(await search.isVisible()))
+      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+    await expect(search).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  if (category) await frame.getByRole('button', { name: category }).click()
+  await search.fill(query)
+  await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
+  await frame.locator('button.group[title]').first().click()
+  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toBeVisible()
+  return frame
+}
+
+/** what the present frame requests, apart from its own page */
+function frameRequests(page: Page) {
+  const seen: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    let from = ''
+    try {
+      from = request.frame().url()
+    } catch {
+      // a service worker's request has no frame
+    }
+    if (!from.includes('/web-present') || request.isNavigationRequest()) return
+    if (!url.startsWith('data:') && !url.startsWith('blob:')) seen.push(url)
+  })
+  return seen
+}
+
+/** a link to another page that is on top where it is drawn (a click reaches it) */
+async function linkTo(frame: FrameLocator, prefix: string, current: string) {
+  const id = await frame.locator('body').evaluate(
+    (_, [prefix, current]) => {
+      for (const a of Array.from(document.querySelectorAll<HTMLElement>('a[href]'))) {
+        const href = a.getAttribute('href')!
+        if (!href.startsWith(prefix) || !href.endsWith('.html') || href === current) continue
+        a.scrollIntoView({ block: 'center' })
+        const r = a.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        if (hit?.closest('a') === a) return a.getAttribute('data-el-id')
+      }
+      return null
+    },
+    [prefix, current],
+  )
+  expect(id).not.toBeNull()
+  return frame.locator(`[data-el-id="${id}"]`)
+}
+
+// tall enough for the editor to show its page strip
+test.use({ viewport: { width: 1440, height: 900 } })
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('presenting a website shows its exported HTML full screen and Esc leaves', async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  const frame = await fromTemplate(page, 'Kyoto Incense House')
+  // the editor is on the second page
+  await frame.locator('[data-page-thumb][data-page-index="1"]').click()
+  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toHaveAttribute(
+    'data-chosen',
+    'true',
+  )
+  const requests = frameRequests(page)
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const present = frame.locator('[data-web-present="site"]')
+  await expect(present).toBeVisible()
+  const shown = frame.locator('[data-web-present-frame]')
+  const site: FrameLocator = frame.frameLocator('[data-web-present-frame]')
+  await expect(site.locator('.artboard-frame')).toBeVisible()
+  // it starts on the editor's page, as the export names it
+  const startFile = await shown.getAttribute('data-web-present-frame')
+  expect(startFile).toMatch(/^[a-z0-9-]+\.html$/)
+  expect(startFile).not.toBe('index.html')
+  // full screen: the frame fills the window
+  const box = (await shown.boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
+  expect(box.height).toBeGreaterThanOrEqual(viewport.height - 1)
+  // the page's own fonts are there
+  await expect
+    .poll(() => site.locator('body').evaluate(() => document.fonts.size))
+    .toBeGreaterThan(0)
+  await page.screenshot({ path: testInfo.outputPath('website-present.png') })
+
+  // a scroll reveal below the fold waits, then plays when the page scrolls to it
+  const below = await site.locator('body').evaluate(() => {
+    const hidden = Array.from(document.querySelectorAll<HTMLElement>('.artboard-anim-hidden'))
+    const el = hidden.find((h) => h.getBoundingClientRect().top > innerHeight * 1.2)
+    return el?.getAttribute('data-el-id') ?? null
+  })
+  expect(below).not.toBeNull()
+  const reveal = site.locator(`[data-el-id="${below}"]`)
+  await expect(reveal).toHaveClass(/artboard-anim-hidden/)
+  // the keyboard is in the page: Page Down scrolls it
+  for (let i = 0; i < 30; i++) {
+    const top = await reveal.evaluate((el) => el.getBoundingClientRect().top / innerHeight)
+    if (top < 0.7) break
+    await page.keyboard.press('PageDown')
+    await page.waitForTimeout(150)
+  }
+  expect(await site.locator('body').evaluate(() => scrollY)).toBeGreaterThan(0)
+  await expect(reveal).not.toHaveClass(/artboard-anim-hidden/)
+  await page.screenshot({ path: testInfo.outputPath('website-present-scrolled.png') })
+
+  // a nav link opens another page of the site, from its top
+  const link = await linkTo(site, '', startFile!)
+  const href = (await link.getAttribute('href'))!
+  await link.click()
+  await expect(shown).toHaveAttribute('data-web-present-frame', href)
+  await expect(site.locator('.artboard-frame')).toBeVisible()
+  expect(await site.locator('body').evaluate(() => scrollY)).toBe(0)
+
+  // the frame loaded nothing: its page, fonts and pictures came with it
+  expect(requests).toEqual([])
+  expect(errors.filter((e) => /Content Security Policy|Refused/i.test(e))).toEqual([])
+
+  await page.keyboard.press('Escape')
+  await expect(present).toHaveCount(0)
+  // back in the editor, on the page it was on
+  await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toHaveAttribute(
+    'data-chosen',
+    'true',
+  )
+})
+
+test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
+  const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const present = frame.locator('[data-web-present="app"]')
+  await expect(present).toBeVisible()
+  const shown = frame.locator('[data-web-present-frame]')
+  const screen = frame.frameLocator('[data-web-present-frame]')
+  await expect(screen.locator('.artboard-frame[data-mode="app"]')).toBeVisible()
+  expect(await shown.getAttribute('data-web-present-frame')).toMatch(/^screen-1-/)
+  const requests = frameRequests(page)
+
+  // a phone the document's shape, centred in the window
+  const phone = (await frame.locator('[data-web-present-phone]').boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(Math.abs(phone.x + phone.width / 2 - viewport.width / 2)).toBeLessThan(2)
+  expect(Math.abs(phone.y + phone.height / 2 - viewport.height / 2)).toBeLessThan(2)
+  expect(phone.height).toBeLessThanOrEqual(viewport.height)
+  expect(phone.width / phone.height).toBeLessThan(0.7)
+  await page.screenshot({ path: testInfo.outputPath('app-present.png') })
+
+  // a link hotspot opens its screen
+  const first = await shown.getAttribute('data-web-present-frame')
+  const hotspot = await linkTo(screen, 'screen-', first!)
+  const href = (await hotspot.getAttribute('href'))!
+  await hotspot.click()
+  await expect(shown).toHaveAttribute('data-web-present-frame', href)
+  await expect(screen.locator('.artboard-frame[data-mode="app"]')).toBeVisible()
+
+  expect(requests).toEqual([])
+
+  // the exit button leaves too
+  await frame.locator('[data-web-present-exit]').click()
+  await expect(present).toHaveCount(0)
+})

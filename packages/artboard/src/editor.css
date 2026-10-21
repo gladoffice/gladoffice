@@ -456,6 +456,21 @@
   animation: artboard-fade-up 0.14s ease;
 }
 
+/* a wait that shows only once it has lasted 200 ms (Present for websites and apps); an
+   opacity animation, so it shows even while a build keeps the main thread */
+.artboard-wait {
+  animation: artboard-wait 0.15s ease-out 0.2s both;
+}
+
+@keyframes artboard-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ───────── keyboard focus (never shown for mouse clicks) */
 
 .artboard-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
