@@ -66,7 +66,6 @@ describe('the generated style vocabulary', () => {
     'gaussian-splat',
     'haipai-jinshi',
     'jimo',
-    'lofi-anime',
     'maillard',
     'photo-screen-moire',
     'photo-webcam',

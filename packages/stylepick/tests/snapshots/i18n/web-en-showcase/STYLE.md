@@ -2,34 +2,33 @@
 
 ## Direction
 
-Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Pill; overall mature, nostalgic.
+Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Mature** (-1.25): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Nostalgic** (-1.33): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Bespoke tailor
+### Aquatint
 
-**How it works.** Show the cutting table, not the finished suit: chalk lines on cloth, paper patterns on hooks, shears, pins, swatch books, a half-made jacket with basting stitches. Keep colours to the cloth itself, charcoal, navy, grey flannel, tan canvas, with chalk white for type and rules. Set a classic serif with generous spacing and keep layouts calm, like a cutter's order book.
+**How it works.** Build the image from tonal areas rather than lines: each area has a fine, even, sandy grain and a clean edge, like a wash that was stopped out and etched. Use four to six distinct steps from pale grey to near black, laid over one another, plus a few etched lines for key edges. Print in warm black or sepia on soft cream paper with a plate mark and wide margins. Skies and water are single flat fields of grain.
 
-**As an accent.** Borrow only a chalk line drawn across dark cloth.
+**As an accent.** Borrow only one granular tonal field with a crisp edge.
 
-**Avoid.** A man adjusting his cufflinks, scissors-and-needle icons, gold crests, generic pinstripe backgrounds.
+**Avoid.** Smooth digital gradients, hatching in place of tone, halftone dots, bright colour, full-bleed images.
 
 Image prompt template (replace {subject}):
 
-`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
+`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
 
-### Accent style: French bistro
+### Accent style: Postage stamp
 
-Borrow only this from the accent style: Borrow only a woven rattan pattern or a red-and-white awning stripe.
+Borrow only this from the accent style: Borrow only the perforated edge around a small framed image.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -37,67 +36,67 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F4F6F0` | `oklch(0.97 0.008 122)` | 60% |
-| Panel | `#E6E9E1` | `oklch(0.93 0.011 123)` | 20% |
-| Text | `#181C12` | `oklch(0.219 0.02 126)` | — |
-| Secondary text | `#666A61` | `oklch(0.518 0.015 127)` | — |
-| Accent | `#829562` | `oklch(0.642 0.075 125)` | 10% |
-| Second accent | `#B38643` | `oklch(0.65 0.101 75)` | 5% |
+| Ground | `#FBF3EE` | `oklch(0.969 0.011 54)` | 60% |
+| Panel | `#F6D5C8` | `oklch(0.897 0.041 43)` | 20% |
+| Text | `#2D2A3A` | `oklch(0.295 0.029 293)` | — |
+| Secondary text | `#6C6A79` | `oklch(0.531 0.023 292)` | — |
+| Accent | `#CE7162` | `oklch(0.65 0.12 30)` | 10% |
+| Second accent | `#8687BE` | `oklch(0.644 0.082 283)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0D1A0D` | `oklch(0.201 0.031 144)` | 60% |
-| Panel | `#192919` | `oklch(0.261 0.036 144)` | 20% |
-| Text | `#ECEDDE` | `oklch(0.941 0.02 110)` | — |
-| Secondary text | `#838479` | `oklch(0.609 0.016 111)` | — |
-| Accent | `#CCE1AB` | `oklch(0.881 0.075 125)` | 10% |
-| Second accent | `#E4B572` | `oklch(0.801 0.101 75)` | 5% |
+| Ground | `#1C100E` | `oklch(0.189 0.021 30)` | 60% |
+| Panel | `#2B1E1C` | `oklch(0.25 0.021 29)` | 20% |
+| Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
+| Secondary text | `#887E7C` | `oklch(0.601 0.013 31)` | — |
+| Accent | `#D87A6B` | `oklch(0.68 0.12 30)` | 10% |
+| Second accent | `#9192CA` | `oklch(0.68 0.082 283)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.89 | 15.15 |
-| ink / panel | 14.10 | 12.92 |
-| ink2 / ground | 5.08 | 4.73 |
-| accent / ground | 3.00 | 12.75 |
-| accent2 / ground | 3.01 | 9.53 |
+| ink / ground | 12.74 | 15.54 |
+| ink / panel | 10.15 | 13.45 |
+| ink2 / ground | 4.82 | 4.71 |
+| accent / ground | 3.11 | 6.12 |
+| accent2 / ground | 3.08 | 6.34 |
 
 ### Status colours
 
 - Success: `#298032` / `#419547`
-- Warning: `#996600` / `#AF7609`
-- Error: `#B84D49` / `#CD5F5A`
+- Warning: `#996600` / `#AC7300`
+- Error: `#B84D49` / `#C95C57`
 - Info: `#1B72BC` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#5D7235` `#5BB7AC` `#386E99` `#B296D2` `#945262` `#CC9967`
-- Sequential: `#E3ECD6` `#C0CEAA` `#9DB080` `#7D9355` `#5D7627` `#425900` `#2C3C00`
-- Diverging: `#3D5010` `#657B3E` `#9DAB86` `#E6E9E2` `#AC9DC0` `#7E649C` `#533A6E`
+- Categorical: `#A34A3D` `#C1A140` `#277C42` `#1DB8CE` `#4F63AE` `#CF88C8`
+- Sequential: `#FBE1DC` `#E6BCB4` `#D0988E` `#B97468` `#A25144` `#892B1F` `#690500`
+- Diverging: `#7C271C` `#AC5345` `#CE948A` `#EEE6E4` `#6CB1BE` `#008090` `#00515C`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
+**Condensed display.** Use Big Shoulders Display for headings in tight, large settings and Hanken Grotesk for text, with Source Han Sans Heavy for Chinese, letterspacing slightly tightened. Condensed type packs strong statements into narrow space, ideal for posters and bold headers. Avoid: Condensed body text, very long headings in condensed caps, stretching a regular face instead.
 
-- Display: Newsreader
-- Body: Literata
-- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
+- Display: Big Shoulders Display
+- Body: Hanken Grotesk
+- Chinese pairing: Source Han Sans SC Heavy（字距收紧） / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Humanist sans may appear in one supporting role.
+A little of Slab serif may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.3):
+Type scale (base 16 px, ratio 1.367):
 
-sm 12.3 · base 16 · lg 20.8 · xl 27 · 2xl 35.2 · 3xl 45.7 · 4xl 59.4
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
@@ -105,13 +104,13 @@ sm 12.3 · base 16 · lg 20.8 · xl 27 · 2xl 35.2 · 3xl 45.7 · 4xl 59.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 3/10, density 5/10, energy 4/10. Use these values; do not re-derive them.
+Dials: variance 3/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Pill.** Make buttons, inputs and tags fully rounded and cards about 20 px. Shadows are light. The look is friendly, modern and approachable, pairing well with rounded type and bright colour. Inputs share the pill radius of buttons so a form reads as one family, and focus rings follow the same rounded shape. Avoid: Pill-shaped large containers, sharp-cornered elements next to pills, heavy borders.
+**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -130,7 +129,6 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Baseline rules
@@ -228,7 +226,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -250,7 +247,7 @@ Never, whatever the style:
 
 - `refs/maki-e--scene.webp` https://byeskills.com/design/stimuli/img/maki-e--scene.webp: Maki-e lacquer (scene)
 - `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
-- `refs/french-bistro--still.webp` https://byeskills.com/design/stimuli/img/french-bistro--still.webp: French bistro (still)
+- `refs/postage-stamp--still.webp` https://byeskills.com/design/stimuli/img/postage-stamp--still.webp: Postage stamp (still)
 - `refs/prof-jewelry--still.webp` https://byeskills.com/design/stimuli/img/prof-jewelry--still.webp: Jewelry (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).

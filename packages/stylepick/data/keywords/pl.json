@@ -8118,24 +8118,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "manga",
-        "Lofi Girl",
-        "ChilledCow",
-        "ucząca się dziewczyna anime",
-        "okładka hip-hopu lo-fi",
-        "ilustracja do muzyki do nauki",
-        "blask lampki biurkowej",
-        "deszczowe okno w anime",
-        "zmierzchowy fiolet i turkus",
-        "zapętlona sypialnia anime",
-        "delikatne ziarno filmu",
-        "stonowana paleta anime"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "papier lokta",
@@ -8993,6 +8975,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustracja moe",
+        "anime",
+        "manga",
+        "okładka light novel",
+        "ilustracja dziewczyny z anime",
+        "duże błyszczące oczy",
+        "pastelowa sztuka anime",
+        "miękkie cieniowanie gradientem",
+        "słodki styl anime",
+        "ilustracja kawaii",
+        "marzycielska sztuka anime"
+      ],
+      "extra": [
+        "light novel",
+        "ilustracja anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [

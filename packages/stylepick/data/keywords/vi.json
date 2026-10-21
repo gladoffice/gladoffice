@@ -8109,24 +8109,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "manga",
-        "Lofi Girl",
-        "ChilledCow",
-        "cô gái anime học bài",
-        "bìa nhạc hip hop lo-fi",
-        "minh họa nhạc học bài",
-        "ánh đèn bàn",
-        "cửa sổ anime ngày mưa",
-        "tím hoàng hôn và xanh mòng két",
-        "vòng lặp phòng ngủ anime",
-        "hạt phim dịu",
-        "bảng màu anime trầm"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "giấy lokta",
@@ -8984,6 +8966,25 @@
         "Cổ Nguyên"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "minh họa moe",
+        "anime",
+        "manga",
+        "bìa light novel",
+        "minh họa cô gái anime",
+        "đôi mắt to lấp lánh",
+        "nghệ thuật anime tông pastel",
+        "đổ bóng chuyển sắc mềm",
+        "phong cách anime dễ thương",
+        "minh họa kawaii",
+        "nghệ thuật anime mơ màng"
+      ],
+      "extra": [
+        "light novel",
+        "minh họa anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [

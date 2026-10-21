@@ -32520,36 +32520,6 @@
   }
  },
  {
-  "id": "from-style:lofi-anime",
-  "name": {
-   "en": "From the style",
-   "zh": "取自风格"
-  },
-  "suits": {},
-  "values": {
-   "light": {
-    "ground": "#F1E3CF",
-    "surface": "#E6D8C3",
-    "text": "#3B3355",
-    "muted": "#837D9B",
-    "primary": "#4E8C8A",
-    "accent": "#E0A46B",
-    "accent2": "#7E6B8F",
-    "line": "#D1C1AA"
-   },
-   "dark": {
-    "ground": "#3B3355",
-    "surface": "#4A4462",
-    "text": "#EFECFB",
-    "muted": "#9993AD",
-    "primary": "#4E8C8A",
-    "accent": "#E0A46B",
-    "accent2": "#907DA1",
-    "line": "#585171"
-   }
-  }
- },
- {
   "id": "from-style:folk-art",
   "name": {
    "en": "From the style",
@@ -33086,6 +33056,36 @@
     "accent": "#F89287",
     "accent2": "#AB6860",
     "line": "#743832"
+   }
+  }
+ },
+ {
+  "id": "from-style:moe-illustration",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFF7FB",
+    "surface": "#F3EAEF",
+    "text": "#3B3550",
+    "muted": "#8B879B",
+    "primary": "#D56A8C",
+    "accent": "#FF8FB1",
+    "accent2": "#FFD98E",
+    "line": "#DDD0D6"
+   },
+   "dark": {
+    "ground": "#3B3550",
+    "surface": "#4B465D",
+    "text": "#EFECFB",
+    "muted": "#9994AA",
+    "primary": "#D56A8C",
+    "accent": "#FF8FB1",
+    "accent2": "#FFD98E",
+    "line": "#58536C"
    }
   }
  }

@@ -47849,50 +47849,6 @@
     "complexity": 5
   },
   {
-    "id": "lofi-anime",
-    "family": "animation",
-    "name": {
-      "zh": "Lo-fi动画",
-      "en": "Lo-fi anime"
-    },
-    "core": false,
-    "tags": [
-      "intensity-restrained",
-      "boldness-gentle"
-    ],
-    "temperament": {
-      "luminance": -1,
-      "nature": 0,
-      "fidelity": 0,
-      "intensity": -2,
-      "maturity": 0,
-      "boldness": -2,
-      "sweetness": -1,
-      "era": -1
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Lo-fi anime illustration: quiet evening, soft desaturated warm palette of dusky purple, muted orange and teal, gentle lamp and window glow, simple clean shapes, soft grain, cosy and still.",
-    "avoid": null,
-    "note": null,
-    "method": "image",
-    "regions": [
-      "JP"
-    ],
-    "breadth": "general",
-    "stimulus": true,
-    "batch": 4,
-    "category": "animation-comics-games/anime-manga",
-    "era": [
-      "2010s"
-    ],
-    "uses": [
-      "education",
-      "personal",
-      "wellness-beauty"
-    ],
-    "complexity": 2
-  },
-  {
     "id": "folk-art",
     "family": "world-folk",
     "name": {
@@ -48667,5 +48623,51 @@
       "technology"
     ],
     "complexity": 2
+  },
+  {
+    "id": "moe-illustration",
+    "family": "animation",
+    "name": {
+      "zh": "萌系插画",
+      "en": "Moe illustration"
+    },
+    "core": false,
+    "tags": [
+      "sweetness-sweet",
+      "luminance-light"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Moe illustration style: light-novel cover style, clean thin line art, soft airbrushed gradient shading, glossy highlights and gentle rim light, pastel pink, sky blue and cream, floating sparkles, petals and bokeh dots, a soft dreamy slightly blurred background, cute and luminous.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request.",
+    "method": "image",
+    "regions": [
+      "JP",
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "animation-comics-games/anime-manga",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "personal",
+      "culture-arts",
+      "children"
+    ],
+    "complexity": 3
   }
 ]

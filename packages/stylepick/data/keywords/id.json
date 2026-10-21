@@ -8103,24 +8103,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "manga",
-        "Lofi Girl",
-        "ChilledCow",
-        "gadis anime belajar",
-        "sampul hip hop lo-fi",
-        "ilustrasi musik belajar",
-        "cahaya lampu meja",
-        "jendela anime berhujan",
-        "ungu senja dan teal",
-        "loop kamar anime",
-        "grain film lembut",
-        "palet anime redup"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "kertas lokta",
@@ -8978,6 +8960,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustrasi moe",
+        "anime",
+        "manga",
+        "sampul light novel",
+        "ilustrasi gadis anime",
+        "mata besar berkilau",
+        "seni anime pastel",
+        "bayangan gradasi lembut",
+        "gaya anime imut",
+        "ilustrasi kawaii",
+        "seni anime bernuansa mimpi"
+      ],
+      "extra": [
+        "light novel",
+        "ilustrasi anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [

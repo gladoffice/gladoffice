@@ -8113,24 +8113,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "lo-fi anime",
-        "manga",
-        "Lofi Girl",
-        "ChilledCow",
-        "studující anime dívka",
-        "obal lo-fi hip hopu",
-        "ilustrace k hudbě na učení",
-        "záře stolní lampy",
-        "deštivé anime okno",
-        "soumraková fialová a modrozelená",
-        "smyčka anime ložnice",
-        "jemné filmové zrno",
-        "tlumená anime paleta"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "papír lokta",
@@ -8988,6 +8970,25 @@
         "Ku Jüan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "moe ilustrace",
+        "anime",
+        "manga",
+        "obálka light novel",
+        "ilustrace anime dívky",
+        "velké třpytivé oči",
+        "pastelové anime umění",
+        "jemné barevné přechody ve stínování",
+        "roztomilý anime styl",
+        "kawaii ilustrace",
+        "snové anime umění"
+      ],
+      "extra": [
+        "light novel",
+        "anime ilustrace"
+      ]
     },
     "moldovan-carpet": {
       "tr": [

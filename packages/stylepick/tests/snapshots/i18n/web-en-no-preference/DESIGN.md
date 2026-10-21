@@ -1,9 +1,9 @@
 ---
-name: "Mexican cantina graphics"
-description: "Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light."
+name: "Outback vernacular"
+description: "Outback vernacular, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall light, nostalgic."
 colors:
   primary: "#B8432F"
-  secondary: "#AF8100"
+  secondary: "#3F8F4A"
   ground: "#F2EDE4"
   panel: "#E5E0D7"
   text: "#1E1C1A"
@@ -37,20 +37,20 @@ components:
     padding: "16px"
 ---
 
-# Design System: Mexican cantina graphics
+# Design System: Outback vernacular
 
 ## Overview
 
-**Creative North Star: "Mexican cantina graphics"**
+**Creative North Star: "Outback vernacular"**
 
-Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light.
+Outback vernacular, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall light, nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
 - **Primary** (#B8432F): main accent.
-- **Secondary** (#AF8100): second accent.
+- **Secondary** (#3F8F4A): second accent.
 - **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
 - Dark mode: ground #1C110E, text #F5E8E5, primary #E86E58.
 
@@ -64,7 +64,7 @@ Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 5
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

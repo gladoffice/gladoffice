@@ -8113,24 +8113,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "manga",
-        "Lofi Girl",
-        "ChilledCow",
-        "chica de anime estudiando",
-        "portada de hip hop lo-fi",
-        "ilustración de música para estudiar",
-        "luz de lámpara de escritorio",
-        "ventana de anime con lluvia",
-        "violeta crepuscular y verde azulado",
-        "bucle de dormitorio de anime",
-        "grano de película suave",
-        "paleta de anime apagada"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "papel lokta",
@@ -8990,6 +8972,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustración moe",
+        "anime",
+        "manga",
+        "portada de novela ligera",
+        "ilustración de chica anime",
+        "ojos grandes y brillantes",
+        "arte anime en tonos pastel",
+        "sombreado degradado suave",
+        "estilo anime tierno",
+        "ilustración kawaii",
+        "arte anime onírico"
+      ],
+      "extra": [
+        "novela ligera",
+        "ilustración de anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
