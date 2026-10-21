@@ -1,0 +1,1799 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Motion: GladOffice's motion language for templates
+
+Owner request, 2026-10-21 (TODO.md, the motion section: "all effects in, used well in templates"): template animations
+that are designed and recognisably GladOffice's own, not generic fades. This document is the
+design that drives two pieces of work:
+
+- the **motion engine** (`packages/motion`, TODO.md, the motion engine item) and its effects;
+- the **auto-animate choreographer** v2, which picks effects for each template from its
+  styles, looks, roles and content, for about 7,200 templates in the animated categories.
+
+It builds on what exists: the effect model in `packages/artboard/src/types.ts`
+(`AnimationEffect`, `ElementAnimation`, `TransitionEffect`, `Page.advanceAfter`), the player
+in `packages/artboard/src/animation/`, the Animate panel and the auto-animate v1 rules
+(docs/spec/editors.md, Auto-animate and Count up, on `feat/auto-animate`), the PowerPoint
+mapping (docs/spec/pptx-mapping.md, Animations), the style vocabulary (stylepick
+`data/styles.json`, 1,097 styles in 15 groups; docs/spec/stylepick.md, Motion item) and the
+template roles (docs/spec/template-semantics.md). Research decisions stand
+(`anim-in-gladoffice.md`): no Remotion, no GSAP, no ffmpeg.wasm; video export with WebCodecs
+and Mediabunny; every frame seekable, as HyperFrames' `seekFrame` is.
+
+Status: design. Nothing here is built. Section 9 orders the work; acceptance names in
+each section become tests when that part is built (spec first, test first).
+
+Contents:
+
+1. Principles
+2. Effect catalogue
+3. Style signatures: motion families
+4. Content choreographies
+5. Camera and continuity
+6. Website and app motion
+7. Auto-animate decision rules
+8. Ten storyboards
+9. Build order
+
+---
+
+## 1. Principles
+
+### 1.1 What motion is for
+
+Every effect must do at least one of three jobs, and auto-animate must be able to say
+which:
+
+- **Guide the eye.** The order of appearance is the reading order the designer intended:
+  the large picture, then the title, then what supports it. Motion never competes with
+  what the speaker or the viewer is reading.
+- **Reveal structure.** A timeline's rail draws before its nodes; a number counts to its
+  value while its label waits; a list builds a line at a time; a comparison shows left,
+  then right. Motion makes the relation between parts visible.
+- **Give personality.** The way a thing appears says how it was made: a woodcut is
+  inked by a roller, a cross-stitch is stitched, a risograph's colour plates slide into
+  register, a neon sign flickers on. This is GladOffice's signature (section 3) and the
+  reason templates do not all move alike.
+
+An effect that does none of the three is decoration and is left out.
+
+### 1.2 Restraint
+
+- One signature moment per page. The family signature (section 3) is used on the page's
+  hero element (the cover picture, the title, the chart); everything else uses the calm
+  members of the deck's palette (section 7.5).
+- Text is read, not watched: text effects finish within 900 ms per block, never loop
+  (the humour families' WordArt and blinking text are the exception and stop after 5 s,
+  1.8), never move once settled.
+- Nothing moves forever on a page meant for reading. Loops are for video, stories,
+  websites' hero bands and the humour families; at most three loops a page; loops on
+  presentation slides only on title, section and closing pages.
+- Backgrounds (`deco: ground`, `texture`), footers, page numbers, masters and the phone's
+  status bar never animate (auto-animate v1 rule, kept). The camera may move a ground
+  picture (Ken Burns, parallax); that is the camera, not the element.
+- Speed reads as confidence. Prefer shorter durations with good easing to long ones.
+
+### 1.3 Timing scale
+
+Durations and delays come from this scale; effects state their defaults in its terms.
+
+| Token     | ms         | For                                                                           |
+| --------- | ---------- | ----------------------------------------------------------------------------- |
+| `instant` | 0          | Reduced motion; hard cuts                                                     |
+| `micro`   | 160        | Hover, press, focus, tap feedback                                             |
+| `short`   | 320        | Labels, stat labels, captions, icons, a card's small parts                    |
+| `base`    | 560        | Body text, cards, items, small pictures                                       |
+| `title`   | 800        | Titles, headings, mask-rise lines, a stat's count-up start                    |
+| `reveal`  | 1200       | Large pictures, rails and routes, charts, signature reveals of one element    |
+| `scene`   | 1800       | A signature reveal of a page-sized picture (ink roll, plate register, stitch) |
+| `ambient` | 6000–20000 | Ken Burns, camera drift, loops (one period)                                   |
+
+Staggers: graphemes 24 ms (the whole word run capped at 600 ms), words 60 ms, lines 90 ms,
+items in a collection 80–120 ms, units on a page 120–250 ms (auto-animate v1 delays).
+Transitions: 500–900 ms; camera transitions (parallax push, zoom-through) 900–1200 ms;
+app screen transitions 280–360 ms.
+
+Per page:
+
+- **Presentation:** the automatic sequence ends within 3.0 s (v1), a title or section
+  page with a `scene` signature within 3.6 s, a timeline or route within 4.0 s; a click
+  step within 1.2 s; at most three clicks (v1).
+- **Video, mobile video, story:** the sequence ends within 45 % of the page's time
+  (`advanceAfter`, section 4.18).
+- **Post, banner, invitation, card, announcement:** the intro ends within 2.5 s, then the
+  page is still (loops excepted, 1.2).
+- **Logo:** within 1.5 s; a family signature logo within 2.4 s.
+- **Website:** each section's reveal ends within 1.2 s of entering the viewport.
+- **App:** a screen's entrance ends within 600 ms; transitions as above.
+
+### 1.4 Easing set
+
+Named easings, so effects and the Animate panel share one vocabulary. Every easing is a
+pure function of progress.
+
+| Id           | Definition                                                      | Use                                                      |
+| ------------ | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `settle`     | `cubic-bezier(.22, 1, .36, 1)`                                  | Default entrance: fast, then settling                    |
+| `reveal`     | `cubic-bezier(.16, 1, .3, 1)`                                   | Masks, wipes, large pictures, mask-rise text             |
+| `glide`      | `cubic-bezier(.65, 0, .35, 1)`                                  | Camera, transitions, morph, route heads, scroll scrub    |
+| `leave`      | `cubic-bezier(.55, 0, 1, .45)`                                  | Exits only                                               |
+| `linear`     | identity                                                        | Loops' carriers, marquee, plotter pens, progress at 99 % |
+| `overshoot`  | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
+| `spring-*`   | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
+| `ink`        | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
+| `steps(n)`   | holds, as CSS `steps(n, end)`                                   | Dissolves, choppy windows, pixel effects                 |
+| `on-twos`    | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
+| `flicker(s)` | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
+
+**Springs** are closed form, never simulated step by step, so any frame can be computed on
+its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d t))`, `ω_d = ω·√(1 − ζ²)`;
+the effect's duration is the settle time `6.9 / (ζω)` (within 0.1 %), rounded to 10 ms.
+Presets: `spring-gentle` (ζ 0.85, ω 8 rad/s, about 1.0 s), `spring-bouncy` (ζ 0.45,
+ω 10, about 1.5 s, two visible bounces), `spring-snappy` (ζ 0.7, ω 18, about 0.55 s).
+Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
+`sy = 1 − k·v`, `sx = 1/sy`, `k` 0.08 by default, so volume is kept.
+
+### 1.5 Reduced motion
+
+- The player reads `prefers-reduced-motion` and the app's own setting (Settings, Motion:
+  follow system / full / reduced / off; stored like the theme).
+- **Reduced:** every entrance becomes an opacity fade of 200 ms, staggers 40 ms; no
+  translation, scale, rotation, blur, masks or camera; loops, parallax, scroll scrubbing,
+  marquees, cursor trails and screen shakes are off; count-up, odometer, flip-board and
+  decode show the final text; draw-on and route draw show the finished line; transitions
+  become a 200 ms fade (morph keeps its tween only at 200 ms). The stylepick motion
+  option's `reduced` set (docs/spec/stylepick.md, Motion) is this rule.
+- **Off:** the page appears in its final state; clicks still reveal click steps (a
+  presentation's builds are content, not decoration).
+- Exported HTML carries the same rule as CSS and runtime checks; an exported website or
+  page with any continuous motion (loop, marquee, scrub) also gets a small "Pause motion"
+  toggle, keyboard reachable, remembered per site (WCAG 2.2.2).
+- No effect flashes more than three times in any second (WCAG 2.3.1): `flicker` patterns,
+  blink and the livestream flash are generated within that bound, and a test checks every
+  seed's luminance curve.
+
+### 1.6 Static exports show the final state
+
+PDF, PNG, JPEG, print, thumbnails, the gallery card, the Design panel previews and the
+PPTX poster frame render each page at its final state: every entrance done, every exit
+not played, loops at phase 0, the camera at rest (scale 1, offset 0), count-ups at their
+value, hover and scroll states at rest. A page is designed in its final state; motion
+only gets there. Acceptance: `a static export equals the page's final motion state`.
+
+### 1.7 Determinism
+
+Every effect is a pure function of time:
+
+```ts
+sample(effect: EffectId, ctx: EffectContext, t: number): MotionFrame
+// ctx: the element's box, its params with defaults, its text segmentation, its seed,
+// the page size, the element's depth; t: ms since the effect's own start
+```
+
+- **No clocks inside effects.** The player owns one clock; scroll and hover map to `t`
+  (section 6); video export steps `t` frame by frame.
+- **Seeded randomness only:** `seed = fnv1a(documentSeed + ':' + elementId + ':' + index)`;
+  the document seed is the template id for templates and a random value stored in the
+  document (`doc.motion.seed`) for user documents, so a document plays the same on every
+  machine and in every export. The generator is mulberry32. Noise fields (ink, water,
+  chalk, spray, boil) are value noise generated from the seed, never `Math.random`.
+- **Loops are periodic:** `sample(t) = sample(t mod period)` with a seeded phase.
+- **Generated masks and textures** (section 2.6) are computed once per element and size
+  from the seed, cached, and thresholded per frame, so frame `n` never depends on frame
+  `n − 1`.
+- **The `random` transition** is the one exception the UI keeps for PowerPoint parity;
+  in our own player it picks from the seed of the page and the show's start count, so an
+  exported video is still reproducible.
+- Acceptance: `every effect returns the same frame for the same time and seed`,
+  `sampling frames out of order gives the same frames as in order`,
+  `no effect reads the clock or Math.random`.
+
+`MotionFrame` holds only what a renderer can draw: `opacity`, `translate`, `scale`,
+`rotate`, `skew`, `origin`, `clip` (inset, circle, polygon, path), `mask` (a generated mask
+id and threshold), `filter` (blur, grayscale, sepia, saturate, brightness, contrast,
+hue-rotate), `stroke` (draw progress, dash, boil phase), `text` (per segment frames, or
+replacement text for count-up, odometer, decode, flip-board), `overlays` (generated
+pieces: tape, sparkles, dust, the route follower, typing dots) and `shake` (a camera
+offset the page applies). Two renderers read it: the live DOM renderer (inline styles,
+SVG masks; WAAPI keyframes sampled from `sample` for effects that only touch transform
+and opacity) and the frame renderer the video export uses. Both use the same numbers.
+
+### 1.8 Performance budget
+
+- Compositor-only properties (transform, opacity) wherever the look allows; `clip-path`
+  and SVG masks next; `filter` last.
+- At most 24 elements in motion at once on a page; at most 2 generated-mask effects and 3
+  blurred elements at once (blur radius at most 16 px at 1080p); at most one canvas
+  particle system a page (300 particles; confetti and fireworks 400 for 1.5 s).
+- Generated masks render at half the element's size or less (soft edges hide it) and at
+  most 1024 px on the long side.
+- Loops pause when their page or section is off screen or the tab is hidden.
+- A frame's script work stays under 8 ms on the reference laptop and under 16 ms with
+  Chromium's 4× CPU throttle (a performance test plays the heaviest storyboard).
+- The exported runtime: core sampler, easings and DOM renderer within 14 KB gzip; each
+  effect module within 2 KB; an export serialises only the modules its pages use
+  (like the player's `toString()` today, per effect).
+- No layout reads during animation except one scroll position per frame on websites.
+
+### 1.9 Model
+
+The current model stays valid; the additions are optional fields, so existing documents
+and PowerPoint import are untouched.
+
+- `ElementAnimation.effect` takes the ids of section 2 (a string union, as now).
+- `ElementAnimation.params?: Record<string, number | string | boolean>`: the effect's
+  parameters where they differ from its defaults (section 2 lists them).
+- `ElementAnimation.easing?: EasingId` (section 1.4), else the effect's default.
+- `ElementAnimation.split?: 'line' | 'word' | 'grapheme'` for text effects (graphemes
+  through `Intl.Segmenter`; scripts that shape across letters, such as Arabic,
+  Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest).
+- `ElementAnimation.trigger` gains `'loop'` (starts after the page's automatic sequence,
+  repeats until the page leaves), `'hover'` (websites and apps), and `'scroll'` (scrubbed
+  by scroll position, websites). `'auto'` on a website still means "when scrolled into
+  view" (v1).
+- `ElementAnimation.sync?: string`: the id of another element whose effect this one
+  follows in time (a stat's count-up and its progress bar; a route's nodes).
+- `CanvasElement.depth?: number` from −1 (far) to 1 (near), 0 the page plane; inferred
+  when absent (section 5.2).
+- `Page.camera?: { move: CameraMove, amount?: number, duration?: number }` (section 5).
+- `PageTransition.params?` and the new `TransitionEffect` ids of section 2.11.
+- `ArtboardDocument.motion?: { family: string, palette: string[], seed: string,
+version: number }`: what auto-animate chose (section 7.5). The Design panel's Motion
+  item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
+  family re-runs the choreographer with the new family and keeps hand-set effects
+  (`custom: ['animation']`).
+
+Acceptance: `documents without the new fields open, play and save unchanged`,
+`a template with motion fields passes the validator and the new fields are typed`.
+
+---
+
+## 2. Effect catalogue
+
+Each effect is one file in `packages/motion/src/effects/<id>.ts` exporting its `sample`,
+its defaults, the elements it suits, its PowerPoint fallback and its reduced form.
+
+How to read the tables:
+
+- **Batch:** B1 to B4 are the decided batches (TODO.md, the first to fourth batches); ★ marks a
+  GladOffice invention added by this design, H the humour families (section 3.12);
+  "kept" is an effect that exists today. Section 9 orders the build.
+- **Kind:** entrance, emphasis, exit, loop, scroll, hover, transition, camera, burst.
+- **Cost:** S compositor only (transform, opacity); M one clip-path, SVG mask, stroke or
+  filter; L generated masks, many sub-pieces, canvas or blur.
+- **PPTX:** what PowerPoint export writes. A name is an existing artboard effect and its
+  current preset (`fade`, `fly-*`, `zoom`, `wipe`, `path`, `pulse`, `spin`, `grow`,
+  `teeter`); "+preset" names a PowerPoint preset the engine does not write yet (an upstream
+  engine edit, section 9.4); "static" means the element is written in its final state.
+  Every lossy export is listed in the export notice, as typewriter and count-up are now.
+- **Video:** notes for the frame renderer; "exact" means nothing special.
+
+### 2.1 Kept effects, retuned
+
+`fade`, `fly-left`, `fly-right`, `fly-up`, `fly-down`, `zoom`, `wipe`, `typewriter`,
+`count-up`, the emphasis effects `pulse`, `spin`, `grow`, `teeter`, the exits and `path`
+keep their ids, PowerPoint mapping and behaviour. Changes:
+
+- They move from CSS keyframes to `sample`, with the same look, so they seek and export
+  to video. `fly-*` keeps its 120/160 px distance only for PowerPoint parity; auto-animate
+  uses `rise` instead (a fly of 120 px reads as PowerPoint 2007).
+- `wipe` gains `from: 'left' | 'right' | 'top' | 'bottom'` (default left; PowerPoint
+  wipe has the four directions); a vertical rail can then draw downwards instead of
+  fading (v1's workaround).
+- `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
+  1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe.
+- `zoom` default scale from 0.6 to 0.85 (0.6 reads as a jump).
+
+### 2.2 Generic entrances
+
+| Id · batch          | Kind     | Looks like                                                                                                               | Params (defaults)                                                                                                                                                  | Suits                                            | Browser · cost                    | PPTX                        | Video                  |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------- | --------------------------- | ---------------------- |
+| `rise` · B1         | entrance | Fades in while rising a short way; the calm default                                                                      | `distance` 24 px (2.2 % of page height at 1080p), `settle`, 560                                                                                                    | Body, labels, cards, icons; everything calm      | transform, opacity · S            | fade (+preset Float In)     | exact                  |
+| `scale-in` · B1     | entrance | Grows from 92 % with a spring, fading in                                                                                 | `from` 0.92, `spring-gentle`                                                                                                                                       | Cards, buttons, stickers, icons, small pictures  | transform · S                     | zoom                        | exact                  |
+| `grid-slide` · ★ B1 | entrance | Slides exactly one grid unit along one axis, no fade overshoot, hard stop; optional hairline grid shown for 600 ms first | `axis` x, `units` 1 (the page's column width, else 1/12 page), `reveal`, 700                                                                                       | Swiss and modernist layouts, tables, column text | transform, clip to own box · S    | fly in the axis's direction | exact                  |
+| `blur-in` · B1      | entrance | From blurred and 4 % larger to sharp                                                                                     | `blur` 12 px, `from` 1.04, `settle`, 800                                                                                                                           | Pictures, quotes, hero titles on photos          | filter blur, transform · M        | fade                        | blur costs ~3× a frame |
+| `drop` · ★ B1       | entrance | Falls in from above with a spring and a short shadow, as a piece of paper or a card lands                                | `height` 60 px, `from` above (or `edge`: slides in from the nearest page edge, as an object placed on a table), `rotate` ±3° seeded, `spring-bouncy`, shadow grows | Cut-outs, stickers, cards, tier-list items       | transform, filter drop-shadow · M | fly-down                    | exact                  |
+
+### 2.3 Text effects
+
+All text effects keep the text selectable and readable at the end, run on the element's
+own text (never a copy left behind), split by `split` (1.9) and respect right-to-left
+order (the first word is the rightmost).
+
+| Id · batch            | Kind            | Looks like                                                                                                                           | Params (defaults)                                                                                                 | Suits                                                    | Browser · cost                                                      | PPTX                                      | Video                             |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- | --------------------------------- |
+| `text-rise` · B1      | entrance        | Each line (or word) rises from behind an invisible baseline mask, as if pushed up from under the page                                | `split` line, `distance` 100 % of line height, stagger 90 (words 60), `reveal`, 800                               | Titles, headings, quotes, eyebrows                       | per-line wrappers with `overflow: clip`, transform · S              | fly-up, by paragraph                      | exact                             |
+| `text-blur` · B1      | entrance        | Words come into focus one after another                                                                                              | `split` word, `blur` 10 px, stagger 60, `settle`, 600                                                             | Subtitles, quotes, cinematic titles                      | per-word filter · M (blur budget: at most 12 words blurred at once) | fade                                      | blur cost                         |
+| `text-pop` · B1       | entrance        | Words or graphemes pop up with a springy scale, each slightly later                                                                  | `split` word, `from` 0.6, `spring-bouncy`, stagger 50                                                             | Playful titles, kids, stories, posts                     | per-segment transform · S                                           | zoom                                      | exact                             |
+| `typewriter` · kept   | entrance        | Types with a caret (2.1)                                                                                                             | `cps` 28 graphemes/s, caret on                                                                                    | Code, terminal, letters, notes, fake chats               | per-grapheme opacity · S                                            | wipe                                      | exact                             |
+| `decode` · B1         | entrance        | Glyphs scramble through seeded characters and lock left to right                                                                     | `charset` the text's own script (Latin: A–Z0–9#%&; CJK: the text's own characters shuffled), lock stagger 30, 900 | Tech, cyber, HUD, neon, data titles                      | text replacement per frame · S                                      | wipe                                      | exact; text width locked to final |
+| `flip-board` · B1     | entrance        | Split-flap characters flip through a few seeded values to the final one                                                              | `flips` 4–7 seeded per cell, 70 per flip                                                                          | Times, dates, prices, departures, countdowns             | per-cell two half-cards rotateX · M                                 | wipe                                      | exact                             |
+| `odometer` · B1       | entrance        | Each digit column rolls vertically to its value; higher columns roll fewer turns                                                     | `turns` 2 on the units column, `settle`, 1400                                                                     | Stats, prices, counters, hit counters                    | per-digit column transform · S                                      | fade (notice)                             | exact                             |
+| `count-up` · kept     | entrance        | The number counts from 0 (docs/spec/editors.md, Count up)                                                                            | as specified                                                                                                      | Stats                                                    | text replacement · S                                                | fade (notice)                             | exact                             |
+| `highlighter` · B1    | emphasis        | A marker stroke sweeps behind the words, slightly skewed, with a rough seeded end                                                    | `role` accent, `opacity` 0.35, `skew` −2°, 600, after the text appears                                            | Key words in body, quotes, titles in handmade styles     | SVG path behind text (needs text layout boxes) · M                  | static (final highlight drawn as a shape) | exact                             |
+| `underline-draw` · B1 | emphasis        | A line draws under the text from the start of the line; hand-drawn families boil it                                                  | `style` straight / hand / double / stitch / chalk, `width` 0.06 em, 500                                           | CTAs, key phrases, titles                                | SVG stroke dash · S                                                 | wipe (line drawn as a shape)              | exact                             |
+| `track-in` · ★ B1     | entrance        | Letter-spacing closes from wide to the set value while fading in, as display type set by hand                                        | `from` +0.3 em, `settle`, 900                                                                                     | Art Deco, luxury, wordmarks, eyebrows in caps            | letter-spacing per frame (layout on one line only) · M              | fade                                      | exact                             |
+| `brush-write` · ★ B2  | entrance        | The text is written along its reading direction by a brush-shaped mask with a dry-brush edge                                         | `edge` dry, `speed` 1 em per 60 ms, `ink`                                                                         | Calligraphy, hand-lettering, ink wash titles, signatures | generated mask (2.6, pattern `brush`) · L                           | wipe                                      | mask cache                        |
+| `chalk-write` · B1    | entrance        | Written grapheme by grapheme with chalk grain, each grapheme wiped in along its width with a seeded wobble, dust puffs where it ends | `speed` 45 ms per grapheme, `dust` on                                                                             | Chalkboard titles and labels                             | generated mask (`chalk`), overlays for dust · L                     | wipe                                      | mask cache                        |
+| `neon-on` · B1        | entrance        | Tubes flicker on (2–3 dips, seeded), then glow; optional hum loop after                                                              | `flicker` seed, glow `role` accent, 900; `hum` off                                                                | Neon signage, synthwave, night, livestream               | opacity + layered text-shadow/drop-shadow · M                       | fade                                      | glow is filter cost               |
+| `wordart-bounce` · H  | entrance + loop | Each grapheme bounces in on a sine wave with a rainbow gradient fill, then keeps a slow wave and colour cycle for 5 s                | `wave` 0.2 em, `cycle` 4 s, stops at 5 s                                                                          | Kitsch-web titles, joke awards                           | per-grapheme transform, gradient on text · M                        | fade                                      | exact                             |
+| `caption-slam` · H    | entrance        | Impact-style caption drops from 140 % scale to 100 % in 120 ms, the page shakes 4 frames                                             | `from` 1.4, `shake` 10 px, `on-twos`                                                                              | Meme captions, image macros, fake headlines              | transform; page `shake` · S                                         | zoom                                      | exact                             |
+| `blink` · H           | loop            | On and off at 1 Hz, era-true; stops on after 5 s                                                                                     | `rate` 1 Hz, `stop` 5 s                                                                                           | Kitsch-web "NEW!", livestream "LIVE"                     | opacity steps · S                                                   | static                                    | exact                             |
+| `danmaku` · H         | loop            | Short lines fly right to left across the page at seeded heights and speeds, as on-screen comments                                    | `lanes` 6, `speed` 180–260 px/s seeded, `density` 1 line/0.6 s, reads the element's paragraphs as the comments    | A `danmaku` comment list on livestream and meme pages    | per-line transform · S                                              | static (first comments placed)            | exact; loops for the page's time  |
+| `chat-pop` · H        | entrance        | A chat bubble appears after a typing indicator (three dots pulsing for 500–900 ms seeded), pops with a spring                        | `typing` 700, `spring-snappy`, side left/right from geometry                                                      | Fake chats, messages, testimonials as chats              | overlay dots, transform · S                                         | zoom                                      | exact                             |
+
+### 2.4 Picture effects
+
+| Id · batch                   | Kind             | Looks like                                                                                                                   | Params (defaults)                                                                         | Suits                                               | Browser · cost                                          | PPTX                                                                | Video                                   |
+| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------- |
+| `ken-burns` · B1             | loop (ambient)   | Slow push or pull with a small pan towards a focus point; seeded direction                                                   | `scale` 1.00 → 1.08, `pan` 3 % towards focus, period = page time (video) or 14 s, `glide` | Full-bleed and large photos, paintings, maps        | transform inside the picture's crop box · S             | +preset Grow/Shrink 108 % over the slide time (approx), else static | exact; the main ambient motion of video |
+| `iris` · B1                  | entrance         | A circle opens from the subject's centre (or the picture's centre)                                                           | `origin` focus point, `reveal`, 1000                                                      | Portraits, shaped pictures, central compositions    | clip-path circle · S/M                                  | +preset Circle (shape), else zoom                                   | exact                                   |
+| `diagonal-wipe` · B1         | entrance         | A straight edge sweeps diagonally across                                                                                     | `angle` 30°, `reveal`, 1000                                                               | Diagonal layouts, sport, energy                     | clip-path polygon · S/M                                 | wipe                                                                | exact                                   |
+| `blinds` · B1                | entrance         | Slats open together or in sequence                                                                                           | `slats` 8, `axis` horizontal, `stagger` 40, 900                                           | Architecture, interiors, kitsch PowerPoint-2003     | clip-path per slat (one mask) · M                       | +preset Blinds, else wipe                                           | exact                                   |
+| `torn-reveal` · B1           | entrance         | A torn paper edge (seeded jagged path with fibre fuzz) rips across, revealing the picture                                    | `from` left, `tooth` 14 px, `fibres` on, 1000                                             | Collage, scrapbook, zines, craft                    | clip-path path + white fibre overlay · M                | wipe                                                                | exact                                   |
+| `focus-in` · B1              | entrance         | Rack focus: blur to sharp while the exposure settles                                                                         | `blur` 14 px, `brightness` 1.15 → 1, 900                                                  | Photos, quiet and cinematic families                | filter · M                                              | fade                                                                | blur cost                               |
+| `colour-in` · B1             | entrance         | Grey (or sepia) to full colour, optionally in a wipe so colour floods in from one side                                       | `from` grayscale / sepia, `flood` none / left / centre, 1200                              | Archive photos, then-and-now, hand-tinted, heritage | filter (+ clip for flood) · M                           | fade                                                                | exact                                   |
+| `polaroid` · B1              | entrance         | A white instant frame drops in, the image inside develops from milky grey-green to full colour over 1.6 s                    | `frame` on (adds a generated frame overlay when the picture has none), `develop` 1600     | Instant photos, scrapbook, stories, memories        | overlay frame, filter on the image · M                  | fade                                                                | exact                                   |
+| `film-develop` · ★ B1        | entrance         | Darkroom print: the image rises out of white paper, shadows first, under a faint red safelight that fades out                | `curve` shadows → mids → highlights, 1800                                                 | Film, black and white, documentary photos           | SVG feComponentTransfer threshold over time · M         | fade                                                                | exact                                   |
+| `spotlight` · ★ B1           | entrance         | Darkness; a soft light pool opens on the subject and widens to the full picture                                              | `origin` focus, `feather` 30 %, 1400                                                      | Low-key photos, still life, theatre, baroque        | radial mask · M                                         | +preset Circle, else fade                                           | exact                                   |
+| `light-sweep` · ★ B1         | entrance         | Studio strobe: exposure settles from +1 stop as a soft specular band crosses the product                                     | `angle` 20°, band 18 % wide, 1100                                                         | Studio and product photos, cut-out products         | filter brightness + gradient overlay (blend screen) · M | fade                                                                | exact                                   |
+| `scan` · ★ B2                | entrance         | A bright line scans top to bottom; the image appears behind it (thermal, X-ray, SEM, photocopier)                            | `axis` y, line `role` accent, 1200                                                        | Scientific photos, xerox, HUD, documents            | clip + gradient line · S/M                              | wipe (from top)                                                     | exact                                   |
+| `depth-parallax` · B1 (2.5D) | camera on layers | Layers of a picture (its cut-out over its own ground, or overlapping cut-outs) move at different speeds with the page camera | depth per layer (5.2), `amount` 2 % of width                                              | Pictures with cut-outs, landscape illustrations     | transform per layer · S                                 | path per layer (5.4)                                                | exact                                   |
+| `crash-zoom` · H             | camera           | A fast 3-step zoom onto a face or object, with motion blur, hold, release                                                    | `target` element or focus, `to` 2.2, `on-threes`, 450 + hold 800                          | Memes, reaction pictures, livestream                | page transform + blur · M                               | zoom (static at end)                                                | exact                                   |
+| `deep-fry` · H               | loop             | Saturation and contrast pulse, JPEG-ish block jitter at 8 fps                                                                | `pulse` 2 Hz, `jitter` 2 px                                                               | Deep-fried memes                                    | filter + transform steps · M                            | static                                                              | exact                                   |
+
+### 2.5 Lines, shapes and data
+
+| Id · batch            | Kind                 | Looks like                                                                                                                                                                         | Params (defaults)                                                                                                 | Suits                                                             | Browser · cost                                                  | PPTX                                                         | Video                        |
+| --------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------- |
+| `draw-on` · B1        | entrance             | The stroke draws along its path; a filled shape's outline draws, then its fill fades in                                                                                            | `speed` constant along length or `duration` 1000, `fill` after 200, `plotter` (pen-up jumps between subpaths) off | Lines, dividers, connectors, outlines, inlined SVG art, icons     | SVG `stroke-dashoffset`; lines and shapes are SVG already · S/M | wipe (shape), else fade                                      | exact                        |
+| `line-boil` · B1      | loop or modifier     | The outline wobbles at 8–12 fps between 3 seeded displacements, as hand-drawn animation boils                                                                                      | `amount` 1.5 px, `fps` 10, `frames` 3                                                                             | Hand-drawn, doodles, crayon, marker, stick figures                | SVG feTurbulence seed swap + feDisplacementMap · M              | static                                                       | exact                        |
+| `route-draw` · B2     | entrance             | A route or rail draws from its start at constant speed; a **follower** (a dot, pin or the route's own icon) rides the head; nodes along it appear as the head passes them (`sync`) | `follower` dot / pin / element id, `speed` 600 px/s capped 2600 ms, `glide`, node pop `spring-gentle`             | Timelines, roadmaps, maps, journeys, processes                    | stroke dash + `offset-path` for the follower · M                | path (follower), wipe (rail)                                 | exact                        |
+| `chart-grow` · B2     | entrance             | Bars rise from the baseline by category (stagger 60), lines draw left to right with points popping, pies and rings sweep clockwise, areas fill up                                  | `by` category / series, `reveal`, 1200                                                                            | Charts                                                            | per-mark transform / stroke / clip in the chart SVG · M         | wipe (+preset per-series later)                              | exact                        |
+| `progress-fill` · B2  | entrance             | A bar or ring fills to its value; synced with the number beside it                                                                                                                 | `sync` the stat, `reveal`, 1200                                                                                   | Progress bars, rings, gauges, funding goals                       | transform scaleX / stroke dash · S                              | wipe                                                         | exact                        |
+| `bar-race` · B2       | entrance (video)     | Bars race through the chart's categories over time and reorder; the period label counts                                                                                            | `period` 1200 per step                                                                                            | Video and story charts with time series                           | chart re-render per frame · L                                   | static (final chart)                                         | exact; video only by default |
+| `shape-morph` · B2    | entrance or emphasis | One shape's path morphs into another (svg branch interpolation)                                                                                                                    | `to` shape id or path, `glide`, 900                                                                               | Logos, icons, blobs, morphing accents                             | path interpolation per frame · M                                | static (Morph between slides when the pair spans two slides) | exact                        |
+| `contour-rise` · ★ B2 | entrance             | Contour lines appear level by level from the lowest, each drawing on                                                                                                               | `by` level (stroke order or nesting), stagger 120                                                                 | Contour maps, topography, op-art rings                            | stroke dash per path · M                                        | fade                                                         | exact                        |
+| `annotate` · H        | entrance             | A red circle or arrow is drawn in one quick hand stroke around or at the target, overshooting its start, with a little boil                                                        | `shape` circle / arrow / underline / cross, `target` element, `stroke` 6 px, 450, `on-twos`                       | Screenshot annotation memes, "this one" callouts, joke flowcharts | SVG stroke dash · S                                             | wipe (shape)                                                 | exact                        |
+
+### 2.6 Material reveals (one mask engine, many media)
+
+The core of the style signatures. One generator family makes a greyscale mask for an
+element from its seed and size; the effect thresholds it over time (`mask >= 1 − p`) with a
+soft edge. Each pattern imitates how a medium puts colour on a surface. Masks are SVG
+(`<mask>` with a generated image or pattern) in the live renderer and canvas images in the
+frame renderer; both come from the same generator.
+
+| Id · batch                | Pattern (how the mask is built)                                                                                                                                       | Looks like                                                                                                                  | Params (defaults)                                           | Suits (families, section 3)                            | Cost | PPTX                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ | ---- | ------------------------------- |
+| `ink-roll` · ★ B1         | A brayer pass: a ragged leading edge across the element; behind it, ink coverage thresholds a speckle noise from 40 % to 100 % (a second pass fills the gaps)         | A linocut or woodcut being inked and pressed: speckled first, then solid                                                    | `from` left, `passes` 2, `scene` or `reveal`                | relief-print, newsprint                                | L    | wipe                            |
+| `brush-reveal` · ★ B1     | 2–4 broad seeded brush strokes along the element's long axis, each a band with dry-brush gaps at its tail                                                             | Opaque paint laid in a few confident strokes                                                                                | `strokes` 3, `edge` matte / impasto / dry, 1200             | gouache, oil-paint, folk-painting, signage             | L    | wipe                            |
+| `hatch-in` · ★ B1         | Seeded hatching lines at 45° accumulate, then a cross-hatch at −45°, then full tone                                                                                   | A pencil or etching needle building tone                                                                                    | `angle` 45°, `layers` 2, `line` 3 px, 1400                  | pencil, intaglio, technical                            | L    | wipe                            |
+| `scribble-in` · ★ B1      | A seeded zigzag scribble path sweeps the area, thick waxy stroke                                                                                                      | Crayon or oil pastel colouring in, a bit outside the lines                                                                  | `density` 1.2, 1200                                         | pastel-crayon, doodle-cartoon, chalk                   | L    | wipe                            |
+| `dab-in` · ★ B2           | Short seeded dabs (or dots) placed in random order until covered                                                                                                      | Impressionist dabs, pointillist dots                                                                                        | `shape` dab / dot, `size` 2.5 %, 1400                       | impressionist, folk-painting (dots: aboriginal, Warli) | L    | dissolve-like fade              |
+| `spray-in` · ★ B2         | A soft spray cone travels; speckle noise thresholded around its path                                                                                                  | Spray paint or airbrush; with `stencil` the edge is hard                                                                    | `stencil` off, 1000                                         | street-spray, neo-brutal, synthwave airbrush           | L    | wipe                            |
+| `ink-bleed` · B1          | Domain-warped noise distance field from one or more seeded origins, thresholded with `ink` easing; a darker rim at the wet edge                                       | Watercolour blooming on wet paper (`medium: water`), ink spreading in rice paper (`ink`), dye wicking through cloth (`dye`) | `medium` water, `origins` 1–3, 1600                         | watercolour, ink-wash, dye-cloth                       | L    | fade                            |
+| `halftone-develop` · ★ B1 | A halftone screen (dots at the element's tone) whose dot radius grows with time; at the end the screen melts to continuous tone (or stays, `keep`)                    | The picture appears dot by dot, as newsprint, Ben-Day dots or a riso screen                                                 | `cell` 10 px, `angle` 45°, `keep` off, 1400                 | newsprint, screen-print, pop-maximal, comics           | M    | fade                            |
+| `stitch` · ★ B1           | A grid of cells (`cross`) or a stitch path along outlines (`running`, `satin`); cells revealed by colour region then in serpentine rows, each cell first `/` then `X` | Cross-stitch or embroidery being stitched                                                                                   | `kind` cross / running / satin, `cell` 2.5 % of width, 1800 | stitch-textile                                         | L    | wipe                            |
+| `weave` · ★ B2            | Vertical warp strips appear, then horizontal weft strips pass over and under in alternate rows                                                                        | The picture is woven in                                                                                                     | `warp` 24, `weft` 24, 1600                                  | weave-knit                                             | L    | +preset Checkerboard, else wipe |
+| `pixel-resolve` · B2      | Pixelation from 32 px blocks halving each step to 1 px, `steps(6)`                                                                                                    | A low-resolution image resolves                                                                                             | `from` 32, `steps` 6, 900                                   | pixel-retro, kitsch-web, generative                    | M    | +preset Dissolve In, else fade  |
+| `paint-fill` · ★ B2       | Line art first (the element's dark pixels or outline stroke via threshold), then colour fills region by region (connected regions of the picture, ordered by size)    | Ligne claire comics, colouring book, cloisonné, stained glass leading then glass                                            | `line` threshold 0.35, 1600                                 | comics, tile-mosaic (glass), picture-book              | L    | fade                            |
+| `carve` · ★ B3            | A raking light angle moves from flat to 35°, deepening an emboss computed from the picture's luminance                                                                | Relief carving, embossing, pressed metal, blind emboss                                                                      | `angle` 35°, 1400                                           | wood-metal-craft, ephemera                             | L    | fade                            |
+| `drip` · ★ B3             | A top edge flows down with seeded drips running ahead                                                                                                                 | Glaze pouring, paint dripping                                                                                               | `drips` 8, 1400                                             | ceramic glaze (tile-mosaic), expressive, horror        | L    | wipe (from top)                 |
+
+Masks degrade gracefully: if a pattern cannot run (no SVG mask support, budget exceeded)
+the effect falls back to `wipe` in its direction with the same timing. Acceptance:
+`each material pattern reaches full coverage exactly at the end`, `material masks are
+identical for the same seed and size`, `a material reveal over budget falls back to a
+wipe`.
+
+### 2.7 Assembly and handmade effects
+
+| Id · batch               | Kind     | Looks like                                                                                                                                                                                             | Params (defaults)                                                     | Suits                                                                   | Browser · cost                                                              | PPTX                                     | Video                                                   |
+| ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| `stop-motion` · B1       | modifier | Any entrance played `on-twos` with ±1.5° seeded rotation and ±1 px position jitter per held frame (stylepick's "stop-motion" personality)                                                              | `fps` 12, `jitter` 1.5°                                               | Collage, cut-out, clay, toys, paper                                     | applies to the effect's frame · S                                           | as the base effect                       | exact                                                   |
+| `stamp` · B1             | entrance | Comes down from 130 % with a slight turn, lands hard at 120 ms, ink spreads a little (edge texture), optional page shake of 2 px                                                                       | `rotate` −8° → seeded ±4°, `ink` on, `shake` off                      | Stamps, seals, dates, badges, "approved", logos                         | transform + mask texture · M                                                | zoom                                     | exact                                                   |
+| `tape` · B1              | entrance | The element drops in (stop-motion), then one or two strips of translucent tape slap onto its corners                                                                                                   | `pieces` 1–2 seeded corners, tape colour from palette at 60 % alpha   | Photos and notes in collage, scrapbook, moodboards                      | overlays (generated SVG tape with torn ends) · S                            | fade (tape omitted)                      | exact                                                   |
+| `cutout-drop` · ★ B1     | entrance | A paper cut-out drops onto the page with a flutter (two small rotations) and a shadow that tightens on landing                                                                                         | `flutter` 2, `on-twos`                                                | Cut-outs, stickers, collage pieces                                      | transform + drop-shadow · M                                                 | fly-down                                 | exact                                                   |
+| `fold-up` · ★ B1         | entrance | Lies flat (rotateX 80° from its bottom edge) and stands up like a pop-up book layer, shadow growing behind it                                                                                          | `hinge` bottom, `perspective` 1200, `spring-gentle`                   | Paper layers, pop-up, kirigami, dioramas                                | 3D transform · S                                                            | +preset Basic Swivel, else fly-up        | exact                                                   |
+| `layer-stack` · ★ B1     | entrance | Paper layers slide in from depth back to front, each casting a growing soft shadow onto the one below                                                                                                  | `order` by depth, stagger 140, `settle`                               | Paper layers, cut paper landscapes                                      | transform, drop-shadow · M                                                  | fade by layer                            | exact                                                   |
+| `cut-unfold` · ★ B2      | entrance | A folded paper cut opens along its symmetry axis: half, then the mirror half swings out (rotateY 180° → 0)                                                                                             | `axis` vertical, 1000                                                 | Papel picado, jianzhi, wycinanki, scherenschnitt, symmetrical ornaments | two clipped copies, 3D transform · M                                        | +preset Split, else wipe                 | exact                                                   |
+| `fold-unfold` · ★ B2     | entrance | Unfolds along creases (2–3 panels) like a letter or origami                                                                                                                                            | `panels` 3, `axis` y                                                  | Origami, letters, invitations, cardboard                                | clipped copies, 3D transforms · M                                           | fade                                     | exact                                                   |
+| `scroll-unroll` · ★ B2   | entrance | A hand scroll unrolls horizontally (a hanging scroll vertically): a rod shadow travels, the paper behind it appears                                                                                    | `axis` x (hanging: y), 1600                                           | Ink wash, East Asian painting, certificates, maps                       | clip + rod overlay · M                                                      | wipe                                     | exact                                                   |
+| `pull-print` · ★ B2      | entrance | A sheet is laid on the block and pulled off: the element appears reversed for a moment under paper, then the paper peels away                                                                          | 1400                                                                  | Etching, letterpress, monotype                                          | overlay paper, 3D transform · M                                             | wipe                                     | exact                                                   |
+| `plate-register` · ★ B1  | entrance | The element's colour plates arrive misregistered (each offset 12–24 px in seeded directions, multiplied), then slide into register; a last 1 px drift is kept for 200 ms                               | `plates` 2–3 (palette colours), 1100                                  | Risograph, screen print, gig posters, two-colour designs                | per-plate copies with colour-matrix filters, `mix-blend-mode: multiply` · L | fade                                     | exact                                                   |
+| `key-block` · ★ B2       | entrance | The black key block prints first (line only), then each colour block registers on top in turn, with a bokashi gradient wipe on skies                                                                   | `blocks` 3, 1800                                                      | Ukiyo-e, shin-hanga, chiaroscuro woodcut, nianhua                       | as plate-register + threshold · L                                           | fade                                     | exact                                                   |
+| `tile-flip` · ★ B2       | entrance | The picture is split into tiles that flip in (rotateY) in a diagonal, spiral or pattern order                                                                                                          | `tiles` 8×8, `order` diagonal, 1400                                   | Mosaic, zellige, azulejo, terrazzo, kintsugi (gold seams draw last)     | clipped tile copies (≤ 144) · L                                             | +preset Checkerboard, else dissolve-fade | exact                                                   |
+| `lead-light` · ★ B2      | entrance | Stained glass: the leading draws on, then each pane lights from behind, by region                                                                                                                      | 1600                                                                  | Stained glass, cloisonné, Art Nouveau windows                           | `paint-fill` + glow · L                                                     | fade                                     | exact                                                   |
+| `pattern-grow` · ★ B2    | entrance | A pattern is constructed from its centre by symmetry: the motif, then its rotations, ring by ring                                                                                                      | `fold` 8 (rotational order guessed from the shapes), ring stagger 120 | Islamic geometric, kolam, mandalas, rosettes, Celtic knots              | grouped shapes by distance and angle · M                                    | fade by ring                             | exact                                                   |
+| `fan-reveal` · ★ B1      | entrance | Rays and fans open from a symmetry axis in mirrored pairs, centre first                                                                                                                                | `axis` vertical, pair stagger 70, origin bottom                       | Art Deco, sunbursts, Art Deco frames, fans                              | per-shape transform from its base · S                                       | zoom by pair                             | exact                                                   |
+| `blueprint-build` · ★ B1 | entrance | Grid appears, construction lines extend past their ends, dimensions tick in, then the drawing fills                                                                                                    | grid 600, lines `draw-on` 900 (overshoot 6 %), fill 400               | Blueprints, technical drawings, architecture, patents                   | stroke dash, overlays for construction lines · M                            | wipe                                     | exact                                                   |
+| `iso-build` · ★ B2       | entrance | Isometric blocks rise from the ground plane back to front, settling with a small bounce                                                                                                                | `rise` 40 px, `order` by depth, `spring-gentle`                       | Isometric, voxel, low-poly, toy bricks                                  | transform per part (inlined SVG) · M                                        | fly-up                                   | exact                                                   |
+| `squash-pop` · ★ B1      | entrance | Pops up with squash and stretch (1.4) and lands on twos                                                                                                                                                | `spring-bouncy`, `k` 0.08, `on-twos` for clay                         | Clay, toys, cartoons, kawaii, stickers                                  | transform · S                                                               | zoom                                     | exact                                                   |
+| `parts-reveal` · ★ B1    | entrance | An inlined SVG picture's parts appear back to front in document order (`scale-in` 300, stagger 40, at most 1.2 s); repeated small parts (paw prints, dots, stars) appear as `stamp`s along their order | `as` scale-in / stamp, stagger 40                                     | Flat vector art, icons, trails, isotype                                 | the SVG inlined in the show and export, per-part transform · M              | fade                                     | exact                                                   |
+| `smear-in` · ★ B2        | entrance | Flies in within 200 ms with a motion-blur smear and a one-frame overshoot, as an anime smear frame                                                                                                     | `from` side, 200 + settle 160                                         | Anime, games, sport                                                     | transform + directional blur · M                                            | fly                                      | exact                                                   |
+| `build-up` · ★ B3        | entrance | Courses rise bottom-up like masonry being laid: elements in horizontal bands, lowest band first                                                                                                        | band stagger 120                                                      | Architecture, brutalist, stacks, columns of cards                       | per-element transform · S                                                   | fly-up                                   | exact                                                   |
+| `block-slam` · ★ B1      | entrance | Geometric blocks slide on their axis or a 15° diagonal and stop dead; headline lands last                                                                                                              | `reveal`, 600, no overshoot                                           | Bauhaus, constructivism, De Stijl, colour blocks                        | transform · S                                                               | fly                                      | exact                                                   |
+| `stomp` · ★ B2           | entrance | Lands with a hard offset shadow that shrinks from 12 to 4 px in three steps; page jolts 3 px                                                                                                           | `steps(3)`                                                            | Neo-brutalism, punk, rave flyers                                        | transform, box-shadow steps · S                                             | zoom                                     | exact                                                   |
+| `glass-focus` · ★ B1     | entrance | A glass panel rises while its backdrop blur grows from 0 to its value; what is behind it defocuses                                                                                                     | `blur` to the panel's own, 700                                        | Glassmorphism, frosted UI, Frutiger Aero                                | backdrop-filter (fallback: tinted panel fade) · M/L                         | fade                                     | backdrop blur is rendered by blurring the layers behind |
+| `backlight` · ★ B2       | entrance | A screen behind the scene lights up warm; silhouettes slide in with a pendulum swing of their parts                                                                                                    | light 800, slide 700                                                  | Shadow puppets, wayang, silhouettes, theatre                            | gradient overlay, transforms · M                                            | fade                                     | exact                                                   |
+| `glitch-in` · ★ B2       | entrance | RGB-split slices jump for 300 ms, then lock                                                                                                                                                            | `slices` 6, seeded                                                    | Glitch, cyber, synthwave, error pages                                   | clipped copies with offsets · M                                             | fade                                     | exact                                                   |
+| `crt-on` · ★ B2          | entrance | A bright horizontal line expands to the full screen, phosphor glow fades, scanlines stay faint                                                                                                         | 700, `scanlines` 8 %                                                  | Pixel, retro computing, terminal, retro TV                              | transform scaleY, overlay · S                                               | +preset Split, else zoom                 | exact                                                   |
+| `popup-slam` · H         | entrance | A dialog appears in 3 frames (30 % → 108 % → 100 %) and shakes left-right twice                                                                                                                        | `on-threes`, `shake` 6 px                                             | Kitsch-web dialogs, fake error dialogs, pop-up ad parodies              | transform steps · S                                                         | zoom                                     | exact                                                   |
+| `window-drag` · H        | entrance | A window is dragged into place in choppy 8 fps steps along a slightly wobbly path, leaving 2–3 fading "trail" copies                                                                                   | trail on, 900                                                         | 90s desktop windows, fake app screens                                   | transform steps + ghost copies · M                                          | path                                     | exact                                                   |
+| `tier-drop` · H          | entrance | An item card drops from above the page into its row, squashes, settles; worst row items wobble                                                                                                         | `spring-bouncy`, `on-twos`                                            | Tier lists, starter packs, rankings, bingo                              | transform · S                                                               | fly-down                                 | exact                                                   |
+
+### 2.8 Emphasis
+
+| Id · batch                      | Looks like                                                     | Params (defaults)           | Suits                                    | Cost | PPTX   |
+| ------------------------------- | -------------------------------------------------------------- | --------------------------- | ---------------------------------------- | ---- | ------ |
+| `pulse` · kept                  | Grows 10 % and back                                            |                             | CTAs, a key figure                       | S    | pulse  |
+| `spin`, `grow`, `teeter` · kept | as now                                                         |                             |                                          | S    | same   |
+| `wiggle` · B2                   | Two quick seeded rotations ±3°                                 |                             | Stickers, playful CTAs, flags            | S    | teeter |
+| `sheen` · ★ B1                  | A specular band sweeps across once (gold, foil, glass, chrome) | `angle` 25°, band 14 %, 900 | Gold text, foil, luxury, Art Deco, glass | M    | static |
+| `shake` · H                     | The element (or with `page`, the camera) jolts 4 frames        | `amount` 8 px, `on-twos`    | Error dialogs, captions, impacts         | S    | teeter |
+| `glow-up` · H                   | Brightness and outer glow step up once (galaxy-brain levels)   | `level` 1–4, 500            | Galaxy brain panels, achievements        | M    | pulse  |
+
+### 2.9 Loops
+
+Loops start after the page's automatic sequence, are periodic (1.7), pause off screen, are
+off under reduced motion and count toward the three-per-page limit.
+
+| Id · batch           | Looks like                                                                                                                        | Params (defaults)                  | Suits                                                 | Cost       | PPTX                             |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------- | ---------- | -------------------------------- |
+| `float` · B1         | Drifts up and down on a sine, seeded phase                                                                                        | ±6 px, period 5 s                  | Stickers, balloons, icons, cut-outs, clouds           | S          | path (one cycle, repeat)         |
+| `rotate-loop` · B1   | Slow continuous turn; with `steps` it ticks                                                                                       | 24 s per turn; `steps` off         | Badges, seals, suns, gears, "under construction"      | S          | spin (repeat until end of slide) |
+| `heartbeat` · B1     | Double pulse, rest                                                                                                                | 1.2 s period                       | Hearts, "live" dots, love and health                  | S          | pulse (repeat)                   |
+| `line-boil` · B1     | (2.5)                                                                                                                             |                                    |                                                       | M          | static                           |
+| `fall-loop` · B2     | Seeded sprites fall, sway and rotate: `snow`, `petals`, `leaves`, `bubbles` (rise), `confetti` (slow), `stars` (twinkle in place) | `kind`, 40 sprites, wind ±10 %     | Seasons, festivals, underwater, weddings, night skies | L (canvas) | static (none)                    |
+| `twinkle` · B2       | Small shapes or stars scale and fade on seeded offsets                                                                            | period 2.4 s                       | Celestial, festive, glitter                           | S          | static                           |
+| `breeze` · ★ B2      | Leaves, flags, tassels sway from their attachment point                                                                           | ±2.5°, period 4 s                  | Botanical, cosy, papel picado, flags                  | S          | teeter (once)                    |
+| `gate-weave` · ★ B2  | The film frame weaves 0.5 px, grain flickers, occasional dust                                                                     | 24 fps holds                       | Film, cinematic, vintage                              | M          | static                           |
+| `neon-hum` · ★ B2    | Very small glow breathing with one seeded flicker every 6–10 s                                                                    | ±6 % glow                          | Neon, signage                                         | M          | static                           |
+| `grid-scroll` · ★ B2 | A perspective floor grid scrolls towards the viewer                                                                               | period 2 s                         | Synthwave, retro-futurism                             | S          | static                           |
+| `mesh-drift` · ★ B3  | The gradient's stops drift slowly                                                                                                 | period 18 s                        | Gradient mesh, aurora, Frutiger Aero                  | M          | static                           |
+| `marquee` · B3       | Text or a row of items scrolls continuously and seamlessly                                                                        | 60 px/s, pauses on hover and focus | Websites, kitsch-web, livestream tickers              | S          | static                           |
+| `rainbow-cycle` · H  | Hue rotates through the spectrum                                                                                                  | 4 s, stops at 5 s on text          | WordArt, kitsch                                       | M          | static                           |
+| `glitter` · H        | Seeded sparkle sprites twinkle over the element's area                                                                            | 12 sparkles                        | Glitter homepages, glam, livestream gold              | S          | static                           |
+| `stuck-progress` · H | A progress bar fills in choppy jumps to 99 %, holds, then jumps to 100 % (or stays stuck)                                         | hold 1.6 s, `stuck` off            | Fake progress bars, loading jokes                     | S          | wipe                             |
+| `hourglass` · H      | Flips 180° every 2 s with sand sprite falling                                                                                     |                                    | Waiting jokes, 90s desktop                            | S          | spin                             |
+
+### 2.10 Bursts
+
+| Id · batch         | Looks like                                                                                             | Params (defaults)           | Suits                                     | Cost       | PPTX   |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------- | ----------------------------------------- | ---------- | ------ |
+| `confetti` · B2    | One burst of seeded paper pieces from one or two origins, falling with drag and flutter, gone by 2.4 s | 160 pieces, palette colours | Birthdays, awards, launches, celebrations | L (canvas) | static |
+| `fireworks` · H    | 2–4 seeded shells rise, burst into gold and red sparks, fall                                           | 3 shells, 1.8 s             | Livestream style, New Year, festivals     | L (canvas) | static |
+| `cursor-trail` · H | Stars follow the pointer and fade (websites only, pointer: fine)                                       | 12 sprites, 600 ms life     | Kitsch-web                                | S          | none   |
+
+### 2.11 Page transitions
+
+Kept: `fade`, `push`, `zoom`, `wipe`, `split`, `circle`, `cover`, `uncover`, `dissolve`,
+`random`, `morph` (as now), with new parameters: `fade` `through: black | white` and
+`flicker` (a neon power cut), `circle` `fill: <colour role>` (a solid circle covers, then
+opens on the next page) and `rotate` (a kaleidoscope turn), `wipe` `angle` (diagonal
+wipes), `push` `fade` (Material's shared axis). New:
+
+| Id · batch            | Looks like                                                                                                              | Default ms | Suits                                       | Browser · cost                         | PPTX                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| `parallax-push` · B1  | A push in which the pages' layers travel at speeds by depth: far 0.6×, page plane 1×, near 1.25×                        | 1000       | Photos, cut-outs, landscapes, travel        | per-layer transforms of both pages · M | push                                                  |
+| `zoom-through` · B2   | Zooms into an element of the old page (a picture, a window, a circle) until it fills the screen; the new page is inside | 1100       | Continuity (5.3), maps, products            | transform + clip · M                   | +transition Fly Through (`p14:flythrough`), else zoom |
+| `page-curl` · B2      | A page curl with paper shading                                                                                          | 1000       | Books, notebooks, scrapbooks, picture books | clip + gradient on a curl · L          | +transition Page Curl (`p15:prstTrans`), else wipe    |
+| `curtains` · B2       | Theatre curtains close and open                                                                                         | 1600       | Theatre, gala, puppet stage                 | overlays · M                           | +transition Curtains (`p15:prstTrans`), else split    |
+| `ripple` · B2         | A ring wave from a point                                                                                                | 1200       | Water, calm, wellness                       | displacement filter · L                | +transition Ripple (`p14:ripple`), else circle        |
+| `gallery` · B2        | Pages slide like frames on a wall with a reflection floor                                                               | 1200       | Portfolios, galleries                       | 3D transforms · M                      | +transition Gallery (`p14:gallery`), else push        |
+| `conveyor` · B2       | Pages ride a conveyor with perspective                                                                                  | 1200       | Products, process, factories                | 3D transforms · M                      | +transition Conveyor (`p14:conveyor`), else push      |
+| `cube` · B2           | The page turns as a cube face                                                                                           | 1000       | Tech, product, showy apps                   | 3D transforms · M                      | +transition Cube (`p14:prism`), else push             |
+| `ink-wipe` · B2       | An ink blot spreads (2.6 `ink-bleed`) to fill the screen with the next page                                             | 1200       | Ink wash, watercolour, calligraphy          | generated mask · L                     | fade                                                  |
+| `torn-paper` · B2     | The old page is torn away along a jagged seeded line                                                                    | 1000       | Collage, zines, scrapbooks                  | two clipped halves + fibre edge · M    | split                                                 |
+| `brush-wipe` · ★ B1   | A broad brush stroke paints the next page across                                                                        | 900        | Gouache, oil, folk, signage                 | generated mask · L                     | wipe                                                  |
+| `plate-slide` · ★ B1  | The next page's plates slide in misregistered and lock (2.7 `plate-register`)                                           | 900        | Risograph, screen print                     | per-plate copies · L                   | push                                                  |
+| `eraser-wipe` · ★ B1  | A felt eraser sweeps across, leaving a chalk smudge that clears to the next page                                        | 800        | Chalkboard, classroom, whiteboard           | mask + smudge overlay · M              | wipe                                                  |
+| `press` · ★ B2        | The old page lifts off like a print pulled from the block (stiff paper, slight tack for 120 ms)                         | 1000       | Relief and intaglio prints                  | 3D transform, paper shading · M        | +transition Peel Off (`p15:prstTrans`), else wipe     |
+| `pop-up-page` · ★ B2  | The old page's layers fold flat away from the reader, the next page's layers stand up (2.7 `fold-up`)                   | 1200       | Paper layers, pop-up books                  | 3D transforms per layer · M            | +transition Origami (`p15:prstTrans`), else fade      |
+| `seam` · ★ B2         | A running stitch draws across; the page is pulled off along it                                                          | 1000       | Stitch and textile families                 | stroke + clip · M                      | split                                                 |
+| `shutter` · ★ B2      | A camera aperture closes and opens with blades                                                                          | 700        | Photo families                              | clip polygons · S/M                    | circle                                                |
+| `film-burn` · ★ B3    | A warm light leak blooms over the cut                                                                                   | 900        | Film, cinematic, memories                   | gradient overlay, blend screen · M     | fade                                                  |
+| `pixel-dissolve` · B2 | Blocks dissolve in seeded order                                                                                         | 700        | Pixel, retro computing, kitsch              | block mask · M                         | dissolve                                              |
+| `scroll-roll` · ★ B2  | The old page rolls up onto a rod, the next is under it                                                                  | 1200       | Ink wash, East Asian painting               | clip + rod overlay · M                 | wipe                                                  |
+| `grid-push` · ★ B1    | Columns of the old page leave one after another, the new page's columns arrive, 60 ms apart                             | 800        | Swiss, editorial grids                      | per-column clip copies · M             | push                                                  |
+| `checkerboard` · H    | PowerPoint 2003 checkerboard                                                                                            | 900        | Kitsch-web, joke decks                      | block mask · M                         | +transition Checker (`p:checker`)                     |
+| `newsflash` · H       | The new page spins in from the centre, two turns, as 2003's "Newsflash"                                                 | 1000       | Kitsch-web, joke headlines                  | transform · S                          | +transition Newsflash (`p:newsflash`)                 |
+| `blinds-tr` · H       | PowerPoint blinds                                                                                                       | 800        | Kitsch-web                                  | block mask · M                         | +transition Blinds (`p:blinds`)                       |
+| `whip-pan` · ★ B2     | A fast pan with motion blur                                                                                             | 450        | Cinematic, sport, video reels               | transform + blur · M                   | push                                                  |
+
+The PowerPoint transition elements named here are those the PresentationML schema defines
+(`p:checker`, `p:blinds`, `p:newsflash`; PowerPoint 2010's `p14:*`; PowerPoint 2013's
+`p15:prstTrans prst="…"`); the engine writes them inside `mc:AlternateContent` with a
+fade fallback, as it writes morph. Each needs an engine test against PowerPoint before it
+ships (9.4).
+
+### 2.12 Camera
+
+Page-level moves (section 5). The camera transforms the whole page except elements whose
+`depth` is null (fixed: texture, page furniture), scaled by each layer's depth.
+
+| Id · batch        | Looks like                                                                      | Params (defaults)                              | PPTX                                   |
+| ----------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| `push-in` · B1    | Slow push towards the focus                                                     | `amount` 1.00 → 1.05, the page's time, `glide` | layers: grow/shrink (approx) or static |
+| `pull-out` · B1   | The reverse; ends at 1.00                                                       | 1.06 → 1.00                                    | static                                 |
+| `drift` · B1      | The camera slides sideways or upwards; layers parallax by depth                 | `amount` 2 % of width, the page's time         | path per layer, distance × depth (5.4) |
+| `descend` · H     | The camera travels down a tall page (iceberg memes, long infographics in video) | stops at each band 900 ms                      | static                                 |
+| `rack-focus` · B2 | Focus moves from one layer to another (blur by depth difference)                | `from` depth, `to` depth, 1200                 | static                                 |
+| `shake` · H       | Short impact jolt (2.8)                                                         | 4 frames                                       | static                                 |
+
+### 2.13 Website and app interaction (section 6)
+
+| Id · batch                 | Kind              | Looks like                                                                            | Params (defaults)              | Cost |
+| -------------------------- | ----------------- | ------------------------------------------------------------------------------------- | ------------------------------ | ---- |
+| `scroll-reveal` · B1       | scroll            | Any entrance plays once when its element enters the viewport (6.1)                    | threshold 15 % from the bottom | S    |
+| `scroll-parallax` · B1     | scroll            | Elements move against the scroll by depth (6.3)                                       | depth                          | S    |
+| `hover-lift` · B1          | hover             | Rises 6 px, shadow deepens                                                            | `micro`, `spring-snappy`       | S    |
+| `hover-zoom` · B1          | hover             | The picture scales 1.05 inside its frame (the frame stays)                            | `micro`                        | S    |
+| `hover-fill` · B1          | hover             | The button fills with its accent from the pointer's entry side; text colour inverts   | `micro`                        | S/M  |
+| `hover-tilt` · B3          | hover             | The card tilts up to 4° towards the pointer with a sheen                              | `micro`                        | M    |
+| `hover-underline` · B1     | hover             | Nav links draw an underline from the left (leaves to the right)                       | `micro`                        | S    |
+| `sticky-stack` · B3        | scroll            | Cards stick at the top and the next card slides over, the covered one scaling to 0.96 |                                | S    |
+| `pin-scrub` · B3           | scroll            | A section pins while scrolling steps through its items (6.5)                          |                                | M    |
+| `scroll-scrub` · B3        | scroll            | A section's timeline is played by scroll position (6.6)                               |                                | M    |
+| `h-scroll` · B3            | scroll            | A gallery scrolls sideways while the page scrolls down                                |                                | M    |
+| `infinite-zoom` · B3       | scroll            | Scrolling zooms through nested pictures, each inside the previous                     |                                | L    |
+| `tap-press` · B3           | tap               | App: scales to 0.97 on press (`micro`)                                                |                                | S    |
+| `shared-axis` · B3         | screen transition | App: forward slides 30 px and fades (Material's shared axis); back reverses           | 300 ms                         | S    |
+| `container-transform` · B3 | screen transition | App: a tapped card grows into the next screen                                         | 360 ms                         | M    |
+| `fade-through` · B3        | screen transition | App: tab switch, out 90 ms then in 210 ms                                             | 300 ms                         | S    |
+
+### 2.14 Batch 4
+
+| Id                  | Looks like                                                                            | Notes                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `shader-bg` · B4    | A slow generative background (gradient flow, grain, caustics, aurora) behind the page | WebGPU, loaded on demand; PPTX, PDF and the poster frame use its frame at t = 0; seeded   |
+| `turntable-3d` · B4 | A GLB model turns on a turntable, self-hosted                                         | Loaded on demand; PPTX gets a still frame (PowerPoint's own 3D models are a later option) |
+
+### 2.15 Exits
+
+The kept exits stay for hand use and PowerPoint parity. Auto-animate writes exits only in
+video and stories, and only where a transition would cut through a still-moving element: the
+title's `text-rise` reversed (`text-sink`, 400 ms, `leave`) before a `fade` or `cut`, so a
+reel's pages hand over like titles in an edit. Effects with an entrance form have their exit
+form as the time-reversed sample with `leave` easing (`<id>-out`), which costs nothing extra
+to build; only those auto-animate uses are listed in the Animate panel.
+
+---
+
+## 3. Style signatures: motion families
+
+The innovation. A template's motion should belong to how its picture was **made**: a
+woodcut is inked by a roller and pressed, a risograph's colour plates slide into register,
+a cross-stitch is stitched cell by cell, a paper pop-up stands up, a neon tube flickers on,
+a chalk title is written. Generic effects carry the structure (section 4); the family
+supplies the hero moment, the transition and, where it fits, a loop.
+
+The 1,097 styles group into **64 motion families**. Each family gives:
+
+- **Entrance:** the signature entrance for the page's hero element (the picture first,
+  else the title), with parameters; a variant per member where the medium differs;
+- **Transition:** the family's page transition (the deck's primary, section 7.5);
+- **Loop:** optional, for video, stories, website heroes and the families that loop;
+- **Fits / never:** generic effects that sit well with it, and those it must not use.
+
+### 3.1 How a style finds its family
+
+1. A template's family comes from its first style that is not a profession style
+   (`prof-*`); with only profession styles, from the profession tier (3.13).
+2. A style's family: its explicit entry in `packages/motion/data/families.json` (the
+   members listed in 3.3 to 3.13); else the default of its stylepick taxonomy category
+   (3.2); a test checks that every id in `stylepick/data/styles.json` resolves
+   (`every style resolves to one motion family`).
+3. Looks refine the choice inside the family (section 7.3); they never change the family,
+   with two exceptions: the `printmaking` look selects the template's print family when
+   its style is not a print style but its pictures are prints (the style is then a mood
+   such as `wabi-sabi`), and the `textile` look selects `stitch-textile` or `weave-knit`
+   by the template's tags.
+4. A **secondary family** may lend one effect: a template whose second style is in
+   another family may use that family's entrance for its second hero element (a
+   `collage` + `woodcut` reel prints its pictures and tapes its notes).
+5. The humour families (3.12) are chosen only by their own styles or by tags such as
+   `parody`, `meme`, `90s`, `retro web`, `under construction`; `pixel`, `y2k` and
+   `vaporwave` stay in their families unless such tags are present.
+
+### 3.2 Taxonomy defaults
+
+The stylepick taxonomy category (`styles.json` field `category`) gives the default family;
+3.3 to 3.13 list the members that differ.
+
+| Taxonomy category                           | Default family      | Taxonomy category                                | Default family     |
+| ------------------------------------------- | ------------------- | ------------------------------------------------ | ------------------ |
+| photography/light-and-genre                 | photo-editorial     | crafts-folk/paper-craft                          | paper-layers       |
+| photography/camera-technique                | photo-editorial     | crafts-folk/embroidery-lace                      | stitch-textile     |
+| photography/film-analog                     | photo-film          | crafts-folk/knitting-fibre                       | weave-knit         |
+| photography/historical-processes            | photo-process       | crafts-folk/weaving-carpets                      | weave-knit         |
+| photography/scientific-unusual              | photo-process       | crafts-folk/beads-baskets-stone                  | weave-knit         |
+| painting/watercolour-gouache                | watercolour         | crafts-folk/dyed-printed-cloth                   | dye-cloth          |
+| painting/oil-acrylic-tempera                | oil-paint           | crafts-folk/ceramics-glass                       | tile-glass-ceramic |
+| painting/pastel-crayon                      | pastel-crayon       | crafts-folk/wood-metal-lacquer                   | wood-metal-craft   |
+| painting/east-asian-painting                | ink-wash            | crafts-folk/toys-play                            | toy-clay           |
+| painting/decorative-wall                    | folk-painting       | crafts-folk/folk-painting                        | folk-painting      |
+| drawing/tonal-drawing                       | pencil              | crafts-folk/ornament-patterns                    | geometric-ornament |
+| drawing/line-drawing                        | pen-line            | architecture-interiors/architectural-ornament    | geometric-ornament |
+| drawing/technical-drawing                   | technical           | architecture-interiors/(other four)              | architecture       |
+| drawing/doodle-cartoon                      | doodle-cartoon      | graphic-design/modernist-graphic                 | swiss              |
+| printmaking/relief-print                    | relief-print        | graphic-design/ornate-to-deco                    | art-deco           |
+| printmaking/japanese-woodblock              | relief-print        | graphic-design/postmodern-graphic                | pop-maximal        |
+| printmaking/intaglio                        | intaglio            | graphic-design/contemporary-graphic              | pop-maximal        |
+| printmaking/screen-stencil                  | screen-print        | graphic-design/interface-styles                  | interface-ui       |
+| printmaking/print-ephemera                  | ephemera            | graphic-design/vernacular-signage                | signage            |
+| art-movements/ancient-medieval              | illuminated         | graphic-design/regional-retro                    | screen-print       |
+| art-movements/renaissance-baroque           | classical-painting  | digital-internet/vector-3d                       | vector-flat        |
+| art-movements/neoclassical-romantic-realist | classical-painting  | digital-internet/generative                      | generative         |
+| art-movements/impressionism-symbolism       | impressionist       | digital-internet/internet-aesthetics             | digital-neon       |
+| art-movements/early-modernism               | expressive          | digital-internet/pixel-retro-computing           | pixel-retro        |
+| art-movements/geometric-abstraction         | constructivist      | animation-comics-games/western-comics            | comics             |
+| art-movements/postwar-abstraction           | expressive          | animation-comics-games/anime-manga               | anime-game         |
+| art-movements/pop-to-contemporary           | pop-maximal         | animation-comics-games/game-art                  | anime-game         |
+| art-movements/regional-modernisms           | expressive          | animation-comics-games/western-animation         | doodle-cartoon     |
+| art-movements/naive-outsider                | folk-painting       | animation-comics-games/experimental-animation    | toy-clay           |
+| aesthetics-subcultures/cores-cozy           | atmosphere          | animation-comics-games/picture-books             | picture-book       |
+| aesthetics-subcultures/settings-moods       | atmosphere          | literature-mood/chinese-literature               | ink-wash           |
+| aesthetics-subcultures/dark-gothic          | dark-gothic         | literature-mood/japanese-korean-literature       | ink-wash           |
+| aesthetics-subcultures/pop-youth            | pop-maximal         | literature-mood/classical-european               | classical-painting |
+| aesthetics-subcultures/punk-futures         | digital-neon        | literature-mood/nineteenth-century               | classical-painting |
+| professions/\*                              | professional (3.13) | literature-mood/modern-literature                | quiet-minimal      |
+|                                             |                     | literature-mood/genre-fiction, world-oral-poetic | by member (3.11)   |
+
+Template counts below are by the template's first non-profession style (7,214 templates,
+2026-10-21); they show where the work pays.
+
+### 3.3 Photography (7 families, 1,814 templates)
+
+| Family · templates | Members (beyond the default)                                                                                                                      | Signature entrance                                                                                                                                                                                                                                                                                   | Transition                                                           | Loop                            | Fits · never                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `photo-editorial`  | photo-editorial, photo-golden-hour, photo-architecture, photo-typology, photo-large-format, photorealism                                          | **Breathing photograph:** the hero picture `focus-in` (900) under a `ken-burns` that never stops; with a cut-out, `depth-parallax` (the subject 0.4 nearer than its ground) under a `drift` camera                                                                                                   | `parallax-push` (cut-outs), else `push` at 900                       | `ken-burns`                     | Fits `text-rise`, `iris` for portraits, `colour-in` for archive pictures. Never stop-motion, line-boil, squash-pop, neon, glitch |
+| `photo-aerial`     | photo-aerial (most are overhead flat lays), photo-tiltshift                                                                                       | **Laid on the table:** cut-out objects slide in from the nearest page edge with a small rotation settle and a tightening shadow (`drop`, `from: edge`); a plain overhead photo starts from a `pull-out` (1.10 → 1.00, 1.5° rotation settling) as if the camera rises from the table                  | `zoom-through` into a picture of the next page, else `parallax-push` | `drift` (top-down, slow)        | Fits `route-draw`, `contour-rise` on maps, `grid-ripple` for flat-lay grids. Never squash-pop, text-pop                          |
+| `photo-studio`     | photo-studio, photo-flash, photo-highkey, photo-macro, photo-highspeed, west-african-studio-portrait; **low-key variant:** photo-lowkey, photo-bw | High key: **strobe** `light-sweep` across the product. Low key: **light pool** `spotlight` from the subject, then the text lit by the same light (fade with brightness)                                                                                                                              | `shutter`; low key: `fade` through black                             | none (`sheen` once on products) | Fits `scale-in` on products, `hover-zoom`. Never ink, chalk, stop-motion, confetti                                               |
+| `photo-cinematic`  | photo-cinematic, photo-gel-light, photo-longexposure, photo-icm, photo-double                                                                     | **Opening shot:** letterbox bars slide in (camera param `letterbox` 2.39:1, 600), slow `push-in`, title `text-blur` by word                                                                                                                                                                          | `whip-pan`, `film-burn` at section changes                           | `push-in`                       | Fits `rack-focus`, `text-blur`. Never squash-pop, highlighter, kitsch                                                            |
+| `photo-film`       | photo-film, photo-instant, photo-lomo, photo-slide-film, technicolor, direct-on-film                                                              | **Darkroom:** `film-develop`; instant photos `polaroid`                                                                                                                                                                                                                                              | `film-burn`                                                          | `gate-weave`                    | Fits `tape`, `colour-in`, `typewriter` captions. Never glass-focus, neon, decode                                                 |
+| `photo-process`    | the historical processes and photo-infrared, photo-sem, photo-thermal, photo-xray                                                                 | **The process itself:** cyanotype `film-develop` with `tone: cyan` from white (a sun print darkening); daguerreotype `sheen` (mirror plate); hand-tinted and autochrome `colour-in`; chronophotography a `stop-motion` frame strip; solarized `film-develop` with `curve: invert`; scientific `scan` | `circle` (a vintage iris); scientific `scan` wipe                    | none                            | Fits `typewriter` labels, `draw-on` callouts. Never pop, confetti                                                                |
+| `photo-screen`     | photo-webcam, photo-screen-moire (also borrowed by the humour families)                                                                           | **Bad connection:** `pixel-resolve` from 16 px, a frame or two dropped (`on-threes`)                                                                                                                                                                                                                 | `pixel-dissolve`                                                     | none                            | Fits `glitch-in`. Never elegant fades                                                                                            |
+
+### 3.4 Painting (9 families, about 900 templates)
+
+| Family · templates         | Members (beyond the default)                                                                                                                                                                                                                                                                                                                                                              | Signature entrance                                                                                                                                                  | Transition                                | Loop                                | Fits · never                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `watercolour` · 151        | watercolor, alcohol-ink, company-painting, silk-painting, bistre-wash, bengal-school, indochina-school, turkish-ebru (`marble` swirl), acrylic-pour                                                                                                                                                                                                                                       | **Wet bloom:** `ink-bleed` `medium: water`, 2–3 origins in the picture's light areas, a darker rim as the wash dries                                                | `ink-wipe` (water)                        | none; `fall-loop` petals by subject | Fits `text-blur`, `focus-in`. Never block-slam, grid-slide, glitch, stomp                                 |
+| `gouache` · 615            | gouache-flat                                                                                                                                                                                                                                                                                                                                                                              | **Matte strokes:** `brush-reveal` `edge: matte`, 3 strokes along the picture's long side; flat shapes `scale-in`; titles `text-rise`                                | `brush-wipe`                              | `float` on small cut-outs           | Fits `draw-on`, `route-draw`, `count-up`, `iris`. Never glitch, neon, film-burn                           |
+| `oil-paint` · 52           | oil-impasto, alla-prima, tempera-realism, encaustic, velvet-painting, paint-on-glass, monotype                                                                                                                                                                                                                                                                                            | **Loaded brush:** `brush-reveal` `edge: impasto` with a raking-light relief that flattens as it dries (400 ms after each stroke)                                    | `brush-wipe` (1100)                       | `ken-burns` slow                    | Fits `focus-in`. Never pixel, neon, tape                                                                  |
+| `pastel-crayon` · 202      | crayon-book, oil-pastel, pastel, child-drawing-color, child-drawing-mono, finger-paint                                                                                                                                                                                                                                                                                                    | **Colouring in:** `scribble-in` (a little outside the lines), outlines `line-boil`                                                                                  | `page-curl` (sketchbook)                  | `line-boil`                         | Fits `text-pop`, `wiggle`, `squash-pop`. Never grid-slide, sheen, glass                                   |
+| `ink-wash` · 27            | ink-wash, xieyi, literati, gongbi, blue-green-landscape, song-academy, wu-school, jimo, haipai, haipai-jinshi, lingnan, nihonga, kano-school, rinpa (with gold `sheen`), yamato-e, bada-shanren, yangzhou-eccentrics, true-view-landscape, pocai, ink-blot, calligraphy, hurufiyya, the Chinese and Japanese-Korean literature moods                                                      | **Ink in rice paper:** pictures `ink-bleed` `medium: ink`; the title `brush-write`; a red seal `stamp` lands last when the page has a seal or small square red mark | `scroll-roll`, else `ink-wipe`            | `drift` (mist), slow                | Fits `scroll-unroll`, `text-blur`. Never squash-pop, neon, glitch, confetti, count-up flourish            |
+| `impressionist` · 10       | impressionism, pointillism (`dab-in dot`), postimpressionism, nabis, cloisonnism, skagen-painters, heidelberg-school                                                                                                                                                                                                                                                                      | **Dabs of light:** `dab-in` short strokes                                                                                                                           | `dissolve` (dab-shaped, 1000)             | `ken-burns`                         | Fits `focus-in`. Never stomp, glitch                                                                      |
+| `expressive` · few         | expressionism, fauvism, die-bruecke, blaue-reiter, abstract-expressionism, art-informel, cobra, tachisme, gutai, lyrical-abstraction, neo-expressionism, the regional modernisms by default                                                                                                                                                                                               | **Gesture:** `brush-reveal` `edge: dry`, 2 fast strokes (700)                                                                                                       | `brush-wipe` (600)                        | none                                | Fits `drip`. Never grid-slide, sheen, track-in                                                            |
+| `classical-painting` · 27+ | renaissance, baroque (variant `spotlight`), mannerism, northern-renaissance, danube-school, rococo, dutch-still, academic-art, neoclassical, romantic, realism, luminism, hudson-river, barbizon, prerapha, nazarene, macchiaioli, mooi-indie, symbolism, tonalism, social-realism, regionalism, group-of-seven, ashcan, neue-sachlichkeit, trompe-loeil, grisaille, fresco, epic-fantasy | **Museum light:** `focus-in` (1400) with `ken-burns` at half speed; baroque and Dutch still life: `spotlight`                                                       | `fade` (1000), `gallery` between sections | `ken-burns`                         | Fits `track-in` captions. Never pop, tape, kitsch                                                         |
+| `quiet-minimal` · 29+      | minimalism, color-field, light-space, post-minimalism, dansaekhwa, mono-ha, zero-group, spatialism, conceptual-art, land-art, arte-povera, wabi-sabi, japandi, scandi, shaker, quiet-luxury, cycladic-whitewash, lit-haiku, the modern literature moods                                                                                                                                   | **Stillness:** opacity with an 8 px rise, 900, staggers 150; the hero picture holds still for 300 ms before anything else                                           | `fade` (800)                              | none                                | Fits only `rise`, `fade`, `blur-in`, `ken-burns` at 1.03. Never pops, loops, signatures of other families |
+
+### 3.5 Drawing (7 families, about 1,000 templates)
+
+| Family · templates     | Members (beyond the default)                                                                                                                                  | Signature entrance                                                                                                                                                                        | Transition                                                               | Loop                  | Fits · never                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------------- |
+| `pencil` · 342         | colored-pencil, graphite, charcoal (`smudge`: the hatch mask blurred 3 px), trois-crayons, silverpoint, carbon-dust, frottage (`hatch-in` at 0° as a rubbing) | **Hatching:** `hatch-in`, tone built in two layers                                                                                                                                        | `page-curl` (sketchbook)                                                 | none                  | Fits `underline-draw` (pencil), `draw-on`. Never neon, glitch, sheen |
+| `pen-line` · 328       | pen-line, marker-sketch, brush-pen, ballpoint, continuous-line (one `draw-on` path), monoline, pen-flourish, hand-lettering (`brush-write`), rotoscope        | **Inking:** inlined SVG art and lines `draw-on` at constant pen speed; raster drawings `scribble-in` with `line: 2 px, density: 2.5` (inking hatches); titles get a hand `underline-draw` | `brush-wipe` `edge: pen` (one marker stroke)                             | `line-boil` (marker)  | Fits `highlighter`, `annotate`. Never glass, sheen                   |
+| `chalk` · 38           | chalkboard, pavement-chalk; whiteboard documents borrow it                                                                                                    | **Written in chalk:** titles `chalk-write`, pictures `scribble-in` chalk grain, key words `underline-draw` chalk                                                                          | `eraser-wipe`                                                            | none                  | Fits `typewriter` for formulas. Never glass, neon, photo effects     |
+| `doodle-cartoon` · 351 | bold-cartoon, naive-doodle, pattern-doodle, caricature, rubberhose, tv-cartoon, web-vector-cartoon, upa                                                       | **Bouncy ink:** `squash-pop` for pictures and stickers, outlines `line-boil`                                                                                                              | `circle` closing on the subject then opening (cartoon iris, `overshoot`) | `line-boil`, `wiggle` | Fits `text-pop`, `confetti`. Never grid-slide, film, spotlight       |
+| `technical` · 95       | blueprint, patent, architectural-wash, manual-line, product-design-sketch, fashion-flat, storyboard-sketch, cad-render, circuit-board, wireframe              | **Construction:** `blueprint-build` (grid, construction lines past their ends, dimensions, fill)                                                                                          | `grid-push`                                                              | none                  | Fits `draw-on`, `decode` for codes. Never stop-motion, tape          |
+| `cartographic` · 79    | cartographic, contour-lines                                                                                                                                   | **The route:** `route-draw` with a follower when a route exists, else `contour-rise`; map pictures `ken-burns` towards the first pin                                                      | `parallax-push`; `zoom-through` into a map pin                           | `drift`               | Fits `iris` on pins, `count-up` distances. Never squash-pop          |
+| `natural-history` · 94 | botanical, pressed-flowers, antaimoro-paper, curiosity-cabinet, stipple-dotwork                                                                               | **Specimen plate:** the picture `focus-in`, then its callout leaders `draw-on` with labels after each; inlined SVG plants grow (stems `draw-on`, leaves `scale-in` from their base)       | `page-curl` (field notebook)                                             | `breeze`              | Fits `typewriter` for Latin names. Never neon, glitch                |
+
+### 3.6 Printmaking (5 families, about 800 templates)
+
+| Family · templates      | Members (beyond the default)                                                                                                                                                                                                                                                 | Signature entrance                                                                                                                       | Transition                                        | Loop | Fits · never                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---- | -------------------------------------------------------------------- |
+| `relief-print` · 434    | woodcut, wood-engraving, zine-woodcut, nature-print, collagraph, cordel, lubok, cukil-woodcut, dong-ho, modern-woodcut-cn, inuit-stonecut-print, san-contemporary-print, block-print; **key-block variant:** ukiyo-e, shin-hanga, sosaku-hanga, chiaroscuro-woodcut, nianhua | **Ink roll:** `ink-roll`, two passes (speckled, then solid). Key-block variant: `key-block` (line, then colour blocks, bokashi on skies) | `press`                                           | none | Fits `stamp`, `text-rise`, `count-up`. Never blur, glass, neon       |
+| `intaglio` · 166        | etching, drypoint, mezzotint (`hatch-in` reversed: burnished from dark to light), aquatint, chine-colle, scratchboard (white lines scratched out of black), guilloche, stipple                                                                                               | **Engraving:** `hatch-in` fine lines; the hero picture `pull-print`                                                                      | `press`                                           | none | Fits `track-in`. Never pop, tape                                     |
+| `screen-print` · 179    | risograph, gig-poster, halftone-pop (`halftone-develop` `keep`), pochoir, litho-poster, puerto-rican-silkscreen, surf-retro, the regional-retro posters, two-colour designs                                                                                                  | **Plates in register:** `plate-register` (2–3 plates from the palette)                                                                   | `plate-slide`                                     | none | Fits `halftone-develop`, `grid-ripple`. Never blur, glass, spotlight |
+| `newsprint-xerox` · 16+ | xerox-zine, newsprint, spot-colour-newsprint, spirit-duplicator, thermal-print (receipts feed out: `fly-up` on twos, line by line), lit-beat                                                                                                                                 | **Copier pass:** pictures `scan` with toner grain; newsprint photos `halftone-develop`                                                   | `torn-paper`                                      | none | Fits `typewriter`, `stamp`. Never sheen, glass                       |
+| `ephemera` · few        | letterpress (`carve` impression), foil-stamp (`sheen`), blind-emboss (`carve`), postage-stamp, rubber-stamp, cuban-cigar-label, eastern-europe-matchbox                                                                                                                      | **Impression:** `stamp` (rubber, postage cancel) or `carve` (pressed into the paper)                                                     | `cover` (the next card slides over with a shadow) | none | Fits `track-in`, `sheen`. Never glitch                               |
+
+### 3.7 Paper and craft (10 families, about 1,000 templates)
+
+| Family · templates         | Members (beyond the default)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Signature entrance                                                                                                                                                        | Transition                                                            | Loop                             | Fits · never                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| `paper-layers` · 266       | paper-layers, paper-sculpture, pop-up-book (`fold-up`), quilling (`draw-on` coils), lokta-paper                                                                                                                                                                                                                                                                                                                                                                                                                   | **Layers stack up:** `layer-stack` back to front; pop-up books `fold-up`                                                                                                  | `pop-up-page`                                                         | `float` (hanging pieces)         | Fits `drop`, `parallax-push`. Never glitch, neon, blur              |
+| `fold-cut` · 32+           | origami (`fold-unfold`), cardboard (`fold-unfold`: a box opening), jianzhi, wycinanki, scherenschnitt, papel-picado (`cut-unfold` + `breeze`), the packaging-inspired look                                                                                                                                                                                                                                                                                                                                        | **Unfolding:** `cut-unfold` for symmetrical cuts, `fold-unfold` for folds                                                                                                 | `split` (from the centre, like a sheet opened)                        | `breeze` (papel picado)          | Fits `drop`. Never blur, glass                                      |
+| `collage-scrapbook` · 269  | collage, scrapbook-journal, tissue-paper-collage, cutout-animation, butterfly-wing-collage, sticker-bomb, dada                                                                                                                                                                                                                                                                                                                                                                                                    | **Pinned to the page:** pictures `cutout-drop` or `torn-reveal`, notes and photos `tape`, dates `stamp`, all on twos (`stop-motion`)                                      | `torn-paper`                                                          | none; `float` on stickers        | Fits `highlighter`, `annotate`, `polaroid`. Never glass, grid-slide |
+| `stitch-textile` · 66      | embroidery, cross-stitch, sashiko, kantha, phulkari, bojagi, zardozi, bobbin-lace, oya-lace, lefkara-lace, abomey-applique, amish-quilt, ralli-quilt, tivaevae, arpillera, guna-mola, punch-needle, tatreez, suzani, matyo, miao-embroidery, rajasthani-mirror, and the rest of embroidery-lace                                                                                                                                                                                                                   | **Stitched:** `stitch` (`cross` for cross-stitch, tatreez, matyo; `running` for sashiko, kantha, quilts; `satin` for embroidery); titles get a `stitch` running underline | `seam`                                                                | none                             | Fits `pattern-grow`. Never blur, glitch, neon                       |
+| `weave-knit` · 16+         | the weaving-carpets styles, knit, aran-knit, fair-isle (`weave` `kind: knit`, rows bottom-up), crochet, macrame, felt, the beads-baskets styles (beadwork: `dab-in dot`; baskets: `weave` spiral)                                                                                                                                                                                                                                                                                                                 | **Woven in:** `weave`                                                                                                                                                     | `blinds` (strips)                                                     | none                             | Fits `pattern-grow`. Never glass                                    |
+| `dye-cloth` · few          | batik, shibori, spiral-tie-dye, adire, bandhani, the ikats, mudcloth, kalamkari, toile, chita-print, kanga-cloth, wax-print, shweshwe, blaudruck, katazome, provencal-print, finnish-floral, tapa                                                                                                                                                                                                                                                                                                                 | **Dye wicks in:** `ink-bleed` `medium: dye` from seeded fold lines (tie-dye spirals from the centre); repeated block prints `stamp` row by row                            | `ink-wipe` `medium: dye` from the bottom (a dye bath)                 | none                             | Fits `weave`. Never glitch                                          |
+| `tile-glass-ceramic` · 10+ | mosaic, azulejo, moroccan-zellige, iznik, cement-tiles, trencadis, terrazzo, porcelain-shard-mosaic, portuguese-pavement, soviet-mosaic, sg-mosaic-playground; **glass:** stained-glass, verre-eglomise, bohemian-glass, hebron-glass, millefiori, capiz-window, cuban-medio-punto, aineh-kari, sheki-shebeke; **ceramic:** drip-glaze-stoneware (`drip`), goryeo-celadon, delft, talavera, ceramic-blue, kintsugi (gold seams `draw-on` + `sheen`), sgraffito-pottery (`hatch-in` scratched), the pottery styles | Tiles `tile-flip`; glass `lead-light`; glaze `drip`                                                                                                                       | `pixel-dissolve` with the tile size; glass: `fade` with a light bloom | none                             | Fits `pattern-grow`. Never stop-motion                              |
+| `wood-metal-craft` · 8+    | wood-relief and the carving styles (`carve`), lacquer, maki-e, myanmar-lacquer, carved-cinnabar-lacquer (`sheen`), the inlay styles, the silver and brass styles (`sheen`), cloisonne (`lead-light`), pyrography (`ink-bleed` `medium: burn`), marquetry (`tile-flip` by piece), kisii-soapstone, malachite-carving, steampunk, clockpunk, dieselpunk                                                                                                                                                             | Relief `carve`; metal and lacquer `sheen`                                                                                                                                 | `cover` (a sliding panel)                                             | `rotate-loop` on gears and dials | Fits `track-in`. Never pixel, glitch                                |
+| `toy-clay` · 114           | toy-diorama, clay, blind-box, toy-bricks (`iso-build`), dymkovo, wire-toy, balloon, himmeli, wau-kite, papier-mache, vejigante-mask, gothic-stopmotion, the experimental-animation default                                                                                                                                                                                                                                                                                                                        | **Stop-motion set:** pictures `drop` and stickers `squash-pop`, all on twos; dioramas with cut-outs `depth-parallax` under a `drift`                                      | `parallax-push` on twos                                               | `float` (bob)                    | Fits `text-pop`, `confetti`. Never ink, blur, grid-slide            |
+| `puppet-stage` · 5+        | shadow-puppet, wayang, silhouette-animation, theatre-backdrop, vintage-circus, the theatrical look                                                                                                                                                                                                                                                                                                                                                                                                                | **Lights up:** `backlight`                                                                                                                                                | `curtains`                                                            | `breeze` (a puppet's sway)       | Fits `spotlight`. Never glass, pixel                                |
+
+### 3.8 Ornament, folk and building (4 families)
+
+| Family               | Members (beyond the default)                                                                                                                                                                                                                                                            | Signature entrance                                                                                                                         | Transition                                                      | Loop                             | Fits · never                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `geometric-ornament` | islamic-geometric, kolam (dots `scale-in`, then the line loops `draw-on` around them), celtic, ethiopian-harag-interlace, jali-screen, mashrabiya, kumiko, muqarnas, tezhip, kamon, georgian-ornament, greek-geometric, the pattern-field look                                          | **Constructed by symmetry:** `pattern-grow`                                                                                                | `circle` with a 30° turn (a kaleidoscope)                       | `rotate-loop` (60 s) on rosettes | Fits `draw-on`, `sheen` on gold. Never stop-motion, squash |
+| `folk-painting`      | the folk-painting styles, naive-painting, haitian-naive, outsider, primitivism, mexican-mural, the painted walls (ndebele, kassena, oualata, litema, asiri, dunhuang), rosemaling, khokhloma, zhostovo, lianpu-pattern, pysanka, silleta-flowers, alebrije                              | **Motifs bloom:** `dab-in` `shape: petal`, each motif from its centre outwards; dot traditions (warli, aboriginal-style dots) `dab-in dot` | `brush-wipe`                                                    | `breeze`                         | Fits `pattern-grow`. Never glass, glitch                   |
+| `illuminated`        | the ancient-medieval styles, cave, egyptian, greek-vase, roman-wall-painting, persian-miniature, mughal, ottoman-miniature, rajput, tempera-gold, mesopotamian, the manuscript-inspired look, lit-persian-classical-poetry, lit-sufi-poetry, lit-arabic-frame-tales, lit-sanskrit-kavya | **Illumination:** the initial or ornament `draw-on` in ink, gold areas `sheen`, then pigments `paint-fill`; text `text-rise`               | `page-curl` (heavy vellum, 1200)                                | none                             | Fits `brush-write` initials. Never pop, neon               |
+| `architecture`       | the historic, modern, vernacular and interiors styles (except those in quiet-minimal, art-deco and pop-maximal), brutalist (`block-slam` slabs), the architectural-illustration look                                                                                                    | **Built:** `build-up` course by course; drawings `blueprint-build`; photos a vertical `ken-burns` (tilt up a façade)                       | `push` upwards (an elevator); `blinds` (shutters) for interiors | none                             | Fits `grid-slide`. Never squash-pop                        |
+
+### 3.9 Graphic design (10 families, about 700 templates)
+
+| Family · templates     | Members (beyond the default)                                                                                                                                                                                                                                                                                                                                                   | Signature entrance                                                                                                                                                            | Transition                                                                 | Loop                           | Fits · never                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `swiss` · 213          | swiss, german-modern, jp-modernist, italian-modern-graphics, dutch-graphic-design, isotype (pictograms count in: `grid-ripple` by row, `scale-in` 200 each), transit-wayfinding (`route-draw` coloured lines, station dots pop), the modular-grid look                                                                                                                         | **On the grid:** the hairline grid shows for 600 ms, then `grid-slide` on one axis, exactly one grid unit; staggers are strict multiples of 80                                | `grid-push`                                                                | none                           | Fits `text-rise`, `count-up`, `chart-grow`. Never wobble, stop-motion, overshoot, blur, rotation |
+| `constructivist` · 10+ | bauhaus, constructivism (15° diagonals), de-stijl, suprematism, futurism, vorticism, rayonism, cubism, purism, precisionism, plakatstil, polish-poster, supergraphics, atomic, hard-edge, neo-concrete, brazil-concrete, geo-abstract, orphism, arte-madi, constructive-universalism, op-art and kinetic (loop `rotate-loop` on concentric rings, 40 s), the colour-block look | **Blocks slam:** `block-slam`; the headline lands last                                                                                                                        | `wipe` at the family's diagonal (15°)                                      | op-art only                    | Fits `grid-slide`. Never wobble, blur, tape                                                      |
+| `art-deco` · 18        | art-deco, streamline, napier-art-deco, hollywood-regency, harlem-renaissance, empire-style                                                                                                                                                                                                                                                                                     | **Symmetry and gold:** rays and fans `fan-reveal` from the axis, frames `draw-on` from the centre outwards in mirrored pairs, titles `track-in`, gold `sheen` once at the end | `split` (doors from the centre)                                            | `sheen` every 8 s (video only) | Fits `iris` from the centre. Never wobble, tape, stop-motion, glitch                             |
+| `art-nouveau` · 9+     | art-nouveau, arts-crafts, victorian, vienna-secession, mir-iskusstva, israeli-bezalel, biedermeier, lit-aestheticism, lit-decadent, lit-symbolist-poetry                                                                                                                                                                                                                       | **Whiplash growth:** ornament lines `draw-on` with `ink` easing as vines; windows `lead-light`; pictures `iris` with an organic (blob) mask                                   | `circle` (organic)                                                         | `breeze` on tendrils           | Fits `brush-write`. Never block-slam, glitch                                                     |
+| `pop-maximal` · 30+    | pop art styles, memphis, acrylic-pop, dopamine, kidcore, maximalism, mcbling, disco, lowbrow, pattern-decoration, new-wave, polish-folk-modern, iranian-modern, desi-pop-graphics, pasifika-graphics, guochao, trinidad-carnival, junkanoo-fringe, kawaii, tropicalia, afrofuturism-art, airbrush, space-age-interior, american-diner                                          | **Pop:** `squash-pop` and `text-pop`, shapes `scale-in` with a 10° turn                                                                                                       | `circle` filled with the accent colour (a colour burst covers, then opens) | `wiggle`, `twinkle`, `float`   | Fits `confetti`, `halftone-develop`. Never spotlight, quiet fades                                |
+| `neo-brutal` · 6+      | neo-brutalism, anti-design, grunge, rave-flyer, techwear                                                                                                                                                                                                                                                                                                                       | **Stomp:** `stomp`                                                                                                                                                            | cut with a page `shake`                                                    | `marquee` (websites)           | Fits `marquee`, `decode`. Never soft fades, blur, sheen                                          |
+| `interface-ui` · 12+   | material (`scale-in` with elevation), glassmorphism (`glass-focus`), neumorphism (`rise` with the shadow growing from flat), skeuomorphic, bento-grid (`grid-ripple`), flat-tile-ui, long-shadow-flat, frutiger-aero (`glass-focus` + `mesh-drift`)                                                                                                                            | as listed per member                                                                                                                                                          | `push` with fade (shared axis, 500)                                        | `mesh-drift` (aero)            | Fits app motion (6.8). Never stop-motion, ink                                                    |
+| `signage` · 5+         | neon and hk-neon-signage (`neon-on`, loop `neon-hum`), enamel-sign (`sheen`), sign-painting and the painted-vehicle styles (`brush-reveal` `edge: sign`, one-stroke lettering), filete-porteno and pinstriping (`draw-on` curls), route-66, egyptian-modern, chicha-poster, jamaican-dancehall, lagos-signage, lebanese-sign                                                   | per member as listed                                                                                                                                                          | `brush-wipe`; neon: `fade` through black with a flicker                    | `neon-hum` (neon)              | Fits `flip-board` prices. Never quiet fades                                                      |
+| `vector-flat` · 471    | flat-vector, grain-vector, gradient-mesh (`mesh-drift`), corporate-flat                                                                                                                                                                                                                                                                                                        | **Built from shapes:** inlined SVG art `parts-reveal` (back to front, `scale-in` 300, stagger 40, at most 1.2 s); raster art `iris` from the subject; flat shapes `scale-in`  | `circle` filled with the accent colour                                     | `float`                        | Fits `count-up`, `chart-grow`, `route-draw`. Never film, ink                                     |
+| `vector-3d` · 37+      | isometric (`iso-build`), soft-3d (`squash-pop` gentle), cel-3d, lowpoly and crystal-facet (`tile-flip` by triangle), voxel (`iso-build`), photoreal-cgi (`light-sweep`; later `turntable-3d`), early-raytrace, cad-render, blobject, hand-painted-3d-game                                                                                                                      | per member as listed                                                                                                                                                          | `cube`                                                                     | `float`                        | Fits `depth-parallax`. Never ink, chalk                                                          |
+
+### 3.10 Digital (3 families)
+
+| Family         | Members (beyond the default)                                                                                                                                                                                                                                                                         | Signature entrance                                                                                 | Transition                                                    | Loop                                    | Fits · never                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------ |
+| `digital-neon` | synthwave, vaporwave, y2k, cyberpunk, retro-futurism, cassette-futurism, seapunk, lunarpunk, cyber-temple, holographic, glitch (`glitch-in`), new-aesthetic, fui-hud (`decode` + corner brackets `draw-on`), y3k-acid, city-pop, lit-cyberpunk-fiction, lit-new-wave-sf, lit-golden-age-sf           | **Power on:** titles `neon-on`, panels `crt-on` or `decode`; synthwave floors `grid-scroll`        | `fade` through black with a flicker; glitch: `pixel-dissolve` | `neon-hum`, `grid-scroll`               | Fits `glitch-in`, `decode`. Never ink, stitch, tape          |
+| `pixel-retro`  | pixel, pixel-8bit, dither-1bit, ascii (`decode` with the ASCII set), crt-screen (`crt-on`), lcd-segment, led-matrix, four-shade-handheld, retro-console-3d, vga-adventure, arcade, beige-electronics, fuse-beads                                                                                     | **Resolve:** `pixel-resolve`; sprites `squash-pop` on threes; text `typewriter` with a block caret | `pixel-dissolve`                                              | `blink` caret, sprite `float` on threes | Fits `flip-board`, `count-up` scores. Never blur, ink, sheen |
+| `generative`   | generative, plotter-art (`draw-on` `plotter`), circle-packing (`scale-in` by size, small to large), truchet-tiles (`tile-flip`), voronoi-cells (`tile-flip` by cell), reaction-diffusion (`ink-bleed`), fractal-flame, raymarch-shader, auto-trace, point-cloud, gaussian-splat, photogrammetry-melt | **Computed:** plotter pens `draw-on` at constant speed with pen-up jumps; fields `ink-bleed`       | `pixel-dissolve` (seeded cell order)                          | `mesh-drift`; later `shader-bg`         | Fits `decode`. Never stop-motion, tape                       |
+
+### 3.11 Animation, comics and moods (6 families)
+
+| Family          | Members (beyond the default)                                                                                                                                                                                                                                                                                                  | Signature entrance                                                                                                                                                                                                                                                    | Transition                                         | Loop                                | Fits · never                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------- |
+| `comics` · 78   | ligne-claire (`paint-fill`: line art, then flat colour), us-comic, sunday-strip, underground-comix, webtoon (scroll reveal), painted-bd, manga, gekiga, kaiju, lianhuanhua                                                                                                                                                    | **Panel by panel:** panels appear in reading order 300 ms apart (`scale-in` from 0.98 with a 200 ms fade); speech and caption boxes `text-pop`                                                                                                                        | `push` (a page turn), albums `page-curl`           | none                                | Fits `halftone-develop`, `caption-slam` for SFX. Never blur |
+| `anime-game`    | the anime-manga styles, chibi, game-concept, casual-game (`squash-pop`), gacha-art, visual-novel (dialogue `typewriter` in its box)                                                                                                                                                                                           | **Smear in:** `smear-in` (★ B2: a 200 ms fly with a motion-blur smear and a one-frame overshoot, as an anime smear frame); shoujo pictures with `twinkle` sparkles                                                                                                    | `whip-pan`                                         | `twinkle` (shoujo), `float`         | Fits `text-pop`. Never ink, chalk                           |
+| `picture-book`  | picturebook-modern, storybook-classic, classic-feature-animation, lit-fairy-tale, lit-fable, lit-nonsense                                                                                                                                                                                                                     | **Storytime:** pictures `drop` gently (`spring-gentle`), characters then `float`; text `rise` by line, read-aloud pace (stagger 400)                                                                                                                                  | `page-curl`                                        | `float`, `twinkle`                  | Fits `fold-up`. Never glitch, stomp                         |
+| `surreal-dream` | surrealism, magic-realism, metaphysical, dreamcore, liminal, hauntology, psychedelic (`rainbow-cycle` at 20 s), lit-magic-realism, lit-surrealist-poetry, lit-new-weird, lit-latin-american-boom                                                                                                                              | **Drifting in:** `blur-in` (1400) with a slow hue drift, then `float`                                                                                                                                                                                                 | `ripple`; matching shapes `morph`                  | `float`, `mesh-drift`               | Fits `shape-morph`. Never grid-slide, stomp                 |
+| `dark-gothic`   | the dark-gothic styles, dark-academia, witchy, cryptidcore, lit-gothic-novel, lit-southern-gothic, lit-nordic-noir, lit-hardboiled, lit-golden-age-detective; film-noir uses `blinds` light                                                                                                                                   | **Candlelight:** `spotlight` with a `flicker`, text `text-blur`                                                                                                                                                                                                       | `fade` through black (1000)                        | `neon-hum` as candle flicker (warm) | Fits `drip` (horror). Never pop, confetti                   |
+| `atmosphere`    | the settings-moods and cores-cozy styles not listed elsewhere (cottagecore, goblincore, fairycore, lofi, solarpunk, celestial, space, space-opera, underwater, nautical, tropical, italian-riviera, canadian-north, western, post-apocalyptic, boho, english-country, aussie-coastal), lit-utopia, lit-cli-fi, lit-desert-ode | **Weather:** a gentle `rise` for content, and the page's air as the signature: a `fall-loop` chosen by subject (snow for winter, petals for spring and weddings, leaves for autumn, bubbles underwater, `twinkle` stars for night and space, `float` bob for the sea) | `fade`; water `ripple`; landscapes `parallax-push` | the subject loop                    | Fits `ken-burns`. Never glitch, stomp                       |
+
+Literature moods not listed go to: lit-pulp → screen-print; lit-steampunk-fiction →
+wood-metal-craft; lit-afrofuturism → pop-maximal; lit-griot-oral-epic → folk-painting;
+lit-futurist-poetry → constructivist; lit-dada-poetry → collage-scrapbook; the
+classical-european and nineteenth-century moods → classical-painting; the rest of
+modern-literature → quiet-minimal.
+
+### 3.12 Humour families (owner requests, 2026-10-21)
+
+Two families for the funny end of the library: deliberately bad, era-true and loud. They
+use the same engine, the same reduced-motion rule (everything below is off or final under
+reduced motion), the same flash limit (at most three flashes a second) and the rule that
+continuous motion stops after 5 s or has the pause toggle (1.5). They never show real
+trademarks, operating system logos, real products or real people: dialogs, windows,
+badges and progress bars are drawn from the template's own palette as neutral grey
+bevelled chrome, with made-up names.
+
+| Family       | Members                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Signature entrance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Transition                                                                         | Loops                                                                                                   | Fits · never                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kitsch-web` | web1, retro-os, paint-program, net-art; planned: 90s desktop UI (grey bevelled windows), paint-program doodle, WordArt and clip-art office kitsch, pop-up ad parody, deliberately ugly clashing colours, glitter homepage. Borrowed by tag: y2k, vaporwave, pixel                                                                                                                                                                                          | **It's loading:** windows `window-drag` in choppy 8 fps steps; dialogs `popup-slam` and shake; titles `wordart-bounce`; clip-art `squash-pop` on threes; progress bars `stuck-progress` (99 %, hold, 100 %); "NEW!" labels `blink`; an "under construction" badge `rotate-loop` in `steps(8)`; paint-program doodles `draw-on` on threes with a jagged (unsmoothed) line                                                                                                                                                                                                                                                                                                                                                                                    | `checkerboard`, `blinds-tr`, `newsflash` (one per deck; joke decks may cycle them) | `blink`, `marquee`, `rainbow-cycle`, `glitter`, `stuck-progress`, `hourglass`; websites: `cursor-trail` | Fits `typewriter`, `pixel-resolve`, `flip-board` hit counters (`odometer`). Never smooth `settle` easing on its signature pieces, blur, quiet fades                 |
+| `meme`       | elder-meme, cursed-image, deep-fried, ai-brainrot; planned: stick-figure comic, deliberately bad "soul painter" drawings, mouse-drawn, textbook doodles, napkin sketch, bad whiteboard diagrams, screenshot annotation (red circles and arrows), classic image-macro captions, screenshot of a screenshot, round-face sticker meme with big caption, gaudy livestream (red and gold, fireworks, flashing text), danmaku overlay, kaomoji and character art | By sub-style: **amateur drawings** (stick figures, mouse-drawn, napkin, textbook, soul painter, bad whiteboard) `draw-on` on threes with strong `line-boil` (2.5 px), crude `scribble-in` fills; **captions** `caption-slam` with a screen shake; **reaction pictures** `crash-zoom` onto the face; **screenshot annotation** `annotate` (a red circle or arrow in one stroke); **screenshot of a screenshot** a `pull-out` revealing each nested frame in turn; **deep-fried** `deep-fry` with `crash-zoom`; **round-face stickers** `squash-pop` then the caption slams; **livestream** `neon-on` red and gold, `fireworks`, gold text `blink` (≤ 3 flashes/s), `glitter`; **danmaku** `danmaku` over the picture; **kaomoji** `typewriter` then `wiggle` | hard cut with a page `shake`; `whip-pan`; `newsflash` for fake headlines           | `line-boil`, `deep-fry`, `danmaku`, `glitter`, `wiggle`                                                 | Fits `tier-drop`, `chat-pop`, `glow-up`, `stamp` ("APPROVED"). Never elegant: no `settle` fades on hero pieces, no `ken-burns`, no `sheen` (except livestream gold) |
+
+The meme formats (two-panel comparison, tier list, alignment chart, starter pack, iceberg,
+galaxy brain, bingo, joke flowchart or Venn, fake chat, fake error dialog, fake headline,
+fake receipt, joke award) have content choreographies in 4.24.
+
+### 3.13 Professional (1 family, two tiers)
+
+Profession styles (`prof-*`) are conventions, not media. A template's family comes from its
+other style (3.1); a template with only profession styles uses:
+
+- **Calm tier** (finance-law-business, health-care, tech-industry, home-public-services):
+  entrance `rise` and `text-rise`, data `count-up`, `chart-grow`, `progress-fill`;
+  transition `push` (700); no loops. Never pops, stop-motion, ink, kitsch.
+- **Warm tier** (food-drink, creative-services, retail-fashion-beauty,
+  leisure-travel-events, education-culture-media): pictures `focus-in` with `ken-burns`,
+  products `light-sweep`, cards `scale-in`; transition `parallax-push`; video loops
+  `ken-burns`. Luxury, fragrance and jewellery use `track-in` and `sheen` (as art-deco).
+
+---
+
+## 4. Content choreographies
+
+A choreography decides **what appears in which order and how it is grouped**; the family
+and the deck's palette (7.5) decide **how** each piece moves. Notation: `S` the family's
+signature entrance, `T` the palette's text effect, `P` its picture effect, `R` its line
+effect (usually `draw-on` or `wipe`), `X` its transition, `L` its loop. Times are from the
+page's start (after its transition) unless marked `+` (after the previous step's start).
+
+### 4.1 Common rules
+
+The v1 rules stay the base (docs/spec/editors.md, Auto-animate): units (cards, stat
+groups, a picture and its caption, collections, timelines), what never animates, reading
+order by recursive cuts, delays, the 3 s budget, at most three clicks, by-paragraph builds,
+video timing. v2 adds:
+
+- **The hero.** Each page has one hero: the largest picture (15 % of the page or more), else
+  the title, else the chart. The hero gets `S`; nothing else on the page does, except
+  where a choreography below says so (a timeline's rail is `R`, not `S`).
+- **Sweep-follow.** When the hero is revealed by a directional effect (wipe, ink roll, brush,
+  scan, route), elements that overlap its area or sit along its axis appear as the reveal
+  edge passes their centre, not on their own clock (labels on a cross-section, nodes on a
+  route, captions on a strip).
+- **Sync.** A number and the bar, ring or chart mark that shows it start together with the
+  same easing and duration (`sync`); a label follows its figure by 300 ms (v1).
+- **Clicks only build content.** In presentations, click steps reveal data groups,
+  comparison sides, list items and process steps (v1's rule), never decoration.
+- **One direction.** Directional effects on a page share one direction: the reading
+  direction (left to right; right to left on right-to-left pages), or the family's axis.
+
+### 4.2 Cover and title page (deck `title`, first pages of other categories)
+
+1. 0: the hero picture `S` (a `scene` duration is allowed here); a ground picture gets the
+   page camera instead (`push-in` or `drift`, 5).
+2. +300 after the hero's first third: eyebrow `T` (fade 500).
+3. +150: the title `T` by line (`text-rise` 900); in families with a title signature
+   (chalk, ink-wash, neon, Art Deco, kitsch) the title takes `S` and the picture takes `P`.
+4. +250: subtitle, date, presenter `rise` 120 apart.
+5. Brand and logo last (`fade` 500), never before the title.
+
+Budget 3.6 s. Transition into the cover (a show's first page, a video's first page): `fade`
+from black 900 (v1).
+
+### 4.3 Section divider (deck `section`)
+
+The page that changes the subject gets the deck's second transition (`X2`, 7.5) and the
+strongest signature use after the cover: the section number `count-up` or `flip-board`
+when it is a number ("02", "Part III" stays a fade), then the heading `S` if the family has
+a title signature, else `T`; an accent shape or rule `R` across. Nothing else. 2.0 s.
+
+### 4.4 Title and bullets (deck `content`, `agenda`)
+
+- Title `T` (700) at 0; body `rise` at +200.
+- A `list` of 2–5 paragraphs builds by paragraph on click (v1); each paragraph `rise` 400
+  (`text-rise` by line in families with a title signature). An `agenda` page's numbered
+  items: the numbers `count-up` (0 → n, 300) with their text, 120 apart, with the page
+  (an agenda is a map, not a reveal).
+- A picture beside the text gets `P` at 0 (before the title, v1 order).
+
+### 4.5 Data and stat groups (deck `stats`)
+
+- A stat group: the figure `count-up` (or `odometer` in families that suit it, `flip-board`
+  for times and prices), its label +300 (v1). A figure with a unit ring, bar or gauge beside
+  it `sync`s it (`progress-fill`).
+- Two or three groups: one click each (v1); four or more in one band: the band on one
+  click, groups 100 apart (`grid-ripple` from the reading start).
+- The largest figure on a page (1.5 times the others or more) is the hero: it counts with
+  `S`'s easing and 1600 ms, its label after.
+
+### 4.6 Chart
+
+`chart-grow` (1200) as the hero when the chart is the page's largest element; its title and
+axis labels first (`rise`), then the marks, then the legend (`fade`), then any callout or
+annotation `R` at the mark it names. A chart with one highlighted series grows the others
+first, the highlight last with `pulse` once. PowerPoint: wipe (the chart as one object).
+
+### 4.7 Timeline, roadmap, route
+
+Detection as v1 (a rail and three or more nodes along it), extended to a route: a
+connector or ornament-line with a `path` that passes near three or more nodes (within 6 %
+of the page), or a dashed path across a map picture.
+
+1. 0: the title block (`T`), with the page.
+2. +300: the rail or route `route-draw` at constant speed (600 px/s, at most 2600 ms; a
+   straight rail 1200, as v1); a route gets a **follower**: a 16 px dot in the accent colour
+   with a 3 px ring in the page colour, or the route's own icon when an icon or small
+   picture sits at its start; the follower stops on the last node and stays (it is part of
+   the final state only while the show plays; static exports leave it out).
+3. Each node appears when the head passes it (`sync`): shapes `squash-pop` (or the family's
+   `scale-in`), pictures `iris`, text `rise`; its labels follow +100 (v1's label rule).
+4. A destination mark (a flag, a pin, a summit) `draw-on` 500 after the head arrives, then
+   an optional `wiggle` loop (video, title pages).
+
+Timelines play with the page in every category (v1); 4.0 s budget. A vertical timeline
+draws top to bottom (`wipe from: top`). A Gantt chart's bars `progress-fill` row by row,
+120 apart, after the time axis `R`.
+
+### 4.8 Comparison (deck `comparison`, two-column pages, before and after)
+
+Left side at 0, right side on click (presentations) or +600 (other categories). Matching
+rows on both sides take the same effect. A before/after pair of pictures: the after
+picture is revealed by a draggable-looking divider: `wipe` from the centre line with a
+2 px rule riding the edge (`sweep-follow`), and in video the divider sweeps back to the
+middle and rests (a "slider" reveal). Two-panel memes: 4.24.
+
+### 4.9 Quote (deck `quote`, quote posts)
+
+The quotation mark first (`scale-in` or the family's ornament `draw-on`, 400), the quote
+`text-blur` by word in calm families or `text-rise` by line otherwise (900; long quotes by
+line only), the attribution +500 (`rise`). A portrait beside it `iris` at 0. No click.
+
+### 4.10 Team and person cards (deck `team`)
+
+A collection of items with a picture and a name: `grid-ripple` from the reading start,
+80 per step of grid distance; each portrait `iris` (round or shaped pictures) or `P`; the
+name +150 `rise`, the role title +100. Twelve or more people: rows, not cells, 100 apart.
+One person page: the portrait `S`, the name `T`, the bio `rise`.
+
+### 4.11 Gallery
+
+Three or more pictures of similar size: `grid-ripple` (diagonal), each `P` (`iris` when
+round, `focus-in` otherwise), 100 apart; captions follow their pictures. A full-page
+gallery in video keeps its grid (auto-animate never moves elements to new places) and gets
+a slow `drift` camera.
+
+### 4.12 Map
+
+A map picture (a `cartographic` style picture, a picture whose subject is a map, or a
+page with `location` texts over a picture): the map `ken-burns` towards the first pin
+(`focus` at the pin), pins `drop` one by one from the reading start (or along a route,
+4.7), labels follow; a route is 4.7. Website map sections: pins drop on scroll reveal,
+the map does not parallax (it would misalign the pins).
+
+### 4.13 Product showcase
+
+A single cut-out product with a title and a price: the product `light-sweep` (or the
+family's `S`), with `depth` 0.4 and a soft shadow that tightens as it lands; the name `T`;
+the price `flip-board` or `count-up` when it is a number; feature callouts `R` (leader
+lines `draw-on`) with their labels; the CTA last `scale-in`. Video: the camera `push-in`
+1.00 → 1.06 on the product.
+
+### 4.14 Pricing table
+
+A collection whose items each hold a `price`: tiers left to right 120 apart (`rise`); the
+featured tier (the one with an accent fill, a badge or the largest box) last, with
+`scale-in` and a `pulse` once; prices `count-up`; feature lists `rise` by line 40 apart.
+Websites: hover lifts a tier (`hover-lift`).
+
+### 4.15 Closing and call to action (deck `closing`, CTA sections)
+
+The closing line `T`, the CTA `scale-in` with `overshoot` +400 and an `underline-draw`
+under its text +300, contacts `rise` 100 apart. Presentation contacts may be a click (as the
+reference template does). The closing page's transition is the deck's `X2`.
+
+### 4.16 Website hero, sections and footer
+
+Section 6 gives the mechanics. Choreography per section kind (`section` field):
+
+- `nav`: fades in at 0 (200); links never stagger. Sticky navs shrink on scroll (6.4).
+- `hero`: as a cover (4.2), all at load, 1.6 s budget; the hero picture gets
+  `scroll-parallax` depth −0.3, cut-outs +0.15.
+- `features`: on reveal, heading `T`, then items `grid-ripple` 100 apart (`rise`, icons
+  `scale-in`).
+- `gallery`: 4.11 on reveal; six or more pictures in a row become `h-scroll` (6.7).
+- `testimonial`: 4.9 on reveal.
+- `pricing`: 4.14 on reveal.
+- `team`: 4.10 on reveal.
+- `faq`: rows `rise` 60 apart; nothing else.
+- `cta`: 4.15 on reveal.
+- `contact`: `rise`; a map 4.12.
+- `footer`: never animates (v1).
+
+### 4.17 App screens
+
+Section 6.8. A screen's entrance: header at 0 (`rise` 8 px, 280), content blocks 40 apart
+(at most 8 staggered, the rest with the last), the primary button `scale-in` last; total
+≤ 600 ms. Status bar, tab bar and home indicator never animate.
+
+### 4.18 Video pacing (`advanceAfter`)
+
+Video, mobile video and story pages are timed; every page gets `advanceAfter`:
+
+1. **A time label on the page wins.** A text matching a time range (`0–4초`, `00:00-00:10`,
+   `0:12–0:18`, `4–8 s`, in any digits) gives the page's slot; the page's time is the slot
+   minus the incoming transition (so the exported video's timestamps match the labels).
+   Labels are checked for consistency across pages (each starts where the previous ended);
+   if they disagree, they are ignored and the report says so.
+2. Else v1: the end of the sequence plus reading time (250 ms a word, CJK 120 ms a
+   character, 2.5 s at least, 8 s at most), rounded to 100 ms.
+3. Stories: at most 15 s a page (the platforms' frame limit).
+4. The sequence ends within 45 % of the page's time; longer sequences are compressed
+   (delays first, then durations to 70 %).
+5. The last page holds 1.0 s longer than its time; a video never ends on a transition.
+6. Rhythm: consecutive pages' times differ by at least 300 ms unless labelled, so a reel
+   does not tick like a metronome (the shorter page is the one with fewer words).
+7. Transitions: the family's `X` between pages, `X2` at chapter changes (a page whose
+   title style or layout differs from the previous one); a cut (no transition) every third
+   page in `photo-cinematic`, `meme` and `neo-brutal` reels.
+
+### 4.19 Story (social story, by the video rules)
+
+A story is a vertical page read in 3–8 s: the hero `S` at 0, the headline `T` at 300, the
+rest within 1.6 s, the CTA or sticker (`scale-in`, `wiggle` once) last; then the page's
+loop (`L`) for the rest of its time. Multi-page stories use the video rules (4.18) with
+the family's transition; a progress row (if the template draws one) `progress-fill`s with
+the page's time.
+
+### 4.20 Posts, banners, invitations, cards, announcements
+
+A short intro (2.5 s budget) and then stillness, except at most one loop:
+
+- **Post (square, portrait):** hero `S`, headline `T`, details `rise` 100 apart, the handle
+  or footer still.
+- **Banner (wide, short):** left to right along its length (or the reading direction): the
+  picture `P` with a slow `drift`, the headline `T`, the CTA `scale-in`; 2.0 s.
+- **Invitation:** the frame or border first (`draw-on`, from the centre outwards), then the
+  ornaments (`S` of the family), the names or title (`T`, `track-in` for formal families),
+  the date and place `rise`, the RSVP last. Wedding and gala families may add one `sheen` or
+  `fall-loop` petals.
+- **Card (greeting, thank-you):** the picture `S`, the greeting `T`; celebratory subjects
+  (birthday, award, congratulations, new year) a `confetti` burst at the greeting's end.
+- **Announcement:** the news word or date first (`stamp` or `flip-board`), then the headline
+  `T`, then details.
+
+### 4.21 Logo reveal
+
+Logo templates (and `logo` elements on covers) reveal in at most 1.5 s, 2.4 s with a
+family signature:
+
+1. The mark: an inlined SVG mark `draw-on` (outlines, 700) then its fills `fade` (300);
+   a raster or complex mark the family's `S` (`stamp`, `ink-roll`, `plate-register`,
+   `neon-on`, `stitch`…).
+2. +500: the wordmark (`brand`) `track-in` or `text-rise`, by grapheme only for short Latin,
+   Cyrillic or Greek names.
+3. +300: the descriptor (`subtitle`) `fade`.
+4. Optional end: `sheen` once (gold, foil, glass).
+
+Example, `logo-marola-repair-stamp-g7037` (surf-retro, flat-vector; a stamp-like round mark
+over "marola", "Reparação de pranchas"): 0 the mark (`asset:w2-surf-g7037.svg`) `stamp`
+(rotation −8° to its own, lands at 120 ms, ink spread 300); 450 "marola" `text-rise` by
+grapheme (6 graphemes × 40, 600); 950 "Reparação de pranchas" `fade` 400. Ends at 1350.
+
+### 4.22 Picture page (deck `picture`)
+
+The picture is the page: `S` at `scene` length, or `ken-burns` with `focus-in`; its caption
+by `sweep-follow`; title after. In video the picture's `ken-burns` spans the page's time.
+
+### 4.23 Two-content page
+
+The picture side `P` at 0, the text side `T` +300 (v1 order), each side's parts in reading
+order; nothing on click unless the text side is a list.
+
+### 4.24 Meme and joke formats
+
+Detected by the template's tags, its page name or its layout (the planned meme templates
+carry the format in their tags: `tier list`, `alignment chart`…). All in the `meme` family
+unless the template's style says otherwise.
+
+| Format                               | Choreography                                                                                                                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two-panel comparison ("this / that") | Top or left panel with its caption at 0 (`P`, caption `caption-slam`), hold 900, the second panel `crash-zoom`-in or a hard cut with `shake`, its caption slams +200. Presentations: the second panel on click    |
+| Tier list                            | Row labels (S, A, B, C, D) `block-slam` from the left, 80 apart; then the items `tier-drop` into their rows from the best row down, 140 apart; the last item in the worst row lands with a `shake` and a `wiggle` |
+| Alignment chart                      | The 3 × 3 grid `draw-on`; axis labels `rise`; cells `grid-ripple` from the centre ("true neutral" first), captions `typewriter`                                                                                   |
+| Starter pack                         | Title `caption-slam`; items `drop` (cut-outs) one by one in reading order with a seeded tilt, 160 apart; each label `typewriter` after its item                                                                   |
+| Iceberg                              | The page is tall: the camera `descend`s level by level (stops 900 at each band), each level's items `rise` as the camera arrives; the deepest level's text `glitch-in`                                            |
+| Galaxy brain                         | Panels top to bottom one per beat (click in presentations, 900 apart elsewhere); each brain picture `glow-up` one level brighter than the last, the final one with `fireworks`-like sparkles (`glitter`)          |
+| Bingo                                | Grid `draw-on`, cells `grid-ripple`; on clicks (presentations) or after the grid (video), seeded cells get a `stamp` dauber mark; "BINGO" `caption-slam` when a line completes                                    |
+| Joke flowchart or Venn               | Boxes in flow order `scale-in`, arrows `annotate` (arrow) between them as the flow reaches them; Venn circles `iris` one by one, the overlap's label last with `wiggle`                                           |
+| Fake chat                            | Bubbles `chat-pop` in order with typing dots before each (700 seeded), sides from geometry; timestamps `fade`; the punchline bubble gets `shake`                                                                  |
+| Fake error dialog                    | The window `popup-slam` with a shake, its icon `blink` twice, the buttons `rise`; a second dialog may slam on top 600 later (cascading dialogs, offset 24 px)                                                     |
+| Fake headline                        | The masthead `fade`, the headline `newsflash` transition in decks or `caption-slam` on the page, the photo `halftone-develop`, the subhead `typewriter`                                                           |
+| Fake receipt                         | The receipt feeds out of the top edge on twos (`fly-down` steps), lines `typewriter` 80 apart, the total `odometer`, a `stamp` ("PAID", "NOPE") at the end                                                        |
+| Joke award                           | The frame `draw-on` from the centre, the award title `wordart-bounce` or `track-in` + `sheen` by family, the name `text-pop`, the seal `stamp`, `confetti`                                                        |
+
+---
+
+## 5. Camera and continuity
+
+### 5.1 Page camera
+
+`Page.camera` moves the whole page as one camera; elements move by their depth.
+
+- `push-in` (1.00 → 1.05) and `pull-out` (1.06 → 1.00) over the page's time in video and
+  stories, over the automatic sequence plus 4 s in presentations (then the camera rests;
+  a speaker's slide must be still while they talk).
+- `drift`: a slow slide (2 % of the page width over the page's time), sideways or upwards
+  (seeded; along the reading direction), with parallax by depth.
+- `descend`: a tall page is travelled top to bottom in bands (memes, long infographics in
+  video).
+- In presentations the camera is used on title, section, picture and closing pages only;
+  in websites never (scroll is the camera, 6.3).
+- The camera's origin is the page's focus: the hero's focus point (a cut-out's centre, a
+  picture's `cropX/cropY` focus, else its centre of mass by luminance contrast, computed
+  once at template build time and stored with the picture library record).
+- Text stays legible: the camera's total scale change is at most 6 %, and text on a far
+  layer is not allowed (text depth is 0 unless it is part of a picture).
+
+### 5.2 Depth
+
+`CanvasElement.depth` (−1 far … 1 near; `null` fixed). Inferred when absent:
+
+| Element                                                                                             | Depth                                  |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Ground picture, full-bleed picture, `deco: ground` picture                                          | −1                                     |
+| Large picture (15 % of the page or more), not a cut-out                                             | −0.5                                   |
+| Cards, panels, text, rules, charts, tables, icons, logos                                            | 0                                      |
+| Ornaments (`deco: ornament`, `accent` shapes off the content)                                       | ±0.2 (seeded sign; corners +, edges −) |
+| Cut-out picture (its manifest says `method: "cutout"`, or a transparent picture placed on the page) | +0.4                                   |
+| A cut-out over its own ground picture (same `derivedFrom`)                                          | ground −0.6, cut-out +0.5 (2.5D)       |
+| Textures, page furniture (footers, page numbers), masters                                           | `null` (fixed)                         |
+
+The **2.5D photo** (TODO.md, third batch; moved forward because parallax is in batch 1): when a
+template has the cut-out and its source picture (the cut-out pipeline keeps both,
+`derivedFrom`), the cut-out sits exactly over the subject; the camera moves them apart by
+depth, so the subject floats above its own background. The background layer is scaled
+1.04 so its edges never show; the hole the subject leaves behind never shows because the
+cut-out moves at most 1.2 % of the page width relative to its ground.
+
+### 5.3 Transitions that carry continuity
+
+- **Morph** (exists): use where one object really travels (v1 AUTHORING taste).
+- **Same picture, adjacent pages:** when consecutive pages show the same asset (the same
+  `src`), auto-animate writes `morph` (the picture moves and resizes; everything else
+  fades). The reference: a deck whose cover photo becomes the next page's side picture.
+- **Parallax push:** every page's layers travel by depth during a `push`; with cut-outs on
+  either page this is the default transition in photo, cut-out and landscape families.
+- **Zoom-through:** when the old page has a picture (or a shaped picture, a window, a map
+  pin) whose subject the next page is about (same asset as the next page's ground; or the
+  next page's title repeats the picture's caption), the camera zooms into it and the next
+  page appears inside. At most once per deck section.
+- **Match cut** (video): consecutive pages with a shape of the same kind and colour at
+  nearly the same place (a circle frame, a band) get a hard cut instead of a transition;
+  the shared shape makes the cut read as continuity.
+
+### 5.4 PowerPoint
+
+- Page cameras: written only as the layers' motion paths when the slide has three or fewer
+  depth layers (one `path` per layer with distance × depth, timed with the slide, after
+  the entrance effects); otherwise left out (the slide is still). `push-in` is left out
+  (PowerPoint's grow on many shapes looks like a bug).
+- Parallax push: `push`. Zoom-through: `p14:flythrough` (zoom fallback). Match cuts: none.
+
+### 5.5 When to use click steps
+
+Presentations only (v1): data groups, the second side of a comparison, list builds,
+process steps, the reveal of an answer (a quiz page, a galaxy-brain panel, a two-panel
+meme's punchline), a timeline's nodes when the presenter tells them one at a time (a page
+whose nodes each have a paragraph of body text). Never: titles, pictures, decoration, the
+first element of a page, more than three clicks a page.
+
+---
+
+## 6. Website and app motion
+
+### 6.1 Scroll reveal
+
+- An element with an `auto` entrance plays it once when it enters the viewport: the
+  observer's root margin is 15 % from the bottom (the element starts when its top passes
+  85 % of the viewport height), threshold 0.
+- Elements in view at load play in reading order with the hero choreography (4.16).
+- A section reveals as a unit: its items' delays are relative to the section's first
+  revealed element and capped at 400 ms each (v1 cap), 1.2 s for the whole section.
+- Never re-hide on scrolling back. An element scrolled past before its turn (fast
+  scrolling, anchor jumps) appears at once in its final state; nothing plays late.
+- Print, the HTML export without JavaScript and reduced motion show everything.
+
+### 6.2 Hover vocabulary
+
+Only on `pointer: fine`; keyboard focus (`:focus-visible`) shows the same state.
+
+| Element                              | Hover                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buttons (`cta`, a shape holding one) | `hover-fill` from the pointer's side; `tap-press` on activation                                                                                                                                 |
+| Cards, items with a link             | `hover-lift`                                                                                                                                                                                    |
+| Pictures in cards or galleries       | `hover-zoom` inside the frame                                                                                                                                                                   |
+| Nav links                            | `hover-underline`                                                                                                                                                                               |
+| Showy families' feature cards        | `hover-tilt` (pop-maximal, vector-3d, digital-neon, interface-ui)                                                                                                                               |
+| Family hovers                        | screen-print: the card's plates misregister by 3 px; neon: the glow brightens; stitch: a running stitch draws around the card; kitsch-web: the button text `blink`s and the cursor leaves stars |
+
+All 160 ms in, 240 ms out, `spring-snappy` or `settle`. Hover never moves layout, never
+hides content, never starts a sound.
+
+### 6.3 Parallax depths
+
+`scroll-parallax` offsets an element by `(sectionProgress − 0.5) × depth × range`, range
+120 px at 1440 px width (scaled with the page), so a −0.3 ground picture moves 36 px over
+its section's passage. Ground and hero pictures −0.3, large pictures −0.15, cut-outs and
+stickers +0.15, ornaments ±0.1, text 0. Touch devices: half the range. Parallax pictures
+are 1.1 × their frame so their edges never show. One section can have at most three
+parallax layers.
+
+### 6.4 Marquee and sticky stacking
+
+- **Marquee:** a single-line band that crosses the full width (a `label`, `brand` or
+  `caption` row whose box spans 90 % of the page, or a collection of logos in one row with
+  five or more items), in the families that suit it (kitsch-web, neo-brutal, pop-maximal,
+  digital-neon, livestream memes): the row is repeated to fill twice the width and scrolls
+  at 60 px/s, pausing on hover and focus. Text that is a sentence never marquees.
+- **Sticky nav:** a nav section sticks, its background gains the card fill and its height
+  shrinks 15 % after 80 px of scroll.
+- **Sticky stacking:** a collection of three or more full-width cards, each at most 70 % of
+  the viewport tall: each sticks at the top (offset 40 px times its index) and the next
+  slides over it; the covered card scales to 0.96 and dims 8 %.
+
+### 6.5 Pinned scrollytelling
+
+A section with one large picture (or chart) and three or more text steps beside it, in a
+template with the `long-scroll` look or a long page (height ≥ 2.5 × the viewport): the
+picture pins while the steps scroll past; each step, when centred, changes the picture's
+state: `ken-burns` to a new focus (the step's position mapped onto the picture), a chart
+highlight, or a crossfade to the step's own picture if it has one. The section's height is
+extended in the export (not in the document) by one viewport per step.
+
+### 6.6 Scroll-scrubbed sequences
+
+A hero with a cut-out and its ground, or a hero whose family signature is a reveal (ink
+roll, plate register, stitch), may be scrubbed: the first 60 % of the viewport's scroll
+plays the signature (`t = progress × duration`), and scrolling back reverses it. At most
+one scrubbed section a page. Reduced motion: final state.
+
+### 6.7 Horizontal scroll and infinite zoom
+
+- A gallery of six or more pictures in a single row wider than the page: the section pins
+  and scrolls sideways as the page scrolls down (`h-scroll`).
+- `infinite-zoom`: a showpiece for templates that ship nested pictures (each picture holds
+  the next at its focus); scroll zooms through them. Opt-in by template tag only.
+
+### 6.8 App motion
+
+- Share: about 30 % of app templates animate, and quietly (7.6).
+- Screen entrances: 4.17. Taps: `tap-press`. Transitions between linked screens in the
+  prototype: `shared-axis` forward and back, `container-transform` when a tapped card
+  links to a detail screen, `fade-through` for tab switches; a modal sheet slides up
+  (300, `settle`) over a 40 % scrim.
+- No loops, no parallax, no signatures beyond the hero's on the onboarding screen.
+
+### 6.9 Website Present
+
+"Present" on a website document shows its exported HTML full screen (TODO.md, owner
+request 2026-10-21): the same export (`packages/artboard/src/export/html`) rendered into a
+sandboxed full-screen frame from memory (a blob URL, no network), so it scrolls, reveals,
+hovers, parallaxes and follows nav links between the site's pages as the exported files
+do in a browser; Esc leaves. App documents present as a clickable prototype (a phone frame
+centred, the screens linked as in the export); decks and designs keep page-by-page shows.
+Video documents present by playing (the same sampler as the video export).
+
+Acceptance: `scroll reveal plays each element once when it enters the viewport`,
+`elements scrolled past appear at once`, `hover states also show on keyboard focus`,
+`parallax never shows a picture's edge`, `presenting a website shows its exported HTML
+full screen and Esc leaves`, `continuous motion on an exported website has a pause
+toggle`.
+
+---
+
+## 7. Auto-animate decision rules
+
+Auto-animate v2 extends v1 (`autoAnimate(page, mode, size, index)`, docs/spec/editors.md)
+from "which elements, in which order" to "which family, which palette, which
+choreography". It stays pure: a document in, a document out, the same output for the same
+input.
+
+### 7.1 Inputs
+
+| Input           | From                                                                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Category        | Template `category` (gallery) or the document kind (`deck`, `site`, `app`, `design`) plus page size for user documents                         |
+| Styles          | Template `styles` (first non-profession style first), else the document's `design` record (stylepick)                                          |
+| Looks           | Template `looks`                                                                                                                               |
+| Tags            | Template `tags` (formats, subjects, seasons: `tier list`, `wedding`, `winter`, `parody`)                                                       |
+| Roles           | Element and page roles, `section` kinds, `deco` kinds (template-semantics)                                                                     |
+| Geometry        | Boxes, sizes, reading order (v1), bands and columns, symmetry axis (pairs of similar elements mirrored about the page centre), repeated shapes |
+| Pictures        | The picture library record (`assets/library.json`): `cutout`, `derivedFrom`, `subject`, `palette`, focus point; inlined SVG or raster          |
+| Paths           | Shapes with a `path` (routes, connectors, ornament lines), lines, rails                                                                        |
+| Text            | Countable numbers (Count up rules), time ranges (4.18), script (splitting, direction), word counts                                             |
+| Existing motion | Element animations, page transitions and times already in the template (7.8)                                                                   |
+
+### 7.2 Pipeline
+
+1. **Gate** (7.6): is this template animated, and how much (full, intro, subtle, none)?
+2. **Family** (3.1).
+3. **Look modifiers** (7.3).
+4. **Content type per page** (7.4): which choreography of section 4 applies.
+5. **Palette** (7.5): the 3–5 effects the document uses, chosen once.
+6. **Plan each page:** v1's units and order, then the choreography assigns palette slots,
+   the hero gets `S`, and the variety rules (7.7) adjust.
+7. **Budget and limits:** timing (1.3), clicks, loops, performance (1.8); compress or drop
+   the lowest-priority effects (loops first, then signatures on non-hero elements).
+8. **Write:** element `animation`/`animations`, page `transition`, `advanceAfter`,
+   `camera`, element `depth` only where inference would be wrong, and `doc.motion`.
+9. **Report:** per template, the family, palette, what PowerPoint will simplify, and any
+   rule that fired a fallback; frames at 0, 25, 50, 75 and 100 % of each page's sequence
+   for review (the templates review loop already renders such frames).
+
+### 7.3 Look modifiers
+
+| Look                                                   | Effect on the plan                                                                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `full-bleed`                                           | Page camera `push-in` or `drift` on the ground picture (video, title pages)                                          |
+| `shaped-pictures`                                      | Pictures reveal through their own mask shape (`iris` generalised to the mask)                                        |
+| `oversized-type`, `typographic`                        | Text is the hero: the title takes `S` if the family has a text signature, else `text-rise` by word at `scene` length |
+| `editorial-layout`, `modular-grid`                     | Strict reading order and equal staggers; `grid-ripple` for collections                                               |
+| `asymmetric`                                           | Staggers follow the visual weight (largest first), not only reading order                                            |
+| `central-composition`                                  | Reveals from the centre: `iris`, centre-out ripples                                                                  |
+| `split-layout`                                         | The two halves enter from their outer edges towards the split                                                        |
+| `diagonal-layout`                                      | Directional effects use the layout's diagonal angle                                                                  |
+| `horizon-layout`                                       | Reveals open from the horizon line up and down                                                                       |
+| `frame-layout`                                         | The frame draws first (`draw-on` from the centre), the content after                                                 |
+| `long-scroll`                                          | Websites: pinned scrollytelling and sticky stacking are allowed (6.4, 6.5)                                           |
+| `theatrical`                                           | `curtains` transition on title and closing pages; `spotlight` heroes                                                 |
+| `dark-ground`                                          | Light-up effects (`spotlight`, `neon-on`, `glow`) preferred                                                          |
+| `still-life`                                           | `light-sweep` or `spotlight` on the subject                                                                          |
+| `material-study`                                       | `carve` or `sheen` on material pictures                                                                              |
+| `pattern-field`                                        | `pattern-grow` on the pattern                                                                                        |
+| `color-block`                                          | `block-slam` for blocks                                                                                              |
+| `two-color`                                            | `plate-register` with two plates even outside screen-print                                                           |
+| `negative-space`                                       | Longer holds; one element at a time                                                                                  |
+| `record-sleeve`                                        | A round picture or disc slides out of its square sleeve (`fly` from behind the square, `glide`, 900)                 |
+| `packaging-inspired`                                   | `fold-unfold` on the main panel                                                                                      |
+| `landscape-illustration`, `architectural-illustration` | Depth layers by vertical position (lower is nearer) for `drift`                                                      |
+| `tactile-illustration`                                 | `stop-motion` modifier on entrances                                                                                  |
+| `manuscript-inspired`                                  | `illuminated` choreography for initials and gold                                                                     |
+| `textile`                                              | 3.1 rule 3                                                                                                           |
+| `printmaking`                                          | 3.1 rule 3                                                                                                           |
+| `writable-grid`                                        | Print look: no motion (the category gate already excludes most)                                                      |
+
+### 7.4 Content type detection
+
+Per page, the first rule that matches (page role first, then structure):
+
+1. Meme format by tags or page name (4.24).
+2. Page role (`title`, `section`, `stats`, `timeline`, `team`, `comparison`, `quote`,
+   `closing`, `agenda`, `picture`, `two-content`, `content`; site and app roles map to 4.16
+   and 4.17).
+3. Structure without a role: a timeline or route (4.7); a chart as the largest element
+   (4.6); three or more stat groups (4.5); a collection with prices (4.14); a collection
+   of pictures with names (4.10); three or more similar pictures (4.11); a map (4.12); a
+   single cut-out with a price or title (4.13); a quote with an attribution (4.9); two
+   columns of matching structure (4.8); a title with a list (4.4); else the cover rule for
+   a document's first page and the content rule for the rest.
+4. Single-page designs (posts, banners, invitations, cards, announcements, logos): 4.20 and
+   4.21, with the structural choreographies above for their parts (a post with a stat group
+   counts it up).
+
+### 7.5 The palette
+
+Chosen once per document, recorded in `doc.motion.palette`:
+
+| Slot | What                                      | Chosen from                                                                                        |
+| ---- | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `S`  | Signature entrance                        | The family's entrance (member variant)                                                             |
+| `T`  | Title and text effect                     | The family's fits: `text-rise`, `text-blur`, `text-pop`, `track-in`, `chalk-write`, `brush-write`… |
+| `P`  | Secondary picture effect                  | The family's fits: `iris`, `focus-in`, `ken-burns`, `drop`, `scale-in`…                            |
+| `X`  | Primary transition                        | The family's transition                                                                            |
+| `X2` | Section and closing transition (optional) | A second transition from the family's fits, or `X` with the opposite direction                     |
+| `L`  | Loop (optional)                           | The family's loop, by category gate                                                                |
+
+Consistency: every page draws from the palette; generic effects outside it (`rise`,
+`fade`, `count-up`, `draw-on`, `route-draw`, `chart-grow`) are always allowed because they
+carry structure, not personality. A deck therefore has 3–5 personality effects.
+
+### 7.6 Category gates and shares
+
+The gate is deterministic: `h = fnv1a(templateId + ':motion') mod 1000`.
+
+| Category                                                                    | Animated               | Level                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| presentation                                                                | all                    | Full: transitions on every page, entrances with the page, click steps for builds (v1); loops only on title, section, closing pages                                            |
+| website                                                                     | `h < 600` (about 60 %) | Full web motion: scroll reveal, hover, parallax, and the showy effects (6.4–6.7) where content fits. The other 40 %: hover states on links and buttons only (open question 1) |
+| mobile-app                                                                  | `h < 300` (about 30 %) | Subtle: screen transitions, short entrances, taps; no loops or signatures beyond onboarding                                                                                   |
+| video, mobile-video, social-story                                           | all                    | Full, timed, loops allowed                                                                                                                                                    |
+| social-post, banner, invitation, card, announcement                         | `h < 800` (about 80 %) | Intro only (4.20), one loop at most                                                                                                                                           |
+| logo                                                                        | `h < 800`              | Reveal (4.21)                                                                                                                                                                 |
+| print-first categories (v1 list), youtube-thumbnail, email, whiteboard, doc | none                   | v1: transitions and times removed; static exports only                                                                                                                        |
+
+**Parallax share:** at least a third of the animated templates with pictures (a picture
+role covering 25 % of a page or more) in each category get parallax (owner, 2026-10-21; B
+package rule): all templates with cut-outs first, then templates whose family lists
+parallax among its fits (photo, landscape, paper, toy, cartographic, atmosphere) by
+ascending `h`, until the share is reached; the build step counts and fails below 34 %
+(`at least a third of picture templates use parallax in each animated category`).
+
+**Showy share for websites:** among animated websites, pinned scrollytelling, sticky
+stacking, horizontal galleries and scrubbed heroes go to those whose content fits
+(6.4–6.7), at most one showpiece per page.
+
+### 7.7 Variety rules
+
+- **No two adjacent pages alike:** a page's fingerprint (its transition, its hero's
+  effect, its choreography, its stagger direction) differs from the previous page's in at
+  least two of the four; the planner varies the stagger direction and the hero effect
+  (between `S` and `P`) first, the transition (between `X` and `X2`) second.
+- **Signature fatigue:** `S` on the cover, section and closing pages and on at most every
+  other content page; the other content pages use `P` for their hero.
+- **Directions:** a deck keeps one push direction (forward); variety comes from the
+  transition type, never from random directions.
+- **Loops:** one kind of loop per document, at most three loops a page.
+- **Same template family, different templates:** the seed makes two templates of one family
+  differ in origins, directions, flutter and tilt, never in the family's signature itself.
+- **Choice by hash:** every choice between equals (which of two fits, a direction, an
+  origin) is `fnv1a(templateId + ':' + pageId + ':' + slot) mod n`; no randomness at run
+  time.
+
+### 7.8 Existing motion
+
+- A template whose elements already have animations is skipped (v1): its motion is
+  hand-made.
+- **Placeholder transitions:** a template in which every page has the same transition and
+  duration (for example the uniform `fade 550` many deliveries carry) has not been
+  choreographed; v2 replaces those transitions with the palette's. Varied hand-set
+  transitions are kept (open question 2).
+- A page's own `advanceAfter` is kept unless a time label disagrees with it (4.18).
+- In user documents, anything in `custom` (`'animation'`, `'transition'`) is kept.
+
+### 7.9 Tool and review
+
+`packages/templates/tools/auto-animate.mjs` (v1) gains `--family <id>` (report only the
+family's templates), `--v2` until v2 replaces v1, and `--frames` (renders the five frames
+per page into the review folder). The validator checks the new fields (1.9), the gates and
+shares (7.6), the per-page limits (1.3) and that every effect id exists.
+
+Acceptance (`packages/motion` and `packages/templates` tests): `auto-animate picks the
+family of the first non-profession style`, `auto-animate gives a deck a palette of three
+to five personality effects`, `no two adjacent pages share a fingerprint`, `the signature
+is used only on hero elements`, `the gate gives the same answer for the same template id`,
+`about 60 % of websites, 30 % of apps and 80 % of posts are animated`, `a time label sets
+the page's time`, `placeholder transitions are replaced and hand-set ones kept`,
+`auto-animate output is identical on two runs`.
+
+---
+
+## 8. Ten storyboards
+
+Acceptance examples: auto-animate v2 must produce these (times within ±10 %, the same
+effects and order), and the five review frames of each page must look as described. Times
+are ms from the page's start (after its transition); "click n" is the n-th click step.
+Element names are the templates' roles and texts. Two storyboards use planned templates;
+their fixtures are described so the tests can build them now.
+
+### 8.1 Woodcut export deck: `presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368`
+
+Presentation · `woodcut` (relief-print) · look `printmaking` · 7 pages. Palette: `S`
+`ink-roll`, `T` `text-rise`, `P` `ink-roll` one pass (smaller pictures), `X` `press`,
+`X2` `push`. No loops. Footer bands and page numbers never move.
+
+| Page       | ms                    | Element                                                 | Effect                                                                                                                                            |
+| ---------- | --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| p1 title   | 0                     | Woodcut picture, right half (1090×1080)                 | `ink-roll` from the left, 2 passes, 1800 (speckled at 1100, solid at 1800)                                                                        |
+|            | 600                   | Eyebrow "SELAM BUNA · …"                                | `rise` 500                                                                                                                                        |
+|            | 800                   | Title "The Buna / Ceremony"                             | `text-rise` by line, 2 lines 90 apart, 900                                                                                                        |
+|            | 1500                  | Subtitle                                                | `rise` 600                                                                                                                                        |
+|            | 1800                  | Small picture frame (317×256)                           | `ink-roll` 1 pass, 800 (ends 2600)                                                                                                                |
+| → p2       | transition            |                                                         | `press` 1000 (the cover lifts off like a pulled print)                                                                                            |
+| p2 stats   | 0                     | Picture, right (880×1080)                               | `ink-roll` from the right (the deck alternates sides), 1400                                                                                       |
+|            | 400                   | Eyebrow "01 · THE ORIGIN"                               | `rise` 500                                                                                                                                        |
+|            | 550                   | Stat "2,200" (the hero figure, 1180×235)                | `count-up` 1600, `settle`; "METRES · FARM ELEVATION" `rise` +300                                                                                  |
+|            | 1100                  | Title "Where Coffee / Was Born"                         | `text-rise` 800                                                                                                                                   |
+|            | 1400                  | Body                                                    | `rise` 560                                                                                                                                        |
+|            | click 1               | Card with "8+" and "3" and their labels (one card unit) | card `rise` 400; figures `count-up` 1000, 150 apart; labels +300                                                                                  |
+|            | click 1 +600          | Strip picture (616×192) and caption bar                 | `ink-roll` 900; caption by `sweep-follow`                                                                                                         |
+| → p3       |                       |                                                         | `press`                                                                                                                                           |
+| p3 picture | 0                     | Picture, left (820×1080)                                | `ink-roll` 2 passes, 1800 (`scene`: a picture page)                                                                                               |
+|            | 700                   | Eyebrow, title, body                                    | `rise` 500, `text-rise` 800 (+150), `rise` 560 (+250)                                                                                             |
+|            | 1600                  | Small picture (583×211), caption                        | `ink-roll` 900; caption `sweep-follow`                                                                                                            |
+| → p4       |                       |                                                         | `push` (`X2`: the offer section)                                                                                                                  |
+| p4 content | 0                     | Picture, right (678×972, SVG)                           | `ink-roll` 1400                                                                                                                                   |
+|            | 300                   | Eyebrow, title                                          | `rise`, `text-rise` +150                                                                                                                          |
+|            | 1000                  | Three products (heading + label pairs)                  | not data groups, so no clicks: they `rise` 120 apart with the page (ends 1900)                                                                    |
+| → p5       |                       |                                                         | `press`                                                                                                                                           |
+| p5 picture | 0                     | Picture (1244×1080)                                     | `ink-roll` 1800                                                                                                                                   |
+|            | 900                   | Inner picture (955×557), caption bar                    | `ink-roll` 1 pass 900, caption `sweep-follow`                                                                                                     |
+|            | 1200                  | Title "Shipment-ready / micro-lots…"                    | `text-rise` 800 (ends 2000)                                                                                                                       |
+| → p6       |                       |                                                         | `press`                                                                                                                                           |
+| p6 stats   | 200                   | Process strip (SVG, 1730×346)                           | `ink-roll` left to right 1600                                                                                                                     |
+|            | ≈390, 790, 1190, 1590 | Labels "Grower cooperatives" … "Sample dispatch"        | `rise` 320 each as the roller passes its centre (`sweep-follow`)                                                                                  |
+|            | 1900                  | Title "Green coffee in 60 kg GrainPro bags…"            | `text-rise` 800                                                                                                                                   |
+|            | click 1               | Six stats in one band                                   | `grid-ripple` left to right 100 apart; each `count-up` 1000 ("84+", "3", "100%", "300+", "40+"; "48 h" is a duration and counts too); labels +300 |
+| → p7       |                       |                                                         | `push` (`X2`, closing)                                                                                                                            |
+| p7 closing | 0                     | Picture, right (920×1080)                               | `ink-roll` 1400                                                                                                                                   |
+|            | 400                   | Eyebrow, title "Let's Share / a Cup"                    | `rise`, `text-rise` 900 (+150)                                                                                                                    |
+|            | 1300                  | Body, then label and contacts                           | `rise` 100 apart (ends 2300)                                                                                                                      |
+|            | 1600                  | Small picture, caption bar                              | `ink-roll` 800, `sweep-follow`                                                                                                                    |
+|            | 2200                  | Word "buna" (label, top right, 582×150)                 | `stamp` 400 (the deck's one stamp: a hand-cut word)                                                                                               |
+
+PowerPoint: every `ink-roll` exports as `wipe` from its side, `press` as Peel Off (wipe
+fallback); count-ups as fades (notice).
+
+### 8.2 Route deck: `presentation-kilimanjaro-charity-climb-tl022`
+
+Presentation · `gouache-flat` (gouache), `prof-nonprofit` · look `shaped-pictures` · 7
+pages. The template's uniform `fade 550` transitions are placeholders (7.8) and are
+replaced. Palette: `S` `brush-reveal` matte, `T` `text-rise` by word, `P` `iris` (shaped
+pictures), `X` `brush-wipe`, `X2` `parallax-push`; `R` `route-draw`. Loop: `wiggle` on the
+summit flag (title, route and closing pages only).
+
+| Page              | ms                                     | Element                                                | Effect                                                                                                                                    |
+| ----------------- | -------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| cover title       | 0                                      | Mountain picture (full bleed), scrim (ground)          | Camera `push-in` 1.00 → 1.04 over the sequence + 4 s; the picture `fade` 900 from black (first page)                                      |
+|                   | 400                                    | Title "Climb for / Clean Water"                        | `text-rise` by word, 4 words 60 apart, 900                                                                                                |
+|                   | 1200                                   | Body "Twelve volunteers…"                              | `rise` 600                                                                                                                                |
+|                   | 1450, 1600                             | Date, brand                                            | `rise` 400, `fade` 400 (ends 2000)                                                                                                        |
+| → why             |                                        |                                                        | `parallax-push` 1000 (the mountain far, the scrim with it)                                                                                |
+| why two-content   | 0                                      | Water picture (730×730)                                | `brush-reveal` matte, 3 strokes, 1200                                                                                                     |
+|                   | 300                                    | Title, body                                            | `text-rise` 800; `rise` +250                                                                                                              |
+|                   | 900                                    | "40" and "village taps planned" (one stat group)       | `count-up` 1200, label +300                                                                                                               |
+|                   | 1600                                   | Body below                                             | `rise` (ends 2200)                                                                                                                        |
+| → ascent          |                                        |                                                        | `brush-wipe` 900                                                                                                                          |
+| ascent timeline   | 0                                      | Mountain picture                                       | still (seen before; camera `drift` up 1 % so the climb feels upward)                                                                      |
+|                   | 0                                      | Title card and its title, date                         | card `rise` 400, title `text-rise` +100, date +250                                                                                        |
+|                   | 500                                    | Route ("climbing-route", a path)                       | `route-draw` 2600, follower: a 16 px accent dot riding the head                                                                           |
+|                   | 500, 950, 1440, 1740, 2360, 2710, 3100 | Nodes 1–7 (circle + number)                            | `squash-pop` (`spring-gentle`) as the head passes each; heading and altitude `rise` 320 +100 (`sync`)                                     |
+|                   | 3100                                   | Summit flag ("summit-flag", ornament line)             | `draw-on` 500, then `wiggle` loop (±3°, 2 s)                                                                                              |
+| → team            |                                        |                                                        | `parallax-push`                                                                                                                           |
+| team              | 0                                      | Title, body                                            | `text-rise` 700, `rise` +200                                                                                                              |
+|                   | 500                                    | 12 portraits in 2 rows                                 | rows, not cells (12 people, 4.10): row 1 at 500, row 2 at 600; each portrait `iris` 500, 40 apart within its row; names +150 (ends ≈1650) |
+| → goal            |                                        |                                                        | `brush-wipe`                                                                                                                              |
+| goal stats        | 0                                      | Title "£24,000 makes it happen."                       | `text-rise` 800                                                                                                                           |
+|                   | 250                                    | Date                                                   | `rise`                                                                                                                                    |
+|                   | 500                                    | "£9,600" + "raised so far"; progress bar (chart shape) | `count-up` 1600 and the bar `progress-fill` 1600 `sync`ed; label +300                                                                     |
+|                   | 700–1500                               | "£0", "£12,000", "£24,000" and the midpoint tick       | `fade` as the bar's edge passes them (`sweep-follow`); "£24,000" waits for the end                                                        |
+|                   | 2100                                   | Body "£14,400 to go…"                                  | `rise`                                                                                                                                    |
+| → donations       |                                        |                                                        | `brush-wipe`                                                                                                                              |
+| donations content | 0                                      | Title, body                                            | `text-rise`, `rise`                                                                                                                       |
+|                   | click 1, 2, 3                          | £25, £60, £400 tiers (price, heading, body, rule)      | price `count-up` 900, heading `rise` +200, body +100, rule `draw-on` 500 +100                                                             |
+|                   | with click 3 +900                      | "The full £24,000 plan" heading and body               | `rise` (they belong to the last group by position)                                                                                        |
+| → close           |                                        |                                                        | `parallax-push` (`X2`, closing)                                                                                                           |
+| close             | 0                                      | Water picture (550×550)                                | `brush-reveal` 1200                                                                                                                       |
+|                   | 300                                    | Title "Help turn the taps on."                         | `text-rise` by word 900                                                                                                                   |
+|                   | 900                                    | Body                                                   | `rise`                                                                                                                                    |
+|                   | 1300                                   | CTA "wellspringcollective.org/give"                    | `scale-in` `overshoot`, then `underline-draw` hand +300                                                                                   |
+|                   | 1800–2100                              | Date, contact, brand                                   | `rise` 100 apart                                                                                                                          |
+
+### 8.3 Risograph website: `website-aangan-print-fair-g12150`
+
+Website · `risograph` (screen-print) · look `long-scroll` · 3 pages, Hindi. Passes the
+gate (full web motion). Palette: `S` `plate-register` (pink and teal plates from the
+palette), `T` `text-rise` by word (Devanagari never splits by grapheme), `P` `iris` (the
+circle-framed detail picture), `X` none (site pages navigate), hover: plates misregister.
+
+| When                       | Element                                    | Effect                                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| load 0                     | Nav (brand, three links, active underline) | `fade` 200; links `hover-underline`                                                                                                                                                              |
+| load 0                     | Hero picture (1440×790)                    | `plate-register` 1100, 2 plates offset 18 and 22 px, multiplied; `scroll-parallax` depth −0.3                                                                                                    |
+| load 300                   | Hero card (820×690) with its contents      | card `rise` 400; title "काग़ज़ खुला, / आँगन खिला।" `text-rise` by word 800 (+100); subtitle `rise` (+250); date `flip-board` 700 (+150); CTA button `scale-in` (+200), `hover-fill` (ends ≈1600) |
+| features 1 enters (15 %)   | Heading, body                              | `text-rise` 700; `rise` +200                                                                                                                                                                     |
+|                            | Circle-framed picture (310×370)            | `iris` 900 with a 2-plate `plate-register` inside it; `scroll-parallax` +0.15 (it floats over the card)                                                                                          |
+| features 2 enters          | Heading "मेले में क्या मिलेगा"             | `text-rise` 700                                                                                                                                                                                  |
+|                            | Three cards (collection)                   | `grid-ripple` 100 apart, each `rise` 560; hover: `hover-lift` and the card's colour plate slips 3 px (`micro`)                                                                                   |
+| cta enters                 | Heading, body, button, caption             | `text-rise`, `rise` +200, `scale-in` +200, caption `fade` +200                                                                                                                                   |
+| footer                     | —                                          | never animates                                                                                                                                                                                   |
+| "कार्यक्रम" page, features | Three time rows (14:00, 15:00, 16:00)      | `pin-scrub` is not used (no large picture); rows `rise` 120 apart; the times `flip-board` 700                                                                                                    |
+| Present                    | The exported site, full screen             | scrolls, reveals, hovers, nav links switch pages; Esc leaves                                                                                                                                     |
+
+Reduced motion: everything visible at load, hovers change colour only.
+
+### 8.4 Parody website (kitsch-web): fixture `website-mexico-courtyard-nights-g10039` as `web1`
+
+The parody templates are planned (3.12); until the first lands, the acceptance test runs on
+`website-mexico-courtyard-nights-g10039` with its `styles` replaced by `["web1"]` (same
+sections: nav, hero with a framed picture and a detail picture, features list, gallery,
+CTA, footer). Palette: `S` `window-drag` and `popup-slam`, `T` `wordart-bounce`, `P`
+`pixel-resolve`, `X` `checkerboard` for nav page changes, loops `blink`, `marquee`,
+`rainbow-cycle`, `rotate-loop` (steps), `stuck-progress`; `cursor-trail` on.
+
+| When            | Element                                           | Effect                                                                                                                                              |
+| --------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| load 0          | Nav band, brand "Patio abierto"                   | nav `fade` 200; brand `glitter` loop (stops at 5 s)                                                                                                 |
+| load 100        | Hero frame card + picture (the "window", 530×610) | `window-drag` from off the right edge, 900 at 8 fps along a wobbly path, 3 fading trail copies                                                      |
+| load 300        | Title "La noche / cabe en un patio."              | `wordart-bounce` 1200 then a slow wave and `rainbow-cycle`, stopping at 5 s                                                                         |
+| load 1000       | Detail picture (270×240), overlapping the window  | `popup-slam` (3 frames, shakes twice) — the "pop-up"; then `rotate-loop` in `steps(8)`, 2 s a turn, as an "under construction" badge (stops at 5 s) |
+| load 1300       | Body                                              | `typewriter` 28 cps with a block caret                                                                                                              |
+| load 1500       | CTA pill "Ver el programa"                        | `scale-in` on threes; `blink` 3 times (1 Hz) then steady; hover: the text blinks, the fill inverts                                                  |
+| load 1600       | Caption "Un festival pequeño…" (a full-width row) | `marquee` 60 px/s inside its box, pauses on hover; the page's pause toggle appears                                                                  |
+| features enters | Heading                                           | `wordart-bounce` without the loop (one per page)                                                                                                    |
+|                 | Three items, each with a rule (1280×2)            | each rule `stuck-progress` (choppy jumps to 99 %, holds 1.6 s, 100 %), items 300 apart; heading and body of each item `typewriter` after its bar    |
+| gallery enters  | Picture (560×560)                                 | `pixel-resolve` 900; heading `popup-slam`                                                                                                           |
+| cta enters      | Heading, body, button                             | `popup-slam` on the heading, the button `blink` 3 times                                                                                             |
+| footer          | —                                                 | never animates                                                                                                                                      |
+| nav click       | Page change inside the exported site              | `checkerboard` 900                                                                                                                                  |
+| pointer moves   | —                                                 | `cursor-trail` (12 stars, 600 ms)                                                                                                                   |
+
+Reduced motion: no drag, slam, bounce, blink, marquee, trail or checkerboard; the final
+page, readable, with the pause toggle hidden (nothing moves).
+
+### 8.5 Paper-layers app: `mobile-app-kenya-listening-waypoints-g8633`
+
+Mobile app · `paper-layers` · 4 screens. Subtle level (the test forces the gate). Palette:
+`S` `fold-up` (onboarding and home hero only, subtle), `T` `rise` 8 px, `P` `scale-in`;
+screen transitions `shared-axis`.
+
+| Screen / ms                 | Element                                            | Effect                                                      |
+| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| home 0                      | Header panel (390×310) with brand, title, body     | panel still; brand and title `rise` 280, 40 apart; body +40 |
+| home 80                     | Paper picture (124×137, in its card)               | `fold-up` subtle (rotateX 40° → 0, `spring-snappy`, 450)    |
+| home 160                    | "3" and "session choices"                          | `count-up` 600; label +200                                  |
+| home 200–360                | Three session rows (rules + heading + time + body) | rules `draw-on` 240; rows `rise` 40 apart (ends ≈600)       |
+| home 480                    | Primary button "Compare sessions"                  | `scale-in` 300                                              |
+| home                        | Status bar, tab bar                                | never                                                       |
+| tap a row                   | → options screen                                   | `tap-press` 120, then `shared-axis` forward 300             |
+| tap "Read hand-drum detail" | → detail                                           | `container-transform` from the tapped button's row, 360     |
+| tab "Checklist"             | → checklist                                        | `fade-through` 300                                          |
+
+### 8.6 Chalkboard video: `video-jeju-room-study-video-boards-g4419`
+
+Video 1920×1080 · `chalkboard` (chalk) · 3 pages, Korean, labelled "0–4초", "4–8초",
+"8–12초". Palette: `S` `chalk-write` (titles), `P` `scribble-in` chalk, `X` `eraser-wipe` 700. Times from the labels (4.18): p1 4000 − 900 (fade in from black) = 3100; p2 and p3
+4000 − 700 = 3300; the last page holds +1000. The sequence must end within 45 % of the
+page's time (≈1500), so it is compressed.
+
+| Page | ms        | Element                                                                          | Effect                                                                                                |
+| ---- | --------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| p1   | 0         | Picture (650×433) on the board band                                              | `scribble-in` chalk grain, 900                                                                        |
+|      | 0         | Label "0–4초 \| 예시 시간"                                                       | `fade` 300                                                                                            |
+|      | 250       | Title "공간 프로젝트의 / 질문부터 시작하세요"                                    | `chalk-write` by grapheme (Hangul syllable blocks), 2 lines, 900 (24 per block, compressed) with dust |
+|      | 1000      | Two bodies                                                                       | `rise` 320, 120 apart                                                                                 |
+|      | 1250      | Subtitle                                                                         | `fade` 300 (ends 1550)                                                                                |
+| →p2  | 3100      |                                                                                  | `eraser-wipe` 700                                                                                     |
+| p2   | 0–1500    | as p1; the heading on the right gets `underline-draw` chalk 400 after it appears |                                                                                                       |
+| →p3  | 3300      |                                                                                  | `eraser-wipe`                                                                                         |
+| p3   | 0–1500    | as p1; contact `room@example.org` `underline-draw` chalk                         |                                                                                                       |
+|      | 3300–4300 | hold                                                                             |                                                                                                       |
+
+Exported MP4: 12.0 s, the labels' timestamps match the video's clock (±1 frame).
+
+### 8.7 Photo mobile video: `mobile-video-epure-garden-drop-g7064`
+
+Mobile video 1080×1920 · `photo-editorial` · look `split-layout` · 1 page. Palette: `S`
+`focus-in` under `ken-burns`, `T` `text-rise` by line, `L` `ken-burns`. Depth: the photo
+−0.5, the cream panels 0.
+
+| ms        | Element                                                   | Effect                                                                                                                                       |
+| --------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0         | Fashion photo (1080×1114, bottom half)                    | `fade` from black 900 (first page), `focus-in` 900, then `ken-burns` 1.00 → 1.08 towards the face (the picture's focus) over the page's time |
+| 0         | Camera                                                    | `drift` up 1 % (the photo slides under the anchored panels: parallax)                                                                        |
+| 300       | Eyebrow "Atelier Neuf"                                    | `rise` 500                                                                                                                                   |
+| 450       | Title "Ligne / Épure" (966×364)                           | `text-rise` by line 1000, `reveal`                                                                                                           |
+| 1300      | Heading "Encore 3 jours"                                  | `flip-board` on the "3" 700 (a countdown, not a count-up: never counts from 0)                                                               |
+| 1600–1960 | "Collection printemps", "Vendredi, 19 h", "@atelier.neuf" | `rise` 320, 120 apart (ends 2280)                                                                                                            |
+| page time | —                                                         | sequence 2300 + reading (10 words: 2500, the minimum) = 4800, + 1000 hold at the end → MP4 5.8 s                                             |
+
+### 8.8 Scrapbook story: `story-puppy-first-year-tl020`
+
+Social story 1080×1920 · `scrapbook-journal` (collage-scrapbook), `photo-editorial` · 1
+page; a timeline of five polaroid-like items along a paw-print trail (an SVG). Palette:
+`S` `cutout-drop` + `tape` on twos, `T` `text-pop`, `P` `polaroid` develop, `R` the trail's
+parts. Loop: `line-boil` on the doodles.
+
+| ms                        | Element                                                    | Effect                                                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0                         | Doodles layer (SVG, full page)                             | `fade` 400, then `line-boil` loop (10 fps)                                                                                                             |
+| 0                         | Title "Biscuit’s first year"                               | `text-pop` by word 600                                                                                                                                 |
+| 350                       | Subtitle                                                   | `rise` 320                                                                                                                                             |
+| 600                       | Paw trail (SVG, inlined: ≥ 5 similar small parts)          | `parts-reveal` as `stamp`s in path order, 90 apart: a trail walks down the page                                                                        |
+| as the trail reaches each | Items 1–5 (card + photo + tape + date), 700 apart from 700 | card `cutout-drop` 500 (tilt seeded ±3°); photo `polaroid` develop 1200 inside it; tape (the parallelogram accent) `tape` slap +200; date `stamp` +200 |
+| +300 after each item      | Captions "Home at last." …                                 | `rise` 320                                                                                                                                             |
+| ≈4200                     | sequence ends                                              | page time 4200 + reading (31 words: 7.75 s, capped 8 s) = 12.2 s (< 15 s story limit) + 1.0 s hold                                                     |
+
+### 8.9 Art Deco invitation: `invitation-jet-deau-leman-gala-g1977`
+
+Invitation 1000×1400 · `art-deco` · looks `geometric`, `frame-layout`. A symmetric
+composition: two concentric circles, a fan of 13 rays, five nested ellipses, 5 + 5
+vertical rules, triple horizontal rules, a row of nine small triangles. Palette: `S`
+`fan-reveal`, `T` `track-in`, gold `sheen` once. Intro budget 2.5 s.
+
+| ms        | Element                                          | Effect                                                                                                        |
+| --------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| 0         | Large circle (720), then small circle (500) +150 | `iris` from their centres 900 (a sunrise)                                                                     |
+| 100       | Vertical rules, left and right sets              | `draw-on` top to bottom 600, mirrored pairs from the outside in, 50 apart                                     |
+| 200       | Triple horizontal rules (top and middle)         | `draw-on` from the centre outwards (split), 500                                                               |
+| 400       | Fan of 13 triangles                              | `fan-reveal`: the centre ray first, then 6 mirrored pairs 70 apart, each grows from its base 500 (ends ≈1320) |
+| 600       | Five nested ellipses                             | `draw-on` from the innermost outwards, 80 apart, 500                                                          |
+| 900       | Nine small triangles                             | `scale-in` from the centre outwards, mirrored, 40 apart                                                       |
+| 1100      | Label "FONDATION RIVES D’ARGENT"                 | `track-in` 900                                                                                                |
+| 1300      | Title "LE SOUFFLE / DU LÉMAN"                    | `text-rise` by line 800; at 2100 a gold `sheen` 900 across it                                                 |
+| 1600–2000 | Subtitle, date, location, details, purpose line  | `rise` 320, 80 apart                                                                                          |
+| 2100      | RSVP panel (rounded card) and its text           | `fade` 400 (ends 2500)                                                                                        |
+
+GIF and MP4 export: 3.0 s with a 0.5 s hold.
+
+### 8.10 Meme tier list post (planned template): fixture `social-post-tier-list` (test-built)
+
+Social post 1080×1350 · `meme` (sub-style image macro and round-face stickers) · format
+tier list. The fixture: a title text ("Office snacks, ranked") at the top; five rows, each
+a group with role `item` holding a label shape with text S, A, B, C, D and a band; eight
+cut-out pictures (stickers) placed in the rows (2 in S, 2 in A, 1 in B, 1 in C, 2 in D);
+a caption text at the bottom ("fight me"). Palette: `S` `tier-drop`, `T` `caption-slam`,
+loops `wiggle`.
+
+| ms   | Element                                  | Effect                                                               |
+| ---- | ---------------------------------------- | -------------------------------------------------------------------- |
+| 0    | Title                                    | `caption-slam` (140 % → 100 % in 120 ms) with a 4-frame page `shake` |
+| 300  | Row labels S, A, B, C, D and their bands | `block-slam` from the left, 80 apart                                 |
+| 800  | Stickers, best row first                 | `tier-drop` 140 apart, each lands with a squash on twos (ends ≈2000) |
+| 1900 | The last D sticker                       | lands with a page `shake` and then `wiggle` loop (the joke)          |
+| 2200 | Caption "fight me"                       | `caption-slam`, no shake (one shake per beat)                        |
+| 2500 | —                                        | still, except the wiggle; MP4 and GIF 4.0 s                          |
+
+---
+
+## 9. Build order
+
+### 9.1 Foundation (before any new effect)
+
+1. `packages/motion`: `sample` and `MotionFrame`, the easing set with closed-form springs
+   and `on-twos`, seeded noise, text segmentation (`Intl.Segmenter`, the no-split scripts),
+   depth inference, the timeline the player already builds (auto and click groups) plus
+   `loop`, `hover` and `scroll` triggers.
+2. The player switches from CSS keyframes to `sample` with one clock (live DOM renderer;
+   WAAPI keyframes for transform-and-opacity effects); the kept effects re-implemented
+   with identical looks (their tests stay green).
+3. Reduced motion and the app's Motion setting; static exports at the final state (they
+   already are; a test pins it); the exported runtime's per-effect serialisation and size
+   budget.
+4. The model fields (1.9) in `types.ts`, the validator and `.glad` round trip.
+5. The frame renderer for video export uses the same `sample` (the video export task in
+   TODO.md); every effect gets a seek test.
+
+### 9.2 First effects (batch 1, about 30)
+
+In this order, each with its PowerPoint fallback and reduced form:
+
+1. **Depth and parallax:** `depth` inference, page camera (`drift`, `push-in`, `pull-out`),
+   `depth-parallax` (2.5D with cut-outs), `parallax-push`, `scroll-parallax`.
+2. **Website runtime:** `scroll-reveal` (replacing the current observer with the section
+   rules), hover (`hover-lift`, `hover-zoom`, `hover-fill`, `hover-underline`), the pause
+   toggle, website Present.
+3. **Drawing lines:** `draw-on`, `line-boil`, `underline-draw`, `highlighter`,
+   `route-draw` with follower and `sync` (timelines are in 36 templates and many pages).
+4. **Masks and pictures:** `wipe` directions, `text-rise`, `iris`, `diagonal-wipe`,
+   `blinds`, `torn-reveal`, `focus-in`, `colour-in`, `ken-burns`, `polaroid`, `film-develop`,
+   `spotlight`, `light-sweep`.
+5. **Numbers and text:** `count-up` (exists), `odometer`, `flip-board`, `decode`,
+   `text-blur`, `text-pop`, `typewriter` with caret, `track-in`.
+6. **Springs and handmade:** `rise`, `scale-in`, `drop`, `squash-pop`, `stop-motion`,
+   `stamp`, `tape`, `cutout-drop`.
+7. **Material reveal engine** with the patterns of the biggest families first: `ink-roll`
+   (relief 434 templates), `brush-reveal` (gouache 615, oil, folk, signage), `hatch-in`
+   (pencil 342, intaglio 166), `scribble-in` (pastel 202, chalk), `ink-bleed` (watercolour
+   151, ink wash). Then the assembly signatures of the next biggest: `plate-register`
+   (screen print 179), `layer-stack` and `fold-up` (paper layers 266), `grid-slide` and
+   `grid-push` (swiss 213), `parts-reveal` (vector-flat 471), `chalk-write`, `neon-on`,
+   `fan-reveal`, `blueprint-build`, `glass-focus`, `block-slam`.
+8. **Transitions:** `parallax-push`, `brush-wipe`, `plate-slide`, `eraser-wipe`,
+   `grid-push`.
+9. **Loops:** `float`, `rotate-loop`, `heartbeat`, `sheen`.
+
+With these, the top ten families by template count (photo, gouache, vector-flat, relief,
+doodle-cartoon, pencil, pen-line, collage, paper-layers, swiss: 4,890 templates, 68 %)
+have their full signatures, and the top fifteen (82 %) have theirs or a close stand-in.
+
+### 9.3 Then
+
+- **Batch 2:** charts (`chart-grow`, `progress-fill`, `bar-race`), `card-flip` and
+  `grid-ripple` orders, map routes polish, `confetti`, `fall-loop`, `twinkle`, `breeze`,
+  `shape-morph`, the PowerPoint transitions (`page-curl`, `curtains`, `ripple`, `gallery`,
+  `conveyor`, `cube`, `zoom-through`) and the signature transitions (`ink-wipe`,
+  `torn-paper`, `press`, `pop-up-page`, `seam`, `shutter`, `pixel-dissolve`, `scroll-roll`,
+  `whip-pan`), the remaining material and assembly signatures (`stitch`, `weave`,
+  `halftone-develop`, `dab-in`, `spray-in`, `pixel-resolve`, `paint-fill`, `key-block`,
+  `tile-flip`, `lead-light`, `pattern-grow`, `cut-unfold`, `fold-unfold`, `scroll-unroll`,
+  `pull-print`, `iso-build`, `backlight`, `glitch-in`, `crt-on`, `smear-in`, `stomp`), and
+  the **humour families** (`window-drag`, `popup-slam`, `wordart-bounce`, `caption-slam`,
+  `crash-zoom`, `annotate`, `tier-drop`, `chat-pop`, `danmaku`, `deep-fry`, `blink`,
+  `rainbow-cycle`, `glitter`, `stuck-progress`, `hourglass`, `fireworks`, `cursor-trail`,
+  `checkerboard`, `blinds-tr`, `newsflash`), so they are ready when the planned meme and
+  parody templates land.
+- **Batch 3:** `sticky-stack`, `pin-scrub`, `scroll-scrub`, `h-scroll`, `infinite-zoom`,
+  `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
+  `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
+- **Batch 4:** `shader-bg`, `turntable-3d`.
+- **Auto-animate v2** can start with batch 1: families whose signatures are not built yet
+  use their fallbacks (each signature's PowerPoint column is also its live fallback until
+  built), and the tool re-runs as effects land (`--family`).
+
+### 9.4 What PowerPoint keeps
+
+- **Kept exactly:** everything PowerPoint has today (fade, fly, zoom, wipe in four
+  directions once `from` is written, the emphasis effects, exits, motion paths, the 11
+  transitions, Morph, timings, clicks, by-paragraph builds, `advanceAfter`).
+- **Kept approximately:** text effects as fly or fade by paragraph; material reveals as a
+  wipe in their direction; assembly effects as fly or zoom; camera drift as motion paths on
+  up to three layers; loops as repeating spin or pulse where those exist; transitions to
+  their nearest PowerPoint transition.
+- **New presets and transitions worth adding to the engine** (upstream edits with the
+  `Modified by GladOffice.` line, each tested by opening the file in PowerPoint before it
+  ships): entrance Float In, Split, Circle, Basic Swivel, Blinds, Checkerboard, Dissolve
+  In; transitions Fly Through, Page Curl, Curtains, Peel Off, Origami, Ripple, Gallery,
+  Conveyor, Cube (prism), Checker, Blinds, Newsflash.
+- **Not kept:** loops without a PowerPoint equivalent, generated overlays (tape, dust,
+  sparkles, followers), filters, scroll and hover, the camera beyond three layers. The
+  export notice lists them; the elements are written in their final state.
+- **Round trip (optional, later):** the original effect as a shape tag
+  (`p:custDataLst` tags, which PowerPoint preserves) so a `.pptx` saved by GladOffice and
+  reopened in GladOffice gets its motion back; PowerPoint itself plays the fallback.
+
+### 9.5 Open questions
+
+Listed in TODO.md when this design is accepted:
+
+1. Websites outside the 60 % gate: hover states on links and buttons only, or nothing?
+   (This design assumes hover only: hover is an affordance, not decoration.)
+2. Placeholder transitions (7.8): may v2 replace a template's uniform transitions?
+3. Presentation loops: allowed on title, section and closing slides (this design), or
+   never in decks?
+4. The humour families' continuous loops stop after 5 s; is that right for
+   livestream-style templates, where the gaudiness is the point (they would then rely on
+   the pause toggle)?
+5. Website page transitions (only the kitsch family uses one here): should other families
+   get subtle cross-page transitions in the exported site (View Transitions)?
