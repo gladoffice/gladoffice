@@ -1,20 +1,20 @@
 ---
-name: "Bespoke tailor"
-description: "Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature."
+name: "Aquatint"
+description: "Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic."
 colors:
-  primary: "#CCE1AB"
-  secondary: "#E4B572"
-  ground: "#0D1A0D"
-  panel: "#192919"
-  text: "#ECEDDE"
-  text-secondary: "#838479"
+  primary: "#CE7162"
+  secondary: "#8687BE"
+  ground: "#FBF3EE"
+  panel: "#F6D5C8"
+  text: "#2D2A3A"
+  text-secondary: "#6C6A79"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "67.3px"
+    fontFamily: "Big Shoulders Display, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -37,34 +37,34 @@ components:
     padding: "16px"
 ---
 
-# Design System: Bespoke tailor
+# Design System: Aquatint
 
 ## Overview
 
-**Creative North Star: "Bespoke tailor"**
+**Creative North Star: "Aquatint"**
 
-Bespoke tailor, with a little French bistro; Curated palette; Old-style serif; Centred layout, medium density; Glass; overall nostalgic, mature.
+Aquatint, with a little Postage stamp; Curated palette; Condensed display; Centred layout, medium density; Glass; overall nostalgic.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#CCE1AB): main accent.
-- **Secondary** (#E4B572): second accent.
-- **Ground** (#0D1A0D) and **Panel** (#192919): surfaces. **Text** (#ECEDDE), **Secondary text** (#838479).
-- Dark mode: ground #0D1A0D, text #ECEDDE, primary #CCE1AB.
+- **Primary** (#CE7162): main accent.
+- **Secondary** (#8687BE): second accent.
+- **Ground** (#FBF3EE) and **Panel** (#F6D5C8): surfaces. **Text** (#2D2A3A), **Secondary text** (#6C6A79).
+- Dark mode: ground #1C100E, text #F5E8E5, primary #D87A6B.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Big Shoulders Display
+**Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout center, density medium. Dials: variance 3, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout center, density medium. Dials: variance 3, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

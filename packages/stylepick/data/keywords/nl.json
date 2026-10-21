@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "celanimatie",
+        "manga",
         "anime uit de jaren 90",
         "animatiecel",
         "celshading in twee tinten",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA uit de jaren 80",
+        "manga",
         "cyberpunk-anime",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Mijn buurman Totoro",
@@ -2107,6 +2111,7 @@
     "cel-3d": {
       "tr": [
         "3D met cel-shading",
+        "manga",
         "toon-shading",
         "niet-fotorealistische rendering",
         "schaduwen in twee tinten",
@@ -2227,6 +2232,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super-deformed",
         "SD-personages",
         "personages van twee hoofden hoog",
@@ -4354,6 +4360,7 @@
     "gacha-art": {
       "tr": [
         "gacha-splashart",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4449,6 +4456,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "Japanse dramatische strips",
         "manga uit de jaren 60",
         "manga uit de jaren 70",
@@ -8097,23 +8105,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "lo-fi-anime",
-        "Lofi Girl",
-        "ChilledCow",
-        "studerend animemeisje",
-        "lo-fi-hiphophoes",
-        "illustratie bij studiemuziek",
-        "bureaulampgloed",
-        "regenachtig animevenster",
-        "schemerpaars en blauwgroen",
-        "anime-slaapkamerloop",
-        "zachte filmkorrel",
-        "gedempt animepalet"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "loktapapier",
@@ -8417,6 +8408,7 @@
     "manga": {
       "tr": [
         "zwart-witmanga",
+        "anime",
         "rasterpunten",
         "snelheidslijnen",
         "inkten met G-pen",
@@ -8687,6 +8679,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "bestuurde reuzenrobots",
         "Gundam",
         "gepantserde robotplaten",
@@ -8968,6 +8962,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "moe-illustratie",
+        "anime",
+        "manga",
+        "light novel-cover",
+        "anime-meisje-illustratie",
+        "grote sprankelende ogen",
+        "pastelkleurige animekunst",
+        "zachte verloopschaduw",
+        "schattige animestijl",
+        "kawaii-illustratie",
+        "dromerige animekunst"
+      ],
+      "extra": [
+        "light novel",
+        "anime-illustratie"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13447,6 +13460,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage comic",
+        "rage-gezicht",
+        "reactiegezicht-meme",
+        "Paint-strip",
+        "meme-strip in vier vakjes",
+        "grof reactiegezicht",
+        "meme-gezicht",
+        "strip met grappige gezichten",
+        "meme-strip uit de jaren 2010",
+        "trollstrip"
+      ],
+      "extra": [
+        "meme-strip",
+        "reactiegezicht"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "spiegelborduurwerk uit Rajasthan",
@@ -14220,6 +14251,7 @@
     "shonen-action": {
       "tr": [
         "shonen-gevechtsmanga",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14237,6 +14269,7 @@
     "shoujo": {
       "tr": [
         "shōjo-manga",
+        "anime",
         "meisjesmanga",
         "fijne penlijnen",
         "bloemrijke manga-achtergronden",
@@ -16048,6 +16081,7 @@
     "visual-novel": {
       "tr": [
         "visualnovel-achtergrond",
+        "manga",
         "animelandschap",
         "geschilderde spelachtergronden",
         "compositie op ooghoogte",

@@ -2,32 +2,33 @@
 
 ## Direction
 
-Song court painting, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, mature.
+Wu school, with a little American luminism; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
 - **Nostalgic** (-1.92): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.5): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.33): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
-- **Restrained** (-1.33): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Restrained** (-1.42): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Mature** (-1.33): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Natural** (-1.08): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Song court painting
+### Wu school
 
-**How it works.** Work on a small round fan or square leaf of silk aged to warm brown. Place the subject in one corner or along one diagonal: a bird on a branch, a single flowering stem, a cliff and pine. Outline in fine, even ink, then build mineral colour in thin layers, keeping feathers and petals exact. Fill the remaining half or more with plain misty silk. Edges of the leaf can be slightly worn.
+**How it works.** Use a tall, narrow hanging-scroll format and stack the scene upward: a garden wall and rocks at the bottom, a pavilion among pines in the middle, soft hills and mist above. Draw in fine, dry, even ink lines; shade rocks with short texture strokes. Tint lightly with pale ochre and blue-green washes, never full colour. Keep the mood calm and orderly, with clear paths of empty paper between the layers.
 
-**As an accent.** Borrow only the round fan format with the subject held in one corner.
+**As an accent.** Borrow only a tall narrow format with pale ochre and blue-green washes.
 
-**Avoid.** Seals and inscriptions, crowded full compositions, bright modern colour, Western shading, white paper.
+**Avoid.** Seals and inscriptions, splashed wet ink, bright saturated colour, dramatic cliffs, crowded detail.
 
 Image prompt template (replace {subject}):
 
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
 
 ### Accent style: American luminism
 
@@ -138,9 +139,10 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 - Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
-- Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 
 ## Baseline rules
 
@@ -259,7 +261,7 @@ Never, whatever the style:
 - `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: American luminism (scene)
 - `refs/isotype--scene.webp` https://byeskills.com/design/stimuli/img/isotype--scene.webp: Isotype (scene)
 - `refs/ceramic-blue--still.webp` https://byeskills.com/design/stimuli/img/ceramic-blue--still.webp: Blue-and-white porcelain (still)
-- `refs/lit-chuci--still.webp` https://byeskills.com/design/stimuli/img/lit-chuci--still.webp: Chu-style sao verse (still)
+- `refs/sicilian-cart--still.webp` https://byeskills.com/design/stimuli/img/sicilian-cart--still.webp: Sicilian cart painting (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

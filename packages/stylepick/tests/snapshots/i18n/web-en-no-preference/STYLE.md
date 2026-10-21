@@ -2,31 +2,30 @@
 
 ## Direction
 
-Mexican cantina graphics, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall bold, light.
+Outback vernacular, with a little African tropical modernism; From the illustration; Image-led layout, medium density; overall light, nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Bold** (+1.25): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
-- **Light** (+1.17): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Nostalgic** (-1.17): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Mexican cantina graphics
+### Outback vernacular
 
-**How it works.** Draw one object per panel, like an old printed card game: a bottle, a cactus, a rooster, a sun, each with a thick black outline and flat fills. Use papel-picado colours, hot pink, turquoise, marigold, chilli red and green, on a cream ground, then age it with chipped enamel, paint worn to plaster and slight misregistration. Frame each panel with a plain border and repeat panels in a grid.
+**How it works.** Place the subject among outback station structures: corrugated-iron sheds and rainwater tanks streaked with rust, a steel windmill, timber posts and wire fence. Ground is red earth with tufts of spinifex and grey-green saltbush; sky is a flat, hard blue. Paint on signs and doors is sun-faded and peeling. Use harsh overhead light, short dark shadows and a heat-haze horizon. Keep the frame wide and mostly empty.
 
-**As an accent.** Borrow only one black-outlined object in a framed panel, or the chipped-paint texture.
+**As an accent.** Borrow only the pairing of red earth and hard blue, or a rusted corrugated-iron texture.
 
-**Avoid.** Sombreros and moustaches, skulls as easy decoration, fake rustic fonts everywhere, glossy new surfaces.
+**Avoid.** Sand dunes, cowboy Western props, sunset clichés, Aboriginal artwork as decoration, lush green.
 
 Image prompt template (replace {subject}):
 
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
 
 ### Accent style: African tropical modernism
 
@@ -49,7 +48,7 @@ Default mode: light. Ship both sets.
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
 | Accent | `#B8432F` | `oklch(0.542 0.155 32)` | 10% |
-| Second accent | `#AF8100` | `oklch(0.632 0.13 83)` | 5% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
@@ -60,7 +59,7 @@ Default mode: light. Ship both sets.
 | Text | `#F5E8E5` | `oklch(0.94 0.015 33)` | — |
 | Secondary text | `#887F7D` | `oklch(0.604 0.011 33)` | — |
 | Accent | `#E86E58` | `oklch(0.679 0.156 32)` | 10% |
-| Second accent | `#BE9022` | `oklch(0.68 0.13 84)` | 5% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -68,7 +67,7 @@ Default mode: light. Ship both sets.
 | ink / panel | 12.92 | 13.45 |
 | ink2 / ground | 4.83 | 4.74 |
 | accent / ground | 4.64 | 5.99 |
-| accent2 / ground | 3.02 | 6.34 |
+| accent2 / ground | 3.44 | 6.73 |
 
 ### Status colours
 
@@ -97,7 +96,7 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -111,7 +110,6 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Copy voice
 
-- Direct and confident. Active verbs, short sentences, no hedging.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 

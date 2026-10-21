@@ -554,6 +554,7 @@
     "anime-cel": {
       "tr": [
         "animace na fóliích",
+        "manga",
         "anime 90. let",
         "animační fólie",
         "dvoutónový cel shading",
@@ -569,6 +570,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Šinkai",
+        "manga",
         "Tvé jméno",
         "Tenki no ko",
         "Suzume",
@@ -586,6 +588,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA z 80. let",
+        "manga",
         "kyberpunkové anime",
         "Akira",
         "Bubblegum Crisis",
@@ -603,6 +606,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hajao Mijazaki",
         "Kazuo Oga",
         "Můj soused Totoro",
@@ -2109,6 +2113,7 @@
     "cel-3d": {
       "tr": [
         "3D s cel shadingem",
+        "manga",
         "kreslené stínování",
         "nefotorealistické renderování",
         "dvoutónové stíny",
@@ -2229,6 +2234,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super deformed",
         "SD postavy",
         "postavy vysoké dvě hlavy",
@@ -4358,6 +4364,7 @@
     "gacha-art": {
       "tr": [
         "gacha splash art",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4453,6 +4460,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "japonský dramatický komiks",
         "manga 60. let",
         "manga 70. let",
@@ -8105,23 +8113,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "lo-fi anime",
-        "Lofi Girl",
-        "ChilledCow",
-        "studující anime dívka",
-        "obal lo-fi hip hopu",
-        "ilustrace k hudbě na učení",
-        "záře stolní lampy",
-        "deštivé anime okno",
-        "soumraková fialová a modrozelená",
-        "smyčka anime ložnice",
-        "jemné filmové zrno",
-        "tlumená anime paleta"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "papír lokta",
@@ -8425,6 +8416,7 @@
     "manga": {
       "tr": [
         "černobílá manga",
+        "anime",
         "rastrové tečky",
         "rychlostní čáry",
         "tušování perem G",
@@ -8695,6 +8687,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "pilotovaní obří roboti",
         "Gundam",
         "pancéřové pláty robota",
@@ -8976,6 +8970,25 @@
         "Ku Jüan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "moe ilustrace",
+        "anime",
+        "manga",
+        "obálka light novel",
+        "ilustrace anime dívky",
+        "velké třpytivé oči",
+        "pastelové anime umění",
+        "jemné barevné přechody ve stínování",
+        "roztomilý anime styl",
+        "kawaii ilustrace",
+        "snové anime umění"
+      ],
+      "extra": [
+        "light novel",
+        "anime ilustrace"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13457,6 +13470,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage komiks",
+        "rage obličej",
+        "meme reakčního obličeje",
+        "komiks z Painu",
+        "čtyřpolíčkový meme komiks",
+        "hrubý reakční obličej",
+        "meme obličej",
+        "komiks se srandovními obličeji",
+        "meme komiks z roku 2010",
+        "trolling komiks"
+      ],
+      "extra": [
+        "meme komiks",
+        "reakční obličej"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "zrcátková výšivka z Rádžasthánu",
@@ -14230,6 +14261,7 @@
     "shonen-action": {
       "tr": [
         "bojová šónen manga",
+        "anime",
         "Dragon Ball",
         "Akira Torijama",
         "Naruto",
@@ -14247,6 +14279,7 @@
     "shoujo": {
       "tr": [
         "šódžo manga",
+        "anime",
         "dívčí manga",
         "jemné linky perem",
         "květinová pozadí mangy",
@@ -16054,6 +16087,7 @@
     "visual-novel": {
       "tr": [
         "pozadí vizuální novely",
+        "manga",
         "anime scenérie",
         "malovaná herní pozadí",
         "kompozice v úrovni očí",

@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "animacja celuloidowa",
+        "manga",
         "anime lat 90.",
         "cel animacyjny",
         "dwutonowy cel shading",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Twoje imię",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA z lat 80.",
+        "manga",
         "anime cyberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Mój sąsiad Totoro",
@@ -2111,6 +2115,7 @@
     "cel-3d": {
       "tr": [
         "cel shading 3D",
+        "manga",
         "cieniowanie kreskówkowe",
         "rendering niefotorealistyczny",
         "cienie w dwóch tonach",
@@ -2231,6 +2236,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super deformed",
         "postacie SD",
         "postacie wysokości dwóch głów",
@@ -4358,6 +4364,7 @@
     "gacha-art": {
       "tr": [
         "splash art gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4453,6 +4460,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "japoński komiks dramatyczny",
         "manga lat 60.",
         "manga lat 70.",
@@ -8110,23 +8118,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "Lofi Girl",
-        "ChilledCow",
-        "ucząca się dziewczyna anime",
-        "okładka hip-hopu lo-fi",
-        "ilustracja do muzyki do nauki",
-        "blask lampki biurkowej",
-        "deszczowe okno w anime",
-        "zmierzchowy fiolet i turkus",
-        "zapętlona sypialnia anime",
-        "delikatne ziarno filmu",
-        "stonowana paleta anime"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "papier lokta",
@@ -8430,6 +8421,7 @@
     "manga": {
       "tr": [
         "manga czarno-biała",
+        "anime",
         "kropki rastra",
         "linie prędkości",
         "tuszowanie stalówką G",
@@ -8700,6 +8692,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "pilotowane olbrzymie roboty",
         "Gundam",
         "płyty pancerza robota",
@@ -8981,6 +8975,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustracja moe",
+        "anime",
+        "manga",
+        "okładka light novel",
+        "ilustracja dziewczyny z anime",
+        "duże błyszczące oczy",
+        "pastelowa sztuka anime",
+        "miękkie cieniowanie gradientem",
+        "słodki styl anime",
+        "ilustracja kawaii",
+        "marzycielska sztuka anime"
+      ],
+      "extra": [
+        "light novel",
+        "ilustracja anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13459,6 +13472,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage comic",
+        "rage face",
+        "mem z miną reakcji",
+        "komiks z Painta",
+        "czteropanelowy komiks memiczny",
+        "niedbała mina reakcji",
+        "mem z twarzą",
+        "komiks ze śmiesznymi minami",
+        "komiks memiczny z lat 2010",
+        "komiks trollowy"
+      ],
+      "extra": [
+        "komiks memiczny",
+        "mina reakcji"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "haft lusterkowy z Radżastanu",
@@ -14232,6 +14263,7 @@
     "shonen-action": {
       "tr": [
         "bitewna manga shonen",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14249,6 +14281,7 @@
     "shoujo": {
       "tr": [
         "manga shōjo",
+        "anime",
         "manga dla dziewcząt",
         "cienkie linie piórkiem",
         "kwiatowe tła mangi",
@@ -16058,6 +16091,7 @@
     "visual-novel": {
       "tr": [
         "tło visual novel",
+        "manga",
         "krajobraz anime",
         "malowane tła gry",
         "kompozycja na poziomie oczu",

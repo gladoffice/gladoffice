@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "animasi sel",
+        "manga",
         "anime 1990-an",
         "sel animasi",
         "lorekan sel dua tona",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA 1980-an",
+        "manga",
         "anime cyberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "My Neighbor Totoro",
@@ -2107,6 +2111,7 @@
     "cel-3d": {
       "tr": [
         "3D berlorek sel",
+        "manga",
         "lorekan kartun",
         "render bukan fotorealistik",
         "bayang dua tona",
@@ -2227,6 +2232,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super deformed",
         "watak SD",
         "watak setinggi dua kepala",
@@ -4352,6 +4358,7 @@
     "gacha-art": {
       "tr": [
         "splash art gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4447,6 +4454,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "komik dramatik Jepun",
         "manga 1960-an",
         "manga 1970-an",
@@ -8097,23 +8105,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "Lofi Girl",
-        "ChilledCow",
-        "gadis anime belajar",
-        "kulit hip hop lo-fi",
-        "ilustrasi muzik belajar",
-        "cahaya lampu meja",
-        "tingkap anime ketika hujan",
-        "ungu senja dan biru kehijauan",
-        "gelung bilik tidur anime",
-        "bintik filem lembut",
-        "palet anime malap"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "kertas lokta",
@@ -8417,6 +8408,7 @@
     "manga": {
       "tr": [
         "manga hitam putih",
+        "anime",
         "titik skrin tona",
         "garis kelajuan",
         "pendakwatan pena G",
@@ -8687,6 +8679,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "robot gergasi berjuruterbang",
         "Gundam",
         "plat perisai robot",
@@ -8968,6 +8962,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustrasi moe",
+        "anime",
+        "manga",
+        "kulit buku light novel",
+        "ilustrasi gadis anime",
+        "mata besar berkilauan",
+        "seni anime pastel",
+        "bayang gradien lembut",
+        "gaya anime comel",
+        "ilustrasi kawaii",
+        "seni anime seperti mimpi"
+      ],
+      "extra": [
+        "light novel",
+        "ilustrasi anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13447,6 +13460,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "komik rage",
+        "muka rage",
+        "meme muka reaksi",
+        "komik MS Paint",
+        "komik meme empat panel",
+        "muka reaksi kasar",
+        "muka meme",
+        "komik muka lucu",
+        "komik meme era 2010-an",
+        "komik troll"
+      ],
+      "extra": [
+        "komik meme",
+        "muka reaksi"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "sulaman cermin Rajasthan",
@@ -14220,6 +14251,7 @@
     "shonen-action": {
       "tr": [
         "manga pertempuran shonen",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14237,6 +14269,7 @@
     "shoujo": {
       "tr": [
         "manga shoujo",
+        "anime",
         "manga untuk perempuan",
         "garisan pena halus",
         "latar manga berbunga",
@@ -16045,6 +16078,7 @@
     "visual-novel": {
       "tr": [
         "latar novel visual",
+        "manga",
         "pemandangan anime",
         "latar permainan dicat",
         "komposisi aras mata",

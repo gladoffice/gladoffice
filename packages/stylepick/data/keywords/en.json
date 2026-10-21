@@ -416,6 +416,7 @@
     ],
     "anime-cel": [
       "cel animation",
+      "manga",
       "1990s anime",
       "animation cel",
       "two-tone cel shading",
@@ -428,6 +429,7 @@
     ],
     "anime-digital-light": [
       "Makoto Shinkai",
+      "manga",
       "Your Name",
       "Weathering with You",
       "Suzume",
@@ -442,6 +444,7 @@
     ],
     "anime-ova-80s": [
       "1980s OVA",
+      "manga",
       "cyberpunk anime",
       "Akira",
       "Bubblegum Crisis",
@@ -456,6 +459,7 @@
     ],
     "anime-pastoral": [
       "Studio Ghibli",
+      "manga",
       "Hayao Miyazaki",
       "Kazuo Oga",
       "My Neighbor Totoro",
@@ -1660,6 +1664,7 @@
     ],
     "cel-3d": [
       "cel-shaded 3D",
+      "manga",
       "toon shading",
       "non-photorealistic rendering",
       "two-tone shadows",
@@ -1756,6 +1761,7 @@
     ],
     "chibi": [
       "chibi",
+      "manga",
       "super-deformed",
       "SD characters",
       "two-heads-tall characters",
@@ -3451,6 +3457,7 @@
     ],
     "gacha-art": [
       "gacha splash art",
+      "manga",
       "Genshin Impact",
       "Honkai: Star Rail",
       "Fate/Grand Order",
@@ -3525,6 +3532,7 @@
     ],
     "gekiga": [
       "gekiga",
+      "anime",
       "Japanese dramatic comics",
       "1960s manga",
       "1970s manga",
@@ -6443,20 +6451,6 @@
       "rainy window illustration",
       "headphones and books"
     ],
-    "lofi-anime": [
-      "lo-fi anime",
-      "Lofi Girl",
-      "ChilledCow",
-      "anime study girl",
-      "lofi hip hop cover",
-      "study beats illustration",
-      "desk lamp glow",
-      "rainy anime window",
-      "dusk purple and teal",
-      "anime bedroom loop",
-      "soft film grain",
-      "muted anime palette"
-    ],
     "lokta-paper": [
       "lokta paper",
       "Nepalese handmade paper",
@@ -6699,6 +6693,7 @@
     ],
     "manga": [
       "black-and-white manga",
+      "anime",
       "screentone dots",
       "speed lines",
       "G-pen inking",
@@ -6915,6 +6910,8 @@
     ],
     "mecha": [
       "mecha",
+      "anime",
+      "manga",
       "piloted giant robots",
       "Gundam",
       "armored robot plating",
@@ -7140,6 +7137,19 @@
       "woodblock carving",
       "Li Hua",
       "Gu Yuan"
+    ],
+    "moe-illustration": [
+      "moe illustration",
+      "anime",
+      "manga",
+      "light novel cover",
+      "anime girl illustration",
+      "big sparkling eyes",
+      "pastel anime art",
+      "soft gradient shading",
+      "cute anime style",
+      "kawaii illustration",
+      "dreamy anime art"
     ],
     "moldovan-carpet": [
       "Moldovan floral carpets",
@@ -10719,6 +10729,18 @@
       "slotted quilling tool",
       "Yulia Brodskaya"
     ],
+    "rage-comic": [
+      "rage comic",
+      "rage face",
+      "reaction face meme",
+      "MS Paint comic",
+      "four-panel meme comic",
+      "crude reaction face",
+      "meme face",
+      "funny face comic",
+      "2010s meme comic",
+      "troll comic"
+    ],
     "rajasthani-mirror": [
       "Rajasthan mirror embroidery",
       "shisha mirror work",
@@ -11333,6 +11355,7 @@
     ],
     "shonen-action": [
       "shonen battle manga",
+      "anime",
       "Dragon Ball",
       "Akira Toriyama",
       "Naruto",
@@ -11347,6 +11370,7 @@
     ],
     "shoujo": [
       "shoujo manga",
+      "anime",
       "girls' manga",
       "fine pen lines",
       "floral manga backgrounds",
@@ -12787,6 +12811,7 @@
     ],
     "visual-novel": [
       "visual-novel background",
+      "manga",
       "anime scenery",
       "painted game backgrounds",
       "eye-level composition",

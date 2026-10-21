@@ -2,14 +2,14 @@
 
 ## Direction
 
-Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature.
+Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.42): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Mature** (-1.17): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1.25): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Exaggerated** (+1.08): Strong contrast, saturated colour, dramatic light. Effects are visible and proud. Repeat the boldest gesture once or twice so it reads as a system. Oversized elements, extreme crops and scale jumps. Fill the frame and push the hierarchy hard. Keep body text calm so the drama stays readable.
 
 ## Imagery and illustration
 
@@ -131,7 +131,7 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 ## Copy voice
 
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
-- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
+- Bold, punchy lines with energy. Short headlines, big claims only when they are true.
 
 ## Baseline rules
 
@@ -233,7 +233,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
-- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:

@@ -47849,50 +47849,6 @@
     "complexity": 5
   },
   {
-    "id": "lofi-anime",
-    "family": "animation",
-    "name": {
-      "zh": "Lo-fi动画",
-      "en": "Lo-fi anime"
-    },
-    "core": false,
-    "tags": [
-      "intensity-restrained",
-      "boldness-gentle"
-    ],
-    "temperament": {
-      "luminance": -1,
-      "nature": 0,
-      "fidelity": 0,
-      "intensity": -2,
-      "maturity": 0,
-      "boldness": -2,
-      "sweetness": -1,
-      "era": -1
-    },
-    "temperamentStatus": "draft-scored",
-    "prompt": "Lo-fi anime illustration: quiet evening, soft desaturated warm palette of dusky purple, muted orange and teal, gentle lamp and window glow, simple clean shapes, soft grain, cosy and still.",
-    "avoid": null,
-    "note": null,
-    "method": "image",
-    "regions": [
-      "JP"
-    ],
-    "breadth": "general",
-    "stimulus": true,
-    "batch": 4,
-    "category": "animation-comics-games/anime-manga",
-    "era": [
-      "2010s"
-    ],
-    "uses": [
-      "education",
-      "personal",
-      "wellness-beauty"
-    ],
-    "complexity": 2
-  },
-  {
     "id": "folk-art",
     "family": "world-folk",
     "name": {
@@ -48431,7 +48387,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Office clip-art kitsch style: cheerful generic vector clip-art objects with thick outlines and simple gradients, a curved rainbow word-art-like banner shape without readable words, a bevelled embossed button shape, a default blue-to-white gradient background, hard drop shadows, overly enthusiastic decoration.",
+    "prompt": "Office clip-art kitsch style: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow word-art banner shape in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48473,7 +48429,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Stick-figure comic style: drawn with one black marker on white, objects as simple outlines, three uneven hand-drawn square panels, wobbly empty speech-bubble shapes, a few whiteboard arrows and question-mark-like squiggles, one red marker accent, no shading.",
+    "prompt": "Stick-figure comic style: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48516,7 +48472,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Earnest bad drawing style: an adult's sincere but failed attempt at a realistic drawing in pencil and felt pen, wrong but confident proportions, collapsing perspective, careful clumsy lines with visible corrections, over-shaded patches, a smiling sun in a corner, small hand-drawn arrows with label-like squiggles that form no words.",
+    "prompt": "Earnest bad drawing style: made by an adult with no drawing skill who tried very hard to make it realistic, in cheap felt-tip markers on printer paper, lopsided wobbly outlines, objects at absurdly wrong sizes, collapsed perspective with things floating, flat crude colouring that goes outside the lines, scribbled shading, a smiling sun in a corner, small proud arrows with squiggle labels that form no words.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48559,7 +48515,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Round-face meme sticker style: the subject drawn crudely in black on white with a round, slightly lumpy invented cartoon face with a wildly exaggerated expression attached, rough cut edges and a faint grey outline, one red highlight, and a huge heavy caption-like block of brush strokes above it that forms no readable words.",
+    "prompt": "Round-face meme sticker style: the subject crudely drawn in thick shaky black lines, a badly cut-out round invented cartoon face with a ridiculous exaggerated expression stuck onto it, jagged scissor edges and an uneven white sticker border, a slightly blurry low-resolution look, a huge heavy black brush-scrawl caption shape on top that forms no readable words, one cheap red highlight.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48604,7 +48560,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Gaudy livestream style: the subject in an ornate gold frame on a deep red ground, gold gradients, fireworks and glitter bursts in the corners, stacked ribbons, gift boxes and star stickers, heavy outlined gold and hot-pink banner shapes with glow that form no readable words, centred and loud.",
+    "prompt": "Gaudy livestream style: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a big red slogan painted on the wall and red cloth banners strung across, the slogans and banners only blocky white and gold character-like strokes that form no readable characters, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny.",
     "avoid": null,
     "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
     "method": "image",
@@ -48625,5 +48581,93 @@
       "food-drink"
     ],
     "complexity": 5
+  },
+  {
+    "id": "rage-comic",
+    "family": "digital",
+    "name": {
+      "zh": "暴走漫画",
+      "en": "Rage comic"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-distorted",
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rage comic style: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request (humorous and meme styles).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "digital-internet/internet-aesthetics",
+    "era": [
+      "2010s"
+    ],
+    "uses": [
+      "personal",
+      "education",
+      "technology"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "moe-illustration",
+    "family": "animation",
+    "name": {
+      "zh": "萌系插画",
+      "en": "Moe illustration"
+    },
+    "core": false,
+    "tags": [
+      "sweetness-sweet",
+      "luminance-light"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Moe illustration style: light-novel cover style, clean thin line art, soft airbrushed gradient shading, glossy highlights and gentle rim light, pastel pink, sky blue and cream, floating sparkles, petals and bokeh dots, a soft dreamy slightly blurred background, cute and luminous.",
+    "avoid": null,
+    "note": "Added 2026-10-21 at Tom's request.",
+    "method": "image",
+    "regions": [
+      "JP",
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 5,
+    "category": "animation-comics-games/anime-manga",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "personal",
+      "culture-arts",
+      "children"
+    ],
+    "complexity": 3
   }
 ]

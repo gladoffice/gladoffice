@@ -62,7 +62,7 @@ const CASES: Case[] = [
   },
   { name: 'web-fr', seed: 42 * 7919, user: 42, opening: { lang: 'fr' } },
   { name: 'app-en', seed: 15 * 7919, user: 15, opening: { format: 'app' } },
-  { name: 'poster-zh', seed: 37 * 7919, user: 37, opening: { format: 'poster', lang: 'zh' } },
+  { name: 'poster-zh', seed: 13 * 7919, user: 13, opening: { format: 'poster', lang: 'zh' } },
   { name: 'web-en-no-preference', seed: 41 * 7919, user: 41, opening: {}, skip: ['7', '9', '10'] },
 ]
 

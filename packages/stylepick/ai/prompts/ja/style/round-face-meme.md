@@ -19,4 +19,4 @@ tier: short
 実在の人物の顔、既知のスタンプやキャラクターの模倣、細密なイラスト、洗練された色使い、小さな文字。
 
 ## 画像生成プロンプトのテンプレート
-`Round-face meme sticker style of {subject}: the subject drawn crudely in black on white with a round, slightly lumpy invented cartoon face with a wildly exaggerated expression attached, rough cut edges and a faint grey outline, one red highlight, and a huge heavy caption-like block of brush strokes above it that forms no readable words. No real people, no text, no readable letters, no logos.`
+`Ugly round-face meme sticker of {subject}: the subject crudely drawn in thick shaky black lines, a badly cut-out round invented cartoon face with a ridiculous exaggerated expression stuck onto it, jagged scissor edges and an uneven white sticker border, a slightly blurry low-resolution look, a huge heavy black brush-scrawl caption shape on top that forms no readable words, one cheap red highlight. Crude, ugly and funny, not a clean illustration. No real people, no text, no readable letters, no logos.`

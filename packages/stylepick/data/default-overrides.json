@@ -11566,21 +11566,6 @@
         "why": "Soft rounded framing suits a cozy room without decorative cloud silhouettes."
       }
     },
-    "lofi-anime": {
-      "layout": {
-        "to": "airy-centred",
-        "alts": [
-          "airy-left",
-          "balanced",
-          "picture-led"
-        ],
-        "why": "Still evening scenes need simple arrangements and calm breathing room."
-      },
-      "shapes": {
-        "to": "soft",
-        "why": "Soft quiet framing fits cosy still scenes without comic speech-bubble shapes."
-      }
-    },
     "lokta-paper": {
       "layout": {
         "to": "free-collage",
@@ -12759,6 +12744,44 @@
       "shapes": {
         "to": "square",
         "why": "Uncut rectangular fields preserve tightly composed narrative prints without seal-shaped masks."
+      }
+    },
+    "moe-illustration": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded pastel bars."
+      },
+      "fonts": {
+        "to": "fredoka-nunito",
+        "why": "Rounded friendly headings with a soft readable body."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "Soft two-tone icons."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-centred",
+          "gallery"
+        ],
+        "why": "The illustration leads."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Thin clean line art."
+      },
+      "motion": {
+        "to": "spring-playful",
+        "why": "Light bouncy entrances."
+      },
+      "photos": {
+        "to": "pastel",
+        "why": "Pastel, luminous photos."
+      },
+      "shapes": {
+        "to": "soft",
+        "why": "Soft rounded frames with gentle shadow."
       }
     },
     "moldovan-carpet": {
@@ -18925,6 +18948,44 @@
       "lines": {
         "to": "regular",
         "why": "Narrow even strokes echo upright paper strips better than wide tape."
+      }
+    },
+    "rage-comic": {
+      "charts": {
+        "to": "bold",
+        "why": "Blunt black-and-grey charts."
+      },
+      "fonts": {
+        "to": "comic-neue-open-sans",
+        "why": "Comic-style captions with a plain body."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Bold black icons."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "airy-centred",
+          "picture-led"
+        ],
+        "why": "Comic panels on a simple grid."
+      },
+      "lines": {
+        "to": "marker",
+        "why": "Thick shaky black outlines."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Panel-by-panel reveal."
+      },
+      "photos": {
+        "to": "bi-level",
+        "why": "Black-and-white like the faces."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Crooked hand-drawn panel boxes."
       }
     },
     "rajasthani-mirror": {

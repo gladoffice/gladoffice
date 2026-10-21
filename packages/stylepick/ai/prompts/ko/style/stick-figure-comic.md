@@ -19,4 +19,4 @@ tier: short
 세밀한 해부학적 묘사, 음영, 색 채우기, 매끈한 벡터 선, 유명 웹툰이나 캐릭터 복제.
 
 ## 이미지 프롬프트 템플릿
-`Stick-figure comic of {subject}: drawn with one black marker on white, objects as simple outlines, three uneven hand-drawn square panels, wobbly empty speech-bubble shapes, a few whiteboard arrows and question-mark-like squiggles, one red marker accent, no shading. Invented scene. No text, no readable letters, no logos, no people.`
+`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No text, no readable letters, no logos, no people.`

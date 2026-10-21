@@ -1,25 +1,25 @@
 ---
-name: "Hudson River School"
-description: "Hudson River School, with a little Mid-century modern house; Two inks; Pixel; Dense layout, medium density; Sharp; overall mature, light."
+name: "CoBrA"
+description: "CoBrA, with a little Vejigante carnival masks; Tetradic; Pixel; Editorial layout, medium density; Soft; overall distorted, bold."
 colors:
-  primary: "#008A4B"
-  secondary: "#8F3434"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#8F3434"
-  text-secondary: "#9C524F"
+  primary: "#E159BB"
+  secondary: "#C57E00"
+  ground: "#F2F7FD"
+  panel: "#E3EAF3"
+  text: "#141B24"
+  text-secondary: "#636A73"
 typography:
   display:
     fontFamily: "Silkscreen, sans-serif"
-    fontSize: "76.4px"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
     fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "14px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,22 +37,22 @@ components:
     padding: "16px"
 ---
 
-# Design System: Hudson River School
+# Design System: CoBrA
 
 ## Overview
 
-**Creative North Star: "Hudson River School"**
+**Creative North Star: "CoBrA"**
 
-Hudson River School, with a little Mid-century modern house; Two inks; Pixel; Dense layout, medium density; Sharp; overall mature, light.
+CoBrA, with a little Vejigante carnival masks; Tetradic; Pixel; Editorial layout, medium density; Soft; overall distorted, bold.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#008A4B): main accent.
-- **Secondary** (#8F3434): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#8F3434), **Secondary text** (#9C524F).
-- Dark mode: ground #0D1610, text #E4EEE7, primary #42B16F.
+- **Primary** (#E159BB): main accent.
+- **Secondary** (#C57E00): second accent.
+- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
+- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
 
 ## Typography
 
@@ -60,27 +60,27 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 3, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 9, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 14px (controls 12px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 14px.
 
 ## Do's and Don'ts
 

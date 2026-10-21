@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "animasi sel",
+        "manga",
         "anime 1990-an",
         "sel animasi",
         "cel shading dua nada",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA 1980-an",
+        "manga",
         "anime cyberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "My Neighbor Totoro",
@@ -2105,6 +2109,7 @@
     "cel-3d": {
       "tr": [
         "3D cel shading",
+        "manga",
         "toon shading",
         "render nonfotorealistis",
         "bayangan dua nada",
@@ -2225,6 +2230,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super deformed",
         "karakter SD",
         "karakter setinggi dua kepala",
@@ -4350,6 +4356,7 @@
     "gacha-art": {
       "tr": [
         "splash art gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4445,6 +4452,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "komik drama Jepang",
         "manga 1960-an",
         "manga 1970-an",
@@ -8095,23 +8103,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "Lofi Girl",
-        "ChilledCow",
-        "gadis anime belajar",
-        "sampul hip hop lo-fi",
-        "ilustrasi musik belajar",
-        "cahaya lampu meja",
-        "jendela anime berhujan",
-        "ungu senja dan teal",
-        "loop kamar anime",
-        "grain film lembut",
-        "palet anime redup"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "kertas lokta",
@@ -8415,6 +8406,7 @@
     "manga": {
       "tr": [
         "manga hitam putih",
+        "anime",
         "titik screentone",
         "garis kecepatan",
         "penintaan pena G",
@@ -8685,6 +8677,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "robot raksasa berpilot",
         "Gundam",
         "pelat baja robot",
@@ -8966,6 +8960,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "ilustrasi moe",
+        "anime",
+        "manga",
+        "sampul light novel",
+        "ilustrasi gadis anime",
+        "mata besar berkilau",
+        "seni anime pastel",
+        "bayangan gradasi lembut",
+        "gaya anime imut",
+        "ilustrasi kawaii",
+        "seni anime bernuansa mimpi"
+      ],
+      "extra": [
+        "light novel",
+        "ilustrasi anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13445,6 +13458,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage comic",
+        "wajah rage",
+        "meme wajah reaksi",
+        "komik MS Paint",
+        "komik meme empat panel",
+        "wajah reaksi kasar",
+        "wajah meme",
+        "komik wajah lucu",
+        "komik meme era 2010-an",
+        "komik troll"
+      ],
+      "extra": [
+        "komik meme",
+        "wajah reaksi"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "sulam cermin Rajasthan",
@@ -14218,6 +14249,7 @@
     "shonen-action": {
       "tr": [
         "manga pertarungan shonen",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14235,6 +14267,7 @@
     "shoujo": {
       "tr": [
         "manga shoujo",
+        "anime",
         "manga untuk perempuan",
         "garis pena halus",
         "latar manga berbunga",
@@ -16046,6 +16079,7 @@
     "visual-novel": {
       "tr": [
         "latar novel visual",
+        "manga",
         "pemandangan anime",
         "latar gim yang dilukis",
         "komposisi sejajar mata",

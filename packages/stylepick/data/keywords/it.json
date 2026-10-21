@@ -552,6 +552,7 @@
     "anime-cel": {
       "tr": [
         "animazione su rodovetro",
+        "manga",
         "anime anni Novanta",
         "rodovetro d'animazione",
         "cel shading a due toni",
@@ -567,6 +568,7 @@
     "anime-digital-light": {
       "tr": [
         "Makoto Shinkai",
+        "manga",
         "Your Name",
         "Weathering with You",
         "Suzume",
@@ -584,6 +586,7 @@
     "anime-ova-80s": {
       "tr": [
         "OVA anni 80",
+        "manga",
         "anime cyberpunk",
         "Akira",
         "Bubblegum Crisis",
@@ -601,6 +604,7 @@
     "anime-pastoral": {
       "tr": [
         "Studio Ghibli",
+        "manga",
         "Hayao Miyazaki",
         "Kazuo Oga",
         "Il mio vicino Totoro",
@@ -2110,6 +2114,7 @@
     "cel-3d": {
       "tr": [
         "3D in cel shading",
+        "manga",
         "ombreggiatura toon",
         "rendering non fotorealistico",
         "ombre a due toni",
@@ -2230,6 +2235,7 @@
     "chibi": {
       "tr": [
         "chibi",
+        "manga",
         "super deformed",
         "personaggi SD",
         "personaggi alti due teste",
@@ -4357,6 +4363,7 @@
     "gacha-art": {
       "tr": [
         "splash art gacha",
+        "manga",
         "Genshin Impact",
         "Honkai: Star Rail",
         "Fate/Grand Order",
@@ -4452,6 +4459,7 @@
     "gekiga": {
       "tr": [
         "gekiga",
+        "anime",
         "fumetto drammatico giapponese",
         "manga anni Sessanta",
         "manga anni Settanta",
@@ -8102,23 +8110,6 @@
       ],
       "extra": []
     },
-    "lofi-anime": {
-      "tr": [
-        "anime lo-fi",
-        "Lofi Girl",
-        "ChilledCow",
-        "ragazza anime che studia",
-        "copertina hip hop lo-fi",
-        "illustrazione per musica da studio",
-        "bagliore della lampada da scrivania",
-        "finestra anime con pioggia",
-        "viola crepuscolare e verde petrolio",
-        "loop di camera anime",
-        "grana di pellicola morbida",
-        "palette anime smorzata"
-      ],
-      "extra": []
-    },
     "lokta-paper": {
       "tr": [
         "carta lokta",
@@ -8422,6 +8413,7 @@
     "manga": {
       "tr": [
         "manga in bianco e nero",
+        "anime",
         "punti di retino",
         "linee di velocità",
         "inchiostrazione con pennino G",
@@ -8692,6 +8684,8 @@
     "mecha": {
       "tr": [
         "mecha",
+        "anime",
+        "manga",
         "robot giganti pilotati",
         "Gundam",
         "piastre corazzate del robot",
@@ -8973,6 +8967,25 @@
         "Gu Yuan"
       ],
       "extra": []
+    },
+    "moe-illustration": {
+      "tr": [
+        "illustrazione moe",
+        "anime",
+        "manga",
+        "copertina di light novel",
+        "illustrazione di ragazza anime",
+        "occhi grandi e scintillanti",
+        "arte anime pastello",
+        "ombreggiatura sfumata morbida",
+        "stile anime carino",
+        "illustrazione kawaii",
+        "arte anime sognante"
+      ],
+      "extra": [
+        "light novel",
+        "illustrazione anime"
+      ]
     },
     "moldovan-carpet": {
       "tr": [
@@ -13448,6 +13461,24 @@
       ],
       "extra": []
     },
+    "rage-comic": {
+      "tr": [
+        "rage comic",
+        "faccia rage",
+        "meme con faccia di reazione",
+        "fumetto di Paint",
+        "fumetto meme a quattro vignette",
+        "faccia di reazione grezza",
+        "faccia da meme",
+        "fumetto di facce buffe",
+        "fumetto meme anni 2010",
+        "fumetto da troll"
+      ],
+      "extra": [
+        "fumetto meme",
+        "faccia di reazione"
+      ]
+    },
     "rajasthani-mirror": {
       "tr": [
         "ricamo a specchi del Rajasthan",
@@ -14221,6 +14252,7 @@
     "shonen-action": {
       "tr": [
         "manga shonen di combattimento",
+        "anime",
         "Dragon Ball",
         "Akira Toriyama",
         "Naruto",
@@ -14238,6 +14270,7 @@
     "shoujo": {
       "tr": [
         "manga shōjo",
+        "anime",
         "manga per ragazze",
         "linee sottili a pennino",
         "sfondi floreali manga",
@@ -16047,6 +16080,7 @@
     "visual-novel": {
       "tr": [
         "fondale da visual novel",
+        "manga",
         "paesaggio anime",
         "sfondi di gioco dipinti",
         "composizione ad altezza occhi",

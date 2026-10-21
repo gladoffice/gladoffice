@@ -1,6 +1,6 @@
 ---
 name: "Gothic"
-description: "Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature."
+description: "Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated."
 colors:
   primary: "#B8432F"
   secondary: "#AF8100"
@@ -43,7 +43,7 @@ components:
 
 **Creative North Star: "Gothic"**
 
-Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, mature.
+Gothic, with a little Atmospheric horror; From the illustration; High-contrast serif; Full bleed layout, medium density; Pixel; overall nostalgic, exaggerated.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
