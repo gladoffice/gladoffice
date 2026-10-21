@@ -123,11 +123,14 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   in parallel, only when the reader chooses All or searches from Home (never on Home's
   load or when the search box takes focus); a category file already fetched for a
   category view is reused, and the template service worker keeps each one for offline
-  use. With 7,214 templates (2026-10-21) browsing All fetches 935.5 KiB Brotli
-  (1,209.2 KiB gzip) of catalogue, and its first search 2,104.9 KiB Brotli (2,835.3 KiB
-  gzip) of search data plus the lexicon shards of the query (each 55–102 KiB), about
-  3.1 MiB together; the largest category, Presentation (1,686 templates), is 192.0 KiB
-  of catalogue and 467.2 KiB of search data, Whiteboard (54) 8.3 and 19.8 KiB. Search
+  use. With 7,214 templates (2026-10-21) browsing All fetches 935.8 KiB Brotli
+  (1,209.7 KiB gzip) of catalogue, and its first search 2,104.7 KiB Brotli (2,835.3 KiB
+  gzip) of search data plus the lexicon shards of the query (69–101 KiB each; none for
+  an English word under the English interface, 352.9 KiB for a Chinese one): 3.0 to
+  3.3 MiB together. The largest category, Presentation (1,686 templates), is 192.3 KiB
+  of catalogue and 467.1 KiB of search data, Whiteboard (54) 8.3 and 19.8 KiB. On the local
+  preview (Chromium, no throttling, nothing cached) a first search in All shows results
+  1.7 s after Enter for an English word and 2.8 s for a Chinese one, indexing included. Search
   data costs about 300 bytes Brotli per template. Acceptance: `Home search finds posters
 across categories`, which checks that an All search fetches each category's own files and
   no combined file (`e2e/web/catalog-split.spec.ts`).
@@ -135,7 +138,7 @@ across categories`, which checks that an All search fetches each category's own 
   one of the template's own tags (ignoring case) is left out, since search puts both in
   the same field (2026-10-21: 12,071 tags, 1,831.1 KiB → 1,799.5 KiB of merged search
   data). With the per-category budget they would fit again (+36 KiB over all categories,
-  Presentation 467.2 → 472.3 KiB) but stay out on their own merits: they change no result
+  Presentation 467 → 472 KiB) but stay out on their own merits: they change no result
   set, only add a second count of the same word to templates whose French or Chinese tag
   happens to be spelled like the English one, which reordered 29 of 68 recorded queries.
   Acceptance: `search data does not repeat a template's own tags`.
