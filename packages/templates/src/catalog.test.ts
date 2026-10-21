@@ -4,6 +4,7 @@ import { brotliCompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL } from '../scripts/shelf-core.mjs'
+import { CATALOGUE_BUDGETS, categoryFileBudget } from '../scripts/catalog-files.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
 const json = (file: string) => JSON.parse(read(file).toString())
@@ -61,15 +62,24 @@ describe('category catalogue', () => {
   })
 
   it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, () => {
+    // docs/spec/quality.md (Budgets): per category, each file alone, no ceiling over all
     const bytes = (file: string) => brotliCompressSync(read(file)).length
-    expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(250 * 1024)
-    for (const file of readdirSync(new URL('./catalog/', import.meta.url)))
-      expect(bytes(`./catalog/${file}`), file).toBeLessThan(256 * 1024)
-    for (const file of readdirSync(new URL('./search/', import.meta.url)))
-      expect(bytes(`./search/${file}`), file).toBeLessThan(
-        // a reader fetches the shard of each language they type in
-        file.startsWith('lexicon.') ? 128 * 1024 : 1024 * 1024,
-      )
+    expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(CATALOGUE_BUDGETS.summary)
+    for (const folder of ['catalog', 'search'])
+      for (const file of readdirSync(new URL(`./${folder}/`, import.meta.url))) {
+        const budget = categoryFileBudget(`${folder}/${file}`)
+        expect(budget, file).toBeDefined()
+        expect(bytes(`./${folder}/${file}`), file).toBeLessThan(budget!)
+      }
+  })
+
+  it('each kind of category file has its own budget', () => {
+    expect(categoryFileBudget('catalog/presentation.json')).toBe(256 * 1024)
+    expect(categoryFileBudget('catalog/presentation.zh-TW.json')).toBe(256 * 1024)
+    expect(categoryFileBudget('search/presentation.json')).toBe(1024 * 1024)
+    expect(categoryFileBudget('search/lexicon.zh-TW.json')).toBe(128 * 1024)
+    expect(categoryFileBudget('search/looks.en.json')).toBe(128 * 1024)
+    expect(categoryFileBudget('library/photo.json')).toBeUndefined()
   })
 })
 

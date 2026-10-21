@@ -33,6 +33,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
+import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
 import { guardedEdit, setMember } from './delivery/jobs-core.mjs'
 import { fileURLToPath } from 'node:url'
 import {
@@ -45,7 +46,7 @@ import {
   hasSubject,
   mergeFragment,
   normalizeAuthor,
-  paletteGaps,
+  completedPalette,
   parseMergeNote,
   parseReportSections,
   pathLines,
@@ -62,6 +63,25 @@ const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = resolve(PKG, '..', '..')
 const TEMPLATES = join(PKG, 'templates')
 const MANIFEST = join(PKG, 'assets', 'manifest.json')
+const MARKS = 'packages/templates/partly-restylable.json'
+
+/**
+ * Adds `entries` (`[id, reason]`) to the partly restylable marks (template-semantics.md,
+ * Visual styles), a reason already there kept; the file is backed up once so that
+ * --rollback restores it. Returns how many were added.
+ */
+function markPartlyRestylable(state, entries) {
+  const abs = join(REPO, MARKS)
+  const backup = join(state.work, 'backup', MARKS.split('/').join('__'))
+  if (!(MARKS in state.backups)) {
+    mkdirSync(dirname(backup), { recursive: true })
+    if (existsSync(abs)) copyFileSync(abs, backup)
+    state.backups[MARKS] = existsSync(abs) ? backup : null
+  }
+  const { marks, added } = addMarks(existsSync(abs) ? readJson(abs) : {}, entries)
+  if (added) writeFileSync(abs, serializeMarks(marks))
+  return added
+}
 
 const STEPS = [
   ['unpack', 'join parts, check the merge notes, unzip each delivery'],
@@ -70,7 +90,7 @@ const STEPS = [
   ['author', 'old author spellings to <model> <effort>'],
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
-  ['palette', 'colours of fills, strokes and text added to the palette (up to six)'],
+  ['palette', 'colours of fills, strokes and text added to the palette'],
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
@@ -429,21 +449,13 @@ const steps = {
 
   palette(state) {
     // AUTHORING.md, Restylable templates rule 4: every colour a fill, stroke or text uses
-    // is in the palette. Up to six colours; longer palettes are listed for a person.
-    const MAX = 6
+    // is in the palette, however many that is
     let fixed = 0
-    state.paletteLeft = {}
     for (const id of newIds(state)) {
       const path = templatePath(id)
       const text = readFileSync(path, 'utf8')
-      const t = JSON.parse(text)
-      const gaps = paletteGaps(t)
-      if (!gaps.length) continue
-      if (t.palette.length + gaps.length > MAX) {
-        state.paletteLeft[id] = gaps
-        continue
-      }
-      const palette = [...t.palette, ...gaps]
+      const palette = completedPalette(JSON.parse(text))
+      if (!palette) continue
       writeFileSync(
         path,
         guardedEdit(
@@ -454,7 +466,7 @@ const steps = {
       )
       fixed++
     }
-    return `${fixed} palette(s) completed; ${Object.keys(state.paletteLeft).length} would pass ${MAX} colours (listed in the report)`
+    return `${fixed} palette(s) completed`
   },
 
   validate(state) {
@@ -574,7 +586,12 @@ const steps = {
     for (const [id, why] of listed.notRestylable)
       for (const name of assetsOf.get(id) ?? []) exclude[name] = `${id}: ${why}`
     writeJson(join(state.work, 'library-exclude.pending.json'), exclude)
-    return `${Object.keys(rows).length} partly restylable (${listed.notRestylable.length} listed by Dot, ${Object.keys(lines).length} with path lines); ${listed.subjects.length} picture subjects from the report; ${owed.length} generated picture(s) without Subject: and not in the report; ${Object.keys(state.bakedHints).length} template(s) with baked-decoration hints in prompts`
+    // Dot's list joins the tracked marks; path lines and deco gaps stay in the report
+    const marked = markPartlyRestylable(
+      state,
+      listed.notRestylable.map(([id, why]) => [id, `Dot: ${why}`]),
+    )
+    return `${marked} added to partly-restylable.json; ${Object.keys(rows).length} partly restylable (${listed.notRestylable.length} listed by Dot, ${Object.keys(lines).length} with path lines); ${listed.subjects.length} picture subjects from the report; ${owed.length} generated picture(s) without Subject: and not in the report; ${Object.keys(state.bakedHints).length} template(s) with baked-decoration hints in prompts`
   },
 
   library(state) {
@@ -592,8 +609,19 @@ const steps = {
         }
       if (added) writeFileSync(listed, serializeExclusions(current))
     }
+    // new templates with a picture left out as a frame, texture or ornament are partly
+    // restylable (the validator requires the mark)
+    const marked = markPartlyRestylable(
+      state,
+      Object.entries(
+        decorationPictureMarks(
+          newIds(state).map((id) => readJson(templatePath(id))),
+          readJson(listed),
+        ),
+      ),
+    )
     const out = tail(tool(state, ['scripts/build-library.mjs']).out, 3)
-    return `${added} picture(s) added to library-exclude.json; ${out}`
+    return `${added} picture(s) added to library-exclude.json, ${marked} template(s) to partly-restylable.json; ${out}`
   },
 
   index(state) {
@@ -731,7 +759,7 @@ function reportMarkdown(state, work, unsureCount, templates) {
   L(`## Partly restylable: ${Object.keys(rows).length}`)
   L()
   L(
-    'Recorded in not-restylable.json (template → reasons); the owner has not decided the final policy.',
+    "Recorded in not-restylable.json (template → reasons); Dot's list also joins partly-restylable.json.",
   )
   L(
     'Pictures of the templates Dot listed are in library-exclude.pending.json for the picture library.',
@@ -739,13 +767,6 @@ function reportMarkdown(state, work, unsureCount, templates) {
   L()
   for (const [id, why] of Object.entries(rows).sort()) L(`- ${id}: ${why.join('; ')}`)
   L()
-  const paletteLeft = state.paletteLeft ?? {}
-  if (Object.keys(paletteLeft).length) {
-    L(`## Palettes left incomplete (more than six colours): ${Object.keys(paletteLeft).length}`)
-    L()
-    for (const [id, gaps] of Object.entries(paletteLeft).sort()) L(`- ${id}: ${gaps.join(', ')}`)
-    L()
-  }
   const hints = state.bakedHints ?? {}
   L(`## Prompts that mention a frame, border, ornament or texture: ${Object.keys(hints).length}`)
   L()

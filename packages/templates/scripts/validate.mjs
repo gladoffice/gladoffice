@@ -18,6 +18,7 @@ import { checkStylePictures, stimuliNotImported } from './style-pictures-core.mj
 import { checkLibrary, pictureUses } from './picture-records.mjs'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { libraryPaths, librarySources } from './build-library.mjs'
+import { checkPartlyRestylable } from './partly-restylable.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -79,6 +80,15 @@ if (!only.length) {
         { measure: MEASURE_VERSION, ...librarySources() },
       ),
     )
+  // templates whose decoration is painted into a picture (template-semantics.md, Visual styles)
+  const readJson = (file) => JSON.parse(readFileSync(join(here, '..', file), 'utf8'))
+  errors.push(
+    ...checkPartlyRestylable(
+      readJson('partly-restylable.json'),
+      parsed,
+      readJson('assets/library-exclude.json'),
+    ),
+  )
   stylePictures = Object.values(catalog.ASSETS.manifest).filter(
     (m) => m.origin === 'stylepick',
   ).length

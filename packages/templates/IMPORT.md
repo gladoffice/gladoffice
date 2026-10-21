@@ -80,13 +80,13 @@ the removed templates). Steps that change nothing never fail a rerun.
 | author     | old spellings (`GPT-6 Astra xhigh`, `gpt-6-astra`, `(configured xhigh)`, notes after `;`) to `<model> <effort>` (AUTHORING.md); `GPT 6 Astra` without effort gets `xhigh`, Dot's setting |                  0.0 s |                                 1 s | anything still invalid is listed: fix by hand, rerun |
 | looks      | `styles` through stylepick's `data/template-id-map.json` (`splitTemplateText`, template-semantics.md, Styles and looks): looks move to `looks`, old ids become their target              |                  0.2 s |                                 1 s | —                                                    |
 | ids        | element ids unique within each page: later repeats become `<id>-2`, `<id>-3` … (as in 80277b39b); only ids change                                                                        |                  0.1 s |                                 2 s | —                                                    |
-| palette    | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), up to six colours; longer ones listed                                    |                  0.2 s |                                 3 s | —                                                    |
+| palette    | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), however many                                                             |                  0.2 s |                                 3 s | —                                                    |
 | validate   | the validator on the new templates; a page without roles is allowed here                                                                                                                 |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
 | roles      | `infer-roles --write`; Dot's roles are kept                                                                                                                                              |                  0.5 s |                                15 s | —                                                    |
 | deco       | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                           |                  0.6 s |                                20 s | —                                                    |
 | revalidate | the validator again, now strict                                                                                                                                                          |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
 | lang       | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                        |                  0.1 s |                                 5 s | —                                                    |
-| restyle    | old-standard checks (below)                                                                                                                                                              |                  0.2 s |                                10 s | —                                                    |
+| restyle    | old-standard checks (below); Dot's "not fully restylable" list joins `partly-restylable.json`                                                                                            |                  0.2 s |                                10 s | —                                                    |
 | library    | adds `library-exclude.pending.json` to `assets/library-exclude.json` (a reason already there kept), then `scripts/build-library.mjs`: records of the new pictures (IMAGES.md §12)        | about 10 s + measuring | about 10 s + 2,000 pictures in 25 s | the builder's message                                |
 | index      | `build-index.mjs`: catalogue, search data, shelf, style lexicon check                                                                                                                    |                   27 s |                                40 s | a size budget: see `docs/spec/quality.md`            |
 | check      | the whole validator; with `--tests` also the template tests (`--testTimeout 120000`)                                                                                                     |          20 s (+160 s) |                       25 s (+4 min) | see below                                            |
@@ -112,8 +112,9 @@ already passes `--testTimeout 120000`.
 Some templates follow the authoring rules of 2026-10-20 (AUTHORING.md › Restylable
 templates: `deco` and `ornamentKind`, native `strokeKind` lines, `Subject:` in prompts, the
 author format). Others are older. The import accepts both, upgrades what it can, and
-records the rest. The owner has not yet decided the final policy for templates that are
-only partly restylable.
+records the rest. Templates whose decoration or texture is painted into a picture are
+marked partly restylable in the tracked `partly-restylable.json` (owner, 2026-10-21;
+docs/spec/template-semantics.md, Visual styles).
 
 - **Upgraded automatically:** the author format; roles; sure `deco` kinds.
 - **Recorded in `not-restylable.json`** (template → reasons) and listed in `REPORT.md`:
@@ -124,6 +125,12 @@ only partly restylable.
     timeline rails, are not listed;
   - templates with decoration still without a kind after inference. Rerun
     with `--from restyle` after the deco review.
+- **Marked in `partly-restylable.json`** (tracked, template → reason, a reason already
+  there kept; `--rollback` restores the file): by the `restyle` step, the templates of
+  Dot's "not fully restylable" list, with the reason `Dot: <Dot's words>`; by the
+  `library` step, the new templates that use a picture `assets/library-exclude.json`
+  leaves out as a frame, texture or ornament. A later review that adds such pictures to
+  the exclusions must mark their templates too: the validator fails until it does.
 - **Pictures** of the templates Dot listed go to `library-exclude.pending.json`; the
   `library` step adds them to the picture library's `assets/library-exclude.json`.
 - **Subjects** from "picture subjects" go to `picture-subjects.tsv`. They are free text, and the

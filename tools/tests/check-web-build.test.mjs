@@ -21,7 +21,10 @@ import {
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
+  templateDataErrors,
+  templateDataSizes,
 } from '../check-web-build.mjs'
+import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
   initialJavaScriptBrotli: bytes,
@@ -349,4 +352,63 @@ test('prompt chunks stay within their gzip budget', () => {
   assert.deepEqual(pickerErrors(build(PROMPT_GZIP)), [])
   assert.match(pickerErrors(build(PROMPT_GZIP + 1)).join(), /prompt.*budget of 20 KB/)
   assert.match(pickerErrors(build(1, true)).join(), /entered the initial shell/)
+})
+
+test("each category's template data stays within its Brotli budget", () => {
+  const { catalogue, search, shard } = CATALOGUE_BUDGETS
+  const files = (over = {}) =>
+    [
+      'catalog/poster.json',
+      'catalog/poster.ja.json',
+      'catalog/presentation.json',
+      'search/poster.json',
+      'search/presentation.json',
+      'search/lexicon.zh.json',
+      'search/looks.en.json',
+    ].map((path) => ({ path, brotli: (over[path] ?? 0) + 1000, gzip: 2000 }))
+  assert.deepEqual(templateDataErrors(files()), [])
+  // each file has its own ceiling: a category may use all of it, whatever the others use
+  assert.deepEqual(
+    templateDataErrors(
+      files({
+        'search/poster.json': search - 1001,
+        'search/presentation.json': search - 1001,
+        'catalog/presentation.json': catalogue - 1001,
+      }),
+    ),
+    [],
+  )
+  assert.match(
+    templateDataErrors(files({ 'search/presentation.json': search })).join(),
+    /search\/presentation\.json is .* over its budget of 1024 KiB/,
+  )
+  assert.match(
+    templateDataErrors(files({ 'catalog/poster.ja.json': catalogue })).join(),
+    /catalog\/poster\.ja\.json .* 256 KiB/,
+  )
+  assert.match(
+    templateDataErrors(files({ 'search/lexicon.zh.json': shard })).join(),
+    /lexicon\.zh\.json .* 128 KiB/,
+  )
+  assert.match(templateDataErrors([]).join(), /Missing the template catalogue/)
+})
+
+test('the sizes of All are the sums of its categories', () => {
+  const sizes = templateDataSizes([
+    { path: 'catalog/poster.json', brotli: 10, gzip: 20 },
+    { path: 'catalog/poster.ja.json', brotli: 1, gzip: 2 },
+    { path: 'catalog/menu.json', brotli: 30, gzip: 40 },
+    { path: 'search/poster.json', brotli: 100, gzip: 200 },
+    { path: 'search/menu.json', brotli: 300, gzip: 400 },
+    { path: 'search/lexicon.zh.json', brotli: 50, gzip: 60 },
+  ])
+  assert.deepEqual(sizes.categories, [
+    { category: 'menu', catalogue: { brotli: 30, gzip: 40 }, search: { brotli: 300, gzip: 400 } },
+    { category: 'poster', catalogue: { brotli: 10, gzip: 20 }, search: { brotli: 100, gzip: 200 } },
+  ])
+  assert.deepEqual(sizes.all, {
+    catalogue: { brotli: 40, gzip: 60 },
+    search: { brotli: 400, gzip: 600 },
+  })
+  assert.deepEqual(sizes.shards, { count: 1, brotli: 50, largest: 50 })
 })
