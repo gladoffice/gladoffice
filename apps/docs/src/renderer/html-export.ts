@@ -312,6 +312,8 @@ function styleDecls(cs: CSSStyleDeclaration, o: StyleOpts): string[] {
 export interface HtmlExportOptions {
   title: string
   lang?: string
+  /** the language's direction; the content keeps the editor's own layout direction */
+  dir?: 'ltr' | 'rtl'
   textWidthPx?: number
 }
 
@@ -353,7 +355,10 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
   const width =
     opts.textWidthPx && opts.textWidthPx > 0 ? `${Math.round(opts.textWidthPx)}px` : '8.5in'
   const lang = opts.lang ? ` lang="${escHtml(opts.lang)}"` : ''
-  const dir = rootCs.direction === 'rtl' ? ' dir="rtl"' : ''
+  const rtl = rootCs.direction === 'rtl'
+  const dir = rtl || opts.dir === 'rtl' ? ' dir="rtl"' : ''
+  // a right-to-left language laid out left to right in the editor stays so
+  const docDir = !rtl && opts.dir === 'rtl' ? ' dir="ltr"' : ''
   return (
     `<!DOCTYPE html>\n<html${lang}${dir}>\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
@@ -366,7 +371,7 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     `.doc{max-width:${width};margin:0 auto;padding:48px 40px;box-sizing:content-box}\n` +
     `img{max-width:100%;height:auto}\ntable{border-collapse:collapse;border-spacing:0}\n` +
     `@media print{.doc{max-width:none;padding:0}}\n</style>\n</head>\n<body>\n` +
-    `<div class="doc" style="${escHtml(rootDecls.join(';'))}">${body.join('')}</div>\n</body>\n</html>\n`
+    `<div class="doc"${docDir} style="${escHtml(rootDecls.join(';'))}">${body.join('')}</div>\n</body>\n</html>\n`
   )
 }
 

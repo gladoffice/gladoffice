@@ -17,6 +17,7 @@ import { buildReadme } from './readme'
 import { renderPageMarkup } from './render'
 import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
+import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 
 export { resolveKind }
 
@@ -39,6 +40,20 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
     .sort((a, b) => a.family.localeCompare(b.family))
 }
 
+/** the document's text, page by page, for its language */
+function documentText(doc: ArtboardDocument): string {
+  const out: string[] = []
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') out.push(el.text)
+      if (el.type === 'group') visit(el.children)
+      if (el.type === 'table') visit(tableTexts(el))
+    }
+  }
+  for (const p of doc.pages) visit(p.elements)
+  return out.join('\n')
+}
+
 function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {
   const lines = [
     '/* Design tokens exported from GladOffice */',
@@ -58,17 +73,21 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
 /**
  * Every file of the HTML export, by path (text files as strings, pictures as bytes).
  * `embedded` are the font files the pages use (see `collectFonts`); they go into
- * `fonts/` with their licenses, so the export makes no request to anyone.
+ * `fonts/` with their licenses, so the export makes no request to anyone. The pages
+ * declare the language of the document's text, else `uiLang` (docs/spec/editors.md, HTML
+ * export language).
  */
 export function buildHtmlFiles(
   source: ArtboardDocument,
   kind = resolveKind(source),
   embedded: ExportFonts = { fonts: [], licenses: [], missing: [] },
+  uiLang = 'en',
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
   const withFonts = embedded.fonts.length > 0
+  const language = documentLanguage(documentText(doc), uiLang)
   const colors = designPalette(doc)
   const timelines = doc.pages.map((p) => buildTimeline(p))
   const title = (i: number) => {
@@ -88,6 +107,7 @@ export function buildHtmlFiles(
       'index.html',
       deckHtml({
         title: doc.name,
+        ...language,
         fonts: withFonts,
         css: '',
         width: doc.width,
@@ -115,6 +135,7 @@ export function buildHtmlFiles(
         pageFiles[i],
         pageHtml({
           title: title(i),
+          ...language,
           fonts: withFonts,
           css: '',
           background:
@@ -132,6 +153,7 @@ export function buildHtmlFiles(
         'index.html',
         appOverviewHtml({
           title: doc.name,
+          ...language,
           fonts: false,
           css: '',
           width: doc.width,
@@ -200,13 +222,20 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
 export async function exportHtml(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  { onMissingFonts }: { onMissingFonts?: (families: string[]) => void } = {},
+  {
+    onMissingFonts,
+    uiLang,
+  }: {
+    onMissingFonts?: (families: string[]) => void
+    /** the interface language (a BCP 47 tag), when the text cannot tell its own */
+    uiLang?: string
+  } = {},
 ): Promise<Blob> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
   const embedded = await collectFonts(ready.pages)
   onMissingFonts?.(embedded.missing)
-  const files = buildHtmlFiles(ready, kind, embedded)
+  const files = buildHtmlFiles(ready, kind, embedded, uiLang)
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })

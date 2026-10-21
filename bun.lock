@@ -82,6 +82,7 @@
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
+        "@gladoffice/templates": "*",
         "@noble/hashes": "^2.0.1",
         "cfb": "^1.2.2",
         "jszip": "^3.10.1",
