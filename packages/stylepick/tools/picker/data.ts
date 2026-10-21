@@ -149,24 +149,59 @@ const keywordsOf = (entry: Keywords['styles'][string] | undefined) =>
 /** The search file's budget minus a margin (docs/spec/stylepick.md 7.1). */
 const SEARCH_BYTES = 115 * 1024
 
+const aliasesOf = () =>
+  once('aliases', () => {
+    const of = new Map<string, string[]>()
+    for (const [alias, id] of Object.entries(readJson<Record<string, string>>('data/aliases.json')))
+      of.set(id, [...(of.get(id) ?? []), alias.replace(/-/g, ' ')])
+    return of
+  })
+
+/**
+ * The synonym groups (data/synonyms.json, words per language) each style takes: those with an
+ * English word that is a whole word of the style's English name, keywords or aliases.
+ */
+const synonymsOf = () =>
+  once('synonyms', () => {
+    const groups = readJson<Record<string, string[]>[]>('data/synonyms.json')
+    const keywords = readJson<Keywords>('data/keywords/en.json').styles
+    const of = new Map<string, Record<string, string[]>[]>()
+    for (const s of styles()) {
+      const english = [
+        s.name.en ?? s.id,
+        ...keywordsOf(keywords[s.id]),
+        ...(aliasesOf().get(s.id) ?? []),
+      ]
+      const words = new Set(english.flatMap((t) => t.toLowerCase().split(/[\s\p{P}]+/u)))
+      of.set(
+        s.id,
+        groups.filter((g) => g.en!.some((w) => words.has(w.toLowerCase()))),
+      )
+    }
+    return of
+  })
+
 /**
  * One document per style: its names in the language, then its keywords in their order (most
- * telling first), then the English name (other languages) or the aliases (English). Where the
- * file would pass its budget, each style keeps only its first keywords: the most that fit.
+ * telling first), then the English name (other languages) or the aliases (English). Names and
+ * synonyms are never cut; where the file would pass its budget, each style keeps only its first
+ * keywords: the most that fit.
  */
 export function searchData(lang: string): SearchDoc[] {
   const source = lang === 'zh-TW' ? 'zh' : lang
   const keywords = fileOf<Keywords>(`data/keywords/${source}.json`, { styles: {} }).styles
-  const aliases = readJson<Record<string, string>>('data/aliases.json')
-  const aliasOf = new Map<string, string[]>()
-  for (const [alias, id] of Object.entries(aliases))
-    aliasOf.set(id, [...(aliasOf.get(id) ?? []), alias.replace(/-/g, ' ')])
   const local = (t: string[]) => (lang === 'zh-TW' ? t.map(toTraditional) : t)
   const parts = styles().map((s) => ({
     id: s.id,
-    names: local([styleName(s, lang), ...(altNames(source)[s.id] ?? [])]),
+    names: local([
+      styleName(s, lang),
+      ...(altNames(source)[s.id] ?? []),
+      ...synonymsOf()
+        .get(s.id)!
+        .flatMap((g) => [...(g[source] ?? []), ...g.en!]),
+    ]),
     words: local(keywordsOf(keywords[s.id])),
-    english: lang === 'en' ? (aliasOf.get(s.id) ?? []) : [s.name.en ?? s.id],
+    english: lang === 'en' ? (aliasesOf().get(s.id) ?? []) : [s.name.en ?? s.id],
   }))
   const docs = (n: number): SearchDoc[] =>
     parts.map((p) => ({
