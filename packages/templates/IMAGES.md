@@ -441,10 +441,12 @@ is not itself a cut-out, and `cutoutBox` is a box of whole pixels.
 **Finding candidates** (report only, never edits a template):
 
 ```bash
-node tools/images/cutout-candidates.mjs --out candidates.json [--sample 200] [--seed 1] [--alpha-dir <dir>]
+node tools/images/cutout-candidates.mjs --out candidates.json [--sample 200] [--sample-masked 60] \
+  [--seed 1] [--near 0,20] [--alpha-dir <dir>] [--dir <templates folder>] [--ids a,b]
 ```
 
-For every artwork picture (role `picture`, a raster asset, not transparent) it measures the
+For every artwork picture (role `picture`, a raster asset; transparent ones only for
+`circled-cutout`) it measures the
 visible part of the picture (`tools/images/cutout-measure.py`, the picture at 256 px, CIE
 L\*a\*b\*) and flags, per page:
 
@@ -454,17 +456,27 @@ L\*a\*b\*) and flags, per page:
   different (median ΔE ≥ 15): an object on a plain ground;
 - `circled-cutout`: a picture that is already transparent, given a circle, ellipse or
   shape mask, or a circle or ellipse shape right behind it (the same box within 8 %);
-- `near-ground`: along the picture's sides that lie inside the page, the edge colour against
-  the colour just outside (the topmost plain solid rectangle or ellipse below the picture,
-  else the page background): median ΔE76 from 2 to 15;
+- `near-ground`: along the picture's sides that lie inside the page (shapes above the picture
+  that cover it from an edge move that edge), the edge colour against the colour just
+  outside (that covering shape, else the topmost plain solid rectangle or ellipse below the
+  picture, else the page background): CIE76 ΔE from 0 to 20 on the closest side, unless
+  the picture's library subject is a scene (`city/…`, `people/…`, a coast, countryside,
+  mountains, sky, outdoor sport, industry);
 - `cut-subject` (with `--sample N`: N pictures whose crop hides 8 % or more of them, cut out
   with the model): the crop cuts through the object (object pixels on both sides of a crop
   edge), 5 % or more of the object is hidden, and the object covers under 60 % of the
-  picture.
+  picture;
+- `masked-object-model` (with `--sample-masked M`: M masked pictures cut out): the model
+  finds an object filling 10–90 % of the mask.
+
+The two model checks are prototypes: on the first run (2026-10-21) they flagged 125 of 200
+and 58 of 60 sampled pictures, mostly crops and masks that are fine, so they are not used to
+pick work yet.
 
 Acceptance (`src/cutout.test.ts`): `a cut-out names the picture it was cut from`, `a
 cut-out record keeps the original provenance`, `the object box is where the alpha is`, `the
 trim keeps a margin inside the picture`, `the object is placed where it showed in the
 element`, `the visible part of a cropped picture`, `a side on the page edge is not an inner
 side`, `the ground behind a picture is the top solid shape under it, else the page`, `colour
-distance is CIE76 in L*a*b*`, `a circle or ellipse right behind a picture frames it`.
+distance is CIE76 in L*a*b*`, `a circle or ellipse right behind a picture frames it`,
+`shapes above a picture move its visible edge`.

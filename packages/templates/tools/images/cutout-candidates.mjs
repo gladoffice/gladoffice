@@ -11,7 +11,8 @@
  *   circled-cutout a picture that is already transparent, in a circle, ellipse or shape
  *                  mask, or with a circle or ellipse shape right behind it;
  *   near-ground    the picture's edge colour is close to the colour beside it on the page
- *                  (CIE76 ΔE 0–20 on its closest side inside the page);
+ *                  (CIE76 ΔE 0–20 on its closest side inside the page), unless the
+ *                  picture's library subject is a scene (a city, people, a landscape);
  *   cut-subject    with --sample N: N pictures whose crop hides part of them are cut out
  *                  (the model) and flagged when the crop cuts through the object.
  *   masked-object-model  with --sample-masked M: M masked pictures cut out; flagged when
@@ -52,6 +53,10 @@ const T = {
   near: a.near ? String(a.near).split(',').map(Number) : [0, 20],
   hidden: 0.05,
 }
+// near-ground is about objects on a ground: scenes (places, views, people) are left out;
+// these groups held 8 of the 10 false hits in the 40-page precision check (2026-10-21)
+const SCENE_SUBJECTS =
+  /^(city|people)\/|^nature\/(sea-coast|countryside|mountains-water|sky-weather)|^sport\/outdoors|^business\/industry/
 // a subject that is itself a shaped or framed object (the owner's examples: a frame, a tray, a bowl)
 const SHAPED =
   /\b(frame|framed|tray|bowl|plate|dish|saucer|box|crate|tile|card|book|notebook|mirror|canvas|print|polaroid|basket|jar|jug|vase|pot|cup|mug|clock|coin|medal|badge|bottle|tin|package|parcel|envelope|cake|pie|wreath|lantern)\b/i
@@ -228,8 +233,11 @@ try {
       // the closest side is where a near-same ground shows
       const closest = Math.min(...de)
       metrics.groundDeltaE = closest
-      nearAll.push({ key: `${pic.template}#${pic.page}`, de: closest })
-      if (closest >= T.near[0] && closest <= T.near[1]) checks.push('near-ground')
+      if (!SCENE_SUBJECTS.test(library[pic.name]?.subject ?? ''))
+        nearAll.push({ key: `${pic.template}#${pic.page}`, de: closest })
+      const scene = SCENE_SUBJECTS.test(library[pic.name]?.subject ?? '')
+      if (scene) metrics.scene = true
+      if (!scene && closest >= T.near[0] && closest <= T.near[1]) checks.push('near-ground')
     }
     if (m.object) {
       metrics.object = m.object
