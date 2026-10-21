@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Animation effects by kind (docs/spec/editors.md, Emphasis and exit animations).
 import { markCustom } from '../utils/custom'
+import { effectOf } from './effects/index'
 import type {
   AnimationEffect,
   ArtboardDocument,
@@ -45,26 +46,8 @@ export const ANIMATION_EFFECTS: AnimationEffect[] = [
   'path',
 ]
 
-const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
-  fade: 500,
-  'fly-up': 600,
-  'fly-down': 600,
-  'fly-left': 600,
-  'fly-right': 600,
-  zoom: 700,
-  wipe: 700,
-  typewriter: 1200,
-  'count-up': 1200,
-  play: 0,
-  pause: 0,
-  stop: 0,
-  spin: 1000,
-  teeter: 1000,
-  disappear: 1,
-  path: 2000,
-}
-/** an effect's duration when it is picked (ms) */
-export const durationOf = (effect: AnimationEffect) => DEFAULT_DURATION[effect] ?? 500
+/** an effect's duration when it is picked (ms): its registry default */
+export const durationOf = (effect: AnimationEffect) => effectOf(effect).duration
 
 /** a newly picked effect: its default duration, no delay (a motion path takes `path`) */
 export function freshEffect(

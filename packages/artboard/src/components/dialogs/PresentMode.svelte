@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts" module>
+  /** how many shows have started (a `random` transition differs from show to show) */
+  const shows = { count: 0 }
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, X } from 'lucide'
@@ -9,7 +14,9 @@
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
-  import { buildTimeline } from '../../animation/timeline'
+  import { buildTimeline, pageContext } from '../../animation/timeline'
+  import { motionLevel, reduceTimeline } from '../../animation/reduce'
+  import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
@@ -54,6 +61,11 @@
   const long = $derived(ph / doc.width > (size.h / size.w) * 1.6)
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
+
+  /** the viewer's motion level (docs/spec/motion.md, 1.5), read when the show starts */
+  const motion = motionLevel()
+  /** shows started in this session: `random` transitions pick from it (motion.md, 1.7) */
+  const show = ++shows.count
 
   const exit = () => {
     // once: leaving full screen after the page's own Esc comes back here
@@ -234,12 +246,21 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const p = artboardPlayer(node, buildTimeline(page))
+      const p = artboardPlayer(
+        node,
+        reduceTimeline(buildTimeline(page, pageContext(doc, page)), motion),
+      )
       player = p
       // Morph: the elements both slides have travel from the old slide's places
       const from = morphFrom
-      if (from && nav === 'forward' && page.transition?.effect === 'morph')
-        playMorph(node, morphPairs(from, page), page, page.transition.duration)
+      // (reduced motion keeps the tween at 200 ms, 1.5)
+      if (from && nav === 'forward' && page.transition?.effect === 'morph' && motion !== 'off')
+        playMorph(
+          node,
+          morphPairs(from, page),
+          page,
+          motion === 'full' ? page.transition.duration : 200,
+        )
       // Advance Slide › After: once its own animations have played and its time (counted
       // from when it appeared, as PowerPoint counts it) has passed, the slide moves on by
       // itself (to its next click build, then the next slide); not while rehearsing
@@ -334,9 +355,14 @@
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
       style:animation={zooming
-        ? transitionAnimation('zoom', 700)
+        ? transitionAnimation('zoom', 700, motion)
         : page.transition && nav === 'forward' && !(page.transition.effect === 'morph' && morphFrom)
-          ? transitionAnimation(page.transition.effect, page.transition.duration)
+          ? transitionAnimation(
+              page.transition.effect,
+              page.transition.duration,
+              motion,
+              `${documentSeed(doc)}:${page.id}:${show}`,
+            )
           : undefined}
     >
       {#if morphFrom && page.transition?.effect === 'morph' && nav === 'forward'}

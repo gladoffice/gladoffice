@@ -218,7 +218,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 第一版不含 SVG 编辑器（第二版）。调研见 `../anim-in-gladoffice.md`：不用 Remotion、GSAP、ffmpeg.wasm；导出视频用浏览器 WebCodecs 加 Mediabunny（MPL-2.0）。
 
 - [ ] **自动动画（进行中，`feat/auto-animate`）**：按角色和版式编排入场动画（参照 `presentation-tidal-marsh-restoration-report-g2262`），视频模板加每页停留时间；数字滚动效果。先试 20 个，抠图合并后批量：全部 337 个视频模板、不在重排清单里的演示模板；Dot 重排的 702 个等 A 包导回后补。
-- [ ] **动效引擎（地基）**：每个效果是 t → 画面 的函数，一个时钟驱动；放映、HTML 导出、视频导出共用；每个效果单独文件，写明 PPTX 对应或退化方式；照顾“减少动态效果”。
+- [x] **动效引擎（地基）**（2026-10-21，`feat/motion-engine`，未合入 next）：每个效果是 t → 画面 的函数，一个时钟驱动；放映、HTML 导出、视频导出共用；每个效果单独文件，写明 PPTX 对应或退化方式；照顾“减少动态效果”。做法和「怎样加一个效果」见 `docs/spec/motion.md` 9.6：效果注册表在 `packages/artboard/src/animation/effects/`，现有全部效果和切换效果迁入，外观与原来逐帧一致（黄金测试）；采样器 `samplePage`；播放器用 Web Animations 播编译好的关键帧，可 `seek`；模型新字段（触发方式 loop/hover/scroll、参数、缓动、depth、页面镜头、文档 motion 种子）进了类型、`.glad` 解析和模板校验；第一个新效果是视差：幻灯片的镜头漂移（PPTX 写成每层一条路径）和网站的滚动视差（HTML 导出用浏览器的滚动驱动动画，没有就每帧读一次滚动位置）。留下的：视频导出的逐帧渲染（`samplePage` 已就绪）、设置里的「动态效果」开关（要翻译）、文字切分（随第一个文字效果）、Morph 还是自己那套。
 - [ ] **第一批**（视差提前到这一批，你要求多用视差，2026-10-21；B 包要求每批至少三分之一带图模板用视差）：视差（元素深度：网站滚动视差，幻灯片、视频和故事里分层漂移，PPTX 用路径动画；视差推入切换）、遮罩上滑、逐词/逐字（上浮、模糊、弹出）、荧光笔、下划线描出、里程表、翻牌、解码文字、霓虹；Ken Burns、形状揭示（圆、对角、百叶窗、撕纸边）、模糊变清晰、黑白变彩色、拍立得；描线画出、弹性缓动；漂浮、旋转、心跳循环；手绘抖动、剪纸定格、盖章、胶带、粉笔板书、水彩晕开、墨迹扩散。
 - [ ] **第二批**：图表生长（柱、线、饼）、进度条和环、卡片翻转、网格涟漪、地图路线加跟随物、条形图竞赛、礼花彩纸、飘落循环（雪、花瓣、落叶、气泡）、形状变形；新切换：PowerPoint 自带的翻页、幕布、涟漪、画廊、传送带，加墨迹、撕纸、缩放穿越、立方体。
 - [ ] **第三批（网站和镜头）**：滚动出现、悬停（抬起、放大、填色）、跑马灯、叠卡、钉住的滚动叙事、滚动控制播放、横向滚动、2.5D 照片（用抠图分层）、无限缩放。
@@ -265,6 +265,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
+- 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
 - 待跑（2026-10-21，`feat/auto-animate`，三个浏览器都还没跑）：放映计时从幻灯片出现时算起、自动动画按钮换成新编排、`count-up` 效果：`slides-show`（「a timed slide advances on its own」）、`design`、`slides-editing` 里与动画面板和放映有关的用例。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。

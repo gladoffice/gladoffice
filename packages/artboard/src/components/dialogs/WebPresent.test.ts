@@ -123,6 +123,19 @@ describe('Present for websites and apps', () => {
     void unmount(app)
   })
 
+  it('leaving selects the page last shown', async () => {
+    build.next = async () => shown()
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    ready()
+    fromFrame({ type: 'gladoffice-present-link', href: 'visit.html' })
+    ready()
+    fromFrame({ type: 'gladoffice-present-escape' })
+    expect(ui.presenting).toBe(false)
+    expect(editor.pageIndex).toBe(2)
+    void unmount(app)
+  })
+
   it('an app is shown phone-sized, centred and scaled to fit', async () => {
     build.next = async () => shown(['screen-1-home.html', 'screen-2-run.html'])
     const app = open('app', { width: 390, height: 844 })

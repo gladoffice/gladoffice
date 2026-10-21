@@ -45,7 +45,41 @@ const ANIMATION_EFFECTS = new Set([
   'zoom-out',
   'shrink-turn',
   'path',
+  'scroll-parallax',
 ])
+// when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
+const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
+// the named easings (EASING_IDS in packages/artboard/src/animation/easing.ts)
+const EASINGS = new Set([
+  'settle',
+  'reveal',
+  'glide',
+  'leave',
+  'linear',
+  'overshoot',
+  'ink',
+  'classic',
+  'spring-gentle',
+  'spring-bouncy',
+  'spring-snappy',
+  'on-twos',
+  'on-threes',
+])
+// effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
+const SCROLL_EFFECTS = new Set(['scroll-parallax'])
+const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
+
+/** an effect's parameters: a few names with plain values */
+const validParams = (v) =>
+  v === undefined ||
+  (v !== null &&
+    typeof v === 'object' &&
+    !Array.isArray(v) &&
+    Object.keys(v).length <= 16 &&
+    Object.values(v).every(
+      (x) =>
+        Number.isFinite(x) || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 200),
+    ))
 
 // every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
 const TRANSITIONS = new Set([
@@ -481,7 +515,11 @@ function checkElement(errors, el, W, H, path, cat) {
       // an imported Appear is an instant fade
       !(a.duration >= 0 && a.duration <= 20000) ||
       !(a.delay >= 0 && a.delay <= 10000) ||
-      !['auto', 'click'].includes(a.trigger) ||
+      !TRIGGERS.has(a.trigger) ||
+      // a scroll effect follows the scroll position, and nothing else does
+      SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
+      !validParams(a.params) ||
+      (a.easing !== undefined && !EASINGS.has(a.easing)) ||
       !Number.isInteger(a.order) ||
       (a.effect === 'path'
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)
@@ -490,6 +528,13 @@ function checkElement(errors, el, W, H, path, cat) {
     )
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
   }
+
+  // how far from the page plane the camera and parallax move it (docs/spec/motion.md, 5.2)
+  if (
+    el.depth !== undefined &&
+    !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
+  )
+    errors.push(`${where}: depth must be a number in −1–1 or null`)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
   if (el.mask !== undefined) {
@@ -789,6 +834,40 @@ export function repeatedIds(elements) {
  * document page may be empty); `usedAssets` collects the `asset:` images;
  * `uniqueIds` holds a template's element ids unique within each page.
  */
+/**
+ * Per-page motion limits (docs/spec/motion.md, 1.2 and 6.3): at most three loops a page,
+ * at most three parallax layers (distinct depths) a section.
+ */
+function checkMotionLimits(errors, elements, i) {
+  const effects = (el) => [
+    ...(el.animation ? [el.animation] : []),
+    ...(Array.isArray(el.animations) ? el.animations : []),
+  ]
+  const all = []
+  const walk = (els) => {
+    for (const el of els) {
+      all.push(el)
+      if (el.type === 'group' && Array.isArray(el.children)) walk(el.children)
+    }
+  }
+  walk(elements)
+  const loops = all.filter((el) => effects(el).some((a) => a?.trigger === 'loop')).length
+  if (loops > 3) errors.push(`page ${i}: ${loops} looping elements, at most 3`)
+  const sections = elements.filter((el) => el.role === 'section')
+  const layers = new Map()
+  for (const el of all) {
+    if (!effects(el).some((a) => a?.effect === 'scroll-parallax')) continue
+    const mid = el.y + el.height / 2
+    const band = sections.find((s) => s.y <= mid && s.y + s.height >= mid)
+    const key = band?.id ?? ''
+    if (!layers.has(key)) layers.set(key, new Set())
+    layers.get(key).add(el.depth ?? `inferred ${el.id}`)
+  }
+  for (const [key, depths] of layers)
+    if (depths.size > 3)
+      errors.push(`page ${i}: ${depths.size} parallax layers in section "${key}", at most 3`)
+}
+
 export function validatePages(
   t,
   cat,
@@ -834,6 +913,22 @@ export function validatePages(
         !(p.transition.duration >= 100 && p.transition.duration <= 3000))
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
+    // the page camera (docs/spec/motion.md, 5.1)
+    const cam = p.camera
+    if (
+      cam !== undefined &&
+      !(
+        cam &&
+        cam.move === 'drift' &&
+        (cam.amount === undefined ||
+          (Number.isFinite(cam.amount) && cam.amount >= 0 && cam.amount <= 0.1)) &&
+        (cam.duration === undefined ||
+          (Number.isFinite(cam.duration) && cam.duration >= 0 && cam.duration <= 120000)) &&
+        (cam.direction === undefined || CAMERA_DIRECTIONS.has(cam.direction))
+      )
+    )
+      errors.push(`page ${i}: invalid camera ${JSON.stringify(cam)}`)
+    if (Array.isArray(p.elements)) checkMotionLimits(errors, p.elements, i)
     // Advance Slide › After: how long the page shows before moving on by itself (ms)
     if (
       p.advanceAfter !== undefined &&
@@ -900,6 +995,21 @@ export function validateDocument(doc, cat) {
     errors.push(
       `design needs items (an option id for any of ${DESIGN_ITEMS.join(', ')}) and a version`,
     )
+  // the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9)
+  const motion = doc?.motion
+  if (
+    motion !== undefined &&
+    !(
+      motion &&
+      typeof motion === 'object' &&
+      (motion.seed === undefined || typeof motion.seed === 'string') &&
+      (motion.family === undefined || typeof motion.family === 'string') &&
+      (motion.palette === undefined ||
+        (Array.isArray(motion.palette) && motion.palette.every((x) => typeof x === 'string'))) &&
+      (motion.version === undefined || Number.isFinite(motion.version))
+    )
+  )
+    errors.push('motion needs a seed, family and version of the right types, and a list palette')
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

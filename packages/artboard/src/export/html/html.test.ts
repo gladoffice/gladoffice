@@ -236,8 +236,12 @@ describe('buildHtmlFiles', () => {
     expect(text(files, 'fonts/fonts.css')).toContain('src:url("inter/a.woff2")')
     const html = text(files, 'index.html')
     expect(html.match(/<section class="artboard-slide"/g)).toHaveLength(3)
-    expect(html).toContain('@keyframes artboard-fly-up')
+    // the slide's fly-up travels as compiled keyframes, played by the inlined player
+    expect(html).toMatch(
+      /"effect":"fly-up"[^}]*"kind":"entrance","rm":"fade","kf":\[\{"o":0,"opacity":0,"x":0,"y":120\}/,
+    )
     expect(html).toContain('function artboardPlayer')
+    expect(html).toContain('function reduceTimeline')
     expect(html).toContain('ArrowRight')
     expect(html).toContain('href="#3"')
     // fonts are files inside the export, never a third-party request

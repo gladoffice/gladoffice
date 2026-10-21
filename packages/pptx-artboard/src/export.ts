@@ -8,6 +8,9 @@ import {
   connectorEnds,
   drawnToneColor,
   cropGeometry,
+  buildTimeline,
+  effectOf,
+  pageContext,
   effectsOf,
   paragraphBuild,
   sectionRanges,
@@ -657,35 +660,16 @@ const zoomName = (el: CanvasElement, n: number) =>
       ? `Equation ${n + 1}`
       : undefined
 
-/** artboard effects as PowerPoint presets */
-const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
-  fade: { effect: 'fade' },
-  'fly-left': { effect: 'flyIn', direction: 'left' },
-  'fly-right': { effect: 'flyIn', direction: 'right' },
-  'fly-up': { effect: 'flyIn', direction: 'bottom' },
-  'fly-down': { effect: 'flyIn', direction: 'top' },
-  zoom: { effect: 'zoom' },
-  wipe: { effect: 'wipe' },
-  typewriter: { effect: 'wipe' },
-  // PowerPoint has no count up: the figure fades in (docs/spec/editors.md, Count up)
-  'count-up': { effect: 'fade' },
-  play: { effect: 'mediaPlay' },
-  pause: { effect: 'mediaPause' },
-  stop: { effect: 'mediaStop' },
-  pulse: { effect: 'pulse' },
-  spin: { effect: 'spin' },
-  grow: { effect: 'grow' },
-  teeter: { effect: 'teeter' },
-  disappear: { effect: 'disappear' },
-  'fade-out': { effect: 'fadeOut' },
-  'fly-out-down': { effect: 'flyOut', direction: 'bottom' },
-  'fly-out-up': { effect: 'flyOut', direction: 'top' },
-  'fly-out-left': { effect: 'flyOut', direction: 'left' },
-  'fly-out-right': { effect: 'flyOut', direction: 'right' },
-  'wipe-out': { effect: 'wipeOut', direction: 'left' },
-  'zoom-out': { effect: 'zoomOut' },
-  'shrink-turn': { effect: 'shrink' },
-  path: { effect: 'motionPath' },
+/** an effect as PowerPoint's preset (the effect registry's mapping), or null when it has none */
+const animationPreset = (effect: string) => {
+  const pptx = effectOf(effect).pptx
+  return pptx
+    ? {
+        effect: pptx.effect as SlideAnimation['effect'],
+        ...(pptx.direction ? { direction: pptx.direction } : {}),
+        ...(pptx.lossy ? { lossy: true } : {}),
+      }
+    : null
 }
 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
@@ -709,6 +693,54 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     }
   })
 
+/**
+ * The page camera as PowerPoint motion paths (docs/spec/motion.md, 5.4): each element off
+ * the page plane travels its layer's path, starting with the slide, when the slide has
+ * three depth layers or fewer. An element touching the slide's edge stays (PowerPoint
+ * cannot keep its edge out of view); what is left out is in the notice.
+ */
+export function cameraAnimated(
+  page: Page,
+  ctx: { width: number; height: number; seed: string },
+  targets: { spid: number; top: string }[],
+  note: (effect: string) => void,
+): Animated[] {
+  const camera = buildTimeline(page, ctx).camera ?? []
+  if (!camera.length) return []
+  const box = new Map(page.elements.map((el) => [el.id, el]))
+  const edge = (id: string) => {
+    const el = box.get(id)
+    return (
+      !el ||
+      el.x <= 1 ||
+      el.y <= 1 ||
+      el.x + el.width >= ctx.width - 1 ||
+      el.y + el.height >= ctx.height - 1
+    )
+  }
+  const moving = camera.filter((s) => !edge(s.id))
+  const end = (s: (typeof camera)[number]) => s.kf?.at(-1) ?? { x: 0, y: 0 }
+  const layers = new Set(moving.map((s) => `${end(s).x ?? 0} ${end(s).y ?? 0}`))
+  if (layers.size > 3) {
+    note('drift')
+    return []
+  }
+  if (moving.length < camera.length) note('drift')
+  return moving.flatMap((s) => {
+    const { x = 0, y = 0 } = end(s)
+    const animation: ElementAnimation = {
+      effect: 'path',
+      path: `M0 0 L${x} ${y}`,
+      duration: s.duration,
+      delay: 0,
+      trigger: 'auto',
+      // with the slide, before its own entrances
+      order: Number.MIN_SAFE_INTEGER,
+    }
+    return targets.filter((t) => t.top === s.id).map((t) => ({ spid: t.spid, animation }))
+  })
+}
+
 /** a path in page px as PowerPoint's: fractions of the slide (x over its width, y its height) */
 export function slidePath(path: string, width: number, height: number): string {
   let i = 0
@@ -728,7 +760,14 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
 ): SlideAnimation[] {
-  const sorted = animated
+  // what PowerPoint has: effects with a preset that play with the slide or on a click
+  // (loops, hover and scroll steps are left out, and listed in the notice)
+  const played = animated.filter(({ animation: a }) => {
+    const ok = (a.trigger === 'auto' || a.trigger === 'click') && animationPreset(a.effect) !== null
+    if (!ok) note(a.effect)
+    return ok
+  })
+  const sorted = played
     .map((item, index) => ({ ...item, index }))
     .sort(
       (a, b) =>
@@ -747,11 +786,19 @@ function timing(
     if (first) out.push(...pending.splice(0))
     group = key
     start = first ? animation.delay : start + animation.delay
+    const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
-    if (animation.effect === 'typewriter' || animation.effect === 'count-up') note(animation.effect)
+    if (preset.lossy) note(animation.effect)
+    // a wipe from a side the element names (docs/spec/motion.md, 2.1)
+    const from = animation.effect === 'wipe' ? animation.params?.from : undefined
+    const direction =
+      from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
+        ? from
+        : preset.direction
     const effect: SlideAnimation = {
       spid,
-      ...EFFECTS[animation.effect],
+      effect: preset.effect,
+      ...(direction ? { direction } : {}),
       ...(animation.effect === 'path' && animation.path
         ? { motionPath: slidePath(animation.path, size.width, size.height) }
         : {}),
@@ -1342,7 +1389,12 @@ export async function exportPptx(
       doc.pages.map((p) => p.id),
     )
     writeLinks(opened, index, doc, written)
-    const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
+    const animated = [
+      ...cameraAnimated(page, pageContext(doc, page), written, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      ),
+      ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
+    ]
     if (animated.length) writeTiming(opened, index, animated, notice)
     if (page.transition) writeTransition(opened, index, page.transition)
     if (page.advanceAfter !== undefined)
