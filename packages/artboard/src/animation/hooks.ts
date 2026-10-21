@@ -76,16 +76,56 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       frame.querySelectorAll('[data-el-id]'),
       (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
     )
+    /** an animation's part (docs/spec/motion.md, 9.7), or '' for the element itself */
+    const part = (a: Animation) =>
+      ((a.effect as KeyframeEffect | null)?.target as HTMLElement | null)?.getAttribute?.(
+        'data-motion-part',
+      ) || ''
     // 160 ms in, 240 ms out (6.2)
-    const go = (on: boolean) => {
+    const go = (on: boolean, side?: string) => {
       for (const a of anims) {
+        const p = part(a)
+        // an underline leaves to the right
+        if (p === 'mark')
+          ((a.effect as KeyframeEffect).target as HTMLElement).style.backgroundPosition = on
+            ? '0 0'
+            : '100% 0'
+        // a fill comes in from the side the pointer entered by
+        if (p === 'hover-fill' && on) {
+          const hidden =
+            side === 'right'
+              ? '0 0 0 100%'
+              : side === 'top'
+                ? '0 0 100% 0'
+                : side === 'bottom'
+                  ? '100% 0 0 0'
+                  : '0 100% 0 0'
+          const frames = (a.effect as KeyframeEffect).getKeyframes()
+          // only from rest: coming back mid-way keeps the side it left by
+          if (!a.currentTime)
+            (a.effect as KeyframeEffect).setKeyframes([
+              { ...frames[0], clipPath: 'inset(' + hidden + ')' },
+              { ...frames[frames.length - 1], clipPath: 'inset(0 0 0 0)' },
+            ])
+        }
         a.playbackRate = on ? 1 : -(2 / 3)
         a.play()
       }
     }
+    /** the side of `n` nearest the pointer */
+    const sideOf = (n: HTMLElement, e: PointerEvent) => {
+      const b = n.getBoundingClientRect()
+      const d = [
+        ['left', e.clientX - b.left],
+        ['right', b.right - e.clientX],
+        ['top', e.clientY - b.top],
+        ['bottom', b.bottom - e.clientY],
+      ] as const
+      return d.reduce((m, x) => (x[1] < m[1] ? x : m))[0]
+    }
     for (const n of nodes) {
       if (fine) {
-        n.addEventListener('pointerenter', () => go(true))
+        n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
       n.addEventListener('focusin', (e) => {

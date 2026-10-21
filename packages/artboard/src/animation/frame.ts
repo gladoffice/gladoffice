@@ -21,6 +21,23 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  /** a vertical stretch; the width takes its inverse (squash and stretch keeps volume) */
+  stretch?: number
+  /** px the element is lifted: a soft drop shadow below it */
+  lift?: number
+  /** clip-path polygon: x y pairs, each in % of the box */
+  polygon?: number[]
+  /** two colour plates offset by (dx, dy) px and (−dx, −dy): misregistration */
+  plates?: [number, number]
+  /** a part's stroke drawn so far, along its length (0–1) */
+  draw?: number
+  /** a text mark (highlight, underline) shown so far, in reading order (0–1) */
+  mark?: number
+  /** a factor on a part's fill opacity */
+  fill?: number
+  /** the hand-drawn boil's frame (0, 1, 2 …); −1: none */
+  boil?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -31,9 +48,11 @@ export interface MotionKeyframe extends MotionFrame {
 export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
-export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
+export const REST: Required<Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'plates'>> & {
   inset: [number, number, number, number]
   circle: [number, number, number]
+  polygon: number[]
+  plates: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -44,9 +63,36 @@ export const REST: Required<Omit<MotionFrame, 'inset' | 'circle'>> & {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  stretch: 1,
+  lift: 0,
+  polygon: [0, 0, 100, 0, 100, 100, 0, 100],
+  plates: [0, 0],
+  draw: 1,
+  mark: 1,
+  fill: 1,
+  boil: -1,
 }
 
-const PROPS: FrameProp[] = ['opacity', 'x', 'y', 'xp', 'yp', 'scale', 'rotate', 'inset', 'circle']
+const PROPS: FrameProp[] = [
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'rotate',
+  'inset',
+  'circle',
+  // batch 1, part 1
+  'stretch',
+  'lift',
+  'polygon',
+  'plates',
+  'draw',
+  'mark',
+  'fill',
+  'boil',
+]
 
 /** the properties a list of keyframes animates */
 export function propsOf(frames: readonly MotionFrame[]): FrameProp[] {
@@ -124,6 +170,17 @@ export function combine(frames: readonly { frame: MotionFrame; add?: boolean }[]
 export function isRest(frame: MotionFrame, tolerance = 1e-6): boolean {
   return propsOf([frame]).every((p) => {
     const v = frame[p]!
+    // a clip polygon is at rest when it holds the whole box
+    if (p === 'polygon') {
+      const xs = (v as number[]).filter((_, i) => i % 2 === 0)
+      const ys = (v as number[]).filter((_, i) => i % 2 === 1)
+      return (
+        Math.min(...xs) <= tolerance &&
+        Math.max(...xs) >= 100 - tolerance &&
+        Math.min(...ys) <= tolerance &&
+        Math.max(...ys) >= 100 - tolerance
+      )
+    }
     const r = REST[p]
     return Array.isArray(v)
       ? v.every((n, i) => Math.abs(n - (r as number[])[i]!) <= tolerance)

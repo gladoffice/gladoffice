@@ -154,5 +154,6 @@ export function cssEasing(spec: string | undefined): string | null {
 export function stepped(p: number, duration: number, fps: number): number {
   if (p >= 1 || duration <= 0) return Math.min(1, Math.max(0, p))
   const frame = 1000 / fps
-  return Math.max(0, Math.floor((p * duration) / frame) * frame) / duration
+  // a hair over, so a time on a frame's start (as compiled keyframes are) is in that frame
+  return Math.max(0, Math.floor((p * duration) / frame + 1e-9) * frame) / duration
 }

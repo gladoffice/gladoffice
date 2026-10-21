@@ -48,9 +48,9 @@
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
    * or the page's animation list, transition and auto-animate.
    */
-  // count up and scroll parallax have no labels yet (they need translations; TODO.md): they
-  // show by their ids
-  const EFFECT_LABEL: Record<Exclude<AnimationEffect, 'count-up' | 'scroll-parallax'>, string> = {
+  // effects without a label yet (count up, scroll parallax and the motion engine's new
+  // ones need translations; TODO.md) show by their ids
+  const EFFECT_LABEL: Partial<Record<AnimationEffect, string>> = {
     fade: 'Fade',
     'fly-up': 'Fly up',
     'fly-down': 'Fly down',
@@ -77,8 +77,10 @@
     'shrink-turn': 'Shrink & turn',
     path: 'Motion path',
   }
-  const effectLabel = (effect: AnimationEffect) =>
-    effect === 'count-up' || effect === 'scroll-parallax' ? effect : t(EFFECT_LABEL[effect])
+  const effectLabel = (effect: AnimationEffect) => {
+    const label = EFFECT_LABEL[effect]
+    return label ? t(label) : effect
+  }
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',

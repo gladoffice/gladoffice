@@ -42,6 +42,8 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
   /** a step played at clock time `at` on its targets, with the animations it runs */
   type Run = { s: Step; at: number; nodes: HTMLElement[]; anims: Animation[][] }
   let runs: Run[] = []
+  /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
+  let held: Animation[] = []
   const perf = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
   let origin = perf()
   let pausedAt: number | null = null
@@ -83,8 +85,22 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       })
     return out
   }
-  /** a keyframe as CSS: opacity on the target's own, moves, scale, turn and clip */
-  function css(f: NonNullable<Step['kf']>[number], s: Step): Keyframe {
+  /** a part of a target: its SVG geometry (`stroke`, `fill`) or what the renderer marked */
+  function partNodes(el: HTMLElement, part: string): HTMLElement[] {
+    const geometry = part === 'stroke' || part === 'fill'
+    const found = el.querySelectorAll(
+      geometry
+        ? 'path,line,polyline,polygon,rect,circle,ellipse'
+        : '[data-motion-part="' + part + '"]',
+    )
+    return Array.prototype.filter.call(
+      found,
+      (n: HTMLElement) =>
+        !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
+    )
+  }
+  /** a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter */
+  function css(f: NonNullable<Step['kf']>[number], s: Step, length?: number): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     if (f.opacity !== undefined)
@@ -99,13 +115,65 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (f.circle)
       out.clipPath =
         'circle(' + r(f.circle[0]) + '% at ' + r(f.circle[1]) + '% ' + r(f.circle[2]) + '%)'
+    // batch 1, part 1 (docs/spec/motion.md, 9.7)
+    if (f.stretch !== undefined) {
+      const k = f.scale === undefined ? 1 : f.scale
+      out.scale = r(k / f.stretch) + ' ' + r(k * f.stretch)
+    }
+    if (f.polygon) {
+      const xy: string[] = []
+      for (let i = 0; i + 1 < f.polygon.length; i += 2)
+        xy.push(r(f.polygon[i]!) + '% ' + r(f.polygon[i + 1]!) + '%')
+      out.clipPath = 'polygon(' + xy.join(',') + ')'
+    }
+    const filter: string[] = []
+    if (f.lift !== undefined)
+      filter.push(
+        'drop-shadow(0 ' +
+          r(f.lift * 0.6) +
+          'px ' +
+          r(f.lift) +
+          'px rgba(0,0,0,' +
+          r(Math.min(0.28, f.lift * 0.02)) +
+          '))',
+      )
+    if (f.plates) {
+      const [dx, dy] = f.plates
+      const a = r(Math.min(0.55, Math.hypot(dx, dy) / 12))
+      filter.push(
+        'drop-shadow(' + r(dx) + 'px ' + r(dy) + 'px 0 rgba(255,72,176,' + a + '))',
+        'drop-shadow(' + r(-dx) + 'px ' + r(-dy) + 'px 0 rgba(0,120,191,' + a + '))',
+      )
+    }
+    if (f.boil !== undefined)
+      filter.push(
+        f.boil < 0
+          ? 'none'
+          : 'url(#gb-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.boil) + ')',
+      )
+    if (filter.length) out.filter = filter.join(' ')
+    if (f.draw !== undefined && length) {
+      out.strokeDasharray = r(length) + ' ' + r(length)
+      out.strokeDashoffset = String(r(length * (1 - f.draw)))
+    }
+    if (f.mark !== undefined) out.backgroundSize = r(f.mark * 100) + '% 100%'
+    if (f.fill !== undefined) out.fillOpacity = String(r(f.fill))
     return out
   }
   /** the step's animation on one node, `local` ms into it (negative: not started yet) */
   function animate(el: HTMLElement, s: Step, local: number): Animation | null {
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
+    // a stroke draws along the node's own length
+    const geometry = el as unknown as { getTotalLength?: () => number }
+    let len = 0
+    if (s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
+      try {
+        len = geometry.getTotalLength()
+      } catch {
+        len = 0
+      }
     const a = el.animate(
-      s.kf.map((f) => css(f, s)),
+      s.kf.map((f) => css(f, s, len)),
       {
         duration: Math.max(0, s.duration),
         delay: -local,
@@ -152,8 +220,17 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       // emphasis or an exit plays on what is there
       if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
       const done = s.kind !== 'loop' && local >= s.duration
-      const a = done && !s.hold ? null : animate(el, s, local)
-      run.anims[i] = a ? [a] : []
+      const list: Animation[] = []
+      if (!done || s.hold) {
+        const a = animate(el, s, local)
+        if (a) list.push(a)
+        for (const p of s.parts || [])
+          for (const n of partNodes(el, p.part)) {
+            const b = animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
+            if (b) list.push(b)
+          }
+      }
+      run.anims[i] = list
       if (done) ended(run, i)
       else if (pausedAt === null && s.kind !== 'loop')
         timers.push(setTimeout(() => ended(run, i), s.duration - local))
@@ -208,6 +285,8 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (raf) cancelFrame(raf)
     raf = 0
     for (const run of runs) for (const list of run.anims) for (const a of list) a.cancel()
+    for (const a of held) a.cancel()
+    held = []
     counted.forEach((data, node) => (node.data = data))
     counted.clear()
   }
@@ -218,6 +297,15 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
       for (const el of nodes(s)) {
         if (edgeKind(s, false) === 'entrance') el.classList.add(HIDDEN)
         else el.classList.remove(HIDDEN)
+        // a part waits at its first frame (an underline is not there before it is drawn)
+        for (const p of s.parts || [])
+          for (const n of partNodes(el, p.part)) {
+            const first = p.kf[0]
+            if (!first) continue
+            const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
+            const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
+            if (a) held.push(a)
+          }
       }
     }
   }
@@ -329,13 +417,18 @@ export function artboardPlayer(root: HTMLElement, timeline: Timeline): Player {
     },
     animations(step) {
       const out: Animation[] = []
+      const was = pausedAt
+      pausedAt = 0
       for (const el of nodes(step)) {
-        const was = pausedAt
-        pausedAt = 0
         const a = animate(el, step, 0)
-        pausedAt = was
         if (a) out.push(a)
+        for (const p of step.parts || [])
+          for (const n of partNodes(el, p.part)) {
+            const b = animate(n, { ...step, kf: p.kf, ease: p.ease, curve: p.curve }, 0)
+            if (b) out.push(b)
+          }
       }
+      pausedAt = was
       return out
     },
   }

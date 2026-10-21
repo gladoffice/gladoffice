@@ -4,10 +4,16 @@
 import { describe, expect, it } from 'vitest'
 import { stepShown } from '../../utils/pages'
 import type { ArtboardDocument, GroupElement } from '../../types'
-import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { extractAssets, pageSlugs } from './assets'
 import { renderPageMarkup } from './render'
-import { buildHtmlFiles, exportHtml } from './bundle'
+import { buildHtmlFiles, exportHtml, exportHtmlFiles } from './bundle'
 import { styleRange } from '../../text/runs'
 import { createMedia } from '../../media/media'
 
@@ -281,7 +287,9 @@ describe('buildHtmlFiles', () => {
     // fit to the width without the vertical scrollbar, never scroll sideways
     expect(text(files, 'index.html')).toContain('document.documentElement.clientWidth')
     expect(text(files, 'index.html')).toMatch(/html\{overflow-x:hidden\}/)
-    expect(text(files, 'about.html')).toContain('IntersectionObserver')
+    // scroll reveal: one scroll read a frame against the measured places (motion.md, 9.7)
+    expect(text(files, 'about.html')).toContain('var REVEAL = ')
+    expect(text(files, 'about.html')).not.toContain('IntersectionObserver')
   })
 
   it('app: an overview of every screen plus one file per screen', () => {
@@ -395,5 +403,60 @@ describe('HTML export language (docs/spec/editors.md, HTML export language)', ()
     // the pages keep the canvas layout in a right-to-left export
     const html = buildHtmlFiles(written('مرحبا بكم في معرض الكتاب السنوي', 'deck'), 'deck')
     expect(html.get('index.html')).toContain('data-artboard-page="" dir="ltr"')
+  })
+})
+
+describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
+  const fx = (effect: string, extra: Record<string, unknown> = {}) =>
+    ({ effect, duration: 600, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
+  const html = (files: Map<string, string | Uint8Array>, name = 'index.html') =>
+    files.get(name) as string
+
+  it('the highlight, the underline and the tape stay in the final state', () => {
+    const d = doc()
+    d.kind = 'design'
+    d.pages[0].elements = [
+      createText({ text: 'Marked', animation: fx('highlighter') }),
+      createText({ text: 'Lined', animation: fx('underline-draw') }),
+      createImage({ src: PNG, animation: fx('tape') }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page.match(/data-motion-part="mark"/g)?.length).toBe(2)
+    expect(page.match(/background-size: ?100% 100%/g)?.length).toBe(2)
+    expect(page).toMatch(/data-motion-part="tape"/)
+  })
+
+  it('a route has its follower, waiting unseen; a sheen waits outside its element', () => {
+    const d = doc()
+    d.kind = 'design'
+    d.pages[0].elements = [
+      createShape({ animation: fx('route-draw', { duration: 1600 }) }),
+      createShape({ animation: fx('sheen', { duration: 900 }) }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page).toMatch(/data-motion-part="follower"[^>]*opacity: 0/)
+    expect(page).toMatch(/data-motion-part="sheen"[^>]*translate: 100% 0/)
+  })
+
+  it('continuous motion on an exported website has a pause toggle', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+    ]
+    const files = buildHtmlFiles(d)
+    expect(html(files)).toContain('var PAUSE = "Pause"')
+    expect(html(files)).toContain('artboard-pause')
+  })
+
+  it("the pause toggle speaks the document's language", { timeout: 60_000 }, async () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createText({ text: '欢迎来到我们的花园，春天的花开得正好。' }),
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+    ]
+    const files = await exportHtmlFiles(d)
+    expect(html(files)).toContain('var PAUSE = "暂停"')
   })
 })

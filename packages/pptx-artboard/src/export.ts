@@ -10,6 +10,8 @@ import {
   cropGeometry,
   buildTimeline,
   effectOf,
+  marksAsRuns,
+  TRANSITIONS,
   pageContext,
   effectsOf,
   paragraphBuild,
@@ -705,8 +707,15 @@ export function cameraAnimated(
   targets: { spid: number; top: string }[],
   note: (effect: string) => void,
 ): Animated[] {
-  const camera = buildTimeline(page, ctx).camera ?? []
-  if (!camera.length) return []
+  const move = page.camera?.move
+  // the slide's own camera only (a parallax push is its transition); push in and pull out
+  // are left out (docs/spec/motion.md, 5.4)
+  const camera = (buildTimeline(page, ctx).camera ?? []).filter((s) => s.effect === move)
+  if (!move || !camera.length) return []
+  if (move === 'push-in' || move === 'pull-out') {
+    note(move)
+    return []
+  }
   const box = new Map(page.elements.map((el) => [el.id, el]))
   const edge = (id: string) => {
     const el = box.get(id)
@@ -722,10 +731,10 @@ export function cameraAnimated(
   const end = (s: (typeof camera)[number]) => s.kf?.at(-1) ?? { x: 0, y: 0 }
   const layers = new Set(moving.map((s) => `${end(s).x ?? 0} ${end(s).y ?? 0}`))
   if (layers.size > 3) {
-    note('drift')
+    note(move)
     return []
   }
-  if (moving.length < camera.length) note('drift')
+  if (moving.length < camera.length) note(move)
   return moving.flatMap((s) => {
     const { x = 0, y = 0 } = end(s)
     const animation: ElementAnimation = {
@@ -1161,7 +1170,8 @@ export async function writeElements(
       const zoomed = zoomName(el, written.length)
       const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
-      if (el.type === 'text') text(opened, index, el, pages, ph)
+      // a highlighter or a drawn underline as the runs' own (docs/spec/motion.md, 9.7)
+      if (el.type === 'text') text(opened, index, marksAsRuns(el), pages, ph)
       else if (el.type === 'shape') {
         if (!(await shape(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
@@ -1340,15 +1350,26 @@ export function writeTiming(
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
-/** The page transition with its speed, or none. */
+/**
+ * The page transition with its speed, or none. A transition PowerPoint does not have is
+ * written as its nearest (docs/spec/motion.md, 9.7) and `note` hears it.
+ */
 export function writeTransition(
   opened: OpenedPptx,
   index: number,
   transition: Page['transition'],
+  note?: (effect: string) => void,
 ): void {
   const live = opened.deck.slides[index]!
-  const effect = transition?.effect
-  setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  const nearest = transition ? TRANSITIONS[transition.effect]?.pptx : undefined
+  if (transition && nearest?.lossy) note?.(transition.effect)
+  const effect = nearest?.lossy ? (nearest.effect as 'push' | 'wipe') : transition?.effect
+  setSlideTransition(
+    live,
+    (effect === 'uncover' ? 'pull' : (effect ?? 'none')) as Parameters<
+      typeof setSlideTransition
+    >[1],
+  )
   if (effect === 'morph' && transition)
     // PowerPoint's p159 namespace (2015/09), and the morph's own duration
     live.bodySuffix = live.bodySuffix
@@ -1396,7 +1417,10 @@ export async function exportPptx(
       ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
     ]
     if (animated.length) writeTiming(opened, index, animated, notice)
-    if (page.transition) writeTransition(opened, index, page.transition)
+    if (page.transition)
+      writeTransition(opened, index, page.transition, (effect) =>
+        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      )
     if (page.advanceAfter !== undefined)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)

@@ -21,6 +21,28 @@ import { wipe } from './wipe'
 import { wipeOut } from './wipe-out'
 import { zoom } from './zoom'
 import { zoomOut } from './zoom-out'
+// batch 1, part 1 (docs/spec/motion.md, 9.7)
+import { cutoutDrop } from './cutout-drop'
+import { depthParallax } from './depth-parallax'
+import { drawOn } from './draw-on'
+import { drop } from './drop'
+import { float } from './float'
+import { heartbeat } from './heartbeat'
+import { highlighter } from './highlighter'
+import { hoverFill, hoverLift, hoverUnderline, hoverZoom } from './hover'
+import { lineBoil } from './line-boil'
+import { parallaxPush } from './parallax-push'
+import { pullOut, pushIn } from './push'
+import { rise } from './rise'
+import { rotateLoop } from './rotate-loop'
+import { routeDraw } from './route-draw'
+import { scaleIn } from './scale-in'
+import { sheen } from './sheen'
+import { squashPop } from './squash-pop'
+import { stamp } from './stamp'
+import { stopMotion } from './stop-motion'
+import { tape } from './tape'
+import { underlineDraw } from './underline-draw'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -51,6 +73,32 @@ const ALL: MotionEffect[] = [
   path,
   scrollParallax,
   drift,
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  rise,
+  scaleIn,
+  drop,
+  squashPop,
+  stopMotion,
+  stamp,
+  tape,
+  cutoutDrop,
+  drawOn,
+  lineBoil,
+  underlineDraw,
+  highlighter,
+  routeDraw,
+  float,
+  rotateLoop,
+  heartbeat,
+  sheen,
+  hoverLift,
+  hoverZoom,
+  hoverFill,
+  hoverUnderline,
+  pushIn,
+  pullOut,
+  depthParallax,
+  parallaxPush,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

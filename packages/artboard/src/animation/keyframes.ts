@@ -22,6 +22,31 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
   if (f.inset) out['clip-path'] = `inset(${f.inset.map((n) => `${r(n)}%`).join(' ')})`
   if (f.circle)
     out['clip-path'] = `circle(${r(f.circle[0])}% at ${r(f.circle[1])}% ${r(f.circle[2])}%)`
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  if (f.stretch !== undefined) {
+    const k = f.scale ?? 1
+    out.scale = `${r(k / f.stretch)} ${r(k * f.stretch)}`
+  }
+  if (f.polygon) {
+    const xy: string[] = []
+    for (let i = 0; i + 1 < f.polygon.length; i += 2)
+      xy.push(`${r(f.polygon[i]!)}% ${r(f.polygon[i + 1]!)}%`)
+    out['clip-path'] = `polygon(${xy.join(',')})`
+  }
+  const filter: string[] = []
+  if (f.lift !== undefined)
+    filter.push(
+      `drop-shadow(0 ${r(f.lift * 0.6)}px ${r(f.lift)}px rgba(0,0,0,${r(Math.min(0.28, f.lift * 0.02))}))`,
+    )
+  if (f.plates) {
+    const [dx, dy] = f.plates
+    const a = r(Math.min(0.55, Math.hypot(dx, dy) / 12))
+    filter.push(
+      `drop-shadow(${r(dx)}px ${r(dy)}px 0 rgba(255,72,176,${a}))`,
+      `drop-shadow(${r(-dx)}px ${r(-dy)}px 0 rgba(0,120,191,${a}))`,
+    )
+  }
+  if (filter.length) out.filter = filter.join(' ')
   return out
 }
 
@@ -42,6 +67,7 @@ const TRANSITION_CSS = Object.values(TRANSITIONS)
 /** The hidden state of elements waiting for their entrance, and the page transitions. */
 export const ANIMATION_CSS = `
 .artboard-anim-hidden{opacity:0!important;pointer-events:none}
+@media print{.artboard-anim-hidden{opacity:1!important}}
 ${TRANSITION_CSS}
 `
 

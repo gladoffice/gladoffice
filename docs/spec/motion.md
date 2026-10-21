@@ -247,7 +247,7 @@ and PowerPoint import are untouched.
 - `ElementAnimation.split?: 'line' | 'word' | 'grapheme'` for text effects (graphemes
   through `Intl.Segmenter`; scripts that shape across letters, such as Arabic,
   Devanagari, Bengali, Thai, Khmer and Myanmar, split by word at the finest). Not built:
-  added with the first text effect (batch 1, item 5), as is `sync` (item 3).
+  added with the first text effect (batch 1, item 5). `sync` is built (9.7).
 - `ElementAnimation.trigger` gains `'loop'` (starts after the page's automatic sequence,
   repeats until the page leaves), `'hover'` (websites and apps), and `'scroll'` (scrubbed
   by scroll position, websites). `'auto'` on a website still means "when scrolled into
@@ -1120,7 +1120,7 @@ unless the template's style says otherwise.
   or up, chosen from `fnv1a(seed + ':' + pageId + ':camera')` (right-to-left reading
   direction: not yet). The camera adds to the elements' own effects (an entrance on a
   moving element is not cut short). Far pictures pan inside their own frame (5.2).
-  `push-in` and `pull-out` are not built yet.
+  `push-in`, `pull-out` and `depth-parallax` are built (9.7).
 - `descend`: a tall page is travelled top to bottom in bands (memes, long infographics in
   video).
 - In presentations the camera is used on title, section, picture and closing pages only;
@@ -1964,3 +1964,136 @@ slide stays still and the notice says so`, `scroll parallax and loops are left o
 listed; a wipe keeps its side`, `the player, the reduction and the hooks fit the 14 KB
 budget`, `the browser shows what the sampler says` (E2E), `an exported website's parallax
 follows the scroll` (E2E), `thirty elements animate at 60 fps without layout` (E2E).
+
+### 9.7 Batch 1, part 1 as built (2026-10-21)
+
+Items 1, 2, 3, 6, 8 and 9 of 9.2 (camera and depth, the website runtime, drawing lines,
+springs and handmade, transitions, loops), on the engine of 9.6. Every effect is a pure
+function of time and seed, has a reduced form, ends at the element as designed (static
+exports draw that), and plays the same in present mode, the editor's preview and the HTML
+export.
+
+**Model.** The element effects below join `AnimationEffect`, the parser's `EFFECTS` and the
+validator's `ANIMATION_EFFECTS`; `PageCamera.move` takes `drift`, `push-in`, `pull-out`
+and `depth-parallax`; `TransitionEffect` takes `parallax-push`, `brush-wipe`,
+`plate-slide`, `eraser-wipe` and `grid-push`; `ElementAnimation.sync` names the element
+whose effect this one follows. The validator: a hover effect plays only on `hover`, a loop
+effect (`float`, `rotate-loop`, `heartbeat`, `line-boil`) only on `loop`, and `sync` names
+an element of the same page. `scroll-reveal` is not an effect id: it is how a website
+plays its `auto` entrances (below).
+
+**Parts.** Some effects move a part of their element rather than the whole of it. An
+effect's `parts(ctx)` gives keyframes per part, played with the step's timing:
+
+- `stroke` and `fill`: the element's own SVG geometry (lines, connectors, shape outlines;
+  not masks or definitions): `draw` (0–1) is the stroke drawn so far along its length
+  (`stroke-dasharray` and `-dashoffset` from the node's own length), `fill` a factor on its
+  fill opacity;
+- parts the renderer adds for the effect, marked `data-motion-part`: `mark` (the text's
+  runs carry a highlight or underline as a background image; `mark` is how much of it shows,
+  in reading order across the lines), `tape`, `follower`, `sheen` and `hover-fill`.
+
+The renderer (`MotionParts.svelte`, `animation/marks.ts`) draws every part in its final
+state, so a static export shows it: the highlight, the underline and the tape stay; the
+follower, the sheen band and the hover fill are not there at rest. A part's first frame
+holds from the page's start until its step plays (an underline is not there before it is
+drawn). The sampler reports a part as `id@part`.
+
+New frame fields: `stretch` (vertical scale, the width by its inverse), `lift` (a drop
+shadow below a lifted element, px), `polygon` (a clip polygon, x y pairs in %), `plates`
+(two misregistered colour plates offset by dx, dy px), `draw`, `mark`, `fill` (above) and
+`boil` (the hand-drawn boil's frame). `lift`, `plates` and `boil` write one CSS `filter`.
+
+| Id                | Built as                                                                                                                                                                               | Reduced | PowerPoint                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------- |
+| `rise`            | fades in rising `distance` 24 px (at a 1080 px short side, scaled with the page), `settle`, 560                                                                                        | fade    | fade (listed)                               |
+| `scale-in`        | from `from` 0.92, fading in, `spring-gentle` (1010)                                                                                                                                    | fade    | zoom (listed)                               |
+| `drop`            | falls `height` 60 px (scaled) and bounces above its place (`spring-bouncy`, 1530), a seeded turn of ±3° to none, its shadow closing in; `from: 'edge'` slides in from the nearest edge | fade    | fly in from the top (listed)                |
+| `squash-pop`      | grows from nothing on `spring-bouncy`, stretched along its growth by `k` × its speed (1.4), volume kept                                                                                | fade    | zoom (listed)                               |
+| `stop-motion`     | the entrance `of` (`rise`) at `fps` 12 with a seeded `jitter` of ±1.5° and ±1 px per held frame, none on the last                                                                      | fade    | fade (listed)                               |
+| `stamp`           | 360 ms: from 130 % with a seeded turn of 4–8° either side, lands at 120 ms, then spreads 1.5 % and settles; the ink texture and the page shake are not built                           | fade    | zoom (listed)                               |
+| `tape`            | 700 ms: the element drops a little on twos with a seeded turn; one or two tape strips (seeded corners, from the element id; `color` at 60 %) slap on at 60 %                           | fade    | fade, tape left out (listed)                |
+| `cutout-drop`     | 900 ms on twos: falls, flutters twice (seeded side, dying away), its shadow tightening as it lands                                                                                     | fade    | fly in from the top (listed)                |
+| `draw-on`         | lines, connectors and shapes: the stroke draws over the first 80 %, then the fill fades in; drawn line kinds (filled outlines) and other elements wipe from their start; `glide`, 1000 | final   | wipe from the left (listed)                 |
+| `line-boil`       | a loop of `frames` 3 at `fps` 10: an SVG turbulence displacement of `amount` 1.5 px, one seed per frame                                                                                | none    | left out (listed)                           |
+| `underline-draw`  | the runs' underline draws from the start, `style` straight, double, hand, stitch or chalk, `width` 0.06 em, `reveal`, 500                                                              | final   | the runs underlined, no animation (listed)  |
+| `highlighter`     | a marker stroke (`color`, `opacity` 0.35, `skew` −2°, a rough end) sweeps behind the runs in reading order, `reveal`, 600                                                              | final   | the runs highlighted, no animation (listed) |
+| `route-draw`      | the stroke draws at the head of a `follower` (`dot` or `pin`) riding it, `glide` over the whole run, 1600; nodes follow with `sync`                                                    | final   | wipe from the left, follower left out       |
+| `float`           | loop: drifts ±6 px up and down (seeded side first), 5000                                                                                                                               | none    | left out (listed)                           |
+| `rotate-loop`     | loop: one turn per 24 s; `steps` ticks in twelve                                                                                                                                       | none    | left out (listed)                           |
+| `heartbeat`       | loop: a double pulse (1.12, 1.08) and rest, 1200                                                                                                                                       | none    | left out (listed)                           |
+| `sheen`           | a light band (`band` 14 %, `angle` 25°) sweeps across once, 900; on a loop, every period                                                                                               | none    | left out (listed)                           |
+| `hover-lift`      | rises 6 px, its shadow deepening                                                                                                                                                       | none    | left out (listed)                           |
+| `hover-zoom`      | scales 1.05 inside its own frame                                                                                                                                                       | none    | left out (listed)                           |
+| `hover-fill`      | a fill (`color`, a 16 % dark tint by default) comes in from the side the pointer entered by (from the left on focus); the text colour does not invert yet                              | none    | left out (listed)                           |
+| `hover-underline` | the runs' underline draws from the left and leaves to the right                                                                                                                        | none    | left out (listed)                           |
+
+Hover effects take 160 ms in and 240 ms out with `settle` (a spring would bounce on the way
+back).
+
+**Camera.** `push-in` (`amount` 0.05) and `pull-out` (0.06 → 0): the page scales about its
+focus (the centre of its largest cut-out, else its largest picture, else the page's
+centre); each element by `1 + amount × (1 + 0.2 × depth)`, at most 6 %, and moved so it
+scales about the focus; fixed elements stay. Same time as `drift`, `glide`. PowerPoint:
+left out and listed (5.4). `depth-parallax` is the 2.5D photo as a camera move: `drift`
+with only pictures moving (text, shapes and ornaments stay), `amount` 0.01 per unit of
+depth, so a cut-out at +0.5 and its ground at −0.6 part by 1.1 % of the page width; the
+ground pans inside its frame. PowerPoint: one path per layer, as `drift`. Depths come from
+the document (`depth`); `cutoutDepths(page, isCutout)` (`depth.ts`) infers them from the
+picture library's cut-out flags for whoever writes them (auto-animate v2, 7.2 step 8): a
+cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that picture
+−0.6; the templates package reads the flags from `assets/library.json`
+(`libraryCutout`).
+
+**Sync.** A step with `sync` starts with the first step of the named element in the same
+group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
+the route nearest the step's element (`glide` inverted). The group is then re-ordered by
+start time.
+
+**Transitions.** Played on the new page as the kept ones are; the old page is not drawn.
+
+| Id              | Built as                                                                                                                                     | PowerPoint    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `parallax-push` | a push (`glide`, 1000); every element off the page plane travels by its depth on top (far 0.6×, near 1.25×), far pictures inside their frame | push (listed) |
+| `brush-wipe`    | a clip polygon with a ragged bristle edge sweeps from the left (`reveal`, 900)                                                               | wipe (listed) |
+| `plate-slide`   | the page slides in with two colour plates offset, which lock into register (`settle`, 900)                                                   | push (listed) |
+| `eraser-wipe`   | a clip with the eraser's rounded strokes sweeps from the left while a smudge (opacity) clears (`glide`, 800)                                 | wipe (listed) |
+| `grid-push`     | six columns rise into place one after another, 60 ms apart (`settle`, 800)                                                                   | push (listed) |
+
+**Websites: scroll reveal** (6.1, `animation/reveal.ts` `revealPlan`, the site runtime in
+`export/html/shells.ts`). The runtime has no IntersectionObserver any more: one scroll read
+a frame against the elements' places (measured on load and resize). An element starts when
+its top passes 85 % of the viewport; it plays its section's choreography: delays relative
+to the section's first revealed element, each at most 400 ms, the section within 1.2 s. An
+element whose bottom is above the viewport before its turn appears at once in its final
+state. Nothing hides again. Reduced motion, print and no JavaScript show everything.
+
+**Pause toggle** (1.5). An exported website, app screen or design page with a loop gets a
+small button (two bars, bottom right, keyboard reachable) labelled with the existing
+`Pause` string in the document's language (the export loads that dictionary), pressed
+while paused; it pauses and resumes every loop and is remembered per site
+(`localStorage['gladoffice-motion-paused']`, ignored where storage is blocked).
+
+**Not built** (TODO.md): the Animate panel's labels for all of these (translations),
+`stamp`'s ink texture and page shake, `route-draw`'s `speed` and an element as follower,
+`draw-on`'s `plotter` and `speed`, `hover-fill`'s inverted text, `highlighter`'s default
+from the theme's accent (yellow until then), the SVG export's marks, the old page in
+transitions, `underline-draw` as a PowerPoint shape with a wipe.
+
+Acceptance (`animation/batch1.test.ts`, `reveal.test.ts`, pptx-artboard
+`motion.test.ts`, templates `motion-validate.test.ts`, E2E `motion-batch1.spec.ts`):
+`springs and handmade entrances end at rest`, `rise fades in while rising`, `stop-motion
+holds each frame for 1/12 s and jitters by seed`, `draw-on draws strokes along their
+length, then fills; other elements wipe`, `a part's first frame holds until its step
+plays`, `the highlight, the underline and the tape stay in the final state`, `route-draw's
+follower rides the head; synced nodes start when the head reaches them`, `push-in scales
+the page about its focus within 6 %; pull-out ends at rest`, `depth-parallax moves only
+pictures, a cut-out apart from its ground`, `cut-outs from the picture library get their
+depths`, `parallax-push moves each layer by its depth during the push`, `the new
+transitions end at rest`, `loops repeat; sheen sweeps once`, `scroll reveal plays each
+element once when it enters the viewport`, `elements scrolled past appear at once`,
+`hover states also show on keyboard focus`, `continuous motion on an exported website has
+a pause toggle`, `new effects are written as their nearest PowerPoint preset and listed`,
+`highlight and underline are written as the runs' own`, `new transitions are written as
+their nearest PowerPoint transition and listed`, `push-in and pull-out are left out and
+listed`, `hover and loop effects play only on their trigger`.

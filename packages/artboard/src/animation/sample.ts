@@ -74,7 +74,12 @@ export function sampleTimeline(
   const first = new Map<string, string>()
   for (const s of all)
     if (s.kind !== 'media' && !first.has(keyOf(s))) first.set(keyOf(s), s.kind ?? 'entrance')
-  for (const s of [...all, ...(timeline.camera ?? []), ...(timeline.scroll ?? [])])
+  for (const s of [
+    ...all,
+    ...(timeline.camera ?? []),
+    ...(timeline.scroll ?? []),
+    ...(timeline.hover ?? []),
+  ])
     if (s.kind !== 'media') state(s).visible = opts.final || first.get(keyOf(s)) !== 'entrance'
   if (opts.final) return out
 
@@ -96,11 +101,22 @@ export function sampleTimeline(
   })
 
   const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
-  const push = (s: Step, frame: MotionFrame) => {
-    const list = frames.get(keyOf(s)) ?? []
+  const push = (s: Step, frame: MotionFrame, key = keyOf(s)) => {
+    const list = frames.get(key) ?? []
     list.push({ frame, add: s.add })
-    frames.set(keyOf(s), list)
+    frames.set(key, list)
   }
+  /** a step's parts (docs/spec/motion.md, 9.7), each as `id@part`, `local` ms into it */
+  const parts = (s: Step, local: number) => {
+    for (const p of s.parts ?? []) {
+      const key = `${keyOf(s)}@${p.part}`
+      if (!out.has(key)) out.set(key, { visible: true, base: 1 })
+      push(s, stepFrame({ ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local), key)
+    }
+  }
+  // a part waits at its first frame until its step plays
+  const started = new Set(runs.map((r) => r.s))
+  for (const s of all) if (!started.has(s)) parts(s, -1)
   for (const { s, at } of runs) {
     if (s.kind === 'media') continue
     const local = t - at
@@ -108,7 +124,10 @@ export function sampleTimeline(
     if ((s.kind ?? 'entrance') === 'entrance') st.visible = true
     const done = s.kind !== 'loop' && local >= s.duration
     if (done && s.kind === 'exit') st.visible = false
-    if (!done || s.hold) push(s, stepFrame(s, local))
+    if (!done || s.hold) {
+      push(s, stepFrame(s, local))
+      parts(s, local)
+    }
     // a count up: the number for this moment, the text as written once it has played
     const count = s.count
     const text = opts.texts?.get(s.id)
@@ -126,8 +145,11 @@ export function sampleTimeline(
     const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
     push(s, stepFrame(s, p * s.duration))
   }
-  for (const s of timeline.hover ?? [])
-    push(s, stepFrame(s, opts.hover?.includes(s.id) ? s.duration : 0))
+  for (const s of timeline.hover ?? []) {
+    const local = opts.hover?.includes(s.id) ? s.duration : 0
+    push(s, stepFrame(s, local))
+    parts(s, local)
+  }
   for (const [key, list] of frames) Object.assign(out.get(key)!, combine(list))
   return out
 }

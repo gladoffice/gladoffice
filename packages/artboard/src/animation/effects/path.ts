@@ -5,9 +5,12 @@ import type { MotionEffect } from '../registry'
 
 type Point = { x: number; y: number }
 
-/** the path as polylines (cubic curves flattened), one per subpath; M, L, C, Z, either case */
+/**
+ * the path as polylines (curves flattened), one per subpath; M, L, H, V, C, Q, Z, either
+ * case (an arc, A, goes straight to its end)
+ */
 function polylines(d: string): Point[][] {
-  const tokens = d.match(/[MLCZmlcz]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
+  const tokens = d.match(/[MLHVCQAZmlhvcqaz]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
   const lines: Point[][] = []
   let line: Point[] = []
   let at: Point = { x: 0, y: 0 }
@@ -50,6 +53,34 @@ function polylines(d: string): Point[][] {
         at = p3
         break
       }
+      case 'H':
+        at = { x: rel ? at.x + num() : num(), y: at.y }
+        line.push(at)
+        break
+      case 'V':
+        at = { x: at.x, y: rel ? at.y + num() : num() }
+        line.push(at)
+        break
+      case 'Q': {
+        const p0 = at
+        const c = pt()
+        const p2 = pt()
+        for (let k = 1; k <= 16; k++) {
+          const t = k / 16
+          const u = 1 - t
+          line.push({
+            x: u * u * p0.x + 2 * u * t * c.x + t * t * p2.x,
+            y: u * u * p0.y + 2 * u * t * c.y + t * t * p2.y,
+          })
+        }
+        at = p2
+        break
+      }
+      case 'A':
+        i += 5
+        at = pt()
+        line.push(at)
+        break
       case 'Z':
         at = start
         line.push(at)

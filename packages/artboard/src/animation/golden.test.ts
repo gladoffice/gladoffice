@@ -110,6 +110,15 @@ const REST: Required<MotionFrame> = {
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  // the fields batch 1 added; no kept effect sets them
+  stretch: 1,
+  lift: 0,
+  polygon: [0, 0, 100, 0, 100, 100, 0, 100],
+  plates: [0, 0],
+  draw: 1,
+  mark: 1,
+  fill: 1,
+  boil: -1,
 }
 
 /** the old CSS animation at progress p: each property between the stops that set it */

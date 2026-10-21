@@ -37,6 +37,11 @@ export interface EffectContext {
   /** a motion path's path data, and where earlier paths left the element (page px) */
   path?: string
   at?: { x: number; y: number }
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  /** the element's own stroke as path data in its box (px): a line, a connector, a shape's outline */
+  route?: string
+  /** its strokes are drawn line kinds: filled outlines, not SVG strokes */
+  drawn?: true
 }
 
 /** PowerPoint's preset for an effect, or its nearest one (`lossy`: the export notice lists it) */
@@ -67,6 +72,12 @@ export interface MotionEffect {
    * Math.random (the seed is in `ctx`). The browser plays it as keyframes sampled at 60 fps.
    */
   sample?(p: number, ctx: EffectContext): MotionFrame
+  /**
+   * Parts of the element the effect moves (docs/spec/motion.md, 9.7): keyframes per part
+   * (`stroke`, `fill`: its SVG geometry; `mark`, `tape`, `follower`, `sheen`, `hover-fill`:
+   * what the renderer adds for the effect), played with the step's timing and easing.
+   */
+  parts?(ctx: EffectContext): Record<string, MotionKeyframe[]>
   /** the end state stays once the effect has played (motion paths) */
   holds?: true
   /**

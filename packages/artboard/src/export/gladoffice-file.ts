@@ -239,10 +239,33 @@ const EFFECTS = new Set([
   'shrink-turn',
   'path',
   'scroll-parallax',
+  // batch 1, part 1 (docs/spec/motion.md, 9.7)
+  'rise',
+  'scale-in',
+  'drop',
+  'squash-pop',
+  'stop-motion',
+  'stamp',
+  'tape',
+  'cutout-drop',
+  'draw-on',
+  'line-boil',
+  'underline-draw',
+  'highlighter',
+  'route-draw',
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'sheen',
+  'hover-lift',
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const EASINGS = new Set<string>(EASING_IDS)
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
+const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 const TRANSITIONS = new Set([
   'fade',
   'push',
@@ -255,6 +278,12 @@ const TRANSITIONS = new Set([
   'dissolve',
   'random',
   'morph',
+  // batch 1 (docs/spec/motion.md, 9.7)
+  'parallax-push',
+  'brush-wipe',
+  'plate-slide',
+  'eraser-wipe',
+  'grid-push',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -274,7 +303,8 @@ function validAnimation(v: unknown): boolean {
         a.path.length <= 4000 &&
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
     (a.params === undefined || validParams(a.params)) &&
-    (a.easing === undefined || EASINGS.has(a.easing as string))
+    (a.easing === undefined || EASINGS.has(a.easing as string)) &&
+    (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200))
   )
 }
 
@@ -301,7 +331,7 @@ function validCamera(v: unknown): boolean {
   return (
     typeof c === 'object' &&
     c !== null &&
-    c.move === 'drift' &&
+    CAMERA_MOVES.has(c.move as string) &&
     (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
     (c.duration === undefined ||
       (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Depth (docs/spec/motion.md, 5.2): how far an element is from the page plane, which the
 // camera and scroll parallax move it by.
-import type { CanvasElement } from '../types'
+import type { CanvasElement, ImageElement, Page } from '../types'
 import type { MotionFrame } from './frame'
 import { fnv1a } from './random'
 
@@ -56,4 +56,55 @@ export function cover(
       pct(margin - x / (s * w)),
     ],
   }
+}
+
+/**
+ * The page camera's focus (docs/spec/motion.md, 5.1): the centre of its largest cut-out (a
+ * picture nearer than the page plane), else of its largest picture, else the page's centre.
+ */
+export function cameraFocus(
+  page: Pick<Page, 'elements'>,
+  size: { width: number; height: number },
+): { x: number; y: number } {
+  const pictures = page.elements.filter((el) => el.type === 'image' && !el.hidden)
+  const area = (el: CanvasElement) => el.width * el.height
+  const largest = (els: CanvasElement[]) =>
+    els.reduce<CanvasElement | null>((a, b) => (!a || area(b) > area(a) ? b : a), null)
+  const hero = largest(pictures.filter((el) => (depthOf(el, size) ?? 0) > 0)) ?? largest(pictures)
+  return hero
+    ? { x: hero.x + hero.width / 2, y: hero.y + hero.height / 2 }
+    : { x: size.width / 2, y: size.height / 2 }
+}
+
+/**
+ * Depths for the 2.5D photo (docs/spec/motion.md, 5.2) from which pictures are cut-outs
+ * (the picture library's flags, `isCutout`): a cut-out +0.4; a cut-out over a larger picture
+ * that holds its centre (its own ground) +0.5, and that ground −0.6. For whoever writes
+ * `depth` (auto-animate); the editor does not read the library.
+ */
+export function cutoutDepths(
+  page: Pick<Page, 'elements'>,
+  isCutout: (el: ImageElement) => boolean,
+): Map<string, number> {
+  const out = new Map<string, number>()
+  const pictures = page.elements.filter((el): el is ImageElement => el.type === 'image')
+  const cutouts = new Set(pictures.filter(isCutout))
+  for (const el of cutouts) {
+    const cx = el.x + el.width / 2
+    const cy = el.y + el.height / 2
+    const ground = pictures
+      .filter(
+        (g) =>
+          !cutouts.has(g) &&
+          g.width * g.height > el.width * el.height &&
+          g.x <= cx &&
+          g.x + g.width >= cx &&
+          g.y <= cy &&
+          g.y + g.height >= cy,
+      )
+      .sort((a, b) => a.width * a.height - b.width * b.height)[0]
+    out.set(el.id, ground ? 0.5 : 0.4)
+    if (ground) out.set(ground.id, -0.6)
+  }
+  return out
 }

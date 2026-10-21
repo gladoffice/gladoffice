@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+// What the renderer draws for an element's effects (docs/spec/motion.md, 9.7, Parts): text
+// marks on the runs, tape strips, a route's follower, a sheen band, a hover fill and the
+// hand-drawn boil's filters. Each is drawn in its final state, so static exports show it;
+// the player moves it as a part of its step.
+import { shapeGeometry } from '../data/shapes'
+import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
+import { connectorPath } from '../utils/connectors'
+import { textParagraphs } from '../text/runs'
+import { effectsOf } from './effects'
+import { effectOf } from './effects/index'
+import { fnv1a, mulberry32 } from './random'
+
+type Params = Record<string, number | string | boolean>
+
+/** the effects whose parts MotionParts.svelte draws */
+const DRAWN_PARTS = new Set(['tape', 'route-draw', 'sheen', 'hover-fill', 'line-boil'])
+
+/** does the element have an effect that adds parts to it */
+export const hasParts = (el: Pick<CanvasElement, 'animation' | 'animations'>) =>
+  effectsOf(el).some((a) => DRAWN_PARTS.has(a.effect))
+
+/** the element's first effect of `id`, with its parameters (the effect's defaults under its own) */
+export function effectParams(
+  el: Pick<CanvasElement, 'animation' | 'animations'>,
+  id: ElementAnimation['effect'],
+): Params | null {
+  const a = effectsOf(el).find((x) => x.effect === id)
+  return a ? { ...effectOf(id).params, ...a.params } : null
+}
+
+/** an element's own stroke as path data in its box (px): a line, a connector, a shape */
+export function strokeRoute(el: CanvasElement): string | undefined {
+  if (el.type === 'line') {
+    if (el.connector) return connectorPath(el)
+    const y = Math.round(el.height * 50) / 100
+    return `M0 ${y}L${Math.round(el.width * 100) / 100} ${y}`
+  }
+  if (el.type === 'shape') return shapeGeometry(el).d
+  return undefined
+}
+
+/** the hand-drawn boil's filter id for an element's frame (the player writes the same) */
+export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g, '_')}-${frame}`
+
+/** an SVG as a CSS image */
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+
+/** a seeded wavy line across a 1000 × 100 box at height `y`, `amount` units up and down */
+function wave(seed: number, y: number, amount: number): string {
+  const r = mulberry32(seed)
+  let d = `M0 ${y}`
+  for (let i = 1; i <= 8; i++)
+    d += `Q${i * 125 - 62} ${(y + (r() * 2 - 1) * amount).toFixed(1)} ${i * 125} ${y}`
+  return d
+}
+
+/** the underline's look: `style` straight, double, hand, stitch or chalk */
+function underlineSvg(style: string, color: string, width: number, seed: number): string {
+  const line = (d: string, w: number, extra = '') =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round"${extra}/>`
+  const body =
+    style === 'double'
+      ? line('M0 86H1000', width * 0.6) + line('M0 97H1000', width * 0.6)
+      : style === 'hand'
+        ? line(wave(seed, 93, 3), width)
+        : style === 'stitch'
+          ? line('M0 94H1000', width, ` stroke-dasharray="${width * 3} ${width * 2}"`)
+          : style === 'chalk'
+            ? line(
+                wave(seed, 93, 2),
+                width,
+                ` stroke-dasharray="${width * 5} ${width}" opacity="0.85"`,
+              )
+            : line('M0 94H1000', width)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none">${body}</svg>`
+}
+
+/** a marker stroke: skewed, with a rough seeded end */
+function markerSvg(color: string, opacity: number, skew: number, seed: number): string {
+  const r = mulberry32(seed)
+  // the skew moves the top edge against the bottom one
+  const lean = Math.tan((skew * Math.PI) / 180) * 60 * 10
+  const end = [30, 45, 60, 75, 90].map((y) => `${(988 + r() * 12).toFixed(1)} ${y}`)
+  const points = [`${Math.max(0, -lean)} 30`, ...end, `${Math.max(0, lean)} 92`]
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><polygon points="${points.join(' ')}" fill="${color}" fill-opacity="${opacity}"/></svg>`
+}
+
+const MARKS = ['highlighter', 'underline-draw', 'hover-underline'] as const
+
+/**
+ * The text mark the runs carry (a highlight or an underline) as CSS for each run span,
+ * shown as at rest: a highlight and a drawn underline in full, a hover underline not yet.
+ * The player animates its `background-size` (`mark`). Null without one.
+ */
+export function textMark(el: TextElement): string | null {
+  const id = MARKS.find((m) => effectParams(el, m))
+  if (!id) return null
+  const p = effectParams(el, id)!
+  const seed = fnv1a(el.id)
+  const image =
+    id === 'highlighter'
+      ? markerSvg(String(p.color), Number(p.opacity), Number(p.skew), seed)
+      : underlineSvg(
+          String(p.style),
+          el.color,
+          Math.max(1, Math.round(Number(p.width) * el.fontSize * 10) / 10),
+          seed,
+        )
+  return [
+    `background-image:${svgUrl(image)}`,
+    'background-repeat:no-repeat',
+    'background-position:0 0',
+    `background-size:${id === 'hover-underline' ? 0 : 100}% 100%`,
+    '-webkit-box-decoration-break:slice',
+    'box-decoration-break:slice',
+  ].join(';')
+}
+
+/** where the tape strips go: one or two corners, seeded by the element's id */
+export function tapeStrips(el: Pick<CanvasElement, 'id' | 'width' | 'height'>) {
+  const r = mulberry32(fnv1a(`${el.id}:tape`))
+  const corners = [
+    { x: 0, y: 0, turn: -40 },
+    { x: 1, y: 0, turn: 40 },
+    { x: 0, y: 1, turn: 40 },
+    { x: 1, y: 1, turn: -40 },
+  ]
+  const first = Math.floor(r() * 4)
+  const picked = r() < 0.5 ? [first] : [first, 3 - first]
+  const length = Math.max(36, Math.min(160, 0.32 * Math.min(el.width, el.height) + 20))
+  return picked.map((i) => {
+    const c = corners[i]!
+    return {
+      x: c.x * el.width,
+      y: c.y * el.height,
+      length,
+      thickness: Math.round(length * 0.3),
+      turn: c.turn + (r() * 2 - 1) * 8,
+    }
+  })
+}
+
+/** a strip's torn ends as a clip polygon (a few seeded teeth at each end) */
+export function tornEnds(seed: number): string {
+  const r = mulberry32(seed)
+  const left = [0, 25, 50, 75, 100].map((y) => `${(r() * 4).toFixed(1)}% ${y}%`)
+  const right = [100, 75, 50, 25, 0].map((y) => `${(96 + r() * 4).toFixed(1)}% ${y}%`)
+  return `polygon(${[...left, ...right].join(',')})`
+}
+
+/** a colour at `alpha` (a #rgb or #rrggbb colour; other colours as they are) */
+export function withAlpha(color: string, alpha: number): string {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1]
+  if (!hex) return color
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
+  const n = parseInt(full, 16)
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
+}
+
+/** `color` mixed onto white by `alpha`: an opaque colour that looks like it (PowerPoint's highlight) */
+function onWhite(color: string, alpha: number): string {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1]
+  if (!hex) return color
+  const n = parseInt(hex, 16)
+  const mix = (c: number) => Math.round(255 + (c - 255) * alpha)
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    .map((c) => mix(c).toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
+/**
+ * The text box as its marks leave it, for formats without them (PowerPoint): a highlighter
+ * as the runs' highlight, a drawn underline as the box's underline.
+ */
+export function marksAsRuns(el: TextElement): TextElement {
+  const highlight = effectParams(el, 'highlighter')
+  const underline = effectParams(el, 'underline-draw')
+  if (!highlight && !underline) return el
+  const out: TextElement = { ...el }
+  if (underline) out.underline = true
+  if (highlight) {
+    const color = onWhite(String(highlight.color), Number(highlight.opacity))
+    out.paragraphs = textParagraphs(el).map((p): TextParagraph => ({
+      ...p,
+      runs: p.runs.map((r) => ({ ...r, highlight: color })),
+    }))
+  }
+  return out
+}

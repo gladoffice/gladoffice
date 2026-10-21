@@ -2,7 +2,10 @@
 // The validator knows the motion fields (docs/spec/motion.md, 1.9): triggers, parameters,
 // easings, depth, the page camera, the document's motion record and the per-page limits.
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { cutoutDepths } from '@gladoffice/artboard/model'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
+import { libraryCutout } from '../scripts/picture-records.mjs'
 
 const cat = loadCatalog()
 
@@ -102,5 +105,81 @@ describe('validator: motion fields', () => {
     expect(
       errorsOf(doc([layer('a', -1), layer('b', -0.5), layer('c', 0.2), layer('d', 0.4)])),
     ).toEqual(['page 0: 4 parallax layers in section "", at most 3'])
+  })
+})
+
+describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
+  it('the batch 1 effects, camera moves and transitions pass', () => {
+    const effects = [
+      'rise',
+      'scale-in',
+      'drop',
+      'squash-pop',
+      'stop-motion',
+      'stamp',
+      'tape',
+      'cutout-drop',
+      'draw-on',
+      'underline-draw',
+      'highlighter',
+      'route-draw',
+      'sheen',
+    ]
+    const els = effects.map((effect, i) => shape(`s${i}`, { animation: fx({ effect, order: i }) }))
+    els.push(
+      shape('loop', { animation: fx({ effect: 'float', trigger: 'loop' }) }),
+      shape('hover', { animation: fx({ effect: 'hover-lift', trigger: 'hover' }) }),
+      shape('node', { animation: fx({ effect: 'scale-in', sync: 's11', order: 20 }) }),
+    )
+    for (const move of ['push-in', 'pull-out', 'depth-parallax'])
+      expect(errorsOf(doc(els, { camera: { move } })), move).toEqual([])
+    for (const effect of ['parallax-push', 'brush-wipe', 'plate-slide', 'eraser-wipe', 'grid-push'])
+      expect(errorsOf(doc(els, { transition: { effect, duration: 900 } })), effect).toEqual([])
+  })
+
+  it('hover and loop effects play only on their trigger', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'hover-zoom' }) })]))).toHaveLength(1)
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'heartbeat' }) })]))).toHaveLength(1)
+    expect(
+      errorsOf(doc([shape('a', { animation: fx({ effect: 'line-boil', trigger: 'loop' }) })])),
+    ).toEqual([])
+  })
+
+  it('a synced effect follows an element of the same page', () => {
+    const errors = errorsOf(doc([shape('a', { animation: fx({ sync: 'gone' }) })]))
+    expect(errors).toEqual(['page 0: a syncs with "gone", which is not on the page'])
+  })
+
+  it('cut-outs from the picture library get their depths', () => {
+    const library = JSON.parse(
+      readFileSync(new URL('../assets/library.json', import.meta.url), 'utf8'),
+    )
+    const isCutout = libraryCutout(library)
+    const [cut, plain] = ['b122-g8366-a-cut.webp', 'ablaq-masonry--scene.webp']
+    expect(isCutout(`asset:${cut}`)).toBe(true)
+    expect(isCutout(`asset:${plain}`)).toBe(false)
+    const image = (id: string, src: string, box: number[]) => ({
+      id,
+      type: 'image' as const,
+      src,
+      x: box[0]!,
+      y: box[1]!,
+      width: box[2]!,
+      height: box[3]!,
+      rotation: 0,
+      opacity: 1,
+    })
+    const page = {
+      elements: [
+        image('ground', `asset:${plain}`, [0, 0, 1920, 1080]),
+        image('subject', `asset:${cut}`, [700, 200, 500, 700]),
+      ],
+    }
+    expect(cutoutDepths(page as never, (el) => isCutout(el.src))).toEqual(
+      new Map([
+        ['subject', 0.5],
+        ['ground', -0.6],
+      ]),
+    )
   })
 })

@@ -20,6 +20,7 @@
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
+  import { textMark } from '../../animation/parts'
 
   let { el }: { el: TextElement } = $props()
 
@@ -34,8 +35,13 @@
   const glyphs = $derived(!editing && el.warp && !warp ? warpGlyphs(view) : null)
   const uid = $props.id()
   const warpId = `artboard-warp-${uid}`
+  /** a highlight or an underline the runs carry (docs/spec/motion.md, 9.7) */
+  const mark = $derived(editing ? null : textMark(el))
   /** styled paragraphs (null for plain text, which renders as one string) */
-  const paragraphs = $derived(view.paragraphs ? textParagraphs(view) : null)
+  const paragraphs = $derived(view.paragraphs || mark ? textParagraphs(view) : null)
+  /** a run's style, with the mark */
+  const styleOf = (run: Parameters<typeof runCss>[1]) =>
+    [runCss(view, run), mark].filter(Boolean).join(';') || undefined
   /** a By Paragraph build: one block per paragraph, so the show can play each */
   const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
   const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
@@ -408,7 +414,8 @@
                   data-run={runData(run)}
                   data-link-page={runLinkAttrs(view, run).page}
                   data-link-url={runLinkAttrs(view, run).url}
-                  style={runCss(view, run) || undefined}>{run.text}</span
+                  data-motion-part={mark ? 'mark' : undefined}
+                  style={styleOf(run)}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
       </div>{/each}
@@ -425,7 +432,8 @@
               data-run={runData(run)}
               data-link-page={runLinkAttrs(view, run).page}
               data-link-url={runLinkAttrs(view, run).url}
-              style={runCss(view, run) || undefined}>{run.text}</span
+              data-motion-part={mark ? 'mark' : undefined}
+              style={styleOf(run)}>{run.text}</span
             >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
   </div>
@@ -435,7 +443,8 @@
             data-run={runData(run)}
             data-link-page={runLinkAttrs(view, run).page}
             data-link-url={runLinkAttrs(view, run).url}
-            style={runCss(view, run) || undefined}>{run.text}</span
+            data-motion-part={mark ? 'mark' : undefined}
+            style={styleOf(run)}>{run.text}</span
           >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>
 {:else}

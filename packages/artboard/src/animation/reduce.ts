@@ -21,6 +21,8 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     const out: Step = { ...s, delay: level === 'off' ? 0 : Math.min(s.delay, 40) }
     delete out.count
     delete out.curve
+    // parts show as the renderer draws them: their final state
+    delete out.parts
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'
