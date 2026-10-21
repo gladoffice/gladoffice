@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Present for websites and apps (docs/spec/editors.md, Website & App design › Present).
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument } from '../../types'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import { createMedia } from '../../media/media'
+import { buildHtmlFiles, htmlPageFiles } from './bundle'
+import { presentedExport } from './present'
+
+const PNG = `data:image/png;base64,${btoa('png-bytes')}`
+
+const FONTS = {
+  fonts: [
+    {
+      family: 'Inter',
+      path: 'inter/a.woff2',
+      weight: [100, 900] as [number, number],
+      mime: 'font/woff2' as const,
+      bytes: new Uint8Array([1, 2, 3]),
+    },
+  ],
+  licenses: [{ path: 'inter/OFL.txt', bytes: new Uint8Array([4]) }],
+  missing: [],
+}
+
+function site(kind: 'site' | 'app' = 'site'): ArtboardDocument {
+  const d = {
+    ...createDocument({ width: kind === 'app' ? 390 : 1440, height: kind === 'app' ? 844 : 900 }),
+    kind,
+  }
+  d.pages = [createPage(), createPage()]
+  d.pages[0].name = 'Home'
+  d.pages[1].name = 'Menu'
+  d.pages[0].elements = [
+    createImage({ id: 'hero', src: PNG }),
+    createText({
+      id: 'reveal',
+      text: 'Hello',
+      fontFamily: 'Inter',
+      y: 700,
+      animation: { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 0 },
+    }),
+    createText({ id: 'nav', text: 'Menu', link: { page: d.pages[1].id } }),
+    createText({ id: 'web', text: 'Shop', link: { url: 'https://example.com/shop' } }),
+  ]
+  d.pages[1].elements = [
+    createMedia({
+      kind: 'video',
+      src: 'data:video/webm;base64,AAEC',
+      mimeType: 'video/webm',
+      poster: PNG,
+    }),
+  ]
+  return d
+}
+
+const build = (d: ArtboardDocument, kind: 'site' | 'app') =>
+  presentedExport(buildHtmlFiles(d, kind, FONTS), htmlPageFiles(d, kind))
+
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+
+describe('Present for websites and apps', () => {
+  it('a presented page is the exported page with its stylesheets, fonts and pictures inline', () => {
+    const d = site()
+    const files = buildHtmlFiles(d, 'site', FONTS)
+    const shown = presentedExport(files, htmlPageFiles(d, 'site'))
+    const home = parse(shown.page('index.html')!)
+    // the export's own markup, scripts and all
+    const exported = parse(files.get('index.html') as string)
+    expect(home.querySelector('.artboard-scale')?.innerHTML).toBe(
+      exported
+        .querySelector('.artboard-scale')
+        ?.innerHTML.replace(/src="assets\/1\.png"/g, `src="${PNG}"`),
+    )
+    expect(home.querySelector('link')).toBeNull()
+    const css = Array.from(home.querySelectorAll('style'))
+      .map((s) => s.textContent)
+      .join('\n')
+    // tokens.css and fonts/fonts.css, with the font file as a data URL
+    expect(css).toContain('--page-width: 1440px;')
+    expect(css).toContain(`src:url("data:font/woff2;base64,${btoa('\x01\x02\x03')}")`)
+    expect(home.querySelector('img')?.getAttribute('src')).toBe(PNG)
+    const menu = parse(shown.page('menu.html')!)
+    expect(menu.querySelector('video')?.getAttribute('src')).toBe('data:video/webm;base64,AAEC')
+    expect(menu.querySelector('video')?.getAttribute('poster')).toBe(PNG)
+  })
+
+  it("a presented page keeps the export's scripts and names no file", () => {
+    const d = site()
+    const files = buildHtmlFiles(d, 'site', FONTS)
+    const html = presentedExport(files, htmlPageFiles(d, 'site')).page('index.html')!
+    const scripts = Array.from(parse(html).querySelectorAll('script')).map((s) => s.textContent)
+    expect(scripts).toEqual(
+      Array.from(parse(files.get('index.html') as string).querySelectorAll('script')).map(
+        (s) => s.textContent,
+      ),
+    )
+    expect(scripts.join('')).toContain('IntersectionObserver')
+    expect(html).not.toMatch(/(src|href|poster)="(assets|fonts)\//)
+    expect(html).not.toMatch(/url\("?(assets|fonts|inter)\//)
+    expect(html).not.toContain('tokens.css')
+    // links stay as the export writes them: the frame follows them
+    expect(html).toContain('href="menu.html"')
+    expect(html).toContain('href="https://example.com/shop"')
+  })
+
+  it("presented pages are the export's files, page by page, for a website and an app", () => {
+    expect(build(site(), 'site').pages).toEqual(['index.html', 'menu.html'])
+    const app = build(site('app'), 'app')
+    expect(app.pages).toEqual(['screen-1-home.html', 'screen-2-menu.html'])
+    const screen = parse(app.page('screen-1-home.html')!)
+    expect(screen.querySelector('.artboard-frame')?.getAttribute('data-mode')).toBe('app')
+    expect(screen.querySelector('a[href="screen-2-menu.html"]')).not.toBeNull()
+  })
+
+  it('a file the export does not have is no page', () => {
+    const shown = build(site(), 'site')
+    expect(shown.page('nowhere.html')).toBeNull()
+    expect(shown.page('tokens.css')).toBeNull()
+    expect(shown.page('README.md')).toBeNull()
+  })
+})

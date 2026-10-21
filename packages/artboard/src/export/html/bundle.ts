@@ -7,7 +7,7 @@ import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline } from '../../animation/timeline'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
-import type { ArtboardDocument, CanvasElement } from '../../types'
+import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { fillToCss } from '../../utils/fills'
 import { pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
@@ -71,6 +71,17 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
 }
 
 /**
+ * The file each page is exported to, in page order: a deck is one `index.html`, a website
+ * `index.html` then one file per page name, an app `screen-<n>-<name>.html`.
+ */
+export function htmlPageFiles(doc: Pick<ArtboardDocument, 'pages'>, kind: DocKind): string[] {
+  if (kind === 'deck') return doc.pages.map(() => 'index.html')
+  return kind === 'app'
+    ? pageSlugs(doc, { firstIsIndex: false }).map((s, i) => `screen-${i + 1}-${s}.html`)
+    : pageSlugs(doc).map((s) => `${s}.html`)
+}
+
+/**
  * Every file of the HTML export, by path (text files as strings, pictures as bytes).
  * `embedded` are the font files the pages use (see `collectFonts`); they go into
  * `fonts/` with their licenses, so the export makes no request to anyone. The pages
@@ -95,9 +106,8 @@ export function buildHtmlFiles(
     return name && kind !== 'deck' ? `${name} · ${doc.name}` : doc.name
   }
 
-  let pageFiles: string[]
+  const pageFiles = htmlPageFiles(doc, kind)
   if (kind === 'deck') {
-    pageFiles = doc.pages.map(() => 'index.html')
     // hidden slides stay out of the talk (a link to one goes nowhere)
     const shown = doc.pages.some((p) => !p.hidden)
       ? doc.pages.flatMap((p, i) => (p.hidden ? [] : [i]))
@@ -125,10 +135,6 @@ export function buildHtmlFiles(
       }),
     )
   } else {
-    pageFiles =
-      kind === 'app'
-        ? pageSlugs(doc, { firstIsIndex: false }).map((s, i) => `screen-${i + 1}-${s}.html`)
-        : pageSlugs(doc).map((s) => `${s}.html`)
     const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
     doc.pages.forEach((p, i) => {
       files.set(
@@ -215,6 +221,30 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
   return out
 }
 
+export interface HtmlExportOptions {
+  /** hears the families the export does not carry (docs/spec/fonts.md, Exports) */
+  onMissingFonts?: (families: string[]) => void
+  /** the interface language (a BCP 47 tag), when the text cannot tell its own */
+  uiLang?: string
+}
+
+/**
+ * Every file of the HTML export, ready to write: charts drawn, new pictures inlined, the
+ * fonts the pages use carried. The zip (`exportHtml`) and Present for websites and apps
+ * (`./present`) are made from it.
+ */
+export async function exportHtmlFiles(
+  doc: ArtboardDocument,
+  kind = resolveKind(doc),
+  { onMissingFonts, uiLang }: HtmlExportOptions = {},
+): Promise<Map<string, string | Uint8Array>> {
+  if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  const ready = await inlineBlobImages(doc)
+  const embedded = await collectFonts(ready.pages)
+  onMissingFonts?.(embedded.missing)
+  return buildHtmlFiles(ready, kind, embedded, uiLang)
+}
+
 /**
  * The HTML export as a zip file. `onMissingFonts` hears the families it does not carry
  * (docs/spec/fonts.md, Exports), for the export notice.
@@ -222,20 +252,9 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
 export async function exportHtml(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  {
-    onMissingFonts,
-    uiLang,
-  }: {
-    onMissingFonts?: (families: string[]) => void
-    /** the interface language (a BCP 47 tag), when the text cannot tell its own */
-    uiLang?: string
-  } = {},
+  options: HtmlExportOptions = {},
 ): Promise<Blob> {
-  if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
-  const ready = await inlineBlobImages(doc)
-  const embedded = await collectFonts(ready.pages)
-  onMissingFonts?.(embedded.missing)
-  const files = buildHtmlFiles(ready, kind, embedded, uiLang)
+  const files = await exportHtmlFiles(doc, kind, options)
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })

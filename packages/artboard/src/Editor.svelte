@@ -22,6 +22,7 @@
   import RemoveBackgroundDialog from './components/dialogs/RemoveBackgroundDialog.svelte'
   import RecordingBar from './components/dialogs/RecordingBar.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
+  import WebPresent from './components/dialogs/WebPresent.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
@@ -142,7 +143,9 @@
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}
     <ShortcutsDialog />
-    {#if ui.presenting}<PresentMode />{/if}
+    <!-- a website or an app presents its HTML export; decks and designs page by page -->
+    {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<WebPresent />{:else}<PresentMode
+        />{/if}{/if}
     {#if ui.presenter}<PresenterView />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />

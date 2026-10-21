@@ -36,6 +36,7 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
     --drop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -323,11 +324,17 @@
 .gladoffice-artboard .right-2 {
     right: calc(var(--spacing) * 2);
   }
+.gladoffice-artboard .right-6 {
+    right: calc(var(--spacing) * 6);
+  }
 .gladoffice-artboard .bottom-0 {
     bottom: 0px;
   }
 .gladoffice-artboard .bottom-1 {
     bottom: var(--spacing);
+  }
+.gladoffice-artboard .bottom-4 {
+    bottom: calc(var(--spacing) * 4);
   }
 .gladoffice-artboard .bottom-5 {
     bottom: calc(var(--spacing) * 5);
@@ -1076,6 +1083,9 @@
 .gladoffice-artboard .rounded-2xl {
     border-radius: var(--radius-2xl);
   }
+.gladoffice-artboard .rounded-3xl {
+    border-radius: var(--radius-3xl);
+  }
 .gladoffice-artboard .rounded-\[2px\] {
     border-radius: 2px;
   }
@@ -1107,6 +1117,10 @@
 .gladoffice-artboard .border {
     border-style: var(--tw-border-style);
     border-width: 1px;
+  }
+.gladoffice-artboard .border-0 {
+    border-style: var(--tw-border-style);
+    border-width: 0px;
   }
 .gladoffice-artboard .border-2 {
     border-style: var(--tw-border-style);
@@ -2969,6 +2983,21 @@
 
 .gladoffice-artboard .artboard-pop {
   animation: artboard-fade-up 0.14s ease;
+}
+
+/* a wait that shows only once it has lasted 200 ms (Present for websites and apps); an
+   opacity animation, so it shows even while a build keeps the main thread */
+.gladoffice-artboard .artboard-wait {
+  animation: artboard-wait 0.15s ease-out 0.2s both;
+}
+
+@keyframes artboard-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ───────── keyboard focus (never shown for mouse clicks) */

@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { ArtboardDocument } from '../../types'
+import { toBase64 } from '../../utils/base64'
+import { exportHtmlFiles, htmlPageFiles } from './bundle'
+
+/**
+ * The HTML export as Present shows a website or an app (docs/spec/editors.md, Website &
+ * App design › Present): the export's own pages, each made one self-contained document,
+ * so a sandboxed frame that loads nothing shows it as a browser shows the exported files.
+ */
+
+export type ExportFiles = Map<string, string | Uint8Array>
+
+export interface PresentedExport {
+  /** the file of each page, in page order */
+  pages: string[]
+  /** a page as one self-contained document; null when the export has no such page */
+  page(file: string): string | null
+}
+
+/** media types of the files the export writes, by extension (`./assets`, fonts) */
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  ogv: 'video/ogg',
+  mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  weba: 'audio/webm',
+  flac: 'audio/flac',
+  woff2: 'font/woff2',
+  woff: 'font/woff',
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+}
+
+/** `a/./b/../c` → `a/c` */
+function normalize(path: string): string {
+  const out: string[] = []
+  for (const part of path.split('/')) {
+    if (part === '..') out.pop()
+    else if (part !== '.' && part !== '') out.push(part)
+  }
+  return out.join('/')
+}
+
+const CSS_URL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi
+
+/** Self-contained pages from the export's files (`exportHtmlFiles`). */
+export function presentedExport(files: ExportFiles, pages: string[]): PresentedExport {
+  const dataUrls = new Map<string, string>()
+  const sheets = new Map<string, string>()
+
+  /** the export file a reference from a file in `dir` names, or null (another site, data, …) */
+  const fileOf = (ref: string | null, dir: string): string | null => {
+    if (!ref || /^([a-z][a-z0-9+.-]*:|\/|#)/i.test(ref)) return null
+    let path: string
+    try {
+      path = normalize(dir + decodeURI(ref.split(/[?#]/)[0]!))
+    } catch {
+      return null
+    }
+    return files.has(path) ? path : null
+  }
+  const dataUrl = (path: string): string => {
+    let url = dataUrls.get(path)
+    if (url === undefined) {
+      const body = files.get(path)!
+      const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
+      const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
+      url = `data:${MIME[ext] ?? 'application/octet-stream'};base64,${toBase64(bytes)}`
+      dataUrls.set(path, url)
+    }
+    return url
+  }
+  /** CSS with every `url()` that names an export file made a data URL */
+  const inlineCss = (css: string, dir: string): string =>
+    css.replace(CSS_URL, (whole, a?: string, b?: string, c?: string) => {
+      const path = fileOf(a ?? b ?? c ?? '', dir)
+      return path ? `url("${dataUrl(path)}")` : whole
+    })
+  const sheet = (path: string): string => {
+    let css = sheets.get(path)
+    if (css === undefined) {
+      const body = files.get(path)
+      const text = typeof body === 'string' ? body : new TextDecoder().decode(body)
+      // the text goes inside a <style> element
+      css = inlineCss(text, path.slice(0, path.lastIndexOf('/') + 1)).replace(
+        /<\/style/gi,
+        '<\\/style',
+      )
+      sheets.set(path, css)
+    }
+    return css
+  }
+
+  return {
+    pages,
+    page(file) {
+      const html = pages.includes(file) ? files.get(file) : undefined
+      if (typeof html !== 'string') return null
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      for (const style of Array.from(doc.querySelectorAll('style')))
+        style.textContent = inlineCss(style.textContent ?? '', '')
+      for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[style]'))) {
+        const css = el.getAttribute('style')!
+        if (/url\(/i.test(css)) el.setAttribute('style', inlineCss(css, ''))
+      }
+      for (const link of Array.from(doc.querySelectorAll('link[rel~="stylesheet"]'))) {
+        const path = fileOf(link.getAttribute('href'), '')
+        // a stylesheet the export does not have would not load in the frame either
+        if (!path) {
+          link.remove()
+          continue
+        }
+        const style = doc.createElement('style')
+        style.textContent = sheet(path)
+        link.replaceWith(style)
+      }
+      for (const [selector, attr] of [
+        ['img[src], video[src], audio[src], source[src]', 'src'],
+        ['video[poster]', 'poster'],
+      ] as const)
+        for (const el of Array.from(doc.querySelectorAll(selector))) {
+          const path = fileOf(el.getAttribute(attr), '')
+          if (path) el.setAttribute(attr, dataUrl(path))
+        }
+      return `<!doctype html>\n${doc.documentElement.outerHTML}`
+    },
+  }
+}
+
+/** Present's pages for a website or an app: the HTML export, built as for the zip. */
+export async function buildPresentedExport(
+  doc: ArtboardDocument,
+  kind: 'site' | 'app',
+  uiLang?: string,
+): Promise<PresentedExport> {
+  const files = await exportHtmlFiles(doc, kind, { uiLang })
+  return presentedExport(files, htmlPageFiles(doc, kind))
+}
