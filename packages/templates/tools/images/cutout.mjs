@@ -5,8 +5,10 @@
  * (the original stays), records it in assets/manifest.json and prints one JSON line.
  *   node tools/images/cutout.mjs <asset.webp> [--name <slug>] [--smooth 3] [--min-part 0.0005]
  *     [--open 0] [--fade bottom:0.08] [--margin 0.02] [--model birefnet-general] [--place <template>:<element id>[:<page>]] [--dry-run] [--force]
+ * --model: birefnet-general (default), birefnet-general-lite (smaller, faster) or isnet-general-use.
  * The model runs in Python (tools/images/cutout.py): GLADOFFICE_CUTOUT_PYTHON names the
- * interpreter of a venv with rembg, U2NET_HOME where the weights are kept.
+ * interpreter of a venv with rembg, U2NET_HOME where the weights are kept
+ * (tools/images/cutout-setup.sh makes both).
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,7 +18,15 @@ import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 import { ASSETS_ROOT, imageSize } from '../../scripts/assets-core.mjs'
 import { TEMPLATES_ROOT } from '../lib/browser.mjs'
-import { alphaBox, alphaCoverage, cutoutRecord, placeObject, trimBox } from './cutout-core.mjs'
+import {
+  alphaBox,
+  alphaCoverage,
+  CUTOUT_MODELS,
+  cutoutModel,
+  cutoutRecord,
+  placeObject,
+  trimBox,
+} from './cutout-core.mjs'
 import { assertNewName, encodeWebp, parseArgs, today } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -24,8 +34,15 @@ const a = parseArgs(process.argv.slice(2))
 const original = String(a._[0] ?? '').replace(/^asset:/, '')
 if (!original) {
   console.error(
-    'usage: cutout.mjs <asset.webp> [--name <slug>] [--smooth 3] [--margin 0.02] [--model birefnet-general] [--place <template>:<element id>[:<page>]] [--dry-run] [--force]',
+    `usage: cutout.mjs <asset.webp> [--name <slug>] [--smooth 3] [--margin 0.02] [--model ${CUTOUT_MODELS.join('|')}] [--place <template>:<element id>[:<page>]] [--dry-run] [--force]`,
   )
+  process.exit(2)
+}
+let model
+try {
+  model = cutoutModel(a.model)
+} catch (e) {
+  console.error(e.message)
   process.exit(2)
 }
 const manifest = JSON.parse(readFileSync(join(ASSETS_ROOT, 'manifest.json'), 'utf8')).assets
@@ -34,7 +51,6 @@ if (!meta) throw new Error(`"${original}" is not in assets/manifest.json`)
 if (meta.method === 'cutout') throw new Error(`"${original}" is already a cut-out`)
 const name = `${a.name ?? original.replace(/\.[a-z]+$/, '-cut')}.webp`
 if (!a['dry-run']) assertNewName(name, { force: !!a.force })
-const model = a.model ?? 'birefnet-general'
 const margin = Number(a.margin ?? 0.02)
 
 const work = mkdtempSync(join(tmpdir(), 'gladoffice-cutout-'))
@@ -76,7 +92,8 @@ try {
   PNG.bitblt(png, trimmed, keep.x, keep.y, keep.width, keep.height, 0, 0)
   const webp = await encodeWebp(PNG.sync.write(trimmed), { mime: 'image/png' })
   const steps = [
-    run.model === 'existing alpha' ? "the picture's own transparency" : model,
+    // the model cutout.py ran, as the record's generator names it
+    run.model === 'existing alpha' ? "the picture's own transparency" : run.model,
     Number(a.open) ? `open ${a.open}` : '',
     Number(a.smooth) ? `smooth ${a.smooth}` : '',
     a.fade ? `fade ${a.fade}` : '',

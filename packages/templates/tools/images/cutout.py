@@ -4,6 +4,9 @@
     python cutout.py --out-dir <dir> [--model birefnet-general] [--smooth 0] [--min-part 0.0005]
         [--open 0] [--fade side:share,…] <picture>...
 
+--model: birefnet-general (default), birefnet-general-lite (smaller and faster) or
+isnet-general-use (MODELS; the same list as CUTOUT_MODELS in cutout-core.mjs).
+
 Writes <dir>/<stem>.png (RGBA) for every picture and prints one JSON line each:
 {"in", "out", "model", "rembg", "seconds"}. Needs rembg (CPU), numpy, scipy and Pillow;
 the model weights download on first use into U2NET_HOME (default ~/.u2net).
@@ -18,6 +21,8 @@ import time
 import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, binary_opening, gaussian_filter, label
+
+MODELS = ('birefnet-general', 'birefnet-general-lite', 'isnet-general-use')
 
 
 def refine(rgb, alpha, smooth, min_part, open_px=0, decontaminate=True):
@@ -73,7 +78,7 @@ def fade(a, spec):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--out-dir', required=True)
-    p.add_argument('--model', default='birefnet-general')
+    p.add_argument('--model', default=MODELS[0], choices=MODELS)
     p.add_argument('--smooth', type=float, default=0)
     p.add_argument('--min-part', type=float, default=0.0005)
     p.add_argument('--open', type=int, default=0)
