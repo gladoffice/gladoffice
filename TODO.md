@@ -227,30 +227,20 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待跑多浏览器 E2E（攒到一大段任务收尾时统一跑 Firefox 和 WebKit）
 
-- 待跑（2026-10-21，`fix/pptx-empty-frames`）：`design`（新用例：空相框导出 PPTX）、`shell-exports`、`slides-import`、`roundtrip`、`slides-icons` 的 Firefox 和 WebKit；Chromium 已过 51/51。
 
-- 待跑（2026-10-20，`codex/picker-thumbs`）：`e2e/web/template-site.spec.ts` 的 Firefox、WebKit，覆盖图片站模式和仅模板站模式下风格选择器缩略图、放大图与引导图的加载。
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
-- 待跑（2026-10-20，`codex/style-prompt-ui`）：`style-picker`、`template-filters`、`style-ai` 的 Firefox 和 WebKit；真实剪贴板权限用例只在 Chromium 跑，其余界面操作随多浏览器队列。
 
 - 队列已清空（2026-10-20）：`design`、`shell`、`catalog-split`、`template-translations`、`narrow-shell-dialogs`、`layout`、`design-keep-content`、`slides-keep-content` 三个浏览器都过（Chromium 115/115、Firefox 110/110、WebKit 109/110，WebKit 一条 `template-translations` 超时、单跑通过，见下一条）；`long-lists` Chromium 过；`template-site` 第一次跑，查出预览里模板加载失败时一直转圈、按钮不可点（`c226e9276` 引入），已修（`47e1edff8`），三个浏览器都过。
 - 队列已清空（2026-10-20 第二次）：可换风格的新字段（`design-keep-content`、`slides-keep-content`、`design`、`context-menu`、`file-menu`）、手绘线与复合线（`slides-text`、`slides-editing`、`slides-shapes`、`shell-exports`）、模板搜索提速（`catalog-split`、`shell`）、Phosphor 图标和图表字段（`slides-icons`、`slides-charts`、`html-media-export`、`narrow-slides-dialogs`、`corpus`）：Firefox 124/124、WebKit 124/124；Chromium 补跑 `design`、`slides-editing`（含打开 PPTX 和 .glad 时补装饰种类的用例，`e83c1825d`）、`html-media-export`、`narrow-slides-dialogs`、`corpus` 73/73。图片站拆分：`template-site` 只设模板站时 Firefox 5 过 1 跳过、WebKit 4 过 2 跳过，模板站加图片站时 `template-site` 和 `offline` Firefox 12/12、WebKit 11 过 1 跳过（跳过的都是按设计只在另一种模式或非 WebKit 下跑的用例）。没有偶发失败，没有产品问题；Firefox 首轮 4 条 `corpus` Sheets 用例失败只因新工作树缺未入库的 `apps/sheets/fixtures/generated/`，补上后单跑 24/24。仍待你做：在 PowerPoint 里打开导出的手绘线（自由曲线）和手绘描边（组合）看一眼。
 - 队列已清空（2026-10-20 第三次）：可换风格的 artboard 一方、文字副本跟随原文、保留手设背景、页面图片字体（WebKit 中文字体导出修复 `2a29b0aeb`）、真实线条，共 20 个用例（`slides-icons`、`slides-charts`、`slides-tables`、`slides-background`、`design-keep-content`、`slides-keep-content`、`shell-exports`、`agent-render`、`design`、`slides-text`、`slides-editing`、`slides-shapes`、`slides-pdf-rtl`、`xiaolai-fonts`、`slides-import`、`sheets-output`、`sheets-fonts`、`html-media-export`、`context-menu`、`chinese-fonts`），在合并后的 next 上：Chromium 102/102、Firefox 102/102、WebKit 101 过 1 跳过（按设计跳过）。`font-site` 已在修复前跑过 Firefox 4/4、WebKit 3 过 1 跳过。没有偶发失败。
 - [x] **全部模板搜索第一次出结果太慢（Firefox、WebKit）**（2026-10-20，`perf/search-speed`）：原来 WebKit 约 29–32 秒、Firefox 13–15 秒、Chromium 4.4–4.8 秒。三处改动，搜索结果与原来逐条相同（1,500 条抽样查询比对）：索引里每个中日韩字存成 4 个 U+0080–U+009F 字符，根节点不再有 5,051 个子节点；不含中日韩字的查询用不含中日韩词的索引（只占一半词元，字段长度照算，所以打分不变），第一次出现中日韩查询时再建完整索引；词表分片和索引同时加载。现在画廊画完卡片后输入，WebKit 1.9–2.0 秒、Firefox 2.1–2.5 秒、Chromium 1.4–1.5 秒出结果；画廊刚打开就立刻输入时，WebKit 因同时在画卡片约慢 1.5–2 秒。Bun 建索引 15 → 1.3 秒（含中日韩 1.7 秒），Node 4.5 → 约 1.1 秒。见 `docs/spec/editors.md` 模板搜索一节。 E2E：Chromium `template-translations`、`catalog-split`、`shell` 25/25，WebKit `template-translations` 3/3；`catalog-split`、`shell` Firefox、WebKit 已过（2026-10-20 第二次清队列）。
 - 队列已清空（2026-10-20 第四次）：风格图片站与缩略图、风格面板和选择框（正式构建、真实数据）、真引擎换风格、PPTX 的 `asvg:svgBlip`：默认模式 `style-picker`、`design`、`restyle`、`ornament-tiling`、`template-site` Firefox 41 过 2 跳过；图片站模式 `template-site`、`restyle`、`style-picker` Firefox 14/14、WebKit 13 过 1 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）。
-- 待跑：`style-ai`（新，风格与 AI；Chromium 已过 1/1）、`restyle`、`agent-editors`（`feat/style-ai` 改了 artboard 代理的系统提示、`write_content` 和 `design_read`），Firefox、WebKit。
-- 待跑（2026-10-20，`fix/pptx-opacity-svg`：PPTX 写图片不透明度、SVG 填充和背景图带 `asvg:svgBlip`）：`shell-exports`、`slides-background`、`slides-icons`、`restyle`、`slides-import` 的 Firefox 和 WebKit；Chromium 22/22 已过。
+- 队列已清空（2026-10-21 第五次）：设计面板、画廊风格/视觉/尺寸筛选、按风格归类、图片库、风格缩略图跨域、复制提示词、风格与 AI、PPTX 空相框与 svgBlip、每种文档一种颜色等共 26 个用例（`agent-dock`、`agent-editors`、`ai-visibility`、`catalog-split`、`code`、`design`、`design-panel`、`file-menu`、`kind-colours`、`layout`、`long-lists`、`narrow-shell-dialogs`、`ornament-tiling`、`picture-library`、`roundtrip`、`shell`、`shell-basics`、`shell-exports`、`slides-background`、`slides-icons`、`slides-import`、`style-ai`、`style-picker`、`template-filters`、`template-site`、`template-translations`）：默认模式 Firefox 211 过 8 跳过、WebKit 210 过 9 跳过；图片站模式 Firefox 10 过 1 跳过、WebKit 9 过 2 跳过（跳过的都是按设计只在另一模式或另一引擎下跑的用例）；Chromium 在 2026-10-20 第四轮后各分支已过。
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
-- 待跑：`picture-library`（图片库：用风格新建、替换菜单、编辑中换风格换图）、`restyle`、`style-picker`（换风格现在也换图）Firefox、WebKit；Chromium 10/10 已过。
-- 待跑（2026-10-20，`feat/kind-colours`）：`kind-colours`（新）、`shell`、`shell-basics`、`file-menu`、`code`、`ai-visibility`、`agent-dock`、`design`、`layout`、`narrow-shell-dialogs` 的 Firefox 和 WebKit；Chromium 已过。
-- 待跑（2026-10-20，`fix/picker-feedback`）：`style-picker`（As designed、放大镜灯箱、调过的收藏）Firefox、WebKit；Chromium 已过。
 
-- 待跑（2026-10-20，`feat/design-panel`）：`design-panel`（新）、`style-ai`、`picture-library`、`style-picker`（只剩画廊里的选择框）、`agent-editors` 的 Firefox 和 WebKit；Chromium 已过：`design-panel` 5/5、`style-ai` 1/1、`picture-library` 1/1、`agent-editors` 4/4、`ornament-tiling` 6/6、`style-picker` 放大镜 1/1（画廊那条按预期失败，见上）。原 `restyle` 用例已删，由 `design-panel` 取代。
 
-- 待跑（2026-10-20，`feat/classify-styles`）：`template-filters`、`style-picker`、`picture-library` 的 Firefox 和 WebKit；Chromium 已过 `template-filters` 1/1、`style-picker` 2/2。
-- 待跑（2026-10-20，`feat/template-looks`）：`template-filters`（新：尺寸、风格、视觉三个筛选）、`style-picker`（放大镜一条改为从画廊「风格」筛选打开，换成木刻）、`picture-library`、`catalog-split`、`shell`、`long-lists`、`template-site`（模板站模式）的 Firefox 和 WebKit；Chromium 已过：`template-filters` 1/1、`style-picker` 1/1、`picture-library` 1/1、`design-panel` 5/5、`catalog-split` 8/8、`shell` 14/14、`template-translations` 3/3、`template-site` 7 过 1 跳过。
 
 ## 待做
 
