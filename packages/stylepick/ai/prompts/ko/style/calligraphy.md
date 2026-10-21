@@ -19,4 +19,4 @@ tier: short
 여러 스크립트체의 동시 사용, 본문에 입힌 가짜 붓 질감, 빽빽한 배치, 이미지 속 읽을 수 있는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Calligraphy artwork of {subject}: the subject suggested by confident ink strokes from a broad nib and a brush, swelling thick-and-thin lines, tapered tails, dry-brush edges and one sweeping flourish, black ink on warm paper with one small red accent, wide empty margins. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`

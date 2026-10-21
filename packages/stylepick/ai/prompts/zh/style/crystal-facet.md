@@ -19,4 +19,4 @@ tier: short
 三维渲染与三角网格；亮面塑料；满屏彩虹渐变；过量闪粉；模糊光晕。
 
 ## 生图提示词模板
-`Crystal facet illustration of {subject}: the subject built from flat 2D gem-like facets meeting at sharp angles, each facet a slightly different tint, thin bright edges, light splitting into small prism bands of violet, cyan and pink, a few small sparkles, clean light ground. No text, no logos, no people.`
+`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
