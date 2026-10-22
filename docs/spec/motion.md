@@ -240,7 +240,9 @@ too.
   Chromium's 4× CPU throttle (a performance test plays the heaviest storyboard).
 - The exported runtime: core sampler, easings and DOM renderer within 14 KB gzip; each
   effect module within 2 KB; an export serialises only the modules its pages use
-  (like the player's `toString()` today, per effect).
+  (like the player's `toString()` today, per effect), and the keyframes of only the page
+  transitions its pages play, plus the fade reduced motion plays (`exportAnimationCss`; an
+  app screen's arrivals bring their own, `arrivalCss`).
 - No layout reads during animation except one scroll position per frame on websites.
 
 ### 1.9 Model

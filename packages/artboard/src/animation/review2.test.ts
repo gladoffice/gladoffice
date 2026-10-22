@@ -9,6 +9,7 @@ import { easing, stepped } from './easing'
 import { samplePage } from './sample'
 import { frameAt } from './frame'
 import { pathPoints } from './effects/path'
+import { arrivalCss, exportAnimationCss } from './keyframes'
 
 const SIZE = { width: 1920, height: 1080, seed: 'review' }
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -251,5 +252,21 @@ describe('a route of several pieces', () => {
     // 90 units drawn: ten points 10 apart, the jump not counted
     expect(pts[5]!.x).toBeCloseTo(50, 6)
     expect(pts[6]!.x).toBeCloseTo(70, 6)
+  })
+})
+
+describe("an export's transition CSS", () => {
+  it('carries the transitions its pages play, and the fade reduced motion plays', () => {
+    const none = exportAnimationCss([])
+    expect(none).toContain('@keyframes artboard-tr-fade{')
+    expect(none).not.toContain('@keyframes artboard-tr-push{')
+    expect(none).not.toContain('@keyframes artboard-tr-split{')
+    const pushed = exportAnimationCss(['artboard-tr-push 600ms ease both'])
+    expect(pushed).toContain('@keyframes artboard-tr-push{')
+    expect(pushed).not.toContain('@keyframes artboard-tr-wipe{')
+  })
+
+  it("an app screen's arrivals bring their own keyframes", () => {
+    expect(arrivalCss(['push'])).toContain('@keyframes artboard-tr-push{')
   })
 })
