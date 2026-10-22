@@ -1,0 +1,420 @@
+// SPDX-License-Identifier: Apache-2.0
+// Responsive websites (docs/spec/responsive-web.md): the converter from a page's absolute
+// layout to a flow of sections, rows, columns, boxes and canvases. Pure: it reads the page
+// model only, so the catalogue report can run it without a browser.
+import type { CanvasElement, Page } from '../../../types'
+
+export interface RBox {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** an element riding on another (its host), placed in its host's box */
+export interface Floater {
+  id: string
+  box: RBox
+}
+
+export type RNode =
+  | { kind: 'leaf'; id: string; box: RBox; text: boolean; floaters: Floater[] }
+  | { kind: 'rows'; box: RBox; children: RNode[] }
+  | { kind: 'cols'; box: RBox; children: RNode[] }
+  /** a shape or picture with content inside it (a card, a button) */
+  | { kind: 'box'; id: string; box: RBox; inner: RNode; floaters: Floater[] }
+  /** a group laid out inside its own node */
+  | { kind: 'group'; id: string; box: RBox; inner: RNode; floaters: Floater[] }
+  /** overlapping art kept absolute, scaled as one picture */
+  | { kind: 'canvas'; box: RBox; ids: string[] }
+
+export interface RSection {
+  /** the `role: section` group it is, if any */
+  id?: string
+  box: RBox
+  /** page px of empty page above it (after the previous section) */
+  gap: number
+  /** stretched behind the section */
+  ground: string[]
+  /** decoration behind the content, placed in the section's box */
+  backdrop: Floater[]
+  content: RNode | null
+  /** the topbar: two or more linked nav texts near the top */
+  nav: boolean
+}
+
+export interface RPage {
+  width: number
+  height: number
+  sections: RSection[]
+  /** reading texts left inside a canvas (none: the page converts cleanly) */
+  stuck: string[]
+}
+
+/** overlaps up to this (page px) are not overlaps; containment is within it */
+const TOL = 4
+
+/** the texts a reader reads; inside a canvas they shrink with it */
+const READING = new Set([
+  'title',
+  'heading',
+  'subtitle',
+  'body',
+  'list',
+  'quote',
+  'cta',
+  'nav',
+  'eyebrow',
+  'stat',
+  'caption',
+  'price',
+  'contact',
+])
+
+interface Item {
+  el: CanvasElement
+  box: RBox
+}
+
+const right = (b: RBox) => b.x + b.w
+const bottom = (b: RBox) => b.y + b.h
+
+/** the axis-aligned box of an element at offset (dx, dy), rotated by its own rotation */
+function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
+  const x = el.x + dx
+  const y = el.y + dy
+  const r = (((el.rotation || 0) % 180) + 180) % 180
+  if (!r) return { x, y, w: el.width, h: el.height }
+  const a = (r * Math.PI) / 180
+  const w = Math.abs(el.width * Math.cos(a)) + Math.abs(el.height * Math.sin(a))
+  const h = Math.abs(el.width * Math.sin(a)) + Math.abs(el.height * Math.cos(a))
+  return { x: x + el.width / 2 - w / 2, y: y + el.height / 2 - h / 2, w, h }
+}
+
+/**
+ * The part of a text box its lines fill (an estimate: average glyph widths, CJK square),
+ * so a box drawn taller than its text does not overlap the next one.
+ */
+function inkBox(el: CanvasElement, box: RBox): RBox {
+  if (el.type !== 'text' || el.rotation || el.vertical) return box
+  const size = el.fontSize || 16
+  const advance = (ch: string) => (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size)
+  let lines = 0
+  let widest = 0
+  for (const par of el.text.split('\n')) {
+    let w = 0
+    for (const ch of par) w += advance(ch) + (el.letterSpacing || 0)
+    widest = Math.max(widest, w)
+    lines += Math.max(1, Math.ceil(w / Math.max(1, el.width - 8)))
+  }
+  // one line narrower than its box: the box's ink is where its alignment puts it
+  let x = box.x
+  let wide = box.w
+  if (lines === 1 && widest + 0.5 * size < box.w) {
+    wide = widest + 0.5 * size
+    x = el.align === 'center' ? box.x + (box.w - wide) / 2 : el.align === 'right' ? box.x + box.w - wide : box.x
+  }
+  const h = Math.min(box.h, lines * size * (el.lineHeight || 1.2) + 0.3 * size)
+  const y =
+    el.verticalAlign === 'middle'
+      ? box.y + (box.h - h) / 2
+      : el.verticalAlign === 'bottom'
+        ? box.y + box.h - h
+        : box.y
+  return { x, y, w: wide, h }
+}
+
+export function union(boxes: RBox[]): RBox {
+  const x = Math.min(...boxes.map((b) => b.x))
+  const y = Math.min(...boxes.map((b) => b.y))
+  return { x, y, w: Math.max(...boxes.map(right)) - x, h: Math.max(...boxes.map(bottom)) - y }
+}
+
+function overlap(a: RBox, b: RBox): number {
+  const w = Math.min(right(a), right(b)) - Math.max(a.x, b.x)
+  const h = Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y)
+  return w > TOL && h > TOL ? w * h : 0
+}
+
+/** inside it within TOL, or nine tenths of it inside (a label a little larger than its button) */
+const contains = (outer: RBox, inner: RBox) =>
+  (inner.x >= outer.x - TOL &&
+    inner.y >= outer.y - TOL &&
+    right(inner) <= right(outer) + TOL &&
+    bottom(inner) <= bottom(outer) + TOL) ||
+  overlap(outer, inner) >= 0.9 * inner.w * inner.h
+
+const isText = (el: CanvasElement) => el.type === 'text'
+
+/** content is what a reader needs: text, anything with a role, a group holding content */
+function isContent(el: CanvasElement): boolean {
+  if (el.type === 'group') return !!el.role || el.children.some(isContent)
+  if (isText(el) || el.type === 'table' || el.type === 'chart' || el.type === 'media') return true
+  return !!el.role && !el.deco
+}
+
+function readingTexts(el: CanvasElement, out: string[]): string[] {
+  if (el.type === 'group') for (const c of el.children) readingTexts(c, out)
+  else if (isText(el) && (!el.role || READING.has(el.role)) && el.text.trim()) out.push(el.id)
+  return out
+}
+
+/** the widest gap across `axis` between the items' extents, and where it cuts */
+function widestGap(items: Item[], axis: 'x' | 'y'): { size: number; before: Item[]; after: Item[] } | null {
+  const start = (b: RBox) => (axis === 'x' ? b.x : b.y)
+  const end = (b: RBox) => (axis === 'x' ? right(b) : bottom(b))
+  const sorted = [...items].sort((a, b) => start(a.box) - start(b.box) || end(a.box) - end(b.box))
+  let reach = end(sorted[0]!.box)
+  let last = sorted[0]!.box
+  let best: { size: number; at: number } | null = null
+  for (let i = 1; i < sorted.length; i++) {
+    const b = sorted[i]!.box
+    const s = start(b)
+    // rows that share a border (a list's rules) overlap by a few percent of their size
+    const tol = Math.max(TOL, 0.08 * Math.min(end(b) - s, end(last) - start(last)))
+    if (s >= reach - tol && (!best || s - reach > best.size)) best = { size: s - reach, at: i }
+    if (end(b) >= reach) last = b
+    reach = Math.max(reach, end(b))
+  }
+  return best ? { size: best.size, before: sorted.slice(0, best.at), after: sorted.slice(best.at) } : null
+}
+
+/** nested nodes of the same direction become one */
+function flat(kind: 'rows' | 'cols', parts: RNode[]): RNode {
+  const children = parts.flatMap((p) => (p.kind === kind ? p.children : [p]))
+  return { kind, box: union(children.map((c) => c.box)), children }
+}
+
+export interface CutOptions {
+  rtl?: boolean
+}
+
+/**
+ * Lays out content items (page coordinates): the widest gap first, across either axis
+ * (rows win ties), so a grid of cards becomes cards before it becomes rows of their parts.
+ * Columns are in reading order: right to left on an rtl page.
+ */
+function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
+  if (items.length === 1) return single(items[0]!, opts, stuck)
+  const gy = widestGap(items, 'y')
+  const gx = widestGap(items, 'x')
+  if (gy && (!gx || gy.size >= gx.size))
+    return flat('rows', [cut(gy.before, opts, stuck), cut(gy.after, opts, stuck)])
+  if (gx) {
+    const [a, b] = opts.rtl ? [gx.after, gx.before] : [gx.before, gx.after]
+    return flat('cols', [cut(a, opts, stuck), cut(b, opts, stuck)])
+  }
+  // texts whose boxes overlap (boxes drawn taller than their lines) stack in reading order
+  if (items.every((i) => isText(i.el) && !i.el.rotation))
+    return flat(
+      'rows',
+      [...items].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x).map((i) => single(i, opts, stuck)),
+    )
+  // nothing cuts: a shape or picture holding all the others is a box
+  const host = items.find(
+    (h) =>
+      (h.el.type === 'shape' || h.el.type === 'image') &&
+      items.every((o) => o === h || contains(h.box, o.box)),
+  )
+  if (host) {
+    const rest = items.filter((o) => o !== host)
+    return { kind: 'box', id: host.el.id, box: host.box, inner: cut(rest, opts, stuck), floaters: [] }
+  }
+  for (const it of items) readingTexts(it.el, stuck)
+  return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
+}
+
+function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
+  const el = it.el
+  if (el.type === 'group' && el.children.length) {
+    if ((el.rotation || 0) % 360) {
+      readingTexts(el, stuck)
+      return { kind: 'canvas', box: it.box, ids: [el.id] }
+    }
+    const inner = layoutItems(
+      el.children
+        .filter((c) => !c.hidden)
+        .map((c) => ({ el: c, box: inkBox(c, boxOf(c, it.box.x, it.box.y)) })),
+      opts,
+      stuck,
+    )
+    return { kind: 'group', id: el.id, box: it.box, inner: inner.node, floaters: inner.floaters }
+  }
+  return { kind: 'leaf', id: el.id, box: it.box, text: isText(el), floaters: [] }
+}
+
+/**
+ * Content and decoration of one container: decoration over one content element rides on
+ * it; decoration over several, or not inside the one it covers, goes behind (`backdrop`).
+ */
+function layoutItems(
+  items: Item[],
+  opts: CutOptions,
+  stuck: string[],
+): { node: RNode; floaters: Floater[] } {
+  const content = items.filter((i) => isContent(i.el))
+  const deco = items.filter((i) => !isContent(i.el))
+  const flow: Item[] = [...content]
+  const rides = new Map<Item, Item[]>()
+  const behind: Floater[] = []
+  const area = union(items.map((i) => i.box))
+  for (const d of deco) {
+    // a rule or a hairline counts as touching what it crosses
+    const fat = { x: d.box.x - TOL, y: d.box.y - TOL, w: d.box.w + 2 * TOL, h: d.box.h + 2 * TOL }
+    const hits = content.filter((c) => overlap(c.box, Math.min(d.box.w, d.box.h) > 2 * TOL ? d.box : fat) > 0)
+    // a card or a frame: everything it covers is inside it, so it is a box in the flow
+    if (!hits.length || hits.every((c) => contains(d.box, c.box))) {
+      flow.push(d)
+      continue
+    }
+    if (hits.length === 1 && d.box.w * d.box.h < 0.25 * area.w * area.h) {
+      const list = rides.get(hits[0]!) ?? []
+      list.push(d)
+      rides.set(hits[0]!, list)
+    } else behind.push({ id: d.el.id, box: d.box })
+  }
+  const node = flow.length
+    ? cut(flow, opts, stuck)
+    : ({ kind: 'canvas', box: area, ids: [] } as RNode)
+  // put each rider on its host's node
+  if (rides.size) {
+    const hostOf = new Map<string, Floater[]>()
+    for (const [host, list] of rides)
+      hostOf.set(host.el.id, list.map((d) => ({ id: d.el.id, box: d.box })))
+    const visit = (n: RNode) => {
+      if (n.kind === 'leaf' || n.kind === 'box' || n.kind === 'group') {
+        const f = hostOf.get(n.id)
+        if (f) n.floaters.push(...f)
+      }
+      if (n.kind === 'rows' || n.kind === 'cols') n.children.forEach(visit)
+      if (n.kind === 'box' || n.kind === 'group') visit(n.inner)
+      if (n.kind === 'canvas') for (const id of n.ids) if (hostOf.has(id)) n.ids.push(...hostOf.get(id)!.map((f) => f.id))
+    }
+    visit(node)
+  }
+  return { node, floaters: behind }
+}
+
+/** a `role: section` group as wide as most of the page (a small one is just a group) */
+const isSection = (el: CanvasElement, W: number) =>
+  el.type === 'group' && el.role === 'section' && el.width >= 0.6 * W
+
+/** the page cut into sections: `role: section` groups, and bands where nothing crosses */
+function sectionsOf(page: Page, W: number, H: number): { box: RBox; items: Item[]; id?: string }[] {
+  // a section made of full-width bands (groups of their own) is those bands
+  const bandIds = new Set<string>()
+  const shown: CanvasElement[] = []
+  for (const e of page.elements) {
+    if (e.hidden) continue
+    const parts =
+      isSection(e, W) && e.type === 'group' && !e.rotation
+        ? e.children.filter((c) => c.type === 'group' && !c.hidden && c.width >= 0.9 * W && c.height >= 200)
+        : []
+    if (parts.length < 2 || e.type !== 'group') {
+      shown.push(e)
+      continue
+    }
+    for (const c of parts) bandIds.add(c.id)
+    for (const c of e.children)
+      if (!c.hidden) shown.push({ ...c, x: c.x + e.x, y: c.y + e.y } as CanvasElement)
+  }
+  const isBand = (e: CanvasElement) => isSection(e, W) || bandIds.has(e.id)
+  const groups = shown
+    .filter(isBand)
+    .map((g) => ({
+      id: g.id,
+      box: boxOf(g, 0, 0),
+      items: (g as Extract<CanvasElement, { type: 'group' }>).children
+        .filter((c) => !c.hidden)
+        .map((c) => ({ el: c, box: inkBox(c, boxOf(c, g.x, g.y)) })),
+    }))
+  const loose: Item[] = []
+  for (const el of shown) {
+    if (isBand(el)) continue
+    const box = inkBox(el, boxOf(el, 0, 0))
+    const mid = box.y + box.h / 2
+    const home = groups.find((g) => g.box.y <= mid && bottom(g.box) >= mid)
+    if (home) home.items.push({ el, box })
+    else loose.push({ el, box })
+  }
+  // bands: merged vertical extents of what is left (page-tall art does not join bands)
+  const tall = (i: Item) => !isText(i.el) && i.box.h > 0.6 * H && H > 1800
+  const bands: { box: RBox; items: Item[] }[] = []
+  for (const it of [...loose].filter((i) => !tall(i)).sort((a, b) => a.box.y - b.box.y)) {
+    const last = bands[bands.length - 1]
+    if (last && it.box.y < bottom(last.box) - TOL) {
+      last.items.push(it)
+      last.box = union([last.box, it.box])
+    } else bands.push({ box: { ...it.box }, items: [it] })
+  }
+  // a band is a section when it has a ground of its own; bands of loose content between
+  // grounds are one section (their gaps are rows)
+  const grounded = (b: { box: RBox; items: Item[] }) =>
+    b.items.some((i) => !isText(i.el) && i.box.w >= 0.9 * W && i.box.h >= 0.7 * b.box.h)
+  for (let i = bands.length - 1; i > 0; i--) {
+    const a = bands[i - 1]!
+    const b = bands[i]!
+    if (grounded(a) || grounded(b)) continue
+    a.items.push(...b.items)
+    a.box = union([a.box, b.box])
+    bands.splice(i, 1)
+  }
+  const all = [...groups, ...bands]
+  // page-tall art goes behind the section holding its top
+  for (const it of loose.filter(tall)) {
+    const s = all.find((x) => x.box.y <= it.box.y + TOL && bottom(x.box) > it.box.y) ?? all[0]
+    s?.items.push(it)
+  }
+  for (const s of all) {
+    // a section reaches over the loose art that joined it (its ground above and below it)
+    const u = union([s.box, ...s.items.filter((i) => !tall(i)).map((i) => i.box)])
+    s.box = { x: 0, y: u.y, w: W, h: u.h }
+  }
+  return all.sort((a, b) => a.box.y - b.box.y)
+}
+
+/**
+ * The page as sections of flow (docs/spec/responsive-web.md, Converting absolute layout to
+ * flow). `width` is the design's width; `rtl` reverses columns into reading order.
+ */
+export function responsiveLayout(
+  page: Page,
+  width: number,
+  height: number,
+  opts: CutOptions = {},
+): RPage {
+  const stuck: string[] = []
+  const sections: RSection[] = []
+  let prevBottom = 0
+  for (const s of sectionsOf(page, width, height)) {
+    const ground: string[] = []
+    const rest: Item[] = []
+    for (const it of s.items) {
+      const covers = it.box.w >= 0.9 * width && it.box.h >= 0.7 * s.box.h
+      if (covers && !isText(it.el) && it.el.type !== 'group') ground.push(it.el.id)
+      else rest.push(it)
+    }
+    const laid = rest.length ? layoutItems(rest, opts, stuck) : null
+    const navs = rest.filter(
+      (i) => i.el.type === 'text' && i.el.role === 'nav' && i.el.link && i.box.y < 220,
+    )
+    const navIn = (n: CanvasElement): number =>
+      n.type === 'group'
+        ? n.children.reduce((a, c) => a + navIn(c), 0)
+        : n.type === 'text' && n.role === 'nav' && n.link
+          ? 1
+          : 0
+    const navCount = navs.length + rest.filter((i) => i.el.type === 'group').reduce((a, i) => a + navIn(i.el), 0)
+    sections.push({
+      ...(s.id ? { id: s.id } : {}),
+      box: s.box,
+      gap: Math.max(0, s.box.y - prevBottom),
+      ground,
+      backdrop: laid?.floaters ?? [],
+      content: laid?.node ?? null,
+      nav: s.box.y < 220 && navCount >= 2,
+    })
+    prevBottom = Math.max(prevBottom, bottom(s.box))
+  }
+  return { width, height, sections, stuck }
+}

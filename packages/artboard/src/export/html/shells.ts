@@ -17,6 +17,7 @@ import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
+import { RESPONSIVE_CSS } from './responsive/emit'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 
@@ -324,11 +325,14 @@ const PAGE_RUNTIME = `
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
+  // a responsive page is laid out by CSS: nothing is scaled, positions are measured live
+  var R = frame.hasAttribute('data-responsive'), measured = false;
   var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
   // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11), as
   // scrolled to \`v\` when given: what follows a pinned section moves with it (9.24)
   function at(y, v) { return sc ? sc.at(y, v) : y; }
   function fit() {
+    if (R) { measured = false; if (hooks) hooks.fit(1); if (check) check(); return; }
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
     var avail = mode === 'site' ? vw : Math.min(vw - (mode === 'design' ? 64 : 0), W);
@@ -396,8 +400,20 @@ const PAGE_RUNTIME = `
         p.reset();
         return { it: it, p: p, done: false };
       });
+      // a responsive page's items are where CSS put them (docs/spec/responsive-web.md, Motion)
+      var measure = function () {
+        measured = true;
+        items.forEach(function (x) {
+          var n = inner.querySelector('[data-el-id="' + x.it.steps[0].id + '"]');
+          var b = n && n.getBoundingClientRect();
+          x.top = b ? b.top + scrollY : 0;
+          x.bottom = b ? b.bottom + scrollY : 0;
+        });
+      };
+      if (R) addEventListener('load', function () { measured = false; if (check) check(); });
       check = function () {
         queued = 0;
+        if (R && !measured) measure();
         var y = scrollY, vh = innerHeight, now = performance.now(), v = (y - top) / k;
         // at the end of the page everything left is in view: what is low in it can never
         // pass 85 % of the viewport
@@ -405,9 +421,9 @@ const PAGE_RUNTIME = `
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + at(x.it.bottom, v) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
+          if ((R ? x.bottom : top + at(x.it.bottom, v) * k) < y) { x.done = true; x.p.finish(); hooks.top(); return; }
           // on load the whole first viewport plays (6.1); then from 85 % of it
-          if (!end && top + at(x.it.top, v) * k > y + vh * line) return;
+          if (!end && (R ? x.top : top + at(x.it.top, v) * k) > y + vh * line) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
@@ -497,14 +513,22 @@ export function pageHtml(
     arrivals?: string[]
     /** the document's motion policy (docs/spec/motion.md, 9.27); absent: the system's */
     policy?: MotionPolicy
+    /** a website laid out by CSS (docs/spec/responsive-web.md): markup from `responsiveMarkup` */
+    responsive?: boolean
   },
 ): string {
   // a page that never moves carries only what its final state needs (9.26)
   const never = opts.policy === 'never'
-  const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
+  const full = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
+  // a responsive page has no design px to scroll by: pins, scrubs and parallax are off
+  // until they measure live boxes (docs/spec/responsive-web.md, Motion)
+  const timeline = opts.responsive ? { ...full, scrub: undefined, pins: undefined, scroll: undefined } : full
+  const frame = opts.responsive
+    ? `<div class="artboard-frame" data-mode="${opts.mode}" data-responsive>`
+    : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">`
+  return `${head({ ...opts, css: (opts.responsive ? RESPONSIVE_CSS : PAGE_CSS[opts.mode]) + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
-<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
+${frame}
 <div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>

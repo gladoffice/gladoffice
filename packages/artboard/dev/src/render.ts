@@ -31,7 +31,10 @@ declare global {
     __playPage: (t: Template, pageIndex: number) => Promise<PlayInfo>
     __seek: (ms: number) => void
     __click: () => boolean
-    __exportHtml: (t: Template) => Promise<{ kind: string; pages: string[] }>
+    __exportHtml: (
+      t: Template,
+      opts?: { responsive?: boolean },
+    ) => Promise<{ kind: string; pages: string[] }>
   }
 }
 
@@ -263,10 +266,10 @@ window.__seek = (ms) => player?.seek(ms)
 window.__click = () => player?.next() ?? false
 
 /** the HTML export as self-contained pages (a deck is one page that plays every slide) */
-window.__exportHtml = async (t) => {
+window.__exportHtml = async (t, opts = {}) => {
   const doc = t as unknown as ArtboardDocument
   const kind = resolveKind(doc)
-  const files = await exportHtmlFiles(doc, kind)
+  const files = await exportHtmlFiles(doc, kind, { responsive: opts.responsive })
   const names = [...new Set(htmlPageFiles(doc, kind))]
   const shown = presentedExport(files, names)
   return { kind, pages: names.map((n) => shown.page(n) ?? '') }
