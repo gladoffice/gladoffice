@@ -412,9 +412,13 @@ export function artboardPlayer(
       return
     }
     run.nodes.forEach((el, i) => {
-      // an entrance shows the element (its first frame holds until it starts); an
-      // emphasis or an exit plays on what is there
-      if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
+      // an entrance shows the element when it starts (never its first frame while it
+      // waits: a clipped or moved copy); an emphasis or an exit plays on what is there
+      if ((s.kind || 'entrance') === 'entrance') {
+        if (local >= 0) el.classList.remove(HIDDEN)
+        else if (pausedAt === null)
+          timers.push(setTimeout(() => el.classList.remove(HIDDEN), -local))
+      }
       const end = span(s)
       const done = local >= end
       const list: Animation[] = []

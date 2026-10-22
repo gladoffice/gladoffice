@@ -219,6 +219,12 @@ offset the page applies). Two renderers read it: the live DOM renderer (inline s
 SVG masks; WAAPI keyframes sampled from `sample` for effects that only touch transform
 and opacity) and the frame renderer the video export uses. Both use the same numbers.
 
+**Before it starts**, an entrance's element is hidden (the player keeps its hidden class
+until the step's start, the sampler reports it not visible), never shown at its first
+frame: a clipped (`grid-slide`, wipes), moved (`popup-slam`, `window-drag`) or partial
+first frame would sit on the page while the step waits for its delay (2026-10-22 review).
+A part (an underline, a route's follower) still holds its first frame.
+
 Built so far (9.6): `opacity` (a factor on the element's own), `x`/`y` (px) and `xp`/`yp`
 (% of the box, page transitions), `scale`, `rotate`, and clips `inset` and `circle`; the
 sampler adds `visible` and count-up `text`. The other fields arrive with the first effect

@@ -107,3 +107,26 @@ describe('ghost copies', () => {
     player.cancel()
   })
 })
+
+describe('before an entrance starts, in the player', () => {
+  it('the element stays hidden until its step starts, then shows', () => {
+    vi.useFakeTimers()
+    const el = createShape({ id: 'g', x: 0, y: 0, width: 1600, height: 200 })
+    el.animation = { effect: 'grid-slide', duration: 700, delay: 500, trigger: 'auto', order: 0 }
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="g"></div>'
+    const player = artboardPlayer(root, buildTimeline({ ...createPage(), elements: [el] }, CTX))
+    const node = root.firstElementChild!
+    player.reset()
+    void player.playAuto()
+    vi.advanceTimersByTime(200)
+    expect(node.classList.contains('artboard-anim-hidden')).toBe(true)
+    vi.advanceTimersByTime(400)
+    expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
+    // seeking back before its start hides it again
+    player.seek(100)
+    expect(node.classList.contains('artboard-anim-hidden')).toBe(true)
+    player.cancel()
+    vi.useRealTimers()
+  })
+})

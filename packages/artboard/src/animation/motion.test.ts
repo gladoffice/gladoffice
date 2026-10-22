@@ -175,11 +175,8 @@ describe('the sampler', () => {
       animation: anim({ effect: 'fly-up', duration: 600, delay: 200 }),
     }
     const p = page([text])
-    expect(samplePage(p, 100, SIZE).get(text.id)).toMatchObject({
-      visible: true,
-      opacity: 0,
-      y: 120,
-    })
+    // waiting: hidden, not shown at its first frame (review2.test.ts)
+    expect(samplePage(p, 100, SIZE).get(text.id)).toMatchObject({ visible: false })
     const mid = samplePage(p, 500, SIZE).get(text.id)!
     expect(mid.y).toBeGreaterThan(0)
     expect(mid.y).toBeLessThan(120)

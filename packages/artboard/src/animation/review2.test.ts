@@ -307,3 +307,21 @@ describe('effect defaults', () => {
     for (const e of Object.values(EFFECTS)) expect(e.duration, e.id).toBeLessThanOrEqual(20000)
   })
 })
+
+describe('before an entrance starts', () => {
+  it('every entrance shows nothing while it waits, never a clipped or moved first frame', () => {
+    const lead = { ...createText({ text: 'Lead', x: 0, y: 0, width: 300, height: 60 }), id: 'lead' }
+    for (const e of Object.values(EFFECTS).filter((x) => x.kind === 'entrance')) {
+      const el =
+        e.id === 'count-up' || e.id.includes('text') || e.id === 'typewriter'
+          ? createText({ text: 'Grand opening 2026', x: 100, y: 200, width: 1600, height: 120 })
+          : createShape({ x: 100, y: 200, width: 1600, height: 300 })
+      const p = page([
+        { ...lead, animation: anim({ duration: 400 }) },
+        { ...el, id: 'x', animation: anim({ effect: e.id as never, delay: 1000, order: 1 }) },
+      ])
+      const st = at(p, 500, 'x')
+      expect(st?.visible === false || st?.opacity === 0, e.id).toBe(true)
+    }
+  })
+})
