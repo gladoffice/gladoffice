@@ -1420,6 +1420,25 @@ export function writeTiming(
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
+/** PowerPoint's move for each side a page comes from */
+const AWAY: Record<string, string> = { left: 'r', right: 'l', top: 'd', bottom: 'u' }
+/** each sided transition's own side when `from` is not set (its played keyframes') */
+const OWN_SIDE: Record<string, string> = {
+  wipe: 'left',
+  push: 'right',
+  cover: 'right',
+  uncover: 'right',
+}
+
+/** a plain transition's effect options as PowerPoint's attributes, or null */
+function transitionOptions(t: NonNullable<Page['transition']>): string | null {
+  if (t.effect === 'fade') return t.params?.through === 'black' ? ' thruBlk="1"' : null
+  const own = OWN_SIDE[t.effect]
+  if (!own) return null
+  const from = String(t.params?.from ?? own)
+  return ` dir="${AWAY[from] ?? AWAY[own]}"`
+}
+
 /**
  * The page transition with its speed, or none. A transition the engine does not write
  * (the kitsch family's, docs/spec/motion.md, 9.8; batch 1's and batch 2's, 9.7 and 9.10)
@@ -1446,6 +1465,14 @@ export function writeTransition(
         ? (nearest!.effect as Kind)
         : ((effect ?? 'none') as Kind),
   )
+  // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
+  // the side the new page comes from) and a fade through black
+  const options = effect && !nearest?.lossy && !native ? transitionOptions(transition!) : null
+  if (options)
+    live.bodySuffix = live.bodySuffix.replace(
+      /(<p:transition\b[^>]*>)<p:(fade|wipe|push|cover|pull)\b[^>]*\/>/,
+      (_m, open: string, kind: string) => `${open}<p:${kind}${options}/>`,
+    )
   // p14:dur is an unsigned int of ms
   const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {

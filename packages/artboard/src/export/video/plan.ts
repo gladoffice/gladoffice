@@ -29,8 +29,8 @@ export interface PlannedPage {
   duration: number
   /** when each click group starts, ms on the page's clock */
   clicks: number[]
-  /** the transition it enters with (a played id), over the page before */
-  transition?: { effect: string; duration: number }
+  /** the transition it enters with (a played id, its params), over the page before */
+  transition?: { effect: string; duration: number; params?: Record<string, unknown> }
   /** the page's compiled timeline (its size and the document's seed, full motion) */
   timeline: Timeline
 }
@@ -97,6 +97,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
         // the show's first run picks a random transition from the same seed
         effect: playedTransition(tr.effect, `${seed}:${page.id}:0`),
         duration: Math.min(tr.duration, duration),
+        ...(tr.params ? { params: tr.params } : {}),
       }
     }
     pages.push(planned)
@@ -118,7 +119,12 @@ export interface VideoMoment {
   local: number
   /** in a transition: the page before (plan index) and ms on its clock, drawn under */
   previous?: { index: number; local: number }
-  transition?: { effect: string; duration: number; local: number }
+  transition?: {
+    effect: string
+    duration: number
+    local: number
+    params?: Record<string, unknown>
+  }
 }
 
 /** what shows at `t` ms on the video's clock */

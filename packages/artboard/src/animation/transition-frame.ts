@@ -22,10 +22,18 @@ export function playedTransition(effect: TransitionEffect | string, seed = ''): 
   return TRANSITIONS[id] ? id : 'fade'
 }
 
-/** the incoming page `t` ms into a transition of `duration` ms (a played id, see above) */
-export function transitionFrame(played: string, duration: number, t: number): MotionFrame {
+/**
+ * the incoming page `t` ms into a transition of `duration` ms (a played id, see above),
+ * with the page transition's params (a wipe's side, a fade through black)
+ */
+export function transitionFrame(
+  played: string,
+  duration: number,
+  t: number,
+  params: Record<string, unknown> = {},
+): MotionFrame {
   const tr = TRANSITIONS[played] ?? TRANSITIONS.fade!
-  const frames = withEnds(tr.keyframes!({} as never))
+  const frames = withEnds(tr.keyframes!({ params } as never))
   const p = duration > 0 ? Math.min(1, Math.max(0, t / duration)) : 1
   return frameAt(frames, p, easing(typeof tr.easing === 'string' ? tr.easing : undefined))
 }

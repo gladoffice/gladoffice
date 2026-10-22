@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createPage, createShape } from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx } from '../src/index'
+import { exportPptx, importPptx } from '../src/index'
 import { NATIVE_TRANSITIONS } from '../src/transitions'
 
 describe('the schema gate', () => {
@@ -78,5 +78,36 @@ describe('the sides PowerPoint flies from', () => {
     const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
     // PowerPoint's own side (the bottom) reads back as no side
     expect(anims.map((a) => a.direction)).toEqual(cases.map(([, , d]) => d))
+  })
+})
+
+describe("a page transition's effect options in PowerPoint", () => {
+  it('a side and a fade through black are written and read back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Options' })
+    const cases = [
+      [{ effect: 'wipe', duration: 600, params: { from: 'top' } }, '<p:wipe dir="d"/>'],
+      [{ effect: 'wipe', duration: 600 }, '<p:wipe dir="r"/>'],
+      [{ effect: 'push', duration: 600 }, '<p:push dir="l"/>'],
+      [{ effect: 'push', duration: 600, params: { from: 'bottom' } }, '<p:push dir="u"/>'],
+      [{ effect: 'cover', duration: 600, params: { from: 'left' } }, '<p:cover dir="r"/>'],
+      [{ effect: 'uncover', duration: 600, params: { from: 'top' } }, '<p:pull dir="d"/>'],
+      [{ effect: 'fade', duration: 600, params: { through: 'black' } }, '<p:fade thruBlk="1"/>'],
+    ] as const
+    doc.pages = [
+      createPage(),
+      ...cases.map(([transition]) => ({ ...createPage(), transition })),
+    ] as never
+    const { bytes } = await exportPptx(doc)
+    const slides = (await openPptx(bytes)).deck.slides
+    cases.forEach(([, xml], i) => expect(slides[i + 1]!.bodySuffix, xml).toContain(xml))
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages
+    cases.forEach(([transition], i) =>
+      // (the time comes back as PowerPoint's speed)
+      expect([back[i + 1]!.transition!.effect, back[i + 1]!.transition!.params]).toEqual([
+        transition.effect,
+        'params' in transition ? transition.params : undefined,
+      ]),
+    )
   })
 })

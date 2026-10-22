@@ -1629,7 +1629,32 @@ function transition(slide: Slide): Page['transition'] | undefined {
     native ?? (kind === 'pull' ? 'uncover' : (kind as TransitionEffect))
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
-  return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
+  const params = native ? undefined : transitionParams(effect, slide.bodySuffix)
+  return {
+    effect,
+    duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750),
+    ...(params ? { params } : {}),
+  }
+}
+
+/** the side each PowerPoint move comes from, and each sided transition's own side */
+const FROM: Record<string, string> = { r: 'left', l: 'right', d: 'top', u: 'bottom' }
+const OWN_SIDE: Record<string, string> = {
+  wipe: 'left',
+  push: 'right',
+  cover: 'right',
+  uncover: 'right',
+}
+
+/** a transition's effect options as params: a side other than its own, a fade through black */
+function transitionParams(effect: string, xml: string): Record<string, string> | undefined {
+  if (effect === 'fade')
+    return /<p:fade\b[^>]*\bthruBlk="(?:1|true)"/.test(xml) ? { through: 'black' } : undefined
+  const own = OWN_SIDE[effect]
+  if (!own) return undefined
+  const dir = /<p:(?:wipe|push|cover|pull)\b[^>]*\bdir="(\w+)"/.exec(xml)?.[1]
+  const from = dir ? FROM[dir] : undefined
+  return from && from !== own ? { from } : undefined
 }
 
 export async function importPptx(

@@ -538,7 +538,14 @@ Kept: `fade`, `push`, `zoom`, `wipe`, `split`, `circle`, `cover`, `uncover`, `di
 `random`, `morph` (as now), with new parameters: `fade` `through: black | white` and
 `flicker` (a neon power cut), `circle` `fill: <colour role>` (a solid circle covers, then
 opens on the next page) and `rotate` (a kaleidoscope turn), `wipe` `angle` (diagonal
-wipes), `push` `fade` (Material's shared axis). New:
+wipes), `push` `fade` (Material's shared axis). Built (2026-10-22 review): `fade`
+`through: black` (black for the first half, then the page fades in) and `from: left |
+right | top | bottom` on `wipe` (own side left), `push`, `cover` and `uncover` (right),
+played as forms (`fade-black`, `wipe-from-top`, …) by the show, the HTML export and the
+video export's frames, and written to PowerPoint as `thruBlk="1"` and `dir` (the way the
+move goes, away from `from`: left → `r`, right → `l`, top → `d`, bottom → `u`), which
+import reads back; the Animate panel has no control for them yet (labels to translate).
+New:
 
 | Id · batch            | Looks like                                                                                                              | Default ms | Suits                                       | Browser · cost                         | PPTX                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |

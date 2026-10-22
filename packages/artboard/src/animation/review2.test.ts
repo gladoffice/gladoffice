@@ -9,7 +9,8 @@ import { easing, stepped } from './easing'
 import { samplePage } from './sample'
 import { frameAt } from './frame'
 import { pathPoints } from './effects/path'
-import { arrivalCss, exportAnimationCss } from './keyframes'
+import { arrivalCss, exportAnimationCss, transitionAnimation, transitionCss } from './keyframes'
+import { transitionFrame } from './transition-frame'
 import { EFFECTS } from './effects/index'
 import { PRESETS } from './shader-presets'
 
@@ -370,5 +371,29 @@ describe('the caustics shader', () => {
     const at = (i: number) => Number(m![1]) + Number(m![2]) * i
     expect(at(0.6)).toBeLessThanOrEqual(0.5)
     expect(at(1)).toBeLessThanOrEqual(0.8)
+  })
+})
+
+describe("a page transition's params", () => {
+  it('a wipe, push, cover or uncover comes from its from side; a fade can go through black', () => {
+    expect(transitionAnimation('wipe', 600, 'full', '', { from: 'top' })).toMatch(
+      /^artboard-tr-wipe-from-top /,
+    )
+    expect(transitionAnimation('push', 600, 'full', '', { from: 'bottom' })).toMatch(
+      /^artboard-tr-push-from-bottom /,
+    )
+    expect(transitionAnimation('fade', 600, 'full', '', { through: 'black' })).toMatch(
+      /^artboard-tr-fade-black /,
+    )
+    // the defaults keep their own names
+    expect(transitionAnimation('wipe', 600, 'full', '', { from: 'left' })).toMatch(
+      /^artboard-tr-wipe /,
+    )
+    expect(transitionCss(['wipe-from-top'])).toContain('inset(0% 0% 100% 0%)')
+    expect(transitionCss(['fade-black'])).toMatch(/50%\{opacity:0/)
+    // the video export's frames read them too
+    expect(transitionFrame('wipe', 600, 0, { from: 'top' }).inset).toEqual([0, 0, 100, 0])
+    expect(transitionFrame('push', 600, 0, { from: 'left' }).xp).toBe(-100)
+    expect(transitionFrame('fade', 600, 250, { through: 'black' }).opacity).toBe(0)
   })
 })

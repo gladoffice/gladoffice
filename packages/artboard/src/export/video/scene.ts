@@ -477,6 +477,7 @@ export function frameScene(
       at.transition.effect,
       at.transition.duration,
       at.transition.local,
+      at.transition.params,
     )
     const origin = transitionOrigin(at.transition.effect)
     if (origin) current.origin = origin
