@@ -27,7 +27,7 @@ export const zh = {
   editorProtectedContent: '受保护内容',
   editorOleExcel: 'Excel工作表（嵌入对象）',
   editorOleWord: 'Word文档（嵌入对象）',
-  editorOlePpt: 'PowerPoint演示文稿（嵌入对象）',
+  editorOlePpt: 'PowerPoint幻灯片（嵌入对象）',
   editorOlePdf: 'PDF文档（嵌入对象）',
   editorOleGeneric: '嵌入对象',
   editorPageBreak: '分页符',

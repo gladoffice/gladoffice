@@ -6,6 +6,8 @@
 /** The strip's categories, one card each, in this order. */
 export const SHELF_CATEGORIES = [
   'presentation',
+  'website',
+  'mobile-app',
   'social-post',
   'poster',
   'flyer',
@@ -13,8 +15,6 @@ export const SHELF_CATEGORIES = [
   'invitation',
   'infographic',
   'business-card',
-  'website',
-  'mobile-app',
   'social-story',
   'certificate',
 ]

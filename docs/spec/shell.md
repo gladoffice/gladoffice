@@ -217,9 +217,10 @@ Looks filter lists the looks in scope with their counts and keeps those template
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
       `e2e/web/template-filters.spec.ts`): `the gallery filters by size, style and looks, and All
 sizes, Any style and Clear bring every template back`.
-  - **Home strip.** One card for each of twelve categories (Presentation, Social post,
-    Poster, Flyer, Resume, Invitation, Infographic, Business card, Website, Mobile app,
-    Social story, Certificate), in that order. The card changes once a day: each
+  - **Home strip.** One card for each of twelve categories (Presentation, Website, Mobile
+    app, Social post, Poster, Flyer, Resume, Invitation, Infographic, Business card, Social
+    story, Certificate), in that order: presentation, website and mobile app first (owner
+    decision, 2026-10-22). The card changes once a day: each
     category and interface language has a rotation of up to 10 templates, its pool,
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
@@ -241,7 +242,8 @@ sizes, Any style and Clear bring every template back`.
 picks`, `the next day moves each category to its next candidate`, `the rotation keeps
 the visitor's language first`, `neighbouring categories are a step apart in their
 rotations`, `hand-picked templates join the rotation`, `the local calendar date sets
-the day` (`packages/artboard/src/gallery/shelves.test.ts`), `Home shelf candidates give
+the day` (`packages/artboard/src/gallery/shelves.test.ts`), `the Home strip starts with
+presentation, website and mobile app` (`packages/templates/src/shelf-order.test.ts`), `Home shelf candidates give
 every UI language the rotation of the full catalogue`, `Home shelf candidates carry only
 what a card needs` (`packages/templates/src/catalog.test.ts`).
   - **Cards.** A card in the strip or the gallery is one control, named after the
