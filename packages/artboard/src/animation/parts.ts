@@ -22,6 +22,8 @@ const DRAWN_PARTS = new Set([
   'line-boil',
   'carve',
   'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'slider-reveal',
 ])
 
 /** does the element have an effect that adds parts to it */

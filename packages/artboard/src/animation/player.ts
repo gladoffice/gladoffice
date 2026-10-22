@@ -146,18 +146,15 @@ export function artboardPlayer(
           ? String(r(k))
           : r((k / q) * w) + ' ' + r(k * q * h)
     }
-    // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10)
-    if (f.rx !== undefined || f.ry !== undefined)
+    // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10);
+    // the gallery effects' shear after it (9.13)
+    const turn = f.rx !== undefined || f.ry !== undefined
+    if (turn || f.skew)
       out.transform =
-        'perspective(' +
-        r(f.pz || 1600) +
-        'px) ' +
+        (turn ? 'perspective(' + r(f.pz || 1600) + 'px) ' : '') +
         (own || '') +
-        ' rotateX(' +
-        r(f.rx || 0) +
-        'deg) rotateY(' +
-        r(f.ry || 0) +
-        'deg)'
+        (turn ? ' rotateX(' + r(f.rx || 0) + 'deg) rotateY(' + r(f.ry || 0) + 'deg)' : '') +
+        (f.skew ? ' skew(' + r(f.skew[0]) + 'deg,' + r(f.skew[1]) + 'deg)' : '')
     if (f.pts) {
       const d: string[] = []
       for (let i = 0; i + 1 < f.pts.length; i += 2) d.push(r(f.pts[i]!) + ' ' + r(f.pts[i + 1]!))
@@ -313,18 +310,22 @@ export function artboardPlayer(
         n.style.background = p.color || 'currentColor'
         // batch 2's paper, leaves, petals and bubbles have rounded corners of their own
         const round = (
-          { dot: '50%', paper: '1px', leaf: '0 80%', petal: '0 70%', bubble: '50%' } as Record<
-            string,
-            string
-          >
+          {
+            dot: '50%',
+            paper: '1px',
+            leaf: '0 80%',
+            petal: '0 70%',
+            bubble: '50%',
+            ring: '50%',
+          } as Record<string, string>
         )[p.look]
         if (round) n.style.borderRadius = round
         else
           n.style.clipPath =
             'polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
-        if (p.look === 'bubble') {
+        if (p.look === 'bubble' || p.look === 'ring') {
           n.style.background = 'transparent'
-          n.style.border = '1.5px solid ' + (p.color || 'currentColor')
+          n.style.border = (p.line || 1.5) + 'px solid ' + (p.color || 'currentColor')
           n.style.boxSizing = 'border-box'
         }
       }

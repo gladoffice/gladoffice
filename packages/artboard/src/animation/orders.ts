@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Orders (docs/spec/motion.md, 2.2): `grid-ripple` gives the items of a collection or grid
-// their delays by grid distance from an origin, so a grid builds as a wave.
+// Orders (docs/spec/motion.md, 2.2 and 9.13): the items of a collection or grid get their
+// delays by their distance from an origin: `grid-ripple` by grid steps, so a grid builds as
+// a wave; `radial-stagger` by straight distance from a seed point, with a seeded jitter, so
+// a cluster builds outwards from where the eye starts.
+import { mulberry32 } from './random'
 
 export interface Box {
   x: number
@@ -54,6 +57,92 @@ export function gridRipple(boxes: readonly Box[], opts: RippleOptions = {}): num
     if (opts.from === 'end') return step * (lastRow - r + lastCol - c)
     return step * (r + c)
   })
+}
+
+/** a named seed point of a box, or a point in % of it ("30,70") */
+export type Origin =
+  | 'centre'
+  | 'start'
+  | 'end'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+
+const ORIGINS: Record<string, [number, number]> = {
+  centre: [50, 50],
+  'top-left': [0, 0],
+  'top-right': [100, 0],
+  'bottom-left': [0, 100],
+  'bottom-right': [100, 100],
+  top: [50, 0],
+  bottom: [50, 100],
+  left: [0, 50],
+  right: [100, 50],
+}
+
+export interface RadialOptions {
+  /**
+   * The seed point: a named point of the items' bounds (`start`: the reading start, top
+   * left, top right right to left; `end` the opposite corner), "x,y" in % of the bounds,
+   * or a point in px (an element's centre)
+   */
+  origin?: Origin | string | { x: number; y: number }
+  /** ms from the nearest item to the farthest (the wave's whole spread) */
+  spread?: number
+  /** ms of seeded jitter, either way, on each item (never before the first) */
+  jitter?: number
+  /** the jitter's seed */
+  seed?: number
+  rtl?: boolean
+}
+
+/** the seed point of `origin` in the items' bounds, in px */
+export function originPoint(boxes: readonly Box[], origin: RadialOptions['origin'], rtl = false) {
+  const x0 = Math.min(...boxes.map((b) => b.x))
+  const y0 = Math.min(...boxes.map((b) => b.y))
+  const x1 = Math.max(...boxes.map((b) => b.x + b.width))
+  const y1 = Math.max(...boxes.map((b) => b.y + b.height))
+  if (origin && typeof origin === 'object') return origin
+  const named =
+    origin === 'start'
+      ? rtl
+        ? 'top-right'
+        : 'top-left'
+      : origin === 'end'
+        ? rtl
+          ? 'bottom-left'
+          : 'bottom-right'
+        : (origin ?? 'centre')
+  const pct = /^\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*$/.exec(named)
+  const [px, py] = pct ? [Number(pct[1]), Number(pct[2])] : (ORIGINS[named] ?? ORIGINS.centre!)
+  return { x: x0 + ((x1 - x0) * px) / 100, y: y0 + ((y1 - y0) * py) / 100 }
+}
+
+/**
+ * Each item's delay (ms from the first) by the straight distance of its centre from the
+ * seed point, scaled so the farthest item starts `spread` ms after the nearest, plus a
+ * seeded jitter (radial-stagger, docs/spec/motion.md, 9.13). Equal distances, equal delays.
+ */
+export function radialStagger(boxes: readonly Box[], opts: RadialOptions = {}): number[] {
+  if (!boxes.length) return []
+  const at = originPoint(boxes, opts.origin, opts.rtl)
+  const d = boxes.map((b) => Math.hypot(b.x + b.width / 2 - at.x, b.y + b.height / 2 - at.y))
+  const near = Math.min(...d)
+  const far = Math.max(...d)
+  const spread = opts.spread ?? 600
+  const jitter = opts.jitter ?? 0
+  const rand = mulberry32(opts.seed ?? 0)
+  const raw = d.map((v) => {
+    const base = far > near ? (spread * (v - near)) / (far - near) : 0
+    return base + (jitter ? (rand() * 2 - 1) * jitter : 0)
+  })
+  const first = Math.min(...raw)
+  return raw.map((v) => Math.round(v - first))
 }
 
 /**

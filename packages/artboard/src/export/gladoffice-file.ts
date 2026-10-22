@@ -345,6 +345,23 @@ const EFFECTS = new Set([
   'scroll-value',
   'marquee',
   'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'radial-stagger',
+  'ripple-ring',
+  'quake',
+  'needle-sweep',
+  'neon-strike',
+  'skew-settle',
+  'deal',
+  'explode',
+  'callout-draw',
+  'inscribe',
+  'pendulum',
+  'fire-flicker',
+  'lamp-flicker',
+  'letters-converge',
+  'slider-reveal',
+  'row-build',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])

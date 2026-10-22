@@ -90,6 +90,23 @@
     'scroll-value': 'Number by scroll',
     marquee: 'Marquee',
     'hover-tilt': 'Tilt on hover',
+    // the gallery effects (docs/spec/motion.md, 9.13); English in the other languages until translated
+    'radial-stagger': 'Radial stagger',
+    'ripple-ring': 'Ripple rings',
+    quake: 'Quake',
+    'needle-sweep': 'Needle sweep',
+    'neon-strike': 'Neon strike',
+    'skew-settle': 'Skew settle',
+    deal: 'Deal',
+    explode: 'Explode',
+    'callout-draw': 'Callout draw',
+    inscribe: 'Inscribe',
+    pendulum: 'Pendulum',
+    'fire-flicker': 'Fire flicker',
+    'lamp-flicker': 'Lamp flicker',
+    'letters-converge': 'Letters converge',
+    'slider-reveal': 'Before and after',
+    'row-build': 'Row build',
   }
   const effectLabel = (effect: AnimationEffect) => {
     const label = EFFECT_LABEL[effect]

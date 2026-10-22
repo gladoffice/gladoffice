@@ -187,3 +187,50 @@ describe.each([
     expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
   })
 })
+
+// after the hover tests: pointer events here change what the focus tests see
+describe.each([
+  ['artboardHooks', artboardHooks],
+  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
+])('%s: the compare (docs/spec/motion.md, 9.13)', (_, hooks) => {
+  it('an exported compare can be dragged with the pointer and the keys', () => {
+    const f = document.createElement('div')
+    f.innerHTML =
+      '<div data-el-id="c" data-name="Then and now"><div data-motion-part="handle"></div></div>'
+    document.body.append(f)
+    const c = f.querySelector<HTMLElement>('[data-el-id="c"]')!
+    Object.defineProperty(c, 'offsetWidth', { value: 400 })
+    c.getBoundingClientRect = () => ({ left: 100, width: 400 }) as DOMRect
+    const compare: Step = {
+      id: 'c',
+      effect: 'slider-reveal',
+      duration: 2400,
+      delay: 0,
+      drag: true,
+      kf: [
+        { o: 0, inset: [0, 100, 0, 0] },
+        { o: 1, inset: [0, 0, 0, 0] },
+      ],
+    }
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [compare], clicks: [] })
+    expect(c.getAttribute('role')).toBe('slider')
+    expect(c.getAttribute('aria-label')).toBe('Then and now')
+    const pointer = (type: string, x: number) =>
+      c.dispatchEvent(Object.assign(new Event(type), { clientX: x, pointerId: 1 }))
+    pointer('pointerdown', 200)
+    expect(c.style.clipPath).toBe('inset(0 75% 0 0)')
+    const handle = c.querySelector<HTMLElement>('[data-motion-part="handle"]')!
+    expect(handle.style.translate).toBe('100px 0')
+    expect(handle.style.opacity).toBe('1')
+    pointer('pointermove', 400)
+    expect(c.getAttribute('aria-valuenow')).toBe('75')
+    pointer('pointerup', 400)
+    pointer('pointermove', 100)
+    expect(c.getAttribute('aria-valuenow')).toBe('75')
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(c.getAttribute('aria-valuenow')).toBe('80')
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }))
+    expect(c.style.clipPath).toBe('inset(0 100% 0 0)')
+    f.remove()
+  })
+})

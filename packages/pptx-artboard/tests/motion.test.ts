@@ -221,6 +221,59 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 
+  it('the gallery effects export as their nearest presets and the notice lists them', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Gallery' })
+    const effects: [string, Record<string, unknown>?][] = [
+      ['radial-stagger'],
+      ['needle-sweep'],
+      ['neon-strike'],
+      ['skew-settle', { params: { from: 'left' } }],
+      ['inscribe'],
+      ['pendulum'],
+      ['letters-converge'],
+      ['slider-reveal'],
+      ['row-build'],
+      ['quake', { trigger: 'click' }],
+      ['ripple-ring', { trigger: 'click' }],
+      ['fire-flicker', { trigger: 'loop' }],
+    ]
+    effects.forEach(([effect, extra], i) => {
+      const el = createShape({ x: 100 + (i % 6) * 280, y: 100 + Math.floor(i / 6) * 400 })
+      el.animation = fx(effect, { order: i, ...extra })
+      doc.pages[0]!.elements.push(el)
+    })
+    // a dealt group: each child takes the group's preset
+    const a = createShape({ x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ x: 120, y: 0, width: 100, height: 100 })
+    doc.pages[0]!.elements.push({
+      ...createShape({ x: 100, y: 900, width: 220, height: 100 }),
+      type: 'group',
+      children: [a, b],
+      animation: fx('deal', { order: 20 }),
+    } as never)
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((x) => [x.effect, x.direction ?? null])).toEqual([
+      ['zoom', null],
+      ['fade', null],
+      ['fade', null],
+      ['flyIn', 'left'],
+      ['wipe', 'left'],
+      ['teeter', null],
+      ['fade', null],
+      ['wipe', 'left'],
+      ['wipe', 'top'],
+      // the dealt children fly from the bottom, PowerPoint's own side
+      ['flyIn', null],
+      ['flyIn', null],
+      ['teeter', null],
+    ])
+    expect([...new Set(result.notice.map((n) => n.element))].sort()).toEqual(
+      [...effects.map(([e]) => e), 'deal'].sort(),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
   it('the kitsch transitions play and export as their nearest PowerPoint transition', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Kitsch' })
     doc.pages = (['checkerboard', 'blinds-tr', 'newsflash', 'fade'] as const).map((effect) => ({

@@ -43,6 +43,9 @@
   )
   const fill = $derived(effectParams(el, 'hover-fill'))
   const boil = $derived(effectParams(el, 'line-boil'))
+  // the compare's handle (9.13): a divider with a round grip, hidden at rest
+  const slider = $derived(effectParams(el, 'slider-reveal'))
+  const grip = $derived(Math.max(18, Math.min(44, Math.min(el.width, el.height) * 0.08)))
   const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)
   const solid = (v: unknown) => (typeof v === 'string' ? v : '#000')
   // batch 3: the carve's lighting, one filter a frame (docs/spec/motion.md, 9.12)
@@ -165,6 +168,39 @@
       style:background="linear-gradient({90 + Number(sheen.angle)}deg, transparent {50 -
         Number(sheen.band) * 50}%, rgba(255,255,255,0.55) 50%, transparent {50 +
         Number(sheen.band) * 50}%)"
+    ></div>
+  </div>
+{/if}
+{#if slider}
+  <div
+    aria-hidden="true"
+    data-motion-part="handle"
+    style:position="absolute"
+    style:left="0"
+    style:top="0"
+    style:width="0"
+    style:height="100%"
+    style:opacity="0"
+    style:pointer-events="none"
+  >
+    <div
+      style:position="absolute"
+      style:left="-1.5px"
+      style:top="0"
+      style:width="3px"
+      style:height="100%"
+      style:background={solid(slider.color)}
+      style:box-shadow="0 0 12px rgba(0,0,0,0.6)"
+    ></div>
+    <div
+      style:position="absolute"
+      style:left="{-grip / 2}px"
+      style:top="calc(50% - {grip / 2}px)"
+      style:width="{grip}px"
+      style:height="{grip}px"
+      style:border-radius="50%"
+      style:background={solid(slider.color)}
+      style:box-shadow="0 0 12px rgba(0,0,0,0.6)"
     ></div>
   </div>
 {/if}

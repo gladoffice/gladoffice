@@ -161,6 +161,17 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
     ).toEqual([])
   })
 
+  it('the gallery effects are known; their flicker loops play only as loops (9.13)', () => {
+    for (const effect of ['radial-stagger', 'deal', 'explode', 'inscribe', 'pendulum', 'quake'])
+      expect(errorsOf(doc([shape('a', { animation: fx({ effect }) })])), effect).toEqual([])
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'fire-flicker' }) })]))).toHaveLength(
+      1,
+    )
+    expect(
+      errorsOf(doc([shape('a', { animation: fx({ effect: 'lamp-flicker', trigger: 'loop' }) })])),
+    ).toEqual([])
+  })
+
   it('a synced effect follows an element of the same page', () => {
     const errors = errorsOf(doc([shape('a', { animation: fx({ sync: 'gone' }) })]))
     expect(errors).toEqual(['page 0: a syncs with "gone", which is not on the page'])

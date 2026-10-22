@@ -122,6 +122,22 @@ import { scrollScrub } from './scroll-scrub'
 import { scrollTheme } from './scroll-theme'
 import { scrollValue } from './scroll-value'
 import { stickyStack } from './sticky-stack'
+// the gallery effects (docs/spec/motion.md, 9.13)
+import { deal } from './deal'
+import { calloutDraw, explode } from './explode'
+import { fireFlicker } from './fire-flicker'
+import { inscribe } from './inscribe'
+import { lampFlicker } from './lamp-flicker'
+import { lettersConverge } from './letters-converge'
+import { needleSweep } from './needle-sweep'
+import { neonStrike } from './neon-strike'
+import { pendulum } from './pendulum'
+import { quake } from './quake'
+import { radialStaggerEffect } from './radial-stagger'
+import { rippleRing } from './ripple-ring'
+import { rowBuild } from './row-build'
+import { skewSettle } from './skew-settle'
+import { sliderReveal } from './slider-reveal'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -261,6 +277,23 @@ const ALL: MotionEffect[] = [
   scrollValue,
   marquee,
   hoverTilt,
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  radialStaggerEffect,
+  rippleRing,
+  quake,
+  needleSweep,
+  neonStrike,
+  skewSettle,
+  deal,
+  explode,
+  calloutDraw,
+  inscribe,
+  pendulum,
+  fireFlicker,
+  lampFlicker,
+  lettersConverge,
+  sliderReveal,
+  rowBuild,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(
