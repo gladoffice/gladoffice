@@ -6,7 +6,10 @@
  * preprocessing (no extension namespace is "understood": ignorable
  * attributes/elements are dropped, mc:AlternateContent collapses to its
  * Fallback) and validated with xmllint against the ISO/IEC 29500-4
- * Transitional schemas in ./schemas. python-pptx and well-formedness checks
+ * Transitional schemas in ./schemas. Parts with an mc:AlternateContent are
+ * validated a second time with each one collapsed to its first mc:Choice,
+ * the extension namespaces it requires (p14, p15, …: no schema here) taken
+ * out, so what the Choice holds in the ISO namespaces is checked too. python-pptx and well-formedness checks
  * cannot see child-order or value-range violations; PowerPoint can, and
  * answers with a repair prompt.
  *
@@ -24,6 +27,19 @@ import JSZip from 'jszip'
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
 
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+/** the namespaces ./schemas define (and xml:), which a Choice pass keeps */
+const SCHEMA_NAMESPACES = new Set([
+  'http://www.w3.org/XML/1998/namespace',
+  'http://schemas.openxmlformats.org/presentationml/2006/main',
+  'http://schemas.openxmlformats.org/drawingml/2006/main',
+  'http://schemas.openxmlformats.org/drawingml/2006/chart',
+  'http://schemas.openxmlformats.org/drawingml/2006/chartDrawing',
+  'http://schemas.openxmlformats.org/drawingml/2006/diagram',
+  'http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas',
+  'http://schemas.openxmlformats.org/drawingml/2006/picture',
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  'http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes',
+])
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schemas')
 const PART_SCHEMA = [
   [
@@ -40,9 +56,24 @@ export function xmllintAvailable() {
   return spawnSync('xmllint', ['--version'], { encoding: 'utf8' }).status === 0
 }
 
-/** Markup Compatibility preprocessing against the base schema (no extension namespace understood). */
-export function mcePreprocess(xml) {
+/**
+ * Markup Compatibility preprocessing against the base schema (no extension namespace
+ * understood). With `choice`, an mc:AlternateContent collapses to its first mc:Choice
+ * instead, and inside it whatever is not in a namespace ./schemas define is taken out.
+ */
+export function mcePreprocess(xml, { choice = false } = {}) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml')
+  /** a Choice's content without the extension namespaces it requires (no schema for them) */
+  const known = (el) => {
+    for (const attr of Array.from(el.attributes))
+      if (attr.namespaceURI && !SCHEMA_NAMESPACES.has(attr.namespaceURI) && attr.prefix !== 'xmlns')
+        el.removeAttributeNode(attr)
+    for (const child of Array.from(el.childNodes))
+      if (child.nodeType === 1) {
+        if (child.namespaceURI === MC || SCHEMA_NAMESPACES.has(child.namespaceURI)) known(child)
+        else el.removeChild(child)
+      }
+  }
   const walk = (el, inherited) => {
     const ignorable = new Set(inherited)
     const ign = el.getAttributeNS(MC, 'Ignorable')
@@ -61,8 +92,12 @@ export function mcePreprocess(xml) {
       if (child.nodeType !== 1) continue
       if (child.namespaceURI === MC && child.localName === 'AlternateContent') {
         const fallback = Array.from(child.childNodes).find(
-          (n) => n.nodeType === 1 && n.namespaceURI === MC && n.localName === 'Fallback',
+          (n) =>
+            n.nodeType === 1 &&
+            n.namespaceURI === MC &&
+            n.localName === (choice ? 'Choice' : 'Fallback'),
         )
+        if (choice && fallback) known(fallback)
         const spliced = fallback ? Array.from(fallback.childNodes) : []
         for (const node of spliced) el.insertBefore(node, child)
         el.removeChild(child)
@@ -111,13 +146,21 @@ export async function validatePptx(input) {
       problems.push({ part, message: m[3] })
     }
     const groups = new Map()
+    /** problems only the Choice pass finds */
+    const chosen = []
     for (const name of Object.keys(zip.files)) {
       const schema = PART_SCHEMA.find(([re]) => re.test(name))?.[1]
       if (!schema || malformed.has(name)) continue
-      const file = path.join(tmp, name.replace(/\//g, '__'))
-      fs.writeFileSync(file, mcePreprocess(await zip.file(name).async('string')))
+      const xml = await zip.file(name).async('string')
       if (!groups.has(schema)) groups.set(schema, [])
+      const file = path.join(tmp, name.replace(/\//g, '__'))
+      fs.writeFileSync(file, mcePreprocess(xml))
       groups.get(schema).push({ name, file })
+      // the Choice pass (its problems are named as the part's, once)
+      if (!/<mc:AlternateContent\b/.test(xml)) continue
+      const chosen = path.join(tmp, 'choice__' + name.replace(/\//g, '__'))
+      fs.writeFileSync(chosen, mcePreprocess(xml, { choice: true }))
+      groups.get(schema).push({ name, file: chosen, choice: true })
     }
     for (const [schema, parts] of groups) {
       const r = spawnSync(
@@ -129,11 +172,14 @@ export async function validatePptx(input) {
       for (const line of r.stderr.split('\n')) {
         if (!line || / validates$/.test(line) || / fails to validate$/.test(line)) continue
         const m = /^(.*?):(\d+): (.*)$/.exec(line)
-        const part = m ? (parts.find((p) => p.file === m[1])?.name ?? m[1]) : parts[0]?.name
-        problems.push({ part, message: m ? m[3] : line })
+        const from = m ? parts.find((p) => p.file === m[1]) : parts[0]
+        const part = from?.name ?? m?.[1]
+        ;(from?.choice ? chosen : problems).push({ part, message: m ? m[3] : line })
       }
     }
-    return problems
+    // a problem outside the AlternateContent shows in both passes: the plain pass's counts
+    const plain = new Set(problems.map((p) => p.part + '\n' + p.message))
+    return [...problems, ...chosen.filter((p) => !plain.has(p.part + '\n' + p.message))]
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
