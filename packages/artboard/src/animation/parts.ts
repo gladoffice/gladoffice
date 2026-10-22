@@ -6,6 +6,7 @@
 import { shapeGeometry } from '../data/shapes'
 import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
+import { maskClipPath, maskOutline } from '../utils/mask'
 import { scalePath } from '../utils/pathCommands'
 import { textParagraphs } from '../text/runs'
 import { effectsOf } from './effects'
@@ -65,6 +66,22 @@ export function strokeOf(el: CanvasElement): { route?: string; drawn?: true } {
   const route = strokeRoute(el)
   const drawn = (el.type === 'line' || el.type === 'shape') && !!el.strokeKind
   return { ...(route ? { route } : {}), ...(drawn ? { drawn: true as const } : {}) }
+}
+
+/**
+ * The element's outline as a CSS `clip-path` (EffectContext `clip`, docs/spec/motion.md,
+ * 9.20): a shape's outline, a picture's mask, else its corner radius; nothing for a plain
+ * rectangle or another element.
+ */
+export function outlineClip(el: CanvasElement): { clip?: string } {
+  if (el.type === 'image') {
+    const mask = maskOutline(el)
+    if (mask) return { clip: maskClipPath(mask) }
+    if (el.radius === 'circle') return { clip: 'ellipse(50% 50% at 50% 50%)' }
+    return el.radius > 0 ? { clip: `inset(0 round ${el.radius}px)` } : {}
+  }
+  const d = el.type === 'shape' ? strokeRoute(el) : undefined
+  return d ? { clip: maskClipPath({ d }) } : {}
 }
 
 /** the hand-drawn boil's filter id for an element's frame (the player writes the same) */

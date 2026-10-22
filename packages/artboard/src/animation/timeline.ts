@@ -30,7 +30,7 @@ import { DRIFT_DIRECTIONS } from './effects/drift'
 import { HIDDEN_FROM } from './effects/wipe'
 import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
-import { strokeOf, strokeRoute } from './parts'
+import { outlineClip, strokeOf, strokeRoute } from './parts'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
@@ -184,6 +184,8 @@ export function effectContext(
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
     ...(extra.kids ? { kids: extra.kids } : {}),
+    // the compiled element is whole (the narrower type is what the rest reads)
+    ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
     id: el.id,
   }
 }

@@ -1154,6 +1154,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       choice('shape', 'Mark', [
         { value: 'dab', label: 'Dabs' },
         { value: 'dot', label: 'Dots' },
+        { value: 'petal', label: 'Petals' },
       ]),
       range('size', 'Mark size', 1, 8, 0.5, '%'),
     ],

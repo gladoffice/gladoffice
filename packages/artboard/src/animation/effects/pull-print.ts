@@ -18,6 +18,8 @@ export const pullPrint: MotionEffect = {
   duration: 1400,
   easing: 'linear',
   params: { paper: '#f3eee3' },
+  // the sheet takes the element's outline (9.20)
+  outline: true,
   keyframes: () => [
     { o: 0, opacity: 0, sx: -1, bright: 0.85 },
     { o: 0.2, opacity: 0 },
@@ -25,7 +27,7 @@ export const pullPrint: MotionEffect = {
     { o: OPAQUE, sx: -1, bright: 0.85 },
     { o: TURN, sx: 1, bright: 1 },
   ],
-  runtime: ({ params, box }) => {
+  runtime: ({ params, box, clip }) => {
     const paper = isPlainColor(params.paper) ? String(params.paper) : '#f3eee3'
     const pz = Math.round(3 * Math.max(box.width, box.height, 1))
     const at = (y: number, deg: number) =>
@@ -33,7 +35,7 @@ export const pullPrint: MotionEffect = {
     return {
       ov: [
         {
-          st: `inset:0;background:${paper};transform-origin:50% 0;box-shadow:0 2px 10px rgba(0,0,0,.25)`,
+          st: `inset:0;background:${paper};transform-origin:50% 0;box-shadow:0 2px 10px rgba(0,0,0,.25)${clip ? `;clip-path:${clip}` : ''}`,
           kf: [
             { offset: 0, opacity: 0, transform: at(-4, 0), easing: cssOf('settle') },
             { offset: 0.2, opacity: 0.8, transform: at(0, 0) },

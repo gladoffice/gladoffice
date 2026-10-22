@@ -3998,3 +3998,28 @@ carry it`, `a scrubbed draw-on hides its line and draws it by its length on the 
 scroll module draws the stroke of a step that moves only its parts`, `a scroll value near
 the page bottom reads as written at the end of the page`, `the first slice of a pinned
 section plays while the section comes in`.
+
+### 9.20 Signature effect fixes (2026-10-22)
+
+Found on the flagships after 9.17. Where 9.17 differs, this section is what is built.
+
+- **`dab-in`'s mask scales with the element:** its long side is a third of the element's,
+  from 240 to 640 px (it was capped at 240, so a full-width picture showed its dabs' edges
+  in 8 px steps); a 21-frame sprite then stays under 16,384 px wide.
+- **`tile-flip`'s tiles are square:** `tiles` counts them across the shorter side and the
+  longer side gets as many as keep them square (at most 24), so the default `diagonal`
+  order reads as tiles on a tall or wide picture instead of tapering streaks; `spiral` is
+  centred on the box, `rows` runs across the longer rows.
+- **`paint-fill` and `lead-light` regions overlap by 1 px:** each region's clip grows by a
+  pixel away from its centre (`calc()` in the polygon), so no hairline of the element shows
+  between neighbouring regions while they are filtered.
+- **`pull-print`'s sheet takes the element's outline:** the overlay is clipped as the
+  element is drawn: a shape by its outline, a picture by its mask or corner radius
+  (`EffectContext.clip`, a CSS `clip-path`; `parts.ts` `outlineClip`).
+- **`dab-in` `shape: petal`** (folk-painting's pictures) is built: teardrop strokes at
+  seeded angles all round, as one-stroke folk painting lays petals; the Animate panel offers
+  it as _Petals_.
+
+Acceptance (`animation/signatures.test.ts`): `dab-in's mask scales with the element`,
+`tile-flip's tiles are square on a tall picture`, `regions overlap by a pixel`, `pull-print's
+sheet is clipped to the element's outline`, `dab-in paints petals`.

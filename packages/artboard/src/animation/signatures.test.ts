@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
 import { EFFECTS } from './effects/index'
+import { effectRow } from './catalogue'
 import { isRest, type MotionFrame } from './frame'
 import { maskAlpha } from './material'
 import { MATERIAL_SOURCE } from './material'
@@ -590,5 +591,70 @@ describe('the area helper', () => {
   it('measures a polygon', () => {
     expect(area([0, 0, 100, 0, 100, 100, 0, 100])).toBe(10000)
     expect(shown([0, 0, 50, 0, 50, 100, 0, 100])).toBeCloseTo(0.5, 2)
+  })
+})
+
+describe('signature effect fixes (docs/spec/motion.md, 9.20)', () => {
+  it("dab-in's mask scales with the element", () => {
+    const big = { ...createImage(box(0, 0, 1920, 1080)), id: 'el' }
+    const s = compileEffect({ effect: 'dab-in', duration: 1400 }, big, CTX)
+    expect(s.mask!.w).toBe(640)
+    expect(s.mask!.w * s.mask!.n).toBeLessThanOrEqual(16384)
+    // a small one keeps at least 240 px (at most half its size)
+    const small = compileEffect(
+      { effect: 'dab-in', duration: 1400 },
+      { ...createImage(box(0, 0, 400, 300)), id: 'el' },
+      CTX,
+    )
+    expect(small.mask!.w).toBe(200)
+  })
+
+  it("tile-flip's tiles are square on a tall picture", () => {
+    // 40 × 160: 4 tiles across the short side, 16 down the long one
+    const a = signatureMask('tile-flip', 3, 40, 160, { tiles: 4, order: 'diagonal' })
+    const at = (x: number, y: number) => a[y * 40 + x]!
+    // tile centres: a square tile is 10 px; (5, 5) is the first tile, (5, 15) the next down
+    expect(at(5, 5)).toBeLessThan(at(5, 15))
+    // a tile's own centre line arrives before its edge, within 10 px
+    expect(at(5, 15)).toBeLessThan(at(0, 15))
+    expect(at(5, 15)).toBeLessThan(at(5, 25))
+  })
+
+  it('regions overlap by a pixel', () => {
+    const p = page([{ ...picture(), id: 'el', animation: anim({ effect: 'paint-fill' }) }])
+    const ov = buildTimeline(p, CTX).auto[0]!.ov!
+    for (const o of ov) expect(o.st).toMatch(/clip-path:polygon\(calc\(/)
+    expect(ov[0]!.st).toMatch(/[+-] 1px/)
+  })
+
+  it("pull-print's sheet is clipped to the element's outline", () => {
+    const oval = { ...picture(), id: 'el', radius: 'circle' as const }
+    const s = buildTimeline(page([{ ...oval, animation: anim({ effect: 'pull-print' }) }]), CTX)
+      .auto[0]!
+    expect(s.ov![0]!.st).toContain('clip-path:ellipse(50% 50% at 50% 50%)')
+    const shape = {
+      ...createShape({ x: 0, y: 0, width: 200, height: 100, shapeId: 'ellipse' }),
+      id: 'el',
+    }
+    const t = buildTimeline(page([{ ...shape, animation: anim({ effect: 'pull-print' }) }]), CTX)
+      .auto[0]!
+    expect(t.ov![0]!.st).toMatch(/clip-path:path\("M/)
+    // a plain picture: the rectangle
+    const plain = buildTimeline(
+      page([{ ...picture(), id: 'el', animation: anim({ effect: 'pull-print' }) }]),
+      CTX,
+    ).auto[0]!
+    expect(plain.ov![0]!.st).not.toContain('clip-path')
+  })
+
+  it('dab-in paints petals', () => {
+    const q = { shape: 'petal', size: 10 }
+    const petal = signatureMask('dab-in', 4, 80, 80, q)
+    const dab = signatureMask('dab-in', 4, 80, 80, { ...q, shape: 'dab' })
+    expect(petal).not.toEqual(dab)
+    for (const v of petal) expect(maskAlpha(v, 1)).toBe(1)
+    expect(effectRow('dab-in')!.params!.find((p) => p.key === 'shape')).toMatchObject({
+      options: expect.arrayContaining([{ value: 'petal', label: 'Petals' }]),
+    })
   })
 })

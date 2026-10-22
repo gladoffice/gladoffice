@@ -89,10 +89,22 @@ export function voronoi(seed: number, count: number, aspect: number): Cell[] {
   })
 }
 
-/** x y pairs in % as a CSS polygon() */
-export const polygonOf = (pts: number[]) => {
+/**
+ * x y pairs in % as a CSS polygon(); with `grow`, each point `grow` px further from the
+ * points' centre on each axis, so neighbouring regions overlap (docs/spec/motion.md, 9.20)
+ */
+export const polygonOf = (pts: number[], grow = 0) => {
+  const n = pts.length / 2 || 1
+  let cx = 0
+  let cy = 0
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    cx += pts[i]! / n
+    cy += pts[i + 1]! / n
+  }
+  const at = (v: number, c: number) =>
+    grow && v !== c ? `calc(${v}% ${v > c ? '+' : '-'} ${grow}px)` : `${v}%`
   const out: string[] = []
-  for (let i = 0; i + 1 < pts.length; i += 2) out.push(`${pts[i]}% ${pts[i + 1]}%`)
+  for (let i = 0; i + 1 < pts.length; i += 2) out.push(`${at(pts[i]!, cx)} ${at(pts[i + 1]!, cy)}`)
   return `polygon(${out.join(',')})`
 }
 

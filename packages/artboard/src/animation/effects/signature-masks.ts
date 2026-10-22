@@ -25,6 +25,16 @@ const scaled =
   }
 
 /**
+ * The dabs' mask grows with the element (docs/spec/motion.md, 9.20): its long side a third
+ * of the element's, from 240 to 640 px, so a dab's edge shows no steps on a full-width
+ * picture and a sprite of 24 frames stays under 16,384 px
+ */
+const dabSize: Sizing = (ctx) => {
+  const long = Math.max(1, ctx.box.width, ctx.box.height)
+  return scaled(Math.min(640, Math.max(240, long / 3)))(ctx)
+}
+
+/**
  * The halftone's mask: at least 4 px a cell (a cell grows on large elements) and at most
  * 480 px on the long side, so the dots stay round
  */
@@ -101,7 +111,7 @@ export const dabIn = signature(
   1400,
   'linear',
   { shape: 'dab', size: 2.5 },
-  scaled(240),
+  dabSize,
   // PowerPoint's Dissolve In is not written yet (9.4)
   lossy('fade'),
 )
