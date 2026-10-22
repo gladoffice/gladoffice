@@ -147,3 +147,43 @@ describe.each([
     expect(made[0]!.playbackRate).toBe(1)
   })
 })
+
+// after the others: keyboard events here would change what :focus-visible matches there
+describe.each([
+  ['artboardHooks', artboardHooks],
+  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
+])('%s: the press', (_, hooks) => {
+  it('tap-press presses on pointer down and Enter, not on hover (docs/spec/motion.md, 9.12)', () => {
+    fine(true)
+    const f = frame()
+    const press: Step = {
+      id: 'b',
+      effect: 'tap-press',
+      duration: 120,
+      delay: 0,
+      kind: 'hover',
+      kf: [
+        { o: 0, scale: 1 },
+        { o: 1, scale: 0.97 },
+      ],
+      ease: 'linear',
+    }
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [], clicks: [], hover: [press] })
+    const b = f.querySelector('[data-el-id="b"]')!
+    const a = made[0]!
+    b.dispatchEvent(new Event('pointerenter'))
+    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(a.play).not.toHaveBeenCalled()
+    b.dispatchEvent(new Event('pointerdown'))
+    expect(a.playbackRate).toBe(1)
+    expect(a.play).toHaveBeenCalledTimes(1)
+    b.dispatchEvent(new Event('pointerup'))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(a.playbackRate).toBe(1)
+    b.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+  })
+})

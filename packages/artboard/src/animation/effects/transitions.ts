@@ -7,6 +7,7 @@ import { fnv1a, mulberry32 } from '../random'
 import type { MotionEffect, PptxMapping } from '../registry'
 import { blindsTr, checkerboard, newsflash } from './kitsch-transitions'
 import { BATCH2_TRANSITIONS } from './transitions-b2'
+import { BATCH3_TRANSITIONS } from './transitions-b3'
 
 const transition = (
   id: string,
@@ -57,6 +58,8 @@ export const TRANSITIONS: Record<string, MotionEffect> = {
   newsflash: { ...transition('newsflash', newsflash, 'ease-out'), ...kitsch(1000, 'zoom') },
   // batch 2 (docs/spec/motion.md, 2.11 and 9.10): exports carry their CSS when used
   ...BATCH2_TRANSITIONS,
+  // batch 3 (docs/spec/motion.md, 9.12): the app transitions and the film burn, when used
+  ...BATCH3_TRANSITIONS,
 }
 
 /** a kitsch transition's own time and PowerPoint's nearest transition (the notice lists it) */

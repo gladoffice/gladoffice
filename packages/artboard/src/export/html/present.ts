@@ -148,3 +148,13 @@ export async function buildPresentedExport(
   const files = await exportHtmlFiles(doc, kind, { uiLang })
   return presentedExport(files, htmlPageFiles(doc, kind))
 }
+
+/**
+ * A presented app screen that arrives by a link's query (docs/spec/motion.md, 9.12): the
+ * frame loads no URL, so the page carries the query as `data-arrive` for its runtime.
+ */
+export function arriving(html: string, query: string): string {
+  const q = query.replace(/^\?/, '')
+  if (!q || !/^[\w=&,.%-]+$/.test(q)) return html
+  return html.replace(/<html\b/i, `<html data-arrive="${q.replace(/&/g, '&amp;')}"`)
+}

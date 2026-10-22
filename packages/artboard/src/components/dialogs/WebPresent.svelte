@@ -31,6 +31,10 @@
   let site = $state.raw<PresentedExport | null>(null)
   /** the export file on show */
   let file = $state('')
+  /** the query of the link that opened it: an app screen's arrival (docs/spec/motion.md, 9.12) */
+  let query = ''
+  /** puts the query on the page (present.ts `arriving`, loaded with the export) */
+  let arrive = (html: string, _query: string) => html
   /** each page opened gets a fresh frame, as a browser loads a fresh document */
   let visit = $state(0)
   let frame = $state<HTMLIFrameElement>()
@@ -58,6 +62,7 @@
     const target = href.split(/[?#]/)[0]!
     if (site?.pages.includes(target)) {
       file = target
+      query = /\?([^#]*)/.exec(href)?.[1] ?? ''
       visit += 1
       return
     }
@@ -71,7 +76,8 @@
     void (async () => {
       try {
         await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)))
-        const { buildPresentedExport } = await import('../../export/html/present')
+        const { buildPresentedExport, arriving } = await import('../../export/html/present')
+        arrive = arriving
         const built = await buildPresentedExport(
           doc,
           app ? 'app' : 'site',
@@ -102,7 +108,7 @@
       const data = e.data as { type?: unknown; href?: unknown } | null
       if (data?.type === 'gladoffice-present-ready') {
         frame.contentWindow?.postMessage(
-          { type: 'gladoffice-present-page', html: site.page(file) ?? '' },
+          { type: 'gladoffice-present-page', html: arrive(site.page(file) ?? '', query) },
           '*',
         )
         // the keyboard scrolls the page from the start

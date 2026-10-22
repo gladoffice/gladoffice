@@ -68,6 +68,9 @@ export interface MotionFrame {
   sx?: number
   /** a shape's outline as x y pairs in its 0–100 box (its `outline` part's `d`) */
   pts?: number[]
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  /** the carve's lighting filter frame (0, 1, 2 …); −1: none */
+  carve?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -124,6 +127,8 @@ export const REST: Required<
   pz: 1600,
   sx: 1,
   pts: [],
+  // batch 3
+  carve: -1,
 }
 
 const PROPS: FrameProp[] = [
@@ -164,6 +169,8 @@ const PROPS: FrameProp[] = [
   'pz',
   'sx',
   'pts',
+  // batch 3
+  'carve',
 ]
 
 /** the properties a list of keyframes animates */

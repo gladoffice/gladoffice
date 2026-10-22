@@ -5,6 +5,7 @@ import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
+import { arrivalQuery } from '../../animation/arrive'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
@@ -138,6 +139,7 @@ export function buildHtmlFiles(
                   p.transition.duration,
                   'full',
                   `${documentSeed(doc)}:${p.id}`,
+                  p.transition.params,
                 )
               : undefined,
           }
@@ -146,6 +148,20 @@ export function buildHtmlFiles(
     )
   } else {
     const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
+    const indexOf = new Map(doc.pages.map((p, i) => [p.id, i]))
+    // an app's links carry the transition the next screen arrives with (docs/spec/motion.md,
+    // 9.12); each screen's CSS has the forms its links bring
+    const arrivals = doc.pages.map(() => new Set<string>())
+    const markups = doc.pages.map((_, i) =>
+      renderPageMarkup(doc, i, (id, via) => {
+        const file = fileOf.get(id)
+        if (!file || kind !== 'app') return file ?? null
+        const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
+        const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
+        if (form) arrivals[indexOf.get(id)!]!.add(form)
+        return file + query
+      }),
+    )
     doc.pages.forEach((p, i) => {
       files.set(
         pageFiles[i],
@@ -159,8 +175,9 @@ export function buildHtmlFiles(
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: renderPageMarkup(doc, i, (id) => fileOf.get(id) ?? null),
+          markup: markups[i]!,
           timeline: timelines[i],
+          ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i]) } : {}),
           pause,
         }),

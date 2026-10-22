@@ -132,6 +132,14 @@ const ANIMATION_EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  'tap-press',
+  'infinite-zoom',
+  'carve',
+  'drip',
+  'build-up',
+  'mesh-drift',
+  'film-burn',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -161,8 +169,10 @@ const HOVER_EFFECTS = new Set([
   'hover-fill',
   'hover-underline',
   'cursor-trail',
+  // batch 3: a press (docs/spec/motion.md, 9.12)
+  'tap-press',
 ])
-const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil'])
+const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil', 'mesh-drift'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 
@@ -218,6 +228,11 @@ const TRANSITIONS = new Set([
   'pixel-dissolve',
   'scroll-roll',
   'whip-pan',
+  // batch 3 (docs/spec/motion.md, 9.12)
+  'shared-axis',
+  'container-transform',
+  'fade-through',
+  'film-burn',
 ])
 const CHART_TYPES = new Set([
   'column',
@@ -1104,7 +1119,8 @@ export function validatePages(
     if (
       p.transition !== undefined &&
       (!TRANSITIONS.has(p.transition?.effect) ||
-        !(p.transition.duration >= 100 && p.transition.duration <= 3000))
+        !(p.transition.duration >= 100 && p.transition.duration <= 3000) ||
+        !validParams(p.transition.params))
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
     // the page camera (docs/spec/motion.md, 5.1)

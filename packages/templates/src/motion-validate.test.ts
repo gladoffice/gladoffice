@@ -221,3 +221,42 @@ describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
     expect(errors[0]).toMatch(/invalid animation/)
   })
 })
+
+describe('validator: batch 3, the app and material half (docs/spec/motion.md, 9.12)', () => {
+  it('the new effects and transitions are known, with their params', () => {
+    for (const transition of [
+      { effect: 'shared-axis', duration: 300, params: { axis: 'z' } },
+      { effect: 'container-transform', duration: 360 },
+      { effect: 'fade-through', duration: 300 },
+      { effect: 'film-burn', duration: 900 },
+    ])
+      expect(
+        errorsOf(
+          doc(
+            [
+              shape('a', { animation: fx({ effect: 'carve' }) }),
+              shape('b', { animation: fx({ effect: 'drip', params: { drips: 6 } }) }),
+              shape('c', { animation: fx({ effect: 'build-up' }) }),
+              shape('d', { animation: fx({ effect: 'film-burn' }) }),
+              shape('e', { animation: fx({ effect: 'infinite-zoom', trigger: 'loop' }) }),
+              shape('f', { animation: fx({ effect: 'infinite-zoom' }) }),
+              shape('g', { animation: fx({ effect: 'mesh-drift', trigger: 'loop' }) }),
+              shape('h', { animation: fx({ effect: 'tap-press', trigger: 'hover' }) }),
+            ],
+            { transition },
+          ),
+        ),
+        transition.effect,
+      ).toEqual([])
+    const bad = errorsOf(
+      doc([], { transition: { effect: 'shared-axis', duration: 300, params: { axis: ['x'] } } }),
+    )
+    expect(bad).toHaveLength(1)
+    expect(bad[0]).toMatch(/invalid transition/)
+  })
+
+  it('tap-press plays only on hover and mesh-drift only on loop', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'tap-press' }) })]))).toHaveLength(1)
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'mesh-drift' }) })]))).toHaveLength(1)
+  })
+})

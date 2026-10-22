@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { exportAnimationCss } from '../../animation/keyframes'
+import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
@@ -294,6 +294,24 @@ const PAGE_RUNTIME = `
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   fit();
   addEventListener('resize', fit);
+  if (mode === 'app') {
+    // the transition this screen arrives with, from the link's query (Present: data-arrive)
+    // (docs/spec/motion.md, 9.12)
+    var q = {}, pg = inner.querySelector('[data-artboard-page]');
+    (document.documentElement.getAttribute('data-arrive') || location.search.slice(1)).split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    if (pg && /^[a-z0-9-]+$/.test(q.tr || '')) {
+      if (MOTION !== 'full') pg.style.animation = 'artboard-tr-fade 200ms linear both';
+      else {
+        var box = (q.box || '').split(',');
+        if (box.length === 4) ['t', 'r', 'b', 'l'].forEach(function (k, i) { pg.style.setProperty('--ct-' + k, (+box[i] || 0) + '%'); });
+        pg.style.setProperty('--arrive-ms', Math.min(3000, +q.ms || 300) + 'ms');
+        pg.classList.add('artboard-arrive-' + q.tr);
+      }
+    }
+  }
   if (mode !== 'site') {
     var all = artboardPlayer(inner, { auto: T.auto.concat.apply(T.auto, T.clicks), clicks: [], camera: T.camera, loops: T.loops });
     all.reset();
@@ -372,9 +390,11 @@ export function pageHtml(
     reveal?: RevealItem[]
     /** the pause toggle's label in the document's language (shown when the page loops) */
     pause?: string
+    /** an app screen: the transition forms its links bring (docs/spec/motion.md, 9.12) */
+    arrivals?: string[]
   },
 ): string {
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + opts.css })}
 <body>
 <div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
 <div class="artboard-scale">${opts.markup}</div>

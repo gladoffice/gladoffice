@@ -38,6 +38,8 @@ export interface SegmentPlan {
   per?: SegmentCell[]
   /** a caret follows the typed segments (typewriter) */
   caret?: true
+  /** parts laid in courses: bands by their bottom edges, lowest first (build-up, 9.12) */
+  co?: true
 }
 
 /** a generated mask: the material pattern, its size, frames and the progress of each */
@@ -373,6 +375,22 @@ export function artboardPieces(
           lines[lines.length - 1]!.push(...u)
         }
         units = lines
+      }
+      if (seg.co && units.length) {
+        // courses: the parts by their bottom edges, lowest first, measured once (9.12)
+        const placed = units.map((u) => ({ u, r: (u[0] as HTMLElement).getBoundingClientRect() }))
+        const gap = Math.min(...placed.map((p) => p.r.height)) / 2
+        placed.sort((a, b) => b.r.bottom - a.r.bottom)
+        const bands: Element[][] = []
+        let low = Infinity
+        for (const p of placed) {
+          if (!bands.length || low - p.r.bottom > gap) {
+            bands.push([])
+            low = p.r.bottom
+          }
+          bands[bands.length - 1]!.push(...p.u)
+        }
+        units = bands
       }
       if (by === 'parts')
         for (const u of units)
