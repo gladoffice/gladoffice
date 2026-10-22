@@ -30,9 +30,13 @@ node tools/gallery/gallery.mjs compare <site> --out <dir>    # contact sheet: th
   plain gradient, every `::before`/`::after` with a box (made real for measuring), and every
   inline SVG shape and text, converted to native shapes (paths in their own 0-100 box,
   arcs as curves, hatching clipped to convex clip paths, runs of one style merged) and
-  texts. Fonts map to hosted families (`fonts.json`). It prints a report: fixed layers,
-  canvases, CSS backgrounds and SVG filters and patterns it could not convert, font
-  substitutions and `font-stretch` values. Those are the hand work.
+  texts. Fonts map to hosted families (`fonts.json`; every gallery family is hosted), a
+  `font-stretch` becomes `fontStretch` where the family has a width axis, and weights go
+  to the nearest shipped one within 300–800 (the audit's range). A one-line text whose
+  runs differ in colour, size or tracking becomes one text per run (template runs carry
+  only family, weight and width). It prints a report: fixed layers, canvases, CSS
+  backgrounds and SVG filters and patterns it could not convert, font substitutions,
+  clamped weights and widths. Those are the hand work.
 - **snapshot** copies one inline SVG, its computed styles and the gradients, patterns,
   filters and clip paths it uses into a standalone HTML page, without its text and the
   parts named by `--remove`, in the state the site shows with reduced motion. Render it
@@ -80,10 +84,14 @@ node tools/gallery/gallery.mjs compare <site> --out <dir>    # contact sheet: th
    Keep each picture under 400 KB and the template under 1.5 MB.
 4. `build --force`, `node scripts/validate.mjs <id>`, `node tools/render.mjs <id> --scale 0.5`;
    look at every page.
-5. Motion and roles in `finish`: reveals as the site's, `scroll-parallax` with `depth`,
-   `draw-on` for drawings, hovers on nav and cards; group what reveals together (`wrap`)
-   to stay within 24 moving elements a screen; write the effects still to come into
-   `notes`.
+5. Motion and roles in `finish` (docs/spec/motion.md 9.11, 9.13, 9.14): reveals as the
+   site's; a pinned stage is `pin-scrub` on its section with `scroll-scrub` steps in the
+   site's windows of the pin (`of` an entrance; a param of `of` named like the scrub's own
+   goes with `of-`: `{ of: 'wipe', 'of-from': 'bottom' }`); a fixed canvas or header is
+   `fixed-backdrop`; a hero that fades is `scroll-fade`; numbers bound to the scroll are
+   `scroll-value`; a shader hero is `shader-bg` on the captured picture (live over it, the
+   picture at rest). Group what reveals together (`wrap`) to stay within 24 moving
+   elements a screen; write what is not carried into `notes`.
 6. `compare`, look at the sheet, fix, again until close.
 7. `node tools/translations.mjs extract <id> --lang <l> --out <dir>` for each language but
    the template's own, for the translator (TODO.md).

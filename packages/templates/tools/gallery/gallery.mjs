@@ -337,8 +337,17 @@ function collectPage() {
       right: Math.max(...rects.map((r) => r.right)),
       bottom: Math.max(...rects.map((r) => r.bottom)),
     }
+    // lines: a rect whose middle falls inside a line found so far belongs to it (a small
+    // superscript-like unit beside a big figure is on the figure's line)
     const tops = []
-    for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < r.height * 0.5)) tops.push(r.top)
+    for (const r of rects) {
+      const mid = (r.top + r.bottom) / 2
+      const line = tops.find((l) => l.top <= mid && mid <= l.bottom)
+      if (line) {
+        line.top = Math.min(line.top, r.top)
+        line.bottom = Math.max(line.bottom, r.bottom)
+      } else tops.push({ top: r.top, bottom: r.bottom })
+    }
     const bst = cs(block)
     const br = block.getBoundingClientRect()
     const content = {

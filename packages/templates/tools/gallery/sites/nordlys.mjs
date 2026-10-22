@@ -71,39 +71,44 @@ export default {
   ],
 
   notes: [
-    'motion: home/himmel-sky → fixed-backdrop (the site keeps one sky fixed behind every section; panels slide over it and the Forecast clearing shows it again). Until then each page that shows the sky has its own copy.',
-    'motion: himmel-core (eyebrow, wordmark, line, cue) → scroll-fade (rises 0.12 × the scroll and fades to 0.1 over the first 70 % of the viewport).',
-    'motion: site-head → scroll-theme (after 60 px of scroll a solid rgba(6,13,26,0.9) backing with a hairline replaces the gradient).',
-    'motion: varsel-needle (varsel-s8, s9, s10) → a ±0.55° quiver about the dial centre, 6.5 s alternate (a rotate loop with a pivot); the needle swings 6° further on hover.',
-    'motion: himmel-cue line → a 2.6 s drop loop (the green tick falls through its slot); site-head-b2 status dot → a 3.2 s opacity pulse.',
-    'motion: expedition rows (expeditions/ekspedisjoner-row1..3) → hover: the green top rule draws from the left (0.7 s) and the name turns green; the rows open and close on click on the site (shown open here).',
-    'motion: varsel-bar1..3 → scroll-value once it lands (the bars fill to their Kp on entry; wipe until then).',
-    'not carried: the pointer-driven aurora intensity and ridge drift, the meteor every ~19 s, the aurora surge on entering the clearing, the live yard clock (a fixed time here), the manifest check boxes.',
-    'font: Fragment Mono → Geist Mono on every mono label (fetch Fragment Mono with fonts:fetch, then swap the family).',
-    'font: Archivo at font-stretch 118–125 % on the wordmark, headings, figures and prices (site-head-t1, himmel-t2, himmel-t6/8/10/12, protokoll-t2/6/8/10/12, ekspedisjoner-t2/4/8/20/24/36/40, varsel-t2, utstyr-t2, kontakt-t1) → fontStretch when the text field lands; normal width until then.',
+    'motion: the sky (home and forecast, *-sky) is the shader-bg aurora live over the captured frame, which every static export shows; it and the ridgelines are fixed-backdrops for the page, as the site\'s fixed canvas.',
+    'motion: site-head is a fixed-backdrop for the page (the site\'s fixed header). Not carried: its solid backing after 60 px of scroll (scroll-theme colours the page, not chrome).',
+    'motion: varsel-needle swings to its reading (needle-sweep) and quivers ±0.55° (needle-sweep loop); the site also swings it 6° further on hover (not carried).',
+    'motion: expedition rows → on hover the site draws the green top rule from the left and turns the name green (not carried: hover effects act on the element itself); the rows open and close on click on the site (shown open here).',
+    'not carried: the pointer-driven aurora intensity and ridge drift, the meteor, the surge on entering the clearing, the cue line\'s drop loop and the status dot\'s pulse, the live yard clock (a fixed time), the manifest check boxes.',
+    'font: Archivo\'s light weights (180–230 on the site) are 300, the lightest the editor loads (tools/audit-core.mjs); fontStretch 118–125 % as the site.',
     'new style: none fits a generative night-sky shader; photo-longexposure is the nearest (star trails, long-exposure aurora).',
   ],
+
 
   finish(t) {
     const [home, expeditions, forecast] = t.pages
     for (const page of t.pages) page.background = '#0b1626'
 
-    // the sky behind the hero and the clearing (one picture, reused)
+    // the sky: one fixed backdrop behind each page that shows it (the hero, the Forecast
+    // clearing), as the site's fixed canvas. Live it is the aurora shader over the captured
+    // frame; at rest (every static export) it is the captured frame. The ridgelines lie over
+    // it, fixed too.
     const hero = get(home, 'himmel')
-    hero.children.unshift(
-      picture('nordlys-sky.webp', { id: 'himmel-sky', x: 0, y: 0, width: 1440, height: 900 }),
-    )
-    animate(get(home, 'himmel-sky'), 'scroll-parallax', { trigger: 'scroll', duration: 1000 })
-    get(home, 'himmel-sky').depth = -1
     const clearing = get(forecast, 'varsel')
-    clearing.children.unshift(
-      picture(
-        'nordlys-sky.webp',
-        { id: 'varsel-sky', x: 0, y: 0, width: 1440, height: clearing.height },
-        { cropY: 1 },
-      ),
-    )
+    for (const [page, key] of [
+      [home, 'himmel'],
+      [forecast, 'varsel'],
+    ]) {
+      const sky = picture('nordlys-sky.webp', { id: `${key}-sky`, x: 0, y: 0, width: 1440, height: 900 })
+      animate(sky, 'shader-bg', {
+        trigger: 'loop',
+        duration: 20000,
+        params: { preset: 'aurora', colors: '#0b1626,#5cf0a6,#d96bc8,#1d3b4f', intensity: 0.7 },
+      })
+      animate(sky, 'fixed-backdrop', { trigger: 'scroll', duration: 1000, params: { span: 'page' } })
+      const ridges = picture('nordlys-ridges.webp', { id: `${key}-ridges`, x: 0, y: 0, width: 1440, height: 900 })
+      animate(ridges, 'fixed-backdrop', { trigger: 'scroll', duration: 1000, params: { span: 'page' } })
+      page.elements.unshift(sky, ridges)
+    }
 
+    // the hero's words fade and rise away as the page scrolls (heroCore: −0.12 × the
+    // scroll, to 0.1 over 70 % of the viewport; the strip to 0.2)
     // the hero: eyebrow, wordmark, line and cue rise in turn after the header (site: load
     // sequence 0.55-1.3 s); the wordmark closes its tracking as it un-stretches
     get(home, 'himmel-t2').role = 'title'
@@ -125,9 +130,16 @@ export default {
     for (const [i, n] of [5, 7, 9, 11].entries())
       wrap(strip, [`himmel-t${n}`, `himmel-t${n + 1}`], { id: `himmel-tele${i + 1}`, role: 'item' })
     animate(strip, 'rise', { duration: 1100, delay: 180, order: 5, easing: 'settle' })
+    animate(strip, 'scroll-fade', { trigger: 'scroll', params: { opacity: 0.2, scale: 1, y: 0, over: 0.7 } })
+    const core = wrap(hero, ['himmel-t1', 'himmel-t2', 'himmel-t3', 'himmel-cue'], { id: 'himmel-core' })
+    animate(core, 'scroll-fade', { trigger: 'scroll', params: { opacity: 0.1, scale: 1, y: -108, over: 0.7 } })
 
     // the header fades in over the sky on every page; nav links underline on hover
-    everywhere(t, 'site-head', (g) => animate(g, 'fade', { duration: 900, delay: 300, order: 0 }))
+    // the header stays at the top of the window, as the site's fixed header
+    everywhere(t, 'site-head', (g) => {
+      animate(g, 'fade', { duration: 900, delay: 300, order: 0 })
+      animate(g, 'fixed-backdrop', { trigger: 'scroll', duration: 1000, params: { span: 'page' } })
+    })
     for (const n of [2, 3, 4, 5])
       everywhere(t, `site-head-t${n}`, (el) =>
         animate(el, 'hover-underline', { trigger: 'hover', duration: 300 }),
@@ -173,15 +185,25 @@ export default {
     })
 
     head(forecast, 'varsel', ['varsel-p1', 'varsel-t1', 'varsel-t2', 'varsel-t3'])
+    // the Kp needle: it swings to its reading about the dial's hub, then quivers ±0.55°
+    const needle = wrap(clearing, ['varsel-s8', 'varsel-s9', 'varsel-s10'], { id: 'varsel-needle' })
+    needle.deco = 'drawing'
+    animate(needle, 'needle-sweep', { duration: 1600, delay: 400, order: 32, params: { from: -40, pivot: '32,71' } })
+    animate(needle, 'needle-sweep', { trigger: 'loop', duration: 13000, params: { quiver: 0.55, pivot: '32,71' } })
     // the instrument: panel, screws, dial and readings reveal as one
     const instrumentIds = clearing.children
-      .filter((c) => c.y >= 440 && c.id !== 'varsel-sky' && !c.id.startsWith('varsel-head'))
+      .filter((c) => c.y >= 440 && !c.id.startsWith('varsel-head'))
       .map((c) => c.id)
     const instrument = wrap(clearing, instrumentIds, { id: 'varsel-instrument' })
     reveal(instrument, 30)
     // forecast bars fill from the left, as the site's scaleX(kp / 9)
     for (const [i, id] of ['varsel-b14', 'varsel-b16', 'varsel-b18'].entries())
-      animate(get(forecast, id), 'wipe', { duration: 1400, delay: 300 + i * 80, order: 31 + i, easing: 'settle' })
+      animate(get(forecast, id), 'progress-fill', {
+        duration: 1400,
+        delay: 300 + i * 80,
+        order: 33 + i,
+        params: { shape: 'bar', from: 'left' },
+      })
 
     head(forecast, 'utstyr', ['utstyr-p1', 'utstyr-t1', 'utstyr-t2', 'utstyr-t3'])
     const kit = get(forecast, 'utstyr')

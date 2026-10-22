@@ -9,6 +9,11 @@ const WORKS = [
   { key: 'fiche-04', cast: 'betonbrut-cast-chateau-eau.webp' },
 ]
 
+// the site's draw-order windows (js/main.js WIN) within the tracing phase, which ends at 0.55
+const WINDOWS = { 0: [0, 0.18], 1: [0.08, 0.44], 2: [0.36, 0.62], 3: [0.54, 0.82], 4: [0.7, 0.97], 5: [0.84, 1] }
+const TRACE = 0.55
+const r3 = (n) => Math.round(n * 1000) / 1000
+
 export default {
   // the template shows each work at the end of its scroll: cured concrete, the HUD at 100 %,
   // and the cyanotype still on it (the site strips it last; see notes)
@@ -83,7 +88,7 @@ export default {
     { from: 'Diocèse de Marseille', to: 'Association du Ressac' },
     { from: 'Équerre d’argent, nomination 2024', to: 'Prix de la Banche, mention 2024' },
     { from: '23 TRAVERSE DE LA MADRAGUE-VILLE', to: '7 QUAI DES BANCHES' },
-    { from: '+33 4 91 60 22 14', to: '+33 4 65 71 22 14' },
+    { from: '+33 4 91 60 22 14', to: '+33 4 00 00 00 00' },
     { from: 'STUDIO@BETONBRUT.FR', to: 'STUDIO@BETONBRUT.EXAMPLE' },
     { from: 'ORDRE DES ARCHITECTES PACA Nº S-13-4471 · ', to: '' },
     // the hosted IBM Plex Mono has no Greek: the height difference is written out
@@ -101,16 +106,15 @@ export default {
   ],
 
   notes: [
-    'motion: works/fiche-*-stage → pin-scrub with progress windows (the site pins each work for 300vh and plays four phases by scroll: 0–0.55 the cyanotype draws in six draw-order windows, 0.52–0.60 the formwork appears, 0.60–0.92 the concrete pours up from the ground with a wet edge while the drawing fades to 7 %, > 0.92 the annotations strip away). Until then the drawing draws on and the cast wipes up once, on entry.',
-    'motion: works/fiche-*-cast → pour-fill (a bottom-up wipe with a bright laitance line riding the level, brightness 0.66 → 1, the shadow growing from 25 % to full width).',
-    'motion: works/fiche-*-hud → phase-label and scroll-value (MISE EN PLAN → TRAÇAGE → COFFRAGE → COULAGE → DÉCOFFRAGE, the percentage and the level count with the scroll, the bar fills; the HUD turns rust while curing). Shown here at the end: DÉCOFFRAGE, 100 %, the summit level.',
-    'motion: every heading (manifesto quote, OUVRAGES, the work titles, MATIÈRE, MÉTHODE, STUDIO, COULÉ SUR PLACE) → cover-strip (a board-textured plank covers the words and slides off to the right, 1.15 s); a wipe from the left until then.',
-    'motion: page-seams → draw down on load (scaleY, 1.3 s) and stay fixed to the window (fixed-backdrop); hero annotations stamp in on steps(1) at 1.0–1.36 s.',
-    'motion: matiere chips lift 7 px on hover with a deeper shadow (hover-lift); spec rows, roster names and phase rules tint rust on hover (not carried).',
-    'not carried: the live viewport width in the hero measuring line (shows 1440 PX), the crosshair cursor over the drawings, the formwork ghost phase.',
-    'font: Archivo at font-stretch 125 % (110 % on the manifesto quote, 118 % on the phase names) on every display line (site-head-t1, hero-t1/t2, manifesto-t1, ouvrages-t2, fiche-*-t2, matiere-t2/t3/t7/t11, methode-t2/t4/t7/t10/t13, studio-t2, contact-t1) → fontStretch when the text field lands; normal width until then.',
+    'motion: each work (works/fiche-*) pins for two viewports (pin-scrub) and plays the site\'s phases in windows of the pin: the cyanotype draws in its six draw-order windows over 0–0.55, the cast concrete wipes up from the ground over 0.60–0.92, the level and the percentage count (scroll-value) and the HUD bar fills. Not carried: the formwork ghost (0.52–0.60), the drawing fading to 7 % and its annotations stripping at the end, the wet laitance line on the pour, the HUD phase name changing (MISE EN PLAN → … → DÉCOFFRAGE; shown at its end) and turning rust only while curing.',
+    'motion: every heading (manifesto quote, OUVRAGES, the work titles, MATIÈRE, MÉTHODE, STUDIO, COULÉ SUR PLACE) → the site slides a board-textured plank off the words (1.15 s); a wipe from the left stands in (no cover-strip effect).',
+    'motion: hero annotations stamp in on steps(1) at 1.0–1.36 s (a fade here); the seams draw down on load (static here).',
+    'motion: matiere chips lift 7 px on hover with a deeper shadow; spec rows, roster names and phase rules tint rust on hover (not carried).',
+    'not carried: the live viewport width in the hero measuring line (shows 1440 PX), the crosshair cursor over the drawings.',
+    'font: Archivo at the site\'s font-stretch (125 %, 110 % on the manifesto quote, 118 % on the phase names); its 850–900 weights are 800, the heaviest the editor loads (tools/audit-core.mjs).',
     'look: the site debosses its display type with four text shadows (light below, dark above); one dark shadow above stands in.',
   ],
+
 
   finish(t, { draft, plan }) {
     const [home, works, studio] = t.pages
@@ -176,25 +180,31 @@ export default {
           .filter((e) => e.section === key && e.meta?.data?.o !== undefined)
           .map((e) => [e.el.id, Number(e.meta.data.o)]),
       )
-      // ground, silhouette and openings draw; the rest of the drawing fades in
-      const draw = g.children.filter((c) => c.type === 'shape' && c.path)
-      const byLayer = (layer) => draw.filter((c) => (layerOf.get(c.id) ?? -1) === layer)
-      let delay = 0
-      for (const layer of [0, 1, 2])
-        for (const [j, c] of byLayer(layer).entries()) {
-          animate(c, 'draw-on', { duration: 900, delay: j ? 80 : delay, order: 31 + i * 10 + layer, params: { fill: 0 } })
-          delay = 250
-        }
-      const rest = g.children
-        .filter((c) => (layerOf.get(c.id) ?? -1) >= 3)
-        .map((c) => c.id)
-      const annotations = wrap(g, rest, { id: `${key}-annotations` })
-      animate(annotations, 'fade', { duration: 700, delay: 300, order: 34 + i * 10 })
-      // the cured concrete over the drawing, from the ground up
+      // the site's scroll engine: the stage pins for two viewports (its 300vh track) and
+      // the phases play in their windows of the pin: the cyanotype traces in six draw-order
+      // windows over 0–0.55, the concrete pours up over 0.60–0.92, the HUD counts
+      animate(g, 'pin-scrub', { trigger: 'scroll', duration: 1000, params: { length: 2 } })
+      const scrub = (el, of, from, to, extra = {}) =>
+        animate(el, 'scroll-scrub', { trigger: 'scroll', duration: 1000, params: { of, from, to, ...extra } })
+      for (const c of g.children.filter((c) => c.type === 'shape' && c.path && layerOf.has(c.id))) {
+        const [w0, w1] = WINDOWS[layerOf.get(c.id)]
+        scrub(c, 'draw-on', r3(w0 * TRACE), r3(w1 * TRACE), { fill: 0 })
+      }
+      const labels = wrap(
+        g,
+        g.children.filter((c) => c.type === 'text' && layerOf.has(c.id)).map((c) => c.id),
+        { id: `${key}-labels` },
+      )
+      scrub(labels, 'fade', r3(0.7 * TRACE), TRACE)
+      // the cured concrete over the drawing, poured from the ground up
       const pic = picture(cast, { id: `${key}-cast`, ...box })
-      const at = g.children.indexOf(annotations)
-      g.children.splice(at, 0, pic)
-      animate(pic, 'wipe', { duration: 1800, delay: 200, order: 35 + i * 10, easing: 'settle', params: { from: 'bottom' } })
+      g.children.splice(g.children.indexOf(labels), 0, pic)
+      scrub(pic, 'wipe', 0.6, 0.92, { 'of-from': 'bottom' })
+      // the HUD: the level and the percentage count with the pin, the bar fills
+      animate(byText(g, /NIVEAU/), 'scroll-value', { trigger: 'scroll', duration: 1000, params: { from: 0 } })
+      animate(byText(g, /^100%$/), 'scroll-value', { trigger: 'scroll', duration: 1000, params: { from: 0 } })
+      const bar = g.children.find((c) => c.type === 'shape' && c.fill === '#96431e' && c.height <= 4)
+      if (bar) scrub(bar, 'wipe', 0, 1)
     }
 
     // matière: each chip a sample slab with the page grain, lifting on hover
