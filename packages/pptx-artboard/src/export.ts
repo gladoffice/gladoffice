@@ -801,8 +801,8 @@ export function slidePath(path: string, width: number, height: number): string {
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
- * start of the step before in the same group; PowerPoint counts from the start of the
- * click (or of the slide, for what plays on its own).
+ * start of the step before in the same group, as the engine's `withPrev` delays do (it
+ * writes PowerPoint's starts from the click, or the slide, itself).
  */
 function timing(
   animated: Animated[],
@@ -828,13 +828,11 @@ function timing(
   /** the later paragraphs of By Paragraph builds, written after their group */
   const pending: SlideAnimation[] = []
   let group: string | null = null
-  let start = 0
   for (const { spid, animation, media, paragraphs, chart } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
     group = key
-    start = first ? animation.delay : start + animation.delay
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
@@ -862,7 +860,7 @@ function timing(
         : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: start,
+      delayMs: animation.delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {

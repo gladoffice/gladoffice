@@ -1442,7 +1442,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
-  let anchor = 0
   const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
@@ -1458,11 +1457,12 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         : isMediaEffect(a.effect)
           ? 0
           : a.durationMs
-    let start: number
-    if (!prev) start = a.delayMs
-    else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
-    else start = anchor + a.delayMs
-    if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
+    // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
+    const start = !prev
+      ? a.delayMs
+      : a.trigger === 'afterPrev'
+        ? prev.end + a.delayMs
+        : prev.start + a.delayMs
     const effect = el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
     // a later paragraph of a By Paragraph build is part of the effect its first one made
