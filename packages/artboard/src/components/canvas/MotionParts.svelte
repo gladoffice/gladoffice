@@ -9,8 +9,10 @@
   import type { CanvasElement } from '../../types'
   import { fnv1a } from '../../animation/random'
   import { pathPoints } from '../../animation/effects/path'
+  import { CARVE_FRAMES, carveFrame, carveParams } from '../../animation/effects/carve'
   import {
     boilId,
+    carveId,
     effectParams,
     strokeRoute,
     tapeStrips,
@@ -43,7 +45,38 @@
   const boil = $derived(effectParams(el, 'line-boil'))
   const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)
   const solid = (v: unknown) => (typeof v === 'string' ? v : '#000')
+  // batch 3: the carve's lighting, one filter a frame (docs/spec/motion.md, 9.12)
+  const carve = $derived.by(() => {
+    const p = effectParams(el, 'carve')
+    if (!p) return []
+    const { angle, depth } = carveParams(p)
+    return Array.from({ length: CARVE_FRAMES }, (_, k) => carveFrame(k, CARVE_FRAMES, angle, depth))
+  })
 </script>
+
+{#if carve.length}
+  <svg aria-hidden="true" width="0" height="0" style:position="absolute">
+    <defs>
+      {#each carve as f, k (k)}
+        <!-- the height is the element's luminance; flat parts light at one half (no change) -->
+        <filter id={carveId(el.id, k)} color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="h" />
+          <feDiffuseLighting
+            in="h"
+            surfaceScale={f.depth}
+            diffuseConstant={f.kd}
+            lighting-color="#fff"
+            result="l"
+          >
+            <feDistantLight azimuth="225" elevation={f.elevation} />
+          </feDiffuseLighting>
+          <feComposite in="l" in2="SourceAlpha" operator="in" result="lit" />
+          <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k2="1" k3="1" k4="-0.5" />
+        </filter>
+      {/each}
+    </defs>
+  </svg>
+{/if}
 
 {#if frames}
   <svg aria-hidden="true" width="0" height="0" style:position="absolute">

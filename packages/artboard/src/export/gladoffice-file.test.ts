@@ -726,6 +726,25 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
   })
 
+  it('transition params survive the parser; malformed ones are dropped (docs/spec/motion.md, 9.12)', () => {
+    const doc = createDocument({ name: 'Screens', width: 400, height: 800 })
+    doc.pages[0].transition = { effect: 'shared-axis', duration: 300, params: { axis: 'y' } }
+    doc.pages[0].elements.push(
+      createImage({
+        animation: { effect: 'tap-press', duration: 120, delay: 0, trigger: 'hover', order: 0 },
+      }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0].transition).toEqual(doc.pages[0].transition)
+    expect(back.pages[0].elements[0].animation?.effect).toBe('tap-press')
+    const bad = JSON.parse(serializeDoc(doc))
+    bad.pages[0].transition.params = { axis: { deep: 1 } }
+    expect(parseGladOfficeFile(JSON.stringify(bad)).pages[0].transition).toEqual({
+      effect: 'shared-axis',
+      duration: 300,
+    })
+  })
+
   it('a text effect keeps its `split`; an unknown one is dropped (docs/spec/motion.md, 9.7)', () => {
     const doc = createDocument({ name: 'Words', width: 1440, height: 900 })
     const a = { effect: 'text-rise', duration: 800, delay: 0, trigger: 'auto', order: 0 } as const

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import type { ArtboardDocument, CanvasElement } from '../../types'
 
 const EXT: Record<string, string> = {
@@ -25,7 +26,7 @@ const EXT: Record<string, string> = {
 }
 
 /** bytes and mime type of a data URL, or null when it isn't one */
-function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
+export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
   const m = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(url)
   if (!m) return null
   const mime = m[1] || 'text/plain'

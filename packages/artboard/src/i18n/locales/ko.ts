@@ -1535,4 +1535,29 @@ export default {
   'US Letter': '미국 레터',
   'Card 5×7': '카드 5×7',
   'Mobile screen': '모바일 화면',
+  // ── video and animated GIF export (English until translated)
+  'MP4 or WebM, with motion': 'MP4 or WebM, with motion',
+  'Animated GIF': 'Animated GIF',
+  'Loops anywhere, no sound': 'Loops anywhere, no sound',
+  Resolution: 'Resolution',
+  'Page size': 'Page size',
+  'Frame rate': 'Frame rate',
+  '{n} fps': '{n} fps',
+  'Seconds per page': 'Seconds per page',
+  '{n} s': '{n} s',
+  '{time} long, {frames} frames': '{time} long, {frames} frames',
+  'This GIF may be large (about {size} MB). A video is much smaller.':
+    'This GIF may be large (about {size} MB). A video is much smaller.',
+  'Recording in real time, frame {n} of {total}': 'Recording in real time, frame {n} of {total}',
+  'Frame {n} of {total}': 'Frame {n} of {total}',
+  'This browser cannot write {format}, so the video was saved as {other}.':
+    'This browser cannot write {format}, so the video was saved as {other}.',
+  'Morph plays as a fade.': 'Morph plays as a fade.',
+  'Videos in the pages show their poster frame.': 'Videos in the pages show their poster frame.',
+  'The video has no sound: audio is not exported yet.':
+    'The video has no sound: audio is not exported yet.',
+  'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',
+  'Exported. {notes}': 'Exported. {notes}',
+  'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':
+    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
 } satisfies Record<MessageKey, string>

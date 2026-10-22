@@ -38,6 +38,10 @@ const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).hre
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
 // the build's content-hashed or versioned folders: a file there never changes
 const BUILT = ['assets/', 'pdfjs/'].map(folder => new URL(folder, SCOPE).href);
+// The mobile app registers sw.js?sites (docs/spec/mobile.md, Offline): it serves its own
+// files from its package, so the worker keeps only the sites' files, precaches nothing
+// and takes over at once.
+const SITES_ONLY = new URL(self.location.href).searchParams.has('sites');
 // The host answers a missing path with its index.html (a single-page-app fallback). In
 // place of a build file that is not HTML it is a 404: nothing stores it, and the page
 // gets a clear failure instead of a wrong MIME type (docs/spec/architecture.md, A release
@@ -87,7 +91,7 @@ function fromFileSite(event, name, strategy) {
   event.waitUntil(answer.then(() => stored, () => {}));
   event.respondWith(answer);
 }
-self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
+self.addEventListener('install', event => SITES_ONLY ? self.skipWaiting() : event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
   // Keep one prior release for other open suite windows that still reference
@@ -114,7 +118,7 @@ self.addEventListener('fetch', event => {
     fromFileSite(event, FONT_CACHE, url.pathname.endsWith('.woff2') ? 'cache-first' : 'network-first');
     return;
   }
-  if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
+  if (SITES_ONLY || request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
     // Serve the shell version installed with this worker immediately. Mixing a
     // fresh network HTML file with an older asset allowlist breaks offline use.

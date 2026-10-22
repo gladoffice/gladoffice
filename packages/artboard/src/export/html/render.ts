@@ -17,13 +17,13 @@ function layerName(el: CanvasElement): string {
 
 /**
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
- * `<a>`: page links get `hrefFor(pageId)` (null = the page is gone: no link), web links
- * open in a new tab.
+ * `<a>`: page links get `hrefFor(pageId, via)` (null = the page is gone: no link; `via`:
+ * the id of the element the link is on, for an app's arrivals), web links open in a new tab.
  */
 export function renderPageMarkup(
   doc: ArtboardDocument,
   pageIndex: number,
-  hrefFor: (pageId: string) => string | null,
+  hrefFor: (pageId: string, via?: string) => string | null,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -88,7 +88,8 @@ export function renderPageMarkup(
     const url = el.getAttribute('data-link-url')
     const target = el.getAttribute('data-link-element')
     el.removeAttribute('data-link-element')
-    let href = pageId ? hrefFor(pageId) : safeLinkUrl(url)
+    const via = el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? undefined
+    let href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
     // a link to an element: on this page an anchor, on another the page at the anchor (a
     // deck's slide link, `#n`, stays the slide's)
     if (href && pageId && target && !href.startsWith('#'))

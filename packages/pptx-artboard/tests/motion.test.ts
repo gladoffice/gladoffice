@@ -458,3 +458,64 @@ describe('batch 3, the scroll half, in PowerPoint (docs/spec/motion.md, 9.11)', 
     expect(link).toEqual({ page: back.doc.pages[1]!.id })
   })
 })
+
+describe('batch 3, the app and material half, in PowerPoint (docs/spec/motion.md, 9.12)', () => {
+  it('the new effects and transitions export as their nearest PowerPoint form and are listed', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 3' })
+    const entrances = (['carve', 'drip', 'build-up', 'film-burn'] as const).map((effect, i) => {
+      const el = createShape({ x: 100 + i * 300, y: 100, width: 200, height: 100 })
+      el.animation = fx(effect)
+      return el
+    })
+    const press = createShape({ x: 100, y: 400, width: 200, height: 80 })
+    press.animation = fx('tap-press', { trigger: 'hover', duration: 120 })
+    const loops = (['infinite-zoom', 'mesh-drift'] as const).map((effect, i) => {
+      const el = createShape({ x: 400 + i * 300, y: 400, width: 200, height: 200 })
+      el.animation = fx(effect, { trigger: 'loop', duration: 8000 })
+      return el
+    })
+    doc.pages[0]!.elements.push(...entrances, press, ...loops)
+    const nearest = {
+      'shared-axis': 'push',
+      'container-transform': 'zoom',
+      'fade-through': 'fade',
+      'film-burn': 'fade',
+    } as const
+    const ids = Object.keys(nearest) as (keyof typeof nearest)[]
+    doc.pages.push(
+      ...ids.map((effect) => ({
+        ...createPage(),
+        transition: {
+          effect,
+          duration: 400,
+          ...(effect === 'shared-axis' ? { params: { axis: 'y' } } : {}),
+        },
+      })),
+    )
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.direction])).toEqual([
+      ['fade', undefined],
+      ['wipe', 'top'],
+      // from the bottom: PowerPoint's own default side, read back as none
+      ['flyIn', undefined],
+      ['fade', undefined],
+    ])
+    expect(
+      result.notice
+        .filter((n) => n.page === 0)
+        .map((n) => n.element)
+        .sort(),
+    ).toEqual(
+      ['build-up', 'carve', 'drip', 'film-burn', 'infinite-zoom', 'mesh-drift', 'tap-press'].sort(),
+    )
+    expect(result.notice.filter((n) => n.page > 0).map((n) => [n.page, n.element])).toEqual(
+      ids.map((e, i) => [i + 1, e]),
+    )
+    const { doc: back } = await importPptx(result.bytes)
+    expect(back.pages.slice(1).map((p) => p.transition?.effect)).toEqual(
+      ids.map((id) => nearest[id]),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+})

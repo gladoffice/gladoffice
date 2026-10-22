@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "mobile",
-  "description": "The mobile app's main window with its own content: the keychain entry for remembered AI settings and the outgoing requests (AI, PDF timestamps). It has no file dialogs and no bridge endpoint (docs/spec/mobile.md).",
+  "description": "The mobile app's main window with its own content: the keychain entry for remembered AI settings and the outgoing requests (AI, PDF timestamps). It saves through the Android document picker; it has no file dialogs and no bridge endpoint (docs/spec/mobile.md).",
   "windows": ["main"],
   "platforms": ["android", "iOS"],
   "permissions": [
@@ -11,6 +11,8 @@
     "allow-keychain-delete",
     "allow-fetch-send",
     "allow-fetch-read",
-    "allow-fetch-cancel"
+    "allow-fetch-cancel",
+    "allow-pick-save-document",
+    "allow-write-document"
   ]
 }

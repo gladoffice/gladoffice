@@ -326,6 +326,14 @@ const EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  'tap-press',
+  'infinite-zoom',
+  'carve',
+  'drip',
+  'build-up',
+  'mesh-drift',
+  'film-burn',
   // batch 3, the scroll half (docs/spec/motion.md, 9.11)
   'scroll-scrub',
   'pin-scrub',
@@ -382,6 +390,11 @@ const TRANSITIONS = new Set([
   'pixel-dissolve',
   'scroll-roll',
   'whip-pan',
+  // batch 3 (docs/spec/motion.md, 9.12)
+  'shared-axis',
+  'container-transform',
+  'fade-through',
+  'film-burn',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -1134,6 +1147,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
     )
       delete p.transition
+    // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
+    else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
     if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
     visit(page.elements)
   }

@@ -103,6 +103,14 @@ import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
 import { shapeMorph } from './shape-morph'
 import { twinkle } from './twinkle'
+// batch 3, the app and material half (docs/spec/motion.md, 9.12)
+import { buildUp } from './build-up'
+import { carve } from './carve'
+import { drip } from './drip'
+import { filmBurn } from './film-burn'
+import { infiniteZoom } from './infinite-zoom'
+import { meshDrift } from './mesh-drift'
+import { tapPress } from './tap-press'
 // batch 3, the scroll half (docs/spec/motion.md, 9.11)
 import { fixedBackdrop } from './fixed-backdrop'
 import { hScroll } from './h-scroll'
@@ -234,6 +242,14 @@ const ALL: MotionEffect[] = [
   twinkle,
   breeze,
   shapeMorph,
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  tapPress,
+  infiniteZoom,
+  carve,
+  drip,
+  buildUp,
+  meshDrift,
+  filmBurn,
   // batch 3, the scroll half (docs/spec/motion.md, 9.11)
   scrollScrub,
   pinScrub,

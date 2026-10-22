@@ -20,6 +20,7 @@ const DRAWN_PARTS = new Set([
   'sheen',
   'hover-fill',
   'line-boil',
+  'carve',
   'hover-tilt',
 ])
 
@@ -49,6 +50,9 @@ export function strokeRoute(el: CanvasElement): string | undefined {
 
 /** the hand-drawn boil's filter id for an element's frame (the player writes the same) */
 export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g, '_')}-${frame}`
+
+/** the carve's lighting filter id for an element's frame (batch 3, 9.12; the player writes the same) */
+export const carveId = (id: string, frame: number) => `gc-${id.replace(/[^\w-]/g, '_')}-${frame}`
 
 /** an SVG as a CSS image */
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`

@@ -7,13 +7,17 @@ import { createPlatform } from '../src/platform'
 import {
   desktopBridgeChannel,
   desktopFetch,
+  documentPickers,
   isTauri,
   isTauriFrame,
   isTauriMobile,
+  pathHandleStorage,
   tauriFrameOptions,
   tauriKeychain,
+  tauriMobileSystem,
   tauriPlatformOptions,
 } from '../src/tauri'
+import type { PlatformStorage, StorageMutation, StoreName } from '../src/types'
 
 type Handler = (command: string, args: unknown, headers?: Record<string, string>) => unknown
 const calls: { command: string; args: unknown; headers?: Record<string, string> }[] = []
@@ -258,33 +262,173 @@ describe('editor frames in the desktop app', () => {
 })
 
 describe('the mobile app', () => {
-  it('keeps the keychain and fetch but opens and saves files as a browser does', () => {
+  it('keeps the keychain and fetch and opens files as a browser does', () => {
     fakeDesktop(() => null)
     const desktop = tauriPlatformOptions()
     expect(desktop.app).toBe('desktop')
     expect(desktop.pickers).toBeDefined()
     expect(isTauriMobile()).toBe(false)
-    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = true
+    expect(tauriMobileSystem()).toBeUndefined()
+    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
     expect(isTauriMobile()).toBe(true)
+    expect(tauriMobileSystem()).toBe('android')
     const mobile = tauriPlatformOptions()
-    expect(mobile).toEqual({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    expect(mobile).toMatchObject({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    // no open picker: the file input opens files, through the system picker
+    expect(mobile.pickers!().showOpenFilePicker).toBeUndefined()
     const platform = createPlatform(mobile)
     expect(platform.app).toBe('mobile')
     expect(platform.keychain).toBe(tauriKeychain)
     expect(platform.network?.fetch).toBe(desktopFetch)
     expect(createPlatform().app).toBeUndefined()
+    // an unknown value is not the app
+    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'web'
+    expect(isTauriMobile()).toBe(false)
   })
 
   it('an editor frame reads the mobile app from its top window', () => {
     ;(globalThis as Record<string, unknown>).top = {
       __TAURI_INTERNALS__: fakeInternals(() => null),
-      __GLADOFFICE_MOBILE__: true,
+      __GLADOFFICE_MOBILE__: 'android',
     }
     expect(isTauriFrame()).toBe(true)
     expect(isTauriMobile()).toBe(true)
     expect(tauriFrameOptions().app).toBe('mobile')
     // a flag without the app's IPC is not the app
-    ;(globalThis as Record<string, unknown>).top = { __GLADOFFICE_MOBILE__: true }
+    ;(globalThis as Record<string, unknown>).top = { __GLADOFFICE_MOBILE__: 'android' }
     expect(isTauriMobile()).toBe(false)
   })
+
+  it("saves and exports on Android through the system's document picker", async () => {
+    const written: Record<string, string> = {}
+    let picked: { uri: string; name: string } | null = {
+      uri: 'content://docs/document/primary%3ADownload%2Freport.docx',
+      name: 'report.docx',
+    }
+    fakeAndroid(written, () => picked)
+    const platform = createPlatform({
+      ...tauriPlatformOptions(),
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const file = officeFile('n', 'report.docx', 'one')
+    const saved = await platform.files.save(file, { saveAs: true })
+    expect(saved.name).toBe('report.docx')
+    expect(written[picked.uri]).toBe('one')
+    expect(platform.files.lastSaveResult('n')?.method).toBe('file-system')
+    expect(calls.map((call) => call.command)).toEqual(['pick_save_document', 'write_document'])
+    expect(calls[0]!.args).toEqual({ name: 'report.docx' })
+    // Save writes the same document again, without asking
+    await platform.files.save({ ...saved, bytes: new TextEncoder().encode('two') })
+    expect(written[picked.uri]).toBe('two')
+    expect(calls.map((call) => call.command).slice(2)).toEqual(['write_document'])
+    // the provider may rename it: the name it gave is the file's name
+    picked = { uri: 'content://docs/document/7', name: 'report (1).docx' }
+    expect((await platform.files.save(file, { saveAs: true })).name).toBe('report (1).docx')
+    // an export is written where the user picks, never downloaded
+    picked = { uri: 'content://docs/document/8', name: 'slide.png' }
+    expect(await platform.files.export(officeFile('e', 'slide.png', 'png'))).toBe('file-system')
+    expect(written['content://docs/document/8']).toBe('png')
+    // a closed picker is a cancellation, and nothing is written
+    picked = null
+    const before = Object.keys(written).length
+    await expect(platform.files.save(file, { saveAs: true })).rejects.toMatchObject({
+      code: 'cancelled',
+    })
+    expect(Object.keys(written)).toHaveLength(before)
+  })
+
+  it("keeps a saved document's address across restarts and saves to it again", async () => {
+    const written: Record<string, string> = {}
+    const uri = 'content://docs/document/msf%3A42'
+    fakeAndroid(written, () => ({ uri, name: 'notes.md' }))
+    const storage = new MemoryStorage()
+    const first = createPlatform({ ...tauriPlatformOptions(), storage: pathHandleStorage(storage) })
+    const file = officeFile('m', 'notes.md', '# one')
+    await first.files.save(file, { saveAs: true })
+    expect(storage.stores.get('handles')!.get('m')).toEqual({ id: 'm', uri, name: 'notes.md' })
+    const restarted = createPlatform({
+      ...tauriPlatformOptions(),
+      storage: pathHandleStorage(storage),
+    })
+    calls.length = 0
+    await restarted.files.save({ ...file, bytes: new TextEncoder().encode('# two') })
+    expect(written[uri]).toBe('# two')
+    expect(calls.map((call) => call.command)).toEqual(['write_document'])
+    expect(decodeURIComponent(calls[0]!.headers!.uri!)).toBe(uri)
+  })
+
+  it('the iOS app and editor frames save as a browser does', async () => {
+    fakeDesktop(() => null)
+    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'ios'
+    const ios = tauriPlatformOptions()
+    expect(ios).toEqual({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    const downloads: string[] = []
+    const platform = createPlatform({
+      ...ios,
+      storage: new MemoryStorage(),
+      download: async (file) => void downloads.push(file.name),
+    })
+    expect(await platform.files.export(officeFile('i', 'a.png', 'x'))).toBe('download')
+    expect(downloads).toEqual(['a.png'])
+    // an Android editor frame has no pickers: its exports go through the shell
+    delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+    ;(globalThis as Record<string, unknown>).top = {
+      __TAURI_INTERNALS__: fakeInternals(() => null),
+      __GLADOFFICE_MOBILE__: 'android',
+    }
+    expect(tauriFrameOptions()).toEqual({
+      keychain: tauriKeychain,
+      fetch: desktopFetch,
+      app: 'mobile',
+    })
+    expect(documentPickers.showOpenFilePicker).toBeUndefined()
+  })
 })
+
+class MemoryStorage implements PlatformStorage {
+  stores = new Map<StoreName, Map<string, unknown>>()
+  private store(name: StoreName) {
+    if (!this.stores.has(name)) this.stores.set(name, new Map())
+    return this.stores.get(name)!
+  }
+  async get<T>(store: StoreName, key: string) {
+    const value = this.store(store).get(key)
+    return value === undefined ? undefined : (structuredClone(value) as T)
+  }
+  async all<T>(store: StoreName) {
+    return [...this.store(store).values()].map((value) => structuredClone(value)) as T[]
+  }
+  async write(mutations: StorageMutation[]) {
+    for (const mutation of mutations) {
+      if (mutation.delete) this.store(mutation.store).delete(mutation.key)
+      // structuredClone throws on functions, exactly like IndexedDB
+      else this.store(mutation.store).set(mutation.key, structuredClone(mutation.value))
+    }
+  }
+}
+
+function officeFile(id: string, name: string, text: string) {
+  return {
+    id,
+    name,
+    bytes: new TextEncoder().encode(text),
+    mimeType: 'application/octet-stream',
+    lastModified: 0,
+  }
+}
+
+/** The Android app: the document picker answers `pick()`, writes land in `written`. */
+function fakeAndroid(
+  written: Record<string, string>,
+  pick: () => { uri: string; name: string } | null,
+) {
+  fakeDesktop((command, args, headers) => {
+    if (command === 'pick_save_document') return pick()
+    if (command === 'write_document') {
+      written[decodeURIComponent(headers!.uri!)] = new TextDecoder().decode(args as Uint8Array)
+      return undefined
+    }
+    throw new Error(`unexpected ${command}`)
+  })
+  ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
+}

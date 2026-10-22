@@ -187,6 +187,7 @@
     "neon-hum": { "kind": "loop", "ms": 8000, "fallback": null },
     "grid-scroll": { "kind": "loop", "ms": 2000, "fallback": null },
     "mesh-drift": { "kind": "loop", "ms": 18000, "fallback": null },
+    "infinite-zoom": { "kind": "loop", "ms": 8000, "fallback": null },
     "marquee": { "kind": "loop", "ms": 10000, "fallback": null },
     "rainbow-cycle": { "kind": "loop", "ms": 4000, "fallback": null },
     "glitter": { "kind": "loop", "ms": 2000, "fallback": null },

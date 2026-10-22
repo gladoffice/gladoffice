@@ -199,6 +199,17 @@ export type AnimationEffect =
   | 'twinkle'
   | 'breeze'
   | 'shape-morph'
+  /**
+   * batch 3, the app and material half (docs/spec/motion.md, 9.12): the press (trigger
+   * `hover`), a nested zoom loop and the material signatures
+   */
+  | 'tap-press'
+  | 'infinite-zoom'
+  | 'carve'
+  | 'drip'
+  | 'build-up'
+  | 'mesh-drift'
+  | 'film-burn'
   /** batch 3, the scroll half (docs/spec/motion.md, 9.11): websites, trigger `scroll` */
   | 'scroll-scrub'
   | 'pin-scrub'
@@ -311,11 +322,18 @@ export type TransitionEffect =
   | 'pixel-dissolve'
   | 'scroll-roll'
   | 'whip-pan'
+  /** batch 3 (docs/spec/motion.md, 9.12): Material's app transitions and the film burn */
+  | 'shared-axis'
+  | 'container-transform'
+  | 'fade-through'
+  | 'film-burn'
 
 interface PageTransition {
   effect: TransitionEffect
   /** ms */
   duration: number
+  /** the transition's parameters (docs/spec/motion.md, 9.12: `shared-axis`'s `axis` x, y, z) */
+  params?: Record<string, number | string | boolean>
 }
 
 /** what the document is, which decides how it exports and presents */

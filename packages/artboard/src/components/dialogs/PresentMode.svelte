@@ -364,6 +364,7 @@
               page.transition.duration,
               motion,
               `${documentSeed(doc)}:${page.id}:${show}`,
+              page.transition.params,
             )
           : undefined}
     >
