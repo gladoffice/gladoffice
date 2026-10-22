@@ -16,7 +16,7 @@
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
   import { buildTimeline, pageContext } from '../../animation/timeline'
-  import { motionLevel, reduceTimeline } from '../../animation/reduce'
+  import { policyMotionLevel, reduceTimeline } from '../../animation/reduce'
   import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
   import type { Page } from '../../types'
@@ -63,8 +63,11 @@
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
 
-  /** the viewer's motion level (docs/spec/motion.md, 1.5), read when the show starts */
-  const motion = motionLevel()
+  /**
+   * the motion level, read when the show starts: the document's motion policy, else the
+   * viewer's own (docs/spec/motion.md, 1.5 and 9.26)
+   */
+  const motion = policyMotionLevel(editor.doc.motion?.policy)
   /** shows started in this session: `random` transitions pick from it (motion.md, 1.7) */
   const show = ++shows.count
 

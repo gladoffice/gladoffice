@@ -55,6 +55,7 @@
     CanvasElement,
     ElementAnimation,
     ElementType,
+    MotionPolicy,
     Page,
     PageCamera,
     TransitionEffect,
@@ -331,6 +332,36 @@
   const transitionOptions = $derived(transition ? transitionRow(transition.effect) : undefined)
   const setTransitionOption = (key: string, value: ParamValue | undefined) =>
     editPage((p) => setTransitionParam(p, key, value))
+
+  // ── the motion policy: how the document's players treat motion (docs/spec/motion.md, 9.26)
+  const POLICIES: { value: MotionPolicy; label: string; hint: string }[] = [
+    {
+      value: 'never',
+      label: 'No animation',
+      hint: 'Pages show in their final state: no transitions, scroll effects or loops.',
+    },
+    {
+      value: 'system',
+      label: "When the viewer's system allows it",
+      hint: 'Viewers who ask their system for less motion see short fades only.',
+    },
+    {
+      value: 'always',
+      label: 'Always animate',
+      hint: 'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    },
+  ]
+  const policy = $derived<MotionPolicy>(editor.doc.motion?.policy ?? 'system')
+  const setPolicy = (next: MotionPolicy) => {
+    if (next === policy) return
+    editor.mapDocument((d) => {
+      const { policy: _, ...rest } = d.motion ?? {}
+      // following the system is the default: it writes nothing
+      if (next !== 'system') d.motion = { ...rest, policy: next }
+      else if (Object.keys(rest).length) d.motion = rest
+      else delete d.motion
+    })
+  }
 
   const camera = $derived(page.camera)
   const cameraRows = $derived(camerasFor(category))
@@ -702,6 +733,33 @@
           {/if}
         {/await}
       </div>
+    {/if}
+
+    {#if category !== 'print'}
+      <fieldset class="space-y-2" data-motion-policy>
+        <legend class="mb-2 font-semibold text-ink-500">{t('Animation for viewers')}</legend>
+        {#each POLICIES as o (o.value)}
+          <label
+            class="flex cursor-pointer items-start gap-2 rounded-md border px-2 py-1.5 {policy ===
+            o.value
+              ? 'border-brand-400 bg-brand-50'
+              : 'border-ink-200 hover:bg-ink-50'}"
+          >
+            <input
+              type="radio"
+              name="motion-policy"
+              value={o.value}
+              checked={policy === o.value}
+              onchange={() => setPolicy(o.value)}
+              class="mt-0.5 accent-brand-600"
+            />
+            <span class="min-w-0">
+              <span class="block font-medium text-ink-700">{t(o.label)}</span>
+              <span class="block text-ink-400">{t(o.hint)}</span>
+            </span>
+          </label>
+        {/each}
+      </fieldset>
     {/if}
   </div>
 {/if}

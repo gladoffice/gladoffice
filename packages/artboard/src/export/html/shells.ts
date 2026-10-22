@@ -4,10 +4,11 @@
 import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
 import { LINKS_SOURCE, linksNeeded } from './links'
 import { PLAYER_SOURCE } from '../../animation/player'
-import { REDUCE_SOURCE } from '../../animation/reduce'
+import { REDUCE_SOURCE, reduceTimeline } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import type { Timeline } from '../../animation/timeline'
+import type { MotionPolicy } from '../../types'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
@@ -135,7 +136,8 @@ const DECK_RUNTIME = `
       player.reset();
       player.playAuto();
       var tr = s.getAttribute('data-transition');
-      if (tr && MOTION !== 'full') tr = 'artboard-tr-fade 200ms linear both';
+      // reduced: a fade; off: none (docs/spec/motion.md, 9.26)
+      if (tr && MOTION !== 'full') tr = MOTION === 'off' ? '' : 'artboard-tr-fade 200ms linear both';
       s.style.animation = 'none';
       void s.offsetWidth;
       s.style.animation = tr && how === 'forward' ? tr : '';
@@ -185,13 +187,25 @@ const DECK_RUNTIME = `
 `
 
 /**
- * The motion runtime every export carries (docs/spec/motion.md, 1.8): the player, the
- * reduced-motion rule and the viewer's motion level (the system's reduced-motion setting).
+ * The viewer's motion level as the exported page computes it (docs/spec/motion.md, 1.5 and
+ * 9.26): the document's policy baked in (never: off, always: full), else the system's
+ * reduced-motion setting, read at load.
  */
-const MOTION_RUNTIME = `
+export function motionLevelSource(policy?: MotionPolicy): string {
+  if (policy === 'never') return "'off'"
+  if (policy === 'always') return "'full'"
+  return "typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'"
+}
+
+/**
+ * The motion runtime every export carries (docs/spec/motion.md, 1.8): the player, the
+ * reduced-motion rule and the viewer's motion level, `MOTION`, which every other runtime
+ * piece takes its level from.
+ */
+const motionRuntime = (policy?: MotionPolicy) => `
 var artboardPlayer = ${PLAYER_SOURCE};
 var reduceTimeline = ${REDUCE_SOURCE};
-var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+var MOTION = ${motionLevelSource(policy)};
 `
 
 /**
@@ -230,9 +244,14 @@ export function deckHtml(
     timelines: Timeline[]
     /** the pause toggle's label in the document's language (shown when a slide loops) */
     pause?: string
+    /** the document's motion policy (docs/spec/motion.md, 9.26); absent: the system's */
+    policy?: MotionPolicy
   },
 ): string {
-  const loops = opts.pause && opts.timelines.some((t) => t.loops?.length)
+  // a deck that never moves carries only what its final states need (9.26)
+  const timelines =
+    opts.policy === 'never' ? opts.timelines.map((t) => reduceTimeline(t, 'off')) : opts.timelines
+  const loops = opts.pause && timelines.some((t) => t.loops?.length)
   const sections = opts.slides
     .map(
       (s, i) =>
@@ -251,9 +270,9 @@ ${sections}
 </div>
 <div class="artboard-progress"><i></i></div>
 <script>
-var TIMELINES = ${json(opts.timelines)};
-${MOTION_RUNTIME}
-${piecesRuntime(opts.timelines)}
+var TIMELINES = ${json(timelines)};
+${motionRuntime(opts.policy)}
+${piecesRuntime(timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
@@ -348,8 +367,9 @@ const PAGE_RUNTIME = `
       if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
     });
     if (pg && /^[a-z0-9-]+$/.test(q.tr || '')) {
-      if (MOTION !== 'full') pg.style.animation = 'artboard-tr-fade 200ms linear both';
-      else {
+      // off: the screen is there at once (docs/spec/motion.md, 9.26)
+      if (MOTION === 'reduced') pg.style.animation = 'artboard-tr-fade 200ms linear both';
+      else if (MOTION === 'full') {
         var box = (q.box || '').split(',');
         if (box.length === 4) ['t', 'r', 'b', 'l'].forEach(function (k, i) { pg.style.setProperty('--ct-' + k, (+box[i] || 0) + '%'); });
         pg.style.setProperty('--arrive-ms', Math.min(3000, +q.ms || 300) + 'ms');
@@ -470,23 +490,28 @@ export function pageHtml(
     pause?: string
     /** an app screen: the transition forms its links bring (docs/spec/motion.md, 9.12) */
     arrivals?: string[]
+    /** the document's motion policy (docs/spec/motion.md, 9.26); absent: the system's */
+    policy?: MotionPolicy
   },
 ): string {
+  // a page that never moves carries only what its final state needs (9.26)
+  const never = opts.policy === 'never'
+  const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
   return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + opts.css })}
 <body>
 <div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
 <div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>
-var TIMELINE = ${json(opts.timeline)};
-var REVEAL = ${json(opts.reveal ?? [])};
+var TIMELINE = ${json(timeline)};
+var REVEAL = ${json(never ? [] : (opts.reveal ?? []))};
 var PAUSE = ${json(opts.pause ?? null)};
-${MOTION_RUNTIME}
-${piecesRuntime([opts.timeline])}
-${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
-${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
+${motionRuntime(opts.policy)}
+${piecesRuntime([timeline])}
+${scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
+${dragNeeded(timeline) ? DRAG_SOURCE : ''}
 ${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
-${trailNeeded(opts.timeline) ? TRAIL_SOURCE : ''}
+${trailNeeded(timeline) ? TRAIL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAUSE_RUNTIME}
 ${PAGE_RUNTIME}

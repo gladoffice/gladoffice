@@ -68,6 +68,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
+import { writeShowAnimation } from './show-props'
 import { emu, EMU_PER_PX } from './units'
 import {
   canonicalMediaTargetXml,
@@ -719,6 +720,9 @@ export async function savePptxOnto(
     (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
   )
     writeCustomShows(opened, doc)
+  // the motion policy, only when it changed (motion.md, 9.26)
+  const never = (d: ArtboardDocument) => d.motion?.policy === 'never'
+  if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
   return { bytes: await savePptx(opened), notice, source }
 }
 

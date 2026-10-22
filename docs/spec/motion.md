@@ -156,6 +156,12 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   setting's control is not built yet (it needs translations); exported HTML follows the
   system setting. Video and GIF export do not follow either: a video always carries the
   full motion (docs/spec/editors.md, Video and animated GIF export).
+- **The document chooses for its viewers** (9.26): the motion policy
+  (`doc.motion.policy`: never, follow the system, always) decides what every live player
+  plays: the HTML export of every kind, website and app Present, and the show of decks,
+  designs, videos and stories. Follow the system (the default, and every file without the
+  field) is the rule above; never plays the off level; always plays full motion whatever
+  the viewer's system asks, still within the flash limit below and with the pause toggle.
 - **Reduced:** every entrance becomes an opacity fade of 200 ms, staggers 40 ms; no
   translation, scale, rotation, blur, masks or camera; loops, parallax, scroll scrubbing,
   marquees, cursor trails and screen shakes are off; count-up, odometer, flip-board and
@@ -278,10 +284,11 @@ and PowerPoint import are untouched.
   built with batch 3's app transitions, 9.12: `shared-axis` reads `axis`).
 - `ElementLink.transition?: { effect, duration?, params? }` on a page link: the arrival
   an app screen plays when reached through that link (9.18).
-- `ArtboardDocument.motion?: { seed?, family?, palette?, version? }`: the motion seed
-  (1.7; absent: the template id, else the document id, `documentSeed`) and what
-  auto-animate chose (section 7.5). The Design panel's Motion
-  item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
+- `ArtboardDocument.motion?: { seed?, family?, palette?, version?, policy? }`: the motion
+  seed (1.7; absent: the template id, else the document id, `documentSeed`), what
+  auto-animate chose (section 7.5) and how the document's players treat motion for their
+  viewers (`policy`: `'never' | 'system' | 'always'`, absent `system`; 9.26). The
+  Design panel's Motion item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
   family re-runs the choreographer with the new family and keeps hand-set effects
   (`custom: ['animation']`).
 
@@ -4389,3 +4396,95 @@ pictures with transparent corners.
 
 Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_C`): `<family>: <id> is
 hand-made, so auto-animate skips it` for each row.
+
+### 9.26 Motion policy (2026-10-22)
+
+Owner request: the author chooses how the document treats motion for the people who
+watch it. First asked for websites and apps; extended the same day to every kind that
+can animate (decks, designs such as posts, cards, invitations and banners, videos and
+stories), with one document-level field and one place in the editor. Three choices:
+
+| Policy   | Label in the editor                | Level (1.5)     | What the viewer gets                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | ---------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `never`  | No animation                       | off             | every page in its final state: no entrances, transitions, camera, loops or marquees, no reveal or scroll effects (scrub, pins, sticking, sideways scroll, parallax, page colour, values), no shader background (the designed gradient shows), no lens, hover motion or cursor trail; in-page links jump; an app screen arrives at once; no pause toggle. A deck's click builds still appear on their clicks, at once (1.5, Off) |
+| `system` | When the viewer's system allows it | full or reduced | today's rule (1.5): `prefers-reduced-motion: reduce` plays the reduced level, else full motion (in the editor's shows, the app's own Motion setting first). The default                                                                                                                                                                                                                                                         |
+| `always` | Always animate                     | full            | full motion whatever the viewer's system or Motion setting asks                                                                                                                                                                                                                                                                                                                                                                 |
+
+- **Flash safety and the pause toggle stay.** The three-flashes-a-second limit (1.5, WCAG
+  2.3.1) is a property of every effect at every level (`flicker`, blink and the
+  livestream flash are generated within it, and the test of every seed's luminance curve
+  covers them), so `always` never passes it. An exported page or deck with continuous
+  motion keeps its pause toggle under `always` (WCAG 2.2.2); under `never` nothing loops,
+  so there is none.
+- **A compare still drags** under every policy: the viewer moves it; it does not play by
+  itself (9.13).
+
+**Model.** `DocMotion.policy?: MotionPolicy` (`'never' | 'system' | 'always'`, 1.9). Absent
+is `system`: every existing file reads so and saves unchanged, and choosing "When the
+viewer's system allows it" removes the field. The `.glad` parser keeps one of the three
+values and drops any other (the rest of `motion` stays); the template validator reports
+one.
+
+**Where it applies.**
+
+| Player                                                                | Under the policy                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML export: websites, apps, designs (`pageHtml`), decks (`deckHtml`) | the level is baked into the page as the one variable the runtime reads, `MOTION` (`motionLevelSource(policy)`, `export/html/shells.ts`): `'off'` for `never`, `'full'` for `always`, the `matchMedia('(prefers-reduced-motion: reduce)')` test only for `system`. A `never` page or deck carries its off timeline and leaves out what that does not use: the scroll module, the pieces with the shader and the lens, the trail and the reveal plan |
+| Website and app Present                                               | the export, so the same: Present shows what visitors get, also `always` on a machine that asks for reduced motion                                                                                                                                                                                                                                                                                                                                  |
+| The show (`PresentMode`): decks, designs, videos, stories             | `policyMotionLevel(policy)` (`animation/reduce.ts`): `off` for `never`, `full` for `always`, `motionLevel()` (the app's Motion setting, else the system) for `system`                                                                                                                                                                                                                                                                              |
+| PowerPoint (export and save)                                          | `never` writes PowerPoint's own "Show without animation" (`presProps.xml`, `p:showPr showAnimation="0"`); `system` and `always` leave it out, as PowerPoint has no way to follow the viewer's setting. The slides keep their animations and transitions, so the choice can be undone in PowerPoint; opening a file with `showAnimation="0"` reads as `never`                                                                                       |
+| Video and animated GIF export                                         | full motion under every policy (below)                                                                                                                                                                                                                                                                                                                                                                                                             |
+| The Animate panel's previews, the picker's previews and thumbnails    | the editor user's own level (`motionLevel()`): they are authoring tools that show the effect being chosen                                                                                                                                                                                                                                                                                                                                          |
+
+**Video and GIF keep their motion under `never`** (decision 2026-10-22). The policy
+answers the viewer's setting, which a live player can read and a video file cannot: a
+video plays the same frames for everyone, and an author who exports a video exports the
+motion. A still video would be a slide show of final states with hard cuts, which the
+PDF and PNG exports already give. The export dialog says nothing new.
+
+**Budget** (1.8). The measured runtime (player, reduction, hooks, pieces, material,
+segments, scroll) is unchanged at 14,244 bytes gzip of 14,336: the policy is one literal
+in the page, and a `never` page is smaller.
+
+**Editor.** The Animate panel's page view (nothing selected) ends with "Animation for
+viewers" in every category but print (a print document shows its note; "Show effects
+anyway" offers it): the three choices as radio buttons, each with one line saying what it
+does; a choice is one undo step. Labels are English keys with English placeholders in the
+other dictionaries until they are translated (TODO.md).
+
+**Audit** (2026-10-22): where the level is checked, so that every template and every
+export decides by `prefers-reduced-motion` unless the policy says otherwise. Templates
+carry no script or motion CSS of their own; they play through these players.
+
+| Player                                                    | How it checks                                                                                                                                                                            |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML export, page runtime (sites, apps, designs)          | `MOTION` → `reduceTimeline`; the scroll reveal runs at full only (reduced and off show everything); in-page links scroll smoothly at full only; an app screen's arrival fades at reduced |
+| HTML export, deck runtime                                 | `MOTION` → `reduceTimeline`; transitions fade at reduced, none at off                                                                                                                    |
+| Scroll module, hooks (parallax, hover, tilt, lens), trail | the reduced timeline: its `scroll`, `hover`, `scrub`, `pins`, `loops` and `camera` groups are gone at reduced and off, so they bind nothing                                              |
+| Pieces, shader, lens, masks, segments, overlays           | the reduced timeline: each step's `gl`, `lens`, `seg`, `mask`, `ov`, `sty`, `pieces` and `parts` are gone at reduced and off                                                             |
+| Drag                                                      | binds the compare at every level (the viewer's own input)                                                                                                                                |
+| Pause toggle                                              | shown only while loops remain                                                                                                                                                            |
+| Website and app Present                                   | the export                                                                                                                                                                               |
+| The show, Animate previews, transition thumbnails         | `motionLevel()` (the show through the policy)                                                                                                                                            |
+| Video and GIF export                                      | full motion by spec (the timeline is not reduced)                                                                                                                                        |
+
+Gaps found and fixed: at the off level an app screen reached through a link with a
+transition still played the reduced fade, and an exported deck's transition faded; both
+now arrive at once. Neither level was reachable from an export before the policy.
+
+Acceptance (`export/gladoffice-file.test.ts`, templates `motion-validate.test.ts`,
+`animation/reduce.test.ts`, `export/html/runtime.test.ts`, `export/html/present.test.ts`,
+`components/panels/AnimatePanel.test.ts`, pptx-artboard `motion.test.ts`): `a file without a motion policy reads as system and
+saves without one`, `the parser keeps a valid motion policy and drops another`, `the
+validator reports a wrong motion policy`, `never is off, always is full, system follows
+prefers-reduced-motion`, `the policy's level keeps or drops scroll, shader and lens
+steps`, `never: an exported site shows everything at once, with no loops, scroll effects
+or smooth scrolling`, `never: an exported page carries no scroll, shader or lens module`,
+`system: an exported site follows prefers-reduced-motion`, `always: an exported site plays
+loops, reveals and scroll effects although the visitor asks for reduced motion`, `always
+keeps the pause toggle`, `never: an app screen arrives without a transition`, `an exported
+deck plays by its motion policy`, `Present shows a website under its motion policy`,
+`designs and decks export under their motion policy`, `the show plays by the motion
+policy`, `never writes PowerPoint's Show without animation, and reads back`, `the Animate
+panel sets the motion policy as one undo step`, `every kind that animates offers the
+motion policy`.

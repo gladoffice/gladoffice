@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Reduced motion (docs/spec/motion.md, 1.5): what a page plays when the viewer asks for
 // less motion, or none.
+import type { MotionPolicy } from '../types'
 import type { Step, Timeline } from './timeline'
 
 /** how much motion plays: everything, reduced (short fades), or none (final states) */
@@ -74,4 +75,24 @@ export function motionLevel(): MotionLevel {
   }
   const media = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   return media?.matches ? 'reduced' : 'full'
+}
+
+/**
+ * The level a document plays at for its viewers (docs/spec/motion.md, 9.26): never is off,
+ * always is full motion, and the system's setting (the default) is reduced when the viewer
+ * asks for less motion (`reduce`).
+ */
+export function policyLevel(policy: MotionPolicy | undefined, reduce: boolean): MotionLevel {
+  if (policy === 'never') return 'off'
+  return policy === 'always' || !reduce ? 'full' : 'reduced'
+}
+
+/**
+ * The level the editor's show plays a document at (docs/spec/motion.md, 9.26): its policy,
+ * and under `system` the viewer's own (`motionLevel()`: the app's Motion setting, else the
+ * system's).
+ */
+export function policyMotionLevel(policy: MotionPolicy | undefined): MotionLevel {
+  if (policy === 'never') return 'off'
+  return policy === 'always' ? 'full' : motionLevel()
 }

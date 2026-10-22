@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The motion engine in PowerPoint (docs/spec/motion.md, 5.4 and 9.4): the registry's
 // presets, the page camera as motion paths per depth layer, and what PowerPoint has not.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createChart,
@@ -13,7 +16,7 @@ import {
 } from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
   ({ effect, duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
@@ -654,5 +657,59 @@ describe('batch 4 in PowerPoint (docs/spec/motion.md, 9.14)', () => {
     expect(result.notice.map((n) => n.element).sort()).toEqual(
       ['axis-lens', 'axis-morph', 'shader-bg', 'turntable-3d'].sort(),
     )
+  })
+})
+
+describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.26)', () => {
+  const presProps = (bytes: Uint8Array) => {
+    const part = unzipSync(bytes)['ppt/presProps.xml']
+    return part ? strFromU8(part) : ''
+  }
+
+  it("never writes PowerPoint's Show without animation, and reads back", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Policy' })
+    const title = createText({ text: 'Title', x: 100, y: 100, width: 500, height: 120 })
+    title.animation = fx('fly-up', { duration: 600 })
+    doc.pages[0]!.elements.push(title)
+    doc.motion = { policy: 'never' }
+    const { bytes, source } = await exportPptx(doc, { loadImage: async () => null })
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    expect(presProps(bytes)).toContain('<p:showPr showAnimation="0"/>')
+    // the slide keeps its animation: PowerPoint's own switch turns it back on
+    expect(getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)).toHaveLength(1)
+    const back = (await importPptx(bytes)).doc
+    expect(back.motion?.policy).toBe('never')
+
+    // system and always: PowerPoint plays its animations (it cannot follow the viewer)
+    for (const policy of ['system', 'always'] as const) {
+      doc.motion = { policy }
+      expect(
+        presProps((await exportPptx(doc, { loadImage: async () => null })).bytes),
+      ).not.toContain('showAnimation')
+    }
+    // saved onto the file with another policy, the switch goes again
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(back) }
+    const again = { ...back, motion: { policy: 'always' as const } }
+    const saved = (await savePptxOnto(again, base)).bytes
+    expect(presProps(saved)).not.toContain('showAnimation')
+    expect((await importPptx(saved)).doc.motion?.policy).toBeUndefined()
+  })
+
+  it("a deck's own presentation properties keep their other settings", async () => {
+    const original = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      ),
+    )
+    const { doc, source } = await importPptx(original)
+    expect(doc.motion?.policy).toBeUndefined()
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+    // unchanged: the part as it was
+    expect(presProps((await savePptxOnto(doc, base)).bytes)).toBe(presProps(original))
+    const saved = (await savePptxOnto({ ...doc, motion: { policy: 'never' } }, base)).bytes
+    if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
+    expect(presProps(saved)).toContain('<p:showPr showAnimation="0"/><p:extLst>')
+    expect(presProps(saved)).toContain('p14:discardImageEditData')
+    expect((await importPptx(saved)).doc.motion?.policy).toBe('never')
   })
 })

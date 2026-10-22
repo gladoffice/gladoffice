@@ -2212,4 +2212,15 @@ export default {
   Axis: 'แกน',
   // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
   'Offset (0: standard)': 'Offset (0: standard)',
+  // the motion policy (docs/spec/motion.md, 9.26): English until translated
+  'Animation for viewers': 'Animation for viewers',
+  'No animation': 'No animation',
+  'Pages show in their final state: no transitions, scroll effects or loops.':
+    'Pages show in their final state: no transitions, scroll effects or loops.',
+  "When the viewer's system allows it": "When the viewer's system allows it",
+  'Viewers who ask their system for less motion see short fades only.':
+    'Viewers who ask their system for less motion see short fades only.',
+  'Always animate': 'Always animate',
+  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
+    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
 } satisfies Record<MessageKey, string>

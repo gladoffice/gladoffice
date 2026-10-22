@@ -180,3 +180,38 @@ describe('Present for websites and apps', () => {
     expect(parse(html).querySelector('video')!.getAttribute('poster')).toBe(PNG)
   })
 })
+
+describe('the motion policy in Present (docs/spec/motion.md, 9.26)', () => {
+  /** the level a presented page bakes in: its `MOTION` */
+  const level = (html: string) => /var MOTION = ([^;]+);/.exec(html)?.[1]
+
+  it('Present shows a website under its motion policy', () => {
+    for (const kind of ['site', 'app'] as const) {
+      const d = site(kind)
+      const first = htmlPageFiles(d, kind)[0]!
+      d.motion = { policy: 'never' }
+      expect(level(build(d, kind).page(first)!)).toBe("'off'")
+      d.motion = { policy: 'always' }
+      expect(level(build(d, kind).page(first)!)).toBe("'full'")
+      for (const motion of [{ policy: 'system' as const }, undefined]) {
+        d.motion = motion
+        expect(level(build(d, kind).page(first)!)).toContain(
+          "matchMedia('(prefers-reduced-motion: reduce)')",
+        )
+      }
+    }
+  })
+
+  it('designs and decks export under their motion policy', () => {
+    for (const kind of ['deck', 'design'] as const) {
+      const d = { ...site('site'), kind }
+      const html = () => buildHtmlFiles(d, kind, FONTS).get(htmlPageFiles(d, kind)[0]!) as string
+      d.motion = { policy: 'always' }
+      expect(level(html())).toBe("'full'")
+      d.motion = { policy: 'never' }
+      expect(level(html())).toBe("'off'")
+      delete d.motion
+      expect(level(html())).toContain("matchMedia('(prefers-reduced-motion: reduce)')")
+    }
+  })
+})

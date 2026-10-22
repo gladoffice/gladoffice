@@ -340,7 +340,18 @@ export interface DocMotion {
   /** the effects the document draws from (docs/spec/motion.md, 7.5) */
   palette?: string[]
   version?: number
+  /**
+   * how a published website or app treats motion (docs/spec/motion.md, 9.26); absent:
+   * `system`. Decks and designs ignore it
+   */
+  policy?: MotionPolicy
 }
+
+/**
+ * A website's or app's motion for its visitors: none, the visitor's system setting
+ * (`prefers-reduced-motion`), or full motion whatever the system asks
+ */
+export type MotionPolicy = 'never' | 'system' | 'always'
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
 export type TransitionEffect =

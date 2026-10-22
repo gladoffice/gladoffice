@@ -2266,6 +2266,17 @@ export const en = {
   Axis: 'Axis',
   // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
   'Offset (0: standard)': 'Offset (0: standard)',
+  // the motion policy (docs/spec/motion.md, 9.26)
+  'Animation for viewers': 'Animation for viewers',
+  'No animation': 'No animation',
+  'Pages show in their final state: no transitions, scroll effects or loops.':
+    'Pages show in their final state: no transitions, scroll effects or loops.',
+  "When the viewer's system allows it": "When the viewer's system allows it",
+  'Viewers who ask their system for less motion see short fades only.':
+    'Viewers who ask their system for less motion see short fades only.',
+  'Always animate': 'Always animate',
+  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
+    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
 }
 
 export type MessageKey = keyof typeof en

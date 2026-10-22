@@ -514,6 +514,9 @@ function sanitizeMotion(raw: Record<string, unknown>) {
   if (Array.isArray(m.palette) && m.palette.every((x) => typeof x === 'string'))
     clean.palette = m.palette.slice(0, 16)
   if (isFiniteNumber(m.version)) clean.version = m.version
+  // a website's or app's motion policy (docs/spec/motion.md, 9.26)
+  if (m.policy === 'never' || m.policy === 'system' || m.policy === 'always')
+    clean.policy = m.policy
   if (Object.keys(clean).length) raw.motion = clean
   else delete raw.motion
 }
