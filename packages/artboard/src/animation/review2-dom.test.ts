@@ -87,3 +87,23 @@ describe("playAuto's promise", () => {
     }
   })
 })
+
+describe('ghost copies', () => {
+  it('are inert and carry no video or sound of their own', () => {
+    const el = createShape({ id: 'w', x: 100, y: 100, width: 600, height: 400 })
+    el.animation = { effect: 'window-drag', duration: 1000, delay: 0, trigger: 'auto', order: 0 }
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<div data-el-id="w"><a href="https://example.org">link</a><video src="a.mp4" autoplay></video><audio src="b.mp3"></audio></div>'
+    const player = artboardPlayer(root, buildTimeline({ ...createPage(), elements: [el] }, CTX))
+    player.reset()
+    void player.playAuto()
+    const ghosts = [...root.children].filter((n) => n.getAttribute('data-el-id') !== 'w')
+    expect(ghosts.length).toBeGreaterThan(0)
+    for (const g of ghosts) {
+      expect(g.hasAttribute('inert')).toBe(true)
+      expect(g.querySelector('video, audio')).toBeNull()
+    }
+    player.cancel()
+  })
+})

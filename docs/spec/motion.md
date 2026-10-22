@@ -2810,7 +2810,7 @@ decides.
   element's state).
 - **Pieces** (`MotionEffect.pieces(ctx)`, `Step.pieces`): generated overlay parts that
   are not in the document: a `dot`, a four-point `spark` or a `ghost` (a copy of the
-  element), each with its box from the element's top-left corner, a colour and its own
+  element, inert and without its videos and sounds), each with its box from the element's top-left corner, a colour and its own
   keyframes on the step's clock. The player puts them beside the element (siblings, so
   they show while the element waits hidden), plays them on the same clock and removes
   them when the step ends, on seek, cancel and finish; the sampler returns their frames

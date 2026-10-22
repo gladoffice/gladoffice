@@ -302,8 +302,14 @@ export function artboardPlayer(
         n = el.cloneNode(true) as HTMLElement
         n.removeAttribute('data-el-id')
         n.classList.remove(HIDDEN)
-        Array.prototype.forEach.call(n.querySelectorAll('[data-el-id]'), (c: HTMLElement) =>
-          c.removeAttribute('data-el-id'),
+        // a copy to look at: no links to follow or focus, no second video or sound
+        n.setAttribute('inert', '')
+        Array.prototype.forEach.call(
+          n.querySelectorAll('[data-el-id],video,audio'),
+          (c: HTMLElement) =>
+            c.localName === 'video' || c.localName === 'audio'
+              ? c.remove()
+              : c.removeAttribute('data-el-id'),
         )
       } else {
         n = document.createElement('i')
