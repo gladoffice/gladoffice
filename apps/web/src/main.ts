@@ -14,6 +14,7 @@ import { ui } from './lib/ui.svelte'
 import {
   ai,
   confirmReload,
+  hasUnsavedWork,
   prepareReload,
   openFile,
   restoreSession,
@@ -26,7 +27,9 @@ import {
   platform,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
-import { registerServiceWorker } from './service-worker'
+import { version } from './brand'
+import { registerServiceWorker, takeNewestWorker } from './service-worker'
+import { sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 
 const startupRoute = readHashRoute(location.hash)
@@ -63,6 +66,30 @@ registerServiceWorker(
     ),
 )
 startIdlePrefetch()
+
+// A window opened before a release asks for lazy chunks the release removed
+// (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
+const reloadForNewRelease = () =>
+  void prepareReload()
+    .then(() => takeNewestWorker())
+    .catch(() => undefined)
+    .then(() => location.reload())
+const onStaleChunk = staleChunkHandler({
+  build: `${version} ${new URL(import.meta.url).pathname}`,
+  storage: sessionStore(),
+  dirty: hasUnsavedWork,
+  online: () => navigator.onLine,
+  reload: reloadForNewRelease,
+  offer: () =>
+    notify(() => t('newVersionReload'), false, {
+      label: () => t('reload'),
+      run: () => {
+        if (confirmReload()) reloadForNewRelease()
+      },
+    }),
+})
+window.addEventListener('vite:preloadError', onStaleChunk)
+window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')

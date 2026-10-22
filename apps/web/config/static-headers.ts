@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { existsSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+
 export interface HeaderRule {
   path: RegExp
   headers: Record<string, string>
@@ -31,4 +34,23 @@ export function headersForPath(rules: HeaderRule[], pathname: string): Record<st
     {},
     ...rules.filter((rule) => rule.path.test(pathname)).map((rule) => rule.headers),
   )
+}
+
+/**
+ * Whether `pathname` names a file (an extension other than .html) that `root` lacks: the
+ * production preview answers it with 404, not the single-page fallback, so a window on an
+ * older release gets a clear failure for a chunk the build removed
+ * (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
+ */
+export function missingFile(root: string, pathname: string): boolean {
+  let path: string
+  try {
+    path = decodeURIComponent(pathname)
+  } catch {
+    return false
+  }
+  if (!/\.[a-z0-9]+$/i.test(path) || path.endsWith('.html')) return false
+  const file = resolve(root, `.${path}`)
+  if (!file.startsWith(root + sep)) return false
+  return !existsSync(file)
 }

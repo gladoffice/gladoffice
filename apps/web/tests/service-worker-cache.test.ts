@@ -77,7 +77,7 @@ function worker(
    * what the worker answers for a GET of `path`, or undefined if it lets it through;
    * `settle` also waits for the work it keeps going after answering (cache writes)
    */
-  const get = async (path: string, settle = true) => {
+  const respond = async (path: string, settle = true) => {
     let answer: Promise<Response> | undefined
     let after: Promise<unknown> = Promise.resolve()
     listeners.get('fetch')!({
@@ -85,16 +85,17 @@ function worker(
       respondWith: (response: Promise<Response>) => (answer = response),
       waitUntil: (work: Promise<unknown>) => (after = work),
     })
-    const text = answer && (await (await answer).text())
+    const response = answer && (await answer)
     if (settle) await after
-    return text
+    return response
   }
+  const get = async (path: string, settle = true) => (await respond(path, settle))?.text()
   const activate = async () => {
     let done: Promise<unknown> = Promise.resolve()
     listeners.get('activate')!({ waitUntil: (p: Promise<unknown>) => (done = p) })
     await done
   }
-  return { get, activate, network }
+  return { get, respond, activate, network }
 }
 
 describe('service worker across a release', () => {
@@ -258,5 +259,29 @@ describe('service worker across a release', () => {
     )
     expect(await next.get('assets/sheets-NEW2.js', false)).toBe('network chunk')
     expect(stored).toEqual([`${SCOPE}assets/sheets-NEW2.js`])
+  })
+
+  it("answers 404 for the host's fallback page in place of a missing chunk, and stores nothing", async () => {
+    const stores = new Map<string, MemoryCache>()
+    const next = worker('v2', ['index.html', 'assets/present-NEW2.js', 'assets/app.css'], stores)
+    await next.activate()
+    // the host answers every missing path with its index.html
+    next.network.mockImplementation(async () =>
+      Object.defineProperty(
+        new Response('<!doctype html>', {
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }),
+        'type',
+        { value: 'basic' },
+      ),
+    )
+    // a chunk of this release, and one of an older release that no cache holds
+    expect((await next.respond('assets/present-NEW2.js'))?.status).toBe(404)
+    expect((await next.respond('assets/bundle-OLD1.js'))?.status).toBe(404)
+    expect((await next.respond('assets/app.css'))?.status).toBe(404)
+    const stored = [...stores.values()].flatMap((store) => [...store.entries.keys()])
+    expect(stored.filter((url) => url.includes('/assets/'))).toEqual([])
+    // an HTML file itself is still HTML
+    expect(await next.get('index.html')).toBe('<!doctype html>')
   })
 })

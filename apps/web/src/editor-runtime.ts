@@ -24,6 +24,7 @@ import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
+import { isStaleChunkError } from './stale-build'
 import type { DesignService } from '@gladoffice/artboard/style-service'
 import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
@@ -283,9 +284,14 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()
+    if (isStaleChunkError(error)) send({ type: 'stale-build' })
     send({ type: 'failed', message: messageForError(error) })
   }
 })
+
+// A lazy chunk of this frame failed to load (Present, an export): the shell decides
+// whether to reload for a new release. The editor still handles its own failure.
+window.addEventListener('vite:preloadError', () => send({ type: 'stale-build' }))
 
 // Capture before the upstream renderer shortcuts so a browser save always uses
 // the shell's file handle, and never a legacy desktop IPC action.

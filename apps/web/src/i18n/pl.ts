@@ -143,6 +143,7 @@ export default {
     'Pliki przywrócone z lokalnego odzyskiwania: {n}. Zapisz kopię, aby zachować swoją pracę poza tą przeglądarką.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
   updateReady: 'Aktualizacja GladOffice jest gotowa.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'Wczytaj ponownie',
   reloadConfirm:
     'Niektóre pliki mają niezapisane zmiany. Zapisz swoją pracę przed ponownym wczytaniem. Wczytać ponownie mimo to?',
