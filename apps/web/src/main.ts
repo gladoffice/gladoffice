@@ -5,7 +5,7 @@ import '@gladoffice/office-convert'
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'
-import { readHashRoute, templateRoute } from './file-kind'
+import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
@@ -32,6 +32,8 @@ import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 const startupRoute = readHashRoute(location.hash)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)
+// the motion showcase's address opens its documents once the session is back (motion.md, 9.12)
+const startupShowcase = showcaseRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -78,7 +80,10 @@ void import('@gladoffice/ai-web/settings')
     /* AI stays hidden if its settings cannot load. */
   })
 if (startupLink) ui.templateLink = startupLink
-void restoreSession(startupLink ? 'home' : startupRoute)
+void restoreSession(startupLink || startupShowcase ? 'home' : startupRoute).then(() => {
+  if (startupShowcase)
+    void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
+})
 
 /** Files the operating system hands over: a PWA file handler or a desktop file association. */
 async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {

@@ -2739,3 +2739,71 @@ PowerPoint's chart build by category`, `native PowerPoint transitions are writte
 fallback and read back`, `the signature transitions export as their nearest PowerPoint
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
+
+### 9.12 The motion showcase (2026-10-22)
+
+Owner request (TODO.md, the motion section): the fastest way to check every effect by
+eye. The showcase is a set of documents that show every registered effect, camera move
+and transition, labelled, made from the registry, so a new effect is in them as soon as
+it is registered.
+
+**Where.** `packages/artboard/src/animation/showcase/` (`motionShowcase(names)`, exported as
+`@gladoffice/artboard/motion-showcase`): `index.ts` builds the documents, `samples.ts` the
+sample element each effect plays on, `names.ts` the labels.
+
+**The documents** (`SHOWCASE_KEYS`):
+
+| Key              | What                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slides`         | A deck: a title slide with the counts, a contents slide, then one slide per effect group (at most twelve cells in a 4 × 3 grid; a larger group continues on more slides), one slide per camera move (a far picture, a near one and text, by depth) and one slide per transition (titled with its id, `random` and `morph` included; a shared orb named `!!orb` moves between them for Morph). Every element effect except hover and scroll. |
+| `website`        | A site: a hero whose pictures parallax, a scroll reveal section, count up on scroll, a hover card per hover effect, a section per scroll effect (scrubbed pictures at depths), loops with the pause toggle. Presented with web Present.                                                                                                                                                                                                     |
+| `video`          | 1920 × 1080 pages that advance by themselves (`advanceAfter`: the sequence plus 2.5 s): entrances, data, loops and a finale, each page with a camera move and a transition, as a video template uses them.                                                                                                                                                                                                                                  |
+| `vertical-video` | The same at 1080 × 1920 (mobile video and social story).                                                                                                                                                                                                                                                                                                                                                                                    |
+| `design`         | A social post and a poster that animate when presented or exported: a picture's loop, titles, a sticker, a burst.                                                                                                                                                                                                                                                                                                                           |
+
+**Cells.** Each cell is a card with its number, its effect's id (and its English name
+when there is one) and a sample suited to the effect: text for text effects, a number for
+count-up and odometer, a split-flap board, a picture for picture and material reveals, a
+chart for `chart-grow` (a bar chart with three earlier periods for `bar-race`), a bar for
+progress effects, a group of six shapes for assembly (`parts-reveal`, and `deal`,
+`explode` and the other group effects once they land), a gauge for `needle-sweep`, a
+drawn shape or line for strokes, a silent clip for the media effects, a curve for `path`,
+else a shape that reads as the effect (a heart beats, a star twinkles). An effect without
+a sample of its own takes the catalogue's preview sample, else a shape. Entrances,
+emphasis, exits, paths and media play automatically one after another, left to right and
+top to bottom, each starting 350 ms after the one before ends (the first 600 ms after the
+slide appears): a click per row would be clearer only for a few cells, and a page of
+twelve plays in about twenty seconds. Loops start after the sequence and never stop (a
+loop's `stop` is set to 0). Without a catalogue, entrances are split by what they are
+shown on (text and numbers, pictures and materials, data, groups, the rest).
+
+**Names.** From the Animate panel's catalogue (`animation/catalogue.ts`, `feat/animate-panel`)
+when the build has it: its English label under the id and its groups and their order.
+Until then, the ids and the registry's kinds. The app finds the catalogue with a Vite glob
+that is empty while the file does not exist; the Node tool imports it when it is there.
+
+**Opening them** (decided 2026-10-22). The address `#/showcase/motion` opens all five
+documents as new tabs, the deck in front; `#/showcase/motion/<key>` opens one. It works in
+every build, the static preview included, because the documents are made in the browser
+when the address is opened (a lazy chunk; the initial JavaScript is unchanged). Nothing in
+the app links to it and no showcase file ships: it is not in the template gallery, the
+template site or any menu, so end users do not meet it, and that is fine. A document is
+opened under an id that includes a hash of its text, so after a build with new effects
+the address opens the new version in a new tab rather than showing an old one. The user
+presses Present (F5) in each.
+
+**Regenerating.** Nothing to re-run: a build with new effects shows them. `node
+packages/templates/tools/motion-showcase.mjs [--out <dir>]` writes the same documents as
+`.glad` files (for File > Open or the CLI) and prints what they cover; `--check` writes
+nothing and fails when a registered id is missing. When an effect needs a better sample
+than its kind gives, add it to `BY_ID` (`samples.ts`).
+
+Acceptance (`animation/showcase.test.ts`, `apps/web/tests/routes.test.ts`, E2E
+`motion-showcase.spec.ts`): `every registered effect, camera move and transition is in the
+showcase`, `the showcase documents survive saving and reopening`, `every showcase page
+builds its timeline and samples without errors`, `cells play one after another`, `loops
+keep going in the showcase`, `the names come from the Animate panel catalogue when it is
+there, else the ids`, `the app finds the catalogue in its own build, when there is one`,
+`the same registry gives the same files`, `the motion showcase has its own address`, `the
+<key> showcase presents to the end without errors` (E2E, one per document), `the address
+opens every showcase document, the first in front` (E2E).

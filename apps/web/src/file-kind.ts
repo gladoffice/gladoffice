@@ -302,3 +302,13 @@ export function templateLinkRoute(id: string): string {
 export function galleryRoute(category?: string): string {
   return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'
 }
+
+/**
+ * The motion showcase's address (docs/spec/motion.md, 9.12): `showcase/motion` opens every
+ * showcase document, `showcase/motion/<key>` one of them; anything else is not one.
+ */
+export function showcaseRoute(route: string): { key?: string } | undefined {
+  const match = /^showcase\/motion(?:\/([a-z-]+))?\/?$/.exec(route)
+  if (!match) return undefined
+  return match[1] ? { key: match[1] } : {}
+}

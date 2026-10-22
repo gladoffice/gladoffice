@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shareable template links (docs/spec/shell.md, Home › Templates › Links).
 import { expect, it } from 'vitest'
-import { galleryRoute, readHashRoute, templateLinkRoute, templateRoute } from '../src/file-kind'
+import {
+  galleryRoute,
+  readHashRoute,
+  showcaseRoute,
+  templateLinkRoute,
+  templateRoute,
+} from '../src/file-kind'
 
 it('template routes name a template or the gallery', () => {
   const route = (hash: string) => templateRoute(readHashRoute(hash))
@@ -22,4 +28,15 @@ it('template routes name a template or the gallery', () => {
   expect(route('#/home')).toBeUndefined()
   expect(route('#/2f6c1d0e-tab')).toBeUndefined()
   expect(route('#/templatesx')).toBeUndefined()
+})
+
+it('the motion showcase has its own address', () => {
+  const route = (hash: string) => showcaseRoute(readHashRoute(hash))
+  expect(route('#/showcase/motion')).toEqual({})
+  expect(route('#/showcase/motion/')).toEqual({})
+  expect(route('#/showcase/motion/vertical-video')).toEqual({ key: 'vertical-video' })
+  expect(route('#/showcase')).toBeUndefined()
+  expect(route('#/showcase/motionx')).toBeUndefined()
+  expect(route('#/templates')).toBeUndefined()
+  expect(route('#/home')).toBeUndefined()
 })
