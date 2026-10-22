@@ -11,6 +11,7 @@ import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
+import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -298,6 +299,8 @@ const PAGE_RUNTIME = `
     sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
+  // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
+  if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();
   addEventListener('resize', fit);
   if (mode === 'app') {
@@ -424,6 +427,7 @@ var PAUSE = ${json(opts.pause ?? null)};
 ${MOTION_RUNTIME}
 ${piecesRuntime([opts.timeline])}
 ${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
+${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}

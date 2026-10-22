@@ -2985,6 +2985,7 @@ are off`, `the new effects and transitions export as their nearest PowerPoint fo
 listed`, `tap-press plays only on hover and mesh-drift only on loop` (validator),
 `transition params survive the parser; malformed ones are dropped`, `the runtime fits the
 14 KB budget`.
+
 ### 9.13 Gallery effects as built (2026-10-22)
 
 Owner request, 2026-10-22: the non-scroll effects the 50 TheGallery sites (MIT) need as
@@ -3013,7 +3014,9 @@ export, and written to PowerPoint as its nearest preset with the loss in the exp
 - **Piece look `ring`:** a circle outline of `line` px in `color` (the bubble's outline at
   any width).
 - **Drag** (`MotionEffect.drag`, `Step.drag`): on an exported website the viewer drags the
-  effect's state with the pointer or the arrow keys (`slider-reveal`), in the hooks (6.2).
+  effect's state with the pointer or the arrow keys (`slider-reveal`). The drag module
+  (`animation/drag.ts`, `artboardDrag`) is self-contained like the scroll module and in an
+  exported page only when one of its steps is draggable (`dragNeeded`).
 
 **Orders.** `radialStagger(boxes, { origin, spread, jitter, seed, rtl })` (`orders.ts`)
 gives each item a delay by the straight distance of its centre from a seed point (a named
@@ -3040,6 +3043,12 @@ a seeded jitter of up to `jitter` ms; `gridRipple` stays for grid distance. The
 | `letters-converge` · luthier                                      | entrance          | `spread` 0.16 (em a letter from the centre), stagger 45, 1800                                                                                               | graphemes start spread out from the text's centre (luthier's `(i − centre) × 0.16 em`, as a share of each letter's width) and close up while fading in, `cubic-bezier(.19,1,.22,1)`, in reading order; a line of text keeps its centre; several lines spread as one line                                                                                                                                                                                                                           | fade    | fade                |
 | `slider-reveal` · vitrail, palimpsest                             | entrance (+ drag) | `from` left, `at` 50, `color` #ffffff, 2400                                                                                                                 | on the "after" picture over the "before" one: it is uncovered from `from` to `at` % (`settle`), holds, then uncovers fully; a handle (vitrail's 3 px divider with a round grip, `color`) rides the edge and fades at the end; on an exported website the viewer drags the divider (pointer, or arrow keys and Home/End when focused); dragging stops a sweep                                                                                                                                       | fade    | wipe from `from`    |
 | `row-build` · jacquard                                            | entrance          | `row` 8 px (scaled with the page), `from` top, 700                                                                                                          | jacquard's weave-in: the element is uncovered row by row at a constant rate, each row painted hard (a clip in `steps(rows)`)                                                                                                                                                                                                                                                                                                                                                                       | fade    | wipe from `from`    |
+
+**Budget.** Measured 2026-10-22 on the integration of the gallery effects with batch 3,
+gzip, unminified: the core runtime (player, reduction, hooks) 7,075 bytes (the shear in the
+player); every piece together 12,524 bytes without the scroll module and 13,857 with it,
+under the 14 KB budget (14,336 bytes). The drag module is 927 bytes on its own (a test keeps
+it under 1 KB); left in the hooks it took the runtime to 14,415.
 
 **Covered by what exists.** `grid-reveal` (grafik's column guides growing down, 22 ms
 apart) is the guides as a group of thin shapes with `radial-stagger` (`origin` left, `of`

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Scroll and hover hooks for exported websites (docs/spec/motion.md, 6.2 and 6.3).
 // @vitest-environment jsdom
+import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { artboardDrag, DRAG_SOURCE, dragNeeded } from './drag'
 import { artboardHooks, HOOKS_SOURCE } from './hooks'
 import { artboardPlayer } from './player'
 import type { Step } from './timeline'
@@ -190,9 +192,12 @@ describe.each([
 
 // after the hover tests: pointer events here change what the focus tests see
 describe.each([
-  ['artboardHooks', artboardHooks],
-  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
-])('%s: the compare (docs/spec/motion.md, 9.13)', (_, hooks) => {
+  ['artboardDrag', artboardDrag],
+  [
+    'DRAG_SOURCE (serialized)',
+    new Function(`${DRAG_SOURCE} return artboardDrag`)() as typeof artboardDrag,
+  ],
+])('%s: the compare (docs/spec/motion.md, 9.13)', (_, drag) => {
   it('an exported compare can be dragged with the pointer and the keys', () => {
     const f = document.createElement('div')
     f.innerHTML =
@@ -212,7 +217,7 @@ describe.each([
         { o: 1, inset: [0, 0, 0, 0] },
       ],
     }
-    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [compare], clicks: [] })
+    drag(f, { auto: [compare], clicks: [] })
     expect(c.getAttribute('role')).toBe('slider')
     expect(c.getAttribute('aria-label')).toBe('Then and now')
     const pointer = (type: string, x: number) =>
@@ -232,5 +237,13 @@ describe.each([
     c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }))
     expect(c.style.clipPath).toBe('inset(0 100% 0 0)')
     f.remove()
+  })
+
+  it('the drag module is exported only when a page has a compare', () => {
+    const step: Step = { id: 'c', effect: 'wipe', duration: 600, delay: 0 }
+    expect(dragNeeded({ auto: [step], clicks: [] })).toBe(false)
+    expect(dragNeeded({ auto: [], clicks: [[{ ...step, drag: true }]] })).toBe(true)
+    // a module of its own, outside the 14 KB runtime
+    expect(gzipSync(DRAG_SOURCE).length).toBeLessThan(1024)
   })
 })
