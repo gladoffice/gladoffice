@@ -591,6 +591,25 @@ mod tests {
     }
 
     #[test]
+    fn only_a_debug_build_reaches_the_local_test_sites_over_http() {
+        // rustls' Android library brings a network security config that refuses HTTP but for
+        // revocation lists; a debug build replaces it with a copy that also allows the
+        // development machine's sites (docs/spec/mobile.md, Local runs).
+        let lock = include_str!("../Cargo.lock");
+        let entry = lock.split("name = \"rustls-platform-verifier-android\"\n").nth(1).unwrap();
+        let version = entry.lines().next().unwrap().trim_start_matches("version = ").trim_matches('"');
+        let debug = include_str!("../gen/android/app/src/debug/res/xml/network_security_config.xml");
+        assert!(debug.contains(&format!("rustls-platform-verifier {version}")), "copy the config of {version}");
+        assert!(debug.contains("<base-config cleartextTrafficPermitted=\"false\" />"));
+        assert!(debug.contains(".crl."), "keep the library's revocation list hosts");
+        for host in ["127.0.0.1", "localhost"] {
+            assert!(debug.contains(&format!("<domain includeSubdomains=\"false\">{host}</domain>")));
+        }
+        let main = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("gen/android/app/src/main/res/xml");
+        assert!(!main.join("network_security_config.xml").exists(), "a release build keeps the library's");
+    }
+
+    #[test]
     fn decodes_percent_encoded_paths() {
         assert_eq!(percent_decode("C%3A%5CDocs%5C%E6%8A%A5%E5%91%8A.docx").unwrap(), "C:\\Docs\\报告.docx");
         assert_eq!(percent_decode("/home/a b.md").unwrap(), "/home/a b.md");
