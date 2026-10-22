@@ -8,6 +8,7 @@ import { createImage, createLine, createPage, createShape, createText } from '..
 import { fnv1a } from './random'
 import {
   choreograph,
+  everyEffect,
   festiveOf,
   logoBudget,
   isRegistered,
@@ -195,6 +196,13 @@ describe('auto-animate v3 voices (7.11)', () => {
     expect(logoBudget(['draw-on', 'text-rise', 'fade'], 'stamp')).toBe(1500)
     expect(logoBudget(['stamp', 'text-rise', 'fade'], 'fade')).toBe(1500)
     expect(logoBudget(['stamp', 'text-rise', 'fade'], 'stamp')).toBe(2400)
+  })
+
+  it('a theatrical deck opens its cover with the curtains', () => {
+    const cover = { ...content(0), role: 'title' as const }
+    const t = deck(['art-deco'], [cover, content(1), content(2)], { looks: ['theatrical'] })
+    const plan = choreograph(t, { ...opts, registered: everyEffect })
+    expect(plan.pages[0]!.transition?.effect).toBe('curtains')
   })
 
   it('right-to-left pages take no segmented text effects', () => {

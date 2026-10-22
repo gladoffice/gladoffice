@@ -2480,11 +2480,12 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     if (!keepOwn) {
       let spec: EffectSpec | null = null
       if (mode === 'presentation' || mode === 'video') {
-        if (index === 0) spec = { effect: 'fade', ms: 900 }
+        // the curtains open on a theatrical cover, the first page included (7.10)
+        if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
+          spec = 'curtains'
+        else if (index === 0) spec = { effect: 'fade', ms: 900 }
         else if (src && src === previousSrc[index - 1]) spec = { effect: 'morph', ms: 900 }
         else if (slots.cuts && mode === 'video' && index % 3 === 2) spec = null
-        else if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
-          spec = 'curtains'
         else if (content === 'section' || content === 'closing') spec = choose('section') ?? X2 ?? X
         // the deck walks its rotation, a step a page (7.11)
         else spec = choose('transitions') ?? X
