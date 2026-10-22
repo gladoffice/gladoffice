@@ -56,3 +56,104 @@ describe('hand-made flagship motion: print, paper, craft, ornament, building and
     })
   }
 })
+
+// --- video, short-form and app flagships (feat/flagship-video-app) ---
+
+/** videos, mobile videos and stories: hook, beat, kinetic type and an end card */
+const VIDEO_FLAGSHIPS: [family: string, id: string][] = [
+  ['swiss', 'mobile-video-afterimage-speedrun-relay-astra40'],
+  ['photo-editorial', 'mobile-video-bristol-cat-soft-corner-g7100'],
+  ['photo-cinematic', 'mobile-video-heavy-rotation-g2270'],
+  ['digital-neon', 'mobile-video-valentine-vaporwave-synthwave-g214'],
+  ['photo-studio', 'mobile-video-drift-audio-sleeve-g9270'],
+  ['stitch-textile', 'mobile-video-maya-theo-coastal-chart-g11022'],
+  ['vector-flat', 'mobile-video-root-renew-earth-dial-g3296'],
+  ['photo-film', 'mobile-video-night-reading-tide-g13007'],
+  ['art-deco', 'story-gilded-hour-stage-model-g3273'],
+  ['natural-history', 'story-hollow-hour-moth-study-g3329'],
+  ['constructivist', 'story-rolling-meeple-woven-game-g3081'],
+  ['photo-editorial', 'story-neon-thread-hourglass-g13145'],
+  ['dye-cloth', 'story-wildstem-open-wrapper-g7031'],
+  ['quiet-minimal', 'story-clay-studio-night-sign-g13321'],
+  ['folk-painting', 'story-local1000-quote-of-the-day-minimal-g20912'],
+  ['pen-line', 'video-one-good-turn-motion-g10446'],
+  ['paper-layers', 'video-our-family-day-nz-g10709'],
+  ['watercolour', 'video-oat-and-ink-film-g12182'],
+  ['toy-clay', 'video-prairie-paper-market-g4250'],
+  ['collage-scrapbook', 'video-kit-repair-open-day-g8495'],
+  ['pastel-crayon', 'video-india-harbour-sessions-video-titles-g4582'],
+  ['relief-print', 'video-jamaica-open-pace-programme-storyboard-g6080'],
+  ['doodle-cartoon', 'video-first-song-night-g12499'],
+  ['gouache', 'video-handwoven-release-g6181'],
+]
+
+/** apps: screen arrivals by shared axis, container transform or fade through; presses */
+const APP_FLAGSHIPS: [family: string, id: string][] = [
+  ['gouache', 'mobile-app-local1000-music-player-ui-g20068'],
+  ['photo-aerial', 'mobile-app-marigold-harbor-kitchen-g13102'],
+  ['swiss', 'mobile-app-halfmile-dawn-training-board-g11071'],
+  ['photo-studio', 'mobile-app-lumi-pocket-game-g7103'],
+  ['photo-aerial', 'mobile-app-local1000-onboarding-screen-g20023'],
+  ['photo-editorial', 'mobile-app-pawly-pet-journal-g7056'],
+  ['doodle-cartoon', 'mobile-app-kiwi-words-path-tl004'],
+  ['comics', 'mobile-app-garden-game-lobby-g10278'],
+  ['pastel-crayon', 'mobile-app-draft-shed-g8720'],
+  ['vector-flat', 'mobile-app-porchlight-festival-g12556'],
+  ['pen-line', 'mobile-app-ribbon-year-g10432'],
+  ['technical', 'mobile-app-uk-pocket-fieldbench-g10304'],
+]
+
+describe('hand-made flagship motion: video, short-form and apps', () => {
+  for (const [family, id] of [...VIDEO_FLAGSHIPS, ...APP_FLAGSHIPS]) {
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      expect(choreograph(t, ctx).family.family).toBe(family)
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
+    })
+  }
+  for (const [, id] of VIDEO_FLAGSHIPS)
+    it(`${id} times every page and opens with motion in its first second`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      for (const p of t.pages) {
+        expect(p.advanceAfter).toBeGreaterThan(2000)
+        const auto = p.elements.flatMap(
+          (e: { animation?: { trigger: string; delay: number; order: number } }) =>
+            e.animation?.trigger === 'auto' ? [e.animation] : [],
+        )
+        const first = auto.sort(
+          (a: { order: number }, b: { order: number }) => a.order - b.order,
+        )[0]
+        expect(first.delay).toBeLessThan(1000)
+      }
+    })
+  for (const [, id] of APP_FLAGSHIPS)
+    it(`${id}: every later screen arrives by an app transition and its buttons press`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      const ids = new Set(t.pages.map((p: { id: string }) => p.id))
+      t.pages.forEach(
+        (
+          p: { transition?: { effect: string }; elements: Record<string, unknown>[] },
+          i: number,
+        ) => {
+          expect(p.transition?.effect).toEqual(
+            i ? expect.stringMatching(/^(shared-axis|container-transform|fade-through)$/) : 'fade',
+          )
+          const walk = (els: Record<string, unknown>[]): Record<string, unknown>[] =>
+            els.flatMap((e) => [e, ...walk((e.children as Record<string, unknown>[]) ?? [])])
+          const all = walk(p.elements)
+          for (const e of all) {
+            const link = e.link as { page?: string } | undefined
+            if (link?.page) expect(ids.has(link.page)).toBe(true)
+          }
+          const pressed = all.filter((e) =>
+            ((e.animations as { effect: string }[]) ?? [])
+              .concat((e.animation as { effect: string }) ?? [])
+              .some((a) => a.effect === 'tap-press'),
+          )
+          expect(pressed.length).toBeGreaterThan(2)
+        },
+      )
+    })
+})
