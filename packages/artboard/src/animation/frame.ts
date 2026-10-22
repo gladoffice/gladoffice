@@ -68,6 +68,11 @@ export interface MotionFrame {
   sx?: number
   /** a shape's outline as x y pairs in its 0–100 box (its `outline` part's `d`) */
   pts?: number[]
+  // batch 4: shader backgrounds and variable axes (docs/spec/motion.md, 9.11)
+  /** the phase (0–1) of a loop its runtime piece draws itself: a shader's frame, a lens's place */
+  ph?: number
+  /** how far a text's axes have moved from the effect's `from` to the text's own (0–1) */
+  ax?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -124,6 +129,9 @@ export const REST: Required<
   pz: 1600,
   sx: 1,
   pts: [],
+  // batch 4
+  ph: 0,
+  ax: 1,
 }
 
 const PROPS: FrameProp[] = [
@@ -164,6 +172,9 @@ const PROPS: FrameProp[] = [
   'pz',
   'sx',
   'pts',
+  // batch 4
+  'ph',
+  'ax',
 ]
 
 /** the properties a list of keyframes animates */

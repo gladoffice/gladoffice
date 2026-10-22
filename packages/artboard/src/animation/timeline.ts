@@ -71,6 +71,9 @@ export interface Step {
   ov?: RuntimePlan['ov']
   sty?: RuntimePlan['sty']
   origin?: string
+  /** batch 4 (docs/spec/motion.md, 9.11): a shader background, an axis lens */
+  gl?: RuntimePlan['gl']
+  lens?: RuntimePlan['lens']
   /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
   chartPart?: true
 }
@@ -170,6 +173,7 @@ export function compileEffect(
     ...(a.split ? { split: a.split } : {}),
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
+    id: el.id,
   }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing

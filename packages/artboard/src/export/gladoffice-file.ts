@@ -326,6 +326,11 @@ const EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // batch 4 (docs/spec/motion.md, 9.11)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])

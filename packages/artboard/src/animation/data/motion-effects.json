@@ -190,6 +190,11 @@
     "confetti": { "kind": "loop", "ms": 2400, "fallback": null, "overlay": true },
     "fireworks": { "kind": "loop", "ms": 1800, "fallback": null, "overlay": true },
 
+    "shader-bg": { "kind": "loop", "ms": 20000, "fallback": null },
+    "turntable-3d": { "kind": "loop", "ms": 6000, "fallback": null },
+    "axis-morph": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
+    "axis-lens": { "kind": "hover", "ms": 160, "fallback": null },
+
     "hover-lift": { "kind": "hover", "ms": 160, "fallback": null },
     "hover-zoom": { "kind": "hover", "ms": 160, "fallback": null },
     "hover-fill": { "kind": "hover", "ms": 160, "fallback": null },

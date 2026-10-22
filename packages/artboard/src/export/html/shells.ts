@@ -9,6 +9,8 @@ import type { Timeline } from '../../animation/timeline'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
+import { SHADER_SOURCE } from '../../animation/shader'
+import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
@@ -184,8 +186,9 @@ var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-mo
 
 /**
  * The runtime pieces (docs/spec/motion.md, 9.9), only when a page needs them: segments,
- * overlays and style moves, with the material mask engine when a page reveals by material.
- * The player finds them as `motionPieces`.
+ * overlays and style moves, with the material mask engine when a page reveals by material,
+ * the shader runtime when it has a shader background and the lens when it has an axis lens
+ * (9.11). The player finds them as `motionPieces`, the hooks the lens as `motionLens`.
  */
 function piecesRuntime(timelines: Timeline[]): string {
   const steps = timelines.flatMap((t) => [
@@ -197,7 +200,10 @@ function piecesRuntime(timelines: Timeline[]): string {
   ])
   const need = piecesNeeded(steps)
   if (!need.pieces) return ''
-  return `var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}); };`
+  // batch 4 (docs/spec/motion.md, 9.11): the shader runtime and the lens, only when used
+  const gl = need.gl ? `var motionShader = (${SHADER_SOURCE})();\n` : ''
+  const lens = need.lens ? `var motionLens = (${LENS_SOURCE})(${SEGMENT_SOURCE});\n` : ''
+  return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
 }
 
 /** each exported clip plays at the volume set in the editor */

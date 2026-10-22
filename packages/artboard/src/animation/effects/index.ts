@@ -103,6 +103,10 @@ import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
 import { shapeMorph } from './shape-morph'
 import { twinkle } from './twinkle'
+// batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.11)
+import { axisLens, axisMorph } from './axis'
+import { shaderBg } from './shader-bg'
+import { turntable3d } from './turntable-3d'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -223,6 +227,11 @@ const ALL: MotionEffect[] = [
   twinkle,
   breeze,
   shapeMorph,
+  // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.11)
+  shaderBg,
+  turntable3d,
+  axisMorph,
+  axisLens,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

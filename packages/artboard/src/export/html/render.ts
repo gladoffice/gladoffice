@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'
@@ -39,6 +40,10 @@ export function renderPageMarkup(
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
+  // a shader background's still frame: the page draws it live and keeps the designed
+  // gradient underneath (docs/spec/motion.md, 9.11)
+  for (const still of Array.from(tpl.content.querySelectorAll('[data-shader-still]')))
+    still.remove()
   // layer names and stable classes, for whoever rebuilds the page from this export
   const byId = new Map<string, CanvasElement>()
   forEachElement(page, (el) => byId.set(el.id, el))

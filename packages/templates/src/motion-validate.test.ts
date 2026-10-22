@@ -221,3 +221,77 @@ describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
     expect(errors[0]).toMatch(/invalid animation/)
   })
 })
+
+describe('validator: batch 4 (docs/spec/motion.md, 9.11)', () => {
+  const text = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'text',
+    text: 'Letters under tension',
+    fontFamily: 'Inter',
+    fontSize: 64,
+    fontWeight: 400,
+    italic: false,
+    underline: false,
+    strike: false,
+    align: 'left',
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    color: '#111111',
+    x: 100,
+    y: 400,
+    width: 900,
+    height: 100,
+    rotation: 0,
+    opacity: 1,
+    ...extra,
+  })
+
+  it('shader-bg is a loop on shapes with a known preset; axis effects are on text', () => {
+    expect(
+      errorsOf(
+        doc([
+          shape('sky', {
+            animation: fx({
+              effect: 'shader-bg',
+              trigger: 'loop',
+              duration: 20000,
+              params: { preset: 'caustics', colors: '#04314a,#bff6ff', speed: 2 },
+            }),
+          }),
+          shape('card', { animation: fx({ effect: 'turntable-3d', trigger: 'loop' }) }),
+          text('t', { animation: fx({ effect: 'axis-morph', params: { from: 'wght 100' } }) }),
+          text('u', { animation: fx({ effect: 'axis-lens', trigger: 'hover' }) }),
+          text('v', { animation: fx({ effect: 'axis-lens', trigger: 'loop' }) }),
+        ]),
+      ),
+    ).toEqual([])
+    const errors = errorsOf(
+      doc([
+        // a preset that is not ours, a shader on a text, a shader that is not a loop
+        shape('a', {
+          animation: fx({ effect: 'shader-bg', trigger: 'loop', params: { preset: 'lava' } }),
+        }),
+        text('b', { animation: fx({ effect: 'shader-bg', trigger: 'loop' }) }),
+        shape('c', { animation: fx({ effect: 'shader-bg' }) }),
+        // the axis effects on a shape; a lens on a click
+        shape('d', { animation: fx({ effect: 'axis-morph' }) }),
+        text('e', { animation: fx({ effect: 'axis-lens', trigger: 'click' }) }),
+        shape('f', { animation: fx({ effect: 'turntable-3d' }) }),
+      ]),
+    )
+    expect(errors.filter((e) => e.includes('invalid animation'))).toHaveLength(6)
+  })
+
+  it('the validator knows the presets the engine has', () => {
+    const presets = readFileSync(
+      new URL('../../artboard/src/animation/shader-presets.ts', import.meta.url),
+      'utf8',
+    )
+    const listed = /SHADER_PRESETS = \[([^\]]+)\]/.exec(presets)![1]!.match(/'[\w-]+'/g)!
+    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const known = /const SHADER_PRESETS = new Set\(\[([^\]]+)\]\)/
+      .exec(rules)![1]!
+      .match(/'[\w-]+'/g)!
+    expect(known).toEqual(listed)
+  })
+})

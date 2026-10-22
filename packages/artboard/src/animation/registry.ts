@@ -3,7 +3,9 @@
 // effect under ./effects, each a pure description the sampler, the live player, the HTML
 // export and the PowerPoint export read.
 import type { MotionFrame, MotionKeyframe } from './frame'
+import type { LensPlan } from './lens'
 import type { MaskPlan, OverlayPlan, SegmentPlan, StylePlan } from './pieces'
+import type { ShaderPlan } from './shader'
 
 export type MotionKind =
   | 'entrance'
@@ -54,6 +56,9 @@ export interface EffectContext {
   // batch 2 (docs/spec/motion.md, 9.10)
   /** a chart's type, number of categories and first series (its parts are `part`) */
   chart?: { type: string; categories: number; values: (number | null)[] }
+  // batch 4 (docs/spec/motion.md, 9.11)
+  /** the element's id (a shader's noise offset: every renderer draws it without the document) */
+  id?: string
 }
 
 /**
@@ -68,6 +73,9 @@ export interface RuntimePlan {
   sty?: StylePlan
   /** transform-origin of the element while the effect plays */
   origin?: string
+  /** batch 4 (docs/spec/motion.md, 9.11): a shader background and an axis lens */
+  gl?: ShaderPlan
+  lens?: LensPlan
 }
 
 /**

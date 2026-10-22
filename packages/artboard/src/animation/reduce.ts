@@ -30,6 +30,9 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     delete out.mask
     delete out.ov
     delete out.sty
+    // a shader background and an axis lens are motion too (9.11)
+    delete out.gl
+    delete out.lens
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'
