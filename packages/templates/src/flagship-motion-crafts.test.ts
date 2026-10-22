@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { choreograph } from '../../artboard/src/animation/choreograph'
 import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
 
-/** family → its flagship */
+/** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
   cartographic: 'presentation-spice-route-exhibition-g8343',
   'natural-history': 'presentation-prairie-in-miniature-g12147',
@@ -37,11 +37,16 @@ const FLAGSHIPS: Record<string, string> = {
   swiss: 'presentation-brightwire-site-annual-g11204',
 }
 
+/** websites choreographed beside their family's deck */
+const WEBSITES: [family: string, id: string][] = [
+  ['cartographic', 'website-india-river-field-atlas-g6644'],
+]
+
 const dir = join(import.meta.dirname, '..', 'templates')
 const ctx = loadMotionContext()
 
 describe('hand-made flagship motion: print, paper, craft, ornament, building and Swiss', () => {
-  for (const [family, id] of Object.entries(FLAGSHIPS)) {
+  for (const [family, id] of [...Object.entries(FLAGSHIPS), ...WEBSITES]) {
     it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
       const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
       expect(t.motion?.version).toBeUndefined()
