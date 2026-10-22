@@ -332,7 +332,8 @@ const PAGE_RUNTIME = `
     var q = {}, pg = inner.querySelector('[data-artboard-page]');
     (document.documentElement.getAttribute('data-arrive') || location.search.slice(1)).split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
-      if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+      // a malformed value (a stray %) is left out, not thrown: the screen still plays
+      if (i > 0) try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (x) {}
     });
     if (pg && /^[a-z0-9-]+$/.test(q.tr || '')) {
       if (MOTION !== 'full') pg.style.animation = 'artboard-tr-fade 200ms linear both';
