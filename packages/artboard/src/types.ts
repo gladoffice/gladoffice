@@ -1081,6 +1081,8 @@ export interface GroupElement extends ElementBase {
   autoLayout?: AutoLayout
   /** without auto layout: the content scales as one picture with the group's width */
   scaleContent?: true
+  /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
+  drawScale?: number
 }
 
 export interface CellBorder {

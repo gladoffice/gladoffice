@@ -88,6 +88,8 @@ function cleanOverride(v: unknown, group: boolean): Record<string, unknown> | nu
  */
 export function sanitizeLayout(target: Record<string, unknown>, kind: 'group' | 'element' | 'page'): void {
   const container = kind !== 'element'
+  // drawn only, never stored
+  delete target.drawScale
   if (target.autoLayout !== undefined && !(container && validAutoLayout(target.autoLayout)))
     delete target.autoLayout
   if (target.scaleContent !== undefined && !(kind === 'group' && target.scaleContent === true && !target.autoLayout))
