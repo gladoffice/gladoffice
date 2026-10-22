@@ -48,6 +48,40 @@ export const SOURCES = [
 
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
 
+/** Limits an override to the interface dictionaries: never template text, names or search terms */
+const UI = { test: (path) => SOURCES.includes(path) }
+
+/**
+ * Keys whose word for a slide names the whole presentation, which Taiwan calls by another
+ * word: Simplified Chinese uses one word for both (docs/spec/i18n.md, Traditional Chinese).
+ */
+export const PRESENTATION_KEYS = {
+  'apps/web/site/zh.ts': ['aboutApps'],
+  'apps/web/src/i18n/zh.ts': [
+    'label_slides',
+    'action_slides',
+    'untitled_slides',
+    'saveFormat_pptx',
+    'saveFormat_ppt',
+    'saveFormat_odp',
+    'size_presentation',
+  ],
+  'packages/ai-web/src/locales/zh.ts': ['editor_slides'],
+  'packages/artboard/src/i18n/locales/zh.ts': [
+    'Presentation 16:9',
+    'Presentation 4:3',
+    'Presentation with animations',
+    'Presentation',
+    'Downloading the presentation converter… {percent}',
+    'Starting the presentation converter…',
+    'Converting the presentation… {percent}',
+    'The presentation conversion was cancelled.',
+    'Save this presentation’s design as one of your templates',
+    'Save this presentation’s design to reuse it in other presentations.',
+  ],
+  'packages/docs-core/src/i18n/editor/zh.ts': ['editorOlePpt'],
+}
+
 /**
  * Simplified phrase → Traditional phrase, used instead of OpenCC wherever the
  * phrase occurs (longest first, all at once, so one never feeds another). Only
@@ -165,7 +199,7 @@ export const OVERRIDES = [
   ['主题颜色', '佈景主題色彩'],
   ['返回了错误', '傳回了錯誤'],
   // general software words Taiwan says differently
-  ['幻灯片', '投影片'],
+  ['幻灯片', '投影片'], // a slide; the presentation in PRESENTATION_KEYS
   ['选区', '選取範圍'], // selection
   ['所选区域', '所選範圍'], // these two read as selected + range, not selection
   ['筛选区域', '篩選範圍'],
@@ -236,6 +270,26 @@ export const OVERRIDES = [
   ['组合框', '下拉式方塊'],
   ['字体组合', '字型組合'],
   ['组合页面', '組合頁面'],
+  // interface words as Taiwan's Office and Canva say them; template text keeps OpenCC's
+  ['跟踪', '追蹤', UI], // tracking; OpenCC writes the word for stalking
+  ['简报', '電子報', UI], // newsletter, kept apart from Taiwan's word for a presentation
+  ['帖子', '貼文', UI],
+  ['社交帖子', '社群貼文', UI],
+  ['社交媒体', '社群媒體', UI],
+  ['高级', '進階', UI],
+  ['导航', '導覽', UI],
+  ['水印', '浮水印', UI],
+  ['全屏', '全螢幕', UI],
+  ['演示者视图', '簡報者檢視畫面', UI],
+  ['母版', '母片', UI],
+  ['版式', '版面配置', UI],
+  ['艺术字', '文字藝術師', UI],
+  ['占位符', '預留位置', UI],
+  ['像素', '像素', UI], // OpenCC writes the camera word
+  ['饼图', '圓形圖', UI],
+  ['条形图', '橫條圖', UI],
+  ['面积图', '區域圖', UI],
+  ['散点图', '散佈圖', UI],
   // Template text is content, not commands: there the two words above mean an app or a
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],
@@ -244,24 +298,31 @@ export const OVERRIDES = [
 
 let converter
 const matchers = new Map()
-/** OVERRIDES that apply to `path`, as one longest-first alternation */
-function overridesFor(path) {
-  if (!matchers.has(path)) {
+/**
+ * OVERRIDES that apply to `path`, as one longest-first alternation; `presentation`
+ * makes the word for a slide name the presentation instead
+ */
+function overridesFor(path, presentation) {
+  const id = presentation ? `${path}\n簡報` : path
+  if (!matchers.has(id)) {
     const entries = OVERRIDES.filter(([, , only]) => !only || only.test(path))
+    if (presentation) entries.push(['幻灯片', '簡報'])
     const table = new Map(entries.map(([from, to]) => [from, to]))
     const keys = [...table.keys()].sort((a, b) => b.length - a.length)
     const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    matchers.set(path, { table, pattern: new RegExp(keys.map(escape).join('|'), 'g') })
+    matchers.set(id, { table, pattern: new RegExp(keys.map(escape).join('|'), 'g') })
   }
-  return matchers.get(path)
+  return matchers.get(id)
 }
 
 /**
  * OVERRIDES, then OpenCC s2twp on the non-ASCII runs of the rest of `text`.
- * `path` is the source file, for overrides limited to some files.
+ * `path` is the source file, for overrides limited to some files; `key` is the
+ * dictionary key the text belongs to, for PRESENTATION_KEYS.
  */
-export function toTraditional(text, path = '') {
-  const { table, pattern } = overridesFor(path)
+export function toTraditional(text, path = '', key = '') {
+  const presentation = !!key && !!PRESENTATION_KEYS[path]?.includes(key)
+  const { table, pattern } = overridesFor(path, presentation)
   let out = ''
   let last = 0
   for (const match of text.matchAll(pattern)) {
@@ -284,6 +345,12 @@ export function convertModule(source, path = 'zh.ts') {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
   const edits = []
   let zhDeclaration
+  /** the dictionary key whose value holds `node` */
+  const keyOf = (node) => {
+    for (let at = node.parent; at; at = at.parent)
+      if (ts.isPropertyAssignment(at)) return at.name.text ?? at.name.getText(file)
+    return ''
+  }
   const isKey = (node) =>
     (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
     ts.isImportDeclaration(node.parent) ||
@@ -307,7 +374,7 @@ export function convertModule(source, path = 'zh.ts') {
     ) {
       const start = node.getStart(file)
       const text = source.slice(start, node.getEnd())
-      const converted = toTraditional(text, path)
+      const converted = toTraditional(text, path, keyOf(node))
       if (converted !== text) edits.push([start, node.getEnd(), converted])
     }
     ts.forEachChild(node, visit)

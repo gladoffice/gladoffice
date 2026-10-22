@@ -27,7 +27,7 @@ test.describe('a Chinese browser', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      '直接在浏览器中使用的免费办公套件，无需账号，没有跟踪。',
+      '直接在浏览器中使用的免费办公套件，无需账号，没有追踪。',
     )
     const frame = await newDocFile(page, '新建文档')
     await expect(frame.locator('html')).toHaveAttribute('lang', 'zh-CN')
