@@ -1445,8 +1445,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       delay: number
       duration: number
       tail?: number
-      /** starts with this element's step (a bar filling with its figure) */
+      /** starts with this element's step (a bar filling with its figure; on a route-draw
+       * when its head reaches this element), `offset` ms later */
       sync?: string
+      offset?: number
       /** a second effect on an element that already entered (an underline, a burst) */
       extra?: boolean
     }
@@ -1542,8 +1544,13 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const titleAt = kept.find((x) => x.s.id === titleEl?.el.id)?.start ?? 0
       const begin = titleAt + 300
       const D = Math.round(Math.min(2600, Math.max(1200, (route.length / 600) * 1000)))
-      const add = (p: Placed, r: Resolved | null, start: number) => {
-        if (!r) return
+      const add = (
+        p: Placed,
+        r: Resolved | null,
+        start: number,
+        sync?: { id: string; offset: number },
+      ): boolean => {
+        if (!r) return false
         const a: ElementAnimation = {
           effect: 'fade',
           duration: r.duration,
@@ -1552,25 +1559,39 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           order: 0,
         }
         kept.push({
-          s: { id: p.el.id, a, r, delay: 0, duration: r.duration },
+          s: {
+            id: p.el.id,
+            a,
+            r,
+            delay: 0,
+            duration: r.duration,
+            ...(sync ? { sync: sync.id, offset: sync.offset } : {}),
+          },
           start: Math.round(start),
         })
+        return true
       }
-      add(route.route, element('route-draw', { from: start }, D), begin)
+      const drawn = add(route.route, element('route-draw', { from: start }, D), begin)
+      const line = drawn ? { id: route.route.el.id, offset: 0 } : undefined
+      // the nodes and the mark start when the eased head reaches them (`sync`), their labels
+      // 100 after their node, however the page's budget squeezes the sequence (4.7)
       route.nodes.forEach((node, k) => {
         const when = begin + node.at * D
-        for (const part of node.parts)
+        const popped = node.parts.filter((part) =>
           add(
             part,
             part.el.type === 'image'
               ? element('iris', {}, 400)
               : element(usable('squash-pop') ? 'squash-pop' : card, {}, 400),
             when,
-          )
+            line,
+          ),
+        )
+        const lead = popped[0] && line ? { id: popped[0].el.id, offset: 100 } : undefined
         for (const label of route.labels.get(k) ?? [])
-          add(label, element('rise', {}, 320), when + 100)
+          add(label, element('rise', {}, 320), when + 100, lead)
       })
-      if (route.mark) add(route.mark, element('draw-on', { from: 'bottom' }, 500), begin + D)
+      if (route.mark) add(route.mark, element('draw-on', { from: 'bottom' }, 500), begin + D, line)
       kept.sort((a, b) => a.start - b.start)
       auto.length = 0
       kept.forEach((x, i) => auto.push({ ...x.s, delay: x.start - (i ? kept[i - 1]!.start : 0) }))
@@ -1826,10 +1847,45 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         if (r) x.r = r
       }
     }
-    const sequenceEnd = endOf(fitted)
+    // a synced step starts at the latest when its lead ends (a route's head arrives)
+    const sequenceEnd = (() => {
+      const starts = new Map<string, number>()
+      let at = 0
+      let end = 0
+      for (const s of fitted) {
+        at += s.delay
+        let start = at
+        const lead = s.sync !== undefined ? fitted.find((x) => x.id === s.sync) : undefined
+        if (lead && starts.has(lead.id))
+          start =
+            starts.get(lead.id)! +
+            (lead.r.effect === 'route-draw' ? lead.duration : 0) +
+            (s.offset ?? 0)
+        if (!starts.has(s.id)) starts.set(s.id, start)
+        end = Math.max(end, start + s.duration + (s.tail ?? 0))
+      }
+      return end
+    })()
 
     let orderNo = 0
-    for (const s of fitted) {
+    // a synced step starts from its lead plus its own delay, but its delay is also a link of
+    // the chain (timeline.ts, synced): synced steps go last, the others keep their starts
+    const chained: Step[] = []
+    const syncedLast: Step[] = []
+    {
+      let at = 0
+      let prev = 0
+      for (const s of fitted) {
+        at += s.delay
+        if (s.sync !== undefined) {
+          syncedLast.push({ ...s, delay: s.offset ?? 0 })
+          continue
+        }
+        chained.push({ ...s, delay: at - prev })
+        prev = at
+      }
+    }
+    for (const s of [...chained, ...syncedLast]) {
       const a: ElementAnimation = {
         effect: s.r.effect as AnimationEffect,
         duration: s.duration,

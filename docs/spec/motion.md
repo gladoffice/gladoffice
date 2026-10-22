@@ -2707,7 +2707,11 @@ cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that p
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
 the route nearest the step's element (`glide` inverted). The group is then re-ordered by
-start time.
+start time. A synced step's delay is still a link of the order's chain, so auto-animate
+writes synced steps after the others, each with its offset as its delay: a route's nodes and
+its destination mark sync to the route (offset 0), each node's labels to the node (+100),
+a figure's bar to the figure (0). They therefore follow the eased head even when the page's
+budget squeezes the sequence (2026-10-22 review).
 
 **Transitions.** Played on the new page as the kept ones are; the old page is not drawn.
 
