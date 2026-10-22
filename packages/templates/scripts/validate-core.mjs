@@ -42,6 +42,8 @@ export function loadCatalog() {
   )
   const FONTS = new Set([...Object.keys(families), ...SYSTEM_FONTS])
   const FONT_SCRIPTS = new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)]))
+  // the hosted variable axes besides wght (docs/spec/fonts.md, Italics and variable axes)
+  const FONT_AXES = new Map(Object.entries(families).map(([f, m]) => [f, m.axes ?? {}]))
   const categoriesSource = readFileSync(join(here, '..', 'src', 'categories.ts'), 'utf8')
   const CATEGORIES = new Set([...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]))
   // the picker's styles and the templates' looks (template-semantics.md, Styles and looks):
@@ -61,6 +63,7 @@ export function loadCatalog() {
   return {
     FONTS,
     FONT_SCRIPTS,
+    FONT_AXES,
     SHAPE_IDS,
     CATEGORIES,
     STYLES,

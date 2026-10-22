@@ -70,6 +70,7 @@ export function serializeDesign(doc: ArtboardDocument): string {
 interface Catalog {
   FONTS: Set<string>
   FONT_SCRIPTS: Map<string, Set<string>>
+  FONT_AXES?: Map<string, Record<string, [number, number]>>
   SHAPE_IDS: Set<string>
   CATEGORIES: Set<string>
   ASSETS: { root: string; manifest: Record<string, unknown>; files: Map<string, unknown> }
@@ -89,12 +90,14 @@ function designCatalog(): Catalog {
     const c = JSON.parse(readFileSync(snapshot, 'utf8')) as {
       fonts: string[]
       fontScripts: Record<string, string[]>
+      fontAxes?: Record<string, Record<string, [number, number]>>
       shapes: string[]
       categories: string[]
     }
     catalog = {
       FONTS: new Set(c.fonts),
       FONT_SCRIPTS: new Map(Object.entries(c.fontScripts).map(([f, s]) => [f, new Set(s)])),
+      FONT_AXES: new Map(Object.entries(c.fontAxes ?? {})),
       SHAPE_IDS: new Set(c.shapes),
       CATEGORIES: new Set(c.categories),
       ASSETS: { root: '', manifest: {}, files: new Map() },

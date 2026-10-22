@@ -17,6 +17,13 @@ export interface HostedFamily {
   subsets: string[]
   /** Google supplies no unicode-range slices; do not preview the whole file */
   whole?: boolean
+  /**
+   * hosted variable axes besides `wght`, by tag: their [min, max] (`wdth` in percent);
+   * docs/spec/fonts.md, Italics and variable axes
+   */
+  axes?: Record<string, [number, number]>
+  /** italic faces are hosted (else italic text slants the upright face) */
+  italic?: boolean
   license: string
   licenseFile: string
   files: number
@@ -30,12 +37,16 @@ export interface HostedFamily {
   }
 }
 
-export const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families
+export const HOSTED = (manifest as unknown as { families: Record<string, HostedFamily> }).families
 
 /** One @font-face of a family (`hosted/<slug>/faces.json`). */
 export interface HostedFace {
   /** weight range the file covers ([400, 400] for a static weight) */
   weight: [number, number]
+  /** an italic face (else upright) */
+  italic?: boolean
+  /** the width range the file covers, in percent (a `wdth` axis); absent = normal only */
+  stretch?: [number, number]
   file: string
   sha256: string
   /** index into `ranges`; absent for a whole face */

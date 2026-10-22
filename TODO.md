@@ -271,6 +271,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-22，`feat/text-axes`，Chromium 已过，Firefox 和 WebKit 还没跑）：字宽和可变轴、斜体字面：`font-axes`（新）、`xiaolai-fonts`、`chinese-fonts`、`font-site`（字面列表多了斜体和 `font-stretch`，WebKit 对 `font-stretch` 百分比和可变轴要确认）。
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
@@ -285,6 +286,10 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
 
 ## 待做
+
+- [ ] **翻译**（2026-10-22，`feat/text-axes`）：设计和幻灯片文字工具栏新增 3 条英文占位，其他语言待翻译（Codex gpt-6.1-sol xhigh，繁中脚本生成）：`Weight and width`、`Weight`、`This font has no width axis`。
+- [ ] **AI 还不能设字宽和可变轴**（2026-10-22，`feat/text-axes`）：`fontStretch`、`fontVariation` 没有加进设计 AI 的 `updateElement` 字段，因为 artboard 的工具清单离 13,500 字节上限只剩约 40 字节（`surface-templates.test.ts`）。要加先给清单腾地方或提高上限（你决定）。
+- [ ] **字宽的已知限制**（2026-10-22，`feat/text-axes`，规格 `docs/spec/editors.md`「Font width and variable axes」）：「保留内容」按画布 2D 字体简写量字，没有百分比字宽，带 `fontStretch` 的框按正常宽度估；PowerPoint 没有字宽和可变轴，只有 Archivo、Barlow、PT Sans、Roboto、Saira 变窄时换成同族窄体，其余丢掉（不进导出提示）。`fontVariation` 还没有界面控件，只有模板写。动效 `axis-morph`、`axis-lens` 记在 `motion.md` 9.3。
 
 - [x] 画廊「Choose a style」现在列出全部风格（有模板的按数量排前，其余显示 0；你的决定，2026-10-21）。原条目：画廊「Choose a style」筛选模式搜一个还没有模板的风格（如 anime）时什么都不显示，没有解释（你发现，2026-10-21）：改成提示「这个风格还没有模板」或把无模板的风格灰显（需要新界面文字和 21 种语言翻译）。B 包做完后 anime 五个风格各有模板。
 - [ ] **发布新版本后，开着旧页面的用户按需加载功能会失败**（你在 4179 发现，2026-10-21）：旧页面请求已被新构建换名的脚本（如 `bundle-CpjF6uVA.js`），服务器回首页 HTML，报 MIME 错误。做法：按需加载的脚本加载失败（`vite:preloadError` / 动态 import 失败）时自动刷新一次换成新版本（同一会话只刷一次，防循环），不需要新界面文字；同时检查 service worker 是否在新版本发布后及时接管。

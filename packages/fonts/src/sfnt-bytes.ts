@@ -22,6 +22,17 @@ export interface SfntFace {
 
 export type SfntResult = { ok: true; faces: SfntFace[] } | { ok: false; reason: SfntRefusal }
 
+/**
+ * The instance of the text beyond its weight (docs/spec/fonts.md, Italics and variable
+ * axes): italic picks a family's italic faces, `stretch` (percent) pins `wdth` within the
+ * face's range, `variation` pins other axes by tag.
+ */
+export interface SfntStyle {
+  italic?: boolean
+  stretch?: number
+  variation?: Record<string, number>
+}
+
 const subset = subsetter(fetchSubsetWasm)
 
 async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
@@ -39,10 +50,15 @@ async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
  * gives one subset (a font cannot be merged back from its shards). Each character goes
  * to the file the browser draws it from: the last declared one whose range covers it.
  */
-async function gladofficeFaces(family: string, weight: number, text: string): Promise<SfntResult> {
+async function gladofficeFaces(
+  family: string,
+  weight: number,
+  text: string,
+  style: SfntStyle,
+): Promise<SfntResult> {
   const list = await familyFaces(family)
   if (!list) return { ok: false, reason: 'unavailable' }
-  const faces = facesForWeight(list.faces, weight)
+  const faces = facesForWeight(list.faces, weight, !!style.italic)
   const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r]!)))
   const textOf = new Map<HostedFace, string>()
   for (const char of text) {
@@ -57,7 +73,11 @@ async function gladofficeFaces(family: string, weight: number, text: string): Pr
     if (!woff2) return { ok: false, reason: 'unavailable' }
     const sfnt = await woff2ToSfnt(woff2)
     if (forbidsEmbedding(sfnt)) return { ok: false, reason: 'restricted-license' }
-    out.push({ bytes: await subset.subset(sfnt, chars + ' ', { weight }), text: chars })
+    const axes: Record<string, number> = { ...style.variation }
+    // CSS clamps font-stretch to the face's declared range
+    if (face.stretch)
+      axes.wdth = Math.min(face.stretch[1], Math.max(face.stretch[0], style.stretch ?? 100))
+    out.push({ bytes: await subset.subset(sfnt, chars + ' ', { weight, axes }), text: chars })
   }
   return { ok: true, faces: out }
 }
@@ -82,14 +102,20 @@ async function deviceFaces(family: string, weight: number, text: string): Promis
 
 /**
  * The bytes a PDF writer embeds to draw `text` in `family` at `weight`: subsets of the
- * GladOffice font (WOFF2 decoded, a variable font pinned to the weight), or of the installed
+ * GladOffice font (WOFF2 decoded, a variable font pinned to the weight and `style`'s width
+ * and axes, italic faces for italic text where the family has them), or of the installed
  * face. A face whose OS/2 `fsType` forbids embedding gives `restricted-license`.
  */
-export async function sfntBytes(family: string, weight: number, text: string): Promise<SfntResult> {
+export async function sfntBytes(
+  family: string,
+  weight: number,
+  text: string,
+  style: SfntStyle = {},
+): Promise<SfntResult> {
   const chars = [...new Set(text)].join('')
   try {
     return HOSTED[family]
-      ? await gladofficeFaces(family, weight, chars)
+      ? await gladofficeFaces(family, weight, chars, style)
       : await deviceFaces(family, weight, chars)
   } catch {
     // a file the decoder or the subsetter cannot read

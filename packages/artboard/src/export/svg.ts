@@ -8,6 +8,7 @@ import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
+import { cleanVariation, variationSettings } from '../text/axes'
 import { fitted } from '../text/autofit'
 import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
@@ -500,6 +501,26 @@ function scriptShift(el: TextElement, style: TextRunStyle | undefined): number {
   return s.baseline === 'super' ? -s.fontSize * 0.35 : s.baseline === 'sub' ? s.fontSize * 0.14 : 0
 }
 
+/**
+ * A text's width and variable axes as attributes (docs/spec/editors.md, Font width and
+ * variable axes); optical sizes never automatic, as on the canvas.
+ */
+function axesAttrs(
+  style: Pick<TextElement, 'fontStretch' | 'fontVariation'>,
+  root = false,
+): string {
+  const stretch =
+    style.fontStretch !== undefined && style.fontStretch !== 100
+      ? ` font-stretch="${n(style.fontStretch)}%"`
+      : ''
+  const variation = cleanVariation(style.fontVariation)
+  const css = [
+    variation && `font-variation-settings:${variationSettings(variation)}`,
+    root && 'font-optical-sizing:none',
+  ].filter(Boolean)
+  return `${stretch}${css.length ? ` style="${esc(css.join(';'))}"` : ''}`
+}
+
 /** the attributes a run's tspan needs on top of the <text> element's base attributes */
 function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
   // with runs, decoration is drawn per run (a parent's decoration cannot be switched off)
@@ -516,6 +537,7 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     (style.fontSize !== undefined || script) &&
       `font-size="${n(script ? s.fontSize * SCRIPT_SIZE : s.fontSize)}"`,
     style.fontWeight !== undefined && `font-weight="${n(s.fontWeight)}"`,
+    style.fontStretch !== undefined && `font-stretch="${n(s.fontStretch)}%"`,
     style.italic !== undefined && `font-style="${s.italic ? 'italic' : 'normal'}"`,
     style.color !== undefined && `fill="${esc(s.color)}"`,
     spacing && `letter-spacing="${n(s.letterSpacing * s.fontSize)}"`,
@@ -544,7 +566,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="${esc(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${esc(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -556,7 +578,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
   return `<g${shadowFilter(defs, el.shadow)}>${glyphs
     .map(
       (g) =>
-        `<text transform="matrix(${g.matrix.join(' ')})" font-family="${esc(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="${esc(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
     )
     .join('')}</g>`
 }
@@ -584,6 +606,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
     `font-size="${n(el.fontSize)}"`,
     `font-weight="${n(el.fontWeight)}"`,
     el.italic ? 'font-style="italic"' : '',
+    axesAttrs(el, true).trim(),
     `fill="${esc(el.color)}"`,
     el.letterSpacing ? `letter-spacing="${n(el.letterSpacing * el.fontSize)}"` : '',
     anchor !== 'start' ? `text-anchor="${anchor}"` : '',
