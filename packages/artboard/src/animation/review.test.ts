@@ -295,3 +295,27 @@ describe('auto-animate report', () => {
     }
   })
 })
+
+describe('auto-animate looks', () => {
+  it('a typographic template titles by word in 1200 ms', () => {
+    const styles: { id: string; category: string }[] = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../../../stylepick/data/styles.json'), 'utf8'),
+    )
+    const categories = new Map(styles.map((s) => [s.id, s.category]))
+    const pages = [0, 1].map((i) => ({
+      ...createPage(),
+      id: `p-${i}`,
+      role: (i ? 'content' : 'title') as never,
+      elements: [
+        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 100, width: 1600, height: 400, fontSize: 160, text: 'Big type' }),
+        createText({ id: `body-${i}`, role: 'body' as never, x: 100, y: 700, width: 800, height: 100, text: 'Small text' }),
+      ],
+    }))
+    const plan = choreograph(
+      { id: 'typo', category: 'presentation', styles: ['swiss'], looks: ['typographic'], width: 1920, height: 1080, pages },
+      { categoryOf: (id) => categories.get(id) },
+    )
+    const title = plan.pages[0]!.elements.get('title-0')![0]!
+    expect(title).toMatchObject({ effect: 'text-rise', duration: 1200, split: 'word' })
+  })
+})

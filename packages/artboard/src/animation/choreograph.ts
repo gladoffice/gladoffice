@@ -129,6 +129,8 @@ export interface Resolved {
   params?: Record<string, number | string | boolean>
   duration: number
   easing?: string
+  /** a text effect's segments (ElementAnimation.split), as the plan asked */
+  split?: ElementAnimation['split']
   /** the id the plan asked for (the fallback's origin) */
   intended: string
 }
@@ -178,11 +180,14 @@ export function resolveEffect(
         params = plainParams(Object.fromEntries(Object.entries(params).filter(([k]) => knows(k))))
       if (ctx.from && (id === 'wipe' || rowOf(id, kind)?.directional) && kind === 'element')
         if (knows('from') && ctx.from !== 'left') params = { ...params, from: ctx.from }
+      // `split` is the element animation's own field, not a parameter
+      const split = id === intended ? own.params?.split : undefined
       return {
         effect: id,
         ...(params && kind !== 'transition' ? { params } : {}),
         duration,
         ...(own.easing ? { easing: own.easing } : {}),
+        ...(split === 'line' || split === 'word' || split === 'grapheme' ? { split } : {}),
         intended,
       }
     }
@@ -976,6 +981,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         : false
     if (level === 'subtle') signature = index === 0 && !!pictures[0]
     const titleSignature = !!title && signature
+    /** a title signature with a time of its own (the typographic looks' 1200) keeps it */
+    const titleMs = (signed: boolean, ms: number) =>
+      (signed && typeof title === 'object' && title.ms) || ms
     // directional effects alternate sides page by page (8.1), the reading start first
     const start: 'left' | 'right' = rtl ? 'right' : 'left'
     const other: 'left' | 'right' = rtl ? 'left' : 'right'
@@ -1028,7 +1036,11 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (p === hero) {
         if (el.type === 'text') {
           heroEffect = specId(titleSignature ? title! : T)
-          return element(titleSignature ? title! : T, ctxOf(p), index === 0 ? 900 : 800)
+          return element(
+            titleSignature ? title! : T,
+            ctxOf(p),
+            titleMs(titleSignature, index === 0 ? 900 : 800),
+          )
         }
         if (el.type === 'chart' || role === 'chart') {
           heroEffect = 'chart-grow'
@@ -1063,7 +1075,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         return element(slots.count ?? 'count-up', {}, large ? 1600 : a.duration)
       if (el.type === 'text') {
         const listed = a.byParagraph
-        if (role === 'title') return element(titleSignature ? title! : T, ctxOf(p), a.duration)
+        if (role === 'title')
+          return element(titleSignature ? title! : T, ctxOf(p), titleMs(titleSignature, a.duration))
         if (role === 'quote')
           return element(
             slots.T.some((x) => CALM_TEXT.has(specId(x))) ? 'text-blur' : 'text-rise',
@@ -1291,6 +1304,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         order: orderNo++,
         ...(s.a.byParagraph ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
@@ -1308,6 +1322,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         order: orderNo + clickOrders.indexOf(s.a.order),
         ...(s.a.byParagraph ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
