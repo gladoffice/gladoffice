@@ -122,6 +122,16 @@ export const STEPPED_FPS = { 'on-twos': 12, 'on-threes': 8 } as const
  * easing's run lasts its settle time). Unknown names are linear.
  */
 export function easing(spec: string | undefined): Ease {
+  const key = spec ?? ''
+  let ease = EASES.get(key)
+  if (!ease) EASES.set(key, (ease = makeEasing(spec)))
+  return ease
+}
+
+/** easings made once per name: the sampler asks for the same few every frame */
+const EASES = new Map<string, Ease>()
+
+function makeEasing(spec: string | undefined): Ease {
   if (!spec || spec === 'linear') return (p) => Math.min(1, Math.max(0, p))
   if (spec in CURVES) return cubicBezier(...CURVES[spec as keyof typeof CURVES])
   if (spec in SPRINGS) {
