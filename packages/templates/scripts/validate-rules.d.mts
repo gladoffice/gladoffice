@@ -4,6 +4,8 @@
 export interface ValidationCatalog {
   FONTS: Set<string>
   FONT_SCRIPTS: Map<string, Set<string>>
+  /** hosted variable axes besides wght per family: tag → [min, max] */
+  FONT_AXES?: Map<string, Record<string, [number, number]>>
   SHAPE_IDS: Set<string>
   CATEGORIES: Set<string>
   ASSETS: { root: string; manifest: Record<string, unknown>; files: Map<string, unknown> }
@@ -33,7 +35,7 @@ export function repeatedIds(elements: unknown[]): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]
-  warnings: { code: 'layout' | 'font'; message: string }[]
+  warnings: { code: 'layout' | 'font' | 'font-axes'; message: string }[]
 }
 export function validatePages(
   doc: unknown,

@@ -1329,8 +1329,9 @@ Text boxes carry per-run styling, so one word can be bold or another colour. It 
 text model of Design, Website & App and Slides (PPTX text runs map onto it).
 
 - **Model** (`TextElement`, `.glad` schema 3):
-  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
-    `underline`, `strike`, `color`, `letterSpacing`, `baseline`, `textTransform`) and its
+  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`,
+    `fontStretch`, `italic`, `underline`, `strike`, `color`, `letterSpacing`, `baseline`,
+    `textTransform`) and its
     box-level properties (`align`, `lineHeight`, `listStyle`, `shadow`, `backgroundColor`,
     outline, `autoHeight`). Those stay where they are.
   - `paragraphs?: { runs: TextRun[] }[]` holds the styled text. A run is `{ text, ...overrides }`;
@@ -1346,7 +1347,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family and weight (a display face for the digits, a bolder word), and template
+  font family, weight and width (a display face for the digits, a bolder word), and template
   paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
   reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
@@ -1386,7 +1387,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - `svg export writes a tspan per run`
   - `html export renders run spans`
   - `fonts of every run are embedded`
-  - `template runs set only fonts and weights, paragraphs only alignment and direction`
+  - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
   - `a link or highlight every run shares stays on the runs`
 
@@ -1890,6 +1891,64 @@ Options menu.
   `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
   `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
 its box and default margins`, `text box margins pad the SVG text`.
+
+### Font width and variable axes (Design, Website & App, Slides)
+
+Variable fonts draw more than a weight: a family hosted with a width axis draws any
+width in its range, and a few hosted families have other axes (fonts.md, Italics and
+variable axes). TheGallery's sites need both (Archivo at 125 % in BÉTON BRUT, Recursive's
+casual and mono axes in Glyphaus).
+
+- **Model** (`TextElement`, `.glad` schema 3, no schema change since both are optional):
+  - `fontStretch?: number`: the width in percent of the face's normal width, 50–200
+    (CSS `font-stretch`); 100 when absent. It is a base-style field a run may override,
+    like `fontWeight`, and runs keep it canonical (an override equal to the base drops;
+    the base is 100 when absent).
+  - `fontVariation?: Record<string, number>`: other axes by their four-letter tag
+    (`{ "CASL": 1, "MONO": 0, "slnt": -8 }`), for the whole box. Never `wght`, `wdth` or
+    `ital`: weight, width and italic are their own fields.
+  - Reading a file drops a `fontStretch` that is not a number from 50 to 200 and every
+    `fontVariation` entry whose tag is not four letters or digits or whose value is not
+    finite (and those three tags), so nothing else reaches a style attribute.
+- **Rendering:** `font-stretch:<n>%` on the box or the run span, `font-variation-settings`
+  on the box, and `font-optical-sizing:none` on every box. The canvas, thumbnails,
+  PNG/JPG, the PDF page picture, HTML export and web Present all draw through the same
+  CSS. SVG export writes `font-stretch` and a `style` with the variation settings. The
+  PDF's text layer embeds subsets pinned to the same instance (fonts.md, Exports). A
+  family without the axis draws its normal width: browsers do not synthesize widths.
+- **PowerPoint** has no width or axis setting: a run whose width is nearer a hosted
+  condensed or expanded sibling than its own family's normal width names that sibling
+  (`widthFamily` in `@gladoffice/fonts`, with each sibling's width measured on its Latin
+  letters: Archivo → Archivo Narrow 81 %; Barlow → Barlow Semi Condensed 88 % or Barlow
+  Condensed 74 %; PT Sans → PT Sans Narrow 81 %; Roboto → Roboto Condensed 88 %; Saira →
+  Saira Semi Condensed 87 % or Saira Condensed 74 %). Otherwise the
+  width is left out, like `fontVariation`, without a notice: the text keeps its family
+  and weight and only its width changes. A PowerPoint import sets neither field.
+- **Editing:** the text toolbar's **Weight and width** popover, beside Bold, has a Weight
+  slider (100–900, the family's hosted range when it is a GladOffice font) and a Width
+  slider (the family's hosted width range, in percent). Both style the selection while
+  editing, else the whole box, like the size and letter spacing. For a family without a
+  hosted width axis the popover says "This font has no width axis" instead of the Width
+  slider. `fontVariation` has no control yet: templates set it. The AI's operations do not
+  offer either field yet (the agent manifest is at its byte budget; TODO.md).
+- **Keeping content** measures text with the canvas 2D font shorthand, which has no
+  percentage widths: a box with a width is measured at its normal width (a known limit).
+- **Templates:** the validator accepts `fontStretch` (50–200) only in a family hosted with
+  a width axis, within its range, and `fontVariation` only with axes the family hosts,
+  within their ranges; template runs may set `fontStretch` besides a family and weight.
+  A saved design gets warnings instead of errors.
+- **Motion:** `axis-morph` and `axis-lens` (motion.md, 9.3) will animate these fields;
+  the model and the rendering are ready for them.
+- **Acceptance:**
+  - `font width and axes reach the text CSS of the box and its runs`
+  - `a file's font width and axes are kept when valid and dropped otherwise`
+  - `runs keep font width canonical`
+  - `svg export writes font-stretch and variation settings`
+  - `html export declares italic and width faces`
+  - `pptx export names a hosted width sibling or leaves the width out`
+  - `the validator checks font width and axes against the hosted axes`
+  - `the weight and width popover styles the box and has no width without an axis` (E2E)
+  - `a wide Archivo headline exports to PDF in the wide face` (E2E)
 
 ### Text highlight (Slides P3)
 
@@ -3280,6 +3339,103 @@ and ends on the original text`, `count-up plays in the show and the HTML export`
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
 
+### Video and animated GIF export (Design and Slides)
+
+Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion.md 9.1 item 5): a
+deck, a design or a video template exports as a video or an animated GIF that plays what
+the show plays.
+
+- **Where:** the Export dialog of decks and designs (not websites and apps) has two more
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  Options: resolution (720p or 1080p: the short side of the frame, the long side follows
+  the page's shape; designs also have **Page size**, the page's own pixels capped at
+  3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
+  or 10 s, default 5) for pages without a time of their own, and Pages (all or the
+  current page, as the other formats). The dialog shows the length and frame count; a GIF
+  above 15 MB (estimated) warns that a video is much smaller.
+- **What plays** (`export/video/plan.ts`): the pages in order (hidden slides skipped),
+  each from its automatic sequence. A page with **Advance After** (`advanceAfter`, Slide
+  timings) plays as the show plays it: its first click build when its time has passed
+  and its automatic sequence has ended, each further build (and then the next page)
+  after the time again, never before the build before it has ended. A page without one
+  plays its click builds as if clicked at a fixed interval, each one second after the one
+  before has ended, and lasts the seconds per page or, when its animations take longer,
+  until 1.5 s after the last one ends. The next page's transition plays over the end of
+  the page before, whose clock runs on under it; `random` picks from the page's seed (the
+  show's rule, motion.md 1.7) and Morph plays as a fade (the notice says so). The first
+  page exported plays no transition. Loops, the camera and count ups play as in the
+  show; the frame for time `t` is a function of `t` alone (`samplePage` and
+  `sampleTimeline`, motion.md 1.7), so the same document always gives the same frames.
+- **Reduced motion does not apply:** the exported video is the full motion whatever the
+  Motion setting or the system preference (motion.md 1.5); a viewer's player is in
+  charge of a video, not ours.
+- **Frames** (`export/video/layers.ts`, `scene.ts`, `draw.ts`): each page is mounted once
+  with the renderer every export uses and split into layers in paint order: the background
+  and the still elements between animated ones, and every animated element, paragraph
+  of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
+  follower, a sheen) or camera layer on its own (an animated group carries its children).
+  Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
+  a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
+  up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
+  is drawn by compositing the layers with the sampler's numbers for that time
+  (motion.md 1.7), nested targets multiplied out:
+  - moves, scale, squash and stretch (`squash`, `sx`, `sy`) and turns about each target's
+    transform origin (its effect's `origin`, else the renderer's); 3-D turns (`rx`, `ry`)
+    are drawn flat, the turned axis shrinking by the cosine, without perspective, and the
+    notice names those effects and transitions;
+  - inset, circle and polygon clips in the target's own box; a spotlight (`spot`) and a
+    material reveal's generated mask frame (`mk`, drawn from the same mask engine) as soft
+    masks;
+  - the canvas filter for blur, brightness, grayscale, sepia, saturate, contrast and hue,
+    and drop shadows for a lift, a misregistered plate pair and a glow (in the element's
+    colour); a page shake moves the whole page;
+  - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
+    beside their element from their own frames.
+
+  What one picture cannot carry (text segments and character strips, overlays, a style
+  moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
+  any frame field the compositor does not know) is drawn as the live player shows it: while
+  such an effect plays, its layer is captured frame by frame from the mounted page with the
+  player's `seek` at that time (the planned clicks played on its clock), so it looks as the
+  show does. No wall clock is involved; the page transitions are drawn from their own
+  keyframes (`transitionFrame`, origin included), Morph alone as a fade.
+
+- **Video and audio elements:** a video clip with a Play command shows its own frames from
+  that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
+  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
+  sound** in this step: no audio track is written; a document with clips gets the notice.
+- **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
+  unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
+  when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a
+  WebM request tries those first and MP4 after. When the chosen container cannot be
+  written the other one is, and the notice says so. Without WebCodecs, the browser's
+  MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
+  progress says it is real time). Without either the dialog says the browser cannot
+  export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  merge identical frames into one longer frame. No encoder is bundled (no x264,
+  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
+  or GIF is exported.
+- **Responsive and bounded:** the frames are composited and encoded in a worker on an
+  `OffscreenCanvas` where the browser has both (the page asks the main thread for each
+  page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
+  stream into the encoder (its back-pressure is awaited), so memory holds at most three
+  pages' layers and the encoded file. The Export button becomes a progress bar with
+  "Frame n of total" and Cancel, which stops the export and saves nothing.
+- **Browsers:** Chromium (Chrome, Edge), Firefox desktop and Safari 26 encode with
+  WebCodecs; others record with MediaRecorder or are told they cannot.
+- **Acceptance** (`export/video/*.test.ts`; E2E `e2e/web/video-export.spec.ts`):
+  `a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks,
+transitions`, `the seconds per page apply only to pages without their own time`,
+  `the same document gives the same frames twice and out of order`, `a frame composites
+the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
+frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
+export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
+squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
+from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
+  (E2E).
+
 ### Paragraph controls (Slides P2)
 
 - **Which paragraphs:** while a box is being edited, a paragraph command applies to the
@@ -3533,7 +3689,8 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
     desktop app's single CSP already allows `blob:` scripts.
   - **Links.** A link to another page of the site opens that page in the frame, from its
-    top. A web, mail or phone link opens in a new tab, as in the export and the slide show
+    top, or at the element it names; a link to an element of the same page scrolls there
+    (docs/spec/motion.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
     (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
   - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
     in a phone-sized frame (the document's width and height), scaled to fit the window and

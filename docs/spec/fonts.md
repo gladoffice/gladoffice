@@ -127,7 +127,8 @@ The picker previews every sliced family through the existing loader.
 Use `--whole` to refresh only the manifest's whole families, or repeat `--family NAME`
 to refresh selected families again; `--plan` lists the requested faces without writing
 assets. A selected refresh preserves all other families and the selected families'
-hosted weights. Obsolete font files are removed after each successful family refresh.
+hosted weights and scripts. Obsolete font files are removed after each successful family
+refresh.
 WOFF2 bytes, OpenType features, hinting and font names stay exactly as Google serves
 them; no local subsetter or renaming is involved. Content hashes name the files,
 `faces.json` retains Google's range order, and each family retains its license.
@@ -158,6 +159,59 @@ Before/after renders of source templates using Ma Shan Zheng, ZCOOL QingKe Huang
 LXGW WenKai TC and Cactus Classical Serif differ in at most 0.028% of pixels
 (LXGW is identical), with no new text overflow.
 
+### Italics and variable axes
+
+Google serves a variable family pinned to the axes a request names; the fetcher used to
+name only `wght` and no italics, so every other axis sat at its default and italic text
+was the upright face slanted by the browser. Since 2026-10-22 it hosts more, by rule:
+
+- **Italics** of a family whose template text is italic (a box's `italic` or a run's),
+  and of the families in `GALLERY_ITALICS` (TheGallery's sites, before their import
+  lands). The request is `ital,wght@0,…;1,…` with the italic weights Google has for the
+  family (`iw` in `catalog.json`). An italic file is its own face: `italic: true` in
+  `faces.json`, `font-style:italic` in every rule written from it, and `italic: true` on
+  the family in the manifest. Other families keep the slanted upright face.
+- **The width axis** (`wdth`) of every hosted family that has one, except the Noto
+  script families (fallbacks, never chosen for a width): the face carries
+  `stretch: [lo, hi]` (percent) and its rules `font-stretch:lo% hi%`, so CSS
+  `font-stretch` selects a width inside the range.
+- **Other axes** of the families in `AXIS_FAMILIES`, where TheGallery sets them:
+  Recursive (`CASL`, `CRSV`, `MONO`, `slnt`), Fraunces (`opsz`, `SOFT`, `WONK`),
+  Bodoni Moda, Newsreader, Playfair and Big Shoulders (`opsz`).
+
+The manifest records the hosted axes other than `wght` per family
+(`axes: { wdth: [62, 125], opsz: [9, 144] }`): the editor offers the width control and
+the validator checks `fontStretch` and `fontVariation` against it. The ranges and the
+italic weights come from Google's family metadata (`fonts.google.com/metadata/fonts`),
+written into `catalog.json` by `fetch.mjs --catalog` (the `a` and `iw` fields).
+
+Optical size is never automatic. Every text box sets `font-optical-sizing:none`, so a
+family hosted with `opsz` draws its default optical size, as it did when Google pinned
+the axis, unless `fontVariation.opsz` names one; PDF subsets are pinned to the same
+instance. An import that wants a browser's automatic optical sizes writes `opsz` equal
+to the font size in px. A Recursive face's `font-style: oblique 0deg 15deg` is hosted
+as upright (`slnt` stays an axis); italic text in it is slanted like any upright face.
+
+The hosted files are Google's own, unchanged; only more of them are kept. Big Shoulders
+Display, a family name Google retired, is Big Shoulders at `opsz` 72.
+
+The 2026-10-22 refresh (with TheGallery families below) hosts italics for 42 families,
+the width axis for 16 (Anek Devanagari, Anybody, Archivo, Bricolage Grotesque, Cabin,
+Fredoka, IBM Plex Sans, Instrument Sans, League Gothic, Martian Mono, Nunito Sans,
+Open Sans, Playfair, Roboto, Saira, Tektur) and other axes for the six above. Refreshing
+48 hosted families added 247 files and 8,011,628 bytes; the font site grew from 15,621
+to 16,060 files (budget 20,000) and from 358,800,896 to 370,190,108 bytes of WOFF2. A
+selected refresh keeps the scripts a family already hosts, so no subset is dropped.
+
+Acceptance:
+
+- `a variable family is requested with its extra axes and italics in Google's tag order`
+- `italic and width faces are recorded in faces.json and the manifest`
+- `an oblique-range face is hosted as upright`
+- `an italic face is declared with font-style italic and a width face with its stretch range`
+- `faces for a weight follow the style: italic faces for italic text, upright otherwise`
+- `a PDF subset is pinned to the text's width and axes`
+
 ### Hand-drawn families for authoring
 
 `AUTHORING_FAMILIES` in the fetcher lists hand-drawn and playful families offered to
@@ -170,6 +224,20 @@ which ones are needed. The first fetch added 833 files (11.8 MiB).
 [excalidraw/virgil](https://github.com/excalidraw/virgil) at commit `3d4c829`: its one
 WOFF2 (61,248 bytes; Latin, Latin Extended, Cyrillic and Greek) is served unchanged as a
 single face, so the reserved name stays. Kose is already hosted as Xiaolai SC (below).
+
+### TheGallery families
+
+TheGallery's 50 sites (MIT, imported as website templates) name 69 families; 46 were
+hosted. `GALLERY_FAMILIES` in the fetcher hosts the other Google families before any
+template uses them, with the weights the sites use (2026-10-22): Alegreya SC, Alegreya
+Sans, Anybody, Archivo Narrow, B612, B612 Mono, Besley, Bevan, Cardo, Chivo Mono,
+Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment Mono, League Gothic, Michroma,
+Recursive, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and Syncopate. Glyphaus
+names three faces after a fictional foundry: Kolosse VF is Anybody, Falter VF is
+Playfair and Betrieb VF is Recursive; templates use the real names. Big Shoulders
+Display is Big Shoulders (above). The sites' own WOFF2 copies are never used. The 21
+families add 150 files and 3,377,584 bytes; all are OFL-1.1 without a Reserved Font
+Name except Syncopate (Apache-2.0).
 
 ### Slicing non-Google families
 
@@ -549,9 +617,13 @@ names` (E2E, Chromium, Firefox and WebKit).
     device face when it gives bytes, else its metric-compatible face as before (no
     notice). Text in a deck's own fonts stays in the page picture (named in the notice).
   - The notice is part of the "Exported" message, so it stays readable.
-  - GladOffice fonts have upright faces only. Italic text drawn in an upright face is
+  - Italic text in a GladOffice family with hosted italics (Italics and variable axes)
+    embeds the italic face. Italic text drawn in an upright face is
     slanted in the PDF as the browser slants it on screen (a text matrix skewed by a
     quarter of the size), in every exporter; a face with its own italic is used as is.
+  - A variable face is pinned to the text's instance: `wght` to its weight, `wdth` to its
+    `font-stretch` (clamped to the face's range), and the axes of its
+    `font-variation-settings`; other axes stay at their defaults, as on screen.
     Acceptance: `italic text in an upright face is drawn slanted`, `italic GladOffice-font
 text uses the upright face, which the PDF slants`.
 - The CJK fallback in every PDF export uses the GladOffice Noto CJK families through

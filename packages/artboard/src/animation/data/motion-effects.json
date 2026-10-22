@@ -1,5 +1,5 @@
 {
-  "about": "Auto-animate v2's view of the effect catalogue (docs/spec/motion.md, 2 and 7.10): each id's kind, default duration (ms) and live fallback, its PowerPoint column, used while the id is not in the registry (animation/effects/index.ts, effects/transitions.ts). A null fallback leaves the element in its final state (loops, hovers, overlays).",
+  "about": "Auto-animate's view (v2 and v3) of the effect catalogue (docs/spec/motion.md, 2 and 7.10): each id's kind, default duration (ms) and live fallback, its PowerPoint column, used while the id is not in the registry (animation/effects/index.ts, effects/transitions.ts). A null fallback leaves the element in its final state (loops, hovers, overlays).",
   "effects": {
     "fade": { "kind": "entrance", "ms": 600, "fallback": null },
     "zoom": { "kind": "entrance", "ms": 700, "fallback": null },
@@ -10,6 +10,14 @@
     "teeter": { "kind": "emphasis", "ms": 500, "fallback": null },
     "spin": { "kind": "emphasis", "ms": 1000, "fallback": null },
     "scroll-parallax": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-scrub": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "pin-scrub": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "sticky-stack": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "h-scroll": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "fixed-backdrop": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-theme": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-fade": { "kind": "scroll", "ms": 1000, "fallback": null },
+    "scroll-value": { "kind": "scroll", "ms": 1000, "fallback": null },
 
     "rise": { "kind": "entrance", "ms": 560, "fallback": "fade" },
     "scale-in": {
@@ -160,6 +168,8 @@
     "popup-slam": { "kind": "entrance", "ms": 400, "fallback": "zoom" },
     "window-drag": { "kind": "entrance", "ms": 900, "fallback": "fly-right" },
     "tier-drop": { "kind": "entrance", "ms": 700, "fallback": "fly-down" },
+    "card-flip": { "kind": "entrance", "ms": 700, "fallback": "zoom" },
+    "bar-race": { "kind": "entrance", "ms": 2400, "fallback": "wipe" },
     "stop-motion": { "kind": "modifier", "ms": 0, "fallback": null },
 
     "wiggle": { "kind": "emphasis", "ms": 600, "fallback": "teeter" },
@@ -179,6 +189,7 @@
     "neon-hum": { "kind": "loop", "ms": 8000, "fallback": null },
     "grid-scroll": { "kind": "loop", "ms": 2000, "fallback": null },
     "mesh-drift": { "kind": "loop", "ms": 18000, "fallback": null },
+    "infinite-zoom": { "kind": "loop", "ms": 8000, "fallback": null },
     "marquee": { "kind": "loop", "ms": 10000, "fallback": null },
     "rainbow-cycle": { "kind": "loop", "ms": 4000, "fallback": null },
     "glitter": { "kind": "loop", "ms": 2000, "fallback": null },
@@ -189,6 +200,11 @@
     "deep-fry": { "kind": "loop", "ms": 500, "fallback": null },
     "confetti": { "kind": "loop", "ms": 2400, "fallback": null, "overlay": true },
     "fireworks": { "kind": "loop", "ms": 1800, "fallback": null, "overlay": true },
+
+    "shader-bg": { "kind": "loop", "ms": 20000, "fallback": null },
+    "turntable-3d": { "kind": "loop", "ms": 6000, "fallback": null },
+    "axis-morph": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
+    "axis-lens": { "kind": "hover", "ms": 160, "fallback": null },
 
     "hover-lift": { "kind": "hover", "ms": 160, "fallback": null },
     "hover-zoom": { "kind": "hover", "ms": 160, "fallback": null },
@@ -202,6 +218,24 @@
     "pull-out": { "kind": "camera", "ms": 6000, "fallback": "drift" },
     "depth-parallax": { "kind": "camera", "ms": 6000, "fallback": "drift" },
     "descend": { "kind": "camera", "ms": 6000, "fallback": null },
+
+    "radial-stagger": { "kind": "entrance", "ms": 1400, "fallback": "zoom" },
+    "ripple-ring": { "kind": "emphasis", "ms": 1800, "fallback": null, "overlay": true },
+    "quake": { "kind": "emphasis", "ms": 2400, "fallback": "teeter" },
+    "needle-sweep": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
+    "neon-strike": { "kind": "entrance", "ms": 900, "fallback": "fade" },
+    "skew-settle": { "kind": "entrance", "ms": 600, "fallback": "fly-up" },
+    "deal": { "kind": "entrance", "ms": 700, "fallback": "fly-up" },
+    "explode": { "kind": "entrance", "ms": 1800, "fallback": "zoom" },
+    "callout-draw": { "kind": "entrance", "ms": 900, "fallback": "wipe" },
+    "inscribe": { "kind": "entrance", "ms": 1200, "fallback": "wipe" },
+    "pendulum": { "kind": "entrance", "ms": 4000, "fallback": "teeter" },
+    "fire-flicker": { "kind": "loop", "ms": 6000, "fallback": null },
+    "lamp-flicker": { "kind": "loop", "ms": 7400, "fallback": null },
+    "letters-converge": { "kind": "entrance", "ms": 900, "fallback": "fade" },
+    "slider-reveal": { "kind": "entrance", "ms": 2400, "fallback": "wipe" },
+    "row-build": { "kind": "entrance", "ms": 700, "fallback": "wipe" },
+    "film-burn": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
 
     "t:fade": { "kind": "transition", "ms": 700, "fallback": null },
     "t:push": { "kind": "transition", "ms": 700, "fallback": null },

@@ -76,7 +76,7 @@ const familyShelves = new Map<string, Shelf>();
 const programShelves = new WeakMap<FallbackFontSource, Shelf>();
 
 /** The GladOffice families (the catalogue's manifest; the loader and sfntBytes load on use). */
-const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families;
+const HOSTED = (manifest as unknown as { families: Record<string, HostedFamily> }).families;
 const gladofficeFonts = () => import('@gladoffice/fonts');
 
 /** Whether `family` is a GladOffice font (served from our origin). */

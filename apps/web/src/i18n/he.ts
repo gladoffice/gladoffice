@@ -136,6 +136,7 @@ export default {
     'קבצים ששוחזרו מהשחזור המקומי: {n}. כדאי לשמור עותק כדי לשמור על העבודה מחוץ לדפדפן הזה.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
   updateReady: 'עדכון של GladOffice מוכן.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'טעינה מחדש',
   reloadConfirm:
     'בחלק מהקבצים יש שינויים שלא נשמרו. כדאי לשמור לפני טעינה מחדש. לטעון מחדש בכל זאת?',

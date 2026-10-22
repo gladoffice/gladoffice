@@ -150,6 +150,7 @@ function designCatalog() {
   return {
     fonts: [...c.FONTS],
     fontScripts: Object.fromEntries([...c.FONT_SCRIPTS].map(([f, s]) => [f, [...s]])),
+    fontAxes: Object.fromEntries(c.FONT_AXES),
     shapes: [...c.SHAPE_IDS],
     categories: [...c.CATEGORIES],
   }

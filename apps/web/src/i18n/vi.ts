@@ -142,6 +142,7 @@ export default {
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
   updateReady: 'Đã có bản cập nhật GladOffice.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'Tải lại',
   reloadConfirm:
     'Một số tệp có thay đổi chưa lưu. Hãy lưu công việc trước khi tải lại. Vẫn tải lại?',

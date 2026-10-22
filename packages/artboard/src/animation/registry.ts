@@ -3,7 +3,9 @@
 // effect under ./effects, each a pure description the sampler, the live player, the HTML
 // export and the PowerPoint export read.
 import type { MotionFrame, MotionKeyframe } from './frame'
+import type { LensPlan } from './lens'
 import type { MaskPlan, OverlayPlan, SegmentPlan, StylePlan } from './pieces'
+import type { ShaderPlan } from './shader'
 
 export type MotionKind =
   | 'entrance'
@@ -54,6 +56,45 @@ export interface EffectContext {
   // batch 2 (docs/spec/motion.md, 9.10)
   /** a chart's type, number of categories and first series (its parts are `part`) */
   chart?: { type: string; categories: number; values: (number | null)[] }
+  // batch 4 (docs/spec/motion.md, 9.14)
+  /** the element's id (a shader's noise offset: every renderer draws it without the document) */
+  id?: string
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  /** a group's children, their boxes relative to the group's (an effect on a group) */
+  kids?: Kid[]
+}
+
+/** a child of a group as an effect on the group sees it (docs/spec/motion.md, 9.13) */
+export interface Kid {
+  id: string
+  /** its box relative to the group's top-left corner, and its own rotation */
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation: number
+  type: string
+  /** the length of its own stroke (a line, a connector, a shape's outline), px */
+  length?: number
+  /** its stroke colour */
+  ink?: string
+  /** a text box's number of characters (spaces left out) */
+  chars?: number
+}
+
+/**
+ * One child's part of an effect on a group (MotionEffect.members): the effect it plays (the
+ * group's own, else `effect`), with `params`, starting `at` ms after the group's step and
+ * running `duration` ms.
+ */
+export interface Member {
+  index: number
+  at: number
+  duration: number
+  effect?: string
+  params?: Record<string, ParamValue>
+  /** its easing, else the group's own (an id of 1.4) */
+  easing?: string
 }
 
 /**
@@ -68,6 +109,9 @@ export interface RuntimePlan {
   sty?: StylePlan
   /** transform-origin of the element while the effect plays */
   origin?: string
+  /** batch 4 (docs/spec/motion.md, 9.14): a shader background and an axis lens */
+  gl?: ShaderPlan
+  lens?: LensPlan
 }
 
 /**
@@ -79,14 +123,16 @@ export interface Piece {
    * a filled circle, a four-point spark, a copy of the element, or batch 2's (9.10) paper
    * scrap, leaf, petal or bubble (a ring)
    */
-  look: 'dot' | 'spark' | 'ghost' | 'paper' | 'leaf' | 'petal' | 'bubble'
+  look: 'dot' | 'spark' | 'ghost' | 'paper' | 'leaf' | 'petal' | 'bubble' | 'ring'
   /** its box in px from the element's top-left corner */
   x: number
   y: number
   w: number
   h: number
-  /** its fill (dot, spark) */
+  /** its fill (dot, spark), its line (bubble, ring) */
   color?: string
+  /** a ring's line width, px (the gallery effects, 9.13) */
+  line?: number
   /** its frames over the step, relative to that box (linear between them) */
   kf: MotionKeyframe[]
 }
@@ -129,6 +175,8 @@ export interface MotionEffect {
   pieces?(ctx: EffectContext): Piece[]
   /** segments, a material mask, styled overlays or a style move (RuntimePlan, 9.9) */
   runtime?(ctx: EffectContext): RuntimePlan
+  /** a loop whose period follows from the element (a marquee's width at its speed), ms */
+  period?(ctx: EffectContext): number
   /** stepped at 12 (`on-twos`) or 8 (`on-threes`) frames a second unless the element names an easing */
   fps?: 8 | 12
   /** a text box's effect plays on each of its paragraphs as its own step (danmaku) */
@@ -146,4 +194,11 @@ export interface MotionEffect {
   video: string
   /** a page transition's CSS transform-origin (3-D turns about an edge, batch 2) */
   origin?: string
+  /**
+   * On a group: the effect plays on its children (`ctx.kids`), each as its own step with
+   * its own start and run (docs/spec/motion.md, 9.13); the group itself only appears.
+   */
+  members?(ctx: EffectContext): Member[]
+  /** websites: the viewer can drag the effect's progress (slider-reveal, 9.13) */
+  drag?: true
 }

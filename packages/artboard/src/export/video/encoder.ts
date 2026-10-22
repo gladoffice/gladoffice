@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: Apache-2.0
+// gifenc has no types of its own: every package that compiles this file needs them
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference
+/// <reference path="./gifenc.d.ts" />
+// How a video export encodes its frames (docs/spec/editors.md, Video and animated GIF
+// export): the browser's own WebCodecs encoders through Mediabunny (MPL-2.0, unmodified)
+// into MP4 or WebM, else the browser's MediaRecorder in real time, and GIFs with gifenc
+// (MIT). No encoder is bundled; Mediabunny is loaded only when a video is written.
+import { GIFEncoder, applyPalette, quantize } from 'gifenc'
+
+export type Container = 'mp4' | 'webm'
+export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
+
+export type EncoderChoice =
+  | { kind: 'webcodecs'; container: Container; codec: VideoCodecId; fallback: boolean }
+  | { kind: 'recorder'; container: Container; mime: string; fallback: boolean }
+  | { kind: 'gif' }
+
+/** what the browser can do (probed by `browserEncoders`, given by the tests) */
+export interface EncoderEnv {
+  /** WebCodecs' VideoEncoder exists */
+  webcodecs: boolean
+  /** VideoEncoder.isConfigSupported accepts the codec at the export's size and rate */
+  canEncode(codec: VideoCodecId): Promise<boolean>
+  /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
+  recorder?: (mime: string) => boolean
+}
+
+/** the codecs each container is written with, best first */
+export const CODECS: Record<Container, VideoCodecId[]> = {
+  mp4: ['avc'],
+  webm: ['vp9', 'av1', 'vp8'],
+}
+
+const RECORDER_TYPES: Record<Container, string[]> = {
+  mp4: ['video/mp4;codecs=avc1', 'video/mp4'],
+  webm: ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'],
+}
+
+/**
+ * The encoder for an export: the wanted container's codecs with WebCodecs, then the other
+ * container's (`fallback`: the notice says so), then MediaRecorder in the same order;
+ * null when the browser can do none of them. A GIF is always gifenc.
+ */
+export async function chooseEncoder(
+  want: Container | 'gif',
+  env: EncoderEnv,
+): Promise<EncoderChoice | null> {
+  if (want === 'gif') return { kind: 'gif' }
+  const order: Container[] = want === 'mp4' ? ['mp4', 'webm'] : ['webm', 'mp4']
+  if (env.webcodecs)
+    for (const container of order)
+      for (const codec of CODECS[container])
+        if (await env.canEncode(codec).catch(() => false))
+          return { kind: 'webcodecs', container, codec, fallback: container !== want }
+  if (env.recorder)
+    for (const container of order)
+      for (const mime of RECORDER_TYPES[container])
+        if (env.recorder(mime))
+          return { kind: 'recorder', container, mime, fallback: container !== want }
+  return null
+}
+
+/** what this browser can encode at `width` × `height` and `fps` */
+export async function browserEncoders(
+  width: number,
+  height: number,
+  fps: number,
+): Promise<EncoderEnv> {
+  const webcodecs = typeof VideoEncoder !== 'undefined'
+  const recorder =
+    typeof MediaRecorder !== 'undefined' &&
+    typeof HTMLCanvasElement !== 'undefined' &&
+    'captureStream' in HTMLCanvasElement.prototype
+      ? (mime: string) => MediaRecorder.isTypeSupported(mime)
+      : undefined
+  return {
+    webcodecs,
+    canEncode: async (codec) => {
+      if (!webcodecs) return false
+      const { canEncodeVideo, QUALITY_HIGH } = await import('./media')
+      return canEncodeVideo(codec, { width, height, bitrate: QUALITY_HIGH, frameRate: fps })
+    },
+    ...(recorder ? { recorder } : {}),
+  }
+}
+
+/** the frames of an export, one at a time, and the file they make */
+export interface FrameSink {
+  /** frame `n` is on the canvas: encode it (resolves when the encoder takes more) */
+  add(n: number): Promise<void>
+  finish(): Promise<{ blob: Blob; ext: string }>
+  cancel(): Promise<void>
+}
+
+/** WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM */
+export async function webCodecsSink(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
+  fps: number,
+): Promise<FrameSink> {
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat } =
+    await import('./media')
+  const format =
+    choice.container === 'mp4'
+      ? new Mp4OutputFormat({ fastStart: 'in-memory' })
+      : new WebMOutputFormat()
+  const target = new BufferTarget()
+  const output = new Output({ format, target })
+  const source = new CanvasSource(canvas, {
+    codec: choice.codec,
+    bitrate: QUALITY_HIGH,
+    // a key frame a second: players seek quickly, the file grows a little
+    keyFrameInterval: 1,
+    latencyMode: 'quality',
+  })
+  output.addVideoTrack(source, { frameRate: fps })
+  await output.start()
+  return {
+    add: (n) => source.add(n / fps, 1 / fps),
+    finish: async () => {
+      await output.finalize()
+      return {
+        blob: new Blob([target.buffer!], { type: format.mimeType }),
+        ext: format.fileExtension.replace(/^\./, ''),
+      }
+    },
+    cancel: async () => {
+      if (output.state !== 'canceled' && output.state !== 'finalized') await output.cancel()
+    },
+  }
+}
+
+/**
+ * MediaRecorder: the canvas's frames recorded in real time (a browser without WebCodecs),
+ * each frame handed over at its own moment on the wall clock.
+ */
+export function recorderSink(
+  canvas: HTMLCanvasElement,
+  choice: Extract<EncoderChoice, { kind: 'recorder' }>,
+  fps: number,
+): FrameSink {
+  const stream = canvas.captureStream(0)
+  const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack | undefined
+  const recorder = new MediaRecorder(stream, { mimeType: choice.mime })
+  const chunks: Blob[] = []
+  recorder.ondataavailable = (e) => {
+    if (e.data.size) chunks.push(e.data)
+  }
+  const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()))
+  let origin = 0
+  let last = 0
+  const until = (ms: number) =>
+    new Promise<void>((resolve) =>
+      setTimeout(resolve, Math.max(0, origin + ms - performance.now())),
+    )
+  const end = () => {
+    if (recorder.state !== 'inactive') recorder.stop()
+    for (const t of stream.getTracks()) t.stop()
+  }
+  return {
+    add: async (n) => {
+      if (n === 0) {
+        recorder.start()
+        origin = performance.now()
+      } else await until((n * 1000) / fps)
+      track?.requestFrame()
+      last = n
+    },
+    finish: async () => {
+      // the last frame lasts one frame too
+      await until(((last + 1) * 1000) / fps)
+      end()
+      await stopped
+      return {
+        blob: new Blob(chunks, { type: choice.mime.split(';')[0] }),
+        ext: choice.container,
+      }
+    },
+    cancel: async () => end(),
+  }
+}
+
+/** centiseconds from the start to frame `n` at `fps` (GIF delays are whole cs) */
+const cs = (n: number, fps: number) => Math.round((n * 100) / fps)
+
+/**
+ * An animated GIF from RGBA frames at `fps`: each frame quantised to its own palette of
+ * up to 256 colours, identical frames merged into one longer frame, looping forever.
+ */
+export function gifWriter(width: number, height: number, fps: number) {
+  const gif = GIFEncoder()
+  let held: { rgba: Uint8ClampedArray; from: number } | null = null
+  let n = 0
+  const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+    if (a.length !== b.length) return false
+    const x = new Uint32Array(a.buffer, a.byteOffset, a.length >> 2)
+    const y = new Uint32Array(b.buffer, b.byteOffset, b.length >> 2)
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false
+    return true
+  }
+  const flush = (to: number) => {
+    if (!held) return
+    const palette = quantize(held.rgba, 256, { format: 'rgb565' })
+    const index = applyPalette(held.rgba, palette, 'rgb565')
+    gif.writeFrame(index, width, height, {
+      palette,
+      delay: (cs(to, fps) - cs(held.from, fps)) * 10,
+      repeat: 0,
+    })
+  }
+  return {
+    /** the next frame's pixels (kept until a different frame arrives) */
+    add(rgba: Uint8ClampedArray) {
+      if (!held || !same(held.rgba, rgba)) {
+        flush(n)
+        held = { rgba: rgba.slice(), from: n }
+      }
+      n++
+    },
+    finish(): Uint8Array {
+      flush(n)
+      gif.finish()
+      return gif.bytes()
+    },
+  }
+}
+
+/** a GIF from the frames on `canvas` */
+export function gifSink(canvas: HTMLCanvasElement | OffscreenCanvas, fps: number): FrameSink {
+  const writer = gifWriter(canvas.width, canvas.height, fps)
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) as
+    CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
+  return {
+    add: async () => writer.add(ctx.getImageData(0, 0, canvas.width, canvas.height).data),
+    finish: async () => ({
+      blob: new Blob([writer.finish().slice()], { type: 'image/gif' }),
+      ext: 'gif',
+    }),
+    cancel: async () => undefined,
+  }
+}

@@ -20,6 +20,8 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Called from Rust through JNI only (src/mobile.rs): the certificate checks and the keychain.
+# Called from Rust through JNI only (src/mobile.rs): the certificate checks, the keychain and
+# the document picker.
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
 -keep class com.gladoffice.app.KeychainPlugin { *; }
+-keep class com.gladoffice.app.DocumentPlugin { *; }

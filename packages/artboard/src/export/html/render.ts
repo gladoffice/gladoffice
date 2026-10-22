@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'
-import { safeLinkUrl } from '../../utils/links'
+import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 
@@ -17,13 +18,13 @@ function layerName(el: CanvasElement): string {
 
 /**
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
- * `<a>`: page links get `hrefFor(pageId)` (null = the page is gone: no link), web links
- * open in a new tab.
+ * `<a>`: page links get `hrefFor(pageId, via)` (null = the page is gone: no link; `via`:
+ * the id of the element the link is on, for an app's arrivals), web links open in a new tab.
  */
 export function renderPageMarkup(
   doc: ArtboardDocument,
   pageIndex: number,
-  hrefFor: (pageId: string) => string | null,
+  hrefFor: (pageId: string, via?: string) => string | null,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -39,6 +40,10 @@ export function renderPageMarkup(
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
+  // a shader background's still frame: the page draws it live and keeps the designed
+  // gradient underneath (docs/spec/motion.md, 9.14)
+  for (const still of Array.from(tpl.content.querySelectorAll('[data-shader-still]')))
+    still.remove()
   // layer names and stable classes, for whoever rebuilds the page from this export
   const byId = new Map<string, CanvasElement>()
   forEachElement(page, (el) => byId.set(el.id, el))
@@ -71,12 +76,29 @@ export function renderPageMarkup(
     )
     box.replaceChildren(player)
   }
+  // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
+  const targets = new Set<string>()
+  for (const p of doc.pages)
+    forEachElement(p, (el) => {
+      if (el.link && 'page' in el.link && el.link.element) targets.add(el.link.element)
+    })
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const id = node.getAttribute('data-el-id') ?? ''
+    if (targets.has(id) && byId.has(id)) node.id = anchorId(id)
+  }
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
   )) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
-    const href = pageId ? hrefFor(pageId) : safeLinkUrl(url)
+    const target = el.getAttribute('data-link-element')
+    el.removeAttribute('data-link-element')
+    const via = el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? undefined
+    let href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
+    // a link to an element: on this page an anchor, on another the page at the anchor (a
+    // deck's slide link, `#n`, stays the slide's)
+    if (href && pageId && target && !href.startsWith('#'))
+      href = (pageId === page?.id ? '' : href) + '#' + anchorId(target)
     if (!href) {
       el.removeAttribute('data-link-page')
       el.removeAttribute('data-link-url')

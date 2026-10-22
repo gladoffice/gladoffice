@@ -2,26 +2,34 @@
 //! The mobile app (docs/spec/mobile.md): the same page and commands as the desktop, minus
 //! what a phone lacks (lib.rs). This plugin tells the page it runs in the mobile app, keeps
 //! remembered AI settings in the Android Keystore through the app's Kotlin plugin
-//! (gen/android/app/src/main/java/com/gladoffice/app/KeychainPlugin.kt), and hands
-//! reqwest's certificate checks the JVM they need on Android. On iOS the keychain commands
+//! (gen/android/app/src/main/java/com/gladoffice/app/KeychainPlugin.kt), saves through the
+//! system's document picker with its Kotlin plugin `DocumentPlugin` (documents.rs), and
+//! hands reqwest's certificate checks the JVM they need on Android. On iOS the keychain commands
 //! use the system keychain through keyring, as on macOS.
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Wry;
 
-/// What `isTauriMobile()` of @gladoffice/platform reads; editor frames read the top window's.
-const PAGE_FLAG: &str = "Object.defineProperty(window, '__GLADOFFICE_MOBILE__', { value: true });";
+/// What `isTauriMobile()` and `tauriMobileSystem()` of @gladoffice/platform read; editor
+/// frames read the top window's.
+#[cfg(target_os = "android")]
+const PAGE_FLAG: &str = "Object.defineProperty(window, '__GLADOFFICE_MOBILE__', { value: 'android' });";
+#[cfg(not(target_os = "android"))]
+const PAGE_FLAG: &str = "Object.defineProperty(window, '__GLADOFFICE_MOBILE__', { value: 'ios' });";
 
 pub fn init() -> TauriPlugin<Wry> {
     Builder::new("gladoffice-mobile")
         .js_init_script(PAGE_FLAG)
         .setup(|_app, _api| {
-            // The plugin's commands are not in any capability: the page reaches them only
-            // through keychain_* (lib.rs), which check the entry names and sizes first.
+            // The plugins' commands are not in any capability: the page reaches them only
+            // through keychain_* (lib.rs), which check the entry names and sizes first, and
+            // pick_save_document and write_document.
             #[cfg(target_os = "android")]
             {
                 use tauri::Manager;
                 let plugin = _api.register_android_plugin("com.gladoffice.app", "KeychainPlugin")?;
                 _app.manage(crate::Keychain(std::sync::Arc::new(android::DeviceKeychain(plugin))));
+                let documents = _api.register_android_plugin("com.gladoffice.app", "DocumentPlugin")?;
+                _app.manage(crate::documents::Documents(documents));
             }
             Ok(())
         })

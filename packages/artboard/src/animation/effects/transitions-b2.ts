@@ -47,8 +47,8 @@ function drapes(w: number): number[] {
   return [...left, ...right]
 }
 
-/** a seeded blot of ink about (cx, cy), radius r (%) */
-function blot(seed: number, cx: number, cy: number, r: number): number[] {
+/** a seeded blot of ink about (cx, cy), radius r (%); batch 3's film burn shares it */
+export function blot(seed: number, cx: number, cy: number, r: number): number[] {
   const out: number[] = []
   for (let i = 0; i < 28; i++) {
     const a = (2 * Math.PI * i) / 28

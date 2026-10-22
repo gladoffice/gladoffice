@@ -6,6 +6,7 @@
 import { shapeGeometry } from '../data/shapes'
 import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
+import { scalePath } from '../utils/pathCommands'
 import { textParagraphs } from '../text/runs'
 import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
@@ -14,7 +15,19 @@ import { fnv1a, mulberry32 } from './random'
 type Params = Record<string, number | string | boolean>
 
 /** the effects whose parts MotionParts.svelte draws */
-const DRAWN_PARTS = new Set(['tape', 'route-draw', 'sheen', 'hover-fill', 'line-boil'])
+const DRAWN_PARTS = new Set([
+  'tape',
+  'route-draw',
+  'sheen',
+  'hover-fill',
+  'line-boil',
+  'carve',
+  'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'slider-reveal',
+  // batch 4: the turntable's glint (docs/spec/motion.md, 9.14)
+  'turntable-3d',
+])
 
 /** does the element have an effect that adds parts to it */
 export const hasParts = (el: Pick<CanvasElement, 'animation' | 'animations'>) =>
@@ -36,12 +49,16 @@ export function strokeRoute(el: CanvasElement): string | undefined {
     const y = Math.round(el.height * 50) / 100
     return `M0 ${y}L${Math.round(el.width * 100) / 100} ${y}`
   }
-  if (el.type === 'shape') return shapeGeometry(el).d
+  // a shape's outline is drawn in a 0–100 box stretched over the element (ShapeBody)
+  if (el.type === 'shape') return scalePath(shapeGeometry(el).d, el.width / 100, el.height / 100)
   return undefined
 }
 
 /** the hand-drawn boil's filter id for an element's frame (the player writes the same) */
 export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g, '_')}-${frame}`
+
+/** the carve's lighting filter id for an element's frame (batch 3, 9.12; the player writes the same) */
+export const carveId = (id: string, frame: number) => `gc-${id.replace(/[^\w-]/g, '_')}-${frame}`
 
 /** an SVG as a CSS image */
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`

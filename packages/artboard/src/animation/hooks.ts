@@ -2,12 +2,19 @@
 // Scroll and hover for exported websites and apps (docs/spec/motion.md, 6.2 and 6.3): a
 // scroll step follows its band's passage through the viewport, a hover step plays while
 // the pointer or keyboard focus is on its element and plays back when it leaves.
+import type { LensRuntime } from './lens'
 import type { Player } from './player'
 import type { Timeline } from './timeline'
 
+/** exported HTML defines this when a page has an axis lens (shells.ts) */
+declare const motionLens: LensRuntime | undefined
+
 export interface Hooks {
-  /** the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only) */
-  fit(k: number): void
+  /**
+   * the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only);
+   * `at` places a point of the page below the scroll module's pins (scroll.ts)
+   */
+  fit(k: number, at?: (y: number) => number): void
 }
 
 /**
@@ -75,6 +82,12 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       frame.querySelectorAll('[data-el-id]'),
       (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
     )
+    // an axis lens follows the pointer over its text (docs/spec/motion.md, 9.14)
+    if (s.lens) {
+      if (typeof motionLens !== 'undefined' && motionLens)
+        for (const n of nodes) motionLens.mount(n, s.lens, 0, false)
+      continue
+    }
     // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8)
     const star = s.effect === 'cursor-trail' && s.pieces ? s.pieces[0] : null
     if (star) {
@@ -163,10 +176,48 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       return d.reduce((m, x) => (x[1] < m[1] ? x : m))[0]
     }
     for (const n of nodes) {
+      // a press plays on pointer down, Enter or Space, and back on release (9.12)
+      if (s.effect === 'tap-press') {
+        const up = () => go(false)
+        n.addEventListener('pointerdown', () => go(true))
+        n.addEventListener('pointerup', up)
+        n.addEventListener('pointercancel', up)
+        n.addEventListener('pointerleave', up)
+        n.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') go(true)
+        })
+        n.addEventListener('keyup', up)
+        continue
+      }
       if (fine) {
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
+      // a tilt turns towards the pointer (docs/spec/motion.md, 9.11)
+      const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]! : null
+      if (tilt && fine)
+        n.addEventListener('pointermove', (e) => {
+          const b = n.getBoundingClientRect()
+          const k = 2 * (tilt.rx || 0)
+          const x = ((e.clientX - b.left) / b.width - 0.5) * k
+          const y = ((b.top - e.clientY) / b.height + 0.5) * k
+          for (const a of anims) {
+            if (part(a)) continue
+            const f = (a.effect as KeyframeEffect).getKeyframes()
+            // as the player writes a turn in perspective
+            f[f.length - 1]!.transform =
+              'perspective(' +
+              (tilt.pz || 1600) +
+              'px) ' +
+              n.style.transform +
+              ' rotateX(' +
+              y +
+              'deg) rotateY(' +
+              x +
+              'deg)'
+            ;(a.effect as KeyframeEffect).setKeyframes(f)
+          }
+        })
       n.addEventListener('focusin', (e) => {
         let shown = true
         try {
@@ -181,12 +232,12 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   }
 
   return {
-    fit(k) {
+    fit(k, at) {
       vh = window.innerHeight
       const top = frame.getBoundingClientRect().top + window.scrollY
       for (const it of items) {
         const range = it.s.range || { top: 0, height: 0 }
-        it.top = top + range.top * k
+        it.top = top + (at ? at(range.top) : range.top) * k
         it.height = range.height * k
         if (it.proxy) {
           it.proxy.style.top = it.top + 'px'

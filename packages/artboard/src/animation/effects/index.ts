@@ -103,6 +103,45 @@ import { fallLoop } from './fall-loop'
 import { progressFill } from './progress-fill'
 import { shapeMorph } from './shape-morph'
 import { twinkle } from './twinkle'
+// batch 3, the app and material half (docs/spec/motion.md, 9.12)
+import { buildUp } from './build-up'
+import { carve } from './carve'
+import { drip } from './drip'
+import { filmBurn } from './film-burn'
+import { infiniteZoom } from './infinite-zoom'
+import { meshDrift } from './mesh-drift'
+import { tapPress } from './tap-press'
+// batch 3, the scroll half (docs/spec/motion.md, 9.11)
+import { fixedBackdrop } from './fixed-backdrop'
+import { hScroll } from './h-scroll'
+import { hoverTilt } from './hover-tilt'
+import { marquee } from './marquee'
+import { pinScrub } from './pin-scrub'
+import { scrollFade } from './scroll-fade'
+import { scrollScrub } from './scroll-scrub'
+import { scrollTheme } from './scroll-theme'
+import { scrollValue } from './scroll-value'
+import { stickyStack } from './sticky-stack'
+// the gallery effects (docs/spec/motion.md, 9.13)
+import { deal } from './deal'
+import { calloutDraw, explode } from './explode'
+import { fireFlicker } from './fire-flicker'
+import { inscribe } from './inscribe'
+import { lampFlicker } from './lamp-flicker'
+import { lettersConverge } from './letters-converge'
+import { needleSweep } from './needle-sweep'
+import { neonStrike } from './neon-strike'
+import { pendulum } from './pendulum'
+import { quake } from './quake'
+import { radialStaggerEffect } from './radial-stagger'
+import { rippleRing } from './ripple-ring'
+import { rowBuild } from './row-build'
+import { skewSettle } from './skew-settle'
+import { sliderReveal } from './slider-reveal'
+// batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+import { axisLens, axisMorph } from './axis'
+import { shaderBg } from './shader-bg'
+import { turntable3d } from './turntable-3d'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -223,6 +262,47 @@ const ALL: MotionEffect[] = [
   twinkle,
   breeze,
   shapeMorph,
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  tapPress,
+  infiniteZoom,
+  carve,
+  drip,
+  buildUp,
+  meshDrift,
+  filmBurn,
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  scrollScrub,
+  pinScrub,
+  stickyStack,
+  hScroll,
+  fixedBackdrop,
+  scrollTheme,
+  scrollFade,
+  scrollValue,
+  marquee,
+  hoverTilt,
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  radialStaggerEffect,
+  rippleRing,
+  quake,
+  needleSweep,
+  neonStrike,
+  skewSettle,
+  deal,
+  explode,
+  calloutDraw,
+  inscribe,
+  pendulum,
+  fireFlicker,
+  lampFlicker,
+  lettersConverge,
+  sliderReveal,
+  rowBuild,
+  // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+  shaderBg,
+  turntable3d,
+  axisMorph,
+  axisLens,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

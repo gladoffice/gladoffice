@@ -55,7 +55,12 @@ const box = (el: CanvasElement) => ({
  */
 export function playMorph(root: HTMLElement, pairs: MorphPair[], to: Page, duration: number) {
   const options: KeyframeAnimationOptions = { duration, easing: 'ease-in-out' }
-  const node = (id: string) => root.querySelector<HTMLElement>(`[data-el-id="${id}"]`)
+  // compared, not put in a selector: an id from a file may hold any character
+  const node = (id: string) =>
+    Array.prototype.find.call(
+      root.querySelectorAll('[data-el-id]'),
+      (n: HTMLElement) => n.getAttribute('data-el-id') === id,
+    ) as HTMLElement | undefined
   const matched = new Set(pairs.map((p) => p.to.id))
   for (const { from, to: el } of pairs) {
     const n = node(el.id)

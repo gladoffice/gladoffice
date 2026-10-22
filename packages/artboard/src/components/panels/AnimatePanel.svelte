@@ -41,6 +41,7 @@
     previewTimeline,
     type Timeline,
   } from '../../animation/timeline'
+  import { withSimulatedScroll } from '../../animation/scroll'
   import { motionLevel, reduceTimeline } from '../../animation/reduce'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { getEditorConfig } from '../config'
@@ -106,11 +107,31 @@
     })
   }
 
+  /** a page colour's preview: the canvas page fades to it and back */
+  function previewColor(ids: string[]) {
+    const el = findElement(editor.page, ids[0] ?? '')
+    const color = el ? effectsOf(el).find((a) => a.effect === 'scroll-theme')?.params?.color : null
+    const node = document.querySelector<HTMLElement>('.artboard-viewport [data-artboard-page]')
+    if (typeof color !== 'string' || !node || typeof node.animate !== 'function') return
+    const was = getComputedStyle(node).backgroundColor
+    node.animate(
+      [
+        { backgroundColor: was },
+        { backgroundColor: color, offset: 0.3 },
+        { backgroundColor: color, offset: 0.7 },
+        { backgroundColor: was },
+      ],
+      { duration: 1800, easing: 'ease-in-out' },
+    )
+  }
+
   const preview = (
     ids: string[],
     a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params'>,
   ) =>
-    previewOnCanvas(
+    a.effect === 'scroll-theme'
+      ? previewColor(ids)
+      : previewOnCanvas(
       previewTimeline(
         editor.page,
         ids,
@@ -508,7 +529,7 @@
         {#if steps.length > 0}
           <button
             type="button"
-            onclick={() => previewOnCanvas(timeline)}
+            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height))}
             class="flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-brand-600 hover:bg-brand-50"
           >
             <Icon icon={Play} size={12} />

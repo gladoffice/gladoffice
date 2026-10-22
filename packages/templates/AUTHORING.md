@@ -526,9 +526,12 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 
-**v2, the family choreographer** (docs/spec/motion.md, 7.10): picks each template's
-effects from its motion family (its first non-profession style), looks and content, and
-records `motion` (`family`, `palette`, `version: 2`) at the top of the file:
+**v3, the family choreographer** (docs/spec/motion.md, 7.10 and 7.11; the flag is still
+`--v2`): picks each template's effects from its motion family's voice (pools of effects
+per element class in `packages/artboard/src/animation/data/families.json`), a
+choreography per page kind, and variety rules (neighbouring pages differ, at most 35 % of a
+page's entrances plain `rise` or `fade`, the family's signature on several elements); it
+records `motion` (`family`, `palette`, `version: 3`) at the top of the file:
 
 ```bash
 node tools/auto-animate.mjs --v2 <id…>                      # these templates
@@ -538,7 +541,7 @@ node tools/auto-animate.mjs --v2 --category website,banner  # categories
 node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
 ```
 
-- It replans what v1 or an earlier v2 run wrote (v1's work is recognised by planning v1
+- It replans what v1 or an earlier v2 or v3 run wrote (v1's work is recognised by planning v1
   again), skips hand-made motion, replaces uniform placeholder transitions and keeps
   varied hand-set ones and a page's own time.
 - The gates decide by the template's id (all presentations, videos and stories; 60 % of
@@ -548,6 +551,11 @@ node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v
 - Effects not built yet are written as their PowerPoint fallback; run the family again
   when its effects land (`--family`). Don't hand-edit v2's effects: the next run replaces
   them (a template whose animations are not auto-animate's is left alone).
+- A new effect joins a family by adding its id to the family's voice (and a row to
+  `data/motion-effects.json`): pools pick only effects the registry has, so the next run
+  uses it.
+- Look at the result: `node tools/motion-frames.mjs <id…> --out <dir> --html` renders six
+  moments of each page with the show's own player, and the HTML export to play.
 
 ## Fonts
 
@@ -555,12 +563,33 @@ Use EXACT `fontFamily` strings below (weights in parentheses). Only these famili
 self-hosted (`packages/fonts/hosted/manifest.json`); the validator rejects any other.
 To use a new Google Fonts family, write the template, then run
 `bun run --filter @gladoffice/templates fonts:fetch` and commit the new files under
-`packages/fonts/hosted/`. No italics are hosted (the browser slants the upright face).
+`packages/fonts/hosted/`. Italics are hosted for the families whose template text is
+italic (run `fonts:fetch --family <name>` after a template sets a new family in italic);
+other families draw italic text as the slanted upright face. Width and other variable
+axes (docs/spec/editors.md, Font width and variable axes):
+
+- `"fontStretch": 125` (percent, 50–200; a run may set it too) widens or narrows text in
+  a family hosted with a width axis, inside its range: Anek Devanagari, Anybody (50–150),
+  Archivo (62–125), Bricolage Grotesque, Cabin, Fredoka, IBM Plex Sans, Instrument Sans,
+  League Gothic (75–100), Martian Mono, Nunito Sans, Open Sans, Playfair, Roboto, Saira,
+  Tektur. `manifest.json` lists each family's `axes`; the validator rejects a width or
+  axis the family does not host.
+- `"fontVariation": { "CASL": 1, "MONO": 0, "slnt": -8 }` sets other axes: Recursive
+  (`CASL`, `CRSV`, `MONO`, `slnt`), Fraunces (`opsz`, `SOFT`, `WONK`), Bodoni Moda,
+  Newsreader, Playfair and Big Shoulders (`opsz`; Big Shoulders Display is `opsz` 72).
+  Optical size is never automatic: set `opsz` to the font size in px for the display cut.
+- PowerPoint keeps neither; a narrow Archivo, Barlow, PT Sans, Roboto or Saira becomes
+  its hosted narrow sibling there.
+
 Static CJK families host one regular and one bold weight; other weights render with the
 nearest one. **Text in Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Devanagari etc. MUST use
 a font from the matching script section** — a Latin font will not render CJK. Pair fonts
 deliberately: one display/serif voice + one workhorse sans per design, plus an optional
 script accent. Don't use more than 3 families per template.
+
+### TheGallery families (2026-10-22)
+
+Alegreya SC (400,500,700) | Alegreya Sans (400,500,700) | Anybody (100–900, width 50–150) | Archivo Narrow (400–700) | B612 (400,700) | B612 Mono (400,700) | Besley (400–900) | Bevan (400) | Cardo (400,700) | Chivo Mono (100–900) | Cormorant SC (400,500,600,700) | Cormorant Unicase (400,500,600,700) | Cutive Mono (400) | Fragment Mono (400) | League Gothic (400, width 75–100) | Michroma (400) | Recursive (300–1000) | Sorts Mill Goudy (400) | Spline Sans (300–700) | Spline Sans Mono (300–700) | Syncopate (400,700)
 
 ### Sans-serif
 

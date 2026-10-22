@@ -278,8 +278,50 @@ documents and queries alone`). "Update ready · Reload" is offered only when a n
   when the browser (WebKit) reports the new worker as both waiting and controlling
   (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
   when the page finished loading before the shell asked (`registers the worker at once
-when the page finished loading before the call`). The PWA manifest makes GladOffice
+when the page finished loading before the call`). The desktop app registers none; the mobile app
+  registers it as `sw.js?sites`, which keeps only the template, picture and font sites'
+  files (mobile.md, Templates, pictures and fonts). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
+- **A release removes the previous release's lazy chunks.** A window opened before the
+  release still asks for its own hashed files; one it never loaded is gone from the
+  server and not in any cache, so its feature (Present, an export, an editor) cannot
+  load. The host answers a missing path with `index.html` (Cloudflare Pages without a
+  `404.html` treats the site as a single-page app; so does `vite preview`), which the
+  browser rejects as "not a JavaScript MIME type".
+  - **Reload once.** When a lazy script or style fails to load (Vite's
+    `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
+    to import), the shell reloads the page to pick up the new release. Before reloading
+    it asks the browser for the newest service worker and lets a new one take over
+    (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
+    shell, so a plain reload would bring back the old page. A reload is claimed in
+    `sessionStorage` per build (the version and the shell's entry script): the same
+    build never reloads twice in a tab's session, so a chunk that is really missing
+    never loops. Offline, nothing reloads (the editor shows its own error).
+    (`apps/web/src/stale-build.ts`; `apps/web/tests/stale-build.test.ts`:
+    `a failed chunk reloads once per build and session`, `unsaved work or a reload
+already used shows the notice instead`, `offline nothing reloads and nothing is
+offered`, `storage that cannot be written never reloads`, `recognises a failed chunk
+in each browser's words`; `apps/web/tests/service-worker.test.ts`: `a reload for a new
+release lets the newest worker take over first`, `a reload goes on when no newer worker
+exists, its install fails or it never takes over`.)
+  - **Unsaved work is never reloaded silently.** With unsaved changes, or when the
+    build already used its reload, the shell shows a notice that stays: "A new version
+    is available. Reload to continue." with **Reload**, which keeps recovery copies and
+    asks first when files have unsaved changes, as "Update ready · Reload" does.
+  - **No HTML in place of a build file.** The service worker never stores, and answers
+    404 for, an HTML response to a request for a build file that is not HTML (the host's
+    fallback page), so no cache keeps a page in place of a chunk
+    (`apps/web/tests/service-worker-cache.test.ts`: `answers 404 for the host's fallback
+page in place of a missing chunk, and stores nothing`). The production preview
+    (`vite preview` with this repository's plugin) answers 404 for a missing file that
+    has an extension other than `.html` (`apps/web/tests/static-headers.test.ts`:
+    `answers a missing build file with 404, not the single-page fallback`;
+    `tools/serve-static.mjs` already does). The deploy keeps the host's fallback (no
+    `404.html`), so the reload above, not the status, is what recovers the window.
+  - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
+    test that renames a chunk): `a chunk gone after a release reloads the page once and
+Present then works`, `with unsaved changes a gone chunk shows the reload notice and
+does not reload`, `a chunk that stays missing reloads once, then shows the notice`.
 - **Cloudflare Pages (free plan) limits, per project** (the main site, each
   template site, each picture site and the font site is its own project):
   - at most 20,000 files;

@@ -60,6 +60,7 @@ import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from 
 import { ui } from './ui.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
+import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { AgentLaunchRequest, EditorCapture } from '@gladoffice/platform'
 
@@ -792,6 +793,8 @@ function receive(tab: Tab, data: EditorToShell): void {
   if (tab.agentMount?.receive(data)) return
   if (data.type === 'opening-progress') {
     tab.openingProgress = data.shown
+  } else if (data.type === 'stale-build') {
+    window.dispatchEvent(new Event(STALE_BUILD_EVENT))
   } else if (data.type === 'mounted') {
     // an editor that already said its file cannot open keeps its failure panel
     if (typeof tab.failure === 'string') return
@@ -1057,6 +1060,7 @@ export async function mountInPage(
     if (formats) receiveMounted({ type: 'save-formats', formats })
     receiveMounted({ type: 'mounted' })
   } catch (error) {
+    if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
     receiveMounted({ type: 'failed', message: messageForError(error) })
   }
 }

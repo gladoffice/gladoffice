@@ -3,6 +3,7 @@
 // category and the rest (lines, areas, pie wedges), which the chart SVG draws in groups
 // keyed `data-para-index` (pptx-artboard chartSvg). Their schedule within the effect.
 import type { CanvasElement, ElementAnimation } from '../types'
+import { easing } from './easing'
 
 /** the effects that play on a chart's parts */
 export const PART_EFFECTS: ReadonlySet<string> = new Set(['chart-grow', 'bar-race'])
@@ -49,10 +50,31 @@ export function partTimes(el: CanvasElement, a: ElementAnimation): PartTime[] | 
       ...Array.from({ length: n }, (_, i) => ({ index: i, delay: i ? stagger : 0, duration })),
     ]
   }
-  // a line draws from the left: each point pops as it passes
-  const gap = n > 1 ? Math.round((a.duration * 0.9) / (n - 1)) : 0
+  // a line draws from the left (its first point to its last, eased as the effect is):
+  // each point pops when the line reaches it (the last when it is 98 % drawn: the
+  // easing's tail is not seen), the last pop ending with the effect at the latest
+  const ease = easing(a.easing ?? 'reveal')
+  const reach = (x: number) => {
+    let lo = 0
+    let hi = 1
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2
+      if (ease(mid) < x) lo = mid
+      else hi = mid
+    }
+    return hi
+  }
+  const POP = 300
+  const starts = Array.from({ length: n }, (_, i) =>
+    Math.round(
+      Math.min(
+        reach(n > 1 ? Math.min(0.98, i / (n - 1)) : 0) * a.duration,
+        Math.max(0, a.duration - POP),
+      ),
+    ),
+  )
   return [
     rest,
-    ...Array.from({ length: n }, (_, i) => ({ index: i, delay: i ? gap : 0, duration: 300 })),
+    ...starts.map((at, i) => ({ index: i, delay: i ? at - starts[i - 1]! : 0, duration: POP })),
   ]
 }

@@ -14,6 +14,7 @@ import {
 import { extractAssets, pageSlugs } from './assets'
 import { renderPageMarkup } from './render'
 import { buildHtmlFiles, exportHtml, exportHtmlFiles } from './bundle'
+import { arriving } from './present'
 import { styleRange } from '../../text/runs'
 import { createMedia } from '../../media/media'
 
@@ -449,6 +450,29 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(html(files)).toContain('artboard-pause')
   })
 
+  it('the exported page carries the shader runtime only when a page uses it', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({ animation: fx('shader-bg', { trigger: 'loop', duration: 20000 }) }),
+    ]
+    d.pages[1].elements = [
+      { ...createText({ text: 'Glyph' }), animation: fx('axis-lens', { trigger: 'hover' }) },
+    ]
+    const files = buildHtmlFiles(d)
+    // the shader's runtime and its preset's source, beside the pieces; no lens on this page
+    expect(html(files)).toContain('var motionShader = (function artboardShader')
+    expect(html(files)).toContain('vec3 shade(vec2 uv, float asp)')
+    expect(html(files)).not.toContain('motionLens =')
+    // its still frame is not in the markup: the gradient stays under the live canvas
+    expect(html(files)).not.toContain('data-shader-still')
+    // the shape draws its preset's designed gradient (aurora: the horizon colour first)
+    expect(html(files)).toMatch(/<linearGradient[^>]*>\s*<stop offset="0%?" stop-color="#1d3b4f"/)
+    const second = [...files.keys()].find((k) => k.endsWith('.html') && k !== 'index.html')!
+    expect(html(files, second)).toContain('var motionLens = (function artboardLens')
+    expect(html(files, second)).not.toContain('artboardShader')
+  })
+
   it("the pause toggle speaks the document's language", { timeout: 60_000 }, async () => {
     const d = doc()
     d.kind = 'site'
@@ -458,5 +482,138 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     ]
     const files = await exportHtmlFiles(d)
     expect(html(files)).toContain('var PAUSE = "暂停"')
+  })
+})
+
+describe('scroll motion and in-page links in the HTML export (docs/spec/motion.md, 9.11)', () => {
+  const fx = (effect: string, extra: Record<string, unknown> = {}) =>
+    ({ effect, duration: 1000, delay: 0, trigger: 'scroll', order: 0, ...extra }) as never
+  const html = (files: Map<string, string | Uint8Array>, name = 'index.html') =>
+    files.get(name) as string
+
+  it('the scroll module is exported only when a page uses it', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [createText({ text: 'Hero', animation: fx('scroll-fade') })]
+    d.pages[1].elements = [createImage({ src: PNG, animation: fx('scroll-parallax') })]
+    const files = buildHtmlFiles(d)
+    expect(html(files)).toContain('var artboardScroll = ')
+    expect(html(files)).toContain('var scrollMath = ')
+    expect(html(files, 'page-2.html')).not.toContain('var artboardScroll = ')
+    // in-page links scroll smoothly, unless the viewer asks for less motion
+    expect(html(files)).toContain("behavior: MOTION === 'full' ? 'smooth' : 'auto'")
+  })
+
+  it('an in-page link is an anchor and its target has the id', () => {
+    const d = doc()
+    d.kind = 'site'
+    const section = {
+      ...createShape({ id: 'contact form', y: 400 }),
+      type: 'group',
+      role: 'section',
+      children: [],
+    } as unknown as GroupElement
+    d.pages[0].elements = [
+      createText({
+        id: 'nav',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
+      section,
+    ]
+    d.pages[1].elements = [
+      createText({
+        id: 'back',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
+    ]
+    const files = buildHtmlFiles(d)
+    const home = new DOMParser().parseFromString(html(files), 'text/html')
+    expect(home.querySelector('a[data-el-id="nav"]')?.getAttribute('href')).toBe('#s-contact_form')
+    expect(home.getElementById('s-contact_form')?.getAttribute('data-el-id')).toBe('contact form')
+    expect(home.querySelector('[data-link-element]')).toBeNull()
+    const other = new DOMParser().parseFromString(html(files, 'page-2.html'), 'text/html')
+    expect(other.querySelector('a[data-el-id="back"]')?.getAttribute('href')).toBe(
+      'index.html#s-contact_form',
+    )
+  })
+
+  it('a deck keeps a link to an element as a link to its slide', () => {
+    const d = doc()
+    d.kind = 'deck'
+    d.pages[0].elements = [
+      createText({ id: 'go', text: 'Go', link: { page: d.pages[2].id, element: 'x' } }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page).toMatch(
+      /<a[^>]*data-el-id="go"[^>]*href="#3"|<a[^>]*href="#3"[^>]*data-el-id="go"/,
+    )
+  })
+})
+
+describe('app transitions in the HTML export (docs/spec/motion.md, 9.12)', () => {
+  const html = (files: Map<string, string | Uint8Array>, name: string) => files.get(name) as string
+  const app = () => {
+    const d = createDocument({ width: 400, height: 800 })
+    d.kind = 'app'
+    d.pages.push(createPage(), createPage())
+    d.pages.forEach((p, i) => (p.name = ['Home', 'List', 'Detail'][i]))
+    const [home, list, detail] = d.pages
+    list.transition = { effect: 'shared-axis', duration: 300, params: { axis: 'y' } }
+    detail.transition = { effect: 'container-transform', duration: 360 }
+    home.elements = [
+      createShape({ id: 'go', x: 0, y: 0, width: 100, height: 50, link: { page: list.id } }),
+      createShape({
+        id: 'card',
+        x: 40,
+        y: 200,
+        width: 320,
+        height: 160,
+        link: { page: detail.id },
+      }),
+    ]
+    detail.elements = [createShape({ id: 'back', link: { page: home.id } })]
+    return d
+  }
+
+  it('an exported app plays its arrival and Present passes it', () => {
+    const files = buildHtmlFiles(app())
+    const home = html(files, 'screen-1-home.html')
+    // the links carry the transition the next screen arrives with
+    expect(home).toContain('href="screen-2-list.html?tr=shared-axis-y&amp;ms=300"')
+    expect(home).toContain(
+      'href="screen-3-detail.html?tr=container-transform&amp;ms=360&amp;box=25,10,55,10"',
+    )
+    // going back from the detail: the back form of its own transition
+    const detail = html(files, 'screen-3-detail.html')
+    expect(detail).toContain('href="screen-1-home.html?tr=container-transform-back&amp;ms=360"')
+    // each screen carries the forms its links bring, and only those
+    const list = html(files, 'screen-2-list.html')
+    expect(list).toContain('@keyframes artboard-tr-shared-axis-y{')
+    expect(list).toContain('.artboard-arrive-shared-axis-y{')
+    expect(list).not.toContain('artboard-tr-container-transform')
+    expect(detail).toContain('var(--ct-t,38%)')
+    expect(html(files, 'screen-1-home.html')).toContain(
+      '.artboard-arrive-container-transform-back{',
+    )
+    // the runtime reads the query, or Present's data-arrive
+    expect(home).toContain("getAttribute('data-arrive')")
+    const shown = arriving(list, '?tr=shared-axis-y&ms=300')
+    expect(shown).toMatch(/<html data-arrive="tr=shared-axis-y&amp;ms=300"/)
+    expect(arriving(list, '')).toBe(list)
+    expect(arriving(list, '?tr="><script>')).toBe(list)
+  })
+
+  it('websites have no arrivals; a deck plays the form its params pick', () => {
+    const site = app()
+    site.kind = 'site'
+    const files = buildHtmlFiles(site)
+    expect([...files.values()].some((f) => typeof f === 'string' && f.includes('?tr='))).toBe(false)
+    const deck = app()
+    deck.kind = 'deck'
+    expect(html(buildHtmlFiles(deck), 'index.html')).toContain(
+      'data-transition="artboard-tr-shared-axis-y 300ms cubic-bezier(0.2,0,0,1) both"',
+    )
   })
 })

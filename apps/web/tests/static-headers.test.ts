@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { headersForPath, parseStaticHeaders } from '../config/static-headers'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { headersForPath, missingFile, parseStaticHeaders } from '../config/static-headers'
 
 describe('shipped static headers', () => {
   const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
@@ -85,5 +86,27 @@ describe('shipped static headers', () => {
     expect(policy).toContain('http://localhost:*')
     expect(policy).toContain('http://127.0.0.1:*')
     expect(policy).not.toContain(' https: http:;')
+  })
+})
+
+describe('production preview', () => {
+  it('answers a missing build file with 404, not the single-page fallback', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-preview-'))
+    try {
+      mkdirSync(join(root, 'assets'))
+      writeFileSync(join(root, 'assets', 'present-NEW.js'), '')
+      expect(missingFile(root, '/assets/present-NEW.js')).toBe(false)
+      expect(missingFile(root, '/assets/bundle-CpjF6uVA.js')).toBe(true)
+      expect(missingFile(root, '/assets/app%20x.css')).toBe(true)
+      // pages and clean URLs keep the host's own handling
+      expect(missingFile(root, '/')).toBe(false)
+      expect(missingFile(root, '/about')).toBe(false)
+      expect(missingFile(root, '/gone.html')).toBe(false)
+      // nothing outside the served folder is looked at
+      expect(missingFile(root, '/../outside.js')).toBe(false)
+      expect(missingFile(root, '/%E0%A4%A.js')).toBe(false)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })
