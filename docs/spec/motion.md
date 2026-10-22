@@ -1256,6 +1256,8 @@ first element of a page, more than three clicks a page.
   revealed element and capped at 400 ms each (v1 cap), 1.2 s for the whole section.
 - Never re-hide on scrolling back. An element scrolled past before its turn (fast
   scrolling, anchor jumps) appears at once in its final state; nothing plays late.
+- At the end of the page every element not revealed yet plays: an element in the
+  page's last 15 % of a viewport can never pass 85 % of it.
 - Print, the HTML export without JavaScript and reduced motion show everything.
 
 ### 6.2 Hover vocabulary
