@@ -602,7 +602,8 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
         : H && s.box.h <= 160 && s.box.y + s.box.h >= H - 60
           ? 'bottom'
           : undefined
-    if (pin) g = { ...g, layout: { ...g.layout, pin, minHeight: undefined } as LayoutChild }
+    // a bar keeps its designed height (its ground and the space its device chrome took)
+    if (pin) g = { ...g, layout: { ...g.layout, pin } as LayoutChild }
     else g = setOverride(g, 'tablet', { width: APP.tabletContent, layout: { width: 'fixed' } }) as GroupElement
   }
   g = over(ctx, g, 'tablet', { autoLayout: { padding: { t: Math.min(pad.t, 64), r: Math.min(pad.r, 40), b: Math.min(pad.t, 64), l: Math.min(pad.l, 40) } }, layout: { minHeight: 0 } }) as GroupElement
