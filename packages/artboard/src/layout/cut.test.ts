@@ -132,10 +132,16 @@ describe('responsive layout', () => {
   })
 
   it('a page converts cleanly when no reading text is in a canvas', () => {
-    const a = pic(100, 100, 400, 300)
+    // a caption on turned pictures stays with them; on a plain picture it is a layer apart
+    const a = pic(100, 100, 400, 300, { rotation: -4 })
     const caption = text(200, 200, 300, 40, { role: 'caption' })
-    const b = pic(300, 250, 400, 300)
+    const b = pic(300, 250, 400, 300, { rotation: 6 })
     expect(layout([a, caption, b]).stuck).toEqual([caption.id])
+    const plain = pic(100, 100, 600, 400)
+    const over = text(150, 150, 300, 40, { role: 'title' })
+    const r = layout([plain, over, text(400, 300, 200, 40, { role: 'body' })])
+    expect(r.stuck).toEqual([])
+    expect(r.sections[0]!.content).toMatchObject({ kind: 'box', id: plain.id })
     expect(layout([text(100, 100, 300, 40)]).stuck).toEqual([])
   })
 

@@ -504,7 +504,11 @@ approximation (catalogue reports only).
 - **Text partly over art** (a title over the edge of a picture or plain shape) is cut from
   it when the overlap is at most a third of the text's extent on that axis; the overlap
   stays as a negative margin, so the desktop is the design and a phone stacks them apart.
-  Only text deeply over art stays in scaled art.
+  A plain (unturned) shape or picture behind part of the text (a panel under a title, a
+  picture under a caption) becomes a layer behind the rest (a box whose `behind` layer is
+  placed by `scale` constraints), up to three layers, when the rest then cuts without text
+  left in art; on a phone such a picture joins the flow first. Only text on turned pieces
+  stays in scaled art.
 - Turned cards (a rotated shape holding content) are boxes of their own unturned size; a
   turned host with riders keeps its turned bounds; content reaching past its container
   keeps its width with the overhang as a negative margin; layers of one picture (a picture

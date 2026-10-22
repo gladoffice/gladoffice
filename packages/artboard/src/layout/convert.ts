@@ -223,10 +223,16 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       const bg = at(ctx, node.id)
       if (!bg) return null
       const inner = build(ctx, node.inner)
-      // a turned card is its own box, turned: the box is its unturned size, not its bounds
-      const own = bg.rotation ? realBox(ctx, node.id, node.box) : node.box
+      // a turned card is its own box, turned: the box is its unturned size, not its bounds;
+      // a layer behind part of the content: the box is the union, the layer placed in it
+      const own = node.behind ? node.box : bg.rotation ? realBox(ctx, node.id, node.box) : node.box
       const pad = inset(own, node.inner.box, inner)
-      const kids = [withLayout(bg, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })]
+      const kids = [
+        withLayout(bg, { absolute: true, constraints: node.behind ? { h: 'scale', v: 'scale' } : { h: 'left-right', v: 'top-bottom' } }),
+      ]
+      // a picture behind part of the content joins the flow on a phone, first (Mobile patterns)
+      if (node.behind && bg.type === 'image')
+        kids[0] = over(ctx, kids[0]!, 'phone', { order: -1, layout: { absolute: false, width: 'fill', height: 'ratio', margin: { ...NO, b: 16 } } })
       if (inner) kids.push(placeInner(own, node.inner.box, inner))
       let g: CanvasElement = wrapper(ctx, own, kids, {
         autoLayout: auto({ padding: pad }),

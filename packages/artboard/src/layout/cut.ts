@@ -22,7 +22,16 @@ export type RNode =
   | { kind: 'rows'; box: RBox; children: RNode[] }
   | { kind: 'cols'; box: RBox; children: RNode[] }
   /** a shape or picture with content inside it (a card, a button) */
-  | { kind: 'box'; id: string; box: RBox; inner: RNode; floaters: Floater[] }
+  | {
+      kind: 'box'
+      id: string
+      box: RBox
+      inner: RNode
+      floaters: Floater[]
+      /** the shape or picture lies behind part of the content (not under all of it): placed
+       * in the box by proportion, not stretched over it */
+      behind?: RBox
+    }
   /** a group laid out inside its own node */
   | { kind: 'group'; id: string; box: RBox; inner: RNode; floaters: Floater[] }
   /** overlapping art kept absolute, scaled as one picture */
@@ -283,6 +292,30 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (sx) {
     const [a, b] = opts.rtl ? [sx.after, sx.before] : [sx.before, sx.after]
     return flat('cols', [cut(a, opts, stuck), cut(b, opts, stuck)])
+  }
+  // a shape or picture behind part of the text (a panel under a title, a picture under a
+  // button): taken out as a layer behind the rest, when the rest then cuts without leaving
+  // text in art (up to three layers, largest first)
+  if (items.some((i) => readingTexts(i.el, []).length)) {
+    const layers = items
+      // turned pieces stay with their text (a sticker and its label): no layers of them
+      .filter((i) => !isText(i.el) && !i.fixed && i.el.type !== 'group' && !((i.el.rotation || 0) % 360))
+      .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)
+      .slice(0, 3)
+    for (let k = 1; k <= layers.length; k++) {
+      const out = layers.slice(0, k)
+      const rest = items.filter((i) => !out.includes(i))
+      if (!rest.length) break
+      const tmp: string[] = []
+      const inner = rest.length === 1 ? single(rest[0]!, opts, tmp) : cut(rest, opts, tmp)
+      if (tmp.length) continue
+      let node = inner
+      for (const l of [...out].reverse()) {
+        const box = union([node.box, l.box])
+        node = { kind: 'box', id: l.el.id, box, inner: node, floaters: [], behind: l.box }
+      }
+      return node
+    }
   }
   for (const it of items) readingTexts(it.el, stuck)
   return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
