@@ -9,6 +9,9 @@ import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
+// opening a design, loading its fonts and exporting a PDF take 35-45 s on a shared machine
+test.describe.configure({ timeout: 120_000 })
+
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
