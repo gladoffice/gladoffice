@@ -46,3 +46,58 @@ describe('the timeline', () => {
     ])
   })
 })
+
+describe('humour effects', () => {
+  const el = createShape({ x: 100, y: 100, width: 600, height: 400 })
+  const ordered = (kf: { o: number }[]) =>
+    kf.every((f, i) => f.o >= 0 && f.o <= 1 && (!i || f.o >= kf[i - 1]!.o))
+
+  it('fireworks pieces have keyframe offsets the browser accepts', () => {
+    for (const shells of [1, 2, 3, 4]) {
+      const out = compileEffect(
+        { effect: 'fireworks', duration: 2400, params: { shells } },
+        el,
+        SIZE,
+      )
+      for (const p of out.pieces ?? []) expect(ordered(p.kf), `${shells} shells`).toBe(true)
+    }
+  })
+
+  it('four fireworks shells burst with the same number of sparks', () => {
+    const out = compileEffect({ effect: 'fireworks', duration: 2400, params: { shells: 4 } }, el, SIZE)
+    const pieces = out.pieces ?? []
+    const shells = pieces.flatMap((p, i) => (p.look === 'dot' ? [i] : []))
+    expect(shells).toHaveLength(4)
+    const sizes = shells.map((at, k) => (shells[k + 1] ?? pieces.length) - at - 1)
+    expect(new Set(sizes).size).toBe(1)
+    expect(pieces.length).toBeLessThanOrEqual(64)
+  })
+
+  it('blink and deep fry stay at three flashes a second or fewer at any duration', () => {
+    for (const duration of [200, 300, 500, 1000, 1200]) {
+      const blink = compileEffect({ effect: 'blink', duration, params: { rate: 3 } }, el, SIZE)
+      const offs = (blink.kf ?? []).filter((f) => f.opacity === 0 && f.o < 1).length
+      expect(offs / (duration / 1000), `blink ${duration}`).toBeLessThanOrEqual(3)
+      const fry = compileEffect({ effect: 'deep-fry', duration, params: { pulse: 3 } }, el, SIZE)
+      const sat = (fry.kf ?? []).map((f) => f.saturate ?? 1)
+      // peaks of the saturation pulse
+      const peaks = sat.filter((v, i) => i > 0 && i < sat.length - 1 && v > sat[i - 1]! && v >= sat[i + 1]!)
+      expect(peaks.length / (duration / 1000), `deep-fry ${duration}`).toBeLessThanOrEqual(3)
+    }
+  })
+
+  it('piece colours are plain CSS colours: nothing that could load', () => {
+    const bad = 'url(https://example.com/a.png)'
+    for (const [effect, params] of [
+      ['glitter', { color: bad }],
+      ['fireworks', { gold: bad, red: bad }],
+      ['hourglass', { sand: bad }],
+      ['chat-pop', { dots: bad }],
+      ['cursor-trail', { color: bad }],
+    ] as const) {
+      const out = compileEffect({ effect, duration: 1800, params }, el, SIZE)
+      expect(out.pieces?.length, effect).toBeGreaterThan(0)
+      for (const p of out.pieces ?? []) expect(p.color ?? '', effect).not.toContain('url(')
+    }
+  })
+})

@@ -8,6 +8,7 @@
    */
   import type { CanvasElement } from '../../types'
   import { fnv1a } from '../../animation/random'
+  import { isPlainColor } from '../../text/runs'
   import { pathPoints } from '../../animation/effects/path'
   import {
     boilId,
@@ -38,7 +39,8 @@
   const fill = $derived(effectParams(el, 'hover-fill'))
   const boil = $derived(effectParams(el, 'line-boil'))
   const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)
-  const solid = (v: unknown) => (typeof v === 'string' ? v : '#000')
+  /** a colour from the document goes into CSS: a plain one only, never one that could load */
+  const solid = (v: unknown) => (isPlainColor(v) ? v : '#000')
 </script>
 
 {#if frames}

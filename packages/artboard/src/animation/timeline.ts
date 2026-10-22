@@ -10,7 +10,7 @@ import type {
   PageCamera,
 } from '../types'
 import { pageHeight } from '../utils/pages'
-import { textParagraphs } from '../text/runs'
+import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
@@ -188,7 +188,13 @@ export function compileEffect(
   if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
     out.reps = Math.max(1, Math.floor(stop / a.duration))
   const pieces = effect.pieces?.(ectx).slice(0, 64) ?? []
-  if (pieces.length) out.pieces = pieces.map((p) => ({ ...p, kf: withEnds(p.kf) }))
+  // a piece's colour goes into CSS: a plain colour only, never one that could load (url())
+  if (pieces.length)
+    out.pieces = pieces.map(({ color, ...p }) => ({
+      ...p,
+      ...(isPlainColor(color) ? { color } : {}),
+      kf: withEnds(p.kf),
+    }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
   if (effect.runtime) Object.assign(out, effect.runtime(ectx))
   let frames: MotionKeyframe[] = []
