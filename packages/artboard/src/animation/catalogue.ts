@@ -1458,6 +1458,13 @@ const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {
   invitation: 'design',
   card: 'design',
   announcement: 'design',
+  // every design shown on screens moves (docs/spec/motion.md, 7.13)
+  quote: 'design',
+  poster: 'design',
+  flyer: 'design',
+  infographic: 'design',
+  'photo-collage': 'design',
+  'youtube-thumbnail': 'design',
   logo: 'design',
 }
 

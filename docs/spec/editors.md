@@ -3106,14 +3106,14 @@ with a name, a one-line description, a live preview and its parameters.
   kind: a deck is a presentation, a website a website, an app an app, a design whose pages
   have times (`advanceAfter`) a video, any other design a design.
 
-  | Category       | From templates                                                       | Triggers offered                                   |
-  | -------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
-  | `presentation` | presentation                                                         | With the page, On click, Loop                      |
-  | `website`      | website                                                              | When scrolled into view, Loop, On hover, On scroll |
-  | `app`          | mobile-app                                                           | With the page, On hover                            |
-  | `video`        | video, mobile-video, social-story                                    | With the page, Loop                                |
-  | `design`       | social-post, banner, invitation, card, announcement, logo            | With the page, Loop                                |
-  | `print`        | every other category (the print-first ones, docs/spec/motion.md 7.6) | none                                               |
+  | Category       | From templates                                                                                                                                            | Triggers offered                                   |
+  | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+  | `presentation` | presentation                                                                                                                                              | With the page, On click, Loop                      |
+  | `website`      | website                                                                                                                                                   | When scrolled into view, Loop, On hover, On scroll |
+  | `app`          | mobile-app                                                                                                                                                | With the page, On hover                            |
+  | `video`        | video, mobile-video, social-story                                                                                                                         | With the page, Loop                                |
+  | `design`       | social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail, logo (docs/spec/motion.md 7.13) | With the page, Loop                                |
+  | `print`        | every other category (the print and document ones, docs/spec/motion.md 7.6)                                                                               | none                                               |
 
   By registry kind, an effect suits: entrances and emphases every category but print
   (emphases also loop); exits presentations, videos and designs; loops presentations,

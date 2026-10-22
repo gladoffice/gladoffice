@@ -225,13 +225,16 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
 
   it('8.5 paper-layers app (gate forced): a subtle fold-up, quiet entrances, shared axis', () => {
     const t = load('mobile-app-kenya-listening-waypoints-g8633')
-    expect(choreograph(t, later).skip).toBe('not gated')
+    // every app animates since 7.13; the gate no longer needs forcing
+    expect(choreograph(t, later).level).toBe('subtle')
     const plan = choreograph(t, { ...later, level: 'subtle' })
     expect(effectOf(plan, 0, 'g8633-home-wayfinding-collage')!.effect).toBe('fold-up')
     expect(effectOf(plan, 0, 'g8633-home-primary-cta')!.effect).toBe('scale-in')
     expect(steps(plan, 0, t).end).toBeLessThanOrEqual(600)
+    // the tab bar never enters; its tabs only press (7.13)
     for (const k of [0, 1, 2, 3])
-      expect(plan.pages[0]!.elements.has(`g8633-home-tab-${k}`)).toBe(false)
+      for (const a of plan.pages[0]!.elements.get(`g8633-home-tab-${k}`) ?? [])
+        expect(a).toMatchObject({ effect: 'tap-press', trigger: 'hover' })
     expect(plan.pages[0]!.elements.has('g8633-home-status-time')).toBe(false)
     // screens arrive by the app forms (7.12): a shared axis, or a container from a picture,
     // or a fade through between tabs
@@ -452,11 +455,11 @@ describe('auto-animate v2 tool', () => {
   it('the tool skips hand-made motion and print-first templates', () => {
     const hand = JSON.parse(read('presentation-tidal-marsh-restoration-report-g2262'))
     expect(planTemplateV2(hand, ctx).skip).toBe('hand-made')
-    const poster = {
+    const resume = {
       ...JSON.parse(read('presentation-kilimanjaro-charity-climb-tl022')),
-      category: 'poster',
+      category: 'resume',
     }
-    expect(planTemplateV2(poster, ctx).skip).toBe('print-first')
+    expect(planTemplateV2(resume, ctx).skip).toBe('print-first')
   })
 
   it('the hand-made flagships of the photo, painting and drawing families are skipped', () => {

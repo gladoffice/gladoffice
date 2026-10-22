@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { choreograph } from '../../artboard/src/animation/choreograph'
-import { loadMotionContext, modeOf, planTemplateV2 } from '../tools/auto-animate-core.mjs'
+import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
@@ -324,7 +324,7 @@ describe('hand-made flagship motion, round 2 (C)', () => {
       expect(t.motion?.version).toBeUndefined()
       expect(t.motion?.family).toBe(family)
       if (!borrowed) expect(choreograph(t, ctx).family.family).toBe(family)
-      // a YouTube thumbnail is print-first for auto-animate, which never plans it either way
-      expect(planTemplateV2(t, ctx).skip).toBe(modeOf(t.category) ? 'hand-made' : 'print-first')
+      // a YouTube thumbnail is an intro category since 7.13: hand-made, so skipped too
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
     })
 })
