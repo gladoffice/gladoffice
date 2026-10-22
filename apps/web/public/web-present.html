@@ -21,7 +21,14 @@
         addEventListener('message', function (event) {
           var data = event.data
           if (event.source !== host || !data || data.type !== 'gladoffice-present-page') return
-          var page = new DOMParser().parseFromString(String(data.html), 'text/html')
+          var html = String(data.html)
+          // big files come as blobs: each token in the page becomes a blob URL of this frame
+          if (data.files && data.files.forEach)
+            data.files.forEach(function (blob, token) {
+              if (/^gladoffice-file:\d+:$/.test(token) && blob instanceof Blob)
+                html = html.split(token).join(URL.createObjectURL(blob))
+            })
+          var page = new DOMParser().parseFromString(html, 'text/html')
           // no inline script runs here: each becomes a blob: script, in the same place
           ;[].forEach.call(page.querySelectorAll('script'), function (script) {
             var copy = page.createElement('script')

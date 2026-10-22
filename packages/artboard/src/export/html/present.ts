@@ -19,7 +19,16 @@ export interface PresentedExport {
    * `anchor` it opens at that element (docs/spec/motion.md, 9.11, In-page links).
    */
   page(file: string, anchor?: string): string | null
+  /**
+   * the export's big files (clips, large pictures) the pages name by a token instead of a
+   * data URL: the frame makes each a blob URL of its own and puts it in their place
+   * (docs/spec/editors.md, Website & App design › Present)
+   */
+  files?: Map<string, Blob>
 }
+
+/** a file at least this big goes to the frame as a blob, not a data URL in the page */
+const BLOB_BYTES = 64 * 1024
 
 /** media types of the files the export writes, by extension (`./assets`, fonts) */
 const MIME: Record<string, string> = {
@@ -62,6 +71,7 @@ const CSS_URL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi
 export function presentedExport(files: ExportFiles, pages: string[]): PresentedExport {
   const dataUrls = new Map<string, string>()
   const sheets = new Map<string, string>()
+  const blobs = new Map<string, Blob>()
 
   /** the export file a reference from a file in `dir` names, or null (another site, data, …) */
   const fileOf = (ref: string | null, dir: string): string | null => {
@@ -80,7 +90,12 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
       const body = files.get(path)!
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
-      url = `data:${MIME[ext] ?? 'application/octet-stream'};base64,${toBase64(bytes)}`
+      const type = MIME[ext] ?? 'application/octet-stream'
+      if (bytes.length >= BLOB_BYTES) {
+        // a big file: a token the frame swaps for a blob URL (`files`)
+        url = `gladoffice-file:${blobs.size}:`
+        blobs.set(url, new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
+      } else url = `data:${type};base64,${toBase64(bytes)}`
       dataUrls.set(path, url)
     }
     return url
@@ -108,6 +123,7 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
 
   return {
     pages,
+    files: blobs,
     page(file, anchor) {
       const html = pages.includes(file) ? files.get(file) : undefined
       if (typeof html !== 'string') return null
