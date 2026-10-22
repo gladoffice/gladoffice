@@ -270,7 +270,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
-- 待跑（2026-10-22，`feat/motion-batch3-scroll`，Chromium 见分支提交说明，Firefox 和 WebKit 没跑）：`motion-scroll`（新：网站放映里的滚动驱动、钉住、吸顶叠放、页内链接，减少动态效果）；`web-present`、`motion`、`motion-batch1`（导出运行时改了 `fit` 和锚点）。
+- 待跑（2026-10-22，`feat/motion-batch3-scroll`）：`motion-scroll`（新：网站放映里的滚动驱动、钉住、吸顶叠放、页内链接，减少动态效果）和 `motion-batch1` 在最后一版上 Chromium 已过（7/7），Firefox 和 WebKit 没跑；`web-present`、`motion`、`motion-b1b` 在页内链接改为点击时平滑滚动之前 Chromium 已过，之后三个浏览器都要重跑（`web-present` 需要带模板的完整构建）；`check-web-build` 在改动前跑过（75.2 KiB Brotli 初始 JS），最后一版要重跑。
 
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
