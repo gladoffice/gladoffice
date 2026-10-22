@@ -9,6 +9,7 @@ import { fnv1a } from './random'
 import {
   choreograph,
   festiveOf,
+  logoBudget,
   isRegistered,
   shaderColors,
   textAxes,
@@ -187,6 +188,13 @@ describe('auto-animate v3 voices (7.11)', () => {
         )
       }
     }
+  })
+
+  it("a logo takes 2.4 s only when its mark plays the family's signature, else 1.5 s", () => {
+    // the mark drawn on (an SVG) or no signature at all: 1.5 s (1.3)
+    expect(logoBudget(['draw-on', 'text-rise', 'fade'], 'stamp')).toBe(1500)
+    expect(logoBudget(['stamp', 'text-rise', 'fade'], 'fade')).toBe(1500)
+    expect(logoBudget(['stamp', 'text-rise', 'fade'], 'stamp')).toBe(2400)
   })
 
   it('right-to-left pages take no segmented text effects', () => {

@@ -853,6 +853,14 @@ function endOf(steps: readonly { delay: number; duration: number; tail?: number 
   return end
 }
 
+/**
+ * A logo's budget (1.3): 2.4 s when its mark plays the family's signature `S` (a stamp, an
+ * ink roll), else 1.5 s (a mark drawn on, a fade family).
+ */
+export function logoBudget(effects: readonly string[], S: string): number {
+  return S !== 'fade' && effects.includes(S) ? 2400 : 1500
+}
+
 /** steps fitted to a budget: delays scaled (40 ms at least), then durations to 70 % */
 function fit<S extends { delay: number; duration: number; tail?: number }>(
   steps: S[],
@@ -1815,9 +1823,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           : mode === 'intro'
             ? 2500
             : mode === 'logo'
-              ? signature && specId(S) !== 'fade'
-                ? 2400
-                : 1500
+              ? logoBudget(
+                  auto.map((x) => x.r.intended ?? x.r.effect),
+                  specId(S),
+                )
               : mode === 'app'
                 ? 600
                 : Infinity
