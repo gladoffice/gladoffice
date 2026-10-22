@@ -896,6 +896,17 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
     reorder, duplicate, delete, add a slide) instead of the bottom page strip;
+  - the rail is resizable: a handle on its inner edge (resize cursor; a focusable
+    `role="separator"` with `aria-orientation="vertical"`, labelled "Resize slide
+    thumbnails") sets its width live between 120 and 480 px (default 196). ←/→ step it
+    by 16 px (towards the canvas widens it, also right to left), Home and End go to the
+    bounds, a double-click returns to the default, and the thumbnails scale to the
+    width. The width is kept per document kind in `localStorage`
+    (`artboard:rail-width:<kind>`; storage that throws falls back to the default).
+    Designs and websites keep their bottom page strip, and phones the strip, with no
+    handle. Acceptance: `the rail width is clamped and remembered per kind`
+    (`packages/artboard/src/components/panels/railWidth.test.ts`), `the rail handle
+resizes with the arrow keys and a double-click resets it` (`deck.test.ts`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
     collapsible; notes are `Page.notes` (plain text) and travel in `.glad`;
   - the asset panels (templates, elements, text…) stay on the far left, closed when a

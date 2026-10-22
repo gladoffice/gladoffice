@@ -248,6 +248,8 @@ export default {
   'Speaker notes': 'Poznámky řečníka',
   'Click to add speaker notes': 'Kliknutím přidejte poznámky řečníka',
   'Resize speaker notes': 'Změnit velikost poznámek řečníka',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'Zobrazit poznámky',
   'Hide notes': 'Skrýt poznámky',
   'Presenter view': 'Zobrazení předvádějícího',

@@ -328,6 +328,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 待跑（2026-10-22，`feat/motion-showcase`，三个浏览器都还没跑，按暂停规则连 Chromium 也没跑；先 `bun run build:web`）：`motion-showcase`（新：从地址打开 6 个展示文档，各自放映到底不报错；App 一路点「下一步」）。
 - 待跑（2026-10-22，`feat/text-axes`，Chromium 已过，Firefox 和 WebKit 还没跑）：字宽和可变轴、斜体字面：`font-axes`（新）、`xiaolai-fonts`、`chinese-fonts`、`font-site`（字面列表多了斜体和 `font-stretch`，WebKit 对 `font-stretch` 百分比和可变轴要确认）。
 - 待跑（2026-10-22，`feat/stale-chunk-reload`，Chromium 已过（`fix/stale-chunk-e2e` 修好测试本身的模拟：发布要在编辑器打开之后才发生），Firefox 和 WebKit 还没跑）：`stale-chunk`（旧页面的按需脚本在发布后消失：刷新一次后放映可用、有未保存修改时只显示提示、一直缺失时只刷新一次再显示提示），运行：`GLADOFFICE_TEST_URL=http://127.0.0.1:4182 bunx playwright test -c e2e/web/playwright.config.ts e2e/web/stale-chunk.spec.ts`（测试自己在 4182 起服务器，不要另开预览）。
+- 待写待跑（2026-10-22，`feat/resizable-thumbs`，按要求没构建、没跑 E2E）：幻灯片左侧缩略图栏可拖宽。可在 `slides-*` 里加一条：打开演示文稿，拖 `[data-rail-resize]` 向右 100 px，栏宽和缩略图一起变宽；刷新后宽度还在；双击回到 196 px；从右到左的语言（ar）里向左拖变宽。三个浏览器都要跑（WebKit 确认指针捕获和 `cursor: col-resize`）。
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
@@ -346,6 +347,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **模板语言清理的翻译遗留**（2026-10-22，分支 `fix/template-lang-cleanup`，未合并；规格 `template-semantics.md`「Metadata languages」「Languages of a template」）。交给 Sonnet 翻译者：
   - 描述里仍写着原文语言、删词后读不通的 122 条（zh 115、fr 7）：`node packages/templates/tools/lang-mentions.mjs` 列出（`--json` 给机器读），改写成不提语言的句子，改完再跑一次应为 0。多为“阿拉伯语与英语文字”“以韩语记录”一类。

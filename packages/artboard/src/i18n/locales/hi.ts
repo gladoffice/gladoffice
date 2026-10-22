@@ -247,6 +247,8 @@ export default {
   'Speaker notes': 'स्पीकर नोट्स',
   'Click to add speaker notes': 'स्पीकर नोट्स जोड़ने के लिए क्लिक करें',
   'Resize speaker notes': 'स्पीकर नोट्स का आकार बदलें',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'नोट्स दिखाएँ',
   'Hide notes': 'नोट्स छिपाएँ',
   'Presenter view': 'प्रस्तुतकर्ता दृश्य',

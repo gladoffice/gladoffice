@@ -247,6 +247,8 @@ export default {
   'Speaker notes': '발표자 노트',
   'Click to add speaker notes': '클릭하여 발표자 노트 추가',
   'Resize speaker notes': '발표자 노트 크기 조절',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',

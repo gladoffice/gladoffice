@@ -248,6 +248,8 @@ export default {
   'Speaker notes': 'スピーカーノート',
   'Click to add speaker notes': 'クリックしてスピーカーノートを追加',
   'Resize speaker notes': 'スピーカーノートのサイズを変更',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'ノートを表示',
   'Hide notes': 'ノートを隠す',
   'Presenter view': '発表者ツール',

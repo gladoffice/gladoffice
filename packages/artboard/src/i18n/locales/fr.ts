@@ -248,6 +248,8 @@ export default {
   'Speaker notes': 'Notes du présentateur',
   'Click to add speaker notes': 'Cliquez pour ajouter des notes du présentateur',
   'Resize speaker notes': 'Redimensionner les notes du présentateur',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'Afficher les notes',
   'Hide notes': 'Masquer les notes',
   'Presenter view': 'Mode Présentateur',

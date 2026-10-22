@@ -246,6 +246,8 @@ export default {
   'Speaker notes': 'הערות דובר',
   'Click to add speaker notes': 'לחצו כדי להוסיף הערות דובר',
   'Resize speaker notes': 'שינוי גודל הערות הדובר',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'הצגת הערות',
   'Hide notes': 'הסתרת הערות',
   'Presenter view': 'תצוגת מציג',

@@ -250,6 +250,8 @@ export default {
   'Speaker notes': 'Sprekersnotities',
   'Click to add speaker notes': 'Klik om sprekersnotities toe te voegen',
   'Resize speaker notes': 'Grootte van sprekersnotities aanpassen',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'Notities tonen',
   'Hide notes': 'Notities verbergen',
   'Presenter view': 'Presentatorweergave',
