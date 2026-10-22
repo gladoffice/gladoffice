@@ -197,6 +197,21 @@ export function withEnds(frames: readonly MotionKeyframe[]): MotionKeyframe[] {
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
 
 /**
+ * Each property of a keyframe list with the keyframes that set it, worked out once per
+ * list: the sampler reads the same compiled keyframes every frame (compiled keyframes are
+ * never changed in place).
+ */
+const TRACKS = new WeakMap<readonly MotionKeyframe[], [FrameProp, MotionKeyframe[]][]>()
+function tracksOf(frames: readonly MotionKeyframe[]): [FrameProp, MotionKeyframe[]][] {
+  let tracks = TRACKS.get(frames)
+  if (!tracks) {
+    tracks = propsOf(frames).map((p) => [p, frames.filter((f) => f[p] !== undefined)])
+    TRACKS.set(frames, tracks)
+  }
+  return tracks
+}
+
+/**
  * The frame at progress `p` (0–1) of keyframes with explicit ends: each property moves
  * between the keyframes that set it, `ease` applied to each segment (as CSS applies
  * `animation-timing-function`), after `curve` is applied to the whole run (as a Web
@@ -210,10 +225,15 @@ export function frameAt(
 ): MotionFrame {
   const q = curve ? curve(Math.min(1, Math.max(0, p))) : Math.min(1, Math.max(0, p))
   const out: MotionFrame = {}
-  for (const prop of propsOf(frames)) {
-    const stops = frames.filter((f) => f[prop] !== undefined)
+  for (const [prop, stops] of tracksOf(frames)) {
+    // the last stop at or before q (the first segment before it), by bisection
     let i = 0
-    while (i < stops.length - 2 && q >= stops[i + 1]!.o) i++
+    let hi = stops.length - 2
+    while (i < hi) {
+      const mid = (i + hi + 1) >> 1
+      if (q >= stops[mid]!.o) i = mid
+      else hi = mid - 1
+    }
     const a = stops[i]!
     const b = stops[Math.min(i + 1, stops.length - 1)]!
     const span = b.o - a.o
@@ -225,6 +245,51 @@ export function frameAt(
       : mix(va as number, vb as number, k)
   }
   return out
+}
+
+/** frame fields the browser draws through one CSS property (player.ts css) */
+const CSS_GROUPS: FrameProp[][] = [
+  ['x', 'y', 'xp', 'yp'],
+  ['scale', 'squash', 'sy', 'sx'],
+  ['rx', 'ry', 'pz'],
+  [
+    'bright',
+    'gray',
+    'sepia',
+    'blur',
+    'saturate',
+    'contrast',
+    'hue',
+    'lift',
+    'plates',
+    'glow',
+    'boil',
+  ],
+]
+
+/**
+ * Keyframes with explicit ends where each keyframe that sets one field of a CSS property
+ * sets all of that property's fields the keyframes use, at the value the sampler has there
+ * (`ease` per segment). The browser writes the whole property at every keyframe that sets
+ * a part of it (the rest at rest), so without this a filter or a move set in parts plays
+ * otherwise than the sampler says.
+ */
+export function filled(frames: MotionKeyframe[], ease: Ease): MotionKeyframe[] {
+  const props = propsOf(frames)
+  const groups = CSS_GROUPS.map((g) => g.filter((p) => props.includes(p))).filter(
+    (g) => g.length > 1,
+  )
+  if (!groups.length) return frames
+  return frames.map((f) => {
+    const missing = groups.flatMap((g) =>
+      g.some((p) => f[p] !== undefined) ? g.filter((p) => f[p] === undefined) : [],
+    )
+    if (!missing.length) return f
+    const at = frameAt(frames, f.o, ease)
+    const out = { ...f } as Record<string, unknown>
+    for (const p of missing) out[p] = at[p]
+    return out as unknown as MotionKeyframe
+  })
 }
 
 /**

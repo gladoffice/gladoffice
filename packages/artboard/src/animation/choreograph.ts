@@ -34,6 +34,7 @@ import {
   type FamilySlots,
   type StyleCategories,
 } from './families'
+import { zeroOf } from './countup'
 import { fnv1a } from './random'
 
 /** the motion v2 writes (`doc.motion.version`) */
@@ -128,6 +129,8 @@ export interface Resolved {
   params?: Record<string, number | string | boolean>
   duration: number
   easing?: string
+  /** a text effect's segments (ElementAnimation.split), as the plan asked */
+  split?: ElementAnimation['split']
   /** the id the plan asked for (the fallback's origin) */
   intended: string
 }
@@ -177,11 +180,14 @@ export function resolveEffect(
         params = plainParams(Object.fromEntries(Object.entries(params).filter(([k]) => knows(k))))
       if (ctx.from && (id === 'wipe' || rowOf(id, kind)?.directional) && kind === 'element')
         if (knows('from') && ctx.from !== 'left') params = { ...params, from: ctx.from }
+      // `split` is the element animation's own field, not a parameter
+      const split = id === intended ? own.params?.split : undefined
       return {
         effect: id,
         ...(params && kind !== 'transition' ? { params } : {}),
         duration,
         ...(own.easing ? { easing: own.easing } : {}),
+        ...(split === 'line' || split === 'word' || split === 'grapheme' ? { split } : {}),
         intended,
       }
     }
@@ -647,24 +653,32 @@ function readingTime(text: string): number {
 
 /** a time range label on a page (4.18): seconds from and to, or null */
 export function timeLabel(text: string): [number, number] | null {
-  const digits = text.replace(/[\uff10-\uff19]/g, (d) =>
-    String.fromCharCode(d.charCodeAt(0) - 0xfee0),
-  )
+  // digits of any script as ASCII; fullwidth colons and dashes, the minus sign, as ASCII
+  const digits = text
+    .replace(/\p{Nd}/gu, (d) => {
+      const zero = zeroOf(d)
+      return zero < 0 ? d : String((d.codePointAt(0) ?? 0) - zero)
+    })
+    .replace(/\uff1a/g, ':')
+    .replace(/[\uff0d\u2212]/g, '-')
+    .replace(/\uff5e/g, '~')
   const clock = /(\d{1,2}):(\d{2})\s*[-\u2013\u2014~\u301c]\s*(\d{1,2}):(\d{2})/.exec(digits)
   if (clock) {
     const [, m1, s1, m2, s2] = clock.map(Number) as number[]
     const a = m1! * 60 + s1!
     const b = m2! * 60 + s2!
-    return b > a ? [a, b] : null
+    // a page's slot: a minute at most (longer is a time of day, not a video's time)
+    return b > a && b - a <= 60 ? [a, b] : null
   }
   const unit =
-    /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|s\b|sec\b|secs\b|seconds\b|\u0441\b|\u062b)/i.exec(
+    /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|(?:s|sec|secs|seconds|\u0441)(?![\p{L}\p{N}])|\u062b)/iu.exec(
       digits,
     )
   if (unit) {
     const a = Number(unit[1])
     const b = Number(unit[2])
-    return b > a && b - a <= 60 ? [a, b] : null
+    // years never match: "1990–2000s" is two decades
+    return b > a && b - a <= 60 && b < 1000 ? [a, b] : null
   }
   return null
 }
@@ -861,6 +875,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   const count = (into: Record<string, number>, id: string) => {
     into[id] = (into[id] ?? 0) + 1
   }
+  const uncount = (from: Record<string, number>, id: string) => {
+    if (from[id]! > 1) from[id]! -= 1
+    else delete from[id]
+  }
   const noted = (r: Resolved | null, intended: string) => {
     count(report.intended, intended)
     if (r) count(report.written, r.effect)
@@ -981,6 +999,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         : false
     if (level === 'subtle') signature = index === 0 && !!pictures[0]
     const titleSignature = !!title && signature
+    /** a title signature with a time of its own (the typographic looks' 1200) keeps it */
+    const titleMs = (signed: boolean, ms: number) =>
+      (signed && typeof title === 'object' && title.ms) || ms
     // directional effects alternate sides page by page (8.1), the reading start first
     const start: 'left' | 'right' = rtl ? 'right' : 'left'
     const other: 'left' | 'right' = rtl ? 'left' : 'right'
@@ -1033,7 +1054,11 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (p === hero) {
         if (el.type === 'text') {
           heroEffect = specId(titleSignature ? title! : T)
-          return element(titleSignature ? title! : T, ctxOf(p), index === 0 ? 900 : 800)
+          return element(
+            titleSignature ? title! : T,
+            ctxOf(p),
+            titleMs(titleSignature, index === 0 ? 900 : 800),
+          )
         }
         if (el.type === 'chart' || role === 'chart') {
           heroEffect = 'chart-grow'
@@ -1068,7 +1093,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         return element(slots.count ?? 'count-up', {}, large ? 1600 : a.duration)
       if (el.type === 'text') {
         const listed = a.byParagraph
-        if (role === 'title') return element(titleSignature ? title! : T, ctxOf(p), a.duration)
+        if (role === 'title')
+          return element(titleSignature ? title! : T, ctxOf(p), titleMs(titleSignature, a.duration))
         if (role === 'quote')
           return element(
             slots.T.some((x) => CALM_TEXT.has(specId(x))) ? 'text-blur' : 'text-rise',
@@ -1296,6 +1322,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         order: orderNo++,
         ...(s.a.byParagraph ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
@@ -1313,6 +1340,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         order: orderNo + clickOrders.indexOf(s.a.order),
         ...(s.a.byParagraph ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
@@ -1540,9 +1568,6 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     })
   }
 
-  // the palette the document draws from: the slots its pages use (7.5)
-  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
-
   // ── variety (7.7): adjacent pages differ in at least two of the four
   for (let i = 1; i < plan.pages.length; i++) {
     const a = plan.pages[i - 1]!.fingerprint
@@ -1554,6 +1579,11 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const swap = specId(X2) === pg.transition.effect ? X : X2
       const r = resolveEffect(swap, 'transition', registered)
       if (r && r.effect !== pg.transition.effect) {
+        // the report and the palette count what is written: the swapped-out one no more
+        const was = swap === X ? X2 : X
+        uncount(report.intended, specId(was))
+        uncount(report.written, pg.transition.effect)
+        noted(r, specId(swap))
         pg.transition = {
           effect: r.effect as TransitionEffect,
           duration: Math.min(3000, Math.max(100, r.duration)),
@@ -1562,6 +1592,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       }
     }
   }
+
+  // the palette the document draws from: the slots its pages use (7.5)
+  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
 
   // ── times (4.18): video, mobile video and stories
   for (const pg of plan.pages) {
@@ -1590,15 +1623,15 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         pg.advanceAfter = Math.min(15000, pg.advanceAfter)
     }
     // rhythm: neighbours differ by 300 ms at least (unless labelled)
-    if (!labelled)
-      for (let i = 1; i < plan.pages.length; i++) {
-        const a = plan.pages[i - 1]!
-        const b = plan.pages[i]!
-        if (a.advanceAfter && b.advanceAfter && Math.abs(a.advanceAfter - b.advanceAfter) < 300) {
-          const longer = pageWords[i]! >= pageWords[i - 1]! ? b : a
-          longer.advanceAfter = Math.min(60000, longer.advanceAfter! + 300)
-        }
-      }
+    if (!labelled) {
+      const times = spaced(
+        plan.pages.map((pg) => pg.advanceAfter),
+        plan.pages.map((pg) => pageWords[pg.index]!),
+      )
+      plan.pages.forEach((pg, i) => {
+        if (times[i]) pg.advanceAfter = times[i]
+      })
+    }
     // the sequence ends within 45 % of the page's time
     for (const pg of plan.pages) {
       const time = pg.advanceAfter ?? t.pages[pg.index]!.advanceAfter
@@ -1620,8 +1653,38 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     // the last page holds a second longer
     const last = plan.pages.at(-1)
     if (last?.advanceAfter) last.advanceAfter = Math.min(60000, last.advanceAfter + 1000)
+    // a story's page is 15 s at most, whatever lengthened it (4.19)
+    if (t.category === 'social-story')
+      for (const pg of plan.pages)
+        if (pg.advanceAfter) pg.advanceAfter = Math.min(15000, pg.advanceAfter)
   }
   return plan
+}
+
+/**
+ * Page times whose neighbours differ by 300 ms at least (4.18): of two too close, the
+ * page with more words (the later one on a tie) becomes 300 longer than the other, until
+ * no pair is too close. Pages without a time are left out.
+ */
+export function spaced(
+  times: (number | null | undefined)[],
+  words: number[],
+): (number | null | undefined)[] {
+  const out = [...times]
+  for (let pass = 0; pass < out.length * 2; pass++) {
+    let changed = false
+    for (let i = 1; i < out.length; i++) {
+      const a = out[i - 1]
+      const b = out[i]
+      if (!a || !b || Math.abs(a - b) >= 300) continue
+      const later = words[i]! >= words[i - 1]!
+      if (later) out[i] = Math.min(60000, a + 300)
+      else out[i - 1] = Math.min(60000, b + 300)
+      changed = true
+    }
+    if (!changed) break
+  }
+  return out
 }
 
 /** a family easing (stop-motion on twos) for personality entrances; a spec's own wins */

@@ -13,7 +13,7 @@ const ZEROS = [
 ]
 
 /** the zero of a digit's script, or -1 when the character is not a digit */
-function zeroOf(ch: string): number {
+export function zeroOf(ch: string): number {
   const cp = ch.codePointAt(0) ?? 0
   for (const z of ZEROS) if (cp >= z && cp < z + 10) return z
   return -1
@@ -21,8 +21,9 @@ function zeroOf(ch: string): number {
 
 /** characters that group thousands or mark decimals between digits */
 const SEPARATORS = new Set(['.', ',', ' ', '\u00a0', '\u202f', "'", '\u066b', '\u066c'])
+/** a month's name or its abbreviation as a word of its own, or am / pm after a number */
 const MONTHS =
-  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(\s|$)|\b(am|pm)\b/i
+  /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?(\s|$)|\d\s*(am|pm)\b/i
 
 export interface CountToken {
   /** where the number is in the text */
@@ -38,6 +39,8 @@ export interface CountToken {
   sizes: number[]
   /** the digits' zero code point */
   zero: number
+  /** the whole part's width when it is written with leading zeros ("007") */
+  pad?: number
 }
 
 /**
@@ -136,13 +139,14 @@ export function countToken(text: string, opts: { years?: boolean } = {}): CountT
     group,
     sizes: sizes.length ? sizes : [3],
     zero,
+    ...(!group && whole.length > 1 && whole[0] === '0' ? { pad: whole.length } : {}),
   }
 }
 
 /** a value written as the token writes its number */
 function format(token: CountToken, value: number): string {
   const [whole = '0', fraction = ''] = value.toFixed(token.decimals).split('.')
-  let left = whole
+  let left = whole.padStart(token.pad ?? 0, '0')
   const parts: string[] = []
   if (token.group) {
     let k = 0

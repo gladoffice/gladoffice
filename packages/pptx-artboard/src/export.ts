@@ -801,8 +801,8 @@ export function slidePath(path: string, width: number, height: number): string {
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
- * start of the step before in the same group; PowerPoint counts from the start of the
- * click (or of the slide, for what plays on its own).
+ * start of the step before in the same group, as the engine's `withPrev` delays do (it
+ * writes PowerPoint's starts from the click, or the slide, itself).
  */
 function timing(
   animated: Animated[],
@@ -828,13 +828,11 @@ function timing(
   /** the later paragraphs of By Paragraph builds, written after their group */
   const pending: SlideAnimation[] = []
   let group: string | null = null
-  let start = 0
   for (const { spid, animation, media, paragraphs, chart } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
     group = key
-    start = first ? animation.delay : start + animation.delay
     const preset = animationPreset(animation.effect)!
     // effects PowerPoint plays as another one
     if (preset.lossy) note(animation.effect)
@@ -844,10 +842,11 @@ function timing(
       preset.effect === 'wipe' ||
       preset.effect === 'flyIn' ||
       ['window-drag', 'annotate'].includes(animation.effect)
+    // a wipe's side is always written: PowerPoint's own default is the bottom, ours the left
     const from = sided
-      ? animation.params?.from
+      ? (animation.params?.from ?? (animation.effect === 'wipe' ? 'left' : undefined))
       : preset.effect === 'wipeOut'
-        ? animation.params?.to
+        ? (animation.params?.to ?? 'left')
         : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
@@ -862,7 +861,7 @@ function timing(
         : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: start,
+      delayMs: animation.delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
@@ -1430,6 +1429,8 @@ export function writeTransition(
         ? (nearest!.effect as Kind)
         : ((effect ?? 'none') as Kind),
   )
+  // p14:dur is an unsigned int of ms
+  const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {
     const spd = speed(transition.duration)
     live.bodySuffix = live.bodySuffix.replace(
@@ -1437,7 +1438,7 @@ export function writeTransition(
       (_m, attrs: string, inner: string) =>
         '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
         `<mc:Choice xmlns:${native.ns}="${native.ns === 'p14' ? P14 : P15}" Requires="${native.ns}">` +
-        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${transition.duration}">${native.xml}</p:transition>` +
+        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${ms}">${native.xml}</p:transition>` +
         `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
         '</mc:AlternateContent>',
     )
@@ -1449,7 +1450,7 @@ export function writeTransition(
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
       )
-      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${transition.duration}"`)
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${ms}"`)
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,

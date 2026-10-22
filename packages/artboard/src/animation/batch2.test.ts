@@ -66,8 +66,9 @@ describe('charts', () => {
     const t = buildTimeline(page([chart('line', {})]), CTX)
     const [rest, ...points] = t.auto
     expect(rest!.kf![0]!.inset).toEqual([0, 100, 0, 0])
-    // points 0.9 × 1200 / 3 = 360 ms apart, each a 300 ms pop
-    expect(points.map((p) => p.delay)).toEqual([0, 360, 360, 360])
+    // each point pops when the line, eased `reveal`, reaches it (a third of the way at 6 %
+    // of the run, two thirds at 16 %, the end at 54 %), each a 300 ms pop
+    expect(points.map((p) => p.delay)).toEqual([0, 73, 117, 461])
     expect(points[0]!.kf![0]).toMatchObject({ opacity: 0, scale: 0 })
     expect(points.every((p) => p.duration === 300)).toBe(true)
     // an area fills up

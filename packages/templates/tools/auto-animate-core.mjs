@@ -126,19 +126,26 @@ function setMembers(text, obj, fields) {
   return edits
 }
 
-/** the edits that take members away with the spacing before them */
+/**
+ * The edits that take members away with the spacing before them. Neighbouring members go
+ * as one run, so no two edits overlap (a run at the start goes up to the member after it).
+ */
 function removeMembers(obj, keys) {
   const edits = []
-  obj.members.forEach((m, i) => {
-    if (!keys.includes(m.key)) return
-    const previous = obj.members[i - 1]
-    const next = obj.members[i + 1]
+  const all = obj.members
+  for (let i = 0; i < all.length; i++) {
+    if (!keys.includes(all[i].key)) continue
+    let j = i
+    while (j + 1 < all.length && keys.includes(all[j + 1].key)) j++
+    const previous = all[i - 1]
+    const next = all[j + 1]
     edits.push(
       previous
-        ? { pos: previous.value.end, end: m.value.end, str: '' }
-        : { pos: m.keyStart, end: next ? next.keyStart : m.value.end, str: '' },
+        ? { pos: previous.value.end, end: all[j].value.end, str: '' }
+        : { pos: all[i].keyStart, end: next ? next.keyStart : all[j].value.end, str: '' },
     )
-  })
+    i = j
+  }
   return edits
 }
 

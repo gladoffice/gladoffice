@@ -56,4 +56,16 @@ describe('Morph', () => {
     // what only the new slide has fades in to its own opacity
     expect(calls.get(fresh.id)![0]!.map((f) => f.opacity)).toEqual(['0', '0.8'])
   })
+
+  it('an element id holding quotes or backslashes still morphs', () => {
+    const to = createPage()
+    const fresh = { ...createText({ text: 'New' }), id: 'a"b\\c' }
+    to.elements = [fresh]
+    const root = document.createElement('div')
+    const node = root.appendChild(document.createElement('div'))
+    node.dataset.elId = fresh.id
+    node.animate = vi.fn(() => ({}) as Animation) as never
+    expect(() => playMorph(root, [], to, 700)).not.toThrow()
+    expect(node.animate).toHaveBeenCalled()
+  })
 })

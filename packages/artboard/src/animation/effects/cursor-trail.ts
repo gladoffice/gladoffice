@@ -4,6 +4,7 @@
 // star each pointer move copies: its size, colour and fade.
 import type { MotionEffect } from '../registry'
 import { clamp, r2 } from './humour'
+import { num } from './kit'
 
 export const cursorTrail: MotionEffect = {
   id: 'cursor-trail',
@@ -14,7 +15,7 @@ export const cursorTrail: MotionEffect = {
   params: { size: 16, color: '#ffd84a' },
   keyframes: () => [],
   pieces: ({ params }) => {
-    const size = r2(clamp(Number(params.size), 6, 48))
+    const size = r2(clamp(num(params.size, 16), 6, 48))
     return [
       {
         look: 'spark',
