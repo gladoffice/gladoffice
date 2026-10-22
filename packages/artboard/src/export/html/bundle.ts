@@ -22,6 +22,7 @@ import { renderPageMarkup } from './render'
 import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
+import { FLOW_CSS, flowMarkup } from './flow'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 
 export { resolveKind }
@@ -173,8 +174,14 @@ export function buildHtmlFiles(
       ),
     )
     const flow = kind === 'site' && responsive
+    const css: string[] = doc.pages.map(() => '')
     doc.pages.forEach((p, i) => {
-      if (flow)
+      // auto layout exports as flexbox; other pages, behind the flag, through the prototype
+      if (kind === 'site' && p.autoLayout) {
+        const f = flowMarkup(p, doc.width, markups[i]!, { rtl: language.dir === 'rtl', menu: responsive?.menu })
+        markups[i] = f.markup
+        css[i] = FLOW_CSS + f.css
+      } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',
           menu: responsive.menu,
@@ -185,7 +192,7 @@ export function buildHtmlFiles(
           title: title(i),
           ...language,
           fonts: withFonts,
-          css: '',
+          css: css[i]!,
           background:
             kind === 'site' && isPlainColor(p.background) ? fillToCss(p.background) : undefined,
           mode: kind,
@@ -198,7 +205,7 @@ export function buildHtmlFiles(
           pause,
           // the document's motion policy (docs/spec/motion.md, 9.27)
           ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
-          ...(flow ? { responsive: true } : {}),
+          ...(flow || (kind === 'site' && p.autoLayout) ? { responsive: true } : {}),
         }),
       )
     })

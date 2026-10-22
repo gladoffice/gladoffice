@@ -19,6 +19,7 @@
     class: className,
     number,
     boxes,
+    designWidth,
   }: {
     page: Page
     width: number
@@ -31,8 +32,10 @@
      * and `height` are then the preview's
      */
     boxes?: Map<string, Resolved>
+    /** the design's width, for fluid display type at a preview width */
+    designWidth?: number
   } = $props()
-  const shown = $derived(boxes ? resolvedPage(page, boxes, width) : page)
+  const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width) : page)
   providePageNumber(() => number)
 </script>
 

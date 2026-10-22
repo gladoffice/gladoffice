@@ -11,7 +11,7 @@ import type {
   Page,
   TextElement,
 } from '../types'
-import { breakpointAt, effectiveElement, effectivePage, overrideAt, type Width } from './breakpoints'
+import { breakpointAt, effectiveElement, effectivePage, fontSizeAt, overrideAt, type Width } from './breakpoints'
 
 export interface Resolved {
   /** page px at this width */
@@ -38,6 +38,9 @@ const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
 
 interface Ctx {
   bp: Width
+  /** the viewport and design widths (fluid display type) */
+  width: number
+  designWidth: number
   measure: MeasureText
   rtl: boolean
   boxes: Map<string, Resolved>
@@ -66,7 +69,8 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
   if (s.height === 'hug') {
     const min = s.minHeight ?? 0
-    if (el.type === 'text') return Math.max(min, ctx.measure(el, w, el.fontSize))
+    if (el.type === 'text')
+      return Math.max(min, ctx.measure(el, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth) : el.fontSize))
     if (el.type === 'group' && el.autoLayout)
       return Math.max(min, layoutGroup(el, 0, 0, w, undefined, ctx, false))
   }
@@ -75,7 +79,7 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
 
 /** an element's height at a width at desktop (what the converter measures with) */
 export function heightOf(el: CanvasElement, width: number, measure: MeasureText): number {
-  return heightAt(el, width, { bp: 'desktop', measure, rtl: false, boxes: new Map() })
+  return heightAt(el, width, { bp: 'desktop', width, designWidth: width, measure, rtl: false, boxes: new Map() })
 }
 
 /**
@@ -93,6 +97,11 @@ function layoutAuto(
   ctx: Ctx,
   record: boolean,
 ): number {
+  // desktop spacing shrinks with the viewport below the design width, to 70 % (docs/spec/auto-layout.md)
+  const k = ctx.bp === 'desktop' ? Math.max(0.7, Math.min(1, ctx.width / ctx.designWidth)) : 1
+  const ins = (i: Insets): Insets => (k === 1 ? i : { t: i.t * k, r: i.r * k, b: i.b * k, l: i.l * k })
+  if (k !== 1)
+    al = { ...al, gap: al.gap * k, ...(al.lineGap !== undefined ? { lineGap: al.lineGap * k } : {}), padding: ins(al.padding ?? NO) }
   const pad = al.padding ?? NO
   const cw = Math.max(0, w - pad.l - pad.r)
   const all = children.map((c) => effectiveElement(c, ctx.bp))
@@ -108,7 +117,7 @@ function layoutAuto(
     .filter((x) => !sizing(x.c).absolute)
     .sort((a, b) => a.order - b.order || a.i - b.i)
     .map((x) => x.c)
-  const m = (c: CanvasElement) => c.layout?.margin ?? NO
+  const m = (c: CanvasElement) => ins(c.layout?.margin ?? NO)
   let height: number
   if (al.direction === 'column') {
     // cross sizes first, then heights, stacked
@@ -192,7 +201,9 @@ function layoutAuto(
       for (const it of ln.sized) {
         const room = ln.tall - it.mm.t - it.mm.b
         const off = al.align === 'center' ? (room - it.h) / 2 : al.align === 'end' ? room - it.h : 0
-        const from = cx + it.mm.l
+        // margins are physical, as in CSS: in rtl the right margin is the leading one
+        const lead = ctx.rtl ? it.mm.r : it.mm.l
+        const from = cx + lead
         const px = ctx.rtl ? x + pad.l + cw - from - it.w : x + pad.l + from
         if (record) place(it.c, px, cy + it.mm.t + off, it.w, it.h, ctx)
         cx += it.mm.l + it.w + it.mm.r + between
@@ -297,7 +308,14 @@ export function resolveLayout(
   measure: MeasureText,
   opts: ResolveOptions = {},
 ): { boxes: Map<string, Resolved>; height: number } {
-  const ctx: Ctx = { bp: breakpointAt(width), measure, rtl: !!opts.rtl, boxes: new Map() }
+  const ctx: Ctx = {
+    bp: breakpointAt(width),
+    width,
+    designWidth: opts.designWidth ?? width,
+    measure,
+    rtl: !!opts.rtl,
+    boxes: new Map(),
+  }
   const design = { w: opts.designWidth ?? width, h: page.height ?? 0 }
   const p = effectivePage(page, ctx.bp)
   if (p.autoLayout) {

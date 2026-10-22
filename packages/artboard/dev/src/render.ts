@@ -13,7 +13,10 @@ import { livePieces } from '../../src/animation/pieces'
 import { buildTimeline, groupEnd, pageContext } from '../../src/animation/timeline'
 import { exportHtmlFiles, htmlPageFiles, resolveKind } from '../../src/export/html/bundle'
 import { presentedExport } from '../../src/export/html/present'
-import type { ArtboardDocument } from '../../src/types'
+import type { ArtboardDocument, TextElement } from '../../src/types'
+import { convertPage } from '../../src/layout/convert'
+import { estimateTextHeight } from '../../src/layout/cut'
+import { resolveLayout } from '../../src/layout/resolve'
 
 /** what a page plays (tools/motion-frames.mjs): its automatic run and each click's */
 type PlayInfo = { auto: number; clicks: number[]; loops: number; camera: boolean }
@@ -22,6 +25,13 @@ type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detai
 
 declare global {
   interface Window {
+    /** the template's pages converted to auto layout (docs/spec/auto-layout.md, Converter) */
+    __convertSite: (
+      t: Template,
+      opts?: { rtl?: boolean },
+    ) => Promise<{ doc: Template; report: { page: string; drift: number; worst?: string; stuck: number; wrappers: number }[] }>
+    /** resolved boxes of a converted page at a width, page px */
+    __resolveBoxes: (t: Template, pageIndex: number, width: number, opts?: { rtl?: boolean }) => Promise<Record<string, [number, number, number, number]>>
     __renderPage: (
       t: Template,
       pageIndex: number,
@@ -273,4 +283,38 @@ window.__exportHtml = async (t, opts = {}) => {
   const names = [...new Set(htmlPageFiles(doc, kind))]
   const shown = presentedExport(files, names)
   return { kind, pages: names.map((n) => shown.page(n) ?? '') }
+}
+
+/** a text's height at a width, measured on the page rendered by __renderPage */
+function domMeasure(el: TextElement, width: number): number {
+  const n = document.querySelector<HTMLElement>(`#artboard-page [data-el-id="${CSS.escape(el.id)}"]`)
+  if (!n) return estimateTextHeight(el, width)
+  const { width: w, height: h } = n.style
+  n.style.width = `${width}px`
+  n.style.height = 'auto'
+  const out = n.getBoundingClientRect().height
+  n.style.width = w
+  n.style.height = h
+  return out
+}
+
+window.__convertSite = async (t, opts = {}) => {
+  const doc = structuredClone(t)
+  const report = []
+  for (let i = 0; i < t.pages.length; i++) {
+    // the original page, rendered with its fonts, is what texts are measured on
+    await window.__renderPage(t, i)
+    const c = convertPage(t.pages[i] as never, t.width, domMeasure, opts)
+    doc.pages[i] = c.page as never
+    report.push({ page: t.pages[i].id, drift: Math.round(c.drift), worst: c.worst, stuck: c.stuck.length, wrappers: c.wrappers.length })
+  }
+  return { doc, report }
+}
+
+window.__resolveBoxes = async (t, pageIndex, width, opts = {}) => {
+  await window.__renderPage(t, pageIndex)
+  const { boxes } = resolveLayout(t.pages[pageIndex] as never, width, domMeasure, { designWidth: t.width, rtl: opts.rtl })
+  const out: Record<string, [number, number, number, number]> = {}
+  for (const [id, b] of boxes) if (!b.hidden) out[id] = [b.x, b.y, b.width, b.height]
+  return out
 }

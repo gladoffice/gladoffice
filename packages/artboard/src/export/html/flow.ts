@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: Apache-2.0
+// The CSS export of auto layout (docs/spec/auto-layout.md, CSS export): the export's own
+// rendered page, its element nodes restyled as flexbox, absolute children by their
+// constraints, and one media block per breakpoint with what changes there. No script.
+import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
+import { isPlainColor } from '../../text/runs'
+import {
+  BREAKPOINTS,
+  effectiveElement,
+  effectivePage,
+  fluidFloor,
+  overrideAt,
+  type Width,
+} from '../../layout/breakpoints'
+
+type Decls = Record<string, string>
+
+/** the page's own rules: the frame, the menu button, empty picture frames */
+export const FLOW_CSS = `
+html{overflow-x:hidden}
+.artboard-frame{width:100%}
+img[src=""]{visibility:hidden}
+.al-menu{display:none;position:relative;z-index:20}
+.al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.al-menu>summary::-webkit-details-marker{display:none}
+.al-menu>summary i,.al-menu>summary i::before,.al-menu>summary i::after{display:block;width:22px;height:2px;background:var(--menu-fg);position:relative;content:''}
+.al-menu>summary i::before{position:absolute;top:-7px}
+.al-menu>summary i::after{position:absolute;top:7px}
+.al-menu>summary:focus-visible{outline:2px solid var(--menu-fg)}
+.al-menu nav{position:absolute;inset-inline-end:0;top:48px;min-width:220px;padding:8px 0;background:var(--menu-bg,#fff);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
+.al-menu nav a{display:block;padding:12px 20px;font-size:17px;color:var(--menu-fg);text-decoration:none;font-family:var(--menu-font,inherit)}
+`
+const px = (n: number) => `${Math.round(n * 100) / 100}px`
+/** spacing: design px times the page's spacing unit `--s` (fluid on desktop) */
+const sp = (n: number) => (n ? `calc(${Math.round(n * 100) / 100} * var(--s, 1px))` : '0px')
+const pct = (a: number, b: number) => `${b ? Math.round((a / b) * 1e6) / 1e4 : 0}%`
+const PX = /(-?\d*\.?\d+)px\b/g
+
+/** the flex container of an auto layout */
+function containerDecls(al: AutoLayout): Decls {
+  const a = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' }
+  const j = { start: 'flex-start', center: 'center', end: 'flex-end', 'space-between': 'space-between' }
+  return {
+    display: 'flex',
+    'flex-direction': al.direction,
+    'column-gap': sp(al.direction === 'row' ? al.gap : (al.lineGap ?? al.gap)),
+    'row-gap': sp(al.direction === 'column' ? al.gap : (al.lineGap ?? al.gap)),
+    padding: `${sp(al.padding.t)} ${sp(al.padding.r)} ${sp(al.padding.b)} ${sp(al.padding.l)}`,
+    'flex-wrap': al.wrap && al.direction === 'row' ? 'wrap' : 'nowrap',
+    'align-items': a[al.align],
+    'justify-content': j[al.justify],
+  }
+}
+
+/** an element in its parent: auto layout (`parent` given) or placed by constraints */
+function childDecls(
+  el: CanvasElement,
+  hidden: boolean,
+  order: number | undefined,
+  parent: AutoLayout | null,
+  design: { w: number; h: number },
+): Decls {
+  if (hidden) return { display: 'none' }
+  const l = el.layout ?? {}
+  const d: Decls = { display: 'block' }
+  if (parent && !l.absolute) {
+    const row = parent.direction === 'row'
+    const w = l.width ?? 'fixed'
+    const h = l.height ?? (el.type === 'text' ? 'hug' : 'fixed')
+    d.position = 'relative'
+    d.left = 'auto'
+    d.top = 'auto'
+    d.flex = 'none'
+    d['align-self'] = 'auto'
+    if (w === 'fill') {
+      if (row) {
+        d.flex = `${l.grow ?? 1} 1 0px`
+        d['min-width'] = '0px'
+        d.width = 'auto'
+      } else {
+        d['align-self'] = 'stretch'
+        d.width = 'auto'
+      }
+    } else if (w === 'fixed') {
+      d.width = px(el.width)
+      d['max-width'] = '100%'
+    } else d.width = 'auto'
+    if (h === 'ratio') {
+      d['aspect-ratio'] = `${el.width} / ${el.height}`
+      d.height = 'auto'
+    } else if (h === 'fixed') d.height = px(el.height)
+    else if (h === 'fill') {
+      if (row) d['align-self'] = 'stretch'
+      d.height = 'auto'
+    } else d.height = 'auto'
+    if (l.minWidth !== undefined) d['min-width'] = px(l.minWidth)
+    if (l.maxWidth !== undefined) d['max-width'] = `min(100%, ${px(l.maxWidth)})`
+    if (l.minHeight !== undefined) d['min-height'] = px(l.minHeight)
+    const m = l.margin
+    d.margin = m ? `${sp(m.t)} ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : '0px'
+    if (order !== undefined) d.order = String(order)
+    return d
+  }
+  // by constraints, from the stored offsets in the parent's design box
+  const c = l.constraints ?? { h: 'left', v: 'top' }
+  d.position = 'absolute'
+  d.margin = '0px'
+  const axis = (mode: string, off: number, size: number, dd: number, [lo, hi, len]: string[]) => {
+    const out: Decls = { [lo!]: 'auto', [hi!]: 'auto', [len!]: px(size) }
+    if (mode === 'right' || mode === 'bottom') out[hi!] = px(dd - off - size)
+    else if (mode === 'left-right' || mode === 'top-bottom') {
+      out[lo!] = px(off)
+      out[hi!] = px(dd - off - size)
+      out[len!] = 'auto'
+    } else if (mode === 'center') out[lo!] = `calc(50% + ${px(off - dd / 2)})`
+    else if (mode === 'scale') {
+      out[lo!] = pct(off, dd)
+      out[len!] = pct(size, dd)
+    } else out[lo!] = px(off)
+    return out
+  }
+  Object.assign(d, axis(c.h, el.x, el.width, design.w, ['left', 'right', 'width']))
+  Object.assign(d, axis(c.v, el.y, el.height, design.h, ['top', 'bottom', 'height']))
+  return d
+}
+
+const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
+
+function diff(a: Decls, b: Decls): Decls {
+  const out: Decls = {}
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+    if (a[k] !== b[k]) out[k] = b[k] ?? 'unset'
+  return out
+}
+
+interface Rule {
+  sel: string
+  decls: [Decls, Decls, Decls]
+}
+
+export interface FlowOptions {
+  rtl?: boolean
+  /** the menu button's label in the document's language */
+  menu?: string
+}
+
+/**
+ * A website page with auto layout as flow markup and its breakpoint CSS. `markup` is the
+ * page as rendered by `renderPageMarkup` (stored desktop geometry, nested as the model).
+ */
+export function flowMarkup(
+  page: Page,
+  designWidth: number,
+  markup: string,
+  opts: FlowOptions = {},
+): { markup: string; css: string } {
+  const tpl = document.createElement('template')
+  tpl.innerHTML = markup
+  const doc = tpl.content.ownerDocument
+  const root = tpl.content.querySelector<HTMLElement>('[data-artboard-page]')
+  if (!root || !page.autoLayout) return { markup, css: '' }
+  const nodes = new Map<string, HTMLElement>()
+  for (const n of Array.from(root.querySelectorAll<HTMLElement>('[data-el-id]')))
+    if (!nodes.has(n.getAttribute('data-el-id')!)) nodes.set(n.getAttribute('data-el-id')!, n)
+  const BPS: Width[] = ['desktop', 'tablet', 'phone']
+  const rules: Rule[] = []
+  const inner = (n: HTMLElement) =>
+    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id')) as HTMLElement | undefined
+  let menus = 0
+
+  // the page: the root container
+  const pages = BPS.map((bp) => effectivePage(page, bp))
+  root.className = `${root.className} al-page`.trim()
+  const rootDecls = pages.map((p, i) => ({
+    ...containerDecls(p.autoLayout!),
+    position: 'relative',
+    width: '100%',
+    height: 'auto',
+    overflow: 'clip',
+    '--s': i ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
+  }))
+  const bg = root.style.background
+  root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
+  if (isPlainColor(page.background)) root.style.setProperty('--menu-bg', page.background)
+  if (opts.rtl) root.setAttribute('dir', 'rtl')
+  rules.push({ sel: '.al-page', decls: rootDecls as [Decls, Decls, Decls] })
+
+  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
+    for (const el of els) {
+      const n = nodes.get(el.id)
+      if (!n) continue
+      const sel = `[data-el-id="${el.id.replace(/["\\]/g, '\\$&')}"]`
+      const eff = BPS.map((bp) => effectiveElement(el, bp))
+      const kept = { transform: n.style.transform, opacity: n.style.opacity, filter: n.style.filter }
+      if (!scaled) {
+        const decls = BPS.map((bp, i) => {
+          const o = overrideAt(el.responsive, bp)
+          const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
+          return childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : o.order, parent(bp), design)
+        }) as [Decls, Decls, Decls]
+        n.setAttribute('style', style(decls[0]))
+        for (const [k, v] of Object.entries(kept)) if (v) n.style.setProperty(k, v)
+        rules.push({ sel, decls })
+      }
+      // pictures cover whatever box they get, panned as their crop
+      if (el.type === 'image' && !scaled)
+        for (const img of Array.from(n.querySelectorAll<HTMLElement>('img'))) {
+          img.style.cssText += `;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}%;transform:none`
+        }
+      // text: sizes in units of the breakpoint's size; desktop display type is fluid
+      if (el.type === 'text' && !scaled) {
+        for (const t of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]'))]) {
+          const fs = t.style.fontSize
+          if (fs.endsWith('px')) t.style.fontSize = `calc(${parseFloat(fs)} * var(--fu, 1px))`
+        }
+        const size = el.fontSize || 16
+        const fu = eff.map((e, i) => {
+          if (i === 0)
+            return size > 22
+              ? { '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)` }
+              : { '--fu': '1px' }
+          const k = e.type === 'text' ? e.fontSize / size : 1
+          return { '--fu': `${Math.round(k * 1e4) / 1e4}px` }
+        }) as [Decls, Decls, Decls]
+        n.style.setProperty('--fu', fu[0]['--fu']!)
+        rules.push({ sel, decls: fu })
+        const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
+        rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
+      }
+      if (el.type !== 'group') continue
+      const box = inner(n)
+      if (el.scaleContent && !scaled) {
+        // the content scales as one picture: every length inside in units of its width
+        n.style.setProperty('container-type', 'inline-size')
+        n.style.setProperty('--u', `calc(100cqw / ${el.width})`)
+        for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
+          s.setAttribute('style', s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`))
+        continue
+      }
+      if (scaled) continue
+      const g = el as GroupElement
+      if (box && g.autoLayout) {
+        const cd = BPS.map((_, i) => ({
+          ...containerDecls((eff[i] as GroupElement).autoLayout ?? g.autoLayout!),
+          position: 'relative',
+          width: '100%',
+          height: 'auto',
+          'min-height': '100%',
+          'box-sizing': 'border-box',
+        })) as [Decls, Decls, Decls]
+        box.setAttribute('style', style(cd[0]))
+        box.classList.add('al-in')
+        rules.push({ sel: `${sel}>.al-in`, decls: cd })
+        // a group drawn as a menu button where it collapses (docs/spec/auto-layout.md, Nav)
+        const collapse = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse)
+        if (collapse.some(Boolean)) {
+          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]'))
+          if (links.length) {
+            const first = g.children.find((c) => c.type === 'text') as Extract<CanvasElement, { type: 'text' }> | undefined
+            const d = doc.createElement('details')
+            d.className = 'al-menu'
+            d.style.setProperty('--menu-fg', first && isPlainColor(first.color) ? first.color : '#111')
+            if (first?.fontFamily) d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
+            const s = doc.createElement('summary')
+            s.setAttribute('aria-label', opts.menu ?? 'Menu')
+            s.appendChild(doc.createElement('i'))
+            const nav = doc.createElement('nav')
+            for (const a of links) {
+              const b = doc.createElement('a')
+              b.href = a.getAttribute('href')!
+              b.textContent = (a.textContent ?? '').trim()
+              nav.appendChild(b)
+            }
+            d.append(s, nav)
+            n.appendChild(d)
+            menus++
+            rules.push({ sel: `${sel}>.al-in`, decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
+            rules.push({ sel: `${sel}>.al-menu`, decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+            rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
+          }
+        }
+        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false)
+      } else if (box) {
+        // an absolute group: its children by their constraints
+        box.style.height = '100%'
+        visit(g.children, () => null, { w: g.width, h: g.height }, false)
+      }
+    }
+  }
+  visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
+
+  // the breakpoints: what each changes from the width above it
+  const media = [
+    `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
+    `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
+  ]
+  const blocks = [1, 2].map((i) => {
+    const lines: string[] = []
+    for (const r of rules) {
+      const d = i === 1 ? diff(r.decls[0], r.decls[1]) : diff(r.decls[1], r.decls[2])
+      const own = i === 1 ? r.decls[1] : r.decls[2]
+      // rules that only add (font factors, menus) are not diffs of a full set
+      const body = Object.keys(r.decls[0]).length ? d : own
+      const decl = Object.entries(body)
+        .map(([k, v]) => `${k}:${v}!important`)
+        .join(';')
+      if (decl) lines.push(`${r.sel}{${decl}}`)
+    }
+    return lines.length ? `${media[i - 1]}\n${lines.join('\n')}\n}` : ''
+  })
+  void menus
+  return { markup: tpl.innerHTML, css: blocks.filter(Boolean).join('\n') }
+}

@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
+import { setOverride } from '../../layout/breakpoints'
+import { createDocument, createShape, createText } from '../../utils/factory'
+import { buildHtmlFiles } from './bundle'
+
+const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
+  direction: 'row',
+  gap: 24,
+  padding: { t: 10, r: 20, b: 10, l: 20 },
+  align: 'start',
+  justify: 'start',
+  ...more,
+})
+
+function site(elements: CanvasElement[], auto = true): ArtboardDocument {
+  const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
+  doc.kind = 'site'
+  doc.pages[0]!.elements = elements
+  if (auto) doc.pages[0]!.autoLayout = al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } })
+  return doc
+}
+
+const group = (id: string, children: CanvasElement[], more: object = {}): CanvasElement =>
+  ({ id, type: 'group', x: 0, y: 0, width: 1440, height: 200, rotation: 0, opacity: 1, children, ...more }) as never
+
+const page = (doc: ArtboardDocument) => buildHtmlFiles(doc, 'site').get('index.html') as string
+
+describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
+  it('an auto-layout group exports as flex', () => {
+    const html = page(site([group('row', [createShape({ id: 'a' }), createShape({ id: 'b' })], { autoLayout: al() })]))
+    expect(html).toContain('display:flex;flex-direction:row;column-gap:calc(24 * var(--s, 1px))')
+    expect(html).toContain('al-in')
+    expect(html).not.toContain('artboard-scale" style="transform')
+  })
+
+  it('fill exports as flex-grow', () => {
+    const a = { ...createShape({ id: 'a' }), layout: { width: 'fill' as const, grow: 3 } }
+    const html = page(site([group('row', [a], { autoLayout: al() })]))
+    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?3 1 0px/)
+  })
+
+  it('breakpoint overrides become media rules', () => {
+    const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
+      autoLayout: { direction: 'column' },
+    })
+    const html = page(site([row]))
+    expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
+  })
+
+  it('a collapsed nav exports a details menu', () => {
+    const link = (id: string) => ({ ...createText({ id, text: id, role: 'nav' }), link: { page: doc.pages[0]!.id } })
+    const doc = site([])
+    const nav = setOverride(group('nav', [link('Home'), link('About')], { autoLayout: al() }), 'tablet', { collapse: true })
+    doc.pages[0]!.elements = [nav]
+    const html = page(doc)
+    expect(html).toContain('<details class="al-menu"')
+    expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+  })
+
+  it('pages without auto layout keep the fixed export', () => {
+    const html = page(site([createShape({ id: 'a' })], false))
+    expect(html).not.toContain('al-page')
+    expect(html).toContain('data-width="1440"')
+  })
+})

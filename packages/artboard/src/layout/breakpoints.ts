@@ -80,6 +80,32 @@ export function effectivePage(page: Page, bp: Width): Page {
   return o.autoLayout ? { ...page, autoLayout: merge(page.autoLayout, o.autoLayout) } : page
 }
 
+/** the minimum size of text designed at `n` px (docs/spec/responsive-web.md, Breakpoints) */
+export function minFontSize(n: number): number {
+  if (n <= 16) return n
+  if (n <= 22) return Math.max(15, 0.9 * n)
+  return Math.min(n, 12 + 0.36 * n)
+}
+
+/**
+ * A text's size at a viewport width (docs/spec/auto-layout.md, Fluid display type): the
+ * breakpoint's size; on desktop, display type (over 22 px) shrinks with the viewport below
+ * the design width, never under its tablet size (or its minimum).
+ */
+export function fontSizeAt(el: CanvasElement, width: number, designWidth: number): number {
+  if (el.type !== 'text') return 0
+  const bp = breakpointAt(width)
+  const own = effectiveElement(el, bp) as typeof el
+  if (bp !== 'desktop' || el.fontSize <= 22 || width >= designWidth) return own.fontSize
+  return Math.max(fluidFloor(el), (el.fontSize * width) / designWidth)
+}
+
+/** the smallest a desktop display size gets: its tablet size, else its minimum */
+export function fluidFloor(el: CanvasElement): number {
+  if (el.type !== 'text') return 0
+  return Math.min(el.fontSize, el.responsive?.tablet?.fontSize ?? minFontSize(el.fontSize))
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**

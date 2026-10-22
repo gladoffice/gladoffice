@@ -12,18 +12,12 @@ import type {
   Page,
 } from '../types'
 import { responsiveLayout, type RBox, type RNode, type RSection } from './cut'
-import { setOverride } from './breakpoints'
+import { BREAKPOINTS, minFontSize, setOverride } from './breakpoints'
 import { heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-/** the minimum size of text designed at `n` px (docs/spec/responsive-web.md, Breakpoints) */
-export function minFontSize(n: number): number {
-  if (n <= 16) return n
-  if (n <= 22) return Math.max(15, 0.9 * n)
-  return Math.min(n, 12 + 0.36 * n)
-}
 
 const auto = (more: Partial<AutoLayout>): AutoLayout => ({
   direction: 'column',
@@ -50,6 +44,8 @@ interface Ctx {
   prefix: string
   /** the ids of new wrapper groups */
   wrappers: string[]
+  /** building a topbar: its columns keep their widths */
+  bar?: boolean
 }
 
 function placedById(page: Page): Map<string, Placed> {
@@ -113,10 +109,12 @@ function typeOverrides(el: CanvasElement): CanvasElement {
 function inset(outer: RBox, cut: RBox, inner: CanvasElement | null): Insets {
   const x = inner ? inner.x : cut.x
   const w = inner ? inner.width : cut.w
+  const l = Math.max(0, x - outer.x)
   return {
     t: r1(cut.y - outer.y),
-    l: r1(Math.max(0, x - outer.x)),
-    r: r1(Math.max(0, outer.x + outer.w - x - w)),
+    l: r1(l),
+    // content set to one side keeps its width, not the far inset (which would squeeze it)
+    r: r1(Math.min(Math.max(0, outer.x + outer.w - x - w), Math.max(l, 24))),
     b: 0,
   }
 }
@@ -210,22 +208,26 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     .map((c) => ({ c, el: build(ctx, c) }))
     .filter((x): x is { c: RNode; el: CanvasElement } => !!x.el)
   // centred rows (every child centred on the row) align centre, without insets
-  const centred = built.every(({ el }) => Math.abs(el.x + el.width / 2 - (box.x + box.w / 2)) < 0.01 * ctx.W)
+  const centred =
+    built.some(({ el }) => el.width < box.w - 4) &&
+    built.every(({ el }) => Math.abs(el.x + el.width / 2 - (box.x + box.w / 2)) < 0.01 * ctx.W)
   for (const { c, el } of built) {
     // where it really is: a leaf's own box, a new group's (columns reach real text boxes)
     const real = { x: el.x, y: el.y, w: el.width, h: el.height }
     // a text's top is its ink's (a box drawn taller than its lines hugs them)
     const top = c.box.y
     const width = Math.min(real.w, box.w)
-    const left = centred ? 0 : Math.max(0, Math.min(real.x - box.x, box.w - width))
+    // the inset from the stack's start edge: the left, or the right on an rtl page
+    const from = ctx.rtl ? box.x + box.w - real.x - real.w : real.x - box.x
+    const inset = centred ? 0 : r1(Math.max(0, Math.min(from, box.w - width)))
     const sized = { ...el, width } as CanvasElement
-    const margin = { t: r1(top - bottom), r: 0, b: 0, l: r1(left) }
+    const margin = { t: r1(top - bottom), r: ctx.rtl ? inset : 0, b: 0, l: ctx.rtl ? 0 : inset }
     // a group narrower than the stack keeps its width (capped by the stack's on narrow screens)
     const narrow = el.layout?.width === 'fill' && width < box.w - 2
     let child = withLayout(sized, narrow ? { margin, width: 'fixed' } : { margin })
-    if (margin.l || margin.t > 40)
-      child = setOverride(child, 'tablet', { layout: { margin: { ...margin, l: 0, t: Math.min(margin.t, 64) } } })
-    if (margin.t > 24) child = setOverride(child, 'phone', { layout: { margin: { ...margin, l: 0, t: Math.min(margin.t, 40) } } })
+    if (inset || margin.t > 40)
+      child = setOverride(child, 'tablet', { layout: { margin: { ...NO, t: Math.min(margin.t, 64) } } })
+    if (inset || margin.t > 24) child = setOverride(child, 'phone', { layout: { margin: { ...NO, t: Math.min(margin.t, 40) } } })
     kids.push(child)
     bottom = top + heightOf(child, width, ctx.measure)
   }
@@ -254,39 +256,94 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   })
   const gaps = ext.slice(1).map((e, i) => e.x0 - ext[i]!.x1)
   const gap = Math.max(0, Math.min(...gaps, Infinity))
-  const g = Number.isFinite(gap) ? r1(gap) : 0
+  // whole pixels down, so rounding never pushes a wrapping row onto two lines
+  const g = Number.isFinite(gap) ? Math.floor(gap) : 0
   // reading order: right to left on an rtl page, so the phone stack starts at the right
   const reading = ctx.rtl ? [...ext].reverse() : ext
+  const wide = node.box.w >= 0.5 * ctx.W
   const kids: CanvasElement[] = []
+  const spans: { x0: number; x1: number }[] = []
   reading.forEach((e, i) => {
     const el = build(ctx, e.c)
     if (!el) return
     const extra = i ? Math.abs(ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
-    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: r1(Math.max(0, extra)) }
+    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: Math.floor(Math.max(0, extra)) }
     const m = ctx.rtl ? { ...margin, l: 0, r: margin.l } : margin
+    // layout columns share the width; a bar, a button pair or a row of figures keeps its widths
+    const share = wide && !ctx.bar
+    const rule = el.width <= 8 && el.height > 40
     let child = withLayout({ ...el, width: r1(e.x1 - e.x0) } as CanvasElement, {
-      width: 'fill',
-      grow: r1(e.x1 - e.x0),
+      width: share && !rule ? 'fill' : 'fixed',
+      ...(share && !rule ? { grow: r1(e.x1 - e.x0) } : {}),
       ...(el.type === 'image' || (el.type === 'group' && el.scaleContent) ? { height: 'ratio' as const } : {}),
       margin: m,
     })
     if (m.t || m.l || m.r) child = setOverride(child, 'phone', { layout: { margin: { ...NO } } })
+    // a vertical rule between columns has nothing to divide once they stack
+    if (rule && share) child = setOverride(child, 'phone', { hidden: true })
     kids.push(child)
+    spans.push(e)
   })
+  // a bar with one wide space (a logo left, links right) is two ends pushed apart
+  if (ctx.bar && kids.length >= 2) {
+    const lead = (k: CanvasElement) => (ctx.rtl ? k.layout?.margin?.r : k.layout?.margin?.l) ?? 0
+    let j = 1
+    for (let i = 2; i < kids.length; i++) if (lead(kids[i]!) > lead(kids[j]!)) j = i
+    if (lead(kids[j]!) > 100) {
+      const end = (from: number, to: number): CanvasElement => {
+        const part = kids.slice(from, to)
+        const sp = spans.slice(from, to)
+        if (part.length === 1) return withLayout(part[0]!, { margin: { ...NO, t: part[0]!.layout?.margin?.t ?? 0 } })
+        const x0 = Math.min(...sp.map((e) => e.x0))
+        const x1 = Math.max(...sp.map((e) => e.x1))
+        const top = Math.min(...part.map((k) => k.y))
+        return wrapper(ctx, { x: x0, y: top, w: x1 - x0, h: Math.max(...part.map((k) => k.y + k.height)) - top }, part.map((k, i) => (i ? k : withLayout(k, { margin: { ...NO, t: k.layout?.margin?.t ?? 0 } }))), {
+          autoLayout: auto({ direction: 'row', gap: g }),
+          layout: { width: 'fixed', height: 'hug' },
+        })
+      }
+      return setOverride(
+        wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, [end(0, j), end(j, kids.length)], {
+          autoLayout: auto({ direction: 'row', justify: 'space-between' }),
+          layout: { width: 'fill', height: 'hug' },
+        }),
+        'tablet',
+        { autoLayout: { align: 'center' } },
+      ) as GroupElement
+    }
+  }
   let out: CanvasElement = wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, kids, {
-    autoLayout: auto({ direction: 'row', gap: g }),
+    autoLayout: auto({ direction: 'row', gap: g, ...(wide && !ctx.bar ? {} : { wrap: true, lineGap: 16 }) }),
     layout: { width: 'fill', height: 'hug' },
   })
-  if (node.box.w >= 0.5 * ctx.W) {
+  if (ctx.bar) out = setOverride(out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
+  else if (wide) {
     out = setOverride(out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
+    // columns that would be narrower than 180 px on a 768 px tablet stack there already
+    const grows = kids.map((k) => k.layout?.grow ?? 0)
+    const total = grows.reduce((a, b) => a + b, 0)
+    if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 180)
+    {
+      out = setOverride(out, 'tablet', { autoLayout: { direction: 'column', gap: 32, align: 'stretch' } })
+      out = {
+        ...out,
+        children: (out as GroupElement).children.map((k) =>
+          setOverride(k, 'tablet', {
+            layout: { margin: { ...NO } },
+            ...(k.width <= 8 && k.height > 40 ? { hidden: true } : {}),
+          }),
+        ),
+      } as GroupElement
+    }
     if (kids.length >= 4)
       out = setOverride(out, 'tablet', { autoLayout: { wrap: true, lineGap: 40 } })
   }
-  if (kids.length >= 4 && node.box.w >= 0.5 * ctx.W)
+  if (kids.length >= 4 && wide && !ctx.bar)
     out = {
       ...out,
       children: (out as GroupElement).children.map((k) =>
-        setOverride(k, 'tablet', { layout: { minWidth: r1((node.box.w - g) / 2 - g) } }),
+        // two to a line on a tablet; one on a phone, where the row is a column
+        setOverride(setOverride(k, 'tablet', { layout: { minWidth: Math.floor((BREAKPOINTS.tablet.preview - 80 - g) / 2) - 2 } }), 'phone', { layout: { minWidth: 0 } }),
       ),
     } as GroupElement
   return out as GroupElement
@@ -294,11 +351,14 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
 
 /** the links of a nav section, wrapped in a row of their own that collapses below 1024 */
 function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
-  const isLink = (e: CanvasElement) => e.type === 'text' && e.role === 'nav' && !!e.link
+  const navText = (e: CanvasElement) => e.type === 'text' && e.role === 'nav' && !!e.link
+  // a link, or a group around one (a link with its own marker)
+  const isLink = (e: CanvasElement): boolean =>
+    navText(e) || (e.type === 'group' && e.children.filter(navText).length === 1 && e.children.every((c) => navText(c) || c.type !== 'text'))
   const visit = (g: GroupElement): GroupElement => {
     const links = g.children.filter(isLink)
     if (g.autoLayout?.direction === 'row' && links.length >= 2 && links.length === g.children.length)
-      return setOverride(g, 'tablet', { collapse: true })
+      return setOverride(g, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } })
     if (g.autoLayout?.direction === 'row' && links.length >= 2) {
       // consecutive links become one row group
       const first = g.children.findIndex(isLink)
@@ -315,7 +375,7 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
           },
         })
         const kids = [...g.children]
-        kids.splice(first, run.length, setOverride(inner, 'tablet', { collapse: true }))
+        kids.splice(first, run.length, setOverride(inner, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } }))
         return { ...g, children: kids }
       }
     }
@@ -332,9 +392,15 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
   }
   for (const b of s.backdrop) {
     const e = at(ctx, b.id)
-    if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
+    if (!e) continue
+    let k = withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } })
+    // a large decorative plane would stretch over the text of a taller, narrower section
+    if (e.type !== 'image' && b.box.w * b.box.h > 0.1 * s.box.w * s.box.h) k = setOverride(k, 'tablet', { hidden: true })
+    kids.push(k)
   }
+  ctx.bar = s.nav
   const body = s.content ? build(ctx, s.content) : null
+  ctx.bar = false
   const pad: Insets =
     body && s.content
       ? {
