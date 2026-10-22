@@ -4388,4 +4388,72 @@ angle (drop it first, then swing it); the turntable's `glint` and the sheen are 
 pictures with transparent corners.
 
 Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_C`): `<family>: <id> is
+
+### 9.26 Hand-made flagships, round 2 (B) (2026-10-22)
+
+Owner request: a second round of hand-made flagships for the print, paper, craft, ornament,
+building and graphic families, at the standard of 9.16: for each family (a) a second deck,
+different from its first flagship in subject and, where the family allows, in language and
+layout, and (b) one design piece (a post, card, banner, invitation or announcement) that plays
+as an animated post or an MP4 or GIF: an intro of about 2.5 to 4 s, then stillness, with at
+most one loop. Choreographed page by page with the built signatures of 9.17 and the
+transition options of 9.12 and 9.20: the family's signature leads on several elements of a
+page, each page has one hero moment, neighbouring pages differ in transition and rhythm,
+decks take click steps where a presenter talks (three at most, never on titles or pictures),
+and plain `rise` and `fade` stay under about 35 % of a page's entrances. Marked hand-made as
+in 9.16 (no `motion.version`; `motion` keeps `family` and a `palette` of the effects used).
+Layout, text and pictures are untouched. A page reached by `morph` gives the shared picture no
+entrance of its own (the morph is its entrance).
+
+| Family             | Deck                                                              | Design piece                                                           |
+| ------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| relief-print       | `presentation-produce-ticket-proposal-g8533` (ja)                 | `card-local1000-matcha-cafe-loyalty-g20156`                            |
+| intaglio           | `presentation-crete-festival-specimens-g4068` (el)                | `social-post-local1000-tattoo-studio-flash-day-g20907`                 |
+| screen-print       | `presentation-luanda-cooperative-play-g10040` (pt)                | `announcement-local1000-family-storytime-festival-g20094` (th)         |
+| newsprint-xerox    | `presentation-dakar-neighbourhood-walk-zine-g4131` (fr)           | `social-post-seoul-savings-cutout-ridge-g3384` (ko)                    |
+| ephemera           | `presentation-orchard-day-route-g6145` (it)                       | `announcement-local1000-grand-opening-risograph-two-g20577`            |
+| paper-layers       | `presentation-seoul-night-listening-receipts-g4060` (ko)          | `social-post-moran-tidal-arrival-g13356` (ko)                          |
+| fold-cut           | `presentation-jakarta-paper-window-lab-g4143` (id)                | `social-post-casa-mezcal-festival-cut-g7401` (es)                      |
+| collage-scrapbook  | `presentation-napoli-listening-tickets-g8446` (it)                | `social-post-akiba-paper-reserve-g13345`                               |
+| stitch-textile     | `presentation-bagh-learning-weave-g9014` (hi)                     | `social-post-pemberton-golden-rally-g5373`                             |
+| weave-knit         | `presentation-awana-woven-record-g3048` (es)                      | `social-post-bongo-woven-rhythm-g13364` (sw)                           |
+| dye-cloth          | none (its only other deck has placeholder pictures)               | `social-post-teranga-wax-departure-g5134` (fr)                         |
+| tile-glass-ceramic | `presentation-kanazawa-craft-weekend-g6341` (ja)                  | `social-post-gilded-age-glaze-g13054` (zh)                             |
+| toy-clay           | `presentation-berlin-room-play-g12561` (de)                       | `card-frequency-focus-workbook-g5110`                                  |
+| puppet-stage       | `presentation-local1000-touch-science-museum-astra40-g20192` (zh) | `social-post-xinghe-magpie-sleeve-g5385` (zh-TW)                       |
+| geometric-ornament | none (the family has no deck)                                     | `invitation-local1000-meena-aravind-tamil-wedding-astra40-g20845` (ta) |
+| folk-painting      | `presentation-crete-teaching-tile-portfolio-g6541` (el)           | `banner-local1000-petrykivka-folk-art-fb-cover-g20267`                 |
+| architecture       | none (the family has one deck, its flagship)                      | `social-post-taipei-grille-parcel-g11290` (zh-TW)                      |
+| swiss              | `presentation-guangzhou-play-workshop-g8594` (zh)                 | `announcement-berlin-cloud-native-specimens-g11095`                    |
+| constructivist     | none (its only deck is already hand-made)                         | `invitation-primary-forms-gallery-map-g11107`                          |
+
+wood-metal-craft and illuminated are skipped: each has one deck (its flagship) and no design
+piece. Ideas worth reusing: a printed card pulled from the block (`pull-print`) then its
+label stamped; a floor plan drawn as a walk, each station's frame first and the corridor run
+on to it after, so no line crosses an empty box; times that flip like a departure board;
+three colour passes on an offset title, the key impression stamped last with a page `shake`;
+a 52-cell grid rippling along its diagonals; a picture morphing into the next page's panel;
+folded strips unfolding to a bar's length while its figure counts.
+
+Found while making them (left for the engine):
+
+- `parts-reveal` does nothing part by part on a picture whose source is an `.svg` asset: the
+  player splits only inline SVG, and pictures are not inlined in the show, so the whole
+  picture fades (stood in for by `blueprint-build` and a 15° `diagonal-wipe`).
+- `spotlight` with its default `reveal` easing is about 80 % open by 350 ms on a wide picture,
+  so the pool hardly reads; `glide` makes it read.
+- `pattern-grow` on a lone raster picture opens a star from the centre, so art with an empty
+  centre (kolam corners) shows nothing for the first half.
+- A vertical `grid-slide` of a full-bleed field shows a sliver of page background at the edge
+  it leaves while it moves.
+- `ink-roll`'s first pass inks 45 % of the pixels behind the edge, so on a light picture with
+  the `reveal` easing the roll reads as finished at a third of its run (`linear` helps).
+- `scan` is still unbuilt (9.20), so newsprint-xerox pictures take `row-build` (the copier's
+  rows) or `halftone-develop`; `stamp` has no `shake` parameter (a second effect, `shake`
+  with `page`, jolts the page).
+
+The review page is `flagship-review/r2-b.html` (before and after strips, and each template
+playing as its HTML export).
+
+Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_B`): `<family>: <id> is
 hand-made, so auto-animate skips it` for each row.

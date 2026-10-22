@@ -328,3 +328,59 @@ describe('hand-made flagship motion, round 2 (C)', () => {
       expect(planTemplateV2(t, ctx).skip).toBe(modeOf(t.category) ? 'hand-made' : 'print-first')
     })
 })
+
+// --- hand-made flagships, round 2 (B): a second deck and a design piece per family ---
+
+/**
+ * The print, paper, craft, ornament, building and graphic families' second round: a deck
+ * different from the family's first flagship, and a post, card, banner, invitation or
+ * announcement that plays as an animated post (docs/spec/motion.md, section 9, round 2 (B)).
+ */
+const ROUND2_B: [family: string, id: string][] = [
+  ['relief-print', 'presentation-produce-ticket-proposal-g8533'],
+  ['relief-print', 'card-local1000-matcha-cafe-loyalty-g20156'],
+  ['intaglio', 'presentation-crete-festival-specimens-g4068'],
+  ['intaglio', 'social-post-local1000-tattoo-studio-flash-day-g20907'],
+  ['screen-print', 'presentation-luanda-cooperative-play-g10040'],
+  ['screen-print', 'announcement-local1000-family-storytime-festival-g20094'],
+  ['newsprint-xerox', 'presentation-dakar-neighbourhood-walk-zine-g4131'],
+  ['newsprint-xerox', 'social-post-seoul-savings-cutout-ridge-g3384'],
+  ['ephemera', 'presentation-orchard-day-route-g6145'],
+  ['ephemera', 'announcement-local1000-grand-opening-risograph-two-g20577'],
+  ['paper-layers', 'presentation-seoul-night-listening-receipts-g4060'],
+  ['paper-layers', 'social-post-moran-tidal-arrival-g13356'],
+  ['fold-cut', 'presentation-jakarta-paper-window-lab-g4143'],
+  ['fold-cut', 'social-post-casa-mezcal-festival-cut-g7401'],
+  ['collage-scrapbook', 'presentation-napoli-listening-tickets-g8446'],
+  ['collage-scrapbook', 'social-post-akiba-paper-reserve-g13345'],
+  ['stitch-textile', 'presentation-bagh-learning-weave-g9014'],
+  ['stitch-textile', 'social-post-pemberton-golden-rally-g5373'],
+  ['weave-knit', 'presentation-awana-woven-record-g3048'],
+  ['weave-knit', 'social-post-bongo-woven-rhythm-g13364'],
+  ['dye-cloth', 'social-post-teranga-wax-departure-g5134'],
+  ['tile-glass-ceramic', 'presentation-kanazawa-craft-weekend-g6341'],
+  ['tile-glass-ceramic', 'social-post-gilded-age-glaze-g13054'],
+  ['toy-clay', 'presentation-berlin-room-play-g12561'],
+  ['toy-clay', 'card-frequency-focus-workbook-g5110'],
+  ['puppet-stage', 'presentation-local1000-touch-science-museum-astra40-g20192'],
+  ['puppet-stage', 'social-post-xinghe-magpie-sleeve-g5385'],
+  ['geometric-ornament', 'invitation-local1000-meena-aravind-tamil-wedding-astra40-g20845'],
+  ['folk-painting', 'presentation-crete-teaching-tile-portfolio-g6541'],
+  ['folk-painting', 'banner-local1000-petrykivka-folk-art-fb-cover-g20267'],
+  ['architecture', 'social-post-taipei-grille-parcel-g11290'],
+  ['swiss', 'presentation-guangzhou-play-workshop-g8594'],
+  ['swiss', 'announcement-berlin-cloud-native-specimens-g11095'],
+  ['constructivist', 'invitation-primary-forms-gallery-map-g11107'],
+]
+
+describe('hand-made flagship motion: round 2 (B)', () => {
+  for (const [family, id] of ROUND2_B) {
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      expect(choreograph(t, ctx).family.family).toBe(family)
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
+    })
+  }
+})
