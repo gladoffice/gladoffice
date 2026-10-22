@@ -121,9 +121,14 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
+    // the slide left stops: its timers, loops and pieces end with it
+    if (player) player.finish();
     player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION));
-    if (how === 'back') player.finish();
-    else {
+    if (how === 'back') {
+      player.finish();
+      // no transition going back (a slide shown again would replay the last one set)
+      s.style.animation = '';
+    } else {
       player.reset();
       player.playAuto();
       var tr = s.getAttribute('data-transition');
@@ -344,11 +349,14 @@ const PAGE_RUNTIME = `
       check = function () {
         queued = 0;
         var y = scrollY, vh = innerHeight, now = performance.now();
+        // at the end of the page everything left is in view: what is low in it can never
+        // pass 85 % of the viewport
+        var end = y + vh >= document.documentElement.scrollHeight - 2;
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
           if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); return; }
-          if (top + at(x.it.top) * k > y + vh * 0.85) return;
+          if (!end && top + at(x.it.top) * k > y + vh * 0.85) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;

@@ -10,11 +10,11 @@ import type {
   PageCamera,
 } from '../types'
 import { pageHeight } from '../utils/pages'
-import { textParagraphs } from '../text/runs'
+import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
-import { frameAt, withEnds, type MotionKeyframe } from './frame'
+import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
 import type {
   EffectContext,
   Kid,
@@ -355,7 +355,13 @@ export function compileEffect(
   if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
     out.reps = Math.max(1, Math.floor(stop / a.duration))
   const pieces = effect.pieces?.(ectx).slice(0, 64) ?? []
-  if (pieces.length) out.pieces = pieces.map((p) => ({ ...p, kf: withEnds(p.kf) }))
+  // a piece's colour goes into CSS: a plain colour only, never one that could load (url())
+  if (pieces.length)
+    out.pieces = pieces.map(({ color, ...p }) => ({
+      ...p,
+      ...(isPlainColor(color) ? { color } : {}),
+      kf: withEnds(p.kf),
+    }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
   if (effect.runtime) Object.assign(out, effect.runtime(ectx))
   let frames: MotionKeyframe[] = []
@@ -370,7 +376,7 @@ export function compileEffect(
   const n = Math.max(2, Math.min(240, Math.ceil((a.duration / 1000) * rate)))
   // stepped: one keyframe at the start of each held frame (and the end), so a frame
   // shows for its whole 1/12 or 1/8 s whatever the duration
-  const frame = fps && n < 240 ? 1000 / fps / a.duration : 1 / n
+  const frame = fps && n < 240 && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
@@ -379,7 +385,10 @@ export function compileEffect(
     }) as MotionKeyframe[]
   /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */
   const play = (kf: MotionKeyframe[]): Pick<Step, 'kf' | 'ease' | 'curve'> => {
-    if (css && !fps) return effect.curve ? { kf, curve: css, ease: 'linear' } : { kf, ease: css }
+    if (css && !fps)
+      return effect.curve
+        ? { kf: filled(kf, segment), curve: css, ease: 'linear' }
+        : { kf: filled(kf, segment), ease: css }
     return {
       kf: sampled((q) => frameAt(kf, q, segment, whole)),
       ease: fps ? 'steps(1,end)' : 'linear',
@@ -436,10 +445,13 @@ function chartSteps(el: CanvasElement, a: ElementAnimation, step: Step): Step[] 
   }))
 }
 
-/** the text a step plays on: the element's, or one paragraph's (line breaks left out) */
+/**
+ * the text a step plays on: the element's (line breaks kept: they part words as the
+ * paragraphs on the page do), or one paragraph's
+ */
 function textOf(el: CanvasElement, paragraph?: number): string | undefined {
   if (el.type !== 'text') return undefined
-  if (paragraph === undefined) return el.text.replace(/\n/g, '')
+  if (paragraph === undefined) return el.text
   return (textParagraphs(el)[paragraph]?.runs ?? []).map((r) => r.text).join('')
 }
 
@@ -718,16 +730,18 @@ function synced(
     at += s.delay
     start.set(s, at)
   }
+  // a By Paragraph build's later paragraphs and a chart's categories move with their first step
   for (const s of steps) {
     const { a } = source.get(s)!
-    if (a.sync === undefined || a.sync === s.id) continue
+    if (a.sync === undefined || a.sync === s.id || s.more || s.chartPart) continue
     const lead = steps.find((x) => x.id === a.sync && !x.more)
     if (!lead) continue
     const leadA = source.get(lead)!.a
     const route = leadA.effect === 'route-draw' ? placed(page, lead.id) : undefined
     const node = placed(page, s.id)
     const offset = route && node ? headTime(lead, route, node, leadA) : 0
-    start.set(s, start.get(lead)! + offset + a.delay)
+    const by = start.get(lead)! + offset + a.delay - start.get(s)!
+    for (const x of steps) if (source.get(x)!.a === a) start.set(x, start.get(x)! + by)
   }
   const sorted = [...steps].sort((x, y) => start.get(x)! - start.get(y)!)
   let prev = 0

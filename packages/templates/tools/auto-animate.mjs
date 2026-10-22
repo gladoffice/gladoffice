@@ -71,7 +71,7 @@ const categories = new Set([
 ])
 const ids = args.map((a) =>
   a
-    .split('/')
+    .split(/[\\/]/)
     .pop()
     .replace(/\.json$/, ''),
 )

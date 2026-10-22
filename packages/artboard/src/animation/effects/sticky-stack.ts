@@ -3,6 +3,7 @@
 // and the next slides over it; while the next comes in, the covered card shrinks to
 // `scale` and darkens by `dim` (these keyframes; the sticking is scroll.ts).
 import type { MotionEffect } from '../registry'
+import { num } from './kit'
 import { r3 } from './units'
 
 export const stickyStack: MotionEffect = {
@@ -14,7 +15,7 @@ export const stickyStack: MotionEffect = {
   params: { gap: 40, scale: 0.96, dim: 0.08 },
   keyframes: (ctx) => [
     { o: 0, scale: 1, bright: 1 },
-    { o: 1, scale: Number(ctx.params.scale), bright: r3(1 - Number(ctx.params.dim)) },
+    { o: 1, scale: num(ctx.params.scale, 0.96), bright: r3(1 - num(ctx.params.dim, 0.08)) },
   ],
   reduced: 'none',
   pptx: null,

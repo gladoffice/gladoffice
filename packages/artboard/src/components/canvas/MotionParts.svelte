@@ -8,6 +8,7 @@
    */
   import type { CanvasElement } from '../../types'
   import { fnv1a } from '../../animation/random'
+  import { isPlainColor } from '../../text/runs'
   import { pathPoints } from '../../animation/effects/path'
   import { CARVE_FRAMES, carveFrame, carveParams } from '../../animation/effects/carve'
   import {
@@ -52,7 +53,8 @@
   const slider = $derived(effectParams(el, 'slider-reveal'))
   const grip = $derived(Math.max(18, Math.min(44, Math.min(el.width, el.height) * 0.08)))
   const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)
-  const solid = (v: unknown) => (typeof v === 'string' ? v : '#000')
+  /** a colour from the document goes into CSS: a plain one only, never one that could load */
+  const solid = (v: unknown) => (isPlainColor(v) ? v : '#000')
   // batch 3: the carve's lighting, one filter a frame (docs/spec/motion.md, 9.12)
   const carve = $derived.by(() => {
     const p = effectParams(el, 'carve')

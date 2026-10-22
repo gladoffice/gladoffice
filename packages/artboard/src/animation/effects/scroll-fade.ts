@@ -2,6 +2,7 @@
 // Scroll fade (docs/spec/motion.md, 9.11): a hero fades, shrinks and moves away over the
 // first `over` viewports of scroll after its band's top passes the viewport's top.
 import type { MotionEffect } from '../registry'
+import { num } from './kit'
 import { r3 } from './units'
 
 export const scrollFade: MotionEffect = {
@@ -15,9 +16,9 @@ export const scrollFade: MotionEffect = {
     { o: 0, opacity: 1, scale: 1, y: 0 },
     {
       o: 1,
-      opacity: Number(ctx.params.opacity),
-      scale: Number(ctx.params.scale),
-      y: r3((Number(ctx.params.y) * ctx.page.width) / 1440),
+      opacity: num(ctx.params.opacity, 0),
+      scale: num(ctx.params.scale, 0.96),
+      y: r3((num(ctx.params.y, -40) * ctx.page.width) / 1440),
     },
   ],
   reduced: 'none',

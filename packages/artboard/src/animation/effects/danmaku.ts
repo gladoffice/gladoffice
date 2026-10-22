@@ -5,6 +5,7 @@
 import type { MotionKeyframe } from '../frame'
 import type { MotionEffect } from '../registry'
 import { EPS, r2, rng } from './humour'
+import { num } from './kit'
 
 export const danmaku: MotionEffect = {
   id: 'danmaku',
@@ -17,16 +18,16 @@ export const danmaku: MotionEffect = {
   keyframes: ({ box, page, params, seed, part, duration }) => {
     const { index, count } = part ?? { index: 0, count: 1 }
     const next = rng(seed, `line ${index}`)
-    const lanes = Math.max(1, Math.round(Number(params.lanes)))
+    const lanes = Math.max(1, Math.round(num(params.lanes, 6)))
     // the line's own place, and the lane it flies in (both in the box)
     const rest = box.y + ((index + 0.5) * box.height) / count
     const lane = box.y + ((Math.floor(next() * lanes) + 0.5) * box.height) / lanes
-    const speed = ((Number(params.speed) - 40 + next() * 80) * page.width) / 1920
+    const speed = ((num(params.speed, 220) - 40 + next() * 80) * page.width) / 1920
     // from the page's right edge until past its left one
     const from = page.width - box.x
     const to = -(box.x + box.width)
     const flight = Math.min(0.95, ((from - to) / Math.max(1, speed) / duration) * 1000)
-    const start = ((index * Number(params.density) + next() * 200) % duration) / duration
+    const start = ((index * num(params.density, 600) + next() * 200) % duration) / duration
     const x = (o: number) => r2(from + (to - from) * (o / flight))
     const y = r2(lane - rest)
     const line = (o: number, x: number, opacity: number): MotionKeyframe => ({ o, x, y, opacity })

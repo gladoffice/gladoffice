@@ -313,10 +313,12 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   uses `rise` instead (a fly of 120 px reads as PowerPoint 2007).
 - `wipe` gains `from: 'left' | 'right' | 'top' | 'bottom'` (default left; PowerPoint
   wipe has the four directions); a vertical rail can then draw downwards instead of
-  fading (v1's workaround). Built; PowerPoint gets the side only when `from` is set, so
-  existing exports are unchanged. `wipe-out` takes `to` (default left) the same way, and
-  PowerPoint import keeps the side: a wipe's direction becomes `from` (`wipeDown`: top), a
-  wipe out's becomes `to`.
+  fading (v1's workaround). Built; PowerPoint always gets the side (left when `from` is not
+  set: PowerPoint's own default is the bottom, so the side was lost before the 2026-10-22
+  review). `wipe-out` takes `to` (default left) the same way, and PowerPoint import keeps
+  the side: a wipe's direction becomes `from` (`wipeDown`: top; none: PowerPoint's
+  default, the bottom), a wipe out's becomes `to`. `typewriter` is written as a wipe from
+  the left.
 - `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
   1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe. Built as
   the parameter `caret` (default off, see below).
@@ -1265,6 +1267,8 @@ first element of a page, more than three clicks a page.
   revealed element and capped at 400 ms each (v1 cap), 1.2 s for the whole section.
 - Never re-hide on scrolling back. An element scrolled past before its turn (fast
   scrolling, anchor jumps) appears at once in its final state; nothing plays late.
+- At the end of the page every element not revealed yet plays: an element in the
+  page's last 15 % of a viewport can never pass 85 % of it.
 - Print, the HTML export without JavaScript and reduced motion show everything.
 
 ### 6.2 Hover vocabulary
@@ -2759,7 +2763,8 @@ is built.
   full coverage exactly at `p = 1`. Masks are at most 160 px on the long side and half the
   element's size; the sprite has one frame per 1/15 s, 6 to 24 frames.
 - `segment.ts` (`segmentText`): text segmentation with `Intl.Segmenter` (words, graphemes;
-  without it, spaces and code points). Punctuation stays with the word before it. A word
+  without it, spaces and code points). Punctuation stays with the word before it; opening
+  brackets and quotes, currency signs, ¿ and ¡ go with the word after them. A word
   in a script that shapes across letters (Arabic, Syriac, Thaana, N'Ko, the Indic scripts,
   Sinhala, Tibetan, Thai, Lao, Khmer, Myanmar, Mongolian) is never split into graphemes;
   segments play in logical order, so right-to-left text starts at its right.
@@ -2885,7 +2890,7 @@ step (`a:chart seriesIdx="-3" categoryIdx="-3" bldStep="gridLegend"`), then one 
 category 60 ms after the one before (`seriesIdx="-4"`, `bldStep="category"`), columns and
 areas wiping up, bars and lines from the left, pie wedges fading; one `p:bldGraphic` with
 `a:bldChart bld="category"` instead of `p:bldP` (pptx-engine `SlideAnimation.chart`,
-written and read back). Transitions: 2.11. `card-flip` is Grow & Turn, `progress-fill` a
+written and read back; import makes the build one `chart-grow` again, its `stagger` from the categories' delays, and a save that adds a chart build rewrites the slide's timing so the build list gets its `p:bldGraphic`). Transitions: 2.11. `card-flip` is Grow & Turn, `progress-fill` a
 wipe from the left, `breeze` a teeter; `bar-race`, confetti, `fall-loop`, `twinkle` and
 `shape-morph` are left out and listed. None of the new PowerPoint output has been opened in
 PowerPoint yet (9.4); the OOXML schema check passes.

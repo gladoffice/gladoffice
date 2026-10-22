@@ -177,17 +177,26 @@ export function artboardPieces(
   /** wrap the text in segment spans; the spans of each animated segment, in order */
   function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
     const texts = textNodes(el)
-    const segs = segment(texts.map((t) => t.data).join(''), by)
+    // paragraphs drawn as blocks have no line break between them: one parts their words
+    const block = (t: Text) => t.parentElement && t.parentElement.closest('[data-para-index]')
+    const starts: number[] = []
+    let joined = ''
+    texts.forEach((t, k) => {
+      if (k && block(t) !== block(texts[k - 1]!)) joined += '\n'
+      starts.push(joined.length)
+      joined += t.data
+    })
+    const segs = segment(joined, by)
     const units: HTMLElement[][] = []
     let at = 0
     let i = 0
-    let base = 0
     const ranges = segs.map((s) => {
       const r = { a: at, b: at + s.s.length, w: s.w, i: s.w >= 0 ? i++ : -1 }
       at = r.b
       return r
     })
-    for (const t of texts) {
+    texts.forEach((t, k) => {
+      const base = starts[k]!
       const end = base + t.data.length
       const made: Node[] = []
       let word: HTMLElement | null = null
@@ -222,9 +231,8 @@ export function artboardPieces(
         } else made.push(outer)
         ;(units[r.i] = units[r.i] || []).push(span)
       }
-      base = end
       const parent = t.parentNode
-      if (!parent || !made.length) continue
+      if (!parent || !made.length) return
       for (const n of made) parent.insertBefore(n, t)
       parent.removeChild(t)
       undos.push(() => {
@@ -232,7 +240,7 @@ export function artboardPieces(
         if (first.parentNode) first.parentNode.insertBefore(t, first)
         for (const n of made) if (n.parentNode) n.parentNode.removeChild(n)
       })
-    }
+    })
     return units.filter(Boolean)
   }
 

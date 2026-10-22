@@ -6,6 +6,7 @@
 import { shapeGeometry } from '../data/shapes'
 import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
+import { scalePath } from '../utils/pathCommands'
 import { textParagraphs } from '../text/runs'
 import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
@@ -48,7 +49,8 @@ export function strokeRoute(el: CanvasElement): string | undefined {
     const y = Math.round(el.height * 50) / 100
     return `M0 ${y}L${Math.round(el.width * 100) / 100} ${y}`
   }
-  if (el.type === 'shape') return shapeGeometry(el).d
+  // a shape's outline is drawn in a 0–100 box stretched over the element (ShapeBody)
+  if (el.type === 'shape') return scalePath(shapeGeometry(el).d, el.width / 100, el.height / 100)
   return undefined
 }
 
