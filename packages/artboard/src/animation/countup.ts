@@ -39,6 +39,8 @@ export interface CountToken {
   sizes: number[]
   /** the digits' zero code point */
   zero: number
+  /** the whole part's width when it is written with leading zeros ("007") */
+  pad?: number
 }
 
 /**
@@ -137,13 +139,14 @@ export function countToken(text: string): CountToken | null {
     group,
     sizes: sizes.length ? sizes : [3],
     zero,
+    ...(!group && whole.length > 1 && whole[0] === '0' ? { pad: whole.length } : {}),
   }
 }
 
 /** a value written as the token writes its number */
 function format(token: CountToken, value: number): string {
   const [whole = '0', fraction = ''] = value.toFixed(token.decimals).split('.')
-  let left = whole
+  let left = whole.padStart(token.pad ?? 0, '0')
   const parts: string[] = []
   if (token.group) {
     let k = 0

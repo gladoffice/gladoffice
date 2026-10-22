@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
-import { countToken } from './countup'
+import { countToken, countUpFrames } from './countup'
 import { animatedSegments } from './segment'
 import { scramble } from './effects/kit'
 import { choreograph, spaced, timeLabel } from './choreograph'
@@ -337,5 +337,14 @@ describe('scrambled characters', () => {
   it('decode and flip-board scramble through whole graphemes of the text', () => {
     const own = new Set(['G', 'o', '👍🏽', '🇯🇵', '!'])
     for (const ch of scramble('👍🏽', 'Go 👍🏽 🇯🇵!', 40, 7)) expect(own.has(ch), ch).toBe(true)
+  })
+})
+
+describe('count up widths', () => {
+  it('a number written with leading zeros keeps them while it counts', () => {
+    for (const text of ['007', '0042 pts']) {
+      const { frames, number } = countUpFrames(text, 1000)!
+      for (const f of frames) expect(f.length, f).toBe(number.length)
+    }
   })
 })
