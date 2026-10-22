@@ -61,3 +61,18 @@ it('registers the worker after load while the page is still loading', () => {
   window.dispatchEvent(new Event('load'))
   expect(register).toHaveBeenCalledOnce()
 })
+
+it('registers the sites-only worker in the mobile app and none in the desktop app', async () => {
+  const register = stubBrowser('complete')
+  registerServiceWorker(vi.fn(), vi.fn(), 'desktop')
+  expect(register).not.toHaveBeenCalled()
+  // the mobile app serves its own files from its package; the worker keeps the sites' files
+  registerServiceWorker(vi.fn(), vi.fn(), 'mobile')
+  expect(register).toHaveBeenCalledOnce()
+  const [url] = register.mock.calls[0] as unknown as [URL]
+  expect(url.pathname.endsWith('/sw.js')).toBe(true)
+  expect(url.search).toBe('?sites')
+  registerServiceWorker(vi.fn(), vi.fn())
+  const [browser] = register.mock.calls[1] as unknown as [URL]
+  expect(browser.search).toBe('')
+})

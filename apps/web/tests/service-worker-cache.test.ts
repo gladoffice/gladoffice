@@ -32,6 +32,7 @@ function worker(
   templates = '',
   fonts = '',
   pictures: string[] = [],
+  script = 'sw.js',
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -58,9 +59,10 @@ function worker(
   }
   const self = {
     registration: { scope: SCOPE },
+    location: { href: new URL(script, SCOPE).href },
     clients: { claim: async () => {}, matchAll: async () => [] },
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
-    skipWaiting: () => {},
+    skipWaiting: vi.fn(),
   }
   runInNewContext(
     serviceWorkerSource(version, ['index.html'], assets, templates, fonts, pictures),
@@ -94,7 +96,12 @@ function worker(
     listeners.get('activate')!({ waitUntil: (p: Promise<unknown>) => (done = p) })
     await done
   }
-  return { get, activate, network }
+  const install = async () => {
+    let done: Promise<unknown> = Promise.resolve()
+    listeners.get('install')!({ waitUntil: (p: Promise<unknown>) => (done = p) })
+    await done
+  }
+  return { get, activate, install, network, self }
 }
 
 describe('service worker across a release', () => {
@@ -258,5 +265,41 @@ describe('service worker across a release', () => {
     )
     expect(await next.get('assets/sheets-NEW2.js', false)).toBe('network chunk')
     expect(stored).toEqual([`${SCOPE}assets/sheets-NEW2.js`])
+  })
+
+  it("a sites-only worker keeps the sites' files and leaves the app's own alone", async () => {
+    const stores = new Map<string, MemoryCache>()
+    const templates = 'https://tmpl0.gladoffice.test/'
+    const fonts = 'https://font0.gladoffice.test/'
+    const pictures = ['https://img0.gladoffice.test/']
+    const assets = ['assets/sheets-NEW2.js']
+    const app = worker('v2', assets, stores, templates, fonts, pictures, 'sw.js?sites')
+    // nothing precached, and it takes over at once: no "Update ready" in the app
+    await app.install()
+    expect(stores.size).toBe(0)
+    expect(app.self.skipWaiting).toHaveBeenCalled()
+    await app.activate()
+    app.network.mockImplementation(async (request: Request | string) => {
+      const url = typeof request === 'string' ? request : request.url
+      return Object.defineProperty(new Response(`network ${url}`), 'type', { value: 'cors' })
+    })
+    // the app's own files are left to the app
+    expect(await app.get('index.html')).toBeUndefined()
+    expect(await app.get('assets/sheets-NEW2.js')).toBeUndefined()
+    expect(stores.has('gladoffice-assets-v2')).toBe(false)
+    // the sites' files are kept and answer offline
+    const template = `${templates}poster-x.json`
+    const picture = `${pictures[0]}sea.webp`
+    const slice = `${fonts}inter/0123456789abcdef.woff2`
+    for (const url of [template, picture, slice]) expect(await app.get(url)).toBe(`network ${url}`)
+    app.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    for (const url of [template, picture, slice]) expect(await app.get(url)).toBe(`network ${url}`)
+    expect(stores.get('gladoffice-templates')?.entries.has(template)).toBe(true)
+    expect(stores.get('gladoffice-fonts')?.entries.has(slice)).toBe(true)
+    // the browser's worker still precaches and answers the build's files
+    const browser = worker('v2', assets, new Map(), templates, fonts, pictures)
+    await browser.install()
+    expect(browser.self.skipWaiting).not.toHaveBeenCalled()
+    expect(await browser.get('assets/sheets-NEW2.js')).toBeDefined()
   })
 })

@@ -278,7 +278,9 @@ documents and queries alone`). "Update ready · Reload" is offered only when a n
   when the browser (WebKit) reports the new worker as both waiting and controlling
   (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
   when the page finished loading before the shell asked (`registers the worker at once
-when the page finished loading before the call`). The PWA manifest makes GladOffice
+when the page finished loading before the call`). The desktop app registers none; the mobile app
+  registers it as `sw.js?sites`, which keeps only the template, picture and font sites'
+  files (mobile.md, Templates, pictures and fonts). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
 - **Cloudflare Pages (free plan) limits, per project** (the main site, each
   template site, each picture site and the font site is its own project):

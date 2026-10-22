@@ -4,8 +4,10 @@
 // File System Access code path saves in place. No Tauri package is imported;
 // the webview's own IPC entry point is enough, and a browser never loads it.
 // The mobile app (docs/spec/mobile.md) is the same app on a phone: it keeps the
-// keychain and fetch, and opens and saves files as a browser does.
+// keychain and fetch and opens files as a browser does; on Android it saves through the
+// system's document picker, with handles that write through native commands.
 import { mimeTypeForName } from './browser'
+import { UnsupportedCapabilityError } from './errors'
 import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
@@ -30,7 +32,7 @@ interface TauriInternals {
 type TauriWindow = {
   __TAURI_INTERNALS__?: TauriInternals
   /** Set by the mobile app before the page runs (apps/desktop/src-tauri/src/mobile.rs). */
-  __GLADOFFICE_MOBILE__?: boolean
+  __GLADOFFICE_MOBILE__?: unknown
 }
 const own = () => (globalThis as TauriWindow).__TAURI_INTERNALS__
 /**
@@ -58,10 +60,16 @@ export function isTauriFrame(): boolean {
   return own() === undefined && topInternals() !== undefined
 }
 
+/** The mobile app's system, in its main frame or an editor frame; undefined elsewhere. */
+export function tauriMobileSystem(): 'android' | 'ios' | undefined {
+  const app = own() ? (globalThis as TauriWindow) : topWindow()
+  const system = app?.__GLADOFFICE_MOBILE__
+  return system === 'android' || system === 'ios' ? system : undefined
+}
+
 /** The mobile app, in its main frame or an editor frame. */
 export function isTauriMobile(): boolean {
-  const app = own() ? (globalThis as TauriWindow) : topWindow()
-  return app?.__GLADOFFICE_MOBILE__ === true
+  return tauriMobileSystem() !== undefined
 }
 
 function invoke<T>(command: string, args?: unknown, headers?: Record<string, string>): Promise<T> {
@@ -101,6 +109,40 @@ export function pathHandle(path: string): PathHandle {
   }
 }
 
+/**
+ * A document the user picked in Android's document picker: its `content://` address and
+ * the name its provider gave it. It is only written, never read back: files open through
+ * the file input.
+ */
+export interface DocumentHandle extends BrowserFileHandle {
+  readonly uri: string
+}
+
+export function documentHandle(uri: string, name: string): DocumentHandle {
+  return {
+    name,
+    uri,
+    async getFile() {
+      throw new UnsupportedCapabilityError('Reading a saved document')
+    },
+    async isSameEntry(other) {
+      return (other as Partial<DocumentHandle> | undefined)?.uri === uri
+    },
+    async queryPermission() {
+      return 'granted'
+    },
+    async createWritable() {
+      let pending = new Uint8Array()
+      return {
+        async write(bytes) {
+          pending = bytes
+        },
+        close: () => invoke<void>('write_document', pending, { uri: encodeURIComponent(uri) }),
+      }
+    },
+  }
+}
+
 const cancelled = () => new DOMException('The user cancelled the dialog.', 'AbortError')
 
 function filters(types: PickerType[] | undefined) {
@@ -132,12 +174,35 @@ export const tauriPickers: BrowserPickers = {
   },
 }
 
-/** Handles hold functions, which IndexedDB cannot store; keep only their paths. */
+/**
+ * The Android app saves through the system's document picker (docs/spec/mobile.md,
+ * Saving); it has no open picker, so files open through the file input.
+ */
+export const documentPickers: BrowserPickers = {
+  async showSaveFilePicker({ suggestedName }) {
+    const picked = await invoke<{ uri: string; name: string } | null>('pick_save_document', {
+      name: suggestedName,
+    })
+    if (!picked) throw cancelled()
+    return documentHandle(picked.uri, picked.name)
+  },
+}
+
+/**
+ * Handles hold functions, which IndexedDB cannot store; keep only their paths, or a
+ * document's address and name.
+ */
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
   const restore = <T>(store: StoreName, value: T): T => {
     if (store !== 'handles' || !value) return value
-    const { id, path } = value as unknown as { id: string; path: string }
-    return { id, handle: pathHandle(path) } satisfies StoredHandle as unknown as T
+    const { id, path, uri, name } = value as unknown as {
+      id: string
+      path?: string
+      uri?: string
+      name?: string
+    }
+    const handle = uri !== undefined ? documentHandle(uri, name ?? '') : pathHandle(path!)
+    return { id, handle } satisfies StoredHandle as unknown as T
   }
   return {
     async get<T>(store: StoreName, key: string) {
@@ -152,6 +217,10 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
         mutations.map((mutation) => {
           if (mutation.store !== 'handles' || !mutation.value) return mutation
           const { id, handle } = mutation.value as StoredHandle
+          if ('uri' in handle) {
+            const { uri, name } = handle as DocumentHandle
+            return { ...mutation, value: { id, uri, name } }
+          }
           return { ...mutation, value: { id, path: (handle as PathHandle).path } }
         }),
       )
@@ -304,7 +373,15 @@ export function tauriFrameOptions(): PlatformOptions {
 }
 
 export function tauriPlatformOptions(): PlatformOptions {
-  if (isTauriMobile()) return tauriFrameOptions()
+  const mobile = tauriMobileSystem()
+  // Android saves through its document picker; iOS has none yet and downloads.
+  if (mobile === 'android')
+    return {
+      ...tauriFrameOptions(),
+      pickers: () => documentPickers,
+      storage: pathHandleStorage(new IndexedDbStorage()),
+    }
+  if (mobile) return tauriFrameOptions()
   return {
     pickers: () => tauriPickers,
     storage: pathHandleStorage(new IndexedDbStorage()),

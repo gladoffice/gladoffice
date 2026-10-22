@@ -33,6 +33,7 @@ test('desktop CI runs script regressions and full locked native tests before bun
     'verify-deb.test.mjs',
     'native-notices.test.mjs',
     'ci.test.mjs',
+    'mobile-web.test.mjs',
   ])
     assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
   assert.match(scripts, /run: node --test /)

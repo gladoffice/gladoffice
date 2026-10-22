@@ -2,8 +2,9 @@
 
 # Desktop network access
 
-The desktop webview talks to nothing but the app itself. The mobile app has the same CSP
-and commands ([mobile.md](mobile.md)). Every request it makes is
+The desktop webview talks to nothing but the app itself. The mobile app has the same
+commands, and this CSP with our own template, picture and font sites added, because it
+does not ship those files ([mobile.md](mobile.md), Templates, pictures and fonts). Every request it makes is
 either to its own content or to the app's IPC; the few requests that must leave the
 computer are sent by the app's Rust code on the webview's behalf (`fetch_send`,
 `fetch_read`, `fetch_cancel` in `apps/desktop/src-tauri/src/fetch.rs`), so the webview's
@@ -25,7 +26,7 @@ exists (the app has no updater); the service worker is the web build's and does 
 run under the app's own scheme; Docs fetches image URLs only from its own origin
 (`apps/docs/src/web/shared.ts`); the template, picture and font sites are used only when a build
 sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` or `GLADOFFICE_FONTS_URL`, which
-the desktop build does not; external links open in the system browser (navigation, not `connect-src`). A future
+the desktop build does not (the mobile build does); external links open in the system browser (navigation, not `connect-src`). A future
 feature that needs another host goes through `fetch_send` or adds that host here, with a
 line in this table.
 
