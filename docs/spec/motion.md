@@ -259,7 +259,8 @@ and PowerPoint import are untouched.
   when absent (section 5.2).
 - `Page.camera?: { move: CameraMove, amount?: number, duration?: number, direction? }`
   (section 5; built: `move: 'drift'`).
-- `PageTransition.params?` and the new `TransitionEffect` ids of section 2.11.
+- `PageTransition.params?` and the new `TransitionEffect` ids of section 2.11 (`params`
+  built with batch 3's app transitions, 9.12: `shared-axis` reads `axis`).
 - `ArtboardDocument.motion?: { seed?, family?, palette?, version? }`: the motion seed
   (1.7; absent: the template id, else the document id, `documentSeed`) and what
   auto-animate chose (section 7.5). The Design panel's Motion
@@ -613,7 +614,7 @@ Page-level moves (section 5). The camera transforms the whole page except elemen
 | `pin-scrub` · B3           | scroll            | A section pins while scrolling steps through its items (6.5)                          |                                | M    |
 | `scroll-scrub` · B3        | scroll            | A section's timeline is played by scroll position (6.6)                               |                                | M    |
 | `h-scroll` · B3            | scroll            | A gallery scrolls sideways while the page scrolls down                                |                                | M    |
-| `infinite-zoom` · B3       | scroll            | Scrolling zooms through nested pictures, each inside the previous                     |                                | L    |
+| `infinite-zoom` · B3       | loop              | The picture zooms on into a copy of itself nested at its focus (9.12)                 | `ratio` 3, `fx` 50, `fy` 50    | L    |
 | `tap-press` · B3           | tap               | App: scales to 0.97 on press (`micro`)                                                |                                | S    |
 | `shared-axis` · B3         | screen transition | App: forward slides 30 px and fades (Material's shared axis); back reverses           | 300 ms                         | S    |
 | `container-transform` · B3 | screen transition | App: a tapped card grows into the next screen                                         | 360 ms                         | M    |
@@ -1328,7 +1329,9 @@ one scrubbed section a page. Reduced motion: final state.
 - A gallery of six or more pictures in a single row wider than the page: the section pins
   and scrolls sideways as the page scrolls down (`h-scroll`).
 - `infinite-zoom`: a showpiece for templates that ship nested pictures (each picture holds
-  the next at its focus); scroll zooms through them. Opt-in by template tag only.
+  the next at its focus). Built as a loop, not by scroll (9.12): it zooms on through copies
+  of the picture (or of a group of nested pictures) for video, story and presentation
+  openers. Opt-in by template tag only.
 
 ### 6.8 App motion
 
@@ -1336,7 +1339,8 @@ one scrubbed section a page. Reduced motion: final state.
 - Screen entrances: 4.17. Taps: `tap-press`. Transitions between linked screens in the
   prototype: `shared-axis` forward and back, `container-transform` when a tapped card
   links to a detail screen, `fade-through` for tab switches; a modal sheet slides up
-  (300, `settle`) over a 40 % scrim.
+  (300, `settle`) over a 40 % scrim (not built). How an exported app plays them: 9.12,
+  Screen arrivals.
 - No loops, no parallax, no signatures beyond the hero's on the onboarding screen.
 
 ### 6.9 Website Present
@@ -2179,6 +2183,10 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
 - **Batch 3:** `sticky-stack`, `pin-scrub`, `scroll-scrub`, `h-scroll`, `infinite-zoom`,
   `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
   `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
+  The app and material half is built (9.12, 2026-10-22): `shared-axis`,
+  `container-transform`, `fade-through` and `tap-press` (app exports and app Present play
+  screen arrivals), `infinite-zoom` (a loop), `carve`, `drip`, `build-up`, `mesh-drift`
+  and `film-burn` (a transition and an entrance).
 - **Batch 4:** `shader-bg`, `turntable-3d`.
 - **Variable-font effects (later, for TheGallery's Glyphaus):** `axis-morph` (entrance:
   a text box's axes from → to, e.g. thin and narrow to heavy and wide over 1.25 s) and
@@ -2739,3 +2747,99 @@ PowerPoint's chart build by category`, `native PowerPoint transitions are writte
 fallback and read back`, `the signature transitions export as their nearest PowerPoint
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
+
+### 9.12 Batch 3, the app and material half as built (2026-10-22)
+
+The app transitions and the press, `infinite-zoom` and the material signatures of batch 3,
+on the engine of 9.6 (the scroll half is a section of its own). Every effect is a pure
+function of time and its seed (the element's, or for a transition its id's), ends at the
+element or page as designed (static exports draw that), has a 200 ms fade or nothing under
+reduced motion, and plays in present mode, the Animate panel's preview and the HTML
+export. Where a row of section 2 and this section differ, this section is what is built.
+
+**App transitions** (page transitions, `TransitionEffect`): played on the new page, as the
+others are, with Material's emphasized easing `cubic-bezier(0.2, 0, 0, 1)`. A **back**
+form reverses the move (an app going back, below).
+
+| Id                    | Params (defaults)     | Built as (forward; back)                                                                                                                                                                                | PPTX (listed) |
+| --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `shared-axis`         | `axis` x / y / z, 300 | x: slides in 30 px from the right (y: from below) while it fades in from 30 % of the run; z: grows from 0.8 while it fades in. Back: from the left (y: from above; z: shrinks from 1.1)                 | push          |
+| `container-transform` | 360                   | the page is uncovered from a box (the tapped element on the screen before it; else a card across the middle, inset 38 % 10 %) out to its edges, fading in over the first 30 %. Back: fades in from 0.96 | zoom          |
+| `fade-through`        | 300                   | nothing for the first 30 % (the old screen's fade out), then fades in from 0.92; back the same                                                                                                          | fade          |
+| `film-burn`           | 900                   | a seeded burn hole (28 points, seeded by the id) spreads from a point off centre while the page comes from overexposed and warm (brightness 3, sepia 0.7, saturation 1.6) to its own colours            | fade          |
+
+`PageTransition.params` (built here) carries `axis`; the parser drops malformed params, the
+validator reports them. The CSS of each played form is generated from the effect's
+keyframes (`artboard-tr-shared-axis`, `-y`, `-z`, each with `-back`; `container-
+transform-back`); an export carries a batch-3 form only when it plays it, as batch 2's.
+`container-transform`'s first frame reads its box from `--ct-t`, `--ct-r`, `--ct-b` and
+`--ct-l` (the default box as fallbacks), so an arrival can start it from the tapped element.
+`random` never picks a batch-3 transition. The keyframe frame fields `bright`, `gray` and
+`sepia` (9.9) are now in the transitions' CSS too.
+
+**Screen arrivals** (exported apps and app Present, 6.8). An exported app is one HTML file
+a screen, and a link opens another file, so the transition travels with the link: each
+link to another screen of the app gets a query `?tr=<form>&ms=<duration>` (with
+`&box=<top>,<right>,<bottom>,<left>`, % of the next screen, for `container-transform`),
+written at export time (`animation/arrive.ts`): going to a later screen plays that
+screen's transition; going back to an earlier one plays the back form of the transition
+of the screen being left (a transition without a back form plays nothing going back, as
+a deck's do). The screen's runtime reads the query (Present passes it as `data-arrive`
+on the page, `export/html/present.ts` `arriving`, since its frame loads no URL), checks
+the form's name, and gives the page (`[data-artboard-page]`, inside the phone's frame,
+which stays put) the class `artboard-arrive-<form>` with `--arrive-ms` and the box; the
+page's CSS has the class only for the forms its links can bring. Reduced motion: a 200 ms
+fade. Websites have no arrivals (9.5, 5).
+
+**Element effects**:
+
+| Id              | Kind     | Params (defaults)                                                 | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Reduced | PPTX (listed)          |
+| --------------- | -------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------- |
+| `tap-press`     | hover    | `scale` 0.97, 120                                                 | an interaction on the `hover` trigger that plays on press: pointer down, or Enter or Space while focused, scales the element to `scale` (emphasized easing); release, cancel or leaving plays it back at 2/3 speed. Not on hover or focus                                                                                                                                                                                                                            | none    | left out               |
+| `infinite-zoom` | loop     | `ratio` 3, `fx` 50, `fy` 50 (% of the box), 8000 a period, linear | the element scales by `ratio^p` about its focus over each period (a constant speed into it), clipped to its own box; copies of it (`ghost` pieces, 9.8), each `ratio` times smaller than the one before, sit nested at the focus and zoom with it, so at the end of a period the first copy fills the box exactly as the element did at its start and the loop is seamless. On a group of nested pictures the copies are of the group. As `auto` it plays one period | none    | left out               |
+| `carve`         | entrance | `angle` 35 (°), `depth` 4, 1400                                   | fades in over the first 15 % while a raking light comes down from overhead to `angle` above the surface and an emboss of the element's own luminance deepens to `depth`, holds, and then the light goes back up and the relief flattens into the element as designed. Twelve SVG lighting filters per element (`gc-<id>-<frame>`, drawn by MotionParts as the boil's are), stepped through by the frame field `carve`                                                | fade    | fade                   |
+| `drip`          | entrance | `drips` 8, `length` 18 (% of the height), 1400                    | a clip polygon whose top edge flows down the element (a seeded wavy front) with `drips` seeded fingers of seeded widths running up to `length` ahead of it, `ink` easing, the whole element shown at the end                                                                                                                                                                                                                                                         | fade    | wipe from the top      |
+| `build-up`      | entrance | `stagger` 120, 600 a course (1000 on a group)                     | the element rises out of its own bottom edge (clipped there) into place, `settle`; on a group, its children are laid in courses: bands by their bottom edges, lowest first, `stagger` apart, each part rising the same way. `courses(boxes)` (`orders.ts`) gives separate elements the same order for whoever writes their delays                                                                                                                                    | fade    | fly in from the bottom |
+| `mesh-drift`    | loop     | `amount` 0.12, `hue` 8 (°), 18000 a period                        | the element breathes in to `1 + amount` and back while its centre circles a seeded way round at most as far as the zoom keeps covered, clipped to its own box, and its hue swings ±`hue`; at rest at the start of each period. A gradient mesh, an aurora or a soft ground reads as its colours drifting (the gradient's own stops do not move)                                                                                                                      | none    | left out               |
+| `film-burn`     | entrance | 1200                                                              | the element comes from overexposed and warm to its own colours, fading in over the first 30 %, while a warm light leak (an overlay, screen-blended, from a seeded side) blooms over it and fades                                                                                                                                                                                                                                                                     | fade    | fade                   |
+
+`tap-press`, `infinite-zoom`, `carve`, `drip`, `build-up`, `mesh-drift` and `film-burn`
+join `AnimationEffect`, the parser's `EFFECTS`, the validator's `ANIMATION_EFFECTS` and the
+catalogue (`animation/data/motion-effects.json`, `infinite-zoom` added); `tap-press` plays
+only on `hover`, `mesh-drift` only on `loop` (the validator). New frame field: `carve`
+(the lighting filter's frame; −1 none). New runtime: the pieces' segments take `co`
+(courses: a group's parts grouped by their bottom edges, lowest first), the hooks bind
+`tap-press` to presses, the page runtime plays arrivals.
+
+**Families** (for auto-animate's tables, which this batch does not edit): `carve`
+wood-metal-craft, ephemera (letterpress, blind emboss), relief-print, architecture;
+`drip` tile-glass-ceramic (glaze), expressive, dark-gothic, oil-paint, neo-brutal; `build-up`
+architecture, constructivist, swiss, neo-brutal, toy-clay; `mesh-drift` vector-flat
+(gradient mesh), interface-ui (Frutiger Aero), atmosphere, digital-neon; `film-burn`
+photo-film, photo-cinematic, collage-scrapbook; `infinite-zoom` surreal-dream, generative,
+photo-aerial, photo-cinematic; the app transitions and `tap-press` every family's apps
+(interface-ui first).
+
+**Not built**: the modal sheet (6.8); `container-transform`'s corner radius; the old screen
+in arrivals (the new one is drawn alone, as in decks); `shared-axis` `z` as PowerPoint's
+zoom (all axes push); PowerPoint's own versions of any of these (9.4).
+
+Acceptance (`animation/batch3-app.test.ts`, `animation/hooks.test.ts`,
+`export/html/html.test.ts`, pptx-artboard `motion.test.ts`, templates
+`motion-validate.test.ts`): `shared-axis slides in on its axis and fades in from 30 %`,
+`shared-axis z grows in; back forms reverse the move`, `fade-through waits 30 %, then
+fades in from 0.92`, `container-transform grows from its box; the CSS reads the box from
+variables`, `the app transitions and film-burn end at rest`, `an export carries a batch-3
+transition only when it plays it`, `a transition's params pick its played form`,
+`arrivals: forward plays the next screen's transition, back the left screen's back form`,
+`container-transform arrivals start from the tapped element's box`, `an exported app plays
+its arrival and Present passes it`, `tap-press presses on pointer down and Enter, not on
+hover`, `infinite-zoom loops seamlessly through nested copies`, `carve's last filter frame
+leaves the element as it is`, `drip reveals from the top with drips ahead and ends
+whole`, `build-up rises out of its bottom edge; courses go bottom first`, `mesh-drift is at
+rest at the start of each period and never shows an edge`, `film-burn burns in with a
+light leak`, `the reduced form of every new entrance is a 200 ms fade; loops and the press
+are off`, `the new effects and transitions export as their nearest PowerPoint form and are
+listed`, `tap-press plays only on hover and mesh-drift only on loop` (validator),
+`transition params survive the parser; malformed ones are dropped`, `the runtime fits the
+14 KB budget`.
