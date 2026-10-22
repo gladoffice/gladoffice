@@ -204,7 +204,7 @@ describe('pages, links and animations', () => {
       ),
     ).toMatch(/animation/)
     expect(errs(site([], { height: 50 }))).toMatch(/height/)
-    expect(errs(site([], { transition: { effect: 'cube', duration: 500 } }))).toMatch(/transition/)
+    expect(errs(site([], { transition: { effect: 'no-such-transition', duration: 500 } }))).toMatch(/transition/)
   })
 })
 
