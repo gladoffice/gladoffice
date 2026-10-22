@@ -3,7 +3,7 @@
 // element at its resolved box, with its breakpoint's font size and alignment. The renderer
 // draws the result as it draws any page.
 import type { CanvasElement, Page } from '../types'
-import { breakpointAt, effectiveElement, fontSizeAt } from './breakpoints'
+import { breakpointAt, effectiveElement, fontSizeAt, softText } from './breakpoints'
 import type { Resolved } from './resolve'
 
 /**
@@ -25,7 +25,10 @@ export function resolvedPage(
       if (b.hidden) return { ...el, hidden: true } as CanvasElement
       const eff = effectiveElement(el, bp)
       const out = { ...eff, x: b.x - ox, y: b.y - oy, width: b.width, height: b.height } as CanvasElement
-      if (out.type === 'text') out.fontSize = fontSizeAt(el, width, designWidth)
+      if (out.type === 'text') {
+        out.fontSize = fontSizeAt(el, width, designWidth)
+        if (bp !== 'desktop') out.text = softText(el)
+      }
       if (out.type === 'group' && el.type === 'group') {
         if (el.scaleContent && el.width) {
           out.drawScale = b.width / el.width

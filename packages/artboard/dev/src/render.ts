@@ -282,7 +282,22 @@ window.__exportHtml = async (t, opts = {}) => {
   const files = await exportHtmlFiles(doc, kind, { responsive: opts.responsive })
   const names = [...new Set(htmlPageFiles(doc, kind))]
   const shown = presentedExport(files, names)
-  return { kind, pages: names.map((n) => shown.page(n) ?? '') }
+  // the pages first: they make the tokens of the big files
+  const html = names.map((n) => shown.page(n) ?? '')
+  // big files are tokens the Present frame makes blob URLs of: here, data URLs, so a page
+  // works on its own in another browser tab
+  const big = new Map<string, string>()
+  for (const [token, blob] of shown.files ?? [])
+    big.set(token, await new Promise<string>((ok) => {
+      const r = new FileReader()
+      r.onload = () => ok(String(r.result))
+      r.readAsDataURL(blob)
+    }))
+  const fill = (html: string) => {
+    for (const [token, url] of big) html = html.split(token).join(url)
+    return html
+  }
+  return { kind, pages: html.map(fill) }
 }
 
 /** a text's height at a width, measured on the page rendered by __renderPage */

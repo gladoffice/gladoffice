@@ -11,7 +11,7 @@ import type {
   Page,
   TextElement,
 } from '../types'
-import { breakpointAt, effectiveElement, effectivePage, fontSizeAt, overrideAt, type Width } from './breakpoints'
+import { breakpointAt, effectiveElement, effectivePage, fontSizeAt, overrideAt, softText, type Width } from './breakpoints'
 
 export interface Resolved {
   /** page px at this width */
@@ -63,14 +63,38 @@ function hide(el: CanvasElement, ctx: Ctx) {
 const isHidden = (el: CanvasElement, ctx: Ctx) =>
   ctx.bp === 'desktop' ? !!el.hidden : (overrideAt(el.responsive, ctx.bp).hidden ?? !!el.hidden)
 
+/** a menu button's size (docs/spec/auto-layout.md, Nav) */
+export const MENU_BUTTON = 44
+
+/**
+ * The width an element takes before fill shares: fixed, its stored width; hug, its
+ * content's — a collapsed group is its menu button, a row the sum of its children, a
+ * column the widest — and otherwise (text) its stored width.
+ */
+function naturalWidth(el: CanvasElement, ctx: Ctx): number {
+  if (sizing(el).width !== 'hug' || el.type !== 'group') return el.width
+  if (ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse) return MENU_BUTTON
+  const al = el.autoLayout
+  if (!al) return el.width
+  const kids = el.children.filter((c) => !isHidden(c, ctx) && !c.layout?.absolute).map((c) => effectiveElement(c, ctx.bp))
+  const outer = (c: CanvasElement) => naturalWidth(c, ctx) + (c.layout?.margin?.l ?? 0) + (c.layout?.margin?.r ?? 0)
+  const inner =
+    al.direction === 'row'
+      ? kids.reduce((a, c) => a + outer(c), 0) + Math.max(0, kids.length - 1) * al.gap
+      : Math.max(0, ...kids.map(outer))
+  return inner + (al.padding?.l ?? 0) + (al.padding?.r ?? 0)
+}
+
 /** the height an element takes at a width, laying out its content when it hugs */
 function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
   if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
   if (s.height === 'hug') {
     const min = s.minHeight ?? 0
-    if (el.type === 'text')
-      return Math.max(min, ctx.measure(el, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth) : el.fontSize))
+    if (el.type === 'text') {
+      const t = ctx.bp === 'desktop' ? el : { ...el, text: softText(el) }
+      return Math.max(min, ctx.measure(t, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth) : el.fontSize))
+    }
     if (el.type === 'group' && el.autoLayout)
       return Math.max(min, layoutGroup(el, 0, 0, w, undefined, ctx, false))
   }
@@ -130,7 +154,7 @@ function layoutAuto(
       const wide =
         s.width === 'fill' || al.align === 'stretch' && s.width !== 'fixed'
           ? avail
-          : Math.min(clampW(c.width, s), avail)
+          : Math.min(clampW(naturalWidth(c, ctx), s), avail)
       return { c, w: clampW(wide, s), h: heightAt(c, clampW(wide, s), ctx), mm }
     })
     const content =
@@ -156,7 +180,7 @@ function layoutAuto(
     const base = flow.map((c) => {
       const s = sizing(c)
       const mm = m(c)
-      const main = s.width === 'fill' ? 0 : Math.min(clampW(c.width, s), cw)
+      const main = s.width === 'fill' ? 0 : Math.min(clampW(naturalWidth(c, ctx), s), cw)
       return { c, s, mm, main, basis: s.width === 'fill' ? (s.minWidth ?? 0) : main }
     })
     const lines: (typeof base)[] = []

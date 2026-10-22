@@ -98,7 +98,8 @@ function realBox(ctx: Ctx, id: string, fallback: RBox): RBox {
 function typeOverrides(el: CanvasElement): CanvasElement {
   if (el.type !== 'text' || el.fontSize <= 22) return el
   let out: CanvasElement = el
-  const tablet = Math.round(Math.max(minFontSize(el.fontSize), el.fontSize * 0.8))
+  // under 0.7 of the design, so the desktop range (from 0.71 of 1440) is plain proportion
+  const tablet = Math.round(Math.max(minFontSize(el.fontSize), el.fontSize * 0.68))
   if (el.fontSize >= 40 && tablet < el.fontSize) out = setOverride(out, 'tablet', { fontSize: tablet })
   const phone = Math.round(minFontSize(el.fontSize))
   if (phone < el.fontSize) out = setOverride(out, 'phone', { fontSize: phone })
@@ -172,7 +173,11 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
         autoLayout: auto({ padding: pad }),
         layout: { width: 'fixed', height: 'hug', minHeight: r1(node.box.h) },
       })
-      g = setOverride(g, 'phone', { layout: { minHeight: 0 }, autoLayout: { padding: { ...pad, b: Math.min(pad.t, 24) } } })
+      // below desktop a picture box keeps its proportions as it narrows; a shape box its content
+      const tall = (avail: number) => (bg.type === 'image' ? Math.round(node.box.h * Math.min(1, avail / node.box.w)) : 0)
+      const side = (n: number) => ({ t: Math.min(pad.t, 2 * n), r: Math.min(pad.r, n), b: Math.min(pad.t, n), l: Math.min(pad.l, n) })
+      g = setOverride(g, 'tablet', { layout: { minHeight: tall(BREAKPOINTS.tablet.preview - 80) }, autoLayout: { padding: side(40) } })
+      g = setOverride(g, 'phone', { layout: { minHeight: tall(BREAKPOINTS.phone.preview - 40) }, autoLayout: { padding: side(20) } })
       return g
     }
     case 'group': {
@@ -243,7 +248,36 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
 }
 
 /** columns: fill shares of their design widths; the smallest gap, the rest as margins */
+/** the linked nav texts in a node, at any depth */
+function navLinks(ctx: Ctx, n: RNode): number {
+  const of = (el: CanvasElement | undefined): number =>
+    !el ? 0 : el.type === 'group' ? el.children.reduce((a, c) => a + of(c), 0) : el.type === 'text' && el.role === 'nav' && el.link ? 1 : 0
+  switch (n.kind) {
+    case 'leaf':
+      return of(ctx.els.get(n.id)?.el)
+    case 'rows':
+    case 'cols':
+      return n.children.reduce((a, c) => a + navLinks(ctx, c), 0)
+    case 'box':
+    case 'group':
+      return of(ctx.els.get(n.id)?.el) + navLinks(ctx, n.inner)
+    case 'canvas':
+      return n.ids.reduce((a, id) => a + of(ctx.els.get(id)?.el), 0)
+  }
+}
+
 function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
+  // only the columns of the topbar itself are a bar (a hero in the same section is not)
+  const outer = ctx.bar
+  ctx.bar = !!outer && navLinks(ctx, node) >= 2 && node.box.h < 160
+  try {
+    return colsOf(ctx, node)
+  } finally {
+    ctx.bar = outer
+  }
+}
+
+function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   const order = [...node.children].sort((a, b) => a.box.x - b.box.x)
   const made = new Map(order.map((c) => [c, build(ctx, c)]))
   // a text column is its real box where that fits between its neighbours, else its ink;
@@ -296,12 +330,12 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
     kids.push(child)
     spans.push(e)
   })
-  // a bar with one wide space (a logo left, links right) is two ends pushed apart
+  // a bar is two ends pushed apart at its widest space (a logo left, links right)
   if (ctx.bar && kids.length >= 2) {
     const lead = (k: CanvasElement) => (ctx.rtl ? k.layout?.margin?.r : k.layout?.margin?.l) ?? 0
     let j = 1
     for (let i = 2; i < kids.length; i++) if (lead(kids[i]!) > lead(kids[j]!)) j = i
-    if (lead(kids[j]!) > 100) {
+    {
       const end = (from: number, to: number): CanvasElement => {
         const part = kids.slice(from, to)
         const sp = spans.slice(from, to)
@@ -314,8 +348,10 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
           layout: { width: 'fixed', height: 'hug' },
         })
       }
+      // below desktop the first end (the brand's) takes the room, the other end sits at the far edge
+      const first = setOverride(end(0, j), 'tablet', { layout: { width: 'fill', grow: 1, minWidth: 0 } })
       return setOverride(
-        wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, [end(0, j), end(j, kids.length)], {
+        wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, [first, setOverride(end(j, kids.length), 'tablet', { layout: { width: 'hug' } })], {
           autoLayout: auto({ direction: 'row', justify: 'space-between' }),
           layout: { width: 'fill', height: 'hug' },
         }),
@@ -331,10 +367,10 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   if (ctx.bar) out = setOverride(out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
   else if (wide) {
     out = setOverride(out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
-    // columns that would be narrower than 180 px on a 768 px tablet stack there already
+    // columns that would be narrower than 240 px on a 768 px tablet stack there already
     const grows = kids.map((k) => k.layout?.grow ?? 0)
     const total = grows.reduce((a, b) => a + b, 0)
-    if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 180)
+    if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 240)
     {
       out = setOverride(out, 'tablet', { autoLayout: { direction: 'column', gap: 32, align: 'stretch' } })
       out = {
@@ -388,11 +424,22 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
         })
         const kids = [...g.children]
         kids.splice(first, run.length, setOverride(inner, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } }))
-        return { ...g, children: kids }
+        return endMenu({ ...g, children: kids })
       }
     }
-    return { ...g, children: g.children.map((c) => (c.type === 'group' ? visit(c) : c)) }
+    return endMenu({ ...g, children: g.children.map((c) => (c.type === 'group' ? visit(c) : c)) })
   }
+  // an end of the bar with the links' menu and a button: on a phone the button joins the menu
+  const has = (e: CanvasElement, roles: string[]): boolean =>
+    (!!e.role && roles.includes(e.role)) || (e.type === 'group' && e.children.some((c) => has(c, roles)))
+  const endMenu = (g: GroupElement): GroupElement =>
+    g.autoLayout?.direction === 'row' &&
+    g.id !== section.id &&
+    g.children.some((c) => c.responsive?.tablet?.collapse) &&
+    g.children.some((c) => !c.responsive?.tablet?.collapse) &&
+    !g.children.some((c) => has(c, ['brand', 'logo']))
+      ? (setOverride(g, 'phone', { collapse: true, layout: { width: 'hug' } }) as GroupElement)
+      : g
   return visit(section)
 }
 

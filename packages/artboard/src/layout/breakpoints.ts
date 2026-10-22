@@ -106,6 +106,50 @@ export function fluidFloor(el: CanvasElement): number {
   return Math.min(el.fontSize, el.responsive?.tablet?.fontSize ?? minFontSize(el.fontSize))
 }
 
+/** roles of running text, whose manual line breaks give way below desktop */
+const RUNNING = new Set(['body', 'subtitle', 'caption', 'quote', 'footer', 'attribution'])
+
+/** running text: its role, or no role at body size */
+export const isRunning = (el: CanvasElement) =>
+  el.type === 'text' && (el.role ? RUNNING.has(el.role) : el.fontSize <= 22)
+
+/**
+ * The offsets of a text's soft line breaks (docs/spec/auto-layout.md, Soft line breaks): in
+ * running text (its role, or no role at body size), a break after a line of 20 or more
+ * characters that does not end a sentence or a clause list (. ! ? : ; and their wide forms),
+ * before a line that is not a list item. Below desktop they are spaces.
+ */
+export function softBreaks(el: CanvasElement): number[] {
+  if (el.type !== 'text' || !el.text.includes('\n') || !isRunning(el)) return []
+  const out: number[] = []
+  const lines = el.text.split('\n')
+  let at = 0
+  for (let i = 0; i < lines.length - 1; i++) {
+    const line = lines[i]!
+    at += line.length
+    const next = lines[i + 1]!
+    if (
+      line.trim().length >= 20 &&
+      !/[.!?:;\u3002\uff01\uff1f\uff1a\uff1b]\s*$/.test(line) &&
+      next.trim() &&
+      !/^\s*([-\u2022*\u2013]|\d+[.)])\s/.test(next)
+    )
+      out.push(at)
+    at += 1
+  }
+  return out
+}
+
+/** the text with its soft breaks as spaces (same length, so runs keep their ranges) */
+export function softText(el: CanvasElement): string {
+  if (el.type !== 'text') return ''
+  const soft = softBreaks(el)
+  if (!soft.length) return el.text
+  const chars = el.text.split('')
+  for (const i of soft) chars[i] = ' '
+  return chars.join('')
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**

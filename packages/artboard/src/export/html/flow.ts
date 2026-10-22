@@ -6,6 +6,8 @@ import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
 import { isPlainColor } from '../../text/runs'
 import {
   BREAKPOINTS,
+  isRunning,
+  softBreaks,
   effectiveElement,
   effectivePage,
   fluidFloor,
@@ -29,6 +31,11 @@ img[src=""]{visibility:hidden}
 .al-menu>summary:focus-visible{outline:2px solid var(--menu-fg)}
 .al-menu nav{position:absolute;inset-inline-end:0;top:48px;min-width:220px;padding:8px 0;background:var(--menu-bg,#fff);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
 .al-menu nav a{display:block;padding:12px 20px;font-size:17px;color:var(--menu-fg);text-decoration:none;font-family:var(--menu-font,inherit)}
+@media (max-width:1023.98px){
+.al-br{white-space:normal}
+.al-page [data-el-type="text"]{overflow-wrap:break-word}
+.al-page .al-run{hyphens:auto;-webkit-hyphens:auto}
+}
 `
 const px = (n: number) => `${Math.round(n * 100) / 100}px`
 /** spacing: design px times the page's spacing unit `--s` (fluid on desktop) */
@@ -124,6 +131,33 @@ function childDecls(
   return d
 }
 
+/**
+ * Wraps the soft line breaks of a text node (character offsets into `text`) in
+ * `span.al-br`, which keeps the break on desktop and is a space below it (`white-space`).
+ */
+function markSoftBreaks(n: HTMLElement, text: string, soft: number[]) {
+  const want = new Set(soft)
+  // the rendered text holds the same characters in order; count the newlines as we go
+  let at = -1
+  const walker = n.ownerDocument.createTreeWalker(n, 4)
+  const hits: [Text, number][] = []
+  for (let t = walker.nextNode() as Text | null; t; t = walker.nextNode() as Text | null) {
+    for (let i = 0; i < t.data.length; i++) {
+      if (t.data[i] !== '\n') continue
+      at = text.indexOf('\n', at + 1)
+      if (at >= 0 && want.has(at)) hits.push([t, i])
+    }
+  }
+  for (const [t, i] of hits.reverse()) {
+    const after = t.splitText(i)
+    after.data = after.data.slice(1)
+    const span = n.ownerDocument.createElement('span')
+    span.className = 'al-br'
+    span.textContent = '\n'
+    t.parentNode!.insertBefore(span, after)
+  }
+}
+
 const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
 
 function diff(a: Decls, b: Decls): Decls {
@@ -178,12 +212,12 @@ export function flowMarkup(
     height: 'auto',
     overflow: 'clip',
     '--s': i ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
-  }))
+  })) as unknown as [Decls, Decls, Decls]
   const bg = root.style.background
   root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
   if (isPlainColor(page.background)) root.style.setProperty('--menu-bg', page.background)
   if (opts.rtl) root.setAttribute('dir', 'rtl')
-  rules.push({ sel: '.al-page', decls: rootDecls as [Decls, Decls, Decls] })
+  rules.push({ sel: '.al-page', decls: rootDecls })
 
   const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
     for (const el of els) {
@@ -221,9 +255,14 @@ export function flowMarkup(
               : { '--fu': '1px' }
           const k = e.type === 'text' ? e.fontSize / size : 1
           return { '--fu': `${Math.round(k * 1e4) / 1e4}px` }
-        }) as [Decls, Decls, Decls]
+        }) as unknown as [Decls, Decls, Decls]
         n.style.setProperty('--fu', fu[0]['--fu']!)
         rules.push({ sel, decls: fu })
+        // the designer's line breaks inside running text give way below desktop
+        // running text may hyphenate below desktop (the page's `lang` picks the rules)
+        if (isRunning(el)) n.classList.add('al-run')
+        const soft = softBreaks(el)
+        if (soft.length) markSoftBreaks(n, el.text, soft)
         const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
         rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
       }
@@ -247,16 +286,23 @@ export function flowMarkup(
           height: 'auto',
           'min-height': '100%',
           'box-sizing': 'border-box',
-        })) as [Decls, Decls, Decls]
+        })) as unknown as [Decls, Decls, Decls]
         box.setAttribute('style', style(cd[0]))
         box.classList.add('al-in')
         rules.push({ sel: `${sel}>.al-in`, decls: cd })
         // a group drawn as a menu button where it collapses (docs/spec/auto-layout.md, Nav)
         const collapse = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse)
         if (collapse.some(Boolean)) {
-          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]'))
+          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]')).filter((a) => !a.closest('.al-menu'))
           if (links.length) {
-            const first = g.children.find((c) => c.type === 'text') as Extract<CanvasElement, { type: 'text' }> | undefined
+            const firstText = (els: CanvasElement[]): Extract<CanvasElement, { type: 'text' }> | undefined => {
+              for (const c of els) {
+                if (c.type === 'text') return c
+                const t = c.type === 'group' ? firstText(c.children) : undefined
+                if (t) return t
+              }
+            }
+            const first = firstText(g.children)
             const d = doc.createElement('details')
             d.className = 'al-menu'
             d.style.setProperty('--menu-fg', first && isPlainColor(first.color) ? first.color : '#111')
@@ -268,7 +314,10 @@ export function flowMarkup(
             for (const a of links) {
               const b = doc.createElement('a')
               b.href = a.getAttribute('href')!
-              b.textContent = (a.textContent ?? '').trim()
+              // a link on a button's shape: the button's label
+              const label = (a.textContent ?? '').trim() || (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
+              if (!label) continue
+              b.textContent = label
               nav.appendChild(b)
             }
             d.append(s, nav)
