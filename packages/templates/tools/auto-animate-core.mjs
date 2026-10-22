@@ -218,6 +218,7 @@ export function loadMotionContext(root = join(import.meta.dirname, '..', '..')) 
     styleIds: styles.map((st) => st.id),
     categoryOf: (id) => categories.get(id),
     cutout: (src) => !!library[src]?.cutout,
+    subject: (src) => `${library[src]?.subject ?? ''} ${library[src]?.subjectSentence ?? ''}`,
   }
 }
 

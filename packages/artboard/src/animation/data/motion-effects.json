@@ -1,5 +1,5 @@
 {
-  "about": "Auto-animate v2's view of the effect catalogue (docs/spec/motion.md, 2 and 7.10): each id's kind, default duration (ms) and live fallback, its PowerPoint column, used while the id is not in the registry (animation/effects/index.ts, effects/transitions.ts). A null fallback leaves the element in its final state (loops, hovers, overlays).",
+  "about": "Auto-animate's view (v2 and v3) of the effect catalogue (docs/spec/motion.md, 2 and 7.10): each id's kind, default duration (ms) and live fallback, its PowerPoint column, used while the id is not in the registry (animation/effects/index.ts, effects/transitions.ts). A null fallback leaves the element in its final state (loops, hovers, overlays).",
   "effects": {
     "fade": { "kind": "entrance", "ms": 600, "fallback": null },
     "zoom": { "kind": "entrance", "ms": 700, "fallback": null },
@@ -160,6 +160,18 @@
     "popup-slam": { "kind": "entrance", "ms": 400, "fallback": "zoom" },
     "window-drag": { "kind": "entrance", "ms": 900, "fallback": "fly-right" },
     "tier-drop": { "kind": "entrance", "ms": 700, "fallback": "fly-down" },
+    "card-flip": { "kind": "entrance", "ms": 700, "fallback": "zoom" },
+    "bar-race": { "kind": "entrance", "ms": 2400, "fallback": "wipe" },
+    "ripple-ring": { "kind": "entrance", "ms": 900, "fallback": "iris" },
+    "needle-sweep": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
+    "neon-strike": { "kind": "entrance", "ms": 900, "fallback": "neon-on" },
+    "skew-settle": { "kind": "entrance", "ms": 600, "fallback": "rise" },
+    "deal": { "kind": "entrance", "ms": 700, "fallback": "drop" },
+    "explode": { "kind": "entrance", "ms": 700, "fallback": "zoom" },
+    "inscribe": { "kind": "entrance", "ms": 1200, "fallback": "wipe" },
+    "letters-converge": { "kind": "entrance", "ms": 900, "fallback": "track-in" },
+    "slider-reveal": { "kind": "entrance", "ms": 1400, "fallback": "wipe" },
+    "quake": { "kind": "emphasis", "ms": 500, "fallback": "teeter" },
     "stop-motion": { "kind": "modifier", "ms": 0, "fallback": null },
 
     "wiggle": { "kind": "emphasis", "ms": 600, "fallback": "teeter" },
@@ -189,6 +201,8 @@
     "deep-fry": { "kind": "loop", "ms": 500, "fallback": null },
     "confetti": { "kind": "loop", "ms": 2400, "fallback": null, "overlay": true },
     "fireworks": { "kind": "loop", "ms": 1800, "fallback": null, "overlay": true },
+    "pendulum": { "kind": "loop", "ms": 3000, "fallback": "breeze" },
+    "fire-flicker": { "kind": "loop", "ms": 1600, "fallback": null },
 
     "hover-lift": { "kind": "hover", "ms": 160, "fallback": null },
     "hover-zoom": { "kind": "hover", "ms": 160, "fallback": null },

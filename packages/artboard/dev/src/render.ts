@@ -7,6 +7,16 @@ import PageRenderer from '../../src/components/canvas/PageRenderer.svelte'
 import { ensureDocumentFonts, textFallbacks } from '../../src/fonts/loader'
 import type { Template } from '../../src/types'
 import '../../src/styles.css'
+import { ANIMATION_CSS } from '../../src/animation/keyframes'
+import { artboardPlayer, type Player } from '../../src/animation/player'
+import { livePieces } from '../../src/animation/pieces'
+import { buildTimeline, groupEnd, pageContext } from '../../src/animation/timeline'
+import { exportHtmlFiles, htmlPageFiles, resolveKind } from '../../src/export/html/bundle'
+import { presentedExport } from '../../src/export/html/present'
+import type { ArtboardDocument } from '../../src/types'
+
+/** what a page plays (tools/motion-frames.mjs): its automatic run and each click's */
+type PlayInfo = { auto: number; clicks: number[]; loops: number; camera: boolean }
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
 
@@ -18,6 +28,10 @@ declare global {
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
     __measure: () => MeasureItem[]
+    __playPage: (t: Template, pageIndex: number) => Promise<PlayInfo>
+    __seek: (ms: number) => void
+    __click: () => boolean
+    __exportHtml: (t: Template) => Promise<{ kind: string; pages: string[] }>
   }
 }
 
@@ -214,4 +228,46 @@ window.__measure = () => {
       out.push({ id: node.dataset.elId!, kind: 'offpage', detail: 'entirely outside the page' })
   }
   return out
+}
+
+// ── motion review (packages/templates/tools/motion-frames.mjs, docs/spec/motion.md 7.11):
+// the page played by the show's own player, paused, so any moment can be captured
+
+let player: Player | null = null
+
+window.__playPage = async (t, pageIndex) => {
+  // the hidden state of elements waiting for their entrance, as the show has it
+  if (!document.getElementById('animation-css')) {
+    const style = document.createElement('style')
+    style.id = 'animation-css'
+    style.textContent = ANIMATION_CSS
+    document.head.append(style)
+  }
+  await window.__renderPage(t, pageIndex)
+  const page = t.pages[pageIndex]
+  const doc = t as unknown as ArtboardDocument
+  const timeline = buildTimeline(page, pageContext(doc, page))
+  player?.finish()
+  player = artboardPlayer(document.getElementById('artboard-page')!, timeline, livePieces)
+  player.reset()
+  void player.playAuto()
+  player.seek(0)
+  return {
+    auto: groupEnd(timeline.auto),
+    clicks: timeline.clicks.map((c) => groupEnd(c)),
+    loops: timeline.loops?.length ?? 0,
+    camera: !!timeline.camera?.length,
+  }
+}
+window.__seek = (ms) => player?.seek(ms)
+window.__click = () => player?.next() ?? false
+
+/** the HTML export as self-contained pages (a deck is one page that plays every slide) */
+window.__exportHtml = async (t) => {
+  const doc = t as unknown as ArtboardDocument
+  const kind = resolveKind(doc)
+  const files = await exportHtmlFiles(doc, kind)
+  const names = [...new Set(htmlPageFiles(doc, kind))]
+  const shown = presentedExport(files, names)
+  return { kind, pages: names.map((n) => shown.page(n) ?? '') }
 }

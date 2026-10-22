@@ -31,13 +31,19 @@ import {
   specId,
   type EffectSpec,
   type FamilyChoice,
+  familyVoice,
   type FamilySlots,
   type StyleCategories,
+  type Voice,
+  type VoicePool,
 } from './families'
+import { gridRipple } from './orders'
 import { fnv1a } from './random'
 
-/** the motion v2 writes (`doc.motion.version`) */
-export const MOTION_VERSION = 2
+/** the motion the planner writes (`doc.motion.version`): 3 since v3 (7.11) */
+export const MOTION_VERSION = 3
+/** the first version the planner wrote (v2): anything from it on is its own work */
+const PLANNED_FROM = 2
 
 /** the choreography each animated category gets (v1's modes) */
 export const CATEGORY_MODES: Readonly<Record<string, AnimateMode>> = {
@@ -128,6 +134,8 @@ export interface Resolved {
   params?: Record<string, number | string | boolean>
   duration: number
   easing?: string
+  /** a text effect's segments (only on the effect the plan asked for) */
+  split?: 'line' | 'word' | 'grapheme'
   /** the id the plan asked for (the fallback's origin) */
   intended: string
 }
@@ -162,8 +170,12 @@ export function resolveEffect(
   ms?: number,
 ): Resolved | null {
   const intended = specId(spec)
-  const own: { params?: Record<string, unknown>; ms?: number; easing?: string } =
-    typeof spec === 'string' ? {} : spec
+  const own: {
+    params?: Record<string, unknown>
+    ms?: number
+    easing?: string
+    split?: Resolved['split']
+  } = typeof spec === 'string' ? {} : spec
   let id = intended
   let params = plainParams(own.params)
   const duration = ms ?? own.ms ?? rowOf(intended, kind)?.ms ?? 600
@@ -182,6 +194,7 @@ export function resolveEffect(
         ...(params && kind !== 'transition' ? { params } : {}),
         duration,
         ...(own.easing ? { easing: own.easing } : {}),
+        ...(own.split && id === intended ? { split: own.split } : {}),
         intended,
       }
     }
@@ -203,7 +216,7 @@ export function resolveEffect(
 export interface ExistingMotion {
   /** element animations auto-animate did not make: the template is skipped */
   handMade: boolean
-  /** who made the element animations there are */
+  /** who made the element animations there are (`v2`: the planner, v2 or v3) */
   by: 'none' | 'v1' | 'v2'
   /** per page: its transition is hand-set and stays */
   keepTransition: boolean[]
@@ -264,7 +277,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * A transition stays when it is hand-set: not v1's, not a uniform placeholder (the same
  * transition and duration on every page), not v2's own.
  */
-export function existingMotion(t: ChoreoInput, slots?: FamilySlots): ExistingMotion {
+export function existingMotion(t: ChoreoInput, slots?: FamilySlots, voice?: Voice): ExistingMotion {
   const mode = CATEGORY_MODES[t.category]
   let animated = false
   for (const p of t.pages) walkEls(p.elements, (el) => (animated ||= effectsOfEl(el).length > 0))
@@ -273,7 +286,7 @@ export function existingMotion(t: ChoreoInput, slots?: FamilySlots): ExistingMot
     transitions.every((tr) => tr) && transitions.every((tr) => same(tr, transitions[0]))
   let by: ExistingMotion['by'] = 'none'
   let v1Pages: Page[] | null = null
-  if ((t.motion?.version ?? 0) >= MOTION_VERSION) by = 'v2'
+  if ((t.motion?.version ?? 0) >= PLANNED_FROM) by = 'v2'
   else if (animated && mode) {
     const bare = t.pages.map((p) => strip(p, true))
     v1Pages = bare.map((p, i) => autoAnimate(p, mode, sizeOf(t, p), i, bare[i - 1]))
@@ -308,6 +321,8 @@ export function existingMotion(t: ChoreoInput, slots?: FamilySlots): ExistingMot
       'curtains',
       { effect: 'shared-axis', ms: 300 },
       { effect: 'fade', ms: 300 },
+      ...(voice?.transitions ?? []),
+      ...(voice?.section ?? []),
     ]
     return specs.some((spec) => {
       let id: string | undefined = specId(spec)
@@ -506,6 +521,7 @@ export type ContentKind =
   | 'team'
   | 'timeline'
   | 'chart'
+  | 'list'
   | 'closing'
   | 'web'
   | 'app'
@@ -590,30 +606,97 @@ export interface ChoreoOptions {
   parallax?: boolean
   /** force the gate (tests) */
   level?: MotionLevel
+  /** a picture's subject (the picture library's `subject` and sentence), for the breeze */
+  subject?: (src: string) => string
 }
 
 /** pick among equals by the template's id (7.7) */
 const pick = <T>(xs: readonly T[], key: string): T => xs[fnv1a(key) % xs.length]!
 
 const GENERIC = new Set(['focus-in', 'blur-in', 'rise', 'scale-in', 'iris', 'fade'])
-const CALM_TEXT = new Set(['text-blur'])
-const TEXT_ROLES_RISE = new Set([
-  'subtitle',
-  'body',
-  'eyebrow',
-  'label',
-  'caption',
-  'date',
-  'time',
-  'location',
-  'attribution',
-  'contact',
-  'stat-label',
-  'name',
-  'role-title',
-  'price',
-  'heading',
+/** text effects that play segment by segment (7.11: never on right-to-left text) */
+const SEGMENTED = new Set([
+  'text-rise',
+  'text-blur',
+  'text-pop',
+  'chalk-write',
+  'decode',
+  'typewriter',
+  'flip-board',
+  'odometer',
+  'wordart-bounce',
+  'letters-converge',
+  'brush-write',
 ])
+/** effects that play only on text */
+const TEXT_ONLY = new Set([
+  ...SEGMENTED,
+  'track-in',
+  'neon-on',
+  'neon-strike',
+  'caption-slam',
+  'inscribe',
+  'count-up',
+])
+/** effects that count a number */
+const FIGURES = new Set(['count-up', 'odometer', 'flip-board', 'needle-sweep'])
+/** effects that draw an outline: lines, shapes and SVG pictures only */
+const PATH_ONLY = new Set(['draw-on', 'route-draw'])
+/** effects drawn through a generated mask (9.9), and how many may play at once */
+const MASKED = new Set(['ink-roll', 'brush-reveal', 'hatch-in', 'scribble-in', 'ink-bleed'])
+const MASK_LIMIT = 2
+/** plain entrances the cap counts (7.11) */
+const PLAIN = new Set(['rise', 'fade'])
+const RTL_TEXT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/
+const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length
+
+/** a pool entry fitted to its text (7.11): long text splits by line, not word or letter */
+function shapeSpec(spec: EffectSpec, p: { el: CanvasElement }): EffectSpec {
+  if (typeof spec === 'string' || !spec.split || p.el.type !== 'text') return spec
+  const text = p.el.text.trim()
+  const n = wordsIn(text)
+  const cjk = (text.match(CJK) ?? []).length > text.length / 3
+  if (spec.split === 'grapheme' && (text.length > 24 || cjk)) return { ...spec, split: 'word' }
+  if (spec.split === 'word' && (n > 14 || (cjk && text.length > 28)))
+    return { ...spec, split: 'line' }
+  return spec
+}
+
+/** a festive or seasonal template's falling sprites (7.11), from its tags and name */
+export type Festive = 'snow' | 'petals' | 'leaves' | 'confetti' | 'bubbles' | 'stars'
+const FESTIVE: [Festive, RegExp][] = [
+  ['snow', /\b(winter|snow\w*|christmas|xmas|ski|frost\w*)\b|圣诞|冬|雪/i],
+  [
+    'confetti',
+    /\b(birthday|party|celebrat\w*|carnival|graduation|new year|anniversary|congratulations|fiesta)\b|生日|派对|庆祝|新年|毕业/i,
+  ],
+  [
+    'petals',
+    /\b(spring|blossom\w*|sakura|cherry|wedding|valentine\w*|mother'?s day|hanami)\b|春|樱|婚礼|情人节/i,
+  ],
+  ['leaves', /\b(autumn|fall season|harvest|thanksgiving|maple|chuseok)\b|秋|丰收|中秋/i],
+  ['bubbles', /\b(underwater|aquarium|bubble\w*|soda|ocean)\b|海底|水族/i],
+  [
+    'stars',
+    /\b(night|stars?|starry|diwali|eid|ramadan|qixi|galaxy|lantern festival|midnight)\b|夜|星|七夕|元宵/i,
+  ],
+]
+export function festiveOf(t: { name?: string; tags?: readonly string[] }): Festive | null {
+  const text = [t.name ?? '', ...(t.tags ?? [])].join(' | ')
+  return FESTIVE.find(([, re]) => re.test(text))?.[0] ?? null
+}
+
+/** a pick's duration: its own, else the class's (material reveals at least their 900) */
+function durationOf(spec: EffectSpec, pool: string, ms: number): number {
+  if (typeof spec !== 'string' && spec.ms) return spec.ms
+  const row = ROWS[specId(spec)]
+  if (pool === 'picture' || pool === 'card')
+    return row?.material
+      ? Math.max(ms, 900)
+      : Math.min(1400, Math.max(ms, row ? Math.min(row.ms, ms * 1.4) : ms))
+  if (specId(spec) === 'chalk-write') return Math.max(ms, 900)
+  return ms
+}
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/g
 
 /** is the element an inlined or vector picture (an SVG asset) */
@@ -713,7 +796,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   const slots = familySlots(family)
   const mode = CATEGORY_MODES[t.category] ?? null
   const level = opts.level ?? levelOf(t.category, t.id, looks)
-  const existing = existingMotion(t, slots)
+  const voice = familyVoice(family)
+  const existing = existingMotion(t, slots, voice)
   const report: ChoreoReport = { intended: {}, written: {}, fallbacks: {}, notes: [] }
   const never = new Set(slots.never)
   const key = (slot: string, page = '') => `${t.id}:${page}:${slot}`
@@ -729,7 +813,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     slots.T.filter(usable).length ? slots.T.filter(usable) : slots.T,
     key('T'),
   )
-  let title: EffectSpec | undefined = slots.title
+  // a title signature not built yet leaves titles to the voice's title pool (7.11)
+  let title: EffectSpec | undefined =
+    slots.title && registered(specId(slots.title), 'element') ? slots.title : undefined
   let card: EffectSpec = slots.card ?? 'rise'
   let easing = slots.easing
   let camera = slots.camera
@@ -855,7 +941,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     noted(resolveEffect(spec, 'transition', registered, {}, ms), specId(spec))
 
   const n = t.pages.length
-  let contentPages = 0
+  let previousSet = ''
+  const festive = festiveOf(t)
   let accentUsed = false
   const timeLabels: ([number, number] | null)[] = []
   const pageWords: number[] = []
@@ -929,7 +1016,6 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
                 ? 'announcement'
                 : 'post'
     const strong = ['cover', 'section', 'closing', 'picture'].includes(content)
-    if (!strong && (mode === 'presentation' || mode === 'video')) contentPages++
 
     // ── the hero (4.1): the largest picture of 15 % or more, else the title, else a chart
     const animated = [...v1.keys()].map((id) => placed.get(id)!).filter(Boolean)
@@ -947,34 +1033,76 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         : bigPicture
     const hero =
       heroPicture ?? (mode === 'web' ? undefined : titleEl) ?? (mode === 'web' ? undefined : chart)
+    // v3's page kinds (7.11): a chart page, a list page
+    if ((content === 'content' || content === 'two-content') && chart && !bigPicture)
+      content = 'chart'
+    else if (
+      (content === 'content' || content === 'agenda') &&
+      [...v1.values()].some((x) => x.byParagraph)
+    )
+      content = 'list'
     // a ground picture gets the page camera instead of a signature (4.2)
     const groundHero =
       !!heroPicture &&
       mode !== 'web' &&
       (heroPicture.el.deco === 'ground' || area(heroPicture.box) >= pageArea * 0.85)
-    // signature fatigue (7.7): cover, section, closing and every other content page
-    let signature =
-      level !== 'subtle' || index === 0
-        ? strong ||
-          mode === 'web' ||
-          mode === 'logo' ||
-          mode === 'intro' ||
-          (contentPages - 1) % 2 === 0
-        : false
-    if (level === 'subtle') signature = index === 0 && !!pictures[0]
-    const titleSignature = !!title && signature
+    // v3 (7.11): every page shows the signature; apps only on their first screen
+    const signature = level === 'subtle' ? index === 0 && !!pictures[0] : true
     // directional effects alternate sides page by page (8.1), the reading start first
     const start: 'left' | 'right' = rtl ? 'right' : 'left'
     const other: 'left' | 'right' = rtl ? 'left' : 'right'
     const side = index % 2 ? other : start
 
-    // ── each element's effect
+    /** text the segmenter cannot play well: right-to-left text (7.11) */
+    const awkward = (txt: string) => rtl || RTL_TEXT.test(txt)
+    /** a pool entry that suits the element (7.11: scripts, lengths, kinds) */
+    const fits = (p: Placed | undefined) => (spec: EffectSpec) => {
+      const id = specId(spec)
+      if (!usable(spec)) return false
+      if (!p) return true
+      const el = p.el
+      if (el.type === 'text') {
+        const txt = el.text.trim()
+        if (awkward(txt) && SEGMENTED.has(id)) return false
+        if (id === 'track-in' && txt.length > 40) return false
+        if (id === 'chalk-write' && txt.length > 160) return false
+        if (FIGURES.has(id) && !/\d/.test(txt)) return false
+        if (id === 'stamp' && txt.length > 24) return false
+        return !PATH_ONLY.has(id)
+      }
+      if (TEXT_ONLY.has(id) || FIGURES.has(id)) return false
+      if (PATH_ONLY.has(id)) return el.type === 'line' || el.type === 'shape' || isSvg(el)
+      return true
+    }
+    /**
+     * A pool pick (7.11): the built entries that suit the element, entry
+     * `(fnv1a(id:pool) + page + extra) mod n`; none built: the first entry (its fallback).
+     */
+    const choose = (
+      pool: VoicePool,
+      p?: Placed,
+      extra = 0,
+      also?: (spec: EffectSpec) => boolean,
+    ): EffectSpec | null => {
+      const list = voice[pool].filter(fits(p)).filter((x) => !also || also(x))
+      if (!list.length) return null
+      const kind: Kind = pool === 'transitions' || pool === 'section' ? 'transition' : 'element'
+      const built = list.filter((x) => registered(specId(x), kind))
+      if (!built.length) return list[0]!
+      // a material signature leading a picture or card pool plays on every page (7.11)
+      if ((pool === 'picture' || pool === 'card') && !extra && MASKED.has(specId(built[0]!)))
+        return built[0]!
+      return built[(fnv1a(`${t.id}:${pool}`) + index + extra) % built.length]!
+    }
+    // ── each element's effect (7.11): the page kind's choreography, the family's voice
     const out = new Map<string, ElementAnimation[]>()
-    const ctxOf = (p: Placed): ResolveContext => ({
-      from: p.box.h > p.box.w * 2 ? 'top' : side,
-      rtl,
-      vertical: p.box.h > p.box.w * 2,
-    })
+    const comparison = content === 'comparison'
+    const ctxOf = (p: Placed): ResolveContext => {
+      const upright = p.box.h > p.box.w * 2
+      // a comparison's sides reveal from their outer edges (7.11)
+      const own = comparison ? (p.box.x + p.box.w / 2 < W / 2 ? 'left' : 'right') : side
+      return { from: upright ? 'top' : own, rtl, vertical: upright }
+    }
     let heroEffect = 'none'
     /** a picture cut to a shape or a round one reveals through its own shape (7.3) */
     const shaped = (el: CanvasElement) =>
@@ -983,12 +1111,42 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       (!!el.mask ||
         el.radius === 'circle' ||
         (typeof el.radius === 'number' && el.radius * 2 >= Math.min(el.width, el.height) * 0.98))
+    /** what each voiced element took: its pool and its duration, for the later passes */
+    const voicedAs = new Map<string, { pool: VoicePool; ms: number; p: Placed }>()
+    const voiced = (
+      pool: VoicePool,
+      p: Placed,
+      ms: number,
+      extra = 0,
+      also?: (spec: EffectSpec) => boolean,
+    ): Resolved | null => {
+      const spec = choose(pool, p, extra, also)
+      // nothing in the pool suits it (right-to-left text and a writing family): a wipe
+      // from the reading start (7.11)
+      if (!spec) return element({ effect: 'wipe' }, { from: start }, Math.min(ms, 900))
+      voicedAs.set(p.el.id, { pool, ms, p })
+      return element(shapeSpec(spec, p), ctxOf(p), durationOf(spec, pool, ms))
+    }
+    const SHORT_ROLES = new Set([
+      'eyebrow',
+      'label',
+      'date',
+      'time',
+      'location',
+      'attribution',
+      'contact',
+      'stat-label',
+      'name',
+      'role-title',
+      'price',
+      'caption',
+      'heading',
+    ])
     const pick1 = (p: Placed, a: ElementAnimation, note: AutoNote | undefined): Resolved | null => {
       const el = p.el
       const role = el.role ?? ''
       const v1fx = a.effect
       const large = !!note?.large
-      const inCard = note?.block === 'card' && note.part !== 'card'
       // app screens: quiet (4.17)
       if (level === 'subtle') {
         if (p === pictures[0] && signature) return element(slots.appS ?? S, {}, 450)
@@ -1011,61 +1169,89 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           )
         return element('fade', {}, 400)
       }
+      const opening = index === 0 || strong
       // the hero
       if (p === hero) {
         if (el.type === 'text') {
-          heroEffect = specId(titleSignature ? title! : T)
-          return element(titleSignature ? title! : T, ctxOf(p), index === 0 ? 900 : 800)
+          const r =
+            title && fits(p)(title)
+              ? element(title, ctxOf(p), opening ? 1200 : 900)
+              : voiced('title', p, opening ? 1000 : 800)
+          heroEffect = r?.intended ?? 'none'
+          return r
         }
         if (el.type === 'chart' || role === 'chart') {
           heroEffect = 'chart-grow'
-          return element('chart-grow', {}, 1200)
+          return element('chart-grow', {}, 1400)
         }
         if (groundHero) {
           heroEffect = 'fade'
-          return element('fade', {}, index === 0 ? 900 : 1400)
+          return element('fade', {}, index === 0 ? 900 : 1200)
         }
-        const sig =
-          isCutout(el) && slots.cutoutS ? slots.cutoutS : isSvg(el) && slots.svgS ? slots.svgS : S
-        const useS = signature && !titleSignature
-        const spec = useS ? sig : shaped(el) ? 'iris' : P
+        const own =
+          isCutout(el) && slots.cutoutS
+            ? slots.cutoutS
+            : isSvg(el) && slots.svgS
+              ? slots.svgS
+              : (choose('hero', p) ?? S)
+        // a camera-only signature (2.5D parallax) reveals as the voice's picture effect
+        const camera = rowOf(specId(own), 'element')?.kind === 'camera'
+        const spec =
+          shaped(el) && !camera && !GENERIC.has(specId(own)) ? own : shaped(el) ? 'iris' : own
+        if (camera) return voiced('picture', p, 1200)
+        const row = rowOf(specId(spec), 'element')
+        const ms = row?.material ? (opening ? 1800 : 1200) : Math.min(1400, row?.ms ?? 1000)
         heroEffect = specId(spec)
-        // a camera-only signature (2.5D parallax) reveals as the palette's picture effect
-        const r = rowOf(specId(spec), 'element')
-        if (r?.kind === 'camera') return element(P, ctxOf(p))
-        const scene = useS && strong && r?.material ? 1800 : undefined
-        return element(spec, ctxOf(p), scene)
+        voicedAs.set(p.el.id, { pool: 'hero', ms, p })
+        return element(spec, ctxOf(p), typeof spec === 'string' || !spec.ms ? ms : undefined)
       }
       if (note?.part === 'rail')
         return note.flat
           ? element('route-draw', { from: start }, 1200)
           : element({ effect: 'wipe', params: { from: 'top' } }, {}, 1200)
       if (note?.part === 'node') {
-        if (el.type === 'text') return element('rise', {}, 400)
-        if (el.type === 'image') return element('iris', {}, 400)
-        return element(usable('squash-pop') ? 'squash-pop' : card, {}, 400)
+        if (el.type === 'text') return voiced('label', p, 400)
+        if (el.type === 'image') return element('iris', {}, 450)
+        return voiced('mark', p, 450)
       }
-      if (note?.part === 'label') return element('rise', {}, a.duration)
+      if (note?.part === 'label') return voiced('label', p, Math.max(400, a.duration))
       if (v1fx === 'count-up')
-        return element(slots.count ?? 'count-up', {}, large ? 1600 : a.duration)
+        return (
+          voiced('figure', p, large ? 1600 : 1200, 0, (s) => FIGURES.has(specId(s))) ??
+          element(slots.count ?? 'count-up', {}, large ? 1600 : a.duration)
+        )
       if (el.type === 'text') {
-        const listed = a.byParagraph
-        if (role === 'title') return element(titleSignature ? title! : T, ctxOf(p), a.duration)
-        if (role === 'quote')
-          return element(
-            slots.T.some((x) => CALM_TEXT.has(specId(x))) ? 'text-blur' : 'text-rise',
-            {},
-            900,
-          )
+        const words = (el as TextElement).text.trim()
+        if (role === 'title' || (role === 'heading' && title))
+          return title && fits(p)(title)
+            ? element(title, ctxOf(p), opening ? 1200 : 900)
+            : voiced('title', p, opening ? 1000 : 800)
+        if (role === 'quote') return voiced('quote', p, 1000)
+        // a quotation mark on its own pops (4.9)
+        if (/^[\p{P}\s]{1,3}$/u.test(words))
+          return voiced('mark', p, 450, 0, (s) => !TEXT_ONLY.has(specId(s)))
         if (role === 'cta') return element({ effect: 'scale-in', easing: 'overshoot' }, {}, 500)
-        if (role === 'heading' && !inCard && mode === 'web') return element(T, ctxOf(p), 700)
-        if (listed || TEXT_ROLES_RISE.has(role) || !role) return element('rise', {}, a.duration)
         if (role === 'brand' || role === 'nav') return element('fade', {}, a.duration)
-        return element('rise', {}, a.duration)
+        if (role === 'heading' && mode === 'web' && note?.block !== 'card')
+          return voiced('title', p, 700)
+        // a section page's number pops letter by letter (4.3)
+        if (content === 'section' && words.length <= 4 && !role.startsWith('title'))
+          return element(
+            usable('text-pop') && !rtl ? { effect: 'text-pop', split: 'grapheme' } : 'scale-in',
+            {},
+            500,
+          )
+        if (
+          !a.byParagraph &&
+          words.length <= 60 &&
+          (SHORT_ROLES.has(role) || note?.block === 'card')
+        )
+          return voiced('label', p, 500)
+        return voiced('text', p, 700)
       }
-      if (el.type === 'chart' || role === 'chart') return element('chart-grow', {}, a.duration)
+      if (el.type === 'chart' || role === 'chart') return element('chart-grow', {}, 1200)
       if (el.type === 'table' || role === 'table') return element('fade', {}, a.duration)
-      if (role === 'icon') return element('scale-in', {}, 400)
+      if (role === 'icon') return voiced('mark', p, 450, 0, (s) => !TEXT_ONLY.has(specId(s)))
       if (role === 'logo' || role === 'qr') return element('fade', {}, a.duration)
       // rules draw on (v1 wiped the long ones and faded the short)
       const thin = Math.min(p.box.w, p.box.h)
@@ -1075,20 +1261,21 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         (el.type === 'line' ||
           (el.type === 'shape' && thin <= 12 && Math.max(p.box.w, p.box.h) >= thin * 6))
       )
-        return element('draw-on', ctxOf(p), a.duration)
+        return voiced('rule', p, a.duration)
       if (
         el.type === 'image' ||
         (el.type === 'group' && role === 'picture') ||
         note?.block === 'picture'
-      )
-        return element(
-          shaped(el) ? 'iris' : P,
-          ctxOf(p),
-          area(p.box) >= pageArea * 0.15 ? undefined : 800,
-        )
+      ) {
+        if (shaped(el)) return element('iris', ctxOf(p), 1000)
+        const small = area(p.box) < pageArea * 0.15
+        return voiced('picture', p, small ? 800 : 1100)
+      }
       if (note?.part === 'card' || note?.part === 'deco' || el.type === 'group')
-        return element(card, ctxOf(p), a.duration)
-      return element('rise', {}, a.duration)
+        return voiced('card', p, 650)
+      // small shapes: badges, dots, marks
+      if (el.type === 'shape' && area(p.box) < pageArea * 0.02) return voiced('mark', p, 450)
+      return voiced('card', p, 600)
     }
 
     // the steps in v1's order: the automatic sequence, then the clicks
@@ -1100,6 +1287,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       delay: number
       duration: number
       tail?: number
+      /** starts with this element's step (a bar filling with its figure) */
+      sync?: string
+      /** a second effect on an element that already entered (an underline, a burst) */
+      extra?: boolean
     }
     const auto: Step[] = []
     const clicks: Step[] = []
@@ -1227,6 +1418,161 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       kept.forEach((x, i) => auto.push({ ...x.s, delay: x.start - (i ? kept[i - 1]!.start : 0) }))
       if (content === 'content') content = 'timeline'
     }
+    // ── v3's passes over the page (7.11)
+    const lively = level === 'full' || level === 'intro'
+    /** absolute starts of a step list, and the list rebuilt from starts */
+    const startsOf = (steps: Step[]) => {
+      let at = 0
+      return steps.map((x) => (at += x.delay))
+    }
+    const restart = (steps: Step[], starts: number[]) => {
+      const order = steps.map((x, i) => ({ x, at: starts[i]! })).sort((a, b) => a.at - b.at)
+      steps.length = 0
+      order.forEach((o, i) => {
+        o.x.delay = Math.max(0, Math.round(o.at - (i ? order[i - 1]!.at : 0)))
+        steps.push(o.x)
+      })
+    }
+    if (lively && content !== 'meme') {
+      // stats: a bar or ring in a figure's unit fills with the figure (4.5)
+      for (const group of [auto, ...[clicks]]) {
+        for (const fig of group.filter(
+          (x) => FIGURES.has(x.r.effect) || x.r.intended === 'count-up',
+        )) {
+          const unit = notes.get(fig.id)?.unit
+          if (unit === undefined) continue
+          for (const bar of group) {
+            const pb = placed.get(bar.id)
+            if (!pb || bar === fig || notes.get(bar.id)?.unit !== unit) continue
+            const thin = Math.min(pb.box.w, pb.box.h)
+            const isBar =
+              pb.el.type === 'shape' && thin <= 40 && Math.max(pb.box.w, pb.box.h) >= thin * 4
+            if (!isBar) continue
+            const r = element('progress-fill', {}, fig.duration)
+            if (!r) continue
+            bar.r = r
+            bar.duration = fig.duration
+            bar.a = { ...bar.a, delay: 0 }
+            bar.sync = fig.id
+            voicedAs.delete(bar.id)
+          }
+        }
+      }
+      // collections of four or more units ripple from the reading start (team: the centre)
+      const unitSteps = new Map<number, Step[]>()
+      for (const x of auto) {
+        const note = notes.get(x.id)
+        if (note && (note.block === 'card' || note.block === 'item' || note.block === 'stat'))
+          unitSteps.set(note.unit, [...(unitSteps.get(note.unit) ?? []), x])
+      }
+      if (unitSteps.size >= 4 && !route) {
+        const starts = startsOf(auto)
+        const units = [...unitSteps.values()]
+        const boxes = units.map((list) => {
+          const bs = list.map((x) => placed.get(x.id)!.box)
+          const x0 = Math.min(...bs.map((b) => b.x))
+          const y0 = Math.min(...bs.map((b) => b.y))
+          return {
+            x: x0,
+            y: y0,
+            width: Math.max(...bs.map((b) => b.x + b.w)) - x0,
+            height: Math.max(...bs.map((b) => b.y + b.h)) - y0,
+          }
+        })
+        const offsets = gridRipple(boxes, {
+          from: content === 'team' ? 'centre' : 'start',
+          step: content === 'team' ? 100 : 120,
+          rtl,
+        })
+        const first = Math.min(...units.map((list) => starts[auto.indexOf(list[0]!)]!))
+        units.forEach((list, u) => {
+          const lead = starts[auto.indexOf(list[0]!)]!
+          const shift = first + offsets[u]! - lead
+          for (const x of list) starts[auto.indexOf(x)]! += shift
+        })
+        restart(auto, starts)
+      }
+      // the closing CTA underlines itself once it has landed (4.15)
+      const cta = auto.find((x) => placed.get(x.id)?.el.role === 'cta')
+      if (cta && (content === 'closing' || mode === 'intro')) {
+        const r = element('underline-draw', {}, 500)
+        if (r) {
+          const at = auto.indexOf(cta)
+          auto.splice(at + 1, 0, {
+            id: cta.id,
+            a: { ...cta.a, delay: 0 },
+            r,
+            delay: Math.round(cta.duration * 0.8),
+            duration: 500,
+            extra: true,
+          })
+          const after = auto[at + 2]
+          if (after) after.delay = Math.max(0, after.delay - Math.round(cta.duration * 0.8))
+        }
+      }
+      // a celebration bursts confetti from its title (4.20)
+      const titleStep = auto.find((x) => x.id === titleEl?.el.id)
+      if (
+        titleStep &&
+        festive === 'confetti' &&
+        (content === 'closing' || mode === 'intro' || index === 0)
+      ) {
+        const r = element('confetti', {}, 2400)
+        if (r) {
+          const at = auto.indexOf(titleStep)
+          auto.splice(at + 1, 0, {
+            id: titleStep.id,
+            a: { ...titleStep.a, delay: 0 },
+            r,
+            delay: Math.round(titleStep.duration * 0.7),
+            duration: 2400,
+            extra: true,
+          })
+          const after = auto[at + 2]
+          if (after) after.delay = Math.max(0, after.delay - Math.round(titleStep.duration * 0.7))
+        }
+      }
+      // the plain cap: at most 35 % rise or fade (7.11)
+      const entrances = [...auto, ...clicks].filter((x) => !x.extra)
+      const plain = () => entrances.filter((x) => PLAIN.has(x.r.effect))
+      const rank = (x: Step) => {
+        const v = voicedAs.get(x.id)
+        if (!v) return -1
+        const kind = v.p.el.type === 'text' ? 3 : v.pool === 'card' ? 2 : 1
+        return kind * 1e7 + Math.min(9e6, area(v.p.box))
+      }
+      const excess = () => plain().length - Math.floor(entrances.length * 0.35)
+      for (const x of plain().sort((a, b) => rank(b) - rank(a))) {
+        if (excess() <= 0) break
+        const v = voicedAs.get(x.id)
+        if (!v) continue
+        const spec = choose(v.pool, v.p, 1, (s) => !PLAIN.has(specId(s)))
+        const r = spec && element(shapeSpec(spec, v.p), ctxOf(v.p), durationOf(spec, v.pool, v.ms))
+        if (r && !PLAIN.has(r.effect)) {
+          x.r = r
+          x.duration = r.duration
+        }
+      }
+      // neighbouring pages differ in their entrance set (7.11)
+      const setOf = () =>
+        ['title', 'text', 'label', 'card', 'picture', 'hero']
+          .map((pool) => entrances.find((x) => voicedAs.get(x.id)?.pool === pool)?.r.effect ?? '')
+          .join(' ')
+      if (setOf() === previousSet && setOf().trim())
+        for (const x of entrances) {
+          const v = voicedAs.get(x.id)
+          if (!v || (v.pool !== 'text' && v.pool !== 'card' && v.pool !== 'label')) continue
+          const spec = choose(v.pool, v.p, 2, (s) => specId(s) !== x.r.intended)
+          const r =
+            spec && element(shapeSpec(spec, v.p), ctxOf(v.p), durationOf(spec, v.pool, v.ms))
+          if (r) {
+            x.r = r
+            x.duration = r.duration
+          }
+        }
+      previousSet = setOf()
+    }
+
     // the first text after a signature hero waits for its first third (4.2)
     const heroStep = auto.find((s) => s.id === hero?.el.id)
     if (heroStep && hero?.el.type !== 'text') {
@@ -1266,6 +1612,25 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       })
     }
     const fitted = budget < Infinity ? fit(auto, budget) : auto
+    // at most two generated masks at once (9.9): a third takes its pool's next entry
+    // without a mask rather than becoming the engine's plain wipe (7.11)
+    if (level !== 'subtle') {
+      const ends: number[] = []
+      let at = 0
+      for (const x of fitted) {
+        at += x.delay
+        if (!MASKED.has(x.r.effect)) continue
+        const now = ends.filter((end) => end > at)
+        if (now.length < MASK_LIMIT) {
+          ends.push(at + x.duration)
+          continue
+        }
+        const v = voicedAs.get(x.id)
+        const spec = v && choose(v.pool, v.p, 1, (sp) => !MASKED.has(specId(sp)))
+        const r = spec && element(shapeSpec(spec, v.p), ctxOf(v.p), x.duration)
+        if (r) x.r = r
+      }
+    }
     const sequenceEnd = endOf(fitted)
 
     let orderNo = 0
@@ -1276,13 +1641,15 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         delay: s.delay,
         trigger: 'auto',
         order: orderNo++,
-        ...(s.a.byParagraph ? { byParagraph: true } : {}),
+        ...(s.a.byParagraph && !s.extra ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
+        ...(s.sync ? { sync: s.sync } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
       }
-      out.set(s.id, [a])
+      out.set(s.id, [...(out.get(s.id) ?? []), a])
     }
     // clicks keep v1's groups
     const clickOrders = [...new Set(clicks.map((s) => s.a.order))].sort((a, b) => a - b)
@@ -1295,6 +1662,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         order: orderNo + clickOrders.indexOf(s.a.order),
         ...(s.a.byParagraph ? { byParagraph: true } : {}),
         ...(s.r.params ? { params: s.r.params } : {}),
+        ...(s.r.split ? { split: s.r.split } : {}),
+        ...(s.sync ? { sync: s.sync } : {}),
         ...(easingFor(s.r, easing)
           ? { easing: easingFor(s.r, easing) as ElementAnimation['easing'] }
           : {}),
@@ -1330,6 +1699,12 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     }
 
     // ── loops (1.2, 7.5): by category, on the elements that carry them
+    const loopPage =
+      mode === 'video' ||
+      (mode === 'presentation' &&
+        (content === 'cover' || content === 'section' || content === 'closing')) ||
+      (mode === 'web' && level === 'full') ||
+      mode === 'intro'
     const loopAllowed =
       slots.L &&
       (mode === 'video' ||
@@ -1386,6 +1761,64 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         })
         out.set(p.el.id, list)
       }
+    }
+
+    // ── ambient loops (7.11): falling sprites, twinkling ornaments, a breeze in the plants
+    if (loopPage && level !== 'subtle') {
+      const loops = () => [...out.values()].flat().filter((x) => x.trigger === 'loop').length
+      const addLoop = (p: Placed, spec: EffectSpec) => {
+        if (loops() >= 3) return
+        const r = element(spec, {}, rowOf(specId(spec), 'element')?.ms)
+        if (!r) return
+        const list = out.get(p.el.id) ?? []
+        list.push({
+          effect: r.effect as AnimationEffect,
+          duration: r.duration,
+          delay: 0,
+          trigger: 'loop',
+          order: orderNo++,
+          ...(r.params ? { params: r.params } : {}),
+        })
+        out.set(p.el.id, list)
+      }
+      const ambient = new Set(voice.ambient.map(specId))
+      const pageBox = W * H
+      if (festive && festive !== 'stars' && ambient.has('fall-loop')) {
+        // the sprites fall across the ground picture or the largest backdrop
+        const carrier = [...placed.values()]
+          .filter(
+            (p) =>
+              !p.el.hidden &&
+              p.el.type !== 'text' &&
+              p.el.type !== 'group' &&
+              area(p.box) >= pageBox * 0.6 &&
+              !out.get(p.el.id)?.some((x) => x.trigger === 'loop'),
+          )
+          .sort((a, b) => area(b.box) - area(a.box))[0]
+        if (carrier) addLoop(carrier, { effect: 'fall-loop', params: { kind: festive } })
+      }
+      if ((festive === 'stars' || looks.includes('dark-ground')) && ambient.has('twinkle'))
+        for (const p of [...placed.values()]
+          .filter(
+            (p) =>
+              !p.el.hidden &&
+              p.el.type !== 'text' &&
+              p.el.type !== 'group' &&
+              !p.el.role &&
+              p.section !== 'footer' &&
+              area(p.box) <= pageBox * 0.02 &&
+              Math.min(p.box.w, p.box.h) >= 6 &&
+              Math.max(p.box.w, p.box.h) <= Math.min(p.box.w, p.box.h) * 2.5,
+          )
+          .slice(0, 3))
+          addLoop(p, { effect: 'twinkle', params: { amount: 0.5 } })
+      if (ambient.has('breeze') && opts.subject)
+        for (const p of pictures.filter((q) => isCutout(q.el)).slice(0, 2)) {
+          const subject = opts.subject((p.el as { src: string }).src.replace(/^asset:/, ''))
+          const hanging = /flag|lantern|banner|bunting|chime/i.test(subject)
+          if (hanging || /plant|flower|tree|leaf|leaves|botan|grass|bloom|branch/i.test(subject))
+            addLoop(p, { effect: 'breeze', params: { pivot: hanging ? 'top' : 'bottom' } })
+        }
     }
 
     // ── hover (6.2): websites; ids land with the website runtime
@@ -1454,8 +1887,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         (p) => p.el.type === 'image' && (bigEnough(p) || p.el.deco === 'ground' || isCutout(p.el)),
       )
       // the parallax set's pictures, and any ground picture as a page's hero (4.2)
-      if (eligible && ((parallax && layered) || groundHero)) {
-        const move = camera ?? (groundHero ? 'push-in' : 'drift')
+      // a picture page pushes in on its picture (7.11)
+      const picturePage = content === 'picture' && !!bigPicture && !isCutout(bigPicture.el)
+      if (eligible && ((parallax && layered) || groundHero || picturePage)) {
+        const move = picturePage ? 'push-in' : (camera ?? (groundHero ? 'push-in' : 'drift'))
         const r = noted(resolveEffect(move, 'camera', registered), move)
         depthMove(move, r?.effect)
         if (r) pageCamera = { move: r.effect as PageCamera['move'] }
@@ -1477,8 +1912,19 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         else if (slots.cuts && mode === 'video' && index % 3 === 2) spec = null
         else if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
           spec = 'curtains'
-        else if ((content === 'section' || content === 'closing') && X2) spec = X2
-        else spec = X
+        else if (content === 'section' || content === 'closing') spec = choose('section') ?? X2 ?? X
+        // the deck walks its rotation, a step a page (7.11)
+        else spec = choose('transitions') ?? X
+        if (spec && specId(spec) === 'push' && parallax && cutouts) spec = 'parallax-push'
+        // neighbours never repeat a transition (7.11)
+        const before = plan.pages[index - 1]?.transition
+        if (index > 1 && spec && before && specId(spec) === before.effect)
+          spec =
+            (content === 'section' || content === 'closing'
+              ? choose('section', undefined, 1, (x) => specId(x) !== before.effect)
+              : null) ??
+            choose('transitions', undefined, 1, (x) => specId(x) !== before.effect) ??
+            spec
         if (spec && specId(spec) === 'cut') spec = null
       } else if (mode === 'app' && level === 'subtle')
         spec = index === 0 ? { effect: 'fade', ms: 300 } : { effect: 'shared-axis', ms: 300 }
@@ -1521,7 +1967,13 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   }
 
   // the palette the document draws from: the slots its pages use (7.5)
-  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
+  // v3 (7.11): the personality effects the pages use, most used first (at most eight)
+  const structural = new Set([...PLAIN, 'count-up', 'draw-on', 'route-draw', 'chart-grow'])
+  motion.palette = Object.entries(report.intended)
+    .filter(([id]) => !structural.has(id))
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 8)
+    .map(([id]) => id)
 
   // ── variety (7.7): adjacent pages differ in at least two of the four
   for (let i = 1; i < plan.pages.length; i++) {

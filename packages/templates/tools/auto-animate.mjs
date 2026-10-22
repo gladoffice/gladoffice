@@ -19,12 +19,13 @@
  * templates get none; a page transition or time they have is taken away. The text is
  * edited in place in the file's own format, and every changed template is validated.
  *
- * Auto-animate v2 (docs/spec/motion.md, 7; AUTHORING.md, Auto-animate):
+ * Auto-animate v3, still behind `--v2` (docs/spec/motion.md, 7.10 and 7.11; AUTHORING.md,
+ * Auto-animate):
  *
  *   node tools/auto-animate.mjs --v2 [<id…>] [--all] [--category <a,b>] [--family <id>]
  *     [--exclude <list.json>] [--dry-run] [--report <file.md>]
  *
- * --v2             the family choreographer; replans what v1 and v2 wrote, skips hand-made motion
+ * --v2             the family choreographer; replans what v1, v2 and v3 wrote, skips hand-made motion
  * --all            every template (the gates decide which animate)
  * --family         only the templates of this motion family (re-run as its effects land)
  * --report         also write the dry-run report: per family and category, the effects
