@@ -377,6 +377,17 @@ function layoutItems(
 const isSection = (el: CanvasElement, W: number) =>
   el.type === 'group' && el.role === 'section' && el.width >= 0.6 * W
 
+/**
+ * One container's children (coordinates relative to it) cut into flow: what a group gets
+ * when auto layout is turned on for it alone (`convertGroup`).
+ */
+export function cutChildren(children: CanvasElement[], opts: CutOptions = {}): { node: RNode; floaters: Floater[]; stuck: string[] } {
+  const stuck: string[] = []
+  const items = children.filter((c) => !c.hidden).map((c) => ({ el: c, box: inkBox(c, boxOf(c, 0, 0)) }))
+  const { node, floaters } = layoutItems(items, opts, stuck)
+  return { node, floaters, stuck }
+}
+
 /** the page cut into sections: `role: section` groups, and bands where nothing crosses */
 function sectionsOf(page: Page, W: number, H: number): { box: RBox; items: Item[]; id?: string }[] {
   // a section made of full-width bands (groups of their own) is those bands

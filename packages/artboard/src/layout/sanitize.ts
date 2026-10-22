@@ -40,7 +40,7 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
   ratio: (v) => num(v) && v > 0,
   margin: insets,
   absolute: (v) => typeof v === 'boolean',
-  pin: (v) => v === 'top' || v === 'bottom',
+  pin: (v) => v === 'top' || v === 'bottom' || v === 'stay',
   constraints: (v) => obj(v) && H.has(v.h as string) && V.has(v.v as string),
 }
 
@@ -102,8 +102,9 @@ export function sanitizeLayout(target: Record<string, unknown>, kind: 'group' | 
     delete target.autoLayout
   if (target.scaleContent !== undefined && !(kind === 'group' && target.scaleContent === true && !target.autoLayout))
     delete target.scaleContent
-  if (target.layout !== undefined) {
-    const l = kind === 'page' ? null : clean(target.layout, CHILD)
+  // a page's `layout` is its slide layout's name: not ours
+  if (target.layout !== undefined && kind !== 'page') {
+    const l = clean(target.layout, CHILD)
     if (l && Object.keys(l).length) target.layout = l
     else delete target.layout
   }

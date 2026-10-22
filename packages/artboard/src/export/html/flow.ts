@@ -15,7 +15,7 @@ import {
   overrideAt,
   type Width,
 } from '../../layout/breakpoints'
-import { accordionPairs } from '../../layout/resolve'
+import { accordionPairs, defaultConstraints } from '../../layout/resolve'
 
 type Decls = Record<string, string>
 
@@ -99,7 +99,7 @@ function childDecls(
   if (hidden) return { display: 'none' }
   const l = el.layout ?? {}
   const d: Decls = { display: 'block' }
-  if (parent && !l.absolute) {
+  if (parent && !l.absolute && l.pin !== 'stay') {
     const row = parent.direction === 'row'
     const w = l.width ?? 'fixed'
     const h = l.height ?? (el.type === 'text' ? 'hug' : 'fixed')
@@ -142,8 +142,10 @@ function childDecls(
     return d
   }
   // by constraints, from the stored offsets in the parent's design box
-  const c = l.constraints ?? { h: 'left', v: 'top' }
-  d.position = 'absolute'
+  const c = l.constraints ?? defaultConstraints(el, design)
+  // a floating child (`pin: 'stay'`) keeps its place on the screen
+  d.position = l.pin === 'stay' ? 'fixed' : 'absolute'
+  if (l.pin === 'stay') d['z-index'] = '30'
   d.margin = '0px'
   const axis = (mode: string, off: number, size: number, dd: number, [lo, hi, len]: string[]) => {
     const out: Decls = { [lo!]: 'auto', [hi!]: 'auto', [len!]: px(size) }
