@@ -16,9 +16,16 @@ describe('text segments across paragraphs', () => {
   })
   afterEach(() => delete (HTMLElement.prototype as { animate?: unknown }).animate)
 
-  it("words do not run together across paragraphs, in the compiled step or on the page", () => {
+  it('words do not run together across paragraphs, in the compiled step or on the page', () => {
     const el = createText({ id: 't', text: 'Alpha one\nBeta two' })
-    el.animation = { effect: 'text-pop', duration: 900, delay: 0, trigger: 'auto', order: 0, split: 'word' }
+    el.animation = {
+      effect: 'text-pop',
+      duration: 900,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      split: 'word',
+    }
     const step = buildTimeline({ ...createPage(), elements: [el] }, CTX).auto[0]!
     expect(step.seg?.n).toBe(4)
     // the blocks a text box draws its paragraphs in have no line break between them
@@ -26,9 +33,14 @@ describe('text segments across paragraphs', () => {
     root.innerHTML =
       '<div data-el-id="t"><div><div data-para-index="0">Alpha one</div><div data-para-index="1">Beta two</div></div></div>'
     const node = root.firstElementChild as HTMLElement
-    const host = { css: (f: { o: number }, e: string) => ({ offset: f.o, easing: e }) as Keyframe, paused: () => false }
+    const host = {
+      css: (f: { o: number }, e: string) => ({ offset: f.o, easing: e }) as Keyframe,
+      paused: () => false,
+    }
     livePieces(host).mount(node, { ...(step as PieceStep), duration: 900 }, 0)
-    const words = [...node.querySelectorAll('span[style*="inline-block"]')].map((s) => s.textContent)
+    const words = [...node.querySelectorAll('span[style*="inline-block"]')].map(
+      (s) => s.textContent,
+    )
     expect(words).toEqual(['Alpha', 'one', 'Beta', 'two'])
   })
 })

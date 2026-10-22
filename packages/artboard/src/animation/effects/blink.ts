@@ -13,7 +13,10 @@ export const blink: MotionEffect = {
   keyframes: ({ params, duration }) => {
     const rate = clamp(Number(params.rate), 0.1, 3)
     // whole blinks a period, never more than three a second (a period under 1/3 s: none)
-    const n = Math.min(Math.max(1, Math.floor((rate * duration) / 1000)), Math.floor((3 * duration) / 1000))
+    const n = Math.min(
+      Math.max(1, Math.floor((rate * duration) / 1000)),
+      Math.floor((3 * duration) / 1000),
+    )
     return Array.from({ length: n }, (_, i) => [
       { o: i / n, opacity: 1 },
       { o: (i + 0.5) / n, opacity: 0 },

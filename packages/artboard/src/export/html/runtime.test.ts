@@ -68,10 +68,13 @@ describe('the exported deck', () => {
       timelines,
     })
 
-  it("leaving a slide stops its player: nothing of it keeps playing", () => {
+  it('leaving a slide stops its player: nothing of it keeps playing', () => {
     const loop = fade('e0', { kind: 'loop', duration: 1000 })
     const { window, started } = run(
-      deck([{ auto: [fade('e0')], clicks: [], loops: [loop] }, { auto: [fade('e1')], clicks: [] }]),
+      deck([
+        { auto: [fade('e0')], clicks: [], loops: [loop] },
+        { auto: [fade('e1')], clicks: [] },
+      ]),
     )
     const first = started.filter((a) => a.target.getAttribute('data-el-id') === 'e0')
     expect(first.length).toBeGreaterThan(0)
@@ -80,7 +83,12 @@ describe('the exported deck', () => {
   })
 
   it('going back does not replay the forward transition', () => {
-    const { window } = run(deck([{ auto: [], clicks: [] }, { auto: [], clicks: [] }]))
+    const { window } = run(
+      deck([
+        { auto: [], clicks: [] },
+        { auto: [], clicks: [] },
+      ]),
+    )
     const slides = window.document.querySelectorAll<HTMLElement>('.artboard-slide')
     expect(slides[0]!.style.animation).toContain('artboard-tr-fade')
     key(window, 'ArrowRight')
@@ -92,7 +100,9 @@ describe('the exported deck', () => {
 describe('the exported website', () => {
   it('scrolled to the end, elements low on the page reveal too', async () => {
     const timeline: Timeline = { auto: [fade('low')], clicks: [] }
-    const reveal: RevealItem[] = [{ steps: [fade('low')], top: 1950, bottom: 1990, section: 0, at: 0 }]
+    const reveal: RevealItem[] = [
+      { steps: [fade('low')], top: 1950, bottom: 1990, section: 0, at: 0 },
+    ]
     const html = pageHtml({
       ...HEAD,
       mode: 'site',

@@ -16,7 +16,10 @@ export const deepFry: MotionEffect = {
   sample: (p, { duration, params, seed }) => {
     const hz = clamp(num(params.pulse, 2), 0.1, 3)
     // whole pulses a period, never more than three a second (a period under 1/3 s: none)
-    const beats = Math.min(Math.max(1, Math.floor((hz * duration) / 1000)), Math.floor((3 * duration) / 1000))
+    const beats = Math.min(
+      Math.max(1, Math.floor((hz * duration) / 1000)),
+      Math.floor((3 * duration) / 1000),
+    )
     const w = 0.5 - 0.5 * Math.cos(p * beats * 2 * Math.PI)
     const frame = Math.floor((p * duration) / 125 + 1e-6)
     // frame 0 and the end at rest, so the loop joins up

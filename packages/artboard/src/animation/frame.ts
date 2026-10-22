@@ -245,7 +245,19 @@ const CSS_GROUPS: FrameProp[][] = [
   ['x', 'y', 'xp', 'yp'],
   ['scale', 'squash', 'sy', 'sx'],
   ['rx', 'ry', 'pz'],
-  ['bright', 'gray', 'sepia', 'blur', 'saturate', 'contrast', 'hue', 'lift', 'plates', 'glow', 'boil'],
+  [
+    'bright',
+    'gray',
+    'sepia',
+    'blur',
+    'saturate',
+    'contrast',
+    'hue',
+    'lift',
+    'plates',
+    'glow',
+    'boil',
+  ],
 ]
 
 /**

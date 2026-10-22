@@ -67,7 +67,10 @@ export function partTimes(el: CanvasElement, a: ElementAnimation): PartTime[] | 
   const POP = 300
   const starts = Array.from({ length: n }, (_, i) =>
     Math.round(
-      Math.min(reach(n > 1 ? Math.min(0.98, i / (n - 1)) : 0) * a.duration, Math.max(0, a.duration - POP)),
+      Math.min(
+        reach(n > 1 ? Math.min(0.98, i / (n - 1)) : 0) * a.duration,
+        Math.max(0, a.duration - POP),
+      ),
     ),
   )
   return [

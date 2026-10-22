@@ -19,7 +19,11 @@ describe('animation timing in PowerPoint', () => {
     const bytes = (await exportPptx(doc)).bytes
     const slide = (await openPptx(bytes)).deck.slides[0]!
     // PowerPoint starts them at 0, 150, 300 and 450 ms after the click
-    const starts = [...slide.bodySuffix.matchAll(/presetClass="entr"[^>]*>\s*<p:stCondLst><p:cond delay="(\d+)"/g)]
+    const starts = [
+      ...slide.bodySuffix.matchAll(
+        /presetClass="entr"[^>]*>\s*<p:stCondLst><p:cond delay="(\d+)"/g,
+      ),
+    ]
     expect(starts.map((m) => Number(m[1]))).toEqual([0, 150, 300, 450])
     expect(getSlideAnimations(slide).map((a) => a.delayMs)).toEqual([0, 150, 150, 150])
     // and back as they were

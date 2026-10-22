@@ -73,7 +73,11 @@ describe('humour effects', () => {
   })
 
   it('four fireworks shells burst with the same number of sparks', () => {
-    const out = compileEffect({ effect: 'fireworks', duration: 2400, params: { shells: 4 } }, el, SIZE)
+    const out = compileEffect(
+      { effect: 'fireworks', duration: 2400, params: { shells: 4 } },
+      el,
+      SIZE,
+    )
     const pieces = out.pieces ?? []
     const shells = pieces.flatMap((p, i) => (p.look === 'dot' ? [i] : []))
     expect(shells).toHaveLength(4)
@@ -90,7 +94,9 @@ describe('humour effects', () => {
       const fry = compileEffect({ effect: 'deep-fry', duration, params: { pulse: 3 } }, el, SIZE)
       const sat = (fry.kf ?? []).map((f) => f.saturate ?? 1)
       // peaks of the saturation pulse
-      const peaks = sat.filter((v, i) => i > 0 && i < sat.length - 1 && v > sat[i - 1]! && v >= sat[i + 1]!)
+      const peaks = sat.filter(
+        (v, i) => i > 0 && i < sat.length - 1 && v > sat[i - 1]! && v >= sat[i + 1]!,
+      )
       expect(peaks.length / (duration / 1000), `deep-fry ${duration}`).toBeLessThanOrEqual(3)
     }
   })
@@ -145,12 +151,9 @@ describe('keyframes the browser plays as written', () => {
 describe('text effects', () => {
   it('chalk-write by word writes every word', () => {
     const el = createText({ text: 'Hello big world' })
-    const out = compileEffect(
-      { effect: 'chalk-write', duration: 1200, split: 'word' },
-      el,
-      SIZE,
-      { text: 'Hello big world' },
-    )
+    const out = compileEffect({ effect: 'chalk-write', duration: 1200, split: 'word' }, el, SIZE, {
+      text: 'Hello big world',
+    })
     expect(out.seg).toMatchObject({ by: 'word', n: 3 })
     expect(out.seg!.per).toHaveLength(3)
   })
@@ -158,7 +161,13 @@ describe('text effects', () => {
 
 describe('count up', () => {
   it('words that begin like a month, and "am", do not stop a count', () => {
-    for (const text of ['Market share 45%', 'Decrease 12%', 'Junior staff 120', 'I am 30', 'Mayors 12'])
+    for (const text of [
+      'Market share 45%',
+      'Decrease 12%',
+      'Junior staff 120',
+      'I am 30',
+      'Mayors 12',
+    ])
       expect(countToken(text), text).not.toBeNull()
     for (const text of ['Jan 2024', 'March 3', '3 May', 'Sept. 12', '10 am', '9pm', '14 Nov'])
       expect(countToken(text), text).toBeNull()
@@ -196,8 +205,14 @@ describe('short effects', () => {
       kf.every((f, i) => f.o >= 0 && f.o <= 1 && (!i || f.o >= kf[i - 1]!.o))
     for (const effect of Object.values(EFFECTS))
       for (const duration of [1, 50, 150, 300, 20000]) {
-        const out = compileEffect({ effect: effect.id, duration }, el, SIZE, { text: 'Hello world' })
-        const lists = [out.kf ?? [], ...(out.pieces ?? []).map((p) => p.kf), ...(out.parts ?? []).map((p) => p.kf)]
+        const out = compileEffect({ effect: effect.id, duration }, el, SIZE, {
+          text: 'Hello world',
+        })
+        const lists = [
+          out.kf ?? [],
+          ...(out.pieces ?? []).map((p) => p.kf),
+          ...(out.parts ?? []).map((p) => p.kf),
+        ]
         if (!lists.every(ok)) bad.add(`${effect.id} ${duration}`)
       }
     expect([...bad]).toEqual([])
@@ -223,9 +238,18 @@ describe('auto-animate time labels', () => {
 describe('auto-animate page times', () => {
   it('neighbouring video pages end up 300 ms apart at least', () => {
     const cases: [number[], number[]][] = [
-      [[3700, 3700, 4000], [8, 9, 8]],
-      [[3000, 3100, 3200, 3300], [1, 2, 3, 4]],
-      [[5000, 4900, 4800], [9, 5, 1]],
+      [
+        [3700, 3700, 4000],
+        [8, 9, 8],
+      ],
+      [
+        [3000, 3100, 3200, 3300],
+        [1, 2, 3, 4],
+      ],
+      [
+        [5000, 4900, 4800],
+        [9, 5, 1],
+      ],
     ]
     for (const [times, words] of cases) {
       const out = spaced(times, words) as number[]
@@ -250,13 +274,44 @@ describe('auto-animate stories', () => {
       ...createPage(),
       id: `story-${i}`,
       elements: [
-        createText({ id: `label-${i}`, role: 'label' as never, x: 100, y: 60, width: 400, height: 40, text: label }),
-        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 300, width: 900, height: 200, text: 'A title' }),
-        createImage({ id: `pic-${i}`, role: 'picture' as never, x: 0, y: 600, width: 1080, height: 900, src: `asset:${i}.webp` }),
+        createText({
+          id: `label-${i}`,
+          role: 'label' as never,
+          x: 100,
+          y: 60,
+          width: 400,
+          height: 40,
+          text: label,
+        }),
+        createText({
+          id: `title-${i}`,
+          role: 'title' as never,
+          x: 100,
+          y: 300,
+          width: 900,
+          height: 200,
+          text: 'A title',
+        }),
+        createImage({
+          id: `pic-${i}`,
+          role: 'picture' as never,
+          x: 0,
+          y: 600,
+          width: 1080,
+          height: 900,
+          src: `asset:${i}.webp`,
+        }),
       ],
     }))
     const plan = choreograph(
-      { id: 'story-cap', category: 'social-story', styles: ['chalkboard'], width: 1080, height: 1920, pages },
+      {
+        id: 'story-cap',
+        category: 'social-story',
+        styles: ['chalkboard'],
+        width: 1080,
+        height: 1920,
+        pages,
+      },
       { categoryOf: (id) => categories.get(id) },
     )
     for (const p of plan.pages) expect(p.advanceAfter).toBeLessThanOrEqual(15000)
@@ -274,13 +329,36 @@ describe('auto-animate report', () => {
       id: `p-${i}`,
       role,
       elements: [
-        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 100, width: 900, height: 160, text: 'Coffee' }),
-        createText({ id: `body-${i}`, role: 'body' as never, x: 100, y: 400, width: 800, height: 300, text: 'Beans and smoke' }),
+        createText({
+          id: `title-${i}`,
+          role: 'title' as never,
+          x: 100,
+          y: 100,
+          width: 900,
+          height: 160,
+          text: 'Coffee',
+        }),
+        createText({
+          id: `body-${i}`,
+          role: 'body' as never,
+          x: 100,
+          y: 400,
+          width: 800,
+          height: 300,
+          text: 'Beans and smoke',
+        }),
       ],
     }))
     for (const style of ['woodcut', 'chalkboard', 'risograph', 'gouache-flat', 'swiss']) {
       const plan = choreograph(
-        { id: `deck-${style}`, category: 'presentation', styles: [style], width: 1920, height: 1080, pages },
+        {
+          id: `deck-${style}`,
+          category: 'presentation',
+          styles: [style],
+          width: 1920,
+          height: 1080,
+          pages,
+        },
         { categoryOf: (id) => categories.get(id) },
       )
       const used = new Map<string, number>()
@@ -309,12 +387,37 @@ describe('auto-animate looks', () => {
       id: `p-${i}`,
       role: (i ? 'content' : 'title') as never,
       elements: [
-        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 100, width: 1600, height: 400, fontSize: 160, text: 'Big type' }),
-        createText({ id: `body-${i}`, role: 'body' as never, x: 100, y: 700, width: 800, height: 100, text: 'Small text' }),
+        createText({
+          id: `title-${i}`,
+          role: 'title' as never,
+          x: 100,
+          y: 100,
+          width: 1600,
+          height: 400,
+          fontSize: 160,
+          text: 'Big type',
+        }),
+        createText({
+          id: `body-${i}`,
+          role: 'body' as never,
+          x: 100,
+          y: 700,
+          width: 800,
+          height: 100,
+          text: 'Small text',
+        }),
       ],
     }))
     const plan = choreograph(
-      { id: 'typo', category: 'presentation', styles: ['swiss'], looks: ['typographic'], width: 1920, height: 1080, pages },
+      {
+        id: 'typo',
+        category: 'presentation',
+        styles: ['swiss'],
+        looks: ['typographic'],
+        width: 1920,
+        height: 1080,
+        pages,
+      },
       { categoryOf: (id) => categories.get(id) },
     )
     const title = plan.pages[0]!.elements.get('title-0')![0]!
@@ -351,7 +454,14 @@ describe('count up widths', () => {
 
 describe('routes on shapes', () => {
   it("route-draw's follower rides a shape's outline in page px, not its 0–100 box", () => {
-    const shape = createShape({ x: 0, y: 0, width: 400, height: 200, strokeWidth: 3, stroke: '#000' })
+    const shape = createShape({
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 200,
+      strokeWidth: 3,
+      stroke: '#000',
+    })
     ;(shape as { path?: string }).path = 'M0,50 L100,50'
     shape.animation = { effect: 'route-draw', duration: 1600, delay: 0, trigger: 'auto', order: 0 }
     const step = buildTimeline(page([shape]), SIZE).auto[0]!
