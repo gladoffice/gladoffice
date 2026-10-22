@@ -189,3 +189,25 @@ describe("an overlay's timing under on-twos or a spring", () => {
     expect(out.sty!.e).toMatch(/^cubic-bezier/)
   })
 })
+
+describe('progress-fill', () => {
+  const fill = (w: number, h: number, more: object = {}, params: object = {}) =>
+    compileEffect(
+      { effect: 'progress-fill', duration: 1200, params: params as never },
+      { ...createShape({ width: w, height: h }), id: 'p', ...more },
+      SIZE,
+    ).kf![0]!
+  it('a squarish bar fills as a bar, along its length; a round shape sweeps', () => {
+    // about as wide as tall: a rectangle is a bar, never a ring
+    expect(fill(64, 60).inset).toEqual([0, 100, 0, 0])
+    expect(fill(60, 64).inset).toEqual([100, 0, 0, 0])
+    expect(fill(300, 300, { shapeId: 'circle' }).polygon).toBeDefined()
+    expect(fill(300, 300, { shapeId: 'ring' }).polygon).toBeDefined()
+  })
+  it('`from` names the side it fills from', () => {
+    expect(fill(60, 64, {}, { from: 'left' }).inset).toEqual([0, 100, 0, 0])
+    expect(fill(600, 40, {}, { from: 'right' }).inset).toEqual([0, 0, 0, 100])
+    expect(fill(40, 600, {}, { from: 'top' }).inset).toEqual([0, 0, 100, 0])
+    expect(fill(40, 600, {}, { from: 'bottom' }).inset).toEqual([100, 0, 0, 0])
+  })
+})

@@ -167,6 +167,7 @@ export function effectContext(
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
     duration: a.duration,
     type: el.type,
+    ...(el.type === 'shape' ? { shape: el.shapeId } : {}),
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),

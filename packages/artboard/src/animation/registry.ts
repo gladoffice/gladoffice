@@ -53,6 +53,8 @@ export interface EffectContext {
   /** a text effect's segments (ElementAnimation.split) and the element's own easing */
   split?: 'line' | 'word' | 'grapheme'
   easing?: string
+  /** a shape's library id (`ShapeElement.shapeId`): what it is meant to be (a ring, a bar) */
+  shape?: string
   /**
    * the CSS easing runtime pieces (overlays, styles) play with so they keep the element's
    * timing, steps and springs included (easing.ts `runtimeEasing`; set when compiled)
