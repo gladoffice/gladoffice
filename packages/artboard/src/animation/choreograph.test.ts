@@ -496,3 +496,72 @@ describe('auto-animate v2', () => {
     expect(loops).toEqual([[band.id, 'marquee']])
   })
 })
+
+describe('layered scenes take depth parallax (docs/spec/motion.md, 7.14)', () => {
+  /** six pages: a cover, content and section over full-bleed photos, a picture page, closing */
+  function scenes(category: string): { t: ChoreoInput; cut: string } {
+    const over = (role: string, words: string) =>
+      text(role, 140, 640, 900, 160, { fontSize: 72, text: words })
+    const cutout = picture(700, 200, 500, 800)
+    const pages = [
+      page([picture(0, 0, W, H), over('title', 'The harbour')], { role: 'title' }),
+      page([picture(0, 0, W, H), over('title', 'Where it began')], { role: 'content' }),
+      page([picture(0, 0, W, H), cutout, over('title', 'Part two')], { role: 'section' }),
+      page(
+        [text('title', 110, 100, 1600, 120, { text: 'Numbers' }), picture(1100, 300, 700, 600)],
+        { role: 'content' },
+      ),
+      page([picture(0, 0, W, H), over('caption', 'The quay at dawn')], { role: 'picture' }),
+      page([text('title', 110, 300, 800, 160, { text: 'Thank you' })], { role: 'closing' }),
+    ]
+    return {
+      t: {
+        id: `${category}-test-scenes`,
+        category,
+        styles: ['woodcut'],
+        width: W,
+        height: H,
+        pages,
+      },
+      cut: cutout.src.replace(/^asset:/, ''),
+    }
+  }
+  const cameras = (plan: ReturnType<typeof choreograph>) =>
+    plan.pages.map((p) => p.camera?.move ?? '-')
+
+  it('a deck takes depth parallax on one or two scene pages, cover first', () => {
+    const { t, cut } = scenes('presentation')
+    const plan = choreograph(t, { ...later, cutout: (src) => src === cut })
+    expect(cameras(plan)).toEqual(['depth-parallax', '-', 'depth-parallax', '-', 'push-in', '-'])
+    // the cover: the photo far, the title near; the section: the 2.5D pair, its title near
+    const [p0, , p2] = plan.pages
+    const cover = t.pages[0]!.elements
+    expect(p0!.depth).toEqual(
+      new Map([
+        [cover[0]!.id, -1],
+        [cover[1]!.id, 0.3],
+      ]),
+    )
+    const section = t.pages[2]!.elements
+    expect([...p2!.depth.values()]).toEqual([0.5, -0.6, 0.3])
+    expect(p2!.depth.get(section[1]!.id)).toBe(0.5)
+    expect(plan.depthMotion).toEqual({ intended: true, written: true })
+  })
+
+  it('presentations take it only on camera pages; videos on any page', () => {
+    const { t } = scenes('presentation')
+    // without the cut-out the gate decides; force it open with a parallax family's style
+    const lone = { ...t, pages: t.pages.slice(1, 2), styles: ['photo-editorial'] }
+    expect(cameras(choreograph(lone, later))).toEqual(['-'])
+    const video = { ...lone, id: 'video-test-scenes', category: 'video' }
+    expect(cameras(choreograph(video, later))).toEqual(['depth-parallax'])
+  })
+
+  it('a four-page deck takes one scene page', () => {
+    const { t, cut } = scenes('presentation')
+    const short = { ...t, pages: t.pages.slice(0, 4) }
+    const plan = choreograph(short, { ...later, cutout: (src) => src === cut })
+    expect(cameras(plan).filter((m) => m === 'depth-parallax')).toHaveLength(1)
+    expect(plan.pages[0]!.camera?.move).toBe('depth-parallax')
+  })
+})

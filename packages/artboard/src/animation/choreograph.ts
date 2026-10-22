@@ -37,6 +37,7 @@ import {
   type Voice,
   type VoicePool,
 } from './families'
+import { sceneDepths } from './depth'
 import { gridRipple } from './orders'
 import { zeroOf } from './countup'
 import { fnv1a } from './random'
@@ -969,6 +970,50 @@ const deckRole = (page: Page, index: number, count: number): ContentKind | null 
   return null
 }
 
+/** pages ranked for a layered scene (7.14): cover, then section and picture, then closing */
+const SCENE_RANK: Partial<Record<ContentKind, number>> = {
+  cover: 0,
+  section: 1,
+  picture: 1,
+  closing: 2,
+}
+
+/**
+ * The deck's layered scenes that take the `depth-parallax` camera (docs/spec/motion.md,
+ * 7.14): one or two scene pages of a deck or video whose gate opens, by page index, with
+ * the depths to write.
+ */
+function layeredScenes(
+  t: ChoreoInput,
+  mode: AnimateMode | null,
+  level: MotionLevel,
+  isCutout: (el: CanvasElement) => boolean,
+  familyParallax: boolean,
+): Map<number, Map<string, number>> {
+  const out = new Map<number, Map<string, number>>()
+  if ((mode !== 'presentation' && mode !== 'video') || level !== 'full') return out
+  const n = t.pages.length
+  const found = t.pages.flatMap((page, index) => {
+    const kind = deckRole(page, index, n) ?? 'content'
+    const rank = SCENE_RANK[kind] ?? (mode === 'video' ? 3 : undefined)
+    const scene = rank === undefined ? null : sceneDepths(page, sizeOf(t, page), isCutout)
+    return scene && rank !== undefined ? [{ index, rank, ...scene }] : []
+  })
+  const cutouts = found.some((x) => x.kind === 'cutout')
+  if (!found.length || !(cutouts || familyParallax || fnv1a(`${t.id}:depth`) % 4 !== 0)) return out
+  found.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      Number(b.kind === 'cutout') - Number(a.kind === 'cutout') ||
+      a.index - b.index,
+  )
+  const [first, ...rest] = found
+  out.set(first!.index, first!.depths)
+  const second = n >= 5 ? rest.find((x) => Math.abs(x.index - first!.index) > 1) : undefined
+  if (second) out.set(second.index, second.depths)
+  return out
+}
+
 /**
  * Plan a template's motion (7.2). The plan says, per page, the effects of each element,
  * the transition, the camera and the time; `applyPlan` writes it into pages and the
@@ -1140,6 +1185,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   const timeLabels: ([number, number] | null)[] = []
   const pageWords: number[] = []
   const previousSrc: (string | undefined)[] = []
+  const scenes = layeredScenes(t, mode, level, isCutout, !!slots.parallax)
 
   for (let index = 0; index < n; index++) {
     const page = t.pages[index]!
@@ -2620,6 +2666,14 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           out.set(p.el.id, own)
           if (isCutout(p.el)) depth.set(p.el.id, 0.4)
         }
+    } else if (scenes.has(index)) {
+      // a layered scene: its layers part under the depth-parallax camera (7.14)
+      const r = noted(resolveEffect('depth-parallax', 'camera', registered), 'depth-parallax')
+      depthMove('depth-parallax', r?.effect)
+      if (r) {
+        pageCamera = { move: r.effect as PageCamera['move'] }
+        for (const [id, d] of scenes.get(index)!) depth.set(id, d)
+      }
     } else if (mode === 'presentation' || mode === 'video' || mode === 'intro') {
       const eligible =
         mode !== 'presentation' || ['cover', 'section', 'picture', 'closing'].includes(content)

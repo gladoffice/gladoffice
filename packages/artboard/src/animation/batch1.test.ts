@@ -361,6 +361,19 @@ describe('the camera: push and 2.5D', () => {
     expect(apart / 1920).toBeCloseTo(0.011, 6)
   })
 
+  it('depth parallax moves text whose depth is written (7.14)', () => {
+    const near = { ...title, id: 'near-title', depth: 0.3 }
+    const plain = { ...title, id: 'plain-title' }
+    const g = { ...ground, depth: -1 }
+    const p = page([g, near, plain], {
+      camera: { move: 'depth-parallax', direction: 'right', duration: 5000 },
+    })
+    expect(buildTimeline(p, CTX).camera!.map((s) => s.id)).toEqual([g.id, near.id])
+    // 0.3 % of the page width against the camera, the ground 1 % with it
+    expect(at(p, 5000, near.id)!.x! / 1920).toBeCloseTo(-0.003, 6)
+    expect(at(p, 5000, g.id)!.x! / 1920).toBeCloseTo(0.01, 6)
+  })
+
   it('cut-outs from the picture library get their depths', () => {
     const photo = createImage({ x: 0, y: 0, width: 1920, height: 1080, src: 'asset:photo.webp' })
     const subject = createImage({

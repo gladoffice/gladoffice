@@ -940,9 +940,9 @@ function cameraSteps(
     if (el.hidden) continue
     const depth = depthOf(el, size)
     // the push moves the page plane too; the slides leave it still, depth parallax all
-    // but pictures (docs/spec/motion.md, 9.7)
+    // but pictures and elements whose depth is written (docs/spec/motion.md, 9.7, 7.14)
     if (pushing ? depth === null : !depth) continue
-    if (move === 'depth-parallax' && el.type !== 'image') continue
+    if (move === 'depth-parallax' && el.type !== 'image' && el.depth === undefined) continue
     const params: Record<string, ParamValue> = focus ? { ox: focus.x, oy: focus.y } : { direction }
     if (camera.amount !== undefined) params.amount = camera.amount
     const step: Step = { id: el.id, effect: move, duration, delay: 0 }
