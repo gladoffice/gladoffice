@@ -546,3 +546,34 @@ describe('the website flagship fixes (docs/spec/motion.md, 9.21)', () => {
     close(seen(p, 900 + 1350, 'later')?.opacity, 0.5, 0.05)
   })
 })
+
+describe('the editor preview of scroll steps (review)', () => {
+  it('previews a scrubbed draw-on, which moves only its parts', () => {
+    const line = {
+      ...createShape({ id: 'rule', x: 100, y: 100, width: 1000, height: 500 }),
+      stroke: '#000',
+      strokeWidth: 4,
+      animation: fx('scroll-scrub', { params: { of: 'draw-on', from: 0, to: 1 } }),
+    }
+    const p = page([section('s', 1000, 900, [line])])
+    const prev = previewTimeline(p, ['rule'], { effect: 'scroll-scrub', duration: 1000 }, CTX)
+    expect(prev.auto.map((s) => s.id)).toEqual(['rule'])
+    expect(prev.auto[0]!.parts?.some((x) => x.part === 'stroke')).toBe(true)
+  })
+
+  it("previews a pinned section's first slice from the section's arrival", () => {
+    const first = {
+      ...createShape({ id: 'first', x: 0, y: 0, width: 100, height: 100 }),
+      animation: fx('scroll-scrub', { easing: 'linear', params: { of: 'fade', from: 0, to: 0.5 } }),
+    }
+    const p = page([
+      section('stage', 900, 900, [first], {
+        animation: fx('pin-scrub', { params: { length: 2 } }),
+      }),
+    ])
+    const [step] = simulatedScroll(buildTimeline(p, CTX), VH, (s) => s.id === 'first')
+    // the section's top reaches the viewport's bottom at v = 0; half the pin ends at 1800
+    expect(step!.delay).toBeCloseTo(0, 0)
+    expect(step!.duration).toBeCloseTo((1800 / 600) * 1000, 0)
+  })
+})

@@ -14,6 +14,7 @@ import type {
   PageCamera,
   TransitionEffect,
 } from '../../types'
+import { registeredIds } from '../catalogue'
 import { EFFECTS } from '../effects/index'
 import { TRANSITIONS } from '../effects/transitions'
 import { fnv1a } from '../random'
@@ -63,18 +64,8 @@ export interface ShowcaseIds {
   transitions: string[]
 }
 
-/** every registered element effect, camera move and transition */
-export function registryIds(): ShowcaseIds {
-  const effects: string[] = []
-  const camera: string[] = []
-  for (const e of Object.values(EFFECTS)) {
-    // a camera-kind id the transitions play (parallax-push) is a transition
-    if (e.kind === 'camera') {
-      if (!(e.id in TRANSITIONS)) camera.push(e.id)
-    } else if (e.kind !== 'transition') effects.push(e.id)
-  }
-  return { effects, camera, transitions: [...Object.keys(TRANSITIONS), 'random', 'morph'] }
-}
+/** every registered element effect, camera move and transition (the catalogue's list) */
+export const registryIds = (): ShowcaseIds => registeredIds()
 
 /** the effects, camera moves and transitions a document shows */
 export function idsIn(doc: ArtboardDocument): ShowcaseIds {

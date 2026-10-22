@@ -45,6 +45,7 @@ function run(
   html: string,
   size?: { width: number; height: number; scroll: number },
   setup?: (window: PageWindow) => void,
+  url = 'http://localhost/',
 ) {
   const started: {
     target: Element
@@ -54,7 +55,7 @@ function run(
     paused?: boolean
   }[] = []
   const dom = new JSDOM(html, {
-    url: 'http://localhost/',
+    url,
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(window) {
@@ -303,5 +304,20 @@ describe('the pause toggle', () => {
     )
     expect(second.length).toBeGreaterThan(0)
     expect(second.every((r) => r.paused)).toBe(true)
+  })
+})
+
+describe('the exported app screen (review)', () => {
+  it('a malformed query does not stop the screen from playing', () => {
+    const html = pageHtml({
+      ...HEAD,
+      mode: 'app',
+      width: 400,
+      height: 800,
+      markup: '<div data-el-id="e" style="position:absolute;top:0">x</div>',
+      timeline: { auto: [fade('e')], clicks: [] },
+    })
+    const { started } = run(html, undefined, undefined, 'http://localhost/?q=%E0%A4%A&tr=fade&ms=300')
+    expect(started.some((a) => a.target.getAttribute('data-el-id') === 'e')).toBe(true)
   })
 })

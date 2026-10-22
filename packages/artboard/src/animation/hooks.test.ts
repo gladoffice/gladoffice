@@ -253,6 +253,8 @@ describe.each([
     drag(f, { auto: [compare], clicks: [] })
     expect(c.getAttribute('role')).toBe('slider')
     expect(c.getAttribute('aria-label')).toBe('Then and now')
+    // a slider has its value from the start (ARIA: aria-valuenow is required)
+    expect(c.getAttribute('aria-valuenow')).toBe('100')
     const pointer = (type: string, x: number) =>
       c.dispatchEvent(Object.assign(new Event(type), { clientX: x, pointerId: 1 }))
     pointer('pointerdown', 200)
@@ -266,6 +268,11 @@ describe.each([
     pointer('pointermove', 100)
     expect(c.getAttribute('aria-valuenow')).toBe('75')
     c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(c.getAttribute('aria-valuenow')).toBe('80')
+    // up and down move it too, as on every slider
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+    expect(c.getAttribute('aria-valuenow')).toBe('75')
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
     expect(c.getAttribute('aria-valuenow')).toBe('80')
     c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }))
     expect(c.style.clipPath).toBe('inset(0 100% 0 0)')

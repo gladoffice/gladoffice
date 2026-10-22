@@ -249,12 +249,14 @@ export function simulatedScroll(
   const pins = timeline.pins ?? []
   const m = scrollMath(pins, vh)
   const timed = (timeline.scrub ?? []).flatMap((s) => {
-    if (!s.w || s.color || (!s.kf && !s.count) || !keep(s)) return []
+    // a step may move only its parts (a scrubbed draw-on's stroke, 9.21)
+    if (!s.w || s.color || (!s.kf && !s.count && !s.parts) || !keep(s)) return []
     let a: number
     let b: number
     if (s.pin != null) {
+      // a first slice starts `w[1]` viewports before the pin (the section's arrival, 9.21)
       const start = m.at(pins[s.pin]!.top)
-      a = start + s.w[0] * m.D[s.pin]!
+      a = start + s.w[0] * m.D[s.pin]! + s.w[1] * vh
       b = start + s.w[2] * m.D[s.pin]!
     } else {
       a = m.at(s.w[0] + s.w[1] * vh)

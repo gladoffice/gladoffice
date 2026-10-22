@@ -319,9 +319,13 @@ describe('shader-bg', () => {
         backdrop(),
         CTX,
       ).gl!
+      const lose = vi.fn()
+      Object.assign(fake.gl, { getExtension: () => ({ loseContext: lose }) })
       const el = document.createElement('div')
       expect(artboardShader().mount(el, plan, 0, false).a).toEqual([])
       expect(el.querySelector('canvas')).toBeNull()
+      // its context is let go at once: browsers keep few, and lose the oldest live one
+      expect(lose).toHaveBeenCalledTimes(1)
     })
   })
 
