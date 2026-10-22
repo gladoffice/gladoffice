@@ -43,10 +43,12 @@ export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } 
  * Moves every embedded (data URL) picture, video, audio clip and clip poster into its own
  * file: `assets/1.png`, … The same file used several times is stored once. Returns a copy
  * of the document pointing at those files; web (https) addresses are left as they are.
+ * `fileFor` names the file of a data URL it moved (any other URL comes back as it is).
  */
 export function extractAssets(doc: ArtboardDocument): {
   doc: ArtboardDocument
   files: Map<string, Uint8Array>
+  fileFor: (url: string) => string
 } {
   const out = structuredClone(doc)
   const files = new Map<string, Uint8Array>()
@@ -75,7 +77,7 @@ export function extractAssets(doc: ArtboardDocument): {
     }
   }
   for (const page of out.pages) visit(page.elements)
-  return { doc: out, files }
+  return { doc: out, files, fileFor: (url) => byUrl.get(url) ?? url }
 }
 
 /** a file-name-safe ASCII stem: accents dropped, anything else non-alphanumeric removed */

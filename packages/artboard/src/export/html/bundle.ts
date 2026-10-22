@@ -100,7 +100,7 @@ export function buildHtmlFiles(
   /** the pause toggle's label in the document's language (docs/spec/motion.md, 9.7) */
   pause = 'Pause',
 ): Map<string, string | Uint8Array> {
-  const { doc, files: assets } = extractAssets(source)
+  const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
   const withFonts = embedded.fonts.length > 0
@@ -131,7 +131,7 @@ export function buildHtmlFiles(
         slides: shown.map((i) => {
           const p = doc.pages[i]
           return {
-            markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
+            markup: renderPageMarkup(source, i, (id) => index.get(id) ?? null, fileFor),
             height: pageHeight(doc, p),
             transition: p.transition
               ? transitionAnimation(
@@ -153,14 +153,19 @@ export function buildHtmlFiles(
     // 9.12); each screen's CSS has the forms its links bring
     const arrivals = doc.pages.map(() => new Set<string>())
     const markups = doc.pages.map((_, i) =>
-      renderPageMarkup(doc, i, (id, via) => {
-        const file = fileOf.get(id)
-        if (!file || kind !== 'app') return file ?? null
-        const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
-        const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
-        if (form) arrivals[indexOf.get(id)!]!.add(form)
-        return file + query
-      }),
+      renderPageMarkup(
+        source,
+        i,
+        (id, via) => {
+          const file = fileOf.get(id)
+          if (!file || kind !== 'app') return file ?? null
+          const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
+          const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
+          if (form) arrivals[indexOf.get(id)!]!.add(form)
+          return file + query
+        },
+        fileFor,
+      ),
     )
     doc.pages.forEach((p, i) => {
       files.set(

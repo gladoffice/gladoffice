@@ -3677,7 +3677,10 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     pictures, clips and font files as data URLs, its scripts as they are. Nothing is
     requested from the network: the document's pictures are already its own data
     (Library pictures are inlined when a template opens), and the fonts are the ones the
-    export carries.
+    export carries. Building the pages requests nothing either: each page is drawn
+    from the pictures' and clips' own data, and only the drawn copy, which loads
+    nothing, is pointed at the export's `assets/` files (a relative address on an
+    element of the editor's own document would be fetched from the editor's server).
   - **The frame.** The page runs in a frame sandboxed to `allow-scripts` only (an opaque
     origin, so it cannot reach the editor, its storage or the user's files). The frame is
     our own static page `web-present.html` (`apps/web/public/`), which receives each page
@@ -3708,7 +3711,8 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     - Unit (`packages/artboard/src/export/html/present.test.ts`): `a presented page is the
 exported page with its stylesheets, fonts and pictures inline`, `a presented page keeps
 the export's scripts and names no file`, `presented pages are the export's files, page
-by page, for a website and an app`, `a file the export does not have is no page`.
+by page, for a website and an app`, `building the pages asks the editor's own address
+for no file`, `a file the export does not have is no page`.
     - Unit (`packages/artboard/src/components/dialogs/WebPresent.test.ts`): `presenting a
 website starts on the current page and Esc in the page leaves on the same page`, `a
 link to another page opens it and a web link opens a new tab`, `leaving selects the
