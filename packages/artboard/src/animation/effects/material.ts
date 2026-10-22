@@ -63,7 +63,8 @@ const material = (
 export const inkRoll = material(
   'ink-roll',
   1800,
-  'reveal',
+  // a roller at an even pace: `reveal` looked done at a third of the run (9.26)
+  'linear',
   { from: 'left', passes: 2 },
   wipeFrom('left'),
 )

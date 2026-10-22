@@ -156,4 +156,32 @@ describe('smaller fixes', () => {
     const drop = cream.reduce((n, v, i) => n + v - over[i]!, 0) / 3
     expect(drop).toBeGreaterThan(20)
   })
+
+  it('spotlight opens gently by default', () => {
+    expect(effectOf('spotlight').easing).toBe('glide')
+    const s = compileEffect({ effect: 'spotlight', duration: 1400 }, picture, CTX)
+    const radius = (t: number) => {
+      const f = s.kf!.reduce((a, b) => (Math.abs(b.o - t) < Math.abs(a.o - t) ? b : a))
+      return f.spot![0]
+    }
+    // a quarter of the way in, well under half open
+    expect(radius(0.25) / radius(1)).toBeLessThan(0.4)
+  })
+
+  it('ink roll inks at an even pace by default', () => {
+    const s = compileEffect({ effect: 'ink-roll', duration: 1800 }, picture, CTX)
+    const ps = s.mask!.ps
+    ps.forEach((v, k) => expect(v).toBeCloseTo(k / (ps.length - 1), 3))
+  })
+
+  it('stamp can shake the page as it lands', () => {
+    const stamp = (params?: Record<string, boolean>) =>
+      compileEffect({ effect: 'stamp', duration: 360, ...(params ? { params } : {}) }, picture, CTX)
+        .kf!
+    expect(stamp().every((f) => !f.shake)).toBe(true)
+    const kf = stamp({ shake: true })
+    expect(kf.every((f) => f.shake)).toBe(true)
+    expect(Math.max(...kf.map((f) => Math.abs(f.shake![1])))).toBeGreaterThan(2)
+    expect(kf.at(-1)!.shake).toEqual([0, 0])
+  })
 })

@@ -4440,6 +4440,26 @@ own share of 10–85 % of the run; it plays as keyframes sampled at 60 fps.
 - `tape`'s default colour is a kraft tone, `#c9b07a` at 60 %, that shows on cream paper as
   on white (the old `#efe3c2` vanished on cream).
 
+**The round-2 designers' second list.**
+
+- `spotlight` defaults to `glide` (`reveal` had it 80 % open by 350 ms).
+- `ink-roll` defaults to `linear`, a roller at an even pace (`reveal` looked finished at a
+  third of the run on light pictures).
+- `stamp` takes `shake` (the Animate panel's _Shake the page_): the page jolts 6 page px
+  down as the stamp lands and springs back, on the stamp's own clock (`shake` keyframes,
+  as `quake` with `page`).
+- **A picture that arrives by `morph` has no entrance of its own.** On a page reached by
+  `morph`, a picture the two pages share is already there: the morph moves it from its
+  place on the page before, and that is its entrance. Its own entrance effect is skipped by
+  design (the morph tween covers it, so it never shows); give such a picture an emphasis
+  or a loop instead, or none. Its other elements' entrances play as usual.
+- Left open, not quick: `parts-reveal` on a picture whose source is an `.svg` file (only
+  inline SVG splits; the file would have to be inlined); `pattern-grow` on a single raster
+  picture opens from the box's centre, so art with an empty centre shows nothing for half
+  the run (start from the content's alpha centroid, or a ring); a vertical `grid-slide` on
+  a full-bleed field briefly shows a sliver of the page's background; the copier `scan`
+  is not built.
+
 **Runtime.** The base runtime with every piece and the scroll module is 14,299 bytes gzip
 (14,244 before), under the 14,336 budget.
 
@@ -4460,4 +4480,5 @@ from its rotate parameter`, `steps(n) and flicker are easings an element may nam
 `flicker dips the effect a few times, never more than 3 a second`, `halftone develop is
 linear by default, so its dots read`, `pendulum can fade in as it starts to swing`, `ink
 bleed spreads over its run, not all at its start`, `the default tape shows on a cream
-page`.
+page`, `spotlight opens gently by default`, `ink roll inks at an even pace by default`,
+`stamp can shake the page as it lands`.

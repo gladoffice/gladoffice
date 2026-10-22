@@ -8,7 +8,8 @@ export const spotlight: MotionEffect = {
   id: 'spotlight',
   kind: 'entrance',
   duration: 1400,
-  easing: 'reveal',
+  // `reveal` had it 80 % open by 350 ms (9.26)
+  easing: 'glide',
   params: { x: 50, y: 45, feather: 30 },
   // sampled: a gradient mask changes as a whole, frame by frame
   sample: (p, { box, params }) => {

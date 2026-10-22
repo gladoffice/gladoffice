@@ -503,7 +503,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
-  row('stamp', 'material', 'Stamp', 'Comes down hard like a rubber stamp.'),
+  row('stamp', 'material', 'Stamp', 'Comes down hard like a rubber stamp.', {
+    params: [toggle('shake', 'Shake the page')],
+  }),
   row('tape', 'material', 'Tape', 'Drops in, then strips of tape hold its corners.', {
     params: [color('color', 'Tape color')],
   }),
