@@ -64,7 +64,8 @@ const DIGITS = '0123456789'
  */
 export function scramble(final: string, text: string, count: number, seed: number): string[] {
   const rand = mulberry32(seed)
-  const own = Array.from(new Set(Array.from(text.replace(/\s/g, ''))))
+  // whole graphemes: an emoji's skin tone or a flag's letters never show alone
+  const own = Array.from(new Set(animatedSegments(text, 'grapheme').map((g) => g.s)))
   const pool = /^[0-9]$/.test(final)
     ? Array.from(DIGITS)
     : /^[\p{Script=Latin}0-9\p{P}\p{S}]$/u.test(final) || !own.length

@@ -45,6 +45,45 @@ export interface ChartSvgOptions {
   barRadius?: number
   /** horizontal bars: the thickness is the height */
   horizontal?: boolean
+  /**
+   * The number of categories: the marks are drawn in groups an animation plays on
+   * (docs/spec/motion.md, 9.7): each category's bars and points in
+   * `<g data-para-index="i">`, the rest (lines, areas, wedges, 3-D faces) in `n`'s.
+   */
+  categories?: number
+  /** the points belong to no category (radar webs, whose points go round) */
+  polar?: boolean
+}
+
+/**
+ * Each mark's category, from where it sits among the marks (the plot's categories are
+ * evenly spaced): bars by the slot their centre falls in across the bars' extent
+ * (horizontal bars: up it), points by the nearest of `count` evenly spaced places.
+ */
+function categories(centres: number[], count: number, slots: boolean, lo = 0, hi = 0): number[] {
+  if (count <= 0 || !centres.length) return centres.map(() => count)
+  const span = hi - lo
+  return centres.map((c) => {
+    if (!(span > 0)) return 0
+    const k = (c - lo) / span
+    const i = slots ? Math.floor(k * count) : Math.round(k * (count - 1))
+    return Math.min(count - 1, Math.max(0, i))
+  })
+}
+
+/** marks in their animation groups, in drawing order (a group per run of one category) */
+function grouped(marks: { i: number; svg: string }[], style: string): string {
+  let out = ''
+  let open = -1
+  for (const m of marks) {
+    if (m.i !== open) {
+      if (open >= 0) out += '</g>'
+      out += `<g data-para-index="${m.i}" style="${style}">`
+      open = m.i
+    }
+    out += m.svg
+  }
+  return open >= 0 ? out + '</g>' : out
 }
 
 function marker(m: ChartRenderNode['markers'][number], shape: ChartSvgOptions['marker']): string {
@@ -65,6 +104,17 @@ export function chartSvg(node: ChartRenderNode, options: ChartSvgOptions = {}): 
   const radius = Math.min(0.5, Math.max(0, options.barRadius ?? 0))
   const { w, h } = node.box
   const out: string[] = []
+  const cats = options.categories
+  const parts = cats !== undefined
+  // where a bar grows from (its baseline side) and a point pops from (its centre)
+  const BAR = `transform-box:fill-box;transform-origin:${options.horizontal ? '0% 50%' : '50% 100%'}`
+  const POINT = 'transform-box:fill-box;transform-origin:50% 50%'
+  const rest: string[] = []
+  const restGroup = () => {
+    if (parts && rest.length) out.push(`<g data-para-index="${cats}">${rest.join('')}</g>`)
+    else out.push(...rest)
+    rest.length = 0
+  }
   if (node.bgFill)
     out.push(`<rect width="${n(w)}" height="${n(h)}" fill="${fillOf(node.bgFill)}"/>`)
   const plot = node.plotRect
@@ -81,29 +131,52 @@ export function chartSvg(node: ChartRenderNode, options: ChartSvgOptions = {}): 
       `<line x1="${n(l.x1)}" y1="${n(l.y1)}" x2="${n(l.x2)}" y2="${n(l.y2)}" stroke="${color(l.color)}" stroke-width="${n(l.widthPx ?? 1)}"${dash(l.dash)}/>`,
     )
   for (const p of node.paths ?? [])
-    out.push(
+    rest.push(
       `<path d="${escapeXmlAttr(p.d)}" fill="${color(p.fill)}"` +
         (p.stroke ? ` stroke="${color(p.stroke)}" stroke-width="${n(p.strokeWidthPx ?? 1)}"` : '') +
         (p.dy ? ` transform="translate(0 ${n(p.dy)})"` : '') +
         '/>',
     )
-  for (const b of node.bars) {
+  restGroup()
+  const across = (b: { x: number; y: number; w: number; h: number }) =>
+    options.horizontal ? -(b.y + b.h / 2) : b.x + b.w / 2
+  const ends = node.bars.flatMap((b) =>
+    options.horizontal ? [-b.y, -(b.y + b.h)] : [b.x, b.x + b.w],
+  )
+  const barCats = categories(
+    node.bars.map(across),
+    cats ?? 0,
+    true,
+    Math.min(...ends),
+    Math.max(...ends),
+  )
+  const bars = node.bars.map((b, k) => {
     const r = radius * (options.horizontal ? b.h : b.w)
-    out.push(
-      `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}"${r > 0 ? ` rx="${n(r)}"` : ''} fill="${fillOf(b.fill, b.color)}"/>`,
-    )
-  }
-  for (const wd of node.wedges ?? []) out.push(wedge(wd))
+    return {
+      i: barCats[k]!,
+      svg: `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}"${r > 0 ? ` rx="${n(r)}"` : ''} fill="${fillOf(b.fill, b.color)}"/>`,
+    }
+  })
+  if (parts) out.push(grouped(bars, BAR))
+  else out.push(...bars.map((b) => b.svg))
+  for (const wd of node.wedges ?? []) rest.push(wedge(wd))
   for (const p of node.polylines) {
     const pts = []
     for (let i = 0; i + 1 < p.points.length; i += 2)
       pts.push(`${n(p.points[i]!)},${n(p.points[i + 1]!)}`)
     const tag = p.closed ? 'polygon' : 'polyline'
-    out.push(
+    rest.push(
       `<${tag} points="${pts.join(' ')}" fill="${p.closed ? color(p.fill) : 'none'}" stroke="${color(p.color)}" stroke-width="${n(p.widthPx)}" stroke-linejoin="round"${dash(p.dash)}/>`,
     )
   }
-  for (const m of node.markers) out.push(marker(m, options.marker))
+  restGroup()
+  const xs = node.markers.map((m) => m.x)
+  const pointCats = options.polar
+    ? xs.map(() => cats ?? 0)
+    : categories(xs, cats ?? 0, false, Math.min(...xs), Math.max(...xs))
+  const points = node.markers.map((m, k) => ({ i: pointCats[k]!, svg: marker(m, options.marker) }))
+  if (parts) out.push(grouped(points, POINT))
+  else out.push(...points.map((p) => p.svg))
   for (const l of node.axisLines)
     out.push(
       `<line x1="${n(l.x1)}" y1="${n(l.y1)}" x2="${n(l.x2)}" y2="${n(l.y2)}" stroke="${color(l.color)}" stroke-width="${n(l.widthPx)}"/>`,

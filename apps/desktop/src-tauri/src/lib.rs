@@ -5,7 +5,8 @@
 // keychain and sends the in-app AI's requests; every editor runs in the webview.
 // The mobile app (docs/spec/mobile.md) is the same crate and page: it registers the same
 // commands, but those that need a file dialog or the bridge endpoint answer that the app
-// has none, and the page does not call them there.
+// has none, and the page does not call them there. Likewise the Android app's document
+// picker commands answer on the desktop and on iOS that they have none.
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -32,6 +33,9 @@ pub use granted_paths::GrantedPaths;
 mod bridge;
 #[cfg(desktop)]
 mod bridge_server;
+// used by the Android app only, and by the tests
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+mod documents;
 mod fetch;
 mod keychain;
 #[cfg(mobile)]
@@ -239,6 +243,43 @@ fn write_file(grants: State<'_, Grants>, request: Request<'_>) -> Result<(), Str
     write_atomically(Path::new(&path), &bytes)
 }
 
+/// Saving in the Android app (docs/spec/mobile.md, Saving): the system's document picker
+/// makes a document where the user chooses. None when the user closed it.
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn pick_save_document(
+    documents: State<'_, documents::Documents>,
+    name: String,
+) -> Result<Option<documents::Picked>, String> {
+    documents.pick(&name).await
+}
+
+/// The bytes are the request body; the percent-encoded document address is the `uri` header.
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn write_document(documents: State<'_, documents::Documents>, request: Request<'_>) -> Result<(), String> {
+    let encoded = request
+        .headers()
+        .get("uri")
+        .and_then(|value| value.to_str().ok())
+        .ok_or("The save request has no document.")?;
+    let uri = percent_decode(encoded)?;
+    let bytes = body_bytes(request.body()).ok_or("The save request has no file contents.")?.into_owned();
+    documents.write(&uri, bytes).await
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+fn pick_save_document() -> Result<Option<documents::Picked>, String> {
+    Err(documents::NO_DOCUMENT_PICKER.into())
+}
+
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+fn write_document() -> Result<(), String> {
+    Err(documents::NO_DOCUMENT_PICKER.into())
+}
+
 /// The page's bridge mail (NDJSON): asking for it means the page listens
 /// (docs/spec/browser-bridge.md, Desktop endpoint).
 #[cfg(desktop)]
@@ -386,6 +427,8 @@ pub fn run() {
             pick_save_file,
             read_file,
             write_file,
+            pick_save_document,
+            write_document,
             bridge_receive,
             bridge_send,
             keychain_get,
@@ -498,7 +541,7 @@ mod tests {
     }
 
     #[test]
-    fn the_mobile_app_allows_only_the_keychain_and_requests() {
+    fn the_mobile_app_allows_only_the_keychain_requests_and_document_saves() {
         let mobile = capability(include_str!("../capabilities/mobile.json"));
         assert_eq!(mobile["platforms"], serde_json::json!(["android", "iOS"]));
         let mut permissions = allowed(&mobile);
@@ -511,7 +554,9 @@ mod tests {
                 "allow-fetch-send",
                 "allow-keychain-delete",
                 "allow-keychain-get",
-                "allow-keychain-set"
+                "allow-keychain-set",
+                "allow-pick-save-document",
+                "allow-write-document"
             ]
         );
     }

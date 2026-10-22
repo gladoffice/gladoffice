@@ -13,7 +13,7 @@
     activate,
     panelOrder,
   } from './lib/workspace.svelte'
-  import { messageForError, readHashRoute, templateRoute } from './file-kind'
+  import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
@@ -64,6 +64,12 @@
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
+    // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
+    const showcase = showcaseRoute(route)
+    if (showcase) {
+      void import('./lib/showcase').then((m) => m.openMotionShowcase(showcase.key))
+      return
+    }
     const link = templateRoute(route)
     if (link) ui.templateLink = link
     activate(link ? 'home' : route, false)

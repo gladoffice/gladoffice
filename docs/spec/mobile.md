@@ -14,10 +14,10 @@ The Rust registers the same commands on every platform, so `build.rs`, the handl
 and the page's calls stay one list. A capability per platform decides what the window may
 call:
 
-| Capability                  | Platforms             | Grants                                                                                        |
-| --------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| `capabilities/default.json` | Linux, macOS, Windows | every app command                                                                             |
-| `capabilities/mobile.json`  | Android, iOS          | `keychain_get`, `keychain_set`, `keychain_delete`, `fetch_send`, `fetch_read`, `fetch_cancel` |
+| Capability                  | Platforms             | Grants                                                                                                                                |
+| --------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `capabilities/default.json` | Linux, macOS, Windows | every app command                                                                                                                     |
+| `capabilities/mobile.json`  | Android, iOS          | `keychain_get`, `keychain_set`, `keychain_delete`, `fetch_send`, `fetch_read`, `fetch_cancel`, `pick_save_document`, `write_document` |
 
 - **No file associations.** `tauri.android.conf.json` and `tauri.ios.conf.json` empty the
   desktop's `bundle.fileAssociations`, so the app does not offer to open documents from
@@ -26,23 +26,99 @@ call:
   dependencies only. The bridge endpoint (socket, manifest, router) is not compiled;
   `bridge_receive` and `bridge_send` answer "The mobile app has no bridge endpoint.", and
   `pick_open_files` and `pick_save_file` that it has no native file dialog. The page never
-  calls them there.
+  calls them there. The other way round, `pick_save_document` and `write_document` answer
+  on the desktop and on iOS that only the Android app saves through the system's document
+  picker.
 - **The page knows.** The app's plugin `gladoffice-mobile` (`src/mobile.rs`) sets
-  `window.__GLADOFFICE_MOBILE__` before the page runs; `isTauriMobile()` in
-  `@gladoffice/platform` reads it, in an editor frame from the top window. `platform.app`
-  is then `'mobile'` (`'desktop'` in the desktop app, absent in a browser).
-- **Files.** The shell keeps the browser's paths: the file input to open, a download to
-  save, IndexedDB for recents and recovery. Android's WebView offers the file input
-  through the system picker (wry's `onShowFileChooser`). Saving by download and opening
-  files from other apps (intents) are not done yet (see Remaining).
+  `window.__GLADOFFICE_MOBILE__` before the page runs, to `'android'` or `'ios'`;
+  `isTauriMobile()` and `tauriMobileSystem()` in `@gladoffice/platform` read it, in an
+  editor frame from the top window. `platform.app` is then `'mobile'` (`'desktop'` in the
+  desktop app, absent in a browser).
+- **Files.** The shell opens files as a browser does: the file input, which Android's
+  WebView offers through the system picker (wry's `onShowFileChooser`), and IndexedDB for
+  recents and recovery. On Android it saves through the system's document picker (Saving,
+  below); on iOS it still downloads, which does nothing yet (see Remaining). Opening files
+  shared from other apps (intents) is not done (see Remaining).
 - **System bars.** Android 15 and later draw apps edge to edge. `MainActivity.kt` pads the
   content view by the system bars, display cutouts and the keyboard, so the page's phone
   layout fits between them and the dock's composer stays above the keyboard.
 - **Bridge.** On mobile the shell starts neither the desktop bridge listener nor the
   extension's window listener.
 - **IPC.** Android's IPC has no raw request bodies: bytes arrive as a JSON array of
-  numbers. `fetch_send`, `write_file` and `bridge_send` accept both (`body_bytes` in
-  `lib.rs`).
+  numbers. `fetch_send`, `write_file`, `write_document` and `bridge_send` accept both
+  (`body_bytes` in `lib.rs`).
+
+## Templates, pictures and fonts
+
+The mobile app does not ship the templates, their pictures or the GladOffice fonts
+(decided 2026-10-22; they were 3.8 GB of the 3.9 GB `dist`, and Google Play takes at most
+200 MB for an app's base module). It loads them on demand from the same sites as
+gladoffice.com ([architecture.md](architecture.md), Templates, Pictures site and Fonts
+site), our own domains, and keeps what it loaded for offline use:
+
+- **Build.** `tauri.android.conf.json` and `tauri.ios.conf.json` replace the desktop's
+  `beforeBuildCommand` with `node scripts/mobile-web.mjs`
+  (`apps/desktop/scripts/mobile-web.mjs`), which runs `bun run build:web` with
+  `GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/`,
+  `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/` and
+  `GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/`, unless the environment already
+  names other sites (a local test). `dist` then has no `templates/` and no `fonts/`
+  folder, `check-web-build` confirms it as for a deploy, and the app embeds the rest
+  (about 130 MB: editors, WASM, PDF and OCR data). The `dist-tmpl`, `dist-img` and
+  `dist-font` folders the same build writes are not part of the app. The desktop app
+  keeps its own build and ships everything: it has no service worker (Offline, below),
+  so on-demand files would not stay available offline there.
+- **CSP.** The mobile configurations carry the desktop's CSP with the three sites added,
+  `img-src` and `connect-src` for the template and picture sites, `font-src` and
+  `connect-src` for the font site, and nothing else (`mobileCsp` in `mobile-web.mjs`;
+  [desktop-network.md](desktop-network.md)). The page reads the sites itself, as on the
+  web: they are public files with CORS headers, not requests the app sends for it.
+- **Offline.** The page registers the web build's service worker, as `sw.js?sites`. In
+  that mode it keeps only the template, picture and font sites' responses, in the same
+  unversioned caches and with the same strategies as on the web (templates and pictures
+  stale-while-revalidate, WOFF2 cache-first, face lists network-first), so a template
+  opened once opens again offline and a font used once draws again offline. It neither
+  precaches nor answers the app's own files, which the app serves from its own package,
+  and it takes over at once (`skipWaiting`), so an app update never shows "Update ready".
+  The WebView routes a service worker's own requests through a separate client:
+  `MainActivity.kt` gives it one that hands requests for the app's origin to the
+  WebView's client, so the worker's script loads from the app; every other request of the
+  worker goes to the network as usual.
+- **Local runs.** With the sites served on the development machine (`node
+tools/serve-static.mjs dist-tmpl 4175` and so on) and forwarded with `adb reverse`, set
+  the three variables to `http://127.0.0.1:<port>/` for the build and pass the matching
+  CSP: `bunx tauri android build ... --config "$(node scripts/mobile-web.mjs --config)"`
+  prints it from the same variables.
+
+## Saving
+
+wry's WebView sets no `DownloadListener`, so a download does nothing in the app. On
+Android the shell saves and exports through the system's document picker instead
+(`ACTION_CREATE_DOCUMENT`), the same File System Access path the desktop's dialogs use:
+
+- **Page.** On Android `tauriPlatformOptions()` adds `documentPickers`, whose
+  `showSaveFilePicker` calls `pick_save_document` with the suggested name, and the desktop's
+  handle storage (`pathHandleStorage`), which keeps a document's address and name.
+  Opening stays the file input (no `showOpenFilePicker`). Editor frames keep only the
+  keychain and fetch: their exports reach the shell (`EditorContext.exportFile`), which
+  saves them. iOS keeps the download until it has a picker of its own.
+- **Picker.** `pick_save_document` asks the app's Kotlin plugin `DocumentPlugin`
+  (`gen/android/app/src/main/java/com/gladoffice/app/DocumentPlugin.kt`) to start
+  `ACTION_CREATE_DOCUMENT` with the name and the MIME type Android knows for its extension
+  (`application/octet-stream` when it knows none, so the provider never adds another
+  extension). It answers `null` when the user closes the picker (the page then treats it
+  as cancelled), or the new document's `content://` address and the name the provider
+  gave it (`OpenableColumns.DISPLAY_NAME`). The plugin takes the persistable write
+  permission, so the same document can be saved again after a restart.
+- **Writing.** `write_document` takes the bytes as its body and the percent-encoded
+  address as the `uri` header, like `write_file`. The plugin opens the document only if
+  Android's own list of the app's persisted permissions grants writing it (the user
+  picked it), in mode `wt` (truncate; `w` where a provider has no `wt`), and hands the
+  file descriptor to Rust, which writes the bytes and closes it. A document is rewritten
+  in place, not replaced atomically: a provider offers no rename. Save then writes to the
+  same document; Save As and a new file ask again.
+- **Name.** A name the user changed to another extension is refused by the platform's
+  extension check before anything is written; the empty document the picker made stays.
 
 ## In-app AI
 
@@ -72,7 +148,8 @@ The same as the desktop app ([ai.md](ai.md#desktop)), with two differences:
   the custom endpoint's help says the app sends requests itself. Jev through TypeSafe is
   offered as on the desktop.
 
-The CSP is the desktop's. On Android the IPC uses the WebView's `postMessage`, not the
+The CSP is the desktop's with the template, picture and font sites added (Templates,
+pictures and fonts, above). On Android the IPC uses the WebView's `postMessage`, not the
 `ipc:` scheme, and the page is served from `http://tauri.localhost`.
 
 ## Building
@@ -103,20 +180,13 @@ allows the emulator's `10.0.2.2` alias for the host.
 
 ## Remaining
 
-- **Size (owner decision).** The app embeds the whole `dist` like the desktop app: about
-  1.8 GB on 2026-10-17, of which templates 1.4 GB and fonts 322 MB, so the debug APK is
-  about 1.8 GB per ABI. Phone stores and phones need far less (Google Play: 200 MB for the
-  base module). Options: build the mobile `dist` with the template and font sites
-  (`GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`, `GLADOFFICE_FONTS_URL`, own domains, adding them to the
-  CSP), ship a smaller set, or Play asset packs.
-
 - **iOS.** Not built (needs macOS and Xcode): `tauri ios init`, then check the keyring
   iOS Keychain backend, the WebView's file input and the phone layout. The crate and the
   page are written for it (`cfg(mobile)`, the mobile capability lists iOS, the flag is set
   by the same plugin), and the iOS settings wording may need its own "clear storage" text.
-- **Saving files** on Android: wry's WebView sets no `DownloadListener`, so a download
-  does nothing; Save needs one, or a save command through the system's document picker. Opening
-  files shared from other apps (intents) is not wired either.
+- **Files from other apps.** Opening files shared from other apps (intents) is not
+  wired, and the iOS app has no save path yet (a download does nothing in WKWebView
+  either; it needs `UIDocumentPickerViewController` export).
 - **Release**: signing, version codes, Android native notices (the Linux inventory in
   `apps/desktop/scripts/native-notices.mjs` does not cover the Android crate graph or the
   Maven artifacts), and backup rules (the encrypted preferences need not be backed up).
@@ -125,15 +195,28 @@ allows the emulator's `10.0.2.2` alias for the host.
 
 Rust (`cargo test` in `apps/desktop/src-tauri`):
 `every_app_command_is_allowed_only_for_the_main_windows_own_content`,
-`the_mobile_app_allows_only_the_keychain_and_requests`,
+`the_mobile_app_allows_only_the_keychain_requests_and_document_saves`,
 `a_byte_body_arrives_raw_or_as_the_json_array_android_sends`,
 `the_android_build_ships_the_certificate_checks_cargo_locked`,
 `the_android_plugin_refusals_read_as_fixed_text`,
+`the_document_plugin_refusals_read_as_fixed_text`,
+`a_picked_document_is_written_whole_through_its_descriptor`,
 `the_mobile_app_claims_no_file_types_it_cannot_open_yet`.
 
-Platform (`packages/platform/tests/tauri-ai.test.ts`): `keeps the keychain and fetch but
-opens and saves files as a browser does`, `an editor frame reads the mobile app from its
-top window`.
+Platform (`packages/platform/tests/tauri-ai.test.ts`): `keeps the keychain and fetch and
+opens files as a browser does`, `an editor frame reads the mobile app from its top window`,
+`saves and exports on Android through the system's document picker`, `keeps a saved
+document's address across restarts and saves to it again`, `the iOS app and editor frames
+save as a browser does`.
+
+Build (`apps/desktop/scripts/mobile-web.test.mjs`): `the mobile build loads templates,
+pictures and fonts from our own sites`, `a local run may name other sites and gets a CSP
+for them`, `the mobile configurations build with the sites and allow only them in the
+CSP`.
+
+Service worker (`apps/web/tests/service-worker.test.ts`): `registers the sites-only worker
+in the mobile app and none in the desktop app`; (`service-worker-cache.test.ts`) `a
+sites-only worker keeps the sites' files and leaves the app's own alone`.
 
 AI (`packages/ai-web/tests/mobile-ai.test.ts`): `names the device's secure storage, never a
 keychain app or a browser`; (`desktop-ai.test.ts`) `says the Instructions are stored on

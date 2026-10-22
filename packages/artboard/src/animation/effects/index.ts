@@ -93,6 +93,77 @@ import { textPop } from './text-pop'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
+// batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+import { barRace } from './bar-race'
+import { breeze } from './breeze'
+import { cardFlip } from './card-flip'
+import { chartGrow } from './chart-grow'
+import { confetti } from './confetti'
+import { fallLoop } from './fall-loop'
+import { progressFill } from './progress-fill'
+import { shapeMorph } from './shape-morph'
+import { twinkle } from './twinkle'
+// batch 3, the app and material half (docs/spec/motion.md, 9.12)
+import { buildUp } from './build-up'
+import { carve } from './carve'
+import { drip } from './drip'
+import { filmBurn } from './film-burn'
+import { infiniteZoom } from './infinite-zoom'
+import { meshDrift } from './mesh-drift'
+import { tapPress } from './tap-press'
+// batch 3, the scroll half (docs/spec/motion.md, 9.11)
+import { fixedBackdrop } from './fixed-backdrop'
+import { hScroll } from './h-scroll'
+import { hoverTilt } from './hover-tilt'
+import { marquee } from './marquee'
+import { pinScrub } from './pin-scrub'
+import { scrollFade } from './scroll-fade'
+import { scrollScrub } from './scroll-scrub'
+import { scrollTheme } from './scroll-theme'
+import { scrollValue } from './scroll-value'
+import { stickyStack } from './sticky-stack'
+// the gallery effects (docs/spec/motion.md, 9.13)
+import { deal } from './deal'
+import { calloutDraw, explode } from './explode'
+import { fireFlicker } from './fire-flicker'
+import { inscribe } from './inscribe'
+import { lampFlicker } from './lamp-flicker'
+import { lettersConverge } from './letters-converge'
+import { needleSweep } from './needle-sweep'
+import { neonStrike } from './neon-strike'
+import { pendulum } from './pendulum'
+import { quake } from './quake'
+import { radialStaggerEffect } from './radial-stagger'
+import { rippleRing } from './ripple-ring'
+import { rowBuild } from './row-build'
+import { skewSettle } from './skew-settle'
+import { sliderReveal } from './slider-reveal'
+// batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+import { axisLens, axisMorph } from './axis'
+import { shaderBg } from './shader-bg'
+import { turntable3d } from './turntable-3d'
+// the signature effects (docs/spec/motion.md, 9.17)
+import { backlight } from './backlight'
+import { crtOn } from './crt-on'
+import { glitchIn } from './glitch-in'
+import { isoBuild } from './iso-build'
+import { keyBlock } from './key-block'
+import { patternGrow } from './pattern-grow'
+import { pixelResolve } from './pixel-resolve'
+import { pullPrint } from './pull-print'
+import { leadLight, paintFill } from './regions'
+import { scrollUnroll } from './scroll-unroll'
+import { dabIn, halftoneDevelop, sprayIn, tileFlip } from './signature-masks'
+import { smearIn } from './smear-in'
+import { stitch } from './stitch'
+import { stomp } from './stomp'
+import { cutUnfold, foldUnfold } from './unfold'
+import { weave } from './weave'
+// gaps the flagship designers found (docs/spec/motion.md, 9.20)
+import { blurIn } from './blur-in'
+import { glowUp } from './glow-up'
+import { shake } from './shake'
+import { wiggle } from './wiggle'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -203,6 +274,84 @@ const ALL: MotionEffect[] = [
   blueprintBuild,
   glassFocus,
   blockSlam,
+  // batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+  chartGrow,
+  progressFill,
+  barRace,
+  cardFlip,
+  confetti,
+  fallLoop,
+  twinkle,
+  breeze,
+  shapeMorph,
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  tapPress,
+  infiniteZoom,
+  carve,
+  drip,
+  buildUp,
+  meshDrift,
+  filmBurn,
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  scrollScrub,
+  pinScrub,
+  stickyStack,
+  hScroll,
+  fixedBackdrop,
+  scrollTheme,
+  scrollFade,
+  scrollValue,
+  marquee,
+  hoverTilt,
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  radialStaggerEffect,
+  rippleRing,
+  quake,
+  needleSweep,
+  neonStrike,
+  skewSettle,
+  deal,
+  explode,
+  calloutDraw,
+  inscribe,
+  pendulum,
+  fireFlicker,
+  lampFlicker,
+  lettersConverge,
+  sliderReveal,
+  rowBuild,
+  // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+  shaderBg,
+  turntable3d,
+  axisMorph,
+  axisLens,
+  // the signature effects (docs/spec/motion.md, 9.17)
+  stitch,
+  weave,
+  pullPrint,
+  cutUnfold,
+  foldUnfold,
+  tileFlip,
+  leadLight,
+  patternGrow,
+  backlight,
+  halftoneDevelop,
+  dabIn,
+  sprayIn,
+  pixelResolve,
+  paintFill,
+  keyBlock,
+  isoBuild,
+  glitchIn,
+  crtOn,
+  smearIn,
+  stomp,
+  scrollUnroll,
+  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
+  blurIn,
+  wiggle,
+  shake,
+  glowUp,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

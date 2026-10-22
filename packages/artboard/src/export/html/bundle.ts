@@ -5,6 +5,7 @@ import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
+import { arrivalQuery } from '../../animation/arrive'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
@@ -99,7 +100,7 @@ export function buildHtmlFiles(
   /** the pause toggle's label in the document's language (docs/spec/motion.md, 9.7) */
   pause = 'Pause',
 ): Map<string, string | Uint8Array> {
-  const { doc, files: assets } = extractAssets(source)
+  const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
   const withFonts = embedded.fonts.length > 0
@@ -126,11 +127,12 @@ export function buildHtmlFiles(
         fonts: withFonts,
         css: '',
         width: doc.width,
+        pause,
         timelines: shown.map((i) => timelines[i]),
         slides: shown.map((i) => {
           const p = doc.pages[i]
           return {
-            markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
+            markup: renderPageMarkup(source, i, (id) => index.get(id) ?? null, fileFor),
             height: pageHeight(doc, p),
             transition: p.transition
               ? transitionAnimation(
@@ -138,6 +140,7 @@ export function buildHtmlFiles(
                   p.transition.duration,
                   'full',
                   `${documentSeed(doc)}:${p.id}`,
+                  p.transition.params,
                 )
               : undefined,
           }
@@ -146,6 +149,25 @@ export function buildHtmlFiles(
     )
   } else {
     const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
+    const indexOf = new Map(doc.pages.map((p, i) => [p.id, i]))
+    // an app's links carry the transition the next screen arrives with (docs/spec/motion.md,
+    // 9.12); each screen's CSS has the forms its links bring
+    const arrivals = doc.pages.map(() => new Set<string>())
+    const markups = doc.pages.map((_, i) =>
+      renderPageMarkup(
+        source,
+        i,
+        (id, via) => {
+          const file = fileOf.get(id)
+          if (!file || kind !== 'app') return file ?? null
+          const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
+          const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
+          if (form) arrivals[indexOf.get(id)!]!.add(form)
+          return file + query
+        },
+        fileFor,
+      ),
+    )
     doc.pages.forEach((p, i) => {
       files.set(
         pageFiles[i],
@@ -159,9 +181,10 @@ export function buildHtmlFiles(
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: renderPageMarkup(doc, i, (id) => fileOf.get(id) ?? null),
+          markup: markups[i]!,
           timeline: timelines[i],
-          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i]) } : {}),
+          ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
+          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
           pause,
         }),
       )

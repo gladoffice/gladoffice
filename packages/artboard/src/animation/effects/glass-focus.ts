@@ -15,8 +15,8 @@ export const glassFocus: MotionEffect = {
     { o: 0.5, opacity: 1 },
     { o: 1, y: 0 },
   ],
-  runtime: ({ easing }) => ({
-    sty: { p: 'backdropFilter', e: cssEasing(easing ?? 'settle') ?? 'linear' },
+  runtime: ({ ease }) => ({
+    sty: { p: 'backdropFilter', e: ease ?? cssEasing('settle')! },
   }),
   reduced: 'fade',
   pptx: lossy('fade'),

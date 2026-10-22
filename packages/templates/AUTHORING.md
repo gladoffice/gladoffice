@@ -453,24 +453,56 @@ Any element may carry `"link"`:
 
 Links work when presenting, in the HTML export (real `<a>` tags) and in the app prototype.
 
+In an app, a page link may carry the transition the screen arrives with when reached through
+it, so a screen that is both a tab and a button's target arrives differently from each:
+`{ "page": "cart", "transition": { "effect": "fade-through" } }` on the tab,
+`{ "page": "cart", "transition": { "effect": "shared-axis", "params": { "axis": "z" } } }` on
+the button (`duration` in ms is optional). Going back through such a link plays the
+transition's back form. Without one, the screen's own `transition` plays
+(`docs/spec/motion.md`, 9.18).
+
+A button drawn as a shape with a label (and an icon) on it presses as one: `tap-press` on the
+label, or on the shape, presses the whole button about its centre (9.18), so there is no need
+to group them.
+
 ## Animations
 
-Optional entrance animations (played in present mode and in the HTML export):
+Optional animations (played in present mode, in the HTML export and in video export):
 
 ```jsonc
-"animation": { "effect": "fly-up", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
+"animation": { "effect": "rise", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
 ```
 
-- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`,
-  `count-up` (a figure's number rolls up from 0; exports to PowerPoint as a fade).
-- `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
-- `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
-  (each click / → key reveals the next one; presentations only).
+A second effect on the same element (an emphasis, a loop, a hover) goes in `"animations": [ … ]`
+beside `animation`. Don't list effect ids from memory; the sources are:
+
+- **What exists:** the Animate panel's catalogue, `packages/artboard/src/animation/catalogue.ts`
+  (each effect's label, kind, parameters and the element kinds it is allowed on), and
+  `packages/artboard/src/animation/data/motion-effects.json` (kind, default time, PowerPoint
+  fallback).
+- **What each effect does and when to use it:** `docs/spec/motion.md` (section 2 the
+  catalogue, 4 the choreographies per page kind, 6 websites and apps, 9 as built), and
+  `docs/spec/pptx-mapping.md` for what PowerPoint keeps.
+- **What a template may write:** the validator, `scripts/validate-rules.mjs` (the effect,
+  transition and camera ids it accepts, which effects need which `trigger`, and the
+  ranges). Today: `duration` 0–20000 ms, `delay` 0–10000 ms (after the previous step of the
+  same group starts), a transition's `duration` 100–3000 ms.
+
+Fields:
+
+- `trigger`: `auto` (when the page appears; on websites, when scrolled into view), `click`
+  (each click / → key reveals the next one; presentations only), `loop` (after the page's
+  automatic sequence, until the page leaves or the effect's `stop`), `hover` (websites and
+  apps) or `scroll` (scrubbed by the scroll position, websites). Loop, hover and scroll
+  effects take only their own trigger (the validator says which).
 - `order`: play order on the page (ascending). Animate a group to move it as one. Click
   elements that share an `order` are revealed by the same click (a number and its label).
-- Pages may set `"transition": { "effect": "fade", "duration": 600 }`. Effects: `fade`,
-  `push`, `zoom`, `wipe`, `split`, `circle`, `cover`, `uncover`, `dissolve`, `random`,
-  `morph`. Use one family per deck.
+- Optional: `params` (the effect's parameters where they differ from its defaults),
+  `easing`, `split` (`line`, `word`, `grapheme` for text effects) and `sync` (the id of
+  the element whose step this one starts with; a route's nodes start when the line's head
+  reaches them). Pages may also set `camera` and elements `depth` (motion.md 5).
+- Pages may set `"transition": { "effect": "fade", "duration": 600 }` (ids in the
+  validator's list). Use one family per deck.
 - `morph` (PowerPoint's Morph) goes on the slide it moves to: elements of the previous
   slide and this one with the same `name` (else the same content) move, resize, turn and
   recolour between their two states; the rest fades. Give the shared elements the same
@@ -479,12 +511,12 @@ Optional entrance animations (played in present mode and in the HTML export):
   default.
 - Pages may set `"advanceAfter": 5200` (ms): the page moves on by itself that long after it
   appears, once its animations have played (PowerPoint's Advance Slide › After).
-- Taste: the reference is `presentation-tidal-marsh-restoration-report-g2262`. Large
-  pictures first (fade 1400, zoom 1000 or wipe 1400), eyebrow fade 500, title fly-up 700–900,
-  body fade 600, small items 120–250 ms apart in reading order; a number with its label
-  (count-up, then the label's fade), revealed one group per click in a presentation; rules
-  wipe; never animate backgrounds, textures, footers or tiny ornaments; at most three clicks
-  and about 3 s of automatic sequence a page.
+- Taste: `docs/spec/motion.md` 1 (what motion is for, restraint, the timing scale and
+  easings) and 4 (the choreography of each page kind). Large pictures first, then the
+  title, then what supports it, in reading order; a number with its label; never animate
+  backgrounds, textures, footers or tiny ornaments; at most three clicks and about 3 s of
+  automatic sequence a presentation page. Prefer running auto-animate (below) to writing
+  effects by hand.
 
 ### Auto-animate (`tools/auto-animate.mjs`)
 
@@ -526,9 +558,12 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 
-**v2, the family choreographer** (docs/spec/motion.md, 7.10): picks each template's
-effects from its motion family (its first non-profession style), looks and content, and
-records `motion` (`family`, `palette`, `version: 2`) at the top of the file:
+**v3, the family choreographer** (docs/spec/motion.md, 7.10 and 7.11; the flag is still
+`--v2`): picks each template's effects from its motion family's voice (pools of effects
+per element class in `packages/artboard/src/animation/data/families.json`), a
+choreography per page kind, and variety rules (neighbouring pages differ, at most 35 % of a
+page's entrances plain `rise` or `fade`, the family's signature on several elements); it
+records `motion` (`family`, `palette`, `version: 3`) at the top of the file:
 
 ```bash
 node tools/auto-animate.mjs --v2 <id…>                      # these templates
@@ -538,7 +573,7 @@ node tools/auto-animate.mjs --v2 --category website,banner  # categories
 node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
 ```
 
-- It replans what v1 or an earlier v2 run wrote (v1's work is recognised by planning v1
+- It replans what v1 or an earlier v2 or v3 run wrote (v1's work is recognised by planning v1
   again), skips hand-made motion, replaces uniform placeholder transitions and keeps
   varied hand-set ones and a page's own time.
 - The gates decide by the template's id (all presentations, videos and stories; 60 % of
@@ -548,6 +583,11 @@ node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v
 - Effects not built yet are written as their PowerPoint fallback; run the family again
   when its effects land (`--family`). Don't hand-edit v2's effects: the next run replaces
   them (a template whose animations are not auto-animate's is left alone).
+- A new effect joins a family by adding its id to the family's voice (and a row to
+  `data/motion-effects.json`): pools pick only effects the registry has, so the next run
+  uses it.
+- Look at the result: `node tools/motion-frames.mjs <id…> --out <dir> --html` renders six
+  moments of each page with the show's own player, and the HTML export to play.
 
 ## Fonts
 
@@ -555,12 +595,33 @@ Use EXACT `fontFamily` strings below (weights in parentheses). Only these famili
 self-hosted (`packages/fonts/hosted/manifest.json`); the validator rejects any other.
 To use a new Google Fonts family, write the template, then run
 `bun run --filter @gladoffice/templates fonts:fetch` and commit the new files under
-`packages/fonts/hosted/`. No italics are hosted (the browser slants the upright face).
+`packages/fonts/hosted/`. Italics are hosted for the families whose template text is
+italic (run `fonts:fetch --family <name>` after a template sets a new family in italic);
+other families draw italic text as the slanted upright face. Width and other variable
+axes (docs/spec/editors.md, Font width and variable axes):
+
+- `"fontStretch": 125` (percent, 50–200; a run may set it too) widens or narrows text in
+  a family hosted with a width axis, inside its range: Anek Devanagari, Anybody (50–150),
+  Archivo (62–125), Bricolage Grotesque, Cabin, Fredoka, IBM Plex Sans, Instrument Sans,
+  League Gothic (75–100), Martian Mono, Nunito Sans, Open Sans, Playfair, Roboto, Saira,
+  Tektur. `manifest.json` lists each family's `axes`; the validator rejects a width or
+  axis the family does not host.
+- `"fontVariation": { "CASL": 1, "MONO": 0, "slnt": -8 }` sets other axes: Recursive
+  (`CASL`, `CRSV`, `MONO`, `slnt`), Fraunces (`opsz`, `SOFT`, `WONK`), Bodoni Moda,
+  Newsreader, Playfair and Big Shoulders (`opsz`; Big Shoulders Display is `opsz` 72).
+  Optical size is never automatic: set `opsz` to the font size in px for the display cut.
+- PowerPoint keeps neither; a narrow Archivo, Barlow, PT Sans, Roboto or Saira becomes
+  its hosted narrow sibling there.
+
 Static CJK families host one regular and one bold weight; other weights render with the
 nearest one. **Text in Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Devanagari etc. MUST use
 a font from the matching script section** — a Latin font will not render CJK. Pair fonts
 deliberately: one display/serif voice + one workhorse sans per design, plus an optional
 script accent. Don't use more than 3 families per template.
+
+### TheGallery families (2026-10-22)
+
+Alegreya SC (400,500,700) | Alegreya Sans (400,500,700) | Anybody (100–900, width 50–150) | Archivo Narrow (400–700) | B612 (400,700) | B612 Mono (400,700) | Besley (400–900) | Bevan (400) | Cardo (400,700) | Chivo Mono (100–900) | Cormorant SC (400,500,600,700) | Cormorant Unicase (400,500,600,700) | Cutive Mono (400) | Fragment Mono (400) | League Gothic (400, width 75–100) | Michroma (400) | Recursive (300–1000) | Sorts Mill Goudy (400) | Spline Sans (300–700) | Spline Sans Mono (300–700) | Syncopate (400,700)
 
 ### Sans-serif
 

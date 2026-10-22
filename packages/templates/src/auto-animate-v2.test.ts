@@ -16,6 +16,7 @@ import {
   type ChoreoInput,
   type ChoreoPlan,
 } from '../../artboard/src/animation/choreograph'
+import { buildTimeline } from '../../artboard/src/animation/timeline'
 import type { CanvasElement, ElementAnimation, Page } from '../../artboard/src/types'
 import {
   loadMotionContext,
@@ -30,8 +31,9 @@ const load = (id: string): ChoreoInput => JSON.parse(read(id))
 const ctx = loadMotionContext()
 const later = { ...ctx, registered: everyEffect }
 
-/** each page's steps by start time: `ms id effect duration` (click steps marked) */
-function steps(plan: ChoreoPlan, index: number) {
+/** each page's steps by start time: `ms id effect duration` (click steps marked); a synced
+ * step (a route's node, a figure's bar) starts where the page's timeline puts it */
+function steps(plan: ChoreoPlan, index: number, t: ChoreoInput) {
   const pg = plan.pages[index]!
   const list = [...pg.elements.entries()].flatMap(([id, fx]) => fx.map((a) => ({ id, a })))
   const auto = list.filter((x) => x.a.trigger === 'auto').sort((x, y) => x.a.order - y.a.order)
@@ -40,6 +42,25 @@ function steps(plan: ChoreoPlan, index: number) {
   for (const x of auto) {
     at += x.a.delay
     out.set(x.id, { at, a: x.a })
+  }
+  if (auto.some((x) => x.a.sync !== undefined)) {
+    const page = applyPlan(t, plan).pages[index]!
+    let t0 = 0
+    const played = new Map<string, number>()
+    for (const s of buildTimeline(page, {
+      width: t.width ?? 1920,
+      height: t.height ?? 1080,
+      seed: '',
+    }).auto)
+      if (!played.has(s.id)) played.set(s.id, (t0 += s.delay))
+      else t0 += s.delay
+    for (const x of auto)
+      if (x.a.sync !== undefined && played.has(x.id))
+        out.set(x.id, { at: played.get(x.id)!, a: x.a })
+    // by start time, as the page plays
+    const sorted = [...out.entries()].sort(([, p], [, q]) => p.at - q.at)
+    out.clear()
+    for (const [id, v] of sorted) out.set(id, v)
   }
   return { out, all: list, end: Math.max(0, ...[...out.values()].map((s) => s.at + s.a.duration)) }
 }
@@ -54,7 +75,7 @@ function summary(plan: ChoreoPlan, t: ChoreoInput): string[] {
     lines.push(
       `p${pg.index} ${pg.content} hero=${pg.hero ?? '-'}${pg.signature ? ' S' : ''} transition=${(pg.transition === undefined ? t.pages[pg.index]!.transition : pg.transition)?.effect ?? '-'} camera=${(pg.camera === undefined ? t.pages[pg.index]!.camera : pg.camera)?.move ?? '-'} time=${timeOf(plan, t, pg.index) ?? '-'}`,
     )
-    const { out, all } = steps(plan, pg.index)
+    const { out, all } = steps(plan, pg.index, t)
     for (const [id, s] of out)
       lines.push(
         `  ${s.at} ${id} ${s.a.effect} ${s.a.duration}${s.a.params ? ` ${JSON.stringify(s.a.params)}` : ''}`,
@@ -83,13 +104,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const t = load('presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368')
     const plan = choreograph(t, later)
     expect(plan.family.family).toBe('relief-print')
-    expect(plan.palette).toMatchObject({
-      S: 'ink-roll',
-      T: 'text-rise',
-      P: 'ink-roll',
-      X: 'press',
-      X2: 'push',
-    })
+    expect(plan.palette).toMatchObject({ S: 'ink-roll', P: 'ink-roll', X: 'press', X2: 'push' })
     expect(plan.pages.map((p) => p.content)).toEqual([
       'cover',
       'stats',
@@ -100,29 +115,27 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       'closing',
     ])
     expect(plan.pages[0]!.transition).toEqual({ effect: 'fade', duration: 900 })
-    expect(plan.pages.slice(1, 6).every((p) => String(p.transition?.effect) === 'press')).toBe(true)
-    expect(plan.pages[6]!.transition?.effect).toBe('push')
+    // v3 (7.11): the deck walks relief print's rotation; the closing page presses
+    const turns = plan.pages.slice(1).map((p) => String(p.transition?.effect))
+    for (const e of turns) expect(['press', 'push', 'plate-slide', 'morph']).toContain(e)
+    for (let i = 1; i < turns.length; i++) expect(turns[i]).not.toBe(turns[i - 1])
+    expect(plan.pages[6]!.transition?.effect).toBe('press')
     // p1: the woodcut inks first (2 passes, a scene), the eyebrow at its first third
-    const p1 = steps(plan, 0).out
+    const p1 = steps(plan, 0, t).out
     expect(effectOf(plan, 0, 'art-0')).toMatchObject({
       effect: 'ink-roll',
       duration: 1800,
       params: { passes: 2 },
     })
     expect(p1.get('p1-kicker')!.at).toBe(600)
-    expect(effectOf(plan, 0, 'p1-title')!.effect).toBe('text-rise')
+    expect(['text-rise', 'track-in', 'wipe']).toContain(effectOf(plan, 0, 'p1-title')!.effect)
     expect(effectOf(plan, 0, 'p1-img')).toMatchObject({ effect: 'ink-roll', params: { passes: 1 } })
     // p2 from the right; its stats wait for a click and count up
     expect(effectOf(plan, 1, 'art-0')!.params).toMatchObject({ from: 'right' })
     expect(effectOf(plan, 1, 'p2-stat1')).toMatchObject({ effect: 'count-up', trigger: 'click' })
-    // the deck's one stamp, on the closing page
+    // the stamp: the closing page's short label, and labels across the deck (7.11)
     expect(effectOf(plan, 6, 'p5-buna')!.effect).toBe('stamp')
-    expect(
-      plan.pages
-        .flatMap((p) => [...p.elements.values()])
-        .filter((l) => String(l[0]!.effect) === 'stamp'),
-    ).toHaveLength(1)
-    for (const i of [0, 1, 2, 3, 4, 5, 6]) expect(steps(plan, i).end).toBeLessThanOrEqual(4000)
+    for (const i of [0, 1, 2, 3, 4, 5, 6]) expect(steps(plan, i, t).end).toBeLessThanOrEqual(4000)
     // until they are built, ink roll and press play as PowerPoint's wipe, the stamp as a zoom
     const now = writesOnlyRegistered(t)
     for (const [id, kind, fallback] of [
@@ -138,23 +151,13 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const t = load('presentation-kilimanjaro-charity-climb-tl022')
     const plan = choreograph(t, later)
     expect(['v1', 'v2']).toContain(plan.existing.by)
-    expect(plan.palette).toMatchObject({
-      S: 'brush-reveal',
-      T: 'text-rise',
-      P: 'iris',
-      X: 'brush-wipe',
-      X2: 'parallax-push',
-    })
-    // the uniform fade 550 placeholders are replaced by the family's
-    expect(plan.pages.map((p) => p.transition?.effect)).toEqual([
-      'fade',
-      'brush-wipe',
-      'brush-wipe',
-      'brush-wipe',
-      'brush-wipe',
-      'brush-wipe',
-      'parallax-push',
-    ])
+    expect(plan.palette).toMatchObject({ S: 'brush-reveal', X: 'brush-wipe', X2: 'parallax-push' })
+    // the uniform fade 550 placeholders are replaced by the family's rotation (7.11)
+    const turns = plan.pages.map((p) => String(p.transition?.effect))
+    expect(turns[0]).toBe('fade')
+    for (const e of turns.slice(1))
+      expect(['brush-wipe', 'page-curl', 'parallax-push', 'fade', 'morph']).toContain(e)
+    for (let i = 2; i < turns.length; i++) expect(turns[i]).not.toBe(turns[i - 1])
     // the cover's full-bleed mountain fades in under the page camera
     expect(effectOf(plan, 0, 'mountain')).toMatchObject({ effect: 'fade', duration: 900 })
     expect(plan.pages[0]!.camera).toEqual({ move: 'push-in' })
@@ -163,7 +166,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       duration: 1200,
     })
     // the route: drawn at constant speed, the seven day rings as the head passes them
-    const route = steps(plan, 2).out
+    const route = steps(plan, 2, t).out
     expect(route.get('climbing-route')!.a).toMatchObject({ effect: 'route-draw', duration: 2600 })
     const rings = [0, 1, 2, 3, 4, 5, 6].map((k) => route.get(`day-ring-${k}`)!)
     expect(rings.every((r) => String(r.a.effect) === 'squash-pop')).toBe(true)
@@ -186,10 +189,10 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const t = load('website-aangan-print-fair-g12150')
     const plan = choreograph(t, { ...later, parallax: true })
     expect(plan.level).toBe('full')
-    expect(plan.palette).toMatchObject({ S: 'plate-register', T: 'text-rise', X: 'plate-slide' })
+    expect(plan.palette).toMatchObject({ S: 'plate-register', X: 'plate-slide' })
     expect(effectOf(plan, 0, 'art-0')).toMatchObject({ effect: 'plate-register' })
     expect(plan.pages[0]!.elements.get('art-0')!.map((a) => a.effect)).toContain('scroll-parallax')
-    expect(effectOf(plan, 0, 'title')!.effect).toBe('text-rise')
+    expect(['text-rise', 'track-in', 'wipe']).toContain(effectOf(plan, 0, 'title')!.effect)
     expect(effectOf(plan, 0, 'cta')).toMatchObject({ effect: 'scale-in', easing: 'overshoot' })
     expect(plan.pages[0]!.elements.get('cta')!.map((a) => a.trigger)).toContain('hover')
     for (const p of plan.pages) {
@@ -226,11 +229,14 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const plan = choreograph(t, { ...later, level: 'subtle' })
     expect(effectOf(plan, 0, 'g8633-home-wayfinding-collage')!.effect).toBe('fold-up')
     expect(effectOf(plan, 0, 'g8633-home-primary-cta')!.effect).toBe('scale-in')
-    expect(steps(plan, 0).end).toBeLessThanOrEqual(600)
+    expect(steps(plan, 0, t).end).toBeLessThanOrEqual(600)
     for (const k of [0, 1, 2, 3])
       expect(plan.pages[0]!.elements.has(`g8633-home-tab-${k}`)).toBe(false)
     expect(plan.pages[0]!.elements.has('g8633-home-status-time')).toBe(false)
-    expect(plan.pages.slice(1).every((p) => String(p.transition?.effect) === 'shared-axis')).toBe(
+    // screens arrive by the app forms (7.12): a shared axis, or a container from a picture,
+    // or a fade through between tabs
+    const forms = ['shared-axis', 'container-transform', 'fade-through']
+    expect(plan.pages.slice(1).every((p) => forms.includes(String(p.transition?.effect)))).toBe(
       true,
     )
     expect(summary(plan, t)).toMatchSnapshot()
@@ -240,15 +246,17 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const t = load('video-jeju-room-study-video-boards-g4419')
     const plan = choreograph(t, later)
     expect(plan.palette).toMatchObject({ S: 'scribble-in', title: 'chalk-write', X: 'eraser-wipe' })
-    expect(plan.pages.map((p) => p.transition)).toEqual([
-      { effect: 'fade', duration: 900 },
-      { effect: 'eraser-wipe', duration: 700 },
-      { effect: 'eraser-wipe', duration: 700 },
+    // the cover from black, then chalk's rotation (7.11); the times follow the labels
+    const turns = plan.pages.map((p) => p.transition!)
+    expect(turns[0]).toEqual({ effect: 'fade', duration: 900 })
+    for (const tr of turns.slice(1))
+      expect(['eraser-wipe', 'wipe', 'page-curl']).toContain(tr.effect)
+    expect(plan.pages.map((p, i) => p.advanceAfter! + turns[i]!.duration)).toEqual([
+      4000, 4000, 5000,
     ])
-    expect(plan.pages.map((p) => p.advanceAfter)).toEqual([3100, 3300, 4300])
     for (const i of [0, 1, 2]) {
       expect(effectOf(plan, i, 'title')!.effect).toBe('chalk-write')
-      expect(steps(plan, i).end).toBeLessThanOrEqual(plan.pages[i]!.advanceAfter! * 0.45)
+      expect(steps(plan, i, t).end).toBeLessThanOrEqual(plan.pages[i]!.advanceAfter! * 0.45)
     }
     expect(effectOf(plan, 0, 'art-2')!.effect).toBe('scribble-in')
     expect(summary(plan, t)).toMatchSnapshot()
@@ -263,7 +271,9 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       'ken-burns:loop',
     ])
     expect(plan.pages[0]!.camera).toEqual({ move: 'drift' })
-    expect(effectOf(plan, 0, 'text4')!.effect).toBe('text-rise')
+    expect(['text-rise', 'text-blur', 'track-in', 'wipe']).toContain(
+      effectOf(plan, 0, 'text4')!.effect,
+    )
     // 2.3 s of sequence + 2.5 s of reading + the last page's second: 5.8 s (±10 %)
     expect(timeOf(plan, t, 0)).toBeGreaterThanOrEqual(5800 * 0.9)
     expect(timeOf(plan, t, 0)).toBeLessThanOrEqual(5800 * 1.1)
@@ -274,12 +284,9 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const t = load('story-puppy-first-year-tl020')
     const plan = choreograph(t, later)
     expect(plan.family.family).toBe('collage-scrapbook')
-    expect(effectOf(plan, 0, 'title')!.effect).toBe('text-pop')
+    expect(['text-pop', 'text-rise', 'track-in']).toContain(effectOf(plan, 0, 'title')!.effect)
     for (let k = 0; k < 5; k++)
-      expect(effectOf(plan, 0, `moment${k}`)).toMatchObject({
-        effect: 'cutout-drop',
-        easing: 'on-twos',
-      })
+      expect(['cutout-drop', 'tape']).toContain(effectOf(plan, 0, `moment${k}`)!.effect)
     expect(effectOf(plan, 0, 'doodles')!.effect).toBe('fade')
     const time = timeOf(plan, t, 0)!
     expect(time).toBeLessThanOrEqual(15000)
@@ -294,7 +301,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       ([, l]) => String(l[0]!.effect) === 'track-in',
     )
     expect(title).toBeDefined()
-    expect(steps(plan, 0).end).toBeLessThanOrEqual(2500)
+    expect(steps(plan, 0, t).end).toBeLessThanOrEqual(2500)
     expect(plan.pages[0]!.transition).toBeUndefined()
     expect(summary(plan, t)).toMatchSnapshot()
   })
@@ -394,7 +401,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     }
     const plan = choreograph(t, { ...later, level: 'intro' })
     expect(plan.family.family).toBe('meme')
-    const s = steps(plan, 0).out
+    const s = steps(plan, 0, t).out
     expect(s.get('title')).toMatchObject({ at: 0, a: { effect: 'caption-slam' } })
     expect(['S', 'A', 'B', 'C', 'D'].map((x) => s.get(`row-${x}`)!.at)).toEqual([
       300, 380, 460, 540, 620,
@@ -427,7 +434,7 @@ describe('auto-animate v2 tool', () => {
       expect(JSON.parse(out)).toEqual(applyPlan(JSON.parse(text), plan))
       // every line that is not motion is still there, in order
       const motion =
-        /"(animation|animations|effect|duration|delay|trigger|order|byParagraph|params|easing|from|passes|transition|advanceAfter|camera|move|depth)"|^\s*[{}\][,]*$/
+        /"(animation|animations|effect|duration|delay|trigger|order|byParagraph|params|easing|from|passes|transition|advanceAfter|camera|move|depth|split|sync|kind|amount|pivot|edge|strokes|line|density|layers|motion|family|palette|version)"|^\s*"[a-z0-9-]+"$|^\s*[{}\][,]*$/
       const lines = out.split('\n').map((l) => l.replace(/,$/, ''))
       let at = 0
       for (const line of text.split('\n').map((l) => l.replace(/,$/, ''))) {
@@ -437,7 +444,7 @@ describe('auto-animate v2 tool', () => {
         at++
       }
       const t2 = JSON.parse(out)
-      expect(t2.motion).toMatchObject({ family: plan.family.family, version: 2 })
+      expect(t2.motion).toMatchObject({ family: plan.family.family, version: 3 })
       expect(writePlanV2(out, planTemplateV2(t2, ctx))).toBe(out)
     }
   })
@@ -450,6 +457,36 @@ describe('auto-animate v2 tool', () => {
       category: 'poster',
     }
     expect(planTemplateV2(poster, ctx).skip).toBe('print-first')
+  })
+
+  it('the hand-made flagships of the photo, painting and drawing families are skipped', () => {
+    for (const id of [
+      'presentation-helios-built-horizon-g13288',
+      'presentation-ledger-green-lane-g5005',
+      'presentation-glaze-and-thread-g8711',
+      'presentation-northbound-move-map-g13176',
+      'presentation-maof-rooftop-zine-g13086',
+      'presentation-singapore-order-handover-case-g4580',
+      'presentation-jamaica-clubhouse-garden-review-g4568',
+      'presentation-bandung-library-fifty-years-tl001',
+      'presentation-atelier-linen-sample-register-g5380',
+      'presentation-little-stage-lab-g10409',
+      'presentation-kenya-cloudline-learning-identity-g4552',
+      'presentation-shanghai-cloud-route-g6346',
+      'presentation-ireland-weather-screenings-g8615',
+      'presentation-jamaica-sound-specimens-g8064',
+      'presentation-prairie-porch-g12231',
+      'presentation-puddle-instruments-g12412',
+      'presentation-scotland-trail-reading-g10032',
+      'presentation-tiny-bean-first-year-tl031',
+      'presentation-ireland-room-for-weather-g12313',
+      'website-listening-courtyard-g6503',
+      'website-slant-room-g12017',
+    ]) {
+      const t = load(id)
+      expect(t.motion?.version, id).toBeUndefined()
+      expect(planTemplateV2(t, ctx).skip, id).toBe('hand-made')
+    }
   })
 
   it('at least a third of picture templates use parallax in each animated category', () => {

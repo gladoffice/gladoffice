@@ -6,15 +6,32 @@
 import { shapeGeometry } from '../data/shapes'
 import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
+import { maskClipPath, maskOutline } from '../utils/mask'
+import { scalePath } from '../utils/pathCommands'
 import { textParagraphs } from '../text/runs'
 import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
+import { sheenShare } from './effects/sheen'
 import { fnv1a, mulberry32 } from './random'
 
 type Params = Record<string, number | string | boolean>
 
 /** the effects whose parts MotionParts.svelte draws */
-const DRAWN_PARTS = new Set(['tape', 'route-draw', 'sheen', 'hover-fill', 'line-boil'])
+const DRAWN_PARTS = new Set([
+  'tape',
+  'route-draw',
+  'sheen',
+  'hover-fill',
+  'line-boil',
+  'carve',
+  'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'slider-reveal',
+  // batch 4: the turntable's glint (docs/spec/motion.md, 9.14)
+  'turntable-3d',
+  // the signature effects: the pixelation filters (docs/spec/motion.md, 9.17)
+  'pixel-resolve',
+])
 
 /** does the element have an effect that adds parts to it */
 export const hasParts = (el: Pick<CanvasElement, 'animation' | 'animations'>) =>
@@ -36,12 +53,42 @@ export function strokeRoute(el: CanvasElement): string | undefined {
     const y = Math.round(el.height * 50) / 100
     return `M0 ${y}L${Math.round(el.width * 100) / 100} ${y}`
   }
-  if (el.type === 'shape') return shapeGeometry(el).d
+  // a shape's outline is drawn in a 0–100 box stretched over the element (ShapeBody)
+  if (el.type === 'shape') return scalePath(shapeGeometry(el).d, el.width / 100, el.height / 100)
   return undefined
+}
+
+/**
+ * What an effect knows of the element's own stroke (EffectContext `route`, `drawn`): an
+ * entrance and the same effect scrubbed by scroll alike (docs/spec/motion.md, 9.21)
+ */
+export function strokeOf(el: CanvasElement): { route?: string; drawn?: true } {
+  const route = strokeRoute(el)
+  const drawn = (el.type === 'line' || el.type === 'shape') && !!el.strokeKind
+  return { ...(route ? { route } : {}), ...(drawn ? { drawn: true as const } : {}) }
+}
+
+/**
+ * The element's outline as a CSS `clip-path` (EffectContext `clip`, docs/spec/motion.md,
+ * 9.20): a shape's outline, a picture's mask, else its corner radius; nothing for a plain
+ * rectangle or another element.
+ */
+export function outlineClip(el: CanvasElement): { clip?: string } {
+  if (el.type === 'image') {
+    const mask = maskOutline(el)
+    if (mask) return { clip: maskClipPath(mask) }
+    if (el.radius === 'circle') return { clip: 'ellipse(50% 50% at 50% 50%)' }
+    return el.radius > 0 ? { clip: `inset(0 round ${el.radius}px)` } : {}
+  }
+  const d = el.type === 'shape' ? strokeRoute(el) : undefined
+  return d ? { clip: maskClipPath({ d }) } : {}
 }
 
 /** the hand-drawn boil's filter id for an element's frame (the player writes the same) */
 export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g, '_')}-${frame}`
+
+/** the carve's lighting filter id for an element's frame (batch 3, 9.12; the player writes the same) */
+export const carveId = (id: string, frame: number) => `gc-${id.replace(/[^\w-]/g, '_')}-${frame}`
 
 /** an SVG as a CSS image */
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
@@ -114,6 +161,45 @@ export function textMark(el: TextElement): string | null {
     `background-size:${id === 'hover-underline' ? 0 : 100}% 100%`,
     '-webkit-box-decoration-break:slice',
     'box-decoration-break:slice',
+  ].join(';')
+}
+
+/**
+ * The sheen's copy of a text (docs/spec/motion.md, 9.20): the box draws no glyphs, shadows,
+ * strokes, fills or decorations of its own; only the runs' band shows, through their glyphs.
+ */
+export const SHEEN_COPY = [
+  'color:transparent',
+  '-webkit-text-fill-color:transparent',
+  'text-shadow:none',
+  '-webkit-text-stroke:0',
+  'text-decoration:none',
+  'background-color:transparent',
+  'pointer-events:none',
+  'user-select:none',
+].join(';')
+
+/**
+ * A run's style in the sheen's copy of a text: the band at the right end of a background
+ * clipped to the run's glyphs, sliced per line, empty at rest (the player grows it, `mark`).
+ * Null when the text has no sheen of its own or is warped (it keeps the box band).
+ */
+export function sheenRunCss(el: TextElement): string | null {
+  const p = el.warp ? null : effectParams(el, 'sheen')
+  if (!p) return null
+  const share = sheenShare(p.band)
+  const pct = (n: number) => `${Math.round(n * 1000) / 10}%`
+  const band = `linear-gradient(${90 + (Number(p.angle) || 0)}deg,transparent ${pct(1 - share)},rgba(255,255,255,0.75) ${pct(1 - share / 2)},transparent 100%)`
+  return [
+    SHEEN_COPY,
+    `background-image:${band}`,
+    'background-repeat:no-repeat',
+    'background-position:0 0',
+    'background-size:0% 100%',
+    '-webkit-background-clip:text',
+    'background-clip:text',
+    '-webkit-box-decoration-break:clone',
+    'box-decoration-break:clone',
   ].join(';')
 }
 

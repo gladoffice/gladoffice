@@ -8,6 +8,8 @@ pub const COMMANDS: &[&str] = &[
     "pick_save_file",
     "read_file",
     "write_file",
+    "pick_save_document",
+    "write_document",
     "bridge_receive",
     "bridge_send",
     "keychain_get",

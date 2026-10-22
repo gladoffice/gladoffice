@@ -32,6 +32,7 @@ import {
 import { validStretch } from '../utils/crop'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
+import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
@@ -315,6 +316,84 @@ const EFFECTS = new Set([
   'blueprint-build',
   'glass-focus',
   'block-slam',
+  // batch 2 (docs/spec/motion.md, 9.10)
+  'chart-grow',
+  'progress-fill',
+  'bar-race',
+  'card-flip',
+  'confetti',
+  'fall-loop',
+  'twinkle',
+  'breeze',
+  'shape-morph',
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  'tap-press',
+  'infinite-zoom',
+  'carve',
+  'drip',
+  'build-up',
+  'mesh-drift',
+  'film-burn',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  'scroll-scrub',
+  'pin-scrub',
+  'sticky-stack',
+  'h-scroll',
+  'fixed-backdrop',
+  'scroll-theme',
+  'scroll-fade',
+  'scroll-value',
+  'marquee',
+  'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'radial-stagger',
+  'ripple-ring',
+  'quake',
+  'needle-sweep',
+  'neon-strike',
+  'skew-settle',
+  'deal',
+  'explode',
+  'callout-draw',
+  'inscribe',
+  'pendulum',
+  'fire-flicker',
+  'lamp-flicker',
+  'letters-converge',
+  'slider-reveal',
+  'row-build',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
+  // the signature effects (docs/spec/motion.md, 9.17)
+  'stitch',
+  'weave',
+  'pull-print',
+  'cut-unfold',
+  'fold-unfold',
+  'tile-flip',
+  'lead-light',
+  'pattern-grow',
+  'backlight',
+  'halftone-develop',
+  'dab-in',
+  'spray-in',
+  'pixel-resolve',
+  'paint-fill',
+  'key-block',
+  'iso-build',
+  'glitch-in',
+  'crt-on',
+  'smear-in',
+  'stomp',
+  'scroll-unroll',
+  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
+  'blur-in',
+  'wiggle',
+  'shake',
+  'glow-up',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -343,6 +422,28 @@ const TRANSITIONS = new Set([
   'checkerboard',
   'blinds-tr',
   'newsflash',
+  // batch 2 (docs/spec/motion.md, 2.11)
+  'zoom-through',
+  'page-curl',
+  'curtains',
+  'ripple',
+  'gallery',
+  'conveyor',
+  'cube',
+  'press',
+  'pop-up-page',
+  'ink-wipe',
+  'torn-paper',
+  'seam',
+  'shutter',
+  'pixel-dissolve',
+  'scroll-roll',
+  'whip-pan',
+  // batch 3 (docs/spec/motion.md, 9.12)
+  'shared-axis',
+  'container-transform',
+  'fade-through',
+  'film-burn',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -517,6 +618,19 @@ function sanitizeTable(t: TableElement) {
   }
 }
 
+/** a page link's transition (docs/spec/motion.md, 9.20): a known one, its time and options */
+function validLinkTransition(link: Record<string, unknown>): boolean {
+  const tr = link.transition as Record<string, unknown> | null
+  return (
+    typeof link.page === 'string' &&
+    typeof tr === 'object' &&
+    tr !== null &&
+    TRANSITIONS.has(tr.effect as string) &&
+    (tr.duration === undefined || (isFiniteNumber(tr.duration) && tr.duration > 0)) &&
+    (tr.params === undefined || validParams(tr.params))
+  )
+}
+
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
 const validTile = (v: unknown): boolean => {
@@ -613,6 +727,13 @@ function sanitizeBasics(el: CanvasElement) {
   }
   if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
     delete el.textTransform
+  // a width and axes reach a style attribute: numbers in range, four-letter tags
+  if (el.type === 'text') {
+    if (el.fontStretch !== undefined && !isFontStretch(el.fontStretch)) delete el.fontStretch
+    const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
+    if (variation) el.fontVariation = variation
+    else delete el.fontVariation
+  }
   if (el.type === 'image') {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)
@@ -731,6 +852,12 @@ function sanitizeExtras(doc: ArtboardDocument) {
           link !== null &&
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
+        else {
+          // a link to an element of the page (docs/spec/motion.md, 9.11)
+          if (link.element !== undefined && typeof link.element !== 'string') delete link.element
+          // the arrival the link carries (9.18): a page link's, well formed, else dropped
+          if (link.transition !== undefined && !validLinkTransition(link)) delete link.transition
+        }
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
@@ -1086,6 +1213,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
     )
       delete p.transition
+    // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
+    else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
     if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
     visit(page.elements)
   }

@@ -59,6 +59,29 @@ export interface MotionFrame {
   spot?: [number, number, number, number]
   /** a generated mask's frame, 0–1 (the step's `mask`, pieces.ts) */
   mk?: number
+  // batch 2: charts, particles, morph and transitions (docs/spec/motion.md, 9.10)
+  /** a turn about the x or y axis, degrees, in perspective (`pz` px, else 1600) */
+  rx?: number
+  ry?: number
+  pz?: number
+  /** a factor on the element's width alone (a bar racing) */
+  sx?: number
+  /** a shape's outline as x y pairs in its 0–100 box (its `outline` part's `d`) */
+  pts?: number[]
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  /** the carve's lighting filter frame (0, 1, 2 …); −1: none */
+  carve?: number
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  /** a shear in degrees along x and y, after the element's own rotation (a poster slam) */
+  skew?: [number, number]
+  // batch 4: shader backgrounds and variable axes (docs/spec/motion.md, 9.14)
+  /** the phase (0–1) of a loop its runtime piece draws itself: a shader's frame, a lens's place */
+  ph?: number
+  /** how far a text's axes have moved from the effect's `from` to the text's own (0–1) */
+  ax?: number
+  // the signature effects (docs/spec/motion.md, 9.17)
+  /** a hard black offset shadow, px down and right (stomp) */
+  hard?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -70,7 +93,7 @@ export type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
 export const REST: Required<
-  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot'>
+  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'>
 > & {
   inset: [number, number, number, number]
   circle: [number, number, number]
@@ -78,6 +101,8 @@ export const REST: Required<
   shake: [number, number]
   plates: [number, number]
   spot: [number, number, number, number]
+  pts: number[]
+  skew: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -108,6 +133,20 @@ export const REST: Required<
   glow: 0,
   spot: [0, 50, 50, 0],
   mk: 1,
+  // batch 2 (an outline has no rest of its own: effects give both ends)
+  rx: 0,
+  ry: 0,
+  pz: 1600,
+  sx: 1,
+  pts: [],
+  // batch 3
+  carve: -1,
+  skew: [0, 0],
+  // batch 4
+  ph: 0,
+  ax: 1,
+  // the signature effects
+  hard: 0,
 }
 
 const PROPS: FrameProp[] = [
@@ -142,6 +181,21 @@ const PROPS: FrameProp[] = [
   'glow',
   'spot',
   'mk',
+  // batch 2
+  'rx',
+  'ry',
+  'pz',
+  'sx',
+  'pts',
+  // batch 3
+  'carve',
+  // the gallery effects
+  'skew',
+  // batch 4
+  'ph',
+  'ax',
+  // the signature effects
+  'hard',
 ]
 
 /** the properties a list of keyframes animates */
@@ -168,6 +222,21 @@ export function withEnds(frames: readonly MotionKeyframe[]): MotionKeyframe[] {
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
 
 /**
+ * Each property of a keyframe list with the keyframes that set it, worked out once per
+ * list: the sampler reads the same compiled keyframes every frame (compiled keyframes are
+ * never changed in place).
+ */
+const TRACKS = new WeakMap<readonly MotionKeyframe[], [FrameProp, MotionKeyframe[]][]>()
+function tracksOf(frames: readonly MotionKeyframe[]): [FrameProp, MotionKeyframe[]][] {
+  let tracks = TRACKS.get(frames)
+  if (!tracks) {
+    tracks = propsOf(frames).map((p) => [p, frames.filter((f) => f[p] !== undefined)])
+    TRACKS.set(frames, tracks)
+  }
+  return tracks
+}
+
+/**
  * The frame at progress `p` (0–1) of keyframes with explicit ends: each property moves
  * between the keyframes that set it, `ease` applied to each segment (as CSS applies
  * `animation-timing-function`), after `curve` is applied to the whole run (as a Web
@@ -181,10 +250,15 @@ export function frameAt(
 ): MotionFrame {
   const q = curve ? curve(Math.min(1, Math.max(0, p))) : Math.min(1, Math.max(0, p))
   const out: MotionFrame = {}
-  for (const prop of propsOf(frames)) {
-    const stops = frames.filter((f) => f[prop] !== undefined)
+  for (const [prop, stops] of tracksOf(frames)) {
+    // the last stop at or before q (the first segment before it), by bisection
     let i = 0
-    while (i < stops.length - 2 && q >= stops[i + 1]!.o) i++
+    let hi = stops.length - 2
+    while (i < hi) {
+      const mid = (i + hi + 1) >> 1
+      if (q >= stops[mid]!.o) i = mid
+      else hi = mid - 1
+    }
     const a = stops[i]!
     const b = stops[Math.min(i + 1, stops.length - 1)]!
     const span = b.o - a.o
@@ -196,6 +270,52 @@ export function frameAt(
       : mix(va as number, vb as number, k)
   }
   return out
+}
+
+/** frame fields the browser draws through one CSS property (player.ts css) */
+const CSS_GROUPS: FrameProp[][] = [
+  ['x', 'y', 'xp', 'yp'],
+  ['scale', 'squash', 'sy', 'sx'],
+  ['rx', 'ry', 'pz'],
+  [
+    'bright',
+    'gray',
+    'sepia',
+    'blur',
+    'saturate',
+    'contrast',
+    'hue',
+    'lift',
+    'plates',
+    'glow',
+    'hard',
+    'boil',
+  ],
+]
+
+/**
+ * Keyframes with explicit ends where each keyframe that sets one field of a CSS property
+ * sets all of that property's fields the keyframes use, at the value the sampler has there
+ * (`ease` per segment). The browser writes the whole property at every keyframe that sets
+ * a part of it (the rest at rest), so without this a filter or a move set in parts plays
+ * otherwise than the sampler says.
+ */
+export function filled(frames: MotionKeyframe[], ease: Ease): MotionKeyframe[] {
+  const props = propsOf(frames)
+  const groups = CSS_GROUPS.map((g) => g.filter((p) => props.includes(p))).filter(
+    (g) => g.length > 1,
+  )
+  if (!groups.length) return frames
+  return frames.map((f) => {
+    const missing = groups.flatMap((g) =>
+      g.some((p) => f[p] !== undefined) ? g.filter((p) => f[p] === undefined) : [],
+    )
+    if (!missing.length) return f
+    const at = frameAt(frames, f.o, ease)
+    const out = { ...f } as Record<string, unknown>
+    for (const p of missing) out[p] = at[p]
+    return out as unknown as MotionKeyframe
+  })
 }
 
 /**

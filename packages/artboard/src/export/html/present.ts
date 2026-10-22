@@ -14,9 +14,21 @@ export type ExportFiles = Map<string, string | Uint8Array>
 export interface PresentedExport {
   /** the file of each page, in page order */
   pages: string[]
-  /** a page as one self-contained document; null when the export has no such page */
-  page(file: string): string | null
+  /**
+   * a page as one self-contained document; null when the export has no such page. With
+   * `anchor` it opens at that element (docs/spec/motion.md, 9.11, In-page links).
+   */
+  page(file: string, anchor?: string): string | null
+  /**
+   * the export's big files (clips, large pictures) the pages name by a token instead of a
+   * data URL: the frame makes each a blob URL of its own and puts it in their place
+   * (docs/spec/editors.md, Website & App design › Present)
+   */
+  files?: Map<string, Blob>
 }
+
+/** a file at least this big goes to the frame as a blob, not a data URL in the page */
+const BLOB_BYTES = 64 * 1024
 
 /** media types of the files the export writes, by extension (`./assets`, fonts) */
 const MIME: Record<string, string> = {
@@ -59,6 +71,7 @@ const CSS_URL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi
 export function presentedExport(files: ExportFiles, pages: string[]): PresentedExport {
   const dataUrls = new Map<string, string>()
   const sheets = new Map<string, string>()
+  const blobs = new Map<string, Blob>()
 
   /** the export file a reference from a file in `dir` names, or null (another site, data, …) */
   const fileOf = (ref: string | null, dir: string): string | null => {
@@ -77,7 +90,12 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
       const body = files.get(path)!
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
-      url = `data:${MIME[ext] ?? 'application/octet-stream'};base64,${toBase64(bytes)}`
+      const type = MIME[ext] ?? 'application/octet-stream'
+      if (bytes.length >= BLOB_BYTES) {
+        // a big file: a token the frame swaps for a blob URL (`files`)
+        url = `gladoffice-file:${blobs.size}:`
+        blobs.set(url, new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
+      } else url = `data:${type};base64,${toBase64(bytes)}`
       dataUrls.set(path, url)
     }
     return url
@@ -105,10 +123,12 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
 
   return {
     pages,
-    page(file) {
+    files: blobs,
+    page(file, anchor) {
       const html = pages.includes(file) ? files.get(file) : undefined
       if (typeof html !== 'string') return null
       const doc = new DOMParser().parseFromString(html, 'text/html')
+      if (anchor) doc.documentElement.setAttribute('data-anchor', anchor)
       for (const style of Array.from(doc.querySelectorAll('style')))
         style.textContent = inlineCss(style.textContent ?? '', '')
       for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[style]'))) {
@@ -147,4 +167,14 @@ export async function buildPresentedExport(
 ): Promise<PresentedExport> {
   const files = await exportHtmlFiles(doc, kind, { uiLang })
   return presentedExport(files, htmlPageFiles(doc, kind))
+}
+
+/**
+ * A presented app screen that arrives by a link's query (docs/spec/motion.md, 9.12): the
+ * frame loads no URL, so the page carries the query as `data-arrive` for its runtime.
+ */
+export function arriving(html: string, query: string): string {
+  const q = query.replace(/^\?/, '')
+  if (!q || !/^[\w=&,.%-]+$/.test(q)) return html
+  return html.replace(/<html\b/i, `<html data-arrive="${q.replace(/&/g, '&amp;')}"`)
 }

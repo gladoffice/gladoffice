@@ -6,6 +6,8 @@ import { easing } from '../easing'
 import { fnv1a, mulberry32 } from '../random'
 import type { MotionEffect, PptxMapping } from '../registry'
 import { blindsTr, checkerboard, newsflash } from './kitsch-transitions'
+import { BATCH2_TRANSITIONS } from './transitions-b2'
+import { BATCH3_TRANSITIONS } from './transitions-b3'
 
 const transition = (
   id: string,
@@ -22,14 +24,58 @@ const transition = (
   video: 'the old page is drawn under the new one',
 })
 
+/** the side a page transition comes from (`params.from`), else its own */
+const fromOf = (ctx: { params?: Record<string, unknown> } | undefined, own: string) => {
+  const from = ctx?.params?.from
+  return from === 'left' || from === 'right' || from === 'top' || from === 'bottom' ? from : own
+}
+/** where the new page starts when it slides in from a side (% of the page) */
+const SLIDE_FROM: Record<string, { xp: number; yp: number }> = {
+  right: { xp: 100, yp: 0 },
+  left: { xp: -100, yp: 0 },
+  top: { xp: 0, yp: -100 },
+  bottom: { xp: 0, yp: 100 },
+}
+/** the clip that hides the new page before an edge sweeps in from a side */
+export const SWEEP_FROM: Record<string, [number, number, number, number]> = {
+  left: [0, 100, 0, 0],
+  right: [0, 0, 0, 100],
+  top: [0, 0, 100, 0],
+  bottom: [100, 0, 0, 0],
+}
+
+/** a transition with its options' defaults (the Animate panel shows them, 9.18) */
+const withParams = (t: MotionEffect, params: Record<string, string>): MotionEffect => ({
+  ...t,
+  params,
+})
+
 export const TRANSITIONS: Record<string, MotionEffect> = {
-  fade: transition('fade', () => [{ o: 0, opacity: 0 }]),
-  push: transition('push', () => [{ o: 0, xp: 100, yp: 0 }]),
+  // `through: 'black'`: black for the first half, then the new page fades in
+  fade: withParams(
+    transition('fade', (ctx) =>
+      ctx?.params?.through === 'black'
+        ? [
+            { o: 0, opacity: 0 },
+            { o: 0.5, opacity: 0 },
+          ]
+        : [{ o: 0, opacity: 0 }],
+    ),
+    { through: 'none' },
+  ),
+  // the slides and sweeps come from `from` (left, right, top, bottom)
+  push: withParams(
+    transition('push', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
+    { from: 'right' },
+  ),
   zoom: transition('zoom', () => [{ o: 0, opacity: 0, scale: 0.92 }]),
-  wipe: transition('wipe', () => [
-    { o: 0, inset: [0, 100, 0, 0] },
-    { o: 1, inset: [0, 0, 0, 0] },
-  ]),
+  wipe: withParams(
+    transition('wipe', (ctx) => [
+      { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'left')]! },
+      { o: 1, inset: [0, 0, 0, 0] },
+    ]),
+    { from: 'left' },
+  ),
   split: transition('split', () => [
     { o: 0, inset: [0, 50, 0, 50] },
     { o: 1, inset: [0, 0, 0, 0] },
@@ -38,11 +84,17 @@ export const TRANSITIONS: Record<string, MotionEffect> = {
     { o: 0, circle: [0, 50, 50] },
     { o: 1, circle: [75, 50, 50] },
   ]),
-  cover: transition('cover', () => [{ o: 0, xp: 100, yp: 0 }]),
-  uncover: transition('uncover', () => [
-    { o: 0, inset: [0, 0, 0, 100] },
-    { o: 1, inset: [0, 0, 0, 0] },
-  ]),
+  cover: withParams(
+    transition('cover', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
+    { from: 'right' },
+  ),
+  uncover: withParams(
+    transition('uncover', (ctx) => [
+      { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'right')]! },
+      { o: 1, inset: [0, 0, 0, 0] },
+    ]),
+    { from: 'right' },
+  ),
   // a dissolve appears in coarse steps, as PowerPoint's speckles do
   dissolve: transition('dissolve', () => [{ o: 0, opacity: 0 }], 'steps(8,end)'),
   // batch 1 (docs/spec/motion.md, 9.7): PowerPoint plays the nearest of its own
@@ -54,6 +106,10 @@ export const TRANSITIONS: Record<string, MotionEffect> = {
   },
   'blinds-tr': { ...transition('blinds-tr', blindsTr, 'ease-out'), ...kitsch(800, 'wipe') },
   newsflash: { ...transition('newsflash', newsflash, 'ease-out'), ...kitsch(1000, 'zoom') },
+  // batch 2 (docs/spec/motion.md, 2.11 and 9.10): exports carry their CSS when used
+  ...BATCH2_TRANSITIONS,
+  // batch 3 (docs/spec/motion.md, 9.12): the app transitions and the film burn, when used
+  ...BATCH3_TRANSITIONS,
 }
 
 /** a kitsch transition's own time and PowerPoint's nearest transition (the notice lists it) */

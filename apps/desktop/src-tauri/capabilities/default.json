@@ -12,6 +12,8 @@
     "allow-pick-save-file",
     "allow-read-file",
     "allow-write-file",
+    "allow-pick-save-document",
+    "allow-write-document",
     "allow-bridge-receive",
     "allow-bridge-send",
     "allow-keychain-get",

@@ -7,6 +7,7 @@ import {
   createDocument,
   createImage,
   createLine,
+  createPage,
   createShape,
   createText,
   docFromTemplate,
@@ -724,6 +725,47 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(cleaned.pages[0].elements[0].depth).toBeUndefined()
     expect(cleaned.pages[0].elements[0].animation).toBeUndefined()
     expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
+  })
+
+  it('transition params survive the parser; malformed ones are dropped (docs/spec/motion.md, 9.12)', () => {
+    const doc = createDocument({ name: 'Screens', width: 400, height: 800 })
+    doc.pages[0].transition = { effect: 'shared-axis', duration: 300, params: { axis: 'y' } }
+    doc.pages[0].elements.push(
+      createImage({
+        animation: { effect: 'tap-press', duration: 120, delay: 0, trigger: 'hover', order: 0 },
+      }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0].transition).toEqual(doc.pages[0].transition)
+    expect(back.pages[0].elements[0].animation?.effect).toBe('tap-press')
+    const bad = JSON.parse(serializeDoc(doc))
+    bad.pages[0].transition.params = { axis: { deep: 1 } }
+    expect(parseGladOfficeFile(JSON.stringify(bad)).pages[0].transition).toEqual({
+      effect: 'shared-axis',
+      duration: 300,
+    })
+  })
+
+  it('link transitions survive the parser; malformed ones are dropped (docs/spec/motion.md, 9.20)', () => {
+    const doc = createDocument({ name: 'Screens', width: 400, height: 800 })
+    doc.pages.push(createPage())
+    const to = doc.pages[1].id
+    const carried = { effect: 'shared-axis', duration: 250, params: { axis: 'z' } } as const
+    doc.pages[0].elements.push(
+      createShape({ link: { page: to, transition: carried } }),
+      createShape({ link: { page: to, transition: { effect: 'fade-through' } } }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0].elements.map((e) => e.link)).toEqual([
+      { page: to, transition: carried },
+      { page: to, transition: { effect: 'fade-through' } },
+    ])
+    const bad = JSON.parse(serializeDoc(doc))
+    bad.pages[0].elements[0].link.transition = { effect: 'warp-speed' }
+    bad.pages[0].elements[1].link = { url: 'https://example.com', transition: carried }
+    const cleaned = parseGladOfficeFile(JSON.stringify(bad)).pages[0].elements
+    expect(cleaned[0].link).toEqual({ page: to })
+    expect(cleaned[1].link).toEqual({ url: 'https://example.com' })
   })
 
   it('a text effect keeps its `split`; an unknown one is dropped (docs/spec/motion.md, 9.7)', () => {

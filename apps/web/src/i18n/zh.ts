@@ -134,6 +134,7 @@ export default {
   restored: '已从本地恢复{n}个文件。请另存副本，以便在此浏览器之外保留你的工作。',
   restoreTabsFailed: '无法恢复已打开的标签页：{error}',
   updateReady: 'GladOffice有可用更新。',
+  newVersionReload: '有新版本可用。请重新加载以继续。',
   reload: '重新加载',
   reloadConfirm: '有些文件有未保存的更改。请先保存再重新加载。仍要重新加载吗？',
   offlineCacheFull: '离线缓存不可用或已满。你可以继续在线使用；重要文件请保存到你的设备。',

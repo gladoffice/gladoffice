@@ -2,12 +2,25 @@
 // Scroll and hover for exported websites and apps (docs/spec/motion.md, 6.2 and 6.3): a
 // scroll step follows its band's passage through the viewport, a hover step plays while
 // the pointer or keyboard focus is on its element and plays back when it leaves.
+import type { LensRuntime } from './lens'
+import type { artboardTrail } from './trail'
 import type { Player } from './player'
 import type { Timeline } from './timeline'
 
+/** exported HTML defines this when a page has an axis lens (shells.ts) */
+declare const motionLens: LensRuntime | undefined
+/** exported HTML defines this when a page has a cursor trail (shells.ts, trail.ts) */
+declare const motionTrail: typeof artboardTrail | undefined
+
 export interface Hooks {
-  /** the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only) */
-  fit(k: number): void
+  /**
+   * the page is drawn at scale `k` inside `frame`: re-measure (on load and resize only);
+   * `at` places a point of the page below the scroll module's pins (scroll.ts)
+   */
+  fit(k: number, at?: (y: number) => number): void
+  /** put the scroll steps back on top of what started since (a website's entrances), so
+   * they add to it (docs/spec/motion.md, 6.3) */
+  top(): void
 }
 
 /**
@@ -26,9 +39,19 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline })
     .ViewTimeline
   const native = fine && typeof View === 'function'
-  const items = (timeline.scroll || []).map((s) => {
+  /** a scroll step's animations, on its view timeline when there is one */
+  const run = (s: Timeline['auto'][number], view?: AnimationTimeline) => {
     const anims = player.animations(s)
+    if (view)
+      for (const a of anims) {
+        a.timeline = view
+        a.play()
+      }
+    return anims
+  }
+  const items = (timeline.scroll || []).map((s) => {
     let proxy: HTMLElement | null = null
+    let view: AnimationTimeline | undefined
     if (native && View && s.range) {
       proxy = document.createElement('div')
       proxy.setAttribute('aria-hidden', 'true')
@@ -36,13 +59,9 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         'position:absolute;left:0;width:1px;visibility:hidden;pointer-events:none'
       // in the document, not the frame: a clipped frame is a scroll container of its own
       document.body.appendChild(proxy)
-      const view = new View({ subject: proxy, axis: 'block' })
-      for (const a of anims) {
-        a.timeline = view
-        a.play()
-      }
+      view = new View({ subject: proxy, axis: 'block' })
     }
-    return { s, anims, proxy, top: 0, height: 0 }
+    return { s, anims: run(s, view), view, proxy, top: 0, height: 0 }
   })
   let vh = window.innerHeight
   let queued = 0
@@ -71,47 +90,23 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
     )
 
   for (const s of timeline.hover || []) {
+    // a press listens on every element of its button (docs/spec/motion.md, 9.20)
+    const on = s.on || [s.id]
     const nodes: HTMLElement[] = Array.prototype.filter.call(
       frame.querySelectorAll('[data-el-id]'),
-      (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
+      (n: HTMLElement) => on.indexOf(n.getAttribute('data-el-id')!) >= 0,
     )
-    // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8)
-    const star = s.effect === 'cursor-trail' && s.pieces ? s.pieces[0] : null
-    if (star) {
-      let last = 0
-      let alive = 0
-      for (const n of nodes)
-        n.addEventListener('pointermove', (e) => {
-          const now = e.timeStamp
-          if (!fine || alive >= 12 || now - last < 50) return
-          last = now
-          const i = document.createElement('i')
-          i.setAttribute('aria-hidden', 'true')
-          i.style.cssText =
-            'position:fixed;pointer-events:none;z-index:2147483647;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
-          i.style.left = e.clientX + star.x + 'px'
-          i.style.top = e.clientY + star.y + 'px'
-          i.style.width = star.w + 'px'
-          i.style.height = star.h + 'px'
-          i.style.background = star.color || 'currentColor'
-          document.body.appendChild(i)
-          alive++
-          const gone = () => {
-            if (i.parentNode) {
-              i.parentNode.removeChild(i)
-              alive--
-            }
-          }
-          if (typeof i.animate !== 'function') return void setTimeout(gone, s.duration)
-          const kf = star.kf.map((f) => ({
-            offset: f.o,
-            opacity: String(f.opacity === undefined ? 1 : f.opacity),
-            scale: String(f.scale === undefined ? 1 : f.scale),
-            rotate: (f.rotate || 0) + 'deg',
-            translate: '0px ' + (f.y || 0) + 'px',
-          }))
-          i.animate(kf, { duration: s.duration, fill: 'forwards' }).onfinish = gone
-        })
+    // an axis lens follows the pointer over its text (docs/spec/motion.md, 9.14)
+    if (s.lens) {
+      if (typeof motionLens !== 'undefined' && motionLens)
+        for (const n of nodes) motionLens.mount(n, s.lens, 0, false)
+      continue
+    }
+    // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8): the
+    // trail module, which a page with a cursor trail carries (trail.ts)
+    if (s.effect === 'cursor-trail') {
+      if (s.pieces && typeof motionTrail === 'function')
+        motionTrail(nodes, s.pieces[0]!, s.duration, fine)
       continue
     }
     const anims = player.animations(s)
@@ -163,10 +158,48 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       return d.reduce((m, x) => (x[1] < m[1] ? x : m))[0]
     }
     for (const n of nodes) {
+      // a press plays on pointer down, Enter or Space, and back on release (9.12)
+      if (s.effect === 'tap-press') {
+        const up = () => go(false)
+        n.addEventListener('pointerdown', () => go(true))
+        n.addEventListener('pointerup', up)
+        n.addEventListener('pointercancel', up)
+        n.addEventListener('pointerleave', up)
+        n.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') go(true)
+        })
+        n.addEventListener('keyup', up)
+        continue
+      }
       if (fine) {
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
+      // a tilt turns towards the pointer (docs/spec/motion.md, 9.11)
+      const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]! : null
+      if (tilt && fine)
+        n.addEventListener('pointermove', (e) => {
+          const b = n.getBoundingClientRect()
+          const k = 2 * (tilt.rx || 0)
+          const x = ((e.clientX - b.left) / b.width - 0.5) * k
+          const y = ((b.top - e.clientY) / b.height + 0.5) * k
+          for (const a of anims) {
+            if (part(a)) continue
+            const f = (a.effect as KeyframeEffect).getKeyframes()
+            // as the player writes a turn in perspective
+            f[f.length - 1]!.transform =
+              'perspective(' +
+              (tilt.pz || 1600) +
+              'px) ' +
+              n.style.transform +
+              ' rotateX(' +
+              y +
+              'deg) rotateY(' +
+              x +
+              'deg)'
+            ;(a.effect as KeyframeEffect).setKeyframes(f)
+          }
+        })
       n.addEventListener('focusin', (e) => {
         let shown = true
         try {
@@ -181,17 +214,24 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   }
 
   return {
-    fit(k) {
+    fit(k, at) {
       vh = window.innerHeight
       const top = frame.getBoundingClientRect().top + window.scrollY
       for (const it of items) {
         const range = it.s.range || { top: 0, height: 0 }
-        it.top = top + range.top * k
+        it.top = top + (at ? at(range.top) : range.top) * k
         it.height = range.height * k
         if (it.proxy) {
           it.proxy.style.top = it.top + 'px'
           it.proxy.style.height = it.height + 'px'
         }
+      }
+      scrolled()
+    },
+    top() {
+      for (const it of items) {
+        for (const a of it.anims) a.cancel()
+        it.anims = run(it.s, it.view)
       }
       scrolled()
     },

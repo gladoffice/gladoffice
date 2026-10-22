@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// The motion showcase (docs/spec/motion.md, 9.15): its address opens each showcase
+// document, made from the registry in the browser, and each presents to the end without
+// errors.
+import { expect, test, type Page } from '@playwright/test'
+import { editor, fallbackFileApis } from './helpers'
+import {
+  SHOWCASE_KEYS,
+  motionShowcase,
+  NO_NAMES,
+} from '../../packages/artboard/src/animation/showcase/index'
+
+const docs = motionShowcase(NO_NAMES)
+
+/** errors the page or an editor frame reports */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  return errors
+}
+
+test.describe.configure({ timeout: 180_000 })
+
+for (const key of SHOWCASE_KEYS) {
+  test(`the ${key} showcase presents to the end without errors`, async ({ page }) => {
+    const errors = collectErrors(page)
+    const doc = docs.find((d) => d.key === key)!.doc
+    await fallbackFileApis(page)
+    await page.goto(`/#/showcase/motion/${key}`)
+    const kind = doc.kind === 'deck' ? 'slides' : 'design'
+    const frame = await editor(page, kind)
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
+      'title',
+      new RegExp(doc.name),
+    )
+    await frame.getByRole('button', { name: 'Present', exact: true }).click()
+
+    if (doc.kind === 'site') {
+      // the website: scroll it to the end, pointing at every hover card on the way
+      const site = frame.frameLocator('[data-web-present-frame]')
+      await expect(site.locator('.artboard-frame')).toBeVisible()
+      for (let i = 0; i < 80; i++) {
+        const done = await site
+          .locator('body')
+          .evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+        if (done) break
+        await page.keyboard.press('PageDown')
+        await page.waitForTimeout(120)
+      }
+      const hovers = site.locator('[data-el-id^="hover-"][data-el-id$="-fx"]')
+      for (let i = 0; i < (await hovers.count()); i++) await hovers.nth(i).hover()
+      // everything that waited for the scroll has played
+      await expect(site.locator('.artboard-anim-hidden')).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(frame.locator('[data-web-present]')).toHaveCount(0)
+    } else if (doc.kind === 'app') {
+      // the app: press Next through every screen, each arriving with its transition
+      const app = frame.frameLocator('[data-web-present-frame]')
+      await expect(app.locator('.artboard-frame')).toBeVisible()
+      for (let i = 0; i < doc.pages.length - 1; i++) {
+        await app.locator('[data-el-id="next"]').click()
+        await page.waitForTimeout(500)
+      }
+      await page.keyboard.press('Escape')
+      await expect(frame.locator('[data-web-present]')).toHaveCount(0)
+    } else {
+      // slides, videos and designs: page by page to the end screen
+      const ended = frame.locator('[data-show-ended]')
+      for (let i = 0; i < doc.pages.length + 2 && !(await ended.isVisible()); i++) {
+        // let each page start its effects before moving on
+        await page.waitForTimeout(250)
+        await page.keyboard.press('ArrowRight')
+      }
+      await expect(ended).toBeVisible()
+      await page.keyboard.press('ArrowRight')
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+test('the address opens every showcase document, the first in front', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/#/showcase/motion')
+  await expect(page.locator('.tab')).toHaveCount(SHOWCASE_KEYS.length)
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
+    'title',
+    /Motion showcase · Slides/,
+  )
+})

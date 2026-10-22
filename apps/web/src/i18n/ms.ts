@@ -143,6 +143,7 @@ export default {
     'Fail yang dipulihkan daripada pemulihan setempat: {n}. Simpan salinan untuk mengekalkan kerja anda di luar pelayar ini.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
   updateReady: 'Kemas kini GladOffice sudah sedia.',
+  newVersionReload: 'Versi baharu tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',
   reloadConfirm:
     'Sesetengah fail mempunyai perubahan yang belum disimpan. Simpan kerja anda sebelum memuat semula. Muat semula juga?',

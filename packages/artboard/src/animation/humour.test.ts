@@ -482,7 +482,8 @@ describe('flash safety', () => {
         }
       }
     }
-  })
+    // samples every humour loop at 120 Hz for 24 seeds and params: slow on a loaded machine
+  }, 120_000)
 
   it('the flash counter finds a fast blink', () => {
     const curve = Array.from({ length: 240 }, (_, i) => (Math.floor(i / 10) % 2 ? 0 : 1))

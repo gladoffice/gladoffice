@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { autoAnimate } from '../../artboard/src/animation/auto.ts'
-import { choreograph, gateHash } from '../../artboard/src/animation/choreograph.ts'
+import { choreograph, gateHash, splitEffects } from '../../artboard/src/animation/choreograph.ts'
 import { familySlots } from '../../artboard/src/animation/families.ts'
 import { member, parseWithOffsets } from './infer-roles-core.mjs'
 
@@ -126,19 +126,26 @@ function setMembers(text, obj, fields) {
   return edits
 }
 
-/** the edits that take members away with the spacing before them */
+/**
+ * The edits that take members away with the spacing before them. Neighbouring members go
+ * as one run, so no two edits overlap (a run at the start goes up to the member after it).
+ */
 function removeMembers(obj, keys) {
   const edits = []
-  obj.members.forEach((m, i) => {
-    if (!keys.includes(m.key)) return
-    const previous = obj.members[i - 1]
-    const next = obj.members[i + 1]
+  const all = obj.members
+  for (let i = 0; i < all.length; i++) {
+    if (!keys.includes(all[i].key)) continue
+    let j = i
+    while (j + 1 < all.length && keys.includes(all[j + 1].key)) j++
+    const previous = all[i - 1]
+    const next = all[j + 1]
     edits.push(
       previous
-        ? { pos: previous.value.end, end: m.value.end, str: '' }
-        : { pos: m.keyStart, end: next ? next.keyStart : m.value.end, str: '' },
+        ? { pos: previous.value.end, end: all[j].value.end, str: '' }
+        : { pos: all[i].keyStart, end: next ? next.keyStart : all[j].value.end, str: '' },
     )
-  })
+    i = j
+  }
   return edits
 }
 
@@ -218,6 +225,7 @@ export function loadMotionContext(root = join(import.meta.dirname, '..', '..')) 
     styleIds: styles.map((st) => st.id),
     categoryOf: (id) => categories.get(id),
     cutout: (src) => !!library[src]?.cutout,
+    subject: (src) => `${library[src]?.subject ?? ''} ${library[src]?.subjectSentence ?? ''}`,
   }
 }
 
@@ -299,9 +307,11 @@ export function writePlanV2(text, plan) {
       const list = p.elements.get(id) ?? []
       const set = []
       const remove = []
-      if (list.length) set.push(['animation', list[0]])
+      // an entrance as `animation`, loops, hovers and scroll effects in `animations` (7.10)
+      const { animation, animations } = splitEffects(list)
+      if (animation) set.push(['animation', animation])
       else remove.push('animation')
-      if (list.length > 1) set.push(['animations', list.slice(1)])
+      if (animations.length) set.push(['animations', animations])
       else remove.push('animations')
       if (p.depth.has(id)) set.push(['depth', p.depth.get(id)])
       edits.push(...changeMembers(text, node, set, remove))

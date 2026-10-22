@@ -70,8 +70,23 @@ export interface Shadow {
   align?: string
 }
 
-/** where clicking an element goes: another page of this document, or a URL */
-export type ElementLink = { page: string } | { url: string }
+/**
+ * where clicking an element goes: another page of this document (or an element of it, such
+ * as a section: docs/spec/motion.md, 9.11, In-page links), or a URL. An app's page link may
+ * carry the transition the screen arrives with when reached through it (9.18).
+ */
+export type ElementLink =
+  { page: string; element?: string; transition?: LinkTransition } | { url: string }
+
+/**
+ * The arrival a page link plays in an exported app (docs/spec/motion.md, 9.20): a page
+ * transition, its duration (ms; else the transition's own) and options
+ */
+export interface LinkTransition {
+  effect: TransitionEffect
+  duration?: number
+  params?: Record<string, number | string | boolean>
+}
 
 export type AnimationEffect =
   | 'fade'
@@ -186,6 +201,88 @@ export type AnimationEffect =
   | 'blueprint-build'
   | 'glass-focus'
   | 'block-slam'
+  /** batch 2 (docs/spec/motion.md, 9.10): charts, orders, particles and ambient, morph */
+  | 'chart-grow'
+  | 'progress-fill'
+  | 'bar-race'
+  | 'card-flip'
+  | 'confetti'
+  | 'fall-loop'
+  | 'twinkle'
+  | 'breeze'
+  | 'shape-morph'
+  /**
+   * batch 3, the app and material half (docs/spec/motion.md, 9.12): the press (trigger
+   * `hover`), a nested zoom loop and the material signatures
+   */
+  | 'tap-press'
+  | 'infinite-zoom'
+  | 'carve'
+  | 'drip'
+  | 'build-up'
+  | 'mesh-drift'
+  | 'film-burn'
+  /** batch 3, the scroll half (docs/spec/motion.md, 9.11): websites, trigger `scroll` */
+  | 'scroll-scrub'
+  | 'pin-scrub'
+  | 'sticky-stack'
+  | 'h-scroll'
+  | 'fixed-backdrop'
+  | 'scroll-theme'
+  | 'scroll-fade'
+  | 'scroll-value'
+  /** batch 3: a ticker (trigger `loop`) and a tilting card (trigger `hover`) */
+  | 'marquee'
+  | 'hover-tilt'
+  /** the gallery effects (docs/spec/motion.md, 9.13); the group ones play on its children */
+  | 'radial-stagger'
+  | 'ripple-ring'
+  | 'quake'
+  | 'needle-sweep'
+  | 'neon-strike'
+  | 'skew-settle'
+  | 'deal'
+  | 'explode'
+  | 'callout-draw'
+  | 'inscribe'
+  | 'pendulum'
+  | 'fire-flicker'
+  | 'lamp-flicker'
+  | 'letters-converge'
+  | 'slider-reveal'
+  | 'row-build'
+  /** batch 4 (docs/spec/motion.md, 9.14): shader backgrounds, the turntable, variable axes */
+  | 'shader-bg'
+  | 'turntable-3d'
+  | 'axis-morph'
+  | 'axis-lens'
+  /** the signature effects (docs/spec/motion.md, 9.17) */
+  | 'stitch'
+  | 'weave'
+  | 'pull-print'
+  | 'cut-unfold'
+  | 'fold-unfold'
+  | 'tile-flip'
+  | 'lead-light'
+  | 'pattern-grow'
+  | 'backlight'
+  | 'halftone-develop'
+  | 'dab-in'
+  | 'spray-in'
+  | 'pixel-resolve'
+  | 'paint-fill'
+  | 'key-block'
+  | 'iso-build'
+  | 'glitch-in'
+  | 'crt-on'
+  | 'smear-in'
+  | 'stomp'
+  | 'scroll-unroll'
+  /** gaps the flagship designers found (docs/spec/motion.md, 9.20) */
+  | 'blur-in'
+  | 'wiggle'
+  | 'shake'
+  | 'glow-up'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -269,11 +366,35 @@ export type TransitionEffect =
   | 'checkerboard'
   | 'blinds-tr'
   | 'newsflash'
+  /** batch 2 (docs/spec/motion.md, 2.11): PowerPoint 2010 and 2013's, then signatures */
+  | 'zoom-through'
+  | 'page-curl'
+  | 'curtains'
+  | 'ripple'
+  | 'gallery'
+  | 'conveyor'
+  | 'cube'
+  | 'press'
+  | 'pop-up-page'
+  | 'ink-wipe'
+  | 'torn-paper'
+  | 'seam'
+  | 'shutter'
+  | 'pixel-dissolve'
+  | 'scroll-roll'
+  | 'whip-pan'
+  /** batch 3 (docs/spec/motion.md, 9.12): Material's app transitions and the film burn */
+  | 'shared-axis'
+  | 'container-transform'
+  | 'fade-through'
+  | 'film-burn'
 
 interface PageTransition {
   effect: TransitionEffect
   /** ms */
   duration: number
+  /** the transition's parameters (docs/spec/motion.md, 9.12: `shared-axis`'s `axis` x, y, z) */
+  params?: Record<string, number | string | boolean>
 }
 
 /** what the document is, which decides how it exports and presents */
@@ -449,6 +570,7 @@ export type TextRunStyle = Partial<
     | 'fontFamily'
     | 'fontSize'
     | 'fontWeight'
+    | 'fontStretch'
     | 'italic'
     | 'underline'
     | 'strike'
@@ -499,6 +621,17 @@ export interface TextElement extends ElementBase {
   fontFamily: string
   fontSize: number
   fontWeight: number
+  /**
+   * the width, % of the face's normal width (CSS font-stretch), 50–200; 100 when absent.
+   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and
+   * variable axes)
+   */
+  fontStretch?: number
+  /**
+   * other variable-font axes by tag (font-variation-settings), e.g. { CASL: 1, slnt: -8 };
+   * never wght, wdth or ital (their own fields)
+   */
+  fontVariation?: Record<string, number>
   italic: boolean
   underline: boolean
   strike: boolean

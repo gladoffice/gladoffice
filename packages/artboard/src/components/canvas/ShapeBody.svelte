@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { ShapeElement } from '../../types'
   import { shapeGeometry, SHADES } from '../../data/shapes'
@@ -8,7 +8,9 @@
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
-  import { scalePath } from '../../utils/pathCommands'
+  import { scalePath, splitSubpaths } from '../../utils/pathCommands'
+  import { effectParams } from '../../animation/parts'
+  import { shaderLook } from '../../animation/shader-still'
 
   let { el }: { el: ShapeElement } = $props()
 
@@ -35,11 +37,16 @@
   const geometry = $derived(shapeGeometry(el))
   /** the outline stroked: a preset's own line (brackets, a cube's edges), else the filled outline */
   const outline = $derived(geometry.line ?? geometry.d)
-  const gradient = $derived(isGradient(el.fill) ? el.fill : null)
+  /**
+   * a shader background at rest (docs/spec/motion.md, 9.14): its designed gradient, and its
+   * still frame over it, clipped to the outline
+   */
+  const shader = $derived(shaderLook(el))
+  const gradient = $derived(shader ? shader.fill : isGradient(el.fill) ? el.fill : null)
   /** a picture or texture fill: stretched over the box, or tiles at their size */
-  const picture = $derived(el.fillImage ?? null)
+  const picture = $derived(shader ? null : (el.fillImage ?? null))
   /** a pattern fill: PowerPoint's 8 × 8 cell in its two colours */
-  const pattern = $derived(picture ? null : (el.fillPattern ?? null))
+  const pattern = $derived(picture || shader ? null : (el.fillPattern ?? null))
   const fillPaint = $derived(
     picture
       ? `url(#${gradientId}-picture)`
@@ -81,6 +88,16 @@
   )
   /** a compound line: the stroke cut into bands by a mask */
   const bands = $derived(el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : [])
+  /** an outline of several pieces that draws on: each piece its own stroke part, drawn one
+   * after another (docs/spec/motion.md, 9.7, Stroke length; timeline.ts pieceParts) */
+  const pieces = $derived(
+    !drawn &&
+      !bands.length &&
+      geometry.line === undefined &&
+      (effectParams(el, 'draw-on') || effectParams(el, 'route-draw'))
+      ? splitSubpaths(geometry.d)
+      : [],
+  )
 </script>
 
 {#if special && !special.inner}
@@ -243,17 +260,62 @@
       {/if}
     </defs>
   {/if}
+  <!-- data-shape-d: the outline a shape morph animates (animation/effects/shape-morph.ts) -->
   <path
+    data-shape-d
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length || geometry.line !== undefined ? 'none' : strokePaint}
+    stroke={bands.length || geometry.line !== undefined || pieces.length > 1 ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if pieces.length > 1}
+    {#each pieces as d, k (k)}
+      <path
+        data-motion-part="piece-{k}"
+        {d}
+        fill="none"
+        stroke={strokePaint}
+        stroke-width={el.strokeWidth}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap={strokeLinecap(el)}
+        stroke-linejoin={strokeLinejoin(el)}
+      />
+    {/each}
+  {/if}
+  {#if shader?.still}
+    <!-- the shader's still frame (an HTML export drops it and keeps the gradient) -->
+    <defs>
+      <clipPath id="{gradientId}-shader">
+        <path d={geometry.d} fill-rule={geometry.fillRule} />
+      </clipPath>
+    </defs>
+    <image
+      data-shader-still
+      href={shader.still}
+      width="100"
+      height="100"
+      preserveAspectRatio="none"
+      clip-path="url(#{gradientId}-shader)"
+    />
+    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && pieces.length <= 1}
+      <path
+        d={geometry.d}
+        fill="none"
+        stroke={strokePaint}
+        stroke-width={el.strokeWidth}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap={strokeLinecap(el)}
+        stroke-linejoin={strokeLinejoin(el)}
+      />
+    {/if}
+  {/if}
   {#if filled}
     <!-- a preset's shaded parts: its fill, darker or lighter -->
     {#each geometry.shades ?? [] as part, i (i)}

@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { exportAnimationCss } from '../../animation/keyframes'
+import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
+import { LINKS_SOURCE, linksNeeded } from './links'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
+import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import type { Timeline } from '../../animation/timeline'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
+import { maskSource } from '../../animation/material-sig'
+import { SHADER_SOURCE } from '../../animation/shader'
+import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
+import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
+import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -117,9 +124,14 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
+    // the slide left stops: its timers, loops and pieces end with it
+    if (player) player.finish();
     player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION));
-    if (how === 'back') player.finish();
-    else {
+    if (how === 'back') {
+      player.finish();
+      // no transition going back (a slide shown again would replay the last one set)
+      s.style.animation = '';
+    } else {
       player.reset();
       player.playAuto();
       var tr = s.getAttribute('data-transition');
@@ -184,8 +196,9 @@ var MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-mo
 
 /**
  * The runtime pieces (docs/spec/motion.md, 9.9), only when a page needs them: segments,
- * overlays and style moves, with the material mask engine when a page reveals by material.
- * The player finds them as `motionPieces`.
+ * overlays and style moves, with the material mask engine when a page reveals by material,
+ * the shader runtime when it has a shader background and the lens when it has an axis lens
+ * (9.14). The player finds them as `motionPieces`, the hooks the lens as `motionLens`.
  */
 function piecesRuntime(timelines: Timeline[]): string {
   const steps = timelines.flatMap((t) => [
@@ -197,7 +210,10 @@ function piecesRuntime(timelines: Timeline[]): string {
   ])
   const need = piecesNeeded(steps)
   if (!need.pieces) return ''
-  return `var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}); };`
+  // batch 4 (docs/spec/motion.md, 9.14): the shader runtime and the lens, only when used
+  const gl = need.gl ? `var motionShader = (${SHADER_SOURCE})();\n` : ''
+  const lens = need.lens ? `var motionLens = (${LENS_SOURCE})(${SEGMENT_SOURCE});\n` : ''
+  return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${maskSource(need.masks, MATERIAL_SOURCE)}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
 }
 
 /** each exported clip plays at the volume set in the editor */
@@ -208,8 +224,15 @@ const MEDIA_RUNTIME = `
 `
 
 export function deckHtml(
-  opts: HeadOptions & { width: number; slides: DeckSlide[]; timelines: Timeline[] },
+  opts: HeadOptions & {
+    width: number
+    slides: DeckSlide[]
+    timelines: Timeline[]
+    /** the pause toggle's label in the document's language (shown when a slide loops) */
+    pause?: string
+  },
 ): string {
+  const loops = opts.pause && opts.timelines.some((t) => t.loops?.length)
   const sections = opts.slides
     .map(
       (s, i) =>
@@ -219,7 +242,7 @@ export function deckHtml(
     )
     .join('\n')
   return `${head(
-    { ...opts, css: DECK_CSS + opts.css },
+    { ...opts, css: DECK_CSS + (loops ? PAUSE_CSS : '') + opts.css },
     opts.slides.map((s) => s.transition),
   )}
 <body>
@@ -233,6 +256,8 @@ ${MOTION_RUNTIME}
 ${piecesRuntime(opts.timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
+${linksNeeded(sections) ? LINKS_SOURCE : ''}
+${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 </script>
 </body>
 </html>
@@ -275,7 +300,9 @@ const PAGE_RUNTIME = `
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
-  var hooks = null, check = null, k = 1, top = 0, queued = 0;
+  var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
+  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11)
+  function at(y) { return sc ? sc.at(y) : y; }
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
@@ -284,16 +311,39 @@ const PAGE_RUNTIME = `
     if (mode === 'app' && vw <= 500) k = vw / W;
     inner.style.transform = 'scale(' + k + ')';
     frame.style.width = W * k + 'px';
-    frame.style.height = H * k + 'px';
+    frame.style.height = (H + (sc ? sc.fit(k) : 0)) * k + 'px';
     top = frame.getBoundingClientRect().top + scrollY;
-    if (hooks) hooks.fit(k);
+    if (hooks) hooks.fit(k, at);
     if (check) check();
   }
   var T = reduceTimeline(TIMELINE, MOTION);
+  // pins, sticking, scrubbing, values and page colours, when the page has them
+  if (typeof artboardScroll === 'function' && (T.scrub || T.pins))
+    sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
+  // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
+  if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();
   addEventListener('resize', fit);
+  if (mode === 'app') {
+    // the transition this screen arrives with, from the link's query (Present: data-arrive)
+    // (docs/spec/motion.md, 9.12)
+    var q = {}, pg = inner.querySelector('[data-artboard-page]');
+    (document.documentElement.getAttribute('data-arrive') || location.search.slice(1)).split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    if (pg && /^[a-z0-9-]+$/.test(q.tr || '')) {
+      if (MOTION !== 'full') pg.style.animation = 'artboard-tr-fade 200ms linear both';
+      else {
+        var box = (q.box || '').split(',');
+        if (box.length === 4) ['t', 'r', 'b', 'l'].forEach(function (k, i) { pg.style.setProperty('--ct-' + k, (+box[i] || 0) + '%'); });
+        pg.style.setProperty('--arrive-ms', Math.min(3000, +q.ms || 300) + 'ms');
+        pg.classList.add('artboard-arrive-' + q.tr);
+      }
+    }
+  }
   if (mode !== 'site') {
     var all = artboardPlayer(inner, { auto: T.auto.concat.apply(T.auto, T.clicks), clicks: [], camera: T.camera, loops: T.loops });
     all.reset();
@@ -311,15 +361,19 @@ const PAGE_RUNTIME = `
       check = function () {
         queued = 0;
         var y = scrollY, vh = innerHeight, now = performance.now();
+        // at the end of the page everything left is in view: what is low in it can never
+        // pass 85 % of the viewport
+        var end = y + vh >= document.documentElement.scrollHeight - 2;
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + x.it.bottom * k < y) { x.done = true; x.p.finish(); return; }
-          if (top + x.it.top * k > y + vh * 0.85) return;
+          if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
+          if (!end && top + at(x.it.top) * k > y + vh * 0.85) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
-          setTimeout(function () { x.p.playAuto(); }, Math.max(0, s + x.it.at - now));
+          // the entrance starts over the parallax: put the parallax back on top (6.3)
+          setTimeout(function () { x.p.playAuto(); hooks.top(); }, Math.max(0, s + x.it.at - now));
         });
       };
       addEventListener('scroll', function () {
@@ -328,31 +382,58 @@ const PAGE_RUNTIME = `
       check();
     }
   }
-  if (PAUSE && T.loops && T.loops.length && document.getAnimations) {
-    var KEY = 'gladoffice-motion-paused', paused = false;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'artboard-pause';
-    b.setAttribute('aria-label', PAUSE);
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="p" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="r" d="M5 3l8 5-8 5z"/></svg>';
-    var set = function (on) {
-      paused = on;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      document.getAnimations().forEach(function (a) {
-        var t = a.effect && a.effect.getTiming();
-        if (t && t.iterations === Infinity) { if (on) a.pause(); else a.play(); }
-      });
-      try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
-    };
-    b.addEventListener('click', function () { set(!paused); });
-    document.body.appendChild(b);
-    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
-  }
+  // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
+  // opens a page at an element (docs/spec/motion.md, 9.11, In-page links)
+  addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
+    var to = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!to) return;
+    e.preventDefault();
+    to.scrollIntoView({ behavior: MOTION === 'full' ? 'smooth' : 'auto' });
+    if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
+  });
+  var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || '');
+  if (anchor) anchor.scrollIntoView();
+  if (PAUSE && T.loops && T.loops.length) artboardPause(PAUSE);
 })();
 `
 
-/** the pause toggle for continuous motion (docs/spec/motion.md, 1.5) */
+/**
+ * The pause toggle for continuous motion (docs/spec/motion.md, 1.5), on websites, app
+ * screens and decks with loops: it pauses every endless animation, and one that starts
+ * while paused (a later slide's loop, a loop played again) waits too. Remembered per site.
+ */
+const PAUSE_RUNTIME = `
+function artboardPause(label) {
+  if (!document.getAnimations) return;
+  var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
+  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
+  if (animate) Element.prototype.animate = function () {
+    var a = animate.apply(this, arguments);
+    if (paused && endless(a)) a.pause();
+    return a;
+  };
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'artboard-pause';
+  b.setAttribute('aria-label', label);
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="p" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="r" d="M5 3l8 5-8 5z"/></svg>';
+  var set = function (on) {
+    paused = on;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.getAnimations().forEach(function (a) {
+      if (endless(a)) { if (on) a.pause(); else a.play(); }
+    });
+    try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
+  };
+  b.addEventListener('click', function () { set(!paused); });
+  document.body.appendChild(b);
+  try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
+}
+`
+
+/** the pause toggle's look (docs/spec/motion.md, 1.5) */
 const PAUSE_CSS = `
 .artboard-pause{position:fixed;right:12px;bottom:12px;z-index:5;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .artboard-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -372,9 +453,11 @@ export function pageHtml(
     reveal?: RevealItem[]
     /** the pause toggle's label in the document's language (shown when the page loops) */
     pause?: string
+    /** an app screen: the transition forms its links bring (docs/spec/motion.md, 9.12) */
+    arrivals?: string[]
   },
 ): string {
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + opts.css })}
 <body>
 <div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
 <div class="artboard-scale">${opts.markup}</div>
@@ -385,7 +468,12 @@ var REVEAL = ${json(opts.reveal ?? [])};
 var PAUSE = ${json(opts.pause ?? null)};
 ${MOTION_RUNTIME}
 ${piecesRuntime([opts.timeline])}
+${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
+${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
+${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
+${trailNeeded(opts.timeline) ? TRAIL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
+${PAUSE_RUNTIME}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>

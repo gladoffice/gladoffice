@@ -23,6 +23,8 @@ vi.mock('../../export/html/present', () => ({
     build.calls.push({ kind })
     return build.next!()
   },
+  // an app's arrival query goes onto the page as it is (docs/spec/motion.md, 9.12)
+  arriving: (html: string) => html,
 }))
 
 const PAGES = ['index.html', 'menu.html', 'visit.html']
@@ -120,6 +122,19 @@ describe('Present for websites and apps', () => {
     expect(opened).toHaveBeenCalledTimes(1)
     expect(frame()!.getAttribute('data-web-present-frame')).toBe('visit.html')
     expect(ui.presenting).toBe(true)
+    void unmount(app)
+  })
+
+  it("a page's big files go with it, for the frame to make blob URLs of", async () => {
+    const files = new Map([['gladoffice-file:0:', new Blob(['clip'], { type: 'video/mp4' })]])
+    build.next = async () => ({ ...shown(), files })
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    expect(ready()).toEqual({
+      type: 'gladoffice-present-page',
+      html: '<!doctype html><title>index.html</title>',
+      files,
+    })
     void unmount(app)
   })
 

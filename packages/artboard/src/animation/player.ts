@@ -106,7 +106,9 @@ export function artboardPlayer(
     const found = el.querySelectorAll(
       geometry
         ? 'path,line,polyline,polygon,rect,circle,ellipse'
-        : '[data-motion-part="' + part + '"]',
+        : part === 'outline'
+          ? '[data-shape-d]'
+          : '[data-motion-part="' + part + '"]',
     )
     return Array.prototype.filter.call(
       found,
@@ -115,7 +117,12 @@ export function artboardPlayer(
     )
   }
   /** a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter */
-  function css(f: NonNullable<Step['kf']>[number], s: Step, length?: number): Keyframe {
+  function css(
+    f: NonNullable<Step['kf']>[number],
+    s: Step,
+    length?: number,
+    own?: string,
+  ): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     if (f.opacity !== undefined)
@@ -124,12 +131,34 @@ export function artboardPlayer(
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
       out.translate = len(f.x, f.xp) + ' ' + len(f.y, f.yp)
-    if (f.scale !== undefined || f.squash !== undefined || f.sy !== undefined) {
+    if (
+      f.scale !== undefined ||
+      f.squash !== undefined ||
+      f.sy !== undefined ||
+      f.sx !== undefined
+    ) {
       const k = f.scale === undefined ? 1 : f.scale
       const q = f.squash === undefined ? 1 : f.squash
       const h = f.sy === undefined ? 1 : f.sy
+      const w = f.sx === undefined ? 1 : f.sx
       out.scale =
-        f.squash === undefined && f.sy === undefined ? String(r(k)) : r(k / q) + ' ' + r(k * q * h)
+        f.squash === undefined && f.sy === undefined && f.sx === undefined
+          ? String(r(k))
+          : r((k / q) * w) + ' ' + r(k * q * h)
+    }
+    // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10);
+    // the gallery effects' shear after it (9.13)
+    const turn = f.rx !== undefined || f.ry !== undefined
+    if (turn || f.skew)
+      out.transform =
+        (turn ? 'perspective(' + r(f.pz || 1600) + 'px) ' : '') +
+        (own || '') +
+        (turn ? ' rotateX(' + r(f.rx || 0) + 'deg) rotateY(' + r(f.ry || 0) + 'deg)' : '') +
+        (f.skew ? ' skew(' + r(f.skew[0]) + 'deg,' + r(f.skew[1]) + 'deg)' : '')
+    if (f.pts) {
+      const d: string[] = []
+      for (let i = 0; i + 1 < f.pts.length; i += 2) d.push(r(f.pts[i]!) + ' ' + r(f.pts[i + 1]!))
+      out.d = 'path("M' + d.join('L') + 'Z")'
     }
     if (f.rotate !== undefined) out.rotate = r(f.rotate) + 'deg'
     if (f.inset) out.clipPath = 'inset(' + f.inset.map((n) => r(n) + '%').join(' ') + ')'
@@ -210,10 +239,14 @@ export function artboardPlayer(
       )
     }
     if (f.glow !== undefined) filter.push('drop-shadow(0 0 ' + r(f.glow) + 'px currentColor)')
+    if (f.hard) filter.push('drop-shadow(' + r(f.hard) + 'px ' + r(f.hard) + 'px 0 #000)')
     if (f.boil !== undefined && f.boil >= 0)
       filter.push('url(#gb-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.boil) + ')')
+    // batch 3: the carve's lighting, drawn by the renderer (docs/spec/motion.md, 9.12)
+    if (f.carve !== undefined && f.carve >= 0)
+      filter.push('url(#gc-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.carve) + ')')
     if (filter.length) out.filter = filter.join(' ')
-    else if (f.boil !== undefined) out.filter = 'none'
+    else if (f.boil !== undefined || f.carve !== undefined) out.filter = 'none'
     if (f.draw !== undefined && length) {
       out.strokeDasharray = r(length) + ' ' + r(length)
       out.strokeDashoffset = String(r(length * (1 - f.draw)))
@@ -270,16 +303,38 @@ export function artboardPlayer(
         n = el.cloneNode(true) as HTMLElement
         n.removeAttribute('data-el-id')
         n.classList.remove(HIDDEN)
-        Array.prototype.forEach.call(n.querySelectorAll('[data-el-id]'), (c: HTMLElement) =>
-          c.removeAttribute('data-el-id'),
+        // a copy to look at: no links to follow or focus, no second video or sound
+        n.setAttribute('inert', '')
+        Array.prototype.forEach.call(
+          n.querySelectorAll('[data-el-id],video,audio'),
+          (c: HTMLElement) =>
+            c.localName === 'video' || c.localName === 'audio'
+              ? c.remove()
+              : c.removeAttribute('data-el-id'),
         )
       } else {
         n = document.createElement('i')
         n.style.background = p.color || 'currentColor'
-        if (p.look === 'dot') n.style.borderRadius = '50%'
+        // batch 2's paper, leaves, petals and bubbles have rounded corners of their own
+        const round = (
+          {
+            dot: '50%',
+            paper: '1px',
+            leaf: '0 80%',
+            petal: '0 70%',
+            bubble: '50%',
+            ring: '50%',
+          } as Record<string, string>
+        )[p.look]
+        if (round) n.style.borderRadius = round
         else
           n.style.clipPath =
             'polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
+        if (p.look === 'bubble' || p.look === 'ring') {
+          n.style.background = 'transparent'
+          n.style.border = (p.line || 1.5) + 'px solid ' + (p.color || 'currentColor')
+          n.style.boxSizing = 'border-box'
+        }
       }
       n.setAttribute('aria-hidden', 'true')
       n.style.position = 'absolute'
@@ -307,15 +362,15 @@ export function artboardPlayer(
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
     // a stroke draws along the node's own length
     const geometry = el as unknown as { getTotalLength?: () => number }
-    let len = 0
-    if (s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
+    let len = s.len || 0
+    if (!len && s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
       try {
         len = geometry.getTotalLength()
       } catch {
         len = 0
       }
     const a = el.animate(
-      s.kf.map((f) => css(f, s, len)),
+      s.kf.map((f) => css(f, s, len, el.style.transform)),
       timing(s, local, 'both'),
     )
     if (pausedAt !== null) a.pause()
@@ -358,9 +413,13 @@ export function artboardPlayer(
       return
     }
     run.nodes.forEach((el, i) => {
-      // an entrance shows the element (its first frame holds until it starts); an
-      // emphasis or an exit plays on what is there
-      if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
+      // an entrance shows the element when it starts (never its first frame while it
+      // waits: a clipped or moved copy); an emphasis or an exit plays on what is there
+      if ((s.kind || 'entrance') === 'entrance') {
+        if (local >= 0) el.classList.remove(HIDDEN)
+        else if (pausedAt === null)
+          timers.push(setTimeout(() => el.classList.remove(HIDDEN), -local))
+      }
       const end = span(s)
       const done = local >= end
       const list: Animation[] = []
@@ -374,7 +433,7 @@ export function artboardPlayer(
           // its step has started: the part stops waiting at its first frame
           held = held.filter((h) => h.node !== n || (h.a.cancel(), false))
           const b = moving
-            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
+            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve, len: p.len }, local)
             : null
           if (b) list.push(b)
         }
@@ -427,6 +486,19 @@ export function artboardPlayer(
     }
     if (running && pausedAt === null) raf = nextFrame(tick)
   }
+  /** playAuto's promises, and the clock time their sequence ends */
+  let waiting: (() => void)[] = []
+  let until = 0
+  /** resolve them (the sequence has ended, or the show was stopped) */
+  function settle() {
+    const w = waiting
+    waiting = []
+    for (const f of w) f()
+  }
+  /** resolve them when the sequence ends on the clock, unless paused */
+  function wait() {
+    if (waiting.length && pausedAt === null) timers.push(setTimeout(settle, until - time()))
+  }
   /** stop timers, frames and animations; put counted text back */
   function stop() {
     for (const t of timers) clearTimeout(t)
@@ -456,7 +528,11 @@ export function artboardPlayer(
             const first = p.kf[0]
             if (!first) continue
             const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
-            const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
+            const a = animate(
+              n,
+              { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear', len: p.len },
+              1,
+            )
             if (a) held.push({ node: n, a })
           }
       }
@@ -471,6 +547,7 @@ export function artboardPlayer(
       mount(run)
     }
     tick()
+    wait()
   }
   /** start a group of steps at clock time `at`; returns the ms until the last one ends */
   function play(steps: Step[], at: number): number {
@@ -511,6 +588,7 @@ export function artboardPlayer(
   return {
     reset() {
       stop()
+      settle()
       runs = []
       clickIndex = 0
       pausedAt = null
@@ -525,8 +603,10 @@ export function artboardPlayer(
       if (timeline.camera) play(timeline.camera, 0)
       // loops start after the automatic sequence and repeat until the page leaves
       if (timeline.loops) play(timeline.loops, ms)
+      until = ms
       return new Promise((resolve) => {
-        timers.push(setTimeout(resolve, ms))
+        waiting.push(resolve)
+        wait()
       })
     },
     next() {
@@ -537,6 +617,7 @@ export function artboardPlayer(
     },
     cancel() {
       stop()
+      settle()
       runs = []
       pathEnds().forEach((_, el) => (el.style.translate = ''))
       for (const s of all) for (const el of nodes(s)) el.classList.remove(HIDDEN)
@@ -544,6 +625,7 @@ export function artboardPlayer(
     },
     finish() {
       stop()
+      settle()
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest

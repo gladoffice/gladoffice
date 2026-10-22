@@ -15,11 +15,11 @@ export const trackIn: MotionEffect = {
     { o: 0, opacity: 0 },
     { o: 0.6, opacity: 1 },
   ],
-  runtime: ({ params, easing }) => ({
+  runtime: ({ params, ease }) => ({
     sty: {
       p: 'letterSpacing',
       add: num(params.from, 0.3),
-      e: cssEasing(easing ?? 'settle') ?? 'linear',
+      e: ease ?? cssEasing('settle')!,
     },
   }),
   reduced: 'fade',

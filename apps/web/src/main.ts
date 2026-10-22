@@ -5,7 +5,7 @@ import '@gladoffice/office-convert'
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'
-import { readHashRoute, templateRoute } from './file-kind'
+import { readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
@@ -14,6 +14,7 @@ import { ui } from './lib/ui.svelte'
 import {
   ai,
   confirmReload,
+  hasUnsavedWork,
   prepareReload,
   openFile,
   restoreSession,
@@ -26,12 +27,16 @@ import {
   platform,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
-import { registerServiceWorker } from './service-worker'
+import { version } from './brand'
+import { registerServiceWorker, takeNewestWorker } from './service-worker'
+import { sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 
 const startupRoute = readHashRoute(location.hash)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)
+// the motion showcase's address opens its documents once the session is back (motion.md, 9.15)
+const startupShowcase = showcaseRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -61,8 +66,33 @@ registerServiceWorker(
       () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
       true,
     ),
+  platform.app,
 )
 startIdlePrefetch()
+
+// A window opened before a release asks for lazy chunks the release removed
+// (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
+const reloadForNewRelease = () =>
+  void prepareReload()
+    .then(() => takeNewestWorker())
+    .catch(() => undefined)
+    .then(() => location.reload())
+const onStaleChunk = staleChunkHandler({
+  build: `${version} ${new URL(import.meta.url).pathname}`,
+  storage: sessionStore(),
+  dirty: hasUnsavedWork,
+  online: () => navigator.onLine,
+  reload: reloadForNewRelease,
+  offer: () =>
+    notify(() => t('newVersionReload'), false, {
+      label: () => t('reload'),
+      run: () => {
+        if (confirmReload()) reloadForNewRelease()
+      },
+    }),
+})
+window.addEventListener('vite:preloadError', onStaleChunk)
+window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
@@ -78,7 +108,10 @@ void import('@gladoffice/ai-web/settings')
     /* AI stays hidden if its settings cannot load. */
   })
 if (startupLink) ui.templateLink = startupLink
-void restoreSession(startupLink ? 'home' : startupRoute)
+void restoreSession(startupLink || startupShowcase ? 'home' : startupRoute).then(() => {
+  if (startupShowcase)
+    void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
+})
 
 /** Files the operating system hands over: a PWA file handler or a desktop file association. */
 async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {

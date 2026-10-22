@@ -12,14 +12,18 @@ export function updateWaiting(
   return waiting !== null && active !== null && controller !== null && waiting !== controller
 }
 
-/** onCacheError gets the browser's reason, or nothing when the cache is full. */
+/**
+ * onCacheError gets the browser's reason, or nothing when the cache is full. `app` is
+ * `platform.app`: the desktop app serves every file locally and has no worker; the mobile
+ * app serves its own files from its package but loads templates, pictures and fonts from
+ * their sites, so its worker keeps only those (`sw.js?sites`, docs/spec/mobile.md).
+ */
 export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
   onCacheError: (reason?: string) => void,
+  app?: 'desktop' | 'mobile',
 ): void {
-  // The desktop app serves its files locally; offline caching has nothing to add.
-  const desktop = '__TAURI_INTERNALS__' in globalThis
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD || desktop) return
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD || app === 'desktop') return
   let cacheWarningShown = false
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'OFFLINE_CACHE_UNAVAILABLE' && !cacheWarningShown) {
@@ -29,7 +33,9 @@ export function registerServiceWorker(
   })
   const register = () => {
     void navigator.serviceWorker
-      .register(new URL('sw.js', document.baseURI), { scope: './' })
+      .register(new URL(app === 'mobile' ? 'sw.js?sites' : 'sw.js', document.baseURI), {
+        scope: './',
+      })
       .then((registration) => {
         const offerUpdate = () => {
           if (!updateWaiting(registration, navigator.serviceWorker.controller)) return
@@ -54,4 +60,47 @@ export function registerServiceWorker(
   // main.ts registers after awaiting the language, so `load` may already have fired
   if (document.readyState === 'complete') register()
   else window.addEventListener('load', register, { once: true })
+}
+
+/**
+ * Before a reload for a new release (docs/spec/architecture.md, A release removes the
+ * previous release's lazy chunks): fetch the newest worker and let it take over. The
+ * worker in control answers page loads with its own release's shell, so without this a
+ * reload would bring back the old page. Gives up after `timeout` ms; the reload goes on.
+ */
+export async function takeNewestWorker(
+  container: ServiceWorkerContainer | undefined = globalThis.navigator?.serviceWorker,
+  timeout = 10_000,
+): Promise<void> {
+  if (!container?.controller) return
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const giveUp = new Promise<void>((resolve) => (timer = setTimeout(resolve, timeout)))
+  const takeOver = (async () => {
+    const registration = await container.getRegistration()
+    if (!registration) return
+    await registration.update()
+    const worker = registration.installing ?? registration.waiting
+    if (!worker || worker === container.controller) return
+    const changed = new Promise<void>((resolve) =>
+      container.addEventListener('controllerchange', () => resolve(), { once: true }),
+    )
+    const state = await new Promise<ServiceWorkerState>((resolve) => {
+      const settled = () => {
+        if (worker.state === 'installing') return
+        worker.removeEventListener('statechange', settled)
+        resolve(worker.state)
+      }
+      worker.addEventListener('statechange', settled)
+      settled()
+    })
+    // a worker whose install failed is gone; the one in control stays
+    if (state === 'redundant') return
+    worker.postMessage({ type: 'APPLY_UPDATE' })
+    await changed
+  })()
+  try {
+    await Promise.race([takeOver.catch(() => undefined), giveUp])
+  } finally {
+    clearTimeout(timer)
+  }
 }

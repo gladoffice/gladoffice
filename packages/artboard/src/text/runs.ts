@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { safeLinkUrl } from '../utils/links'
+import { isFontStretch } from './axes'
 import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
 
 /**
@@ -13,6 +14,7 @@ export const RUN_STYLE_KEYS = [
   'fontFamily',
   'fontSize',
   'fontWeight',
+  'fontStretch',
   'italic',
   'underline',
   'strike',
@@ -44,6 +46,7 @@ export function baseStyle(el: TextElement): ResolvedRunStyle {
     fontFamily: el.fontFamily,
     fontSize: el.fontSize,
     fontWeight: el.fontWeight,
+    fontStretch: el.fontStretch ?? 100,
     italic: el.italic,
     underline: el.underline,
     strike: el.strike,
@@ -303,6 +306,8 @@ export function styleWhole(
     }),
   }))
   Object.assign(el, runOverrides(fn(baseStyle(el))))
+  // the normal width is the absent one
+  if (el.fontStretch === 100) delete el.fontStretch
   if (runs) setParagraphs(el, runs)
 }
 
@@ -474,6 +479,8 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
       return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined
     case 'fontWeight':
       return isFontWeight(v) ? v : undefined
+    case 'fontStretch':
+      return isFontStretch(v) ? v : undefined
     case 'letterSpacing':
       return typeof v === 'number' && Number.isFinite(v) ? v : undefined
     case 'baseline':

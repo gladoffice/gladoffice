@@ -133,7 +133,9 @@ describe('the package', () => {
     expect(load).toHaveBeenCalledWith('700 16px "Inter"', 'Привет')
     const css = document.querySelector('style[data-gladoffice-fonts]')!.textContent!
     const rules = css.match(/@font-face\{[^}]*\}/g)!
-    expect(rules.length).toBe(5)
+    // upright and italic faces (fonts.md, Italics and variable axes)
+    expect(rules.length).toBe(10)
+    expect(rules.filter((rule) => rule.includes('font-style:italic')).length).toBe(5)
     for (const rule of rules) {
       expect(rule).toContain('font-family:"Inter"')
       expect(rule).toMatch(/unicode-range:U\+/)

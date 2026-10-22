@@ -161,6 +161,44 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
     ).toEqual([])
   })
 
+  it('the gallery effects are known; their flicker loops play only as loops (9.13)', () => {
+    for (const effect of ['radial-stagger', 'deal', 'explode', 'inscribe', 'pendulum', 'quake'])
+      expect(errorsOf(doc([shape('a', { animation: fx({ effect }) })])), effect).toEqual([])
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'fire-flicker' }) })]))).toHaveLength(
+      1,
+    )
+    expect(
+      errorsOf(doc([shape('a', { animation: fx({ effect: 'lamp-flicker', trigger: 'loop' }) })])),
+    ).toEqual([])
+  })
+
+  it('the signature effects are known (9.17)', () => {
+    for (const effect of [
+      'stitch',
+      'weave',
+      'pull-print',
+      'cut-unfold',
+      'fold-unfold',
+      'tile-flip',
+      'lead-light',
+      'pattern-grow',
+      'backlight',
+      'halftone-develop',
+      'dab-in',
+      'spray-in',
+      'pixel-resolve',
+      'paint-fill',
+      'key-block',
+      'iso-build',
+      'glitch-in',
+      'crt-on',
+      'smear-in',
+      'stomp',
+      'scroll-unroll',
+    ])
+      expect(errorsOf(doc([shape('a', { animation: fx({ effect }) })])), effect).toEqual([])
+  })
+
   it('a synced effect follows an element of the same page', () => {
     const errors = errorsOf(doc([shape('a', { animation: fx({ sync: 'gone' }) })]))
     expect(errors).toEqual(['page 0: a syncs with "gone", which is not on the page'])
@@ -219,5 +257,236 @@ describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
     const errors = errorsOf(doc([shape('a', { animation: fx({ effect: 'cursor-trail' }) })]))
     expect(errors).toHaveLength(1)
     expect(errors[0]).toMatch(/invalid animation/)
+  })
+})
+
+describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.11)', () => {
+  const group = (id: string, children: unknown[], extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 900,
+    rotation: 0,
+    opacity: 1,
+    role: 'section',
+    section: 'hero',
+    children,
+    ...extra,
+  })
+  const scroll = (effect: string, extra: Record<string, unknown> = {}) =>
+    fx({ effect, trigger: 'scroll', ...extra })
+
+  it('scroll effects play only on scroll, marquee only as a loop, hover tilt only on hover', () => {
+    const ok = doc(
+      [
+        group(
+          'stage',
+          [
+            shape('a', {
+              animation: scroll('scroll-scrub', { params: { of: 'draw-on', from: 0.2, to: 0.6 } }),
+            }),
+            shape('b', { animation: scroll('sticky-stack') }),
+            shape('c', { animation: scroll('h-scroll') }),
+            shape('d', { animation: scroll('scroll-fade') }),
+            shape('e', { animation: scroll('fixed-backdrop', { params: { span: 'section' } }) }),
+            shape('f', { animation: fx({ effect: 'marquee', trigger: 'loop' }) }),
+            shape('g', { animation: fx({ effect: 'hover-tilt', trigger: 'hover' }) }),
+          ],
+          {
+            animation: scroll('pin-scrub', { params: { length: 2 } }),
+            animations: [scroll('scroll-theme', { params: { color: '#336699' } })],
+          },
+        ),
+      ],
+      {},
+      { palette: ['#336699', '#000000'] },
+    )
+    expect(errorsOf(ok)).toEqual([])
+    for (const bad of [
+      fx({ effect: 'scroll-scrub' }),
+      fx({ effect: 'marquee' }),
+      fx({ effect: 'hover-tilt' }),
+      scroll('scroll-scrub', { params: { of: 'marquee' } }),
+      scroll('scroll-scrub', { params: { of: 'sticky-stack' } }),
+      // a pin holds a group
+      scroll('pin-scrub'),
+      scroll('scroll-theme', { params: { color: 'red' } }),
+    ])
+      expect(errorsOf(doc([shape('a', { animation: bad })])), JSON.stringify(bad)).toHaveLength(1)
+  })
+
+  it('a link to an element is on the linked page', () => {
+    const two = (link: unknown) => ({
+      schema: 3,
+      name: 'Links',
+      width: 1440,
+      height: 900,
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [shape('nav', { link }), group('contact', [shape('x')])],
+        },
+        { id: 'p2', background: '#ffffff', elements: [group('team', [shape('y')])] },
+      ],
+    })
+    expect(errorsOf(two({ page: 'p1', element: 'contact' }))).toEqual([])
+    expect(errorsOf(two({ page: 'p2', element: 'y' }))).toEqual([])
+    expect(errorsOf(two({ page: 'p2', element: 'contact' }))).toEqual([
+      'page0#nav: link points to missing element "contact" of page "p2"',
+    ])
+  })
+})
+
+describe('validator: batch 3, the app and material half (docs/spec/motion.md, 9.12)', () => {
+  it('the new effects and transitions are known, with their params', () => {
+    for (const transition of [
+      { effect: 'shared-axis', duration: 300, params: { axis: 'z' } },
+      { effect: 'container-transform', duration: 360 },
+      { effect: 'fade-through', duration: 300 },
+      { effect: 'film-burn', duration: 900 },
+    ])
+      expect(
+        errorsOf(
+          doc(
+            [
+              shape('a', { animation: fx({ effect: 'carve' }) }),
+              shape('b', { animation: fx({ effect: 'drip', params: { drips: 6 } }) }),
+              shape('c', { animation: fx({ effect: 'build-up' }) }),
+              shape('d', { animation: fx({ effect: 'film-burn' }) }),
+              shape('e', { animation: fx({ effect: 'infinite-zoom', trigger: 'loop' }) }),
+              shape('f', { animation: fx({ effect: 'infinite-zoom' }) }),
+              shape('g', { animation: fx({ effect: 'mesh-drift', trigger: 'loop' }) }),
+              shape('h', { animation: fx({ effect: 'tap-press', trigger: 'hover' }) }),
+            ],
+            { transition },
+          ),
+        ),
+        transition.effect,
+      ).toEqual([])
+    const bad = errorsOf(
+      doc([], { transition: { effect: 'shared-axis', duration: 300, params: { axis: ['x'] } } }),
+    )
+    expect(bad).toHaveLength(1)
+    expect(bad[0]).toMatch(/invalid transition/)
+  })
+
+  it('a link transition is validated (docs/spec/motion.md, 9.20)', () => {
+    const page2 = { id: 'p2', background: '#ffffff', elements: [] }
+    const linked = (link: unknown) => {
+      const d = doc([shape('a', { link })])
+      d.pages.push(page2 as never)
+      return errorsOf(d)
+    }
+    expect(
+      linked({ page: 'p2', transition: { effect: 'shared-axis', params: { axis: 'z' } } }),
+    ).toEqual([])
+    expect(linked({ page: 'p2', transition: { effect: 'fade-through', duration: 300 } })).toEqual(
+      [],
+    )
+    for (const transition of [
+      { effect: 'warp-speed' },
+      { effect: 'fade', duration: 50 },
+      { effect: 'push', params: { from: ['left'] } },
+      'fade',
+    ])
+      expect(linked({ page: 'p2', transition }), JSON.stringify(transition)).toHaveLength(1)
+    expect(linked({ url: 'https://example.com', transition: { effect: 'fade' } })).toEqual([
+      expect.stringMatching(/web link has no transition/),
+    ])
+  })
+
+  it('the catalogue effects named but not registered before are known (docs/spec/motion.md, 9.20)', () => {
+    expect(
+      errorsOf(
+        doc([
+          shape('a', { animation: fx({ effect: 'blur-in' }) }),
+          shape('b', { animation: fx({ effect: 'wiggle', trigger: 'loop', duration: 2000 }) }),
+          shape('c', { animation: fx({ effect: 'shake', params: { page: true } }) }),
+          shape('d', { animation: fx({ effect: 'glow-up', params: { level: 3 } }) }),
+        ]),
+      ),
+    ).toEqual([])
+  })
+
+  it('tap-press plays only on hover and mesh-drift only on loop', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'tap-press' }) })]))).toHaveLength(1)
+    expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'mesh-drift' }) })]))).toHaveLength(1)
+  })
+})
+
+describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
+  const text = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'text',
+    text: 'Letters under tension',
+    fontFamily: 'Inter',
+    fontSize: 64,
+    fontWeight: 400,
+    italic: false,
+    underline: false,
+    strike: false,
+    align: 'left',
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    color: '#111111',
+    x: 100,
+    y: 400,
+    width: 900,
+    height: 100,
+    rotation: 0,
+    opacity: 1,
+    ...extra,
+  })
+
+  it('shader-bg is a loop on shapes with a known preset; axis effects are on text', () => {
+    expect(
+      errorsOf(
+        doc([
+          shape('sky', {
+            animation: fx({
+              effect: 'shader-bg',
+              trigger: 'loop',
+              duration: 20000,
+              params: { preset: 'caustics', colors: '#04314a,#bff6ff', speed: 2 },
+            }),
+          }),
+          shape('card', { animation: fx({ effect: 'turntable-3d', trigger: 'loop' }) }),
+          text('t', { animation: fx({ effect: 'axis-morph', params: { from: 'wght 100' } }) }),
+          text('u', { animation: fx({ effect: 'axis-lens', trigger: 'hover' }) }),
+          text('v', { animation: fx({ effect: 'axis-lens', trigger: 'loop' }) }),
+        ]),
+      ),
+    ).toEqual([])
+    const errors = errorsOf(
+      doc([
+        // a preset that is not ours, a shader on a text, a shader that is not a loop
+        shape('a', {
+          animation: fx({ effect: 'shader-bg', trigger: 'loop', params: { preset: 'lava' } }),
+        }),
+        text('b', { animation: fx({ effect: 'shader-bg', trigger: 'loop' }) }),
+        shape('c', { animation: fx({ effect: 'shader-bg' }) }),
+        // the axis effects on a shape; a lens on a click
+        shape('d', { animation: fx({ effect: 'axis-morph' }) }),
+        text('e', { animation: fx({ effect: 'axis-lens', trigger: 'click' }) }),
+        shape('f', { animation: fx({ effect: 'turntable-3d' }) }),
+      ]),
+    )
+    expect(errors.filter((e) => e.includes('invalid animation'))).toHaveLength(6)
+  })
+
+  it('the validator knows the presets the engine has', () => {
+    const presets = readFileSync(
+      new URL('../../artboard/src/animation/shader-presets.ts', import.meta.url),
+      'utf8',
+    )
+    const listed = /SHADER_PRESETS = \[([^\]]+)\]/.exec(presets)![1]!.match(/'[\w-]+'/g)!
+    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const known = /const SHADER_PRESETS = new Set\(\[([^\]]+)\]\)/
+      .exec(rules)![1]!
+      .match(/'[\w-]+'/g)!
+    expect(known).toEqual(listed)
   })
 })

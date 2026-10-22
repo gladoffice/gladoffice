@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'
-import { safeLinkUrl } from '../../utils/links'
+import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 
@@ -17,13 +18,17 @@ function layerName(el: CanvasElement): string {
 
 /**
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
- * `<a>`: page links get `hrefFor(pageId)` (null = the page is gone: no link), web links
- * open in a new tab.
+ * `<a>`: page links get `hrefFor(pageId, via)` (null = the page is gone: no link; `via`:
+ * the id of the element the link is on, for an app's arrivals), web links open in a new tab.
+ * Pictures and clips are drawn from the document's own addresses (its data URLs, which
+ * load nothing) and only the finished markup names `fileFor(url)`: an element of the
+ * live document with a relative address would be fetched from the editor's own server.
  */
 export function renderPageMarkup(
   doc: ArtboardDocument,
   pageIndex: number,
-  hrefFor: (pageId: string) => string | null,
+  hrefFor: (pageId: string, via?: string) => string | null,
+  fileFor: (url: string) => string = (url) => url,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -36,9 +41,17 @@ export function renderPageMarkup(
   // without the empty comments Svelte keeps as block anchors
   tpl.innerHTML = host.innerHTML.replace(/<!---->/g, '')
   void unmount(app)
+  // the template's content is inert: from here on, an address loads nothing
+  const inert = tpl.content.ownerDocument
+  for (const img of Array.from(tpl.content.querySelectorAll('img[src]')))
+    img.setAttribute('src', fileFor(img.getAttribute('src')!))
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
+  // a shader background's still frame: the page draws it live and keeps the designed
+  // gradient underneath (docs/spec/motion.md, 9.14)
+  for (const still of Array.from(tpl.content.querySelectorAll('[data-shader-still]')))
+    still.remove()
   // layer names and stable classes, for whoever rebuilds the page from this export
   const byId = new Map<string, CanvasElement>()
   forEachElement(page, (el) => byId.set(el.id, el))
@@ -54,8 +67,8 @@ export function renderPageMarkup(
     const el = byId.get(node.getAttribute('data-el-id') ?? '')
     const box = el?.type === 'media' ? node.querySelector('.artboard-media') : null
     if (!box || el?.type !== 'media') continue
-    const player = document.createElement(el.kind)
-    player.setAttribute('src', el.src)
+    const player = inert.createElement(el.kind)
+    player.setAttribute('src', fileFor(el.src))
     player.setAttribute('controls', '')
     player.setAttribute('preload', 'metadata')
     if (el.loop) player.setAttribute('loop', '')
@@ -63,7 +76,7 @@ export function renderPageMarkup(
       player.setAttribute('data-volume', String(el.volume))
     if (el.kind === 'video') {
       player.setAttribute('playsinline', '')
-      if (el.poster) player.setAttribute('poster', el.poster)
+      if (el.poster) player.setAttribute('poster', fileFor(el.poster))
     }
     player.setAttribute(
       'style',
@@ -71,15 +84,46 @@ export function renderPageMarkup(
     )
     box.replaceChildren(player)
   }
+  // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
+  const targets = new Set<string>()
+  for (const p of doc.pages)
+    forEachElement(p, (el) => {
+      if (el.link && 'page' in el.link && el.link.element) targets.add(el.link.element)
+    })
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const id = node.getAttribute('data-el-id') ?? ''
+    if (targets.has(id) && byId.has(id)) node.id = anchorId(id)
+  }
+  // innermost first: a link inside a linked element (a card's own button) stays the anchor,
+  // and the element around it links without being one (docs/spec/motion.md, 9.21)
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
-  )) {
+  ).reverse()) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
-    const href = pageId ? hrefFor(pageId) : safeLinkUrl(url)
+    const target = el.getAttribute('data-link-element')
+    el.removeAttribute('data-link-element')
+    const via = el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? undefined
+    let href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
+    // a link to an element: on this page an anchor, on another the page at the anchor (a
+    // deck's slide link, `#n`, stays the slide's)
+    if (href && pageId && target && !href.startsWith('#'))
+      href = (pageId === page?.id ? '' : href) + '#' + anchorId(target)
     if (!href) {
       el.removeAttribute('data-link-page')
       el.removeAttribute('data-link-url')
+      continue
+    }
+    // nested anchors fall apart in the browser: the outer link is a keyboard-reachable
+    // `role="link"` the page's link runtime follows (links.ts)
+    if (el.querySelector('a[href]')) {
+      el.removeAttribute('data-link-page')
+      el.removeAttribute('data-link-url')
+      el.setAttribute('data-href', href)
+      if (url) el.setAttribute('data-blank', '')
+      el.setAttribute('role', 'link')
+      el.setAttribute('tabindex', '0')
+      el.style.cursor = 'pointer'
       continue
     }
     const a = document.createElement('a')

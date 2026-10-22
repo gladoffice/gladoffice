@@ -104,6 +104,16 @@ without modifying them or their names. Any future local modifications must revis
 the RFN requirements with the owner. The upstream coverage differences are described
 in `docs/spec/fonts.md`.
 
+On 2026-10-22, the same fetcher added 21 Google families for the TheGallery website
+templates (Alegreya SC, Alegreya Sans, Anybody, Archivo Narrow, B612, B612 Mono, Besley,
+Bevan, Cardo, Chivo Mono, Cormorant SC, Cormorant Unicase, Cutive Mono, Fragment Mono,
+League Gothic, Michroma, Recursive, Sorts Mill Goudy, Spline Sans, Spline Sans Mono and
+Syncopate; Syncopate is Apache-2.0, the others OFL-1.1) and refreshed 48 hosted families
+to keep their italic files and more variable axes (`wdth`, and `opsz`, `SOFT`, `WONK`,
+`CASL`, `CRSV`, `MONO`, `slnt` for six families). The files are again Google's own,
+byte-for-byte; none of the new license preambles declares a Reserved Font Name.
+TheGallery's own WOFF2 copies (some renamed to fictional families) are not used.
+
 RTL PDF export reuses these faces without changing the stored assets. Shaping uses
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice

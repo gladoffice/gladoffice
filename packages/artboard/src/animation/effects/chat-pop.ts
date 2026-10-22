@@ -6,10 +6,15 @@ import { springAt, SPRINGS } from '../easing'
 import type { MotionFrame, MotionKeyframe } from '../frame'
 import type { EffectContext, MotionEffect, Piece } from '../registry'
 import { clamp, EPS, r2, rng } from './humour'
+import { num } from './kit'
 
 /** how long the dots type, ms */
-const typing = (ctx: EffectContext) =>
-  clamp(Number(ctx.params.typing) + (rng(ctx.seed)() - 0.5) * 400, 200, ctx.duration - 200)
+const typing = (ctx: EffectContext) => {
+  // at least 200 ms of typing and 200 ms of pop, or half each of a shorter effect
+  const d = Math.max(0, ctx.duration)
+  const v = num(ctx.params.typing, 700) + (rng(ctx.seed)() - 0.5) * 400
+  return clamp(v, Math.min(200, d / 2), Math.max(d / 2, d - 200))
+}
 
 const leftSide = (ctx: EffectContext) =>
   ctx.params.side === 'left' ||

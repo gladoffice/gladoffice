@@ -335,7 +335,7 @@ export const fr = {
   dlgFnFormulaPlaceholder: 'Choisissez une fonction, puis complétez les arguments',
   dlgFnInsert: 'Insérer',
   dlgFnCatAll: 'Toutes',
-  dlgFnCatMath: 'Math',
+  dlgFnCatMath: 'Mathématiques',
   dlgFnCatStatistical: 'Statistiques',
   dlgFnCatLogical: 'Logique',
   dlgFnCatLookup: 'Recherche',

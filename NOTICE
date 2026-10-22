@@ -92,6 +92,17 @@ woff2-encoder 2.0.0 (https://github.com/itskyedo/woff2-encoder, MIT, Copyright (
 2023-PRESENT Kyedo), a build of Google's woff2 library that is a test-only
 dependency and is not shipped.
 
+Mediabunny
+
+The video export writes MP4 and WebM files with Mediabunny 1.61.6
+(https://github.com/Vanilagy/mediabunny), Copyright (c) 2026-present Vanilagy and
+contributors, under the Mozilla Public License 2.0. It is used unmodified; its
+Source Code Form is available at that address and from the npm package
+mediabunny@1.61.6. Its separately licensed encoder packages (LGPL MP3 and AAC) are
+not used. Animated GIFs are written with gifenc 1.0.3
+(https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
+licenses in licenses/THIRD-PARTY-NOTICES.txt.
+
 OpenCC
 
 Traditional Chinese (zh-TW) UI text and the zh-Hant template search terms are

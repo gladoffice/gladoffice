@@ -45,7 +45,7 @@ export const chalkWrite: MotionEffect = {
         e,
       }
     })
-    return { seg: { by: 'grapheme', n, per } }
+    return { seg: { by: ctx.split === 'word' ? 'word' : 'grapheme', n, per } }
   },
   reduced: 'fade',
   pptx: wipeFrom(),

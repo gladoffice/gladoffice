@@ -143,6 +143,7 @@ export default {
     'Bestanden hersteld uit lokaal herstel: {n}. Sla een kopie op om je werk buiten deze browser te bewaren.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
   updateReady: 'Er is een GladOffice-update klaar.',
+  newVersionReload: 'Er is een nieuwe versie beschikbaar. Laad opnieuw om door te gaan.',
   reload: 'Opnieuw laden',
   reloadConfirm:
     'Sommige bestanden hebben niet-opgeslagen wijzigingen. Sla je werk op voordat je opnieuw laadt. Toch opnieuw laden?',

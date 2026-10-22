@@ -32,9 +32,10 @@ const familyArg = opt('--family')
 const categoryArg = opt('--category')
 const excludeArg = opt('--exclude')
 const reportArg = opt('--report')
+// a path on any system, or a bare id
 const ids = args.map((a) =>
   a
-    .split('/')
+    .split(/[\\/]/)
     .pop()
     .replace(/\.json$/, ''),
 )
@@ -94,7 +95,16 @@ for (const c of chosen) {
   }
   const out = writePlanV2(c.text, plan)
   if (out === c.text) continue
-  const errors = validateTemplate(JSON.parse(out), c.file, catalog, [])
+  let parsed
+  try {
+    parsed = JSON.parse(out)
+  } catch (e) {
+    // a write that broke the JSON counts as invalid; the file stays as it was
+    invalid++
+    console.error(`✗ ${c.t.id}: ${e.message}`)
+    continue
+  }
+  const errors = validateTemplate(parsed, c.file, catalog, [])
   if (errors.length) {
     invalid++
     console.error(`✗ ${c.t.id}: ${errors.slice(0, 3).join('; ')}`)

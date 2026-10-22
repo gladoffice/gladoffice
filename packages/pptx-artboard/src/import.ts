@@ -90,6 +90,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
+import { NATIVE_TRANSITIONS } from './transitions'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart, toBase64 } from './media'
@@ -1376,9 +1377,10 @@ const FLY_OUT: Record<string, AnimationEffect> = {
  * `from`, a wipe out's as `to`.
  */
 function animationParams(a: SlideAnimation): ElementAnimation['params'] {
-  if (a.effect === 'wipe' && a.direction) return { from: a.direction }
+  // no side is PowerPoint's default, the bottom (the artboard effects' own is the left)
+  if (a.effect === 'wipe') return { from: a.direction ?? 'bottom' }
   if (a.effect === 'wipeDown') return { from: 'top' }
-  if (a.effect === 'wipeOut' && a.direction && a.direction !== 'left') return { to: a.direction }
+  if (a.effect === 'wipeOut' && a.direction !== 'left') return { to: a.direction ?? 'bottom' }
   return undefined
 }
 
@@ -1441,10 +1443,11 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
-  let anchor = 0
   const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
+  /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
+  const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
   for (const a of getSlideAnimations(readable)) {
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
@@ -1457,12 +1460,27 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         : isMediaEffect(a.effect)
           ? 0
           : a.durationMs
-    let start: number
-    if (!prev) start = a.delayMs
-    else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
-    else start = anchor + a.delayMs
-    if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
-    const effect = el ? animationEffect(a, ctx) : null
+    // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
+    const start: number = !prev
+      ? a.delayMs
+      : a.trigger === 'afterPrev'
+        ? prev.end + a.delayMs
+        : prev.start + a.delayMs
+    // a chart build by category is one chart-grow: its categories are part of it
+    const grow = el?.type === 'chart' && a.chart?.step === 'category' ? grows.get(el) : undefined
+    if (grow) {
+      if (grow.part === 1) grow.stagger = a.delayMs
+      grow.part += 1
+      // its own duration: the categories' run plus the stagger between them (chartBuild)
+      const span = grow.stagger * (grow.part - 1)
+      grow.grow.duration = duration > span ? duration + span : 2 * duration
+      if (grow.stagger !== 60) grow.grow.params = { stagger: grow.stagger }
+      else delete grow.grow.params
+      prev = { start, end: start + duration }
+      continue
+    }
+    const charted = el?.type === 'chart' && a.chart?.step === 'gridLegend'
+    const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
     // a later paragraph of a By Paragraph build is part of the effect its first one made
     const build = el && a.paragraph != null ? builds.get(el) : undefined
@@ -1480,8 +1498,9 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         trigger: order === 0 ? 'auto' : 'click',
         order,
       }
-      const params = animationParams(a)
+      const params = charted ? undefined : animationParams(a)
       if (params) animation.params = params
+      if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
       if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
       // a second effect on the same shape is one more of its effects (Add Animation)
@@ -1600,12 +1619,42 @@ const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
 function transition(slide: Slide): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
-  if (kind === 'none') return undefined
+  // PowerPoint 2010 and 2013 transitions GladOffice plays (docs/spec/motion.md, 2.11)
+  const native = Object.keys(NATIVE_TRANSITIONS).find((id) =>
+    NATIVE_TRANSITIONS[id]!.read.test(slide.bodySuffix),
+  ) as TransitionEffect | undefined
+  if (kind === 'none' && !native) return undefined
   // PowerPoint's Uncover is its pull transition
-  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind
+  const effect: TransitionEffect =
+    native ?? (kind === 'pull' ? 'uncover' : (kind as TransitionEffect))
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
-  return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
+  const params = native ? undefined : transitionParams(effect, slide.bodySuffix)
+  return {
+    effect,
+    duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750),
+    ...(params ? { params } : {}),
+  }
+}
+
+/** the side each PowerPoint move comes from, and each sided transition's own side */
+const FROM: Record<string, string> = { r: 'left', l: 'right', d: 'top', u: 'bottom' }
+const OWN_SIDE: Record<string, string> = {
+  wipe: 'left',
+  push: 'right',
+  cover: 'right',
+  uncover: 'right',
+}
+
+/** a transition's effect options as params: a side other than its own, a fade through black */
+function transitionParams(effect: string, xml: string): Record<string, string> | undefined {
+  if (effect === 'fade')
+    return /<p:fade\b[^>]*\bthruBlk="(?:1|true)"/.test(xml) ? { through: 'black' } : undefined
+  const own = OWN_SIDE[effect]
+  if (!own) return undefined
+  const dir = /<p:(?:wipe|push|cover|pull)\b[^>]*\bdir="(\w+)"/.exec(xml)?.[1]
+  const from = dir ? FROM[dir] : undefined
+  return from && from !== own ? { from } : undefined
 }
 
 export async function importPptx(

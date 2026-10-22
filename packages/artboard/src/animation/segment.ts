@@ -35,18 +35,24 @@ export function segmentText(text: string, by: string): TextSegment[] {
   // Khmer, Mongolian, Arabic presentation forms
   const SHAPING =
     /[\u0600-\u08ff\u0900-\u0dff\u0e00-\u0eff\u0f00-\u0fff\u1000-\u109f\u1780-\u18af\ufb50-\ufdff\ufe70-\ufeff]/
+  // opening brackets and quotes, currency signs, ¿ and ¡: they lead the word after them
+  const OPENING = /^[\p{Ps}\p{Pi}\p{Sc}\u00a1\u00bf]+$/u
   const out: TextSegment[] = []
   let word = -1
   let open = false
+  let lead = false
   for (const p of split(text, 'word')) {
     const blank = !/\S/.test(p.segment)
     if (blank) {
       out.push({ s: p.segment, w: -1 })
       open = false
+      lead = false
       continue
     }
-    // punctuation joins the word before it
-    const join = !p.isWordLike && open
+    const opening = !p.isWordLike && OPENING.test(p.segment)
+    // punctuation joins the word before it; a word joins the opening mark before it
+    const join = lead || (!p.isWordLike && open && !opening)
+    lead = opening
     if (!join) word++
     open = true
     const pieces =

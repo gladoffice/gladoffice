@@ -1,5 +1,6 @@
 // Modified by GladOffice. Paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
-// element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read.
+// element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read. Chart
+// builds (by category or series: <p:graphicEl><a:chart>, <p:bldGraphic>) are written and read.
 /**
  * Shape animation (<p:timing>) read/write — the engine layer behind PowerPoint's
  * "Animations" tab.
@@ -85,6 +86,12 @@ export interface SlideAnimation {
   presetXml?: string
   /** presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml) */
   preset?: { id: number; cls: string; sub: number }
+  /**
+   * A step of a chart build (a chart graphic frame's background, then each category or
+   * series): written as <p:graphicEl><a:chart> targets and one <p:bldGraphic> per build.
+   * `index` is the category's or series' (none for the background).
+   */
+  chart?: { step: 'gridLegend' | 'category' | 'series'; index?: number }
   /**
    * Media effects only: the target's media kind, so the writer can add the
    * <p:video>/<p:audio> media node PowerPoint expects next to the main sequence.
@@ -255,8 +262,18 @@ interface IdGen {
  * PowerPoint use st="0" for the first paragraph), mapping directly.
  */
 function tgtElXml(a: SlideAnimation): string {
-  const inner =
-    a.paragraph == null
+  // a chart build's step: -3 is the background, -4 every series (or category) of the step
+  const c = a.chart
+  const chart = !c
+    ? ''
+    : c.step === 'gridLegend'
+      ? '<a:chart seriesIdx="-3" categoryIdx="-3" bldStep="gridLegend"/>'
+      : c.step === 'category'
+        ? `<a:chart seriesIdx="-4" categoryIdx="${c.index ?? 0}" bldStep="category"/>`
+        : `<a:chart seriesIdx="${c.index ?? 0}" categoryIdx="-4" bldStep="series"/>`
+  const inner = chart
+    ? `<p:spTgt spid="${a.spid}"><p:graphicEl>${chart}</p:graphicEl></p:spTgt>`
+    : a.paragraph == null
       ? `<p:spTgt spid="${a.spid}"/>`
       : `<p:spTgt spid="${a.spid}"><p:txEl><p:pRg st="${a.paragraph}" end="${a.paragraph}"/></p:txEl></p:spTgt>`
   return `<p:tgtEl>${inner}</p:tgtEl>`
@@ -521,9 +538,11 @@ function placeAnims(
     }
     const base = a.trigger === 'afterPrev' ? prevEnd : a.trigger === 'withPrev' ? prevStart : 0
     const start = base + Math.max(0, Math.round(a.delayMs))
-    // Media steps carry no bldP, so they do not consume a build group id (bldPsXml counts the same way)
-    const grpId = grpCount.get(a.spid) ?? 0
-    if (!isMediaEffect(a.effect)) grpCount.set(a.spid, grpId + 1)
+    // Media steps carry no bldP, so they do not consume a build group id (bldPsXml counts the
+    // same way); a chart build's later steps share its group
+    const later = isChartStep(a)
+    const grpId = later ? Math.max(0, (grpCount.get(a.spid) ?? 1) - 1) : (grpCount.get(a.spid) ?? 0)
+    if (!isMediaEffect(a.effect) && !later) grpCount.set(a.spid, grpId + 1)
     groups[groups.length - 1]!.items.push({ a, startMs: start, grpId })
     prevStart = start
     prevEnd = start + Math.max(1, Math.round(a.durationMs))
@@ -576,12 +595,15 @@ function groupParXml(gen: IdGen, g: { auto: boolean; items: Placed[] }): string 
   )
 }
 
+/** a chart build's step after its background (it belongs to the build's group) */
+const isChartStep = (a: SlideAnimation) => !!a.chart && a.chart.step !== 'gridLegend'
+
 /**
  * bldP list for a full rebuild (shapes with paragraph animation get a single
  * summarizing build="p" bldP instead of one plain bldP per grpId).
  */
 function bldPsXml(all: SlideAnimation[]): string {
-  const anims = all.filter((a) => !isMediaEffect(a.effect))
+  const anims = all.filter((a) => !isMediaEffect(a.effect) && !isChartStep(a))
   const paraSpids = new Set(anims.filter((a) => a.paragraph != null).map((a) => a.spid))
   const bldSeen = new Set<string>()
   return anims
@@ -598,6 +620,12 @@ function bldPsXml(all: SlideAnimation[]): string {
       const key = `${a.spid}:${before}`
       if (bldSeen.has(key)) return ''
       bldSeen.add(key)
+      if (a.chart) {
+        // the build's steps follow its background: by category or by series
+        const next = all[all.indexOf(a) + 1]
+        const bld = next?.spid === a.spid && next.chart?.step === 'series' ? 'series' : 'category'
+        return `<p:bldGraphic spid="${a.spid}" grpId="${before}"><p:bldSub><a:bldChart bld="${bld}"/></p:bldSub></p:bldGraphic>`
+      }
       return `<p:bldP spid="${a.spid}" grpId="${before}"/>`
     })
     .join('')
@@ -738,7 +766,14 @@ function rebuildBldLst(timing: string, anims: SlideAnimation[]): string {
   const close = findBalancedClose(timing, bldOpen.index, 'p:bldLst')
   if (close < 0) return timing
   const inner = timing.slice(bldOpen.index + bldOpen[0].length, close)
-  const kept = inner.replace(/<p:bldP\b[^>]*\/>|<p:bldP\b[^>]*>[\s\S]*?<\/p:bldP>/g, '')
+  // a chart's bldGraphic is ours to write when we write its build
+  const charts = new Set(anims.filter((a) => a.chart).map((a) => a.spid))
+  const kept = inner
+    .replace(/<p:bldP\b[^>]*\/>|<p:bldP\b[^>]*>[\s\S]*?<\/p:bldP>/g, '')
+    .replace(
+      /<p:bldGraphic\b[^>]*\bspid="(\d+)"[^>]*>[\s\S]*?<\/p:bldGraphic>/g,
+      (m, spid: string) => (charts.has(Number(spid)) ? '' : m),
+    )
   const newInner = ours + kept
   const replacement = newInner ? `<p:bldLst>${newInner}</p:bldLst>` : ''
   return timing.slice(0, bldOpen.index) + replacement + timing.slice(close + '</p:bldLst>'.length)
@@ -925,6 +960,18 @@ export function readSlideTimingXml(bodySuffix: string): SlideAnimation[] {
     }
     const pgM = /<p:pg?Rg\s[^>]*\bst="(\d+)"/.exec(body)
     if (pgM) anim.paragraph = Number(pgM[1])
+    const chartM = /<a:chart\b([^>]*)\/?>/.exec(body)
+    const bldStep = chartM && /\bbldStep="(\w+)"/.exec(chartM[1]!)?.[1]
+    if (bldStep === 'gridLegend') anim.chart = { step: 'gridLegend' }
+    else if (bldStep === 'category' || bldStep === 'series') {
+      const idx = /\b(categoryIdx|seriesIdx)="(-?\d+)"/g
+      const at: Record<string, number> = {}
+      for (const [, k, v] of chartM![1]!.matchAll(idx)) at[k!] = Number(v)
+      anim.chart = {
+        step: bldStep,
+        index: Math.max(0, at[bldStep === 'category' ? 'categoryIdx' : 'seriesIdx'] ?? 0),
+      }
+    }
     if (effect === 'motionPath') {
       // Path read-back: drop the " E" end marker added on write, restoring the user path
       const path = /<p:animMotion\b[^>]*\bpath="([^"]*)"/.exec(body)?.[1]
@@ -947,7 +994,8 @@ function animEq(x: SlideAnimation, y: SlideAnimation): boolean {
     (x.motionPath ?? null) === (y.motionPath ?? null) &&
     (x.paragraph ?? null) === (y.paragraph ?? null) &&
     (x.direction ?? null) === (y.direction ?? null) &&
-    (x.presetXml ?? null) === (y.presetXml ?? null)
+    (x.presetXml ?? null) === (y.presetXml ?? null) &&
+    JSON.stringify(x.chart ?? null) === JSON.stringify(y.chart ?? null)
   )
 }
 
@@ -1078,6 +1126,8 @@ export function patchSlideTimingIncrementalXml(
   if (anims.length > old.length && old.every((o, i) => animEq(o, anims[i]!))) {
     const added = anims.slice(old.length)
     if (added[0]!.trigger !== 'onClick') return null
+    // a chart build needs its bldGraphic and its own group ids: a full rebuild writes them
+    if (anims.some((a) => a.chart)) return null
     // Mixing whole-shape and paragraph animations on one shape changes the bldP form
     // (plain ↔ build="p"); defer to a full rebuild
     const kindBySpid = new Map<number, number>()

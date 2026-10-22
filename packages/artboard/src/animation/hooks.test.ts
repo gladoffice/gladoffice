@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Scroll and hover hooks for exported websites (docs/spec/motion.md, 6.2 and 6.3).
 // @vitest-environment jsdom
+import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { artboardDrag, DRAG_SOURCE, dragNeeded } from './drag'
 import { artboardHooks, HOOKS_SOURCE } from './hooks'
 import { artboardPlayer } from './player'
 import type { Step } from './timeline'
@@ -145,5 +147,136 @@ describe.each([
     expect(made[0]!.playbackRate).toBeCloseTo(-2 / 3, 6)
     b.querySelector('a')!.focus()
     expect(made[0]!.playbackRate).toBe(1)
+  })
+})
+
+// after the others: keyboard events here would change what :focus-visible matches there
+describe.each([
+  ['artboardHooks', artboardHooks],
+  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
+])('%s: the press', (_, hooks) => {
+  it('tap-press presses on pointer down and Enter, not on hover (docs/spec/motion.md, 9.12)', () => {
+    fine(true)
+    const f = frame()
+    const press: Step = {
+      id: 'b',
+      effect: 'tap-press',
+      duration: 120,
+      delay: 0,
+      kind: 'hover',
+      kf: [
+        { o: 0, scale: 1 },
+        { o: 1, scale: 0.97 },
+      ],
+      ease: 'linear',
+    }
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [], clicks: [], hover: [press] })
+    const b = f.querySelector('[data-el-id="b"]')!
+    const a = made[0]!
+    b.dispatchEvent(new Event('pointerenter'))
+    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(a.play).not.toHaveBeenCalled()
+    b.dispatchEvent(new Event('pointerdown'))
+    expect(a.playbackRate).toBe(1)
+    expect(a.play).toHaveBeenCalledTimes(1)
+    b.dispatchEvent(new Event('pointerup'))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(a.playbackRate).toBe(1)
+    b.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+    expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
+  })
+
+  it('the hooks press every element of a press group (docs/spec/motion.md, 9.20)', () => {
+    fine(true)
+    const f = frame()
+    const press = (id: string): Step => ({
+      id,
+      effect: 'tap-press',
+      duration: 120,
+      delay: 0,
+      kind: 'hover',
+      kf: [
+        { o: 0, scale: 1 },
+        { o: 1, scale: 0.97 },
+      ],
+      ease: 'linear',
+      on: ['g', 'b'],
+    })
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
+      auto: [],
+      clicks: [],
+      hover: [press('g'), press('b')],
+    })
+    const [pill, label] = made as [Stub, Stub]
+    for (const id of ['b', 'g']) {
+      const n = f.querySelector(`[data-el-id="${id}"]`)!
+      n.dispatchEvent(new Event('pointerdown'))
+      expect([pill.playbackRate, label.playbackRate], id).toEqual([1, 1])
+      n.dispatchEvent(new Event('pointerup'))
+      expect(pill.playbackRate, id).toBeCloseTo(-2 / 3, 6)
+      expect(label.playbackRate, id).toBeCloseTo(-2 / 3, 6)
+    }
+    expect(pill.play).toHaveBeenCalledTimes(4)
+  })
+})
+
+// after the hover tests: pointer events here change what the focus tests see
+describe.each([
+  ['artboardDrag', artboardDrag],
+  [
+    'DRAG_SOURCE (serialized)',
+    new Function(`${DRAG_SOURCE} return artboardDrag`)() as typeof artboardDrag,
+  ],
+])('%s: the compare (docs/spec/motion.md, 9.13)', (_, drag) => {
+  it('an exported compare can be dragged with the pointer and the keys', () => {
+    const f = document.createElement('div')
+    f.innerHTML =
+      '<div data-el-id="c" data-name="Then and now"><div data-motion-part="handle"></div></div>'
+    document.body.append(f)
+    const c = f.querySelector<HTMLElement>('[data-el-id="c"]')!
+    Object.defineProperty(c, 'offsetWidth', { value: 400 })
+    c.getBoundingClientRect = () => ({ left: 100, width: 400 }) as DOMRect
+    const compare: Step = {
+      id: 'c',
+      effect: 'slider-reveal',
+      duration: 2400,
+      delay: 0,
+      drag: true,
+      kf: [
+        { o: 0, inset: [0, 100, 0, 0] },
+        { o: 1, inset: [0, 0, 0, 0] },
+      ],
+    }
+    drag(f, { auto: [compare], clicks: [] })
+    expect(c.getAttribute('role')).toBe('slider')
+    expect(c.getAttribute('aria-label')).toBe('Then and now')
+    const pointer = (type: string, x: number) =>
+      c.dispatchEvent(Object.assign(new Event(type), { clientX: x, pointerId: 1 }))
+    pointer('pointerdown', 200)
+    expect(c.style.clipPath).toBe('inset(0 75% 0 0)')
+    const handle = c.querySelector<HTMLElement>('[data-motion-part="handle"]')!
+    expect(handle.style.translate).toBe('100px 0')
+    expect(handle.style.opacity).toBe('1')
+    pointer('pointermove', 400)
+    expect(c.getAttribute('aria-valuenow')).toBe('75')
+    pointer('pointerup', 400)
+    pointer('pointermove', 100)
+    expect(c.getAttribute('aria-valuenow')).toBe('75')
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(c.getAttribute('aria-valuenow')).toBe('80')
+    c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }))
+    expect(c.style.clipPath).toBe('inset(0 100% 0 0)')
+    f.remove()
+  })
+
+  it('the drag module is exported only when a page has a compare', () => {
+    const step: Step = { id: 'c', effect: 'wipe', duration: 600, delay: 0 }
+    expect(dragNeeded({ auto: [step], clicks: [] })).toBe(false)
+    expect(dragNeeded({ auto: [], clicks: [[{ ...step, drag: true }]] })).toBe(true)
+    // a module of its own, outside the 14 KB runtime
+    expect(gzipSync(DRAG_SOURCE).length).toBeLessThan(1024)
   })
 })

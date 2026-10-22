@@ -146,6 +146,7 @@ export default {
     'Aus der lokalen Wiederherstellung wiederhergestellte Dateien: {n}. Speichern Sie eine Kopie, um Ihre Arbeit außerhalb dieses Browsers zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',
   updateReady: 'Ein GladOffice-Update ist bereit.',
+  newVersionReload: 'Eine neue Version ist verfügbar. Laden Sie neu, um fortzufahren.',
   reload: 'Neu laden',
   reloadConfirm:
     'Einige Dateien haben ungespeicherte Änderungen. Speichern Sie Ihre Arbeit vor dem Neuladen. Trotzdem neu laden?',
