@@ -211,25 +211,29 @@ describe('auto-animate v2', () => {
     expect(landed.report.fallbacks['ink-roll']).toBeUndefined()
   })
 
-  it('auto-animate gives a deck a palette of three to five personality effects', () => {
+  it('auto-animate gives a deck a palette of three to eight personality effects', () => {
     const structure = new Set(['rise', 'fade', 'count-up', 'draw-on', 'route-draw', 'chart-grow'])
     for (const s of ['woodcut', 'gouache-flat', 'risograph', 'chalkboard', 'photo-editorial']) {
       const plan = choreograph(deck([s]), later)
       const personality = plan.motion.palette!.filter((x) => !structure.has(x))
       expect(personality.length, s).toBeGreaterThanOrEqual(3)
-      expect(personality.length, s).toBeLessThanOrEqual(5)
-      expect(plan.motion).toMatchObject({ family: plan.family.family, version: 2 })
+      expect(personality.length, s).toBeLessThanOrEqual(8)
+      expect(plan.motion).toMatchObject({ family: plan.family.family, version: 3 })
     }
   })
 
-  it('the signature is used only on hero elements', () => {
-    const plan = choreograph(deck(['gouache-flat']), later)
-    expect(plan.palette.S).toBe('brush-reveal')
-    const uses = all(plan).filter((x) => (x.list[0]!.effect as string) === 'brush-reveal')
-    expect(uses.length).toBeGreaterThan(0)
-    for (const u of uses) expect(u.el).toBe(u.page.hero)
-    // signature fatigue: cover, section and closing, and every other content page
-    expect(plan.pages.map((p) => p.signature)).toEqual([true, true, false, true, true])
+  it("the family's signature appears on several elements of a page", () => {
+    const t = deck(['gouache-flat'])
+    t.pages[1]!.elements.push(
+      picture(920, 600, 400, 300),
+      createShape({ id: 'card-a', x: 1400, y: 600, width: 400, height: 300 }),
+      text('label', 1420, 620, 360, 40, { text: 'On a card' }),
+    )
+    const plan = choreograph(t, opts)
+    expect(plan.pages.every((p) => p.signature)).toBe(true)
+    const content = plan.pages[1]!
+    const uses = [...content.elements.values()].filter((l) => l[0]!.effect === 'brush-reveal')
+    expect(uses.length).toBeGreaterThanOrEqual(2)
   })
 
   it('no two adjacent pages share a fingerprint', () => {
@@ -256,14 +260,14 @@ describe('auto-animate v2', () => {
   it('a deck plays its family: transitions, the cover from black, the closing accent', () => {
     const t = deck(['woodcut'])
     const plan = choreograph(t, later)
-    expect(plan.palette).toMatchObject({ S: 'ink-roll', T: 'text-rise', X: 'press', X2: 'push' })
-    expect(plan.pages.map((p) => p.transition?.effect)).toEqual([
-      'fade',
-      'press',
-      'press',
-      'push',
-      'push',
-    ])
+    expect(plan.palette).toMatchObject({ S: 'ink-roll', X: 'press', X2: 'push' })
+    // the cover from black; the others from the family's rotation and section pools (7.11)
+    const effects = plan.pages.map((p) => p.transition?.effect)
+    expect(effects[0]).toBe('fade')
+    for (const e of effects.slice(1)) expect(['press', 'push', 'plate-slide']).toContain(e)
+    expect(effects[3]).toBe('press')
+    // neighbours never repeat a transition: the closing page takes the next one
+    expect(effects[4]).not.toBe(effects[3])
     expect(plan.pages[0]!.transition).toEqual({ effect: 'fade', duration: 900 })
     // the title waits for the first third of the cover's signature
     const cover = plan.pages[0]!
@@ -272,7 +276,7 @@ describe('auto-animate v2', () => {
       effect: 'ink-roll',
       duration: 1800,
     })
-    expect(cover.elements.get(title.id)![0]!.effect).toBe('text-rise')
+    expect(['text-rise', 'track-in', 'wipe']).toContain(cover.elements.get(title.id)![0]!.effect)
     // the deck's one stamp: the closing page's short label
     const closing = plan.pages[4]!
     expect(
@@ -303,7 +307,10 @@ describe('auto-animate v2', () => {
       pages,
     }
     const plan = choreograph(t, opts)
-    expect(plan.pages.map((p) => p.advanceAfter)).toEqual([3100, 3300, 4300])
+    // a page's time is its slot less its incoming transition; the last holds a second more
+    expect(plan.pages.map((p) => p.advanceAfter! + (p.transition?.duration ?? 0))).toEqual([
+      4000, 4000, 5000,
+    ])
     // the sequence ends within 45 % of the page's time
     for (const p of plan.pages) {
       let at = 0

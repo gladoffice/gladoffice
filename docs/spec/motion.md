@@ -1840,6 +1840,147 @@ the ten storyboards (8.1–8.10, golden plans), `the v2 writer edits motion fiel
 place, validates, and writes the same twice`, `at least a third of picture templates use
 parallax in each animated category`.
 
+### 7.11 Auto-animate v3: choreography by page, voices, variety (2026-10-22)
+
+**Why.** The owner looked at templates v2 animated and found them all mediocre
+(`presentation-harvest-reading-room-g12138`: rise ×27, text-rise ×8, wipe ×6, draw-on ×4;
+`presentation-local1000-elbtor-hafen-quartalsbericht-g20649`, ink wash: rise ×92, fade ×21,
+draw-on ×18 and not one ink bleed). What went wrong: `rise` carried most elements; the
+family's signature appeared on one hero a page (7.7's signature fatigue); every page of a
+deck moved alike; nothing surprised. The hand-made reference he likes,
+`presentation-tidal-marsh-restoration-report-g2262`, uses few effects but lets the content
+lead: a tide line that wipes across every slide at the same height with its label
+following, a cross-section revealed left to right with its zone labels appearing along it,
+stats and list items stepping in one click each, bars growing row by row, and a different
+transition on each slide.
+
+v3 keeps v2's machinery (gates 7.6, families 3.1, v1's units, order and clicks, routes, tier
+lists, budgets, the parallax share, camera and depth, video times, the writer) and replaces
+how effects are chosen. Where this section and 7.10 differ, this one says what the code
+does.
+
+**Voices (data).** Each family has a `voice` in `data/families.json`: pools of effects per
+element class, merged over its group's voice and the default voice (`voices.<group>`,
+`voices.default`; a family's own pool replaces the group's for that class):
+
+| Pool          | For                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `hero`        | the page's hero picture (default: the family's `S`)                                          |
+| `picture`     | other pictures and picture groups; leads with the family's material or signature reveal      |
+| `title`       | titles and display headings                                                                  |
+| `text`        | subtitles, body text, list paragraphs                                                        |
+| `label`       | short text: eyebrows, labels, dates, attributions, names, stat labels (up to 60 characters)  |
+| `quote`       | quotations                                                                                   |
+| `card`        | cards, items and groups                                                                      |
+| `mark`        | icons, small shapes, timeline nodes, badges                                                  |
+| `rule`        | rules and rails                                                                              |
+| `figure`      | numbers that count (`count-up`, `odometer`, `flip-board`)                                    |
+| `transitions` | the deck's rotation of page transitions (3–5, one character)                                 |
+| `section`     | transitions into section and closing pages                                                   |
+| `ambient`     | the loop kinds the family allows besides its `L` (`fall-loop`, `twinkle`, `breeze`, `float`) |
+
+A pool entry is an effect spec (an id, or `{ effect, params, split, ms, easing }`; `split`
+is `ElementAnimation.split`). **Any id may be listed before it is built:** a pick takes only
+the pool's built entries (the registry lookup of 7.10), and only when none is built does it
+play the first entry's fallback chain. Effects that land later (the gallery effects:
+`ripple-ring`, `quake`, `needle-sweep`, `neon-strike`, `skew-settle`, `deal`, `explode`,
+`inscribe`, `pendulum`, `fire-flicker`, `letters-converge`, `slider-reveal`) join by adding
+their ids to pools and rows to `data/motion-effects.json`; the next run uses them, nothing
+else changes. The test `every family's voice names effects of the catalogue, and each pool
+has one that plays now` keeps the data honest.
+
+**Picking and variety.** A pool pick for class `c` on page `i` is entry
+`(fnv1a(templateId + ':' + c) + i) mod n` of the built entries, so a deck walks through its
+pools page by page: neighbouring pages differ whenever a pool has two entries, and two
+templates of one family start at different places. Then:
+
+- **Entrance sets differ.** A page's entrance set is the effects of its title, hero, text
+  and cards; when it equals the previous page's, the text and card picks move one step on.
+- **Plain cap.** On every page at most 35 % of the entrance effects (auto and click) are
+  plain `rise` or `fade` (as written: a fallback to `fade` counts). The excess, largest text
+  first, then cards, then pictures, takes the class pool's next entry that is not plain.
+  Never-animated roles are not counted; brand, nav, logo, QR code and tables keep `fade` and
+  count.
+- **Signatures generously.** The hero takes `hero` on every page (a `scene` duration, 1800,
+  on cover, section, picture and closing pages; 1200 elsewhere); the family's material
+  reveal leads the `picture` and `card` pools of the families that have one and is
+  picked on every page (the walk applies to the other pools), so a page shows it on
+  several elements; title-signature families (chalk, ink wash, neon, Art Deco)
+  write every title and heading with it. At most two generated masks play at once (9.9):
+  the planner moves a third to the pool's next entry without a mask instead of letting the
+  engine turn it into a wipe.
+- **Scripts.** Right-to-left pages and text the segmenter cannot split well never take a
+  segmented text effect (`text-rise`, `text-blur`, `text-pop`, `chalk-write`, `decode`,
+  `typewriter`, `flip-board`, `odometer`): word order breaks while it plays. They take
+  `wipe` from the right, `focus-in` or `fade`. `track-in` only on text of 40 characters or
+  fewer; a split `word` only on text of 14 words or fewer (longer text splits by line).
+
+**Choreography per page kind.** Page kinds are 7.10's, with `chart` (a chart is the
+largest element), `list` (a content or agenda page whose body is a list of two or more
+paragraphs) and `comparison` (also two columns of matching structure). Per kind, for decks
+and videos (times are v1's order and delays, then fitted to the budgets of 7.10):
+
+| Kind                 | Choreography                                                                                                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| cover                | Hero `hero` at `scene` (a ground picture: the camera `push-in`, the picture `fade` 1200, the title takes the signature); title `title` split by word, 1000; eyebrow and labels `label`; subtitle `text`; brand last `fade`. An ambient loop (below)                                                    |
+| section              | A section number counts (`figure`) or pops by grapheme (`text-pop`); the heading `title` split by grapheme when it has three words or fewer; rules `draw-on` from the centre; the picture `hero` at `scene`; transition from `section`                                                                 |
+| stats                | Figures `figure`; four or more figures with the page, rippling from the reading start (`grid-ripple`, 120 a step), two or three on clicks (v1); a bar, rail or ring beside a figure `progress-fill`s with it (same start and duration); labels `label` 300 after their figure; the largest figure 1600 |
+| list                 | Title `title`; the list's paragraphs step in on clicks (v1, by paragraph) with `text`; numbers in an agenda `figure`; the picture `picture` first                                                                                                                                                      |
+| content, two-content | Title `title`; text `text`; pictures `picture`; cards `card` rippling from the reading start (100 a step)                                                                                                                                                                                              |
+| picture              | The camera `push-in`; the picture `hero` at `scene`; its caption `label` after 60 % of it; the title after                                                                                                                                                                                             |
+| quote                | The quotation mark (a short text of quote marks, or an ornament) `mark` with `overshoot`; the quote `quote` split by word (by line over 40 words), 1000; the attribution `label` +500; a portrait `iris`                                                                                               |
+| timeline             | The rail draws (`route-draw` along it, `draw-on` from the top when upright), then the nodes pop in order as the head passes them (`mark`), their labels `label` 100 after (7.10's routes and v1's rails)                                                                                               |
+| chart                | The title, then `chart-grow` 1400, then the legend and notes                                                                                                                                                                                                                                           |
+| comparison           | The left side's elements reveal from the left (`wipe`, `diagonal-wipe` or the `card` pool's directional entry), the right side's from the right, on a click in presentations, 600 later elsewhere; matching elements take the same effect                                                              |
+| team                 | Portraits `iris` (or `picture`) rippling from the centre of the grid (100 a step), names `label` 150 after their portrait                                                                                                                                                                              |
+| closing              | Title `title` split by word; the CTA `scale-in` with `overshoot`, then `underline-draw` once (a second effect, emphasis); contacts `label`; the deck's accent (a stamp); transition from `section`; celebratory tags a `confetti` burst on the title                                                   |
+
+Posts, banners, invitations, cards and announcements use the cover's choreography within
+their 2.5 s intro (an invitation's frame `draw-on` first); websites use the pools for their
+headings, pictures and cards on scroll reveal and v2's hover and parallax; apps and logos
+stay as in 7.10.
+
+**Transitions.** Decks and videos: the cover from black (`fade` 900); a page showing the
+picture of the page before `morph`; section and closing pages a `section` pick; other
+pages walk the `transitions` rotation (one step per page); a page never repeats the
+transition of the page before (it takes the pool's next one); the
+`theatrical` look's curtains and the reels' cuts as 7.10; a parallax-set template's push
+becomes `parallax-push`. Websites none (except kitsch-web), apps `shared-axis`.
+
+**Ambient loops.** On the pages that may loop (7.10: deck cover, section and closing
+pages; every video, story and intro page; animated websites' hero bands), at most three
+loops a page and two loop kinds a document:
+
+| When                                                                            | Loop                                                                                |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Tags or name: winter, snow, Christmas                                           | `fall-loop` snow over the ground picture or the largest backdrop (60 % of the page) |
+| Spring, blossom, sakura, wedding, Valentine, Mother's Day                       | `fall-loop` petals                                                                  |
+| Autumn, harvest, Thanksgiving, maple                                            | `fall-loop` leaves                                                                  |
+| Birthday, party, celebration, carnival, graduation, New Year                    | `fall-loop` confetti (slow), and a `confetti` burst on the closing or intro title   |
+| Night, stars, Diwali, Eid, Ramadan, Qixi, Christmas, galaxy, `dark-ground` look | `twinkle` on up to three small ornaments (2 % of the page or less)                  |
+| A cut-out whose picture's subject is a plant, flower, tree, flag or lantern     | `breeze` (pivot at the bottom; at the top for flags and lanterns)                   |
+| The family's `L`                                                                | as 7.10                                                                             |
+
+**Report.** The tool's report adds per category and family the share of plain `rise` and
+`fade` among entrance effects and the signature uses per template.
+
+**Tool.** `node tools/auto-animate.mjs --v2 …` runs v3 (the flag keeps its name; v2 is
+replaced). `motion.version` is 3; a template with `motion.version` 2 or 3 is the planner's
+own work and is replanned. `tools/motion-frames.mjs <id…> --out <dir> [--html]` renders the
+review frames: per page a strip of six moments played by the show's own player (the
+artboard dev harness's `__playPage`), and the HTML export as one playable page.
+
+Acceptance (`choreograph.test.ts`, `families.test.ts`, `auto-animate-v2.test.ts`):
+`every family's voice names effects of the catalogue, and each pool has one that plays now`,
+`a pool pick takes a built entry and walks the pool page by page`, `an unbuilt pool entry
+joins once the registry has it`, `at most 35 % of a page's entrances are plain rise or fade`,
+`no two neighbouring pages share an entrance set`, `the family's signature appears on
+several elements of a page`, `ink wash bleeds ink and chalk writes on every page`,
+`right-to-left pages take no segmented text effects`, `stats count up together and their
+bars fill with them`, `a timeline's nodes pop in order along the rail`, `a deck walks its
+transition rotation`, `festive and seasonal templates get an ambient loop`, `v2's work is
+replanned`, and the storyboards of section 8 as updated there.
+
 ---
 
 ## 8. Ten storyboards

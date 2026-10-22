@@ -526,9 +526,12 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 
-**v2, the family choreographer** (docs/spec/motion.md, 7.10): picks each template's
-effects from its motion family (its first non-profession style), looks and content, and
-records `motion` (`family`, `palette`, `version: 2`) at the top of the file:
+**v3, the family choreographer** (docs/spec/motion.md, 7.10 and 7.11; the flag is still
+`--v2`): picks each template's effects from its motion family's voice (pools of effects
+per element class in `packages/artboard/src/animation/data/families.json`), a
+choreography per page kind, and variety rules (neighbouring pages differ, at most 35 % of a
+page's entrances plain `rise` or `fade`, the family's signature on several elements); it
+records `motion` (`family`, `palette`, `version: 3`) at the top of the file:
 
 ```bash
 node tools/auto-animate.mjs --v2 <id…>                      # these templates
@@ -538,7 +541,7 @@ node tools/auto-animate.mjs --v2 --category website,banner  # categories
 node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
 ```
 
-- It replans what v1 or an earlier v2 run wrote (v1's work is recognised by planning v1
+- It replans what v1 or an earlier v2 or v3 run wrote (v1's work is recognised by planning v1
   again), skips hand-made motion, replaces uniform placeholder transitions and keeps
   varied hand-set ones and a page's own time.
 - The gates decide by the template's id (all presentations, videos and stories; 60 % of
@@ -548,6 +551,11 @@ node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v
 - Effects not built yet are written as their PowerPoint fallback; run the family again
   when its effects land (`--family`). Don't hand-edit v2's effects: the next run replaces
   them (a template whose animations are not auto-animate's is left alone).
+- A new effect joins a family by adding its id to the family's voice (and a row to
+  `data/motion-effects.json`): pools pick only effects the registry has, so the next run
+  uses it.
+- Look at the result: `node tools/motion-frames.mjs <id…> --out <dir> --html` renders six
+  moments of each page with the show's own player, and the HTML export to play.
 
 ## Fonts
 
