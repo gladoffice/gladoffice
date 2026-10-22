@@ -159,7 +159,7 @@ async function shots(s, ys, out, { prepare } = {}) {
     for (const y of ys) {
       await scrollTo(page, y)
       const file = join(out, `${s}-y${y}.png`)
-      await page.screenshot({ path: file })
+      await page.screenshot({ path: file, timeout: 180_000 })
       files.push(file)
       console.log(`  ${file}`)
     }
@@ -1305,7 +1305,7 @@ async function compare(s) {
         await page.setViewportSize({ width: 1440, height: template.pages[i].height })
         await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx, {}), [template, i])
         await page.waitForTimeout(400)
-        cache.set(i, await page.locator('#artboard-page').screenshot())
+        cache.set(i, await page.locator('#artboard-page').screenshot({ timeout: 180_000 }))
       }
       ours.push({ png: cache.get(i), y: p.y, label: `${id} · ${p.page} @ ${p.y}` })
     }
@@ -1330,7 +1330,7 @@ async function compare(s) {
       figcaption{padding:4px 0}</style>${rows}`)
     await page.waitForTimeout(300)
     const file = join(out, `${s}-contact.png`)
-    await page.screenshot({ path: file, fullPage: true })
+    await page.screenshot({ path: file, fullPage: true, timeout: 180_000 })
     console.log(`✓ ${file}`)
   } finally {
     await browser.close()
