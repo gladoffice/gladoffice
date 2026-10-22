@@ -108,6 +108,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 正在做
 
+- [x] 网站顶栏链接状态（2026-10-22，`fix/nav-states`，未合并）：原因在模板和编排器，不在导出——模板自己画了一条定宽的"当前页"线（贴在文字框左边，不跟字居中），编排器又给每个导航链接加了 `hover-underline`，于是当前页出现两条线。新增 `navState`（规格 `docs/spec/motion.md` 9.30）：悬停与当前页用同一种装置，画在文字本身上，任何语言都居中；10 种样式（pill、invert、capsule、dot、bar、bracket、slash、swash、weight、color）；悬停只用 CSS，导出时按需附带（不进动效运行时预算）。825 个网站全部改完（`packages/templates/tools/nav-states.mjs`，删掉 1,350 个旧标记），校验器强制新规则；`AUTHORING.md` 记了规则和顶栏版式的多样性。前后对比：`../nav-states-review/`。
+
 - [x] 模板分站的风格选择器缩略图加载失败（2026-10-20，`codex/picker-thumbs`）：双站点、仅模板站均复现；图片缺少 `crossorigin`，`no-cors` 请求被 Chromium 的 CORP 同站策略拦截，Service Worker 返回响应也受检查。卡片、放大图和引导图统一使用匿名 CORS；新增真实图片宽度验收。artboard 890 条单测、类型与 lint 检查通过；两种生产构建通过，双站点 Chromium 9 条通过，仅模板站 7 条通过、1 条图片站专用用例跳过；Firefox/WebKit 已排队。
 
 - [x] 审查第一轮（2026-10-11）：整理台账；死代码扫描（删约 6,600 行，含 `project-store` 包和 176 条无用文字键）；9 个并行审查（安全、丢数据、Docs、PDF、AI/Sheets/外壳、PowerPoint，以及同一标准审 Claude 自己的 Slides、文件格式、外壳等代码）；7 个修复分支合并。修掉的要点：保存后旧恢复副本覆盖新文件、Slides/Code 保存期间的编辑被标成已保存、`.glad` 连接线和 Docs 粘贴（公式、受保护块）注入、桌面版读写任意路径、AI 错误一律显示同一句、带图片对话每个字深拷贝、PDF 签名文件改提示破坏签名、PowerPoint 编辑后保存需修复（语料 26 份→0）、导出 PDF 遇折行/从右往左文字崩溃、转换器排队卡死、CLI 写坏非 UTF-8 文件等约 70 项；新文字由 Sonnet 子代理译成 20 种语言。验证：类型检查、lint、全部单元测试、构建（首屏 65.2 KiB Brotli）、Chromium E2E 568 通过（失败项均已查明并重跑通过）。

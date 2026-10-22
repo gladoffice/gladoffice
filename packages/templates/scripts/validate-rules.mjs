@@ -14,6 +14,19 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted', 'dash-dot'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
+/** the nav-state devices (packages/artboard/src/types.ts, NAV_STYLES) */
+export const NAV_STYLES = new Set([
+  'pill',
+  'invert',
+  'capsule',
+  'dot',
+  'bar',
+  'bracket',
+  'slash',
+  'swash',
+  'weight',
+  'color',
+])
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
@@ -887,6 +900,16 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof el.letterSpacing !== 'number')
         errors.push(`${where}: letterSpacing must be number`)
       checkColor(errors, el.color, where)
+      // a nav link's hover and active-page device (docs/spec/motion.md, 9.30)
+      if (el.navState !== undefined) {
+        const n = el.navState
+        if (!n || !NAV_STYLES.has(n.style)) errors.push(`${where}: navState needs a known style`)
+        else {
+          if (n.active !== undefined && typeof n.active !== 'boolean')
+            errors.push(`${where}: navState.active must be boolean`)
+          if (n.color !== undefined) checkColor(errors, n.color, `${where} navState`)
+        }
+      }
       // script/font coverage: a template's box is set in a family that draws its scripts
       const checkScripts = (family, text) => {
         // a font that is not a GladOffice font has no script data here: nothing to check
@@ -1144,6 +1167,71 @@ function checkRuns(errors, el, where, cat) {
  * and sizes are keyed by page and element id, so a repeated id would give every element
  * that shares it the same text (docs/spec/template-semantics.md, Translations).
  */
+/** every element's box on the page (a group's children sit relative to the group) */
+export function pageBoxes(page) {
+  const boxes = new Map()
+  const walk = (els, dx, dy) => {
+    for (const el of Array.isArray(els) ? els : []) {
+      if (!el) continue
+      const box = { x: el.x + dx, y: el.y + dy, width: el.width, height: el.height }
+      boxes.set(el, box)
+      if (el.type === 'group') walk(el.children, box.x, box.y)
+    }
+  }
+  walk(page.elements, 0, 0)
+  return boxes
+}
+
+/**
+ * A website's topbar links: nav text linking to a page, in the top 220 px of the page. When
+ * several link to one page (a logo or a call to action marked as nav), the one in the row
+ * of links counts: the commonest size, then nearest the row's middle.
+ */
+export function topbarLinks(page, boxes = pageBoxes(page)) {
+  const all = [...boxes].filter(
+    ([el, box]) =>
+      el.type === 'text' && el.role === 'nav' && el.link?.page && box.y + box.height <= 220,
+  )
+  const sizes = new Map()
+  for (const [el] of all) sizes.set(el.fontSize, (sizes.get(el.fontSize) ?? 0) + 1)
+  const size = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0]
+  const mid = (xs) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0
+  const cx = ([, b]) => b.x + b.width / 2
+  const rowX = mid(all.filter(([el]) => el.fontSize === size).map(cx))
+  const best = new Map()
+  for (const entry of all) {
+    const key = entry[0].link.page
+    const score = (e) => (e[0].fontSize === size ? 0 : 1e6) + Math.abs(cx(e) - rowX)
+    if (!best.has(key) || score(entry) < score(best.get(key))) best.set(key, entry)
+  }
+  const keep = new Set([...best.values()].map(([el]) => el))
+  return all.flatMap(([el]) => (keep.has(el) ? [el] : []))
+}
+
+/**
+ * Website topbar links (docs/spec/motion.md, 9.30; AUTHORING.md, Websites): each carries a
+ * nav state, active exactly on the link to its own page, and no second device (an
+ * underline or `hover-underline`).
+ */
+export function navStateProblems(t) {
+  const problems = []
+  if (t.category !== 'website' || !Array.isArray(t.pages)) return problems
+  for (const p of t.pages)
+    for (const el of topbarLinks(p)) {
+      const where = `page ${p.id} ${el.id}`
+      if (!el.navState) {
+        problems.push(`${where}: a topbar link needs a navState`)
+        continue
+      }
+      if (!!el.navState.active !== (el.link.page === p.id))
+        problems.push(`${where}: navState.active must mark the link to its own page, only it`)
+      const effects = [...(el.animations ?? []), ...(el.animation ? [el.animation] : [])]
+      if (el.underline || effects.some((a) => a?.effect === 'hover-underline'))
+        problems.push(`${where}: a link with a navState takes no underline or hover-underline`)
+    }
+  return problems
+}
+
 export function repeatedIds(elements) {
   const seen = new Set()
   const repeated = new Set()

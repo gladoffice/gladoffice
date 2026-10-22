@@ -7,6 +7,7 @@ import {
   DECO_KINDS,
   ICON_LIBRARIES,
   ICON_WEIGHTS,
+  NAV_STYLES,
   NEUTRAL_FILTERS,
   ORNAMENT_KINDS,
   STROKE_KINDS,
@@ -921,6 +922,19 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
+        // a nav link's state (docs/spec/motion.md, 9.30): its colour goes into CSS
+        const nav = el.navState as unknown as Record<string, unknown> | undefined
+        if (
+          nav !== undefined &&
+          !(
+            nav &&
+            typeof nav === 'object' &&
+            (NAV_STYLES as readonly unknown[]).includes(nav.style) &&
+            (nav.active === undefined || typeof nav.active === 'boolean') &&
+            (nav.color === undefined || isPlainColor(nav.color))
+          )
+        )
+          delete el.navState
         // shrink text on overflow and its cached scale
         if (el.autofit !== undefined && el.autofit !== 'shrink') delete el.autofit
         if (

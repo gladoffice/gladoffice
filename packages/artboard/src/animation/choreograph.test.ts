@@ -471,6 +471,27 @@ describe('auto-animate v2', () => {
     for (const l of links) expect(hovers(l.id)).toEqual(['hover-underline'])
   })
 
+  it('a nav link with a nav state takes no hover underline (docs/spec/motion.md, 9.30)', () => {
+    const plain = text('nav', 600, 10, 160, 40, { text: 'Fair' })
+    const stated = text('nav', 800, 10, 160, 40, {
+      text: 'Visit',
+      navState: { style: 'pill', active: true },
+    })
+    const t: ChoreoInput = {
+      id: 'website-test-nav-state',
+      category: 'website',
+      styles: ['risograph'],
+      width: 1440,
+      height: 1000,
+      pages: [page([plain, stated, picture(0, 80, 1440, 700)])],
+    }
+    const fx = choreograph(t, { ...later, level: 'full' }).pages[0]!.elements
+    const hovers = (id: string) =>
+      (fx.get(id) ?? []).filter((a) => a.trigger === 'hover').map((a) => a.effect)
+    expect(hovers(plain.id)).toEqual(['hover-underline'])
+    expect(hovers(stated.id)).toEqual([])
+  })
+
   it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)', () => {
     const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
     const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })
