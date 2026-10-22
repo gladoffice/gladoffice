@@ -629,6 +629,39 @@ describe('relaid templates: three-way merge per page', () => {
     expect(r.conflicts).toEqual(['page p1: changed on our side since the base'])
   })
 
+  it("puts our motion back on Dot's page when ours changed the page only in its motion", () => {
+    const anim = { effect: 'rise', duration: 600 }
+    const p1 = page('p1', 10, { transition: { effect: 'ink-wipe', duration: 1200 } })
+    ;(p1.elements[0] as Record<string, unknown>).animation = anim
+    ;(p1.elements[1] as Record<string, unknown>).link = { page: 'p2' }
+    const ours = tpl([p1, page('p2', 10), page('p3', 10)], { motion: { family: 'dye-cloth' } })
+    const r = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(theirs),
+      oursText: text(ours),
+      pagesChanged: ['p1'],
+    })
+    expect(r.conflicts).toEqual([])
+    expect(r.took).toContain('page p1 (our motion kept)')
+    const merged = JSON.parse(r.text!)
+    expect(merged.motion).toEqual({ family: 'dye-cloth' })
+    expect(merged.pages[0].transition).toEqual({ effect: 'ink-wipe', duration: 1200 })
+    // Dot's layout, our motion on the same element
+    expect(merged.pages[0].elements[0]).toEqual({ ...theirs.pages[0].elements[0], animation: anim })
+    expect(merged.pages[0].elements[1].link).toEqual({ page: 'p2' })
+    // a change beyond motion is still a conflict
+    const moved = page('p1', 55)
+    ;(moved.elements[0] as Record<string, unknown>).animation = anim
+    const r2 = mergeRelayout({
+      baseText: text(base),
+      theirsText: text(theirs),
+      oursText: text(tpl([moved, page('p2', 10), page('p3', 10)])),
+      pagesChanged: ['p1'],
+    })
+    expect(r2.text).toBeNull()
+    expect(r2.conflicts).toEqual(['page p1: changed on our side since the base'])
+  })
+
   it('reports a conflict on looks or palette changed on both sides, and accepts an equal change', () => {
     const ours = tpl([page('p1', 10), page('p2', 10), page('p3', 10)], {
       palette: ['#112233', '#ABCDEF'],

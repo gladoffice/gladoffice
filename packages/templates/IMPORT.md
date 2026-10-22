@@ -149,7 +149,11 @@ pictures (or their cut-outs), page ids and order, translations and every other f
   - else **merged** three ways per page (base: the template at `baseCommit`; theirs: Dot's;
     ours): Dot's pages of `pagesChanged`, and Dot's `looks` and `palette`, are taken where
     ours still equals the base; everything else stays ours. The result is ours' text with
-    Dot's page texts put in;
+    Dot's page texts put in. A page ours changed only in its motion (the page's
+    `transition`, `camera` and `advanceAfter`; the elements' `animation`, `animations` and
+    `link`, found by element id) is Dot's page with our motion put back on it (motion
+    added after the base, such as a flagship's hand-made motion, follows the elements
+    to their new places);
   - else a **conflict** (ours changed a page or field Dot changed too, or the page is gone):
     listed in `REPORT.md`, not written. Merge it by hand from the unpacked delivery.
 - The report step records each relaid template in the tracked

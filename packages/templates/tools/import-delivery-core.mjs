@@ -822,6 +822,75 @@ const applyTextEdits = (text, edits) => {
   return out
 }
 
+/** Motion fields of a page and of its elements (IMPORT.md, Relaid templates) */
+const PAGE_MOTION = ['transition', 'camera', 'advanceAfter']
+const ELEMENT_MOTION = ['animation', 'animations', 'link']
+
+/** a page without its motion fields */
+function withoutMotion(page) {
+  const strip = (el) => {
+    const out = { ...el }
+    for (const k of ELEMENT_MOTION) delete out[k]
+    if (Array.isArray(el.children)) out.children = el.children.map(strip)
+    return out
+  }
+  const out = { ...page, elements: (page.elements ?? []).map(strip) }
+  for (const k of PAGE_MOTION) delete out[k]
+  return out
+}
+
+/** element id → element, groups included; null when an id repeats */
+function elementsById(page) {
+  const map = new Map()
+  let repeated = false
+  const visit = (els) => {
+    for (const el of els ?? []) {
+      if (map.has(el.id)) repeated = true
+      map.set(el.id, el)
+      visit(el.children)
+    }
+  }
+  visit(page.elements)
+  return repeated ? null : map
+}
+
+/**
+ * Dot's relaid page with our motion put back on it, when ours changed the page only in its
+ * motion since the base (IMPORT.md, Relaid templates): the page's transition, camera and
+ * time, and each element's animations and link, by element id. Null when ours changed more,
+ * or a motion field both sides changed differently, or an element is not found.
+ */
+export function graftMotion(base, theirs, ours) {
+  if (!sameJson(withoutMotion(base), withoutMotion(ours))) return null
+  const out = structuredClone(theirs)
+  let clash = false
+  // ours' value where ours changed it, else Dot's
+  const pick = (b, t, o) => {
+    if (sameJson(o, b)) return t
+    if (!sameJson(t, b) && !sameJson(t, o)) clash = true
+    return o
+  }
+  const set = (obj, k, v) => {
+    if (v === undefined) delete obj[k]
+    else obj[k] = v
+  }
+  for (const k of PAGE_MOTION) set(out, k, pick(base[k], theirs[k], ours[k]))
+  const b = elementsById(base)
+  const o = elementsById(ours)
+  const t = elementsById(out)
+  if (!b || !o || !t) return null
+  for (const [id, oEl] of o) {
+    const bEl = b.get(id)
+    for (const k of ELEMENT_MOTION) {
+      if (sameJson(oEl[k], bEl?.[k])) continue
+      const tEl = t.get(id)
+      if (!tEl) return null
+      set(tEl, k, pick(bEl?.[k], tEl[k], oEl[k]))
+    }
+  }
+  return clash ? null : out
+}
+
 /**
  * Three-way merge of a relaid template, page by page (base: the template at Dot's base
  * commit; theirs: Dot's; ours: the repository's). Dot's pages in `pagesChanged`, and Dot's
@@ -859,9 +928,22 @@ export function mergeRelayout({ baseText, theirsText, oursText, pagesChanged }) 
     if (b < 0 || t < 0) conflicts.push(`page ${pid}: not in the base or in Dot's template`)
     else if (o < 0) conflicts.push(`page ${pid}: no longer in our template`)
     else if (sameJson(ours.pages[o], theirs.pages[t])) continue
-    else if (!sameJson(ours.pages[o], base.pages[b]))
-      conflicts.push(`page ${pid}: changed on our side since the base`)
-    else {
+    else if (!sameJson(ours.pages[o], base.pages[b])) {
+      // ours changed only the page's motion: Dot's page with our motion on it
+      const grafted = graftMotion(base.pages[b], theirs.pages[t], ours.pages[o])
+      if (!grafted) conflicts.push(`page ${pid}: changed on our side since the base`)
+      else {
+        const node = oursPages[o]
+        const to = indentAt(oursText, node.start)
+        edits.push({
+          pos: node.start,
+          end: node.end,
+          str: JSON.stringify(grafted, null, oursUnit ?? 2).replace(/\n/g, `\n${to ?? ''}`),
+        })
+        want.pages[o] = grafted
+        took.push(`page ${pid} (our motion kept)`)
+      }
+    } else {
       const node = oursPages[o]
       edits.push({
         pos: node.start,
