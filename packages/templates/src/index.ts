@@ -23,6 +23,8 @@ import {
 
 export { resolveAssetRefs } from './assets'
 export { pictureUrl } from './pictures'
+/** The languages a template can be shown in (template-semantics.md, Languages of a template) */
+export { templateLanguages } from '../scripts/translations-core.mjs'
 
 import { TEMPLATE_CATEGORIES, categoryLabel } from './categories'
 

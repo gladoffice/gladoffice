@@ -19,6 +19,7 @@ import { checkLibrary, pictureUses } from './picture-records.mjs'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { libraryPaths, librarySources } from './build-library.mjs'
 import { checkPartlyRestylable } from './partly-restylable.mjs'
+import { chineseScriptProblems } from './build-translations.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -57,6 +58,10 @@ for (const fname of files) {
   for (const msg of own) notes.push(`${fname}: ${msg}`)
   if (typeof t.author === 'string' && t.author.endsWith(' unknown')) unknownEffort.push(fname)
 }
+
+// Chinese is written in Simplified Chinese (template-semantics.md, Translations)
+for (const t of parsed)
+  for (const msg of await chineseScriptProblems(t)) errors.push(`${t.id}.json: ${msg}`)
 
 // the style pictures of the picture library (IMAGES.md, Style pictures), on a full run
 let stylePictures = 0

@@ -15,7 +15,9 @@ import {
   READER_LANGS,
   TRANSLATED_LANGS,
   isSimplifiedChinese,
+  isTraditionalChinese,
   shardOf,
+  textElements,
   zhTwFromTemplate,
   zhTwFromZh,
 } from './translations-core.mjs'
@@ -89,6 +91,32 @@ export async function isSimplifiedTemplate(template) {
   if (detectTemplateLanguage(template, readFamilies()) !== 'zh') return false
   const { cnToTw, twToCn } = await chineseConverters()
   return isSimplifiedChinese(templateText(template), cnToTw, twToCn)
+}
+
+const HAN = /\p{Script=Han}/u
+
+/**
+ * Why a template breaks the rule that Chinese is written in Simplified Chinese
+ * (template-semantics.md, Translations): a Chinese template's text is Simplified and set
+ * in families with Simplified glyphs, and every template's `i18n.zh` is Simplified.
+ * Empty when it keeps it. `tools/zh-simplify.mjs` converts a template that does not.
+ */
+export async function chineseScriptProblems(template, families = readFamilies()) {
+  const { cnToTw, twToCn } = await chineseConverters()
+  const problems = []
+  if (detectTemplateLanguage(template, families) === 'zh') {
+    if (!isSimplifiedChinese(templateText(template), cnToTw, twToCn))
+      problems.push(
+        'text is Traditional Chinese: write it in Simplified Chinese (tools/zh-simplify.mjs)',
+      )
+    for (const { key, el } of textElements(template))
+      if (HAN.test(el.text) && !families[el.fontFamily]?.subsets.includes('chinese-simplified'))
+        problems.push(`${key}: ${el.fontFamily} has no Simplified Chinese glyphs`)
+  }
+  const zh = template.i18n?.zh
+  const zhText = [zh?.name, zh?.description, ...(zh?.tags ?? [])].filter(Boolean).join('\n')
+  if (isTraditionalChinese(zhText, cnToTw, twToCn)) problems.push('i18n.zh is Traditional Chinese')
+  return problems
 }
 
 /** The languages a template has a translation in (the catalogue's `tr`). */

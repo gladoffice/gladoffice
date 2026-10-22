@@ -37,7 +37,9 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    validation. To add one, run `bun run --filter @gladoffice/templates fonts:fetch` once the template
    uses it (it downloads from Google Fonts at authoring time only; the app never does).
 6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;
-   `i18n.zh` is ALWAYS Simplified Chinese. If the session model is Fable, ALL translation and
+   `i18n.zh` is ALWAYS Simplified Chinese, and so is Chinese on-canvas copy (zh-TW is
+   generated). Tags and descriptions never name the copy's language ("French", its Chinese and French equivalents,
+   "Traditional Chinese"; AUTHORING.md). If the session model is Fable, ALL translation and
    translation review goes to subagents with an explicit `model: 'opus'` or `model: 'sonnet'`.
 7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
    `bun run --filter @gladoffice/templates test` → `bun run --filter @gladoffice/templates typecheck` → commit (one commit per template or per small batch).
