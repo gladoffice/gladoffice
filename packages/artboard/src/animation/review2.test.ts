@@ -285,3 +285,18 @@ describe('line-boil', () => {
     expect(period({})).toBe(300)
   })
 })
+
+describe('stuck-progress', () => {
+  it('holds at 99 % for its hold, within a frame', () => {
+    const bar = { ...createShape({ x: 0, y: 0, width: 600, height: 20 }), id: 'bar' }
+    const p = page([{ ...bar, animation: anim({ effect: 'stuck-progress', duration: 3200 }) }])
+    const level = (t: number) => 100 - at(p, t, 'bar')!.inset![1]!
+    let at99 = -1
+    let at100 = -1
+    for (let t = 0; t <= 3200; t += 5) {
+      if (at99 < 0 && level(t) >= 99) at99 = t
+      if (at100 < 0 && level(t) >= 100) at100 = t
+    }
+    expect(Math.abs(at100 - at99 - 1600)).toBeLessThanOrEqual(125)
+  })
+})

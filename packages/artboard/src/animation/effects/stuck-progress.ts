@@ -26,7 +26,8 @@ export const stuckProgress: MotionEffect = {
     let passed = 0
     for (let i = 0; i < JUMPS; i++) {
       passed += steps[i]!
-      if (t >= (fill * (i + 1)) / (JUMPS + 1)) level = Math.round((99 * passed) / sum)
+      // the last jump (to 99 %) at `fill`, so it holds `hold` before the end's 100 %
+      if (t >= (fill * (i + 1)) / JUMPS) level = Math.round((99 * passed) / sum)
     }
     if (!params.stuck && t >= duration - 125) level = 100
     return { opacity: 1, inset: [0, 100 - level, 0, 0] }
