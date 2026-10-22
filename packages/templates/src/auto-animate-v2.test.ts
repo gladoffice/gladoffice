@@ -438,7 +438,7 @@ describe('auto-animate v2 tool', () => {
     expect(planTemplateV2(poster, ctx).skip).toBe('print-first')
   })
 
-  it('the hand-made flagship decks of the photo, painting and drawing families are skipped', () => {
+  it('the hand-made flagships of the photo, painting and drawing families are skipped', () => {
     for (const id of [
       'presentation-helios-built-horizon-g13288',
       'presentation-ledger-green-lane-g5005',
@@ -459,6 +459,8 @@ describe('auto-animate v2 tool', () => {
       'presentation-scotland-trail-reading-g10032',
       'presentation-tiny-bean-first-year-tl031',
       'presentation-ireland-room-for-weather-g12313',
+      'website-listening-courtyard-g6503',
+      'website-slant-room-g12017',
     ]) {
       const t = load(id)
       expect(t.motion?.version, id).toBeUndefined()
