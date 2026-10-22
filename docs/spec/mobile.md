@@ -88,7 +88,13 @@ site), our own domains, and keeps what it loaded for offline use:
 tools/serve-static.mjs dist-tmpl 4175` and so on) and forwarded with `adb reverse`, set
   the three variables to `http://127.0.0.1:<port>/` for the build and pass the matching
   CSP: `bunx tauri android build ... --config "$(node scripts/mobile-web.mjs --config)"`
-  prints it from the same variables.
+  prints it from the same variables. The WebView refuses plain HTTP: rustls' Android
+  library brings a network security config that allows it only to the hosts of
+  certificate revocation lists. A debug build replaces that config with a copy that also
+  allows `127.0.0.1` and `localhost`
+  (`gen/android/app/src/debug/res/xml/network_security_config.xml`); a release build keeps
+  the library's. The copy names the library version and a Rust test keeps it equal to
+  `Cargo.lock`'s.
 
 ## Saving
 
@@ -201,7 +207,8 @@ Rust (`cargo test` in `apps/desktop/src-tauri`):
 `the_android_plugin_refusals_read_as_fixed_text`,
 `the_document_plugin_refusals_read_as_fixed_text`,
 `a_picked_document_is_written_whole_through_its_descriptor`,
-`the_mobile_app_claims_no_file_types_it_cannot_open_yet`.
+`the_mobile_app_claims_no_file_types_it_cannot_open_yet`,
+`only_a_debug_build_reaches_the_local_test_sites_over_http`.
 
 Platform (`packages/platform/tests/tauri-ai.test.ts`): `keeps the keychain and fetch and
 opens files as a browser does`, `an editor frame reads the mobile app from its top window`,
