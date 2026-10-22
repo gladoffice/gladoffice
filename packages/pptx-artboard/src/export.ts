@@ -842,10 +842,11 @@ function timing(
       preset.effect === 'wipe' ||
       preset.effect === 'flyIn' ||
       ['window-drag', 'annotate'].includes(animation.effect)
+    // a wipe's side is always written: PowerPoint's own default is the bottom, ours the left
     const from = sided
-      ? animation.params?.from
+      ? (animation.params?.from ?? (animation.effect === 'wipe' ? 'left' : undefined))
       : preset.effect === 'wipeOut'
-        ? animation.params?.to
+        ? (animation.params?.to ?? 'left')
         : undefined
     const direction =
       from === 'left' || from === 'right' || from === 'top' || from === 'bottom'

@@ -45,6 +45,6 @@ export const typewriter: MotionEffect = {
     }
   },
   reduced: 'fade',
-  pptx: { effect: 'wipe', lossy: true },
+  pptx: { effect: 'wipe', direction: 'left', lossy: true },
   video: 'exact',
 }

@@ -1377,9 +1377,10 @@ const FLY_OUT: Record<string, AnimationEffect> = {
  * `from`, a wipe out's as `to`.
  */
 function animationParams(a: SlideAnimation): ElementAnimation['params'] {
-  if (a.effect === 'wipe' && a.direction) return { from: a.direction }
+  // no side is PowerPoint's default, the bottom (the artboard effects' own is the left)
+  if (a.effect === 'wipe') return { from: a.direction ?? 'bottom' }
   if (a.effect === 'wipeDown') return { from: 'top' }
-  if (a.effect === 'wipeOut' && a.direction && a.direction !== 'left') return { to: a.direction }
+  if (a.effect === 'wipeOut' && a.direction !== 'left') return { to: a.direction ?? 'bottom' }
   return undefined
 }
 

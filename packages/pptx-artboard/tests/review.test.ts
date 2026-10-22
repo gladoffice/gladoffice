@@ -27,3 +27,19 @@ describe('animation timing in PowerPoint', () => {
     expect(back.map((e) => e.animation?.delay)).toEqual([0, 150, 150, 150])
   })
 })
+
+describe('wipes in PowerPoint', () => {
+  it('a wipe from the bottom and a wipe out to the bottom keep their side', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Wipes' })
+    const a = createShape({ x: 100, y: 100, width: 200, height: 100 })
+    a.animation = fx({ effect: 'wipe', params: { from: 'bottom' } })
+    const b = createShape({ x: 400, y: 100, width: 200, height: 100 })
+    b.animation = fx({ effect: 'wipe-out', params: { to: 'bottom' }, order: 1 })
+    doc.pages[0]!.elements.push(a, b)
+    const back = (await importPptx((await exportPptx(doc)).bytes)).doc.pages[0]!.elements
+    expect(back.map((e) => [e.animation?.effect, e.animation?.params])).toEqual([
+      ['wipe', { from: 'bottom' }],
+      ['wipe-out', { to: 'bottom' }],
+    ])
+  })
+})

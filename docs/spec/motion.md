@@ -311,10 +311,12 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   uses `rise` instead (a fly of 120 px reads as PowerPoint 2007).
 - `wipe` gains `from: 'left' | 'right' | 'top' | 'bottom'` (default left; PowerPoint
   wipe has the four directions); a vertical rail can then draw downwards instead of
-  fading (v1's workaround). Built; PowerPoint gets the side only when `from` is set, so
-  existing exports are unchanged. `wipe-out` takes `to` (default left) the same way, and
-  PowerPoint import keeps the side: a wipe's direction becomes `from` (`wipeDown`: top), a
-  wipe out's becomes `to`.
+  fading (v1's workaround). Built; PowerPoint always gets the side (left when `from` is not
+  set: PowerPoint's own default is the bottom, so the side was lost before the 2026-10-22
+  review). `wipe-out` takes `to` (default left) the same way, and PowerPoint import keeps
+  the side: a wipe's direction becomes `from` (`wipeDown`: top; none: PowerPoint's
+  default, the bottom), a wipe out's becomes `to`. `typewriter` is written as a wipe from
+  the left.
 - `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
   1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe. Built as
   the parameter `caret` (default off, see below).
