@@ -438,6 +438,39 @@ describe('auto-animate v2', () => {
       for (const a of list) expect(a.duration).toBeLessThanOrEqual(600)
   })
 
+  it("a nav group's links take hover-underline, not the group or its brand (6.2)", () => {
+    const brand = text('brand', 20, 10, 200, 40, { text: 'Aangan' })
+    const links = ['Fair', 'Artists', 'Visit'].map((w, i) =>
+      text('label', 600 + i * 200, 10, 160, 40, { text: w }),
+    )
+    const nav = {
+      id: 'nav',
+      type: 'group' as const,
+      role: 'nav' as const,
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 60,
+      rotation: 0,
+      opacity: 1,
+      children: [brand, ...links],
+    }
+    const t: ChoreoInput = {
+      id: 'website-test-nav',
+      category: 'website',
+      styles: ['risograph'],
+      width: 1440,
+      height: 1000,
+      pages: [page([nav, picture(0, 80, 1440, 700)])],
+    }
+    const fx = choreograph(t, { ...later, level: 'full' }).pages[0]!.elements
+    const hovers = (id: string) =>
+      (fx.get(id) ?? []).filter((a) => a.trigger === 'hover').map((a) => a.effect)
+    expect(hovers(nav.id)).toEqual([])
+    expect(hovers(brand.id)).toEqual([])
+    for (const l of links) expect(hovers(l.id)).toEqual(['hover-underline'])
+  })
+
   it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)', () => {
     const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
     const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })

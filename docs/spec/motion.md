@@ -1281,7 +1281,7 @@ Only on `pointer: fine`; keyboard focus (`:focus-visible`) shows the same state.
 | Buttons (`cta`, a shape holding one) | `hover-fill` from the pointer's side; `tap-press` on activation                                                                                                                                 |
 | Cards, items with a link             | `hover-lift`                                                                                                                                                                                    |
 | Pictures in cards or galleries       | `hover-zoom` inside the frame                                                                                                                                                                   |
-| Nav links                            | `hover-underline`                                                                                                                                                                               |
+| Nav links                            | `hover-underline` on each link's text (a nav group's text children other than its brand; it marks text runs, so never on the group)                                                             |
 | Showy families' feature cards        | `hover-tilt` (pop-maximal, vector-3d, digital-neon, interface-ui)                                                                                                                               |
 | Family hovers                        | screen-print: the card's plates misregister by 3 px; neon: the glow brightens; stitch: a running stitch draws around the card; kitsch-web: the button text `blink`s and the cursor leaves stars |
 

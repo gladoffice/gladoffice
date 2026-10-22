@@ -2206,15 +2206,28 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         if (!hover || p.section === 'footer') continue
         const r = element(hover, {}, 160)
         if (!r) continue
-        const list = out.get(p.el.id) ?? []
-        list.push({
-          effect: r.effect as AnimationEffect,
-          duration: r.duration,
-          delay: 0,
-          trigger: 'hover',
-          order: orderNo++,
-        })
-        out.set(p.el.id, list)
+        // the underline marks text runs: a nav group's links take it, not the group or its
+        // brand (6.2; the catalogue allows it on text only)
+        const links = (el: CanvasElement): CanvasElement[] =>
+          el.type === 'text'
+            ? [el]
+            : el.type === 'group'
+              ? el.children.flatMap((c) =>
+                  ['brand', 'logo', 'nav'].includes(c.role ?? '') ? [] : links(c),
+                )
+              : []
+        const targets = hover === 'hover-underline' ? links(p.el) : [p.el]
+        for (const target of targets) {
+          const list = out.get(target.id) ?? []
+          list.push({
+            effect: r.effect as AnimationEffect,
+            duration: r.duration,
+            delay: 0,
+            trigger: 'hover',
+            order: orderNo++,
+          })
+          out.set(target.id, list)
+        }
       }
     }
 
