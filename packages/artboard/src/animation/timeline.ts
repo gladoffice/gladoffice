@@ -30,7 +30,7 @@ import { DRIFT_DIRECTIONS } from './effects/drift'
 import { HIDDEN_FROM } from './effects/wipe'
 import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
-import { strokeRoute } from './parts'
+import { strokeOf, strokeRoute } from './parts'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
@@ -92,7 +92,8 @@ export interface Step {
   chartPart?: true
   // the scroll half of batch 3 (docs/spec/motion.md, 9.11; scroll.ts reads these)
   /** a window of the viewport's top, `[a, av, b, bv]`: from `a + av·vh` to `b + bv·vh` page px;
-   * with `pin`, the slice `[from, 0, to, 0]` of that pin's progress */
+   * with `pin`, the slice `[from, av, to, 0]` of that pin's progress, starting `av`
+   * viewports before `from` (a first slice: −1, from the section's arrival, 9.19) */
   w?: [number, number, number, number]
   /** the index in `Timeline.pins` of the pinned section the step follows */
   pin?: number
@@ -759,11 +760,6 @@ function maskBudget(steps: Step[]): void {
 }
 
 /** what draw-on and route-draw draw: the element's own stroke, and whether it is a drawn kind */
-function strokeOf(el: CanvasElement): { route?: string; drawn?: true } {
-  const route = strokeRoute(el)
-  const drawn = (el.type === 'line' || el.type === 'shape') && !!el.strokeKind
-  return { ...(route ? { route } : {}), ...(drawn ? { drawn: true as const } : {}) }
-}
 
 /** the element's box in page px (a group's children are placed in their group) */
 function placed(page: Page, id: string): CanvasElement | undefined {

@@ -140,3 +140,45 @@ describe('the scroll module on a page', () => {
     expect(node('depth').textContent).toBe('1,000 m')
   })
 })
+
+describe('a scrubbed draw-on (docs/spec/motion.md, 9.19)', () => {
+  it('the scroll module draws the stroke of a step that moves only its parts', () => {
+    const made: { target: Element; keyframes: Keyframe[]; currentTime: number }[] = []
+    Object.assign(Element.prototype, {
+      animate(this: Element, keyframes: Keyframe[]) {
+        const a = { target: this, keyframes, currentTime: 0, cancel() {}, pause() {}, play() {} }
+        made.push(a)
+        return a
+      },
+      getTotalLength: () => 1000,
+    })
+    try {
+      const rule = {
+        id: 'rule',
+        type: 'line',
+        x: 0,
+        y: 1100,
+        width: 1000,
+        height: 10,
+        rotation: 0,
+        opacity: 1,
+        stroke: '#000',
+        strokeWidth: 4,
+        animation: fx('scroll-scrub', { of: 'draw-on', from: 0, to: 1 }),
+      } as unknown as CanvasElement
+      const page = { ...createPage(), elements: [rule] }
+      const frame = document.createElement('div')
+      frame.innerHTML =
+        '<div data-artboard-page style="height:4000px"><div data-el-id="rule"><svg><line x1="0" y1="5" x2="1000" y2="5"/></svg></div></div>'
+      document.body.appendChild(frame)
+      const timeline = buildTimeline(page, { width: 1440, height: 4000, seed: 's' })
+      artboardScroll(frame, artboardPlayer(frame, { auto: [], clicks: [] }), timeline, scrollMath)
+      const line = frame.querySelector('line')!
+      const stroke = made.find((m) => m.target === line)!
+      expect(stroke.keyframes[0]!.strokeDashoffset).toBeDefined()
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate
+      delete (Element.prototype as { getTotalLength?: unknown }).getTotalLength
+    }
+  })
+})

@@ -20,11 +20,13 @@ export type ScrollMath = ReturnType<typeof scrollMath>
 
 /**
  * The scroll positions of a page with these pins, for a viewport `vh` page px tall; `v`
- * is the viewport's top on the page as scrolled (page px).
+ * is the viewport's top on the page as scrolled (page px). With the page's height as
+ * designed `H`, a window that would end below the last scroll position ends there, so at
+ * the end of the page every step is at its end (docs/spec/motion.md, 9.19).
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML.
  */
-export function scrollMath(pins: Pin[], vh: number) {
+export function scrollMath(pins: Pin[], vh: number, H?: number) {
   const D = pins.map((p) => p.d + p.dv * vh)
   let extra = 0
   for (const d of D) extra += d
@@ -50,12 +52,21 @@ export function scrollMath(pins: Pin[], vh: number) {
     let b: number
     let q = v
     if (s.pin != null) {
-      q = D[s.pin] ? pinY(s.pin, v) / D[s.pin]! : 0
-      a = w[0]
+      // a pin's slice in its progress; `w[1]` viewports before it (a first slice playing
+      // while the section comes in, 9.19) are progress below 0
+      const d = D[s.pin]!
+      const t = v - at(pins[s.pin]!.top)
+      q = d ? (t < d ? t : d) / d : 0
+      a = d ? w[0] + (w[1] * vh) / d : w[0]
       b = w[2]
     } else {
       a = at(w[0] + w[1] * vh)
       b = at(w[2] + w[3] * vh)
+      const last = H ? H + extra - vh : b
+      if (b > last) {
+        b = last
+        if (a > b) a = b
+      }
     }
     return b > a ? clamp((q - a) / (b - a)) : q >= a ? 1 : 0
   }
@@ -135,7 +146,8 @@ export function artboardScroll(
         if ((n as Text).data.indexOf(s.count.number) >= 0) text = n as Text
       if (text) was = text.data
     }
-    return { s, own, anims: s.kf ? player.animations(s) : [], text, was }
+    // a step may move only its parts (a scrubbed draw-on's stroke)
+    return { s, own, anims: s.kf || s.parts ? player.animations(s) : [], text, was }
   })
   const themes = steps.filter((s) => s.color)
   if (page && themes.length && !themes.some((s) => s.blend))
@@ -151,7 +163,7 @@ export function artboardScroll(
         moved.set(n, m)
       }
   })
-  let m = math(pins, innerHeight)
+  let m = math(pins, innerHeight, H)
   let k = 1
   let top = 0
   let queued = 0
@@ -189,7 +201,7 @@ export function artboardScroll(
   return {
     fit(scale) {
       k = scale
-      m = math(pins, innerHeight / k)
+      m = math(pins, innerHeight / k, H)
       top = frame.getBoundingClientRect().top + scrollY
       moved.forEach((x, n) => {
         let y = x.top

@@ -3939,3 +3939,62 @@ back`, `without a link transition the screen's own plays`, `link transitions sur
 parser; malformed ones are dropped`, `a link transition is validated`, `the panel offers
 the transition options and changing the duration keeps them`, `the runtime fits the 14 KB
 budget`.
+
+### 9.19 Website flagship fixes (2026-10-22)
+
+Found while hand-animating the website flagships. Where 9.11 or an earlier section differs,
+this section is what is built.
+
+**A link inside a linked element.** About 120 templates (mostly websites and apps) put a
+linked element in a linked group (a card that opens its page with a button of its own).
+The HTML export wrote nested anchors, which the browser pulls apart, so the inner element
+landed outside its group. Now the innermost link wins: `renderPageMarkup` turns links into
+anchors from the inside out, and an element that holds a link is not an `<a>` but keeps
+its place with `role="link"`, `tabindex="0"`, `data-href` (and `data-blank` for a web
+address) and a pointer cursor. A small runtime (`export/html/links.ts`, `artboardLinks`,
+only in pages whose markup has one) follows it on a click outside the inner links and on
+Enter, by clicking a real anchor it adds for the moment, so the deck's slide links, a
+site's in-page links and Present's frame (which only follows anchors) see an ordinary
+link; it listens in the capture phase and stops the original event, so a deck does not
+also turn the slide. The editor's own Present follows the innermost link already.
+
+**A scrubbed draw-on hides its line.** `scroll-scrub` compiled its `of` without the
+element's stroke (`route`, `drawn`; `parts.ts` `strokeOf`, which entrances use), so a
+shape's outline had no page-px length, and the scroll module made animations only for
+steps with keyframes of their own, so a draw-on (which moves only its stroke and fill
+parts) was never animated and its line always showed. Both are fixed: a scrubbed draw-on
+draws exactly as the entrance does, by the scroll.
+
+**Windows end at the end of the page.** A window that would end below the last scroll
+position (the page's height as designed, plus its pins, less the viewport) ends there
+(`scrollMath(pins, vh, H)`; the sampler's `view.page`, else the page's height): a
+`scroll-value` over a section near the page's bottom reads as written at the end of the
+page, and a scrubbed entrance there finishes. A window that would start after that point
+starts and ends there.
+
+**A pinned section never arrives empty.** Steps in a pinned section follow the pin's
+progress, so before the pin starts (while the section scrolls in) every scrubbed entrance
+in it showed its first frame, and a section of entrances arrived empty. Now a step whose
+slice starts at the pin's start (`from` 0) plays from the section's arrival: its window
+starts one viewport before the pin (the section's top at the viewport's bottom) and still
+ends at its slice's end (`w[1]` −1 in pin progress, scaled by the pin's length). Steps of
+later slices wait, showing their first frame, for their turn, which is what a slice means.
+
+**`grid-slide` scrubbed** moves as the entrance does: `units` grid units (a column, 1/12 of
+the page by default) along its axis, whatever the element's width. This is by design (the
+effect is the grid's step, 2.2); to carry a wide group across the page, scrub `path` or
+`block-slam`, or raise `units`.
+
+**Runtime.** The base runtime with every piece and the scroll module is 14,265 bytes gzip
+(14,177 before: the end of the page and the arrival in `scrollMath`, parts-only steps in
+the scroll module), under the 14,336 budget; the link runtime is outside it, in a page only
+when it needs it.
+
+Acceptance (`export/html/html.test.ts`, `export/html/links.test.ts`,
+`animation/scroll.test.ts`, `animation/scroll-dom.test.ts`): `a link inside a linked group
+is the only anchor; the group links by keyboard and click`, `a group around a link follows
+its own link on a click outside it and on Enter`, `only pages with a link around links
+carry it`, `a scrubbed draw-on hides its line and draws it by its length on the page`, `the
+scroll module draws the stroke of a step that moves only its parts`, `a scroll value near
+the page bottom reads as written at the end of the page`, `the first slice of a pinned
+section plays while the section comes in`.

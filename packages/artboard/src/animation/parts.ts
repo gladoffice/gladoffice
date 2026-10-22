@@ -57,6 +57,16 @@ export function strokeRoute(el: CanvasElement): string | undefined {
   return undefined
 }
 
+/**
+ * What an effect knows of the element's own stroke (EffectContext `route`, `drawn`): an
+ * entrance and the same effect scrubbed by scroll alike (docs/spec/motion.md, 9.19)
+ */
+export function strokeOf(el: CanvasElement): { route?: string; drawn?: true } {
+  const route = strokeRoute(el)
+  const drawn = (el.type === 'line' || el.type === 'shape') && !!el.strokeKind
+  return { ...(route ? { route } : {}), ...(drawn ? { drawn: true as const } : {}) }
+}
+
 /** the hand-drawn boil's filter id for an element's frame (the player writes the same) */
 export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g, '_')}-${frame}`
 
