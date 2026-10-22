@@ -13,7 +13,13 @@ import {
   createShape,
   createText,
 } from '../../packages/artboard/src/utils/factory'
-import { samplePage } from '../../packages/artboard/src/animation/sample'
+import {
+  samplePage,
+  sampleTimeline,
+  segmentTiming,
+} from '../../packages/artboard/src/animation/sample'
+import { easing } from '../../packages/artboard/src/animation/easing'
+import { materialMask } from '../../packages/artboard/src/animation/material'
 import { documentSeed } from '../../packages/artboard/src/animation/random'
 import { transitionFrame } from '../../packages/artboard/src/animation/transition-frame'
 import { frameCount, planVideo } from '../../packages/artboard/src/export/video/plan'
@@ -397,11 +403,34 @@ test('an effect one picture cannot carry is captured as the player shows it', as
   ]
   const title = area(100, 80, 1700, 220)
   const ink = area(100, 400, 500, 500)
+  const steps = plan.pages[0]!.timeline.auto
+  const frame = (n: number) => (n * 1000) / 30
+  // probe each frame in its middle: a decoded frame is the one whose time is at or before
+  const mid = (n: number) => frame(n) + 500 / 30
+  const frames = Array.from({ length: 40 }, (_, n) => n)
+  // the title's one line rises over the whole effect, eased (pieces.ts plays the same)
+  const rise = steps.find((x) => x.id === 'title')!.seg!
+  const { d } = segmentTiming(rise, 1200, 1)
+  const risen = (n: number) => easing(rise.e)(Math.min(1, frame(n) / d))
+  const firstRisen = (k: number) => frames.find((n) => risen(n) >= k)!
+  const rising = [firstRisen(0.25), firstRisen(0.5), firstRisen(0.8)]
+  // the ink: the share of the square its material mask shows at a frame
+  const roll = steps.find((x) => x.id === 'ink')!.mask!
+  const map = materialMask(roll.p, roll.s, roll.w, roll.h, roll.q)
+  const inked = (n: number) => {
+    const mk = sampleTimeline(plan.pages[0]!.timeline, frame(n)).get('ink')!.mk ?? 1
+    const p = roll.ps[Math.round(mk * (roll.n - 1))]! * 1.08
+    let sum = 0
+    for (const v of map) sum += Math.min(1, Math.max(0, (p - v) / 0.08))
+    return sum / map.length
+  }
+  const inking = frames.reduce((a, b) =>
+    Math.abs(inked(b) - 0.5) < Math.abs(inked(a) - 0.5) ? b : a,
+  )
   const got = await readBack(page, bytes, [
     { t: 0, at: [], areas: [title, ink] },
-    { t: 500, at: [], areas: [title] },
-    // the ink rolls on fast, then settles
-    { t: 133, at: [], areas: [ink] },
+    ...rising.map((n) => ({ t: mid(n), at: [], areas: [title] })),
+    { t: mid(inking), at: [], areas: [ink] },
     {
       t: 2900,
       at: [
@@ -413,18 +442,25 @@ test('an effect one picture cannot carry is captured as the player shows it', as
     { t: plan.pages[1]!.start + 2000, at: [[950 * s, 550 * s]], areas: [] },
   ])
   expect(got.frames).toBe(frameCount(plan, 30))
-  const [start, mid, inking, end] = got.areas as [number[], number[], number[], number[]]
-  // the title: nothing before it rises, part of it on the way, all of it at the end
-  expect(start[0]!).toBeGreaterThan(250)
-  expect(mid[0]!).toBeLessThan(start[0]! - 2)
-  expect(mid[0]!).toBeGreaterThan(end[0]! + 2)
-  // the ink roll: nothing, some, all of the red square (red is darker than white)
-  expect(start[1]!).toBeGreaterThan(250)
-  expect(inking[0]!).toBeLessThan(start[1]! - 5)
-  expect(inking[0]!).toBeGreaterThan(end[1]! + 5)
-  near(got.pixels[3]![0]!, hex(BLUE))
-  near(got.pixels[3]![1]!, hex(GREEN))
-  near(got.pixels[4]![0]!, hex(WHITE))
+  const [start, r1, r2, r3, rolled, end] = got.areas as number[][]
+  /** how much of the element shows, from its area's luminance: 0 nothing, 1 all of it */
+  const shown = (l: number, k: 0 | 1) => (start![k]! - l) / (start![k]! - end![k]!)
+  // nothing before the title rises and the ink rolls, all of them at the end
+  expect(start![0]!).toBeGreaterThan(250)
+  expect(start![1]!).toBeGreaterThan(250)
+  expect(start![0]! - end![0]!).toBeGreaterThan(10)
+  // the title rises into its line frame by frame, as the player shows it: more of it at
+  // each of the frames where the sampler has it a quarter, half and four fifths risen
+  const [a, b, c] = [shown(r1![0]!, 0), shown(r2![0]!, 0), shown(r3![0]!, 0)]
+  expect(b).toBeGreaterThan(a + 0.05)
+  expect(c).toBeGreaterThan(b + 0.05)
+  expect(b).toBeGreaterThan(0.1)
+  expect(b).toBeLessThan(0.95)
+  // the ink shows as much of the square as its mask frame does
+  expect(Math.abs(shown(rolled![0]!, 1) - inked(inking))).toBeLessThan(0.15)
+  near(got.pixels[5]![0]!, hex(BLUE))
+  near(got.pixels[5]![1]!, hex(GREEN))
+  near(got.pixels[6]![0]!, hex(WHITE))
 })
 
 test('an animated deck exports to a looping GIF of the planned length', async ({
