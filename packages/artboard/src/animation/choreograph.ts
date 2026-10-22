@@ -2667,6 +2667,21 @@ function easingFor(r: Resolved, family: string | undefined): string | undefined 
 }
 
 /** a plan written into the pages (the editor, the tests): a new document, the input as it is */
+/**
+ * An element's planned effects as written (7.10): an entrance first as `animation`, a
+ * loop, hover or scroll effect in `animations` (so an element with only a hover has no
+ * `animation`). Files written otherwise still read: readers take both (`effectsOf`).
+ */
+export function splitEffects(list: readonly ElementAnimation[]): {
+  animation?: ElementAnimation
+  animations: ElementAnimation[]
+} {
+  const first = list[0]
+  return first && (first.trigger === 'auto' || first.trigger === 'click')
+    ? { animation: first, animations: list.slice(1) }
+    : { animations: [...list] }
+}
+
 export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
   doc: D,
   plan: ChoreoPlan,
@@ -2689,8 +2704,9 @@ export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
           next = rest as typeof next
         }
         if (list?.length) {
-          next = { ...next, animation: list[0]! }
-          if (list.length > 1) next.animations = list.slice(1)
+          const { animation, animations } = splitEffects(list)
+          if (animation) next = { ...next, animation }
+          if (animations.length) next = { ...next, animations }
         }
         const d = pg.depth.get(el.id)
         if (d !== undefined) next = { ...next, depth: d }

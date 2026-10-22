@@ -78,3 +78,38 @@ describe('a route deck (8.2)', () => {
     }
   })
 })
+
+describe('hover, loop and scroll effects (7.10)', () => {
+  const hover = { effect: 'hover-lift', duration: 160, delay: 0, trigger: 'hover', order: 3 }
+  const rise = { effect: 'rise', duration: 560, delay: 0, trigger: 'auto', order: 0 }
+  const plan = {
+    level: 'full',
+    motion: { family: 'f', palette: {}, version: 3 },
+    pages: [
+      {
+        index: 0,
+        elements: new Map([
+          ['a', [hover]],
+          ['b', [rise, hover]],
+        ]),
+        cleared: [],
+        depth: new Map(),
+      },
+    ],
+  }
+  const text = '{"pages":[{"elements":[{"id":"a","animation":{"effect":"fade"}},{"id":"b"}]}]}'
+
+  it('are written in animations: an element with only a hover has no animation', () => {
+    const out = JSON.parse(writePlanV2(text, plan))
+    const [a, b] = out.pages[0].elements
+    expect(a.animation).toBeUndefined()
+    expect(a.animations).toEqual([hover])
+    expect(b.animation).toEqual(rise)
+    expect(b.animations).toEqual([hover])
+    const applied = applyPlan(JSON.parse(text), plan as never)
+    const [x, y] = applied.pages[0]!.elements as CanvasElement[]
+    expect(x!.animation).toBeUndefined()
+    expect(x!.animations).toEqual([hover])
+    expect(y!.animation).toEqual(rise)
+  })
+})

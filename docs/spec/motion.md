@@ -1586,7 +1586,8 @@ library's `cutout`), and whether the template is in its category's parallax set.
 returns the plan: the level, the family, the palette, `doc.motion`
 (`{ family, palette, version: 2 }`, the palette being the slots the pages use), and per
 page each element's effects (the first is `animation`, a loop, hover or scroll effect
-goes in `animations`), the elements whose earlier auto-made effects come off, the
+goes in `animations`, so an element with only a hover has no `animation`: `splitEffects`;
+files that have one there still read, as every reader takes both), the elements whose earlier auto-made effects come off, the
 transition (`undefined` keeps the page's own, `null` takes it away), the camera, the
 time and the depths it writes; and a report (intended ids, written ids, fallbacks,
 notes). Same input, same plan: every choice between equals hashes the template's id.

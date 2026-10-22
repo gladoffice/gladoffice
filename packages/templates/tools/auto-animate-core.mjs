@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { autoAnimate } from '../../artboard/src/animation/auto.ts'
-import { choreograph, gateHash } from '../../artboard/src/animation/choreograph.ts'
+import { choreograph, gateHash, splitEffects } from '../../artboard/src/animation/choreograph.ts'
 import { familySlots } from '../../artboard/src/animation/families.ts'
 import { member, parseWithOffsets } from './infer-roles-core.mjs'
 
@@ -307,9 +307,11 @@ export function writePlanV2(text, plan) {
       const list = p.elements.get(id) ?? []
       const set = []
       const remove = []
-      if (list.length) set.push(['animation', list[0]])
+      // an entrance as `animation`, loops, hovers and scroll effects in `animations` (7.10)
+      const { animation, animations } = splitEffects(list)
+      if (animation) set.push(['animation', animation])
       else remove.push('animation')
-      if (list.length > 1) set.push(['animations', list.slice(1)])
+      if (animations.length) set.push(['animations', animations])
       else remove.push('animations')
       if (p.depth.has(id)) set.push(['depth', p.depth.get(id)])
       edits.push(...changeMembers(text, node, set, remove))
