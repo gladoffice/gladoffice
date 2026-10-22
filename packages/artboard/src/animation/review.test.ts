@@ -348,3 +348,14 @@ describe('count up widths', () => {
     }
   })
 })
+
+describe('routes on shapes', () => {
+  it("route-draw's follower rides a shape's outline in page px, not its 0–100 box", () => {
+    const shape = createShape({ x: 0, y: 0, width: 400, height: 200, strokeWidth: 3, stroke: '#000' })
+    ;(shape as { path?: string }).path = 'M0,50 L100,50'
+    shape.animation = { effect: 'route-draw', duration: 1600, delay: 0, trigger: 'auto', order: 0 }
+    const step = buildTimeline(page([shape]), SIZE).auto[0]!
+    const follower = step.parts!.find((p) => p.part === 'follower')!
+    expect(follower.kf.at(-1)!.x).toBeCloseTo(400, 0)
+  })
+})
