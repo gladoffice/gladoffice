@@ -59,6 +59,19 @@ describe('scroll reveal', () => {
     expect(plan[0]).toMatchObject({ top: 100, bottom: 100 + title.height })
   })
 
+  it('a page without sections reveals what shares a screen together, in order', () => {
+    // a hero without a section element: title, lede and picture in the first screen
+    const title = { ...createText({ y: 100 }), animation: fx({ order: 0 }) }
+    const lede = { ...createText({ y: 300 }), animation: fx({ order: 1, delay: 200 }) }
+    const pic = { ...createShape({ y: 400, height: 300 }), animation: fx({ order: 2, delay: 200 }) }
+    const far = { ...createText({ y: 2000 }), animation: fx({ order: 3, delay: 200 }) }
+    const p = page([title, lede, pic, far])
+    const plan = revealPlan(p, buildTimeline(p, SIZE), SIZE.width)
+    expect(plan.map((it) => it.at)).toEqual([0, 200, 400, 0])
+    expect(new Set(plan.slice(0, 3).map((it) => it.section)).size).toBe(1)
+    expect(plan[3]!.section).not.toBe(plan[0]!.section)
+  })
+
   it('an element outside every section reveals on its own', () => {
     const a = { ...createText({ y: 100 }), animation: fx() }
     const b = { ...createText({ y: 2000 }), animation: fx({ order: 1, delay: 300 }) }

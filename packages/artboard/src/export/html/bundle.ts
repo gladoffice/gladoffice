@@ -178,7 +178,7 @@ export function buildHtmlFiles(
           markup: markups[i]!,
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
-          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i]) } : {}),
+          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
           pause,
         }),
       )
