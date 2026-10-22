@@ -2,6 +2,7 @@
 // The hover vocabulary (docs/spec/motion.md, 6.2): each plays forwards while the pointer or
 // keyboard focus is on its element and back when it leaves (hooks.ts); 0 is at rest.
 import type { MotionEffect } from '../registry'
+import { num } from './kit'
 import { pageUnit, r3 } from './units'
 
 const hover = (id: string, rest: Partial<MotionEffect>): MotionEffect => ({
@@ -15,12 +16,26 @@ const hover = (id: string, rest: Partial<MotionEffect>): MotionEffect => ({
   ...rest,
 })
 
-/** a card rises 6 px, its shadow deepening */
+/** the most a hover may lift a card, page px (docs/spec/motion.md, 9.31) */
+export const LIFT_MAX = 6
+
+/**
+ * a card rises `distance` page px (scaled by the page unit, at most 6 px), its shadow
+ * deepening; `distance` 0 is the shadow alone, a hover that does not move (9.31)
+ */
 export const hoverLift = hover('hover-lift', {
-  keyframes: (ctx) => [
-    { o: 0, y: 0, lift: 0 },
-    { o: 1, y: r3(-6 * pageUnit(ctx.page)), lift: r3(10 * pageUnit(ctx.page)) },
-  ],
+  params: { distance: LIFT_MAX },
+  keyframes: (ctx) => {
+    const d = Math.max(0, Math.min(LIFT_MAX, num(ctx.params.distance, LIFT_MAX)))
+    return [
+      { o: 0, y: 0, lift: 0 },
+      {
+        o: 1,
+        y: r3(-Math.min(LIFT_MAX, d * pageUnit(ctx.page))),
+        lift: r3(10 * pageUnit(ctx.page)),
+      },
+    ]
+  },
 })
 
 /** the inside of the frame needed to keep a scale of `s` within the frame, each side in % */

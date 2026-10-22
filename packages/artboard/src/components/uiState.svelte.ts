@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
+import { RAIL_DEFAULT } from './panels/railWidth'
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
@@ -65,6 +66,8 @@ class UiState {
   pen = $state<Pen | 'eraser' | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
+  /** the slide rail's width (RailResize reads and keeps it per document kind) */
+  railWidth = $state(RAIL_DEFAULT)
 
   /**
    * Back to a fresh editor, when it closes: the shared state must not carry a mode, a

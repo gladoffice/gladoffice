@@ -250,6 +250,8 @@ export default {
   'Speaker notes': 'Notas do orador',
   'Click to add speaker notes': 'Clique para adicionar notas do orador',
   'Resize speaker notes': 'Redimensionar notas do orador',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Redimensionar miniaturas dos slides',
   'Show notes': 'Mostrar notas',
   'Hide notes': 'Ocultar notas',
   'Presenter view': 'Modo de exibição do apresentador',
@@ -888,7 +890,7 @@ export default {
   // ── motion paths
   'Motion path': 'Trajetória de movimento',
   'Motion paths': 'Trajetórias de movimento',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Rolagem e passar o cursor',
   'Scrub with scroll': 'Controlado pela rolagem',
   'Pin while scrolling': 'Fixar ao rolar',
@@ -903,7 +905,7 @@ export default {
   'Go to section': 'Ir para a seção',
   'Top of the page': 'Início da página',
   'Section {n}': 'Seção {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Escalonamento radial',
   'Ripple rings': 'Anéis de ondulação',
   Quake: 'Terremoto',
@@ -1996,7 +1998,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Este design foi feito para impressão e, por isso, não se move. Impressões e exportações o mostram como foi projetado.',
   'Show effects anyway': 'Mostrar os efeitos mesmo assim',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 ou WebM, com movimento',
   'Animated GIF': 'GIF animado',
   'Loops anywhere, no sound': 'Repete em qualquer lugar, sem som',
@@ -2176,7 +2178,7 @@ export default {
     'A tela antiga esmaece e depois a nova aparece.',
   'A warm light leak burns through to the new page.':
     'Um vazamento de luz quente queima até a nova página.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Bordado fileira por fileira, como ponto cruz ou bordado.',
   'Running stitch': 'Ponto corrido',
@@ -2284,19 +2286,19 @@ export default {
   Level: 'Nível',
   Through: 'Passando por',
   Axis: 'Eixo',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Deslocamento (0: padrão)',
+  // template preview language (docs/spec/shell.md)
   '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animações para os espectadores',
+  'No animation': 'Sem animação',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'As páginas são exibidas no estado final: sem transições, efeitos de rolagem ou animações em loop.',
+  "When the viewer's system allows it": 'Quando o sistema do espectador permitir',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Os espectadores que ativaram a redução de movimento no sistema veem apenas breves efeitos de esmaecimento.',
+  'Always animate': 'Sempre animar',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Ignora essa configuração. Os flashes se limitam a menos de três por segundo e as animações em loop mantêm o botão de pausa.',
 } satisfies Record<MessageKey, string>

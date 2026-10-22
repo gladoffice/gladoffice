@@ -245,6 +245,8 @@ export default {
   'Speaker notes': '演讲者备注',
   'Click to add speaker notes': '单击以添加演讲者备注',
   'Resize speaker notes': '调整演讲者备注大小',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': '调整幻灯片缩略图大小',
   'Show notes': '显示备注',
   'Hide notes': '隐藏备注',
   'Presenter view': '演示者视图',
@@ -873,7 +875,7 @@ export default {
   // ── motion paths
   'Motion path': '动作路径',
   'Motion paths': '动作路径',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': '滚动与悬停',
   'Scrub with scroll': '随滚动播放',
   'Pin while scrolling': '滚动时固定',
@@ -888,7 +890,7 @@ export default {
   'Go to section': '转到区块',
   'Top of the page': '页面顶部',
   'Section {n}': '区块{n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': '放射式错开',
   'Ripple rings': '涟漪圈',
   Quake: '地震',
@@ -1915,7 +1917,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     '此设计用于印刷，因此不会动。打印和导出将按设计原样呈现。',
   'Show effects anyway': '仍然显示效果',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4或WebM，含动态效果',
   'Animated GIF': 'GIF动画',
   'Loops anywhere, no sound': '随处循环播放，无声音',
@@ -2070,7 +2072,7 @@ export default {
   'Fade through': '淡出再淡入',
   'The old screen fades out, then the new one fades in.': '旧屏幕淡出，然后新屏幕淡入。',
   'A warm light leak burns through to the new page.': '暖色漏光烧穿，切换到新页面。',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.': '像十字绣或刺绣一样逐行缝出。',
   'Running stitch': '平针',
   'Satin stitch': '缎面绣',
@@ -2162,19 +2164,19 @@ export default {
   Level: '级数',
   Through: '经由',
   Axis: '轴向',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': '偏移量（0：标准）',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language}（原文）',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': '观看时的动画',
+  'No animation': '无动画',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    '页面直接显示最终状态，不播放转场、滚动效果或循环动画。',
+  "When the viewer's system allows it": '观看者的系统允许时',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    '在系统中设置了减少动态效果的观看者只会看到简短的淡入效果。',
+  'Always animate': '始终播放动画',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    '忽略该设置。每秒闪烁仍少于3次，循环动画仍有暂停按钮。',
 } satisfies Record<MessageKey, string>

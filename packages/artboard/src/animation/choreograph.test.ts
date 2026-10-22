@@ -492,6 +492,38 @@ describe('auto-animate v2', () => {
     expect(hovers(stated.id)).toEqual([])
   })
 
+  it('the choreographer lifts only large cards (docs/spec/motion.md, 9.31)', () => {
+    const card = (id: string, x: number, w: number, h: number) => ({
+      id,
+      type: 'group' as const,
+      role: 'item' as const,
+      x,
+      y: 900,
+      width: w,
+      height: h,
+      rotation: 0,
+      opacity: 1,
+      children: [text('title', x + 10, 910, w - 20, 40, { text: 'Tier' })],
+    })
+    const big = card('big', 40, 360, 420)
+    const small = card('small', 500, 180, 120)
+    const t: ChoreoInput = {
+      id: 'website-test-cards',
+      category: 'website',
+      styles: ['risograph'],
+      width: 1440,
+      height: 1600,
+      pages: [page([picture(0, 80, 1440, 700), big, small])],
+    }
+    const fx = choreograph(t, { ...later, level: 'full' }).pages[0]!.elements
+    const hover = (id: string) => (fx.get(id) ?? []).filter((a) => a.trigger === 'hover')
+    expect(hover('big').map((a) => a.effect)).toEqual([
+      expect.stringMatching(/^hover-(lift|tilt)$/),
+    ])
+    expect(hover('big')[0]!.params?.distance).toBeUndefined()
+    expect(hover('small').map((a) => [a.effect, a.params?.distance])).toEqual([['hover-lift', 0]])
+  })
+
   it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)', () => {
     const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
     const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })

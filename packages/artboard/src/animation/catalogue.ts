@@ -711,7 +711,10 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       range('range', 'Range', 40, 300, 10, 'px'),
     ],
   }),
-  row('hover-lift', 'web', 'Lift', 'Rises and casts a deeper shadow under the pointer.'),
+  row('hover-lift', 'web', 'Lift', 'Rises and casts a deeper shadow under the pointer.', {
+    // at most 6 px, 0 the shadow alone (docs/spec/motion.md, 9.31)
+    params: [range('distance', 'Distance', 0, 6, 1, 'px')],
+  }),
   row('hover-zoom', 'web', 'Zoom in frame', 'The picture grows a little inside its frame.'),
   row('hover-fill', 'web', 'Fill', 'Fills with color from the side the pointer comes in.', {
     params: [color('color', 'Fill color')],

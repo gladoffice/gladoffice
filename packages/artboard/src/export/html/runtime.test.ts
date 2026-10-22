@@ -230,6 +230,70 @@ describe('the exported website', () => {
   })
 })
 
+describe('the page scale of a website or app export (docs/spec/editors.md, Export)', () => {
+  const page = (mode: 'site' | 'app' | 'design', timeline: Timeline = { auto: [], clicks: [] }) =>
+    pageHtml({ ...HEAD, mode, width: 1440, height: 5000, markup: '<p>x</p>', timeline })
+
+  it('a page export scales in CSS before first paint and no script sizes or scales it', () => {
+    const html = page('site')
+    const head = html.slice(0, html.indexOf('</head>'))
+    expect(head).toContain('body{container-type:inline-size}')
+    expect(head).toContain('--artboard-k:tan(atan2(100cqw,1440px))')
+    expect(head).toContain('width:calc(1440px * var(--artboard-k))')
+    expect(head).toContain('height:calc(5000px * var(--artboard-k))')
+    expect(head).toContain('transform:scale(var(--artboard-k))')
+    // the frame carries no size of its own; no script writes a size or a scale
+    expect(html).not.toMatch(/class="artboard-frame"[^>]*style=/)
+    const script = html.slice(html.indexOf('<script>'))
+    expect(script).not.toMatch(/(frame|inner)\.style/)
+    expect(script).not.toContain('clientWidth')
+    expect(script).not.toContain("'scale('")
+    // apps and designs never upscale; an app fills a narrow window
+    expect(page('app')).toContain('--artboard-k:min(1,tan(atan2(100cqw,1440px)))')
+    expect(page('app')).toMatch(/@media \(max-width:500px\)\{\.artboard-frame\{--artboard-k:tan/)
+    expect(page('design')).toContain('--artboard-k:clamp(0,tan(atan2(100cqw - 64px,1440px)),1)')
+  })
+
+  it("a page export adds its pins' scroll length in CSS", () => {
+    const html = page('site', {
+      auto: [],
+      clicks: [],
+      pins: [
+        { id: 'a', top: 900, height: 900, d: 300, dv: 2, below: [] },
+        { id: 'b', top: 2000, height: 900, d: 0, dv: 1, below: [] },
+      ],
+    })
+    expect(html).toContain('height:calc(5300px * var(--artboard-k) + 3 * 100vh)')
+    // reduced motion drops the pins (reduceTimeline), and their length with them
+    expect(html).toContain(
+      '@media (prefers-reduced-motion:reduce){.artboard-frame{height:calc(5000px * var(--artboard-k))}}',
+    )
+  })
+
+  it('the runtime reads the scale back from the laid-out frame', async () => {
+    const reveal: RevealItem[] = [
+      { steps: [fade('low')], top: 1500, bottom: 1550, section: 0, at: 0 },
+    ]
+    const html = pageHtml({
+      ...HEAD,
+      mode: 'site',
+      width: 2000,
+      height: 4000,
+      markup: '<div data-el-id="low" style="position:absolute;top:1500px">x</div>',
+      timeline: { auto: [fade('low')], clicks: [] },
+      reveal,
+    })
+    // the CSS made the frame 1000 px wide: 1500 page px are 750 on screen, in the first viewport
+    const { window, started } = run(html, { width: 1000, height: 2000, scroll: 0 }, (w) => {
+      w.Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        return { top: 0, width: this.classList.contains('artboard-frame') ? 1000 : 0 } as DOMRect
+      }
+    })
+    await new Promise((done) => window.setTimeout(done, 50))
+    expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true)
+  })
+})
+
 describe('the exported website, second review pass', () => {
   it("a picture's parallax is re-stacked over its entrance, adding to it", async () => {
     const parallax: Step = {
@@ -371,7 +435,7 @@ describe('the motion policy of an exported website or app (docs/spec/motion.md, 
     await new Promise((done) => page.window.setTimeout(done, 50))
     const on = (id: string) =>
       page.started.filter((a) => a.target.getAttribute('data-el-id') === id)
-    const frame = page.window.document.querySelector<HTMLElement>('.artboard-frame')!
+    const grown = page.window.document.querySelector<HTMLElement>('[data-artboard-page]')!
     const link = () => {
       page.window.document.querySelector<HTMLElement>('a[data-el-id="nav"]')!.click()
       return scrolls.at(-1)
@@ -380,7 +444,7 @@ describe('the motion policy of an exported website or app (docs/spec/motion.md, 
       ...page,
       looping: on('spin').some((a) => a.infinite),
       revealed: on('hero'),
-      pinned: parseFloat(frame.style.height) > 3000,
+      pinned: parseFloat(grown.style.height) > 3000,
       pause: !!page.window.document.querySelector('.artboard-pause'),
       link,
     }

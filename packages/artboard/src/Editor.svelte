@@ -28,6 +28,7 @@
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
+  import RailResize from './components/panels/RailResize.svelte'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
   import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
@@ -113,7 +114,7 @@
     <ContextToolbar />
     <div class="relative flex min-h-0 flex-1">
       {#if !narrow.current}<PanelRail />{/if}
-      {#if deck && !narrow.current}<PagesBar vertical />{/if}
+      {#if deck && !narrow.current}<PagesBar vertical /><RailResize {kind} />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
         <div class="relative min-h-0 flex-1">

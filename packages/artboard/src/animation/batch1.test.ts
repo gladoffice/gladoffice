@@ -317,6 +317,25 @@ describe('loops and hover', () => {
     expect(z.inset![0]! / 100).toBeCloseTo(0.5 * (1 - 1 / 1.05), 4)
     expect(at(p, 0, `${button.id}@hover-fill`, on)!.inset).toEqual([0, 0, 0, 0])
   })
+
+  it('hover-lift rises at most 6 px (docs/spec/motion.md, 9.31)', () => {
+    const card = {
+      ...createShape(),
+      animation: anim({ effect: 'hover-lift', trigger: 'hover', duration: 160 }),
+    }
+    const on = { hover: [card.id] }
+    // a 1440-wide website's page unit is 4/3: 8 px before, 6 now
+    expect(at(page([card]), 0, card.id, { ...on, width: 1440, height: 3000 })!.y).toBe(-6)
+    // a smaller distance, and 0: the shadow alone, which does not move
+    const lower = (distance: number) => ({
+      ...card,
+      animation: { ...card.animation, params: { distance } },
+    })
+    expect(at(page([lower(4)]), 0, card.id, on)!.y).toBe(-4)
+    const still = at(page([lower(0)]), 0, card.id, on)!
+    expect(still.y).toBe(0)
+    expect(still.lift).toBe(10)
+  })
 })
 
 describe('the camera: push and 2.5D', () => {

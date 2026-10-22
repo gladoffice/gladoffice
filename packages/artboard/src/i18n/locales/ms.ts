@@ -247,6 +247,8 @@ export default {
   'Speaker notes': 'Nota penceramah',
   'Click to add speaker notes': 'Klik untuk menambah nota penceramah',
   'Resize speaker notes': 'Ubah saiz nota penceramah',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Ubah saiz imej kecil slaid',
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',
@@ -882,7 +884,7 @@ export default {
   // ── motion paths
   'Motion path': 'Laluan Gerak',
   'Motion paths': 'Laluan Gerak',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Skrol & tuding',
   'Scrub with scroll': 'Main mengikut skrol',
   'Pin while scrolling': 'Sematkan semasa skrol',
@@ -897,7 +899,7 @@ export default {
   'Go to section': 'Pergi ke bahagian',
   'Top of the page': 'Atas halaman',
   'Section {n}': 'Bahagian {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Berperingkat jejari',
   'Ripple rings': 'Gelang riak',
   Quake: 'Gempa bumi',
@@ -1990,7 +1992,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Reka bentuk ini dibuat untuk dicetak, jadi ia tidak bergerak. Cetakan dan eksport dipaparkan seperti yang direka.',
   'Show effects anyway': 'Tetap paparkan kesan',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 atau WebM, dengan gerakan',
   'Animated GIF': 'GIF animasi',
   'Loops anywhere, no sound': 'Berulang di mana-mana, tanpa bunyi',
@@ -2170,7 +2172,7 @@ export default {
     'Skrin lama pudar keluar, kemudian skrin baharu pudar masuk.',
   'A warm light leak burns through to the new page.':
     'Kebocoran cahaya hangat membakar menembusi ke halaman baharu.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Disulam baris demi baris, seperti sulaman silang atau bordir.',
   'Running stitch': 'Jahitan jelujur',
@@ -2280,19 +2282,19 @@ export default {
   Level: 'Peringkat',
   Through: 'Melalui',
   Axis: 'Paksi',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Ofset (0: standard)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (asal)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animasi untuk penonton',
+  'No animation': 'Tiada animasi',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Halaman dipaparkan dalam keadaan akhir: tanpa peralihan, kesan skrol atau animasi berulang.',
+  "When the viewer's system allows it": 'Apabila sistem penonton membenarkannya',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Penonton yang menetapkan sistem untuk mengurangkan pergerakan hanya melihat kesan pudar yang singkat.',
+  'Always animate': 'Sentiasa mainkan animasi',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Mengabaikan tetapan tersebut. Kilatan berlaku kurang daripada tiga kali sesaat, dan animasi berulang masih mempunyai butang jeda.',
 } satisfies Record<MessageKey, string>

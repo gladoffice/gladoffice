@@ -4,6 +4,7 @@
 import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { artboardDrag, DRAG_SOURCE, dragNeeded } from './drag'
+import { HIT_SOURCE, hitNeeded } from './hit'
 import { artboardHooks, HOOKS_SOURCE } from './hooks'
 import { artboardPlayer } from './player'
 import type { Step } from './timeline'
@@ -220,6 +221,119 @@ describe.each([
       expect(label.playbackRate, id).toBeCloseTo(-2 / 3, 6)
     }
     expect(pill.play).toHaveBeenCalledTimes(4)
+  })
+})
+
+// after the focus tests: pointer events here change what :focus-visible matches there
+describe.each([
+  ['artboardHooks', artboardHooks],
+  ['HOOKS_SOURCE (serialized)', new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks],
+])('%s: the stable hit area (docs/spec/motion.md, 9.31)', (_, hooks) => {
+  // the module an exported page carries when one of its hovers moves (hit.ts)
+  const g = globalThis as { motionHit?: unknown }
+  beforeEach(() => {
+    g.motionHit = new Function(`${HIT_SOURCE}; return motionHit`)()
+  })
+  afterEach(() => {
+    delete g.motionHit
+  })
+
+  /** a card at rest and a hover step on it, `kf` its keyframes */
+  const card = (kf: Step['kf'], tag = 'div') => {
+    const f = document.createElement('div')
+    f.innerHTML = `<${tag} data-el-id="c" href="#x" style="position:absolute;left:40px;top:60px;width:300px;height:200px;transform:rotate(2deg);z-index:3">Card</${tag}>`
+    document.body.append(f)
+    const step: Step = { ...scroll, id: 'c', kind: 'hover', kf, add: undefined, range: undefined }
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), { auto: [], clicks: [], hover: [step] })
+    const c = f.querySelector<HTMLElement>('[data-el-id="c"]')!
+    return { f, c, hit: f.querySelector<HTMLElement>('[data-hover-hit]') }
+  }
+  const lift = [
+    { o: 0, y: 0, lift: 0 },
+    { o: 1, y: -6, lift: 10 },
+  ]
+  const pointer = (type: string, relatedTarget: EventTarget | null) =>
+    new MouseEvent(type, { relatedTarget })
+
+  it("a moving hover is caught on the element's unmoved box (docs/spec/motion.md, 9.31)", () => {
+    fine(true)
+    const { c, hit } = card(lift)
+    expect(hit).not.toBeNull()
+    // just under the element, its box at rest
+    expect(hit!.nextElementSibling).toBe(c)
+    for (const k of ['position', 'left', 'top', 'width', 'height', 'transform', 'zIndex'] as const)
+      expect(hit!.style[k]).toBe(c.style[k])
+    expect(hit!.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('the hover holds while the pointer moves from the element to its stand-in', () => {
+    fine(true)
+    const { c, hit } = card(lift)
+    c.dispatchEvent(pointer('pointerenter', document.body))
+    expect(made[0]!.playbackRate).toBe(1)
+    const play = made[0]!.play as ReturnType<typeof vi.fn>
+    const plays = play.mock.calls.length
+    // the card lifted off the pointer, which is now over the box at rest
+    c.dispatchEvent(pointer('pointerleave', hit))
+    hit!.dispatchEvent(pointer('pointerenter', c))
+    expect(made[0]!.playbackRate).toBe(1)
+    expect(play.mock.calls.length).toBe(plays)
+    // and back onto the card
+    hit!.dispatchEvent(pointer('pointerleave', c))
+    c.dispatchEvent(pointer('pointerenter', hit))
+    expect(made[0]!.playbackRate).toBe(1)
+    // leaving both ends it
+    hit!.dispatchEvent(pointer('pointerleave', document.body))
+    expect(made[0]!.playbackRate).toBeCloseTo(-2 / 3, 6)
+  })
+
+  it('the module is exported only when a page has a hover that moves', () => {
+    const step = (effect: Step['effect'], kf: Step['kf']): Step => ({
+      ...scroll,
+      effect,
+      kind: 'hover',
+      kf,
+      add: undefined,
+      range: undefined,
+    })
+    expect(hitNeeded({ hover: [step('hover-lift', lift)] })).toBe(true)
+    const still = [
+      { o: 0, scale: 1 },
+      { o: 1, scale: 1 },
+    ]
+    expect(hitNeeded({ hover: [step('hover-fill', still)] })).toBe(false)
+    // a press scales, but on pointer down: it is not a hover
+    expect(hitNeeded({ hover: [step('tap-press', [{ o: 1, scale: 0.97 }])] })).toBe(false)
+    expect(hitNeeded({})).toBe(false)
+  })
+
+  it('a hover that does not move has no stand-in', () => {
+    fine(true)
+    expect(
+      card([
+        { o: 0, y: 0, lift: 0 },
+        { o: 1, y: 0, lift: 10 },
+      ]).hit,
+    ).toBeNull()
+    expect(
+      card([
+        { o: 0, opacity: 1 },
+        { o: 1, opacity: 0.8 },
+      ]).hit,
+    ).toBeNull()
+    // touch has no hover
+    fine(false)
+    expect(card(lift).hit).toBeNull()
+  })
+
+  it("a click on a link's stand-in follows the link", () => {
+    fine(true)
+    const { c, hit } = card(lift, 'a')
+    const click = vi.fn((e: Event) => e.preventDefault())
+    c.addEventListener('click', click)
+    expect(hit!.style.cursor).toBe('pointer')
+    hit!.click()
+    expect(click).toHaveBeenCalledTimes(1)
   })
 })
 

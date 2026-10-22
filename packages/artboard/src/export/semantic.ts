@@ -20,7 +20,9 @@ export const SEMANTIC_SYSTEM = [
   'footer, headings, lists, links, buttons, images with alt text). Put all CSS in one',
   '<style>: flexbox or grid, relative units, mobile first with a breakpoint for wide',
   "screens, the design's colours as CSS custom properties and its fonts with system",
-  'fallbacks. No JavaScript and no external URLs; keep pictures as described placeholders.',
+  'fallbacks. Hover states change colour, fill, underline or shadow and never move links,',
+  'nav items or buttons (no translate or scale on hover). No JavaScript and no external',
+  'URLs; keep pictures as described placeholders.',
   'Reply with the HTML file only, in one ```html code block.',
 ].join(' ')
 
