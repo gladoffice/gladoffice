@@ -521,16 +521,18 @@ function synced(
     at += s.delay
     start.set(s, at)
   }
+  // a By Paragraph build's later paragraphs and a chart's categories move with their first step
   for (const s of steps) {
     const { a } = source.get(s)!
-    if (a.sync === undefined || a.sync === s.id) continue
+    if (a.sync === undefined || a.sync === s.id || s.more || s.chartPart) continue
     const lead = steps.find((x) => x.id === a.sync && !x.more)
     if (!lead) continue
     const leadA = source.get(lead)!.a
     const route = leadA.effect === 'route-draw' ? placed(page, lead.id) : undefined
     const node = placed(page, s.id)
     const offset = route && node ? headTime(lead, route, node, leadA) : 0
-    start.set(s, start.get(lead)! + offset + a.delay)
+    const by = start.get(lead)! + offset + a.delay - start.get(s)!
+    for (const x of steps) if (source.get(x)!.a === a) start.set(x, start.get(x)! + by)
   }
   const sorted = [...steps].sort((x, y) => start.get(x)! - start.get(y)!)
   let prev = 0

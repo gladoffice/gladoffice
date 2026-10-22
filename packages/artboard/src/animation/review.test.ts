@@ -25,4 +25,24 @@ describe('the timeline', () => {
       for (const f of out.kf ?? []) expect(Number.isFinite(f.o), effect.id).toBe(true)
     }
   })
+
+  it('a synced By Paragraph build keeps its paragraphs one after the other', () => {
+    const lead = createShape({ animation: anim({ duration: 600, delay: 300, order: 1 }) })
+    const text = createText({
+      text: 'One\nTwo\nThree',
+      animation: anim({ duration: 400, byParagraph: true, sync: lead.id, delay: 100 }),
+    })
+    const t = buildTimeline(page([text, lead]), SIZE)
+    let at = 0
+    const starts = t.auto.map((s) => [s.id, s.paragraph, (at += s.delay)])
+    // unsynced: paragraph 0 at 100, the lead at 400 (ends 1000), paragraphs 1 and 2 at
+    // 1000 and 1400. Synced, paragraph 0 starts with the lead plus its delay (500) and
+    // the later paragraphs move with it (+400), still one after the other.
+    expect(starts).toEqual([
+      [lead.id, undefined, 400],
+      [text.id, 0, 500],
+      [text.id, 1, 1400],
+      [text.id, 2, 1800],
+    ])
+  })
 })
