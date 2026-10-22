@@ -1126,6 +1126,8 @@ export function patchSlideTimingIncrementalXml(
   if (anims.length > old.length && old.every((o, i) => animEq(o, anims[i]!))) {
     const added = anims.slice(old.length)
     if (added[0]!.trigger !== 'onClick') return null
+    // a chart build needs its bldGraphic and its own group ids: a full rebuild writes them
+    if (anims.some((a) => a.chart)) return null
     // Mixing whole-shape and paragraph animations on one shape changes the bldP form
     // (plain ↔ build="p"); defer to a full rebuild
     const kindBySpid = new Map<number, number>()

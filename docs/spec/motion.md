@@ -2719,7 +2719,7 @@ step (`a:chart seriesIdx="-3" categoryIdx="-3" bldStep="gridLegend"`), then one 
 category 60 ms after the one before (`seriesIdx="-4"`, `bldStep="category"`), columns and
 areas wiping up, bars and lines from the left, pie wedges fading; one `p:bldGraphic` with
 `a:bldChart bld="category"` instead of `p:bldP` (pptx-engine `SlideAnimation.chart`,
-written and read back). Transitions: 2.11. `card-flip` is Grow & Turn, `progress-fill` a
+written and read back; import makes the build one `chart-grow` again, its `stagger` from the categories' delays, and a save that adds a chart build rewrites the slide's timing so the build list gets its `p:bldGraphic`). Transitions: 2.11. `card-flip` is Grow & Turn, `progress-fill` a
 wipe from the left, `breeze` a teeter; `bar-race`, confetti, `fall-loop`, `twinkle` and
 `shape-morph` are left out and listed. None of the new PowerPoint output has been opened in
 PowerPoint yet (9.4); the OOXML schema check passes.

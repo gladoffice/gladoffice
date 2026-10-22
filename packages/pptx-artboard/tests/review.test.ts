@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fixes from the motion code review (2026-10-22): each test pins one bug that was found.
 import { describe, expect, it } from 'vitest'
-import { createDocument, createShape } from '@gladoffice/artboard/model'
+import { createChart, createDocument, createShape } from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const fx = (extra: Record<string, unknown> = {}) =>
   ({ effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
@@ -55,5 +55,63 @@ describe('transitions in PowerPoint', () => {
       const back = (await importPptx(bytes)).doc.pages[0]!.transition
       expect(back, effect).toMatchObject({ effect, duration: 1251 })
     }
+  })
+})
+
+describe('chart builds in PowerPoint', () => {
+  const chartDeck = () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Charts' })
+    const chart = createChart({ type: 'column' })
+    chart.animation = fx({ effect: 'chart-grow', duration: 1200, params: { stagger: 80 } })
+    const box = createShape({ x: 1500, y: 100, width: 200, height: 100 })
+    box.animation = fx({ trigger: 'click', order: 1 })
+    doc.pages[0]!.elements.push(chart, box)
+    return doc
+  }
+  const builds = (xml: string, spid: string) =>
+    [...xml.matchAll(/<p:bld(?:P|Graphic) spid="(\d+)"/g)].filter((m) => m[1] === spid).length
+
+  it('a chart build comes back as one chart-grow', async () => {
+    const back = (await importPptx((await exportPptx(chartDeck())).bytes)).doc.pages[0]!
+    const chart = back.elements.find((e) => e.type === 'chart')!
+    expect(chart.animation).toMatchObject({
+      effect: 'chart-grow',
+      duration: 1200,
+      params: { stagger: 80 },
+    })
+    expect(chart.animations ?? []).toEqual([])
+  })
+
+  it('saving onto a chart build keeps one build entry for the chart', async () => {
+    const { bytes: original } = await exportPptx(chartDeck())
+    const { doc: opened, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(opened) }
+    const edited = structuredClone(opened)
+    const box = edited.pages[0]!.elements.find((e) => e.type !== 'chart')!
+    box.animation!.duration = 900
+    const slide = (await openPptx((await savePptxOnto(edited, base)).bytes)).deck.slides[0]!
+    const spid = /<p:bldGraphic spid="(\d+)"/.exec(slide.bodySuffix)?.[1]
+    expect(spid).toBeDefined()
+    expect(builds(slide.bodySuffix, spid!)).toBe(1)
+  })
+
+  it('a chart build added to a saved deck is written as a chart build', async () => {
+    const doc = chartDeck()
+    const chart = doc.pages[0]!.elements[0]!
+    delete chart.animation
+    const { bytes: original } = await exportPptx(doc)
+    const { doc: opened, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(opened) }
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.find((e) => e.type === 'chart')!.animation = fx({
+      effect: 'chart-grow',
+      duration: 1200,
+      trigger: 'click',
+      order: 2,
+    })
+    const slide = (await openPptx((await savePptxOnto(edited, base)).bytes)).deck.slides[0]!
+    const spid = /<p:graphicFrame>[\s\S]*?<p:cNvPr id="(\d+)"/.exec(slide.bodySuffix)?.[1]
+    expect(slide.bodySuffix).toMatch(/<p:bldGraphic spid="\d+" grpId="0"><p:bldSub><a:bldChart/)
+    expect(slide.bodySuffix).not.toMatch(new RegExp(`<p:bldP spid="${spid}"`))
   })
 })
