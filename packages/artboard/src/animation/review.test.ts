@@ -181,3 +181,19 @@ describe('parameters from a file', () => {
     expect(bad).toEqual([])
   })
 })
+
+describe('short effects', () => {
+  it('every effect at any duration has keyframe offsets the browser accepts', () => {
+    const el = createText({ text: 'Hello world', x: 100, y: 100, width: 600, height: 200 })
+    const bad = new Set<string>()
+    const ok = (kf: { o: number }[]) =>
+      kf.every((f, i) => f.o >= 0 && f.o <= 1 && (!i || f.o >= kf[i - 1]!.o))
+    for (const effect of Object.values(EFFECTS))
+      for (const duration of [1, 50, 150, 300, 20000]) {
+        const out = compileEffect({ effect: effect.id, duration }, el, SIZE, { text: 'Hello world' })
+        const lists = [out.kf ?? [], ...(out.pieces ?? []).map((p) => p.kf), ...(out.parts ?? []).map((p) => p.kf)]
+        if (!lists.every(ok)) bad.add(`${effect.id} ${duration}`)
+      }
+    expect([...bad]).toEqual([])
+  })
+})

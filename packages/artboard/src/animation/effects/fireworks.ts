@@ -38,7 +38,7 @@ export const fireworks: MotionEffect = {
         { o: Math.max(0, o(launch) - EPS), opacity: 0, y: r2(box.height - by) },
         { o: o(launch), opacity: 1, y: r2(box.height - by) },
         { o: o(burst), opacity: 1, y: 0 },
-        { o: o(burst) + EPS, opacity: 0, y: 0 },
+        { o: Math.min(1, o(burst) + EPS), opacity: 0, y: 0 },
         { o: 1, opacity: 0, y: 0 },
       ]
       out.push({
