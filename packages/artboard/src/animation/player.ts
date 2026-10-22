@@ -475,6 +475,19 @@ export function artboardPlayer(
     }
     if (running && pausedAt === null) raf = nextFrame(tick)
   }
+  /** playAuto's promises, and the clock time their sequence ends */
+  let waiting: (() => void)[] = []
+  let until = 0
+  /** resolve them (the sequence has ended, or the show was stopped) */
+  function settle() {
+    const w = waiting
+    waiting = []
+    for (const f of w) f()
+  }
+  /** resolve them when the sequence ends on the clock, unless paused */
+  function wait() {
+    if (waiting.length && pausedAt === null) timers.push(setTimeout(settle, until - time()))
+  }
   /** stop timers, frames and animations; put counted text back */
   function stop() {
     for (const t of timers) clearTimeout(t)
@@ -523,6 +536,7 @@ export function artboardPlayer(
       mount(run)
     }
     tick()
+    wait()
   }
   /** start a group of steps at clock time `at`; returns the ms until the last one ends */
   function play(steps: Step[], at: number): number {
@@ -563,6 +577,7 @@ export function artboardPlayer(
   return {
     reset() {
       stop()
+      settle()
       runs = []
       clickIndex = 0
       pausedAt = null
@@ -577,8 +592,10 @@ export function artboardPlayer(
       if (timeline.camera) play(timeline.camera, 0)
       // loops start after the automatic sequence and repeat until the page leaves
       if (timeline.loops) play(timeline.loops, ms)
+      until = ms
       return new Promise((resolve) => {
-        timers.push(setTimeout(resolve, ms))
+        waiting.push(resolve)
+        wait()
       })
     },
     next() {
@@ -589,6 +606,7 @@ export function artboardPlayer(
     },
     cancel() {
       stop()
+      settle()
       runs = []
       pathEnds().forEach((_, el) => (el.style.translate = ''))
       for (const s of all) for (const el of nodes(s)) el.classList.remove(HIDDEN)
@@ -596,6 +614,7 @@ export function artboardPlayer(
     },
     finish() {
       stop()
+      settle()
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest

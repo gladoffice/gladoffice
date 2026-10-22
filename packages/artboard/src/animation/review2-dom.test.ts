@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fixes from the second motion review pass (2026-10-22) that need a DOM.
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPage, createShape } from '../utils/factory'
 import { artboardPlayer } from './player'
 import { buildTimeline } from './timeline'
@@ -44,5 +44,46 @@ describe('draw-on on a shape drawn with a non-scaling stroke', () => {
     expect(gap).toBeGreaterThanOrEqual(dash!)
     expect(Number(first.strokeDashoffset)).toBeCloseTo(dash!, 3)
     player.cancel()
+  })
+})
+
+describe("playAuto's promise", () => {
+  const setup = () => {
+    const el = createShape({ id: 'a' })
+    el.animation = { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 }
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="a"></div>'
+    return artboardPlayer(root, buildTimeline({ ...createPage(), elements: [el] }, CTX))
+  }
+  const settled = async (p: Promise<void>) => {
+    let done = false
+    void p.then(() => (done = true))
+    await vi.advanceTimersByTimeAsync(0)
+    return done
+  }
+  afterEach(() => vi.useRealTimers())
+
+  it('resolves when the sequence ends after a seek and resume', async () => {
+    vi.useFakeTimers()
+    const player = setup()
+    player.reset()
+    const done = player.playAuto()
+    player.seek(100)
+    player.resume()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(await settled(done)).toBe(false)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(await settled(done)).toBe(true)
+  })
+
+  it('resolves at once when the show is cancelled, finished or reset', async () => {
+    vi.useFakeTimers()
+    for (const end of ['cancel', 'finish', 'reset'] as const) {
+      const player = setup()
+      player.reset()
+      const done = player.playAuto()
+      player[end]()
+      expect(await settled(done), end).toBe(true)
+    }
   })
 })
