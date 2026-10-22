@@ -107,6 +107,7 @@ import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
+import { readShowAnimation } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from './part-path'
 import { readComments, type CommentRef } from './comments'
@@ -1878,6 +1879,8 @@ export async function importPptx(
   if (guides) doc.guides = guides
   const customShows = readCustomShows(opened, pageIds)
   if (customShows) doc.customShows = customShows
+  // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
+  if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
 
   for (const { el, mediaRef, ctx } of pictures) {
     const data = archive.entries.get(mediaRef)

@@ -95,6 +95,13 @@ describe('validator: motion fields', () => {
     expect(errors.some((e) => e.startsWith('motion needs'))).toBe(true)
   })
 
+  it('the validator reports a wrong motion policy (docs/spec/motion.md, 9.27)', () => {
+    for (const policy of ['never', 'system', 'always'])
+      expect(errorsOf(doc([shape('a')], {}, { motion: { policy } }))).toEqual([])
+    const errors = errorsOf(doc([shape('a')], {}, { motion: { policy: 'sometimes' } }))
+    expect(errors.some((e) => e.startsWith('motion needs'))).toBe(true)
+  })
+
   it('at most three loops a page and three parallax layers a section', () => {
     const loop = (id: string) => shape(id, { animation: fx({ effect: 'pulse', trigger: 'loop' }) })
     expect(errorsOf(doc(['a', 'b', 'c', 'd'].map(loop)))).toEqual([

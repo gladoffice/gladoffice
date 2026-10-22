@@ -219,3 +219,36 @@ it('the panel offers the transition options (docs/spec/motion.md, 9.20)', async 
   expect(document.querySelector('[data-motion-params="cube"]')).toBeNull()
   pane.unmount()
 })
+
+it('the Animate panel sets the motion policy as one undo step (docs/spec/motion.md, 9.27)', async () => {
+  const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+  doc.motion = { seed: 'abc' }
+  editor.loadDoc(doc)
+  editor.select([])
+  render(AnimatePanel)
+  await settled()
+  const choice = (p: string) =>
+    document.querySelector<HTMLInputElement>(`[data-motion-policy] input[value="${p}"]`)!
+  // a file without a policy follows the system
+  expect(choice('system').checked).toBe(true)
+  await fireEvent.click(choice('never'))
+  expect(editor.doc.motion).toEqual({ seed: 'abc', policy: 'never' })
+  await fireEvent.click(choice('always'))
+  expect(editor.doc.motion?.policy).toBe('always')
+  // following the system again writes nothing
+  await fireEvent.click(choice('system'))
+  expect(editor.doc.motion).toEqual({ seed: 'abc' })
+  editor.undo()
+  expect(editor.doc.motion?.policy).toBe('always')
+})
+
+it('every kind that animates offers the motion policy', async () => {
+  for (const kind of ['deck', 'design', 'app'] as const) {
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind })
+    editor.select([])
+    const pane = render(AnimatePanel)
+    await settled()
+    expect(document.querySelectorAll('[data-motion-policy] input[type="radio"]')).toHaveLength(3)
+    pane.unmount()
+  }
+})

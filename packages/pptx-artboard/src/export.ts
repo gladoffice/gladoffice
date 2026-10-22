@@ -102,6 +102,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
+import { writeShowAnimation } from './show-props'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -1559,6 +1560,8 @@ export async function exportPptx(
   if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
   if (doc.guides?.length) writeGuides(opened, doc.guides)
   if (doc.customShows?.length) writeCustomShows(opened, doc)
+  // the motion policy: never is PowerPoint's Show without animation (motion.md, 9.27)
+  if (doc.motion?.policy === 'never') writeShowAnimation(opened, false)
   return { bytes: await savePptx(opened), notice, source }
 }
 
