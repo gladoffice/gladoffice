@@ -63,7 +63,8 @@ const material = (
 export const inkRoll = material(
   'ink-roll',
   1800,
-  'reveal',
+  // a roller at an even pace: `reveal` looked done at a third of the run (9.26)
+  'linear',
   { from: 'left', passes: 2 },
   wipeFrom('left'),
 )
@@ -82,4 +83,5 @@ export const hatchIn = material(
   wipeFrom(),
 )
 export const scribbleIn = material('scribble-in', 1200, 'linear', { density: 1.2 }, wipeFrom())
-export const inkBleed = material('ink-bleed', 1600, 'ink', {}, lossy('fade'))
+// eased out, not `ink`, which covers three quarters in a fifth of the run (9.26)
+export const inkBleed = material('ink-bleed', 1600, 'ease-out', {}, lossy('fade'))

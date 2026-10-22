@@ -318,14 +318,19 @@ export function filled(frames: MotionKeyframe[], ease: Ease): MotionKeyframe[] {
   })
 }
 
+/** the frame fields that draw a clip-path */
+export const CLIPS = ['inset', 'circle', 'polygon'] as const
+
 /**
  * Frames on one element combined in the order their animations started: later ones replace
  * a property (as the browser composites animations), `add` frames add their move and
- * multiply their scale on top (the camera and scroll parallax).
+ * multiply their scale on top (the camera and scroll parallax). The clip is one CSS property
+ * whatever its shape: a later inset, circle or polygon replaces any earlier one (9.26).
  */
 export function combine(frames: readonly { frame: MotionFrame; add?: boolean }[]): MotionFrame {
   const out: MotionFrame = {}
-  for (const { frame, add } of frames)
+  for (const { frame, add } of frames) {
+    if (CLIPS.some((p) => frame[p])) for (const p of CLIPS) delete out[p]
     for (const prop of propsOf([frame])) {
       const v = frame[prop]
       const was = out[prop]
@@ -333,6 +338,7 @@ export function combine(frames: readonly { frame: MotionFrame; add?: boolean }[]
         (out as Record<string, number>)[prop] = prop === 'scale' ? was * v : was + v
       else (out as Record<string, unknown>)[prop] = v
     }
+  }
   return out
 }
 

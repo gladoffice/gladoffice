@@ -48,6 +48,15 @@ validator prints `✓ … templates valid` for it.
 translations — not transliterations. Descriptions in all three languages should read like a
 premium gallery caption.
 
+Every template is shown translated, so tags and descriptions never say which language the
+copy is written in: no "French" tag (in any language), no "French-language", "in Japanese" or
+"Traditional Chinese" (template-semantics.md, Metadata languages). A template about a
+language (a lesson, a calligraphy class) may say so. `node tools/lang-mentions.mjs` reports
+what is left. Chinese copy and `i18n.zh` are always Simplified Chinese, in families with
+Simplified glyphs; Traditional Chinese is generated (`node tools/zh-simplify.mjs <slug>`
+converts a template written in Traditional Chinese). A Chinese name uses Chinese for a
+Chinese brand, never its pinyin (the barber card is named with the Chinese characters on its canvas, not "Jingdian").
+
 ### Styles and looks
 
 Two lists say what the final pixels look like (decided 2026-10-20; template-semantics.md,
@@ -421,7 +430,7 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   (bolder / underline).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
 - At least 2 `asset:` images per site (hero + one more); inner pages reuse the art direction.
-- Keep text ≥ 16 px for body, ≥ 14 px for captions (the page is viewed at 1440).
+- Size text from the web type scale below, not like a poster.
 
 ```jsonc
 { "category": "website", "width": 1440, "height": 900,
@@ -434,10 +443,33 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   ] }
 ```
 
+### Web type scale
+
+The page is a real 1440-wide site seen at 100 %, so its text has the sizes a real site
+uses. Display type is free; everything people read or click is not:
+
+| Text                    | Roles                                                               | Size                                         |
+| ----------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| Body                    | `body`, `list`                                                      | 16–20 px (18 typical); a lead paragraph ≤ 22 |
+| UI                      | `nav`, `cta`, `label`, `caption`, `eyebrow`, `stat-label`, `footer` | 13–16 px; a button or key label ≤ 18         |
+| Details in running text | `contact`, `date`, `time`, `location`                               | as body or UI text                           |
+| Section headings        | `heading`, `subtitle`                                               | 28–48 px                                     |
+| Hero display            | `title`                                                             | 56–120 px, or more for poster-like pages     |
+
+- Display type is free: hero titles, an editorial or poster-like statement, a big numeral.
+  A short line (30 characters or fewer) at 28 px or more and at least 1.25× its role's
+  usual size on the site is display type, not body or UI text; give it a `heading`,
+  `title` or `stat` role.
+- `tools/audit.mjs` warns (`web-type`) when a website has body text over 22 px or UI text
+  over 18 px, display type excepted. Acceptance (`src/audit.test.ts`):
+  `web-type: flags website body over 22 px and UI over 18 px, not display type`.
+
 ## Mobile apps (multi-screen)
 
 - 390 × 844 per screen, **4–5 screens**, each with a `name` ("Home", "Search", "Detail",
   "Profile"). A screen may be taller (`height` up to ~1700) when it is a scrolling list.
+- Mobile type scale (390 wide): body 15–17 px, UI text (tabs, labels, captions) 11–15,
+  buttons 15–17, headings 20–28, screen titles 28–36; display type is free.
 - The same status bar, header and **tab bar** on every screen (same ids, same geometry). Tab bar
   items link to their screens (`link.page`); the active tab is highlighted. A primary button on a
   list or card may link to a detail screen; a back chevron links back.

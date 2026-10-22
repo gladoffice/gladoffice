@@ -13,7 +13,7 @@ export default {
   aboutDescription:
     'GladOffice是在浏览器中运行的免费办公套件，无需账号。你的文件始终留在你的设备上。',
   aboutIntro: 'GladOffice是在浏览器中运行的免费办公套件。',
-  aboutApps: '提供文档、表格、演示文稿、PDF、设计、网页和App原型、代码和文本功能。',
+  aboutApps: '提供文档、表格、幻灯片、PDF、设计、网页和App原型、代码和文本功能。',
   aboutNoAccount: '无需账号。',
   aboutOffline: '可离线使用。',
   aboutLocal: '你的文件始终留在你的设备上。',
@@ -38,7 +38,7 @@ export default {
     'GladOffice在你的浏览器中运行。我们不收集你的任何信息，你的文档始终留在你的设备上。',
   noneHeading: '我们没有什么',
   noneAnalytics: '没有任何形式的分析或统计。',
-  noneTracking: '没有广告，也没有社交媒体插件跟踪。',
+  noneTracking: '没有广告，也没有社交媒体插件追踪。',
   noneAccounts: '没有账号。',
   noneCookies:
     '不向服务器发送Cookie或类似数据。GladOffice在你的浏览器中保存的内容（语言和主题等设置、最近的文件、恢复副本）仅用于应用运行：这些内容保留在你的浏览器中，绝不在设备之间同步，并会在你清除此网站的浏览器数据时删除。网站本身是静态的；应用在你的浏览器中本地运行。',

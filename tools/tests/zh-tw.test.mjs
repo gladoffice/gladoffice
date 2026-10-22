@@ -7,6 +7,7 @@ import test from 'node:test'
 import ts from 'typescript'
 import {
   OVERRIDES,
+  PRESENTATION_KEYS,
   README,
   ROOT,
   SOURCES,
@@ -157,5 +158,81 @@ test('inline zh-TW labels match the generator', () => {
         toTraditional(value, file),
         `${file} ${key}`,
       )
+  }
+})
+
+/** the zh and zh-TW columns of the glossary's Chinese terms table (docs/spec/i18n.md) */
+function glossary() {
+  const spec = readFileSync(join(ROOT, 'docs/spec/i18n.md'), 'utf8')
+  const table = spec.split('### Chinese terms')[1].split('\n## ')[0]
+  return table
+    .split('\n')
+    .filter((line) => line.startsWith('|') && !/^\|\s*(English|-)/.test(line))
+    .map((line) => line.split('|').map((cell) => cell.trim()))
+    .map(([, english, zh, tw]) => ({ english, zh: zh.replace(/\s*\(not .*\)$/, ''), tw }))
+}
+
+test("the glossary's Taiwan terms come out of the generator", () => {
+  const terms = glossary()
+  assert.ok(terms.length >= 15)
+  const web = 'apps/web/src/i18n/zh.ts'
+  for (const { english, zh, tw } of terms) {
+    const key = english.startsWith('Presentation') ? 'label_slides' : ''
+    assert.equal(toTraditional(zh, web, key), tw, english)
+  }
+  // the words the owner retired are gone from every interface dictionary
+  for (const source of SOURCES) {
+    const text = readFileSync(join(ROOT, source), 'utf8')
+    for (const retired of ['演示文稿', '手机应用', '跟踪'])
+      assert.ok(!text.includes(retired), `${source} ${retired}`)
+  }
+})
+
+test("a presentation and a slide get Taiwan's two words", () => {
+  const artboard = 'packages/artboard/src/i18n/locales/zh.ts'
+  assert.equal(toTraditional('新建幻灯片', artboard, 'New slide'), '新增投影片')
+  assert.equal(toTraditional('幻灯片16:9', artboard, 'Presentation 16:9'), '簡報16:9')
+  assert.equal(toTraditional('幻灯片'), '投影片')
+  // every listed key exists in its dictionary and holds the word for a slide
+  for (const [source, keys] of Object.entries(PRESENTATION_KEYS)) {
+    assert.ok(SOURCES.includes(source), source)
+    const zh = Object.fromEntries(
+      Object.entries(strings(source, readFileSync(join(ROOT, source), 'utf8'))).map(([k, v]) => [
+        k.slice(1),
+        v,
+      ]),
+    )
+    for (const key of keys) assert.match(zh[key] ?? '', /幻灯片/, `${source} ${key}`)
+  }
+  // and the generated dictionaries carry it through
+  const tw = (source) => {
+    const target = source.replace(/\/zh\.ts$/, '/zh-TW.ts')
+    const text = generated().find(([path]) => path === target)[1]
+    return Object.fromEntries(
+      Object.entries(strings(target, text)).map(([k, v]) => [k.slice(1), v]),
+    )
+  }
+  const web = tw('apps/web/src/i18n/zh.ts')
+  assert.equal(web.label_slides, '簡報')
+  assert.equal(web.untitled_slides, '未命名簡報')
+  const board = tw(artboard)
+  assert.equal(board.Presentation, '簡報')
+  assert.equal(board.Slides, '投影片')
+  assert.equal(board['Mobile App'], '手機App')
+  assert.equal(board.Newsletter, '電子報')
+})
+
+test('interface words leave template text alone', () => {
+  const template = 'packages/templates/translations/zh'
+  const web = 'apps/web/src/i18n/zh.ts'
+  for (const [zh, tw] of [
+    ['高级', '進階'],
+    ['简报', '電子報'],
+    ['帖子', '貼文'],
+    ['跟踪', '追蹤'],
+  ]) {
+    assert.equal(toTraditional(zh, web), tw, zh)
+    assert.equal(toTraditional(zh, template), s2twp(zh), zh)
+    assert.equal(toTraditional(zh), s2twp(zh), zh)
   }
 })

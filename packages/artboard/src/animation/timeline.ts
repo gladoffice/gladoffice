@@ -14,8 +14,16 @@ import { splitSubpaths } from '../utils/pathCommands'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
-import { cssEasing, easing, runtimeEasing, stepped, STEPPED_FPS, type Ease } from './easing'
-import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
+import {
+  cssEasing,
+  easing,
+  flickerSpec,
+  runtimeEasing,
+  stepped,
+  STEPPED_FPS,
+  type Ease,
+} from './easing'
+import { CLIPS, filled, frameAt, withEnds, type MotionKeyframe } from './frame'
 import type {
   EffectContext,
   Kid,
@@ -69,6 +77,11 @@ export interface Step {
   hold?: true
   /** its move adds to the other effects' (the camera, scroll parallax) */
   add?: true
+  /**
+   * it plays under the element's other effects: the player makes it first, so an entrance
+   * or emphasis replaces what they share while it runs (loops, the camera's clip; 9.26)
+   */
+  under?: true
   /** under reduced motion (registry.ts MotionEffect.reduced) */
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
@@ -360,7 +373,12 @@ export function compileEffect(
       : a.easing
         ? 0
         : (effect.fps ?? 0)
-  const spec = fps ? own : (a.easing ?? own)
+  // flicker's dips depend on the run and the seed (1.4)
+  const spec = fps
+    ? own
+    : a.easing === 'flicker'
+      ? flickerSpec(a.duration, ectx.seed, own)
+      : (a.easing ?? own)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
@@ -685,7 +703,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (own[group]?.length) {
       own[group].forEach(compile)
       // a loop repeats whatever its effect is
-      if (group === 'loops') for (const step of own[group]) step.kind = 'loop'
+      if (group === 'loops')
+        for (const step of own[group]) Object.assign(step, { kind: 'loop', under: true })
       // scroll parallax moves on top of the element's entrance (6.3)
       if (group === 'scroll') for (const step of own[group]) step.add = true
       timeline[group] = own[group]
@@ -694,7 +713,16 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)
   if (plan.scrub.length) timeline.scrub = plan.scrub
   if (plan.pins.length) timeline.pins = plan.pins
-  const camera = [...cameraSteps(page, ctx, groupEnd(timeline.auto)), ...transitionSteps(page, ctx)]
+  // the elements whose own effects clip them: the camera's clip plays under those (9.26)
+  const clipped = new Set(
+    [...timeline.auto, ...timeline.clicks.flat()]
+      .filter((s) => s.kf?.some((f) => CLIPS.some((p) => f[p])))
+      .map((s) => s.id),
+  )
+  const camera = [
+    ...cameraSteps(page, ctx, groupEnd(timeline.auto), clipped),
+    ...transitionSteps(page, ctx),
+  ]
   if (camera.length) timeline.camera = camera
   return timeline
 }
@@ -888,7 +916,12 @@ function transitionSteps(page: Page, ctx: TimelineContext): Step[] {
  * top-level element off the page plane, starting with the page, for the camera's time
  * (else the page's own time, else its automatic sequence plus 4 s).
  */
-function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] {
+function cameraSteps(
+  page: Page,
+  ctx: TimelineContext,
+  autoEnd: number,
+  clipped: Set<string>,
+): Step[] {
   const camera = page.camera
   if (!camera) return []
   const move = camera.move
@@ -907,9 +940,9 @@ function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] 
     if (el.hidden) continue
     const depth = depthOf(el, size)
     // the push moves the page plane too; the slides leave it still, depth parallax all
-    // but pictures (docs/spec/motion.md, 9.7)
+    // but pictures and elements whose depth is written (docs/spec/motion.md, 9.7, 7.14)
     if (pushing ? depth === null : !depth) continue
-    if (move === 'depth-parallax' && el.type !== 'image') continue
+    if (move === 'depth-parallax' && el.type !== 'image' && el.depth === undefined) continue
     const params: Record<string, ParamValue> = focus ? { ox: focus.x, oy: focus.y } : { direction }
     if (camera.amount !== undefined) params.amount = camera.amount
     const step: Step = { id: el.id, effect: move, duration, delay: 0 }
@@ -917,7 +950,15 @@ function cameraSteps(page: Page, ctx: TimelineContext, autoEnd: number): Step[] 
       add: true,
       hold: true,
     })
-    if (step.kf) steps.push(step)
+    if (!step.kf) continue
+    steps.push(step)
+    // a far picture's frame cover on a picture clipped by its own effect: the cover in a
+    // step of its own under that effect, so its clip wins until it ends (9.26)
+    if (clipped.has(el.id) && step.kf.some((f) => f.inset)) {
+      const { add: _, kf, ...rest } = step
+      steps.push({ ...rest, kf: kf.map(({ o, inset }) => ({ o, inset })), under: true })
+      step.kf = kf.map(({ inset: _, ...f }) => f)
+    }
   }
   return steps
 }

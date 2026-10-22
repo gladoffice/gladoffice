@@ -225,6 +225,30 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('creates a design from a template in the language its preview chose', async () => {
+    const template: Template = {
+      id: 'poster-y',
+      name: 'Affiche',
+      category: 'poster',
+      tags: [],
+      width: 300,
+      height: 400,
+      palette: ['#000'],
+      pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'SOLDES' })] }],
+    }
+    const load = vi.fn(async () => template)
+    const ctx = context({
+      template: 'poster-y',
+      templateLang: 'fr',
+      templates: { index: [template], loadCategory: async () => [template], load },
+    })
+    const handle = await mountEditor(container(), ctx)
+    // the template's language, not the interface's (docs/spec/shell.md, Preview language)
+    expect(load).toHaveBeenCalledWith('poster-y', 'fr')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Affiche')
+    handle.dispose()
+  })
+
   it('a legacy .gladoffice file opens and saves as .glad', async () => {
     const first = await mountEditor(container(), context())
     editor.addElements([createText({ id: 'kept', text: 'Kept' })])

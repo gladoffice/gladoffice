@@ -108,3 +108,93 @@ export function cutoutDepths(
   }
   return out
 }
+
+/** what a layered scene stands on: a cut-out, an inset picture or text over its backdrop */
+export type SceneKind = 'cutout' | 'inset' | 'text'
+
+/**
+ * A layered scene (docs/spec/motion.md, 7.14): a backdrop picture with a cut-out, an inset
+ * picture or text lying over it (or a cut-out over a still page), and the depths that
+ * part its layers under the `depth-parallax` camera: the backdrop −1 (−0.6 under a cut-out
+ * standing on it), insets 0, text and the panels it sits on +0.3, cut-outs +1 (+0.5 over
+ * their own ground). Top-level elements only: the camera moves no others. Null: no scene.
+ */
+export function sceneDepths(
+  page: Pick<Page, 'elements'>,
+  size: { width: number; height: number },
+  isCutout: (el: ImageElement) => boolean,
+): { kind: SceneKind; depths: Map<string, number> } | null {
+  const pageArea = size.width * size.height
+  const area = (el: CanvasElement) => Math.max(0, el.width) * Math.max(0, el.height)
+  const els = page.elements.filter((el) => !el.hidden && !el.master)
+  const cut = (el: CanvasElement): el is ImageElement =>
+    el.type === 'image' && !el.deco && isCutout(el)
+  const plain = (el: CanvasElement): el is ImageElement =>
+    el.type === 'image' && el.deco !== 'texture' && !el.rotation && !cut(el)
+  const edgeToEdge = (el: CanvasElement) =>
+    (el.x <= 1 && el.x + el.width >= size.width - 1) ||
+    (el.y <= 1 && el.y + el.height >= size.height - 1)
+  let backAt = -1
+  els.forEach((el, i) => {
+    if (
+      plain(el) &&
+      (el.deco === 'ground' || edgeToEdge(el) || area(el) >= 0.4 * pageArea) &&
+      (backAt < 0 || area(el) > area(els[backAt]!))
+    )
+      backAt = i
+  })
+  const back = els[backAt]
+  /** lies at least half on the backdrop */
+  const on = (el: CanvasElement) => {
+    if (!back) return false
+    const w = Math.min(el.x + el.width, back.x + back.width) - Math.max(el.x, back.x)
+    const h = Math.min(el.y + el.height, back.y + back.height) - Math.max(el.y, back.y)
+    return w > 0 && h > 0 && w * h >= 0.5 * area(el)
+  }
+  const has = (el: CanvasElement, type: string): boolean =>
+    el.type === type || (el.type === 'group' && el.children.some((c) => has(c, type)))
+  const front = back ? els.slice(backAt + 1) : []
+  // a cut-out over most of the page is an overlay (doodles, a trail), not a subject
+  const cutouts = els.filter(
+    (el) => cut(el) && area(el) >= 0.02 * pageArea && area(el) < 0.6 * pageArea,
+  )
+  const insets = front.filter(
+    (el) => plain(el) && area(el) >= 0.02 * pageArea && area(el) < area(back!) && on(el),
+  )
+  const texts = front.filter(
+    (el) =>
+      has(el, 'text') &&
+      !has(el, 'image') &&
+      !el.deco &&
+      !(el.role && NO_DEPTH_ROLES.has(el.role)) &&
+      on(el),
+  )
+  const depths = new Map<string, number>()
+  if (cutouts.length) {
+    for (const [id, d] of cutoutDepths({ elements: [...(back ? [back] : []), ...cutouts] }, cut))
+      depths.set(id, d === 0.4 ? 1 : d)
+    if (back && !depths.has(back.id)) depths.set(back.id, -1)
+  } else if (back && (insets.length || texts.length)) depths.set(back.id, -1)
+  else return null
+  for (const el of insets) depths.set(el.id, 0)
+  for (const el of texts) {
+    depths.set(el.id, 0.3)
+    // the panel it sits on moves with it: a shape behind it holding its centre (not a band
+    // from edge to edge, whose edges would show)
+    const cx = el.x + el.width / 2
+    const cy = el.y + el.height / 2
+    for (const s of front.slice(0, front.indexOf(el)))
+      if (
+        s.type === 'shape' &&
+        (!s.deco || s.deco === 'card') &&
+        area(s) < 0.4 * pageArea &&
+        !edgeToEdge(s) &&
+        s.x <= cx &&
+        s.x + s.width >= cx &&
+        s.y <= cy &&
+        s.y + s.height >= cy
+      )
+        depths.set(s.id, 0.3)
+  }
+  return { kind: cutouts.length ? 'cutout' : insets.length ? 'inset' : 'text', depths }
+}

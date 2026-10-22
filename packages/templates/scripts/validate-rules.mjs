@@ -231,7 +231,10 @@ const EASINGS = new Set([
   'spring-snappy',
   'on-twos',
   'on-threes',
+  'flicker',
 ])
+// `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
+const STEPS_EASING = /^steps\([1-9]\d?\)$/
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set([
   'scroll-parallax',
@@ -827,7 +830,7 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
-      (a.easing !== undefined && !EASINGS.has(a.easing)) ||
+      (a.easing !== undefined && !EASINGS.has(a.easing) && !STEPS_EASING.test(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
       // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
       // pin holds a group; a page colour is a colour
@@ -1357,10 +1360,14 @@ export function validateDocument(doc, cat) {
       (motion.family === undefined || typeof motion.family === 'string') &&
       (motion.palette === undefined ||
         (Array.isArray(motion.palette) && motion.palette.every((x) => typeof x === 'string'))) &&
-      (motion.version === undefined || Number.isFinite(motion.version))
+      (motion.version === undefined || Number.isFinite(motion.version)) &&
+      // a website's or app's motion policy (docs/spec/motion.md, 9.27)
+      (motion.policy === undefined || ['never', 'system', 'always'].includes(motion.policy))
     )
   )
-    errors.push('motion needs a seed, family and version of the right types, and a list palette')
+    errors.push(
+      'motion needs a seed, family and version of the right types, a list palette and a policy of never, system or always',
+    )
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

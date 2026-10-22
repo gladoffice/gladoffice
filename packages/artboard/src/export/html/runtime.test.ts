@@ -53,6 +53,7 @@ function run(
     composite?: string
     infinite?: boolean
     paused?: boolean
+    duration?: number
   }[] = []
   const dom = new JSDOM(html, {
     url,
@@ -70,6 +71,7 @@ function run(
           composite: o?.composite,
           infinite: o?.iterations === Infinity,
           paused: false,
+          duration: typeof o?.duration === 'number' ? o.duration : undefined,
         }
         started.push(rec)
         return {
@@ -317,7 +319,225 @@ describe('the exported app screen (review)', () => {
       markup: '<div data-el-id="e" style="position:absolute;top:0">x</div>',
       timeline: { auto: [fade('e')], clicks: [] },
     })
-    const { started } = run(html, undefined, undefined, 'http://localhost/?q=%E0%A4%A&tr=fade&ms=300')
+    const { started } = run(
+      html,
+      undefined,
+      undefined,
+      'http://localhost/?q=%E0%A4%A&tr=fade&ms=300',
+    )
     expect(started.some((a) => a.target.getAttribute('data-el-id') === 'e')).toBe(true)
+  })
+})
+
+describe('the motion policy of an exported website or app (docs/spec/motion.md, 9.27)', () => {
+  /** a site page: an entrance in the first viewport, a loop, a pin and an in-page link */
+  const site = (policy?: 'never' | 'system' | 'always') =>
+    pageHtml({
+      ...HEAD,
+      mode: 'site',
+      width: 1000,
+      height: 3000,
+      markup:
+        '<div data-artboard-page style="height:3000px">' +
+        '<a data-el-id="nav" href="#s-after" style="position:absolute;top:0px">Go</a>' +
+        '<div data-el-id="hero" style="position:absolute;top:100px">h</div>' +
+        '<div data-el-id="spin" style="position:absolute;top:300px">s</div>' +
+        '<div data-el-id="stage" style="position:absolute;top:900px">p</div>' +
+        '<div data-el-id="after" id="s-after" style="position:absolute;top:2000px">a</div></div>',
+      timeline: {
+        auto: [fade('hero')],
+        clicks: [],
+        loops: [fade('spin', { kind: 'loop', duration: 1000 })],
+        pins: [{ id: 'stage', top: 900, height: 900, d: 0, dv: 2, below: ['after'] }],
+      },
+      reveal: [{ steps: [fade('hero')], top: 100, bottom: 160, section: 0, at: 0 }],
+      pause: 'Pause',
+      ...(policy ? { policy } : {}),
+    })
+
+  /** the page in a window whose system asks for reduced motion, or not */
+  async function visit(html: string, reduce: boolean) {
+    const scrolls: string[] = []
+    const page = run(html, { width: 1000, height: 3000, scroll: 0 }, (w) => {
+      w.matchMedia = ((q: string) => ({
+        matches: reduce && q.includes('prefers-reduced-motion'),
+        media: q,
+      })) as unknown as typeof w.matchMedia
+      w.scrollTo = ((o: ScrollToOptions) => scrolls.push(o.behavior ?? 'auto')) as typeof w.scrollTo
+      w.Element.prototype.scrollIntoView = function (o?: boolean | ScrollIntoViewOptions) {
+        scrolls.push((typeof o === 'object' && o.behavior) || 'auto')
+      }
+    })
+    await new Promise((done) => page.window.setTimeout(done, 50))
+    const on = (id: string) =>
+      page.started.filter((a) => a.target.getAttribute('data-el-id') === id)
+    const frame = page.window.document.querySelector<HTMLElement>('.artboard-frame')!
+    const link = () => {
+      page.window.document.querySelector<HTMLElement>('a[data-el-id="nav"]')!.click()
+      return scrolls.at(-1)
+    }
+    return {
+      ...page,
+      looping: on('spin').some((a) => a.infinite),
+      revealed: on('hero'),
+      pinned: parseFloat(frame.style.height) > 3000,
+      pause: !!page.window.document.querySelector('.artboard-pause'),
+      link,
+    }
+  }
+
+  it('never: an exported site shows everything at once, with no loops, scroll effects or smooth scrolling', async () => {
+    for (const reduce of [false, true]) {
+      const page = await visit(site('never'), reduce)
+      expect(page.looping).toBe(false)
+      // nothing waits to be revealed: no entrance plays, nothing is hidden
+      expect(page.revealed).toEqual([])
+      expect(page.window.document.querySelector('.artboard-anim-hidden')).toBeNull()
+      expect(page.pinned).toBe(false)
+      expect(page.pause).toBe(false)
+      expect(page.link()).toBe('auto')
+    }
+  })
+
+  it('never: an exported page carries no scroll, shader or lens module', () => {
+    const timeline = (): Timeline => ({
+      auto: [fade('a', { lens: { axes: {} } as unknown as Step['lens'] })],
+      clicks: [],
+      loops: [fade('bg', { kind: 'loop', gl: { preset: 'aurora' } as unknown as Step['gl'] })],
+      scrub: [fade('b', { kind: 'scroll' })],
+    })
+    const page = (policy: 'never' | 'system') =>
+      pageHtml({
+        ...HEAD,
+        mode: 'site',
+        width: 1000,
+        height: 2000,
+        markup: '',
+        timeline: timeline(),
+        policy,
+      })
+    for (const module of ['var artboardScroll', 'var motionShader', 'var motionLens']) {
+      expect(page('system')).toContain(module)
+      expect(page('never')).not.toContain(module)
+    }
+  })
+
+  it('system: an exported site follows prefers-reduced-motion', async () => {
+    for (const html of [site('system'), site()]) {
+      const full = await visit(html, false)
+      expect(full.looping).toBe(true)
+      expect(full.revealed.length).toBeGreaterThan(0)
+      expect(full.pinned).toBe(true)
+      expect(full.link()).toBe('smooth')
+      const reduced = await visit(html, true)
+      expect(reduced.looping).toBe(false)
+      // reduced motion shows everything (6.1)
+      expect(reduced.revealed).toEqual([])
+      expect(reduced.pinned).toBe(false)
+      expect(reduced.link()).toBe('auto')
+    }
+  })
+
+  it('always: an exported site plays loops, reveals and scroll effects although the visitor asks for reduced motion', async () => {
+    const page = await visit(site('always'), true)
+    expect(page.looping).toBe(true)
+    // the full entrance, not the reduced 200 ms fade
+    expect(page.revealed.some((a) => a.duration === 400)).toBe(true)
+    expect(page.pinned).toBe(true)
+    expect(page.link()).toBe('smooth')
+    expect(page.window.document.documentElement.outerHTML).not.toContain('prefers-reduced-motion')
+  })
+
+  it('always keeps the pause toggle', async () => {
+    const page = await visit(site('always'), true)
+    expect(page.pause).toBe(true)
+    page.window.document.querySelector<HTMLButtonElement>('.artboard-pause')!.click()
+    const loops = page.started.filter((a) => a.infinite && !a.cancelled)
+    expect(loops.length).toBeGreaterThan(0)
+    expect(loops.every((a) => a.paused)).toBe(true)
+  })
+
+  it('never: an app screen arrives without a transition', async () => {
+    const screen = (policy: 'never' | 'system' | 'always') =>
+      pageHtml({
+        ...HEAD,
+        mode: 'app',
+        width: 390,
+        height: 844,
+        markup: '<div data-artboard-page style="height:844px"></div>',
+        timeline: { auto: [], clicks: [] },
+        arrivals: ['shared-axis'],
+        policy,
+      }).replace('<html', '<html data-arrive="tr=shared-axis&amp;ms=300"')
+    const arrival = async (policy: 'never' | 'system' | 'always', reduce: boolean) => {
+      const { window } = await visit(screen(policy), reduce)
+      const pg = window.document.querySelector<HTMLElement>('[data-artboard-page]')!
+      return {
+        animation: pg.style.animation,
+        form: pg.classList.contains('artboard-arrive-shared-axis'),
+      }
+    }
+    expect(await arrival('never', false)).toEqual({ animation: '', form: false })
+    expect(await arrival('system', true)).toEqual({
+      animation: 'artboard-tr-fade 200ms linear both',
+      form: false,
+    })
+    expect((await arrival('system', false)).form).toBe(true)
+    expect((await arrival('always', true)).form).toBe(true)
+  })
+})
+
+describe('the motion policy of an exported deck (docs/spec/motion.md, 9.27)', () => {
+  it('an exported deck plays by its motion policy', () => {
+    const deck = (policy?: 'never' | 'system' | 'always') =>
+      deckHtml({
+        ...HEAD,
+        width: 800,
+        slides: [
+          {
+            markup: '<div data-el-id="e0">x</div>',
+            height: 600,
+            transition: 'artboard-tr-push 500ms ease both',
+          },
+        ],
+        timelines: [
+          { auto: [fade('e0')], clicks: [], loops: [fade('e0', { kind: 'loop', duration: 1000 })] },
+        ],
+        pause: 'Pause',
+        ...(policy ? { policy } : {}),
+      })
+    const show = (html: string, reduce: boolean) => {
+      const { window, started } = run(html, undefined, (w) => {
+        w.matchMedia = ((q: string) => ({
+          matches: reduce && q.includes('prefers-reduced-motion'),
+        })) as unknown as typeof w.matchMedia
+      })
+      const slide = window.document.querySelector<HTMLElement>('.artboard-slide')!
+      return {
+        transition: slide.style.animation,
+        looping: started.some((a) => a.infinite),
+        entrance: started.find((a) => !a.infinite)?.duration,
+      }
+    }
+    for (const reduce of [false, true]) {
+      expect(show(deck('never'), reduce)).toEqual({
+        transition: '',
+        looping: false,
+        entrance: undefined,
+      })
+      expect(show(deck('always'), reduce)).toMatchObject({
+        transition: 'artboard-tr-push 500ms ease both',
+        looping: true,
+        entrance: 400,
+      })
+    }
+    expect(show(deck('system'), true)).toMatchObject({
+      transition: 'artboard-tr-fade 200ms linear both',
+      looping: false,
+    })
+    expect(show(deck(), false)).toMatchObject({
+      transition: 'artboard-tr-push 500ms ease both',
+      looping: true,
+    })
   })
 })

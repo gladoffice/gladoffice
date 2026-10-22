@@ -11,7 +11,7 @@ export function readTemplate(
   id: string
   name: string
   lang?: string
-  i18n?: Record<string, { name?: string }>
+  i18n?: Record<string, { name?: string; description?: string; tags?: string[] }>
   pages: { id: string; elements: unknown[] }[]
 }
 export function translationPath(lang: string, id: string, root?: string): string
@@ -23,6 +23,11 @@ export function chineseConverters(): Promise<{
   twToCn: (s: string) => string
 }>
 export function isSimplifiedTemplate(template: unknown): Promise<boolean>
+/** Why a template breaks the rule that Chinese is written in Simplified Chinese; [] when it keeps it. */
+export function chineseScriptProblems(
+  template: unknown,
+  families?: Record<string, { category: string; subsets: string[] }>,
+): Promise<string[]>
 export function translationLangs(template: unknown, root?: string): Promise<string[]>
 export function readerTranslation(
   template: unknown,

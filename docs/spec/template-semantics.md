@@ -563,7 +563,11 @@ jobs, never for a template already in that language`.
   including half-width kana, identify Japanese even when greatly outnumbered by
   kanji. Kanji and kana count together when comparing Japanese with other scripts in
   bilingual copy. Japanese-specific kanji/forms or a Japanese font on Han text also distinguish
-  Japanese from Chinese; the hosted font manifest supplies the font's script.
+  Japanese from Chinese; the hosted font manifest supplies the font's script. A Japanese
+  font has the `japanese` subset and no Chinese one: a pan-CJK family (GladOffice WenKai
+  GB, Resource Han Rounded CN) draws Chinese as well and says nothing (2026-10-22; 45
+  Chinese templates set in them had been taken for Japanese, given a `zh` copy of their
+  own text, which was removed, and no Japanese translation).
   Japanese fonts on Latin text and shared CJK punctuation alone do not identify
   Japanese. Short kana and kanji labels are translatable text, not Latin monograms.
   Extraction reads the template itself, so an outdated index cannot suppress a job.
@@ -608,6 +612,10 @@ the catalogue's names files` (`packages/templates/src/gallery.integration.test.t
 words`.
   - A template with a `zh` translation: its texts converted, its `sizes` kept, each
     family that lacks Traditional glyphs replaced (Fonts, below).
+  - Either kind of generated translation also carries the template's `name`,
+    `description` and `tags` from `i18n.zh`, converted (Languages of a template, below).
+    Acceptance: `a generated zh-TW translation carries the name, description and tags
+in Traditional Chinese`.
   - A template written in Simplified Chinese: its own texts converted where OpenCC
     changes them, with the same font rule, and its name from `i18n.zh` (the generated
     translation then carries `"name"`).
@@ -621,9 +629,22 @@ words`.
     a zh-TW size whose zh text changed or went away. Acceptance: `zh-TW sizes of its own
 apply over the zh sizes`, `re-applying a zh job keeps zh-TW sizes only for unchanged
 texts`.
-  - A template written in Traditional Chinese needs neither a `zh` translation nor a
-    `zh-TW` one. Which script a Chinese template uses is decided by OpenCC: Simplified
-    when converting it to Traditional changes more characters than the reverse.
+  - A Chinese template is written in Simplified Chinese (owner decision, 2026-10-22), so
+    a Traditional Chinese reader always gets the generated text and a Simplified Chinese
+    reader never sees Traditional characters. Which script a Chinese text uses is decided
+    by OpenCC: Simplified when converting it to Traditional changes more characters than
+    the reverse. Its Chinese texts are set in families with Simplified glyphs (the
+    fonts manifest's `chinese-simplified`); a Traditional family is replaced by the zh
+    font table (Fonts, below), whose exceptions keep a family's design where a hosted
+    Simplified sibling exists (Noto Sans TC → Noto Sans SC, LXGW WenKai TC and Iansui →
+    GladOffice WenKai GB, Chiron GoRound TC → Resource Han Rounded CN). Its `i18n.zh`
+    is Simplified too. `scripts/validate.mjs` rejects a Chinese template whose text is
+    Traditional or whose Chinese text is set in a Traditional-only family. The 125
+    templates first written in Traditional Chinese were converted once with OpenCC
+    (`twp` → `cn` with Taiwan phrases, then `hk` → `cn`): canvas texts, page names and
+    notes, and `i18n.zh`. Acceptance: `every Chinese template is written in Simplified
+Chinese, in families with Simplified glyphs`, `a Simplified Chinese template gets a
+generated zh-TW translation`.
   - Japanese originals never enter Chinese-script conversion. A Japanese template
     gets zh-TW only from an actual `zh` translation; without one, a Traditional
     Chinese reader sees its original Japanese text and fonts. Shard generation and
@@ -639,6 +660,37 @@ Chinese reader sees a Japanese template in its converted zh translation` (E2E; e
   when there is none). The loader fetches a translation only when the catalogue lists
   it, so a gallery never asks for files that do not exist. Rebuild the index after
   adding translations.
+- **Languages of a template** (2026-10-22, for the template page's language menu):
+  `templateLanguages(meta)` (`scripts/translations-core.mjs`, exported by the package)
+  lists the languages a template can be shown in, from its catalogue entry: its own
+  language first (`lang`, unless it is undetermined; it may be one no reader language
+  translates into, such as German, and then shows the original), then every language of
+  `tr` in the order of `READER_LANGS`; a template written in Chinese is `zh` and has
+  `zh-TW` in `tr`. For each of them, `loadTemplate(id, lang)` returns the
+  template in that language (its texts, fonts and sizes, from which previews are drawn)
+  with `name`, and `i18n[lang]` holding the name, description and tags in that
+  language: English is the template's own fields; French and Chinese its `i18n`;
+  Traditional Chinese the generated translation (above); Spanish, Japanese and Korean
+  their translation file, which holds `name` and may hold `description` and `tags`
+  (until translators add them, English stands in). Card names in every language come
+  from the catalogue as before. Acceptance: `lists a template's own language first, then
+its translations`, `a loaded translation carries its name, description and tags in
+i18n`.
+- **Metadata languages** (owner decision, 2026-10-22): every template is shown in the
+  reader's language, so its tags and descriptions, in every language, never say which
+  language its own text is written in: no tag that only names a language or a script
+  ("French", "français", "Traditional Chinese", "Hangul", or the Chinese word for French), no "French-language",
+  "in Spanish", "en japonais" or "a French(-language) poster" in Chinese in a description. A template whose subject
+  is a language keeps them: a language lesson, class, school or tutor, a script's
+  letters or calligraphy (language-learning tags, or `LANGUAGE_SUBJECTS` in
+  `tools/lang-mentions.mjs`). A nationality adjective that names a culture stays
+  ("Japanese food", "Chinese New Year"); a bare "Japanese" tag stays only when it is
+  not the template's own language and its Chinese tags do not name the language
+  (the word for the Japanese language). `tools/lang-mentions.mjs` reports what is left and, with `--write`, removes
+  what reads well without it; a description that needs rewording goes to a translator.
+  Acceptance: `template tags never name the template's language`, `descriptions never
+say Traditional or Simplified Chinese`, `removes a language from tags and descriptions
+and keeps a language subject`.
 - **Shards:** neither site may hold one file per translation (each holds at most
   20,000 files; architecture.md, Templates), so `scripts/build-translations.mjs` packs
   each language's translations, zh-TW generated on the way, into 256 shards,
@@ -702,7 +754,9 @@ its letters`.
   text it described), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed. The gallery,
   the Templates panel and their previews draw thumbnails the same way, and draw them
-  again in the new language when the UI language changes.
+  again in the new language when the UI language changes. The shell's template preview
+  can choose another of the template's languages; its Use this template then opens
+  the design in that one (shell.md, Home › Templates › Preview language).
 - **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
   - `extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir>` writes one job file per
     template that is not in that language and has no translation yet (`--all` includes

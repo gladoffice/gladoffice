@@ -128,6 +128,7 @@ export function buildHtmlFiles(
         css: '',
         width: doc.width,
         pause,
+        ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
         timelines: shown.map((i) => timelines[i]),
         slides: shown.map((i) => {
           const p = doc.pages[i]
@@ -186,6 +187,8 @@ export function buildHtmlFiles(
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
           pause,
+          // the document's motion policy (docs/spec/motion.md, 9.27)
+          ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
         }),
       )
     })

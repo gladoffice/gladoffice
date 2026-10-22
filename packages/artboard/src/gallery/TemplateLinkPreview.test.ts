@@ -46,7 +46,8 @@ describe('TemplateLinkPreview', () => {
     await fireEvent.click(use)
     await fireEvent.click(use)
     expect(onOpen).toHaveBeenCalledTimes(1)
-    expect(onOpen).toHaveBeenCalledWith(meta)
+    // a template of unknown language opens in its own text
+    expect(onOpen).toHaveBeenCalledWith(meta, 'und')
     release()
     await waitFor(() =>
       expect(
@@ -78,6 +79,89 @@ describe('TemplateLinkPreview', () => {
     // nothing is loading any more
     expect(container.querySelector('.animate-spin')).toBeNull()
     await fireEvent.click(use)
-    expect(onOpen).toHaveBeenCalledWith(missing)
+    expect(onOpen).toHaveBeenCalledWith(missing, 'und')
+  })
+
+  // docs/spec/shell.md, Home › Templates › Preview language
+  const kites: TemplateMeta = {
+    ...meta,
+    id: 'poster-kites',
+    name: 'Kite Festival Poster',
+    lang: 'fr',
+    tr: ['en', 'zh', 'zh-TW'],
+    i18n: { fr: { name: 'Affiche des cerfs-volants' }, zh: { name: '风筝节海报' } },
+  }
+  const translatedNames: Record<string, string> = {
+    en: 'Kite Festival Poster',
+    zh: '风筝节海报',
+    'zh-TW': '風箏節海報',
+  }
+  const kitesLibrary = (): TemplateLibrary => ({
+    index: [kites],
+    loadCategory: async () => [kites],
+    load: vi.fn(async (_id: string, lang?: string) => ({
+      ...template,
+      ...kites,
+      ...(lang ? { lang, name: translatedNames[lang]! } : {}),
+    })),
+  })
+
+  it('choosing a language draws the template and its name in that language', async () => {
+    const library = kitesLibrary()
+    render(TemplateLinkPreview, { meta: kites, library, onOpen: vi.fn(), onClose: vi.fn() })
+    const list = screen.getByRole('combobox', { name: 'Language' }) as HTMLSelectElement
+    // the interface language, which the template has
+    expect(list.value).toBe('en')
+    expect([...list.options].map((o) => [o.value, o.text])).toEqual([
+      ['fr', 'French (original)'],
+      ['en', 'English'],
+      ['zh', 'Simplified Chinese'],
+      ['zh-TW', 'Traditional Chinese'],
+    ])
+    await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'en'))
+    await fireEvent.change(list, { target: { value: 'zh-TW' } })
+    await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'zh-TW'))
+    await waitFor(() => expect(screen.getByRole('dialog', { name: '風箏節海報' })).toBeTruthy())
+    // the original: the template's own text, named from the catalogue
+    await fireEvent.change(list, { target: { value: 'fr' } })
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Affiche des cerfs-volants' })).toBeTruthy(),
+    )
+    expect(library.load).toHaveBeenLastCalledWith('poster-kites')
+    // the interface stays in its language
+    expect(screen.getByRole('button', { name: 'Use this template' })).toBeTruthy()
+  })
+
+  it('Use this template opens in the chosen language', async () => {
+    const onOpen = vi.fn(async () => {})
+    render(TemplateLinkPreview, {
+      meta: kites,
+      library: kitesLibrary(),
+      onOpen,
+      onClose: vi.fn(),
+    })
+    const list = screen.getByRole('combobox', { name: 'Language' })
+    await fireEvent.change(list, { target: { value: 'zh' } })
+    const use = screen.getByRole('button', { name: 'Use this template' })
+    await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
+    await fireEvent.click(use)
+    expect(onOpen).toHaveBeenCalledWith(kites, 'zh')
+  })
+
+  it('keys on the language list are its own, and Escape still closes', async () => {
+    const onOpen = vi.fn(async () => {})
+    const onClose = vi.fn()
+    render(TemplateLinkPreview, { meta: kites, library: kitesLibrary(), onOpen, onClose })
+    const list = screen.getByRole('combobox', { name: 'Language' })
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Use this template' }).hasAttribute('disabled'),
+      ).toBe(false),
+    )
+    await fireEvent.keyDown(list, { key: 'Enter' })
+    await fireEvent.keyDown(list, { key: 'ArrowRight' })
+    expect(onOpen).not.toHaveBeenCalled()
+    await fireEvent.keyDown(list, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })

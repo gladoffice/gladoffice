@@ -225,13 +225,16 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
 
   it('8.5 paper-layers app (gate forced): a subtle fold-up, quiet entrances, shared axis', () => {
     const t = load('mobile-app-kenya-listening-waypoints-g8633')
-    expect(choreograph(t, later).skip).toBe('not gated')
+    // every app animates since 7.13; the gate no longer needs forcing
+    expect(choreograph(t, later).level).toBe('subtle')
     const plan = choreograph(t, { ...later, level: 'subtle' })
     expect(effectOf(plan, 0, 'g8633-home-wayfinding-collage')!.effect).toBe('fold-up')
     expect(effectOf(plan, 0, 'g8633-home-primary-cta')!.effect).toBe('scale-in')
     expect(steps(plan, 0, t).end).toBeLessThanOrEqual(600)
+    // the tab bar never enters; its tabs only press (7.13)
     for (const k of [0, 1, 2, 3])
-      expect(plan.pages[0]!.elements.has(`g8633-home-tab-${k}`)).toBe(false)
+      for (const a of plan.pages[0]!.elements.get(`g8633-home-tab-${k}`) ?? [])
+        expect(a).toMatchObject({ effect: 'tap-press', trigger: 'hover' })
     expect(plan.pages[0]!.elements.has('g8633-home-status-time')).toBe(false)
     // screens arrive by the app forms (7.12): a shared axis, or a container from a picture,
     // or a fade through between tabs
@@ -262,7 +265,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     expect(summary(plan, t)).toMatchSnapshot()
   })
 
-  it('8.7 photo mobile video: focus in under Ken Burns, a drifting camera, the page time', () => {
+  it('8.7 photo mobile video: focus in under Ken Burns, a layered scene, the page time', () => {
     const t = load('mobile-video-epure-garden-drop-g7064')
     const plan = choreograph(t, later)
     expect(plan.family.family).toBe('photo-editorial')
@@ -270,7 +273,11 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       'focus-in:auto',
       'ken-burns:loop',
     ])
-    expect(plan.pages[0]!.camera).toEqual({ move: 'drift' })
+    // a layered scene (7.14): the photo far, the text over it near, the bands still
+    expect(plan.pages[0]!.camera).toEqual({ move: 'depth-parallax' })
+    expect(plan.pages[0]!.depth.get('image1')).toBe(-1)
+    for (const id of ['text6', 'text9']) expect(plan.pages[0]!.depth.get(id)).toBe(0.3)
+    for (const id of ['shape5', 'text4']) expect(plan.pages[0]!.depth.has(id)).toBe(false)
     expect(['text-rise', 'text-blur', 'track-in', 'wipe']).toContain(
       effectOf(plan, 0, 'text4')!.effect,
     )
@@ -452,11 +459,11 @@ describe('auto-animate v2 tool', () => {
   it('the tool skips hand-made motion and print-first templates', () => {
     const hand = JSON.parse(read('presentation-tidal-marsh-restoration-report-g2262'))
     expect(planTemplateV2(hand, ctx).skip).toBe('hand-made')
-    const poster = {
+    const resume = {
       ...JSON.parse(read('presentation-kilimanjaro-charity-climb-tl022')),
-      category: 'poster',
+      category: 'resume',
     }
-    expect(planTemplateV2(poster, ctx).skip).toBe('print-first')
+    expect(planTemplateV2(resume, ctx).skip).toBe('print-first')
   })
 
   it('the hand-made flagships of the photo, painting and drawing families are skipped', () => {
@@ -548,5 +555,28 @@ describe('auto-animate v2 tool', () => {
     expect(withParallax.length / open.length).toBeGreaterThanOrEqual(0.34)
     // the same set every run
     expect([...parallaxSet(posts, ctx)]).toEqual([...set])
+  })
+
+  it('at least a third of picture websites take scroll parallax (7.14)', () => {
+    // sixty copies of a picture website whose pictures can all parallax: about 40 % of
+    // them only hover (7.13's gate)
+    const base = load('website-a-cushion-for-two-g10422')
+    const sites = Array.from({ length: 60 }, (_, i) => ({
+      ...base,
+      id: `website-share-${i}`,
+      styles: ['woodcut'],
+    }))
+    const set = parallaxSet(sites, ctx)
+    const pictured = sites.filter((t) => {
+      const plan = choreograph(t, ctx)
+      return !plan.skip && plan.pictured && plan.level !== 'none'
+    })
+    expect(pictured.some((t) => choreograph(t, ctx).level === 'hover')).toBe(true)
+    const scrolling = pictured.filter((t) =>
+      planTemplateV2(t, ctx, { parallax: set }).pages.some((p) =>
+        [...p.elements.values()].some((list) => list.some((a) => a.effect === 'scroll-parallax')),
+      ),
+    )
+    expect(scrolling.length / pictured.length).toBeGreaterThanOrEqual(0.34)
   })
 })

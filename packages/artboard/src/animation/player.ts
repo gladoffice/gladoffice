@@ -549,15 +549,18 @@ export function artboardPlayer(
     tick()
     wait()
   }
-  /** start a group of steps at clock time `at`; returns the ms until the last one ends */
-  function play(steps: Step[], at: number): number {
+  /**
+   * start a group of steps at clock time `at` (`later`: the caller mounts them); returns the
+   * ms until the last one ends
+   */
+  function play(steps: Step[], at: number, later?: 1): number {
     let start = 0
     let end = 0
     for (const s of steps) {
       start += s.delay
       const run: Run = { s, at: at + start, nodes: nodes(s), anims: [] }
       runs.push(run)
-      mount(run)
+      if (!later) mount(run)
       end = Math.max(end, start + s.duration)
     }
     if (!raf) tick()
@@ -599,10 +602,14 @@ export function artboardPlayer(
     playAuto() {
       origin = perf()
       pausedAt = null
-      const ms = play(timeline.auto, 0)
-      if (timeline.camera) play(timeline.camera, 0)
+      const ms = play(timeline.auto, 0, 1)
+      if (timeline.camera) play(timeline.camera, 0, 1)
       // loops start after the automatic sequence and repeat until the page leaves
-      if (timeline.loops) play(timeline.loops, ms)
+      if (timeline.loops) play(timeline.loops, ms, 1)
+      // what plays under the elements' other effects is made first, as the browser stacks
+      // animations by when they were made (loops, the camera's clip; 9.26); after a reset
+      // these are all the runs there are
+      runs.sort((a, b) => +!a.s.under - +!b.s.under).forEach(mount)
       until = ms
       return new Promise((resolve) => {
         waiting.push(resolve)

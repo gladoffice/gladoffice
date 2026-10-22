@@ -65,7 +65,7 @@ export default {
   instructionsFailed: '无法保存指令。',
   editor_docs: '文档',
   editor_sheets: '表格',
-  editor_slides: '演示文稿',
+  editor_slides: '幻灯片',
   editor_pdf: 'PDF',
   editor_design: '设计、网站和应用',
   editor_code: '代码与文本',

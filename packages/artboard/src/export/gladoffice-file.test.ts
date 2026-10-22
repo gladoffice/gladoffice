@@ -727,6 +727,28 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
   })
 
+  it('a file without a motion policy reads as system and saves without one (docs/spec/motion.md, 9.27)', () => {
+    const doc = { ...createDocument({ name: 'Site', width: 1440, height: 900 }), kind: 'site' as const }
+    doc.motion = { seed: 'abc' }
+    const text = serializeDoc(doc)
+    const back = parseGladOfficeFile(text)
+    expect(back.motion?.policy).toBeUndefined()
+    expect(serializeDoc(back)).toBe(text)
+  })
+
+  it('the parser keeps a valid motion policy and drops another (docs/spec/motion.md, 9.27)', () => {
+    for (const policy of ['never', 'system', 'always'] as const) {
+      const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
+      doc.motion = { policy }
+      expect(parseGladOfficeFile(serializeDoc(doc)).motion).toEqual({ policy })
+    }
+    const bad = JSON.parse(serializeDoc(createDocument({ name: 'Site', width: 1440, height: 900 })))
+    bad.motion = { seed: 'abc', policy: 'sometimes' }
+    expect(parseGladOfficeFile(JSON.stringify(bad)).motion).toEqual({ seed: 'abc' })
+    bad.motion = { policy: 3 }
+    expect(parseGladOfficeFile(JSON.stringify(bad)).motion).toBeUndefined()
+  })
+
   it('transition params survive the parser; malformed ones are dropped (docs/spec/motion.md, 9.12)', () => {
     const doc = createDocument({ name: 'Screens', width: 400, height: 800 })
     doc.pages[0].transition = { effect: 'shared-axis', duration: 300, params: { axis: 'y' } }

@@ -11,12 +11,15 @@ export interface TemplateTranslation {
   sizes?: Record<string, number>
   /** the template's name: generated (zh-TW), or translated where `i18n` has none (es, ja, ko) */
   name?: string
+  /** the template's description and tags in this language: generated (zh-TW), or translated */
+  description?: string
+  tags?: string[]
 }
 
 interface TemplateLike {
   name: string
   lang?: string
-  i18n?: Record<string, { name?: string }>
+  i18n?: Record<string, { name?: string; description?: string; tags?: string[] }>
   pages: { id: string; elements: unknown[] }[]
 }
 
@@ -63,6 +66,13 @@ export function fontsFor(
   families: FontFamilies,
   base?: Record<string, string>,
 ): Record<string, string>
+/** The languages a template can be shown in: its own first, then its translations. */
+export function templateLanguages(meta: { lang?: string; tr?: string[] }): string[]
+export function isTraditionalChinese(
+  text: string,
+  toTraditional: (s: string) => string,
+  toSimplified: (s: string) => string,
+): boolean
 export function isSimplifiedChinese(
   text: string,
   toTraditional: (s: string) => string,

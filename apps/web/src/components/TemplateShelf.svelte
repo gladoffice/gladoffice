@@ -166,7 +166,7 @@
    * opened leaves Home's or the gallery's address under the design's. Back from the
    * design never reopens the preview, and no Back is a step that changes nothing.
    */
-  function open(meta: TemplateMeta): void {
+  function open(meta: TemplateMeta, lang: string): void {
     const named = !!templateRoute(readHashRoute(location.hash))?.id
     const ownEntry = named && previewEntry
     if (named && !ownEntry)
@@ -174,7 +174,8 @@
     dialog?.close()
     linked = undefined
     previewEntry = false
-    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id)
+    // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
+    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
     if (ownEntry) {
       history.replaceState(null, '', `#/${tab.id}`)
       activate(tab.id)

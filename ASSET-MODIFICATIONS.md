@@ -344,3 +344,11 @@ which stays unchanged: the object is cut out on a transparent ground with
 `birefnet-general` model, MIT, on the CPU while a template is made), trimmed and re-encoded as
 WebP. They keep the original's licence (`CC0-1.0`). The model and its weights are build-time
 tools, never shipped or fetched at run time (packages/templates/IMAGES.md, Cut-outs).
+
+## Android debug network security config
+
+`apps/desktop/src-tauri/gen/android/app/src/debug/res/xml/network_security_config.xml` is
+`res/xml/network_security_config.xml` of the Maven library
+`org.rustls:rustls-platform-verifier` 0.2.0 (MIT OR Apache-2.0), copied unchanged, with a
+comment and one `domain-config` added that allows plain HTTP to `127.0.0.1` and `localhost`.
+It applies to debug builds only (docs/spec/mobile.md, Local runs).

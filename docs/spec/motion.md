@@ -115,20 +115,20 @@ Per page:
 Named easings, so effects and the Animate panel share one vocabulary. Every easing is a
 pure function of progress.
 
-| Id           | Definition                                                      | Use                                                      |
-| ------------ | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `settle`     | `cubic-bezier(.22, 1, .36, 1)`                                  | Default entrance: fast, then settling                    |
-| `reveal`     | `cubic-bezier(.16, 1, .3, 1)`                                   | Masks, wipes, large pictures, mask-rise text             |
-| `glide`      | `cubic-bezier(.65, 0, .35, 1)`                                  | Camera, transitions, morph, route heads, scroll scrub    |
-| `leave`      | `cubic-bezier(.55, 0, 1, .45)`                                  | Exits only                                               |
-| `linear`     | identity                                                        | Loops' carriers, marquee, plotter pens, progress at 99 % |
-| `overshoot`  | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
-| `spring-*`   | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
-| `ink`        | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
-| `classic`    | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
-| `steps(n)`   | holds, as CSS `steps(n, end)`                                   | Dissolves, choppy windows, pixel effects                 |
-| `on-twos`    | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
-| `flicker(s)` | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
+| Id          | Definition                                                      | Use                                                      |
+| ----------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `settle`    | `cubic-bezier(.22, 1, .36, 1)`                                  | Default entrance: fast, then settling                    |
+| `reveal`    | `cubic-bezier(.16, 1, .3, 1)`                                   | Masks, wipes, large pictures, mask-rise text             |
+| `glide`     | `cubic-bezier(.65, 0, .35, 1)`                                  | Camera, transitions, morph, route heads, scroll scrub    |
+| `leave`     | `cubic-bezier(.55, 0, 1, .45)`                                  | Exits only                                               |
+| `linear`    | identity                                                        | Loops' carriers, marquee, plotter pens, progress at 99 % |
+| `overshoot` | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
+| `spring-*`  | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
+| `ink`       | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
+| `classic`   | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
+| `steps(n)`  | holds, as CSS `steps(n, end)`; n from 1 to 99                   | Dissolves, choppy windows, pixel effects                 |
+| `on-twos`   | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
+| `flicker`   | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
 
 **Springs** are closed form, never simulated step by step, so any frame can be computed on
 its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d t))`, `ω_d = ω·√(1 − ζ²)`;
@@ -156,6 +156,12 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   setting's control is not built yet (it needs translations); exported HTML follows the
   system setting. Video and GIF export do not follow either: a video always carries the
   full motion (docs/spec/editors.md, Video and animated GIF export).
+- **The document chooses for its viewers** (9.26): the motion policy
+  (`doc.motion.policy`: never, follow the system, always) decides what every live player
+  plays: the HTML export of every kind, website and app Present, and the show of decks,
+  designs, videos and stories. Follow the system (the default, and every file without the
+  field) is the rule above; never plays the off level; always plays full motion whatever
+  the viewer's system asks, still within the flash limit below and with the pause toggle.
 - **Reduced:** every entrance becomes an opacity fade of 200 ms, staggers 40 ms; no
   translation, scale, rotation, blur, masks or camera; loops, parallax, scroll scrubbing,
   marquees, cursor trails and screen shakes are off; count-up, odometer, flip-board and
@@ -278,10 +284,11 @@ and PowerPoint import are untouched.
   built with batch 3's app transitions, 9.12: `shared-axis` reads `axis`).
 - `ElementLink.transition?: { effect, duration?, params? }` on a page link: the arrival
   an app screen plays when reached through that link (9.18).
-- `ArtboardDocument.motion?: { seed?, family?, palette?, version? }`: the motion seed
-  (1.7; absent: the template id, else the document id, `documentSeed`) and what
-  auto-animate chose (section 7.5). The Design panel's Motion
-  item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
+- `ArtboardDocument.motion?: { seed?, family?, palette?, version?, policy? }`: the motion
+  seed (1.7; absent: the template id, else the document id, `documentSeed`), what
+  auto-animate chose (section 7.5) and how the document's players treat motion for their
+  viewers (`policy`: `'never' | 'system' | 'always'`, absent `system`; 9.26). The
+  Design panel's Motion item reads and writes it (docs/spec/stylepick.md, Design panel); restyling to a
   family re-runs the choreographer with the new family and keeps hand-set effects
   (`custom: ['animation']`).
 
@@ -1077,7 +1084,8 @@ Section 6 gives the mechanics. Choreography per section kind (`section` field):
 
 Section 6.8. A screen's entrance: header at 0 (`rise` 8 px, 280), content blocks 40 apart
 (at most 8 staggered, the rest with the last), the primary button `scale-in` last; total
-≤ 600 ms. Status bar, tab bar and home indicator never animate.
+≤ 600 ms. Status bar, tab bar and home indicator never animate. Buttons, cards, rows and
+tabs press (`tap-press`) and link to the screen they open (7.13).
 
 ### 4.18 Video pacing (`advanceAfter`)
 
@@ -1108,9 +1116,12 @@ loop (`L`) for the rest of its time. Multi-page stories use the video rules (4.1
 the family's transition; a progress row (if the template draws one) `progress-fill`s with
 the page's time.
 
-### 4.20 Posts, banners, invitations, cards, announcements
+### 4.20 Posts, banners, invitations, cards, announcements, and every design shown on screens
 
-A short intro (2.5 s budget) and then stillness, except at most one loop:
+A short intro (2.5 s budget) and then stillness, except at most two subtle loops (7.13; one
+until 2026-10-22). One considered entrance sequence, no clicks. The same rules hold for
+quote cards, posters, flyers, infographics, photo collages and YouTube thumbnails, with
+their own choreography (7.13):
 
 - **Post (square, portrait):** hero `S`, headline `T`, details `rise` 100 apart, the handle
   or footer still.
@@ -1198,7 +1209,8 @@ unless the template's style says otherwise.
   or up, chosen from `fnv1a(seed + ':' + pageId + ':camera')` (right-to-left reading
   direction: not yet). The camera adds to the elements' own effects (an entrance on a
   moving element is not cut short). Far pictures pan inside their own frame (5.2).
-  `push-in`, `pull-out` and `depth-parallax` are built (9.7).
+  `push-in`, `pull-out` and `depth-parallax` are built (9.7); auto-animate puts
+  `depth-parallax` on the layered scenes of decks and videos (7.14).
 - `descend`: a tall page is travelled top to bottom in bands (memes, long infographics in
   video).
 - In presentations the camera is used on title, section, picture and closing pages only;
@@ -1384,8 +1396,9 @@ one scrubbed section a page. Reduced motion: final state.
 
 ### 6.8 App motion
 
-- Share: about 30 % of app templates animate, and quietly (7.6).
-- Screen entrances: 4.17. Taps: `tap-press`. Transitions between linked screens in the
+- Share: every app template animates, quietly (7.6, 7.13; until 2026-10-22 about 30 %).
+- Screen entrances: 4.17. Taps: `tap-press` on buttons, cards, rows and tabs, in every
+  family. Links between screens wherever a user would tap (7.13). Transitions between linked screens in the
   prototype: `shared-axis` forward and back, `container-transform` when a tapped card
   links to a detail screen, `fade-through` for tab switches; a modal sheet slides up
   (300, `settle`) over a 40 % scrim (not built). How an exported app plays them: 9.12,
@@ -1521,15 +1534,19 @@ carry structure, not personality. A deck therefore has 3–5 personality effects
 
 The gate is deterministic: `h = fnv1a(templateId + ':motion') mod 1000`.
 
-| Category                                                                    | Animated               | Level                                                                                                                                                                         |
-| --------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| presentation                                                                | all                    | Full: transitions on every page, entrances with the page, click steps for builds (v1); loops only on title, section, closing pages                                            |
-| website                                                                     | `h < 600` (about 60 %) | Full web motion: scroll reveal, hover, parallax, and the showy effects (6.4–6.7) where content fits. The other 40 %: hover states on links and buttons only (open question 1) |
-| mobile-app                                                                  | `h < 300` (about 30 %) | Subtle: screen transitions, short entrances, taps; no loops or signatures beyond onboarding                                                                                   |
-| video, mobile-video, social-story                                           | all                    | Full, timed, loops allowed                                                                                                                                                    |
-| social-post, banner, invitation, card, announcement                         | `h < 800` (about 80 %) | Intro only (4.20), one loop at most                                                                                                                                           |
-| logo                                                                        | `h < 800`              | Reveal (4.21)                                                                                                                                                                 |
-| print-first categories (v1 list), youtube-thumbnail, email, whiteboard, doc | none                   | v1: transitions and times removed; static exports only                                                                                                                        |
+| Category                                                                                                                                                        | Animated                                         | Level                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| presentation                                                                                                                                                    | all                                              | Full: transitions on every page, entrances with the page, click steps for builds (v1); loops only on title, section, closing pages                                            |
+| website                                                                                                                                                         | `h < 600` (about 60 %)                           | Full web motion: scroll reveal, hover, parallax, and the showy effects (6.4–6.7) where content fits. The other 40 %: hover states on links and buttons only (open question 1) |
+| mobile-app                                                                                                                                                      | all (7.13; about 30 % until 2026-10-22)          | Material app motion: screen transitions, short entrances, presses, links between screens; no loops or signatures beyond the first screen                                      |
+| video, mobile-video, social-story                                                                                                                               | all                                              | Full, timed, loops allowed                                                                                                                                                    |
+| social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail                                        | all (7.13; posts and the like about 80 % before) | Intro (4.20, 7.13): one entrance sequence, at most two subtle loops, no clicks                                                                                                |
+| logo                                                                                                                                                            | all (7.13; about 80 % before)                    | Reveal (4.21)                                                                                                                                                                 |
+| print and document categories: resume, business-card, letterhead, doc, worksheet, planner, calendar, newsletter, brochure, menu, certificate, email, whiteboard | none                                             | Still: transitions and times removed; static exports only (7.13)                                                                                                              |
+
+Every document has an animation switch (never, follow the system's reduced-motion setting,
+always), so a share gate no longer protects anyone from motion: every design that can
+usefully move on a screen moves (owner, 2026-10-22; 7.13). Only websites keep the gate.
 
 **Parallax share:** at least a third of the animated templates with pictures (a picture
 role covering 25 % of a page or more) in each category get parallax (owner, 2026-10-21; B
@@ -1581,7 +1598,7 @@ Acceptance (`packages/artboard` animation and `packages/templates` tests): `auto
 family of the first non-profession style`, `auto-animate gives a deck a palette of three
 to five personality effects`, `no two adjacent pages share a fingerprint`, `the signature
 is used only on hero elements`, `the gate gives the same answer for the same template id`,
-`about 60 % of websites, 30 % of apps and 80 % of posts are animated`, `a time label sets
+`about 60 % of websites are animated, and every app, post and logo (7.13)`, `a time label sets
 the page's time`, `placeholder transitions are replaced and hand-set ones kept`,
 `auto-animate output is identical on two runs`.
 
@@ -1623,9 +1640,9 @@ notes). Same input, same plan: every choice between equals hashes the template's
 | ------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
 | presentation, video, mobile-video, social-story         | any                                             | `full`                                               |
 | website                                                 | `< 600` / else                                  | `full` / `hover` (hover states only, 9.5 decision 1) |
-| mobile-app                                              | `< 300` / else                                  | `subtle` / `none`                                    |
-| social-post, banner, invitation, card, announcement     | `< 800` / else                                  | `intro` / `none`                                     |
-| logo                                                    | `< 800` / else                                  | `reveal` / `none`                                    |
+| mobile-app                                              | any (7.13; `< 300` before)                      | `subtle`                                             |
+| the intro categories (7.13)                             | any (7.13; `< 800` before)                      | `intro`                                              |
+| logo                                                    | any (7.13; `< 800` before)                      | `reveal`                                             |
 | every other category; any template with `writable-grid` | –                                               | `none` (print-first: the plan is skipped)            |
 
 A template that auto-animate animated before and that the gate now leaves out gets its
@@ -1868,8 +1885,8 @@ eleven groups of section 3`, `every style resolves to one motion family`, `every
 family names is in the catalogue, and plays now or falls back to one that does`,
 `auto-animate picks the family of the first non-profession style`, `the humour families
 come from their own styles or tags; looks pick print and textile families`, `the gate
-gives the same answer for the same template id`, `about 60 % of websites, 30 % of apps
-and 80 % of posts are animated`, `an effect not registered yet plays as its PowerPoint
+gives the same answer for the same template id`, `about 60 % of websites are animated,
+and every app, post and logo (7.13)`, `an effect not registered yet plays as its PowerPoint
 column's effect`, `the choreographer looks the registry up at run time`, `auto-animate
 gives a deck a palette of three to five personality effects`, `the signature is used
 only on hero elements`, `no two adjacent pages share a fingerprint`, `auto-animate v2
@@ -2143,6 +2160,147 @@ background takes the shape's colours and the template's palette`, `websites take
 pieces where the page has what they need`, `app screens arrive by container transform,
 fade through or shared axis; CTAs press`.
 
+### 7.13 Every on-screen design moves (2026-10-22)
+
+**Why.** Every document now has an animation switch (never, follow the system's
+reduced-motion setting, always), so a viewer who wants stillness gets it whatever the
+template does. The owner therefore widened the scope (2026-10-22): every design that can
+usefully move on a screen gets motion. Where this section and 7.6, 7.10 to 7.12 differ, this
+one says what the code does.
+
+**Gates.** `levelOf` gates only websites now (60 % `full`, the rest `hover`):
+
+| Category                                                                                                                         | Level    | Notes                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| mobile-app                                                                                                                       | `subtle` | every app: Material-quality motion (below)                                                       |
+| social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail         | `intro`  | every design shown on screens; posters and flyers are widely used digitally                      |
+| logo                                                                                                                             | `reveal` | every logo                                                                                       |
+| resume, business-card, letterhead, doc, worksheet, planner, calendar, newsletter, brochure, menu, certificate, email, whiteboard | `none`   | print and document categories stay still; a page transition or time auto-animate wrote comes off |
+
+`writable-grid` still means no motion; hand-made motion is still never touched.
+
+**Apps: Material-quality motion.** The hand-made app flagships (`APP_FLAGSHIPS` in
+`flagship-motion-crafts.test.ts`) are the standard:
+
+- _Arrivals:_ the first screen fades in (300); a later one by `container-transform` (360),
+  `fade-through` (300) or `shared-axis` (300), as 7.12 decides.
+- _Content on first view:_ each screen's header and blocks `rise` 8 px in 280, 40 ms apart
+  (eight at most staggered); the primary button `scale-in` 300; the first screen's largest
+  picture its `appS` (450); everything within 600 (4.17). Status bar, tab bar (`nav`) and
+  home indicator never enter.
+- _Presses:_ `tap-press` (120, trigger `hover`, played on press) on every button (`cta`),
+  tab (`nav` of 5 % of the screen or less), card or row (`item`) and every element that
+  links somewhere, in every family (7.12 kept cards and tabs to interface-ui).
+- _Links:_ a button, card or row without a `link` gets one, in this order: the other screen
+  whose title or first heading appears in its text (case and spacing ignored, three
+  characters or more); for a card or row, the nearest later screen that arrives by
+  `container-transform` (the detail it opens); for a button, the next screen. Else none.
+  Links the template has are kept; auto-animate only adds. The plan carries them per page
+  (`links`), and the writer writes `link: { page }`.
+
+**Designs shown on screens (`intro`).** One considered entrance sequence on each page, at
+most two loops a page (7.11's ambient loops, the family's `L`, the 7.12 subject loops and
+showpiece share the two), no clicks (v1 plans clicks only in presentations). The post,
+banner, invitation, card and announcement choreographies stay (4.20, 7.11); the new
+categories get their own page kinds:
+
+| Category          | Kind          | Choreography                                                                                                                                                                                                                                                                                      | Budget |
+| ----------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| poster, flyer     | `poster`      | A hero reveal (the `hero` pool at `scene`, 1800 for a material signature), then a type sequence: the title split by word, then every other text in reading order, each at least 150 after the one before; the CTA `scale-in` and its underline last                                               | 3200   |
+| infographic       | `infographic` | The title, then the data and diagrams built top to bottom: charts `chart-grow`, figures count (`figure`) with their bars filling, icons and nodes `mark`, connectors and rules draw (`rule`), routes and rails as 7.10, four or more units rippling; each block at least 150 after the one before | 4500   |
+| photo-collage     | `collage`     | The pieces arrive in sequence: the largest with the hero's signature, the others from the `picture` pool, in reading order (top first, then the reading start), 160 apart; the title and text start 200 after the last piece                                                                      | 3200   |
+| youtube-thumbnail | `thumbnail`   | The post's choreography, quicker: a thumbnail is glanced at                                                                                                                                                                                                                                       | 2000   |
+| quote             | `post`        | The post's choreography; the quotation takes the `quote` pool and its mark and attribution 7.11's quote rules, by role                                                                                                                                                                            | 2500   |
+
+**Still no motion.** Résumés, business cards, letterheads, docs, worksheets, planners,
+calendars, newsletters, brochures, menus, certificates, emails and whiteboards are read on
+paper or as documents; they stay still. Their templates may still be presented, but
+auto-animate plans nothing for them (`skip: 'print-first'`).
+
+**Run.** The catalogue is replanned once, at the end, with
+`node tools/auto-animate.mjs --v2 --all`; the dry run prints the templates it would change
+per category (`by category: …`).
+
+Acceptance (`scope.test.ts`): `every app, post, poster, infographic,
+collage, thumbnail and logo is animated; websites keep their gate`, `print and document
+categories stay still`, `app buttons, cards, rows and tabs press in every family`, `app
+cards and buttons link to the screen they open`, `app status and tab bars never enter`,
+`an intro page has at most two loops and no clicks`, `a poster reveals its hero, then its
+type in sequence`, `an infographic builds its data and diagrams in order`, `a collage's
+pieces arrive in sequence before its text`.
+
+### 7.14 Layered scenes: depth parallax on slides (2026-10-22)
+
+**Why.** No template used the `depth-parallax` camera: slides got parallax only from the
+`parallax-push` transition, websites from `scroll-parallax`. The owner wants real
+parallax on slides: layered scenes whose background, subject and foreground move at
+different depths. Where this section and 5.1, 7.10 or 7.11 differ, this one says what the
+code does.
+
+**A layered scene** (`sceneDepths`, `depth.ts`) is a deck or video page (presentation,
+video, mobile-video, social-story) whose top-level elements (the camera moves only those)
+hold layers over one another:
+
+- the _backdrop_: the largest picture that is a ground (`deco: ground`), spans the page
+  edge to edge in width or height, or covers 40 % of the page or more; not a cut-out, not a
+  texture, not rotated (a rotated picture cannot pan inside its frame); and
+- over it, later in z-order and lying at least half on it, a front layer: a _cut-out_
+  (the picture library's), an _inset_ picture (2 % of the page or more, smaller than the
+  backdrop), or _text_ (a text, or a group of text without pictures; not footers, page
+  numbers or decorations).
+
+A cut-out of 2 % of the page or more over a texture or a plain ground (no backdrop) is a
+scene too: the subject floats over a still page. A cut-out covering 60 % of the page or
+more is an overlay (doodles, a trail the page's items sit on), not a subject: it makes no
+scene and does not move. Pages with neither are not scenes, so a
+picture beside its text (a split page) keeps 7.10's camera.
+
+**Depths by role and z-order**, written on the scene's elements (`depth`):
+
+| Layer                                                                                                                                                       | Depth                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| The backdrop                                                                                                                                                | −1; −0.6 under a cut-out that stands on it (5.2's 2.5D)       |
+| An inset picture                                                                                                                                            | 0 (the page plane: the backdrop slides behind it)             |
+| Text over the backdrop, and a panel it sits on (a plain or `card` shape behind it holding its centre, under 40 % of the page, not a band from edge to edge) | +0.3                                                          |
+| A cut-out                                                                                                                                                   | +0.5 over a larger picture holding its centre (2.5D), else +1 |
+
+A cut-out over a picture keeps 5.2's pair (they part by 1.1 % of the page width, so the hole
+it leaves in its own photo never shows); one over a still page moves 1 %. Text moves 0.3 %
+of the page width (6 px on a 1920 px slide): legible, and never on a far layer (5.1).
+Ornaments, solid grounds, bands and scrims stay on the page plane.
+
+**The camera.** `depth-parallax` moves the pictures and every element whose `depth` is
+written (9.7 kept text still; written depths now move: only auto-animate's scenes and an
+author write them). One camera a page: the scene's camera replaces 7.10's `push-in` or
+`drift` on that page; other pages keep theirs. An entrance that clips its picture (`wipe`,
+`iris`, a material reveal) composes with the camera's frame cover (9.26), so the hero keeps
+its signature.
+
+**Which pages.** One or two a deck: candidates are the scene pages, in presentations only
+the camera's pages (cover, section, picture, closing: 5.1), in videos and stories any page.
+They rank cover first, then section and picture pages, then closing, then the rest; a
+cut-out scene before a text scene within a rank; then by page order. The first is taken,
+and a second when the deck has five pages or more and another candidate that is not next
+to the first.
+
+**Which decks.** A deck with a candidate gets depth parallax when it has a cut-out scene,
+when its family lists parallax (7.6), or when `fnv1a(id + ':depth') mod 4` is not 0 (three
+in four of the rest), so at least a third of the decks with picture pages have it in every
+deck category (7.6's share counts it), with variety: cut-out, inset and text scenes, by
+the seeded camera direction (right or up). The parallax push stays on its own rules.
+
+**Websites.** 7.6's share for websites is counted over every website with pictures, the
+`hover` ones included (they never parallax), so the parallax set takes at least 34 % of all
+picture websites from the `full` ones.
+
+Acceptance (`choreograph.test.ts`, `scene.test.ts`): `a cut-out over a backdrop is a layered
+scene with the 2.5D pair`, `a hero picture with text over it is a scene: the backdrop far,
+the text and its panel near`, `an inset picture stays on the page plane while the backdrop
+slides`, `a picture beside its text is not a scene`, `a deck takes depth parallax on one or
+two scene pages, cover first`, `presentations take it only on camera pages`, `depth
+parallax moves text whose depth is written`, `at least a third of picture websites take
+scroll parallax`.
+
 ---
 
 ## 8. Ten storyboards
@@ -2309,7 +2467,7 @@ page, readable, with the pause toggle hidden (nothing moves).
 
 ### 8.5 Paper-layers app: `mobile-app-kenya-listening-waypoints-g8633`
 
-Mobile app · `paper-layers` · 4 screens. Subtle level (the test forces the gate). Palette:
+Mobile app · `paper-layers` · 4 screens. Subtle level (every app since 7.13). Palette:
 `S` `fold-up` (onboarding and home hero only, subtle), `T` `rise` 8 px, `P` `scale-in`;
 screen transitions `shared-axis` (`container-transform` into a screen that opens on a
 picture, `fade-through` between tabs, 7.12).
@@ -2351,13 +2509,14 @@ Exported MP4: 12.0 s, the labels' timestamps match the video's clock (±1 frame)
 ### 8.7 Photo mobile video: `mobile-video-epure-garden-drop-g7064`
 
 Mobile video 1080×1920 · `photo-editorial` · look `split-layout` · 1 page. Palette: `S`
-`focus-in` under `ken-burns`, `T` `text-rise` by line, `L` `ken-burns`. Depth: the photo
-−0.5, the cream panels 0.
+`focus-in` under `ken-burns`, `T` `text-rise` by line, `L` `ken-burns`. Depth (a layered
+scene, 7.14): the photo −1; the four lines of text over it +0.3; the panels (bands from
+edge to edge) and the title on the top one 0.
 
 | ms        | Element                                                   | Effect                                                                                                                                       |
 | --------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0         | Fashion photo (1080×1114, bottom half)                    | `fade` from black 900 (first page), `focus-in` 900, then `ken-burns` 1.00 → 1.08 towards the face (the picture's focus) over the page's time |
-| 0         | Camera                                                    | `drift` up 1 % (the photo slides under the anchored panels: parallax)                                                                        |
+| 0         | Camera                                                    | `depth-parallax` (7.14): the photo slides 1 % under the panels, the text over it 0.3 % the other way                                         |
 | 300       | Eyebrow "Atelier Neuf"                                    | `rise` 500                                                                                                                                   |
 | 450       | Title "Ligne / Épure" (966×364)                           | `text-rise` by line 1000, `reveal`                                                                                                           |
 | 1300      | Heading "Encore 3 jours"                                  | `flip-board` on the "3" 700 (a countdown, not a count-up: never counts from 0)                                                               |
@@ -2731,7 +2890,8 @@ focus (the centre of its largest cut-out, else its largest picture, else the pag
 centre); each element by `1 + amount × (1 + 0.2 × depth)`, at most 6 %, and moved so it
 scales about the focus; fixed elements stay. Same time as `drift`, `glide`. PowerPoint:
 left out and listed (5.4). `depth-parallax` is the 2.5D photo as a camera move: `drift`
-with only pictures moving (text, shapes and ornaments stay), `amount` 0.01 per unit of
+with only pictures moving (text, shapes and ornaments stay unless their `depth` is
+written: 7.14's scenes), `amount` 0.01 per unit of
 depth, so a cut-out at +0.5 and its ground at −0.6 part by 1.1 % of the page width; the
 ground pans inside its frame. PowerPoint: one path per layer, as `drift`. Depths come from
 the document (`depth`); `cutoutDepths(page, isCutout)` (`depth.ts`) infers them from the
@@ -4355,8 +4515,8 @@ kitsch-web or meme, so each plays on a borrowed piece whose own family is vector
 professional: `motion.family` names the humour family, deliberately cheap (WordArt, pop-up
 slams, PowerPoint blinds, on-threes clip-art and blink; a caption slam, a crash zoom held
 like a reaction shot, a page quake and a deep fry). A YouTube thumbnail plays its motion
-when presented or exported to video, but auto-animate treats the category as print-first,
-so it never plans one (`skip: 'print-first'`).
+when presented or exported to video; auto-animate treated the category as print-first
+(`skip: 'print-first'`) until 7.13 made it an intro category.
 
 Ideas worth reusing: a sticker's offset outline popping a beat after its picture; a level
 map whose zones pop as the route reaches them; dialogue typed with a caret in a quote
@@ -4388,4 +4548,306 @@ angle (drop it first, then swing it); the turntable's `glint` and the sheen are 
 pictures with transparent corners.
 
 Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_C`): `<family>: <id> is
+
+### 9.26 Hand-made flagships, round 2 (B) (2026-10-22)
+
+Owner request: a second round of hand-made flagships for the print, paper, craft, ornament,
+building and graphic families, at the standard of 9.16: for each family (a) a second deck,
+different from its first flagship in subject and, where the family allows, in language and
+layout, and (b) one design piece (a post, card, banner, invitation or announcement) that plays
+as an animated post or an MP4 or GIF: an intro of about 2.5 to 4 s, then stillness, with at
+most one loop. Choreographed page by page with the built signatures of 9.17 and the
+transition options of 9.12 and 9.20: the family's signature leads on several elements of a
+page, each page has one hero moment, neighbouring pages differ in transition and rhythm,
+decks take click steps where a presenter talks (three at most, never on titles or pictures),
+and plain `rise` and `fade` stay under about 35 % of a page's entrances. Marked hand-made as
+in 9.16 (no `motion.version`; `motion` keeps `family` and a `palette` of the effects used).
+Layout, text and pictures are untouched. A page reached by `morph` gives the shared picture no
+entrance of its own (the morph is its entrance).
+
+| Family             | Deck                                                              | Design piece                                                           |
+| ------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| relief-print       | `presentation-produce-ticket-proposal-g8533` (ja)                 | `card-local1000-matcha-cafe-loyalty-g20156`                            |
+| intaglio           | `presentation-crete-festival-specimens-g4068` (el)                | `social-post-local1000-tattoo-studio-flash-day-g20907`                 |
+| screen-print       | `presentation-luanda-cooperative-play-g10040` (pt)                | `announcement-local1000-family-storytime-festival-g20094` (th)         |
+| newsprint-xerox    | `presentation-dakar-neighbourhood-walk-zine-g4131` (fr)           | `social-post-seoul-savings-cutout-ridge-g3384` (ko)                    |
+| ephemera           | `presentation-orchard-day-route-g6145` (it)                       | `announcement-local1000-grand-opening-risograph-two-g20577`            |
+| paper-layers       | `presentation-seoul-night-listening-receipts-g4060` (ko)          | `social-post-moran-tidal-arrival-g13356` (ko)                          |
+| fold-cut           | `presentation-jakarta-paper-window-lab-g4143` (id)                | `social-post-casa-mezcal-festival-cut-g7401` (es)                      |
+| collage-scrapbook  | `presentation-napoli-listening-tickets-g8446` (it)                | `social-post-akiba-paper-reserve-g13345`                               |
+| stitch-textile     | `presentation-bagh-learning-weave-g9014` (hi)                     | `social-post-pemberton-golden-rally-g5373`                             |
+| weave-knit         | `presentation-awana-woven-record-g3048` (es)                      | `social-post-bongo-woven-rhythm-g13364` (sw)                           |
+| dye-cloth          | none (its only other deck has placeholder pictures)               | `social-post-teranga-wax-departure-g5134` (fr)                         |
+| tile-glass-ceramic | `presentation-kanazawa-craft-weekend-g6341` (ja)                  | `social-post-gilded-age-glaze-g13054` (zh)                             |
+| toy-clay           | `presentation-berlin-room-play-g12561` (de)                       | `card-frequency-focus-workbook-g5110`                                  |
+| puppet-stage       | `presentation-local1000-touch-science-museum-astra40-g20192` (zh) | `social-post-xinghe-magpie-sleeve-g5385` (zh-TW)                       |
+| geometric-ornament | none (the family has no deck)                                     | `invitation-local1000-meena-aravind-tamil-wedding-astra40-g20845` (ta) |
+| folk-painting      | `presentation-crete-teaching-tile-portfolio-g6541` (el)           | `banner-local1000-petrykivka-folk-art-fb-cover-g20267`                 |
+| architecture       | none (the family has one deck, its flagship)                      | `social-post-taipei-grille-parcel-g11290` (zh-TW)                      |
+| swiss              | `presentation-guangzhou-play-workshop-g8594` (zh)                 | `announcement-berlin-cloud-native-specimens-g11095`                    |
+| constructivist     | none (its only deck is already hand-made)                         | `invitation-primary-forms-gallery-map-g11107`                          |
+
+wood-metal-craft and illuminated are skipped: each has one deck (its flagship) and no design
+piece. Ideas worth reusing: a printed card pulled from the block (`pull-print`) then its
+label stamped; a floor plan drawn as a walk, each station's frame first and the corridor run
+on to it after, so no line crosses an empty box; times that flip like a departure board;
+three colour passes on an offset title, the key impression stamped last with a page `shake`;
+a 52-cell grid rippling along its diagonals; a picture morphing into the next page's panel;
+folded strips unfolding to a bar's length while its figure counts.
+
+Found while making them (left for the engine):
+
+- `parts-reveal` does nothing part by part on a picture whose source is an `.svg` asset: the
+  player splits only inline SVG, and pictures are not inlined in the show, so the whole
+  picture fades (stood in for by `blueprint-build` and a 15° `diagonal-wipe`).
+- `spotlight` with its default `reveal` easing is about 80 % open by 350 ms on a wide picture,
+  so the pool hardly reads; `glide` makes it read.
+- `pattern-grow` on a lone raster picture opens a star from the centre, so art with an empty
+  centre (kolam corners) shows nothing for the first half.
+- A vertical `grid-slide` of a full-bleed field shows a sliver of page background at the edge
+  it leaves while it moves.
+- `ink-roll`'s first pass inks 45 % of the pixels behind the edge, so on a light picture with
+  the `reveal` easing the roll reads as finished at a third of its run (`linear` helps).
+- `scan` is still unbuilt (9.20), so newsprint-xerox pictures take `row-build` (the copier's
+  rows) or `halftone-develop`; `stamp` has no `shake` parameter (a second effect, `shake`
+  with `page`, jolts the page).
+
+The review page is `flagship-review/r2-b.html` (before and after strips, and each template
+playing as its HTML export).
+
+Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_B`): `<family>: <id> is
 hand-made, so auto-animate skips it` for each row.
+
+### 9.27 Motion policy (2026-10-22)
+
+Owner request: the author chooses how the document treats motion for the people who
+watch it. First asked for websites and apps; extended the same day to every kind that
+can animate (decks, designs such as posts, cards, invitations and banners, videos and
+stories), with one document-level field and one place in the editor. Three choices:
+
+| Policy   | Label in the editor                | Level (1.5)     | What the viewer gets                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | ---------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `never`  | No animation                       | off             | every page in its final state: no entrances, transitions, camera, loops or marquees, no reveal or scroll effects (scrub, pins, sticking, sideways scroll, parallax, page colour, values), no shader background (the designed gradient shows), no lens, hover motion or cursor trail; in-page links jump; an app screen arrives at once; no pause toggle. A deck's click builds still appear on their clicks, at once (1.5, Off) |
+| `system` | When the viewer's system allows it | full or reduced | today's rule (1.5): `prefers-reduced-motion: reduce` plays the reduced level, else full motion (in the editor's shows, the app's own Motion setting first). The default                                                                                                                                                                                                                                                         |
+| `always` | Always animate                     | full            | full motion whatever the viewer's system or Motion setting asks                                                                                                                                                                                                                                                                                                                                                                 |
+
+- **Flash safety and the pause toggle stay.** The three-flashes-a-second limit (1.5, WCAG
+  2.3.1) is a property of every effect at every level (`flicker`, blink and the
+  livestream flash are generated within it, and the test of every seed's luminance curve
+  covers them), so `always` never passes it. An exported page or deck with continuous
+  motion keeps its pause toggle under `always` (WCAG 2.2.2); under `never` nothing loops,
+  so there is none.
+- **A compare still drags** under every policy: the viewer moves it; it does not play by
+  itself (9.13).
+
+**Model.** `DocMotion.policy?: MotionPolicy` (`'never' | 'system' | 'always'`, 1.9). Absent
+is `system`: every existing file reads so and saves unchanged, and choosing "When the
+viewer's system allows it" removes the field. The `.glad` parser keeps one of the three
+values and drops any other (the rest of `motion` stays); the template validator reports
+one.
+
+**Where it applies.**
+
+| Player                                                                | Under the policy                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML export: websites, apps, designs (`pageHtml`), decks (`deckHtml`) | the level is baked into the page as the one variable the runtime reads, `MOTION` (`motionLevelSource(policy)`, `export/html/shells.ts`): `'off'` for `never`, `'full'` for `always`, the `matchMedia('(prefers-reduced-motion: reduce)')` test only for `system`. A `never` page or deck carries its off timeline and leaves out what that does not use: the scroll module, the pieces with the shader and the lens, the trail and the reveal plan |
+| Website and app Present                                               | the export, so the same: Present shows what visitors get, also `always` on a machine that asks for reduced motion                                                                                                                                                                                                                                                                                                                                  |
+| The show (`PresentMode`): decks, designs, videos, stories             | `policyMotionLevel(policy)` (`animation/reduce.ts`): `off` for `never`, `full` for `always`, `motionLevel()` (the app's Motion setting, else the system) for `system`                                                                                                                                                                                                                                                                              |
+| PowerPoint (export and save)                                          | `never` writes PowerPoint's own "Show without animation" (`presProps.xml`, `p:showPr showAnimation="0"`); `system` and `always` leave it out, as PowerPoint has no way to follow the viewer's setting. The slides keep their animations and transitions, so the choice can be undone in PowerPoint; opening a file with `showAnimation="0"` reads as `never`                                                                                       |
+| Video and animated GIF export                                         | full motion under every policy (below)                                                                                                                                                                                                                                                                                                                                                                                                             |
+| The Animate panel's previews, the picker's previews and thumbnails    | the editor user's own level (`motionLevel()`): they are authoring tools that show the effect being chosen                                                                                                                                                                                                                                                                                                                                          |
+
+**Video and GIF keep their motion under `never`** (decision 2026-10-22). The policy
+answers the viewer's setting, which a live player can read and a video file cannot: a
+video plays the same frames for everyone, and an author who exports a video exports the
+motion. A still video would be a slide show of final states with hard cuts, which the
+PDF and PNG exports already give. The export dialog says nothing new.
+
+**Budget** (1.8). The measured runtime (player, reduction, hooks, pieces, material,
+segments, scroll) is unchanged at 14,244 bytes gzip of 14,336: the policy is one literal
+in the page, and a `never` page is smaller.
+
+**Editor.** The Animate panel's page view (nothing selected) ends with "Animation for
+viewers" in every category but print (a print document shows its note; "Show effects
+anyway" offers it): the three choices as radio buttons, each with one line saying what it
+does; a choice is one undo step. Labels are English keys with English placeholders in the
+other dictionaries until they are translated (TODO.md).
+
+**Audit** (2026-10-22): where the level is checked, so that every template and every
+export decides by `prefers-reduced-motion` unless the policy says otherwise. Templates
+carry no script or motion CSS of their own; they play through these players.
+
+| Player                                                    | How it checks                                                                                                                                                                            |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML export, page runtime (sites, apps, designs)          | `MOTION` → `reduceTimeline`; the scroll reveal runs at full only (reduced and off show everything); in-page links scroll smoothly at full only; an app screen's arrival fades at reduced |
+| HTML export, deck runtime                                 | `MOTION` → `reduceTimeline`; transitions fade at reduced, none at off                                                                                                                    |
+| Scroll module, hooks (parallax, hover, tilt, lens), trail | the reduced timeline: its `scroll`, `hover`, `scrub`, `pins`, `loops` and `camera` groups are gone at reduced and off, so they bind nothing                                              |
+| Pieces, shader, lens, masks, segments, overlays           | the reduced timeline: each step's `gl`, `lens`, `seg`, `mask`, `ov`, `sty`, `pieces` and `parts` are gone at reduced and off                                                             |
+| Drag                                                      | binds the compare at every level (the viewer's own input)                                                                                                                                |
+| Pause toggle                                              | shown only while loops remain                                                                                                                                                            |
+| Website and app Present                                   | the export                                                                                                                                                                               |
+| The show, Animate previews, transition thumbnails         | `motionLevel()` (the show through the policy)                                                                                                                                            |
+| Video and GIF export                                      | full motion by spec (the timeline is not reduced)                                                                                                                                        |
+
+Gaps found and fixed: at the off level an app screen reached through a link with a
+transition still played the reduced fade, and an exported deck's transition faded; both
+now arrive at once. Neither level was reachable from an export before the policy.
+
+Acceptance (`export/gladoffice-file.test.ts`, templates `motion-validate.test.ts`,
+`animation/reduce.test.ts`, `export/html/runtime.test.ts`, `export/html/present.test.ts`,
+`components/panels/AnimatePanel.test.ts`, pptx-artboard `motion.test.ts`): `a file without a motion policy reads as system and
+saves without one`, `the parser keeps a valid motion policy and drops another`, `the
+validator reports a wrong motion policy`, `never is off, always is full, system follows
+prefers-reduced-motion`, `the policy's level keeps or drops scroll, shader and lens
+steps`, `never: an exported site shows everything at once, with no loops, scroll effects
+or smooth scrolling`, `never: an exported page carries no scroll, shader or lens module`,
+`system: an exported site follows prefers-reduced-motion`, `always: an exported site plays
+loops, reveals and scroll effects although the visitor asks for reduced motion`, `always
+keeps the pause toggle`, `never: an app screen arrives without a transition`, `an exported
+deck plays by its motion policy`, `Present shows a website under its motion policy`,
+`designs and decks export under their motion policy`, `the show plays by the motion
+policy`, `never writes PowerPoint's Show without animation, and reads back`, `the Animate
+panel sets the motion policy as one undo step`, `every kind that animates offers the
+motion policy`.
+
+### 9.28 Engine fixes from the round-2 (C) flagships (2026-10-22)
+
+The engine findings of 9.25. Where 1.4, 2.x or 9.9 differs, this section is what is built.
+
+**Character strips draw in the text's colour.** The strip of characters `flip-board`,
+`odometer` and `decode` roll over a grapheme sets `-webkit-text-fill-color` as well as
+`color` to the text's colour; it used to inherit the grapheme's see-through fill, so the
+text was blank until it locked. The strips are the only runtime piece that hides its own
+text this way (the sheen's copy is see-through on purpose, 9.20; the axis lens's spans and
+the typewriter's caret keep the text's own fill).
+
+**Loops and the camera's clip play under an element's own effects.** The browser stacks
+an element's animations by when they were made, the last on top, and a loop waits on its
+first frame until it starts, so a `ken-burns`, `infinite-zoom` or `mesh-drift` loop or the
+page camera's frame cover (5.1) replaced the clip of an `iris`, `wipe` or `diagonal-wipe`
+entrance on the same picture, which showed whole at once. Now:
+
+- a loop plays under the element's other effects (`Step.under`): the player makes the
+  loops' animations before the automatic sequence's, so an entrance or an emphasis replaces
+  whatever it shares with a loop while it runs, and the loop takes over when it ends;
+- the camera's frame cover on a picture that an effect of its own clips is a step of its
+  own, under that effect (only the clip; the camera's move and scale still add on top), so
+  the entrance's clip wins until the entrance ends and the cover's takes over from there;
+  during the entrance the picture is not clipped to its frame, which its own clip mostly
+  hides;
+- a clip is one CSS property whatever its shape: in the sampler a later inset, circle or
+  polygon replaces any earlier one, as the browser does.
+
+Click steps were already made later than the loops and the camera, so they won already.
+The rule is the engine's; auto-animate keeps planning these pairings (a picture that opens
+with an iris and then drifts is a good pairing).
+
+**Easings.** `steps(n)` (n from 1 to 99) and `flicker` are ids an element's `easing` may
+name (`isEasingId`; the file reader and the template validator accept them). `flicker`
+drops the effect's own eased progress to a quarter for 4 % of the run, at most 3 times a
+second (`floor(2.25 × duration / 1 s)` dips, at most 3), each at a seeded place in its
+own share of 10–85 % of the run; it plays as keyframes sampled at 60 fps.
+
+**Effects.**
+
+- `scale-in` takes `rotate` (−15° to 15°, the Animate panel's _Turn_): it turns from that
+  angle as it grows.
+- `halftone-develop` defaults to `linear`, so its dots read (9.19's flagships passed it).
+- `pendulum` takes `fade` (the Animate panel's _Fade_): as an entrance it fades in over
+  its first 400 ms instead of appearing at its full angle.
+- `ink-bleed` defaults to `ease-out` (31 % covered at a fifth of its run, 68 % at half)
+  instead of `ink` (74 % at a fifth), so the spread reads.
+- `tape`'s default colour is a kraft tone, `#c9b07a` at 60 %, that shows on cream paper as
+  on white (the old `#efe3c2` vanished on cream).
+
+**The round-2 designers' second list.**
+
+- `spotlight` defaults to `glide` (`reveal` had it 80 % open by 350 ms).
+- `ink-roll` defaults to `linear`, a roller at an even pace (`reveal` looked finished at a
+  third of the run on light pictures).
+- `stamp` takes `shake` (the Animate panel's _Shake the page_): the page jolts 6 page px
+  down as the stamp lands and springs back, on the stamp's own clock (`shake` keyframes,
+  as `quake` with `page`).
+- **A picture that arrives by `morph` has no entrance of its own.** On a page reached by
+  `morph`, a picture the two pages share is already there: the morph moves it from its
+  place on the page before, and that is its entrance. Its own entrance effect is skipped by
+  design (the morph tween covers it, so it never shows); give such a picture an emphasis
+  or a loop instead, or none. Its other elements' entrances play as usual.
+- Left open, not quick: `parts-reveal` on a picture whose source is an `.svg` file (only
+  inline SVG splits; the file would have to be inlined); `pattern-grow` on a single raster
+  picture opens from the box's centre, so art with an empty centre shows nothing for half
+  the run (start from the content's alpha centroid, or a ring); a vertical `grid-slide` on
+  a full-bleed field briefly shows a sliver of the page's background; the copier `scan`
+  is not built.
+
+**Runtime.** The base runtime with every piece and the scroll module is 14,299 bytes gzip
+(14,244 before), under the 14,336 budget.
+
+**Templates affected** (counted on `packages/templates/templates`, 2026-10-22): 82 play
+`flip-board`, `odometer` or `decode`; 20 pair a clip entrance with a loop (13: `ken-burns`
+or `mesh-drift`) or with the camera's frame cover (7), 14 of them planned by auto-animate;
+70 play `ink-bleed` and 44 `tape` with the default; 6 play `pendulum` as an entrance; 1
+plays `halftone-develop` with its default easing and 1 `scale-in` with `rotate`.
+
+Acceptance (`animation/engine-fixes.test.ts`, `animation/engine-fixes-dom.test.ts`):
+`<effect>: the strips draw their characters in the text's colour while they play` for
+`flip-board`, `odometer` and `decode`, `an entrance's clip wins over a loop's until it
+ends, then the loop's takes over`, `an entrance's clip wins over the camera's frame cover
+until it ends`, `the camera's clip plays under the element's effects; its move still adds
+on top`, `loops play under the other effects of their element`, `the entrance's clip is
+stacked over the loop's and the camera's; the camera's move over all`, `scale-in turns
+from its rotate parameter`, `steps(n) and flicker are easings an element may name`,
+`flicker dips the effect a few times, never more than 3 a second`, `halftone develop is
+linear by default, so its dots read`, `pendulum can fade in as it starts to swing`, `ink
+bleed spreads over its run, not all at its start`, `the default tape shows on a cream
+page`, `spotlight opens gently by default`, `ink roll inks at an even pace by default`,
+`stamp can shake the page as it lands`.
+
+### 9.29 Hand-made flagships, round 2 (A) (2026-10-22)
+
+A second hand-made template for each photography, painting and drawing family of 9.16 (and
+cartographic and natural-history): a second presentation, different in subject and mostly in
+language and layout, and one design piece (post, invitation, card, banner or announcement)
+whose intro reads as an animated post and exports to MP4 or GIF (2.5 s budget, then still but
+for one loop). Choreographed as in 9.16 with the built signatures of 9.17 and the transition
+options of 9.20 (`fade` through black, `wipe` and `push` directions): the family's signature
+leads on several elements a page, one hero moment a page, click steps where a presenter talks,
+at most 35 % plain `rise` or `fade` a page, at most two generated masks at once. Marked
+hand-made (`motion` keeps only `family`); layout, text and pictures are untouched.
+
+| Family             | Presentation                                               | Design piece                                              | Key ideas                                                                                                |
+| ------------------ | ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| photo-editorial    | `presentation-aiguilles-stone-briefing-g9122` (fr)         | `announcement-deepotsav-lamp-carton-g3222` (hi)           | Breathing refuge, titles gathered by `letters-converge`; checkpoints count in row by row; cut-off flips  |
+| photo-aerial       | `presentation-bartoli-letterpress-year-g3117` (it)         | `card-graduate-woven-year-g5018`                          | `pull-out` off the type case; photos `drop` from the edge; a proof `pull-print`ed under a `press`        |
+| photo-studio       | `presentation-yingchuan-qingbai-opening-g5347` (zh)        | `banner-orbit-marble-planetarium-g9008` (fr, low key)     | Strobe `light-sweep` and glints on the glaze, `shutter` between shots; a `spotlight` finds the marbles   |
+| photo-cinematic    | `presentation-memory-pathways-g11007` (pt)                 | `invitation-leman-waterline-gala-g7239` (fr)              | Out of black, `blur-in` under `push-in`, candles `lamp-flicker`; `whip-pan` and `film-burn` cuts         |
+| photo-film         | none (the flagship is its only deck)                       | `social-post-afterglow-way-home-g3375`                    | The night frame `film-develop`s, the caption is typed                                                    |
+| photo-process      | `presentation-harbin-snowline-fieldnotes-g12207` (zh)      | `social-post-nagi-cyanotype-breath-g13350` (ja)           | Sun prints darken out of white paper; the fern develops; vintage `circle` irises                         |
+| watercolour        | `presentation-shanghai-paper-harbor-learning-g4263` (zh)   | `social-post-maryam-sky-seven-g3316` (ar)                 | Washes bloom from wet points on pictures and colour fields; `ripple-ring` round the boat; `ripple` pages |
+| gouache            | `presentation-crete-festival-field-guide-g8614` (el)       | `social-post-como-scooter-ribbon-g3377` (it)              | Matte strokes paint the fields, the colour shares and the portraits; samples painted on clicks           |
+| oil-paint          | `presentation-prairie-shop-routines-g6405`                 | `card-fire-horse-ink-gift-g7152` (fr)                     | Impasto strokes; a blue band poured with `drip`; the seal `stamp`s last                                  |
+| pastel-crayon      | `presentation-soil-takes-the-stage-g10369` (de)            | `social-post-local1000-teacher-appreciation-chalk-g20381` | Crayon `scribble-in` on pictures and cards; `squash-pop` numbers; the A+ stamped                         |
+| ink-wash           | `presentation-ink-night-programme-g8094` (pt)              | `card-qixi-river-letter-g13166` (zh)                      | Ink bleeds, titles `inscribe`d, a sentence `scroll-unroll`s; petals fall on the Qixi card                |
+| impressionist      | none (the flagship is its only deck)                       | `social-post-huellitas-adoption-route-fair-g7327` (es)    | The dog painted in `dab-in` dabs under a slow `ken-burns`                                                |
+| classical-painting | `presentation-first-light-trail-g4019` (ko)                | `invitation-borgo-four-courses-g5254` (it)                | Dawn as a `spotlight` from the sun; `gallery` between designs; the candlelit table flickers              |
+| quiet-minimal      | `presentation-tsuchi-te-clay-atlas-g9231` (ja)             | `social-post-unglazed-matinee-object-g11084`              | Stillness: each vessel `blur-in`s alone, words by grapheme and word, slow `glide` wipes, `fade` only     |
+| pencil             | `presentation-porto-cat-at-the-table-g10209` (pt)          | `social-post-kaiho-night-section-g13369` (ja)             | `hatch-in` at changing angles, hand underlines; the spec sheet typed row by row, figures counting        |
+| pen-line           | `presentation-barro-barrio-g10065` (es)                    | `social-post-altai-eagle-field-journal-g5383` (kk)        | The continuous-line drawings and every title `inscribe`d with a nib; the rings `line-boil`               |
+| chalk              | `presentation-dot-casa-de-afeto-pet-adoption-g9373` (pt)   | `card-lupita-talavera-chalk-g9029` (es)                   | `chalk-write` titles, `scribble-in` pictures, chalk underlines, `eraser-wipe`; a rosette `pattern-grow`s |
+| doodle-cartoon     | `presentation-paris-minou-minute-g10324` (fr)              | `banner-quebec-mains-en-fete-g10515` (fr)                 | `squash-pop` and `text-pop`, outlines `line-boil`, bars shoot out with `overshoot`, a `wiggle` each page |
+| technical          | `presentation-munich-kleiner-takt-g10615` (de)             | `social-post-mug-making-steps-tl027`                      | `blueprint-build` products, `decode`d numbers, `grid-push`; the step cards inked along the arrows        |
+| cartographic       | `presentation-barcelona-walking-letter-g8440` (es)         | `card-meridian-decade-map-g3008`                          | The walk drawn leg by leg with a follower on clicks; rails `route-draw`; ten years ring out              |
+| natural-history    | `presentation-mexico-city-listening-courtyard-g12348` (es) | `invitation-naxos-olive-vow-g5266` (el)                   | Specimen plates: frames drawn, pictures `focus-in`, a `breeze`; stages appear as the line reaches them   |
+
+photo-film and impressionist have only their flagship as a presentation, so they get a design
+piece alone. Review strips, before and after, are in the round's review page.
+
+Found while making them (left for the engine): `film-develop` has no `tone` (cyanotype's
+`cyan` of 3.3), so the sun prints stand in with a `focus-in` from a white overexposure;
+`spotlight` and `iris` with their default `reveal` easing have opened most of a wide picture
+within 150 ms, so the light pool barely reads (`glide` makes it read); `count-up` does not take
+a clock time such as `29:00` (`flip-board` does it); three material masks in one moment fall
+back to wipes, so painted pages stagger their strokes.
+
+Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_A`): `<family>: <id> is hand-made,
+so auto-animate skips it` for each row.

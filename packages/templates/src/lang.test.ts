@@ -82,6 +82,14 @@ describe('template language detection', () => {
     grouped.pages[0]!.elements[0]!.children[0]!.text = 'Join us for a night of music'
     expect(detectTemplateLanguage(grouped, families)).toBe('en')
   })
+
+  it('a pan-CJK family on Chinese text does not make it Japanese', () => {
+    const families = readFamilies()
+    for (const fontFamily of ['GladOffice WenKai GB', 'Resource Han Rounded CN']) {
+      const t = { pages: [{ elements: [{ type: 'text', text: '云南步行月历', fontFamily }] }] }
+      expect(detectTemplateLanguage(t, families), fontFamily).toBe('zh')
+    }
+  })
 })
 
 describe('catalog index', () => {

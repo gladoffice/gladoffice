@@ -87,6 +87,8 @@ const catalog = loadCatalog()
 let invalid = 0
 let changed = 0
 const skips = {}
+/** templates changed per category, for the dry run's summary */
+const changedBy = {}
 for (const c of chosen) {
   const plan = plans.get(c)
   if (plan.skip) {
@@ -111,11 +113,18 @@ for (const c of chosen) {
     continue
   }
   changed++
+  changedBy[c.t.category] = (changedBy[c.t.category] ?? 0) + 1
   if (!dry) writeFileSync(join(DIR, c.file), out)
   else if (chosen.length <= 40) console.log(`· ${c.t.id}  ${plan.family.family} ${plan.level}`)
 }
 console.log(
   `${dry ? 'would change' : 'changed'} ${changed} template(s) of ${chosen.length}; skipped ${JSON.stringify(skips)}`,
+)
+console.log(
+  `by category: ${Object.entries(changedBy)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k} ${v}`)
+    .join(', ')}`,
 )
 
 if (reportArg) {

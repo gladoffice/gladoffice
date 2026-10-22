@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { choreograph } from '../../artboard/src/animation/choreograph'
-import { loadMotionContext, modeOf, planTemplateV2 } from '../tools/auto-animate-core.mjs'
+import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
@@ -324,7 +324,120 @@ describe('hand-made flagship motion, round 2 (C)', () => {
       expect(t.motion?.version).toBeUndefined()
       expect(t.motion?.family).toBe(family)
       if (!borrowed) expect(choreograph(t, ctx).family.family).toBe(family)
-      // a YouTube thumbnail is print-first for auto-animate, which never plans it either way
-      expect(planTemplateV2(t, ctx).skip).toBe(modeOf(t.category) ? 'hand-made' : 'print-first')
+      // a YouTube thumbnail is an intro category since 7.13: hand-made, so skipped too
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
     })
+})
+
+// --- hand-made flagships, round 2 (B): a second deck and a design piece per family ---
+
+/**
+ * The print, paper, craft, ornament, building and graphic families' second round: a deck
+ * different from the family's first flagship, and a post, card, banner, invitation or
+ * announcement that plays as an animated post (docs/spec/motion.md, section 9, round 2 (B)).
+ */
+const ROUND2_B: [family: string, id: string][] = [
+  ['relief-print', 'presentation-produce-ticket-proposal-g8533'],
+  ['relief-print', 'card-local1000-matcha-cafe-loyalty-g20156'],
+  ['intaglio', 'presentation-crete-festival-specimens-g4068'],
+  ['intaglio', 'social-post-local1000-tattoo-studio-flash-day-g20907'],
+  ['screen-print', 'presentation-luanda-cooperative-play-g10040'],
+  ['screen-print', 'announcement-local1000-family-storytime-festival-g20094'],
+  ['newsprint-xerox', 'presentation-dakar-neighbourhood-walk-zine-g4131'],
+  ['newsprint-xerox', 'social-post-seoul-savings-cutout-ridge-g3384'],
+  ['ephemera', 'presentation-orchard-day-route-g6145'],
+  ['ephemera', 'announcement-local1000-grand-opening-risograph-two-g20577'],
+  ['paper-layers', 'presentation-seoul-night-listening-receipts-g4060'],
+  ['paper-layers', 'social-post-moran-tidal-arrival-g13356'],
+  ['fold-cut', 'presentation-jakarta-paper-window-lab-g4143'],
+  ['fold-cut', 'social-post-casa-mezcal-festival-cut-g7401'],
+  ['collage-scrapbook', 'presentation-napoli-listening-tickets-g8446'],
+  ['collage-scrapbook', 'social-post-akiba-paper-reserve-g13345'],
+  ['stitch-textile', 'presentation-bagh-learning-weave-g9014'],
+  ['stitch-textile', 'social-post-pemberton-golden-rally-g5373'],
+  ['weave-knit', 'presentation-awana-woven-record-g3048'],
+  ['weave-knit', 'social-post-bongo-woven-rhythm-g13364'],
+  ['dye-cloth', 'social-post-teranga-wax-departure-g5134'],
+  ['tile-glass-ceramic', 'presentation-kanazawa-craft-weekend-g6341'],
+  ['tile-glass-ceramic', 'social-post-gilded-age-glaze-g13054'],
+  ['toy-clay', 'presentation-berlin-room-play-g12561'],
+  ['toy-clay', 'card-frequency-focus-workbook-g5110'],
+  ['puppet-stage', 'presentation-local1000-touch-science-museum-astra40-g20192'],
+  ['puppet-stage', 'social-post-xinghe-magpie-sleeve-g5385'],
+  ['geometric-ornament', 'invitation-local1000-meena-aravind-tamil-wedding-astra40-g20845'],
+  ['folk-painting', 'presentation-crete-teaching-tile-portfolio-g6541'],
+  ['folk-painting', 'banner-local1000-petrykivka-folk-art-fb-cover-g20267'],
+  ['architecture', 'social-post-taipei-grille-parcel-g11290'],
+  ['swiss', 'presentation-guangzhou-play-workshop-g8594'],
+  ['swiss', 'announcement-berlin-cloud-native-specimens-g11095'],
+  ['constructivist', 'invitation-primary-forms-gallery-map-g11107'],
+]
+
+describe('hand-made flagship motion: round 2 (B)', () => {
+  for (const [family, id] of ROUND2_B) {
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      expect(choreograph(t, ctx).family.family).toBe(family)
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
+    })
+  }
+})
+
+// --- hand-made flagships, round 2 (A): a second deck and a design piece per family ---
+
+/** photography, painting and drawing: a second presentation and one design piece each */
+const ROUND2_A: [family: string, id: string][] = [
+  ['photo-editorial', 'presentation-aiguilles-stone-briefing-g9122'],
+  ['photo-editorial', 'announcement-deepotsav-lamp-carton-g3222'],
+  ['photo-aerial', 'presentation-bartoli-letterpress-year-g3117'],
+  ['photo-aerial', 'card-graduate-woven-year-g5018'],
+  ['photo-studio', 'presentation-yingchuan-qingbai-opening-g5347'],
+  ['photo-studio', 'banner-orbit-marble-planetarium-g9008'],
+  ['photo-cinematic', 'presentation-memory-pathways-g11007'],
+  ['photo-cinematic', 'invitation-leman-waterline-gala-g7239'],
+  ['photo-film', 'social-post-afterglow-way-home-g3375'],
+  ['photo-process', 'presentation-harbin-snowline-fieldnotes-g12207'],
+  ['photo-process', 'social-post-nagi-cyanotype-breath-g13350'],
+  ['watercolour', 'presentation-shanghai-paper-harbor-learning-g4263'],
+  ['watercolour', 'social-post-maryam-sky-seven-g3316'],
+  ['gouache', 'presentation-crete-festival-field-guide-g8614'],
+  ['gouache', 'social-post-como-scooter-ribbon-g3377'],
+  ['oil-paint', 'presentation-prairie-shop-routines-g6405'],
+  ['oil-paint', 'card-fire-horse-ink-gift-g7152'],
+  ['pastel-crayon', 'presentation-soil-takes-the-stage-g10369'],
+  ['pastel-crayon', 'social-post-local1000-teacher-appreciation-chalk-g20381'],
+  ['ink-wash', 'presentation-ink-night-programme-g8094'],
+  ['ink-wash', 'card-qixi-river-letter-g13166'],
+  ['impressionist', 'social-post-huellitas-adoption-route-fair-g7327'],
+  ['classical-painting', 'presentation-first-light-trail-g4019'],
+  ['classical-painting', 'invitation-borgo-four-courses-g5254'],
+  ['quiet-minimal', 'presentation-tsuchi-te-clay-atlas-g9231'],
+  ['quiet-minimal', 'social-post-unglazed-matinee-object-g11084'],
+  ['pencil', 'presentation-porto-cat-at-the-table-g10209'],
+  ['pencil', 'social-post-kaiho-night-section-g13369'],
+  ['pen-line', 'presentation-barro-barrio-g10065'],
+  ['pen-line', 'social-post-altai-eagle-field-journal-g5383'],
+  ['chalk', 'presentation-dot-casa-de-afeto-pet-adoption-g9373'],
+  ['chalk', 'card-lupita-talavera-chalk-g9029'],
+  ['doodle-cartoon', 'presentation-paris-minou-minute-g10324'],
+  ['doodle-cartoon', 'banner-quebec-mains-en-fete-g10515'],
+  ['technical', 'presentation-munich-kleiner-takt-g10615'],
+  ['technical', 'social-post-mug-making-steps-tl027'],
+  ['cartographic', 'presentation-barcelona-walking-letter-g8440'],
+  ['cartographic', 'card-meridian-decade-map-g3008'],
+  ['natural-history', 'presentation-mexico-city-listening-courtyard-g12348'],
+  ['natural-history', 'invitation-naxos-olive-vow-g5266'],
+]
+
+describe('hand-made flagship motion: round 2 (A)', () => {
+  for (const [family, id] of ROUND2_A) {
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
+    })
+  }
 })
