@@ -70,6 +70,9 @@ export const VOICE_POOLS = [
   'transitions',
   'section',
   'ambient',
+  // 7.12: a second effect once a document, a website's scroll and hover pieces
+  'emphasis',
+  'web',
 ] as const
 export type VoicePool = (typeof VOICE_POOLS)[number]
 /** auto-animate v3's pools of effects per element class (7.11) */

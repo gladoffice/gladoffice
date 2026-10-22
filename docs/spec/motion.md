@@ -1985,6 +1985,128 @@ bars fill with them`, `a timeline's nodes pop in order along the rail`, `a deck 
 transition rotation`, `festive and seasonal templates get an ambient loop`, `v2's work is
 replanned`, and the storyboards of section 8 as updated there.
 
+### 7.12 v3 with the gallery effects, batch 3 and batch 4 (2026-10-22)
+
+The effects of 9.12 to 9.14 joined v3's voices (owner's family lists, 2026-10-22). Pool
+entries need no code: an id in a pool plays once it is registered (7.11). The rest are
+rules: which elements an effect suits, a second effect once a document, loops by subject,
+one showpiece loop, the website's scroll and hover pieces and the app's screen changes.
+Where this section and 7.11 differ, this one says what the code does.
+
+**Pools** (`data/families.json`; a family's own pool replaces its group's, so it repeats
+what it keeps):
+
+| Effect                             | Pool        | Families                                                                                     |
+| ---------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `radial-stagger`                   | card        | vector-flat, interface-ui, generative, geometric-ornament, professional                      |
+| `skew-settle`                      | card        | constructivist, neo-brutal, pop-maximal (7.11), anime-game, comics                           |
+| `deal`                             | card        | ephemera, collage-scrapbook (7.11), illuminated, vector-flat                                 |
+| `explode`, `callout-draw`          | card        | technical, architecture, vector-3d, natural-history, interface-ui                            |
+| `inscribe`                         | title, rule | pen-line, illuminated, technical, cartographic, ink-wash, art-nouveau, dark-gothic           |
+| `pendulum` (1600 ms, `period` 800) | mark        | paper-layers, fold-cut, toy-clay, puppet-stage, picture-book                                 |
+| `letters-converge`                 | title       | art-deco, pop-maximal (7.11), art-nouveau, photo-editorial, professional                     |
+| `neon-strike`                      | title       | digital-neon (7.11), signage, atmosphere; kitsch-web's labels (its titles stay WordArt, 8.4) |
+| `needle-sweep`                     | mark        | technical, interface-ui, professional, vector-3d                                             |
+| `slider-reveal`                    | picture     | photo-editorial, photo-process, architecture, natural-history, professional                  |
+| `row-build`                        | picture     | weave-knit, stitch-textile, pixel-retro, newsprint-xerox                                     |
+| `carve`                            | picture     | wood-metal-craft (7.11), ephemera, relief-print, architecture                                |
+| `drip`                             | picture     | tile-glass-ceramic, expressive, dark-gothic, oil-paint, neo-brutal                           |
+| `build-up`                         | card        | architecture, constructivist, swiss, neo-brutal, toy-clay                                    |
+| `film-burn`                        | picture     | photo-film, photo-cinematic, collage-scrapbook (and its transitions); never a cut-out        |
+| `axis-morph`                       | title       | swiss, constructivist, neo-brutal, interface-ui                                              |
+
+**What an entry suits** (beyond 7.11's scripts and lengths):
+
+- `radial-stagger`: a group of three or more children; `explode`: a group with two or
+  more parts (children that are not lines or text); `callout-draw`: a group with a line
+  and a text among its children. `deal` and `inscribe` also suit a lone element (their lone
+  forms, 9.13).
+- `inscribe`: text, lines, shapes, groups and SVG pictures, never a raster picture.
+- `slider-reveal`: a picture over another picture of the same box (within 2 % of the
+  page): the "after". When it suits a picture it leads the pool, as a material signature
+  does.
+- `needle-sweep`: an element named as a needle (`needle`, `pointer`, `hand`, `dial`,
+  `gauge`, or the Chinese for a pointer); such an element takes the `mark` pool even when it is long and thin like
+  a rule. It is no longer a figure effect: on a number it turned the text about its foot.
+- `axis-morph`: text in a hosted family with a `wdth` axis, or Recursive (`CASL`); `from`
+  is the family's narrowest width with its lightest hosted weight (`wdth 75, wght 300`),
+  or `CASL 0`.
+
+**The emphasis** (pool `emphasis`): once a document, on its first page (a deck's cover, a
+post, an intro, a website's first page), a second effect after its target has landed (80 %
+of the target's entrance, as the closing CTA's underline): `quake` (`amount` 8, 1200 ms)
+on the title; `ripple-ring` (`rings` 2, 1400 ms) on the CTA, else an icon or a small
+mark (2 % of the page or less). The pool walks by the template's id; when the pick has no
+target, the other entry. `ripple-ring`: interface-ui, digital-neon, cartographic,
+atmosphere, quiet-minimal; `quake`: neo-brutal, comics, meme, cartographic. Not in apps
+or logos.
+
+**Loops by subject** (pool `ambient`, on 7.11's loop pages, within its three a page): a
+picture whose subject (the picture library's) or name speaks of fire (fire, flame, candle,
+torch, campfire, bonfire, hearth, forge, ember) takes `fire-flicker`; of a lamp (lamp,
+lantern, candle, bulb, chandelier, neon) `lamp-flicker`; one of each a page, fire first.
+`fire-flicker`: dark-gothic, atmosphere, wood-metal-craft, illuminated; `lamp-flicker`:
+dark-gothic, illuminated, atmosphere, quiet-minimal.
+
+**The showpiece** (pool `ambient`): at most one a document, on its first page, from the
+family's showpieces in this order, the first whose gate opens and that has a carrier:
+
+| Showpiece       | Gate (`fnv1a(id + ':' + effect) mod n`) | Carrier                                                                                                                                                                                                                                                                                                     | Families                                                                                                                                                          |
+| --------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shader-bg`     | `mod 5 = 0` (a fifth)                   | a shape without a picture fill covering 85 % of the page (websites: the full width of the first band, half a viewport to one and a half tall: a hero, not the whole page); `preset` from the family's list by the id; `colors` the shape's own fill, then the template's palette; `intensity` 0.5, 20000 ms | 9.14's preset table: aurora, mesh-gradient, flow-field, film-grain, liquid-chrome, noise-clouds, sunset-bands, starfield, caustics, plasma-soft by family (below) |
+| `infinite-zoom` | `mod 3 = 0`                             | the ground picture (60 % of the page or more) without a loop, 12000 ms                                                                                                                                                                                                                                      | surreal-dream, generative, photo-aerial, photo-cinematic                                                                                                          |
+| `turntable-3d`  | `mod 3 = 0`                             | a cut-out picture, else the hero picture under 60 % of the page                                                                                                                                                                                                                                             | photo-studio, vector-3d, professional                                                                                                                             |
+| `mesh-drift`    | `mod 3 = 0`                             | a shape or picture covering 60 % of the page without a loop                                                                                                                                                                                                                                                 | vector-flat, interface-ui, atmosphere, digital-neon                                                                                                               |
+
+Shader presets by family: aurora (atmosphere, photo-aerial, digital-neon, surreal-dream),
+mesh-gradient (professional, vector-flat, interface-ui), flow-field (generative,
+technical, cartographic, quiet-minimal), film-grain (photo-film, photo-cinematic,
+photo-process, newsprint-xerox), liquid-chrome (vector-3d, pop-maximal, digital-neon),
+noise-clouds (picture-book, watercolour, atmosphere, impressionist), sunset-bands
+(pixel-retro, pop-maximal, art-deco, kitsch-web), starfield (atmosphere, anime-game,
+surreal-dream, dark-gothic, picture-book), caustics (photo-editorial, gouache,
+quiet-minimal), plasma-soft (pop-maximal, toy-clay, kitsch-web). A shader changes the
+page's still look (thumbnails show its still frame), hence a fifth of the templates whose
+first page has such a backdrop.
+
+**Websites** (`full`, pool `web`): the scroll and hover pieces of 9.11 where the page has
+what they need, each at most once a page unless it says otherwise:
+
+| Piece                          | Where                                                                                                                                                                                                         | Gate        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `scroll-fade`                  | the first band's hero picture, else its title (`opacity` 0.2, `over` 0.6)                                                                                                                                     | `mod 2 = 0` |
+| `scroll-value`                 | a figure that would count up (7.11's figures) takes `scroll-value` over its band instead (its reveal a fade), all figures of the page                                                                         | `mod 3 = 0` |
+| `sticky-stack`                 | three or more cards of one band in one column (each at least half the page wide, overlapping across)                                                                                                          | always      |
+| `h-scroll`                     | an element wider than the page                                                                                                                                                                                | always      |
+| `pin-scrub` and `scroll-scrub` | a band with three pictures or more on one box, or two that are not a compare: the band pins (`length` one viewport a picture after the first) and each later picture fades in its slice instead of its reveal | always      |
+| `hover-tilt`                   | the cards (`item`) take it instead of `hover-lift`                                                                                                                                                            | `mod 2 = 0` |
+| `marquee`                      | 6.4's band (a family whose `L` is not the marquee)                                                                                                                                                            | always      |
+| `axis-lens`                    | the first band's title in a family with axes (as `axis-morph`), on hover                                                                                                                                      | `mod 2 = 0` |
+
+The pool says which a family uses: by default `scroll-fade`, `scroll-value`,
+`sticky-stack`, `h-scroll`, `pin-scrub`; graphic design, digital and animation and moods
+add `hover-tilt`; pop-maximal, signage and kitsch-web the `marquee`; swiss,
+constructivist, neo-brutal and interface-ui `axis-lens`. `fixed-backdrop` and
+`scroll-theme` stay template-set: they need a page built for them (sections without fills
+of their own, colours chosen to change). An element with a scroll piece keeps its scroll reveal (but for the pinned pictures and the scroll values above); scroll parallax (7.10) leaves pinned bands and elements with a scroll piece alone.
+
+**Apps** (`subtle`): the first screen fades in (300); a later screen arrives by
+`container-transform` (360) when it opens on a large picture (a quarter of the first
+viewport or more, its top in the first tenth), by `fade-through` (300) when it is a tab switch
+(a `nav` element on the same box as the screen before's, drawn differently: another tab
+lit; the same bar as drawn is a step deeper), else by
+`shared-axis` (300). `tap-press` (120, on press) goes on every CTA; in interface-ui also on
+cards (`item`) and navigation.
+
+Acceptance (`voice.test.ts`): `group effects play only on groups that have their parts`,
+`slider-reveal leads on a picture over another of the same box`, `a needle sweeps; a
+number never does`, `axis-morph only on a hosted family with the axis, from its narrowest
+width`, `the emphasis plays once a document, after its target lands`, `pictures of fire and
+lamps flicker`, `one showpiece a document, on its first page, behind the gate`, `a shader
+background takes the shape's colours and the template's palette`, `websites take scroll
+pieces where the page has what they need`, `app screens arrive by container transform,
+fade through or shared axis; CTAs press`.
+
 ---
 
 ## 8. Ten storyboards
@@ -2153,7 +2275,8 @@ page, readable, with the pause toggle hidden (nothing moves).
 
 Mobile app · `paper-layers` · 4 screens. Subtle level (the test forces the gate). Palette:
 `S` `fold-up` (onboarding and home hero only, subtle), `T` `rise` 8 px, `P` `scale-in`;
-screen transitions `shared-axis`.
+screen transitions `shared-axis` (`container-transform` into a screen that opens on a
+picture, `fade-through` between tabs, 7.12).
 
 | Screen / ms                 | Element                                            | Effect                                                      |
 | --------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |

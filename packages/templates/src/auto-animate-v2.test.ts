@@ -212,7 +212,10 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     for (const k of [0, 1, 2, 3])
       expect(plan.pages[0]!.elements.has(`g8633-home-tab-${k}`)).toBe(false)
     expect(plan.pages[0]!.elements.has('g8633-home-status-time')).toBe(false)
-    expect(plan.pages.slice(1).every((p) => String(p.transition?.effect) === 'shared-axis')).toBe(
+    // screens arrive by the app forms (7.12): a shared axis, or a container from a picture,
+    // or a fade through between tabs
+    const forms = ['shared-axis', 'container-transform', 'fade-through']
+    expect(plan.pages.slice(1).every((p) => forms.includes(String(p.transition?.effect)))).toBe(
       true,
     )
     expect(summary(plan, t)).toMatchSnapshot()

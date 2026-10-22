@@ -3,12 +3,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement, ElementAnimation, Page } from '../types'
-import { createImage, createPage, createShape, createText } from '../utils/factory'
+import type { CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
+import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
+import { fnv1a } from './random'
 import {
   choreograph,
   festiveOf,
   isRegistered,
+  shaderColors,
+  textAxes,
   type ChoreoInput,
   type ChoreoOptions,
   type ChoreoPlan,
@@ -111,18 +114,17 @@ describe('auto-animate v3 voices (7.11)', () => {
   })
 
   it('an unbuilt pool entry joins once the registry has it', () => {
-    // ephemera's cards list `deal`, a gallery effect not built yet
-    const t = deck(['ticket-stub'], [0, 1, 2, 3].map(content))
-    const now = choreograph(t, opts)
+    // ephemera's cards list `deal`: planned as if it were not built yet, then as it is
+    const t = deck(['postage-stamp'], [0, 1, 2, 3].map(content))
     const all = (plan: ChoreoPlan) =>
       plan.pages.flatMap((p) => [...p.elements.values()].flat().map((a) => a.effect as string))
-    if (now.family.family !== 'ephemera') return
-    expect(all(now)).not.toContain('deal')
-    const later = choreograph(t, {
+    const before = choreograph(t, {
       ...opts,
-      registered: (x, kind) => x === 'deal' || isRegistered(x, kind),
+      registered: (x, kind) => x !== 'deal' && isRegistered(x, kind),
     })
-    expect(all(later)).toContain('deal')
+    expect(before.family.family).toBe('ephemera')
+    expect(all(before)).not.toContain('deal')
+    expect(all(choreograph(t, opts))).toContain('deal')
   })
 
   it("at most 35 % of a page's entrances are plain rise or fade", () => {
@@ -268,5 +270,305 @@ describe('auto-animate v3 voices (7.11)', () => {
     expect(again.skip).toBeUndefined()
     expect(again.existing.by).toBe('v2')
     expect(again.motion.version).toBe(3)
+  })
+})
+
+// ── 7.12: the gallery effects, batch 3 and batch 4 in v3
+const groupOf = (children: CanvasElement[], more: Partial<GroupElement> = {}): GroupElement => ({
+  id: id('group'),
+  type: 'group',
+  x: 0,
+  y: 0,
+  width: W,
+  height: H,
+  rotation: 0,
+  opacity: 1,
+  children,
+  ...more,
+})
+/** every animation of a plan with its element */
+const written = (plan: ChoreoPlan, t: ChoreoInput) => {
+  const els = new Map<string, CanvasElement>()
+  const walk = (list: CanvasElement[]) => {
+    for (const el of list) {
+      els.set(el.id, el)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  for (const p of t.pages) walk(p.elements)
+  return plan.pages.flatMap((pg) =>
+    [...pg.elements].flatMap(([key, list]) =>
+      list.map((a) => ({ page: pg.index, el: els.get(key)!, a })),
+    ),
+  )
+}
+/** a template id whose gate for `effect` opens (fnv1a(id:effect) mod n = 0) */
+const opened = (base: string, effect: string, n: number, open = true) => {
+  for (let k = 0; ; k++) {
+    const x = `${base}-${k}`
+    if ((fnv1a(`${x}:${effect}`) % n === 0) === open) return x
+  }
+}
+
+describe('auto-animate v3 with the gallery effects, batch 3 and batch 4 (7.12)', () => {
+  it('group effects play only on groups that have their parts', () => {
+    const pages = [0, 1, 2, 3, 4, 5].map((k) =>
+      page(
+        [
+          text('title', 110, 80, 1500, 120, { text: `Parts of the machine ${k}` }),
+          groupOf(
+            [
+              createShape({ id: id('part'), x: 0, y: 0, width: 300, height: 300 }),
+              createShape({ id: id('part'), x: 400, y: 0, width: 300, height: 300 }),
+              createLine({ id: id('leader'), x: 300, y: 320, width: 200, height: 0 }),
+              createText({
+                id: id('callout'),
+                x: 520,
+                y: 300,
+                width: 300,
+                height: 40,
+                text: 'Gear',
+              }),
+            ],
+            { x: 110, y: 300, width: 900, height: 400 },
+          ),
+          createShape({ id: id('card'), x: 1200, y: 300, width: 500, height: 400 }),
+        ],
+        { role: 'content' },
+      ),
+    )
+    const t = deck(['material'], pages)
+    const plan = choreograph(t, opts)
+    expect(plan.family.family).toBe('interface-ui')
+    const group = new Set(['radial-stagger', 'explode', 'callout-draw'])
+    const all = written(plan, t)
+    for (const x of all.filter((x) => group.has(x.a.effect)))
+      expect(x.el.type, x.a.effect).toBe('group')
+    expect(all.some((x) => group.has(x.a.effect))).toBe(true)
+  })
+
+  it('slider-reveal leads on a picture over another of the same box', () => {
+    const before = picture(200, 200, 1200, 700)
+    const after = picture(200, 200, 1200, 700)
+    const t = deck(
+      ['photo-editorial'],
+      [
+        page([text('title', 110, 40, 1500, 120, { text: 'Then and now' }), before, after]),
+        content(1),
+      ],
+    )
+    const plan = choreograph(t, opts)
+    expect(plan.pages[0]!.elements.get(after.id)![0]!.effect).toBe('slider-reveal')
+    expect(plan.pages[0]!.elements.get(before.id)?.[0]?.effect).not.toBe('slider-reveal')
+  })
+
+  it('a needle sweeps; a number never does', () => {
+    const needle = createShape({
+      id: id('needle'),
+      name: 'Gauge needle',
+      x: 900,
+      y: 400,
+      width: 8,
+      height: 220,
+    })
+    const stat = text('stat', 110, 400, 400, 160, { text: '42%', fontSize: 120 })
+    const t = deck(
+      ['blueprint'],
+      [content(0), page([text('title', 110, 80, 1500, 120), stat, needle]), content(2)],
+    )
+    const plan = choreograph(t, opts)
+    expect(plan.family.family).toBe('technical')
+    const all = written(plan, t)
+    expect(all.find((x) => x.el.id === needle.id)?.a.effect).toBe('needle-sweep')
+    expect(
+      all.filter((x) => x.a.effect === 'needle-sweep').every((x) => x.el.type !== 'text'),
+    ).toBe(true)
+  })
+
+  it('axis-morph only on a hosted family with the axis, from its narrowest width', () => {
+    expect(textAxes(createText({ fontFamily: 'Archivo' }))?.from).toMatch(/^wdth 62, wght \d+$/)
+    expect(textAxes(createText({ fontFamily: 'Recursive' }))?.from).toBe('CASL 0')
+    expect(textAxes(createText({ fontFamily: 'Inter' }))).toBeNull()
+    const titled = (font: string) =>
+      [0, 1, 2, 3, 4, 5].map((k) =>
+        page([text('title', 110, 80, 1500, 120, { text: `Wide type ${k}`, fontFamily: font })], {
+          role: 'content',
+        }),
+      )
+    const effects = (font: string) => {
+      const t = deck(['swiss'], titled(font))
+      return written(choreograph(t, opts), t).filter((x) => x.el.type === 'text')
+    }
+    const archivo = effects('Archivo').filter((x) => x.a.effect === 'axis-morph')
+    expect(archivo.length).toBeGreaterThan(0)
+    expect(String(archivo[0]!.a.params?.from)).toMatch(/^wdth 62/)
+    expect(effects('Inter').some((x) => x.a.effect === 'axis-morph')).toBe(false)
+  })
+
+  it('the emphasis plays once a document, after its target lands', () => {
+    const t = deck(
+      ['neo-brutalism'],
+      [0, 1, 2].map((k) =>
+        page([text('title', 110, 80, 1500, 120, { text: `Loud ${k}` })], {
+          role: k ? 'content' : 'title',
+        }),
+      ),
+    )
+    const plan = choreograph(t, opts)
+    const quakes = written(plan, t).filter((x) => x.a.effect === 'quake')
+    expect(quakes).toHaveLength(1)
+    expect(quakes[0]!.page).toBe(0)
+    expect(quakes[0]!.el.role).toBe('title')
+    const own = plan.pages[0]!.elements.get(quakes[0]!.el.id)!
+    expect(own[0]!.effect).not.toBe('quake')
+    expect(quakes[0]!.a.delay).toBeGreaterThan(0)
+  })
+
+  it('pictures of fire and lamps flicker', () => {
+    const fire = { ...picture(100, 300, 400, 400), name: 'Candle flame' }
+    const lamp = { ...picture(600, 300, 400, 400), name: 'Old lantern' }
+    const t = deck(
+      ['gothic'],
+      [page([text('title', 110, 80, 1500, 120), fire, lamp], { role: 'title' }), content(1)],
+    )
+    const plan = choreograph(t, opts)
+    expect(plan.family.family).toBe('dark-gothic')
+    const loops = written(plan, t).filter((x) => x.a.trigger === 'loop')
+    expect(loops.find((x) => x.el.id === fire.id)?.a.effect).toBe('fire-flicker')
+    expect(loops.find((x) => x.el.id === lamp.id)?.a.effect).toBe('lamp-flicker')
+  })
+
+  it('one showpiece a document, on its first page, behind the gate', () => {
+    const cover = () =>
+      page(
+        [
+          createShape({ id: id('sky'), x: 0, y: 0, width: W, height: H, fill: '#223344' }),
+          text('title', 110, 400, 1500, 160, { text: 'Under the northern lights' }),
+        ],
+        { role: 'title' },
+      )
+    const pages = () => [cover(), cover(), content(2)]
+    const open = {
+      ...deck(['cottagecore'], pages()),
+      id: opened('presentation-sky', 'shader-bg', 5),
+    }
+    open.palette = ['#223344', '#F2C14E', '#7FB7BE']
+    const plan = choreograph(open, opts)
+    expect(plan.family.family).toBe('atmosphere')
+    const shaders = written(plan, open).filter((x) => x.a.effect === 'shader-bg')
+    expect(shaders).toHaveLength(1)
+    expect(shaders[0]!.page).toBe(0)
+    expect(shaders[0]!.a.trigger).toBe('loop')
+    // a shader background takes the shape's colours and the template's palette
+    expect(shaders[0]!.a.params?.colors).toBe('#223344,#f2c14e,#7fb7be')
+    const closed = {
+      ...deck(['cottagecore'], pages()),
+      id: opened('presentation-sky', 'shader-bg', 5, false),
+    }
+    expect(written(choreograph(closed, opts), closed).some((x) => x.a.effect === 'shader-bg')).toBe(
+      false,
+    )
+  })
+
+  it("a shader background takes the shape's colours and the template's palette", () => {
+    const sky = createShape({ fill: '#102030' })
+    expect(shaderColors(sky, ['#FFFFFF', '#102030', 'red', '#abcdef', '#000000', '#111111'])).toBe(
+      '#102030,#ffffff,#abcdef,#000000',
+    )
+    // no colour of its own to keep: no shader
+    expect(shaderColors(createShape({ fill: 'transparent' }), ['#ffffff'])).toBe('')
+  })
+
+  it('websites take scroll pieces where the page has what they need', () => {
+    const card = (k: number) =>
+      groupOf(
+        [createText({ id: id('t'), x: 40, y: 40, width: 600, height: 60, text: `Step ${k}` })],
+        { role: 'item', x: 120, y: 100 + k * 420, width: 1200, height: 380 },
+      )
+    const cards = [0, 1, 2].map(card)
+    const shot = () =>
+      createImage({
+        id: id('shot'),
+        x: 100,
+        y: 100,
+        width: 1240,
+        height: 700,
+        src: `asset:${n}.webp`,
+      })
+    const shots = [shot(), shot(), shot()]
+    const track = groupOf(
+      [0, 1, 2, 3, 4].map((k) =>
+        createShape({ id: id('slide'), x: k * 700, y: 0, width: 640, height: 400 }),
+      ),
+      { x: 0, y: 3200, width: 3500, height: 400 },
+    )
+    const site: ChoreoInput = {
+      id: 'website-v3-pieces',
+      category: 'website',
+      styles: ['photo-editorial'],
+      width: 1440,
+      height: 4000,
+      pages: [
+        page([
+          groupOf(cards, { role: 'section', section: 'features', y: 0, width: 1440, height: 1400 }),
+          groupOf(shots, {
+            role: 'section',
+            section: 'gallery',
+            y: 1400,
+            width: 1440,
+            height: 900,
+          }),
+          track,
+        ]),
+      ],
+    }
+    const plan = choreograph(site, { ...opts, level: 'full' })
+    const all = written(plan, site)
+    const on = (el: CanvasElement) => all.filter((x) => x.el.id === el.id).map((x) => x.a.effect)
+    for (const c of cards) expect(on(c)).toContain('sticky-stack')
+    expect(on(site.pages[0]!.elements[1]!)).toContain('pin-scrub')
+    expect(on(shots[0]!)).not.toContain('scroll-scrub')
+    for (const s of shots.slice(1)) expect(on(s)).toEqual(['scroll-scrub'])
+    expect(on(track)).toContain('h-scroll')
+    for (const x of all.filter((x) => x.a.trigger === 'scroll'))
+      expect(x.a.duration).toBeGreaterThan(0)
+  })
+
+  it('app screens arrive by container transform, fade through or shared axis; CTAs press', () => {
+    const nav = () =>
+      createShape({ id: id('nav'), role: 'nav' as never, x: 0, y: 760, width: 390, height: 84 })
+    const cta = () => text('cta', 40, 600, 310, 56, { text: 'Continue' })
+    const screens = [
+      page([text('title', 40, 80, 310, 60), cta()]),
+      page([
+        createImage({ id: id('hero'), x: 0, y: 0, width: 390, height: 400, src: 'asset:1.webp' }),
+        text('title', 40, 420, 310, 60),
+        nav(),
+      ]),
+      page([
+        text('title', 40, 80, 310, 60),
+        { ...nav(), fill: '#336699' },
+        createShape({ id: id('tab'), role: 'nav' as never, x: 20, y: 770, width: 60, height: 60 }),
+      ]),
+      page([text('title', 40, 80, 310, 60), cta()]),
+    ]
+    const app: ChoreoInput = {
+      id: 'mobile-app-v3-arrivals',
+      category: 'mobile-app',
+      styles: ['material'],
+      width: 390,
+      height: 844,
+      pages: screens,
+    }
+    const plan = choreograph(app, { ...opts, level: 'subtle' })
+    expect(plan.pages.map((p) => p.transition?.effect)).toEqual([
+      'fade',
+      'container-transform',
+      'fade-through',
+      'shared-axis',
+    ])
+    const presses = written(plan, app).filter((x) => x.a.effect === 'tap-press')
+    expect(presses.map((x) => x.el.role)).toEqual(expect.arrayContaining(['cta', 'nav']))
+    for (const x of presses) expect(x.a.trigger).toBe('hover')
   })
 })

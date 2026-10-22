@@ -40,6 +40,7 @@ import {
 import { gridRipple } from './orders'
 import { zeroOf } from './countup'
 import { fnv1a } from './random'
+import FONTS from '@gladoffice/fonts/hosted/manifest.json' with { type: 'json' }
 
 /** the motion the planner writes (`doc.motion.version`): 3 since v3 (7.11) */
 export const MOTION_VERSION = 3
@@ -238,6 +239,8 @@ export interface ChoreoInput {
   height: number
   pages: Page[]
   motion?: DocMotion
+  /** the template's colours (a shader background takes them, 7.12) */
+  palette?: readonly string[]
 }
 
 const effectsOfEl = (el: CanvasElement) => [
@@ -323,6 +326,8 @@ export function existingMotion(t: ChoreoInput, slots?: FamilySlots, voice?: Voic
       'parallax-push',
       'curtains',
       { effect: 'shared-axis', ms: 300 },
+      { effect: 'container-transform', ms: 360 },
+      { effect: 'fade-through', ms: 300 },
       { effect: 'fade', ms: 300 },
       ...(voice?.transitions ?? []),
       ...(voice?.section ?? []),
@@ -385,6 +390,8 @@ interface Placed {
   /** the website band it sits in (its `section` kind, else '') */
   section: string
   sectionId: string
+  /** the group it is in ('' at the top) */
+  parent: string
 }
 function place(page: Page): Map<string, Placed> {
   const out = new Map<string, Placed>()
@@ -394,13 +401,14 @@ function place(page: Page): Map<string, Placed> {
     dy: number,
     section: string,
     sid: string,
+    parent = '',
   ) => {
     for (const el of els) {
       const box = { x: el.x + dx, y: el.y + dy, w: el.width, h: el.height }
       const sec = el.type === 'group' && el.role === 'section' ? (el.section ?? '') : section
       const id = el.type === 'group' && el.role === 'section' ? el.id : sid
-      out.set(el.id, { el, box, section: sec, sectionId: id })
-      if (el.type === 'group') walk(el.children, box.x, box.y, sec, id)
+      out.set(el.id, { el, box, section: sec, sectionId: id, parent })
+      if (el.type === 'group') walk(el.children, box.x, box.y, sec, id, el.id)
     }
   }
   walk(page.elements, 0, 0, '', '')
@@ -656,11 +664,74 @@ const TEXT_ONLY = new Set([
   'neon-on',
   'neon-strike',
   'caption-slam',
-  'inscribe',
   'count-up',
 ])
 /** effects that count a number */
-const FIGURES = new Set(['count-up', 'odometer', 'flip-board', 'needle-sweep'])
+const FIGURES = new Set(['count-up', 'odometer', 'flip-board'])
+
+// ── 7.12: what the gallery effects, batch 3 and batch 4 suit
+/**
+ * An effect on a group's children (9.13) suits only a group that has its parts: three
+ * children for a radial stagger, two parts (not lines or text) for an explode, a line and
+ * a text for callouts; `undefined` for other effects
+ */
+function groupFits(id: string, el: CanvasElement): boolean | undefined {
+  if (id !== 'radial-stagger' && id !== 'explode' && id !== 'callout-draw') return undefined
+  if (el.type !== 'group') return false
+  const kids = el.children.filter((c) => !c.hidden)
+  if (id === 'radial-stagger') return kids.length >= 3
+  if (id === 'explode')
+    return kids.filter((c) => c.type !== 'line' && c.type !== 'text').length >= 2
+  return kids.some((c) => c.type === 'line') && kids.some((c) => c.type === 'text')
+}
+/** an element named as a needle, a pointer or a hand sweeps (7.12) */
+const NEEDLE = /needle|pointer|\bhand\b|dial|gauge|指针/i
+const needleLike = (el: CanvasElement) => el.type !== 'text' && NEEDLE.test(el.name ?? '')
+/** pictures whose subject speaks of fire, or of a lamp (7.12) */
+const FIRE = /\b(fire|flames?|candles?|torch(es)?|campfire|bonfire|hearth|forge|embers?)\b|火|烛/i
+const LAMP = /\b(lamps?|lanterns?|candles?|bulbs?|chandeliers?|neon)\b|灯/i
+/** the showpiece loops, in the order a document tries them (7.12) */
+const SHOWPIECES = ['shader-bg', 'infinite-zoom', 'turntable-3d', 'mesh-drift'] as const
+const HOSTED_FONTS = (
+  FONTS as unknown as {
+    families: Record<string, { weights: number[]; axes?: Record<string, [number, number]> }>
+  }
+).families
+/**
+ * The axes a variable text moves through (7.12): `from` for axis-morph (the family's
+ * narrowest width with its lightest weight, or Recursive's casual 0) and the lens's (its
+ * widest and heaviest); null when the text's family is not hosted with such an axis
+ */
+export function textAxes(el: CanvasElement): { from: string; lens: string } | null {
+  if (el.type !== 'text') return null
+  const f = HOSTED_FONTS[el.fontFamily]
+  if (!f?.axes) return null
+  const light = Math.min(...f.weights)
+  const heavy = Math.max(...f.weights)
+  if (f.axes.wdth)
+    return {
+      from: `wdth ${f.axes.wdth[0]}, wght ${light}`,
+      lens: `wght ${heavy}, wdth ${f.axes.wdth[1]}`,
+    }
+  if (f.axes.CASL) return { from: 'CASL 0', lens: `wght ${heavy}, CASL 1` }
+  return null
+}
+const HEX = /^#[0-9a-f]{6}$/
+/** a shader background's colours (7.12): the shape's own fill, then the template's palette */
+export function shaderColors(el: CanvasElement, palette: readonly string[] = []): string {
+  const own =
+    el.type !== 'shape'
+      ? []
+      : typeof el.fill === 'string'
+        ? [el.fill]
+        : el.fill.stops.map((x) => x.color)
+  const out: string[] = []
+  for (const c of [...own, ...palette]) {
+    const x = c.toLowerCase()
+    if (HEX.test(x) && !out.includes(x)) out.push(x)
+  }
+  return HEX.test((own[0] ?? '').toLowerCase()) ? out.slice(0, 4).join(',') : ''
+}
 /** effects that draw an outline: lines, shapes and SVG pictures only */
 const PATH_ONLY = new Set(['draw-on', 'route-draw'])
 /** effects drawn through a generated mask (9.9), and how many may play at once */
@@ -673,6 +744,14 @@ const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length
 
 /** a pool entry fitted to its text (7.11): long text splits by line, not word or letter */
 function shapeSpec(spec: EffectSpec, p: { el: CanvasElement }): EffectSpec {
+  // axis-morph starts from the text's own family's axes (7.12)
+  const axes = specId(spec) === 'axis-morph' ? textAxes(p.el) : null
+  if (axes)
+    return {
+      ...(typeof spec === 'string' ? {} : spec),
+      effect: 'axis-morph',
+      params: { ...(typeof spec === 'string' ? {} : spec.params), from: axes.from },
+    }
   if (typeof spec === 'string' || !spec.split || p.el.type !== 'text') return spec
   const text = p.el.text.trim()
   const n = wordsIn(text)
@@ -977,6 +1056,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   let previousSet = ''
   const festive = festiveOf(t)
   let accentUsed = false
+  // 7.12: one emphasis and one showpiece loop a document
+  let emphasisUsed = false
+  let showpieceUsed = false
   const timeLabels: ([number, number] | null)[] = []
   const pageWords: number[] = []
   const previousSrc: (string | undefined)[] = []
@@ -1002,6 +1084,19 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
             notes,
           )
     const placed = place(page)
+    // a picture over another picture of the same box: the "after" of a compare (7.12)
+    const sameBox = (a: Box, b: Box) =>
+      Math.abs(a.x - b.x) <= W * 0.02 &&
+      Math.abs(a.y - b.y) <= W * 0.02 &&
+      Math.abs(a.w - b.w) <= W * 0.02 &&
+      Math.abs(a.h - b.h) <= W * 0.02
+    const afterPictures = new Set<string>()
+    {
+      const imgs = [...placed.values()].filter((q) => q.el.type === 'image' && !q.el.hidden)
+      imgs.forEach((q, i) => {
+        if (imgs.slice(0, i).some((o) => sameBox(o.box, q.box))) afterPictures.add(q.el.id)
+      })
+    }
     const quarter = (mode === 'web' ? W * W * 0.5625 : pageArea) * 0.25
     for (const p of placed.values())
       if (
@@ -1096,6 +1191,17 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (!usable(spec)) return false
       if (!p) return true
       const el = p.el
+      // 7.12: group effects on groups with their parts, a compare on an "after" picture,
+      // a needle, the axes of a variable family, inscribe on what can be drawn
+      const group = groupFits(id, el)
+      if (group !== undefined) return group
+      if (id === 'slider-reveal') return afterPictures.has(el.id)
+      if (id === 'needle-sweep') return needleLike(el)
+      // a film burn is a photograph's: never on a cut-out
+      if (id === 'film-burn' && isCutout(el)) return false
+      if (id === 'axis-morph') return !!textAxes(el) && !awkward(el.type === 'text' ? el.text : '')
+      if (id === 'inscribe' && el.type !== 'text')
+        return ['line', 'shape', 'group'].includes(el.type) || isSvg(el)
       if (el.type === 'text') {
         const txt = el.text.trim()
         if (awkward(txt) && SEGMENTED.has(id)) return false
@@ -1124,6 +1230,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const kind: Kind = pool === 'transitions' || pool === 'section' ? 'transition' : 'element'
       const built = list.filter((x) => registered(specId(x), kind))
       if (!built.length) return list[0]!
+      // a before-and-after leads the pictures it suits (7.12)
+      const compare = built.find((x) => specId(x) === 'slider-reveal')
+      if (pool === 'picture' && compare && !extra) return compare
       // a material signature leading a picture or card pool plays on every page (7.11)
       if ((pool === 'picture' || pool === 'card') && !extra && MASKED.has(specId(built[0]!)))
         return built[0]!
@@ -1223,6 +1332,12 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           heroEffect = 'fade'
           return element('fade', {}, index === 0 ? 900 : 1200)
         }
+        // a compare's "after" uncovers its "before" (7.12)
+        if (fits(p)('slider-reveal') && voice.picture.some((x) => specId(x) === 'slider-reveal')) {
+          heroEffect = 'slider-reveal'
+          voicedAs.set(p.el.id, { pool: 'picture', ms: 2400, p })
+          return element('slider-reveal', {}, 2400)
+        }
         const own =
           isCutout(el) && slots.cutoutS
             ? slots.cutoutS
@@ -1288,6 +1403,14 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (el.type === 'table' || role === 'table') return element('fade', {}, a.duration)
       if (role === 'icon') return voiced('mark', p, 450, 0, (s) => !TEXT_ONLY.has(specId(s)))
       if (role === 'logo' || role === 'qr') return element('fade', {}, a.duration)
+      // a needle sweeps to its value, long and thin as it is (7.12)
+      if (needleLike(el)) {
+        const needle = choose('mark', p, 0, (s) => specId(s) === 'needle-sweep')
+        if (needle) {
+          voicedAs.set(p.el.id, { pool: 'mark', ms: 1200, p })
+          return element(needle, {}, 1200)
+        }
+      }
       // rules draw on (v1 wiped the long ones and faded the short)
       const thin = Math.min(p.box.w, p.box.h)
       if (
@@ -1567,6 +1690,43 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           if (after) after.delay = Math.max(0, after.delay - Math.round(titleStep.duration * 0.7))
         }
       }
+      // the emphasis (7.12): once a document, on its first page, after its target lands
+      if (!emphasisUsed && index === 0) {
+        const built = voice.emphasis.filter((x) => usable(x) && registered(specId(x), 'element'))
+        const first = built.length ? fnv1a(`${t.id}:emphasis`) % built.length : 0
+        const small = (x: Step) => {
+          const q = placed.get(x.id)
+          return (
+            !!q && q.el.type !== 'text' && (q.el.role === 'icon' || area(q.box) <= pageArea * 0.02)
+          )
+        }
+        for (const spec of [...built.slice(first), ...built.slice(0, first)]) {
+          const quake = specId(spec) === 'quake'
+          const target = quake
+            ? auto.find((x) => !x.extra && x.id === titleEl?.el.id)
+            : (auto.find((x) => !x.extra && placed.get(x.id)?.el.role === 'cta') ??
+              auto.find((x) => !x.extra && small(x)))
+          if (!target) continue
+          const r = quake
+            ? element({ effect: 'quake', params: { amount: 8 } }, {}, 1200)
+            : element({ effect: 'ripple-ring', params: { rings: 2 } }, {}, 1400)
+          if (!r) continue
+          const at = auto.indexOf(target)
+          const wait = Math.round(target.duration * 0.8)
+          auto.splice(at + 1, 0, {
+            id: target.id,
+            a: { ...target.a, delay: 0 },
+            r,
+            delay: wait,
+            duration: r.duration,
+            extra: true,
+          })
+          const after = auto[at + 2]
+          if (after) after.delay = Math.max(0, after.delay - wait)
+          emphasisUsed = true
+          break
+        }
+      }
       // the plain cap: at most 35 % rise or fade (7.11)
       const entrances = [...auto, ...clicks].filter((x) => !x.extra)
       const plain = () => entrances.filter((x) => PLAIN.has(x.r.effect))
@@ -1803,9 +1963,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     // ── ambient loops (7.11): falling sprites, twinkling ornaments, a breeze in the plants
     if (loopPage && level !== 'subtle') {
       const loops = () => [...out.values()].flat().filter((x) => x.trigger === 'loop').length
-      const addLoop = (p: Placed, spec: EffectSpec) => {
+      const addLoop = (p: Placed, spec: EffectSpec, ms?: number) => {
         if (loops() >= 3) return
-        const r = element(spec, {}, rowOf(specId(spec), 'element')?.ms)
+        const r = element(spec, {}, ms ?? rowOf(specId(spec), 'element')?.ms)
         if (!r) return
         const list = out.get(p.el.id) ?? []
         list.push({
@@ -1858,7 +2018,119 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         }
     }
 
+    // ── loops by subject and the showpiece (7.12)
+    if (loopPage && level !== 'subtle') {
+      const ambient = new Set(voice.ambient.map(specId))
+      const looping = (p: Placed) => !!out.get(p.el.id)?.some((x) => x.trigger === 'loop')
+      const loopCount = () => [...out.values()].flat().filter((x) => x.trigger === 'loop').length
+      const loop = (p: Placed, spec: EffectSpec, ms?: number) => {
+        if (loopCount() >= 3 || looping(p)) return false
+        const r = element(spec, {}, ms ?? rowOf(specId(spec), 'element')?.ms)
+        if (!r) return false
+        out.set(p.el.id, [
+          ...(out.get(p.el.id) ?? []),
+          {
+            effect: r.effect as AnimationEffect,
+            duration: r.duration,
+            delay: 0,
+            trigger: 'loop',
+            order: orderNo++,
+            ...(r.params ? { params: r.params } : {}),
+          },
+        ])
+        return true
+      }
+      const shown = [...placed.values()].filter((p) => !p.el.hidden && p.section !== 'footer')
+      const images = shown.filter((p) => p.el.type === 'image')
+      const subjectOf = (p: Placed) =>
+        `${p.el.name ?? ''} ${p.el.type === 'image' && opts.subject ? opts.subject(p.el.src.replace(/^asset:/, '')) : ''}`
+      // fire first: a candle is both
+      if (ambient.has('fire-flicker')) {
+        const p = images.find((q) => !looping(q) && FIRE.test(subjectOf(q)))
+        if (p) loop(p, 'fire-flicker')
+      }
+      if (ambient.has('lamp-flicker')) {
+        const p = images.find((q) => !looping(q) && LAMP.test(subjectOf(q)))
+        if (p) loop(p, 'lamp-flicker')
+      }
+      if (!showpieceUsed && index === 0) {
+        const largest = (list: Placed[]) => list.sort((a, b) => area(b.box) - area(a.box))[0]
+        const vw = W * 0.5625
+        for (const id of SHOWPIECES) {
+          const specs = voice.ambient.filter((x) => specId(x) === id)
+          if (!specs.length || !usable(id) || !registered(id, 'element')) continue
+          if (fnv1a(`${t.id}:${id}`) % (id === 'shader-bg' ? 5 : 3) !== 0) continue
+          let carrier: Placed | undefined
+          let spec: EffectSpec = pick(specs, key(id))
+          let ms: number | undefined
+          if (id === 'shader-bg') {
+            carrier = largest(
+              shown.filter(
+                (p) =>
+                  p.el.type === 'shape' &&
+                  !p.el.fillImage &&
+                  !looping(p) &&
+                  !!shaderColors(p.el) &&
+                  (mode === 'web'
+                    ? p.box.w >= W * 0.95 &&
+                      p.box.h >= vw * 0.5 &&
+                      p.box.h <= vw * 1.5 &&
+                      p.box.y < vw
+                    : area(p.box) >= pageArea * 0.85),
+              ),
+            )
+            if (carrier) {
+              const own = typeof spec === 'string' ? {} : (spec.params ?? {})
+              spec = {
+                effect: 'shader-bg',
+                params: {
+                  ...own,
+                  colors: shaderColors(carrier.el, t.palette),
+                  intensity: 0.5,
+                },
+              }
+            }
+          } else if (id === 'infinite-zoom') {
+            carrier = largest(
+              images.filter(
+                (p) => !looping(p) && (p.el.deco === 'ground' || area(p.box) >= pageArea * 0.6),
+              ),
+            )
+            ms = 12000
+          } else if (id === 'turntable-3d') {
+            carrier =
+              images.find((p) => !looping(p) && isCutout(p.el)) ??
+              (heroPicture &&
+              heroPicture.el.type === 'image' &&
+              !looping(heroPicture) &&
+              area(heroPicture.box) < pageArea * 0.6
+                ? heroPicture
+                : undefined)
+          } else {
+            carrier = largest(
+              shown.filter(
+                (p) =>
+                  (p.el.type === 'shape' || p.el.type === 'image') &&
+                  !looping(p) &&
+                  area(p.box) >= pageArea * 0.6,
+              ),
+            )
+          }
+          if (carrier && loop(carrier, spec, ms)) {
+            showpieceUsed = true
+            break
+          }
+        }
+      }
+    }
+
     // ── hover (6.2): websites; ids land with the website runtime
+    // the cards of half the sites whose voice has it tilt instead (7.12)
+    const webPieces = new Set(
+      voice.web.map(specId).filter((x) => usable(x) && registered(x, 'element')),
+    )
+    const gated = (id: string, n: number) => fnv1a(`${t.id}:${id}`) % n === 0
+    const tilt = webPieces.has('hover-tilt') && gated('hover-tilt', 2)
     if (mode === 'web') {
       for (const p of placed.values()) {
         const role = p.el.role ?? ''
@@ -1868,7 +2140,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
             : role === 'nav'
               ? 'hover-underline'
               : role === 'item'
-                ? 'hover-lift'
+                ? tilt
+                  ? 'hover-tilt'
+                  : 'hover-lift'
                 : null
         if (!hover || p.section === 'footer') continue
         const r = element(hover, {}, 160)
@@ -1885,6 +2159,184 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       }
     }
 
+    // ── the website's scroll and hover pieces (7.12)
+    const piece = (
+      p: Placed,
+      spec: EffectSpec,
+      trigger: ElementAnimation['trigger'],
+      ms: number,
+    ): boolean => {
+      const r = element(spec, {}, ms)
+      if (!r) return false
+      out.set(p.el.id, [
+        ...(out.get(p.el.id) ?? []),
+        {
+          effect: r.effect as AnimationEffect,
+          duration: r.duration,
+          delay: 0,
+          trigger,
+          order: orderNo++,
+          ...(r.params ? { params: r.params } : {}),
+        },
+      ])
+      return true
+    }
+    const pinned = new Set<string>()
+    if (mode === 'web' && level === 'full') {
+      const first = (p: Placed) => ['hero', ''].includes(p.section) && p.box.y < W * 0.5625
+      const titleFirst = titleEl && first(titleEl) ? titleEl : undefined
+      // the hero fades as it leaves
+      if (webPieces.has('scroll-fade') && gated('scroll-fade', 2)) {
+        const hero = heroPicture ?? titleFirst
+        if (hero)
+          piece(
+            hero,
+            { effect: 'scroll-fade', params: { opacity: 0.2, over: 0.6 } },
+            'scroll',
+            1000,
+          )
+      }
+      // figures read with the scroll instead of counting up (their reveal a fade)
+      if (webPieces.has('scroll-value') && gated('scroll-value', 3))
+        for (const [id, list] of out) {
+          const counted = list.find((x) => x.trigger !== 'scroll' && FIGURES.has(x.effect))
+          const p = placed.get(id)
+          if (!counted || !p) continue
+          counted.effect = 'fade'
+          delete counted.params
+          delete counted.split
+          piece(p, { effect: 'scroll-value', params: { over: 'section' } }, 'scroll', 1000)
+        }
+      // three or more cards of a band in one column stick in turn
+      if (webPieces.has('sticky-stack')) {
+        const bands = new Map<string, Placed[]>()
+        for (const p of placed.values())
+          if (
+            !p.el.hidden &&
+            p.section !== 'footer' &&
+            p.parent === p.sectionId &&
+            p.el.id !== p.sectionId &&
+            (p.el.role === 'item' || voicedAs.get(p.el.id)?.pool === 'card') &&
+            p.box.w >= W * 0.5
+          )
+            bands.set(p.sectionId, [...(bands.get(p.sectionId) ?? []), p])
+        for (const list of bands.values()) {
+          if (list.length < 3) continue
+          list.sort((a, b) => a.box.y - b.box.y)
+          const column = list.every((b, i) => {
+            const a = list[i - 1]
+            if (!a) return true
+            const across =
+              Math.min(a.box.x + a.box.w, b.box.x + b.box.w) - Math.max(a.box.x, b.box.x)
+            return b.box.y >= a.box.y + a.box.h - 1 && across >= Math.min(a.box.w, b.box.w) * 0.5
+          })
+          if (column) for (const p of list) piece(p, 'sticky-stack', 'scroll', 1000)
+        }
+      }
+      // a track wider than the page scrolls sideways
+      if (webPieces.has('h-scroll')) {
+        const track = [...placed.values()].find(
+          (p) =>
+            !p.el.hidden &&
+            p.section !== 'footer' &&
+            (p.el.type === 'group' || p.el.type === 'text') &&
+            p.el.role !== 'section' &&
+            p.box.w > W * 1.2,
+        )
+        if (track) piece(track, 'h-scroll', 'scroll', 1000)
+      }
+      // a band with pictures on one box pins and fades through them
+      if (webPieces.has('pin-scrub'))
+        for (const sec of placed.values()) {
+          if (sec.el.type !== 'group' || sec.el.role !== 'section' || sec.section === 'footer')
+            continue
+          const pics = [...placed.values()].filter(
+            (p) => p.sectionId === sec.el.id && p.el.type === 'image' && !p.el.hidden,
+          )
+          const stack = pics.filter(
+            (p) =>
+              afterPictures.has(p.el.id) ||
+              pics.some((q) => q !== p && afterPictures.has(q.el.id) && sameBox(p.box, q.box)),
+          )
+          if (stack.length < 2) continue
+          // a pair a family uncovers as a compare stays a compare
+          if (
+            stack.length === 2 &&
+            stack.some((p) => out.get(p.el.id)?.some((x) => x.effect === 'slider-reveal'))
+          )
+            continue
+          const n = stack.length - 1
+          if (!piece(sec, { effect: 'pin-scrub', params: { length: n } }, 'scroll', 1000)) continue
+          pinned.add(sec.el.id)
+          stack.slice(1).forEach((p, k) => {
+            // the scrub is its entrance
+            out.set(
+              p.el.id,
+              (out.get(p.el.id) ?? []).filter((x) => x.trigger === 'hover'),
+            )
+            piece(
+              p,
+              { effect: 'scroll-scrub', params: { of: 'fade', from: k / n, to: (k + 1) / n } },
+              'scroll',
+              1000,
+            )
+          })
+        }
+      // a ticker in families whose loop is not the marquee
+      if (webPieces.has('marquee') && specId(slots.L ?? '') !== 'marquee') {
+        const band = marqueeBand([...placed.values()], W)[0]
+        if (band && !out.get(band.el.id)?.some((x) => x.trigger === 'loop'))
+          piece(band, 'marquee', 'loop', 10000)
+      }
+      // the first band's title swells under the pointer
+      if (webPieces.has('axis-lens') && gated('axis-lens', 2) && titleFirst) {
+        const axes = textAxes(titleFirst.el)
+        if (axes && !awkward(titleFirst.el.type === 'text' ? titleFirst.el.text : ''))
+          piece(titleFirst, { effect: 'axis-lens', params: { axes: axes.lens } }, 'hover', 160)
+      }
+    }
+    // ── apps (7.12): presses, and how a later screen arrives
+    const appArrival = (): EffectSpec => {
+      const vh = Math.min(H, W * 2.17)
+      const opens = [...placed.values()].some(
+        (p) =>
+          p.el.type === 'image' &&
+          !p.el.hidden &&
+          area(p.box) >= W * vh * 0.25 &&
+          p.box.y <= vh * 0.1,
+      )
+      if (opens) return { effect: 'container-transform', ms: 360 }
+      // a tab switch: the same navigation bar with another tab lit (the bar as it is drawn
+      // differs); the same bar as drawn is a step deeper, along the shared axis
+      const drawn = (el: CanvasElement) =>
+        JSON.stringify(el, (k, v) =>
+          ['id', 'name', 'animation', 'animations', 'link'].includes(k) ? undefined : v,
+        )
+      const navs = (list: Iterable<Placed>) =>
+        [...list].filter((p) => p.el.role === 'nav' && !p.el.hidden)
+      const before = navs(place(t.pages[index - 1]!).values())
+      if (
+        navs(placed.values()).some((b) =>
+          before.some((a) => sameBox(a.box, b.box) && drawn(a.el) !== drawn(b.el)),
+        )
+      )
+        return { effect: 'fade-through', ms: 300 }
+      return { effect: 'shared-axis', ms: 300 }
+    }
+    if (mode === 'app' && level === 'subtle') {
+      const ui = family.family === 'interface-ui'
+      for (const p of placed.values()) {
+        const role = p.el.role ?? ''
+        if (p.el.hidden) continue
+        if (
+          role === 'cta' ||
+          (ui && role === 'item') ||
+          (ui && role === 'nav' && area(p.box) <= W * H * 0.05)
+        )
+          piece(p, 'tap-press', 'hover', 120)
+      }
+    }
+
     // ── depth and the camera (5), parallax (6.3, 7.6)
     const depth = new Map<string, number>()
     let pageCamera: PageCamera | null | undefined
@@ -1898,6 +2350,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           !p.el.hidden &&
           p.section !== 'footer' &&
           p.section !== 'nav' &&
+          // a pinned band's pictures and the scroll pieces move by the scroll already (7.12)
+          !pinned.has(p.sectionId) &&
+          !out.get(p.el.id)?.some((x) => x.trigger === 'scroll') &&
           area(p.box) >= viewport * 0.15
         )
           bands.set(p.sectionId, [...(bands.get(p.sectionId) ?? []), p])
@@ -1964,7 +2419,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
             spec
         if (spec && specId(spec) === 'cut') spec = null
       } else if (mode === 'app' && level === 'subtle')
-        spec = index === 0 ? { effect: 'fade', ms: 300 } : { effect: 'shared-axis', ms: 300 }
+        spec = index === 0 ? { effect: 'fade', ms: 300 } : appArrival()
       else if (mode === 'web' && level === 'full' && slots['web-transition'] && index > 0)
         spec = slots.X
       const r = spec ? transitionOf(spec) : null

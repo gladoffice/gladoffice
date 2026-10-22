@@ -188,8 +188,21 @@
         "photorealism": {}
       },
       "voice": {
-        "picture": ["focus-in", "light-sweep", "diagonal-wipe", "iris"],
-        "transitions": ["push", "gallery", "zoom-through", "fade"]
+        "picture": ["focus-in", "light-sweep", "diagonal-wipe", "iris", "slider-reveal"],
+        "transitions": ["push", "gallery", "zoom-through", "fade"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          { "effect": "text-blur", "split": "word" },
+          "track-in",
+          "letters-converge"
+        ],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "caustics" } }
+        ]
       }
     },
     "photo-aerial": {
@@ -207,7 +220,15 @@
       "voice": {
         "picture": ["focus-in", "iris", "colour-in"],
         "transitions": ["parallax-push", "zoom-through", "push", "fade"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "aurora" } },
+          "infinite-zoom"
+        ]
       }
     },
     "photo-studio": {
@@ -232,7 +253,8 @@
         "picture": ["light-sweep", "scale-in", "spotlight", "focus-in"],
         "card": ["scale-in", "card-flip", "rise"],
         "transitions": ["shutter", "push", "zoom", "fade"],
-        "section": ["shutter"]
+        "section": ["shutter"],
+        "ambient": ["fall-loop", "twinkle", "breeze", "float", "turntable-3d"]
       }
     },
     "photo-cinematic": {
@@ -254,10 +276,18 @@
         "photo-double": {}
       },
       "voice": {
-        "picture": ["focus-in", "light-sweep", "blinds"],
+        "picture": ["focus-in", "light-sweep", "blinds", "film-burn"],
         "title": [{ "effect": "text-blur", "split": "word" }, "track-in"],
         "transitions": ["whip-pan", "fade", "zoom-through", "push"],
-        "section": ["film-burn", "zoom-through"]
+        "section": ["film-burn", "zoom-through"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "film-grain" } },
+          "infinite-zoom"
+        ]
       }
     },
     "photo-film": {
@@ -278,9 +308,16 @@
         "direct-on-film": {}
       },
       "voice": {
-        "picture": ["film-develop", "colour-in", "polaroid", "focus-in"],
+        "picture": ["film-develop", "colour-in", "polaroid", "focus-in", "film-burn"],
         "transitions": ["film-burn", "fade", "gallery", "dissolve"],
-        "section": ["film-burn", "dissolve"]
+        "section": ["film-burn", "dissolve"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "film-grain" } }
+        ]
       }
     },
     "photo-process": {
@@ -307,9 +344,16 @@
         "photo-photogram": {}
       },
       "voice": {
-        "picture": ["film-develop", "colour-in", "focus-in"],
+        "picture": ["film-develop", "colour-in", "focus-in", "slider-reveal"],
         "transitions": ["circle", "fade", "dissolve"],
-        "section": ["circle"]
+        "section": ["circle"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "film-grain" } }
+        ]
       }
     },
     "photo-screen": {
@@ -356,7 +400,14 @@
           { "effect": "text-rise", "split": "word" }
         ],
         "transitions": ["ink-wipe", "dissolve", "fade"],
-        "section": ["ink-wipe"]
+        "section": ["ink-wipe"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "noise-clouds" } }
+        ]
       }
     },
     "gouache": {
@@ -381,7 +432,14 @@
           "card-flip"
         ],
         "transitions": ["brush-wipe", "page-curl", "parallax-push", "fade"],
-        "section": ["parallax-push", "page-curl"]
+        "section": ["parallax-push", "page-curl"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "caustics" } }
+        ]
       }
     },
     "oil-paint": {
@@ -408,7 +466,8 @@
         "picture": [
           { "effect": "brush-reveal", "params": { "edge": "impasto" } },
           "focus-in",
-          "light-sweep"
+          "light-sweep",
+          "drip"
         ],
         "transitions": ["brush-wipe", "gallery", "fade", "dissolve"],
         "section": ["gallery"]
@@ -479,13 +538,19 @@
       "voice": {
         "picture": ["ink-bleed", "focus-in"],
         "card": ["ink-bleed", "focus-in"],
-        "title": ["brush-write", "ink-bleed", { "effect": "text-blur", "split": "word" }],
+        "title": [
+          "brush-write",
+          "ink-bleed",
+          { "effect": "text-blur", "split": "word" },
+          "inscribe"
+        ],
         "text": [{ "effect": "text-blur", "split": "line" }, "ink-bleed", "rise"],
         "label": ["ink-bleed", { "effect": "text-blur", "split": "word" }, "track-in"],
         "mark": ["ink-bleed", "iris"],
         "rule": [
           { "effect": "brush-reveal", "params": { "edge": "dry", "strokes": 1 } },
-          "draw-on"
+          "draw-on",
+          "inscribe"
         ],
         "quote": [{ "effect": "text-blur", "split": "word" }],
         "transitions": ["ink-wipe", "scroll-roll", "dissolve", "fade"],
@@ -512,7 +577,14 @@
       "voice": {
         "picture": ["dab-in", "focus-in", "colour-in"],
         "transitions": ["dissolve", "fade", "ink-wipe"],
-        "section": ["dissolve"]
+        "section": ["dissolve"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "noise-clouds" } }
+        ]
       }
     },
     "expressive": {
@@ -539,7 +611,8 @@
         "picture": [
           { "effect": "brush-reveal", "params": { "edge": "dry", "strokes": 2 } },
           "diagonal-wipe",
-          "focus-in"
+          "focus-in",
+          "drip"
         ],
         "card": [{ "effect": "brush-reveal", "params": { "edge": "dry" } }, "scale-in"],
         "transitions": ["brush-wipe", "whip-pan", "push"],
@@ -635,7 +708,17 @@
         "card": ["rise", "wipe"],
         "mark": ["scale-in", "iris"],
         "transitions": ["fade", "push", "dissolve"],
-        "section": ["fade", "zoom"]
+        "section": ["fade", "zoom"],
+        "emphasis": ["ripple-ring"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          "lamp-flicker",
+          { "effect": "shader-bg", "params": { "preset": "flow-field" } },
+          { "effect": "shader-bg", "params": { "preset": "caustics" } }
+        ]
       }
     },
     "pencil": {
@@ -685,7 +768,14 @@
         "picture": [{ "effect": "scribble-in", "params": { "density": 2.5 } }, "iris", "hatch-in"],
         "card": [{ "effect": "scribble-in", "params": { "density": 2.5 } }, "scale-in"],
         "transitions": ["brush-wipe", "page-curl", "wipe", "push"],
-        "section": ["page-curl"]
+        "section": ["page-curl"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          { "effect": "text-pop", "split": "word" },
+          "track-in",
+          "inscribe"
+        ],
+        "rule": ["draw-on", "inscribe"]
       }
     },
     "chalk": {
@@ -761,12 +851,21 @@
       },
       "voice": {
         "picture": ["blueprint-build", "draw-on", "blinds"],
-        "card": ["blueprint-build", "grid-slide", "scale-in"],
-        "title": ["decode", { "effect": "text-rise", "split": "word" }, "track-in"],
+        "card": ["blueprint-build", "grid-slide", "scale-in", "explode", "callout-draw"],
+        "title": ["decode", { "effect": "text-rise", "split": "word" }, "track-in", "inscribe"],
         "label": ["decode", "typewriter", "track-in"],
-        "figure": ["count-up", "needle-sweep"],
+        "figure": ["count-up"],
         "transitions": ["grid-push", "wipe", "push"],
-        "section": ["grid-push"]
+        "section": ["grid-push"],
+        "rule": ["draw-on", "inscribe"],
+        "mark": ["squash-pop", "scale-in", "stamp", "needle-sweep"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "flow-field" } }
+        ]
       }
     },
     "cartographic": {
@@ -782,7 +881,22 @@
       "voice": {
         "picture": ["iris", "focus-in", "colour-in"],
         "transitions": ["parallax-push", "zoom-through", "push"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          { "effect": "text-pop", "split": "word" },
+          "track-in",
+          "inscribe"
+        ],
+        "rule": ["draw-on", "inscribe"],
+        "emphasis": ["ripple-ring", "quake"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "flow-field" } }
+        ]
       }
     },
     "natural-history": {
@@ -802,9 +916,10 @@
         "stipple-dotwork": {}
       },
       "voice": {
-        "picture": ["focus-in", "colour-in", "hatch-in"],
+        "picture": ["focus-in", "colour-in", "hatch-in", "slider-reveal"],
         "transitions": ["page-curl", "fade", "gallery"],
-        "section": ["page-curl"]
+        "section": ["page-curl"],
+        "card": ["scribble-in", "scale-in", "card-flip", "explode", "callout-draw"]
       }
     },
     "relief-print": {
@@ -836,7 +951,7 @@
         "nianhua": { "S": "key-block" }
       },
       "voice": {
-        "picture": [{ "effect": "ink-roll", "params": { "passes": 1 } }, "scale-in"],
+        "picture": [{ "effect": "ink-roll", "params": { "passes": 1 } }, "scale-in", "carve"],
         "card": [{ "effect": "ink-roll", "params": { "passes": 1 } }, "scale-in"],
         "transitions": ["press", "push", "plate-slide"],
         "section": ["press"]
@@ -911,11 +1026,18 @@
         "lit-beat": {}
       },
       "voice": {
-        "picture": ["halftone-develop", "scan", "diagonal-wipe", "torn-reveal"],
+        "picture": ["halftone-develop", "scan", "diagonal-wipe", "torn-reveal", "row-build"],
         "title": ["typewriter", { "effect": "text-rise", "split": "word" }],
         "label": ["typewriter", "stamp"],
         "transitions": ["torn-paper", "press", "push"],
-        "section": ["torn-paper"]
+        "section": ["torn-paper"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "film-grain" } }
+        ]
       }
     },
     "ephemera": {
@@ -935,7 +1057,7 @@
         "eastern-europe-matchbox": {}
       },
       "voice": {
-        "picture": ["tape", "scale-in", "torn-reveal"],
+        "picture": ["tape", "scale-in", "torn-reveal", "carve"],
         "card": ["tape", "stamp", "drop", "deal"],
         "label": ["stamp", "track-in"],
         "transitions": ["cover", "torn-paper", "push"],
@@ -963,7 +1085,13 @@
         "picture": ["layer-stack", "fold-up", "drop"],
         "card": ["fold-up", "layer-stack", "drop"],
         "transitions": ["pop-up-page", "parallax-push", "page-curl"],
-        "section": ["pop-up-page"]
+        "section": ["pop-up-page"],
+        "mark": [
+          "squash-pop",
+          "stamp",
+          "scale-in",
+          { "effect": "pendulum", "params": { "period": 800 }, "ms": 1600 }
+        ]
       }
     },
     "fold-cut": {
@@ -985,7 +1113,13 @@
         "picture": ["fold-up", "cut-unfold", "card-flip"],
         "card": ["fold-up", "card-flip"],
         "transitions": ["split", "page-curl", "pop-up-page"],
-        "section": ["split"]
+        "section": ["split"],
+        "mark": [
+          "squash-pop",
+          "stamp",
+          "scale-in",
+          { "effect": "pendulum", "params": { "period": 800 }, "ms": 1600 }
+        ]
       }
     },
     "collage-scrapbook": {
@@ -1011,10 +1145,10 @@
         "lit-dada-poetry": {}
       },
       "voice": {
-        "picture": ["polaroid", "torn-reveal", "tape", "cutout-drop"],
+        "picture": ["polaroid", "torn-reveal", "tape", "cutout-drop", "film-burn"],
         "card": ["tape", "cutout-drop", "deal"],
         "mark": ["stamp", "squash-pop"],
-        "transitions": ["torn-paper", "page-curl", "cover"],
+        "transitions": ["torn-paper", "page-curl", "cover", "film-burn"],
         "section": ["torn-paper"]
       }
     },
@@ -1050,7 +1184,7 @@
         "rajasthani-mirror": {}
       },
       "voice": {
-        "picture": ["stitch", "blinds", "iris"],
+        "picture": ["stitch", "blinds", "iris", "row-build"],
         "card": ["stitch", "blinds", "scale-in"],
         "rule": ["stitch", "draw-on"],
         "transitions": ["seam", "blinds-tr", "fade"],
@@ -1079,7 +1213,7 @@
         "botswana-basket": { "S": { "effect": "weave", "params": { "kind": "spiral" } } }
       },
       "voice": {
-        "picture": ["weave", "blinds", "iris"],
+        "picture": ["weave", "blinds", "iris", "row-build"],
         "card": ["weave", "blinds", "grid-slide"],
         "transitions": ["blinds-tr", "seam", "fade"],
         "section": ["seam"]
@@ -1160,7 +1294,7 @@
         "sgraffito-pottery": { "S": "hatch-in" }
       },
       "voice": {
-        "picture": ["tile-flip", "card-flip", "glass-focus", "iris"],
+        "picture": ["tile-flip", "card-flip", "glass-focus", "iris", "drip"],
         "card": ["card-flip", "grid-slide", "scale-in"],
         "transitions": ["pixel-dissolve", "cube", "fade"],
         "section": ["cube"]
@@ -1201,7 +1335,8 @@
         "picture": ["carve", "light-sweep", "focus-in"],
         "title": ["track-in", "inscribe", { "effect": "text-rise", "split": "word" }],
         "transitions": ["cover", "press", "push"],
-        "section": ["press"]
+        "section": ["press"],
+        "ambient": ["fall-loop", "twinkle", "breeze", "float", "fire-flicker"]
       }
     },
     "toy-clay": {
@@ -1233,9 +1368,22 @@
       },
       "voice": {
         "picture": ["drop", "squash-pop", "cutout-drop"],
-        "card": ["squash-pop", "drop"],
+        "card": ["squash-pop", "drop", "build-up"],
         "transitions": ["parallax-push", "pop-up-page", "circle"],
-        "section": ["pop-up-page"]
+        "section": ["pop-up-page"],
+        "mark": [
+          "squash-pop",
+          "stamp",
+          "scale-in",
+          { "effect": "pendulum", "params": { "period": 800 }, "ms": 1600 }
+        ],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "plasma-soft" } }
+        ]
       }
     },
     "puppet-stage": {
@@ -1256,7 +1404,13 @@
       "voice": {
         "picture": ["spotlight", "backlight", "focus-in"],
         "transitions": ["curtains", "fade", "zoom"],
-        "section": ["curtains"]
+        "section": ["curtains"],
+        "mark": [
+          "squash-pop",
+          "stamp",
+          "scale-in",
+          { "effect": "pendulum", "params": { "period": 800 }, "ms": 1600 }
+        ]
       }
     },
     "geometric-ornament": {
@@ -1285,7 +1439,8 @@
         "picture": ["pattern-grow", "iris", "fan-reveal"],
         "title": ["track-in", "inscribe", { "effect": "text-rise", "split": "word" }],
         "transitions": ["circle", "ripple", "split"],
-        "section": ["ripple"]
+        "section": ["ripple"],
+        "card": ["scale-in", "fold-up", "card-flip", "radial-stagger"]
       }
     },
     "folk-painting": {
@@ -1358,7 +1513,10 @@
         "picture": ["paint-fill", "light-sweep", "iris"],
         "title": ["track-in", "inscribe"],
         "transitions": ["page-curl", "gallery", "fade"],
-        "section": ["page-curl"]
+        "section": ["page-curl"],
+        "card": ["scale-in", "fold-up", "card-flip", "deal"],
+        "rule": ["draw-on", "inscribe"],
+        "ambient": ["fall-loop", "twinkle", "breeze", "float", "fire-flicker", "lamp-flicker"]
       }
     },
     "architecture": {
@@ -1370,8 +1528,8 @@
       "never": ["squash-pop"],
       "members": { "brutalist": { "S": "block-slam" } },
       "voice": {
-        "picture": ["build-up", "blinds", "diagonal-wipe", "focus-in"],
-        "card": ["grid-slide", "blinds", "scale-in"],
+        "picture": ["build-up", "blinds", "diagonal-wipe", "focus-in", "slider-reveal", "carve"],
+        "card": ["grid-slide", "blinds", "scale-in", "explode", "callout-draw", "build-up"],
         "transitions": ["push", "gallery", "cube"],
         "section": ["zoom-through"]
       }
@@ -1402,12 +1560,21 @@
         "transit-wayfinding": {}
       },
       "voice": {
-        "title": [{ "effect": "text-rise", "split": "word" }, "track-in"],
+        "title": [{ "effect": "text-rise", "split": "word" }, "track-in", "axis-morph"],
         "picture": ["grid-slide", "wipe", "diagonal-wipe"],
-        "card": ["grid-slide", "skew-settle", "block-slam"],
+        "card": ["grid-slide", "skew-settle", "block-slam", "build-up"],
         "text": [{ "effect": "text-rise", "split": "line" }, "wipe", "rise"],
         "transitions": ["grid-push", "push", "wipe"],
-        "section": ["grid-push"]
+        "section": ["grid-push"],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "axis-lens"
+        ]
       }
     },
     "constructivist": {
@@ -1446,9 +1613,24 @@
       },
       "voice": {
         "picture": ["block-slam", "diagonal-wipe", "grid-slide"],
-        "card": ["block-slam", "skew-settle", "grid-slide"],
+        "card": ["block-slam", "skew-settle", "grid-slide", "build-up"],
         "transitions": ["wipe", "grid-push", "split"],
-        "section": ["split"]
+        "section": ["split"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          "track-in",
+          { "effect": "text-pop", "split": "word" },
+          "axis-morph"
+        ],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "axis-lens"
+        ]
       }
     },
     "art-deco": {
@@ -1475,7 +1657,14 @@
         "card": ["fold-up", "scale-in", "iris"],
         "mark": ["fan-reveal", "iris", "scale-in"],
         "transitions": ["split", "curtains", "circle"],
-        "section": ["curtains"]
+        "section": ["curtains"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "sunset-bands" } }
+        ]
       }
     },
     "art-nouveau": {
@@ -1501,7 +1690,15 @@
       "voice": {
         "picture": ["iris", "focus-in", "colour-in"],
         "transitions": ["circle", "ripple", "fade"],
-        "section": ["ripple"]
+        "section": ["ripple"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          "track-in",
+          { "effect": "text-pop", "split": "word" },
+          "inscribe",
+          "letters-converge"
+        ],
+        "rule": ["draw-on", "inscribe"]
       }
     },
     "pop-maximal": {
@@ -1553,7 +1750,25 @@
           { "effect": "text-rise", "split": "word" }
         ],
         "transitions": ["circle", "whip-pan", "zoom", "cube"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "liquid-chrome" } },
+          { "effect": "shader-bg", "params": { "preset": "sunset-bands" } },
+          { "effect": "shader-bg", "params": { "preset": "plasma-soft" } }
+        ],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "marquee"
+        ]
       }
     },
     "neo-brutal": {
@@ -1574,11 +1789,21 @@
         "techwear": {}
       },
       "voice": {
-        "picture": ["stomp", "block-slam", "grid-slide"],
-        "card": ["stomp", "block-slam", "skew-settle"],
-        "title": ["decode", { "effect": "text-rise", "split": "word" }],
+        "picture": ["stomp", "block-slam", "grid-slide", "drip"],
+        "card": ["stomp", "block-slam", "skew-settle", "build-up"],
+        "title": ["decode", { "effect": "text-rise", "split": "word" }, "axis-morph"],
         "transitions": ["cut", "grid-push", "whip-pan"],
-        "section": ["whip-pan"]
+        "section": ["whip-pan"],
+        "emphasis": ["quake"],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "axis-lens"
+        ]
       }
     },
     "interface-ui": {
@@ -1602,9 +1827,41 @@
       },
       "voice": {
         "picture": ["scale-in", "glass-focus", "iris"],
-        "card": ["scale-in", "glass-focus", "card-flip"],
+        "card": [
+          "scale-in",
+          "glass-focus",
+          "card-flip",
+          "radial-stagger",
+          "explode",
+          "callout-draw"
+        ],
         "transitions": ["push", "cube", "zoom"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "mark": ["scale-in", "squash-pop", "iris", "needle-sweep"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          "track-in",
+          { "effect": "text-pop", "split": "word" },
+          "axis-morph"
+        ],
+        "emphasis": ["ripple-ring"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "mesh-gradient" } },
+          "mesh-drift"
+        ],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "axis-lens"
+        ]
       }
     },
     "signage": {
@@ -1649,7 +1906,22 @@
         "figure": ["flip-board", "count-up"],
         "label": ["flip-board", "track-in"],
         "transitions": ["brush-wipe", "push", "wipe"],
-        "section": ["push"]
+        "section": ["push"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          "track-in",
+          { "effect": "text-pop", "split": "word" },
+          "neon-strike"
+        ],
+        "web": [
+          "scroll-fade",
+          "scroll-value",
+          "sticky-stack",
+          "h-scroll",
+          "pin-scrub",
+          "hover-tilt",
+          "marquee"
+        ]
       }
     },
     "vector-flat": {
@@ -1671,9 +1943,17 @@
       },
       "voice": {
         "picture": ["iris", "scale-in", "squash-pop"],
-        "card": ["scale-in", "card-flip", "squash-pop"],
+        "card": ["scale-in", "card-flip", "squash-pop", "radial-stagger", "deal"],
         "transitions": ["circle", "push", "cube", "zoom"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "mesh-gradient" } },
+          "mesh-drift"
+        ]
       }
     },
     "vector-3d": {
@@ -1701,9 +1981,18 @@
       },
       "voice": {
         "picture": ["scale-in", "card-flip", "glass-focus"],
-        "card": ["card-flip", "scale-in"],
+        "card": ["card-flip", "scale-in", "explode", "callout-draw"],
         "transitions": ["cube", "zoom", "push"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "mark": ["scale-in", "squash-pop", "iris", "needle-sweep"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "liquid-chrome" } },
+          "turntable-3d"
+        ]
       }
     },
     "digital-neon": {
@@ -1741,7 +2030,17 @@
         "label": ["neon-on", "decode"],
         "picture": ["crt-on", "glass-focus", "blinds"],
         "transitions": ["pixel-dissolve", "zoom", "fade"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "emphasis": ["ripple-ring"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "aurora" } },
+          { "effect": "shader-bg", "params": { "preset": "liquid-chrome" } },
+          "mesh-drift"
+        ]
       }
     },
     "pixel-retro": {
@@ -1772,10 +2071,17 @@
         "title": ["typewriter", "decode"],
         "label": ["typewriter"],
         "figure": ["odometer", "count-up"],
-        "picture": ["pixel-resolve", "squash-pop", "blinds"],
+        "picture": ["pixel-resolve", "squash-pop", "blinds", "row-build"],
         "card": ["squash-pop", "grid-slide"],
         "transitions": ["pixel-dissolve", "dissolve", "push"],
-        "section": ["pixel-dissolve"]
+        "section": ["pixel-dissolve"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "sunset-bands" } }
+        ]
       }
     },
     "generative": {
@@ -1803,7 +2109,16 @@
       "voice": {
         "picture": ["ink-bleed", "glass-focus", "scale-in"],
         "transitions": ["pixel-dissolve", "ripple", "fade"],
-        "section": ["ripple"]
+        "section": ["ripple"],
+        "card": ["scale-in", "glass-focus", "card-flip", "radial-stagger"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "flow-field" } },
+          "infinite-zoom"
+        ]
       }
     },
     "comics": {
@@ -1829,14 +2144,20 @@
       },
       "voice": {
         "picture": [{ "effect": "scale-in", "params": { "from": 0.98 } }, "drop", "squash-pop"],
-        "card": [{ "effect": "scale-in", "params": { "from": 0.98 } }, "drop", "deal"],
+        "card": [
+          { "effect": "scale-in", "params": { "from": 0.98 } },
+          "drop",
+          "deal",
+          "skew-settle"
+        ],
         "title": [
           { "effect": "text-pop", "split": "word" },
           { "effect": "text-rise", "split": "word" }
         ],
         "mark": ["stamp", "squash-pop"],
         "transitions": ["push", "page-curl", "whip-pan"],
-        "section": ["page-curl"]
+        "section": ["page-curl"],
+        "emphasis": ["quake"]
       }
     },
     "anime-game": {
@@ -1859,7 +2180,15 @@
       "voice": {
         "picture": ["smear-in", "scale-in", "squash-pop"],
         "transitions": ["whip-pan", "zoom", "circle"],
-        "section": ["zoom-through"]
+        "section": ["zoom-through"],
+        "card": ["squash-pop", "drop", "card-flip", "scale-in", "skew-settle"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "starfield" } }
+        ]
       }
     },
     "picture-book": {
@@ -1883,7 +2212,21 @@
         "picture": [{ "effect": "drop", "easing": "spring-gentle" }, "iris", "fold-up"],
         "card": [{ "effect": "drop", "easing": "spring-gentle" }, "scale-in"],
         "transitions": ["page-curl", "pop-up-page", "fade"],
-        "section": ["pop-up-page"]
+        "section": ["pop-up-page"],
+        "mark": [
+          "scale-in",
+          "squash-pop",
+          "iris",
+          { "effect": "pendulum", "params": { "period": 800 }, "ms": 1600 }
+        ],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "noise-clouds" } },
+          { "effect": "shader-bg", "params": { "preset": "starfield" } }
+        ]
       }
     },
     "surreal-dream": {
@@ -1911,7 +2254,16 @@
         "picture": ["focus-in", "ink-bleed", "iris"],
         "title": [{ "effect": "text-blur", "split": "word" }],
         "transitions": ["ripple", "dissolve", "fade"],
-        "section": ["ripple"]
+        "section": ["ripple"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "aurora" } },
+          { "effect": "shader-bg", "params": { "preset": "starfield" } },
+          "infinite-zoom"
+        ]
       }
     },
     "dark-gothic": {
@@ -1943,10 +2295,20 @@
         "lit-golden-age-detective": {}
       },
       "voice": {
-        "picture": ["spotlight", "focus-in", "light-sweep"],
-        "title": [{ "effect": "text-blur", "split": "word" }, "track-in"],
+        "picture": ["spotlight", "focus-in", "light-sweep", "drip"],
+        "title": [{ "effect": "text-blur", "split": "word" }, "track-in", "inscribe"],
         "transitions": ["fade", "dissolve", "ink-wipe"],
-        "section": ["curtains"]
+        "section": ["curtains"],
+        "rule": ["draw-on", "inscribe"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          "fire-flicker",
+          "lamp-flicker",
+          { "effect": "shader-bg", "params": { "preset": "starfield" } }
+        ]
       }
     },
     "atmosphere": {
@@ -1986,10 +2348,24 @@
         "picture": ["focus-in", "light-sweep", "iris"],
         "title": [
           { "effect": "text-blur", "split": "word" },
-          { "effect": "text-rise", "split": "word" }
+          { "effect": "text-rise", "split": "word" },
+          "neon-strike"
         ],
         "transitions": ["fade", "parallax-push", "dissolve"],
-        "section": ["parallax-push"]
+        "section": ["parallax-push"],
+        "emphasis": ["ripple-ring"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          "fire-flicker",
+          "lamp-flicker",
+          { "effect": "shader-bg", "params": { "preset": "aurora" } },
+          { "effect": "shader-bg", "params": { "preset": "noise-clouds" } },
+          { "effect": "shader-bg", "params": { "preset": "starfield" } },
+          "mesh-drift"
+        ]
       }
     },
     "kitsch-web": {
@@ -2015,9 +2391,18 @@
         "picture": ["window-drag", "popup-slam", "pixel-resolve"],
         "card": ["popup-slam", "window-drag"],
         "mark": ["popup-slam"],
-        "label": ["typewriter", "track-in"],
+        "label": ["typewriter", "track-in", "neon-strike"],
         "transitions": ["checkerboard", "blinds-tr", "newsflash"],
-        "section": ["newsflash"]
+        "section": ["newsflash"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "sunset-bands" } },
+          { "effect": "shader-bg", "params": { "preset": "plasma-soft" } }
+        ],
+        "web": ["scroll-fade", "scroll-value", "sticky-stack", "h-scroll", "pin-scrub", "marquee"]
       }
     },
     "meme": {
@@ -2054,7 +2439,8 @@
         "card": ["drop", "squash-pop"],
         "mark": ["squash-pop"],
         "transitions": ["cut", "whip-pan", "newsflash"],
-        "section": ["whip-pan"]
+        "section": ["whip-pan"],
+        "emphasis": ["quake"]
       }
     },
     "professional": {
@@ -2081,7 +2467,26 @@
         "professions/education-culture-media"
       ],
       "luxuryStyles": ["prof-luxury", "prof-fragrance", "prof-jewelry"],
-      "members": {}
+      "members": {},
+      "voice": {
+        "card": ["rise", "scale-in", "card-flip", "grid-slide", "radial-stagger"],
+        "title": [
+          { "effect": "text-rise", "split": "word" },
+          { "effect": "text-blur", "split": "word" },
+          "track-in",
+          "letters-converge"
+        ],
+        "mark": ["scale-in", "squash-pop", "iris", "needle-sweep"],
+        "picture": ["focus-in", "iris", "diagonal-wipe", "wipe", "slider-reveal"],
+        "ambient": [
+          "fall-loop",
+          "twinkle",
+          "breeze",
+          "float",
+          { "effect": "shader-bg", "params": { "preset": "mesh-gradient" } },
+          "turntable-3d"
+        ]
+      }
     }
   },
   "voices": {
@@ -2115,7 +2520,9 @@
       "figure": ["count-up"],
       "transitions": ["push", "fade", "wipe", "zoom"],
       "section": ["zoom", "split"],
-      "ambient": ["fall-loop", "twinkle", "breeze", "float"]
+      "ambient": ["fall-loop", "twinkle", "breeze", "float"],
+      "emphasis": [],
+      "web": ["scroll-fade", "scroll-value", "sticky-stack", "h-scroll", "pin-scrub"]
     },
     "photography": {
       "title": [
@@ -2203,7 +2610,8 @@
       "picture": ["grid-slide", "iris", "diagonal-wipe", "block-slam"],
       "card": ["grid-slide", "block-slam", "scale-in", "card-flip"],
       "transitions": ["grid-push", "push", "wipe", "cube"],
-      "section": ["split", "grid-push"]
+      "section": ["split", "grid-push"],
+      "web": ["scroll-fade", "scroll-value", "sticky-stack", "h-scroll", "pin-scrub", "hover-tilt"]
     },
     "digital": {
       "title": [
@@ -2215,7 +2623,8 @@
       "picture": ["glass-focus", "scale-in", "iris", "blinds"],
       "card": ["scale-in", "glass-focus", "card-flip"],
       "transitions": ["pixel-dissolve", "zoom", "cube", "push"],
-      "section": ["pixel-dissolve", "zoom-through"]
+      "section": ["pixel-dissolve", "zoom-through"],
+      "web": ["scroll-fade", "scroll-value", "sticky-stack", "h-scroll", "pin-scrub", "hover-tilt"]
     },
     "animation-moods": {
       "title": [
@@ -2226,7 +2635,8 @@
       "picture": ["squash-pop", "drop", "scale-in", "iris"],
       "card": ["squash-pop", "drop", "card-flip", "scale-in"],
       "transitions": ["circle", "page-curl", "whip-pan", "push"],
-      "section": ["zoom-through", "pop-up-page"]
+      "section": ["zoom-through", "pop-up-page"],
+      "web": ["scroll-fade", "scroll-value", "sticky-stack", "h-scroll", "pin-scrub", "hover-tilt"]
     },
     "professional": {
       "title": [
