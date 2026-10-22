@@ -621,10 +621,14 @@ Page-level moves (section 5). The camera transforms the whole page except elemen
 
 ### 2.14 Batch 4
 
-| Id                  | Looks like                                                                            | Notes                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `shader-bg` · B4    | A slow generative background (gradient flow, grain, caustics, aurora) behind the page | WebGPU, loaded on demand; PPTX, PDF and the poster frame use its frame at t = 0; seeded   |
-| `turntable-3d` · B4 | A GLB model turns on a turntable, self-hosted                                         | Loaded on demand; PPTX gets a still frame (PowerPoint's own 3D models are a later option) |
+Built 2026-10-22 (9.11 decides where it differs from this table).
+
+| Id                  | Kind     | Looks like                                                                                                                                          | Notes                                                                                                                                                                                  |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shader-bg` · B4    | loop     | A slow generative background behind the page: one of ten presets we own (aurora, mesh gradient, flow field, film grain, chrome, clouds, caustics …) | A small WebGL fragment shader, loaded only where a page uses it; colours from the template palette; static exports, PPTX and reduced motion get a still frame or the designed gradient |
+| `turntable-3d` · B4 | loop     | A picture or product shot swings on a turntable in faux 3-D: a card in perspective with a light glint sweeping across it                            | No 3-D model and no GLB: the batch-2 turn fields (`rx`, `ry`) and a glint part; PPTX left out                                                                                          |
+| `axis-morph` · B4   | entrance | The letters change shape into place: a variable font's axes move from `from` (thin and narrow) to the text's own (glyphaus's mastheads)             | `fontStretch`, `fontWeight` and `fontVariation` (docs/spec/fonts.md, Italics and variable axes); as a loop it breathes from the text's own to `from` and back                          |
+| `axis-lens` · B4    | hover    | A lens swells the letters near the pointer: heavier, wider, lifted (glyphaus's hero)                                                                | As a loop the lens drifts on a seeded path; the text at rest is the text as designed                                                                                                   |
 
 ### 2.15 Exits
 
@@ -2179,7 +2183,8 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
 - **Batch 3:** `sticky-stack`, `pin-scrub`, `scroll-scrub`, `h-scroll`, `infinite-zoom`,
   `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
   `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
-- **Batch 4:** `shader-bg`, `turntable-3d`.
+- **Batch 4:** `shader-bg`, `turntable-3d`, `axis-morph`, `axis-lens`. **Built** 2026-10-22
+  (9.11); the N-frame turntable and GLB models stay open.
 - **Variable-font effects (later, for TheGallery's Glyphaus):** `axis-morph` (entrance:
   a text box's axes from → to, e.g. thin and narrow to heavy and wide over 1.25 s) and
   `axis-lens` (hover: the letters near the pointer swell). They animate `fontWeight`,
@@ -2739,3 +2744,176 @@ PowerPoint's chart build by category`, `native PowerPoint transitions are writte
 fallback and read back`, `the signature transitions export as their nearest PowerPoint
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
+
+### 9.11 Batch 4 as built: shader backgrounds, turntable, variable axes (2026-10-22)
+
+On the engine of 9.6 with the pieces of 9.9. Where 2.14 and this section differ, this
+section is what is built. Owner's brief (2026-10-22): WebGL rather than WebGPU, a faux 3-D
+card rather than a GLB model, and the two variable-font effects of TheGallery's glyphaus
+site, which needed the text axes of docs/spec/fonts.md first.
+
+**New frame fields** (`frame.ts`): `ph`, the phase (0–1) of a loop the runtime draws
+itself (a shader's frame, the lens's place), at rest 0; `ax`, how far a text's axes have
+moved from an effect's `from` to the text's own (0–1), at rest 1. The player's CSS
+ignores both (their pieces draw them); the sampler reports them, so the video frame
+renderer knows which frame to draw.
+
+#### `shader-bg`
+
+A loop on a shape (a full-bleed rectangle in practice): the shape's box shows a small
+fragment shader. Only our own presets run; a document names a preset, never shader code.
+
+| Param       | Default  | Meaning                                                                                                           |
+| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `preset`    | `aurora` | one of the ten presets below (an unknown name plays `aurora`; the validator reports it)                           |
+| `colors`    | preset's | up to four hex colours, comma separated, in the preset's roles; a missing or malformed one takes the preset's own |
+| `speed`     | 1        | how far the field travels in one period (0.25–4); the loop stays seamless at any speed                            |
+| `intensity` | 0.6      | how strongly the effect shows over its base colours (0–1)                                                         |
+| `still`     | 0        | ms into the loop drawn by static exports and shown before the loop starts (so the loop starts without a jump)     |
+
+The element's `duration` is the period (default 20 000 ms). Every preset is periodic in
+it: time enters the shader only as the phase `φ = ((still + t) / duration) mod 1`, through
+points that travel a circle once a period in the noise domain (radius × `speed`) or
+through whole harmonics of `φ`, so `frame(t) = frame(t mod duration)` and video export is
+exact. A seed moves the noise domain, nothing else is random: it comes from the element's
+id rather than the document's seed (1.7), so the canvas, the exports and the player draw
+the same frame without knowing the document.
+
+| Preset          | Colours (roles, defaults)                                                 | Looks like                                                                                   |
+| --------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `aurora`        | sky `#0b1626`, core `#5cf0a6`, fringe `#d96bc8`, horizon `#1d3b4f`        | two curtains of noise-warped rays over a night sky, green core and magenta fringe, few stars |
+| `mesh-gradient` | four blobs `#6d5dfc`, `#22c3e6`, `#ff7ab6`, `#ffd27a`                     | four soft colour fields drifting round each other, gently warped                             |
+| `flow-field`    | ground `#0e1a2b`, lines `#e8f1f8`, tone `#3a6ea5`                         | the flow lines of a stream function (wind, water) drifting as the field turns                |
+| `film-grain`    | dark `#2b2622`, light `#8a7a68`                                           | a soft two-tone gradient with a vignette and grain re-drawn 12 times a second                |
+| `liquid-chrome` | dark `#1b1d22`, mid `#8c93a3`, highlight `#ffffff`, tint `#b9c7ff`        | a warped metal surface reflecting studio bands, with a moving specular highlight             |
+| `noise-clouds`  | sky top `#5b8fd6`, sky bottom `#bcd7f2`, cloud `#ffffff`, shade `#9fb1c8` | fbm clouds drifting over a sky gradient (`intensity`: more cloud)                            |
+| `sunset-bands`  | top `#2d1b4e`, upper `#c2416b`, lower `#f28c48`, bottom `#ffd27a`         | a posterised sunset in soft bands that ripple, with a striped retro sun                      |
+| `starfield`     | space `#05070f`, nebula `#2a2f6b`, stars `#ffffff`                        | three layers of stars circling at their own depth and twinkling, over a faint nebula         |
+| `caustics`      | deep `#04314a`, light `#bff6ff`, shallow `#0a7c99`                        | light caustics on a pool floor                                                               |
+| `plasma-soft`   | four pastels `#ffd1dc`, `#c9b6ff`, `#a8e6ff`, `#fff3b0`                   | a slow, soft plasma of sines between the four colours                                        |
+
+Every preset also has a **designed gradient** of its colours (a `GradientFill`,
+`shader-presets.ts` `presetGradient`): what shows where no frame can be drawn.
+
+**Live** (`shader.ts`, `artboardShader`, a runtime piece of its own): the pieces (9.9)
+put a canvas over the shape's box (clipped to its outline when it is not a rectangle),
+compile the preset's source once per canvas, and draw a frame for the step's clock: the
+clock is a Web Animation on the canvas with the step's timing, so the player's pause,
+seek, cancel and the website's pause toggle (1.5) stop or move the shader as they do
+every other loop. It draws at most 30 frames a second, at the box's size times the
+device pixel ratio capped at 2 (and at most 2048 px on the long side), skips frames while
+the canvas is off screen (an IntersectionObserver) or the tab is hidden, and stops when
+its step is cancelled. WebGL 1 only (every browser we support has it). No WebGL, a shader
+that does not compile, or a lost context: no canvas, and the static state below shows.
+
+**Static state** (1.6; `shader-still.ts`): the shape draws its preset's designed gradient
+and over it, clipped to its outline, the **still frame**: the shader at `still` ms,
+rendered once in the browser into a JPEG (`canvas.toDataURL`, one shared offscreen WebGL
+canvas, at the box's size up to 2048 px on the long side in steps of 128 px, cached per
+preset, parameters, seed and size). It is synchronous, so every renderer of the page has
+it at once: the canvas, thumbnails, PNG, JPEG and PDF (which render the page's DOM). Where
+WebGL is missing the gradient alone shows: never a blank shape.
+
+- **PPTX:** `withShaderStills(doc)` gives the export a copy whose shader shapes carry the
+  still frame as their picture fill (`fillImage`, stretched) over the designed gradient
+  (`fill`); without WebGL, the gradient alone. The loop itself is left out and listed.
+- **HTML export:** the markup drops the still (`image[data-shader-still]`) and keeps the
+  gradient; the page carries the shader runtime only when one of its pages uses it, as
+  the material mask engine (9.9). Under reduced motion, without WebGL or JavaScript, the
+  gradient shows.
+- **Reduced motion and off:** loops do not play (1.5), so the static state shows: the
+  still frame (it is not motion), or the gradient.
+- **Video** (later): the frame renderer draws `artboardShader().still(plan, w, h, t)` at
+  the sampler's `ph`.
+
+#### `turntable-3d`
+
+A loop (period `duration`, default 6000 ms): the element swings about its vertical axis
+to ±`angle` (18°) in perspective (four times its larger side), tilting by up to `tilt`
+(4°) at the swing's ends, and is a little brighter turned towards the light (±6 %). A
+light glint (a `glint` part, MotionParts, like the sheen) crosses it against the turn and
+is brightest at the swing's ends; `glint: false` leaves it out. It starts and ends each
+period at rest, so the static state is the element as designed and the loop starts
+without a jump; the direction of the first swing comes from the seed. Reduced: none.
+PPTX: left out, listed. Video: exact.
+
+The other reading, a turntable of N frames (a product photographed every 360/N°), is not
+built: it needs frame sets in the picture library and a sprite element; the card covers
+the templates' product shots and posters now.
+
+#### `axis-morph`
+
+An entrance on a text box: the text's weight, width (`fontStretch`) and other axes
+(`fontVariation`) move from `from` to the box's own while it fades in (the first 35 %);
+`reveal`, 1200 ms. `from` lists axes by tag: `"wght 200, wdth 75"` (default), or
+`"CASL 0"` for Recursive's casual axis; `wght` is the weight (1–1000), `wdth` the width
+(50–200 %), any other four-letter tag a variation axis, which moves only when the box sets
+it (its end must be a value the box names). Played as a loop it breathes from the text's
+own to `from` and back once a period (`glide`), resting at the text's own.
+
+Built as a style move of the pieces (9.9, `sty` with `p: 'axes'`): the text's root node
+plays `font-weight`, `font-stretch` and `font-variation-settings` from `from` to its own
+computed values; runs that set their own weight or width keep them. A width moves only
+inside the width range the family is hosted with (docs/spec/fonts.md). Reduced: fade.
+PPTX: fade, listed. Static exports draw the text as designed, which is where the effect
+ends.
+
+#### `axis-lens`
+
+A hover effect on a text box (websites and apps), as glyphaus's hero: each grapheme's
+weight, width and axes swell towards `axes` (default `"wght 900, wdth 125"`) by a Gaussian
+of its distance from the lens (`radius` 0.14 of the box's width), it rises by up to `lift`
+(0.04 em) and, with `color` (a hex colour), takes that colour near the centre. The pointer
+moves the lens, which eases after it (18 % of the way a frame) and fades out when the
+pointer leaves; keyboard focus puts it on the box's centre. With the `loop` trigger the
+lens drifts by itself on a seeded Lissajous path, one circuit a period (default 8000 ms),
+fading in over its first 600 ms: a pure function of time and seed, so it seeks and
+exports to video.
+
+Built as its own runtime piece (`lens.ts`, `artboardLens`): the graphemes are wrapped in
+inline spans for the run (the element's own text nodes are put back afterwards, as 9.9's
+segments are), their centres measured once when it starts (no layout reads while it
+plays; the swelling letters do reflow the line, which is the look). Texts over 160
+graphemes do not get a lens. Reduced: none. PPTX: left out, listed. Static: the text as
+designed. The validator allows `axis-lens` with `hover` or `loop` only, and both axis
+effects on text only.
+
+**Runtime and budgets** (1.8). The base runtime (player, reduction, hooks, pieces, mask
+engine, segmenter) grows only by the glue that hands steps to the two new pieces;
+the shader runtime and the lens are separate sources an export includes only when a page
+uses them (`piecesNeeded` → `gl`, `lens`). Tests hold the shader runtime and the lens
+under 3 KB gzip each and each preset's fragment source under 2 KB. Measured from source
+(2026-10-22, gzip, unminified): the base runtime grew from 11.8 KB to 12.3 KB (the
+pieces' axes move and the glue; budget 14 KB); the shader runtime is 2.4 KB and the lens
+2.3 KB, each carried only by pages that use it, plus each used preset's source in the
+page's timeline. The app's initial JS is unchanged: all of it is in the lazy editor and
+the export.
+
+**Registered** in `AnimationEffect` (`types.ts`), `effects/index.ts`, the `.glad` parser's
+`EFFECTS`, the validator's `ANIMATION_EFFECTS` (with `shader-bg` and `turntable-3d` in its
+loop effects, `shader-bg` on shapes with a known preset) and `data/motion-effects.json`.
+
+**Not built:** saving onto an opened `.pptx` (the save worker has no WebGL: the shape keeps
+its own fill there), the video frame renderer (it will call the same still function), the
+Animate panel's labels (translations), a palette picker that maps the document's colours
+to a preset's roles (templates write `colors`), the N-frame turntable, GLB models,
+`axis-wave` (a loop of one axis across the letters; `axis-morph` as a loop is the whole
+text's breath), and checking `axis-morph`'s `from` against the family's hosted axes.
+
+Acceptance (`animation/batch4.test.ts`, pptx-artboard `motion.test.ts`, templates
+`motion-validate.test.ts`): `every shader preset is periodic in the phase and moves only
+the noise domain by seed`, `a shader plan takes its colours from the palette and falls
+back to the preset's`, `an unknown preset plays aurora`, `the shader loop reports its
+phase and starts at the still`, `every preset's fragment source declares what it uses and
+fits 2 KB`, `without WebGL the shader mounts nothing and the shape keeps its designed
+gradient`, `the shader runtime draws on the step's clock and pauses with it`, `static
+exports get the still frame as a picture fill, else the designed gradient`, `the exported
+page carries the shader runtime only when a page uses it`, `turntable swings in
+perspective, starts and ends each period at rest`, `the glint is hidden at rest and
+brightest at the swing's ends`, `axis-morph moves the axes from from to the text's own
+while fading in`, `axis-morph as a loop breathes and rests at the text's own`, `axis-lens
+swells the letters near the lens by a Gaussian of their distance`, `the drifting lens is a
+pure function of time and seed`, `reduced: the batch-4 loops and the lens do not play;
+axis-morph fades`, `batch 4 effects export to PowerPoint as listed`, `shader-bg is a loop
+on shapes with a known preset; axis effects are on text` (validator), `the runtime fits
+the 14 KB budget; the shader and the lens have their own`.
