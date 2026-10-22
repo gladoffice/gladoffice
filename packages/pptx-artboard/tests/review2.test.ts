@@ -2,7 +2,8 @@
 // Fixes from the second motion review pass (2026-10-22): each test pins one bug that was found.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createPage } from '@gladoffice/artboard/model'
+import { createDocument, createPage, createShape } from '@gladoffice/artboard/model'
+import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx } from '../src/index'
 import { NATIVE_TRANSITIONS } from '../src/transitions'
@@ -47,4 +48,35 @@ describe('the schema gate', () => {
       expect(await validatePptx((await exportPptx(doc)).bytes)).toEqual([])
     },
   )
+})
+
+describe('the sides PowerPoint flies from', () => {
+  const fx = (effect: string, params?: Record<string, unknown>) =>
+    ({
+      effect,
+      duration: 600,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      ...(params ? { params } : {}),
+    }) as never
+
+  it('block-slam comes from its nearest edge, grid-slide along its axis', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Sides' })
+    const cases: [object, unknown, string | undefined][] = [
+      // a wide block on the right half slams from the right; a tall one low down, from below
+      [{ x: 1300, y: 100, width: 500, height: 100 }, fx('block-slam'), 'right'],
+      [{ x: 100, y: 100, width: 500, height: 100 }, fx('block-slam'), 'left'],
+      [{ x: 100, y: 700, width: 100, height: 300 }, fx('block-slam'), undefined],
+      [{ x: 100, y: 100, width: 100, height: 300 }, fx('block-slam'), 'top'],
+      [{ x: 600, y: 300, width: 400, height: 100 }, fx('grid-slide'), 'left'],
+      [{ x: 600, y: 500, width: 400, height: 100 }, fx('grid-slide', { axis: 'y' }), 'top'],
+    ]
+    for (const [box, animation] of cases)
+      doc.pages[0]!.elements.push({ ...createShape(box), animation } as never)
+    const { bytes } = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+    // PowerPoint's own side (the bottom) reads back as no side
+    expect(anims.map((a) => a.direction)).toEqual(cases.map(([, , d]) => d))
+  })
 })
