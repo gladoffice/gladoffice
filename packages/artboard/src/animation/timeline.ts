@@ -612,6 +612,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       own[group].forEach(compile)
       // a loop repeats whatever its effect is
       if (group === 'loops') for (const step of own[group]) step.kind = 'loop'
+      // scroll parallax moves on top of the element's entrance (6.3)
+      if (group === 'scroll') for (const step of own[group]) step.add = true
       timeline[group] = own[group]
     }
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)

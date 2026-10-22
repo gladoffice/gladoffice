@@ -92,3 +92,24 @@ describe('danmaku', () => {
     for (const s of loops) expect(s.duration * (s.reps ?? Infinity)).toBeLessThanOrEqual(8000)
   })
 })
+
+describe('scroll parallax with an entrance', () => {
+  it('adds to the entrance instead of being replaced by it (or replacing it)', () => {
+    const pic = {
+      ...createImage({ x: 0, y: 300, width: 1920, height: 700 }),
+      depth: -1,
+      animation: anim({ effect: 'rise', duration: 600 }),
+      animations: [anim({ effect: 'scroll-parallax', trigger: 'scroll', duration: 1000 })],
+    }
+    const p = page([pic])
+    const t = buildTimeline(p, SIZE)
+    expect(t.scroll!.map((s) => s.add)).toEqual([true])
+    const opts = { ...SIZE, scroll: () => 0 }
+    const parallax = samplePage(p, 5000, opts).get(pic.id)!.y!
+    const rest = samplePage(p, 5000, SIZE).get(pic.id)!.y ?? 0
+    expect(parallax).not.toBeCloseTo(rest, 3)
+    // a third into the rise: its own offset plus the parallax's
+    const rising = samplePage(p, 200, { ...SIZE }).get(pic.id)!.y!
+    expect(samplePage(p, 200, opts).get(pic.id)!.y).toBeCloseTo(rising + parallax - rest, 6)
+  })
+})

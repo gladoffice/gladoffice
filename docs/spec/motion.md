@@ -1308,7 +1308,12 @@ the viewport's bottom to 1 when it leaves at the top. Far pictures pan inside th
 pointer and scroll-driven animations get a `ViewTimeline` on an unscaled, hidden
 stand-in for the band (the page itself is scaled to the window); elsewhere one scroll
 read a frame sets the animations' time (touch: half the move). Reduced motion: off.
-PowerPoint: nothing.
+PowerPoint: nothing. The parallax adds to the element's own motion (`Step.add`, composite
+`add`): an exported site puts its animations back on top (`hooks.top()`) whenever an
+entrance starts or is finished, so a picture keeps its parallax while it enters instead of
+losing it and snapping to it afterwards (2026-10-22 review). A clip cannot be added: on a
+far picture, whose parallax clips it to its frame, a clipping entrance (`wipe`, `iris`)
+shows the parallax's clip while it plays.
 
 ### 6.4 Marquee and sticky stacking
 

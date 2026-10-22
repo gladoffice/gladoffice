@@ -355,12 +355,13 @@ const PAGE_RUNTIME = `
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); return; }
+          if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
           if (!end && top + at(x.it.top) * k > y + vh * 0.85) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
-          setTimeout(function () { x.p.playAuto(); }, Math.max(0, s + x.it.at - now));
+          // the entrance starts over the parallax: put the parallax back on top (6.3)
+          setTimeout(function () { x.p.playAuto(); hooks.top(); }, Math.max(0, s + x.it.at - now));
         });
       };
       addEventListener('scroll', function () {

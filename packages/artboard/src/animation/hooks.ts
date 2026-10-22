@@ -15,6 +15,9 @@ export interface Hooks {
    * `at` places a point of the page below the scroll module's pins (scroll.ts)
    */
   fit(k: number, at?: (y: number) => number): void
+  /** put the scroll steps back on top of what started since (a website's entrances), so
+   * they add to it (docs/spec/motion.md, 6.3) */
+  top(): void
 }
 
 /**
@@ -33,9 +36,19 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline })
     .ViewTimeline
   const native = fine && typeof View === 'function'
-  const items = (timeline.scroll || []).map((s) => {
+  /** a scroll step's animations, on its view timeline when there is one */
+  const run = (s: Timeline['auto'][number], view?: AnimationTimeline) => {
     const anims = player.animations(s)
+    if (view)
+      for (const a of anims) {
+        a.timeline = view
+        a.play()
+      }
+    return anims
+  }
+  const items = (timeline.scroll || []).map((s) => {
     let proxy: HTMLElement | null = null
+    let view: AnimationTimeline | undefined
     if (native && View && s.range) {
       proxy = document.createElement('div')
       proxy.setAttribute('aria-hidden', 'true')
@@ -43,13 +56,9 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         'position:absolute;left:0;width:1px;visibility:hidden;pointer-events:none'
       // in the document, not the frame: a clipped frame is a scroll container of its own
       document.body.appendChild(proxy)
-      const view = new View({ subject: proxy, axis: 'block' })
-      for (const a of anims) {
-        a.timeline = view
-        a.play()
-      }
+      view = new View({ subject: proxy, axis: 'block' })
     }
-    return { s, anims, proxy, top: 0, height: 0 }
+    return { s, anims: run(s, view), view, proxy, top: 0, height: 0 }
   })
   let vh = window.innerHeight
   let queued = 0
@@ -243,6 +252,13 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
           it.proxy.style.top = it.top + 'px'
           it.proxy.style.height = it.height + 'px'
         }
+      }
+      scrolled()
+    },
+    top() {
+      for (const it of items) {
+        for (const a of it.anims) a.cancel()
+        it.anims = run(it.s, it.view)
       }
       scrolled()
     },

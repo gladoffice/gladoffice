@@ -42,14 +42,18 @@ const fade = (id: string, over: Partial<Step> = {}): Step => ({
 
 /** a page in jsdom; every animation it starts is recorded with whether it was cancelled */
 function run(html: string, size?: { width: number; height: number; scroll: number }) {
-  const started: { target: Element; cancelled: boolean }[] = []
+  const started: { target: Element; cancelled: boolean; composite?: string }[] = []
   const dom = new JSDOM(html, {
     url: 'http://localhost/',
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(window) {
-      window.Element.prototype.animate = function (this: Element) {
-        const rec = { target: this, cancelled: false }
+      window.Element.prototype.animate = function (
+        this: Element,
+        _kf: unknown,
+        o?: KeyframeAnimationOptions,
+      ) {
+        const rec = { target: this, cancelled: false, composite: o?.composite }
         started.push(rec)
         return {
           cancel: () => (rec.cancelled = true),
@@ -134,5 +138,46 @@ describe('the exported website', () => {
     const { window, started } = run(html, { width: 1000, height: 2000, scroll: 1200 })
     await new Promise((done) => window.setTimeout(done, 50))
     expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true)
+  })
+})
+
+describe('the exported website, second review pass', () => {
+  it("a picture's parallax is re-stacked over its entrance, adding to it", async () => {
+    const parallax: Step = {
+      id: 'pic',
+      effect: 'scroll-parallax',
+      duration: 1000,
+      delay: 0,
+      kind: 'scroll',
+      add: true,
+      range: { top: 0, height: 1000 },
+      kf: [
+        { o: 0, y: 30 },
+        { o: 1, y: -30 },
+      ],
+    }
+    const rise = fade('pic', {
+      kf: [
+        { o: 0, opacity: 0, y: 24 },
+        { o: 1, opacity: 1, y: 0 },
+      ],
+    })
+    const html = pageHtml({
+      ...HEAD,
+      mode: 'site',
+      width: 1000,
+      height: 2000,
+      markup: '<div data-el-id="pic" style="position:absolute;top:100px">x</div>',
+      timeline: { auto: [rise], clicks: [], scroll: [parallax] },
+      reveal: [{ steps: [rise], top: 100, bottom: 600, section: 0, at: 0 }],
+    })
+    const { window, started } = run(html, { width: 1000, height: 2000, scroll: 0 })
+    await new Promise((done) => window.setTimeout(done, 50))
+    const live = started.filter(
+      (a) => a.target.getAttribute('data-el-id') === 'pic' && !a.cancelled,
+    )
+    // the last live animation on the picture is the parallax, added on top
+    expect(live.length).toBeGreaterThan(1)
+    expect(live.at(-1)!.composite).toBe('add')
   })
 })
