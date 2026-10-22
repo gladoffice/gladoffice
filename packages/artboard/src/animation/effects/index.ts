@@ -142,6 +142,23 @@ import { sliderReveal } from './slider-reveal'
 import { axisLens, axisMorph } from './axis'
 import { shaderBg } from './shader-bg'
 import { turntable3d } from './turntable-3d'
+// the signature effects (docs/spec/motion.md, 9.17)
+import { backlight } from './backlight'
+import { crtOn } from './crt-on'
+import { glitchIn } from './glitch-in'
+import { isoBuild } from './iso-build'
+import { keyBlock } from './key-block'
+import { patternGrow } from './pattern-grow'
+import { pixelResolve } from './pixel-resolve'
+import { pullPrint } from './pull-print'
+import { leadLight, paintFill } from './regions'
+import { scrollUnroll } from './scroll-unroll'
+import { dabIn, halftoneDevelop, sprayIn, tileFlip } from './signature-masks'
+import { smearIn } from './smear-in'
+import { stitch } from './stitch'
+import { stomp } from './stomp'
+import { cutUnfold, foldUnfold } from './unfold'
+import { weave } from './weave'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -303,6 +320,28 @@ const ALL: MotionEffect[] = [
   turntable3d,
   axisMorph,
   axisLens,
+  // the signature effects (docs/spec/motion.md, 9.17)
+  stitch,
+  weave,
+  pullPrint,
+  cutUnfold,
+  foldUnfold,
+  tileFlip,
+  leadLight,
+  patternGrow,
+  backlight,
+  halftoneDevelop,
+  dabIn,
+  sprayIn,
+  pixelResolve,
+  paintFill,
+  keyBlock,
+  isoBuild,
+  glitchIn,
+  crtOn,
+  smearIn,
+  stomp,
+  scrollUnroll,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

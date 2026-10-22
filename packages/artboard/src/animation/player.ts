@@ -239,6 +239,7 @@ export function artboardPlayer(
       )
     }
     if (f.glow !== undefined) filter.push('drop-shadow(0 0 ' + r(f.glow) + 'px currentColor)')
+    if (f.hard) filter.push('drop-shadow(' + r(f.hard) + 'px ' + r(f.hard) + 'px 0 #000)')
     if (f.boil !== undefined && f.boil >= 0)
       filter.push('url(#gb-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.boil) + ')')
     // batch 3: the carve's lighting, drawn by the renderer (docs/spec/motion.md, 9.12)

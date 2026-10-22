@@ -172,6 +172,33 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
     ).toEqual([])
   })
 
+  it('the signature effects are known (9.17)', () => {
+    for (const effect of [
+      'stitch',
+      'weave',
+      'pull-print',
+      'cut-unfold',
+      'fold-unfold',
+      'tile-flip',
+      'lead-light',
+      'pattern-grow',
+      'backlight',
+      'halftone-develop',
+      'dab-in',
+      'spray-in',
+      'pixel-resolve',
+      'paint-fill',
+      'key-block',
+      'iso-build',
+      'glitch-in',
+      'crt-on',
+      'smear-in',
+      'stomp',
+      'scroll-unroll',
+    ])
+      expect(errorsOf(doc([shape('a', { animation: fx({ effect }) })])), effect).toEqual([])
+  })
+
   it('a synced effect follows an element of the same page', () => {
     const errors = errorsOf(doc([shape('a', { animation: fx({ sync: 'gone' }) })]))
     expect(errors).toEqual(['page 0: a syncs with "gone", which is not on the page'])

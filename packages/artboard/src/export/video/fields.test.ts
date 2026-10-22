@@ -252,6 +252,26 @@ describe('the effects the player must show', () => {
       expect(sampledStep(steps(id)), id).toBe(true)
   })
 
+  it('a ghost is clipped and filtered in video (9.17)', () => {
+    const { meta, at, sampled } = planned([
+      createShape({
+        id: 'fold',
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 300,
+        animation: fx('cut-unfold'),
+      }),
+    ])
+    const t = 250
+    const ghost = sampled(t).get('fold')!.pieces![0]!
+    const i = meta.layers.findIndex((l) => l.chain.at(-1) === 'fold')
+    const piece = at(t).ops.find((o) => o.layer === i)!.pieces![0]!
+    expect(piece.ghost).toBeDefined()
+    expect(piece.clip).toEqual(clipOf(ghost.frame, 400, 300))
+    expect(piece.filters!.some((f) => f[0] === 'brightness')).toBe(true)
+  })
+
   it('a boil is drawn from one picture per filter frame', () => {
     const { meta, at } = planned([
       createShape({ id: 'boil', animation: fx('line-boil', { trigger: 'loop' }) }),

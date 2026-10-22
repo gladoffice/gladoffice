@@ -1054,6 +1054,148 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     ],
   }),
 
+  // the signature effects (docs/spec/motion.md, 9.17)
+  row('stitch', 'material', 'Stitch', 'Stitched in row by row, as cross-stitch or embroidery.', {
+    params: [
+      choice('kind', 'Stitch', [
+        { value: 'cross', label: 'Cross stitch' },
+        { value: 'running', label: 'Running stitch' },
+        { value: 'satin', label: 'Satin stitch' },
+      ]),
+      range('cell', 'Stitch size', 1, 10, 0.5, '%'),
+      from(),
+    ],
+  }),
+  row('weave', 'material', 'Weave', 'The warp hangs down, then the weft fills it row by row.', {
+    params: [range('warp', 'Warp threads', 4, 64, 1), range('weft', 'Weft rows', 4, 64, 1), from()],
+  }),
+  row('pull-print', 'material', 'Pull print', 'A sheet is laid on the block, then peeled away.', {
+    params: [color('paper', 'Paper color')],
+  }),
+  row('cut-unfold', 'material', 'Cut unfold', 'A folded paper cut opens out along its fold.', {
+    params: [
+      choice('axis', 'Fold', [
+        { value: 'vertical', label: 'Vertical fold' },
+        { value: 'horizontal', label: 'Horizontal fold' },
+      ]),
+    ],
+  }),
+  row('fold-unfold', 'material', 'Fold unfold', 'Unfolds panel by panel, like a letter.', {
+    params: [
+      range('panels', 'Panels', 2, 4, 1),
+      choice('axis', 'Fold', [
+        { value: 'y', label: 'Side by side' },
+        { value: 'x', label: 'Top to bottom' },
+      ]),
+    ],
+  }),
+  row('tile-flip', 'material', 'Tile flip', 'Tiles turn over one after another.', {
+    params: [
+      range('tiles', 'Tiles across', 2, 16, 1),
+      choice('order', 'Order', [
+        { value: 'diagonal', label: 'Diagonal' },
+        { value: 'spiral', label: 'Spiral' },
+        { value: 'rows', label: 'Row by row' },
+        { value: 'random', label: 'Random' },
+      ]),
+    ],
+  }),
+  row('lead-light', 'material', 'Lead light', 'Stained glass: each pane lights up from behind.', {
+    params: [range('panes', 'Panes', 2, 40, 1)],
+  }),
+  row(
+    'paint-fill',
+    'material',
+    'Paint fill',
+    'Line art first, then color fills it region by region.',
+    {
+      params: [
+        percent('line', 'Line threshold', 0.1, 0.9, 0.05),
+        range('regions', 'Regions', 2, 40, 1),
+      ],
+    },
+  ),
+  row(
+    'pattern-grow',
+    'material',
+    'Pattern grow',
+    'A pattern builds out from its center, ring by ring.',
+    {
+      params: [range('fold', 'Symmetry', 3, 16, 1), stagger],
+    },
+  ),
+  row('backlight', 'material', 'Backlight', 'A screen lights up warm and silhouettes swing in.', {
+    params: [
+      choice('part', 'Part', [
+        { value: 'auto', label: 'Auto' },
+        { value: 'screen', label: 'Screen' },
+        { value: 'figure', label: 'Silhouette' },
+      ]),
+    ],
+  }),
+  row('halftone-develop', 'material', 'Halftone', 'Appears dot by dot, as a printed halftone.', {
+    params: [range('cell', 'Dot spacing', 4, 40, 1, 'px'), angle('angle', 'Screen angle', 0, 90)],
+  }),
+  row('dab-in', 'material', 'Dab in', 'Painted in with short dabs or dots.', {
+    params: [
+      choice('shape', 'Mark', [
+        { value: 'dab', label: 'Dabs' },
+        { value: 'dot', label: 'Dots' },
+      ]),
+      range('size', 'Mark size', 1, 8, 0.5, '%'),
+    ],
+  }),
+  row('spray-in', 'material', 'Spray in', 'Sprayed on, as with a spray can.', {
+    params: [toggle('stencil', 'Stencil'), from()],
+  }),
+  row(
+    'pixel-resolve',
+    'material',
+    'Pixel resolve',
+    'Blocky pixels halve in size until the picture is sharp.',
+    {
+      params: [range('from', 'Start block', 4, 128, 1, 'px'), range('steps', 'Steps', 2, 8, 1)],
+    },
+  ),
+  row(
+    'key-block',
+    'material',
+    'Key block',
+    'The key lines print, then each color block in register.',
+    {
+      params: [range('blocks', 'Color blocks', 1, 5, 1)],
+    },
+  ),
+  row('iso-build', 'material', 'Iso build', 'Blocks rise from the ground, back to front.', {
+    params: [range('rise', 'Rise', 0, 120, 2, 'px'), stagger],
+  }),
+  row('scroll-unroll', 'material', 'Scroll unroll', 'Unrolls like a hand scroll behind its rod.', {
+    params: [
+      choice('axis', 'Scroll', [
+        { value: 'x', label: 'Hand scroll' },
+        { value: 'y', label: 'Hanging scroll' },
+      ]),
+      from(),
+      color('rod', 'Rod color'),
+    ],
+  }),
+  row('glitch-in', 'entrance', 'Glitch in', 'Split color slices jump, then lock in place.', {
+    params: [range('slices', 'Slices', 2, 16, 1)],
+  }),
+  row(
+    'crt-on',
+    'entrance',
+    'CRT on',
+    'Switches on like an old screen: a line opens to the picture.',
+    {
+      params: [range('scanlines', 'Scanlines', 0, 30, 1, '%')],
+    },
+  ),
+  row('smear-in', 'entrance', 'Smear in', 'Flies in fast with a smear and a tiny overshoot.', {
+    params: [from()],
+  }),
+  row('stomp', 'entrance', 'Stomp', 'Lands in three hard steps with a heavy shadow.'),
+
   // motion paths (the picker lists the preset paths) and media commands
   row('path', 'path', 'Motion path', 'Travels along a path and stays at its end.'),
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),

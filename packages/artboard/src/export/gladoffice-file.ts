@@ -367,6 +367,28 @@ const EFFECTS = new Set([
   'turntable-3d',
   'axis-morph',
   'axis-lens',
+  // the signature effects (docs/spec/motion.md, 9.17)
+  'stitch',
+  'weave',
+  'pull-print',
+  'cut-unfold',
+  'fold-unfold',
+  'tile-flip',
+  'lead-light',
+  'pattern-grow',
+  'backlight',
+  'halftone-develop',
+  'dab-in',
+  'spray-in',
+  'pixel-resolve',
+  'paint-fill',
+  'key-block',
+  'iso-build',
+  'glitch-in',
+  'crt-on',
+  'smear-in',
+  'stomp',
+  'scroll-unroll',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])

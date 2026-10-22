@@ -244,6 +244,28 @@ export type AnimationEffect =
   | 'turntable-3d'
   | 'axis-morph'
   | 'axis-lens'
+  /** the signature effects (docs/spec/motion.md, 9.17) */
+  | 'stitch'
+  | 'weave'
+  | 'pull-print'
+  | 'cut-unfold'
+  | 'fold-unfold'
+  | 'tile-flip'
+  | 'lead-light'
+  | 'pattern-grow'
+  | 'backlight'
+  | 'halftone-develop'
+  | 'dab-in'
+  | 'spray-in'
+  | 'pixel-resolve'
+  | 'paint-fill'
+  | 'key-block'
+  | 'iso-build'
+  | 'glitch-in'
+  | 'crt-on'
+  | 'smear-in'
+  | 'stomp'
+  | 'scroll-unroll'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {

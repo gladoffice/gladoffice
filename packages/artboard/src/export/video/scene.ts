@@ -136,6 +136,9 @@ export interface PieceOp {
   color: string
   /** a ghost: the element's own picture (its layer) moved as the piece */
   ghost?: { layer: number; matrix: Mat }
+  /** a ghost's clip in its own box (`matrix`) and its filters (docs/spec/motion.md, 9.17) */
+  clip?: ClipShape
+  filters?: FilterFn[]
 }
 
 /** one layer as drawn */
@@ -212,6 +215,7 @@ export function filtersOf(f: MotionFrame, color = '#ffffff'): FilterFn[] {
     out.push(['drop-shadow', -dx, -dy, 0, `rgba(0,120,191,${a})`])
   }
   if (f.glow) out.push(['drop-shadow', 0, 0, f.glow, color])
+  if (f.hard) out.push(['drop-shadow', f.hard, f.hard, 0, '#000'])
   return out
 }
 
@@ -286,11 +290,17 @@ function pieceOps(st: ElementState, g: TargetGeom, outer: Mat, ghost: number): P
       alpha,
       color: p.color ?? g.color ?? '#ffffff',
     }
-    if (p.look === 'ghost')
+    if (p.look === 'ghost') {
       op.ghost = {
         layer: ghost,
         matrix: mul(move, mul(mul(g.parent, translate(p.x, p.y)), invert(g.parent))),
       }
+      // a folded half or a panel: a copy clipped and shaded as the player draws it (9.17)
+      const clip = clipOf(p.frame, p.w, p.h)
+      if (clip) op.clip = clip
+      const filters = filtersOf(p.frame, op.color)
+      if (filters.length) op.filters = filters
+    }
     out.push(op)
   }
   return out

@@ -27,6 +27,8 @@ const DRAWN_PARTS = new Set([
   'slider-reveal',
   // batch 4: the turntable's glint (docs/spec/motion.md, 9.14)
   'turntable-3d',
+  // the signature effects: the pixelation filters (docs/spec/motion.md, 9.17)
+  'pixel-resolve',
 ])
 
 /** does the element have an effect that adds parts to it */

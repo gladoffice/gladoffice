@@ -173,6 +173,28 @@ const ANIMATION_EFFECTS = new Set([
   'turntable-3d',
   'axis-morph',
   'axis-lens',
+  // the signature effects (docs/spec/motion.md, 9.17)
+  'stitch',
+  'weave',
+  'pull-print',
+  'cut-unfold',
+  'fold-unfold',
+  'tile-flip',
+  'lead-light',
+  'pattern-grow',
+  'backlight',
+  'halftone-develop',
+  'dab-in',
+  'spray-in',
+  'pixel-resolve',
+  'paint-fill',
+  'key-block',
+  'iso-build',
+  'glitch-in',
+  'crt-on',
+  'smear-in',
+  'stomp',
+  'scroll-unroll',
 ])
 // the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
 const SHADER_PRESETS = new Set([

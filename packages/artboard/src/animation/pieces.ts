@@ -6,6 +6,7 @@
 import type { MotionKeyframe } from './frame'
 import { artboardLens, type LensPlan, type LensRuntime } from './lens'
 import { materialMask } from './material'
+import { anyMask } from './material-sig'
 import { segmentText } from './segment'
 import { artboardShader, type ShaderPlan, type ShaderRuntime } from './shader'
 
@@ -537,7 +538,7 @@ export const PIECES_SOURCE = artboardPieces.toString()
 
 /** the pieces the app's players use (present mode, the Animate panel's preview) */
 export const livePieces = (host: PiecesHost): Pieces =>
-  artboardPieces(host, materialMask, segmentText, liveShader(), liveLens())
+  artboardPieces(host, anyMask, segmentText, liveShader(), liveLens())
 
 let shader: ShaderRuntime | null = null
 let lens: LensRuntime | null = null
@@ -552,12 +553,15 @@ const liveLens = () => (lens ??= artboardLens(segmentText))
 export function piecesNeeded(steps: readonly PieceStep[]): {
   pieces: boolean
   mask: boolean
+  /** the mask patterns played (the signature masks travel only with theirs, 9.17) */
+  masks: string[]
   gl: boolean
   lens: boolean
 } {
   return {
     pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
     mask: steps.some((s) => s.mask),
+    masks: [...new Set(steps.flatMap((s) => (s.mask ? [s.mask.p] : [])))],
     gl: steps.some((s) => s.gl),
     // the axis morph's keyframes come from the lens module too
     lens: steps.some((s) => s.lens || s.sty?.p === 'axes'),

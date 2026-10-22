@@ -5,7 +5,7 @@
 // (docs/spec/editors.md, Video and animated GIF export). Works on a page's canvas and on an
 // OffscreenCanvas in a worker.
 import type { MotionFrame } from '../../animation/frame'
-import { materialMask } from '../../animation/material'
+import { anyMask } from '../../animation/material-sig'
 import type { MaskPlan } from '../../animation/pieces'
 import {
   IDENTITY,
@@ -120,7 +120,7 @@ function maskFrame(plan: MaskPlan, frame: number): CanvasImageSource | null {
   const g = canvas.getContext('2d') as Ctx2D | null
   if (!g) return null
   // as pieces.ts draws its sprite: the pattern's threshold at the frame's progress
-  const map = materialMask(plan.p, plan.s, plan.w, plan.h, plan.q)
+  const map = anyMask(plan.p, plan.s, plan.w, plan.h, plan.q)
   const img = g.createImageData(plan.w, plan.h)
   const p = (plan.ps[frame] ?? 1) * 1.08
   for (let i = 0; i < plan.w * plan.h; i++) {
@@ -213,6 +213,12 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   if (p.ghost) {
     const picture = page.layers[p.ghost.layer]?.picture
     if (picture) {
+      if (p.clip) {
+        ctx.setTransform(...mul(at, p.matrix))
+        clipPath(ctx, p.clip)
+      }
+      if (p.filters?.length)
+        ctx.filter = filterString(p.filters, page.placement.scale * scaleOf(p.matrix))
       ctx.setTransform(...mul(at, p.ghost.matrix))
       const { x, y, w, h } = picture.rect
       ctx.drawImage(picture.image, x, y, w, h)

@@ -536,7 +536,7 @@
         "hurufiyya": {}
       },
       "voice": {
-        "picture": ["ink-bleed", "focus-in"],
+        "picture": ["ink-bleed", "focus-in", "scroll-unroll"],
         "card": ["ink-bleed", "focus-in"],
         "title": [
           "brush-write",
@@ -951,7 +951,13 @@
         "nianhua": { "S": "key-block" }
       },
       "voice": {
-        "picture": [{ "effect": "ink-roll", "params": { "passes": 1 } }, "scale-in", "carve"],
+        "picture": [
+          { "effect": "ink-roll", "params": { "passes": 1 } },
+          "scale-in",
+          "carve",
+          "pull-print",
+          "key-block"
+        ],
         "card": [{ "effect": "ink-roll", "params": { "passes": 1 } }, "scale-in"],
         "transitions": ["press", "push", "plate-slide"],
         "section": ["press"]
@@ -1003,7 +1009,7 @@
         "lit-pulp": {}
       },
       "voice": {
-        "picture": ["plate-register", "halftone-develop", "iris"],
+        "picture": ["plate-register", "halftone-develop", "iris", "pull-print"],
         "card": ["plate-register", "grid-slide", "stamp"],
         "transitions": ["plate-slide", "push", "press"],
         "section": ["plate-slide"]
@@ -1110,7 +1116,7 @@
         "papel-picado": { "L": "breeze" }
       },
       "voice": {
-        "picture": ["fold-up", "cut-unfold", "card-flip"],
+        "picture": ["fold-up", "cut-unfold", "card-flip", "fold-unfold"],
         "card": ["fold-up", "card-flip"],
         "transitions": ["split", "page-curl", "pop-up-page"],
         "section": ["split"],
@@ -1294,7 +1300,7 @@
         "sgraffito-pottery": { "S": "hatch-in" }
       },
       "voice": {
-        "picture": ["tile-flip", "card-flip", "glass-focus", "iris", "drip"],
+        "picture": ["tile-flip", "card-flip", "glass-focus", "iris", "drip", "lead-light"],
         "card": ["card-flip", "grid-slide", "scale-in"],
         "transitions": ["pixel-dissolve", "cube", "fade"],
         "section": ["cube"]
@@ -1368,7 +1374,7 @@
       },
       "voice": {
         "picture": ["drop", "squash-pop", "cutout-drop"],
-        "card": ["squash-pop", "drop", "build-up"],
+        "card": ["squash-pop", "drop", "build-up", "iso-build"],
         "transitions": ["parallax-push", "pop-up-page", "circle"],
         "section": ["pop-up-page"],
         "mark": [
@@ -1789,7 +1795,7 @@
         "techwear": {}
       },
       "voice": {
-        "picture": ["stomp", "block-slam", "grid-slide", "drip"],
+        "picture": ["stomp", "block-slam", "grid-slide", "drip", "spray-in"],
         "card": ["stomp", "block-slam", "skew-settle", "build-up"],
         "title": ["decode", { "effect": "text-rise", "split": "word" }, "axis-morph"],
         "transitions": ["cut", "grid-push", "whip-pan"],
@@ -1981,7 +1987,7 @@
       },
       "voice": {
         "picture": ["scale-in", "card-flip", "glass-focus"],
-        "card": ["card-flip", "scale-in", "explode", "callout-draw"],
+        "card": ["card-flip", "scale-in", "explode", "callout-draw", "iso-build"],
         "transitions": ["cube", "zoom", "push"],
         "section": ["zoom-through"],
         "mark": ["scale-in", "squash-pop", "iris", "needle-sweep"],
@@ -2028,7 +2034,7 @@
       "voice": {
         "title": ["neon-on", "neon-strike", "decode"],
         "label": ["neon-on", "decode"],
-        "picture": ["crt-on", "glass-focus", "blinds"],
+        "picture": ["crt-on", "glass-focus", "blinds", "glitch-in"],
         "transitions": ["pixel-dissolve", "zoom", "fade"],
         "section": ["zoom-through"],
         "emphasis": ["ripple-ring"],
@@ -2071,7 +2077,7 @@
         "title": ["typewriter", "decode"],
         "label": ["typewriter"],
         "figure": ["odometer", "count-up"],
-        "picture": ["pixel-resolve", "squash-pop", "blinds", "row-build"],
+        "picture": ["pixel-resolve", "squash-pop", "blinds", "row-build", "glitch-in", "crt-on"],
         "card": ["squash-pop", "grid-slide"],
         "transitions": ["pixel-dissolve", "dissolve", "push"],
         "section": ["pixel-dissolve"],
@@ -2143,7 +2149,13 @@
         "lianhuanhua": {}
       },
       "voice": {
-        "picture": [{ "effect": "scale-in", "params": { "from": 0.98 } }, "drop", "squash-pop"],
+        "picture": [
+          { "effect": "scale-in", "params": { "from": 0.98 } },
+          "drop",
+          "squash-pop",
+          "halftone-develop",
+          "paint-fill"
+        ],
         "card": [
           { "effect": "scale-in", "params": { "from": 0.98 } },
           "drop",
@@ -2388,7 +2400,7 @@
       },
       "voice": {
         "title": ["wordart-bounce"],
-        "picture": ["window-drag", "popup-slam", "pixel-resolve"],
+        "picture": ["window-drag", "popup-slam", "pixel-resolve", "glitch-in", "crt-on"],
         "card": ["popup-slam", "window-drag"],
         "mark": ["popup-slam"],
         "label": ["typewriter", "track-in", "neon-strike"],

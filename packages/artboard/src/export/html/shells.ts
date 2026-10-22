@@ -9,6 +9,7 @@ import type { Timeline } from '../../animation/timeline'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
+import { maskSource } from '../../animation/material-sig'
 import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
@@ -210,7 +211,7 @@ function piecesRuntime(timelines: Timeline[]): string {
   // batch 4 (docs/spec/motion.md, 9.14): the shader runtime and the lens, only when used
   const gl = need.gl ? `var motionShader = (${SHADER_SOURCE})();\n` : ''
   const lens = need.lens ? `var motionLens = (${LENS_SOURCE})(${SEGMENT_SOURCE});\n` : ''
-  return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${need.mask ? MATERIAL_SOURCE : 'null'}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
+  return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${maskSource(need.masks, MATERIAL_SOURCE)}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
 }
 
 /** each exported clip plays at the volume set in the editor */

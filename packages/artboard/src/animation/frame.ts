@@ -79,6 +79,9 @@ export interface MotionFrame {
   ph?: number
   /** how far a text's axes have moved from the effect's `from` to the text's own (0–1) */
   ax?: number
+  // the signature effects (docs/spec/motion.md, 9.17)
+  /** a hard black offset shadow, px down and right (stomp) */
+  hard?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -142,6 +145,8 @@ export const REST: Required<
   // batch 4
   ph: 0,
   ax: 1,
+  // the signature effects
+  hard: 0,
 }
 
 const PROPS: FrameProp[] = [
@@ -189,6 +194,8 @@ const PROPS: FrameProp[] = [
   // batch 4
   'ph',
   'ax',
+  // the signature effects
+  'hard',
 ]
 
 /** the properties a list of keyframes animates */
@@ -281,6 +288,7 @@ const CSS_GROUPS: FrameProp[][] = [
     'lift',
     'plates',
     'glow',
+    'hard',
     'boil',
   ],
 ]

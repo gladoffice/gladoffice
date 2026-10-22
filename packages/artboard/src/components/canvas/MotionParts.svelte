@@ -11,6 +11,7 @@
   import { isPlainColor } from '../../text/runs'
   import { pathPoints } from '../../animation/effects/path'
   import { CARVE_FRAMES, carveFrame, carveParams } from '../../animation/effects/carve'
+  import { pixelBlocks } from '../../animation/effects/pixel-resolve'
   import {
     boilId,
     carveId,
@@ -62,6 +63,12 @@
     const { angle, depth } = carveParams(p)
     return Array.from({ length: CARVE_FRAMES }, (_, k) => carveFrame(k, CARVE_FRAMES, angle, depth))
   })
+  // the signature effects: pixel resolve's filters, one a step (docs/spec/motion.md, 9.17);
+  // they take the carve's ids, so an element with both keeps the carve's
+  const pixel = $derived.by(() => {
+    const p = effectParams(el, 'pixel-resolve')
+    return p && !carve.length ? pixelBlocks(p) : []
+  })
 </script>
 
 {#if carve.length}
@@ -82,6 +89,23 @@
           </feDiffuseLighting>
           <feComposite in="l" in2="SourceAlpha" operator="in" result="lit" />
           <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k2="1" k3="1" k4="-0.5" />
+        </filter>
+      {/each}
+    </defs>
+  </svg>
+{/if}
+
+{#if pixel.length}
+  <svg aria-hidden="true" width="0" height="0" style:position="absolute">
+    <defs>
+      {#each pixel as b, k (k)}
+        <!-- a dot of colour at each block's centre, grown to fill the block -->
+        <filter id={carveId(el.id, k)} x="0" y="0" width="1" height="1">
+          <feFlood x={b / 2 - 1} y={b / 2 - 1} width="2" height="2" />
+          <feComposite width={b} height={b} />
+          <feTile result="a" />
+          <feComposite in="SourceGraphic" in2="a" operator="in" />
+          <feMorphology operator="dilate" radius={b / 2} />
         </filter>
       {/each}
     </defs>
