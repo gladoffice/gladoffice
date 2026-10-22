@@ -160,6 +160,35 @@ describe('auto-animate v3 voices (7.11)', () => {
     )
   })
 
+  it('a right-to-left logo wordmark takes no segmented text effect', () => {
+    for (const name of ['مقهى البن', 'בית קפה']) {
+      for (const s of ['flat-vector', 'surf-retro', 'neon-sign']) {
+        const brand = text('brand', 700, 700, 520, 120, { fontSize: 72, text: name })
+        const t: ChoreoInput = {
+          id: `logo-rtl-${s}`,
+          category: 'logo',
+          styles: [s],
+          width: 1080,
+          height: 1080,
+          pages: [
+            page([
+              createShape({ id: id('mark'), x: 390, y: 200, width: 300, height: 300 }),
+              brand,
+              text('subtitle', 340, 860, 400, 60, { text: 'قهوة مختصة' }),
+            ]),
+          ],
+        }
+        const plan = choreograph(t, opts)
+        expect(plan.skip, s).toBeUndefined()
+        const a = plan.pages[0]!.elements.get(brand.id)?.[0]
+        expect(a, `${s} ${name}`).toBeDefined()
+        expect(['text-rise', 'text-blur', 'text-pop', 'typewriter', 'track-in']).not.toContain(
+          a!.effect,
+        )
+      }
+    }
+  })
+
   it('right-to-left pages take no segmented text effects', () => {
     const arabic = (k: number) =>
       page([

@@ -1305,6 +1305,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           return isSvg(el) || el.type === 'shape' || el.type === 'line'
             ? element('draw-on', ctxOf(p), 700)
             : element(S, ctxOf(p), 900)
+        // a right-to-left wordmark is neither segmented nor letter-spaced (7.11): it rises whole
+        if ((role === 'brand' || role === 'title') && awkward(el.type === 'text' ? el.text : ''))
+          return element('rise', {}, 700)
         if (role === 'brand' || role === 'title')
           return element(
             slots.T.some((x) => specId(x) === 'track-in') ? 'track-in' : 'text-rise',

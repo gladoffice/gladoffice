@@ -1111,7 +1111,8 @@ family signature:
    a raster or complex mark the family's `S` (`stamp`, `ink-roll`, `plate-register`,
    `neon-on`, `stitch`…).
 2. +500: the wordmark (`brand`) `track-in` or `text-rise`, by grapheme only for short Latin,
-   Cyrillic or Greek names.
+   Cyrillic or Greek names; a right-to-left wordmark `rise` whole (no segmented effect,
+   7.11, and no letter-spacing, which breaks Arabic joining).
 3. +300: the descriptor (`subtitle`) `fade`.
 4. Optional end: `sheen` once (gold, foil, glass).
 
