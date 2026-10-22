@@ -3826,3 +3826,51 @@ shrinking hard shadow and jolts the page`, `scroll-unroll opens behind a travell
 `the signature effects fade under reduced motion and are listed in the PowerPoint notice`,
 `the signature mask module is exported only when a page uses it`, `the runtime fits the
 14 KB budget`, `a ghost is clipped and filtered in video`.
+
+### 9.18 Flagships take the built signatures (2026-10-22)
+
+The hand-made flagships (9.16 and 7.11) were choreographed before the signatures of 9.17
+existed, so their designers stood in for them. Where the real signature reads clearly
+better, it now plays instead; each designer's order, delays and intent are kept, and only
+the effect, its parameters and, where the signature needs it, its duration change. Every
+swap was looked at before and after (`tools/motion-frames.mjs`). The templates stay
+hand-made (no `motion.version`); a `motion.palette` gains the new ids.
+
+| Template                                                        | Element (page)                                        | Was                   | Now                                                                  |
+| --------------------------------------------------------------- | ----------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| `presentation-porchlight-commons-g8698`                         | `art-0` (1), `art-1` (4)                              | `row-build`           | `stitch` cross, then running; `cell` 8, rows from the top            |
+| `presentation-singapore-prompt-weave-g4125`                     | `art-2` (1), `art-0` (3, 6)                           | `row-build`, `blinds` | `weave`; page 6 weaves from the bottom                               |
+| `presentation-kogut-market-workshop-g13015`                     | `e40` (2), `e71` (6)                                  | vertical `blinds`     | `fold-unfold` (4 panels), `cut-unfold`                               |
+| `website-marrakech-pattern-prompts-g4276`                       | `art-0` (pages 1–3)                                   | `iris`                | `pattern-grow`, `fold` 8, 12 and 6 after each picture's own symmetry |
+| `presentation-community-screen-class-project-g6436`             | `signature`, `quote-art`, `detail-art`, `closing-art` | `spotlight`           | `backlight` (the screen); the portraits of page 5 keep `spotlight`   |
+| `presentation-shanghai-cloud-route-g6346`                       | `cloud-panorama` (1), `cloud-sky` (6)                 | dry `brush-reveal`    | `dab-in`, `size` 5 and 6                                             |
+| `presentation-local1000-optometry-practice-patient-deck-g20045` | `spectacles` (1), `trial-frame` (3)                   | `row-build`           | `halftone-develop`, linear, so the dots grow across the run          |
+| `story-local1000-cybersecurity-tips-phishing-g20681`            | `screen-frame`                                        | `row-build`           | `crt-on`                                                             |
+| `presentation-iznik-lale-woven-trade-g9176`                     | `e182` (1)                                            | `drip`                | `tile-flip`, 6 tiles in random order                                 |
+| `presentation-dot-retro-futurism-space-tourism-g9394`           | `art-hero0` (1), `p4-ph1`…`p4-ph4` (4)                | `iris`                | `crt-on` (900 ms), `glitch-in`                                       |
+| `presentation-wien-film-table-g8436`                            | `context-art`, `section-material`, `inventory-art`    | `iris`                | `dab-in` `shape` dot, 1400 ms                                        |
+| `presentation-naghsh-ceramic-wayfinding-g9321`                  | `e323` (5)                                            | `iris`                | `paint-fill`, `line` 0.2 (lines only, no dark fields), 1600 ms       |
+| `presentation-durban-tiny-game-g12618`                          | `agenda-tool-oval` (4)                                | `iris`                | `halftone-develop`, 1000 ms                                          |
+| `presentation-bakery-quarter-g6231`                             | `e2` (3)                                              | `iris`                | `pull-print`: the deck now carves, inks and pulls                    |
+| `presentation-inkblot-specimen-g13297`                          | `image-287` (6)                                       | `plate-register`      | `pull-print`; the other pages keep the family's plates               |
+
+**Kept** (the stand-in reads better): `presentation-local1000-optometry-practice-patient-deck-g20045`'s
+`acuity-paper` keeps `row-build` (a near-white sheet: a halftone would not show, and rows
+suit an eye chart); the phishing story's `email-card` keeps `row-build` (`pixel-resolve`
+of a flat card shows only its corners); `presentation-civic-compass-walk-g12279`'s
+buildings keep `build-up` (on a flat site plan a block growing from its base reads as a
+building; `iso-build` slides it up and bounces); `presentation-alberta-living-ornament-g7026`
+keeps `iris` (art nouveau's own signature; `lead-light` reads as dark wedges on a façade
+photo); the space-tourism porthole keeps `iris` (it is round).
+
+**Found in the signatures** (left for the engine): `dab-in`'s mask is at most 240 px on its
+long side, so on a full-width picture each mask pixel is about 8 px and the dabs have
+stepped edges (larger `size` hides it); `tile-flip` in `diagonal` order on a tall picture
+joins each column's slits into tapering streaks that read as `drip`, not tiles (`random`
+or `rows` read as tiles); `paint-fill` and `lead-light` show hairline seams between their
+region overlays; `pull-print`'s sheet is the element's box, not its crop, so on an oval
+picture a square sheet is laid and peeled; folk-painting's family signature names
+`dab-in` `shape: petal`, which the mask does not have (it plays as `dab`).
+
+Acceptance (`flagship-motion-crafts.test.ts`): `the flagships play the built signatures
+where their designers stood in`.

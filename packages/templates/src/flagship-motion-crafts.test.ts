@@ -157,3 +157,65 @@ describe('hand-made flagship motion: video, short-form and apps', () => {
       )
     })
 })
+
+// --- the built signatures in place of the designers' stand-ins (docs/spec/motion.md, 9.18) ---
+
+/** template, page index, element id, the signature it now plays */
+const SIGNATURE_SWAPS: [id: string, page: number, element: string, effect: string][] = [
+  ['presentation-porchlight-commons-g8698', 0, 'art-0', 'stitch'],
+  ['presentation-porchlight-commons-g8698', 3, 'art-1', 'stitch'],
+  ['presentation-singapore-prompt-weave-g4125', 0, 'art-2', 'weave'],
+  ['presentation-singapore-prompt-weave-g4125', 2, 'art-0', 'weave'],
+  ['presentation-singapore-prompt-weave-g4125', 5, 'art-0', 'weave'],
+  ['presentation-kogut-market-workshop-g13015', 1, 'e40', 'fold-unfold'],
+  ['presentation-kogut-market-workshop-g13015', 5, 'e71', 'cut-unfold'],
+  ['website-marrakech-pattern-prompts-g4276', 0, 'art-0', 'pattern-grow'],
+  ['website-marrakech-pattern-prompts-g4276', 1, 'art-0', 'pattern-grow'],
+  ['website-marrakech-pattern-prompts-g4276', 2, 'art-0', 'pattern-grow'],
+  ['presentation-community-screen-class-project-g6436', 0, 'signature', 'backlight'],
+  ['presentation-community-screen-class-project-g6436', 1, 'quote-art', 'backlight'],
+  ['presentation-community-screen-class-project-g6436', 5, 'detail-art', 'backlight'],
+  ['presentation-community-screen-class-project-g6436', 6, 'closing-art', 'backlight'],
+  ['presentation-shanghai-cloud-route-g6346', 0, 'cloud-panorama', 'dab-in'],
+  ['presentation-shanghai-cloud-route-g6346', 5, 'cloud-sky', 'dab-in'],
+  [
+    'presentation-local1000-optometry-practice-patient-deck-g20045',
+    0,
+    'spectacles',
+    'halftone-develop',
+  ],
+  [
+    'presentation-local1000-optometry-practice-patient-deck-g20045',
+    2,
+    'trial-frame',
+    'halftone-develop',
+  ],
+  ['story-local1000-cybersecurity-tips-phishing-g20681', 0, 'screen-frame', 'crt-on'],
+  ['presentation-iznik-lale-woven-trade-g9176', 0, 'e182', 'tile-flip'],
+  ['presentation-dot-retro-futurism-space-tourism-g9394', 0, 'art-hero0', 'crt-on'],
+  ['presentation-dot-retro-futurism-space-tourism-g9394', 3, 'p4-ph1', 'glitch-in'],
+  ['presentation-wien-film-table-g8436', 1, 'context-art', 'dab-in'],
+  ['presentation-wien-film-table-g8436', 3, 'section-material', 'dab-in'],
+  ['presentation-wien-film-table-g8436', 5, 'inventory-art', 'dab-in'],
+  ['presentation-naghsh-ceramic-wayfinding-g9321', 4, 'e323', 'paint-fill'],
+  ['presentation-durban-tiny-game-g12618', 3, 'agenda-tool-oval', 'halftone-develop'],
+  ['presentation-bakery-quarter-g6231', 2, 'e2', 'pull-print'],
+  ['presentation-inkblot-specimen-g13297', 5, 'image-287', 'pull-print'],
+]
+
+describe('the flagships play the built signatures where their designers stood in', () => {
+  type El = { id: string; animation?: { effect: string }; children?: El[] }
+  const find = (els: El[], id: string): El | undefined => {
+    for (const e of els) {
+      if (e.id === id) return e
+      const hit = e.children && find(e.children, id)
+      if (hit) return hit
+    }
+  }
+  for (const [id, page, element, effect] of SIGNATURE_SWAPS)
+    it(`${id}: ${element} on page ${page + 1} plays ${effect}, and the deck stays hand-made`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(find(t.pages[page].elements, element)?.animation?.effect).toBe(effect)
+    })
+})
