@@ -282,6 +282,9 @@ test('thirty elements animate at 60 fps without layout', async ({ page, context 
     )
   const idle = await run('idle')
   const plain = await run('plain')
+  // a run that starts while the one before it is still drawing gets 10–15 % fewer frames
+  // whichever animates: the engine starts on a settled page too (docs/spec/motion.md, 9.6)
+  await run('idle')
   const before = await metric()
   const fps = await run('engine')
   const after = await metric()

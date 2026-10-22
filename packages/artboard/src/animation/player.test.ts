@@ -444,3 +444,33 @@ describe('parts (docs/spec/motion.md, 9.7)', () => {
     }
   })
 })
+
+describe('what an entrance animates (docs/spec/motion.md, 9.6)', () => {
+  it('a simple entrance animates only the properties it moves', () => {
+    // the compositor runs translate, scale and opacity; a filter, a transform or a clip an
+    // effect does not use would only cost frames
+    const moves: Record<string, string[]> = {
+      'fly-up': ['opacity', 'translate'],
+      'fly-left': ['opacity', 'translate'],
+      fade: ['opacity'],
+      rise: ['opacity', 'translate'],
+      zoom: ['opacity', 'scale'],
+      wipe: ['clipPath'],
+    }
+    for (const [effect, props] of Object.entries(moves)) {
+      animations = []
+      const root = document.createElement('div')
+      root.innerHTML = '<div data-el-id="a">a</div>'
+      const p = artboardPlayer(root, { auto: [step('a', effect, { duration: 1500 })], clicks: [] })
+      p.reset()
+      void p.playAuto()
+      expect(animations, effect).toHaveLength(1)
+      for (const k of animations[0]!.keyframes) {
+        const { offset, easing, ...css } = k
+        expect([offset, easing], effect).not.toContain(undefined)
+        expect(Object.keys(css).sort(), effect).toEqual(props)
+      }
+      p.cancel()
+    }
+  })
+})
