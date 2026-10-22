@@ -4,7 +4,8 @@
 // usage: bun tools/responsive-report.ts [--json out.json]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
+import { estimateTextHeight, responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
+import { convertPage } from '../../artboard/src/layout/convert'
 import type { Page } from '../../artboard/src/types'
 
 const DIR = join(import.meta.dir, '..', 'templates')
@@ -18,6 +19,10 @@ interface Row {
   canvases: number
   /** the largest canvas's width as a share of the page */
   widest: number
+  /** auto layout (docs/spec/auto-layout.md, Converter): the largest desktop drift, page px */
+  drift: number
+  /** a page the converter failed on */
+  failed?: string
 }
 
 function canvases(n: RNode | null, out: RNode[] = []): RNode[] {
@@ -35,7 +40,15 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith('website-') && f.end
   let stuck = 0
   let count = 0
   let widest = 0
+  let drift = 0
+  let failed: string | undefined
   for (const p of t.pages as Page[]) {
+    try {
+      const c = convertPage(p, t.width, (el, w, size) => estimateTextHeight(el, w, size), { rtl })
+      drift = Math.max(drift, c.drift)
+    } catch (e) {
+      failed = `${p.id}: ${(e as Error).message}`
+    }
     const r = responsiveLayout(p, t.width, p.height ?? t.height, { rtl })
     stuck += r.stuck.length
     for (const s of r.sections)
@@ -44,7 +57,7 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith('website-') && f.end
         widest = Math.max(widest, c.box.w / t.width)
       }
   }
-  rows.push({ id: t.id, pages: t.pages.length, clean: stuck === 0, stuck, canvases: count, widest })
+  rows.push({ id: t.id, pages: t.pages.length, clean: stuck === 0, stuck, canvases: count, widest, drift, ...(failed ? { failed } : {}) })
 }
 
 const n = rows.length
@@ -61,5 +74,9 @@ for (let i = 0; i < hist.length - 1; i++) {
   const k = rows.filter((r) => r.stuck >= hist[i]! && r.stuck < hist[i + 1]!).length
   console.log(`  stuck ${hist[i]}–${hist[i + 1] === Infinity ? '∞' : hist[i + 1]! - 1}: ${k}`)
 }
+// auto layout: clean, and the converted desktop within a few px of the design
+const exact = (d: number) => rows.filter((r) => r.clean && !r.failed && r.drift <= d).length
+console.log(`auto layout, clean and desktop within 4 px: ${exact(4)} (${pct(exact(4))}); within 16 px: ${exact(16)} (${pct(exact(16))})`)
+console.log(`converter failures: ${rows.filter((r) => r.failed).length}`)
 const out = process.argv.indexOf('--json')
 if (out > 0) writeFileSync(process.argv[out + 1]!, JSON.stringify(rows, null, 1))

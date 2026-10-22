@@ -108,7 +108,7 @@ export function estimateTextHeight(
   size = el.fontSize || 16,
 ): number {
   const lines = lineWidths(el, size).reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, width - 8))), 0)
-  return lines * size * (el.lineHeight || 1.2) + 0.3 * size
+  return lines * size * (el.lineHeight || 1.2)
 }
 
 /**

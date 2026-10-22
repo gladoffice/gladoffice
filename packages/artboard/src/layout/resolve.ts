@@ -79,7 +79,9 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
 
 /** an element's height at a width at desktop (what the converter measures with) */
 export function heightOf(el: CanvasElement, width: number, measure: MeasureText): number {
-  return heightAt(el, width, { bp: 'desktop', width, designWidth: width, measure, rtl: false, boxes: new Map() })
+  // at desktop, at the design width: no breakpoint or fluid size applies
+  const big = Number.MAX_SAFE_INTEGER
+  return heightAt(el, width, { bp: 'desktop', width: big, designWidth: big, measure, rtl: false, boxes: new Map() })
 }
 
 /**

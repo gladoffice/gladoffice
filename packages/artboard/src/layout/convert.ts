@@ -202,11 +202,16 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
 /** a vertical stack: each child's design inset and distance from the one above as margins */
 function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
   const kids: CanvasElement[] = []
-  const box = node.box
-  let bottom = box.y
   const built = node.children
     .map((c) => ({ c, el: build(ctx, c) }))
     .filter((x): x is { c: RNode; el: CanvasElement } => !!x.el)
+  // as wide as the groups it holds (their columns reach their texts' real boxes); a text
+  // box wider than its ink is cut to the stack instead, so it never reaches a neighbour
+  const groups = built.filter(({ el }) => el.type === 'group').map(({ el }) => el)
+  const x0 = Math.min(node.box.x, ...groups.map((el) => el.x))
+  const x1 = Math.max(node.box.x + node.box.w, ...groups.map((el) => el.x + el.width))
+  const box = { ...node.box, x: x0, w: x1 - x0 }
+  let bottom = box.y
   // centred rows (every child centred on the row) align centre, without insets
   const centred =
     built.some(({ el }) => el.width < box.w - 4) &&
@@ -240,11 +245,18 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
 /** columns: fill shares of their design widths; the smallest gap, the rest as margins */
 function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   const order = [...node.children].sort((a, b) => a.box.x - b.box.x)
-  // a text column is its real box where that fits between its neighbours, else its ink
+  const made = new Map(order.map((c) => [c, build(ctx, c)]))
+  // a text column is its real box where that fits between its neighbours, else its ink;
+  // anything else is as wide as what was built for it
   const ext: { c: RNode; x0: number; x1: number }[] = []
   order.forEach((c, i) => {
     let x0 = c.box.x
     let x1 = c.box.x + c.box.w
+    const el = made.get(c)
+    if (el && !(c.kind === 'leaf' && c.text)) {
+      x0 = Math.min(x0, el.x)
+      x1 = Math.max(x1, el.x + el.width)
+    }
     if (c.kind === 'leaf' && c.text) {
       const real = realBox(ctx, c.id, c.box)
       const prev = ext[i - 1]
@@ -264,7 +276,7 @@ function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   const kids: CanvasElement[] = []
   const spans: { x0: number; x1: number }[] = []
   reading.forEach((e, i) => {
-    const el = build(ctx, e.c)
+    const el = made.get(e.c)
     if (!el) return
     const extra = i ? Math.abs(ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
     const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: Math.floor(Math.max(0, extra)) }
