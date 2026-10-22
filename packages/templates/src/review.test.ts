@@ -23,7 +23,7 @@ describe('the auto-animate v2 writer', () => {
   })
 })
 
-// Second review pass (2026-10-22, TODO.md "动效审查未修的问题")
+// Second review pass (2026-10-22, the open items of the review in TODO.md)
 describe('a route deck (8.2)', () => {
   const t = JSON.parse(
     readFileSync(

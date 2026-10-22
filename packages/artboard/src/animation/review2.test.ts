@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fixes from the second motion review pass (2026-10-22, TODO.md "动效审查未修的问题"):
+// Fixes from the second motion review pass (2026-10-22, the open items of the review in TODO.md):
 // each test pins one bug that was found.
 import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape, createText } from '../utils/factory'
