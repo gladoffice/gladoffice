@@ -793,7 +793,7 @@
     "sideBySide": "Côte à côte",
     "text": "Texte extrait",
     "before": "Document original",
-    "after": "Second document",
+    "after": "Deuxième document",
     "legend": "Les pages sont associées par leur numéro. Le rouge indique les pixels plus foncés dans l’original ; le bleu, ceux du second document. De faibles écarts de rendu peuvent être signalés.",
     "status": {
       "same": "Identique",
