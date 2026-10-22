@@ -18,6 +18,8 @@ import {
 import { stepFont } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
 import { ui } from './uiState.svelte'
+import { preview } from './responsive/preview.svelte'
+import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './responsive/actions'
 import { t } from '../i18n'
 
 function isTypingTarget(t: EventTarget | null): boolean {
@@ -259,6 +261,21 @@ export function bindShortcuts(
         deleteWithUndo(editor.selection)
       }
       return
+    }
+
+    // ── auto layout on a website (docs/spec/editors.md, Auto layout and breakpoints):
+    // Shift+A adds it to the selection; arrows move a child earlier or later inside it
+    if (preview.offered && !mod && !e.altKey) {
+      if (e.shiftKey && e.key.toLowerCase() === 'a' && addAutoLayoutToSelection()) {
+        e.preventDefault()
+        return
+      }
+      const inside = ARROWS.includes(e.key) ? selectedInAutoLayout() : null
+      if (inside) {
+        e.preventDefault()
+        moveInLayout(inside, e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1)
+        return
+      }
     }
 
     // ── nudge (first press = one undo step until keyup)

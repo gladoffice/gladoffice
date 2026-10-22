@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: Apache-2.0
+// The website editor at the three widths (docs/spec/editors.md, Auto layout and
+// breakpoints): the width switch previews a site laid out by auto layout, the Layout
+// popover writes a breakpoint's override, and the design width keeps the stored design.
+// With GLADOFFICE_SHOTS=<dir> it also saves a screenshot per width there.
+import { join } from 'node:path'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { createDocument, createShape, createText } from '../../packages/artboard/src/utils/factory'
+import { relayoutPage } from '../../packages/artboard/src/layout/resolve'
+import { estimateTextHeight } from '../../packages/artboard/src/components/responsive/measure'
+import type {
+  AutoLayout,
+  CanvasElement,
+  GroupElement,
+  Page as DocPage,
+} from '../../packages/artboard/src/types'
+import { dropFile, fallbackFileApis } from './helpers'
+
+const SHOTS = process.env.GLADOFFICE_SHOTS
+
+test.use({ viewport: { width: 1600, height: 1000 } })
+
+const al = (more: Partial<AutoLayout>): AutoLayout => ({
+  direction: 'column',
+  gap: 0,
+  padding: { t: 0, r: 0, b: 0, l: 0 },
+  align: 'start',
+  justify: 'start',
+  ...more,
+})
+const group = (id: string, children: CanvasElement[], more: Partial<GroupElement>) =>
+  ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 100,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...more,
+  }) as GroupElement
+const text = (id: string, s: string, fontSize: number, more: object = {}) =>
+  ({
+    ...createText({ text: s, fontSize, width: 400, height: fontSize * 1.3, color: '#1d2433' }),
+    id,
+    ...more,
+  }) as CanvasElement
+const rect = (id: string, fill: string, more: object = {}) =>
+  ({
+    ...createShape({ shapeId: 'rect', width: 300, height: 180, fill }),
+    id,
+    ...more,
+  }) as CanvasElement
+
+const fill = { width: 'fill' } as const
+const card = (n: number) =>
+  group(
+    `card-${n}`,
+    [
+      rect(`card-${n}-bg`, '#ffffff', {
+        layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+      }),
+      rect(`card-${n}-pic`, ['#f2b84b', '#4b8bf2', '#53c08a'][n - 1]!, {
+        layout: { ...fill, height: 'fixed' },
+      }),
+      text(`card-${n}-title`, ['Fresh bread', 'Coffee bar', 'Cake orders'][n - 1]!, 28, {
+        layout: fill,
+      }),
+      text(
+        `card-${n}-body`,
+        'Baked before dawn from flour milled down the road, sold until the shelves are empty.',
+        17,
+        { layout: fill },
+      ),
+    ],
+    {
+      width: 400,
+      height: 400,
+      autoLayout: al({ gap: 16, padding: { t: 24, r: 24, b: 24, l: 24 } }),
+      layout: { width: 'fill', height: 'hug' },
+    },
+  )
+
+function sampleSite() {
+  const doc = createDocument({ name: 'Bright Bakery', width: 1440, height: 1600 })
+  doc.kind = 'site'
+  const nav = group(
+    'nav',
+    [
+      text('logo', 'Bright Bakery', 26, { fontWeight: 700, width: 220, layout: { width: 'hug' } }),
+      group(
+        'links',
+        ['Menu', 'Visit', 'Order'].map((s) => text(`link-${s}`, s, 18, { width: 70 })),
+        {
+          width: 300,
+          autoLayout: al({ direction: 'row', gap: 32 }),
+          layout: { width: 'hug', height: 'hug' },
+          responsive: { tablet: { collapse: true } },
+        },
+      ),
+    ],
+    {
+      autoLayout: al({
+        direction: 'row',
+        justify: 'space-between',
+        align: 'center',
+        padding: { t: 24, r: 80, b: 24, l: 80 },
+      }),
+      layout: { width: 'fill', height: 'hug' },
+    },
+  )
+  const hero = group(
+    'hero',
+    [
+      rect('hero-bg', '#fdf1dc', {
+        layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+      }),
+      text('hero-title', 'Bread baked at dawn, every day', 72, {
+        fontWeight: 700,
+        width: 900,
+        align: 'center',
+        layout: { width: 'fill', maxWidth: 900 },
+        responsive: { phone: { fontSize: 40 } },
+      }),
+      text(
+        'hero-sub',
+        'Sourdough, rye and pastries from our wood-fired oven in the old town.',
+        22,
+        {
+          width: 640,
+          align: 'center',
+          layout: { width: 'fill', maxWidth: 640 },
+        },
+      ),
+    ],
+    {
+      autoLayout: al({ align: 'center', gap: 24, padding: { t: 120, r: 80, b: 120, l: 80 } }),
+      layout: { width: 'fill', height: 'hug' },
+      responsive: { phone: { autoLayout: { padding: { t: 56, r: 20, b: 56, l: 20 } } } },
+    },
+  )
+  const cards = group('cards', [card(1), card(2), card(3)], {
+    autoLayout: al({ direction: 'row', gap: 32, padding: { t: 80, r: 80, b: 80, l: 80 } }),
+    layout: { width: 'fill', height: 'hug' },
+    responsive: {
+      tablet: { autoLayout: { gap: 20, padding: { t: 48, r: 40, b: 48, l: 40 } } },
+      phone: { autoLayout: { direction: 'column', padding: { t: 32, r: 20, b: 32, l: 20 } } },
+    },
+  })
+  const footer = group(
+    'footer',
+    [
+      text('footer-text', '12 Mill Lane · Open 7–15 · hello@brightbakery.example', 16, {
+        width: 600,
+      }),
+    ],
+    {
+      autoLayout: al({ padding: { t: 40, r: 80, b: 40, l: 80 } }),
+      layout: { width: 'fill', height: 'hug' },
+    },
+  )
+  const page: DocPage = {
+    ...doc.pages[0]!,
+    background: '#f6f4ef',
+    autoLayout: al({}),
+    elements: [nav, hero, cards, footer],
+  }
+  // grounds cover their group: laid out once, sized to their group, laid out again
+  const laid = relayoutPage(page, 1440, estimateTextHeight)
+  const ground = (els: CanvasElement[]): CanvasElement[] =>
+    els.map((el) => {
+      if (el.type !== 'group') return el
+      const children = ground(el.children).map((c) =>
+        c.layout?.absolute ? { ...c, x: 0, y: 0, width: el.width, height: el.height } : c,
+      )
+      return { ...el, children }
+    })
+  doc.pages[0] = relayoutPage(
+    { ...laid, elements: ground(laid.elements) },
+    1440,
+    estimateTextHeight,
+  )
+  return doc
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+async function openSite(page: Page): Promise<FrameLocator> {
+  await dropFile(
+    page,
+    'Bakery.glad',
+    Buffer.from(JSON.stringify(sampleSite())),
+    'application/vnd.gladoffice+json',
+  )
+  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+}
+
+const box = (frame: FrameLocator, id: string) =>
+  frame.locator(`.artboard-page-shell [data-el-id="${id}"]`).first()
+
+test('the width switch previews a website at tablet and phone', async ({ page }) => {
+  test.setTimeout(120_000)
+  const frame = await openSite(page)
+  const switcher = frame.locator('[data-width-switch]')
+  await expect(switcher).toBeVisible()
+  const pageEl = frame.locator('.artboard-page-shell [data-artboard-page]').first()
+  await expect(frame.locator('[data-preview-width]')).toHaveText('1440')
+  const shot = async (name: string) => {
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
+  }
+  await frame.locator('[data-el-id="hero-title"]').first().waitFor()
+  await shot('desktop-1440')
+
+  // tablet: the page is 768 wide; the cards still sit side by side
+  await switcher.locator('[data-width="tablet"]').click()
+  await expect(frame.locator('[data-preview-width]')).toHaveText('768')
+  await expect(pageEl).toHaveCSS('width', '768px')
+  const t1 = await box(frame, 'card-1').boundingBox()
+  const t2 = await box(frame, 'card-2').boundingBox()
+  expect(Math.abs(t1!.y - t2!.y)).toBeLessThan(2)
+  await shot('tablet-768')
+
+  // phone: one column, and the hero title takes its phone size
+  await switcher.locator('[data-width="phone"]').click()
+  await expect(pageEl).toHaveCSS('width', '390px')
+  const p1 = await box(frame, 'card-1').boundingBox()
+  const p2 = await box(frame, 'card-2').boundingBox()
+  expect(p2!.y).toBeGreaterThan(p1!.y + p1!.height - 2)
+  await expect(frame.locator('[data-preview-height]')).toHaveText('844')
+  await expect(frame.locator('[data-viewport-frame]')).toBeVisible()
+  await shot('phone-390')
+
+  // the links collapse into a menu below 1024: a burger that previews the open menu
+  await frame.locator('[data-menu-button="links"]').click()
+  await expect(frame.locator('[data-menu-panel="links"]')).toContainText('Visit')
+  await shot('phone-390-menu')
+  await frame.locator('[data-menu-button="links"]').click()
+  await expect(frame.locator('[data-menu-panel="links"]')).toHaveCount(0)
+
+  // the Layout popover at phone: hide the cards there
+  await box(frame, 'cards').click({ position: { x: 4, y: 4 } })
+  await frame.locator('[data-toolbar-layout]').click()
+  await expect(frame.locator('[data-layout-breakpoint]')).toBeVisible()
+  await shot('phone-390-layout-panel')
+  await frame.getByRole('switch', { name: 'Hide on phone' }).click()
+  await expect(box(frame, 'card-1')).toBeHidden()
+  await expect(frame.getByRole('switch', { name: 'Hide on phone' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+
+  // back at the design width the stored design is drawn unchanged
+  await page.keyboard.press('Escape')
+  await switcher.locator('[data-width="desktop"]').click()
+  await expect(pageEl).toHaveCSS('width', '1440px')
+})
+
+test('an app offers its phone sizes and a tablet', async ({ page }) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Bakery app', width: 390, height: 844 })
+  doc.kind = 'app'
+  const bar = (
+    id: string,
+    label: string,
+    pin: 'top' | 'bottom',
+    more: Partial<GroupElement> = {},
+  ) =>
+    group(
+      id,
+      [
+        rect(`${id}-bg`, pin === 'top' ? '#fdf1dc' : '#ffffff', {
+          width: 390,
+          height: 64,
+          layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+        }),
+        text(`${id}-label`, label, pin === 'top' ? 22 : 15, { fontWeight: 600, width: 340 }),
+      ],
+      {
+        width: 390,
+        height: 64,
+        autoLayout: al({ padding: { t: 20, r: 24, b: 20, l: 24 }, justify: 'center' }),
+        layout: { width: 'fill', height: 'hug', pin },
+        ...more,
+      },
+    )
+  const list = group(
+    'list',
+    [1, 2, 3].map((n) =>
+      text(`item-${n}`, ['Sourdough loaf', 'Rye bread', 'Almond croissant'][n - 1]!, 18, {
+        layout: { width: 'fill' },
+      }),
+    ),
+    {
+      width: 390,
+      autoLayout: al({ gap: 20, padding: { t: 24, r: 24, b: 24, l: 24 } }),
+      layout: { width: 'fill', height: 'hug' },
+    },
+  )
+  const screen: DocPage = {
+    ...doc.pages[0]!,
+    background: '#f6f4ef',
+    autoLayout: al({}),
+    elements: [
+      bar('top', 'Today’s bread', 'top'),
+      list,
+      bar('tabs', 'Home · Order · Account', 'bottom'),
+    ],
+  }
+  doc.pages[0] = relayoutPage(screen, 390, estimateTextHeight, { kind: 'app', viewportHeight: 844 })
+  await dropFile(
+    page,
+    'App.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const buttons = frame.locator('[data-width-switch] button')
+  await expect(buttons).toHaveCount(4)
+  await frame.locator('[data-width-switch] [data-width="large"]').click()
+  const pageEl = frame.locator('.artboard-page-shell [data-artboard-page]').first()
+  await expect(pageEl).toHaveCSS('width', '430px')
+  // the bottom bar sits at the bottom of the 932 px screen
+  const tabs = await frame.locator('.artboard-page-shell [data-el-id="tabs"]').first().boundingBox()
+  const shell = await pageEl.boundingBox()
+  expect(tabs!.y + tabs!.height).toBeGreaterThan(shell!.y + shell!.height - 4)
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'app-430.png') })
+  await frame.locator('[data-width-switch] [data-width="tablet"]').click()
+  await expect(pageEl).toHaveCSS('width', '768px')
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'app-768.png') })
+})
