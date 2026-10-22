@@ -320,8 +320,10 @@ describe('buildHtmlFiles', () => {
       'tokens.css',
     ])
     expect(text(files, 'index.html')).toContain('href="about.html"')
-    // fit to the width without the vertical scrollbar, never scroll sideways
-    expect(text(files, 'index.html')).toContain('document.documentElement.clientWidth')
+    // fit to the width without the vertical scrollbar (the body's container width), in CSS,
+    // never scroll sideways
+    expect(text(files, 'index.html')).toContain('body{container-type:inline-size}')
+    expect(text(files, 'index.html')).toContain('tan(atan2(100cqw,')
     expect(text(files, 'index.html')).toMatch(/html\{overflow-x:hidden\}/)
     // scroll reveal: one scroll read a frame against the measured places (motion.md, 9.7)
     expect(text(files, 'about.html')).toContain('var REVEAL = ')
