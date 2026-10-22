@@ -36,7 +36,14 @@ img[src=""]{visibility:hidden}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
+html{scroll-padding-bottom:88px}
+@supports (animation-timeline: view()){
+.al-page{timeline-scope:--al-cta}
+.al-cta-source{view-timeline:--al-cta block}
+.al-cta-bar{animation:al-cta-in linear both;animation-timeline:--al-cta;animation-range:exit 0% exit 100%}
 }
+}
+@keyframes al-cta-in{from{opacity:0;visibility:hidden;translate:0 100%}to{opacity:1;visibility:visible;translate:0 0}}
 .al-pin::after{content:'';display:block;height:var(--pin,0px)}
 .al-pinned{position:sticky!important;top:0!important}
 .al-stick{position:sticky!important;top:var(--stick,0px)!important;z-index:1}
@@ -71,12 +78,12 @@ function containerDecls(al: AutoLayout): Decls {
     'column-gap': sp(al.direction === 'row' ? al.gap : (al.lineGap ?? al.gap)),
     'row-gap': sp(al.direction === 'column' ? al.gap : (al.lineGap ?? al.gap)),
     padding: `${sp(al.padding.t)} ${sp(al.padding.r)} ${sp(al.padding.b)} ${sp(al.padding.l)}`,
-    'flex-wrap': al.wrap && al.direction === 'row' ? 'wrap' : 'nowrap',
+    'flex-wrap': al.wrap && !al.swipe && al.direction === 'row' ? 'wrap' : 'nowrap',
     'align-items': a[al.align],
     'justify-content': j[al.justify],
     // a swipe row scrolls sideways and snaps (docs/spec/auto-layout.md, Mobile patterns)
     ...(al.swipe && al.direction === 'row'
-      ? { 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'scroll-snap-type': 'x mandatory', 'scrollbar-width': 'none' }
+      ? { 'overflow-x': 'auto', 'scroll-snap-type': 'x mandatory', 'scrollbar-width': 'none' }
       : { 'overflow-x': 'visible', 'scroll-snap-type': 'none' }),
   }
 }
@@ -468,6 +475,8 @@ export function flowMarkup(
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
   const source = cta ? nodes.get(cta) : undefined
   if (source) {
+    // the bar shows once the page's own call to action has scrolled away (CSS view timeline)
+    source.classList.add('al-cta-source')
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
     bar.appendChild(strip(source.cloneNode(true) as HTMLElement))
