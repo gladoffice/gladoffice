@@ -3441,18 +3441,18 @@ exact. A seed moves the noise domain, nothing else is random: it comes from the 
 id rather than the document's seed (1.7), so the canvas, the exports and the player draw
 the same frame without knowing the document.
 
-| Preset          | Colours (roles, defaults)                                                 | Looks like                                                                                   |
-| --------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `aurora`        | sky `#0b1626`, core `#5cf0a6`, fringe `#d96bc8`, horizon `#1d3b4f`        | two curtains of noise-warped rays over a night sky, green core and magenta fringe, few stars |
-| `mesh-gradient` | four blobs `#6d5dfc`, `#22c3e6`, `#ff7ab6`, `#ffd27a`                     | four soft colour fields drifting round each other, gently warped                             |
-| `flow-field`    | ground `#0e1a2b`, lines `#e8f1f8`, tone `#3a6ea5`                         | the flow lines of a stream function (wind, water) drifting as the field turns                |
-| `film-grain`    | dark `#2b2622`, light `#8a7a68`                                           | a soft two-tone gradient with a vignette and grain re-drawn 12 times a second                |
-| `liquid-chrome` | dark `#1b1d22`, mid `#8c93a3`, highlight `#ffffff`, tint `#b9c7ff`        | a warped metal surface reflecting studio bands, with a moving specular highlight             |
-| `noise-clouds`  | sky top `#5b8fd6`, sky bottom `#bcd7f2`, cloud `#ffffff`, shade `#9fb1c8` | fbm clouds drifting over a sky gradient (`intensity`: more cloud)                            |
-| `sunset-bands`  | top `#2d1b4e`, upper `#c2416b`, lower `#f28c48`, bottom `#ffd27a`         | a posterised sunset in soft bands that ripple, with a striped retro sun                      |
-| `starfield`     | space `#05070f`, nebula `#2a2f6b`, stars `#ffffff`                        | three layers of stars circling at their own depth and twinkling, over a faint nebula         |
-| `caustics`      | deep `#04314a`, light `#bff6ff`, shallow `#0a7c99`                        | light caustics on a pool floor                                                               |
-| `plasma-soft`   | four pastels `#ffd1dc`, `#c9b6ff`, `#a8e6ff`, `#fff3b0`                   | a slow, soft plasma of sines between the four colours                                        |
+| Preset          | Colours (roles, defaults)                                                 | Looks like                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `aurora`        | sky `#0b1626`, core `#5cf0a6`, fringe `#d96bc8`, horizon `#1d3b4f`        | two curtains of noise-warped rays over a night sky, green core and magenta fringe, few stars                                     |
+| `mesh-gradient` | four blobs `#6d5dfc`, `#22c3e6`, `#ff7ab6`, `#ffd27a`                     | four soft colour fields drifting round each other, gently warped                                                                 |
+| `flow-field`    | ground `#0e1a2b`, lines `#e8f1f8`, tone `#3a6ea5`                         | the flow lines of a stream function (wind, water) drifting as the field turns                                                    |
+| `film-grain`    | dark `#2b2622`, light `#8a7a68`                                           | a soft two-tone gradient with a vignette and grain re-drawn 12 times a second                                                    |
+| `liquid-chrome` | dark `#1b1d22`, mid `#8c93a3`, highlight `#ffffff`, tint `#b9c7ff`        | a warped metal surface reflecting studio bands, with a moving specular highlight                                                 |
+| `noise-clouds`  | sky top `#5b8fd6`, sky bottom `#bcd7f2`, cloud `#ffffff`, shade `#9fb1c8` | fbm clouds drifting over a sky gradient (`intensity`: more cloud)                                                                |
+| `sunset-bands`  | top `#2d1b4e`, upper `#c2416b`, lower `#f28c48`, bottom `#ffd27a`         | a posterised sunset in soft bands that ripple, with a striped retro sun                                                          |
+| `starfield`     | space `#05070f`, nebula `#2a2f6b`, stars `#ffffff`                        | three layers of stars circling at their own depth and twinkling, over a faint nebula                                             |
+| `caustics`      | deep `#04314a`, light `#bff6ff`, shallow `#0a7c99`                        | light caustics on a pool floor, the light blended in at under half strength by default (it was added at full, 2026-10-22 review) |
+| `plasma-soft`   | four pastels `#ffd1dc`, `#c9b6ff`, `#a8e6ff`, `#fff3b0`                   | a slow, soft plasma of sines between the four colours                                                                            |
 
 Every preset also has a **designed gradient** of its colours (a `GradientFill`,
 `shader-presets.ts` `presetGradient`): what shows where no frame can be drawn.

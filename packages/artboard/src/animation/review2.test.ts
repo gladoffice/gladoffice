@@ -11,6 +11,7 @@ import { frameAt } from './frame'
 import { pathPoints } from './effects/path'
 import { arrivalCss, exportAnimationCss } from './keyframes'
 import { EFFECTS } from './effects/index'
+import { PRESETS } from './shader-presets'
 
 const SIZE = { width: 1920, height: 1080, seed: 'review' }
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -355,5 +356,19 @@ describe('crash-zoom', () => {
         expect(sy(1 - bottom!), tag).toBeLessThanOrEqual(500.5)
       }
     }
+  })
+})
+
+describe('the caustics shader', () => {
+  it('blends its light in, under half strength at the default intensity, never adds it', () => {
+    const body = PRESETS.caustics.body
+    expect(body).not.toMatch(/\+ uC1 \*/)
+    const m = /mix\([^;]*uC1,\s*clamp\(k, 0\.0, 1\.0\) \* \(([\d.]+) \+ ([\d.]+) \* uInt\)\)/.exec(
+      body,
+    )
+    expect(m).not.toBeNull()
+    const at = (i: number) => Number(m![1]) + Number(m![2]) * i
+    expect(at(0.6)).toBeLessThanOrEqual(0.5)
+    expect(at(1)).toBeLessThanOrEqual(0.8)
   })
 })
