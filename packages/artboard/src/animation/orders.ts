@@ -66,3 +66,27 @@ export function chained(offsets: readonly number[]): { index: number; delay: num
     .sort((a, b) => a.t - b.t || a.index - b.index)
   return order.map(({ t, index }, k) => ({ index, delay: k ? t - order[k - 1]!.t : t }))
 }
+
+/**
+ * `build-up`'s order for separate elements (docs/spec/motion.md, 9.12): each box's delay
+ * (ms from the first) by its course, bands by bottom edges (closer than half the smallest
+ * height share one), the lowest first, `step` apart.
+ */
+export function courses(boxes: readonly Box[], step = 120): number[] {
+  if (!boxes.length) return []
+  const gap = Math.min(...boxes.map((b) => b.height)) / 2
+  const order = boxes
+    .map((b, i) => ({ bottom: b.y + b.height, i }))
+    .sort((a, b) => b.bottom - a.bottom)
+  const out: number[] = new Array(boxes.length).fill(0)
+  let band = -1
+  let low = Infinity
+  for (const { bottom, i } of order) {
+    if (band < 0 || low - bottom > gap) {
+      band++
+      low = bottom
+    }
+    out[i] = band * step
+  }
+  return out
+}

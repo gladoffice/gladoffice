@@ -163,6 +163,19 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       return d.reduce((m, x) => (x[1] < m[1] ? x : m))[0]
     }
     for (const n of nodes) {
+      // a press plays on pointer down, Enter or Space, and back on release (9.12)
+      if (s.effect === 'tap-press') {
+        const up = () => go(false)
+        n.addEventListener('pointerdown', () => go(true))
+        n.addEventListener('pointerup', up)
+        n.addEventListener('pointercancel', up)
+        n.addEventListener('pointerleave', up)
+        n.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') go(true)
+        })
+        n.addEventListener('keyup', up)
+        continue
+      }
       if (fine) {
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))

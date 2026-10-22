@@ -244,8 +244,11 @@ export function artboardPlayer(
     if (f.glow !== undefined) filter.push('drop-shadow(0 0 ' + r(f.glow) + 'px currentColor)')
     if (f.boil !== undefined && f.boil >= 0)
       filter.push('url(#gb-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.boil) + ')')
+    // batch 3: the carve's lighting, drawn by the renderer (docs/spec/motion.md, 9.12)
+    if (f.carve !== undefined && f.carve >= 0)
+      filter.push('url(#gc-' + s.id.replace(/[^\w-]/g, '_') + '-' + Math.round(f.carve) + ')')
     if (filter.length) out.filter = filter.join(' ')
-    else if (f.boil !== undefined) out.filter = 'none'
+    else if (f.boil !== undefined || f.carve !== undefined) out.filter = 'none'
     if (f.draw !== undefined && length) {
       out.strokeDasharray = r(length) + ' ' + r(length)
       out.strokeDashoffset = String(r(length * (1 - f.draw)))
