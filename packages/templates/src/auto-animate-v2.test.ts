@@ -47,7 +47,11 @@ function steps(plan: ChoreoPlan, index: number, t: ChoreoInput) {
     const page = applyPlan(t, plan).pages[index]!
     let t0 = 0
     const played = new Map<string, number>()
-    for (const s of buildTimeline(page, { width: t.width ?? 1920, height: t.height ?? 1080 }).auto)
+    for (const s of buildTimeline(page, {
+      width: t.width ?? 1920,
+      height: t.height ?? 1080,
+      seed: '',
+    }).auto)
       if (!played.has(s.id)) played.set(s.id, (t0 += s.delay))
       else t0 += s.delay
     for (const x of auto)

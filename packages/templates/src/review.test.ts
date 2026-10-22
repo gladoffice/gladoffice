@@ -64,10 +64,10 @@ describe('a route deck (8.2)', () => {
     for (let k = 0; k < 7; k++) {
       const ring = `day-ring-${k}`
       const a = page.elements
-        .flatMap(function all(e): CanvasElement[] {
+        .flatMap(function all(e: CanvasElement): CanvasElement[] {
           return [e, ...(e.type === 'group' ? e.children.flatMap(all) : [])]
         })
-        .find((e) => e.id === ring)!.animation!
+        .find((e: CanvasElement) => e.id === ring)!.animation!
       expect(a.sync, ring).toBe(route)
       // the follower rides the head: when the ring starts, the head is at the ring
       // (the follower is gone once the line is drawn: the last ring is read just before)

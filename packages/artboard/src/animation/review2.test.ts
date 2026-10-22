@@ -339,7 +339,14 @@ describe('crash-zoom', () => {
       { fx: 0.3, fy: 0.3, to: 4 },
     ]) {
       const p = page([
-        { ...pic, animation: anim({ effect: 'crash-zoom', duration: 1600, params }) },
+        {
+          ...pic,
+          animation: anim({
+            effect: 'crash-zoom',
+            duration: 1600,
+            params: params as Record<string, number>,
+          }),
+        },
       ])
       for (let t = 0; t <= 1600; t += 25) {
         const f = at(p, t, 'pic')!
