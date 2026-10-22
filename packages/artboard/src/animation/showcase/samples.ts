@@ -68,6 +68,8 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   'caption-slam': 'text',
   decode: 'text',
   'letters-converge': 'text',
+  // the sheen lights the glyphs of a text (docs/spec/motion.md, 9.18)
+  sheen: 'text',
   'underline-draw': 'text',
   highlighter: 'text',
   'hover-underline': 'text',
@@ -85,6 +87,7 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   blinds: 'picture',
   'torn-reveal': 'picture',
   'focus-in': 'picture',
+  'blur-in': 'picture',
   'colour-in': 'picture',
   'ken-burns': 'picture',
   polaroid: 'picture',
@@ -193,12 +196,14 @@ const SHAPE_OF: Readonly<Record<string, string>> = {
   'popup-slam': 'rect',
   'window-drag': 'rect',
   'block-slam': 'rect',
-  sheen: 'rounded-rect',
   pendulum: 'circle',
   'ripple-ring': 'circle',
   'fire-flicker': 'droplet',
   'lamp-flicker': 'circle',
   quake: 'rounded-rect',
+  shake: 'rounded-rect',
+  wiggle: 'star-5',
+  'glow-up': 'circle',
 }
 
 /** the sample an effect is shown on: its own, the catalogue's preview, else a shape */

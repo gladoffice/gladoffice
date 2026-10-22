@@ -8,20 +8,23 @@
 
   /**
    * An effect's own parameters (docs/spec/editors.md, Animate panel): each with its control,
-   * showing the element's value, else the registry default. A value equal to the default
-   * is removed (`onChange(key, undefined)`); every commit is one undo step.
+   * showing the element's value, else the registry default (a page transition's: `defaults`).
+   * A value equal to the default is removed (`onChange(key, undefined)`); every commit is
+   * one undo step.
    */
   let {
     row,
     params,
+    defaults: given,
     onChange,
   }: {
     row: CatalogueRow
     params: Record<string, ParamValue> | undefined
+    defaults?: Record<string, ParamValue>
     onChange: (key: string, value: ParamValue | undefined) => void
   } = $props()
 
-  const defaults = $derived(EFFECTS[row.id]?.params ?? {})
+  const defaults = $derived(given ?? EFFECTS[row.id]?.params ?? {})
   const valueOf = (p: ParamSpec): ParamValue | undefined => params?.[p.key] ?? defaults[p.key]
   const commit = (p: ParamSpec, v: ParamValue) =>
     onChange(p.key, v === defaults[p.key] ? undefined : v)

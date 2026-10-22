@@ -193,3 +193,29 @@ it('the transitions picker applies a transition with its thumbnail', async () =>
   expect(editor.page.camera).toEqual({ move: 'drift' })
   pane.unmount()
 })
+
+it('the panel offers the transition options (docs/spec/motion.md, 9.18)', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  editor.loadDoc(doc)
+  editor.select([])
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-transition="wipe"]')!)
+  await settled()
+  const side = document.querySelector<HTMLSelectElement>(
+    '[data-motion-params="wipe"] [data-param="from"] select',
+  )!
+  expect(side.value).toBe('left')
+  side.value = 'top'
+  await fireEvent.change(side)
+  expect(editor.page.transition).toMatchObject({ effect: 'wipe', params: { from: 'top' } })
+  // back to the default: written as nothing
+  side.value = 'left'
+  await fireEvent.change(side)
+  expect(editor.page.transition?.params).toBeUndefined()
+  // a transition without options shows none
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-transition="cube"]')!)
+  await settled()
+  expect(document.querySelector('[data-motion-params="cube"]')).toBeNull()
+  pane.unmount()
+})

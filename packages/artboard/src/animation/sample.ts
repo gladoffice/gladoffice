@@ -241,7 +241,8 @@ export function sampleTimeline(
     }
   }
   for (const s of timeline.hover ?? []) {
-    const local = opts.hover?.includes(s.id) ? s.duration : 0
+    // a press plays when any element of its button is pressed (9.18)
+    const local = (s.on ?? [s.id]).some((id) => opts.hover?.includes(id)) ? s.duration : 0
     push(s, stepFrame(s, local))
     parts(s, local)
   }

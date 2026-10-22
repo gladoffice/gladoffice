@@ -188,6 +188,39 @@ describe.each([
     b.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
     expect(a.playbackRate).toBeCloseTo(-2 / 3, 6)
   })
+
+  it('the hooks press every element of a press group (docs/spec/motion.md, 9.18)', () => {
+    fine(true)
+    const f = frame()
+    const press = (id: string): Step => ({
+      id,
+      effect: 'tap-press',
+      duration: 120,
+      delay: 0,
+      kind: 'hover',
+      kf: [
+        { o: 0, scale: 1 },
+        { o: 1, scale: 0.97 },
+      ],
+      ease: 'linear',
+      on: ['g', 'b'],
+    })
+    hooks(f, artboardPlayer(f, { auto: [], clicks: [] }), {
+      auto: [],
+      clicks: [],
+      hover: [press('g'), press('b')],
+    })
+    const [pill, label] = made as [Stub, Stub]
+    for (const id of ['b', 'g']) {
+      const n = f.querySelector(`[data-el-id="${id}"]`)!
+      n.dispatchEvent(new Event('pointerdown'))
+      expect([pill.playbackRate, label.playbackRate], id).toEqual([1, 1])
+      n.dispatchEvent(new Event('pointerup'))
+      expect(pill.playbackRate, id).toBeCloseTo(-2 / 3, 6)
+      expect(label.playbackRate, id).toBeCloseTo(-2 / 3, 6)
+    }
+    expect(pill.play).toHaveBeenCalledTimes(4)
+  })
 })
 
 // after the hover tests: pointer events here change what the focus tests see

@@ -21,12 +21,17 @@
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
-  import { textMark } from '../../animation/parts'
+  import { SHEEN_COPY, textMark } from '../../animation/parts'
 
-  let { el }: { el: TextElement } = $props()
+  /**
+   * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.18),
+   * each run carrying this CSS: inert, its glyphs transparent, without links, paragraph
+   * indices, shadows, strokes or marks, and never editing or measuring for the editor
+   */
+  let { el, sheen }: { el: TextElement; sheen?: string } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
-  const editing = $derived(bridge?.editingTextId === el.id)
+  const editing = $derived(!sheen && bridge?.editingTextId === el.id)
   /** the box as it draws: a shrinking box at its scale (the editor shows nominal sizes) */
   const view = $derived(editing ? el : fitted(el))
   const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
@@ -37,12 +42,20 @@
   const uid = $props.id()
   const warpId = `artboard-warp-${uid}`
   /** a highlight or an underline the runs carry (docs/spec/motion.md, 9.7) */
-  const mark = $derived(editing ? null : textMark(el))
+  const mark = $derived(editing || sheen ? null : textMark(el))
   /** styled paragraphs (null for plain text, which renders as one string) */
-  const paragraphs = $derived(view.paragraphs || mark ? textParagraphs(view) : null)
-  /** a run's style, with the mark */
+  const paragraphs = $derived(view.paragraphs || mark || sheen ? textParagraphs(view) : null)
+  /** a run's style, with the mark or the sheen */
   const styleOf = (run: Parameters<typeof runCss>[1]) =>
-    [runCss(view, run), mark].filter(Boolean).join(';') || undefined
+    [runCss(view, run), sheen ?? mark].filter(Boolean).join(';') || undefined
+  /** what the player moves on each run */
+  const part = $derived(sheen ? 'sheen-text' : mark ? 'mark' : undefined)
+  /** the box's own style; the sheen's copy draws no glyphs, shadows, strokes or fills */
+  const boxCss = $derived(textCss(view) + (sheen ? `;${SHEEN_COPY}` : ''))
+  /** a run's links and data, a block's paragraph data: none on the sheen's copy */
+  function own<T>(v: T): T | undefined {
+    return sheen ? undefined : v
+  }
   /** a By Paragraph build: one block per paragraph, so the show can play each */
   const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
   const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
@@ -77,7 +90,7 @@
   const height = $derived(el.height)
   const autoHeight = $derived(el.autoHeight !== false)
   $effect(() => {
-    if (!bridge || editing || !node || !autoHeight) return
+    if (!bridge || editing || sheen || !node || !autoHeight) return
     const [box, id, h0] = [node, untrack(() => el.id), height]
     const sync = () => {
       const h = box.getBoundingClientRect().height / zoomCompensation(box)
@@ -117,7 +130,7 @@
   $effect(() => {
     const key = fitKey
     const scale = el.fontScale
-    if (!bridge?.onTextFit || editing || !node) return
+    if (!bridge?.onTextFit || editing || sheen || !node) return
     openedWith ??= key
     const check = key === openedWith && untrack(() => !!bridge.takeTextFitCheck?.(el.id))
     if (
@@ -411,8 +424,8 @@
     {/each}
   </svg>
 {:else if list}
-  <div bind:this={node} style={textCss(view)}>
-    {#each rows as row, i (i)}<div data-para-index={i} style={row.para} style:display="flex">
+  <div bind:this={node} style={boxCss}>
+    {#each rows as row, i (i)}<div data-para-index={own(i)} style={row.para} style:display="flex">
         <span
           data-list-marker
           style:width={LIST_INDENT}
@@ -421,10 +434,10 @@
           style={markerCss(view) || undefined}>{row.marker}</span
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
-                  data-run={runData(run)}
-                  data-link-page={runLinkAttrs(view, run).page}
-                  data-link-url={runLinkAttrs(view, run).url}
-                  data-motion-part={mark ? 'mark' : undefined}
+                  data-run={own(runData(run))}
+                  data-link-page={own(runLinkAttrs(view, run).page)}
+                  data-link-url={own(runLinkAttrs(view, run).url)}
+                  data-motion-part={part}
                   style={styleOf(run)}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
@@ -432,28 +445,28 @@
   </div>
 {:else if blocks && (builds || blocks.some((p) => paragraphData(p)))}
   <!-- paragraphs with their own alignment, spacing or level are blocks -->
-  <div bind:this={node} style={textCss(view)}>
+  <div bind:this={node} style={boxCss}>
     {#each blocks as p, i (i)}<div
-        data-para={paragraphData(p)}
-        data-para-index={i}
+        data-para={own(paragraphData(p))}
+        data-para-index={own(i)}
         style={paragraphCss(p) || undefined}
       >
         {#each p.runs as run, j (j)}{#if run.text}<span
-              data-run={runData(run)}
-              data-link-page={runLinkAttrs(view, run).page}
-              data-link-url={runLinkAttrs(view, run).url}
-              data-motion-part={mark ? 'mark' : undefined}
+              data-run={own(runData(run))}
+              data-link-page={own(runLinkAttrs(view, run).page)}
+              data-link-url={own(runLinkAttrs(view, run).url)}
+              data-motion-part={part}
               style={styleOf(run)}>{run.text}</span
             >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
   </div>
 {:else if paragraphs}
-  <div bind:this={node} style={textCss(view)}>
+  <div bind:this={node} style={boxCss}>
     {#each paragraphs as p, i (i)}{#if i > 0}{LINE_BREAK}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
-            data-run={runData(run)}
-            data-link-page={runLinkAttrs(view, run).page}
-            data-link-url={runLinkAttrs(view, run).url}
-            data-motion-part={mark ? 'mark' : undefined}
+            data-run={own(runData(run))}
+            data-link-page={own(runLinkAttrs(view, run).page)}
+            data-link-url={own(runLinkAttrs(view, run).url)}
+            data-motion-part={part}
             style={styleOf(run)}>{run.text}</span
           >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>

@@ -35,6 +35,7 @@ import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
+import { pressGroups, pressOrigin } from './press'
 
 export interface Step {
   id: string
@@ -104,6 +105,8 @@ export interface Step {
   member?: true
   /** websites: the viewer drags its progress (slider-reveal) */
   drag?: true
+  /** a press: the elements whose press plays it, its own among them (press.ts, 9.18) */
+  on?: string[]
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -674,6 +677,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   }
   for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
   for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
+  const presses = own.hover ? pressSteps(page, own.hover, source, ctx) : null
   for (const group of ['loops', 'hover', 'scroll'] as const)
     if (own[group]?.length) {
       own[group].forEach(compile)
@@ -683,12 +687,51 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       if (group === 'scroll') for (const step of own[group]) step.add = true
       timeline[group] = own[group]
     }
+  presses?.()
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)
   if (plan.scrub.length) timeline.scrub = plan.scrub
   if (plan.pins.length) timeline.pins = plan.pins
   const camera = [...cameraSteps(page, ctx, groupEnd(timeline.auto)), ...transitionSteps(page, ctx)]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/**
+ * A press presses the whole button (docs/spec/motion.md, 9.18): adds a step for each member
+ * of a press group without a press of its own (the root's press, else the first pressed
+ * member's) and returns what to do once the steps are compiled: give each step the ids
+ * whose press plays it and the root's centre to turn about.
+ */
+function pressSteps(
+  page: Page,
+  hover: Step[],
+  source: Map<Step, { el: CanvasElement; a: ElementAnimation }>,
+  ctx: TimelineContext,
+): () => void {
+  const presses = hover.filter((s) => s.effect === 'tap-press' && !s.index)
+  if (!presses.length) return () => {}
+  const byId = new Map(presses.map((s) => [s.id, s]))
+  const groups = pressGroups(page, new Set(byId.keys()), ctx.width * ctx.height)
+  const placed: { step: Step; on: string[]; origin?: string }[] = []
+  for (const { root, members } of groups) {
+    const lead = byId.get(root.id) ?? members.map((m) => byId.get(m.id)).find(Boolean)!
+    const on = members.map((m) => m.id)
+    for (const m of members) {
+      let step = byId.get(m.id)
+      if (!step) {
+        step = { id: m.id, effect: 'tap-press', duration: lead.duration, delay: 0 }
+        source.set(step, { el: m, a: source.get(lead)!.a })
+        hover.push(step)
+      }
+      placed.push({ step, on, origin: pressOrigin(root, m) })
+    }
+  }
+  return () => {
+    for (const { step, on, origin } of placed) {
+      step.on = on
+      if (origin) step.origin = origin
+    }
+  }
 }
 
 /** generated masks a page plays at once (docs/spec/motion.md, 1.8) */

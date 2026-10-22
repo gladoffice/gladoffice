@@ -247,6 +247,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     preview: 'shape',
     params: [range('blur', 'Blur', 0, 40, 1, 'px'), percent('brightness', 'Exposure', 1, 2, 0.05)],
   }),
+  row('blur-in', 'entrance', 'Blur in', 'Comes into focus from blurred and slightly larger.', {
+    params: [range('blur', 'Blur', 0, 16, 1, 'px'), startSize(1, 1.2)],
+  }),
   row('colour-in', 'entrance', 'Color in', 'Turns from black and white to full color.', {
     params: [
       choice('from', 'Starts in', [
@@ -408,6 +411,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('spin', 'emphasis', 'Spin', 'Turns around once.'),
   row('grow', 'emphasis', 'Grow/Shrink', 'Grows larger, then returns to its size.'),
   row('teeter', 'emphasis', 'Teeter', 'Rocks from side to side.'),
+  row('wiggle', 'emphasis', 'Wiggle', 'Two quick turns either way, then still.', {
+    params: [angle('angle', 'Angle', 1, 15)],
+  }),
   row('sheen', 'emphasis', 'Sheen', 'A band of light sweeps across, as on gold or glass.', {
     params: [angle(), percent('band', 'Band width', 0.05, 0.4)],
   }),
@@ -602,6 +608,12 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('caption-slam', 'humour', 'Caption slam', 'A meme caption slams down and the page shakes.', {
     preview: 'text',
     params: [startSize(1, 2), range('shake', 'Shake', 0, 30, 1, 'px')],
+  }),
+  row('shake', 'humour', 'Shake', 'Jolts four times, as on an impact.', {
+    params: [range('amount', 'Amount', 2, 30, 1, 'px'), toggle('page', 'Shake the page')],
+  }),
+  row('glow-up', 'humour', 'Glow up', 'Brightens with a glow, a level at a time.', {
+    params: [range('level', 'Level', 1, 4, 1)],
   }),
   row('crash-zoom', 'humour', 'Crash zoom', 'Punches in on a face, holds, then lets go.', {
     params: [
@@ -1239,14 +1251,23 @@ const tr = (id: string, label: string, description: string, more: Partial<Catalo
   row(id, 'transition', label, description, more)
 
 export const TRANSITION_ROWS: readonly CatalogueRow[] = [
-  tr('fade', 'Fade', 'The new page fades in.'),
-  tr('push', 'Push', 'The new page pushes the old one off.'),
-  tr('wipe', 'Wipe', 'A straight edge sweeps the new page in.'),
+  tr('fade', 'Fade', 'The new page fades in.', {
+    params: [
+      choice('through', 'Through', [
+        { value: 'none', label: 'None' },
+        { value: 'black', label: 'Black' },
+      ]),
+    ],
+  }),
+  tr('push', 'Push', 'The new page pushes the old one off.', { params: [from()] }),
+  tr('wipe', 'Wipe', 'A straight edge sweeps the new page in.', { params: [from()] }),
   tr('split', 'Split', 'The new page opens from the center outwards.'),
   tr('zoom', 'Zoom', 'The new page zooms in from slightly smaller.'),
   tr('circle', 'Circle', 'A growing circle shows the new page.'),
-  tr('cover', 'Cover', 'The new page slides over the old one.'),
-  tr('uncover', 'Uncover', 'The old page slides away to show the new one.'),
+  tr('cover', 'Cover', 'The new page slides over the old one.', { params: [from()] }),
+  tr('uncover', 'Uncover', 'The old page slides away to show the new one.', {
+    params: [from()],
+  }),
   tr('dissolve', 'Dissolve', 'The new page appears in coarse speckles.'),
   tr('random', 'Random', 'A different classic transition each time.'),
   tr('morph', 'Morph', 'What both pages share moves into its new place.'),
@@ -1283,6 +1304,15 @@ export const TRANSITION_ROWS: readonly CatalogueRow[] = [
     'shared-axis',
     'Shared axis',
     'Slides and fades along one axis, as apps move between screens.',
+    {
+      params: [
+        choice('axis', 'Axis', [
+          { value: 'x', label: 'Horizontal' },
+          { value: 'y', label: 'Vertical' },
+          { value: 'z', label: 'Depth' },
+        ]),
+      ],
+    },
   ),
   tr(
     'container-transform',

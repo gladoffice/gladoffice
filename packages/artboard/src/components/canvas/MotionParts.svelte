@@ -13,10 +13,12 @@
   import { pathPoints } from '../../animation/effects/path'
   import { CARVE_FRAMES, carveFrame, carveParams } from '../../animation/effects/carve'
   import { pixelBlocks } from '../../animation/effects/pixel-resolve'
+  import TextBody from './TextBody.svelte'
   import {
     boilId,
     carveId,
     effectParams,
+    sheenRunCss,
     strokeRoute,
     tapeStrips,
     tornEnds,
@@ -41,8 +43,11 @@
   )
   // a tilting card's sheen is a soft, wide band (docs/spec/motion.md, 9.11)
   const tilt = $derived(effectParams(el, 'hover-tilt'))
+  /** a text's own sheen lights its glyphs through a copy of the text (9.18) */
+  const glyphSheen = $derived(el.type === 'text' ? sheenRunCss(el) : null)
   const sheen = $derived(
-    effectParams(el, 'sheen') ?? (tilt?.sheen ? { angle: 25, band: 0.5 } : null),
+    (glyphSheen ? null : effectParams(el, 'sheen')) ??
+      (tilt?.sheen ? { angle: 25, band: 0.5 } : null),
   )
   const fill = $derived(effectParams(el, 'hover-fill'))
   const turntable = $derived(effectParams(el, 'turntable-3d'))
@@ -197,6 +202,19 @@
         style:background={ink}
       ></div>
     {/if}
+  </div>
+{/if}
+{#if glyphSheen && el.type === 'text'}
+  <!-- the sheen on the glyphs: the text again, transparent, its runs carrying the band -->
+  <div
+    aria-hidden="true"
+    data-sheen-copy
+    inert
+    style:position="absolute"
+    style:inset="0"
+    style:pointer-events="none"
+  >
+    <TextBody {el} sheen={glyphSheen} />
   </div>
 {/if}
 {#if sheen}

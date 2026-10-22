@@ -276,6 +276,8 @@ and PowerPoint import are untouched.
   (section 5; built: `move: 'drift'`).
 - `PageTransition.params?` and the new `TransitionEffect` ids of section 2.11 (`params`
   built with batch 3's app transitions, 9.12: `shared-axis` reads `axis`).
+- `ElementLink.transition?: { effect, duration?, params? }` on a page link: the arrival
+  an app screen plays when reached through that link (9.18).
 - `ArtboardDocument.motion?: { seed?, family?, palette?, version? }`: the motion seed
   (1.7; absent: the template id, else the document id, `documentSeed`) and what
   auto-animate chose (section 7.5). The Design panel's Motion
@@ -544,7 +546,7 @@ right | top | bottom` on `wipe` (own side left), `push`, `cover` and `uncover` (
 played as forms (`fade-black`, `wipe-from-top`, …) by the show, the HTML export and the
 video export's frames, and written to PowerPoint as `thruBlk="1"` and `dir` (the way the
 move goes, away from `from`: left → `r`, right → `l`, top → `d`, bottom → `u`), which
-import reads back; the Animate panel has no control for them yet (labels to translate).
+import reads back; the Animate panel sets them (9.18).
 New:
 
 | Id · batch            | Looks like                                                                                                              | Default ms | Suits                                       | Browser · cost                         | PPTX                                                  |
@@ -640,7 +642,7 @@ Page-level moves (section 5). The camera transforms the whole page except elemen
 | `scroll-scrub` · B3        | scroll            | A section's timeline is played by scroll position (6.6)                               |                                | M    |
 | `h-scroll` · B3            | scroll            | A gallery scrolls sideways while the page scrolls down                                |                                | M    |
 | `infinite-zoom` · B3       | loop              | The picture zooms on into a copy of itself nested at its focus (9.12)                 | `ratio` 3, `fx` 50, `fy` 50    | L    |
-| `tap-press` · B3           | tap               | App: scales to 0.97 on press (`micro`)                                                |                                | S    |
+| `tap-press` · B3           | tap               | App: scales to 0.97 on press, the whole button (`micro`, 9.18)                        |                                | S    |
 | `shared-axis` · B3         | screen transition | App: forward slides 30 px and fades (Material's shared axis); back reverses           | 300 ms                         | S    |
 | `container-transform` · B3 | screen transition | App: a tapped card grows into the next screen                                         | 360 ms                         | M    |
 | `fade-through` · B3        | screen transition | App: tab switch, out 90 ms then in 210 ms                                             | 300 ms                         | S    |
@@ -2713,7 +2715,7 @@ step may have both.
 | `float`           | loop: drifts ±6 px up and down (seeded side first), 5000                                                                                                                               | none    | left out (listed)                           |
 | `rotate-loop`     | loop: one turn per 20 s; `steps` ticks in twelve                                                                                                                                       | none    | left out (listed)                           |
 | `heartbeat`       | loop: a double pulse (1.12, 1.08) and rest, 1200                                                                                                                                       | none    | left out (listed)                           |
-| `sheen`           | a light band (`band` 14 %, `angle` 25°) sweeps across once, 900; on a loop, every period                                                                                               | none    | left out (listed)                           |
+| `sheen`           | a light band (`band` 14 %, `angle` 25°) sweeps across once, 900; on a loop, every period; on text it lights the glyphs line by line (9.18)                                             | none    | left out (listed)                           |
 | `hover-lift`      | rises 6 px, its shadow deepening                                                                                                                                                       | none    | left out (listed)                           |
 | `hover-zoom`      | scales 1.05 inside its own frame                                                                                                                                                       | none    | left out (listed)                           |
 | `hover-fill`      | a fill (`color`, a 16 % dark tint by default) comes in from the side the pointer entered by (from the left on focus); the text colour does not invert yet                              | none    | left out (listed)                           |
@@ -2809,7 +2811,8 @@ listed`, `hover and loop effects play only on their trigger`.
 
 ### 9.8 The humour effects as built (2026-10-21)
 
-The twenty effects of the humour families (3.12, the H rows of section 2) are built on the
+The twenty effects of the humour families (3.12, the H rows of section 2 except `shake`,
+`glow-up` and the camera's `descend`: the first two are built in 9.18) are built on the
 foundation of 9.6, one module each under `effects/` (the three transitions in
 `effects/transitions.ts`). Where the build differs from its row in section 2, this section
 decides.
@@ -3265,7 +3268,7 @@ link to another screen of the app gets a query `?tr=<form>&ms=<duration>` (with
 written at export time (`animation/arrive.ts`): going to a later screen plays that
 screen's transition; going back to an earlier one plays the back form of the transition
 of the screen being left (a transition without a back form plays nothing going back, as
-a deck's do). The screen's runtime reads the query (Present passes it as `data-arrive`
+a deck's do). A link may carry a transition of its own, which then wins (9.18). The screen's runtime reads the query (Present passes it as `data-arrive`
 on the page, `export/html/present.ts` `arriving`, since its frame loads no URL), checks
 the form's name, and gives the page (`[data-artboard-page]`, inside the phone's frame,
 which stays put) the class `artboard-arrive-<form>` with `--arrive-ms` and the box; the
@@ -3826,3 +3829,113 @@ shrinking hard shadow and jolts the page`, `scroll-unroll opens behind a travell
 `the signature effects fade under reduced motion and are listed in the PowerPoint notice`,
 `the signature mask module is exported only when a page uses it`, `the runtime fits the
 14 KB budget`, `a ghost is clipped and filtered in video`.
+
+### 9.18 Gaps the flagship designers found (2026-10-22)
+
+Found while hand-animating the flagships (9.16): ids of the catalogue the validator
+rejected, a sheen that crossed empty space, a press that left the button behind, one
+arrival per app screen and transition options the Animate panel could not set. Where a row
+of section 2 or an earlier part of section 9 differs, this section is what is built.
+
+**Effects the catalogue named but nobody registered.** `blur-in` (2.2, batch 1) and
+`wiggle` (2.8, batch 2) were in the catalogue and in auto-animate's tables (which played
+their fallbacks) but not in the build order, so they were never built. 9.8 says the H rows
+of section 2 are built; three were not: the emphases `shake` and `glow-up` (2.8) and the
+camera's `descend` (2.12). The first four are built now, each registered in
+`AnimationEffect`, the registry, the `.glad` parser, the validator,
+`data/motion-effects.json` and the Animate panel's catalogue:
+
+| Effect    | Kind     | Params (defaults)                            | Built as                                                                                                                                                                                                                        | Reduced | PowerPoint (notice) |
+| --------- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------- |
+| `blur-in` | entrance | `blur` 12 (px, at most 16), `from` 1.04, 800 | from blurred and `from` times its size to sharp, `settle`; the fade is done by 40 %                                                                                                                                             | fade    | fade                |
+| `wiggle`  | emphasis | `angle` 3 (°), 600                           | two quick turns, `angle` to a seeded side and as far to the other, back to rest, `ease-in-out`; as a loop it wiggles at the start of each period and rests for the rest of it (a 2 s loop: 600 ms of wiggle, 1.4 s still)       | none    | teeter              |
+| `shake`   | emphasis | `amount` 8 (px at 1080), `page` off, 330     | four jolts on twos (12 frames a second): `amount` sideways, then 75 %, 50 % and 25 % of it the other way each time, with a seeded vertical third of each; then at rest. `page` jolts the page (the `shake` frame field) instead | none    | teeter              |
+| `glow-up` | emphasis | `level` 1 (1–4), 500                         | brightness steps up to `1 + 0.15 × level` with a glow in the element's colour of `4 × level` px over the first 20 %, holds to 70 % and settles back (`settle`): galaxy-brain panels each take the next level                    | none    | pulse               |
+
+`descend` stays open: it needs a page taller than its frame that the camera travels down,
+which no player has. The other catalogue ids without a module are not claimed as built
+anywhere and stay planned (auto-animate plays their fallbacks): `brush-write`, `scan`,
+`contour-rise`, `gate-weave`, `neon-hum`, `grid-scroll` and the camera's `rack-focus`.
+`scroll-reveal` is how a website plays its entrances, not an id (9.7).
+
+**Sheen on text follows the glyphs.** On a text box the band no longer crosses the box: it
+lights the letters only. MotionParts draws a copy of the text (TextBody with `sheen`, the
+same layout, inert, `aria-hidden`, without links, paragraph indices, shadows, strokes,
+decorations or highlights) over the text, its glyphs transparent, and each run of the copy
+carries the band as a background clipped to its glyphs (`background-clip: text`), sliced
+per line (`box-decoration-break: clone`), so every line is swept at once whatever its
+length and nothing lights the empty box around it. The band is moved by the `mark` field
+(the run's `background-size`, as the highlighter's): it sits at the right end of the run's
+background, which grows from nothing until the band has left the run, so the player and
+its budget are unchanged; at rest the background is empty (static exports and a renderer
+without text clipping show the text as it is). The band takes `band` (5–40 %) of the
+background at its right end, at `angle`, white at 75 %: it is narrow as it enters a run and
+about `band` of the run's width as it leaves (a background in % cannot hold a band of fixed
+width that leaves every run at once). Each run of a line has its own band. The effect gives both parts (`sheen`, the box band, and
+`sheen-text`); a warped text, a shape, a picture or a group keeps the box band (a picture's
+masked by its alpha, 9.14), and `hover-tilt`'s sheen is always the box band.
+
+**A press presses the whole button.** A button is usually a shape with a label (and maybe
+an icon) drawn over it as separate elements, and only the element under the pointer used
+to press. Now `buildTimeline` groups them (`animation/press.ts`): an element's _button_ is
+the smallest element under it in the same list (the page's or its group's, earlier in it,
+so drawn below) whose box holds its box within 1 px and that can be a button: not text or a
+line, not hidden, not the page's ground, texture or border (`deco`), and at most half the
+page's area. The **root** of a pressed text is its button (a text on nothing presses
+alone); any other pressed element is its own root. A root's press group is the root and
+every element whose button it is and that is not a root itself (its label, its icon, a
+second line): a press on any of them presses all of them, each about the root's centre, so
+the label stays in place on its pill. The members that have no `tap-press` of their own
+play the root's (else the first pressed member's, in document order) as steps of their
+own. Each step carries `on`, the ids whose press plays it (the hooks bind it to all of
+them; the sampler presses it when any of them is pressed), and its `origin`. A pill
+pressed on a card does not press the card (the pill is its own root); a pressed title
+lying straight on a card presses the card with it. Templates may still group a button's
+parts (a group with `tap-press` presses as one, 9.15). A shared link target is not used
+to join elements: in the app templates only 130 of 992 pressed labels share their shape's
+link, and two buttons to one screen are separate buttons.
+
+**The link carries the arrival.** A screen that is both a tab and the target of a button
+(a Send or a Cart screen) had one transition for both. A page link may now carry its own:
+`ElementLink` `{ page, element?, transition?: { effect, duration?, params? } }` (a
+`TransitionEffect`, its duration in ms, else the effect's own default; the same params as
+a page's). `arrivalQuery` reads the link of the element the link is on (`via`): with a
+transition, going to that screen plays it, going back to an earlier screen its back form
+when it has one (`shared-axis`, `container-transform`) and else the form itself (the link
+was written to play it); a `container-transform` grows from the tapped element as before.
+Without one, the screen's own transition and its back form stay the fallback (9.12). So a
+tab bar's links carry `fade-through` while the Send button's carries `shared-axis` or
+`container-transform`, and the Send screen's own transition is what any other link plays.
+The `.glad` parser drops a malformed link transition and keeps the link; the validator
+reports it (an id that is not a transition, a duration outside 100–3000 ms, malformed
+params, or a transition on a web link). Run links (in a text's runs) have no transition.
+Decks, websites (9.5, 5) and PowerPoint ignore it. Not built: setting it in the link
+popover (it needs new UI text); templates write it.
+
+**Transition options in the Animate panel.** The params built in the 2026-10-22 review and
+in 9.12 have controls under the page transition's duration (MotionParams, as the camera's):
+`fade` _Through_ (none / black), `wipe`, `push`, `cover` and `uncover` _Direction_ (from
+left, right, top or bottom; `wipe` defaults to left, the others to right), `shared-axis`
+_Axis_ (horizontal, vertical, depth). Their defaults are the transitions' registry params,
+so a default is written as nothing. Changing the duration keeps the params; picking
+another transition drops them; Apply to all pages copies them. `fade`'s `white`, `circle`'s
+`fill` and `rotate`, `wipe`'s `angle` and `push`'s `fade` (2.11) are still not built.
+
+**Runtime.** The hooks bind a press to its step's `on`; nothing else in the exported
+runtime changed. Measured (2026-10-22, gzip, unminified): the base runtime with every piece
+and the scroll module is 14,177 bytes (14,144 before), under the 14,336 budget.
+
+Acceptance (`animation/gaps3.test.ts`, `animation/hooks.test.ts`, templates
+`motion-validate.test.ts`, `export/gladoffice-file.test.ts`): `blur-in comes into focus
+from slightly larger`, `wiggle turns twice to a seeded side and rests; as a loop it rests
+after 600 ms`, `shake jolts four times on twos and rests; page shakes the page`, `glow-up
+steps up by its level and settles`, `every catalogue id claimed as built is registered`,
+`the new effects are listed in the PowerPoint notice and fade or stop under reduced
+motion`, `sheen on text sweeps the glyphs line by line and is empty at rest`, `pressing a
+label presses the button under it about the button's centre`, `a pressed button presses
+the labels on it`, `a pill on a card presses without the card`, `the hooks press every
+element of a press group`, `a link's transition plays going there and its back form going
+back`, `without a link transition the screen's own plays`, `link transitions survive the
+parser; malformed ones are dropped`, `a link transition is validated`, `the panel offers
+the transition options and changing the duration keeps them`, `the runtime fits the 14 KB
+budget`.

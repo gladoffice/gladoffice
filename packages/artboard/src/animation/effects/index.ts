@@ -159,6 +159,11 @@ import { stitch } from './stitch'
 import { stomp } from './stomp'
 import { cutUnfold, foldUnfold } from './unfold'
 import { weave } from './weave'
+// gaps the flagship designers found (docs/spec/motion.md, 9.18)
+import { blurIn } from './blur-in'
+import { glowUp } from './glow-up'
+import { shake } from './shake'
+import { wiggle } from './wiggle'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -342,6 +347,11 @@ const ALL: MotionEffect[] = [
   smearIn,
   stomp,
   scrollUnroll,
+  // gaps the flagship designers found (docs/spec/motion.md, 9.18)
+  blurIn,
+  wiggle,
+  shake,
+  glowUp,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

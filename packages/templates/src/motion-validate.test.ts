@@ -373,6 +373,44 @@ describe('validator: batch 3, the app and material half (docs/spec/motion.md, 9.
     expect(bad[0]).toMatch(/invalid transition/)
   })
 
+  it('a link transition is validated (docs/spec/motion.md, 9.18)', () => {
+    const page2 = { id: 'p2', background: '#ffffff', elements: [] }
+    const linked = (link: unknown) => {
+      const d = doc([shape('a', { link })])
+      d.pages.push(page2 as never)
+      return errorsOf(d)
+    }
+    expect(
+      linked({ page: 'p2', transition: { effect: 'shared-axis', params: { axis: 'z' } } }),
+    ).toEqual([])
+    expect(linked({ page: 'p2', transition: { effect: 'fade-through', duration: 300 } })).toEqual(
+      [],
+    )
+    for (const transition of [
+      { effect: 'warp-speed' },
+      { effect: 'fade', duration: 50 },
+      { effect: 'push', params: { from: ['left'] } },
+      'fade',
+    ])
+      expect(linked({ page: 'p2', transition }), JSON.stringify(transition)).toHaveLength(1)
+    expect(linked({ url: 'https://example.com', transition: { effect: 'fade' } })).toEqual([
+      expect.stringMatching(/web link has no transition/),
+    ])
+  })
+
+  it('the catalogue effects named but not registered before are known (docs/spec/motion.md, 9.18)', () => {
+    expect(
+      errorsOf(
+        doc([
+          shape('a', { animation: fx({ effect: 'blur-in' }) }),
+          shape('b', { animation: fx({ effect: 'wiggle', trigger: 'loop', duration: 2000 }) }),
+          shape('c', { animation: fx({ effect: 'shake', params: { page: true } }) }),
+          shape('d', { animation: fx({ effect: 'glow-up', params: { level: 3 } }) }),
+        ]),
+      ),
+    ).toEqual([])
+  })
+
   it('tap-press plays only on hover and mesh-drift only on loop', () => {
     expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'tap-press' }) })]))).toHaveLength(1)
     expect(errorsOf(doc([shape('a', { animation: fx({ effect: 'mesh-drift' }) })]))).toHaveLength(1)

@@ -75,8 +75,34 @@ export function setTransition(
   effect: 'none' | TransitionEffect,
   duration?: number,
 ): void {
+  const was = page.transition
   if (effect === 'none') delete page.transition
-  else page.transition = { effect, duration: duration ?? page.transition?.duration ?? 600 }
+  else
+    page.transition = {
+      effect,
+      duration: duration ?? was?.duration ?? 600,
+      // its options stay while the transition does (docs/spec/motion.md, 9.18)
+      ...(was?.effect === effect && was.params ? { params: was.params } : {}),
+    }
+  markCustom(page, 'transition')
+}
+
+/**
+ * One option of the page's transition (the Animate panel, docs/spec/motion.md, 9.18):
+ * `undefined` (its default) removes it, and with it an empty `params`.
+ */
+export function setTransitionParam(
+  page: Page,
+  key: string,
+  value: number | string | boolean | undefined,
+): void {
+  const tr = page.transition
+  if (!tr) return
+  const params = { ...tr.params }
+  if (value === undefined) delete params[key]
+  else params[key] = value
+  if (Object.keys(params).length) tr.params = params
+  else delete tr.params
   markCustom(page, 'transition')
 }
 
@@ -84,7 +110,11 @@ export function setTransition(
 export function transitionToAll(doc: ArtboardDocument, from: Page): void {
   for (const p of doc.pages) {
     markCustom(p, 'transition')
-    if (from.transition) p.transition = { ...from.transition }
+    if (from.transition)
+      p.transition = {
+        ...from.transition,
+        ...(from.transition.params ? { params: { ...from.transition.params } } : {}),
+      }
     else delete p.transition
     if (from.advanceAfter !== undefined) p.advanceAfter = from.advanceAfter
     else delete p.advanceAfter

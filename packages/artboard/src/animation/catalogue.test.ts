@@ -24,7 +24,7 @@ import {
 } from './catalogue'
 import { CATEGORY_MODES } from './choreograph'
 import { EFFECTS } from './effects/index'
-import { KITSCH_TRANSITIONS } from './effects/transitions'
+import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 
 const ids = (rows: readonly CatalogueRow[]) => rows.map((r) => r.id)
 const ALL_ROWS = [...EFFECT_ROWS, ...CAMERA_ROWS, ...TRANSITION_ROWS]
@@ -66,8 +66,9 @@ describe('catalogue', () => {
 
   it('catalogue parameters exist in the registry with values of their type', () => {
     const wrong: string[] = []
-    for (const r of [...EFFECT_ROWS, ...CAMERA_ROWS]) {
-      const defaults = EFFECTS[r.id]!.params ?? {}
+    // a transition's options default to the transition's own (docs/spec/motion.md, 9.18)
+    for (const r of [...EFFECT_ROWS, ...CAMERA_ROWS, ...TRANSITION_ROWS]) {
+      const defaults = (r.group === 'transition' ? TRANSITIONS[r.id] : EFFECTS[r.id])?.params ?? {}
       for (const p of r.params ?? []) {
         const v = defaults[p.key]
         const ok =
@@ -84,7 +85,6 @@ describe('catalogue', () => {
       }
     }
     expect(wrong).toEqual([])
-    for (const r of TRANSITION_ROWS) expect(r.params).toBeUndefined()
   })
 
   it('every element effect suits a category and allows a trigger', () => {

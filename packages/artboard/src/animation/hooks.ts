@@ -90,9 +90,11 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
     )
 
   for (const s of timeline.hover || []) {
+    // a press listens on every element of its button (docs/spec/motion.md, 9.18)
+    const on = s.on || [s.id]
     const nodes: HTMLElement[] = Array.prototype.filter.call(
       frame.querySelectorAll('[data-el-id]'),
-      (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
+      (n: HTMLElement) => on.indexOf(n.getAttribute('data-el-id')!) >= 0,
     )
     // an axis lens follows the pointer over its text (docs/spec/motion.md, 9.14)
     if (s.lens) {
