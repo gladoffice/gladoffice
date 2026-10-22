@@ -56,3 +56,34 @@ describe('hand-made flagship motion: print, paper, craft, ornament, building and
     })
   }
 })
+
+/** batch web-2: one flagship website per family that had none (docs/spec/motion.md, 9.16) */
+const WEBSITES_2: [family: string, id: string][] = [
+  ['dye-cloth', 'website-kuala-lumpur-bingkai-senja-g10608'],
+  ['tile-glass-ceramic', 'website-dakar-clay-common-g6157'],
+  ['toy-clay', 'website-playful-modular-homes-g6142'],
+  ['folk-painting', 'website-local1000-saas-landing-hero-g20270'],
+  ['architecture', 'website-hoian-courtyard-notes-g8606'],
+  ['swiss', 'website-small-shop-ledger-g8087'],
+  ['constructivist', 'website-kiln-ledger-g10077'],
+  ['art-nouveau', 'website-jamaica-clay-nature-lab-g8297'],
+  ['pop-maximal', 'website-conti-col-fiato-g12455'],
+  ['signage', 'website-night-atelier-cairo-g8374'],
+  ['vector-flat', 'website-one-hour-out-g12592'],
+  ['vector-3d', 'website-foldroom-home-studio-g12569'],
+  ['comics', 'website-scotland-half-time-kitchen-g12547'],
+  ['atmosphere', 'website-ireland-bread-workshop-g6358'],
+  ['professional', 'website-restaurant-landing'],
+]
+
+describe('hand-made flagship motion: websites, batch 2', () => {
+  for (const [family, id] of WEBSITES_2) {
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      expect(choreograph(t, ctx).family.family).toBe(family)
+      expect(planTemplateV2(t, ctx).skip).toBe('hand-made')
+    })
+  }
+})

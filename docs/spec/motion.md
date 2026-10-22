@@ -3672,3 +3672,50 @@ is not built (dry `brush-reveal` with eight strokes stands in).
 
 Acceptance (`auto-animate-v2.test.ts`): `the hand-made flagships of the photo, painting and
 drawing families are skipped`.
+
+### 9.17 Hand-made flagship websites, batch 2 (2026-10-22)
+
+One flagship website per family that had a website template and no hand-made flagship,
+choreographed with the scroll vocabulary of 9.11 (best-designed English or multi-page
+template first). Each page: the hero arrives on load and fades on scroll, its pictures take
+parallax, links and buttons take hovers, the current page's nav and footer link go to the
+page's top section and calls to action link to sections (in-page or on another page), and
+one signature scroll moment. Marked hand-made as in 9.16 (`motion` keeps only `family`).
+Layout, text and pictures are untouched; where a scroll piece needed a band, existing
+top-level elements were wrapped in `role: section` groups (listed per template in the
+batch's review page).
+
+| Family             | Flagship                                     | Signature scroll moments                                                            |
+| ------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| dye-cloth          | `website-kuala-lumpur-bingkai-senja-g10608`  | a picture dyed from grey (`colour-in`); the page takes an orange dye; a pinned list |
+| tile-glass-ceramic | `website-dakar-clay-common-g6157`            | items turned over like tiles in a pin; glaze (`drip`) scrubbed on a picture         |
+| toy-clay           | `website-playful-modular-homes-g6142`        | a picture dropped by scroll; a card built up; a meeting time read as a clock        |
+| folk-painting      | `website-local1000-saas-landing-hero-g20270` | pinned figures counting; pinned timeline points; a comparison table filled by row   |
+| architecture       | `website-hoian-courtyard-notes-g8606`        | the colour bands as a sticky stack; a courtyard plan drawn while pinned             |
+| swiss              | `website-small-shop-ledger-g8087`            | ruled rows unmasked while the sheet is pinned, fees counting; a lens on the figure  |
+| constructivist     | `website-kiln-ledger-g10077`                 | a block pasted on a diagonal and the page flooding orange; column rules drawn       |
+| art-nouveau        | `website-jamaica-clay-nature-lab-g8297`      | a picture opening by `iris`; rows by scroll; the page darkening into the night blue |
+| pop-maximal        | `website-conti-col-fiato-g12455`             | the hero pinned while its giant 3 spins; an orange beat for one verb                |
+| signage            | `website-night-atelier-cairo-g8374`          | a shop board pinned and its lines put up; a picture's shutter (`blinds`)            |
+| vector-flat        | `website-one-hour-out-g12592`                | a picture opened by `iris`; jobs dealt; a pinned timetable                          |
+| vector-3d          | `website-foldroom-home-studio-g12569`        | a pinned gallery of flipping cards; a shelf standing up; a mint page turning white  |
+| comics             | `website-scotland-half-time-kitchen-g12547`  | a bowl dropped by scroll; menu rows banking in (`skew-settle`)                      |
+| atmosphere         | `website-ireland-bread-workshop-g6358`       | the stages pinned; a picture clearing like steam; the page warming at the close     |
+| professional       | `website-restaurant-landing`                 | dishes served one by one while pinned; a timeline drawn; private-room figures       |
+
+`shader-bg` is on two heroes (vector-3d `mesh-gradient`, atmosphere `film-grain`).
+kitsch-web, meme and the other families without a website template have no website
+flagship; geometric-ornament keeps `website-marrakech-pattern-prompts-g4276`.
+
+Lessons for the engine, found while making them: a `scroll-scrub` of `draw-on` never hides
+its line (the scrub compiles without the stroke's route; lines take `wipe`); a `scroll-value`
+over a band near the page's end never reaches the written value (its passage cannot finish;
+`over: 'page'` or a pin does); an entrance scrubbed in a pin is hidden while its section
+scrolls in, so a pinned section keeps its heading as a normal reveal; `grid-slide` scrubbed
+on a wide group only shifts it by one unit (it does not hide it before its slice); and the
+HTML export writes a linked element inside a linked group as nested anchors, which the
+browser un-nests, so the inner element lands outside its group (about 120 templates have
+that structure; the signage flagship drops the inner link).
+
+Acceptance (`flagship-motion-crafts.test.ts`): `<family>: <id> is hand-made, so
+auto-animate skips it` for each row.
