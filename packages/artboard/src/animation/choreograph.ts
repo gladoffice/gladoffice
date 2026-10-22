@@ -852,6 +852,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
   const count = (into: Record<string, number>, id: string) => {
     into[id] = (into[id] ?? 0) + 1
   }
+  const uncount = (from: Record<string, number>, id: string) => {
+    if (from[id]! > 1) from[id]! -= 1
+    else delete from[id]
+  }
   const noted = (r: Resolved | null, intended: string) => {
     count(report.intended, intended)
     if (r) count(report.written, r.effect)
@@ -1529,9 +1533,6 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     })
   }
 
-  // the palette the document draws from: the slots its pages use (7.5)
-  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
-
   // ── variety (7.7): adjacent pages differ in at least two of the four
   for (let i = 1; i < plan.pages.length; i++) {
     const a = plan.pages[i - 1]!.fingerprint
@@ -1543,6 +1544,11 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const swap = specId(X2) === pg.transition.effect ? X : X2
       const r = resolveEffect(swap, 'transition', registered)
       if (r && r.effect !== pg.transition.effect) {
+        // the report and the palette count what is written: the swapped-out one no more
+        const was = swap === X ? X2 : X
+        uncount(report.intended, specId(was))
+        uncount(report.written, pg.transition.effect)
+        noted(r, specId(swap))
         pg.transition = {
           effect: r.effect as TransitionEffect,
           duration: Math.min(3000, Math.max(100, r.duration)),
@@ -1551,6 +1557,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       }
     }
   }
+
+  // the palette the document draws from: the slots its pages use (7.5)
+  motion.palette = [...new Set(Object.values(palette))].filter((x) => report.intended[x])
 
   // ── times (4.18): video, mobile video and stories
   for (const pg of plan.pages) {

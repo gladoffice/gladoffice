@@ -260,3 +260,38 @@ describe('auto-animate stories', () => {
     for (const p of plan.pages) expect(p.advanceAfter).toBeLessThanOrEqual(15000)
   })
 })
+
+describe('auto-animate report', () => {
+  it('every transition a deck writes is in the report and its slot in the palette', () => {
+    const styles: { id: string; category: string }[] = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../../../stylepick/data/styles.json'), 'utf8'),
+    )
+    const categories = new Map(styles.map((s) => [s.id, s.category]))
+    const pages = (['title', 'content', 'content', 'content'] as const).map((role, i) => ({
+      ...createPage(),
+      id: `p-${i}`,
+      role,
+      elements: [
+        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 100, width: 900, height: 160, text: 'Coffee' }),
+        createText({ id: `body-${i}`, role: 'body' as never, x: 100, y: 400, width: 800, height: 300, text: 'Beans and smoke' }),
+      ],
+    }))
+    for (const style of ['woodcut', 'chalkboard', 'risograph', 'gouache-flat', 'swiss']) {
+      const plan = choreograph(
+        { id: `deck-${style}`, category: 'presentation', styles: [style], width: 1920, height: 1080, pages },
+        { categoryOf: (id) => categories.get(id) },
+      )
+      const used = new Map<string, number>()
+      for (const pg of plan.pages)
+        if (pg.transition) used.set(pg.transition.effect, (used.get(pg.transition.effect) ?? 0) + 1)
+      for (const [effect, n] of used)
+        expect(plan.report.written[effect] ?? 0, `${style}: ${effect}`).toBeGreaterThanOrEqual(n)
+      const slots = [plan.palette.X, plan.palette.X2].filter(Boolean).map(String)
+      for (const slot of slots) {
+        const resolved = plan.pages.some((pg) => pg.transition && plan.report.intended[slot])
+        if (!resolved) continue
+        expect(plan.motion.palette, `${style}: ${slot}`).toContain(slot)
+      }
+    }
+  })
+})
