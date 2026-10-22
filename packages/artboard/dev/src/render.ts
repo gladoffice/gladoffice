@@ -29,7 +29,10 @@ declare global {
     __convertSite: (
       t: Template,
       opts?: { rtl?: boolean; kind?: 'site' | 'app' },
-    ) => Promise<{ doc: Template; report: { page: string; drift: number; worst?: string; stuck: number; wrappers: number }[] }>
+    ) => Promise<{
+      doc: Template
+      report: { page: string; drift: number; worst?: string; stuck: number; wrappers: number; moved: [string, number, number][]; stuckIds: string[] }[]
+    }>
     /** resolved boxes of a converted page at a width, page px */
     __resolveBoxes: (t: Template, pageIndex: number, width: number, opts?: { rtl?: boolean }) => Promise<Record<string, [number, number, number, number]>>
     __renderPage: (
@@ -321,7 +324,15 @@ window.__convertSite = async (t, opts = {}) => {
     await window.__renderPage(t, i)
     const c = convertPage({ ...t.pages[i], height: t.pages[i].height ?? t.height } as never, t.width, domMeasure, { ...opts, landing: i === 0 })
     doc.pages[i] = c.page as never
-    report.push({ page: t.pages[i].id, drift: Math.round(c.drift), worst: c.worst, stuck: c.stuck.length, wrappers: c.wrappers.length })
+    report.push({
+      page: t.pages[i].id,
+      drift: Math.round(c.drift),
+      worst: c.worst,
+      stuck: c.stuck.length,
+      wrappers: c.wrappers.length,
+      moved: c.moved.slice(0, 4),
+      stuckIds: c.stuck.slice(0, 4),
+    })
   }
   return { doc, report }
 }

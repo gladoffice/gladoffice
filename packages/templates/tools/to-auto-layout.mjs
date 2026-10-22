@@ -46,7 +46,15 @@ await withRenderPage(async (page) => {
     const stuck = out.report.reduce((a, r) => a + r.stuck, 0)
     const drift = Math.max(...out.report.map((r) => r.drift))
     const reason = stuck ? `${stuck} reading texts in scaled art` : drift > maxDrift ? `desktop moved ${drift} px` : ''
-    rows.push({ id: t.id, migrated: !reason && write, ...(reason ? { reason } : {}), drift, stuck })
+    rows.push({
+      id: t.id,
+      migrated: !reason && write,
+      ...(reason ? { reason } : {}),
+      drift,
+      stuck,
+      // what moved most and what stayed in art, per page, for the hand pass
+      pages: out.report.filter((r) => r.drift > maxDrift || r.stuck).map((r) => ({ page: r.page, moved: r.moved, stuck: r.stuckIds })),
+    })
     if (reason || !write) continue
     // the converted pages; everything else of the template as it was
     const next = { ...t, pages: out.doc.pages.map((p, i) => ({ ...p, height: p.height ?? t.pages[i].height })) }
