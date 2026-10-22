@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 
 export interface HeaderRule {
@@ -27,6 +27,24 @@ export function parseStaticHeaders(source: string): HeaderRule[] {
     }
   }
   return rules
+}
+
+/**
+ * The rules of the `_headers` file at `path`, read again whenever the file changes: a
+ * preview server left running across a rebuild serves the new build's headers, not the
+ * ones it started with (a stale Present-frame CSP hash blocks its bootstrap script).
+ */
+export function staticHeadersFile(path: string): () => HeaderRule[] {
+  let stamp = -1
+  let rules: HeaderRule[] = []
+  return () => {
+    const changed = statSync(path).mtimeMs
+    if (changed !== stamp) {
+      rules = parseStaticHeaders(readFileSync(path, 'utf8'))
+      stamp = changed
+    }
+    return rules
+  }
 }
 
 export function headersForPath(rules: HeaderRule[], pathname: string): Record<string, string> {
