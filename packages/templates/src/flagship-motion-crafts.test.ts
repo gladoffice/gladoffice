@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { choreograph } from '../../artboard/src/animation/choreograph'
-import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
+import { loadMotionContext, modeOf, planTemplateV2 } from '../tools/auto-animate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
@@ -278,5 +278,53 @@ describe('the flagships play the built signatures where their designers stood in
       const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
       expect(t.motion?.version).toBeUndefined()
       expect(find(t.pages[page].elements, element)?.animation?.effect).toBe(effect)
+    })
+})
+
+// --- hand-made flagships, round 2 (C): graphic design, digital, animation and moods, humour
+// and professional (docs/spec/motion.md, section 9, round 2 (C)) ---
+
+/**
+ * family → template: a second presentation where the family has one, and a design piece that
+ * plays as an animated post or exports to video (a YouTube thumbnail too, though auto-animate
+ * treats that category as print-first). `borrowed`: a humour family played on a piece
+ * whose own styles choose another family (no template chooses kitsch-web or meme).
+ */
+const ROUND2_C: [family: string, id: string, borrowed?: 'borrowed'][] = [
+  ['pop-maximal', 'presentation-wroclaw-petla-g12470'],
+  ['pop-maximal', 'invitation-local1000-y2k-sleepover-glam-g20953'],
+  ['signage', 'presentation-park-route-case-g6556'],
+  ['signage', 'announcement-nairobi-matatu-art-popup'],
+  ['vector-flat', 'presentation-oaxaca-reading-tide-g12548'],
+  ['vector-flat', 'social-post-local1000-renard-bleu-longues-nuits-g20906'],
+  ['vector-3d', 'presentation-barcelona-fold-to-last-g12350'],
+  ['vector-3d', 'social-post-tabloo-collaboration-parcel-g7246'],
+  ['generative', 'presentation-local1000-case-study-nordic-noir-g20768'],
+  ['generative', 'social-post-westbrook-year-ahead-g5307'],
+  ['comics', 'presentation-tongxi-family-quarter-g12674'],
+  ['comics', 'social-post-seguranet-defense-play-g13366'],
+  ['anime-game', 'presentation-irkutsk-neighbour-lights-g12571'],
+  ['anime-game', 'youtube-apex-last-corner-g5255'],
+  ['professional', 'presentation-osaka-studio-quarter-g8451'],
+  ['professional', 'youtube-local1000-marathon-training-sub3-plan-g20107'],
+  ['art-deco', 'card-greek-observatory-star-party-g1215'],
+  ['art-nouveau', 'card-local1000-50th-anniversary-art-nouveau-gold-g20610'],
+  ['interface-ui', 'announcement-neural-models-keynote-g1723'],
+  ['pixel-retro', 'invitation-local1000-gala-fundraiser-80s-neon-g20725'],
+  ['dark-gothic', 'youtube-fog-radio-garden-night-g7093'],
+  ['atmosphere', 'invitation-honeysuckle-tea-ticket-g3035'],
+  ['kitsch-web', 'card-sweet-sixteen-y2k-glitter', 'borrowed'],
+  ['meme', 'youtube-voltara-capital-scoreboard-g13104', 'borrowed'],
+]
+
+describe('hand-made flagship motion, round 2 (C)', () => {
+  for (const [family, id, borrowed] of ROUND2_C)
+    it(`${family}: ${id} is hand-made, so auto-animate skips it`, () => {
+      const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      expect(t.motion?.version).toBeUndefined()
+      expect(t.motion?.family).toBe(family)
+      if (!borrowed) expect(choreograph(t, ctx).family.family).toBe(family)
+      // a YouTube thumbnail is print-first for auto-animate, which never plans it either way
+      expect(planTemplateV2(t, ctx).skip).toBe(modeOf(t.category) ? 'hand-made' : 'print-first')
     })
 })

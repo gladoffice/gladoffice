@@ -4317,3 +4317,75 @@ a hyphen and a unit word counts, in a text of any length`, `a currency code befo
 number and a list after it do not stop a count`, `codes, ranges and long sentences that do
 not open with a number still do not count`, `plate register's distance scales with the
 element`, `the Animate panel offers the distance`.
+
+### 9.25 Hand-made flagships, round 2 (C) (2026-10-22)
+
+Owner request: a second round of hand-made flagships for the graphic-design, digital,
+animation-and-mood, humour and professional families, as 9.16 did the first: per family a
+second presentation unlike the first flagship in subject, language and layout, and one
+design piece (post, invitation, card, announcement or YouTube thumbnail) that plays as an
+animated post or exports to video. The family's signature leads on several elements a page,
+each page has one hero moment and differs from its neighbours, decks step on clicks where a
+presenter talks, and plain `rise` and `fade` stay under about a third of a page's entrances.
+Marked hand-made as in 9.16 (`motion` keeps `family` and `palette`, no `version`); motion
+only, layout, text and pictures untouched.
+
+| Family       | Second presentation                                             | Design piece                                              |
+| ------------ | --------------------------------------------------------------- | --------------------------------------------------------- |
+| pop-maximal  | `presentation-wroclaw-petla-g12470` (Polish)                    | `invitation-local1000-y2k-sleepover-glam-g20953`          |
+| signage      | `presentation-park-route-case-g6556` (Chinese)                  | `announcement-nairobi-matatu-art-popup`                   |
+| vector-flat  | `presentation-oaxaca-reading-tide-g12548` (Spanish)             | `social-post-local1000-renard-bleu-longues-nuits-g20906`  |
+| vector-3d    | `presentation-barcelona-fold-to-last-g12350` (Spanish)          | `social-post-tabloo-collaboration-parcel-g7246`           |
+| generative   | `presentation-local1000-case-study-nordic-noir-g20768` (Korean) | `social-post-westbrook-year-ahead-g5307`                  |
+| comics       | `presentation-tongxi-family-quarter-g12674` (Chinese)           | `social-post-seguranet-defense-play-g13366`               |
+| anime-game   | `presentation-irkutsk-neighbour-lights-g12571` (Russian)        | `youtube-apex-last-corner-g5255`                          |
+| professional | `presentation-osaka-studio-quarter-g8451` (Japanese)            | `youtube-local1000-marathon-training-sub3-plan-g20107`    |
+| art-deco     | none exists                                                     | `card-greek-observatory-star-party-g1215`                 |
+| art-nouveau  | none beyond the flagship                                        | `card-local1000-50th-anniversary-art-nouveau-gold-g20610` |
+| interface-ui | none exists                                                     | `announcement-neural-models-keynote-g1723`                |
+| pixel-retro  | none exists                                                     | `invitation-local1000-gala-fundraiser-80s-neon-g20725`    |
+| dark-gothic  | none exists                                                     | `youtube-fog-radio-garden-night-g7093`                    |
+| atmosphere   | none beyond the flagship                                        | `invitation-honeysuckle-tea-ticket-g3035`                 |
+| kitsch-web   | none exists                                                     | `card-sweet-sixteen-y2k-glitter` (borrowed)               |
+| meme         | none exists                                                     | `youtube-voltara-capital-scoreboard-g13104` (borrowed)    |
+
+neo-brutal, digital-neon, picture-book and surreal-dream have no template beyond their
+flagships in these categories and are skipped. No template's styles or tags choose
+kitsch-web or meme, so each plays on a borrowed piece whose own family is vector-flat and
+professional: `motion.family` names the humour family, deliberately cheap (WordArt, pop-up
+slams, PowerPoint blinds, on-threes clip-art and blink; a caption slam, a crash zoom held
+like a reaction shot, a page quake and a deep fry). A YouTube thumbnail plays its motion
+when presented or exported to video, but auto-animate treats the category as print-first,
+so it never plans one (`skip: 'print-first'`).
+
+Ideas worth reusing: a sticker's offset outline popping a beat after its picture; a level
+map whose zones pop as the route reaches them; dialogue typed with a caret in a quote
+(visual novel); a hanging lantern dropped onto its hook, then `pendulum` to rest; a plotter
+drawing laid down by `blinds` with many vertical slats in sequence, or a `wipe` from the
+bottom at constant speed; `paint-fill` on ligne-claire drawings; a split-flap clock or
+departure board (`flip-board`) on times, routes and prices; a Greek key traced corner by
+corner as one meander from chained side wipes; frame sides opened from their middles by
+`iris`; `fold-unfold` on a garment for a deck about folding; `cut-unfold` on an open book.
+
+Found on the way (left for the engine). Two are bugs that show on many templates: the
+character strips of `flip-board`, `odometer` and `decode` are invisible while they play,
+because each strip inherits its grapheme's `-webkit-text-fill-color: transparent`
+(`pieces.ts` sets only the strip's `color`), so the text is blank until it locks; and a
+clip-based entrance (`iris`, `wipe`, `diagonal-wipe`) on a picture is overridden by a
+`ken-burns` or `infinite-zoom` loop or the page camera's frame cover on the same picture,
+whose `clip-path` keyframes fill from the page's start, so the picture shows whole at once
+(the Oaxaca deck plays its irises without a camera, the marathon thumbnail its wipe without
+Ken Burns). The others: `scale-in` declares only `from`, so pop-maximal's
+card slot (`scale-in` with `rotate` 10) never turns; the named easings `steps(n)` and
+`flicker(s)` of 1.4 are not accepted ids (only `on-twos` and `on-threes`), so a stepped wipe
+cannot be asked for; `halftone-develop` with its default easing shows its dots only briefly
+(9.19's flagships pass `linear`; these do too); `annotate` uncovers the element it is on, so
+it needs a drawn mark in the template, and 2.5's `target` is not built; `lead-light` on a
+light ornament starts as dark wedges (the art-nouveau card plays `iris` instead, as 9.19
+found on a façade); `text-pop` by word on a tight display face (Bungee) closes the word gap
+while the words overshoot; `pendulum` as an entrance has no fade, so it appears at its full
+angle (drop it first, then swing it); the turntable's `glint` and the sheen are fine on SVG
+pictures with transparent corners.
+
+Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_C`): `<family>: <id> is
+hand-made, so auto-animate skips it` for each row.
