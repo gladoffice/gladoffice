@@ -166,6 +166,35 @@ describe('audit rules', () => {
       })
       expect(rules(app)).toContain('page-names')
     })
+    it('web-type: flags website body over 22 px and UI over 18 px, not display type', () => {
+      const sized = (
+        role: string,
+        fontSize: number,
+        t = 'A paragraph of running text that wraps',
+      ) => text({ id: `${role}-${fontSize}`, role, fontSize, text: t })
+      const page = (...els: unknown[]) =>
+        site([pg('home', { elements: [image('asset:x.webp'), nav('home'), ...els] })])
+      const webType = (t: unknown) =>
+        auditTemplate(t, { fonts, names: new Map() }).filter(
+          (w: { rule: string }) => w.rule === 'web-type',
+        )
+      expect(webType(page(sized('body', 18), sized('body', 22), sized('nav', 16)))).toEqual([])
+      const big = webType(page(sized('body', 26), sized('body', 18), sized('nav', 24)))
+      expect(big.map((w: { detail: string }) => w.detail)).toEqual([
+        expect.stringMatching(/^1 body text over 22 px \(largest 26\)/),
+        expect.stringMatching(/^1 UI text over 18 px \(largest 24\)/),
+      ])
+      // a short line far above its role's usual size is display type
+      expect(
+        webType(page(sized('body', 18), sized('body', 18), sized('body', 48, 'Begin here'))),
+      ).toEqual([])
+      expect(
+        webType(page(sized('label', 14), sized('label', 14), sized('label', 60, '01'))),
+      ).toEqual([])
+      // other categories have their own scales
+      const poster = tpl([sized('body', 40)])
+      expect(rules(poster)).not.toContain('web-type')
+    })
     it('site-format: websites are 1440 wide with long pages', () => {
       const short = site([pg('home', { height: 900 })])
       expect(rules(short)).toContain('site-format')

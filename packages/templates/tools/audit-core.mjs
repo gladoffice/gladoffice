@@ -42,6 +42,63 @@ function linksTo(els, out = []) {
   return out
 }
 
+/**
+ * The web type scale (AUTHORING.md, Websites › Web type scale): roles that share a usual
+ * size, and the kind of text they are, with the size above which the audit warns.
+ */
+export const WEB_TYPE_KINDS = {
+  body: { warnAbove: 22, scale: 'web body is 16–20 px' },
+  UI: { warnAbove: 18, scale: 'web UI text is 13–16 px' },
+}
+export const WEB_TYPE_GROUPS = {
+  body: { roles: ['body', 'list'], kind: 'body' },
+  nav: { roles: ['nav'], kind: 'UI' },
+  cta: { roles: ['cta'], kind: 'UI' },
+  small: { roles: ['label', 'caption', 'eyebrow', 'stat-label'], kind: 'UI' },
+  footer: { roles: ['footer'], kind: 'UI' },
+}
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
+
+/** A short line at 28 px or more, at least 1.25× its role group's median: display type. */
+export const isDisplayType = (el, groupMedian) =>
+  el.fontSize >= 28 && [...String(el.text)].length <= 30 && el.fontSize >= 1.25 * groupMedian
+
+/** A website's sized texts by web type group: { group: [{ el, page }] } */
+export function webTypeGroups(t) {
+  const groupOf = new Map(
+    Object.entries(WEB_TYPE_GROUPS).flatMap(([g, d]) => d.roles.map((r) => [r, g])),
+  )
+  const out = {}
+  t.pages.forEach((page, pi) => {
+    for (const el of texts(page.elements)) {
+      const g = groupOf.get(el.role)
+      if (g && typeof el.fontSize === 'number') (out[g] ??= []).push({ el, page: page.id, pi })
+    }
+  })
+  return out
+}
+
+function webType(t, warn) {
+  const over = { body: [], UI: [] }
+  for (const [g, xs] of Object.entries(webTypeGroups(t))) {
+    const { kind } = WEB_TYPE_GROUPS[g]
+    const med = median(xs.map((x) => x.el.fontSize))
+    for (const x of xs)
+      if (x.el.fontSize > WEB_TYPE_KINDS[kind].warnAbove && !isDisplayType(x.el, med))
+        over[kind].push(x)
+  }
+  for (const [kind, xs] of Object.entries(over)) {
+    if (!xs.length) continue
+    const { warnAbove, scale } = WEB_TYPE_KINDS[kind]
+    const largest = Math.max(...xs.map((x) => x.el.fontSize))
+    warn(
+      'web-type',
+      `page${xs[0].pi}#${xs[0].el.id}`,
+      `${xs.length} ${kind} text${xs.length > 1 ? 's' : ''} over ${warnAbove} px (largest ${largest}) — ${scale} (AUTHORING.md, Web type scale)`,
+    )
+  }
+}
+
 export function auditTemplate(t, { fonts, names }) {
   const out = []
   const warn = (rule, where, detail) => out.push({ slug: t.id, level: 'warn', rule, where, detail })
@@ -113,6 +170,7 @@ export function auditTemplate(t, { fonts, names }) {
     const home = t.pages[0]
     if (multi && !linksTo(home.elements).some((id) => id !== home.id))
       warn('site-links', 'page0', 'the home page has no navigation links to the other pages')
+    webType(t, warn)
   }
   if ((t.category === 'website' || t.category === 'mobile-app') && multi) {
     const unnamed = t.pages.map((p, i) => (p.name ? null : i + 1)).filter(Boolean)
