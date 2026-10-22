@@ -6,6 +6,7 @@ import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { countToken } from './countup'
 import { animatedSegments } from './segment'
+import { scramble } from './effects/kit'
 import { choreograph, spaced, timeLabel } from './choreograph'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -329,5 +330,12 @@ describe('segmentation', () => {
     expect(words('$1,200 now')).toEqual(['$1,200', 'now'])
     const graphemes = animatedSegments('(ab)', 'grapheme')
     expect(new Set(graphemes.map((g) => g.w)).size).toBe(1)
+  })
+})
+
+describe('scrambled characters', () => {
+  it('decode and flip-board scramble through whole graphemes of the text', () => {
+    const own = new Set(['G', 'o', '👍🏽', '🇯🇵', '!'])
+    for (const ch of scramble('👍🏽', 'Go 👍🏽 🇯🇵!', 40, 7)) expect(own.has(ch), ch).toBe(true)
   })
 })
