@@ -700,6 +700,33 @@ export interface TextElement extends ElementBase {
   footer?: 'date' | 'text' | 'number'
   /** a layout placeholder: its prompt shows on the canvas while it is empty (schema 3) */
   placeholder?: PlaceholderRole
+  /** a website nav link's hover and active-page device (docs/spec/motion.md, 9.30) */
+  navState?: NavState
+}
+
+/** the nav-state devices (docs/spec/motion.md, 9.30) */
+export const NAV_STYLES = [
+  'pill',
+  'invert',
+  'capsule',
+  'dot',
+  'bar',
+  'bracket',
+  'slash',
+  'swash',
+  'weight',
+  'color',
+] as const
+export type NavStyle = (typeof NAV_STYLES)[number]
+
+/**
+ * One device for a nav link's hover and its active page, drawn on the link's runs: `color`
+ * is its accent (the text colour when absent), `active` marks the link of its own page
+ */
+export interface NavState {
+  style: NavStyle
+  active?: boolean
+  color?: string
 }
 
 export type PlaceholderRole = 'title' | 'subtitle' | 'body' | 'body2' | 'heading' | 'heading2'

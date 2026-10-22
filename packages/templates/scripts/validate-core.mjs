@@ -20,6 +20,7 @@ import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import {
   checkColor,
+  navStateProblems,
   SYSTEM_FONTS,
   validateDocument as validateDocumentRules,
   validatePages,
@@ -186,6 +187,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   )
   // Templates must also pass the layout and font-quality checks.
   errors.push(
+    ...navStateProblems(t),
     ...pages.errors,
     ...pages.warnings.filter((w) => w.code !== 'ignored').map(({ message }) => message),
   )

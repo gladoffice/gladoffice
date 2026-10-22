@@ -587,6 +587,28 @@ describe('scroll motion and in-page links in the HTML export (docs/spec/motion.m
   })
 })
 
+describe('nav states in the HTML export (docs/spec/motion.md, 9.30)', () => {
+  it('the nav-state rules are exported only when a page uses them', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createText({
+        text: 'Home',
+        link: { page: d.pages[0].id },
+        navState: { style: 'bar', active: true },
+      }),
+      createText({ text: 'Menu', link: { page: d.pages[1].id }, navState: { style: 'bar' } }),
+    ]
+    const files = buildHtmlFiles(d)
+    const home = files.get('index.html') as string
+    expect(home).toContain('data-nav="bar" data-nav-on=""')
+    // the hover rules find the runs inside the link's anchor
+    expect(home).toMatch(/<a [^>]*href="page-2\.html"(?:(?!<\/a>)[\s\S])*data-nav="bar"/)
+    expect(home).toMatch(/:is\(a:hover,a:focus-visible\) \[data-nav=bar\]:not\(\[data-nav-on\]\)/)
+    expect(files.get('page-2.html') as string).not.toContain('[data-nav=bar]')
+  })
+})
+
 describe('app transitions in the HTML export (docs/spec/motion.md, 9.12)', () => {
   const html = (files: Map<string, string | Uint8Array>, name: string) => files.get(name) as string
   const app = () => {

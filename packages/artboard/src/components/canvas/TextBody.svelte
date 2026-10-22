@@ -22,6 +22,7 @@
   import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
   import { SHEEN_COPY, textMark } from '../../animation/parts'
+  import { navRunCss } from '../../text/nav-state'
 
   /**
    * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.20),
@@ -43,11 +44,15 @@
   const warpId = `artboard-warp-${uid}`
   /** a highlight or an underline the runs carry (docs/spec/motion.md, 9.7) */
   const mark = $derived(editing || sheen ? null : textMark(el))
+  /** a nav link's hover and active-page device (docs/spec/motion.md, 9.30) */
+  const nav = $derived(editing || sheen ? null : navRunCss(el))
+  const navStyle = $derived(nav ? el.navState?.style : undefined)
+  const navOn = $derived(nav && el.navState?.active ? '' : undefined)
   /** styled paragraphs (null for plain text, which renders as one string) */
-  const paragraphs = $derived(view.paragraphs || mark || sheen ? textParagraphs(view) : null)
-  /** a run's style, with the mark or the sheen */
+  const paragraphs = $derived(view.paragraphs || mark || nav || sheen ? textParagraphs(view) : null)
+  /** a run's style, with the mark or the sheen, and the nav state */
   const styleOf = (run: Parameters<typeof runCss>[1]) =>
-    [runCss(view, run), sheen ?? mark].filter(Boolean).join(';') || undefined
+    [runCss(view, run), sheen ?? mark, nav].filter(Boolean).join(';') || undefined
   /** what the player moves on each run */
   const part = $derived(sheen ? 'sheen-text' : mark ? 'mark' : undefined)
   /** the box's own style; the sheen's copy draws no glyphs, shadows, strokes or fills */
@@ -438,6 +443,8 @@
                   data-link-page={own(runLinkAttrs(view, run).page)}
                   data-link-url={own(runLinkAttrs(view, run).url)}
                   data-motion-part={part}
+                  data-nav={navStyle}
+                  data-nav-on={navOn}
                   style={styleOf(run)}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
@@ -456,6 +463,8 @@
               data-link-page={own(runLinkAttrs(view, run).page)}
               data-link-url={own(runLinkAttrs(view, run).url)}
               data-motion-part={part}
+              data-nav={navStyle}
+              data-nav-on={navOn}
               style={styleOf(run)}>{run.text}</span
             >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
@@ -467,6 +476,8 @@
             data-link-page={own(runLinkAttrs(view, run).page)}
             data-link-url={own(runLinkAttrs(view, run).url)}
             data-motion-part={part}
+            data-nav={navStyle}
+            data-nav-on={navOn}
             style={styleOf(run)}>{run.text}</span
           >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>

@@ -91,7 +91,7 @@ export const boilId = (id: string, frame: number) => `gb-${id.replace(/[^\w-]/g,
 export const carveId = (id: string, frame: number) => `gc-${id.replace(/[^\w-]/g, '_')}-${frame}`
 
 /** an SVG as a CSS image */
-const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+export const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 
 /** a seeded wavy line across a 1000 × 100 box at height `y`, `amount` units up and down */
 function wave(seed: number, y: number, amount: number): string {
@@ -124,7 +124,7 @@ function underlineSvg(style: string, color: string, width: number, seed: number)
 }
 
 /** a marker stroke: skewed, with a rough seeded end */
-function markerSvg(color: string, opacity: number, skew: number, seed: number): string {
+export function markerSvg(color: string, opacity: number, skew: number, seed: number): string {
   const r = mulberry32(seed)
   // the skew moves the top edge against the bottom one
   const lean = Math.tan((skew * Math.PI) / 180) * 60 * 10

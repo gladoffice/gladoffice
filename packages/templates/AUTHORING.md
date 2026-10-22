@@ -426,9 +426,58 @@ A website template is a small site: **3–4 pages that scroll** and link to each
 - Build each page as stacked full-width **sections** (hero → features → story → testimonial → CTA
   → footer). Sections alternate background bands (full-width rects) so the scroll has rhythm.
 - **The same nav bar and footer on every page**: same ids with a page suffix (`nav-bg`, `nav-logo`,
-  `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes
-  (bolder / underline).
+  `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
+  only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+
+### Nav states
+
+**One device for hover and the active page, centred on the word, never two lines.** Every topbar
+link (`role: nav` text linking to a page, in the top 220 px) carries a `navState`; the link to the
+page it is on has `"active": true`, the others none. Draw no marker of your own (no line or box
+under or behind the active link), give no link `underline` or `hover-underline`, and keep the
+active link's weight and colour the same as the others': the state draws the difference, on the
+word's own runs, so it stays centred in every language (`docs/spec/motion.md`, 9.30;
+`validate` checks all of this).
+
+```jsonc
+{ "id": "nav-menu", "type": "text", "role": "nav", "text": "Menu", "link": { "page": "menu" },
+  "navState": { "style": "pill", "active": true, "color": "#c0392b" }, … }
+```
+
+| `style`   | Device (hover lighter, active full)      | Suits                                            |
+| --------- | ---------------------------------------- | ------------------------------------------------ |
+| `pill`    | soft rounded chip; active filled         | friendly, crafted, flat and 3D vector, toy-clay  |
+| `invert`  | hard square block; hover a 2 px frame    | brutalist, relief and newsprint, comics, signage |
+| `capsule` | outlined capsule                         | minimal, paper and fold, studio photography      |
+| `dot`     | short centred dot under the word         | gouache, maps, aerial, stitch, tiles             |
+| `bar`     | short centred bar under the word         | Swiss, architecture, technical, screen print     |
+| `bracket` | brackets either side; active text accent | technical, pen line, ephemera, ornament          |
+| `slash`   | a slash before the word; active accent   | film, newsprint, constructivist, maps            |
+| `swash`   | hand-drawn marker swash behind the word  | doodle, chalk, pastel, collage, folk painting    |
+| `weight`  | accent colour; active also bolder        | editorial, classical, art nouveau, professional  |
+| `color`   | accent colour alone                      | quiet: minimal, atmosphere, watercolour, ink     |
+
+- `color` is the accent: a palette colour that reads on the bar (3:1 for `weight`, `color`,
+  `bracket` and `slash`, which colour the word itself). Absent, the device takes the text colour.
+- Vary it: each family has two styles (`FAMILY_STYLES` in `tools/nav-states.mjs`, picked by the
+  template id) and neighbouring families differ. `node tools/nav-states.mjs <slug> --write`
+  moves an imported website's topbar to nav states (it removes the old marker).
+
+### Topbar layouts
+
+Vary the bar itself too; new websites should not all be a left logo with right links:
+
+- left logo, links on the right (the common one; use it less);
+- centred logo with the links split either side of it;
+- a stacked editorial masthead: a large centred name, a rule, a row of links below;
+- a side vertical nav: the links stacked down a left column beside the content;
+- a floating pill bar: the links in a rounded bar floating over the hero;
+- a minimal hamburger icon plus one call to action.
+
+Whatever the layout, the links take a nav state; a call to action in the bar is a `cta`, not
+a nav link.
+
 - At least 2 `asset:` images per site (hero + one more); inner pages reuse the art direction.
 - Size text from the web type scale below, not like a poster.
 
