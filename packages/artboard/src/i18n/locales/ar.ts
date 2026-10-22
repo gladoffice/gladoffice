@@ -248,7 +248,7 @@ export default {
   'Click to add speaker notes': 'انقر لإضافة ملاحظات المتحدث',
   'Resize speaker notes': 'تغيير حجم ملاحظات المتحدث',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'تغيير حجم الصور المصغرة للشرائح',
   'Show notes': 'إظهار الملاحظات',
   'Hide notes': 'إخفاء الملاحظات',
   'Presenter view': 'عرض مقدم العرض',

@@ -246,7 +246,7 @@ export default {
   'Click to add speaker notes': '单击以添加演讲者备注',
   'Resize speaker notes': '调整演讲者备注大小',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': '调整幻灯片缩略图大小',
   'Show notes': '显示备注',
   'Hide notes': '隐藏备注',
   'Presenter view': '演示者视图',

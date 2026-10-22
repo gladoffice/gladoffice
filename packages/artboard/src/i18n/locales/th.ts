@@ -247,7 +247,7 @@ export default {
   'Click to add speaker notes': 'คลิกเพื่อเพิ่มบันทึกย่อของผู้บรรยาย',
   'Resize speaker notes': 'ปรับขนาดบันทึกย่อของผู้บรรยาย',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'ปรับขนาดรูปขนาดย่อของสไลด์',
   'Show notes': 'แสดงบันทึกย่อ',
   'Hide notes': 'ซ่อนบันทึกย่อ',
   'Presenter view': 'มุมมองผู้นำเสนอ',

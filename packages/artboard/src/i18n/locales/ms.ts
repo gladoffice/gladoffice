@@ -248,7 +248,7 @@ export default {
   'Click to add speaker notes': 'Klik untuk menambah nota penceramah',
   'Resize speaker notes': 'Ubah saiz nota penceramah',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Ubah saiz imej kecil slaid',
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',

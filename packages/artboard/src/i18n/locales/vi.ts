@@ -249,7 +249,7 @@ export default {
   'Click to add speaker notes': 'Bấm để thêm ghi chú của người thuyết trình',
   'Resize speaker notes': 'Đổi kích thước ghi chú của người thuyết trình',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Đổi kích thước hình thu nhỏ của trang chiếu',
   'Show notes': 'Hiện ghi chú',
   'Hide notes': 'Ẩn ghi chú',
   'Presenter view': 'Chế độ xem Người thuyết trình',

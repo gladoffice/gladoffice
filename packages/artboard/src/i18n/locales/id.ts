@@ -249,7 +249,7 @@ export default {
   'Click to add speaker notes': 'Klik untuk menambahkan catatan pembicara',
   'Resize speaker notes': 'Ubah ukuran catatan pembicara',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Ubah ukuran gambar mini slide',
   'Show notes': 'Tampilkan catatan',
   'Hide notes': 'Sembunyikan catatan',
   'Presenter view': 'Tampilan Penyaji',

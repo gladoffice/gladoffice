@@ -251,7 +251,7 @@ export default {
   'Click to add speaker notes': 'Kliknij, aby dodać notatki prelegenta',
   'Resize speaker notes': 'Zmień rozmiar notatek prelegenta',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Zmień rozmiar miniatur slajdów',
   'Show notes': 'Pokaż notatki',
   'Hide notes': 'Ukryj notatki',
   'Presenter view': 'Widok prezentera',

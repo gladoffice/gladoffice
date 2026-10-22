@@ -250,7 +250,7 @@ export default {
   'Click to add speaker notes': 'Нажмите, чтобы добавить заметки докладчика',
   'Resize speaker notes': 'Изменить размер заметок докладчика',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Изменить размер миниатюр слайдов',
   'Show notes': 'Показать заметки',
   'Hide notes': 'Скрыть заметки',
   'Presenter view': 'Режим докладчика',

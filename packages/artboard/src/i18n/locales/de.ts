@@ -249,7 +249,7 @@ export default {
   'Click to add speaker notes': 'Klicken, um Referentennotizen hinzuzufügen',
   'Resize speaker notes': 'Größe der Referentennotizen ändern',
   // English placeholder, to be translated
-  'Resize slide thumbnails': 'Resize slide thumbnails',
+  'Resize slide thumbnails': 'Größe der Folienminiaturen ändern',
   'Show notes': 'Notizen anzeigen',
   'Hide notes': 'Notizen ausblenden',
   'Presenter view': 'Referentenansicht',
