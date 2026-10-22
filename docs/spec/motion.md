@@ -2454,7 +2454,7 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
   `shape-morph`, the PowerPoint transitions (`page-curl`, `curtains`, `ripple`, `gallery`,
   `conveyor`, `cube`, `zoom-through`) and the signature transitions (`ink-wipe`,
   `torn-paper`, `press`, `pop-up-page`, `seam`, `shutter`, `pixel-dissolve`, `scroll-roll`,
-  `whip-pan`), the remaining material and assembly signatures (`stitch`, `weave`,
+  `whip-pan`), the remaining material and assembly signatures (built 2026-10-22, 9.17: `stitch`, `weave`,
   `halftone-develop`, `dab-in`, `spray-in`, `pixel-resolve`, `paint-fill`, `key-block`,
   `tile-flip`, `lead-light`, `pattern-grow`, `cut-unfold`, `fold-unfold`, `scroll-unroll`,
   `pull-print`, `iso-build`, `backlight`, `glitch-in`, `crt-on`, `smear-in`, `stomp`), and
@@ -3672,3 +3672,98 @@ is not built (dry `brush-reveal` with eight strokes stands in).
 
 Acceptance (`auto-animate-v2.test.ts`): `the hand-made flagships of the photo, painting and
 drawing families are skipped`.
+
+### 9.17 Signatures as built: the remaining material and assembly effects (2026-10-22)
+
+The material and assembly signatures of 9.3 that the families of section 3 name and that
+were not built yet, so that the flagship designers no longer have to stand in for them
+(9.16: `row-build` for `stitch` and `weave`, `blinds` for warp, weft and folds, `iris` for
+`pattern-grow`, `spotlight` for `backlight`, `tier-drop` for `stomp`, dry `brush-reveal`
+for `dab-in`). On the engine of 9.6 with the parts, pieces, members and masks of 9.7 to
+9.13. Every effect is seeded by the element's id (`ctx.seed`), fades in 200 ms under
+reduced motion, ends at the element as designed (static exports draw that), plays in
+present mode, the Animate panel's preview and the HTML export, and is written to
+PowerPoint as its nearest preset with the loss in the export notice. Where a row of
+section 2 and this section differ, this section is what is built.
+
+**The runtime budget.** None of them adds code to the base runtime except one frame field
+(`hard`, below). Most compile to keyframes the player already plays (clip polygons,
+filters, 3-D turns, ghost pieces, overlays, members). Four patterns need a mask: they live
+in an optional module, `material-sig.ts` (`signatureMask`, the same contract as
+`materialMask`: a pure arrival map from pattern, seed, size and parameters), which an HTML
+export carries only when one of its pages plays one of them, combined with the material
+engine when both are used (`maskSource`). The live players and the video frame renderer
+use both through `anyMask`. `pixel-resolve` steps through SVG filters the renderer draws
+(MotionParts), as `carve` does, through the same frame field.
+
+**Measured** (2026-10-22, gzip, unminified): the base runtime with every piece and the
+scroll module is 14,198 bytes (14,180 before; the `hard` shadow in the player), under the
+14,336 budget; the signature mask module is 1,606 bytes on its own (a test keeps it under
+2 KB) and travels only with pages that play one of its patterns.
+
+**New frame field.** `hard`: a hard offset shadow, px down and right, black (a CSS
+`drop-shadow(h h 0 #000)` composed into the element's one filter, after the lift and the
+plates; the video renderer draws it as a filter). At rest 0.
+
+**Ghost pieces in video.** A ghost piece (9.8) now carries its frame's clip (`inset`,
+`circle`, `polygon`) and filters in the video renderer too, as the player draws them: a
+folded half is a copy of the element clipped to that half.
+
+| Effect             | Kind             | Params (defaults)                                                              | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                         | Reduced | PowerPoint (notice)    |
+| ------------------ | ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------- |
+| `stitch`           | entrance         | `kind` cross / running / satin, `cell` 2.5 (% of the width), `from` left, 1800 | a stepped clip polygon (15 frames a second): the element is a grid of cells stitched in serpentine rows from `from` (top or bottom: rows from that edge; left or right: the first row starts on that side); a band of cells runs ahead of the finished ones: `cross` each a `/` half (the upper-left triangle), `running` every other cell (the out pass), `satin` under a slanted front; the finished cells catch up (the `X`, the return pass) | fade    | wipe from the top      |
+| `weave`            | entrance         | `warp` 24, `weft` 24, `from` left, 1600                                        | a stepped clip polygon: every other warp column hangs down from the top edge over the first 35 %, then the weft rows pass one after another, each crossing the warp cell by cell from alternate sides (the first from `from`), filling the gaps; `from` bottom weaves from the bottom edge                                                                                                                                                       | fade    | wipe from the top      |
+| `pull-print`       | entrance         | `paper` #f3eee3, 1400                                                          | a sheet (an overlay in `paper`) is laid on over the first 20 %; the element shows mirrored through it (the block inked), the sheet goes opaque and the element turns the right way under it; then the sheet peels off towards the viewer from its top edge (`rotateX` to −85°) and is gone                                                                                                                                                       | fade    | wipe from the bottom   |
+| `cut-unfold`       | entrance         | `axis` vertical / horizontal, 1000                                             | the element shows only its first half (left, or top) while a ghost copy clipped to the other half lies folded over it (turned 180° about the axis, a little shaded); after 30 % the copy swings open about the axis in perspective (`settle`) and the element is whole at the end                                                                                                                                                                | fade    | Split                  |
+| `fold-unfold`      | entrance         | `panels` 3 (2–4), `axis` y / x, 1200                                           | as `cut-unfold` with `panels` panels: the first shows, then each next panel (a ghost copy clipped to it) unfolds from lying over the one before about their shared crease, in turn, overlapping by a third, shaded while it turns                                                                                                                                                                                                                | fade    | fade                   |
+| `tile-flip`        | entrance         | `tiles` 8 (a side), `order` diagonal / spiral / rows / random, 1400            | mask (`signatureMask`): the box as `tiles` × `tiles` tiles, each opening from its vertical centre line outwards (a tile turning edge-on to face-on) over 35 % of the run, the tiles in `order`                                                                                                                                                                                                                                                   | fade    | fade                   |
+| `lead-light`       | entrance         | `panes` 12, 1600                                                               | the element fades in dark: every pane (a seeded Voronoi cell of the box) is an overlay whose backdrop filter darkens and greys the glass under it, so the leading reads first; then the panes light one after another in seeded order (each overlay fades in 8 % of the run) while the element brightens past its own and settles (backlit glass)                                                                                                | fade    | fade                   |
+| `paint-fill`       | entrance         | `line` 0.35, `regions` 10, 1600                                                | the element fades in as line art: region overlays (seeded Voronoi cells) whose backdrop filter thresholds the picture at `line` (grey, `brightness(0.5/line)`, `contrast(12)`); then the regions take their colour one after another, largest first, each overlay fading out                                                                                                                                                                     | fade    | fade                   |
+| `pattern-grow`     | entrance (group) | `fold` 8, `stagger` 120, 1200                                                  | on a group (members): the children by ring (their distance from the group's centre, rings parted where the distances jump) and within a ring by their sector of `fold` (the motif, then its rotations), each scaling in from half its size, rings `stagger` apart, fitted to the run; on another element, a star clip of `fold` points grows from the centre ring by ring, turning half a sector into place, until it covers the box             | fade    | fade                   |
+| `backlight`        | entrance (group) | `part` auto / screen / figure, `from` (side), 1500                             | a lone element is the screen: it lights up warm (brightness from 0.1 and sepia from 0.6 to past its own and back) over the first 55 %; on a group (members), its largest child is the screen (the first 800 ms of the run) and the other children are silhouettes that slide in from the nearer side and swing on their top edge, damped, after it                                                                                               | fade    | fade                   |
+| `halftone-develop` | entrance         | `cell` 10 (px at 1080), `angle` 45, 1400                                       | mask: a halftone screen at `angle` whose dots grow from nothing until they merge into continuous tone exactly at the end; the mask keeps at least 4 px a cell (a cell grows on large elements) and at most 480 px on its long side                                                                                                                                                                                                               | fade    | fade                   |
+| `dab-in`           | entrance         | `shape` dab / dot, `size` 2.5 (% of the width), 1400                           | mask: seeded dabs (short strokes at seeded angles; `dot`: round dots, pointillist) on a jittered grid, each arriving at its own seeded moment, so the picture builds up dab by dab                                                                                                                                                                                                                                                               | fade    | fade                   |
+| `spray-in`         | entrance         | `stencil` off, `from` left, 1000                                               | mask: a spray cone passes along the element's long axis in three serpentine bands from `from`, speckled, soft at the band's edges; with `stencil` the paint builds up as speckle over the whole element at once (the edge is the element's own, hard)                                                                                                                                                                                            | fade    | wipe from `from`       |
+| `pixel-resolve`    | entrance         | `from` 32 (px), `steps` 6, 900                                                 | the element pixelated in blocks of `from` px, halving each step to none (`steps` holds); SVG pixelation filters (`feFlood`, `feTile`, `feMorphology`) drawn by MotionParts with the carve's ids (`gc-<id>-<k>`), stepped through by the frame field `carve`                                                                                                                                                                                      | fade    | fade                   |
+| `key-block`        | entrance         | `blocks` 3, 1800                                                               | filters and plates: the key block first (grey, high contrast, bright: the line only) over 30 %, then `blocks` colour blocks print in turn, each landing a little misregistered (the `plates` field, seeded offsets) and sliding into register while the colour, contrast and brightness step back to the element's own                                                                                                                           | fade    | fade                   |
+| `iso-build`        | entrance (group) | `rise` 40 (px at 1080), `stagger` 90, 1000                                     | on a group (members): the children back to front (the highest bottom edge first, then left to right), each rising `rise` from below its place and fading in, `overshoot`, so it settles with a small bounce; a lone element rises the same way                                                                                                                                                                                                   | fade    | fly in from the bottom |
+| `glitch-in`        | entrance         | `slices` 6, 450                                                                | 300 ms of glitch on 60 ms frames, then it locks: horizontal slices appear in seeded order, each first a seeded part of its width (a clip polygon), while the element jumps sideways and its colour plates split horizontally (`plates`) and the hue jumps; the visible area only grows, so it never flashes                                                                                                                                      | fade    | fade                   |
+| `crt-on`           | entrance         | `scanlines` 8 (%), 700                                                         | a bright dot opens to a horizontal line (`sx`), the line to the full screen (`sy`), brightness falling from 3 to its own; faint scanlines (an overlay at `scanlines` % black) fade out over the last 30 %                                                                                                                                                                                                                                        | fade    | zoom                   |
+| `smear-in`         | entrance         | `from` left, 360                                                               | flies in from `from` across 45 % of the run, stretched along its travel (1.6) and blurred, overshoots by a few px squashed (0.92) and settles                                                                                                                                                                                                                                                                                                    | fade    | fly in from `from`     |
+| `stomp`            | entrance         | 450                                                                            | three held frames (`steps`): from 130 % to 112 % to its size, with a hard shadow (`hard`) of 12, 8, then 4 px; the page jolts 3 px down on the landing frame; at the end the shadow is the element's own                                                                                                                                                                                                                                         | fade    | zoom                   |
+| `scroll-unroll`    | entrance         | `axis` x / y, `from` left, `rod` #6b4423, 1600                                 | an inset clip opens from `from` (`axis` x: left or right; `axis` y, a hanging scroll: the top, or the bottom with `from` bottom; `glide`) while a rod (an overlay beside the element, a shaded bar a little longer than the paper) rides the opening edge and fades at the end                                                                                                                                                                   | fade    | wipe from `from`       |
+
+**Families** (`data/families.json`, auto-animate v3's pools): the ids were already in
+their family's slots as planned ids (played as their fallbacks until now); this batch adds
+`pull-print` to relief-print and screen-print, `lead-light` to tile-glass-ceramic,
+`halftone-develop` and `paint-fill` to comics, `glitch-in` to digital-neon, pixel-retro and
+kitsch-web, `crt-on` to pixel-retro and kitsch-web, `spray-in` to neo-brutal,
+`scroll-unroll` to ink-wash, `key-block` to relief-print, `iso-build` to toy-clay and
+vector-3d, `fold-unfold` to fold-cut and `dab-in` to folk-painting's pictures. Re-planning
+the affected families is a run of the tool (7.9) with `--family`.
+
+**Not built:** `stitch` by colour region (the mask has no picture; rows only) and the
+satin and running kinds along outlines; `weave`'s over-and-under shading; `halftone-develop`'s
+`keep` (a static page must equal the final state); `tile-flip`'s gold seams; `key-block`'s
+bokashi gradient on skies; `pattern-grow` guessing the fold from the shapes (it is a
+parameter); `lead-light` and `paint-fill` reading the picture's own leading and regions
+(the regions are seeded cells); `spray-in` along the element's outline; PowerPoint's
+Checkerboard and Dissolve In (9.4).
+
+Acceptance (`animation/signatures.test.ts`, `export/video/fields.test.ts`, pptx-artboard
+`motion.test.ts`, templates `motion-validate.test.ts`): `every signature effect ends at
+rest`, `stitch stitches serpentine rows with a band of half stitches ahead`, `weave hangs
+the warp, then passes the weft row by row`, `pull-print shows the block mirrored under the
+sheet, then peels the sheet away`, `cut-unfold swings the folded half open about the axis`,
+`fold-unfold unfolds each panel in turn about its crease`, `the signature masks reach full
+coverage exactly at the end and are seeded`, `tile-flip opens tiles in their order`,
+`halftone dots grow from the cell centres`, `lead-light and paint-fill light their regions
+one after another`, `pattern-grow builds a group ring by ring`, `backlight lights the screen,
+then swings the silhouettes in`, `pixel-resolve halves its blocks each step`, `key-block
+prints the key, then registers each block`, `iso-build raises a group back to front`,
+`glitch-in locks after 300 ms and never shows less than before`, `crt-on opens a line to the
+screen`, `smear-in stretches along its travel and overshoots`, `stomp steps down with a
+shrinking hard shadow and jolts the page`, `scroll-unroll opens behind a travelling rod`,
+`the signature effects fade under reduced motion and are listed in the PowerPoint notice`,
+`the signature mask module is exported only when a page uses it`, `the runtime fits the
+14 KB budget`, `a ghost is clipped and filtered in video`.
