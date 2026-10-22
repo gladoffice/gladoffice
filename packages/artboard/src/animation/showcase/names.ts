@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase's labels (docs/spec/motion.md, 9.12): the Animate panel's catalogue
-// (`animation/catalogue.ts`, its English label and group) when this build has one, else the
-// ids and the registry's kinds.
+// The motion showcase's labels (docs/spec/motion.md, 9.15): the Animate panel's catalogue
+// (`animation/catalogue.ts`): each id's English label, its group and the groups' order.
+import * as catalogue from '../catalogue'
 
 /** what the showcase reads from a catalogue; every part optional */
 export interface ShowcaseNames {
@@ -58,18 +58,5 @@ export function namesFrom(mod: unknown): ShowcaseNames {
   }
 }
 
-/**
- * The catalogue of this build, when there is one: Vite (the app and the tests) finds it
- * with a glob that is empty while the file does not exist; Node tools pass the module
- * they imported to `namesFrom` instead.
- */
-export function bundledNames(): ShowcaseNames {
-  let found: Record<string, unknown>
-  try {
-    // Vite replaces the call with the matching modules; plain Node has no glob and throws
-    found = import.meta.glob('../catalogue.ts', { eager: true })
-  } catch {
-    return NO_NAMES
-  }
-  return namesFrom(Object.values(found)[0])
-}
+/** the names of the Animate panel's catalogue */
+export const bundledNames = (): ShowcaseNames => namesFrom(catalogue)

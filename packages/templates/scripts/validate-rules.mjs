@@ -132,6 +132,60 @@ const ANIMATION_EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  'tap-press',
+  'infinite-zoom',
+  'carve',
+  'drip',
+  'build-up',
+  'mesh-drift',
+  'film-burn',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  'scroll-scrub',
+  'pin-scrub',
+  'sticky-stack',
+  'h-scroll',
+  'fixed-backdrop',
+  'scroll-theme',
+  'scroll-fade',
+  'scroll-value',
+  'marquee',
+  'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'radial-stagger',
+  'ripple-ring',
+  'quake',
+  'needle-sweep',
+  'neon-strike',
+  'skew-settle',
+  'deal',
+  'explode',
+  'callout-draw',
+  'inscribe',
+  'pendulum',
+  'fire-flicker',
+  'lamp-flicker',
+  'letters-converge',
+  'slider-reveal',
+  'row-build',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
+])
+// the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
+const SHADER_PRESETS = new Set([
+  'aurora',
+  'mesh-gradient',
+  'flow-field',
+  'film-grain',
+  'liquid-chrome',
+  'noise-clouds',
+  'sunset-bands',
+  'starfield',
+  'caustics',
+  'plasma-soft',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -152,7 +206,12 @@ const EASINGS = new Set([
   'on-threes',
 ])
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
-const SCROLL_EFFECTS = new Set(['scroll-parallax'])
+const SCROLL_EFFECTS = new Set([
+  'scroll-parallax',
+  // batch 3 (docs/spec/motion.md, 9.11)
+  ...['scroll-scrub', 'pin-scrub', 'sticky-stack', 'h-scroll', 'fixed-backdrop'],
+  ...['scroll-theme', 'scroll-fade', 'scroll-value'],
+])
 // effects that play only on hover (the pointer's), and loops that play only as loops
 // (docs/spec/motion.md, 9.7 and 9.8)
 const HOVER_EFFECTS = new Set([
@@ -161,8 +220,24 @@ const HOVER_EFFECTS = new Set([
   'hover-fill',
   'hover-underline',
   'cursor-trail',
+  // batch 3: a press (docs/spec/motion.md, 9.12) and a tilt (9.11)
+  'tap-press',
+  'hover-tilt',
 ])
-const LOOP_EFFECTS = new Set(['float', 'rotate-loop', 'heartbeat', 'line-boil'])
+const LOOP_EFFECTS = new Set([
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'line-boil',
+  'mesh-drift',
+  'marquee',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'fire-flicker',
+  'lamp-flicker',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 
@@ -218,6 +293,11 @@ const TRANSITIONS = new Set([
   'pixel-dissolve',
   'scroll-roll',
   'whip-pan',
+  // batch 3 (docs/spec/motion.md, 9.12)
+  'shared-axis',
+  'container-transform',
+  'fade-through',
+  'film-burn',
 ])
 const CHART_TYPES = new Set([
   'column',
@@ -670,6 +750,12 @@ function checkElement(errors, el, W, H, path, cat) {
     else if ('page' in l) {
       if (!cat.pageIds?.has(l.page))
         errors.push(`${where}: link points to missing page "${l.page}"`)
+      // an in-page link names an element of that page (docs/spec/motion.md, 9.11)
+      else if (
+        l.element !== undefined &&
+        (typeof l.element !== 'string' || !cat.elementIds?.get(l.page)?.has(l.element))
+      )
+        errors.push(`${where}: link points to missing element "${l.element}" of page "${l.page}"`)
     } else if ('url' in l) {
       if (typeof l.url !== 'string' || !/^(https:\/\/|mailto:|tel:)/.test(l.url))
         errors.push(`${where}: link url must start with https://, mailto: or tel:`)
@@ -694,10 +780,27 @@ function checkElement(errors, el, W, H, path, cat) {
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
       (HOVER_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
       (LOOP_EFFECTS.has(a.effect) && a.trigger !== 'loop') ||
+      // batch 4: a shader on a shape with a preset of ours, the axis effects on text, the
+      // lens on hover or as a loop
+      (a.effect === 'shader-bg' &&
+        (el.type !== 'shape' || !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
+      ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
+      (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
+      // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
+      // pin holds a group; a page colour is a colour
+      (a.effect === 'scroll-scrub' &&
+        a.params?.of !== undefined &&
+        (!ANIMATION_EFFECTS.has(a.params.of) ||
+          SCROLL_EFFECTS.has(a.params.of) ||
+          HOVER_EFFECTS.has(a.params.of) ||
+          LOOP_EFFECTS.has(a.params.of))) ||
+      (a.effect === 'pin-scrub' && el.type !== 'group') ||
+      (a.effect === 'scroll-theme' &&
+        !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(a.params?.color ?? '')) ||
       !Number.isInteger(a.order) ||
       (a.effect === 'path'
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)
@@ -1081,6 +1184,20 @@ export function validatePages(
     noCustom,
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
+    // each page's element ids, for in-page links (docs/spec/motion.md, 9.11)
+    elementIds: new Map(
+      t.pages.map((p) => {
+        const ids = new Set()
+        const walk = (els) => {
+          for (const el of Array.isArray(els) ? els : []) {
+            ids.add(el?.id)
+            if (el?.type === 'group') walk(el.children)
+          }
+        }
+        walk(p.elements)
+        return [p.id, ids]
+      }),
+    ),
   }
   // a template's kind follows its category, a saved document says its own
   const kind = t.kind ?? KIND_OF_CATEGORY[t.category] ?? (t.category ? 'design' : undefined)
@@ -1104,7 +1221,8 @@ export function validatePages(
     if (
       p.transition !== undefined &&
       (!TRANSITIONS.has(p.transition?.effect) ||
-        !(p.transition.duration >= 100 && p.transition.duration <= 3000))
+        !(p.transition.duration >= 100 && p.transition.duration <= 3000) ||
+        !validParams(p.transition.params))
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
     // the page camera (docs/spec/motion.md, 5.1)

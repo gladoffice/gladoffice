@@ -304,7 +304,7 @@ export function galleryRoute(category?: string): string {
 }
 
 /**
- * The motion showcase's address (docs/spec/motion.md, 9.12): `showcase/motion` opens every
+ * The motion showcase's address (docs/spec/motion.md, 9.15): `showcase/motion` opens every
  * showcase document, `showcase/motion/<key>` one of them; anything else is not one.
  */
 export function showcaseRoute(route: string): { key?: string } | undefined {

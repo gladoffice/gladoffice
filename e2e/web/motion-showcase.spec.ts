@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase (docs/spec/motion.md, 9.12): its address opens each showcase
+// The motion showcase (docs/spec/motion.md, 9.15): its address opens each showcase
 // document, made from the registry in the browser, and each presents to the end without
 // errors.
 import { expect, test, type Page } from '@playwright/test'
@@ -54,6 +54,16 @@ for (const key of SHOWCASE_KEYS) {
       for (let i = 0; i < (await hovers.count()); i++) await hovers.nth(i).hover()
       // everything that waited for the scroll has played
       await expect(site.locator('.artboard-anim-hidden')).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(frame.locator('[data-web-present]')).toHaveCount(0)
+    } else if (doc.kind === 'app') {
+      // the app: press Next through every screen, each arriving with its transition
+      const app = frame.frameLocator('[data-web-present-frame]')
+      await expect(app.locator('.artboard-frame')).toBeVisible()
+      for (let i = 0; i < doc.pages.length - 1; i++) {
+        await app.locator('[data-el-id="next"]').click()
+        await page.waitForTimeout(500)
+      }
       await page.keyboard.press('Escape')
       await expect(frame.locator('[data-web-present]')).toHaveCount(0)
     } else {

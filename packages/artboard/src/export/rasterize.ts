@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
@@ -66,14 +67,16 @@ async function encode(canvas: HTMLCanvasElement, opts: RasterizeOptions): Promis
   return blob
 }
 
-/** Mount the page offscreen, wait until it is fully painted, capture, clean up. */
-export async function withRenderedPage<T>(
+/**
+ * Mount the page offscreen and wait until it is fully painted: its node, and `dispose` to
+ * take it off again (the video export keeps a page mounted while it plays).
+ */
+export async function mountRenderedPage(
   page: Page,
   width: number,
   height: number,
-  capture: (node: HTMLElement) => Promise<T>,
   number?: number,
-): Promise<T> {
+): Promise<{ node: HTMLElement; dispose(): void }> {
   // a chart draws once its renderer is there: load it before the page renders
   if (hasChart(page.elements)) await loadChartRenderer()
   const container = document.createElement('div')
@@ -84,6 +87,10 @@ export async function withRenderedPage<T>(
   container.style.top = '0'
   document.body.appendChild(container)
   const app = mount(PageRenderer, { target: container, props: { page, width, height, number } })
+  const dispose = () => {
+    void unmount(app)
+    container.remove()
+  }
 
   try {
     // render (and start font loading) synchronously so the DOM exists before we wait on it
@@ -108,10 +115,26 @@ export async function withRenderedPage<T>(
 
     const node = container.firstElementChild as HTMLElement
     if (!node) throw new Error('Page failed to render')
+    return { node, dispose }
+  } catch (err) {
+    dispose()
+    throw err
+  }
+}
+
+/** Mount the page offscreen, wait until it is fully painted, capture, clean up. */
+export async function withRenderedPage<T>(
+  page: Page,
+  width: number,
+  height: number,
+  capture: (node: HTMLElement) => Promise<T>,
+  number?: number,
+): Promise<T> {
+  const { node, dispose } = await mountRenderedPage(page, width, height, number)
+  try {
     return await capture(node)
   } finally {
-    void unmount(app)
-    container.remove()
+    dispose()
   }
 }
 

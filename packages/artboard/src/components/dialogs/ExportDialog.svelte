@@ -8,7 +8,9 @@
     FileBox,
     FileImage,
     FileText,
+    Film,
     Image,
+    ImagePlay,
     PenTool,
     Presentation,
     Sparkles,
@@ -22,6 +24,7 @@
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
+  import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import { toBase64 } from '../../utils/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
@@ -31,7 +34,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'gladoffice'
+  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -39,6 +42,8 @@
     { id: 'png', title: 'PNG', caption: 'Best for sharing', icon: Image },
     { id: 'jpeg', title: 'JPG', caption: 'Smaller file', icon: FileImage },
     { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
+    { id: 'video', title: 'Video', caption: 'MP4 or WebM, with motion', icon: Film },
+    { id: 'gif', title: 'Animated GIF', caption: 'Loops anywhere, no sound', icon: ImagePlay },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
     { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
@@ -69,8 +74,17 @@
   const multiPage = $derived(doc.pages.length > 1)
   const currentH = $derived(pageHeight(doc, editor.page))
 
-  const close = () => (ui.dialog = null)
+  // the export is closed (Escape, the backdrop) while a video is being made: stop it
+  const close = () => {
+    videoAbort?.abort()
+    ui.dialog = null
+  }
   const config = getEditorConfig()
+  /** decks and designs play as video; websites and apps do not */
+  const moving = $derived(resolveKind(doc) === 'deck' || resolveKind(doc) === 'design')
+  const shown = $derived(
+    moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
+  )
   // a deck exports to PowerPoint first, when the host can write it
   const formats = $derived(
     config.toPptx && resolveKind(doc) === 'deck'
@@ -81,10 +95,78 @@
             caption: 'Editable slides (.pptx)',
             icon: Presentation,
           },
-          ...FORMATS,
+          ...shown,
         ]
-      : FORMATS,
+      : shown,
   )
+
+  // Video and animated GIF (docs/spec/editors.md, Video and animated GIF export)
+  type Container = 'mp4' | 'webm'
+  let container = $state<Container>('mp4')
+  let videoRes = $state<'720' | '1080' | 'page'>('1080')
+  let gifRes = $state<'360' | '480' | '720'>('480')
+  let videoFps = $state<'30' | '60'>('30')
+  let gifFps = $state<'10' | '15'>('10')
+  let perPage = $state<'3' | '5' | '8' | '10'>('5')
+  let videoAbort: AbortController | null = null
+  /** frames done while a video is made */
+  let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
+  const animated = $derived(format === 'video' || format === 'gif')
+  const videoPages = $derived(
+    range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [editor.pageIndex],
+  )
+  const videoOptions = $derived({
+    format: format === 'gif' ? ('gif' as const) : container,
+    resolution:
+      format === 'gif'
+        ? Number(gifRes)
+        : videoRes === 'page' && resolveKind(doc) === 'design'
+          ? ('page' as const)
+          : Number(videoRes === 'page' ? '1080' : videoRes),
+    fps: Number(format === 'gif' ? gifFps : videoFps),
+    perPage: Number(perPage) * 1000,
+    pages: videoPages,
+  })
+  /** the video's length, frames and size, as the options stand */
+  const summary = $derived.by(() => {
+    if (!animated) return null
+    const plan = planVideo(doc, { pages: videoOptions.pages, perPage: videoOptions.perPage })
+    const n = frameCount(plan, videoOptions.fps)
+    const size = outputSize(doc.width, doc.height, videoOptions.resolution)
+    const secs = Math.round(plan.duration / 1000)
+    return {
+      time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`,
+      frames: n,
+      size,
+      gifMb: Math.round(gifEstimate(size.width, size.height, n) / 1e6),
+    }
+  })
+  const sizeTitle = (res: number | 'page') => {
+    const s = outputSize(doc.width, doc.height, res)
+    return `${s.width} × ${s.height}px`
+  }
+
+  /** the notice after a video export: what it could not do as the show does */
+  const videoNotice = (notes: string[], simplified: string[], ext: string): string => {
+    const lines: string[] = []
+    for (const n of notes) {
+      if (n === 'fallback')
+        lines.push(
+          t('This browser cannot write {format}, so the video was saved as {other}.', {
+            format: container === 'mp4' ? 'MP4' : 'WebM',
+            other: ext === 'mp4' ? 'MP4' : 'WebM',
+          }),
+        )
+      else if (n === 'morph') lines.push(t('Morph plays as a fade.'))
+      else if (n === 'poster') lines.push(t('Videos in the pages show their poster frame.'))
+      else if (n === 'no-sound') lines.push(t('The video has no sound: audio is not exported yet.'))
+      else if (n === 'simplified')
+        lines.push(
+          t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
+        )
+    }
+    return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
+  }
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
 
@@ -135,6 +217,7 @@
     )
 
   const pickFormat = (f: Format) => {
+    if (exporting) return
     format = f
     failure = null
     // PDFs are usually the whole document
@@ -186,6 +269,21 @@
         const blob = await exportSvg(doc, pages, { measure: measureTextLines, onMissingFonts })
         saved = await save(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
+      } else if (format === 'video' || format === 'gif') {
+        // the encoder and its worker load on demand
+        const { exportVideo } = await import('../../export/video')
+        videoAbort = new AbortController()
+        frames = { done: 0, total: summary?.frames ?? 0, realtime: false }
+        const out = await exportVideo(doc, videoOptions, {
+          signal: videoAbort.signal,
+          onProgress: (done, total, realtime) => (frames = { done, total, realtime }),
+        })
+        saved = await save(out.blob, `${name}.${out.ext}`)
+        if (saved) {
+          toast(videoNotice(out.notes, out.simplified, out.ext), { duration: 8000 })
+          close()
+          return
+        }
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
@@ -229,14 +327,21 @@
       else toast(t('Exported'))
       close()
     } catch (err) {
+      // a cancelled video: nothing saved, the dialog stays for another try
+      if (err instanceof DOMException && err.name === 'AbortError') return
       console.error(err)
       // the dialog stays open: the reason stays beside the Export button
-      failure = t('Export failed: {error}', {
-        error: err instanceof Error ? err.message : String(err),
-      })
+      failure =
+        err instanceof Error && err.name === 'VideoUnsupportedError'
+          ? t('This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.')
+          : t('Export failed: {error}', {
+              error: err instanceof Error ? err.message : String(err),
+            })
     } finally {
       exporting = false
       progress = null
+      frames = null
+      videoAbort = null
     }
   }
 
@@ -321,7 +426,98 @@
     </div>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg'}
+  {#if animated}
+    <div class="mt-4 space-y-3">
+      {#if format === 'video'}
+        <div class={ROW}>
+          <span class={LABEL}>{t('Export as')}</span>
+          <Segmented
+            options={[
+              { value: 'mp4', label: 'MP4' },
+              { value: 'webm', label: 'WebM' },
+            ]}
+            value={container}
+            onChange={(c) => (container = c)}
+          />
+        </div>
+        <div class={ROW}>
+          <span class={LABEL}>{t('Resolution')}</span>
+          <Segmented
+            options={[
+              { value: '720' as const, label: '720p', title: sizeTitle(720) },
+              { value: '1080' as const, label: '1080p', title: sizeTitle(1080) },
+              ...(resolveKind(doc) === 'design'
+                ? [{ value: 'page' as const, label: t('Page size'), title: sizeTitle('page') }]
+                : []),
+            ]}
+            value={videoRes}
+            onChange={(r) => (videoRes = r)}
+          />
+        </div>
+        <div class={ROW}>
+          <span class={LABEL}>{t('Frame rate')}</span>
+          <Segmented
+            options={(['30', '60'] as const).map((f) => ({
+              value: f,
+              label: t('{n} fps', { n: f }),
+            }))}
+            value={videoFps}
+            onChange={(f) => (videoFps = f)}
+          />
+        </div>
+      {:else}
+        <div class={ROW}>
+          <span class={LABEL}>{t('Resolution')}</span>
+          <Segmented
+            options={(['360', '480', '720'] as const).map((r) => ({
+              value: r,
+              label: `${r}p`,
+              title: sizeTitle(Number(r)),
+            }))}
+            value={gifRes}
+            onChange={(r) => (gifRes = r)}
+          />
+        </div>
+        <div class={ROW}>
+          <span class={LABEL}>{t('Frame rate')}</span>
+          <Segmented
+            options={(['10', '15'] as const).map((f) => ({
+              value: f,
+              label: t('{n} fps', { n: f }),
+            }))}
+            value={gifFps}
+            onChange={(f) => (gifFps = f)}
+          />
+        </div>
+      {/if}
+      <div class={ROW}>
+        <span class={LABEL}>{t('Seconds per page')}</span>
+        <Segmented
+          options={(['3', '5', '8', '10'] as const).map((s) => ({
+            value: s,
+            label: t('{n} s', { n: s }),
+          }))}
+          value={perPage}
+          onChange={(s) => (perPage = s)}
+        />
+      </div>
+      {#if summary}
+        <p class="text-[11px] leading-relaxed text-ink-400" data-video-summary>
+          {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
+          · {summary.size.width} × {summary.size.height}px
+        </p>
+        {#if format === 'gif' && summary.gifMb > 15}
+          <p class="text-[11px] leading-relaxed text-ink-600">
+            {t('This GIF may be large (about {size} MB). A video is much smaller.', {
+              size: summary.gifMb,
+            })}
+          </p>
+        {/if}
+      {/if}
+    </div>
+  {/if}
+
+  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -365,14 +561,50 @@
     </div>
   {/if}
 
-  <button
-    type="button"
-    disabled={exporting}
-    onclick={handleExport}
-    class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
-  >
-    {exporting ? (progress ?? t('Exporting…')) : t('Export')}
-  </button>
+  {#if frames}
+    <!-- a video in the making: frames done of all, and Cancel -->
+    <div class="mt-4 space-y-2" data-video-progress>
+      <div
+        class="h-2 w-full overflow-hidden rounded-full bg-ink-100"
+        role="progressbar"
+        aria-label={t('Exporting…')}
+        aria-valuemin={0}
+        aria-valuemax={frames.total}
+        aria-valuenow={frames.done}
+      >
+        <div
+          class="h-full rounded-full bg-brand-600 transition-[width]"
+          style:width="{frames.total ? (frames.done / frames.total) * 100 : 0}%"
+        ></div>
+      </div>
+      <div class="{ROW} gap-3">
+        <span class="text-xs text-ink-600">
+          {frames.realtime
+            ? t('Recording in real time, frame {n} of {total}', {
+                n: frames.done,
+                total: frames.total,
+              })
+            : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
+        </span>
+        <button
+          type="button"
+          onclick={() => videoAbort?.abort()}
+          class="rounded-lg border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        >
+          {t('Cancel')}
+        </button>
+      </div>
+    </div>
+  {:else}
+    <button
+      type="button"
+      disabled={exporting}
+      onclick={handleExport}
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
+    >
+      {exporting ? (progress ?? t('Exporting…')) : t('Export')}
+    </button>
+  {/if}
   {#if failure}
     <p role="alert" class="mt-2 text-xs text-ink-600">{failure}</p>
   {/if}

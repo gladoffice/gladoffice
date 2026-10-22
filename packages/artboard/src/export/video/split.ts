@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: Apache-2.0
+// A page split into layers for the video export (docs/spec/editors.md, Video and animated
+// GIF export), as data: the layers in paint order, what moves each, which effects the
+// compositor draws from a layer's picture and which the player must show frame by frame.
+// Pure: the model, the timeline and the planned click times (layers.ts renders them).
+import type { CanvasElement, Page } from '../../types'
+import type { MotionFrame } from '../../animation/frame'
+import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
+import { TRANSITIONS } from '../../animation/effects/transitions'
+import type { VideoPlan } from './plan'
+import {
+  IDENTITY,
+  mul,
+  parseOrigin,
+  rotation,
+  translate,
+  type LayerMeta,
+  type Mat,
+  type PageMeta,
+  type TargetGeom,
+} from './scene'
+
+export const keyOf = (s: { id: string; paragraph?: number }) =>
+  s.paragraph == null ? s.id : `${s.id}#${s.paragraph}`
+
+/** the frame fields the compositor draws from a layer's picture (scene.ts, draw.ts) */
+export const NATIVE_FIELDS: ReadonlySet<string> = new Set([
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'rotate',
+  'inset',
+  'circle',
+  'polygon',
+  'blur',
+  'saturate',
+  'contrast',
+  'hue',
+  'squash',
+  'shake',
+  'lift',
+  'plates',
+  'boil',
+  'sy',
+  'sx',
+  'bright',
+  'gray',
+  'sepia',
+  'glow',
+  'spot',
+  'mk',
+  'rx',
+  'ry',
+  'pz',
+])
+
+/** the parts the compositor draws as layers of their own (single marked nodes) */
+const NATIVE_PARTS = new Set(['tape', 'follower', 'sheen', 'hover-fill'])
+
+const fieldsOf = (frames: readonly MotionFrame[] | undefined) =>
+  (frames ?? []).flatMap((f) => Object.keys(f).filter((k) => k !== 'o'))
+
+/** a step's parts the compositor draws as layers of their own */
+const nativeParts = (s: Step) =>
+  (s.parts ?? []).filter(
+    (p) => NATIVE_PARTS.has(p.part) && fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
+  )
+
+/**
+ * A step canvas 2D cannot draw from its layer's picture: the player shows it, captured
+ * frame by frame (text segments, overlays, a computed style, parts drawn along a stroke,
+ * an outline, a text mark or a fill).
+ */
+export const sampledStep = (s: Step): boolean =>
+  !!(s.seg || s.ov || s.sty) ||
+  (s.parts ?? []).length > nativeParts(s).length ||
+  fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil')
+
+/** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
+export function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
+  const targets = new Set<string>()
+  const clips = new Set<string>()
+  for (const s of allSteps(timeline))
+    if (s.kind === 'media') {
+      if (s.effect === 'play') clips.add(s.id)
+    } else targets.add(keyOf(s))
+  return { targets, clips }
+}
+
+export const allSteps = (t: Timeline): Step[] => [
+  ...t.auto,
+  ...t.clicks.flat(),
+  ...(t.camera ?? []),
+  ...(t.loops ?? []),
+]
+
+/** each step with when it starts on the page's clock (clicks at their planned times) */
+export function stepTimes(timeline: Timeline, clicks: number[]): { s: Step; at: number }[] {
+  const out: { s: Step; at: number }[] = []
+  const group = (steps: Step[] | undefined, at: number | undefined) => {
+    if (at === undefined) return
+    let start = 0
+    for (const s of steps ?? []) {
+      start += s.delay
+      out.push({ s, at: at + start })
+    }
+  }
+  group(timeline.auto, 0)
+  group(timeline.camera, 0)
+  group(timeline.loops, groupEnd(timeline.auto))
+  timeline.clicks.forEach((steps, k) => group(steps, clicks[k]))
+  return out
+}
+
+/** a paint-order piece of the page: one element, its paragraph or its part, and what moves it */
+export interface Unit {
+  chain: string[]
+  el: CanvasElement
+  /** a paragraph of a By Paragraph build; 'own': the element without its moving pieces */
+  part?: number | 'own'
+  /** a part of the element drawn as a layer of its own (`data-motion-part`) */
+  piece?: string
+  media?: string
+}
+
+/** an element's box (0,0 – w,h) in page px, through its parent's matrix */
+export const boxOf = (el: CanvasElement, parent: Mat): Mat =>
+  mul(
+    mul(parent, translate(el.x + el.width / 2, el.y + el.height / 2)),
+    mul(rotation(el.rotation || 0), translate(-el.width / 2, -el.height / 2)),
+  )
+
+/**
+ * The page's layers in paint order with each target's geometry (paragraphs and parts are
+ * measured later, on the rendered page), the windows in which a layer is captured as the
+ * player shows it, and each layer's boil frames. Pure: the model, the timeline and the
+ * planned click times.
+ */
+export function splitLayers(
+  page: Page,
+  width: number,
+  height: number,
+  timeline: Timeline,
+  clicks: number[] = [],
+): {
+  meta: PageMeta
+  units: Unit[][]
+  /** targets measured on the page: paragraphs (`id#n`) and parts (`id@part`) */
+  measured: Map<string, { id: string; index?: number; part?: string }>
+} {
+  const { targets, clips } = animatedTargets(timeline)
+  const steps = allSteps(timeline)
+  const geoms: Record<string, TargetGeom> = {}
+  const measured = new Map<string, { id: string; index?: number; part?: string }>()
+  for (const key of targets) {
+    const hash = key.lastIndexOf('#')
+    if (hash > 0) measured.set(key, { id: key.slice(0, hash), index: Number(key.slice(hash + 1)) })
+  }
+  /** the native parts of each target, in step order */
+  const partsOf = new Map<string, string[]>()
+  for (const s of steps)
+    for (const p of nativeParts(s)) {
+      const key = keyOf(s)
+      const list = partsOf.get(key) ?? []
+      if (!list.includes(p.part)) list.push(p.part)
+      partsOf.set(key, list)
+      measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
+    }
+  const units: Unit[] = []
+  const walk = (els: CanvasElement[], chain: string[], parent: Mat) => {
+    for (const el of els) {
+      if (el.hidden) continue
+      const box = boxOf(el, parent)
+      const media = el.type === 'media' && el.kind === 'video' && clips.has(el.id)
+      if (targets.has(el.id) || media)
+        geoms[el.id] = {
+          parent,
+          cx: el.x + el.width / 2,
+          cy: el.y + el.height / 2,
+          x: el.x,
+          y: el.y,
+          w: el.width,
+          h: el.height,
+          box,
+        }
+      const own = targets.has(el.id) ? [...chain, el.id] : chain
+      if (el.type === 'group') {
+        walk(el.children, own, box)
+        continue
+      }
+      const paras = [...measured.entries()]
+        .filter(([, p]) => p.id === el.id && p.index !== undefined)
+        .sort((a, b) => a[1].index! - b[1].index!)
+      const parts = partsOf.get(el.id) ?? []
+      if (paras.length || parts.length) {
+        units.push({ chain: own, el, part: 'own' })
+        for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
+        for (const part of parts)
+          units.push({ chain: [...own, `${el.id}@${part}`], el, piece: part })
+      } else units.push({ chain: own, el, ...(media ? { media: el.id } : {}) })
+    }
+  }
+  walk(page.elements, [], IDENTITY)
+
+  // consecutive pieces moved by the same targets share a layer; a clip is always its own
+  const groups: Unit[][] = [[]]
+  const chains: string[][] = [[]]
+  for (const u of units) {
+    const last = groups.length - 1
+    const prev = groups[last]!.at(-1)
+    const same = chains[last]!.join('\n') === u.chain.join('\n') && !u.media && !prev?.media
+    if (same) groups[last]!.push(u)
+    else {
+      groups.push([u])
+      chains.push(u.chain)
+    }
+  }
+  const full = { x: 0, y: 0, w: width, h: height }
+  const layers: LayerMeta[] = groups.map((g, i) => ({
+    chain: chains[i]!,
+    rect: full,
+    ...(g[0]?.media ? { media: g[0].media } : {}),
+  }))
+
+  // what each target's steps set once: its transform origin and a material mask
+  for (const s of steps) {
+    const g = geoms[keyOf(s)]
+    if (!g) continue
+    if (s.origin && g.x !== undefined && g.y !== undefined) {
+      const [ox, oy] = parseOrigin(s.origin, g.w, g.h)
+      g.cx = g.x + ox
+      g.cy = g.y + oy
+    }
+    if (s.mask && !g.mask) g.mask = s.mask
+  }
+  // when a layer shows as the player plays it, and a boil's frames
+  for (const { s, at } of stepTimes(timeline, clicks)) {
+    const key = keyOf(s)
+    const sampled = sampledStep(s)
+    const boil = [
+      ...new Set(
+        (s.kf ?? []).flatMap((f) =>
+          f.boil !== undefined && f.boil >= 0 ? [Math.round(f.boil)] : [],
+        ),
+      ),
+    ]
+    if (!sampled && !boil.length) continue
+    const span = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
+    // an entrance waits at its first frame (the player holds it), anything else shows it
+    const entrance = (s.kind ?? 'entrance') === 'entrance'
+    for (const layer of layers) {
+      if (!layer.chain.includes(key)) continue
+      if (sampled) {
+        const list = (layer.sampled ??= [])
+        if (at > 0) list.push(entrance ? { from: 0, to: at, at } : { from: 0, to: at })
+        list.push({ from: at, to: at + span })
+      }
+      if (boil.length && layer.chain.at(-1) === key)
+        layer.boil = [...new Set([...(layer.boil ?? []), ...boil])].sort((a, b) => a - b)
+    }
+  }
+  return { meta: { width, height, targets: geoms, layers }, units: groups, measured }
+}
+
+const turns = (frames: readonly MotionFrame[] | undefined) =>
+  !!frames?.some((f) => (f.rx ?? 0) !== 0 || (f.ry ?? 0) !== 0)
+
+/**
+ * What the compositor draws approximately: the effects and transitions that turn in 3-D
+ * (drawn flat, without perspective). Steps the player shows (sampledStep) are exact; the
+ * transitions are drawn from their own keyframes.
+ */
+export function simplifiedEffects(plan: Pick<VideoPlan, 'pages'>): string[] {
+  const out = new Set<string>()
+  for (const p of plan.pages) {
+    const t = p.timeline
+    for (const s of allSteps(t))
+      if (!sampledStep(s) && (turns(s.kf) || s.parts?.some((x) => turns(x.kf)))) out.add(s.effect)
+    const tr = p.transition
+    if (tr && turns(TRANSITIONS[tr.effect]?.keyframes?.({} as never))) out.add(tr.effect)
+  }
+  return [...out]
+}

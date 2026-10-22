@@ -34,3 +34,9 @@ export function linkTarget(
   const index = doc.pages.findIndex((p) => p.id === link.page)
   return index < 0 ? { kind: 'missing' } : { kind: 'page', index }
 }
+
+/**
+ * The HTML id of a link's target element (docs/spec/motion.md, 9.11, In-page links): `s-`
+ * and its id, characters other than letters, digits, `-` and `_` as `_`.
+ */
+export const anchorId = (elementId: string) => `s-${elementId.replace(/[^\w-]/g, '_')}`

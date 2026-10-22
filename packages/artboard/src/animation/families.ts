@@ -9,7 +9,15 @@ import FAMILIES from './data/families.json' with { type: 'json' }
 
 /** an effect choice: an id, or an id with parameters, duration and easing */
 export type EffectSpec =
-  string | { effect: string; params?: Record<string, unknown>; ms?: number; easing?: string }
+  | string
+  | {
+      effect: string
+      params?: Record<string, unknown>
+      ms?: number
+      easing?: string
+      /** a text effect's segments (ElementAnimation.split) */
+      split?: 'line' | 'word' | 'grapheme'
+    }
 
 export interface FamilySlots {
   /** the signature entrance for the page's hero */
@@ -47,7 +55,31 @@ export interface FamilySlots {
   never: string[]
 }
 
+/** a voice's pools (docs/spec/motion.md, 7.11) */
+export const VOICE_POOLS = [
+  'hero',
+  'picture',
+  'title',
+  'text',
+  'label',
+  'quote',
+  'card',
+  'mark',
+  'rule',
+  'figure',
+  'transitions',
+  'section',
+  'ambient',
+  // 7.12: a second effect once a document, a website's scroll and hover pieces
+  'emphasis',
+  'web',
+] as const
+export type VoicePool = (typeof VOICE_POOLS)[number]
+/** auto-animate v3's pools of effects per element class (7.11) */
+export type Voice = Partial<Record<VoicePool, EffectSpec[]>>
+
 interface FamilyData extends FamilySlots {
+  voice?: Voice
   members: Record<string, Partial<FamilySlots>>
   warm?: Partial<FamilySlots>
   luxury?: Partial<FamilySlots>
@@ -60,6 +92,7 @@ const DATA = FAMILIES as unknown as {
   groups: Record<string, string[]>
   humourTags: Record<string, string[]>
   families: Record<string, FamilyData>
+  voices: Record<string, Voice>
 }
 
 export const FAMILY_IDS: readonly string[] = Object.keys(DATA.families)
@@ -165,7 +198,8 @@ export function familyOf(
 /** a family's slots, with the member style's variant (or the professional tier) on top */
 export function familySlots(choice: FamilyChoice): FamilySlots {
   const data = DATA.families[choice.family] ?? DATA.families['quiet-minimal']!
-  const { members, warm, luxury, warmCategories, luxuryStyles, ...base } = data
+  const { members, warm, luxury, warmCategories, luxuryStyles, voice, ...base } = data
+  void voice
   void warmCategories
   void luxuryStyles
   let slots: FamilySlots = { ...base }
@@ -180,3 +214,23 @@ export function familySlots(choice: FamilyChoice): FamilySlots {
 
 /** the id of an effect choice */
 export const specId = (spec: EffectSpec): string => (typeof spec === 'string' ? spec : spec.effect)
+
+/** the group a family is in (section 3's eleven groups) */
+export const groupOf = (family: string): string | undefined =>
+  Object.entries(FAMILY_GROUPS).find(([, list]) => list.includes(family))?.[0]
+
+/**
+ * A family's voice (7.11): its own pools over its group's voice and the default voice; a
+ * pool the family names replaces the group's. `hero` is the family's own only (empty: the
+ * choreographer takes the family's `S`, with the looks' changes).
+ */
+export function familyVoice(choice: FamilyChoice): Required<Voice> {
+  const family = DATA.families[choice.family] ? choice.family : 'quiet-minimal'
+  const own = DATA.families[family]!.voice ?? {}
+  const group = DATA.voices[groupOf(family) ?? ''] ?? {}
+  const base = DATA.voices.default ?? {}
+  const out = {} as Required<Voice>
+  for (const pool of VOICE_POOLS) out[pool] = own[pool] ?? group[pool] ?? base[pool] ?? []
+  out.hero = own.hero ?? []
+  return out
+}

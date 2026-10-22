@@ -185,7 +185,7 @@ describe('pages, links and animations', () => {
         site([
           text({
             id: 't2',
-            animation: { effect: 'explode', duration: 600, delay: 0, trigger: 'auto', order: 1 },
+            animation: { effect: 'implode', duration: 600, delay: 0, trigger: 'auto', order: 1 },
           }),
         ]),
       ),
@@ -204,7 +204,7 @@ describe('pages, links and animations', () => {
       ),
     ).toMatch(/animation/)
     expect(errs(site([], { height: 50 }))).toMatch(/height/)
-    expect(errs(site([], { transition: { effect: 'cube', duration: 500 } }))).toMatch(/transition/)
+    expect(errs(site([], { transition: { effect: 'no-such-transition', duration: 500 } }))).toMatch(/transition/)
   })
 })
 

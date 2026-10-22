@@ -22,6 +22,8 @@ export const fireworks: MotionEffect = {
     const n = clamp(Math.round(Number(params.shells)), 1, Math.max(1, Math.min(4, room)))
     // at least 350 ms apart: `room` shells fit in the effect's time
     const gap = n > 1 ? (duration - RISE - LIFE) / (n - 1) : 0
+    // every shell with its sparks within the 64 pieces a step may have (9.8)
+    const sparks = Math.min(SPARKS, Math.floor(64 / n) - 1)
     const o = (t: number) => r2(clamp(t / duration, 0, 1) * 1000) / 1000
     const out: Piece[] = []
     for (let i = 0; i < n; i++) {
@@ -32,10 +34,11 @@ export const fireworks: MotionEffect = {
       const burst = launch + RISE
       const shell: MotionKeyframe[] = [
         { o: 0, opacity: 0, y: 0 },
-        { o: o(launch) - EPS, opacity: 0, y: r2(box.height - by) },
+        // (offsets stay in 0–1: the first shell launches at 0)
+        { o: Math.max(0, o(launch) - EPS), opacity: 0, y: r2(box.height - by) },
         { o: o(launch), opacity: 1, y: r2(box.height - by) },
         { o: o(burst), opacity: 1, y: 0 },
-        { o: o(burst) + EPS, opacity: 0, y: 0 },
+        { o: Math.min(1, o(burst) + EPS), opacity: 0, y: 0 },
         { o: 1, opacity: 0, y: 0 },
       ]
       out.push({
@@ -49,8 +52,8 @@ export const fireworks: MotionEffect = {
       })
       const size = r2(clamp(Math.min(box.width, box.height) * 0.035, 6, 16))
       const reach = Math.min(box.width, box.height) * (0.18 + 0.12 * next())
-      for (let k = 0; k < SPARKS; k++) {
-        const a = (k / SPARKS) * 2 * Math.PI + next() * 0.2
+      for (let k = 0; k < sparks; k++) {
+        const a = (k / sparks) * 2 * Math.PI + next() * 0.2
         // unseen until it bursts and once it has faded
         const kf: MotionKeyframe[] = [
           { o: 0, opacity: 0 },

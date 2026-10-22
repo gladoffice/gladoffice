@@ -4,8 +4,10 @@
 // material mask sprites and computed-style moves. The player mounts them for a step and
 // puts the element back as it was when the step ends.
 import type { MotionKeyframe } from './frame'
+import { artboardLens, type LensPlan, type LensRuntime } from './lens'
 import { materialMask } from './material'
 import { segmentText } from './segment'
+import { artboardShader, type ShaderPlan, type ShaderRuntime } from './shader'
 
 /** one segment's own keyframes over the whole effect, and a character strip over it */
 export interface SegmentCell {
@@ -38,6 +40,8 @@ export interface SegmentPlan {
   per?: SegmentCell[]
   /** a caret follows the typed segments (typewriter) */
   caret?: true
+  /** parts laid in courses: bands by their bottom edges, lowest first (build-up, 9.12) */
+  co?: true
 }
 
 /** a generated mask: the material pattern, its size, frames and the progress of each */
@@ -63,11 +67,17 @@ export interface OverlayPlan {
   out?: true
 }
 
-/** a computed style animated to its own value: letter spacing from wider, backdrop filter from none */
+/**
+ * a computed style animated to its own value: letter spacing from wider, backdrop filter
+ * from none, a text's axes from `from` (batch 4, `axes`: `k` lists [offset, how far from
+ * `from` to its own] keyframes)
+ */
 export interface StylePlan {
-  p: 'letterSpacing' | 'backdropFilter'
+  p: 'letterSpacing' | 'backdropFilter' | 'axes'
   add?: number
   e?: string
+  from?: { w?: number; s?: number; v?: Record<string, number> }
+  k?: [number, number][]
 }
 
 /** the step fields the pieces read */
@@ -77,6 +87,11 @@ export interface PieceStep {
   mask?: MaskPlan
   ov?: OverlayPlan[]
   sty?: StylePlan
+  // batch 4 (docs/spec/motion.md, 9.14)
+  gl?: ShaderPlan
+  lens?: LensPlan
+  kind?: string
+  reps?: number
 }
 
 export type Pieces = {
@@ -97,13 +112,15 @@ export interface PiecesHost {
  * The pieces for one player.
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
- * must not reference anything outside its own body (the mask engine and the segmenter
- * come in as arguments).
+ * must not reference anything outside its own body (the mask engine, the segmenter and
+ * batch 4's shader and lens runtimes come in as arguments).
  */
 export function artboardPieces(
   host: PiecesHost,
   mask: typeof materialMask | null,
   segment: typeof segmentText,
+  gl?: ShaderRuntime | null,
+  lens?: LensRuntime | null,
 ): Pieces {
   const undo = new Map<HTMLElement, (() => void)[]>()
   const sprites = new Map<string, string | null>()
@@ -160,17 +177,26 @@ export function artboardPieces(
   /** wrap the text in segment spans; the spans of each animated segment, in order */
   function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
     const texts = textNodes(el)
-    const segs = segment(texts.map((t) => t.data).join(''), by)
+    // paragraphs drawn as blocks have no line break between them: one parts their words
+    const block = (t: Text) => t.parentElement && t.parentElement.closest('[data-para-index]')
+    const starts: number[] = []
+    let joined = ''
+    texts.forEach((t, k) => {
+      if (k && block(t) !== block(texts[k - 1]!)) joined += '\n'
+      starts.push(joined.length)
+      joined += t.data
+    })
+    const segs = segment(joined, by)
     const units: HTMLElement[][] = []
     let at = 0
     let i = 0
-    let base = 0
     const ranges = segs.map((s) => {
       const r = { a: at, b: at + s.s.length, w: s.w, i: s.w >= 0 ? i++ : -1 }
       at = r.b
       return r
     })
-    for (const t of texts) {
+    texts.forEach((t, k) => {
+      const base = starts[k]!
       const end = base + t.data.length
       const made: Node[] = []
       let word: HTMLElement | null = null
@@ -205,9 +231,8 @@ export function artboardPieces(
         } else made.push(outer)
         ;(units[r.i] = units[r.i] || []).push(span)
       }
-      base = end
       const parent = t.parentNode
-      if (!parent || !made.length) continue
+      if (!parent || !made.length) return
       for (const n of made) parent.insertBefore(n, t)
       parent.removeChild(t)
       undos.push(() => {
@@ -215,7 +240,7 @@ export function artboardPieces(
         if (first.parentNode) first.parentNode.insertBefore(t, first)
         for (const n of made) if (n.parentNode) n.parentNode.removeChild(n)
       })
-    }
+    })
     return units.filter(Boolean)
   }
 
@@ -306,7 +331,7 @@ export function artboardPieces(
       const p = s.sty.p
       const read = (n: Element | null) =>
         n ? (getComputedStyle(n) as unknown as Record<string, string>)[p] || '' : ''
-      let node = (p === 'letterSpacing' ? el.firstElementChild : el) as HTMLElement | null
+      let node = (p === 'backdropFilter' ? el : el.firstElementChild) as HTMLElement | null
       // a backdrop filter: the element's own, else its first part that has one
       if (p === 'backdropFilter' && (!read(node) || read(node) === 'none'))
         node =
@@ -328,6 +353,11 @@ export function artboardPieces(
           D,
           0,
         )
+      } else if (node && p === 'axes') {
+        // weight, width and axes from `from` to the text's own (batch 4, axis-morph): the
+        // keyframes come from the variable-axis module, which a page with them carries
+        if (lens)
+          play(node, lens.axes(node, s.sty), D, 0, s.kind === 'loop' ? s.reps || Infinity : 1)
       } else if (node && own && own !== 'none')
         play(
           node,
@@ -342,6 +372,16 @@ export function artboardPieces(
           0,
         )
     }
+
+    // batch 4: a shader background's canvas, an axis lens drifting (docs/spec/motion.md, 9.14)
+    for (const m of [
+      s.gl && gl ? gl.mount(el, s.gl, local, host.paused()) : null,
+      s.lens && lens ? lens.mount(el, s.lens, local, host.paused()) : null,
+    ])
+      if (m) {
+        out.push(...m.a)
+        undos.push(m.u)
+      }
 
     for (const o of s.ov || []) {
       const div = document.createElement('div')
@@ -373,6 +413,22 @@ export function artboardPieces(
           lines[lines.length - 1]!.push(...u)
         }
         units = lines
+      }
+      if (seg.co && units.length) {
+        // courses: the parts by their bottom edges, lowest first, measured once (9.12)
+        const placed = units.map((u) => ({ u, r: (u[0] as HTMLElement).getBoundingClientRect() }))
+        const gap = Math.min(...placed.map((p) => p.r.height)) / 2
+        placed.sort((a, b) => b.r.bottom - a.r.bottom)
+        const bands: Element[][] = []
+        let low = Infinity
+        for (const p of placed) {
+          if (!bands.length || low - p.r.bottom > gap) {
+            bands.push([])
+            low = p.r.bottom
+          }
+          bands[bands.length - 1]!.push(...p.u)
+        }
+        units = bands
       }
       if (by === 'parts')
         for (const u of units)
@@ -481,12 +537,29 @@ export const PIECES_SOURCE = artboardPieces.toString()
 
 /** the pieces the app's players use (present mode, the Animate panel's preview) */
 export const livePieces = (host: PiecesHost): Pieces =>
-  artboardPieces(host, materialMask, segmentText)
+  artboardPieces(host, materialMask, segmentText, liveShader(), liveLens())
 
-/** the steps of a timeline that need the pieces, and whether any needs the mask engine */
-export function piecesNeeded(steps: readonly PieceStep[]): { pieces: boolean; mask: boolean } {
+let shader: ShaderRuntime | null = null
+let lens: LensRuntime | null = null
+/** one shader runtime and one lens for the app's players */
+const liveShader = () => (shader ??= artboardShader())
+const liveLens = () => (lens ??= artboardLens(segmentText))
+
+/**
+ * The steps of a timeline that need the pieces, and whether any needs the mask engine, the
+ * shader runtime (`gl`) or the lens
+ */
+export function piecesNeeded(steps: readonly PieceStep[]): {
+  pieces: boolean
+  mask: boolean
+  gl: boolean
+  lens: boolean
+} {
   return {
-    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty),
+    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
     mask: steps.some((s) => s.mask),
+    gl: steps.some((s) => s.gl),
+    // the axis morph's keyframes come from the lens module too
+    lens: steps.some((s) => s.lens || s.sty?.p === 'axes'),
   }
 }

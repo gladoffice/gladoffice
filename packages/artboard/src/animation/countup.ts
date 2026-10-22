@@ -13,7 +13,7 @@ const ZEROS = [
 ]
 
 /** the zero of a digit's script, or -1 when the character is not a digit */
-function zeroOf(ch: string): number {
+export function zeroOf(ch: string): number {
   const cp = ch.codePointAt(0) ?? 0
   for (const z of ZEROS) if (cp >= z && cp < z + 10) return z
   return -1
@@ -21,8 +21,9 @@ function zeroOf(ch: string): number {
 
 /** characters that group thousands or mark decimals between digits */
 const SEPARATORS = new Set(['.', ',', ' ', '\u00a0', '\u202f', "'", '\u066b', '\u066c'])
+/** a month's name or its abbreviation as a word of its own, or am / pm after a number */
 const MONTHS =
-  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(\s|$)|\b(am|pm)\b/i
+  /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?(\s|$)|\d\s*(am|pm)\b/i
 
 export interface CountToken {
   /** where the number is in the text */
@@ -38,6 +39,8 @@ export interface CountToken {
   sizes: number[]
   /** the digits' zero code point */
   zero: number
+  /** the whole part's width when it is written with leading zeros ("007") */
+  pad?: number
 }
 
 /**
@@ -45,7 +48,7 @@ export interface CountToken {
  * when the text is not a figure (a year, date, time, phone number, version, range, "3rd"
  * or rank).
  */
-export function countToken(text: string): CountToken | null {
+export function countToken(text: string, opts: { years?: boolean } = {}): CountToken | null {
   if (text.trim().length > 24 || MONTHS.test(text)) return null
   const chars = Array.from(text)
   // indices in UTF-16 units of each character
@@ -126,7 +129,7 @@ export function countToken(text: string): CountToken | null {
   const whole = groups.join('')
   // a year standing alone: no grouping, no currency, percent or multiplier
   const yearLike = !group && !point && whole.length === 4 && +whole >= 1800 && +whole <= 2199
-  if (yearLike && !/\p{Sc}/u.test(text) && !/^\s?[%‰×x]/u.test(rest)) return null
+  if (yearLike && !opts.years && !/\p{Sc}/u.test(text) && !/^\s?[%‰×x]/u.test(rest)) return null
   return {
     start: at[first]!,
     end: at[i]!,
@@ -136,13 +139,14 @@ export function countToken(text: string): CountToken | null {
     group,
     sizes: sizes.length ? sizes : [3],
     zero,
+    ...(!group && whole.length > 1 && whole[0] === '0' ? { pad: whole.length } : {}),
   }
 }
 
 /** a value written as the token writes its number */
 function format(token: CountToken, value: number): string {
   const [whole = '0', fraction = ''] = value.toFixed(token.decimals).split('.')
-  let left = whole
+  let left = whole.padStart(token.pad ?? 0, '0')
   const parts: string[] = []
   if (token.group) {
     let k = 0
@@ -189,4 +193,40 @@ export function countUpFrames(
     i === n - 1 ? number : numberAt(token, i / (n - 1)),
   )
   return { number, frames }
+}
+
+/**
+ * A value bound to the scroll (docs/spec/motion.md, 9.11, `scroll-value`): `n` frames of the
+ * text's first time (`HH:MM`, from the time `from`, by the minute begun) or else its first
+ * number (years too, from the number `from`), evenly from `from` to the text as written.
+ */
+export function valueFrames(
+  text: string,
+  from: number | string,
+  n = 121,
+): { number: string; frames: string[] } | null {
+  const steps = (f: (k: number) => string) => Array.from({ length: n }, (_, i) => f(i / (n - 1)))
+  const time = /(\d{1,2}):(\d{2})/.exec(text)
+  if (time) {
+    const mins = (h: string, m: string) => Number(h) * 60 + Number(m)
+    const end = mins(time[1]!, time[2]!)
+    const start = /^(\d{1,2}):(\d{2})$/.exec(String(from))
+    const begin = start ? mins(start[1]!, start[2]!) : 0
+    const pad = (v: number, w: number) => String(v).padStart(w, '0')
+    return {
+      number: time[0],
+      frames: steps((k) => {
+        const m = Math.floor(begin + (end - begin) * k + 1e-9)
+        return pad(Math.floor(m / 60) % 24, time[1]!.length) + ':' + pad(m % 60, 2)
+      }),
+    }
+  }
+  const token = countToken(text, { years: true })
+  if (!token) return null
+  const start = Number(from) || 0
+  const number = text.slice(token.start, token.end)
+  return {
+    number,
+    frames: steps((k) => (k >= 1 ? number : format(token, start + (token.value - start) * k))),
+  }
 }

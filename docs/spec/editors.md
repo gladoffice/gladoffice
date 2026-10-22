@@ -3065,7 +3065,8 @@ view move with the same keys`.
   sequence moves a step up or down together with the steps that play with it (one click
   reveals the steps sharing an order), past the neighbouring group. Picking an effect
   previews it on the canvas; a new preview, or closing the pane, ends the one playing,
-  and the preview's keyframes go with the pane.
+  and the preview's keyframes go with the pane. The effect picker, its parameters and
+  the transitions are described in Animate panel below.
 - **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
@@ -3074,6 +3075,100 @@ view move with the same keys`.
 brackets still animates`, `add animation lists several effects on one element` (E2E),
   `moving a step keeps the steps one click reveals together`, `closing the pane stops its
 canvas preview and leaves no style behind`.
+
+### Animate panel (Design and Slides)
+
+Owner request, 2026-10-22: every effect and transition of the motion engine
+(docs/spec/motion.md, section 2 as built in 9.6 to 9.10) can be picked in the Animate panel,
+with a name, a one-line description, a live preview and its parameters.
+
+- **One catalogue** drives the panel: `packages/artboard/src/animation/catalogue.ts`, a
+  typed module next to the registry (`effects/index.ts`, `effects/transitions.ts`). It is
+  not `data/motion-effects.json`: that file is auto-animate v2's view (kind, default
+  duration, fallback) and also lists effects that are not built. A row is
+
+  | Field                    | What                                                                                                                                                                                                                                                                                                                  |
+  | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `id`                     | the registry id                                                                                                                                                                                                                                                                                                       |
+  | `group`                  | where the picker lists it: `entrance`, `text`, `emphasis`, `exit`, `loop`, `material` (material and assembly), `data` (charts and data), `humour`, `web` (Scroll & hover: the scroll effects, hover effects, the press, the marquee and the axis lens), `path` (motion paths), `media`, `camera` (page), `transition` |
+  | `label`                  | the English label, an i18n key of the artboard dictionary (`i18n/en.ts`)                                                                                                                                                                                                                                              |
+  | `description`            | one line, also an English key                                                                                                                                                                                                                                                                                         |
+  | `preview`                | the sample the preview plays it on: `shape` (default), `text`, `number`, `lines` (paragraphs), `stroke` (an outlined shape), `bar`, `chart`, `none` (scroll effects: they need a scrolling viewport, which Present has)                                                                                               |
+  | `only`                   | element types it applies to (text effects: `text`; chart effects: `chart`); absent: any                                                                                                                                                                                                                               |
+  | `params`                 | the parameters the panel shows, each with its control and English label: `range` (min, max, step, unit), `choice` (values with labels), `toggle`, `color`, `text`; defaults come from the registry, never from the row                                                                                                |
+  | `categories`, `triggers` | overrides; by default both follow the registry kind (below)                                                                                                                                                                                                                                                           |
+
+  Adding an effect is one row plus its English keys (label, description, any new
+  parameter or option label) and English placeholders in the other dictionaries.
+
+- **Scope by document category.** The category is the gallery category of the template
+  the document was made from (`doc.template` in the template index), else the document
+  kind: a deck is a presentation, a website a website, an app an app, a design whose pages
+  have times (`advanceAfter`) a video, any other design a design.
+
+  | Category       | From templates                                                       | Triggers offered                                   |
+  | -------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
+  | `presentation` | presentation                                                         | With the page, On click, Loop                      |
+  | `website`      | website                                                              | When scrolled into view, Loop, On hover, On scroll |
+  | `app`          | mobile-app                                                           | With the page, On hover                            |
+  | `video`        | video, mobile-video, social-story                                    | With the page, Loop                                |
+  | `design`       | social-post, banner, invitation, card, announcement, logo            | With the page, Loop                                |
+  | `print`        | every other category (the print-first ones, docs/spec/motion.md 7.6) | none                                               |
+
+  By registry kind, an effect suits: entrances and emphases every category but print
+  (emphases also loop); exits presentations, videos and designs; loops presentations,
+  websites, videos and designs (not apps, motion.md 6.8); hover effects websites and apps;
+  scroll effects websites; motion paths and media commands presentations, videos and
+  designs; camera moves presentations, videos and designs (never websites, motion.md 5.1);
+  transitions presentations, videos, designs and apps, and on websites only the kitsch
+  family's (motion.md 9.5, decision 5). Rows narrow this where the spec does
+  (`cursor-trail` websites only; `bar-race` videos and presentations) or widen the
+  triggers (`wordart-bounce` and `stuck-progress` also loop). The picker lists the
+  effects whose triggers include the chosen one and that apply to the selection's types.
+  A print document shows a short note instead of the list, with "Show effects anyway"
+  (the design scope for the rest of the session). An effect a document already has is
+  listed under its element whatever the scope.
+
+- **Picker** (selection): "Starts" picks the trigger first (the current effect's trigger;
+  a trigger the effect does not allow only changes the list until an effect is picked).
+  Then a search box and the grouped list: Recently used (the last eight effects picked
+  anywhere, `localStorage['gladoffice-motion-recent']`, ignored where storage is blocked),
+  then the groups in the order of the table above. Search matches the label and the
+  description in the UI language and in English and the id, every word of the query,
+  accents and case ignored. Each entry is a button with its label; hovering or focusing it
+  shows its description and plays it in the preview at the top of the list: one small
+  sample page (the row's `preview`) rendered by the page renderer and played by the same
+  engine (`buildTimeline`, `artboardPlayer`) with the motion setting applied, again
+  600 ms after each run ends (loops and camera moves run 3 s, at most 2.4 s a period),
+  one at a time, stopped when the pointer or focus leaves or
+  the pane closes. Picking an entry applies it to the selection (one undo step), records
+  it as recent and previews it on the canvas as before.
+- **Parameters** of the selected effect: Duration and Delay, Sequence for text boxes with
+  several paragraphs, then the row's parameters (direction first). A parameter equal to
+  the registry default is removed from `params`; every change is one undo step and
+  previews the effect on the canvas.
+- **Page transitions:** the same picker over the transition rows (no trigger): each entry
+  is a thumbnail of two pages, the new one standing at 45 % of the transition, which plays
+  in full on hover or focus; then Duration, Advance after, Apply to all pages and Rehearse
+  timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
+  2.5D parallax) with its amount and direction, in the categories that have one.
+- **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the
+  panel imports when it first shows; the catalogue and the labels ship with the editor.
+- **Keyboard:** the list is one tab stop; arrow keys move between entries, Home and End
+  go to the first and last, Enter or Space picks, Down from the search box enters the
+  list. Colours come from the theme tokens.
+- **Translations:** the labels and descriptions are English keys; the other dictionaries
+  carry English placeholders until they are translated (`tools/i18n-untranslated.mjs`).
+- **Acceptance** (`animation/catalogue.test.ts`, `AnimatePanel.test.ts`, E2E
+  `animate-panel.spec.ts`): `every registered effect, camera move and transition has a
+catalogue row`, `every catalogue row names a registered id`, `every label, description
+and parameter label is an English key`, `catalogue parameters exist in the registry with
+values of their type`, `websites offer scroll and hover and no click steps`, `videos
+offer no click`, `print documents show a note instead of the list`, `the picker lists
+only effects that allow the chosen trigger`, `the category comes from the template, else
+the document kind`, `search matches the UI language and English`, `recent effects come
+first`, `search, preview, apply, change a parameter and undo` (E2E), `the transitions
+picker previews and applies a transition` (E2E).
 
 ### Auto-animate (Design and Slides)
 
@@ -3235,8 +3330,7 @@ Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it 
   figure fades in over 200 ms with its final number (docs/spec/motion.md, 1.5).
 - **PowerPoint:** PowerPoint has no count up; it exports as a fade, with the export notice
   that typewriter effects get, and comes back as a fade.
-- **Animate panel:** count up is not in the gallery yet (its label needs translations;
-  TODO.md); an element that has it lists it by its id under Entrance.
+- **Animate panel:** Count up is in the picker's Charts and data group (Animate panel).
 - **Acceptance** (`animation/countup.test.ts`, `player.test.ts`, pptx-artboard
   `export.test.ts`): `count-up keeps the number's prefix, suffix, separators and
 decimals`, `count-up keeps non-Latin digits in their script`, `count-up never counts
@@ -3244,6 +3338,103 @@ years, dates, times, phone numbers, versions or ranges`, `count-up is a function
 and ends on the original text`, `count-up plays in the show and the HTML export`,
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
+
+### Video and animated GIF export (Design and Slides)
+
+Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion.md 9.1 item 5): a
+deck, a design or a video template exports as a video or an animated GIF that plays what
+the show plays.
+
+- **Where:** the Export dialog of decks and designs (not websites and apps) has two more
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  Options: resolution (720p or 1080p: the short side of the frame, the long side follows
+  the page's shape; designs also have **Page size**, the page's own pixels capped at
+  3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
+  or 10 s, default 5) for pages without a time of their own, and Pages (all or the
+  current page, as the other formats). The dialog shows the length and frame count; a GIF
+  above 15 MB (estimated) warns that a video is much smaller.
+- **What plays** (`export/video/plan.ts`): the pages in order (hidden slides skipped),
+  each from its automatic sequence. A page with **Advance After** (`advanceAfter`, Slide
+  timings) plays as the show plays it: its first click build when its time has passed
+  and its automatic sequence has ended, each further build (and then the next page)
+  after the time again, never before the build before it has ended. A page without one
+  plays its click builds as if clicked at a fixed interval, each one second after the one
+  before has ended, and lasts the seconds per page or, when its animations take longer,
+  until 1.5 s after the last one ends. The next page's transition plays over the end of
+  the page before, whose clock runs on under it; `random` picks from the page's seed (the
+  show's rule, motion.md 1.7) and Morph plays as a fade (the notice says so). The first
+  page exported plays no transition. Loops, the camera and count ups play as in the
+  show; the frame for time `t` is a function of `t` alone (`samplePage` and
+  `sampleTimeline`, motion.md 1.7), so the same document always gives the same frames.
+- **Reduced motion does not apply:** the exported video is the full motion whatever the
+  Motion setting or the system preference (motion.md 1.5); a viewer's player is in
+  charge of a video, not ours.
+- **Frames** (`export/video/layers.ts`, `scene.ts`, `draw.ts`): each page is mounted once
+  with the renderer every export uses and split into layers in paint order: the background
+  and the still elements between animated ones, and every animated element, paragraph
+  of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
+  follower, a sheen) or camera layer on its own (an animated group carries its children).
+  Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
+  a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
+  up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
+  is drawn by compositing the layers with the sampler's numbers for that time
+  (motion.md 1.7), nested targets multiplied out:
+  - moves, scale, squash and stretch (`squash`, `sx`, `sy`) and turns about each target's
+    transform origin (its effect's `origin`, else the renderer's); 3-D turns (`rx`, `ry`)
+    are drawn flat, the turned axis shrinking by the cosine, without perspective, and the
+    notice names those effects and transitions;
+  - inset, circle and polygon clips in the target's own box; a spotlight (`spot`) and a
+    material reveal's generated mask frame (`mk`, drawn from the same mask engine) as soft
+    masks;
+  - the canvas filter for blur, brightness, grayscale, sepia, saturate, contrast and hue,
+    and drop shadows for a lift, a misregistered plate pair and a glow (in the element's
+    colour); a page shake moves the whole page;
+  - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
+    beside their element from their own frames.
+
+  What one picture cannot carry (text segments and character strips, overlays, a style
+  moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
+  any frame field the compositor does not know) is drawn as the live player shows it: while
+  such an effect plays, its layer is captured frame by frame from the mounted page with the
+  player's `seek` at that time (the planned clicks played on its clock), so it looks as the
+  show does. No wall clock is involved; the page transitions are drawn from their own
+  keyframes (`transitionFrame`, origin included), Morph alone as a fade.
+
+- **Video and audio elements:** a video clip with a Play command shows its own frames from
+  that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
+  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
+  sound** in this step: no audio track is written; a document with clips gets the notice.
+- **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
+  unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
+  when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a
+  WebM request tries those first and MP4 after. When the chosen container cannot be
+  written the other one is, and the notice says so. Without WebCodecs, the browser's
+  MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
+  progress says it is real time). Without either the dialog says the browser cannot
+  export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  merge identical frames into one longer frame. No encoder is bundled (no x264,
+  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
+  or GIF is exported.
+- **Responsive and bounded:** the frames are composited and encoded in a worker on an
+  `OffscreenCanvas` where the browser has both (the page asks the main thread for each
+  page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
+  stream into the encoder (its back-pressure is awaited), so memory holds at most three
+  pages' layers and the encoded file. The Export button becomes a progress bar with
+  "Frame n of total" and Cancel, which stops the export and saves nothing.
+- **Browsers:** Chromium (Chrome, Edge), Firefox desktop and Safari 26 encode with
+  WebCodecs; others record with MediaRecorder or are told they cannot.
+- **Acceptance** (`export/video/*.test.ts`; E2E `e2e/web/video-export.spec.ts`):
+  `a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks,
+transitions`, `the seconds per page apply only to pages without their own time`,
+  `the same document gives the same frames twice and out of order`, `a frame composites
+the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
+frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
+export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
+squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
+from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
+  (E2E).
 
 ### Paragraph controls (Slides P2)
 
@@ -3498,7 +3689,8 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
     desktop app's single CSP already allows `blob:` scripts.
   - **Links.** A link to another page of the site opens that page in the frame, from its
-    top. A web, mail or phone link opens in a new tab, as in the export and the slide show
+    top, or at the element it names; a link to an element of the same page scrolls there
+    (docs/spec/motion.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
     (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
   - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
     in a phone-sized frame (the document's width and height), scaled to fit the window and

@@ -147,9 +147,23 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   // the template's links to its own pages go to the pages made from them, or nowhere
   remapPageLinks(result.pages, new Map(firstUse))
   const ids = new Set([...doc.pages.map((p) => p.id), ...result.pages.map((p) => p.id)])
+  // a link to an element keeps it only where that page still has it (motion.md, 9.11)
+  const elementsOf = new Map<string, Set<string>>()
+  for (const page of [...doc.pages, ...result.pages]) {
+    const set = new Set<string>()
+    forEachElement(page, (el) => set.add(el.id))
+    elementsOf.set(page.id, set)
+  }
   for (const page of result.pages)
     forEachElement(page, (el) => {
       if (el.link && 'page' in el.link && !ids.has(el.link.page)) delete el.link
+      else if (
+        el.link &&
+        'page' in el.link &&
+        el.link.element &&
+        !elementsOf.get(el.link.page)?.has(el.link.element)
+      )
+        delete el.link.element
     })
   return result
 }

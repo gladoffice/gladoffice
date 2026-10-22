@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase's sample elements (docs/spec/motion.md, 9.12): for each effect, an
+// The motion showcase's sample elements (docs/spec/motion.md, 9.15): for each effect, an
 // element it suits (text for text effects, a picture for reveals, a chart for chart-grow,
 // a group for assembly …), built in a box of the page.
 import { createChart } from '../../chart/data'
@@ -42,12 +42,18 @@ export type SampleKind =
   | 'sky'
   | 'media'
   | 'path'
+  | 'slider'
+  | 'deck'
+  | 'parts'
+  | 'drawing'
+  | 'cells'
+  | 'bricks'
+  | 'axes'
+  | 'gradient'
+  | 'shader'
+  | 'button'
 
-/**
- * The sample of each effect that needs more than a coloured shape. Ids of effects not
- * registered yet are harmless here: they are listed so they get the right sample the day
- * they land (batch 3's scroll half, the gallery effects).
- */
+/** the sample of each effect that needs more than a coloured shape */
 const BY_ID: Readonly<Record<string, SampleKind>> = {
   // text
   typewriter: 'text',
@@ -92,7 +98,14 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   'ink-bleed': 'picture',
   'plate-register': 'picture',
   'cutout-drop': 'picture',
-  'slider-reveal': 'picture',
+  'slider-reveal': 'slider',
+  'infinite-zoom': 'picture',
+  carve: 'picture',
+  drip: 'picture',
+  'film-burn': 'picture',
+  'row-build': 'picture',
+  'turntable-3d': 'picture',
+  'hover-tilt': 'picture',
   tape: 'picture',
   'deep-fry': 'picture',
   glitter: 'picture',
@@ -108,11 +121,18 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   'needle-sweep': 'gauge',
   // groups: assembly, explode, deal
   'parts-reveal': 'group',
-  deal: 'group',
-  explode: 'group',
-  'radial-stagger': 'group',
-  'row-build': 'group',
-  inscribe: 'group',
+  deal: 'deck',
+  explode: 'parts',
+  'callout-draw': 'parts',
+  'radial-stagger': 'cells',
+  inscribe: 'drawing',
+  'build-up': 'bricks',
+  // variable axes, generated grounds, buttons
+  'axis-morph': 'axes',
+  'axis-lens': 'axes',
+  'mesh-drift': 'gradient',
+  'shader-bg': 'shader',
+  'tap-press': 'button',
   // strokes
   'draw-on': 'stroke',
   'line-boil': 'stroke',
@@ -156,6 +176,9 @@ const SHAPE_OF: Readonly<Record<string, string>> = {
   sheen: 'rounded-rect',
   pendulum: 'circle',
   'ripple-ring': 'circle',
+  'fire-flicker': 'droplet',
+  'lamp-flicker': 'circle',
+  quake: 'rounded-rect',
 }
 
 /** the sample an effect is shown on: its own, the catalogue's preview, else a shape */
@@ -278,10 +301,17 @@ export function centred(box: Box, width: number, height: number): Box {
   }
 }
 
+/** a group of `children` (their boxes relative to the group) in `box` */
+export function groupOf(id: string, box: Box, children: CanvasElement[]): GroupElement {
+  return { id, type: 'group', ...box, rotation: 0, opacity: 1, children }
+}
+
 /** the sample: static helpers first (drawn under it), then the element the effect plays on */
 export interface Sample {
   helpers: CanvasElement[]
   target: CanvasElement
+  /** static elements drawn over it (a gauge's hub, a button's label) */
+  above?: CanvasElement[]
   /** a motion path's path data (effect `path`) */
   path?: string
 }
@@ -386,30 +416,216 @@ export function buildSample(
       }
     }
     case 'gauge': {
-      const dial = fit(
-        Math.min(box.width * 0.8, box.height * 1.8),
-        Math.min(box.height * 0.9, box.width * 0.4),
-      )
+      // a dial (a half disc on its flat side), the needle drawn at its value about its foot
+      const h = Math.round(Math.min(box.height * 0.85, box.width * 0.4))
+      const dial = fit(h * 2, h)
       const cx = dial.x + dial.width / 2
       const base = dial.y + dial.height
-      const needle = {
-        x: Math.round(cx - 4),
-        y: Math.round(base - dial.height * 0.85),
-        width: 8,
-        height: Math.round(dial.height * 0.85),
-      }
+      const hub = Math.round(h * 0.16)
       return {
-        helpers: [
+        helpers: [shape(`${key}-dial`, dial, { shapeId: 'semicircle', fill: '#e3e6ee' })],
+        target: shape(
+          key,
+          {
+            x: Math.round(cx - hub / 2),
+            y: Math.round(base - h * 0.88),
+            width: hub,
+            height: Math.round(h * 0.88),
+          },
+          { shapeId: 'triangle', fill: '#e2557b', rotation: 35 },
+        ),
+        above: [
           shape(
-            `${key}-dial`,
-            { ...dial, height: dial.height * 2 },
-            {
-              shapeId: 'semicircle',
-              fill: '#e3e6ee',
-            },
+            `${key}-hub`,
+            { x: Math.round(cx - hub), y: Math.round(base - hub), width: hub * 2, height: hub * 2 },
+            { shapeId: 'circle', fill: INK },
           ),
         ],
-        target: shape(key, needle, { shapeId: 'rect', fill: '#e2557b', rotation: 30 }),
+      }
+    }
+    case 'slider': {
+      // the "after" picture over the "before" one, in the same box
+      const b = fit(box.width * 0.86, box.height)
+      const before = picture(`${key}-before`, b, n)
+      before.filters = { ...before.filters, grayscale: 100 }
+      return { helpers: [before], target: picture(key, b, n + 1) }
+    }
+    case 'deck': {
+      // five cards in a row, dealt from one stack
+      const g = fit(box.width * 0.92, box.height * 0.8)
+      const w = Math.round(g.width / 5.6)
+      const kids = Array.from({ length: 5 }, (_, i) =>
+        shape(
+          `${key}-${i}`,
+          { x: Math.round((i * (g.width - w)) / 4), y: 0, width: w, height: g.height },
+          { fill: '#ffffff', stroke: colourAt(n + i), strokeWidth: 4 },
+        ),
+      )
+      return { helpers: [], target: groupOf(key, g, kids) }
+    }
+    case 'parts': {
+      // three layers spread along the group, each with a callout line and label
+      const g = fit(box.width * 0.92, box.height)
+      const w = Math.round(g.width / 4)
+      const kids: CanvasElement[] = []
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round((i * (g.width - w)) / 2)
+        const y = Math.round(g.height * 0.42)
+        kids.push(
+          shape(
+            `${key}-part-${i}`,
+            { x, y, width: w, height: Math.round(g.height * 0.5) },
+            {
+              fill: colourAt(n + i),
+            },
+          ),
+          createLine({
+            id: `${key}-line-${i}`,
+            x: x + Math.round(w / 2) - 1,
+            y: Math.round(g.height * 0.22),
+            width: 2,
+            height: Math.round(g.height * 0.2),
+            stroke: INK,
+            strokeWidth: 2,
+          }),
+          text(
+            `${key}-label-${i}`,
+            { x, y: 0, width: w, height: 24 },
+            ['Lid', 'Core', 'Base'][i]!,
+            {
+              fontSize: 18,
+            },
+          ),
+        )
+      }
+      return { helpers: [], target: groupOf(key, g, kids) }
+    }
+    case 'drawing': {
+      // stroked shapes and a line drawn one after another, then a word written in
+      const g = fit(box.width * 0.9, box.height)
+      const d = Math.round(Math.min(g.height * 0.6, g.width / 3.6))
+      const stroke = { fill: 'transparent', stroke: INK, strokeWidth: 4 }
+      const kids: CanvasElement[] = [
+        shape(
+          `${key}-circle`,
+          { x: 0, y: 0, width: d, height: d },
+          { shapeId: 'circle', ...stroke },
+        ),
+        shape(
+          `${key}-triangle`,
+          { x: Math.round(d * 1.3), y: 0, width: d, height: d },
+          {
+            shapeId: 'triangle',
+            ...stroke,
+          },
+        ),
+        shape(
+          `${key}-star`,
+          { x: Math.round(d * 2.6), y: 0, width: d, height: d },
+          {
+            shapeId: 'star-5',
+            ...stroke,
+          },
+        ),
+        createLine({
+          id: `${key}-rule`,
+          x: 0,
+          y: d + 12,
+          width: Math.round(d * 3.6),
+          height: 8,
+          stroke: colourAt(n),
+          strokeWidth: 4,
+        }),
+        text(
+          `${key}-word`,
+          { x: 0, y: d + 26, width: Math.round(d * 3.6), height: 30 },
+          'Inscribed',
+          {
+            fontSize: 24,
+            fontWeight: 400,
+            italic: true,
+          },
+        ),
+      ]
+      return { helpers: [], target: groupOf(key, g, kids) }
+    }
+    case 'cells': {
+      // a honeycomb of cells that pop from the centre outwards
+      const g = fit(box.width * 0.9, box.height)
+      const cols = 7
+      const rows = 4
+      const d = Math.floor(Math.min(g.width / (cols + 0.5), g.height / rows))
+      const kids = Array.from({ length: cols * rows }, (_, i) => {
+        const r = Math.floor(i / cols)
+        const c = i % cols
+        return shape(
+          `${key}-${i}`,
+          { x: Math.round(c * d + (r % 2 ? d / 2 : 0)), y: r * d, width: d - 4, height: d - 4 },
+          { shapeId: 'hexagon', fill: colourAt(n + ((r + c) % 3)) },
+        )
+      })
+      return { helpers: [], target: groupOf(key, g, kids) }
+    }
+    case 'bricks': {
+      // three courses of bricks, laid bottom first
+      const g = fit(box.width * 0.8, box.height * 0.9)
+      const h = Math.floor(g.height / 3)
+      const w = Math.floor(g.width / 4)
+      const kids: CanvasElement[] = []
+      for (let r = 0; r < 3; r++)
+        for (let c = 0; c < 4 - (r % 2); c++)
+          kids.push(
+            shape(
+              `${key}-${r}-${c}`,
+              { x: c * w + (r % 2 ? Math.round(w / 2) : 0), y: r * h, width: w - 4, height: h - 4 },
+              { shapeId: 'rect', fill: colourAt(n + r) },
+            ),
+          )
+      return { helpers: [], target: groupOf(key, g, kids) }
+    }
+    case 'axes':
+      return {
+        helpers: [],
+        target: text(key, fit(box.width, 110), 'Variable', {
+          fontSize: Math.min(64, Math.round(box.height / 2.4)),
+          fontFamily: 'Instrument Sans',
+          color: INK,
+        }),
+      }
+    case 'gradient':
+      return {
+        helpers: [],
+        target: shape(key, fit(box.width * 0.86, box.height), {
+          shapeId: 'rect',
+          fill: {
+            type: 'linear',
+            angle: 135,
+            stops: [
+              { color: '#6d5dfc', offset: 0 },
+              { color: '#22c3e6', offset: 0.5 },
+              { color: '#ff7ab6', offset: 1 },
+            ],
+          },
+        }),
+      }
+    case 'shader':
+      return {
+        helpers: [],
+        target: shape(key, fit(box.width * 0.86, box.height), { shapeId: 'rect', fill: '#0b1626' }),
+      }
+    case 'button': {
+      // a pill and its label, pressed as one
+      const b = fit(Math.min(box.width * 0.7, 240), 64)
+      const inside = { x: 0, y: 0, width: b.width, height: b.height }
+      return {
+        helpers: [],
+        target: groupOf(key, b, [
+          shape(`${key}-pill`, inside, { shapeId: 'pill', fill: colourAt(n) }),
+          text(`${key}-text`, { ...inside, y: 14, height: 36 }, 'Press me', {
+            fontSize: 24,
+            color: '#ffffff',
+          }),
+        ]),
       }
     }
     case 'group': {

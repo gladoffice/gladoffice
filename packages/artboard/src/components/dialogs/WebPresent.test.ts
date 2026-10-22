@@ -23,6 +23,8 @@ vi.mock('../../export/html/present', () => ({
     build.calls.push({ kind })
     return build.next!()
   },
+  // an app's arrival query goes onto the page as it is (docs/spec/motion.md, 9.12)
+  arriving: (html: string) => html,
 }))
 
 const PAGES = ['index.html', 'menu.html', 'visit.html']

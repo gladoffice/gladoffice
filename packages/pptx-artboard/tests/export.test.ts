@@ -319,7 +319,7 @@ describe('PPTX export', () => {
       { effect: 'fade', trigger: 'afterPrev', durationMs: 400, delayMs: 0 },
       { effect: 'flyIn', trigger: 'onClick', durationMs: 500, delayMs: 0, direction: 'left' },
       { effect: 'zoom', trigger: 'withPrev', durationMs: 300, delayMs: 250 },
-      { effect: 'wipe', trigger: 'onClick', durationMs: 600, delayMs: 0 },
+      { effect: 'wipe', trigger: 'onClick', durationMs: 600, delayMs: 0, direction: 'left' },
     ])
     expect(result.notice.map((n) => n.kind)).toEqual(['animation-effect'])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
@@ -329,7 +329,7 @@ describe('PPTX export', () => {
       a!.animation,
       b!.animation,
       c!.animation,
-      { ...d!.animation, effect: 'wipe' },
+      { ...d!.animation, effect: 'wipe', params: { from: 'left' } },
     ])
   })
 

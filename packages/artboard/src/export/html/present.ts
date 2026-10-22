@@ -14,8 +14,11 @@ export type ExportFiles = Map<string, string | Uint8Array>
 export interface PresentedExport {
   /** the file of each page, in page order */
   pages: string[]
-  /** a page as one self-contained document; null when the export has no such page */
-  page(file: string): string | null
+  /**
+   * a page as one self-contained document; null when the export has no such page. With
+   * `anchor` it opens at that element (docs/spec/motion.md, 9.11, In-page links).
+   */
+  page(file: string, anchor?: string): string | null
 }
 
 /** media types of the files the export writes, by extension (`./assets`, fonts) */
@@ -105,10 +108,11 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
 
   return {
     pages,
-    page(file) {
+    page(file, anchor) {
       const html = pages.includes(file) ? files.get(file) : undefined
       if (typeof html !== 'string') return null
       const doc = new DOMParser().parseFromString(html, 'text/html')
+      if (anchor) doc.documentElement.setAttribute('data-anchor', anchor)
       for (const style of Array.from(doc.querySelectorAll('style')))
         style.textContent = inlineCss(style.textContent ?? '', '')
       for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[style]'))) {
@@ -147,4 +151,14 @@ export async function buildPresentedExport(
 ): Promise<PresentedExport> {
   const files = await exportHtmlFiles(doc, kind, { uiLang })
   return presentedExport(files, htmlPageFiles(doc, kind))
+}
+
+/**
+ * A presented app screen that arrives by a link's query (docs/spec/motion.md, 9.12): the
+ * frame loads no URL, so the page carries the query as `data-arrive` for its runtime.
+ */
+export function arriving(html: string, query: string): string {
+  const q = query.replace(/^\?/, '')
+  if (!q || !/^[\w=&,.%-]+$/.test(q)) return html
+  return html.replace(/<html\b/i, `<html data-arrive="${q.replace(/&/g, '&amp;')}"`)
 }

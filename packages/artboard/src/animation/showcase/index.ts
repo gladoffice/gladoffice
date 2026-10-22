@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase (docs/spec/motion.md, 9.12): documents that show every registered
+// The motion showcase (docs/spec/motion.md, 9.15): documents that show every registered
 // effect, camera move and transition, labelled, built from the registry when they are
 // asked for, so a new effect is in them as soon as it is registered. Slides carry every
 // element effect but hover and scroll, a slide per camera move and per transition; the
-// website carries hover and scroll; the video, vertical video and design show effects as
-// their categories use them.
+// website carries hover, scroll and the marquee; the app its screen transitions and the
+// press; the video, vertical video and design show effects as their categories use them.
 import type {
   AnimationEffect,
   ArtboardDocument,
@@ -17,6 +17,7 @@ import type {
 import { EFFECTS } from '../effects/index'
 import { TRANSITIONS } from '../effects/transitions'
 import { fnv1a } from '../random'
+import { SHADER_PRESETS } from '../shader-presets'
 import type { MotionKind } from '../registry'
 import { bundledNames, type ShowcaseNames } from './names'
 import {
@@ -30,13 +31,21 @@ import {
   shape,
   showcaseParams,
   text,
+  groupOf,
   type Box,
 } from './samples'
 
 export { namesFrom, NO_NAMES, type ShowcaseNames } from './names'
 
 /** the showcase documents, in the order they open */
-export const SHOWCASE_KEYS = ['slides', 'website', 'video', 'vertical-video', 'design'] as const
+export const SHOWCASE_KEYS = [
+  'slides',
+  'website',
+  'app',
+  'video',
+  'vertical-video',
+  'design',
+] as const
 export type ShowcaseKey = (typeof SHOWCASE_KEYS)[number]
 
 export interface ShowcaseDoc {
@@ -91,6 +100,7 @@ export function motionShowcase(names: ShowcaseNames = bundledNames()): ShowcaseD
   return [
     { key: 'slides', doc: slidesDoc(names) },
     { key: 'website', doc: websiteDoc(names) },
+    { key: 'app', doc: appDoc(names) },
     { key: 'video', doc: videoDoc(1920, 1080, 'Video') },
     { key: 'vertical-video', doc: videoDoc(1080, 1920, 'Vertical video') },
     { key: 'design', doc: designDoc() },
@@ -257,10 +267,20 @@ function groups(
   return [...out.values()].sort((a, b) => rank(a.id) - rank(b.id))
 }
 
-/** the effects the slides show: everything but hover and scroll (the website's) */
+/** effects the website shows rather than the slides: hover, scroll and the marquee band */
+const WEB_ONLY = new Set(['marquee'])
+
+/** the effects the slides show: everything but the website's */
 const onSlides = (id: string) => {
   const kind = EFFECTS[id]!.kind
-  return kind !== 'hover' && kind !== 'scroll'
+  return kind !== 'hover' && kind !== 'scroll' && !WEB_ONLY.has(id)
+}
+
+/** a cell of a slide: an effect, with a caption and parameters of its own (a shader's preset) */
+interface Cell {
+  id: string
+  caption?: string
+  params?: ElementAnimation['params']
 }
 
 // ── slides
@@ -275,16 +295,28 @@ function slidesDoc(names: ShowcaseNames): ArtboardDocument {
   const ids = registryIds()
   const sets = groups(names, ids.effects.filter(onSlides))
   // each group in slides of at most twelve cells
-  const effectSlides: { title: string; ids: string[]; group: string }[] = []
+  const effectSlides: { title: string; cells: Cell[]; group: string }[] = []
   for (const g of sets) {
     const parts = Math.ceil(g.ids.length / PER_SLIDE)
     for (let i = 0; i < parts; i++)
       effectSlides.push({
         group: g.label,
         title: parts > 1 ? `${g.label} (${i + 1}/${parts})` : g.label,
-        ids: g.ids.slice(i * PER_SLIDE, (i + 1) * PER_SLIDE),
+        cells: g.ids.slice(i * PER_SLIDE, (i + 1) * PER_SLIDE).map((id) => ({ id })),
       })
   }
+  // every shader background preset, one cell each
+  const shader = has('shader-bg')
+  if (shader)
+    effectSlides.push({
+      group: 'Shader backgrounds',
+      title: `Shader backgrounds: ${SHADER_PRESETS.length} presets`,
+      cells: SHADER_PRESETS.map((preset) => ({
+        id: 'shader-bg',
+        caption: `shader-bg · ${preset}`,
+        params: { preset },
+      })),
+    })
   // slide numbers: title, contents, effects, camera, transitions
   const firstEffect = 3
   const firstCamera = firstEffect + effectSlides.length
@@ -296,18 +328,23 @@ function slidesDoc(names: ShowcaseNames): ArtboardDocument {
     contents.push(`${g.label}: ${range(at, at + n - 1)} · ${g.ids.length}`)
     at += n
   }
+  if (shader)
+    contents.push(`Shader backgrounds: ${range(at, at)} · ${SHADER_PRESETS.length} presets`)
   if (ids.camera.length)
     contents.push(`Camera: ${range(firstCamera, firstTransition - 1)} · ${ids.camera.length}`)
   contents.push(
     `Transitions: ${range(firstTransition, firstTransition + ids.transitions.length - 1)} · ${ids.transitions.length}`,
   )
   const hoverScroll = ids.effects.length - ids.effects.filter(onSlides).length
-  if (hoverScroll) contents.push(`Hover and scroll: ${hoverScroll}, in the website showcase`)
+  if (hoverScroll)
+    contents.push(`Hover, scroll and marquee: ${hoverScroll}, in the website showcase`)
+  if (ids.transitions.some((id) => APP_TRANSITIONS.includes(id)))
+    contents.push('App transitions and press: also in the app showcase')
 
   const pages: Page[] = [
     titleSlide(ids, hoverScroll),
     contentsSlide(contents),
-    ...effectSlides.map((s, i) => effectSlide(names, s.title, s.ids, i)),
+    ...effectSlides.map((s, i) => effectSlide(names, s.title, s.cells, i)),
     ...ids.camera.map((id, i) => cameraSlide(names, id, i)),
     ...ids.transitions.map((id, i) => transitionSlide(names, id, i, ids.transitions.length)),
   ]
@@ -369,7 +406,7 @@ function contentsSlide(lines: string[]): Page {
 }
 
 /** one slide of a group: a grid of labelled cells, each effect in turn */
-function effectSlide(names: ShowcaseNames, title: string, ids: string[], n: number): Page {
+function effectSlide(names: ShowcaseNames, title: string, cells: Cell[], n: number): Page {
   const seq = new Sequence()
   const els: CanvasElement[] = [
     text('title', { x: 80, y: 40, width: 1760, height: 70 }, title, {
@@ -388,14 +425,19 @@ function effectSlide(names: ShowcaseNames, title: string, ids: string[], n: numb
   const gapY = 24
   const width = Math.floor((SLIDE_W - 160 - gapX * (COLS - 1)) / COLS)
   const height = Math.floor((SLIDE_H - top - 40 - gapY * (ROWS - 1)) / ROWS)
-  ids.forEach((id, i) => {
+  cells.forEach((c, i) => {
     const cell = {
       x: 80 + (i % COLS) * (width + gapX),
       y: top + Math.floor(i / COLS) * (height + gapY),
       width,
       height,
     }
-    els.push(...cellOf(names, id, `c${i + 1}`, i + 1, cell, n * PER_SLIDE + i, seq))
+    els.push(
+      ...cellOf(names, c.id, `c${i + 1}`, i + 1, cell, n * PER_SLIDE + i, seq, {
+        ...(c.params ? { params: c.params } : {}),
+        ...(c.caption ? { caption: c.caption } : {}),
+      }),
+    )
   })
   return page(`fx-${n + 1}`, '#ffffff', els)
 }
@@ -409,14 +451,14 @@ function cellOf(
   cell: Box,
   n: number,
   seq: Sequence,
-  over: Partial<ElementAnimation> = {},
+  { caption, ...over }: Partial<ElementAnimation> & { caption?: string } = {},
 ): CanvasElement[] {
   const l = label(names, id)
   const card = shape(`${key}-card`, cell, { fill: '#f3f4f8' })
   const title = text(
     `${key}-label`,
     { x: cell.x + 16, y: cell.y + 10, width: cell.width - 32, height: 30 },
-    `${index}. ${l.id}`,
+    `${index}. ${caption ?? l.id}`,
     { fontSize: 24, align: 'left', fontFamily: 'Roboto Mono' },
   )
   const sub = l.name
@@ -437,7 +479,7 @@ function cellOf(
   const area = { x: cell.x + 16, y: cell.y + 76, width: cell.width - 32, height: cell.height - 90 }
   const sample = buildSample(sampleOf(id, names.preview(id)), id, `${key}-fx`, area, n)
   seq.play(sample.target, id, { ...(sample.path ? { path: sample.path } : {}), ...over })
-  return [card, title, ...sub, ...sample.helpers, sample.target]
+  return [card, title, ...sub, ...sample.helpers, sample.target, ...(sample.above ?? [])]
 }
 
 /** a camera move on a layered page: a far picture, a near one and text that stays */
@@ -531,81 +573,91 @@ function websiteDoc(names: ShowcaseNames): ArtboardDocument {
   const seq = new Sequence(200)
   let y = 0
   let s = 0
-  /** a band of the page, with its heading */
+  const heading = (key: string, top: number, title: string, note: string, colour = INK) => [
+    text(`${key}-title`, { x: 120, y: top + 70, width: 1200, height: 64 }, title, {
+      fontSize: 48,
+      align: 'left',
+      color: colour,
+    }),
+    text(`${key}-note`, { x: 120, y: top + 140, width: 1200, height: 34 }, note, {
+      fontSize: 22,
+      fontWeight: 400,
+      align: 'left',
+      color: colour === INK ? MUTED : colour,
+    }),
+  ]
+  /** a band of the page (a `section`), with its heading; returns its top */
   const section = (
     kind: CanvasElement['section'],
     height: number,
     title: string,
     note: string,
-    fill = s % 2 ? '#f3f4f8' : '#ffffff',
-  ) => {
+    fill: string = s % 2 ? '#f3f4f8' : '#ffffff',
+    colour = INK,
+  ): number => {
     const top = y
+    const band = shape(
+      `section-${s}`,
+      { x: 0, y: top, width: SITE_W, height },
+      { shapeId: 'rect', fill },
+    )
     els.push(
-      {
-        ...shape(
-          `section-${s}`,
-          { x: 0, y: top, width: SITE_W, height },
-          { shapeId: 'rect', fill },
-        ),
-        role: 'section',
-        section: kind,
-      },
-      text(`section-${s}-title`, { x: 120, y: top + 70, width: 1200, height: 64 }, title, {
-        fontSize: 48,
-        align: 'left',
-      }),
-      text(`section-${s}-note`, { x: 120, y: top + 140, width: 1200, height: 34 }, note, {
-        fontSize: 22,
-        fontWeight: 400,
-        align: 'left',
-        color: MUTED,
-      }),
+      { ...band, role: 'section', section: kind },
+      ...heading(`section-${s}`, top, title, note, colour),
     )
     s += 1
     y += height
     return top
   }
+  /** a grid of labelled cells, four a row */
+  const cells = (list: string[], top: number, prefix: string, rowHeight: number) => {
+    seq.restart()
+    list.forEach((id, i) => {
+      const cell = {
+        x: 120 + (i % 4) * 306,
+        y: top + 220 + Math.floor(i / 4) * rowHeight,
+        width: 282,
+        height: rowHeight - 30,
+      }
+      els.push(...cellOf(names, id, `${prefix}-${i + 1}`, i + 1, cell, i, seq))
+    })
+  }
 
-  // hero: the title reveals, the pictures parallax as it scrolls away
+  // hero: the title reveals and fades as it leaves, the pictures parallax
   {
-    const top = y
+    const band = shape(
+      'hero',
+      { x: 0, y: 0, width: SITE_W, height: 900 },
+      { shapeId: 'rect', fill: '#203a5c' },
+    )
     els.push(
-      {
-        ...shape(
-          'hero',
-          { x: 0, y: 0, width: SITE_W, height: 900 },
-          { shapeId: 'rect', fill: '#203a5c' },
-        ),
-        role: 'section',
-        section: 'hero',
-      },
+      { ...band, role: 'section', section: 'hero' },
       parallax(seq, picture('hero-ground', { x: 0, y: 0, width: SITE_W, height: 900 }, 0, 0), -0.6),
       parallax(seq, picture('hero-near', { x: 820, y: 360, width: 480, height: 320 }, 1, 16), 0.5),
-      seq.play(
-        text(
-          'hero-title',
-          { x: 120, y: 260, width: 680, height: 220 },
-          'Motion showcase\nwebsite',
-          {
-            fontSize: 76,
-            align: 'left',
-            color: '#ffffff',
-          },
-        ),
-        pick('text-rise', 'rise', 'fade'),
-      ),
+    )
+    const title = seq.play(
+      text('hero-title', { x: 120, y: 260, width: 680, height: 220 }, 'Motion showcase\nwebsite', {
+        fontSize: 76,
+        align: 'left',
+        color: '#ffffff',
+      }),
+      pick('text-rise', 'rise', 'fade'),
+    )
+    if (has('scroll-fade')) seq.play(title, 'scroll-fade')
+    els.push(
+      title,
       seq.play(
         text(
           'hero-note',
           { x: 120, y: 520, width: 640, height: 120 },
-          'Scroll down: entrances reveal as they come into view, pictures move by their depth, cards answer the pointer.',
+          'Scroll down: entrances reveal as they come into view, sections pin, stack and slide, cards answer the pointer.',
           { fontSize: 26, fontWeight: 400, align: 'left', color: '#ffffff', lineHeight: 1.45 },
         ),
         pick('rise', 'fade'),
       ),
     )
-    y = top + 900
-    s += 1
+    y = 900
+    s = 1
   }
 
   // scroll reveal: the auto entrances of a website play when they scroll into view
@@ -620,23 +672,13 @@ function websiteDoc(names: ShowcaseNames): ArtboardDocument {
       'text-rise',
       'drop',
     ].filter(has)
-    const rows = Math.ceil(reveal.length / 4)
     const top = section(
       'features',
-      260 + rows * 300,
+      260 + Math.ceil(reveal.length / 4) * 300,
       'Scroll reveal',
       'Each card plays its entrance once, when it scrolls into view.',
     )
-    seq.restart()
-    reveal.forEach((id, i) => {
-      const cell = {
-        x: 120 + (i % 4) * 306,
-        y: top + 220 + Math.floor(i / 4) * 300,
-        width: 282,
-        height: 270,
-      }
-      els.push(...cellOf(names, id, `reveal-${i + 1}`, i + 1, cell, i, seq))
-    })
+    cells(reveal, top, 'reveal', 300)
   }
 
   // count up on scroll
@@ -672,90 +714,395 @@ function websiteDoc(names: ShowcaseNames): ArtboardDocument {
   // hover: one card per hover effect, labelled
   const hover = ids.effects.filter((id) => EFFECTS[id]!.kind === 'hover')
   if (hover.length) {
-    const rows = Math.ceil(hover.length / 4)
     const top = section(
       'features',
-      260 + rows * 330,
-      'Hover',
-      'Point at a card (or Tab to it): each plays its hover effect.',
+      260 + Math.ceil(hover.length / 4) * 330,
+      'Hover and press',
+      'Point at a card, press it, or Tab to it: each plays its effect.',
     )
-    seq.restart()
-    hover.forEach((id, i) => {
-      const cell = {
-        x: 120 + (i % 4) * 306,
-        y: top + 220 + Math.floor(i / 4) * 330,
-        width: 282,
-        height: 300,
-      }
-      els.push(...cellOf(names, id, `hover-${i + 1}`, i + 1, cell, i + 2, seq))
-    })
+    cells(hover, top, 'hover', 330)
   }
 
-  // scroll effects: a section each, scrubbed by the scroll position
-  ids.effects
-    .filter((id) => EFFECTS[id]!.kind === 'scroll')
-    .forEach((id, i) => {
-      const l = label(names, id)
-      const top = section(
-        'gallery',
-        900,
-        `Scroll: ${l.id}`,
-        `${l.name ? `${l.name}. ` : ''}Moves with the scroll position while this section passes.`,
-      )
-      seq.restart()
-      const play = (el: CanvasElement, depth: number) =>
-        seq.play({ ...el, depth } as CanvasElement, id, { trigger: 'scroll' })
-      els.push(
-        play(
-          picture(`scroll-${i}-far`, { x: 120, y: top + 230, width: 760, height: 560 }, i, 16),
-          -0.6,
-        ),
-        play(
-          picture(`scroll-${i}-near`, { x: 760, y: top + 380, width: 520, height: 360 }, i + 1, 16),
-          0.5,
-        ),
-        play(
-          text(`scroll-${i}-text`, { x: 120, y: top + 800, width: 600, height: 50 }, l.id, {
-            fontSize: 36,
-            align: 'left',
-            fontFamily: 'Roboto Mono',
-          }),
-          0,
-        ),
-      )
-    })
-
-  // loops: continuous motion gets the pause toggle
-  {
-    const loops = ['float', 'heartbeat', 'rotate-loop', 'marquee'].filter(has)
-    if (loops.length) {
-      const top = section(
-        'cta',
-        560,
-        'Loops',
-        'Continuous motion: the pause button at the bottom right stops it.',
-      )
-      seq.restart()
-      loops.forEach((id, i) => {
-        const cell = { x: 120 + i * 306, y: top + 220, width: 282, height: 280 }
-        els.push(...cellOf(names, id, `loop-${i + 1}`, i + 1, cell, i + 4, seq))
-      })
+  // scroll effects: a section each, built for what the effect does
+  for (const [i, id] of ids.effects.filter((e) => EFFECTS[e]!.kind === 'scroll').entries()) {
+    const l = label(names, id)
+    const title = `Scroll: ${l.id}`
+    const note = (what: string) => `${l.name ? `${l.name}. ` : ''}${what}`
+    const key = `scroll-${i}`
+    const scroll = (el: CanvasElement, extra: Partial<ElementAnimation> = {}) =>
+      seq.play(el, id, { trigger: 'scroll', ...extra })
+    seq.restart()
+    switch (id) {
+      case 'scroll-scrub': {
+        const top = section(
+          'gallery',
+          1000,
+          title,
+          note('Each picture plays its entrance with the scroll, and back.'),
+        )
+        ;['rise', 'zoom', 'wipe'].forEach((of, k) => {
+          const box = { x: 120 + k * 410, y: top + 260, width: 380, height: 520 }
+          els.push(
+            scroll(picture(`${key}-${k}`, box, k), {
+              params: { of, from: round2(0.1 + k * 0.1), to: round2(0.45 + k * 0.1) },
+            }),
+            text(`${key}-${k}-of`, { ...box, y: box.y + 540, height: 34 }, `of: ${of}`, {
+              fontSize: 24,
+              fontFamily: 'Roboto Mono',
+            }),
+          )
+        })
+        break
+      }
+      case 'pin-scrub': {
+        // the section is a group that pins; its pictures cross-fade in thirds of the pin
+        const top = y
+        const kids: CanvasElement[] = [
+          shape(
+            `${key}-ground`,
+            { x: 0, y: 0, width: SITE_W, height: 900 },
+            { shapeId: 'rect', fill: '#1d2433' },
+          ),
+          ...heading(
+            key,
+            0,
+            title,
+            note('The section holds for two screens while its pictures play in turn.'),
+            '#ffffff',
+          ),
+        ]
+        for (let k = 0; k < 3; k++) {
+          const part = picture(`${key}-${k}`, { x: 120, y: 230, width: 900, height: 600 }, k, 16)
+          kids.push(
+            seq.play(part, pick('scroll-scrub', 'fade'), {
+              trigger: 'scroll',
+              params: { of: 'fade', from: round2(k / 3), to: round2((k + 1) / 3) },
+            }),
+          )
+        }
+        const stage = groupOf(key, { x: 0, y: top, width: SITE_W, height: 900 }, kids)
+        els.push(
+          scroll({ ...stage, role: 'section', section: 'gallery' }, { params: { length: 2 } }),
+        )
+        s += 1
+        y += 900
+        break
+      }
+      case 'sticky-stack': {
+        const top = section(
+          'features',
+          2700,
+          title,
+          note('Each card sticks below the one before; the covered card shrinks.'),
+        )
+        for (let k = 0; k < 4; k++) {
+          const box = { x: 220, y: top + 240 + k * 600, width: 1000, height: 520 }
+          const card = groupOf(`${key}-${k}`, box, [
+            shape(
+              `${key}-${k}-card`,
+              { x: 0, y: 0, width: box.width, height: box.height },
+              { fill: colourAt(k) },
+            ),
+            text(`${key}-${k}-text`, { x: 60, y: 60, width: 700, height: 80 }, `Card ${k + 1}`, {
+              fontSize: 64,
+              align: 'left',
+              color: '#ffffff',
+            }),
+          ])
+          els.push(scroll(card))
+        }
+        break
+      }
+      case 'h-scroll': {
+        const top = section(
+          'gallery',
+          900,
+          title,
+          note('The section holds while the row of pictures slides past.'),
+        )
+        const w = 520
+        const kids = Array.from({ length: 6 }, (_, k) =>
+          picture(`${key}-${k}`, { x: k * (w + 40), y: 0, width: w, height: 520 }, k, 16),
+        )
+        els.push(
+          scroll(
+            groupOf(
+              `${key}-track`,
+              { x: 120, y: top + 240, width: 6 * w + 5 * 40, height: 520 },
+              kids,
+            ),
+          ),
+        )
+        break
+      }
+      case 'fixed-backdrop': {
+        const top = section(
+          'features',
+          1900,
+          title,
+          note('The picture stays on the screen while this section scrolls by.'),
+        )
+        els.push(
+          scroll(
+            picture(`${key}-backdrop`, { x: 120, y: top + 240, width: 560, height: 560 }, 2, 16),
+            { params: { span: 'section' } },
+          ),
+        )
+        for (let k = 0; k < 4; k++)
+          els.push(
+            text(
+              `${key}-${k}`,
+              { x: 760, y: top + 260 + k * 400, width: 560, height: 160 },
+              `Paragraph ${k + 1}: the words scroll past the picture, which stays put.`,
+              {
+                fontSize: 32,
+                fontWeight: 400,
+                align: 'left',
+                lineHeight: 1.4,
+              },
+            ),
+          )
+        break
+      }
+      case 'scroll-theme': {
+        // two sections without fills of their own: the page takes each one's colour
+        for (const [k, colour] of ['#fde2c8', '#d6ecff'].entries()) {
+          const top = y
+          const band = shape(
+            `${key}-${k}`,
+            { x: 0, y: top, width: SITE_W, height: 800 },
+            { shapeId: 'rect', fill: 'rgba(0,0,0,0)' },
+          )
+          els.push(
+            scroll(
+              { ...band, role: 'section', section: 'features' },
+              { params: { color: colour } },
+            ),
+            ...heading(
+              `${key}-${k}`,
+              top,
+              k ? `${title} (2)` : title,
+              note("The page takes this section's colour when it reaches the middle."),
+            ),
+          )
+          s += 1
+          y += 800
+        }
+        break
+      }
+      case 'scroll-fade': {
+        const top = section(
+          'hero',
+          900,
+          title,
+          note('The title and picture fade, shrink and rise as the section leaves the top.'),
+        )
+        els.push(
+          scroll(
+            text(
+              `${key}-big`,
+              { x: 120, y: top + 240, width: 1200, height: 140 },
+              'Going, going…',
+              { fontSize: 112, align: 'left' },
+            ),
+          ),
+          scroll(
+            picture(`${key}-picture`, { x: 120, y: top + 420, width: 760, height: 420 }, 1, 16),
+          ),
+        )
+        break
+      }
+      case 'scroll-value': {
+        const top = section(
+          'features',
+          900,
+          title,
+          note('The year and the clock follow the scroll through this section.'),
+        )
+        els.push(
+          scroll(
+            text(`${key}-year`, { x: 120, y: top + 280, width: 560, height: 160 }, '2026', {
+              fontSize: 140,
+              color: colourAt(0),
+            }),
+            { params: { from: 1900 } },
+          ),
+          scroll(
+            text(`${key}-time`, { x: 760, y: top + 280, width: 560, height: 160 }, '23:59', {
+              fontSize: 140,
+              color: colourAt(1),
+            }),
+            { params: { from: '05:07' } },
+          ),
+        )
+        break
+      }
+      default: {
+        // pictures at depths and a label, scrubbed while the section passes
+        const top = section(
+          'gallery',
+          900,
+          title,
+          note('Moves with the scroll position while this section passes.'),
+        )
+        const play = (el: CanvasElement, depth: number) => scroll({ ...el, depth } as CanvasElement)
+        els.push(
+          play(
+            picture(`${key}-far`, { x: 120, y: top + 230, width: 760, height: 560 }, i, 16),
+            -0.6,
+          ),
+          play(
+            picture(`${key}-near`, { x: 760, y: top + 380, width: 520, height: 360 }, i + 1, 16),
+            0.5,
+          ),
+          play(
+            text(`${key}-text`, { x: 120, y: top + 800, width: 600, height: 50 }, l.id, {
+              fontSize: 36,
+              align: 'left',
+              fontFamily: 'Roboto Mono',
+            }),
+            0,
+          ),
+        )
+      }
     }
   }
 
-  section('footer', 240, 'End of the website showcase', 'Esc leaves Present.', '#1d2433')
-  // the footer's heading on its dark band
-  for (const el of els.slice(-2)) if (el.type === 'text') el.color = '#ffffff'
+  // loops: continuous motion gets the pause toggle; the marquee runs across the page
+  {
+    const loops = ['float', 'heartbeat', 'rotate-loop'].filter(has)
+    const marquee = has('marquee')
+    if (loops.length || marquee) {
+      const top = section(
+        'cta',
+        700,
+        'Loops',
+        'Continuous motion: the pause button at the bottom right stops it.',
+      )
+      cells(loops, top, 'loop', 310)
+      if (marquee) {
+        els.push(
+          shape(
+            'marquee-band',
+            { x: 0, y: top + 560, width: SITE_W, height: 110 },
+            { shapeId: 'rect', fill: INK },
+          ),
+          seq.play(
+            text(
+              'marquee',
+              { x: 0, y: top + 570, width: SITE_W, height: 90 },
+              'MARQUEE · MOTION SHOWCASE · MARQUEE · MOTION SHOWCASE ·',
+              {
+                fontSize: 60,
+                color: '#ffd84a',
+                align: 'left',
+              },
+            ),
+            'marquee',
+          ),
+        )
+      }
+    }
+  }
+
+  section('footer', 240, 'End of the website showcase', 'Esc leaves Present.', '#1d2433', '#ffffff')
 
   const home: Page = { ...page('home', '#ffffff', els), name: 'Home', height: y }
   return document('website', 'Website', SITE_W, 900, 'site', [home])
 }
+
+const round2 = (v: number) => Math.round(v * 100) / 100
 
 /** an element that moves by its depth as its section scrolls past */
 function parallax(seq: Sequence, el: CanvasElement, depth: number): CanvasElement {
   const out = { ...el, depth } as CanvasElement
   if (!has('scroll-parallax')) return out
   return seq.play(out, 'scroll-parallax', { trigger: 'scroll' })
+}
+
+// ── app: screens linked by pressable buttons, each arriving with an app transition
+
+/** the transitions an app's screens arrive with (docs/spec/motion.md, 9.12) */
+const APP_TRANSITIONS = ['shared-axis', 'container-transform', 'fade-through', 'film-burn']
+
+function appDoc(names: ShowcaseNames): ArtboardDocument {
+  const W = 390
+  const H = 844
+  const arrivals: { id: string; params?: Record<string, string> }[] = []
+  for (const id of APP_TRANSITIONS.filter(hasTransition))
+    if (id === 'shared-axis')
+      for (const axis of ['x', 'y', 'z']) arrivals.push({ id, params: { axis } })
+    else arrivals.push({ id })
+  const screenIds = ['start', ...arrivals.map((a, i) => `screen-${i + 1}`)]
+  const press = has('tap-press') ? 'tap-press' : undefined
+  /** a pressable button that opens another screen */
+  const button = (key: string, y: number, caption: string, to: string, fill: string) => {
+    const box = { x: 40, y, width: W - 80, height: 64 }
+    const inside = { x: 0, y: 0, width: box.width, height: box.height }
+    const b: CanvasElement = {
+      ...groupOf(key, box, [
+        shape(`${key}-pill`, inside, { shapeId: 'pill', fill }),
+        text(`${key}-text`, { ...inside, y: 14, height: 36 }, caption, {
+          fontSize: 24,
+          color: '#ffffff',
+        }),
+      ]),
+      link: { page: to },
+    }
+    return b
+  }
+  const pages: Page[] = screenIds.map((id, i) => {
+    const seq = new Sequence(200)
+    const arrival = i ? arrivals[i - 1]! : undefined
+    const l = arrival ? label(names, arrival.id) : undefined
+    const heading = arrival
+      ? `${arrival.id}${arrival.params ? ` (${arrival.params.axis})` : ''}`
+      : 'App showcase'
+    const els: CanvasElement[] = [
+      seq.play(
+        text('title', { x: 32, y: 120, width: W - 64, height: 100 }, heading, {
+          fontSize: arrival ? 34 : 40,
+          align: 'left',
+          fontFamily: arrival ? 'Roboto Mono' : 'Inter',
+        }),
+        pick('rise', 'fade'),
+      ),
+      text(
+        'note',
+        { x: 32, y: 240, width: W - 64, height: 140 },
+        arrival
+          ? `${l?.name ? `${l.name}. ` : ''}This screen arrived with it. Back plays its back form.`
+          : 'Press Next: each screen arrives with an app transition. The buttons press in.',
+        { fontSize: 20, fontWeight: 400, align: 'left', color: MUTED, lineHeight: 1.45 },
+      ),
+      picture('picture', { x: 32, y: 400, width: W - 64, height: 200 }, i, 16),
+    ]
+    const next = screenIds[i + 1]
+    const nextButton = button(
+      'next',
+      640,
+      next ? 'Next' : 'Start again',
+      next ?? 'start',
+      colourAt(i),
+    )
+    els.push(press ? seq.play(nextButton, press) : nextButton)
+    if (i) {
+      const back = button('back', 724, 'Back', screenIds[i - 1]!, INK)
+      els.push(press ? seq.play(back, press) : back)
+    }
+    const p: Page = {
+      ...page(id, i % 2 ? '#f3f4f8' : '#ffffff', els),
+      name: arrival ? heading : 'Start',
+    }
+    if (arrival)
+      p.transition = {
+        effect: arrival.id as TransitionEffect,
+        duration: TRANSITIONS[arrival.id]?.duration ?? 360,
+        ...(arrival.params ? { params: arrival.params } : {}),
+      }
+    return p
+  })
+  return document('app', 'App', W, H, 'app', pages)
 }
 
 // ── video and vertical video
@@ -1035,6 +1382,20 @@ function designDoc(): ArtboardDocument {
   ]
   const poster = new Sequence(300)
   const posterEls: CanvasElement[] = [
+    // a generated background behind it all, when this build has shaders
+    ...(has('shader-bg')
+      ? [
+          poster.play(
+            shape(
+              'ground',
+              { x: 0, y: 0, width: W, height: H },
+              { shapeId: 'rect', fill: '#2d1b4e' },
+            ),
+            'shader-bg',
+            { params: { preset: 'sunset-bands' } },
+          ),
+        ]
+      : []),
     poster.play(
       shape('slab', { x: 0, y: 100, width: W, height: 300 }, { shapeId: 'rect', fill: '#e2557b' }),
       pick('block-slam', 'fly-left'),

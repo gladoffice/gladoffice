@@ -64,7 +64,7 @@
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
-    // the motion showcase's address opens its documents (docs/spec/motion.md, 9.12)
+    // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
     const showcase = showcaseRoute(route)
     if (showcase) {
       void import('./lib/showcase').then((m) => m.openMotionShowcase(showcase.key))

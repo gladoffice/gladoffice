@@ -326,6 +326,47 @@ const EFFECTS = new Set([
   'twinkle',
   'breeze',
   'shape-morph',
+  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
+  'tap-press',
+  'infinite-zoom',
+  'carve',
+  'drip',
+  'build-up',
+  'mesh-drift',
+  'film-burn',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  'scroll-scrub',
+  'pin-scrub',
+  'sticky-stack',
+  'h-scroll',
+  'fixed-backdrop',
+  'scroll-theme',
+  'scroll-fade',
+  'scroll-value',
+  'marquee',
+  'hover-tilt',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'radial-stagger',
+  'ripple-ring',
+  'quake',
+  'needle-sweep',
+  'neon-strike',
+  'skew-settle',
+  'deal',
+  'explode',
+  'callout-draw',
+  'inscribe',
+  'pendulum',
+  'fire-flicker',
+  'lamp-flicker',
+  'letters-converge',
+  'slider-reveal',
+  'row-build',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -371,6 +412,11 @@ const TRANSITIONS = new Set([
   'pixel-dissolve',
   'scroll-roll',
   'whip-pan',
+  // batch 3 (docs/spec/motion.md, 9.12)
+  'shared-axis',
+  'container-transform',
+  'fade-through',
+  'film-burn',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -766,6 +812,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
           link !== null &&
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
+        // a link to an element of the page (docs/spec/motion.md, 9.11)
+        else if (link.element !== undefined && typeof link.element !== 'string') delete link.element
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
@@ -1121,6 +1169,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
     )
       delete p.transition
+    // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
+    else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
     if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
     visit(page.elements)
   }

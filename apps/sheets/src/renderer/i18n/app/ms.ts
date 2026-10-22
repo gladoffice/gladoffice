@@ -790,7 +790,7 @@ export const ms = {
   ribbonShapeHalfFrame: 'Separuh Bingkai',
   ribbonShapeCorner: 'Bentuk L',
   ribbonShapeDiagStripe: 'Jalur Pepenjuru',
-  ribbonShapeDonut: 'Donut',
+  ribbonShapeDonut: 'Donat',
   ribbonShapeNoSmoking: 'Simbol "Dilarang"',
   ribbonShapeFoldedCorner: 'Bucu Terlipat',
   ribbonShapeBevel: 'Serong',

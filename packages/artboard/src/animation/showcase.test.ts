@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase (docs/spec/motion.md, 9.12): every registered effect, camera move
+// The motion showcase (docs/spec/motion.md, 9.15): every registered effect, camera move
 // and transition is in it, labelled, and every page plays.
 // @vitest-environment jsdom
-import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile } from '../export/gladoffice-file'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
@@ -19,6 +16,7 @@ import {
   showcaseFile,
 } from './showcase/index'
 import { bundledNames } from './showcase/names'
+import { SHADER_PRESETS } from './shader-presets'
 import { buildTimeline, pageContext } from './timeline'
 
 const docs = motionShowcase(NO_NAMES)
@@ -89,9 +87,12 @@ describe('motion showcase', () => {
           ...(t.loops ?? []),
           ...(t.hover ?? []),
           ...(t.scroll ?? []),
+          ...(t.scrub ?? []),
           ...(t.camera ?? []),
         ])
           played.add(s.effect)
+        // a pinned section is a pin of the scroll module, not a step
+        if (t.pins?.length) played.add('pin-scrub')
         for (const at of [0, 700, 4000, 30000])
           expect(() => samplePage(page, at, ctx)).not.toThrow()
         expect(() => samplePage(page, 0, { ...ctx, final: true })).not.toThrow()
@@ -130,7 +131,7 @@ describe('motion showcase', () => {
       }
   })
 
-  it('the names come from the Animate panel catalogue when it is there, else the ids', () => {
+  it('the names come from the catalogue given, else the ids', () => {
     const named = motionShowcase(
       namesFrom({
         EFFECT_ROWS: [{ id: 'fade', group: 'entrance', label: 'Gentle fade' }],
@@ -149,9 +150,66 @@ describe('motion showcase', () => {
     expect(plain.some((t) => /^\d+\. fade$/.test(t))).toBe(true)
   })
 
-  it('the app finds the catalogue in its own build, when there is one', () => {
-    const there = existsSync(join(dirname(fileURLToPath(import.meta.url)), 'catalogue.ts'))
-    expect(bundledNames().label('fade') !== undefined).toBe(there)
+  it('every registered id has its English name from the catalogue', () => {
+    const names = bundledNames()
+    const want = registryIds()
+    expect(
+      [...want.effects, ...want.camera, ...want.transitions].filter((id) => !names.label(id)),
+    ).toEqual([])
+    // the slides label each cell with its name under its id
+    expect(texts(motionShowcase(names)[0]!.doc)).toContain(names.label('fade'))
+  })
+
+  it('the multi-card scroll effects, the compare, the needle and the group effects get samples of their own', () => {
+    const site = docs.find((d) => d.key === 'website')!.doc.pages[0]!
+    const find = (id: string) => site.elements.filter((e) => e.animation?.effect === id)
+    expect(find('sticky-stack').length).toBe(4)
+    const pin = find('pin-scrub')[0]!
+    expect(pin.type === 'group' && pin.role === 'section' && pin.children.length).toBeGreaterThan(3)
+    expect(find('h-scroll')[0]!.width).toBeGreaterThan(1440)
+    const slides = docs.find((d) => d.key === 'slides')!.doc
+    const all = slides.pages.flatMap((p) => p.elements)
+    const target = (id: string) => all.find((e) => e.animation?.effect === id)!
+    // slider-reveal: the after picture over the before one, in the same box
+    const after = target('slider-reveal')
+    const before = all.find((e) => e.id === `${after.id}-before`)!
+    expect([before.x, before.y, before.width, before.height]).toEqual([
+      after.x,
+      after.y,
+      after.width,
+      after.height,
+    ])
+    expect(after.type === 'image' && before.type === 'image').toBe(true)
+    // the needle turns about its foot on a dial
+    expect(target('needle-sweep')).toMatchObject({ type: 'shape', shapeId: 'triangle' })
+    for (const id of ['deal', 'explode', 'callout-draw', 'inscribe', 'radial-stagger', 'build-up'])
+      expect(target(id).type).toBe('group')
+    const parts = target('explode')
+    expect(parts.type === 'group' && parts.children.some((c) => c.type === 'line')).toBe(true)
+    // every shader preset has a cell
+    const presets = all
+      .filter((e) => e.animation?.effect === 'shader-bg')
+      .map((e) => e.animation!.params?.preset)
+    for (const preset of SHADER_PRESETS) expect(presets).toContain(preset)
+  })
+
+  it('the app arrives with each app transition and its buttons press', () => {
+    const app = docs.find((d) => d.key === 'app')!.doc
+    expect(app.kind).toBe('app')
+    const arrivals = app.pages.flatMap((p) => (p.transition ? [p.transition] : []))
+    expect(arrivals.map((t) => `${t.effect}${t.params?.axis ?? ''}`)).toEqual([
+      'shared-axisx',
+      'shared-axisy',
+      'shared-axisz',
+      'container-transform',
+      'fade-through',
+      'film-burn',
+    ])
+    for (const p of app.pages) {
+      const next = p.elements.find((e) => e.id === 'next')!
+      expect(next.animation?.effect).toBe('tap-press')
+      expect(next.link).toBeDefined()
+    }
   })
 
   it('the same registry gives the same files', () => {

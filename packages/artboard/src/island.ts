@@ -60,12 +60,19 @@ type Picture = { bytes: Uint8Array; ext: string } | null
 /** Decoded pictures of the last export: a .pptx tab rebuilds its file on every save. */
 let pictures = new Map<string, Promise<Picture>>()
 
-/** A deck as PowerPoint, its pictures from the document itself (nothing is fetched). */
+/**
+ * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
+ * shader background goes as its still frame, rendered here in the browser
+ * (docs/spec/motion.md, 9.14).
+ */
 async function toPptx(doc: ArtboardDocument) {
-  const { exportPptx } = await import('@gladoffice/pptx-artboard')
+  const [{ exportPptx }, { withShaderStills }] = await Promise.all([
+    import('@gladoffice/pptx-artboard'),
+    import('./animation/shader-still'),
+  ])
   const previous = pictures
   pictures = new Map()
-  const { bytes, notice } = await exportPptx(doc, {
+  const { bytes, notice } = await exportPptx(withShaderStills(doc), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
       pictures.set(src, picture)

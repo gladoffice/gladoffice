@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * The motion showcase as `.glad` files (docs/spec/motion.md, 9.12), for File > Open or the
+ * The motion showcase as `.glad` files (docs/spec/motion.md, 9.15), for File > Open or the
  * CLI. The app builds the same documents itself at `#/showcase/motion`; this writes them
  * from the registry of this checkout and says what they cover.
  *
@@ -15,16 +15,13 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const showcase = await import('../../artboard/src/animation/showcase/index.ts')
-// the Animate panel's catalogue (feat/animate-panel) names the effects once it is merged
-const catalogue = await import('../../artboard/src/animation/catalogue.ts').catch(() => null)
-const names = showcase.namesFrom(catalogue)
 
 const args = process.argv.slice(2)
 const check = args.includes('--check')
 const outAt = args.indexOf('--out')
 const out = resolve(outAt >= 0 ? args[outAt + 1] : 'motion-showcase')
 
-const docs = showcase.motionShowcase(names)
+const docs = showcase.motionShowcase()
 const want = showcase.registryIds()
 const seen = { effects: new Set(), camera: new Set(), transitions: new Set() }
 for (const { doc } of docs) {
@@ -37,7 +34,7 @@ const missing = ['effects', 'camera', 'transitions'].flatMap((part) =>
 )
 
 console.log(
-  `Registry: ${want.effects.length} effects, ${want.camera.length} camera moves, ${want.transitions.length} transitions; names from ${catalogue ? 'the Animate panel catalogue' : 'the ids (no catalogue)'}.`,
+  `Registry: ${want.effects.length} effects, ${want.camera.length} camera moves, ${want.transitions.length} transitions.`,
 )
 for (const { key, doc } of docs) {
   const ids = showcase.idsIn(doc)

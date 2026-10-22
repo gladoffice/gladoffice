@@ -12,6 +12,7 @@ import {
   createShape,
   createText,
 } from '../../packages/artboard/src/utils/factory'
+import { documentSeed } from '../../packages/artboard/src/animation/random'
 import { samplePage } from '../../packages/artboard/src/animation/sample'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
@@ -420,4 +421,131 @@ test('batch 2 plays in the browser as the sampler says', async ({ page, context 
     expect(got.d, where).toMatch(/^path\("M/)
     expect(got.pieces, where).toBe(states.get(burst.id)?.pieces?.length ?? 0)
   }
+})
+
+test('the gallery effects play in the browser as the sampler says', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Gallery', width: 1280, height: 720 })
+  doc.kind = 'deck'
+  const cards = [0, 1, 2].map((i) => ({
+    ...createShape({ x: i * 140, y: 0, width: 120, height: 160 }),
+    id: `card${i}`,
+  }))
+  const hand = {
+    ...createShape({ x: 60, y: 60, width: 400, height: 160 }),
+    id: 'hand',
+    type: 'group' as const,
+    children: cards,
+    animation: fx('deal', { duration: 1200, params: { stagger: 200 } }),
+  }
+  const poster = {
+    ...createShape({ x: 600, y: 60, width: 500, height: 160 }),
+    id: 'poster',
+    animation: fx('skew-settle', { duration: 950 }),
+  }
+  const needle = {
+    ...createShape({ x: 300, y: 300, width: 16, height: 200 }),
+    id: 'needle',
+    animation: fx('needle-sweep', { duration: 1600 }),
+  }
+  const ping = {
+    ...createShape({ x: 800, y: 400, width: 60, height: 60 }),
+    id: 'ping',
+    animation: fx('ripple-ring', { duration: 1800 }),
+  }
+  doc.pages[0]!.elements = [hand, poster, needle, ping] as never
+  const url = await exportHtml(page, testInfo, doc)
+
+  const shown = await context.newPage()
+  await shown.goto(url)
+  await shown.waitForTimeout(500)
+  for (const t of [0, 300, 700, 1300]) {
+    await shown.evaluate((t) => {
+      for (const a of document.getAnimations()) a.cancel()
+      const w = window as unknown as {
+        artboardPlayer: (
+          root: Element,
+          timeline: unknown,
+        ) => { reset(): void; playAuto(): void; seek(t: number): void }
+        TIMELINES: unknown[]
+      }
+      const p = w.artboardPlayer(
+        document.querySelector('.artboard-slide.is-current')!,
+        w.TIMELINES[0],
+      )
+      p.reset()
+      p.playAuto()
+      p.seek(t)
+    }, t)
+    // seeded effects: the export plays with the document's motion seed
+    const states = samplePage(doc.pages[0]!, t, {
+      width: 1280,
+      height: 720,
+      seed: documentSeed(doc),
+    })
+    const where = `at ${t} ms`
+    for (const id of ['card0', 'card1', 'card2', 'needle']) {
+      const want = states.get(id)!
+      const got = await seen(shown, id)
+      expect(got.x, `${id} ${where}`).toBeCloseTo(want.x ?? 0, 0)
+      expect(got.y, `${id} ${where}`).toBeCloseTo(want.y ?? 0, 0)
+      expect(got.rotate, `${id} ${where}`).toBeCloseTo(want.rotate ?? 0, 0)
+    }
+    // the poster's shear (skewY) and rise
+    const skew = await shown.evaluate(() => {
+      const el = [...document.querySelectorAll<HTMLElement>('.is-current [data-el-id]')].find(
+        (n) => n.getAttribute('data-el-id') === 'poster',
+      )!
+      const m = /matrix\(([^)]*)\)/.exec(getComputedStyle(el).transform)
+      return m ? (Math.atan(parseFloat(m[1]!.split(',')[1]!)) * 180) / Math.PI : 0
+    })
+    expect(skew, `poster ${where}`).toBeCloseTo(states.get('poster')!.skew?.[1] ?? 0, 1)
+    // the rings beside the ping
+    const rings = await shown.evaluate(
+      () =>
+        [...document.querySelectorAll('.is-current i[aria-hidden="true"]')].filter(
+          (n) => Number(getComputedStyle(n).opacity) > 0.01,
+        ).length,
+    )
+    const want = (states.get('ping')!.pieces ?? []).filter((p) => (p.frame.opacity ?? 1) > 0.01)
+    expect(rings, `rings ${where}`).toBe(want.length)
+  }
+})
+
+test('an exported compare can be dragged', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Compare', width: 1440, height: 900 })
+  doc.kind = 'site'
+  const before = createImage({ src: PNG, x: 220, y: 100, width: 1000, height: 600 })
+  const after = {
+    ...createImage({ src: PNG, x: 220, y: 100, width: 1000, height: 600 }),
+    id: 'after',
+    name: 'Then and now',
+    animation: fx('slider-reveal', { duration: 600 }),
+  }
+  doc.pages[0]!.elements = [before, after]
+  const url = await exportHtml(page, testInfo, doc)
+  const site = await context.newPage()
+  await site.setViewportSize({ width: 1440, height: 900 })
+  await site.goto(url)
+  // the reveal has played: the picture is whole
+  await site.waitForTimeout(1200)
+  const node = site.locator('[data-el-id="after"]')
+  expect(await node.evaluate((n) => getComputedStyle(n).clipPath)).toBe('none')
+  expect(await node.getAttribute('role')).toBe('slider')
+  const box = (await node.boundingBox())!
+  await site.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2)
+  await site.mouse.down()
+  await site.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 4 })
+  await site.mouse.up()
+  expect(await node.getAttribute('aria-valuenow')).toBe('30')
+  expect(await node.evaluate((n) => getComputedStyle(n).clipPath)).toMatch(/^inset\(0px 70%/)
+  const handle = node.locator('[data-motion-part="handle"]')
+  expect(Number(await handle.evaluate((n) => getComputedStyle(n).opacity))).toBe(1)
+  await node.focus()
+  await site.keyboard.press('ArrowRight')
+  expect(await node.getAttribute('aria-valuenow')).toBe('35')
 })

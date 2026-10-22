@@ -4,6 +4,7 @@
 // directions.
 import type { MotionEffect } from '../registry'
 import { r2, rng } from './humour'
+import { num } from './kit'
 
 export const captionSlam: MotionEffect = {
   id: 'caption-slam',
@@ -17,11 +18,11 @@ export const captionSlam: MotionEffect = {
     const k = frame - 1
     let shake: [number, number] = [0, 0]
     if (p < 1 && k >= 0 && k < 4) {
-      const a = Number(params.shake) * (1 - k / 4)
+      const a = num(params.shake, 10) * (1 - k / 4)
       const turn = Math.PI * k + (rng(seed, k)() - 0.5) * 1.2
       shake = [r2(Math.cos(turn) * a), r2(Math.sin(turn) * a * 0.6)]
     }
-    return { opacity: 1, scale: p < 1 && frame === 0 ? Number(params.from) : 1, shake }
+    return { opacity: 1, scale: p < 1 && frame === 0 ? num(params.from, 1.4) : 1, shake }
   },
   reduced: 'fade',
   pptx: { effect: 'zoom', lossy: true },

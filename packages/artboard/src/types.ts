@@ -70,8 +70,11 @@ export interface Shadow {
   align?: string
 }
 
-/** where clicking an element goes: another page of this document, or a URL */
-export type ElementLink = { page: string } | { url: string }
+/**
+ * where clicking an element goes: another page of this document (or an element of it, such
+ * as a section: docs/spec/motion.md, 9.11, In-page links), or a URL
+ */
+export type ElementLink = { page: string; element?: string } | { url: string }
 
 export type AnimationEffect =
   | 'fade'
@@ -196,6 +199,51 @@ export type AnimationEffect =
   | 'twinkle'
   | 'breeze'
   | 'shape-morph'
+  /**
+   * batch 3, the app and material half (docs/spec/motion.md, 9.12): the press (trigger
+   * `hover`), a nested zoom loop and the material signatures
+   */
+  | 'tap-press'
+  | 'infinite-zoom'
+  | 'carve'
+  | 'drip'
+  | 'build-up'
+  | 'mesh-drift'
+  | 'film-burn'
+  /** batch 3, the scroll half (docs/spec/motion.md, 9.11): websites, trigger `scroll` */
+  | 'scroll-scrub'
+  | 'pin-scrub'
+  | 'sticky-stack'
+  | 'h-scroll'
+  | 'fixed-backdrop'
+  | 'scroll-theme'
+  | 'scroll-fade'
+  | 'scroll-value'
+  /** batch 3: a ticker (trigger `loop`) and a tilting card (trigger `hover`) */
+  | 'marquee'
+  | 'hover-tilt'
+  /** the gallery effects (docs/spec/motion.md, 9.13); the group ones play on its children */
+  | 'radial-stagger'
+  | 'ripple-ring'
+  | 'quake'
+  | 'needle-sweep'
+  | 'neon-strike'
+  | 'skew-settle'
+  | 'deal'
+  | 'explode'
+  | 'callout-draw'
+  | 'inscribe'
+  | 'pendulum'
+  | 'fire-flicker'
+  | 'lamp-flicker'
+  | 'letters-converge'
+  | 'slider-reveal'
+  | 'row-build'
+  /** batch 4 (docs/spec/motion.md, 9.14): shader backgrounds, the turntable, variable axes */
+  | 'shader-bg'
+  | 'turntable-3d'
+  | 'axis-morph'
+  | 'axis-lens'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -296,11 +344,18 @@ export type TransitionEffect =
   | 'pixel-dissolve'
   | 'scroll-roll'
   | 'whip-pan'
+  /** batch 3 (docs/spec/motion.md, 9.12): Material's app transitions and the film burn */
+  | 'shared-axis'
+  | 'container-transform'
+  | 'fade-through'
+  | 'film-burn'
 
 interface PageTransition {
   effect: TransitionEffect
   /** ms */
   duration: number
+  /** the transition's parameters (docs/spec/motion.md, 9.12: `shared-axis`'s `axis` x, y, z) */
+  params?: Record<string, number | string | boolean>
 }
 
 /** what the document is, which decides how it exports and presents */

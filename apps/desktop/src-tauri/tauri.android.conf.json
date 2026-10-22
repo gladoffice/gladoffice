@@ -1,5 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBuildCommand": "node scripts/mobile-web.mjs"
+  },
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img0.gladoffice.com; font-src 'self' data: https://font0.gladoffice.com; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob: https://tmpl0.gladoffice.com https://img0.gladoffice.com https://font0.gladoffice.com; frame-src 'self' blob: data:; object-src 'none'"
+    }
+  },
   "bundle": {
     "fileAssociations": []
   }

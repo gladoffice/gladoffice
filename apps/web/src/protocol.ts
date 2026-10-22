@@ -74,6 +74,12 @@ export type EditorToShell =
     }
   | { type: 'ready' }
   | { type: 'mounted' }
+  /**
+   * a lazy script or style of the editor failed to load: the page may be on a release
+   * the server no longer has (docs/spec/architecture.md, A release removes the previous
+   * release's lazy chunks)
+   */
+  | { type: 'stale-build' }
   /** the editor shows its own opening progress (`EditorContext.onOpeningProgress`) */
   | { type: 'opening-progress'; shown: boolean }
   | { type: 'capture-deferred'; requestId: string }

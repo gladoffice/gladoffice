@@ -147,6 +147,7 @@ export default {
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
   updateReady: 'Une mise à jour de GladOffice est prête.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'Recharger',
   reloadConfirm:
     'Certains fichiers ont des modifications non enregistrées. Enregistrez votre travail avant de recharger. Recharger quand même ?',

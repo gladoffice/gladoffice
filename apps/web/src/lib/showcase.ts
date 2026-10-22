@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The motion showcase (docs/spec/motion.md, 9.12): its address opens the showcase
+// The motion showcase (docs/spec/motion.md, 9.15): its address opens the showcase
 // documents, made from this build's effect registry, as new tabs. Nothing links to it.
 import { messageForError } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
