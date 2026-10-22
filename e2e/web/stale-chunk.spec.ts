@@ -136,16 +136,26 @@ async function controlledShell(page: Page) {
 }
 
 async function newWebsite(page: Page) {
-  // after a reload the session may bring a tab to the front
-  const home = page.getByRole('button', { name: 'New Website', exact: true })
-  if (!(await home.isVisible()))
-    await page.getByRole('button', { name: 'GladOffice home', exact: true }).click()
   await page.getByRole('button', { name: 'New Website', exact: true }).click()
   return editor(page, 'design')
 }
 
-async function present(page: Page) {
+/** Present again after the reload, in the website the session brought back. */
+async function presentRestored(page: Page) {
+  await page.locator('.tab', { hasText: 'Untitled website' }).click()
+  const frame = await editor(page, 'design')
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  return frame
+}
+
+/**
+ * Present in a new website. `then` is the release that happens while the editor is
+ * open: its frame already holds the old release's code, as a window open across a
+ * release does. A release before the editor opens would load the new release's code.
+ */
+async function present(page: Page, then?: Release) {
   const frame = await newWebsite(page)
+  if (then) release = then
   await frame.getByRole('button', { name: 'Present', exact: true }).click()
   return frame
 }
@@ -158,11 +168,10 @@ test('a chunk gone after a release reloads the page once and Present then works'
 }) => {
   const loads = reloads(page)
   await controlledShell(page)
-  release = { kind: 'renamed' }
-  await present(page)
+  await present(page, { kind: 'renamed' })
   await expect.poll(() => loads.count).toBe(1)
   // the new release's worker answers now, and its shell finds the renamed chunk
-  const frame = await present(page)
+  const frame = await presentRestored(page)
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
   await expect(frame.locator('[data-web-present-frame]')).toHaveAttribute(
     'data-web-present-frame',
@@ -182,25 +191,24 @@ test('with unsaved changes a gone chunk shows the reload notice and does not rel
   await code.locator('.cm-line').last().click()
   await page.keyboard.type(' unsaved')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
-  release = { kind: 'renamed' }
-  await present(page)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await present(page, { kind: 'renamed' })
   await expect(notice(page)).toBeVisible()
   expect(loads.count).toBe(0)
   // Reload asks first, keeps the recovery copy and reloads into the new release
   page.once('dialog', (dialog) => void dialog.accept())
   await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
   await expect.poll(() => loads.count).toBe(1)
-  const frame = await present(page)
+  const frame = await presentRestored(page)
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
 })
 
 test('a chunk that stays missing reloads once, then shows the notice', async ({ page }) => {
   const loads = reloads(page)
   await controlledShell(page)
-  release = { kind: 'missing' }
-  await present(page)
+  await present(page, { kind: 'missing' })
   await expect.poll(() => loads.count).toBe(1)
-  await present(page)
+  await presentRestored(page)
   await expect(notice(page)).toBeVisible()
   // give a second reload time to happen, if it would
   await page.waitForTimeout(2000)
