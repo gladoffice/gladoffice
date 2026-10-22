@@ -16,7 +16,7 @@ import { maskSource } from '../../animation/material-sig'
 import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
-import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
+import { SCROLL_SOURCE, scrollNeeded, type Pin } from '../../animation/scroll'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 
@@ -293,26 +293,55 @@ export type PageMode = 'site' | 'app' | 'design'
 
 const PAGE_CSS: Record<PageMode, string> = {
   site: `
-html{overflow-x:hidden}
-.artboard-frame{position:relative;overflow:hidden;width:100%}
-.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+.artboard-frame{position:relative;overflow:hidden;margin:0 auto}
 `,
   app: `
 body{background:#eceef3;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
 .artboard-frame{position:relative;overflow:hidden;margin:24px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(20,24,40,.45)}
-.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 @media (max-width:500px){.artboard-frame{margin:0;border-radius:0;box-shadow:none}}
 `,
   design: `
 body{background:#eceef3;min-height:100vh}
 .artboard-frame{position:relative;overflow:hidden;margin:32px auto;box-shadow:0 20px 60px -24px rgba(20,24,40,.35)}
-.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 `,
 }
 
 /**
- * Fits the page to the window width (sites fill it; apps and designs never upscale) and
- * plays it: apps and designs at once; websites reveal each element as it scrolls into view
+ * The page's scale, in CSS from the first paint: no script sizes or scales a website or an
+ * app (docs/spec/editors.md, Website & App design › Export). The body is an inline-size
+ * container, so `100cqw` is the window less a classic vertical scrollbar, and
+ * `tan(atan2(a, b))` is a / b as a plain number. Sites fill the width; apps and designs
+ * never upscale (an app fills a window up to 500 px). The frame is as tall as the page
+ * times the scale plus what its scroll pins add (`d` page px, `dv` viewports each; the
+ * runtime drops pins under reduced motion). A browser without these shows the page
+ * unscaled at its own width, centred.
+ */
+function scaleCss(mode: PageMode, W: number, H: number, pins: Pin[], pinsAlways: boolean): string {
+  const k = (avail: string) => `tan(atan2(${avail},${W}px))`
+  const fit =
+    mode === 'site'
+      ? k('100cqw')
+      : mode === 'app'
+        ? `min(1,${k('100cqw')})}@media (max-width:500px){.artboard-frame{--artboard-k:${k('100cqw')}}`
+        : `clamp(0,${k('100cqw - 64px')},1)`
+  let d = 0
+  let dv = 0
+  for (const p of pins) {
+    d += p.d
+    dv += p.dv
+  }
+  const tall = (extra: number, views: number) =>
+    `height:calc(${H + extra}px * var(--artboard-k)${views ? ` + ${views} * 100vh` : ''})`
+  return `
+body{container-type:inline-size}
+.artboard-frame{--artboard-k:1;width:calc(${W}px * var(--artboard-k));${tall(d, dv)}}
+.artboard-scale{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--artboard-k))}
+@supports (width:calc(1px * tan(atan2(1cqw,1px)))){${mode === 'site' ? 'html{overflow-x:hidden}' : ''}.artboard-frame{--artboard-k:${fit}}}
+${pins.length && !pinsAlways ? `@media (prefers-reduced-motion:reduce){.artboard-frame{${tall(0, 0)}}}` : ''}`
+}
+
+/**
+ * Reads the page's scale back from its CSS (scaleCss) on load and resize, and plays it: apps and designs at once; websites reveal each element as it scrolls into view
  * (docs/spec/motion.md, 6.1 and 9.7: one scroll read a frame against the places measured
  * on fit; an element starts when its top passes 85 % of the viewport, with its section, and
  * on load everything in the viewport starts; one scrolled past appears at once). Loops get a
@@ -322,21 +351,16 @@ const PAGE_RUNTIME = `
 (function () {
   var frame = document.querySelector('.artboard-frame');
   var inner = frame.querySelector('.artboard-scale');
-  var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
+  var W = +frame.getAttribute('data-width');
   var mode = frame.getAttribute('data-mode');
   var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
   // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11), as
   // scrolled to \`v\` when given: what follows a pinned section moves with it (9.24)
   function at(y, v) { return sc ? sc.at(y, v) : y; }
   function fit() {
-    // the width without a classic vertical scrollbar, so long pages never scroll sideways
-    var vw = document.documentElement.clientWidth;
-    var avail = mode === 'site' ? vw : Math.min(vw - (mode === 'design' ? 64 : 0), W);
-    k = mode === 'site' ? vw / W : Math.min(1, avail / W);
-    if (mode === 'app' && vw <= 500) k = vw / W;
-    inner.style.transform = 'scale(' + k + ')';
-    frame.style.width = W * k + 'px';
-    frame.style.height = (H + (sc ? sc.fit(k) : 0)) * k + 'px';
+    // the scale is CSS (scaleCss); the runtime only reads it back
+    k = frame.getBoundingClientRect().width / W || 1;
+    if (sc) sc.fit(k);
     top = frame.getBoundingClientRect().top + scrollY;
     if (hooks) hooks.fit(k, at);
     if (check) check();
@@ -502,9 +526,9 @@ export function pageHtml(
   // a page that never moves carries only what its final state needs (9.26)
   const never = opts.policy === 'never'
   const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always') + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
-<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
+<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}">
 <div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>
