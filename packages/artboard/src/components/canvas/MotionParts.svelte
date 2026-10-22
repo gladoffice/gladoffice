@@ -9,6 +9,7 @@
   import type { CanvasElement } from '../../types'
   import { fnv1a } from '../../animation/random'
   import { isPlainColor } from '../../text/runs'
+  import { cropGeometry } from '../../utils/crop'
   import { pathPoints } from '../../animation/effects/path'
   import { CARVE_FRAMES, carveFrame, carveParams } from '../../animation/effects/carve'
   import {
@@ -48,6 +49,21 @@
   /** the glint's band: a soft white diagonal that sweeps across the turning card */
   const GLINT =
     'linear-gradient(105deg, transparent 32%, rgba(255,255,255,0.42) 50%, transparent 68%)'
+  /**
+   * light on a picture lands only where the picture is: its alpha, placed as the picture is
+   * drawn, masks the sheen and the glint (a cut-out's empty corners stay dark). A flipped
+   * picture keeps the box (a mask cannot be flipped).
+   */
+  const lit = $derived.by(() => {
+    if (el.type !== 'image' || !el.src || el.flipH || el.flipV) return null
+    const c = cropGeometry(el)
+    const r = (n: number) => Math.round(n * 100) / 100
+    return {
+      image: `url("${el.src.replace(/["\\\n]/g, (ch) => encodeURIComponent(ch))}")`,
+      size: `${r(c.imgW)}px ${r(c.imgH)}px`,
+      position: `${r(c.left)}px ${r(c.top)}px`,
+    }
+  })
   const boil = $derived(effectParams(el, 'line-boil'))
   // the compare's handle (9.13): a divider with a round grip, hidden at rest
   const slider = $derived(effectParams(el, 'slider-reveal'))
@@ -166,6 +182,10 @@
     style:inset="0"
     style:overflow="hidden"
     style:pointer-events="none"
+    style:mask-image={lit?.image}
+    style:mask-size={lit?.size}
+    style:mask-position={lit?.position}
+    style:mask-repeat={lit ? 'no-repeat' : undefined}
   >
     <div
       data-motion-part="sheen"
@@ -218,6 +238,10 @@
     style:inset="0"
     style:overflow="hidden"
     style:pointer-events="none"
+    style:mask-image={lit?.image}
+    style:mask-size={lit?.size}
+    style:mask-position={lit?.position}
+    style:mask-repeat={lit ? 'no-repeat' : undefined}
   >
     <div
       data-motion-part="glint"

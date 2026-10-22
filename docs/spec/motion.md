@@ -3464,7 +3464,10 @@ A loop (period `duration`, default 6000 ms): the element swings about its vertic
 to ±`angle` (18°) in perspective (four times its larger side), tilting by up to `tilt`
 (4°) at the swing's ends, and is a little brighter turned towards the light (±6 %). A
 light glint (a `glint` part, MotionParts, like the sheen) crosses it against the turn and
-is brightest at the swing's ends; `glint: false` leaves it out. It starts and ends each
+is brightest at the swing's ends; `glint: false` leaves it out. On a picture the glint and
+the sheen are masked by the picture's own alpha, placed as the picture is drawn, so a
+cut-out's empty corners stay unlit (a flipped picture keeps its box; 2026-10-22 review).
+It starts and ends each
 period at rest, so the static state is the element as designed and the loop starts
 without a jump; the direction of the first swing comes from the seed. Reduced: none.
 PPTX: left out, listed. Video: exact.
