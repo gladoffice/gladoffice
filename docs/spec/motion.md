@@ -3496,7 +3496,7 @@ page's timeline. Integrated with batch 3, the gallery effects (9.13) and the scr
 the axes move went into the lens module (the base with every piece and the scroll module
 was 14,343 bytes, over the 14,336 budget): the core runtime is 7,120 bytes, every piece
 together 12,693 without the scroll module and 14,031 with it; the lens is 2,623 bytes, the
-shader runtime 2,433. The app's initial JS is unchanged: all of it is in the lazy editor and
+shader runtime 2,433. With the motion review's fixes merged (the segmenter and the pieces grew), 14,180 bytes with the scroll module (156 left). The app's initial JS is unchanged: all of it is in the lazy editor and
 the export.
 
 **Registered** in `AnimationEffect` (`types.ts`), `effects/index.ts`, the `.glad` parser's
