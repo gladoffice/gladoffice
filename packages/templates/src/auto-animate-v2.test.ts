@@ -438,6 +438,34 @@ describe('auto-animate v2 tool', () => {
     expect(planTemplateV2(poster, ctx).skip).toBe('print-first')
   })
 
+  it('the hand-made flagship decks of the photo, painting and drawing families are skipped', () => {
+    for (const id of [
+      'presentation-helios-built-horizon-g13288',
+      'presentation-ledger-green-lane-g5005',
+      'presentation-glaze-and-thread-g8711',
+      'presentation-northbound-move-map-g13176',
+      'presentation-maof-rooftop-zine-g13086',
+      'presentation-singapore-order-handover-case-g4580',
+      'presentation-jamaica-clubhouse-garden-review-g4568',
+      'presentation-bandung-library-fifty-years-tl001',
+      'presentation-atelier-linen-sample-register-g5380',
+      'presentation-little-stage-lab-g10409',
+      'presentation-kenya-cloudline-learning-identity-g4552',
+      'presentation-shanghai-cloud-route-g6346',
+      'presentation-ireland-weather-screenings-g8615',
+      'presentation-jamaica-sound-specimens-g8064',
+      'presentation-prairie-porch-g12231',
+      'presentation-puddle-instruments-g12412',
+      'presentation-scotland-trail-reading-g10032',
+      'presentation-tiny-bean-first-year-tl031',
+      'presentation-ireland-room-for-weather-g12313',
+    ]) {
+      const t = load(id)
+      expect(t.motion?.version, id).toBeUndefined()
+      expect(planTemplateV2(t, ctx).skip, id).toBe('hand-made')
+    }
+  })
+
   it('at least a third of picture templates use parallax in each animated category', () => {
     // a population: thirty picture posts of a family without parallax fits
     const base = JSON.parse(read('invitation-jet-deau-leman-gala-g1977'))
