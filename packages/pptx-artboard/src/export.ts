@@ -1429,6 +1429,8 @@ export function writeTransition(
         ? (nearest!.effect as Kind)
         : ((effect ?? 'none') as Kind),
   )
+  // p14:dur is an unsigned int of ms
+  const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {
     const spd = speed(transition.duration)
     live.bodySuffix = live.bodySuffix.replace(
@@ -1436,7 +1438,7 @@ export function writeTransition(
       (_m, attrs: string, inner: string) =>
         '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
         `<mc:Choice xmlns:${native.ns}="${native.ns === 'p14' ? P14 : P15}" Requires="${native.ns}">` +
-        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${transition.duration}">${native.xml}</p:transition>` +
+        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${ms}">${native.xml}</p:transition>` +
         `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
         '</mc:AlternateContent>',
     )
@@ -1448,7 +1450,7 @@ export function writeTransition(
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
       )
-      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${transition.duration}"`)
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${ms}"`)
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,

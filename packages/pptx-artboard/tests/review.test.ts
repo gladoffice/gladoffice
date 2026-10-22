@@ -43,3 +43,17 @@ describe('wipes in PowerPoint', () => {
     ])
   })
 })
+
+describe('transitions in PowerPoint', () => {
+  it('a transition of a fractional duration is written in whole ms', async () => {
+    for (const effect of ['ripple', 'morph']) {
+      const doc = createDocument({ width: 1920, height: 1080, name: 'Ripple' })
+      doc.pages[0]!.transition = { effect, duration: 1250.5 } as never
+      const bytes = (await exportPptx(doc)).bytes
+      const slide = (await openPptx(bytes)).deck.slides[0]!
+      expect(slide.bodySuffix, effect).toContain('p14:dur="1251"')
+      const back = (await importPptx(bytes)).doc.pages[0]!.transition
+      expect(back, effect).toMatchObject({ effect, duration: 1251 })
+    }
+  })
+})
