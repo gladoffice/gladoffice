@@ -128,8 +128,9 @@ test.beforeAll(() => {
   })
   extension = join(out, 'dev-chrome')
 })
+// Playwright runs afterAll even when the skip above kept beforeAll from running.
 test.afterAll(() => {
-  rmSync(root, { recursive: true, force: true })
+  if (root) rmSync(root, { recursive: true, force: true })
 })
 
 /**
