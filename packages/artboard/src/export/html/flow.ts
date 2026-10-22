@@ -24,6 +24,9 @@ html{overflow-x:hidden}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
 .al-menu{display:none;position:relative;z-index:20}
+.al-pin::after{content:'';display:block;height:var(--pin,0px)}
+.al-pinned{position:sticky!important;top:0!important}
+.al-stick{position:sticky!important;top:var(--stick,0px)!important;z-index:1}
 .al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px}
 .al-menu>summary::-webkit-details-marker{display:none}
 .al-menu>summary i,.al-menu>summary i::before,.al-menu>summary i::after{display:block;width:22px;height:2px;background:var(--menu-fg);position:relative;content:''}
@@ -33,6 +36,8 @@ img[src=""]{visibility:hidden}
 .al-menu nav{position:absolute;inset-inline-end:0;top:48px;min-width:220px;padding:8px 0;background:var(--menu-bg,#fff);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
 .al-menu nav a{display:block;padding:12px 20px;font-size:17px;color:var(--menu-fg);text-decoration:none;font-family:var(--menu-font,inherit)}
 @media (max-width:1023.98px){
+.al-pin::after{display:none}
+.al-pinned,.al-stick{position:relative!important;top:auto!important}
 .al-br{white-space:normal}
 .al-page [data-el-type="text"]{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 }
@@ -176,7 +181,16 @@ interface Rule {
   decls: [Decls, Decls, Decls]
 }
 
+/** the scroll motion's structure in the page: pins and sticking elements (flow-scroll.ts) */
+export interface FlowMotion {
+  /** pinned sections: their scroll length, `d` px plus `dv` viewports */
+  pins?: { id: string; d: number; dv: number }[]
+  /** sticking elements and the window (page px of the viewport's top) they stick over */
+  sticks?: { id: string; from: number }[]
+}
+
 export interface FlowOptions {
+  motion?: FlowMotion
   rtl?: boolean
   /** an app screen (docs/spec/auto-layout.md, Apps): pinned bars, its own breakpoints */
   app?: boolean
@@ -370,6 +384,39 @@ export function flowMarkup(
     }
   }
   visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
+
+  // scroll motion's structure (docs/spec/auto-layout.md, Scroll motion): each top-level
+  // section says where it was designed; a pinned section sticks in a wrapper as tall as its
+  // scroll; a sticking element is sticky from where it was designed to stick
+  for (const el of page.elements) nodes.get(el.id)?.setAttribute('data-al-y', String(Math.round(el.y)))
+  const abs = new Map<string, number>()
+  const walk = (els: CanvasElement[], dy: number) => {
+    for (const e of els) {
+      abs.set(e.id, e.y + dy)
+      if (e.type === 'group') walk(e.children, e.y + dy)
+    }
+  }
+  walk(page.elements, 0)
+  ;(opts.motion?.pins ?? []).forEach((p, j) => {
+    const n = nodes.get(p.id)
+    if (!n || !n.parentElement) return
+    const wrap = doc.createElement('div')
+    wrap.className = 'al-pin'
+    wrap.setAttribute('data-pin', String(j))
+    wrap.setAttribute('data-al-y', String(Math.round(abs.get(p.id) ?? 0)))
+    // the scroll length is content after the section (a sticky element moves only within its
+    // container's content box, never into its padding)
+    wrap.setAttribute('style', `align-self:stretch;flex:none;--pin:calc(${Math.round(p.d)}px + ${Math.round(p.dv * 100)}vh)`)
+    n.parentElement.insertBefore(wrap, n)
+    wrap.appendChild(n)
+    n.classList.add('al-pinned')
+  })
+  for (const st of opts.motion?.sticks ?? []) {
+    const n = nodes.get(st.id)
+    if (!n) continue
+    n.classList.add('al-stick')
+    n.style.setProperty('--stick', `${Math.max(0, Math.round((abs.get(st.id) ?? 0) - st.from))}px`)
+  }
 
   // the breakpoints: what each changes from the width above it
   const media = opts.app

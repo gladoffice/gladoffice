@@ -178,10 +178,15 @@ export function buildHtmlFiles(
     doc.pages.forEach((p, i) => {
       // auto layout exports as flexbox; other pages, behind the flag, through the prototype
       if ((kind === 'site' || kind === 'app') && p.autoLayout) {
+        const t = timelines[i]!
         const f = flowMarkup(p, doc.width, markups[i]!, {
           rtl: language.dir === 'rtl',
           menu: responsive?.menu,
           app: kind === 'app',
+          motion: {
+            pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
+            sticks: (t.scrub ?? []).filter((s) => s.stick).map((s) => ({ id: s.id, from: s.stick![0] })),
+          },
         })
         markups[i] = f.markup
         css[i] = FLOW_CSS + f.css

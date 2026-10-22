@@ -399,13 +399,33 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
   document's language) listing its link children; its own children are hidden at that
   breakpoint. No script.
-- **Motion**: as responsive-web.md › Motion (live-measured reveal; pins, scrubs and
-  parallax off until they measure live boxes).
+- **Motion**: Scroll motion, below.
 
 Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`,
 `fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
 exports a details menu`, `pages without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
+
+## Scroll motion (`animation/flow-scroll.ts`)
+
+A page laid out by CSS keeps the design's scroll motion (docs/spec/motion.md §6, 9.11). The
+structure is CSS; script only drives animation time, `transform` and the page's colour, and
+without it every element shows its final state.
+
+| Effect                      | Desktop (≥ 1024 px)                                                                                                                      | Below 1024 px                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Pin (`timeline.pins`)       | the section in `.al-pin` (its scroll length `d px + dv vh` as content after it, `::after`), `position: sticky; top: 0`                     | no pin: the section scrolls                      |
+| Pinned scrubs (`s.pin`)     | progress = how far the wrapper has scrolled past its section's top margin over its scroll length; the step's slice of it, as designed      | final state                                      |
+| Page scrubs, scroll values | the design window moved with the step's section (`data-al-y`: its designed top)                                                          | final state                                      |
+| Scroll theme (page colour)  | as page scrubs; the colour is taken when its window ends                                                                                  | the same                                         |
+| Sticking (`s.stick`, sticky stack) | `position: sticky` at the designed offset (`.al-stick`, `--stick`)                                                               | scrolls                                          |
+| Parallax (`timeline.scroll`) | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                         | tablet: as desktop; phone: off                   |
+| h-scroll                     | as a pinned scrub                                                                                                                       | start state; the row is a swipe row (Mobile patterns) |
+
+- Reveal reads each element's live box (responsive-web.md › Motion).
+- Acceptance: `export/html/flow-runtime.test.ts` (no layout writes); in a browser (review
+  harness), a pinned section of a converted flagship plays frame for frame as the fixed
+  export at 1440.
 
 ## Converter (`layout/convert.ts`)
 

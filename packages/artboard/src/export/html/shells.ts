@@ -18,6 +18,7 @@ import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
 import { RESPONSIVE_CSS } from './responsive/emit'
+import { FLOW_SCROLL_SOURCE, flowScrollNeeded } from '../../animation/flow-scroll'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 
@@ -351,7 +352,7 @@ const PAGE_RUNTIME = `
   // what follows a pin moves with it, so a link goes where the pins place it (9.24)
   var Y = {};
   // pins, sticking, scrubbing, values and page colours, when the page has them
-  if (typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
+  if (!R && typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
     var y0 = inner.getBoundingClientRect().top;
     Array.prototype.forEach.call(inner.querySelectorAll('[id^="s-"]'), function (n) { Y[n.id] = n.getBoundingClientRect().top - y0; });
     sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
@@ -362,7 +363,9 @@ const PAGE_RUNTIME = `
     else n.scrollIntoView({ behavior: b });
   }
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
-  hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
+  hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), R ? Object.assign({}, T, { scroll: [] }) : T);
+  // a page laid out by CSS: its scroll motion from live positions, transforms and opacity only
+  if (R && typeof artboardFlowScroll === 'function') artboardFlowScroll(inner, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
   if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();
@@ -523,7 +526,8 @@ export function pageHtml(
   const full = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
   // a responsive page has no design px to scroll by: pins, scrubs and parallax are off
   // until they measure live boxes (docs/spec/responsive-web.md, Motion)
-  const timeline = opts.responsive ? { ...full, scrub: undefined, pins: undefined, scroll: undefined } : full
+  // a page laid out by CSS keeps its scroll motion, driven from live positions (flow-scroll.ts)
+  const timeline = full
   const frame = opts.responsive
     ? `<div class="artboard-frame" data-mode="${opts.mode}" data-responsive>`
     : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">`
@@ -541,7 +545,7 @@ var REVEAL = ${json(never ? [] : (opts.reveal ?? []))};
 var PAUSE = ${json(opts.pause ?? null)};
 ${motionRuntime(opts.policy)}
 ${piecesRuntime([timeline])}
-${scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
+${opts.responsive ? (flowScrollNeeded(timeline) ? FLOW_SCROLL_SOURCE : '') : scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(timeline) ? DRAG_SOURCE : ''}
 ${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
 ${trailNeeded(timeline) ? TRAIL_SOURCE : ''}

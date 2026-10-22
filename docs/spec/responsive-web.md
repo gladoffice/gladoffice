@@ -174,9 +174,9 @@ are the live positions of the element nodes, never the design's y.
 | Count / scroll value            | mapped like scrubs; off on phone (the final number shows)                                                                          |
 
 Measuring positions is not layout: the runtime reads where CSS put things and never sets a
-size or a scale. Prototype: reveal measures live positions, loops and hovers play, and
-pins, scrubs and parallax are off at every width (final states); mapping their windows to
-live boxes is the next step (Plan).
+size or a scale. As built in v2: [auto-layout.md](auto-layout.md) › Scroll motion (pins are
+CSS sticky; scrubs, theme and parallax are driven from live boxes; below 1024 px pins and
+scrubs rest at their end).
 
 ## Editor
 

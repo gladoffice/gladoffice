@@ -2,7 +2,6 @@
 // @vitest-environment jsdom
 // Layout is CSS only (docs/spec/auto-layout.md, Pure CSS layout): the exported page's script
 // may animate transforms and opacity, never sizes or positions.
-import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
@@ -43,6 +42,11 @@ const snapshot = (d: Document) =>
       .join(';'),
   )
 
+/** jsdom with scripts on (no types are installed for it) */
+type Dom = { window: Window & typeof globalThis }
+const jsdom = async () =>
+  ((await import('jsdom' as string)) as { JSDOM: new (html: string, o: object) => Dom }).JSDOM
+
 describe('flow export runtime (docs/spec/auto-layout.md, Pure CSS layout)', () => {
   for (const kind of ['site', 'app'] as const)
     it(`the ${kind} runtime never writes sizes or positions`, async () => {
@@ -50,8 +54,9 @@ describe('flow export runtime (docs/spec/auto-layout.md, Pure CSS layout)', () =
       const html = files.get(kind === 'app' ? 'screen-1-page-1.html' : 'index.html') ?? [...files.values()].find((v) => typeof v === 'string' && v.includes('al-page'))
       expect(typeof html).toBe('string')
       const errors: string[] = []
+      const JSDOM = await jsdom()
       const dom = new JSDOM(html as string, { runScripts: 'dangerously', pretendToBeVisual: true })
-      dom.window.addEventListener('error', (e) => errors.push(String(e.message)))
+      dom.window.addEventListener('error', (e: ErrorEvent) => errors.push(String(e.message)))
       const before = snapshot(dom.window.document)
       await new Promise((r) => setTimeout(r, 50))
       dom.window.dispatchEvent(new dom.window.Event('resize'))
