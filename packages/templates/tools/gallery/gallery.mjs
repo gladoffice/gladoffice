@@ -670,6 +670,33 @@ function hostedFamily(list) {
 const r2 = (n) => Math.round(n * 100) / 100
 const r1 = (n) => Math.round(n * 10) / 10
 
+/**
+ * The weight a hosted family can take: its nearest shipped weight within 300–800, the
+ * range the editor loads (tools/audit-core.mjs); the site's own goes to the report.
+ */
+function hostedWeight(family, weight, id, notes) {
+  const shipped = (HOSTED[family]?.weights ?? [400]).filter((w) => w >= 300 && w <= 800)
+  const pick = (shipped.length ? shipped : [400]).reduce((a, b) =>
+    Math.abs(b - weight) < Math.abs(a - weight) ? b : a,
+  )
+  if (pick !== weight) notes.weights.add(`${id}: ${family} ${weight} → ${pick}`)
+  return pick
+}
+
+/** fontStretch (%) for a computed font-stretch, when the hosted family has a width axis */
+function hostedStretch(family, stretch, id, notes) {
+  const pct = parseFloat(stretch)
+  if (!pct || pct === 100) return undefined
+  const range = HOSTED[family]?.axes?.wdth
+  if (!range) {
+    notes.stretch.add(`${id}: ${family} has no width axis (site: ${stretch})`)
+    return undefined
+  }
+  const v = Math.min(range[1], Math.max(range[0], pct))
+  if (v !== pct) notes.stretch.add(`${id}: ${stretch} clamped to ${v} % (hosted ${range.join('–')})`)
+  return v
+}
+
 /** CSS colour → #rrggbb or rgba() (templates take no other forms) */
 function colour(css, alpha = 1) {
   const m = /rgba?\(([^)]+)\)/.exec(css ?? '')
@@ -713,7 +740,8 @@ function textElements(rec, id, notes) {
   }
   // until fontStretch lands the text sets at normal width: a later part moves left by as
   // much as the stretched parts before it shrink (README, The plan file; spec, Fonts)
-  const shrink = 100 / (parseFloat(rec.base.stretch) || 100)
+  const canStretch = !!HOSTED[hostedFamily(rec.base.family).family]?.axes?.wdth
+  const shrink = canStretch ? 1 : 100 / (parseFloat(rec.base.stretch) || 100)
   const x0 = rec.box.x
   return groups
     .filter((g) => g.runs.some((r) => r.text.trim() && r.rect))
@@ -734,7 +762,6 @@ function textElements(rec, id, notes) {
 function textElement(rec, id, notes) {
   const font = hostedFamily(rec.base.family)
   if (!font.exact) notes.fonts.add(`${font.was} → ${font.family}`)
-  if (rec.base.stretch && rec.base.stretch !== '100%') notes.stretch.add(`${id}: ${rec.base.stretch}`)
   const pre = /pre/.test(rec.base.whiteSpace)
   // the text: runs joined, white space collapsed as the browser did
   let parts = rec.runs.map((r) => ({ ...r, text: r.br ? '\n' : pre ? r.text : r.text.replace(/\s+/g, ' ') }))
@@ -779,7 +806,7 @@ function textElement(rec, id, notes) {
     text,
     fontFamily: font.family,
     fontSize,
-    fontWeight: b.weight,
+    fontWeight: hostedWeight(font.family, b.weight, id, notes),
     italic: b.italic,
     underline: b.underline,
     strike: b.strike,
@@ -789,11 +816,13 @@ function textElement(rec, id, notes) {
     color: colour(b.color),
     autoHeight: true,
   }
+  const stretch = hostedStretch(font.family, b.stretch, id, notes)
+  if (stretch !== undefined) el.fontStretch = stretch
   if (b.transform && b.transform !== 'none') el.textTransform = b.transform
   if (b.shadow) el.shadow = { x: b.shadow.x, y: b.shadow.y, blur: b.shadow.blur, color: colour(b.shadow.color) }
   if (rec.base.whiteSpace === 'nowrap' && !multi) el.wrap = false
   // runs that differ from the base become rich runs
-  const key = (s) => [hostedFamily(s.family).family, s.weight].join('|')
+  const key = (s) => [hostedFamily(s.family).family, s.weight, s.stretch].join('|')
   if (parts.some((p) => !p.br && p.text.trim() && key(p.style) !== key(b))) {
     if (parts.some((p) => !p.br && p.text.trim() && otherStyle(p.style, b)))
       notes.runs.add(`${id}: runs differing in colour, size or tracking kept the base style`)
@@ -807,7 +836,10 @@ function textElement(rec, id, notes) {
         const s = p.style
         const f = hostedFamily(s.family)
         if (f.family !== el.fontFamily) run.fontFamily = f.family
-        if (s.weight !== b.weight) run.fontWeight = s.weight
+        const w = hostedWeight(f.family, s.weight, id, notes)
+        if (w !== el.fontWeight) run.fontWeight = w
+        const fs = hostedStretch(f.family, s.stretch, id, notes)
+        if (fs !== el.fontStretch && (fs ?? 100) !== (el.fontStretch ?? 100)) run.fontStretch = fs ?? 100
         paragraphs.at(-1).runs.push(run)
       })
     }
@@ -988,7 +1020,7 @@ function svgText(rec, id, notes) {
     text: rec.text,
     fontFamily: font.family,
     fontSize: r1(rec.size),
-    fontWeight: rec.weight,
+    fontWeight: hostedWeight(font.family, rec.weight, id, notes),
     italic: false,
     underline: false,
     strike: false,
@@ -1030,7 +1062,7 @@ function mergeRules(elements) {
 }
 
 function toDraft(s, raw) {
-  const notes = { fonts: new Set(), stretch: new Set(), clip: new Set(), runs: new Set() }
+  const notes = { fonts: new Set(), stretch: new Set(), clip: new Set(), runs: new Set(), weights: new Set() }
   const counters = new Map()
   const next = (section, kind) => {
     const k = `${section}/${kind}`
@@ -1090,6 +1122,7 @@ function toDraft(s, raw) {
       ...raw.report,
       fonts: [...notes.fonts],
       stretch: [...notes.stretch],
+      weights: [...notes.weights],
       clip: [...notes.clip],
       runs: [...notes.runs],
       counts: Object.fromEntries(

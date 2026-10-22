@@ -1,29 +1,10 @@
 {
-  "note": "Families TheGallery uses that we do not host, and the hosted family a draft uses until fonts:fetch adds them (docs/spec/template-semantics.md, Imported website templates › Fonts). Every substitution is written into the template's notes.",
+  "note": "Families TheGallery uses under another name or not hosted, and the hosted family the draft uses (docs/spec/template-semantics.md, Imported website templates › Fonts). Glyphaus' foundry names are renamed OFL fonts: Kolosse VF is Anybody, Falter VF Playfair, Betrieb VF Recursive. Every other gallery family is hosted (2026-10-22).",
   "families": {
-    "Fragment Mono": "Geist Mono",
     "Big Shoulders Display": "Big Shoulders",
-    "Cormorant SC": "Cormorant",
-    "Cormorant Unicase": "Cormorant",
-    "Alegreya SC": "Alegreya",
-    "Alegreya Sans": "Source Sans 3",
-    "Cardo": "EB Garamond",
-    "Spline Sans": "Instrument Sans",
-    "Spline Sans Mono": "Geist Mono",
-    "Bevan": "Alfa Slab One",
-    "Archivo Narrow": "Archivo",
-    "Cutive Mono": "Courier Prime",
-    "Chivo Mono": "IBM Plex Mono",
-    "Syncopate": "Archivo",
-    "Sorts Mill Goudy": "EB Garamond",
-    "Besley": "Zilla Slab",
-    "League Gothic": "Oswald",
-    "B612": "IBM Plex Sans",
-    "B612 Mono": "IBM Plex Mono",
-    "Michroma": "Orbitron",
-    "Kolosse VF": "Archivo",
+    "Kolosse VF": "Anybody",
     "Falter VF": "Playfair",
-    "Betrieb VF": "IBM Plex Mono"
+    "Betrieb VF": "Recursive"
   },
   "generic": {
     "serif": "EB Garamond",
