@@ -67,7 +67,25 @@ export function applyTranslation(template, translation, lang) {
   const name = translation.name ?? (lang === 'en' ? undefined : template.i18n?.[lang]?.name)
   if (name) copy.name = name
   if (lang) copy.lang = lang
+  // the name, description and tags in that language, for the template page
+  // (template-semantics.md, Languages of a template)
+  const meta = Object.fromEntries(
+    ['name', 'description', 'tags'].flatMap((k) => (translation[k] ? [[k, translation[k]]] : [])),
+  )
+  if (lang && lang !== 'en' && Object.keys(meta).length)
+    copy.i18n = { ...copy.i18n, [lang]: { ...copy.i18n?.[lang], ...meta } }
   return copy
+}
+
+/**
+ * The languages a template can be shown in (template-semantics.md, Languages of a
+ * template): its own language first, unless undetermined, then its translations in the
+ * order of READER_LANGS.
+ */
+export function templateLanguages(meta) {
+  const own = meta.lang && meta.lang !== 'und' ? [meta.lang] : []
+  const tr = READER_LANGS.filter((lang) => meta.tr?.includes(lang) && !own.includes(lang))
+  return [...own, ...tr]
 }
 
 const PLACEHOLDER = /\{\{[^}]*\}\}/g
@@ -146,10 +164,13 @@ export const FONT_MAP = {
       'Abril Fatface': 'Noto Serif SC',
       Forum: 'Noto Serif SC',
       Chonburi: 'Noto Serif SC',
-      // Traditional families' Simplified siblings
+      // Traditional families' Simplified siblings, or a hosted face of the same design
       'Noto Sans TC': 'Noto Sans SC',
       'Noto Serif TC': 'Noto Serif SC',
       'WDXL Lubrifont TC': 'WDXL Lubrifont SC',
+      'LXGW WenKai TC': 'GladOffice WenKai GB',
+      Iansui: 'GladOffice WenKai GB',
+      'Chiron GoRound TC': 'Resource Han Rounded CN',
     },
   },
   'zh-TW': {
@@ -421,6 +442,21 @@ export function isSimplifiedChinese(text, toTraditional, toSimplified) {
   return changed(text, toTraditional) > changed(text, toSimplified)
 }
 
+/** Whether Chinese `text` is Traditional: the reverse test (a text with no Chinese is neither). */
+export function isTraditionalChinese(text, toTraditional, toSimplified) {
+  return changed(text, toSimplified) > changed(text, toTraditional)
+}
+
+/** The generated translation's name, description and tags, from `i18n.zh` */
+function zhTwMeta(template, toTw) {
+  const zh = template.i18n?.zh ?? {}
+  const out = {}
+  if (zh.name) out.name = toTw(zh.name)
+  if (zh.description) out.description = toTw(zh.description)
+  if (Array.isArray(zh.tags) && zh.tags.length) out.tags = zh.tags.map((tag) => toTw(tag))
+  return out
+}
+
 /** A zh-TW translation from a zh one: texts converted, sizes kept, fonts for Traditional. */
 export function zhTwFromZh(template, zh, toTw, families) {
   const texts = Object.fromEntries(Object.entries(zh.texts).map(([k, v]) => [k, toTw(v)]))
@@ -428,9 +464,7 @@ export function zhTwFromZh(template, zh, toTw, families) {
   const fonts = fontsFor(template, texts, 'zh-TW', families, zh.fonts ?? {})
   if (Object.keys(fonts).length) out.fonts = fonts
   if (zh.sizes && Object.keys(zh.sizes).length) out.sizes = zh.sizes
-  const name = template.i18n?.zh?.name
-  if (name) out.name = toTw(name)
-  return out
+  return { ...out, ...zhTwMeta(template, toTw) }
 }
 
 /**
@@ -451,7 +485,5 @@ export function zhTwFromTemplate(template, toTw, families) {
   if (!Object.keys(texts).length) return null
   const out = { texts }
   if (Object.keys(fonts).length) out.fonts = fonts
-  const name = template.i18n?.zh?.name
-  if (name) out.name = toTw(name)
-  return out
+  return { ...out, ...zhTwMeta(template, toTw) }
 }

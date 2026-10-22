@@ -48,6 +48,15 @@ validator prints `✓ … templates valid` for it.
 translations — not transliterations. Descriptions in all three languages should read like a
 premium gallery caption.
 
+Every template is shown translated, so tags and descriptions never say which language the
+copy is written in: no "French" tag (in any language), no "French-language", "in Japanese" or
+"Traditional Chinese" (template-semantics.md, Metadata languages). A template about a
+language (a lesson, a calligraphy class) may say so. `node tools/lang-mentions.mjs` reports
+what is left. Chinese copy and `i18n.zh` are always Simplified Chinese, in families with
+Simplified glyphs; Traditional Chinese is generated (`node tools/zh-simplify.mjs <slug>`
+converts a template written in Traditional Chinese). A Chinese name uses Chinese for a
+Chinese brand, never its pinyin (the barber card is named with the Chinese characters on its canvas, not "Jingdian").
+
 ### Styles and looks
 
 Two lists say what the final pixels look like (decided 2026-10-20; template-semantics.md,

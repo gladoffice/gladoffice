@@ -23,6 +23,7 @@ import {
   mapFont,
   needsFont,
   shardOf,
+  templateLanguages,
   textElements,
   zhTwFromTemplate,
   zhTwFromZh,
@@ -31,6 +32,7 @@ import {
 import {
   buildTranslations,
   chineseConverters,
+  chineseScriptProblems,
   isSimplifiedTemplate,
   readFamilies,
   readTemplate,
@@ -139,6 +141,39 @@ describe('applying a translation', () => {
     expect(applyTranslation(fixture(), { texts: {}, name: '春季市集' }, 'zh-TW').name).toBe(
       '春季市集',
     )
+  })
+
+  it('a loaded translation carries its name, description and tags in i18n', () => {
+    const es = applyTranslation(
+      fixture(),
+      { texts: {}, name: 'Feria de primavera', description: 'Un cartel.', tags: ['cartel'] },
+      'es',
+    ) as { i18n: Record<string, unknown> }
+    expect(es.i18n.es).toEqual({
+      name: 'Feria de primavera',
+      description: 'Un cartel.',
+      tags: ['cartel'],
+    })
+    // French and Chinese keep the template's own i18n; English has none
+    const fr = applyTranslation(fixture(), { texts: {} }, 'fr') as { i18n: Record<string, unknown> }
+    expect(fr.i18n.fr).toEqual({ name: 'Foire de printemps' })
+    const en = applyTranslation(fixture(), { texts: {} }, 'en') as { i18n: Record<string, unknown> }
+    expect(en.i18n.en).toBeUndefined()
+  })
+
+  it('lists a template’s own language first, then its translations', () => {
+    expect(templateLanguages({ lang: 'fr', tr: ['ko', 'en', 'zh-TW', 'zh', 'es'] })).toEqual([
+      'fr',
+      'en',
+      'zh',
+      'zh-TW',
+      'es',
+      'ko',
+    ])
+    expect(templateLanguages({ lang: 'zh', tr: ['en', 'zh-TW'] })).toEqual(['zh', 'en', 'zh-TW'])
+    // a language no reader has still comes first: it is the original
+    expect(templateLanguages({ lang: 'de', tr: ['en'] })).toEqual(['de', 'en'])
+    expect(templateLanguages({ lang: 'und' })).toEqual([])
   })
 
   it('knows which texts carry language', () => {
@@ -265,6 +300,22 @@ describe('zh-TW', () => {
     expect(tw.name).toBe('春季集市')
   })
 
+  it('a generated zh-TW translation carries the name, description and tags in Traditional Chinese', async () => {
+    const { toTw } = await chineseConverters()
+    const t = fixture() as ReturnType<typeof fixture> & { i18n: { zh: Record<string, unknown> } }
+    t.i18n.zh = { name: '软件集市', description: '一张“春季”海报。', tags: ['海报', '软件'] }
+    const fromZh = zhTwFromZh(t, { texts: { 'p1/t1': '集市' } }, toTw, families)
+    const els = t.pages[0]!.elements as El[]
+    els[0] = text('t1', '软件集市', { fontFamily: 'Noto Sans SC' })
+    const fromTemplate = zhTwFromTemplate(t, toTw, families)!
+    for (const tw of [fromZh, fromTemplate])
+      expect(tw).toMatchObject({
+        name: '軟體集市',
+        description: '一張「春季」海報。',
+        tags: ['海報', '軟體'],
+      })
+  })
+
   it('zh-TW keeps the zh family for a text without Chinese characters', async () => {
     const { toTw } = await chineseConverters()
     const t = fixture()
@@ -371,11 +422,33 @@ describe('zh-TW', () => {
     const simplified = TEMPLATE_INDEX.find((m) => m.lang === 'zh' && m.tr?.includes('zh-TW'))!
     const tw = await readerTranslation(readTemplate(simplified.id), 'zh-TW')
     expect(tw && Object.keys(tw.texts).length).toBeGreaterThan(0)
-    // a template written in Traditional Chinese needs none
-    const traditional = TEMPLATE_INDEX.find(
-      (m) => m.lang === 'zh' && !m.tr?.includes('zh-TW') && /lunar-newyear-teahouse/.test(m.id),
-    )!
-    expect(await readerTranslation(readTemplate(traditional.id), 'zh-TW')).toBeNull()
+    // every Chinese template, those first written in Traditional Chinese included
+    for (const m of TEMPLATE_INDEX.filter((m) => m.lang === 'zh'))
+      expect(m.tr, m.id).toContain('zh-TW')
+  })
+
+  it('every Chinese template is written in Simplified Chinese, in families with Simplified glyphs', async () => {
+    const problems: string[] = []
+    for (const file of readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.json'))) {
+      const t = readTemplate(file.slice(0, -'.json'.length))
+      for (const p of await chineseScriptProblems(t, families)) problems.push(`${t.id}: ${p}`)
+    }
+    expect(problems).toEqual([])
+  }, 120_000)
+
+  it('reports Traditional text, a Traditional-only family and a Traditional i18n.zh', async () => {
+    const t = fixture() as ReturnType<typeof fixture> & { i18n: { zh: Record<string, unknown> } }
+    const els = t.pages[0]!.elements as El[]
+    els.splice(0, els.length, text('t1', '臺北軟體與資訊週', { fontFamily: 'Noto Sans TC' }))
+    t.i18n.zh = { name: '臺北資訊週', tags: ['軟體', '資訊', '海報'] }
+    expect(await chineseScriptProblems(t, families)).toEqual([
+      expect.stringMatching(/Traditional/),
+      expect.stringMatching(/p1\/t1: Noto Sans TC/),
+      expect.stringMatching(/i18n\.zh/),
+    ])
+    els[0] = text('t1', '台北软件与信息周', { fontFamily: 'Noto Sans SC' })
+    t.i18n.zh = { name: '台北信息周', tags: ['软件', '信息', '海报'] }
+    expect(await chineseScriptProblems(t, families)).toEqual([])
   })
 })
 

@@ -124,6 +124,13 @@ export function templateText(template) {
   return out.join('\n').replace(/\{\{[^}]*\}\}/g, ' ')
 }
 
+/**
+ * A family made for Japanese: it has kana and no Chinese subset. A pan-CJK family (LXGW
+ * WenKai GB, Resource Han Rounded) draws Chinese text too, so it says nothing.
+ */
+const isJapaneseFont = (subsets) =>
+  subsets.includes('japanese') && !subsets.some((s) => s.startsWith('chinese-'))
+
 /** The authored language, or detection using visible copy and its hosted fonts. */
 export function detectTemplateLanguage(template, families) {
   if (template.lang) return template.lang.toLowerCase().split('-')[0]
@@ -133,7 +140,7 @@ export function detectTemplateLanguage(template, families) {
         ? japaneseFont(el.children)
         : el.type === 'text' &&
           HAN.test(el.text.replace(/\{\{[^}]*\}\}/g, ' ')) &&
-          families[el.fontFamily]?.subsets.includes('japanese'),
+          isJapaneseFont(families[el.fontFamily]?.subsets ?? []),
     )
   return detectLanguage(
     templateText(template),
