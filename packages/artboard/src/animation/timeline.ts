@@ -273,10 +273,13 @@ function chartSteps(el: CanvasElement, a: ElementAnimation, step: Step): Step[] 
   }))
 }
 
-/** the text a step plays on: the element's, or one paragraph's (line breaks left out) */
+/**
+ * the text a step plays on: the element's (line breaks kept: they part words as the
+ * paragraphs on the page do), or one paragraph's
+ */
 function textOf(el: CanvasElement, paragraph?: number): string | undefined {
   if (el.type !== 'text') return undefined
-  if (paragraph === undefined) return el.text.replace(/\n/g, '')
+  if (paragraph === undefined) return el.text
   return (textParagraphs(el)[paragraph]?.runs ?? []).map((r) => r.text).join('')
 }
 

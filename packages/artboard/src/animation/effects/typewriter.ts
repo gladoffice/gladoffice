@@ -15,7 +15,7 @@ export const typewriter: MotionEffect = {
   easing: ({ text, params }) =>
     params.caret === true
       ? 'linear'
-      : `steps(${Math.max(4, Math.min(80, (text ?? '').length))},end)`,
+      : `steps(${Math.max(4, Math.min(80, (text ?? '').replace(/\n/g, '').length))},end)`,
   params: { caret: false },
   keyframes: ({ params }) =>
     params.caret === true
