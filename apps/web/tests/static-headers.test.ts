@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { headersForPath, missingFile, parseStaticHeaders } from '../config/static-headers'
+import {
+  headersForPath,
+  missingFile,
+  parseStaticHeaders,
+  staticHeadersFile,
+} from '../config/static-headers'
 
 describe('shipped static headers', () => {
   const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
@@ -107,6 +112,24 @@ describe('production preview', () => {
       expect(missingFile(root, '/%E0%A4%A.js')).toBe(false)
     } finally {
       rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('the preview reads _headers again after a rebuild', () => {
+  it('serves the new headers once the file changes, without a restart', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-headers-'))
+    try {
+      const path = join(dir, '_headers')
+      writeFileSync(path, '/web-present*\n  Content-Security-Policy: old\n')
+      utimesSync(path, 1, 1)
+      const rules = staticHeadersFile(path)
+      expect(headersForPath(rules(), '/web-present.html')['Content-Security-Policy']).toBe('old')
+      writeFileSync(path, '/web-present*\n  Content-Security-Policy: new\n')
+      utimesSync(path, 2, 2)
+      expect(headersForPath(rules(), '/web-present.html')['Content-Security-Policy']).toBe('new')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 })

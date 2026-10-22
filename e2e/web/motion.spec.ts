@@ -146,6 +146,12 @@ test('the browser shows what the sampler says', async ({ page, context }, testIn
       const want = states.get(el.id)!
       const got = await seen(shown, el.id)
       const where = `${el.id} at ${t} ms`
+      // before it starts, an entrance's element is hidden, not shown at its first frame
+      // (docs/spec/motion.md, Before it starts)
+      if (!want.visible) {
+        expect(got.opacity, where).toBe(0)
+        continue
+      }
       expect(got.opacity, where).toBeCloseTo(want.base * (want.opacity ?? 1), 2)
       expect(got.x, where).toBeCloseTo(want.x ?? 0, 1)
       expect(got.y, where).toBeCloseTo(want.y ?? 0, 1)

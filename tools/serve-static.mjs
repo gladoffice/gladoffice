@@ -12,11 +12,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
-import { headersForPath, parseStaticHeaders } from '../apps/web/config/static-headers.ts'
+import { headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
 
 const [directory = 'dist-tmpl', port = '4175'] = process.argv.slice(2)
 const root = resolve(directory)
-const rules = parseStaticHeaders(readFileSync(resolve(root, '_headers'), 'utf8'))
+const rules = staticHeadersFile(resolve(root, '_headers'))
 const types = {
   '.json': 'application/json',
   '.webp': 'image/webp',
@@ -30,7 +30,7 @@ const types = {
 createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
   const file = resolve(root, `.${pathname}`)
-  for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
+  for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
     response.setHeader(name, value)
   if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) {
     response.writeHead(404).end()
