@@ -505,7 +505,15 @@ approximation (catalogue reports only).
   it when the overlap is at most a third of the text's extent on that axis; the overlap
   stays as a negative margin, so the desktop is the design and a phone stacks them apart.
   Only text deeply over art stays in scaled art.
-- Turned cards (a rotated shape holding content) are boxes of their own unturned size.
+- Turned cards (a rotated shape holding content) are boxes of their own unturned size; a
+  turned host with riders keeps its turned bounds; content reaching past its container
+  keeps its width with the overhang as a negative margin; layers of one picture (a picture
+  and frame or mask pieces sharing one box) are one scaled picture; content bleeding off the
+  page keeps its overhang on the desktop and fills the section below it.
+- Columns keep their texts' anchors: a centred text's column stays centred on its designed
+  box, a right-aligned one keeps its right edge; a section's own stack (outside columns)
+  reaches its texts' real boxes. Art running down most of the page (taller than 60 % of a
+  long page) is the page's own background art, at its edge, hidden below desktop.
 - Sections over one another (a header over the hero's ground) merge: the later section
   group becomes a group of the first's content.
 - New wrapper groups get ids `<page>-al-<n>`, no role. Element ids, roles, links,

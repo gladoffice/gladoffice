@@ -49,6 +49,8 @@ export interface RPage {
   sections: RSection[]
   /** reading texts left inside a canvas (none: the page converts cleanly) */
   stuck: string[]
+  /** art running down most of the page (a picture strip along an edge): behind every section */
+  art: Floater[]
 }
 
 /** overlaps up to this (page px) are not overlaps; containment is within it */
@@ -258,6 +260,10 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
       'rows',
       [...items].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x).map((i) => single(i, opts, stuck)),
     )
+  // layers of one picture (a picture and its frame or mask pieces, one box): one picture
+  const same = (a: RBox, b: RBox) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2
+  if (items.every((i) => !isText(i.el) && same(i.box, items[0]!.box)))
+    return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
   // nothing cuts: a shape or picture holding all the others is a box
   const host = items.find(
     (h) =>
@@ -409,7 +415,12 @@ export function cutChildren(children: CanvasElement[], opts: CutOptions = {}): {
 }
 
 /** the page cut into sections: `role: section` groups, and bands where nothing crosses */
-function sectionsOf(page: Page, W: number, H: number): { box: RBox; items: Item[]; id?: string }[] {
+function sectionsOf(
+  page: Page,
+  W: number,
+  H: number,
+  art: Floater[] = [],
+): { box: RBox; items: Item[]; id?: string }[] {
   // a section made of full-width bands (groups of their own) is those bands
   const bandIds = new Set<string>()
   const shown: CanvasElement[] = []
@@ -469,11 +480,8 @@ function sectionsOf(page: Page, W: number, H: number): { box: RBox; items: Item[
     bands.splice(i, 1)
   }
   const all = [...groups, ...bands]
-  // page-tall art goes behind the section holding its top
-  for (const it of loose.filter(tall)) {
-    const s = all.find((x) => x.box.y <= it.box.y + TOL && bottom(x.box) > it.box.y) ?? all[0]
-    s?.items.push(it)
-  }
+  // page-tall art (not text) runs behind the sections: the page's own
+  art.push(...loose.filter(tall).map((it) => ({ id: it.el.id, box: it.box })))
   for (const s of all) {
     // a section reaches over the loose art that joined it (its ground above and below it)
     const u = union([s.box, ...s.items.filter((i) => !tall(i)).map((i) => i.box)])
@@ -514,7 +522,8 @@ export function responsiveLayout(
   const stuck: string[] = []
   const sections: RSection[] = []
   let prevBottom = 0
-  for (const s of sectionsOf(page, width, height)) {
+  const art: Floater[] = []
+  for (const s of sectionsOf(page, width, height, art)) {
     const ground: string[] = []
     const rest: Item[] = []
     for (const it of s.items) {
@@ -544,5 +553,5 @@ export function responsiveLayout(
     })
     prevBottom = Math.max(prevBottom, bottom(s.box))
   }
-  return { width, height, sections, stuck }
+  return { width, height, sections, stuck, art }
 }

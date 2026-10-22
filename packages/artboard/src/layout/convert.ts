@@ -54,6 +54,8 @@ interface Ctx {
   H: number
   /** building a FAQ section */
   faq?: boolean
+  /** outside any column: a stack may reach its texts' real boxes */
+  widen?: boolean
 }
 
 /** a website breakpoint override; an app screen takes none of them (it has its own) */
@@ -135,14 +137,29 @@ function leading(ctx: Ctx, el: CanvasElement): CanvasElement {
 function inset(outer: RBox, cut: RBox, inner: CanvasElement | null): Insets {
   const x = inner ? inner.x : cut.x
   const w = inner ? inner.width : cut.w
-  const l = Math.max(0, x - outer.x)
   return {
-    t: r1(cut.y - outer.y),
-    l: r1(l),
+    t: r1(Math.max(0, cut.y - outer.y)),
+    l: r1(Math.max(0, x - outer.x)),
     // the design's own inset (tablet and phone overrides narrow it)
     r: r1(Math.max(0, outer.x + outer.w - x - w)),
     b: 0,
   }
+}
+
+/**
+ * A container's content placed as designed: it fills the padding box, unless it reaches past
+ * the container (a turned picture on a turned card), where it keeps its width and the
+ * overhang becomes a negative margin.
+ */
+function placeInner(outer: RBox, cut: RBox, inner: CanvasElement): CanvasElement {
+  const l = inner.x - outer.x
+  const r = outer.x + outer.w - inner.x - inner.width
+  const t = cut.y - outer.y
+  if (l >= 0 && r >= 0 && t >= 0) return withLayout(inner, { width: 'fill' })
+  return withLayout(inner, {
+    width: 'fixed',
+    margin: { t: r1(Math.min(0, t)), r: 0, b: 0, l: r1(Math.min(0, l)) },
+  })
 }
 
 /** a node as one element: a leaf itself, anything else a group */
@@ -174,7 +191,8 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       }
       if (!node.floaters.length) return leafArt ?? leaf
       // a host and what rides on it: an auto-layout text host, a picture host scales as one
-      const host = realBox(ctx, node.id, node.box)
+      // a turned host: its turned bounds, as the cut placed it
+      const host = el.rotation ? node.box : realBox(ctx, node.id, node.box)
       const riders = node.floaters
         .map((f) => at(ctx, f.id))
         .filter((e): e is CanvasElement => !!e)
@@ -209,7 +227,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       const own = bg.rotation ? realBox(ctx, node.id, node.box) : node.box
       const pad = inset(own, node.inner.box, inner)
       const kids = [withLayout(bg, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })]
-      if (inner) kids.push(withLayout(inner, { width: 'fill' }))
+      if (inner) kids.push(placeInner(own, node.inner.box, inner))
       let g: CanvasElement = wrapper(ctx, own, kids, {
         autoLayout: auto({ padding: pad }),
         layout: { width: 'fixed', height: 'hug', minHeight: r1(own.h) },
@@ -226,7 +244,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       if (!p || p.el.type !== 'group') return null
       const inner = build(ctx, node.inner)
       // the group keeps its id, role, link and motion; its content is laid out inside it
-      const kids: CanvasElement[] = inner ? [withLayout(inner, { width: 'fill' })] : []
+      const kids: CanvasElement[] = inner ? [placeInner(node.box, node.inner.box, inner)] : []
       for (const f of node.floaters) {
         const e = at(ctx, f.id)
         if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
@@ -253,7 +271,8 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     .filter((x): x is { c: RNode; el: CanvasElement } => !!x.el)
   // as wide as the groups it holds (their columns reach their texts' real boxes); a text
   // box wider than its ink is cut to the stack instead, so it never reaches a neighbour
-  const groups = built.filter(({ el }) => el.type === 'group').map(({ el }) => el)
+  // (a section's own stack, outside any column, reaches its texts' real boxes too)
+  const groups = built.filter(({ el }) => el.type === 'group' || (ctx.widen && el.type === 'text')).map(({ el }) => el)
   const x0 = Math.min(node.box.x, ...groups.map((el) => el.x))
   const x1 = Math.max(node.box.x + node.box.w, ...groups.map((el) => el.x + el.width))
   const box = { ...node.box, x: x0, w: x1 - x0 }
@@ -266,7 +285,8 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     // where it really is: a leaf's own box, a new group's (columns reach real text boxes)
     const real = { x: el.x, y: el.y, w: el.width, h: el.height }
     // a text's top is its ink's (a box drawn taller than its lines hugs them)
-    const top = c.box.y
+    // a text's lines start at its ink; anything else where it was built (a turned card at its own box)
+    const top = c.kind === 'leaf' && c.text ? c.box.y : el.y
     const width = Math.min(real.w, box.w)
     // the inset from the stack's start edge: the left, or the right on an rtl page
     const from = ctx.rtl ? box.x + box.w - real.x - real.w : real.x - box.x
@@ -365,11 +385,14 @@ function navLinks(ctx: Ctx, n: RNode): number {
 function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
   // only the columns of the topbar itself are a bar (a hero in the same section is not)
   const outer = ctx.bar
+  const wide = ctx.widen
   ctx.bar = !!outer && navLinks(ctx, node) >= 2 && node.box.h < 160
+  ctx.widen = false
   try {
     return colsOf(ctx, node)
   } finally {
     ctx.bar = outer
+    ctx.widen = wide
   }
 }
 
@@ -391,8 +414,24 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
       const real = realBox(ctx, c.id, c.box)
       const prev = ext[i - 1]
       const next = order[i + 1]
-      if (real.x < x0 && (!prev || real.x >= prev.x1 + 8)) x0 = real.x
-      if (real.x + real.w > x1 && (!next || real.x + real.w <= next.box.x - 8)) x1 = real.x + real.w
+      const lo = prev ? prev.x1 + 8 : -Infinity
+      const hi = next ? next.box.x - 8 : Infinity
+      const el = ctx.els.get(c.id)?.el
+      const align = el?.type === 'text' ? el.align : 'left'
+      if (align === 'center') {
+        // a centred text keeps its centre: as wide as its box, or as the room allows, evenly
+        const mid = real.x + real.w / 2
+        const half = Math.max((x1 - x0) / 2, Math.min(real.w / 2, mid - lo, hi - mid))
+        x0 = mid - half
+        x1 = mid + half
+      } else if (align === 'right') {
+        // a right-aligned text keeps its right edge
+        if (real.x + real.w <= hi) x1 = real.x + real.w
+        x0 = Math.min(x0, Math.max(real.x, lo))
+      } else {
+        if (real.x < x0 && real.x >= lo) x0 = real.x
+        if (real.x + real.w > x1 && real.x + real.w <= hi) x1 = real.x + real.w
+      }
     }
     ext.push({ c, x0, x1 })
   })
@@ -410,7 +449,8 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
     if (!el) return
     const extra = i ? (ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
     // an overlap as designed (text partly over art) is a negative margin
-    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: Math.floor(extra) }
+    const top = e.c.kind === 'leaf' && e.c.text ? e.c.box.y : el.y
+    const margin = { t: r1(top - node.box.y), r: 0, b: 0, l: Math.floor(extra) }
     const m = ctx.rtl ? { ...margin, l: 0, r: margin.l } : margin
     // layout columns share the width; a bar, a button pair or a row of figures keeps its widths
     const share = wide && !ctx.bar
@@ -572,7 +612,9 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
   ctx.bar = s.nav
   const kind = s.id ? ctx.els.get(s.id)?.el : undefined
   ctx.faq = kind?.type === 'group' && kind.section === 'faq'
+  ctx.widen = true
   const body = s.content ? build(ctx, s.content) : null
+  ctx.widen = false
   ctx.bar = false
   ctx.faq = false
   const pad: Insets =
@@ -584,7 +626,18 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
           b: 0,
         }
       : { ...NO }
-  if (body) kids.push(withLayout(body, { width: 'fill' }))
+  if (body) {
+    // content reaching past the page's edge (a picture bleeding off it) keeps its width and
+    // its overhang as a negative margin on the desktop; below it, it fills the section
+    const bleed = body.x < s.box.x - 1 || body.x + body.width > s.box.x + s.box.w + 1
+    kids.push(
+      bleed
+        ? over(ctx, withLayout(body, { width: 'fixed', margin: { ...NO, l: r1(Math.min(0, body.x - s.box.x)) } }), 'tablet', {
+            layout: { width: 'fill', margin: { ...NO } },
+          })
+        : withLayout(body, { width: 'fill' }),
+    )
+  }
   const own = s.id ? ctx.els.get(s.id)?.el : undefined
   const base: GroupElement =
     own && own.type === 'group'
@@ -754,7 +807,15 @@ export function convertPage(
       if (out.type === 'group') out.children = relative(out.children, e.x, e.y)
       return out
     })
-  let draft: Page = { ...page, elements: relative(sections, 0, 0), autoLayout: auto({}) }
+  // art running down the page: behind the sections, at its edge, gone below desktop
+  const strips = cut.art
+    .map((a) => at(ctx, a.id))
+    .filter((e): e is CanvasElement => !!e)
+    .map((e) => {
+      const side = e.x + e.width / 2 > width / 2 ? 'right' : 'left'
+      return over(ctx, withLayout(e, { absolute: true, constraints: { h: side, v: 'top' } }), 'tablet', { hidden: true })
+    })
+  let draft: Page = { ...page, elements: relative([...strips, ...sections], 0, 0), autoLayout: auto({}) }
   // an app screen's tablet layout centres its content column
   if (ctx.app) draft = setOverride(draft, 'tablet', { autoLayout: { align: 'center' } })
   // a landing page's call to action in a sticky bar on a phone (Mobile patterns)
