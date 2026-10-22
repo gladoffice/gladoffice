@@ -325,3 +325,35 @@ describe('before an entrance starts', () => {
     }
   })
 })
+
+describe('crash-zoom', () => {
+  it('never shows anything beside its picture, wherever its focus', () => {
+    const pic = { ...createImage({ x: 200, y: 100, width: 800, height: 500 }), id: 'pic' }
+    for (const params of [
+      { fx: 0.1, fy: 0.9 },
+      { fx: 1, fy: 0 },
+      { fx: -0.5, fy: 1.5 },
+      { fx: 0.8, fy: 0.2, to: 0.6 },
+      { fx: 0.3, fy: 0.3, to: 4 },
+    ]) {
+      const p = page([
+        { ...pic, animation: anim({ effect: 'crash-zoom', duration: 1600, params }) },
+      ])
+      for (let t = 0; t <= 1600; t += 25) {
+        const f = at(p, t, 'pic')!
+        const s = f.scale ?? 1
+        const [top, right, bottom, left] = (f.inset ?? [0, 0, 0, 0]).map((n) => n / 100)
+        // the visible part of the box, scaled about its centre and moved, on the page
+        const sx = (u: number) => 400 + s * (u * 800 - 400) + (f.x ?? 0)
+        const sy = (v: number) => 250 + s * (v * 500 - 250) + (f.y ?? 0)
+        const tag = JSON.stringify(params) + ' ' + t
+        // the window is a part of the picture's own box
+        for (const n of [top, right, bottom, left]) expect(n, tag).toBeGreaterThanOrEqual(0)
+        expect(sx(left!), tag).toBeGreaterThanOrEqual(-0.5)
+        expect(sx(1 - right!), tag).toBeLessThanOrEqual(800.5)
+        expect(sy(top!), tag).toBeGreaterThanOrEqual(-0.5)
+        expect(sy(1 - bottom!), tag).toBeLessThanOrEqual(500.5)
+      }
+    }
+  })
+})
