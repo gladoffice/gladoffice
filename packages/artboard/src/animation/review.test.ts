@@ -5,6 +5,7 @@ import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { countToken } from './countup'
+import { animatedSegments } from './segment'
 import { choreograph, spaced, timeLabel } from './choreograph'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -317,5 +318,16 @@ describe('auto-animate looks', () => {
     )
     const title = plan.pages[0]!.elements.get('title-0')![0]!
     expect(title).toMatchObject({ effect: 'text-rise', duration: 1200, split: 'word' })
+  })
+})
+
+describe('segmentation', () => {
+  it('opening punctuation and currency signs go with the word after them', () => {
+    const words = (t: string) => animatedSegments(t, 'word').map((s) => s.s)
+    expect(words('(quoted) «text»')).toEqual(['(quoted)', '«text»'])
+    expect(words('“Hello,” she said')).toEqual(['“Hello,”', 'she', 'said'])
+    expect(words('$1,200 now')).toEqual(['$1,200', 'now'])
+    const graphemes = animatedSegments('(ab)', 'grapheme')
+    expect(new Set(graphemes.map((g) => g.w)).size).toBe(1)
   })
 })

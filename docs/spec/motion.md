@@ -2595,7 +2595,8 @@ is built.
   full coverage exactly at `p = 1`. Masks are at most 160 px on the long side and half the
   element's size; the sprite has one frame per 1/15 s, 6 to 24 frames.
 - `segment.ts` (`segmentText`): text segmentation with `Intl.Segmenter` (words, graphemes;
-  without it, spaces and code points). Punctuation stays with the word before it. A word
+  without it, spaces and code points). Punctuation stays with the word before it; opening
+  brackets and quotes, currency signs, ¿ and ¡ go with the word after them. A word
   in a script that shapes across letters (Arabic, Syriac, Thaana, N'Ko, the Indic scripts,
   Sinhala, Tibetan, Thai, Lao, Khmer, Myanmar, Mongolian) is never split into graphemes;
   segments play in logical order, so right-to-left text starts at its right.
