@@ -189,7 +189,7 @@ export function familyOf(
     return choose(printFamily ?? 'relief-print', 'look', first)
   }
   if (looks.includes('textile') && family !== 'stitch-textile' && family !== 'weave-knit') {
-    const woven = tags.some((tag) => /knit|weav|woven|carpet|rug|kilim|basket|bead/.test(tag))
+    const woven = tags.some((tag) => /knit|weav|woven|carpet|\brugs?\b|kilim|basket|bead/.test(tag))
     return choose(woven ? 'weave-knit' : 'stitch-textile', 'look', first)
   }
   return choose(family, reason, first)
