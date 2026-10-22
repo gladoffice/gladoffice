@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Present for websites and apps (docs/spec/editors.md, Website & App design › Present).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { createMedia } from '../../media/media'
@@ -9,6 +9,9 @@ import { buildHtmlFiles, htmlPageFiles } from './bundle'
 import { presentedExport } from './present'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
+const SVG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
+
+afterEach(() => vi.restoreAllMocks())
 
 const FONTS = {
   fonts: [
@@ -113,6 +116,42 @@ describe('Present for websites and apps', () => {
     const screen = parse(app.page('screen-1-home.html')!)
     expect(screen.querySelector('.artboard-frame')?.getAttribute('data-mode')).toBe('app')
     expect(screen.querySelector('a[href="screen-2-menu.html"]')).not.toBeNull()
+  })
+
+  it("building the pages asks the editor's own address for no file", () => {
+    // a browser fetches an element's picture or clip as soon as it has an address in a live
+    // document (attached or not), so `assets/1.svg` there is a request to the editor's server
+    const d = site()
+    d.pages[0].elements.push(createImage({ id: 'svg', src: SVG }))
+    const named: { el: Element; live: boolean }[] = []
+    const setAttribute = Element.prototype.setAttribute
+    vi.spyOn(Element.prototype, 'setAttribute').mockImplementation(function (
+      this: Element,
+      name: string,
+      value: string,
+    ) {
+      if (/^(src|poster|href)$/.test(name) && /^(assets|fonts)\//.test(value))
+        named.push({ el: this, live: this.ownerDocument === document })
+      setAttribute.call(this, name, value)
+    })
+    const files = buildHtmlFiles(d, 'site', FONTS)
+    vi.restoreAllMocks()
+    // the export still writes its files and names them
+    expect(new TextDecoder().decode(files.get('assets/2.svg') as Uint8Array)).toContain('<svg')
+    expect(files.get('index.html')).toContain('src="assets/2.svg"')
+    expect(files.get('menu.html')).toMatch(/<video[^>]* src="assets\/3\.webm"/)
+    // but only in markup that loads nothing (a template's inert content)
+    expect(named.length).toBeGreaterThan(0)
+    expect(named.filter((n) => n.live || n.el.ownerDocument === document)).toEqual([])
+    // and Present shows every picture from its data
+    const shown = presentedExport(files, htmlPageFiles(d, 'site'))
+    const srcs = Array.from(parse(shown.page('index.html')!).querySelectorAll('img')).map((i) =>
+      i.getAttribute('src'),
+    )
+    expect(srcs).toContain(PNG)
+    expect(srcs).toContain(
+      `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`,
+    )
   })
 
   it('a file the export does not have is no page', () => {

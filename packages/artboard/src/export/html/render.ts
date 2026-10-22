@@ -20,11 +20,15 @@ function layerName(el: CanvasElement): string {
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
  * `<a>`: page links get `hrefFor(pageId, via)` (null = the page is gone: no link; `via`:
  * the id of the element the link is on, for an app's arrivals), web links open in a new tab.
+ * Pictures and clips are drawn from the document's own addresses (its data URLs, which
+ * load nothing) and only the finished markup names `fileFor(url)`: an element of the
+ * live document with a relative address would be fetched from the editor's own server.
  */
 export function renderPageMarkup(
   doc: ArtboardDocument,
   pageIndex: number,
   hrefFor: (pageId: string, via?: string) => string | null,
+  fileFor: (url: string) => string = (url) => url,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -37,6 +41,10 @@ export function renderPageMarkup(
   // without the empty comments Svelte keeps as block anchors
   tpl.innerHTML = host.innerHTML.replace(/<!---->/g, '')
   void unmount(app)
+  // the template's content is inert: from here on, an address loads nothing
+  const inert = tpl.content.ownerDocument
+  for (const img of Array.from(tpl.content.querySelectorAll('img[src]')))
+    img.setAttribute('src', fileFor(img.getAttribute('src')!))
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
@@ -59,8 +67,8 @@ export function renderPageMarkup(
     const el = byId.get(node.getAttribute('data-el-id') ?? '')
     const box = el?.type === 'media' ? node.querySelector('.artboard-media') : null
     if (!box || el?.type !== 'media') continue
-    const player = document.createElement(el.kind)
-    player.setAttribute('src', el.src)
+    const player = inert.createElement(el.kind)
+    player.setAttribute('src', fileFor(el.src))
     player.setAttribute('controls', '')
     player.setAttribute('preload', 'metadata')
     if (el.loop) player.setAttribute('loop', '')
@@ -68,7 +76,7 @@ export function renderPageMarkup(
       player.setAttribute('data-volume', String(el.volume))
     if (el.kind === 'video') {
       player.setAttribute('playsinline', '')
-      if (el.poster) player.setAttribute('poster', el.poster)
+      if (el.poster) player.setAttribute('poster', fileFor(el.poster))
     }
     player.setAttribute(
       'style',
