@@ -52,11 +52,13 @@ export function auditTemplate(t, { fonts, names }) {
       const font = fonts.get(el.fontFamily)
       const subsets = font?.s ?? new Set()
       const sample = `"${String(el.text).slice(0, 24)}"`
-      if (font && (!font.w.includes(el.fontWeight) || el.fontWeight < 300 || el.fontWeight > 800))
+      // a weight the family ships, or one a variable face's weight axis covers (AUTHORING.md, Fonts)
+      const covered = (font?.r ?? []).some(([lo, hi]) => lo < hi && lo <= el.fontWeight && el.fontWeight <= hi)
+      if (font && !font.w.includes(el.fontWeight) && !covered)
         warn(
           'font-weight',
           where,
-          `${el.fontFamily} ${el.fontWeight} — ships ${font.w.join('/')}, editor loads 300–800`,
+          `${el.fontFamily} ${el.fontWeight} — ships ${font.w.join('/')}${font.r?.length ? `, variable ${font.r.map((x) => x.join('–')).join(', ')}` : ''}`,
         )
       const lower = String(el.text).toLowerCase()
       if (VIETNAMESE.test(lower) && !subsets.has('vietnamese'))

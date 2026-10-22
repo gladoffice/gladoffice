@@ -31,8 +31,9 @@ node tools/gallery/gallery.mjs compare <site> --out <dir>    # contact sheet: th
   inline SVG shape and text, converted to native shapes (paths in their own 0-100 box,
   arcs as curves, hatching clipped to convex clip paths, runs of one style merged) and
   texts. Fonts map to hosted families (`fonts.json`; every gallery family is hosted), a
-  `font-stretch` becomes `fontStretch` where the family has a width axis, and weights go
-  to the nearest shipped one within 300–800 (the audit's range). A one-line text whose
+  `font-stretch` becomes `fontStretch` where the family has a width axis, and a weight
+  stays as the site has it when the family ships it or a variable face covers it (else the
+  nearest shipped one). A one-line text whose
   runs differ in colour, size or tracking becomes one text per run (template runs carry
   only family, weight and width). It prints a report: fixed layers, canvases, CSS
   backgrounds and SVG filters and patterns it could not convert, font substitutions,

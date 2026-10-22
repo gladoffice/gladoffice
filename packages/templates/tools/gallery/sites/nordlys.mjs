@@ -76,7 +76,7 @@ export default {
     'motion: varsel-needle swings to its reading (needle-sweep) and quivers ±0.55° (needle-sweep loop); the site also swings it 6° further on hover (not carried).',
     'motion: expedition rows → on hover the site draws the green top rule from the left and turns the name green (not carried: hover effects act on the element itself); the rows open and close on click on the site (shown open here).',
     'not carried: the pointer-driven aurora intensity and ridge drift, the meteor, the surge on entering the clearing, the cue line\'s drop loop and the status dot\'s pulse, the live yard clock (a fixed time), the manifest check boxes.',
-    'font: Archivo\'s light weights (180–230 on the site) are 300, the lightest the editor loads (tools/audit-core.mjs); fontStretch 118–125 % as the site.',
+    'font: Archivo at the site\'s light weights (180–230) and widths (fontStretch 118–125 %).',
     'new style: none fits a generative night-sky shader; photo-longexposure is the nearest (star trails, long-exposure aurora).',
   ],
 

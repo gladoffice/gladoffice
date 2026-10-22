@@ -102,7 +102,7 @@ elements render ON TOP.** Backgrounds/decor first, text last. Elements may bleed
   "text": "Line one\nLine two", // non-empty; \n for breaks
   "fontFamily": "Montserrat", // EXACT name from the font list below
   "fontSize": 48, // 6–600
-  "fontWeight": 700, // numeric; use a weight the font ships (see list)
+  "fontWeight": 700, // numeric; a weight the font ships (see list), or any weight its variable faces cover
   "italic": false,
   "underline": false,
   "strike": false, // all three REQUIRED booleans
@@ -591,7 +591,11 @@ node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v
 
 ## Fonts
 
-Use EXACT `fontFamily` strings below (weights in parentheses). Only these families are
+Use EXACT `fontFamily` strings below (weights in parentheses). A weight between the listed
+ones is fine when the family is hosted as a variable font whose weight axis covers it (its
+`faces.json` gives each face's weight range: Archivo's faces cover 100–900, so 180 or 850
+draw as designed); `node tools/audit.mjs` warns about any other weight (decided
+2026-10-22; the earlier "editor loads 300–800" rule was older than the variable faces). Only these families are
 self-hosted (`packages/fonts/hosted/manifest.json`); the validator rejects any other.
 To use a new Google Fonts family, write the template, then run
 `bun run --filter @gladoffice/templates fonts:fetch` and commit the new files under

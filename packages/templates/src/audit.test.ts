@@ -5,6 +5,8 @@ import { auditTemplate } from '../tools/audit-core.mjs'
 
 const fonts = new Map([
   ['Inter', { w: [400, 700], s: new Set(['latin', 'latin-ext', 'vietnamese']), i: true }],
+  // a variable family: its faces cover every weight from 100 to 900
+  ['Archivo', { w: [100, 400, 900], r: [[100, 900]], s: new Set(['latin']), i: true }],
   ['Playfair Display', { w: [400, 700], s: new Set(['latin']), i: true }],
   ['Cairo', { w: [400, 700], s: new Set(['arabic', 'latin']), i: false }],
   ['Hind Siliguri', { w: [400, 700], s: new Set(['bengali', 'latin']), i: false }],
@@ -37,9 +39,12 @@ describe('audit rules', () => {
   it('a clean template has no warnings', () => {
     expect(rules(tpl([text({})]))).toEqual([])
   })
-  it('font-weight: flags weights the font does not ship, or outside 300–800', () => {
+  it('font-weight: flags weights the font neither ships nor covers with a variable axis', () => {
     expect(rules(tpl([text({ fontWeight: 900 })]))).toContain('font-weight')
     expect(rules(tpl([text({ fontWeight: 700 })]))).not.toContain('font-weight')
+    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 180 })]))).not.toContain('font-weight')
+    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 900 })]))).not.toContain('font-weight')
+    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 950 })]))).toContain('font-weight')
   })
   it('vietnamese: flags VN text in a font without the subset, not French accents', () => {
     expect(rules(tpl([text({ text: 'Phở bò', fontFamily: 'Playfair Display' })]))).toContain(

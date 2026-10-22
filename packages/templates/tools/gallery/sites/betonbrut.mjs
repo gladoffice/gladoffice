@@ -111,7 +111,7 @@ export default {
     'motion: hero annotations stamp in on steps(1) at 1.0–1.36 s (a fade here); the seams draw down on load (static here).',
     'motion: matiere chips lift 7 px on hover with a deeper shadow; spec rows, roster names and phase rules tint rust on hover (not carried).',
     'not carried: the live viewport width in the hero measuring line (shows 1440 PX), the crosshair cursor over the drawings.',
-    'font: Archivo at the site\'s font-stretch (125 %, 110 % on the manifesto quote, 118 % on the phase names); its 850–900 weights are 800, the heaviest the editor loads (tools/audit-core.mjs).',
+    'font: Archivo at the site\'s weights (850–900) and font-stretch (125 %, 110 % on the manifesto quote, 118 % on the phase names).',
     'look: the site debosses its display type with four text shadows (light below, dark above); one dark shadow above stands in.',
   ],
 

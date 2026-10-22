@@ -679,16 +679,27 @@ function hostedFamily(list) {
 const r2 = (n) => Math.round(n * 100) / 100
 const r1 = (n) => Math.round(n * 10) / 10
 
+/** the weight ranges of a hosted family's variable faces (its faces.json) */
+const rangesOf = (family) => {
+  const slug = HOSTED[family]?.slug
+  try {
+    const faces = JSON.parse(readFileSync(join(REPO, 'packages', 'fonts', 'hosted', slug, 'faces.json'), 'utf8')).faces
+    return faces.map((f) => f.weight).filter((w) => Array.isArray(w) && w[0] < w[1])
+  } catch {
+    return []
+  }
+}
+
 /**
- * The weight a hosted family can take: its nearest shipped weight within 300–800, the
- * range the editor loads (tools/audit-core.mjs); the site's own goes to the report.
+ * The site's weight when the hosted family ships it or a variable face covers it (the
+ * audit's rule, AUTHORING.md, Fonts); otherwise its nearest shipped weight, in the report.
  */
 function hostedWeight(family, weight, id, notes) {
-  const shipped = (HOSTED[family]?.weights ?? [400]).filter((w) => w >= 300 && w <= 800)
-  const pick = (shipped.length ? shipped : [400]).reduce((a, b) =>
-    Math.abs(b - weight) < Math.abs(a - weight) ? b : a,
-  )
-  if (pick !== weight) notes.weights.add(`${id}: ${family} ${weight} → ${pick}`)
+  const shipped = HOSTED[family]?.weights ?? [400]
+  if (shipped.includes(weight) || rangesOf(family).some(([lo, hi]) => lo <= weight && weight <= hi))
+    return weight
+  const pick = shipped.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a))
+  notes.weights.add(`${id}: ${family} ${weight} → ${pick}`)
   return pick
 }
 
