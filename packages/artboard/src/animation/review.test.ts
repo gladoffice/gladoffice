@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
+import { countToken } from './countup'
 import { buildTimeline, compileEffect } from './timeline'
 import { frameAt } from './frame'
 import { easing } from './easing'
@@ -146,5 +147,14 @@ describe('text effects', () => {
     )
     expect(out.seg).toMatchObject({ by: 'word', n: 3 })
     expect(out.seg!.per).toHaveLength(3)
+  })
+})
+
+describe('count up', () => {
+  it('words that begin like a month, and "am", do not stop a count', () => {
+    for (const text of ['Market share 45%', 'Decrease 12%', 'Junior staff 120', 'I am 30', 'Mayors 12'])
+      expect(countToken(text), text).not.toBeNull()
+    for (const text of ['Jan 2024', 'March 3', '3 May', 'Sept. 12', '10 am', '9pm', '14 Nov'])
+      expect(countToken(text), text).toBeNull()
   })
 })

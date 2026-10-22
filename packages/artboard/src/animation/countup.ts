@@ -21,8 +21,9 @@ function zeroOf(ch: string): number {
 
 /** characters that group thousands or mark decimals between digits */
 const SEPARATORS = new Set(['.', ',', ' ', '\u00a0', '\u202f', "'", '\u066b', '\u066c'])
+/** a month's name or its abbreviation as a word of its own, or am / pm after a number */
 const MONTHS =
-  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(\s|$)|\b(am|pm)\b/i
+  /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?(\s|$)|\d\s*(am|pm)\b/i
 
 export interface CountToken {
   /** where the number is in the text */
