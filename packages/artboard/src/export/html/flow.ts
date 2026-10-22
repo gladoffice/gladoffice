@@ -475,12 +475,12 @@ export function flowMarkup(
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
   const source = cta ? nodes.get(cta) : undefined
   if (source) {
-    // the bar shows once the page's own call to action has scrolled away (CSS view timeline)
-    source.classList.add('al-cta-source')
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
     bar.appendChild(strip(source.cloneNode(true) as HTMLElement))
     root.appendChild(bar)
+    // the bar shows once the page's own call to action has scrolled away (CSS view timeline)
+    source.classList.add('al-cta-source')
   }
 
   // scroll motion's structure (docs/spec/auto-layout.md, Scroll motion): each top-level
