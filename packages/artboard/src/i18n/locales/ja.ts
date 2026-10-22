@@ -883,7 +883,7 @@ export default {
   // ── motion paths
   'Motion path': 'アニメーションの軌跡',
   'Motion paths': 'アニメーションの軌跡',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'スクロールとホバー',
   'Scrub with scroll': 'スクロール連動',
   'Pin while scrolling': 'スクロール中に固定',
@@ -898,7 +898,7 @@ export default {
   'Go to section': 'セクションへ移動',
   'Top of the page': 'ページの先頭',
   'Section {n}': 'セクション{n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': '放射状ずらし',
   'Ripple rings': '波紋リング',
   Quake: '地震',
@@ -1961,7 +1961,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'このデザインは印刷用のため、動きません。印刷とエクスポートでは、デザインしたとおりに表示されます。',
   'Show effects anyway': 'それでもエフェクトを表示',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4またはWebM（動きあり）',
   'Animated GIF': 'アニメーションGIF',
   'Loops anywhere, no sound': 'どこでもループ再生、音声なし',
@@ -2140,7 +2140,7 @@ export default {
     '古い画面がフェードアウトし、その後新しい画面がフェードインします。',
   'A warm light leak burns through to the new page.':
     '暖かい光漏れが焼き抜けて、新しいページに切り替わります。',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'クロスステッチや刺繍のように、1行ずつ縫い込まれます。',
   'Running stitch': 'ランニングステッチ',
@@ -2243,19 +2243,19 @@ export default {
   Level: 'レベル',
   Through: '経由',
   Axis: '軸',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'オフセット（0：標準）',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language}（原文）',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': '閲覧者向けのアニメーション',
+  'No animation': 'アニメーションなし',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'ページは最終状態で表示され、ページ切り替え効果、スクロール効果、ループアニメーションは再生されません。',
+  "When the viewer's system allows it": '閲覧者のシステムで許可されている場合',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'システムで動きを減らす設定にしている閲覧者には、短いフェードのみが表示されます。',
+  'Always animate': '常にアニメーションを再生',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'この設定を無視します。点滅は毎秒3回未満に抑えられ、ループには一時停止ボタンが引き続き表示されます。',
 } satisfies Record<MessageKey, string>

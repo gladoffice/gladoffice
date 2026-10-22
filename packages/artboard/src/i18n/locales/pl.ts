@@ -887,7 +887,7 @@ export default {
   // ── motion paths
   'Motion path': 'Ścieżka ruchu',
   'Motion paths': 'Ścieżki ruchu',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Przewijanie i najechanie',
   'Scrub with scroll': 'Sterowanie przewijaniem',
   'Pin while scrolling': 'Przypięcie podczas przewijania',
@@ -902,7 +902,7 @@ export default {
   'Go to section': 'Przejdź do sekcji',
   'Top of the page': 'Góra strony',
   'Section {n}': 'Sekcja {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Promieniste przesunięcie',
   'Ripple rings': 'Pierścienie fal',
   Quake: 'Trzęsienie ziemi',
@@ -1992,7 +1992,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Ten projekt jest przeznaczony do druku, więc się nie porusza. Wydruki i eksporty pokazują go tak, jak został zaprojektowany.',
   'Show effects anyway': 'Pokaż efekty mimo to',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 lub WebM, z ruchem',
   'Animated GIF': 'Animowany GIF',
   'Loops anywhere, no sound': 'Zapętla się wszędzie, bez dźwięku',
@@ -2175,7 +2175,7 @@ export default {
     'Stary ekran zanika, a potem pojawia się nowy.',
   'A warm light leak burns through to the new page.':
     'Ciepłe światło przedostające się do kadru przepala się na nową stronę.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Wyszywane rząd po rzędzie, jak haft krzyżykowy lub zwykły haft.',
   'Running stitch': 'Ścieg prosty',
@@ -2281,19 +2281,19 @@ export default {
   Level: 'Poziom',
   Through: 'Przez',
   Axis: 'Oś',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Przesunięcie (0: standardowe)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (oryginał)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animacje dla widzów',
+  'No animation': 'Bez animacji',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Strony są wyświetlane w stanie końcowym: bez przejść, efektów przewijania i zapętlonych animacji.',
+  "When the viewer's system allows it": 'Gdy zezwala na to system widza',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Widzowie, którzy w systemie włączyli ograniczenie ruchu, widzą tylko krótkie efekty zanikania.',
+  'Always animate': 'Zawsze animuj',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Ignoruje to ustawienie. Błyski występują rzadziej niż trzy razy na sekundę, a zapętlone animacje nadal mają przycisk wstrzymania.',
 } satisfies Record<MessageKey, string>

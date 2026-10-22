@@ -883,7 +883,7 @@ export default {
   // ── motion paths
   'Motion path': 'Jalur Gerak',
   'Motion paths': 'Jalur Gerak',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Gulir & hover',
   'Scrub with scroll': 'Putar mengikuti gulir',
   'Pin while scrolling': 'Sematkan saat menggulir',
@@ -898,7 +898,7 @@ export default {
   'Go to section': 'Ke bagian',
   'Top of the page': 'Awal halaman',
   'Section {n}': 'Bagian {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Berurutan radial',
   'Ripple rings': 'Cincin riak',
   Quake: 'Gempa',
@@ -1987,7 +1987,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Desain ini dibuat untuk dicetak, jadi tidak bergerak. Hasil cetak dan ekspor tampil sesuai desainnya.',
   'Show effects anyway': 'Tetap tampilkan efek',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 atau WebM, dengan gerakan',
   'Animated GIF': 'GIF animasi',
   'Loops anywhere, no sound': 'Berulang di mana saja, tanpa suara',
@@ -2168,7 +2168,7 @@ export default {
     'Layar lama memudar, lalu layar baru memudar masuk.',
   'A warm light leak burns through to the new page.':
     'Kebocoran cahaya hangat membakar menembus ke halaman baru.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Disulam baris demi baris, seperti sulam silang atau bordir.',
   'Running stitch': 'Tusuk jelujur',
@@ -2276,19 +2276,19 @@ export default {
   Level: 'Tingkat',
   Through: 'Melalui',
   Axis: 'Sumbu',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Pergeseran (0: standar)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (asli)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animasi untuk pemirsa',
+  'No animation': 'Tanpa animasi',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Halaman ditampilkan dalam keadaan akhir: tanpa transisi, efek gulir, atau perulangan.',
+  "When the viewer's system allows it": 'Jika sistem pemirsa mengizinkan',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Pemirsa yang memilih pengurangan gerakan di sistemnya hanya melihat efek pudar singkat.',
+  'Always animate': 'Selalu tampilkan animasi',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Mengabaikan pengaturan tersebut. Kilatan tetap kurang dari tiga kali per detik, dan perulangan tetap memiliki tombol jeda.',
 } satisfies Record<MessageKey, string>

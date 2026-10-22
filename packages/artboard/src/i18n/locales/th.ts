@@ -878,7 +878,7 @@ export default {
   // ── motion paths
   'Motion path': 'เส้นทางการเคลื่อนที่',
   'Motion paths': 'เส้นทางการเคลื่อนที่',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'เลื่อนและวางเมาส์',
   'Scrub with scroll': 'เล่นตามการเลื่อน',
   'Pin while scrolling': 'ปักหมุดขณะเลื่อน',
@@ -893,7 +893,7 @@ export default {
   'Go to section': 'ไปยังส่วน',
   'Top of the page': 'ด้านบนสุดของหน้า',
   'Section {n}': 'ส่วนที่ {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'ทยอยแบบรัศมี',
   'Ripple rings': 'วงระลอกคลื่น',
   Quake: 'แผ่นดินไหว',
@@ -1948,7 +1948,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'ดีไซน์นี้ออกแบบมาสำหรับงานพิมพ์ จึงไม่เคลื่อนไหว งานพิมพ์และไฟล์ที่ส่งออกจะแสดงตามที่ออกแบบไว้',
   'Show effects anyway': 'แสดงเอฟเฟกต์ต่อไป',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 หรือ WebM พร้อมการเคลื่อนไหว',
   'Animated GIF': 'GIF เคลื่อนไหว',
   'Loops anywhere, no sound': 'เล่นวนได้ทุกที่ ไม่มีเสียง',
@@ -2112,7 +2112,7 @@ export default {
   'The old screen fades out, then the new one fades in.':
     'หน้าจอเก่าจางหาย แล้วหน้าจอใหม่ค่อยๆ ปรากฏ',
   'A warm light leak burns through to the new page.': 'แสงรั่วโทนอุ่นไหม้ทะลุไปยังหน้าใหม่',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.': 'ปักทีละแถวเหมือนปักครอสติชหรืองานปัก',
   'Running stitch': 'ตะเข็บวิ่ง',
   'Satin stitch': 'ตะเข็บซาติน',
@@ -2210,19 +2210,19 @@ export default {
   Level: 'ระดับ',
   Through: 'ผ่าน',
   Axis: 'แกน',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'ระยะเยื้อง (0: มาตรฐาน)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (ต้นฉบับ)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'แอนิเมชันสำหรับผู้ชม',
+  'No animation': 'ไม่มีแอนิเมชัน',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'หน้าจะแสดงในสถานะสุดท้าย โดยไม่มีเอฟเฟกต์เปลี่ยนหน้า เอฟเฟกต์ขณะเลื่อน หรือแอนิเมชันวนซ้ำ',
+  "When the viewer's system allows it": 'เมื่อระบบของผู้ชมอนุญาต',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'ผู้ชมที่ตั้งค่าระบบให้ลดการเคลื่อนไหวจะเห็นเพียงเอฟเฟกต์ค่อยๆ ปรากฏแบบสั้นๆ',
+  'Always animate': 'เล่นแอนิเมชันเสมอ',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'ไม่ยึดตามการตั้งค่านั้น การกะพริบยังคงน้อยกว่า 3 ครั้งต่อวินาที และแอนิเมชันวนซ้ำยังมีปุ่มหยุดชั่วคราว',
 } satisfies Record<MessageKey, string>
