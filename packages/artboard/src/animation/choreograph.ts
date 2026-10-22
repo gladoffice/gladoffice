@@ -644,7 +644,8 @@ export function timeLabel(text: string): [number, number] | null {
     const [, m1, s1, m2, s2] = clock.map(Number) as number[]
     const a = m1! * 60 + s1!
     const b = m2! * 60 + s2!
-    return b > a ? [a, b] : null
+    // a page's slot: a minute at most (longer is a time of day, not a video's time)
+    return b > a && b - a <= 60 ? [a, b] : null
   }
   const unit =
     /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|(?:s|sec|secs|seconds|\u0441)(?![\p{L}\p{N}])|\u062b)/iu.exec(
@@ -1578,15 +1579,15 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         pg.advanceAfter = Math.min(15000, pg.advanceAfter)
     }
     // rhythm: neighbours differ by 300 ms at least (unless labelled)
-    if (!labelled)
-      for (let i = 1; i < plan.pages.length; i++) {
-        const a = plan.pages[i - 1]!
-        const b = plan.pages[i]!
-        if (a.advanceAfter && b.advanceAfter && Math.abs(a.advanceAfter - b.advanceAfter) < 300) {
-          const longer = pageWords[i]! >= pageWords[i - 1]! ? b : a
-          longer.advanceAfter = Math.min(60000, longer.advanceAfter! + 300)
-        }
-      }
+    if (!labelled) {
+      const times = spaced(
+        plan.pages.map((pg) => pg.advanceAfter),
+        plan.pages.map((pg) => pageWords[pg.index]!),
+      )
+      plan.pages.forEach((pg, i) => {
+        if (times[i]) pg.advanceAfter = times[i]
+      })
+    }
     // the sequence ends within 45 % of the page's time
     for (const pg of plan.pages) {
       const time = pg.advanceAfter ?? t.pages[pg.index]!.advanceAfter
@@ -1608,8 +1609,35 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     // the last page holds a second longer
     const last = plan.pages.at(-1)
     if (last?.advanceAfter) last.advanceAfter = Math.min(60000, last.advanceAfter + 1000)
+    // a story's page is 15 s at most, whatever lengthened it (4.19)
+    if (t.category === 'social-story')
+      for (const pg of plan.pages)
+        if (pg.advanceAfter) pg.advanceAfter = Math.min(15000, pg.advanceAfter)
   }
   return plan
+}
+
+/**
+ * Page times whose neighbours differ by 300 ms at least (4.18): of two too close, the
+ * page with more words (the later one on a tie) becomes 300 longer than the other, until
+ * no pair is too close. Pages without a time are left out.
+ */
+export function spaced(times: (number | undefined)[], words: number[]): (number | undefined)[] {
+  const out = [...times]
+  for (let pass = 0; pass < out.length * 2; pass++) {
+    let changed = false
+    for (let i = 1; i < out.length; i++) {
+      const a = out[i - 1]
+      const b = out[i]
+      if (!a || !b || Math.abs(a - b) >= 300) continue
+      const later = words[i]! >= words[i - 1]!
+      if (later) out[i] = Math.min(60000, a + 300)
+      else out[i - 1] = Math.min(60000, b + 300)
+      changed = true
+    }
+    if (!changed) break
+  }
+  return out
 }
 
 /** a family easing (stop-motion on twos) for personality entrances; a spec's own wins */

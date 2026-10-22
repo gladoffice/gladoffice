@@ -5,7 +5,10 @@ import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { countToken } from './countup'
-import { timeLabel } from './choreograph'
+import { choreograph, spaced, timeLabel } from './choreograph'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createImage } from '../utils/factory'
 import { buildTimeline, compileEffect } from './timeline'
 import { frameAt } from './frame'
 import { easing } from './easing'
@@ -212,5 +215,48 @@ describe('auto-animate time labels', () => {
     expect(timeLabel('0～4秒')).toEqual([0, 4])
     expect(timeLabel('0：00－0：10')).toEqual([0, 10])
     expect(timeLabel('4−8 s')).toEqual([4, 8])
+  })
+})
+
+describe('auto-animate page times', () => {
+  it('neighbouring video pages end up 300 ms apart at least', () => {
+    const cases: [number[], number[]][] = [
+      [[3700, 3700, 4000], [8, 9, 8]],
+      [[3000, 3100, 3200, 3300], [1, 2, 3, 4]],
+      [[5000, 4900, 4800], [9, 5, 1]],
+    ]
+    for (const [times, words] of cases) {
+      const out = spaced(times, words) as number[]
+      for (let i = 1; i < out.length; i++)
+        expect(Math.abs(out[i]! - out[i - 1]!), `${times} → ${out}`).toBeGreaterThanOrEqual(300)
+    }
+  })
+
+  it('a clock range longer than a minute is a time of day, not a page time', () => {
+    expect(timeLabel('9:00–12:00')).toBeNull()
+    expect(timeLabel('0:12–0:18')).toEqual([12, 18])
+  })
+})
+
+describe('auto-animate stories', () => {
+  it("a story's pages are 15 s at most, the last one too", () => {
+    const styles: { id: string; category: string }[] = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../../../stylepick/data/styles.json'), 'utf8'),
+    )
+    const categories = new Map(styles.map((s) => [s.id, s.category]))
+    const pages = ['0–20 s', '20–40 s'].map((label, i) => ({
+      ...createPage(),
+      id: `story-${i}`,
+      elements: [
+        createText({ id: `label-${i}`, role: 'label' as never, x: 100, y: 60, width: 400, height: 40, text: label }),
+        createText({ id: `title-${i}`, role: 'title' as never, x: 100, y: 300, width: 900, height: 200, text: 'A title' }),
+        createImage({ id: `pic-${i}`, role: 'picture' as never, x: 0, y: 600, width: 1080, height: 900, src: `asset:${i}.webp` }),
+      ],
+    }))
+    const plan = choreograph(
+      { id: 'story-cap', category: 'social-story', styles: ['chalkboard'], width: 1080, height: 1920, pages },
+      { categoryOf: (id) => categories.get(id) },
+    )
+    for (const p of plan.pages) expect(p.advanceAfter).toBeLessThanOrEqual(15000)
   })
 })
