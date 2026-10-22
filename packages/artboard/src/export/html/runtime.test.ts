@@ -319,8 +319,16 @@ describe('the exported app screen (review)', () => {
       markup: '<div data-el-id="e" style="position:absolute;top:0">x</div>',
       timeline: { auto: [fade('e')], clicks: [] },
     })
-    const { started } = run(html, undefined, undefined, 'http://localhost/?q=%E0%A4%A&tr=fade&ms=300')
+    const { started } = run(
+      html,
+      undefined,
+      undefined,
+      'http://localhost/?q=%E0%A4%A&tr=fade&ms=300',
+    )
     expect(started.some((a) => a.target.getAttribute('data-el-id') === 'e')).toBe(true)
+  })
+})
+
 describe('the motion policy of an exported website or app (docs/spec/motion.md, 9.27)', () => {
   /** a site page: an entrance in the first viewport, a loop, a pin and an in-page link */
   const site = (policy?: 'never' | 'system' | 'always') =>
