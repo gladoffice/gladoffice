@@ -4,7 +4,7 @@
 /**
  * The template and design validation rules without Node APIs: the browser (the
  * artboard editor's agent) and validate-core.mjs (CLI, CI and tests) share them.
- * Every function takes the catalog `cat` ({ FONTS, FONT_SCRIPTS, SHAPE_IDS,
+ * Every function takes the catalog `cat` ({ FONTS, FONT_SCRIPTS, FONT_AXES?, SHAPE_IDS,
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
@@ -504,6 +504,56 @@ function checkFont(errors, family, where, cat, what = 'font') {
   return false
 }
 
+/** axes that have their own fields: weight, width and italic */
+const OWN_AXES = new Set(['wght', 'wdth', 'ital'])
+
+/**
+ * A text's width (`fontStretch`, percent) and other axes (`fontVariation`) in a family
+ * (docs/spec/editors.md, Font width and variable axes): well-formed always; within the
+ * axes the family hosts (`cat.FONT_AXES`) in a template, a warning in a saved document.
+ */
+function checkAxes(errors, family, look, where, cat) {
+  const { fontStretch: stretch, fontVariation: variation } = look
+  if (stretch === undefined && variation === undefined) return
+  if (
+    stretch !== undefined &&
+    !(typeof stretch === 'number' && Number.isFinite(stretch) && stretch >= 50 && stretch <= 200)
+  )
+    errors.push(`${where}: fontStretch must be a percentage from 50 to 200`)
+  const tags =
+    variation === undefined
+      ? []
+      : typeof variation === 'object' && variation !== null && !Array.isArray(variation)
+        ? Object.entries(variation)
+        : null
+  if (!tags) errors.push(`${where}: fontVariation must map axis tags to numbers`)
+  for (const [tag, value] of tags ?? [])
+    if (!/^[A-Za-z0-9]{4}$/.test(tag) || OWN_AXES.has(tag) || !Number.isFinite(value))
+      errors.push(`${where}: fontVariation "${tag}" is not an axis tag with a number`)
+  // what the family hosts; a family the catalog does not host has no axis data
+  if (!cat.FONT_AXES || !cat.FONTS.has(family)) return
+  const axes = cat.FONT_AXES.get(family) ?? {}
+  const problems = []
+  const outside = (tag, value) => {
+    const range = axes[tag]
+    if (!range) return `"${family}" has no ${tag} axis`
+    if (value < range[0] || value > range[1])
+      return `${tag} ${value} is outside "${family}"'s ${range[0]}–${range[1]}`
+    return null
+  }
+  if (typeof stretch === 'number' && stretch !== 100) problems.push(outside('wdth', stretch))
+  for (const [tag, value] of tags ?? [])
+    if (Number.isFinite(value) && !OWN_AXES.has(tag)) problems.push(outside(tag, value))
+  for (const problem of problems.filter(Boolean)) {
+    if (cat.fallbackFonts)
+      cat.warnings.push({
+        code: 'font-axes',
+        message: `${where}: ${problem}; it draws at the family's default`,
+      })
+    else errors.push(`${where}: ${problem}`)
+  }
+}
+
 function checkFill(errors, fill, where) {
   if (typeof fill === 'string') return checkColor(errors, fill, where)
   if (typeof fill === 'object' && fill) {
@@ -677,6 +727,7 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof el.text !== 'string' || (!el.text.length && !el.placeholder && !el.field))
         errors.push(`${where}: empty text`)
       checkFont(errors, el.fontFamily, where, cat)
+      checkAxes(errors, el.fontFamily, el, where, cat)
       if (typeof el.fontSize !== 'number' || el.fontSize < 6 || el.fontSize > 600)
         errors.push(`${where}: fontSize out of range`)
       if (typeof el.fontWeight !== 'number') errors.push(`${where}: fontWeight must be numeric`)
@@ -928,6 +979,14 @@ function checkRuns(errors, el, where, cat) {
       errors.push(`${where}: run fontWeight must be numeric`)
     if (r.letterSpacing !== undefined && typeof r.letterSpacing !== 'number')
       errors.push(`${where}: run letterSpacing must be a number`)
+    if (r.fontStretch !== undefined)
+      checkAxes(
+        errors,
+        r.fontFamily ?? el.fontFamily,
+        { fontStretch: r.fontStretch },
+        `${where} run`,
+        cat,
+      )
     for (const k of ['italic', 'underline', 'strike'])
       if (r[k] !== undefined && typeof r[k] !== 'boolean')
         errors.push(`${where}: run ${k} must be boolean`)

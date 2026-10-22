@@ -44,6 +44,8 @@ export const LOOK_KEYS = [
   'fontFamily',
   'fontSize',
   'fontWeight',
+  'fontStretch',
+  'fontVariation',
   'italic',
   'underline',
   'strike',

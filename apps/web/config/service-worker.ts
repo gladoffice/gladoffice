@@ -42,6 +42,14 @@ const BUILT = ['assets/', 'pdfjs/'].map(folder => new URL(folder, SCOPE).href);
 // files from its package, so the worker keeps only the sites' files, precaches nothing
 // and takes over at once.
 const SITES_ONLY = new URL(self.location.href).searchParams.has('sites');
+// The host answers a missing path with its index.html (a single-page-app fallback). In
+// place of a build file that is not HTML it is a 404: nothing stores it, and the page
+// gets a clear failure instead of a wrong MIME type (docs/spec/architecture.md, A release
+// removes the previous release's lazy chunks).
+function withoutFallbackPage(url, response) {
+  if (url.pathname.endsWith('.html') || !(response.headers.get('content-type') || '').toLowerCase().startsWith('text/html')) return response;
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
 let warned = false;
 async function warnCacheUnavailable() {
   if (warned) return;
@@ -139,7 +147,7 @@ self.addEventListener('fetch', event => {
           if (cached) return cached;
         }
       } catch { await warnCacheUnavailable(); }
-      return fetch(request);
+      return withoutFallbackPage(url, await fetch(request));
     })());
     return;
   }
@@ -151,7 +159,7 @@ self.addEventListener('fetch', event => {
       const cached = await shell.match(request) || await assets.match(request);
       if (cached) return cached;
     } catch { await warnCacheUnavailable(); }
-    const response = await fetch(request);
+    const response = withoutFallbackPage(url, await fetch(request));
     // Answer at once and store the copy meanwhile: the page sees the bytes as they
     // arrive (the shell's download progress), not only once the whole file is stored.
     if (response.ok && response.type === 'basic' && assets)

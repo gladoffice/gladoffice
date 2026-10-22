@@ -14,7 +14,7 @@ import { HOSTED, sfntBytes, type SfntFace } from '@gladoffice/fonts'
 import type { FaceChooser, FaceSource } from '@gladoffice/pdf-text'
 import type { Page } from '../types'
 import { isDeckFont } from './deck-fonts'
-import { usage } from './embed'
+import { instanceKey, usage, type FaceInstance } from './embed'
 import { OFFICE_FACES } from './office-files'
 import { officeFamily } from './office'
 
@@ -33,7 +33,25 @@ const CJK =
 /** The CJK fallback, in order: each takes the characters the ones before it lack. */
 const CJK_FAMILIES = ['Noto Sans SC', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR']
 
-const key = (family: string, weight: number) => `${family.toLowerCase()}\n${weight}`
+const key = (family: string, instance: FaceInstance) =>
+  `${family.toLowerCase()}\n${instanceKey(instance)}`
+
+/** The instance a computed style draws: weight, italic, width and variation settings. */
+export function styleInstance(style: CSSStyleDeclaration): FaceInstance {
+  const variation: Record<string, number> = {}
+  for (const [, tag, value] of (style.fontVariationSettings ?? '').matchAll(
+    /["']([A-Za-z0-9]{4})["']\s+(-?[\d.]+(?:e-?\d+)?)/g,
+  ))
+    variation[tag!] = Number(value)
+  const stretch = parseFloat(style.fontStretch)
+  return {
+    weight: Number(style.fontWeight),
+    italic: style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique'),
+    // a keyword (older engines) or nothing reads as the normal width
+    stretch: Number.isFinite(stretch) ? stretch : 100,
+    ...(Object.keys(variation).length ? { variation } : {}),
+  }
+}
 
 /** The families of a computed `font-family`, unquoted. */
 const familyList = (fontFamily: string) =>
@@ -43,13 +61,16 @@ const familyList = (fontFamily: string) =>
 export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
   const bytes = new Map<string, Uint8Array>()
   const own = new Map<string, FaceSource[]>()
+  const byWeight = new Map<string, FaceSource[]>()
   const missing: string[] = []
-  const sources = (family: string, weight: number, faces: SfntFace[]) =>
+  const sources = (family: string, instance: FaceInstance, faces: SfntFace[]) =>
     faces.map((face, i) => {
       // never fetched: the face loader reads these bytes
-      const url = `gladoffice-sfnt:${encodeURIComponent(family)}/${weight}/${i}`
+      const url = `gladoffice-sfnt:${encodeURIComponent(family)}/${instance.weight}/${encodeURIComponent(instanceKey(instance))}/${i}`
       bytes.set(url, face.bytes)
-      return { url, bold: weight >= 600, italic: false }
+      // a hosted italic face is drawn as it is; an upright one is slanted for italic text
+      const italic = instance.italic && !!HOSTED[family]?.italic
+      return { url, bold: instance.weight >= 600, italic }
     })
 
   const cjkChars = new Set<string>()
@@ -62,10 +83,19 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
       continue
     }
     let carried = true
-    for (const weight of u.weights) {
-      const result = await sfntBytes(family, weight, text)
-      if (result.ok) own.set(key(family, weight), sources(family, weight, result.faces))
-      else if (!officeFamily(family)) carried = false
+    for (const instance of u.instances.values()) {
+      const { weight, ...style } = instance
+      const result = await sfntBytes(family, weight, text, style)
+      if (!result.ok) {
+        if (!officeFamily(family)) carried = false
+        continue
+      }
+      const faces = sources(family, instance, result.faces)
+      own.set(key(family, instance), faces)
+      // text the model did not foresee (a style from elsewhere) draws at its weight
+      const plain = `${family.toLowerCase()}\n${weight}`
+      if (!byWeight.has(plain) || (!instance.italic && instance.stretch === 100))
+        byWeight.set(plain, faces)
     }
     if (!carried) missing.push(family)
   }
@@ -76,21 +106,23 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     if (!rest || !HOSTED[family]) continue
     const result = await sfntBytes(family, 400, rest)
     if (!result.ok) continue
-    cjk.push(...sources(family, 400, result.faces))
+    cjk.push(...sources(family, { weight: 400, italic: false, stretch: 100 }, result.faces))
     const drawn = new Set(result.faces.flatMap((face) => [...face.text]))
     rest = [...rest].filter((char) => !drawn.has(char)).join('')
   }
 
   const choose: FaceChooser = (style) => {
-    const weight = Number(style.fontWeight)
-    const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
+    const instance = styleInstance(style)
+    const { weight, italic } = instance
     const [family = '', ...rest] = familyList(style.fontFamily)
     if (isDeckFont(family)) return []
-    // the script fallbacks the list names (a GladOffice font's), at the run's weight
-    const fallbacks = rest.flatMap((f) => own.get(key(f, weight)) ?? [])
-    // the subset faces are upright: italic text in them is drawn slanted, but an Office
-    // family keeps its metric-compatible italic face
-    const faces = own.get(key(family, weight))
+    // the script fallbacks the list names (a GladOffice font's), at the run's instance
+    const find = (f: string) =>
+      own.get(key(f, instance)) ?? byWeight.get(`${f.toLowerCase()}\n${weight}`)
+    const fallbacks = rest.flatMap((f) => find(f) ?? [])
+    // italic text in an upright subset face is drawn slanted, but an Office family keeps
+    // its metric-compatible italic face
+    const faces = find(family)
     const office = officeFamily(family)
     if (faces && (!italic || !office)) return [...faces, ...fallbacks, ...cjk]
     if (!office) return []

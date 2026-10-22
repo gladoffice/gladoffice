@@ -3,7 +3,8 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Copiar prompt',
-  'The prompt could not be loaded. Try again.': 'Não foi possível carregar o prompt. Tente novamente.',
+  'The prompt could not be loaded. Try again.':
+    'Não foi possível carregar o prompt. Tente novamente.',
   'Could not copy. Allow clipboard access and try again.':
     'Não foi possível copiar. Permita o acesso à área de transferência e tente novamente.',
   // ── animation
@@ -613,6 +614,9 @@ export default {
   'Line height & letter spacing': 'Altura da linha e espaçamento entre letras',
   'Line height': 'Altura da linha',
   'Letter spacing': 'Espaçamento entre letras',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Maiúsculas',
   'Bulleted list': 'Lista com marcadores',
   'Numbered list': 'Lista numerada',

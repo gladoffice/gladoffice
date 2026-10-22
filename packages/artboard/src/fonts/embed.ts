@@ -11,6 +11,7 @@ import {
 } from '@gladoffice/fonts'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { allRuns, resolveStyle } from '../text/runs'
+import { cleanVariation, variationSettings } from '../text/axes'
 import { toBase64 } from '../utils/base64'
 import { isDeckFont } from './deck-fonts'
 import { isGenericFamily } from './loader'
@@ -30,6 +31,10 @@ export interface EmbeddedFont {
   path: string
   /** the weights the file draws */
   weight: [number, number]
+  /** an italic face */
+  italic?: boolean
+  /** the width range the file draws, percent (a width axis) */
+  stretch?: [number, number]
   /** the face's unicode-range (absent for a whole face) */
   range?: string
   mime: FontMime
@@ -57,10 +62,27 @@ const SYSTEM_FONTS = new Set(['noto color emoji'])
 export const namedFamily = (family: string): boolean =>
   !!family && !isGenericFamily(family) && !SYSTEM_FONTS.has(family.toLowerCase())
 
-/** The text a family draws at each weight. */
+/** One instance of a family the text draws: weight, style, width and other axes. */
+export interface FaceInstance {
+  weight: number
+  italic: boolean
+  /** percent; 100 is the normal width */
+  stretch: number
+  variation?: Record<string, number>
+}
+
+/** The same key for the same instance, from the model or from computed CSS. */
+export const instanceKey = (i: FaceInstance): string =>
+  `${i.weight}|${i.italic ? 'i' : ''}|${i.stretch}|${i.variation ? variationSettings(i.variation) : ''}`
+
+/** The text a family draws, and how. */
 export interface FamilyUsage {
   weights: Set<number>
+  /** the weights drawn in italic */
+  italics: Set<number>
   chars: Set<number>
+  /** every instance drawn, by `instanceKey` (PDF subsets are pinned to each) */
+  instances: Map<string, FaceInstance>
 }
 
 /**
@@ -70,12 +92,19 @@ export interface FamilyUsage {
  */
 export function usage(pages: Page[]): Map<string, FamilyUsage> {
   const out = new Map<string, FamilyUsage>()
-  const add = (family: string, weight: number, text: string, cased = false) => {
+  const add = (family: string, look: number | FaceInstance, text: string, cased = false) => {
     if (!namedFamily(family)) return
+    const instance = typeof look === 'number' ? { weight: look, italic: false, stretch: 100 } : look
     const entry = (f: string) => {
       let u = out.get(f)
-      if (!u) out.set(f, (u = { weights: new Set(), chars: new Set() }))
-      u.weights.add(weight)
+      if (!u)
+        out.set(
+          f,
+          (u = { weights: new Set(), italics: new Set(), chars: new Set(), instances: new Map() }),
+        )
+      u.weights.add(instance.weight)
+      if (instance.italic) u.italics.add(instance.weight)
+      u.instances.set(instanceKey(instance), instance)
       return u
     }
     entry(family)
@@ -89,13 +118,20 @@ export function usage(pages: Page[]): Map<string, FamilyUsage> {
     for (const el of els) {
       if (el.type === 'text') {
         const cased = (t?: string) => !!t && t !== 'none'
+        const variation = cleanVariation(el.fontVariation)
+        const look = (s: { fontWeight: number; italic: boolean; fontStretch?: number }) => ({
+          weight: s.fontWeight,
+          italic: !!s.italic,
+          stretch: s.fontStretch ?? 100,
+          ...(variation ? { variation } : {}),
+        })
         // plain text and list markers render in the base font
-        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text, cased(el.textTransform))
+        if (!el.paragraphs) add(el.fontFamily, look(el), el.text, cased(el.textTransform))
         else if (el.listStyle && el.listStyle !== 'none')
-          add(el.fontFamily, el.fontWeight, '•0123456789.')
+          add(el.fontFamily, look(el), '•0123456789.')
         for (const run of el.paragraphs ? allRuns(el) : []) {
           const s = resolveStyle(el, run)
-          add(s.fontFamily, s.fontWeight, run.text, cased(s.textTransform))
+          add(s.fontFamily, look(s), run.text, cased(s.textTransform))
         }
       }
       if (el.type === 'group') visit(el.children)
@@ -150,6 +186,7 @@ async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts)
   if (!list) return false
   const wanted = new Set<HostedFace>()
   for (const w of u.weights) for (const f of facesForWeight(list.faces, w)) wanted.add(f)
+  for (const w of u.italics) for (const f of facesForWeight(list.faces, w, true)) wanted.add(f)
   const picked = [...wanted].filter(
     (f) => f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
   )
@@ -161,6 +198,8 @@ async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts)
         family,
         path: `${info.slug}/${face.file}`,
         weight: face.weight,
+        ...(face.italic ? { italic: true } : {}),
+        ...(face.stretch ? { stretch: face.stretch } : {}),
         range: face.r === undefined ? undefined : list.ranges[face.r],
         mime: 'font/woff2',
         bytes,
@@ -231,7 +270,8 @@ export function embeddedFontCss(
     .map((f) => {
       const [lo, hi] = f.weight
       const range = f.range === undefined ? '' : `unicode-range:${f.range};`
-      return `@font-face{font-family:${JSON.stringify(f.family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src(f))}) format("${FORMAT[f.mime]}");${range}}`
+      const stretch = f.stretch ? `font-stretch:${f.stretch[0]}% ${f.stretch[1]}%;` : ''
+      return `@font-face{font-family:${JSON.stringify(f.family)};font-style:${f.italic ? 'italic' : 'normal'};font-weight:${lo === hi ? lo : `${lo} ${hi}`};${stretch}font-display:swap;src:url(${JSON.stringify(src(f))}) format("${FORMAT[f.mime]}");${range}}`
     })
     .join('\n')
 }

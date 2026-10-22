@@ -555,12 +555,33 @@ Use EXACT `fontFamily` strings below (weights in parentheses). Only these famili
 self-hosted (`packages/fonts/hosted/manifest.json`); the validator rejects any other.
 To use a new Google Fonts family, write the template, then run
 `bun run --filter @gladoffice/templates fonts:fetch` and commit the new files under
-`packages/fonts/hosted/`. No italics are hosted (the browser slants the upright face).
+`packages/fonts/hosted/`. Italics are hosted for the families whose template text is
+italic (run `fonts:fetch --family <name>` after a template sets a new family in italic);
+other families draw italic text as the slanted upright face. Width and other variable
+axes (docs/spec/editors.md, Font width and variable axes):
+
+- `"fontStretch": 125` (percent, 50–200; a run may set it too) widens or narrows text in
+  a family hosted with a width axis, inside its range: Anek Devanagari, Anybody (50–150),
+  Archivo (62–125), Bricolage Grotesque, Cabin, Fredoka, IBM Plex Sans, Instrument Sans,
+  League Gothic (75–100), Martian Mono, Nunito Sans, Open Sans, Playfair, Roboto, Saira,
+  Tektur. `manifest.json` lists each family's `axes`; the validator rejects a width or
+  axis the family does not host.
+- `"fontVariation": { "CASL": 1, "MONO": 0, "slnt": -8 }` sets other axes: Recursive
+  (`CASL`, `CRSV`, `MONO`, `slnt`), Fraunces (`opsz`, `SOFT`, `WONK`), Bodoni Moda,
+  Newsreader, Playfair and Big Shoulders (`opsz`; Big Shoulders Display is `opsz` 72).
+  Optical size is never automatic: set `opsz` to the font size in px for the display cut.
+- PowerPoint keeps neither; a narrow Archivo, Barlow, PT Sans, Roboto or Saira becomes
+  its hosted narrow sibling there.
+
 Static CJK families host one regular and one bold weight; other weights render with the
 nearest one. **Text in Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Devanagari etc. MUST use
 a font from the matching script section** — a Latin font will not render CJK. Pair fonts
 deliberately: one display/serif voice + one workhorse sans per design, plus an optional
 script accent. Don't use more than 3 families per template.
+
+### TheGallery families (2026-10-22)
+
+Alegreya SC (400,500,700) | Alegreya Sans (400,500,700) | Anybody (100–900, width 50–150) | Archivo Narrow (400–700) | B612 (400,700) | B612 Mono (400,700) | Besley (400–900) | Bevan (400) | Cardo (400,700) | Chivo Mono (100–900) | Cormorant SC (400,500,600,700) | Cormorant Unicase (400,500,600,700) | Cutive Mono (400) | Fragment Mono (400) | League Gothic (400, width 75–100) | Michroma (400) | Recursive (300–1000) | Sorts Mill Goudy (400) | Spline Sans (300–700) | Spline Sans Mono (300–700) | Syncopate (400,700)
 
 ### Sans-serif
 

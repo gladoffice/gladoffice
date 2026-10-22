@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: Apache-2.0
+// A window opened before a release asks for a lazy chunk the release removed
+// (docs/spec/architecture.md, Build and hosting › A release removes the previous
+// release's lazy chunks). A server in the test plays the host: it serves the web build,
+// answers a missing path with index.html as Cloudflare Pages does, and "releases" a new
+// build by renaming the Present chunk (and every reference to it) and the worker's
+// version, without touching dist/ on disk.
+//
+// Needs a production build (`bun run build:web`). Serves on GLADOFFICE_TEST_STALE_PORT
+// (default 4182); run with GLADOFFICE_TEST_URL pointing there so Playwright starts no
+// preview of its own.
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { extname, join, resolve, sep } from 'node:path'
+import { expect, test, type Page } from '@playwright/test'
+import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
+import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+
+const port = Number(process.env.GLADOFFICE_TEST_STALE_PORT ?? 4182)
+const origin = `http://127.0.0.1:${port}`
+const root = resolve(process.env.GLADOFFICE_TEST_DIST ?? join(repoRoot, 'dist'))
+
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+}
+const textual = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest'])
+
+/** what the host serves: the build as built, or after a release */
+type Release =
+  | { kind: 'built' }
+  /** the chunk is renamed everywhere and the worker has a new version */
+  | { kind: 'renamed' }
+  /** the chunk is simply gone, nothing else changed */
+  | { kind: 'missing' }
+
+function findPresentChunk(): string | undefined {
+  try {
+    return readdirSync(join(root, 'assets')).find((name) => /^present-[\w-]+\.js$/.test(name))
+  } catch {
+    return undefined
+  }
+}
+const presentChunk = findPresentChunk()
+const renamed = presentChunk?.replace(/^present-/, 'present-next')
+let release: Release = { kind: 'built' }
+let server: Server | undefined
+
+function file(pathname: string): Buffer | undefined {
+  const path = resolve(root, `.${decodeURIComponent(pathname)}`)
+  if (!path.startsWith(root + sep)) return undefined
+  try {
+    return statSync(path).isFile() ? readFileSync(path) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function serve(pathname: string): { body: Buffer; type: string } {
+  let path = pathname.endsWith('/') ? `${pathname}index.html` : pathname
+  const gone = `/assets/${presentChunk}`
+  if (release.kind !== 'built' && path === gone) path = '/missing'
+  if (release.kind === 'renamed' && path === `/assets/${renamed}`) path = gone
+  let body = file(path)
+  // the host's single-page fallback for a missing path
+  if (!body) return { body: file('/index.html')!, type: types['.html']! }
+  const extension = extname(path)
+  if (release.kind === 'renamed' && textual.has(extension)) {
+    let text = body.toString('utf8').replaceAll(presentChunk!, renamed!)
+    if (path === '/sw.js')
+      text = text.replace(/const VERSION = "([^"]+)"/, 'const VERSION = "$1-next"')
+    body = Buffer.from(text)
+  }
+  return { body, type: types[extension] ?? 'application/octet-stream' }
+}
+
+test.skip(!presentChunk, 'needs a production build with the Present chunk')
+test.use({ baseURL: origin, viewport: { width: 1440, height: 900 } })
+
+test.beforeAll(async () => {
+  const rules = parseStaticHeaders(readFileSync(join(root, '_headers'), 'utf8'))
+  server = createServer((request, response) => {
+    const { pathname } = new URL(request.url ?? '/', origin)
+    const { body, type } = serve(pathname)
+    for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
+      response.setHeader(name, value)
+    // A release must be seen at once; the browser's HTTP cache would hide it.
+    response.setHeader('Cache-Control', 'no-store')
+    response.setHeader('Content-Type', type)
+    response.writeHead(200).end(request.method === 'HEAD' ? undefined : body)
+  })
+  await new Promise<void>((done) => server!.listen(port, '127.0.0.1', done))
+})
+
+test.afterAll(async () => {
+  await new Promise((done) => server?.close(done))
+})
+
+test.beforeEach(async ({ page }) => {
+  release = { kind: 'built' }
+  // Idle prefetch would put the chunk in the worker's cache before the release, which
+  // also saves a real window; these tests need the window that never fetched it.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
+  )
+  await fallbackFileApis(page)
+})
+
+/** counts the page's own loads after the first */
+function reloads(page: Page) {
+  const seen = { count: -1 }
+  page.on('load', () => (seen.count += 1))
+  return seen
+}
+
+async function controlledShell(page: Page) {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((done) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => done(), {
+          once: true,
+        }),
+      )
+  })
+}
+
+async function newWebsite(page: Page) {
+  // after a reload the session may bring a tab to the front
+  const home = page.getByRole('button', { name: 'New Website', exact: true })
+  if (!(await home.isVisible()))
+    await page.getByRole('button', { name: 'GladOffice home', exact: true }).click()
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  return editor(page, 'design')
+}
+
+async function present(page: Page) {
+  const frame = await newWebsite(page)
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  return frame
+}
+
+const notice = (page: Page) =>
+  page.locator('#notices').getByText('A new version is available. Reload to continue.')
+
+test('a chunk gone after a release reloads the page once and Present then works', async ({
+  page,
+}) => {
+  const loads = reloads(page)
+  await controlledShell(page)
+  release = { kind: 'renamed' }
+  await present(page)
+  await expect.poll(() => loads.count).toBe(1)
+  // the new release's worker answers now, and its shell finds the renamed chunk
+  const frame = await present(page)
+  await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
+  await expect(frame.locator('[data-web-present-frame]')).toHaveAttribute(
+    'data-web-present-frame',
+    /\.html$/,
+  )
+  await expect(notice(page)).toHaveCount(0)
+  expect(loads.count).toBe(1)
+})
+
+test('with unsaved changes a gone chunk shows the reload notice and does not reload', async ({
+  page,
+}) => {
+  const loads = reloads(page)
+  await controlledShell(page)
+  await dropFile(page, 'draft.md', Buffer.from('# Draft\n'), 'text/markdown')
+  const code = await editor(page, 'code')
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.type(' unsaved')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  release = { kind: 'renamed' }
+  await present(page)
+  await expect(notice(page)).toBeVisible()
+  expect(loads.count).toBe(0)
+  // Reload asks first, keeps the recovery copy and reloads into the new release
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
+  await expect.poll(() => loads.count).toBe(1)
+  const frame = await present(page)
+  await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
+})
+
+test('a chunk that stays missing reloads once, then shows the notice', async ({ page }) => {
+  const loads = reloads(page)
+  await controlledShell(page)
+  release = { kind: 'missing' }
+  await present(page)
+  await expect.poll(() => loads.count).toBe(1)
+  await present(page)
+  await expect(notice(page)).toBeVisible()
+  // give a second reload time to happen, if it would
+  await page.waitForTimeout(2000)
+  expect(loads.count).toBe(1)
+})

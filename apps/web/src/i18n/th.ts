@@ -140,6 +140,7 @@ export default {
     'ไฟล์ที่กู้คืนจากการกู้คืนในเครื่อง: {n} บันทึกสำเนาไว้เพื่อเก็บงานของคุณนอกเบราว์เซอร์นี้',
   restoreTabsFailed: 'กู้คืนแท็บที่เปิดอยู่ไม่ได้: {error}',
   updateReady: 'การอัปเดต GladOffice พร้อมแล้ว',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'โหลดใหม่',
   reloadConfirm:
     'บางไฟล์มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกงานก่อนโหลดใหม่ ต้องการโหลดใหม่อยู่ดีหรือไม่?',

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
+import { validatePages } from '../scripts/validate-rules.mjs'
 
 const cat = loadCatalog()
 
@@ -84,7 +85,7 @@ describe('validator: text runs (schema 2)', () => {
 })
 
 describe('templates and text runs', () => {
-  it('template runs set only fonts and weights, paragraphs only alignment and direction', () => {
+  it('template runs set only fonts, weights and widths, paragraphs only alignment and direction', () => {
     // templates may style part of a text (a display face for the digits, a bolder word);
     // a translation replaces the whole text and drops the runs (docs/spec/editors.md,
     // Reading files)
@@ -92,7 +93,7 @@ describe('templates and text runs', () => {
     const odd: string[] = []
     type Paragraph = { runs: Record<string, unknown>[] } & Record<string, unknown>
     type El = { id?: string; type: string; paragraphs?: Paragraph[]; children?: El[] }
-    const RUN_KEYS = new Set(['text', 'fontFamily', 'fontWeight'])
+    const RUN_KEYS = new Set(['text', 'fontFamily', 'fontWeight', 'fontStretch'])
     const PARAGRAPH_KEYS = new Set(['runs', 'rtl', 'align'])
     const allowed = (p: Paragraph) =>
       Object.keys(p).every((key) => PARAGRAPH_KEYS.has(key)) &&
@@ -112,4 +113,42 @@ describe('templates and text runs', () => {
     expect(files.length).toBeGreaterThan(2000)
     expect(odd).toEqual([])
   }, 30_000)
+})
+
+describe('validator: font width and axes', () => {
+  const template = (el: Record<string, unknown>) =>
+    validatePages(doc(3, el), cat, { minElements: 1 }).errors.join('\n')
+  const archivo = { fontFamily: 'Archivo', text: 'Wide' }
+
+  it('the validator checks font width and axes against the hosted axes', () => {
+    // a template: within the axes the family hosts
+    expect(template(text({ ...archivo, fontStretch: 125 }))).toBe('')
+    expect(template(text({ ...archivo, fontStretch: 150 }))).toContain(
+      `wdth 150 is outside "Archivo"'s 62–125`,
+    )
+    expect(template(text({ fontStretch: 80 }))).toContain('"Inter" has no wdth axis')
+    expect(template(text({ fontStretch: '125%' }))).toContain('fontStretch must be a percentage')
+    expect(
+      template(text({ fontFamily: 'Recursive', fontVariation: { CASL: 1, MONO: 1, slnt: -8 } })),
+    ).toBe('')
+    expect(template(text({ fontFamily: 'Recursive', fontVariation: { slnt: -20 } }))).toContain(
+      'slnt -20 is outside',
+    )
+    expect(template(text({ fontVariation: { wght: 300, 'x}y;': 1 } }))).toMatch(
+      /"wght" is not an axis tag[\s\S]*"x}y;" is not an axis tag/,
+    )
+    expect(template(text({ fontVariation: 'opsz 72' }))).toContain('fontVariation must map')
+    // a run's width in its own family
+    const runs = [{ runs: [{ text: 'Wi' }, { text: 'de', fontStretch: 140 }] }]
+    expect(template(text({ ...archivo, paragraphs: runs }))).toContain('wdth 140 is outside')
+    // a saved document: a warning, the text draws at the family's default
+    const verdict = validateDocument(doc(3, text({ fontStretch: 80 })), cat)
+    expect(verdict.errors).toEqual([])
+    expect(verdict.warnings.map((w: { code: string }) => w.code)).toContain('font-axes')
+  })
+
+  it('TheGallery families are hosted', () => {
+    for (const family of ['Anybody', 'Recursive', 'League Gothic', 'Spline Sans Mono', 'B612'])
+      expect(template(text({ fontFamily: family }))).toBe('')
+  })
 })

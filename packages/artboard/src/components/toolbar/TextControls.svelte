@@ -26,8 +26,10 @@
     AlignVerticalJustifyEnd,
     AlignVerticalJustifyStart,
     Underline,
+    UnfoldHorizontal,
     UnfoldVertical,
   } from 'lucide'
+  import { HOSTED } from '@gladoffice/fonts'
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, TextAlign, TextElement } from '../../types'
   import { t } from '../../i18n'
@@ -118,6 +120,14 @@
   /** the paragraph at the selection while editing, else the box's first */
   const para = $derived(shownParagraph(tx))
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
+  /** the weights and widths the family draws (docs/spec/editors.md, Font width and variable axes) */
+  const hosted = $derived(HOSTED[shown.fontFamily ?? tx.fontFamily])
+  const weightRange = $derived(
+    hosted ? [Math.min(...hosted.weights), Math.max(...hosted.weights)] : [100, 900],
+  )
+  const widthRange = $derived(hosted?.axes?.wdth)
+  const weight = $derived(shown.fontWeight ?? tx.fontWeight)
+  const stretch = $derived(shown.fontStretch ?? tx.fontStretch ?? 100)
   const uppercase = $derived(shown.textTransform === 'uppercase')
   const hasRuns = $derived(els.some((el) => !!el.paragraphs))
   /** a deck's sizes show in points, as PowerPoint's (docs/spec/editors.md); a design's in px */
@@ -242,6 +252,40 @@
 <IconBtn label={t('Bold')} active={bold} onclick={() => toggleText(ids, tx, 'bold')}>
   <Icon icon={Bold} size={15} />
 </IconBtn>
+<!-- weight and width: a variable font draws any of them (fonts.md, Italics and variable axes) -->
+<Popover width={236}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Weight and width')} active={open || stretch !== 100}>
+      <Icon icon={UnfoldHorizontal} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children()}
+    <div class="p-3" data-font-axes>
+      <SliderRow
+        label={t('Weight')}
+        display={String(weight)}
+        value={weight}
+        min={weightRange[0]!}
+        max={weightRange[1]!}
+        step={weightRange[0]! % 100 || weightRange[1]! % 100 ? 50 : 100}
+        onChange={(v) => styleText(ids, { fontWeight: v }, { transient: true })}
+      />
+      {#if widthRange}
+        <SliderRow
+          label={t('Width')}
+          display="{stretch}%"
+          value={Math.min(widthRange[1], Math.max(widthRange[0], stretch))}
+          min={widthRange[0]}
+          max={widthRange[1]}
+          step={1}
+          onChange={(v) => styleText(ids, { fontStretch: v }, { transient: true })}
+        />
+      {:else}
+        <p class="text-xs text-ink-500" data-no-width-axis>{t('This font has no width axis')}</p>
+      {/if}
+    </div>
+  {/snippet}
+</Popover>
 <IconBtn
   label={t('Italic')}
   active={shown.italic === true}

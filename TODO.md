@@ -239,6 +239,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - [ ] **模板里用好**：自动动画按风格和内容选效果（手绘→抖动、描线；拼贴→胶带、盖章、剪纸；水墨水彩→墨迹、晕开；黑板→粉笔；生日获奖→礼花；节日季节→飘落；数据→数字滚动、图表生长；时间线旅行→描线、地图路线；科技→解码、霓虹；抠图→视差、2.5D；网站→滚动出现、悬停、视差、跑马灯）。范围（你的决定，2026-10-21）：演示、网站、App、视频、竖屏视频、社交故事（按竖屏视频处理：全自动、每页停留时间、可导出 MP4/GIF）、社交帖子、横幅、邀请函、贺卡、公告、Logo（出场动画）；以打印为主的类别不加，YouTube 封面误加的切换去掉。各类比例（你的决定，2026-10-21）：演示几乎全部都有（每页换页动画、换页时的出场动画、不换页时点击出现的动画）；网站过半（约 60%）有滚动出现、悬停、视差等酷炫效果；App 少得多也克制（约 30%，屏幕间过渡和少量出场）；视频、竖屏视频、故事全部；帖子、横幅、邀请函、贺卡、公告、Logo 多数有简短出场。网站的滚动出现和悬停提前到第一批。时间线（36 个 `tl` 模板及其他带时间线的页面）在可加动画的类别里：线先画出，节点沿线逐个出现，标签紧跟节点。Dot 的 B 包：新模板先跑自动动画再微调。
   - [ ] **自动动画 v2（2026-10-21，分支 `feat/auto-animate-v2`，未合并）**：按 64 个动效家族（风格）、版式和每页内容选效果，规格 `docs/spec/motion.md` 7.10。效果还没做好的先用它的 PowerPoint 替代（运行时查注册表），效果落地后按家族重跑：`node tools/auto-animate.mjs --v2 --family <家族>`。已做：家族映射（1,103 个风格全覆盖）、v1 成果识别后重排（3,021 个）、手工动画跳过（27 个）、占位换页替换、时间标签定时长、视差至少三分之一、十个故事板的金样测试；20 个样例模板已写入。干跑报告 `packages/templates/reports/auto-animate-v2.md`。待做：全量运行（`--v2 --all`，等其他改模板的工作合并后）；按门控，原先 v1 动画里约 300 个 App/帖子/Logo 等不在新比例里的会去掉动画；跟随扫过、数据条同步、开场合成装饰（扇形等）、其余梗图格式、`--frames` 审查帧。
 - [ ] **界面翻译**：动画面板新增约 50 个效果名，需 21 种语言（Codex 恢复后，或交给 Dot）；之前先不在面板列表里显示新效果，模板照样能用。
+  - 2026-10-22 盘点（`tr/ui-motion-video`）：next 上第一批、第二批、幽默动效、count-up 和切换的面板名称**还没有界面词条**（面板不列这些效果，代码里只有效果 id），要先由做面板的一方加英文词条，再翻译。风格提示词、设计面板、挑选器、真实线条等之前标「英文占位」的词条已由 Sol 译完（`cc1861bb23`、`7f2c29310b`、`1880556b7d`）；网站放映没有新增词条。
+  - 新工具 `tools/i18n-untranslated.mjs`（规格 `docs/spec/i18n.md`「Translation process」）：找出仍等于英文的值，`--batches .tr-batches` 按语言写出待译批次（英文、占位符、所在分区、前后词条、代码位置、规则和术语表），`--apply` 写回词典并把「英文即正确」记入 `tools/i18n-same-as-english.json`，`--check` 查缺键、多键、占位符和未译。现有 1,395 处与英文相同的值（多为拉丁字母语言里的借词，如 Zoom、Logo、Design）已写成批次，待译者逐条判定：zh 3、ja 21、ko 19、fr 232、de 176、es 67、pt 90、it 103、nl 138、pl 51、cs 70、ru 18、ar 17、he 18、hi 23、th 21、vi 47、id 172、ms 109。
 
 ## 需要你决定
 
@@ -274,6 +276,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-22，`feat/text-axes`，Chromium 已过，Firefox 和 WebKit 还没跑）：字宽和可变轴、斜体字面：`font-axes`（新）、`xiaolai-fonts`、`chinese-fonts`、`font-site`（字面列表多了斜体和 `font-stretch`，WebKit 对 `font-stretch` 百分比和可变轴要确认）。
+- 待跑（2026-10-22，`feat/stale-chunk-reload`，三个浏览器都还没跑，需先 `bun run build:web`）：`stale-chunk`（旧页面的按需脚本在发布后消失：刷新一次后放映可用、有未保存修改时只显示提示、一直缺失时只刷新一次再显示提示），运行：`GLADOFFICE_TEST_URL=http://127.0.0.1:4182 bunx playwright test -c e2e/web/playwright.config.ts e2e/web/stale-chunk.spec.ts`（测试自己在 4182 起服务器，不要另开预览）。
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
@@ -289,8 +293,17 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] 机器空闲时再跑的本地重活（不花 Claude 用量，但很占 CPU 和内存；你的决定 2026-10-22：延后）：
+  - 近地面抠图：工具和规则已在 `feat/cutout-near-ground`（未合并）。样本 74 张已跑 3 张；全量约 2,553 张图、1,692 个模板，空闲时模型约 9 小时，新增图片最多约 540 MB。步骤见 `../cutout-work/near-ground/RESUME.txt`（`run-model.sh` 会等内存 ≥ 22 GB、负载 < 40 再跑，被杀后自动续跑）；先出样本对比图给你看，再决定是否全量。
+  - Dot A 包交回后：913 个重排模板的抠图。
+  - 最后统一跑：一次 `bun run build:web`、全部 E2E（Chromium、Firefox、WebKit），以及手机 App 的 cargo/Gradle/APK 尺寸和模拟器检查（命令见下方「待跑」与 `feat/mobile-size` 的 TODO）。
+
+- [ ] **翻译**（2026-10-22，`feat/text-axes`）：设计和幻灯片文字工具栏新增 3 条英文占位，其他语言待翻译（Codex gpt-6.1-sol xhigh，繁中脚本生成）：`Weight and width`、`Weight`、`This font has no width axis`。
+- [ ] **AI 还不能设字宽和可变轴**（2026-10-22，`feat/text-axes`）：`fontStretch`、`fontVariation` 没有加进设计 AI 的 `updateElement` 字段，因为 artboard 的工具清单离 13,500 字节上限只剩约 40 字节（`surface-templates.test.ts`）。要加先给清单腾地方或提高上限（你决定）。
+- [ ] **字宽的已知限制**（2026-10-22，`feat/text-axes`，规格 `docs/spec/editors.md`「Font width and variable axes」）：「保留内容」按画布 2D 字体简写量字，没有百分比字宽，带 `fontStretch` 的框按正常宽度估；PowerPoint 没有字宽和可变轴，只有 Archivo、Barlow、PT Sans、Roboto、Saira 变窄时换成同族窄体，其余丢掉（不进导出提示）。`fontVariation` 还没有界面控件，只有模板写。动效 `axis-morph`、`axis-lens` 记在 `motion.md` 9.3。
+
 - [x] 画廊「Choose a style」现在列出全部风格（有模板的按数量排前，其余显示 0；你的决定，2026-10-21）。原条目：画廊「Choose a style」筛选模式搜一个还没有模板的风格（如 anime）时什么都不显示，没有解释（你发现，2026-10-21）：改成提示「这个风格还没有模板」或把无模板的风格灰显（需要新界面文字和 21 种语言翻译）。B 包做完后 anime 五个风格各有模板。
-- [ ] **发布新版本后，开着旧页面的用户按需加载功能会失败**（你在 4179 发现，2026-10-21）：旧页面请求已被新构建换名的脚本（如 `bundle-CpjF6uVA.js`），服务器回首页 HTML，报 MIME 错误。做法：按需加载的脚本加载失败（`vite:preloadError` / 动态 import 失败）时自动刷新一次换成新版本（同一会话只刷一次，防循环），不需要新界面文字；同时检查 service worker 是否在新版本发布后及时接管。
+- [x] **发布新版本后，开着旧页面的用户按需加载功能会失败**（你在 4179 发现，2026-10-21；2026-10-22 做完，`feat/stale-chunk-reload`，未合入 next；规格 `docs/spec/architecture.md`「A release removes the previous release's lazy chunks」）。原因：旧页面请求已被新构建换名的脚本（如 `bundle-CpjF6uVA.js`），`vite preview`（Cloudflare Pages 没有 `404.html` 时也一样）把缺的路径当单页应用回首页 HTML，报 MIME 错误。service worker 本身没有提供旧文件，但有两个问题：①它用自己版本缓存的首页回答页面加载，新 worker 只在等待、不接管，所以单纯刷新还是旧页面；②它会把服务器回的首页 HTML 当成这个脚本存进缓存。做法：按需加载的脚本或样式失败（外壳或编辑器框架里的 `vite:preloadError`，以及编辑器入口导入失败，框架经 `stale-build` 消息告诉外壳）时，外壳先让浏览器取最新的 worker 并让它接管（`APPLY_UPDATE`），再刷新一次；`sessionStorage` 按构建（版本加外壳入口脚本）记下已刷新，同一构建同一会话只刷一次，不会循环；离线时不刷新。有未保存的修改，或这个构建已经刷新过，就不自动刷新，改为一直显示的提示「A new version is available. Reload to continue.」和「Reload」按钮（和「更新已就绪 · 重新加载」一样先保存恢复副本、有未保存修改时先确认）。service worker 对非 HTML 的构建文件收到 HTML 时回 404、不缓存；`vite preview` 对缺失的带扩展名（`.html` 以外）的文件回 404（`tools/serve-static.mjs` 本来就回 404）。部署端没有加 `404.html`（会改变所有未知路径的行为，要的话你定）。验证：单元测试 `stale-build`（新）、`service-worker`、`service-worker-cache`、`static-headers` 通过，`apps/web` 全部单元测试除一条已有的不稳定用例外通过（`workspace-recovery` 每次失败的用例不同，用 next 的 `workspace.svelte.ts` 也一样），`typecheck:web` 通过。**还没跑**（按你暂停 E2E 和构建的要求）：`bun run build:web`、`node tools/check-web-build.mjs`，以及新的 E2E `stale-chunk`（三个用例，测试里自带一个模拟发布的服务器，端口 `GLADOFFICE_TEST_STALE_PORT`，默认 4182，运行时把 `GLADOFFICE_TEST_URL` 指向它）。新界面词条（各语言暂为英文，待翻译）：`newVersionReload`「A new version is available. Reload to continue.」。
 - [ ] Animate gallery: add Count up (needs translations). 动画面板的「进入」效果库还没有 `count-up`（数字滚动），加进去需要 21 种语言的标签；现在有这个效果的元素在列表里按 id 显示（2026-10-21，`feat/auto-animate`）。
 - [x] **模板自动动画的批量运行（2026-10-21 完成第一轮，`81275e2d43`）**：3,001 个模板加了动画（视频 78、竖屏视频 247、故事 278、演示 968、网站 372、App 198、帖子 293、横幅 81、邀请函 139、贺卡 107、公告 97、Logo 142、去掉 YouTube 封面误加的切换 1）；已有手工动画的跳过。还要做：Dot 重排的 913 个导回后，同样的演示和网站命令去掉 `--exclude` 再跑。原条目：（2026-10-21，`feat/auto-animate`；规格 `docs/spec/editors.md`「Auto-animate」，用法 `packages/templates/AUTHORING.md`「Auto-animate」）：工具和 21 个样例已提交；等 `feat/cutout-bulk` 合并、Dot 的重排完成后，按 AUTHORING.md 里的分类表跑（命令见合并说明），重排名单里的演示和网站等重排后再跑同样的命令（`--share` 的抽样不受 `--exclude` 影响，前后选中的是同一批）。
 - [ ] **动效引擎（以后）**：网站的悬停效果和视差、路径的「描画」动画（现在时间线的轨道用左到右的擦除）、自上而下的擦除和条形图从底部长出（现在竖线和柱子用淡入或左右擦除）、导出 MP4/GIF 时按时间取帧（`countUpAt` 已是时间的函数）。网站的进入动画在 HTML 导出里已经是滚动到视野里才播放（`IntersectionObserver`）。

@@ -5,6 +5,7 @@
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont, textFallbacks } from '../../fonts/loader'
   import { resolveStyle, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import { axesCss } from '../../text/axes'
   import {
     readEditorDom,
     runCss,
@@ -103,6 +104,8 @@
       el.height,
       el.fontSize,
       el.fontFamily,
+      el.fontStretch,
+      el.fontVariation,
       el.lineHeight,
       el.letterSpacing,
       el.listStyle,
@@ -355,6 +358,7 @@
       font-size={view.fontSize}
       font-weight={view.fontWeight}
       font-style={view.italic ? 'italic' : 'normal'}
+      style={axesCss(view).join(';') || undefined}
       fill={view.color}
       stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
       stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
@@ -366,6 +370,7 @@
         >{#each textParagraphs(view) as p, i (i)}{#each p.runs as run, j (j)}{#if run.text}<tspan
                 fill={run.color}
                 font-weight={run.fontWeight}
+                font-stretch={run.fontStretch === undefined ? undefined : `${run.fontStretch}%`}
                 font-style={run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal'}
                 >{(i > 0 && j === 0 ? ' ' : '') +
                   (resolveStyle(view, run).textTransform === 'uppercase'
@@ -394,6 +399,10 @@
         font-size={g.style.fontSize}
         font-weight={g.style.fontWeight}
         font-style={g.style.italic ? 'italic' : 'normal'}
+        style={axesCss({
+          fontStretch: g.style.fontStretch,
+          fontVariation: view.fontVariation,
+        }).join(';') || undefined}
         fill={g.style.color}
         stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
         stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}

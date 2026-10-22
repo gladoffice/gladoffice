@@ -77,3 +77,5 @@ packages/templates/generated/
 
 # stylepick review sheets (docs/spec/stylepick.md 4.4)
 packages/stylepick/review/
+# translation batches written by tools/i18n-untranslated.mjs --batches
+.tr-batches/

@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// A window on an older release whose lazy chunk is gone reloads once
+// (docs/spec/architecture.md, Build and hosting › A release removes the previous
+// release's lazy chunks).
+import { describe, expect, it, vi } from 'vitest'
+import { claimReload, isStaleChunkError, staleChunkHandler } from '../src/stale-build'
+
+function memoryStorage() {
+  const items = new Map<string, string>()
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+  }
+}
+
+function setup(options: { dirty?: boolean; online?: boolean; storage?: Storage | null } = {}) {
+  const reload = vi.fn()
+  const offer = vi.fn()
+  const storage = options.storage === undefined ? memoryStorage() : options.storage
+  const page = (build: string) =>
+    staleChunkHandler({
+      build,
+      storage: storage ?? undefined,
+      dirty: () => options.dirty ?? false,
+      online: () => options.online ?? true,
+      reload,
+      offer,
+    })
+  return { reload, offer, storage, page }
+}
+
+describe('stale chunks', () => {
+  it('a failed chunk reloads once per build and session', () => {
+    const { reload, offer, page } = setup()
+    const first = page('1.0.0 (abc) /assets/index-A.js')
+    first()
+    // one page reports each failed chunk once, however many there are
+    first()
+    expect(reload).toHaveBeenCalledOnce()
+    expect(offer).not.toHaveBeenCalled()
+    // the reload brought back the same build: the chunk is really missing, so no loop
+    page('1.0.0 (abc) /assets/index-A.js')()
+    expect(reload).toHaveBeenCalledOnce()
+    expect(offer).toHaveBeenCalledOnce()
+    // a later release in the same tab gets its own reload
+    page('1.0.1 (def) /assets/index-B.js')()
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
+
+  it('unsaved work or a reload already used shows the notice instead', () => {
+    const dirty = setup({ dirty: true })
+    const handle = dirty.page('build')
+    handle()
+    handle()
+    expect(dirty.reload).not.toHaveBeenCalled()
+    // one notice, not one per failed chunk
+    expect(dirty.offer).toHaveBeenCalledOnce()
+    // a notice reloads by hand, so it does not use up the build's automatic reload
+    expect(dirty.storage!.getItem('gladoffice-stale-build-reload')).toBeNull()
+  })
+
+  it('offline nothing reloads and nothing is offered', () => {
+    const { reload, offer, page } = setup({ online: false })
+    page('build')()
+    expect(reload).not.toHaveBeenCalled()
+    expect(offer).not.toHaveBeenCalled()
+  })
+
+  it('storage that cannot be written never reloads', () => {
+    const throwing = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+    } as unknown as Storage
+    expect(claimReload(throwing, 'build')).toBe(false)
+    // writes that are dropped silently
+    const dropping = { getItem: () => null, setItem: () => undefined } as unknown as Storage
+    expect(claimReload(dropping, 'build')).toBe(false)
+    expect(claimReload(undefined, 'build')).toBe(false)
+    const { reload, offer, page } = setup({ storage: null })
+    page('build')()
+    expect(reload).not.toHaveBeenCalled()
+    expect(offer).toHaveBeenCalledOnce()
+  })
+
+  it("recognises a failed chunk in each browser's words", () => {
+    for (const message of [
+      // Chromium, also for the host's HTML page in place of the chunk
+      'Failed to fetch dynamically imported module: https://gladoffice.com/assets/bundle-CpjF6uVA.js',
+      // Firefox
+      'error loading dynamically imported module: https://gladoffice.com/assets/present-X.js',
+      // WebKit
+      'Importing a module script failed.',
+      "'text/html' is not a valid JavaScript MIME type.",
+      // Vite's preload of a chunk's styles
+      'Unable to preload CSS for https://gladoffice.com/assets/present-X.css',
+    ])
+      expect(isStaleChunkError(new TypeError(message))).toBe(true)
+    expect(isStaleChunkError(new Error('The file is damaged'))).toBe(false)
+    expect(isStaleChunkError(undefined)).toBe(false)
+  })
+})
