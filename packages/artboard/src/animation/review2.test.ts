@@ -235,18 +235,18 @@ describe('a route of several pieces', () => {
     for (const effect of ['draw-on', 'route-draw'] as const) {
       const { p, step } = parts(effect)
       const names = step.parts!.map((x) => x.part)
-      expect(names, effect).toContain('stroke-0')
-      expect(names, effect).toContain('stroke-1')
-      expect(step.parts!.find((x) => x.part === 'stroke-1')!.len).toBe(400)
+      expect(names, effect).toContain('piece-0')
+      expect(names, effect).toContain('piece-1')
+      expect(step.parts!.find((x) => x.part === 'piece-1')!.len).toBe(400)
       // when the first piece is half drawn, the second has not started
       const end = effect === 'draw-on' ? 800 : 1000
       const t = (250 / 900) * end
       const f = samplePage(p, t, SIZE)
-      expect(f.get('r@stroke-0')!.draw, effect).toBeCloseTo(0.5, 1)
-      expect(f.get('r@stroke-1')!.draw, effect).toBe(0)
+      expect(f.get('r@piece-0')!.draw, effect).toBeCloseTo(0.5, 1)
+      expect(f.get('r@piece-1')!.draw, effect).toBe(0)
       const late = samplePage(p, (700 / 900) * end, SIZE)
-      expect(late.get('r@stroke-0')!.draw, effect).toBe(1)
-      expect(late.get('r@stroke-1')!.draw, effect).toBeCloseTo(0.5, 1)
+      expect(late.get('r@piece-0')!.draw, effect).toBe(1)
+      expect(late.get('r@piece-1')!.draw, effect).toBeCloseTo(0.5, 1)
     }
   })
 

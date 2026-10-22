@@ -2744,7 +2744,7 @@ outline's pieces without the jumps between them); before the 2026-10-22 review a
 stroke (a dashed route most visibly) showed as long dashes before and while it drew. An
 outline of several pieces (subpaths) draws them one after another along their total
 length: the dash pattern starts again on each piece, so `ShapeBody` draws each piece of a
-drawn-on outline as its own path (`data-motion-part="stroke-k"`, the outline itself keeping
+drawn-on outline as its own path (`data-motion-part="piece-k"`, the outline itself keeping
 the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
 over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
 (`pathPoints`, as the browser's `getPointAtLength`), so a route's follower and synced nodes

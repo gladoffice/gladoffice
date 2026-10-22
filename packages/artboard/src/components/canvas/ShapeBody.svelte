@@ -276,7 +276,7 @@
   {#if pieces.length > 1}
     {#each pieces as d, k (k)}
       <path
-        data-motion-part="stroke-{k}"
+        data-motion-part="piece-{k}"
         {d}
         fill="none"
         stroke={strokePaint}

@@ -55,7 +55,7 @@ describe('a route of several pieces', () => {
     const target = document.body.appendChild(document.createElement('div'))
     apps.push(mount(ShapeBody, { target, props: { el } }))
     flushSync()
-    const pieces = [...target.querySelectorAll('[data-motion-part^="stroke-"]')]
+    const pieces = [...target.querySelectorAll('[data-motion-part^="piece-"]')]
     expect(pieces.map((p) => p.getAttribute('d'))).toEqual(['M0 50L50 50', 'M60 50L100 50'])
     // the whole outline keeps its fill and no stroke of its own
     expect(target.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
