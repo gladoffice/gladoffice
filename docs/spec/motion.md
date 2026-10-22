@@ -164,9 +164,11 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   option's `reduced` set (docs/spec/stylepick.md, Motion) is this rule.
 - **Off:** the page appears in its final state; clicks still reveal click steps (a
   presentation's builds are content, not decoration).
-- Exported HTML carries the same rule as CSS and runtime checks; an exported website or
-  page with any continuous motion (loop, marquee, scrub) also gets a small "Pause motion"
-  toggle, keyboard reachable, remembered per site (WCAG 2.2.2).
+- Exported HTML carries the same rule as CSS and runtime checks; an exported website,
+  page or deck with any continuous motion (loop, marquee, scrub) also gets a small "Pause
+  motion" toggle, keyboard reachable, remembered per site (WCAG 2.2.2). While paused, an
+  endless animation that starts later (a later slide's loop, a loop played again) waits
+  too (2026-10-22 review; decks had no toggle before).
 - No effect flashes more than three times in any second (WCAG 2.3.1): `flicker` patterns,
   blink and the livestream flash are generated within that bound, and a test checks every
   seed's luminance curve.

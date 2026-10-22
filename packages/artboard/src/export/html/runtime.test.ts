@@ -42,7 +42,13 @@ const fade = (id: string, over: Partial<Step> = {}): Step => ({
 
 /** a page in jsdom; every animation it starts is recorded with whether it was cancelled */
 function run(html: string, size?: { width: number; height: number; scroll: number }) {
-  const started: { target: Element; cancelled: boolean; composite?: string }[] = []
+  const started: {
+    target: Element
+    cancelled: boolean
+    composite?: string
+    infinite?: boolean
+    paused?: boolean
+  }[] = []
   const dom = new JSDOM(html, {
     url: 'http://localhost/',
     runScripts: 'dangerously',
@@ -53,16 +59,34 @@ function run(html: string, size?: { width: number; height: number; scroll: numbe
         _kf: unknown,
         o?: KeyframeAnimationOptions,
       ) {
-        const rec = { target: this, cancelled: false, composite: o?.composite }
+        const rec = {
+          target: this,
+          cancelled: false,
+          composite: o?.composite,
+          infinite: o?.iterations === Infinity,
+          paused: false,
+        }
         started.push(rec)
         return {
           cancel: () => (rec.cancelled = true),
-          pause() {},
-          play() {},
+          pause: () => (rec.paused = true),
+          play: () => (rec.paused = false),
+          effect: { getTiming: () => ({ iterations: o?.iterations }) },
           finish() {},
-          effect: null,
         } as unknown as Animation
       }
+      // the animations on the page, as the pause toggle reads them
+      window.document.getAnimations = () =>
+        started
+          .filter((r) => !r.cancelled)
+          .map(
+            (r) =>
+              ({
+                effect: { getTiming: () => ({ iterations: r.infinite ? Infinity : 1 }) },
+                pause: () => (r.paused = true),
+                play: () => (r.paused = false),
+              }) as unknown as Animation,
+          )
       if (size) {
         const root = window.HTMLHtmlElement.prototype
         Object.defineProperty(root, 'clientWidth', { get: () => size.width })
@@ -179,5 +203,43 @@ describe('the exported website, second review pass', () => {
     // the last live animation on the picture is the parallax, added on top
     expect(live.length).toBeGreaterThan(1)
     expect(live.at(-1)!.composite).toBe('add')
+  })
+})
+
+describe('the pause toggle', () => {
+  const loop = (id: string) => fade(id, { kind: 'loop', duration: 1000 })
+
+  it('an exported deck with loops has one', () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [{ markup: '<div data-el-id="e0">x</div>', height: 600 }],
+      timelines: [{ auto: [], clicks: [], loops: [loop('e0')] }],
+      pause: 'Pause',
+    })
+    const { window } = run(html)
+    expect(window.document.querySelector('.artboard-pause')).not.toBeNull()
+  })
+
+  it('a loop that starts while paused waits too', () => {
+    // paused on the first slide; the second slide's loop starts when it is shown
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [0, 1].map((i) => ({ markup: `<div data-el-id="e${i}">x</div>`, height: 600 })),
+      timelines: [
+        { auto: [], clicks: [], loops: [loop('e0')] },
+        { auto: [], clicks: [], loops: [loop('e1')] },
+      ],
+      pause: 'Pause',
+    })
+    const { window, started } = run(html)
+    window.document.querySelector<HTMLButtonElement>('.artboard-pause')!.click()
+    key(window, 'ArrowRight')
+    const second = started.filter(
+      (r) => r.infinite && !r.cancelled && r.target.getAttribute('data-el-id') === 'e1',
+    )
+    expect(second.length).toBeGreaterThan(0)
+    expect(second.every((r) => r.paused)).toBe(true)
   })
 })

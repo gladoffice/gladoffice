@@ -222,8 +222,15 @@ const MEDIA_RUNTIME = `
 `
 
 export function deckHtml(
-  opts: HeadOptions & { width: number; slides: DeckSlide[]; timelines: Timeline[] },
+  opts: HeadOptions & {
+    width: number
+    slides: DeckSlide[]
+    timelines: Timeline[]
+    /** the pause toggle's label in the document's language (shown when a slide loops) */
+    pause?: string
+  },
 ): string {
+  const loops = opts.pause && opts.timelines.some((t) => t.loops?.length)
   const sections = opts.slides
     .map(
       (s, i) =>
@@ -233,7 +240,7 @@ export function deckHtml(
     )
     .join('\n')
   return `${head(
-    { ...opts, css: DECK_CSS + opts.css },
+    { ...opts, css: DECK_CSS + (loops ? PAUSE_CSS : '') + opts.css },
     opts.slides.map((s) => s.transition),
   )}
 <body>
@@ -247,6 +254,7 @@ ${MOTION_RUNTIME}
 ${piecesRuntime(opts.timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
+${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 </script>
 </body>
 </html>
@@ -383,31 +391,46 @@ const PAGE_RUNTIME = `
   });
   var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || '');
   if (anchor) anchor.scrollIntoView();
-  if (PAUSE && T.loops && T.loops.length && document.getAnimations) {
-    var KEY = 'gladoffice-motion-paused', paused = false;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'artboard-pause';
-    b.setAttribute('aria-label', PAUSE);
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="p" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="r" d="M5 3l8 5-8 5z"/></svg>';
-    var set = function (on) {
-      paused = on;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      document.getAnimations().forEach(function (a) {
-        var t = a.effect && a.effect.getTiming();
-        if (t && t.iterations === Infinity) { if (on) a.pause(); else a.play(); }
-      });
-      try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
-    };
-    b.addEventListener('click', function () { set(!paused); });
-    document.body.appendChild(b);
-    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
-  }
+  if (PAUSE && T.loops && T.loops.length) artboardPause(PAUSE);
 })();
 `
 
-/** the pause toggle for continuous motion (docs/spec/motion.md, 1.5) */
+/**
+ * The pause toggle for continuous motion (docs/spec/motion.md, 1.5), on websites, app
+ * screens and decks with loops: it pauses every endless animation, and one that starts
+ * while paused (a later slide's loop, a loop played again) waits too. Remembered per site.
+ */
+const PAUSE_RUNTIME = `
+function artboardPause(label) {
+  if (!document.getAnimations) return;
+  var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
+  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
+  if (animate) Element.prototype.animate = function () {
+    var a = animate.apply(this, arguments);
+    if (paused && endless(a)) a.pause();
+    return a;
+  };
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'artboard-pause';
+  b.setAttribute('aria-label', label);
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="p" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="r" d="M5 3l8 5-8 5z"/></svg>';
+  var set = function (on) {
+    paused = on;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.getAnimations().forEach(function (a) {
+      if (endless(a)) { if (on) a.pause(); else a.play(); }
+    });
+    try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
+  };
+  b.addEventListener('click', function () { set(!paused); });
+  document.body.appendChild(b);
+  try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
+}
+`
+
+/** the pause toggle's look (docs/spec/motion.md, 1.5) */
 const PAUSE_CSS = `
 .artboard-pause{position:fixed;right:12px;bottom:12px;z-index:5;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .artboard-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -446,6 +469,7 @@ ${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
 ${trailNeeded(opts.timeline) ? TRAIL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
+${PAUSE_RUNTIME}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>

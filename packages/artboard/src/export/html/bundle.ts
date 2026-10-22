@@ -127,6 +127,7 @@ export function buildHtmlFiles(
         fonts: withFonts,
         css: '',
         width: doc.width,
+        pause,
         timelines: shown.map((i) => timelines[i]),
         slides: shown.map((i) => {
           const p = doc.pages[i]
