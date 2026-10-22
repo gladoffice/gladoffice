@@ -1646,7 +1646,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
  * page with more words (the later one on a tie) becomes 300 longer than the other, until
  * no pair is too close. Pages without a time are left out.
  */
-export function spaced(times: (number | undefined)[], words: number[]): (number | undefined)[] {
+export function spaced(
+  times: (number | null | undefined)[],
+  words: number[],
+): (number | null | undefined)[] {
   const out = [...times]
   for (let pass = 0; pass < out.length * 2; pass++) {
     let changed = false

@@ -133,7 +133,7 @@ describe('keyframes the browser plays as written', () => {
       const used = GROUPS.map((g) => g.filter((p) => out.kf!.some((f) => p in f)))
       for (const f of out.kf)
         for (const g of used) {
-          const set = g.filter((p) => (f as Record<string, unknown>)[p] !== undefined)
+          const set = g.filter((p) => (f as unknown as Record<string, unknown>)[p] !== undefined)
           if (set.length) expect(set, `${effect.id} at ${f.o}`).toEqual(g)
         }
     }

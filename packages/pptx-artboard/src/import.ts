@@ -1461,7 +1461,7 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
           ? 0
           : a.durationMs
     // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
-    const start = !prev
+    const start: number = !prev
       ? a.delayMs
       : a.trigger === 'afterPrev'
         ? prev.end + a.delayMs

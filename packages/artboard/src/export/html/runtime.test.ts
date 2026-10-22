@@ -1,11 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // The exported runtimes run (motion code review, 2026-10-22): a deck and a website page
 // played in jsdom with a stand-in for Web Animations.
-import { JSDOM } from 'jsdom'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import type { Step, Timeline } from '../../animation/timeline'
 import { deckHtml, pageHtml } from './shells'
 import type { RevealItem } from '../../animation/reveal'
+
+/** a page's window in jsdom (the package has no types of its own here) */
+type PageWindow = Window &
+  typeof globalThis & {
+    HTMLHtmlElement: typeof HTMLHtmlElement
+    KeyboardEvent: typeof KeyboardEvent
+  }
+const { JSDOM } = createRequire(import.meta.url)('jsdom') as {
+  JSDOM: new (
+    html: string,
+    options: {
+      url?: string
+      runScripts?: string
+      pretendToBeVisual?: boolean
+      beforeParse?: (window: PageWindow) => void
+    },
+  ) => { window: PageWindow }
+}
 
 const HEAD = { title: 'T', lang: 'en', dir: 'ltr' as const, fonts: false, css: '' }
 const fade = (id: string, over: Partial<Step> = {}): Step => ({
@@ -52,7 +70,7 @@ function run(html: string, size?: { width: number; height: number; scroll: numbe
   })
   return { window: dom.window, started }
 }
-const key = (w: Window, k: string) =>
+const key = (w: PageWindow, k: string) =>
   w.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }))
 
 describe('the exported deck', () => {
