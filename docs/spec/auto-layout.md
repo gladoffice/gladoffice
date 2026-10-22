@@ -190,14 +190,18 @@ dropped`.
 
 ### Template validator (`packages/templates/scripts/validate-rules.mjs`)
 
-- the parser's checks, as errors;
+- the parser's checks, as errors: `autoLayout` only on groups and pages and well formed,
+  `scaleContent` only on a group without auto layout, `layout` values from their lists;
+- `responsive` only in websites, only `tablet` and `phone`, only override keys;
 - `layout-geometry`: the stored desktop boxes equal `resolveLayout(page, doc.width)` within
-  1 px (an author or tool that moved an auto-layout child by hand broke it); `node
-tools/relayout.mjs <slug> --write` fixes it;
-- `responsive` only on websites.
+  1 px (`layoutGeometryProblems`, `packages/artboard/src/layout/validate.ts`). The `.mjs`
+  validator cannot run the TypeScript engine, so the tools that write auto layout (the
+  converter, the editor's relayout) run this check.
 
-Acceptance (`src/layout-validate.test.ts`): `flags stored boxes that differ from the
-resolved desktop layout`, `flags responsive overrides outside websites`.
+Acceptance: `src/layout-validate.test.ts` (templates): `accepts auto layout, sizing and
+website breakpoints`, `flags invalid auto layout and auto layout on a non-group`, `flags
+responsive overrides outside websites`; `layout/validate.test.ts` (artboard): `flags stored
+boxes that differ from the resolved desktop layout`.
 
 ### PPTX, PDF, PNG, thumbnails
 
