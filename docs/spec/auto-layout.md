@@ -82,7 +82,9 @@ export interface LayoutChild {
   grow?: number
   minWidth?: number
   maxWidth?: number
-  /** px outside the child, added to the parent's gap and padding */
+  /** a hugging element is at least this tall (a section keeps its design height) */
+  minHeight?: number
+  /** px outside the child, added to the parent's gap and padding; may be negative */
   margin?: { t: number; r: number; b: number; l: number }
   /** taken out of the auto layout: placed by its constraints in the parent's box */
   absolute?: boolean
@@ -101,7 +103,9 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   children, gaps and margins (CSS `flex: grow 1 0`); on the cross axis, the parent's
   content size (CSS `align-self: stretch`).
 - **hug**: the size of the content — a text's lines at its width, a group's laid-out
-  children plus padding. A picture or shape cannot hug (treated as `fixed`).
+  children plus padding — and at least `minHeight`. A picture or shape cannot hug
+  (treated as `fixed`). Hug **widths** are the stored width capped at the available width
+  (an approximation of CSS max-content; the converter never uses hug widths).
 - **ratio** (height): `width × storedHeight / storedWidth`, for pictures, shapes and
   `scaleContent` groups.
 - Constraints, measured from the parent's box (its padding is ignored, as in Figma), with

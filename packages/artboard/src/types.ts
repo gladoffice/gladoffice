@@ -604,6 +604,8 @@ export interface LayoutChild {
   grow?: number
   minWidth?: number
   maxWidth?: number
+  /** a hugging element is at least this tall (a section keeps its design height) */
+  minHeight?: number
   /** px outside the child */
   margin?: Insets
   /** out of the auto layout: placed by its constraints */

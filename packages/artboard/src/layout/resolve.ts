@@ -65,10 +65,17 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
   if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
   if (s.height === 'hug') {
-    if (el.type === 'text') return ctx.measure(el, w, el.fontSize)
-    if (el.type === 'group' && el.autoLayout) return layoutGroup(el, 0, 0, w, undefined, ctx, false)
+    const min = s.minHeight ?? 0
+    if (el.type === 'text') return Math.max(min, ctx.measure(el, w, el.fontSize))
+    if (el.type === 'group' && el.autoLayout)
+      return Math.max(min, layoutGroup(el, 0, 0, w, undefined, ctx, false))
   }
   return el.height
+}
+
+/** an element's height at a width at desktop (what the converter measures with) */
+export function heightOf(el: CanvasElement, width: number, measure: MeasureText): number {
+  return heightAt(el, width, { bp: 'desktop', measure, rtl: false, boxes: new Map() })
 }
 
 /**

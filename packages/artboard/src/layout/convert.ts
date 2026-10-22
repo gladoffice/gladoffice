@@ -1,0 +1,444 @@
+// SPDX-License-Identifier: Apache-2.0
+// The converter (docs/spec/auto-layout.md, Converter): an absolute website page turned into
+// auto layout, from the cut of layout/cut.ts. Element ids, roles, links and animations are
+// kept; new wrapper groups get ids `<page>-al-<n>`. After converting, the page relayouts
+// at the design width to its design boxes, which `convertPage` checks.
+import type {
+  AutoLayout,
+  CanvasElement,
+  GroupElement,
+  Insets,
+  LayoutChild,
+  Page,
+} from '../types'
+import { responsiveLayout, type RBox, type RNode, type RSection } from './cut'
+import { setOverride } from './breakpoints'
+import { heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
+
+const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+/** the minimum size of text designed at `n` px (docs/spec/responsive-web.md, Breakpoints) */
+export function minFontSize(n: number): number {
+  if (n <= 16) return n
+  if (n <= 22) return Math.max(15, 0.9 * n)
+  return Math.min(n, 12 + 0.36 * n)
+}
+
+const auto = (more: Partial<AutoLayout>): AutoLayout => ({
+  direction: 'column',
+  gap: 0,
+  padding: { ...NO },
+  align: 'start',
+  justify: 'start',
+  ...more,
+})
+
+interface Placed {
+  el: CanvasElement
+  /** page px of its top-left, unrotated */
+  x: number
+  y: number
+}
+
+interface Ctx {
+  W: number
+  els: Map<string, Placed>
+  measure: MeasureText
+  rtl: boolean
+  n: number
+  prefix: string
+  /** the ids of new wrapper groups */
+  wrappers: string[]
+}
+
+function placedById(page: Page): Map<string, Placed> {
+  const out = new Map<string, Placed>()
+  const walk = (els: CanvasElement[], dx: number, dy: number) => {
+    for (const el of els) {
+      out.set(el.id, { el, x: el.x + dx, y: el.y + dy })
+      if (el.type === 'group') walk(el.children, el.x + dx, el.y + dy)
+    }
+  }
+  walk(page.elements, 0, 0)
+  return out
+}
+
+function wrapper(ctx: Ctx, box: RBox, children: CanvasElement[], more: Partial<GroupElement> = {}): GroupElement {
+  const id = `${ctx.prefix}-al-${++ctx.n}`
+  ctx.wrappers.push(id)
+  return {
+    id,
+    type: 'group',
+    x: box.x,
+    y: box.y,
+    width: box.w,
+    height: box.h,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...more,
+  }
+}
+
+const withLayout = (el: CanvasElement, l: LayoutChild): CanvasElement => ({
+  ...el,
+  layout: { ...el.layout, ...l },
+})
+
+/** an element (or a copy, for groups) placed at page coordinates, children relative */
+function at(ctx: Ctx, id: string): CanvasElement | null {
+  const p = ctx.els.get(id)
+  return p ? ({ ...p.el, x: p.x, y: p.y } as CanvasElement) : null
+}
+
+/** the box an element really occupies (its real box, not the cut's ink estimate) */
+function realBox(ctx: Ctx, id: string, fallback: RBox): RBox {
+  const p = ctx.els.get(id)
+  return p ? { x: p.x, y: p.y, w: p.el.width, h: p.el.height } : fallback
+}
+
+/** text: the phone (and tablet) sizes of display type */
+function typeOverrides(el: CanvasElement): CanvasElement {
+  if (el.type !== 'text' || el.fontSize <= 22) return el
+  let out: CanvasElement = el
+  const tablet = Math.round(Math.max(minFontSize(el.fontSize), el.fontSize * 0.8))
+  if (el.fontSize >= 40 && tablet < el.fontSize) out = setOverride(out, 'tablet', { fontSize: tablet })
+  const phone = Math.round(minFontSize(el.fontSize))
+  if (phone < el.fontSize) out = setOverride(out, 'phone', { fontSize: phone })
+  return out
+}
+
+/** the padding around content: its top from the cut, its sides from the built element */
+function inset(outer: RBox, cut: RBox, inner: CanvasElement | null): Insets {
+  const x = inner ? inner.x : cut.x
+  const w = inner ? inner.width : cut.w
+  return {
+    t: r1(cut.y - outer.y),
+    l: r1(Math.max(0, x - outer.x)),
+    r: r1(Math.max(0, outer.x + outer.w - x - w)),
+    b: 0,
+  }
+}
+
+/** a node as one element: a leaf itself, anything else a group */
+function build(ctx: Ctx, node: RNode): CanvasElement | null {
+  switch (node.kind) {
+    case 'leaf': {
+      const el = at(ctx, node.id)
+      if (!el) return null
+      // a turned element keeps its turn inside a box of its turned bounds, scaled as one
+      if ((el.rotation || 0) % 360 && !node.floaters.length)
+        return wrapper(ctx, node.box, [el], { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
+      const leaf = typeOverrides(
+        withLayout(
+          el,
+          el.type === 'text'
+            ? { width: 'fixed', height: 'hug' }
+            : el.height <= 8 || el.width <= 8
+              ? { width: el.width <= 8 ? 'fixed' : 'fill', height: 'fixed' }
+              : { width: 'fixed', height: 'ratio' },
+        ),
+      )
+      if (!node.floaters.length) return leaf
+      // a host and what rides on it: an auto-layout text host, a picture host scales as one
+      const host = realBox(ctx, node.id, node.box)
+      const riders = node.floaters
+        .map((f) => at(ctx, f.id))
+        .filter((e): e is CanvasElement => !!e)
+        .map((e) => withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
+      if (el.type === 'text')
+        return wrapper(ctx, host, [withLayout(leaf, { width: 'fill' }), ...riders], {
+          autoLayout: auto({}),
+          layout: { width: 'fixed', height: 'hug' },
+        })
+      const all = [withLayout(leaf, { constraints: { h: 'scale', v: 'scale' } }), ...riders.map((r) => withLayout(r, { absolute: false }))]
+      return wrapper(ctx, host, all, { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
+    }
+    case 'canvas': {
+      const kids = node.ids.map((id) => at(ctx, id)).filter((e): e is CanvasElement => !!e)
+      return wrapper(ctx, node.box, kids, { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
+    }
+    case 'rows':
+      return rows(ctx, node)
+    case 'cols':
+      return cols(ctx, node)
+    case 'box': {
+      const bg = at(ctx, node.id)
+      if (!bg) return null
+      const inner = build(ctx, node.inner)
+      const pad = inset(node.box, node.inner.box, inner)
+      const kids = [withLayout(bg, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })]
+      if (inner) kids.push(withLayout(inner, { width: 'fill' }))
+      let g: CanvasElement = wrapper(ctx, node.box, kids, {
+        autoLayout: auto({ padding: pad }),
+        layout: { width: 'fixed', height: 'hug', minHeight: r1(node.box.h) },
+      })
+      g = setOverride(g, 'phone', { layout: { minHeight: 0 }, autoLayout: { padding: { ...pad, b: Math.min(pad.t, 24) } } })
+      return g
+    }
+    case 'group': {
+      const p = ctx.els.get(node.id)
+      if (!p || p.el.type !== 'group') return null
+      const inner = build(ctx, node.inner)
+      // the group keeps its id, role, link and motion; its content is laid out inside it
+      const kids: CanvasElement[] = inner ? [withLayout(inner, { width: 'fill' })] : []
+      for (const f of node.floaters) {
+        const e = at(ctx, f.id)
+        if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
+      }
+      return {
+        ...p.el,
+        x: node.box.x,
+        y: node.box.y,
+        width: node.box.w,
+        height: node.box.h,
+        children: kids,
+        autoLayout: auto({ padding: inset(node.box, node.inner.box, inner) }),
+        layout: { width: 'fixed', height: 'hug' },
+      } as GroupElement
+    }
+  }
+}
+
+/** a vertical stack: each child's design inset and distance from the one above as margins */
+function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
+  const kids: CanvasElement[] = []
+  const box = node.box
+  let bottom = box.y
+  const built = node.children
+    .map((c) => ({ c, el: build(ctx, c) }))
+    .filter((x): x is { c: RNode; el: CanvasElement } => !!x.el)
+  // centred rows (every child centred on the row) align centre, without insets
+  const centred = built.every(({ el }) => Math.abs(el.x + el.width / 2 - (box.x + box.w / 2)) < 0.01 * ctx.W)
+  for (const { c, el } of built) {
+    // where it really is: a leaf's own box, a new group's (columns reach real text boxes)
+    const real = { x: el.x, y: el.y, w: el.width, h: el.height }
+    // a text's top is its ink's (a box drawn taller than its lines hugs them)
+    const top = c.box.y
+    const width = Math.min(real.w, box.w)
+    const left = centred ? 0 : Math.max(0, Math.min(real.x - box.x, box.w - width))
+    const sized = { ...el, width } as CanvasElement
+    const margin = { t: r1(top - bottom), r: 0, b: 0, l: r1(left) }
+    // a group narrower than the stack keeps its width (capped by the stack's on narrow screens)
+    const narrow = el.layout?.width === 'fill' && width < box.w - 2
+    let child = withLayout(sized, narrow ? { margin, width: 'fixed' } : { margin })
+    if (margin.l || margin.t > 40)
+      child = setOverride(child, 'tablet', { layout: { margin: { ...margin, l: 0, t: Math.min(margin.t, 64) } } })
+    if (margin.t > 24) child = setOverride(child, 'phone', { layout: { margin: { ...margin, l: 0, t: Math.min(margin.t, 40) } } })
+    kids.push(child)
+    bottom = top + heightOf(child, width, ctx.measure)
+  }
+  return wrapper(ctx, box, kids, {
+    autoLayout: auto({ align: centred ? 'center' : 'start' }),
+    layout: { width: 'fill', height: 'hug' },
+  })
+}
+
+/** columns: fill shares of their design widths; the smallest gap, the rest as margins */
+function cols(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement {
+  const order = [...node.children].sort((a, b) => a.box.x - b.box.x)
+  // a text column is its real box where that fits between its neighbours, else its ink
+  const ext: { c: RNode; x0: number; x1: number }[] = []
+  order.forEach((c, i) => {
+    let x0 = c.box.x
+    let x1 = c.box.x + c.box.w
+    if (c.kind === 'leaf' && c.text) {
+      const real = realBox(ctx, c.id, c.box)
+      const prev = ext[i - 1]
+      const next = order[i + 1]
+      if (real.x < x0 && (!prev || real.x >= prev.x1 + 8)) x0 = real.x
+      if (real.x + real.w > x1 && (!next || real.x + real.w <= next.box.x - 8)) x1 = real.x + real.w
+    }
+    ext.push({ c, x0, x1 })
+  })
+  const gaps = ext.slice(1).map((e, i) => e.x0 - ext[i]!.x1)
+  const gap = Math.max(0, Math.min(...gaps, Infinity))
+  const g = Number.isFinite(gap) ? r1(gap) : 0
+  // reading order: right to left on an rtl page, so the phone stack starts at the right
+  const reading = ctx.rtl ? [...ext].reverse() : ext
+  const kids: CanvasElement[] = []
+  reading.forEach((e, i) => {
+    const el = build(ctx, e.c)
+    if (!el) return
+    const extra = i ? Math.abs(ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
+    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: r1(Math.max(0, extra)) }
+    const m = ctx.rtl ? { ...margin, l: 0, r: margin.l } : margin
+    let child = withLayout({ ...el, width: r1(e.x1 - e.x0) } as CanvasElement, {
+      width: 'fill',
+      grow: r1(e.x1 - e.x0),
+      ...(el.type === 'image' || (el.type === 'group' && el.scaleContent) ? { height: 'ratio' as const } : {}),
+      margin: m,
+    })
+    if (m.t || m.l || m.r) child = setOverride(child, 'phone', { layout: { margin: { ...NO } } })
+    kids.push(child)
+  })
+  let out: CanvasElement = wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, kids, {
+    autoLayout: auto({ direction: 'row', gap: g }),
+    layout: { width: 'fill', height: 'hug' },
+  })
+  if (node.box.w >= 0.5 * ctx.W) {
+    out = setOverride(out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
+    if (kids.length >= 4)
+      out = setOverride(out, 'tablet', { autoLayout: { wrap: true, lineGap: 40 } })
+  }
+  if (kids.length >= 4 && node.box.w >= 0.5 * ctx.W)
+    out = {
+      ...out,
+      children: (out as GroupElement).children.map((k) =>
+        setOverride(k, 'tablet', { layout: { minWidth: r1((node.box.w - g) / 2 - g) } }),
+      ),
+    } as GroupElement
+  return out as GroupElement
+}
+
+/** the links of a nav section, wrapped in a row of their own that collapses below 1024 */
+function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
+  const isLink = (e: CanvasElement) => e.type === 'text' && e.role === 'nav' && !!e.link
+  const visit = (g: GroupElement): GroupElement => {
+    const links = g.children.filter(isLink)
+    if (g.autoLayout?.direction === 'row' && links.length >= 2 && links.length === g.children.length)
+      return setOverride(g, 'tablet', { collapse: true })
+    if (g.autoLayout?.direction === 'row' && links.length >= 2) {
+      // consecutive links become one row group
+      const first = g.children.findIndex(isLink)
+      const run: CanvasElement[] = []
+      for (let i = first; i < g.children.length && isLink(g.children[i]!); i++) run.push(g.children[i]!)
+      if (run.length >= 2) {
+        const inner = wrapper(ctx, { x: 0, y: 0, w: run.reduce((a, e) => a + e.width, 0), h: Math.max(...run.map((e) => e.height)) }, run.map((e, i) => withLayout(e, { width: 'fixed', grow: undefined, margin: { ...NO, l: i ? (e.layout?.margin?.l ?? 0) : 0 } })), {
+          autoLayout: auto({ direction: 'row', gap: g.autoLayout.gap }),
+          // its share is the run's span: the links, the gap and their extra margins
+          layout: {
+            ...run[0]!.layout,
+            width: 'fill',
+            grow: run.reduce((a, e, i) => a + (e.layout?.grow ?? e.width) + (i ? g.autoLayout!.gap + (e.layout?.margin?.l ?? 0) + (e.layout?.margin?.r ?? 0) : 0), 0),
+          },
+        })
+        const kids = [...g.children]
+        kids.splice(first, run.length, setOverride(inner, 'tablet', { collapse: true }))
+        return { ...g, children: kids }
+      }
+    }
+    return { ...g, children: g.children.map((c) => (c.type === 'group' ? visit(c) : c)) }
+  }
+  return visit(section)
+}
+
+function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
+  const kids: CanvasElement[] = []
+  for (const id of s.ground) {
+    const e = at(ctx, id)
+    if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } }))
+  }
+  for (const b of s.backdrop) {
+    const e = at(ctx, b.id)
+    if (e) kids.push(withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
+  }
+  const body = s.content ? build(ctx, s.content) : null
+  const pad: Insets =
+    body && s.content
+      ? {
+          t: r1(s.content.box.y - s.box.y),
+          l: r1(Math.max(0, body.x - s.box.x)),
+          r: r1(Math.max(0, s.box.x + s.box.w - body.x - body.width)),
+          b: 0,
+        }
+      : { ...NO }
+  if (body) kids.push(withLayout(body, { width: 'fill' }))
+  const own = s.id ? ctx.els.get(s.id)?.el : undefined
+  const base: GroupElement =
+    own && own.type === 'group'
+      ? { ...own, x: s.box.x, y: s.box.y, width: s.box.w, height: s.box.h, children: kids }
+      : wrapper(ctx, s.box, kids)
+  let g: GroupElement = {
+    ...base,
+    autoLayout: auto({ padding: pad }),
+    layout: { width: 'fill', height: 'hug', minHeight: r1(s.box.h), ...(s.gap ? { margin: { ...NO, t: r1(s.gap) } } : {}) },
+  }
+  g = setOverride(g, 'tablet', { autoLayout: { padding: { t: Math.min(pad.t, 64), r: Math.min(pad.r, 40), b: Math.min(pad.t, 64), l: Math.min(pad.l, 40) } }, layout: { minHeight: 0 } }) as GroupElement
+  g = setOverride(g, 'phone', { autoLayout: { padding: { t: Math.min(pad.t, 40), r: 20, b: Math.min(pad.t, 40), l: 20 } } }) as GroupElement
+  if (s.nav) g = collapseNav(ctx, g)
+  void page
+  return g
+}
+
+export interface Conversion {
+  page: Page
+  /** new wrapper groups' ids */
+  wrappers: string[]
+  /** reading texts left in scaled art (layout/cut.ts) */
+  stuck: string[]
+  /** the largest distance (page px) of an element's desktop box from its design box */
+  drift: number
+  /** the element with that drift */
+  worst?: string
+  /** every element that moved more than 2 px: id, dx, dy */
+  moved: [string, number, number][]
+}
+
+/**
+ * The page as auto layout (docs/spec/auto-layout.md, Converter), relaid out at the design
+ * width, and how far that moved anything from the design.
+ */
+export function convertPage(
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  opts: { rtl?: boolean } = {},
+): Conversion {
+  const height = page.height ?? 0
+  const cut = responsiveLayout(page, width, height, { rtl: opts.rtl })
+  const ctx: Ctx = {
+    W: width,
+    els: placedById(page),
+    measure,
+    rtl: !!opts.rtl,
+    n: 0,
+    prefix: page.id,
+    wrappers: [],
+  }
+  const sections = cut.sections.map((s) => section(ctx, s, page))
+  // built at page coordinates; stored children are relative to their group
+  const relative = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] =>
+    els.map((e) => {
+      const out = { ...e, x: e.x - ox, y: e.y - oy } as CanvasElement
+      if (out.type === 'group') out.children = relative(out.children, e.x, e.y)
+      return out
+    })
+  const draft: Page = { ...page, elements: relative(sections, 0, 0), autoLayout: auto({}) }
+  const out = relayoutPage(draft, width, measure, { rtl: opts.rtl })
+  // how far the converted desktop is from the design: elements' left, top and width
+  const { boxes } = resolveLayout(out, width, measure, { designWidth: width, rtl: opts.rtl })
+  let drift = 0
+  let worst: string | undefined
+  const moved: [string, number, number][] = []
+  const ink = new Map<string, RBox>()
+  const visit = (n: RNode | null) => {
+    if (!n) return
+    if (n.kind === 'leaf') ink.set(n.id, n.box)
+    if (n.kind === 'rows' || n.kind === 'cols') n.children.forEach(visit)
+    if (n.kind === 'box' || n.kind === 'group') visit(n.inner)
+  }
+  for (const s of cut.sections) visit(s.content)
+  for (const [id, b] of ink) {
+    const r = boxes.get(id)
+    const p = ctx.els.get(id)
+    if (!r || !p || r.hidden) continue
+    // a text is where its lines are: left, centre or right by its alignment
+    const al = p.el.type === 'text' ? p.el.align : 'left'
+    const anchor = (x: number, w: number) => (al === 'center' ? x + w / 2 : al === 'right' ? x + w : x)
+    const dx =
+      p.el.type === 'text'
+        ? Math.min(Math.abs(anchor(r.x, r.width) - anchor(p.x, p.el.width)), Math.abs(anchor(r.x, r.width) - anchor(b.x, b.w))) *
+          Math.sign(anchor(r.x, r.width) - anchor(p.x, p.el.width))
+        : r.x - p.x
+    const dy = r.y - (p.el.type === 'text' ? b.y : p.y)
+    const d = Math.max(Math.abs(dx), Math.abs(dy))
+    if (d > 2) moved.push([id, Math.round(dx), Math.round(dy)])
+    if (d > drift) {
+      drift = d
+      worst = id
+    }
+  }
+  return { page: out, wrappers: ctx.wrappers, stuck: cut.stuck, drift, moved, ...(worst ? { worst } : {}) }
+}

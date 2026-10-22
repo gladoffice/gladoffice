@@ -4,11 +4,11 @@
 // usage: bun tools/responsive-report.ts [--json out.json]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { responsiveLayout, type RNode } from '../../artboard/src/export/html/responsive/layout'
+import { responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
 import type { Page } from '../../artboard/src/types'
 
 const DIR = join(import.meta.dir, '..', 'templates')
-const RTL = /[֐-ࣿ]/
+const RTL = /[\u0590-\u08ff]/
 
 interface Row {
   id: string

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement, Page } from '../../../types'
-import { responsiveLayout, type RNode } from './layout'
+import type { CanvasElement, Page } from '../types'
+import { responsiveLayout, type RNode } from './cut'
 
 let n = 0
 const base = (x: number, y: number, width: number, height: number, more: object = {}) =>

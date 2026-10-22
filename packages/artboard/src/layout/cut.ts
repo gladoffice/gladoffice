@@ -2,7 +2,7 @@
 // Responsive websites (docs/spec/responsive-web.md): the converter from a page's absolute
 // layout to a flow of sections, rows, columns, boxes and canvases. Pure: it reads the page
 // model only, so the catalogue report can run it without a browser.
-import type { CanvasElement, Page } from '../../../types'
+import type { CanvasElement, Page } from '../types'
 
 export interface RBox {
   x: number
@@ -91,22 +91,36 @@ function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
   return { x: x + el.width / 2 - w / 2, y: y + el.height / 2 - h / 2, w, h }
 }
 
+/** a text's lines at a width and size, estimated (average glyph widths, CJK square) */
+function lineWidths(el: Extract<CanvasElement, { type: 'text' }>, size: number): number[] {
+  const advance = (ch: string) => (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size)
+  return el.text.split('\n').map((par) => {
+    let w = 0
+    for (const ch of par) w += advance(ch) + (el.letterSpacing || 0)
+    return w
+  })
+}
+
+/** a text box's height at a width, estimated: what the converter measures with outside a browser */
+export function estimateTextHeight(
+  el: Extract<CanvasElement, { type: 'text' }>,
+  width: number,
+  size = el.fontSize || 16,
+): number {
+  const lines = lineWidths(el, size).reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, width - 8))), 0)
+  return lines * size * (el.lineHeight || 1.2) + 0.3 * size
+}
+
 /**
- * The part of a text box its lines fill (an estimate: average glyph widths, CJK square),
- * so a box drawn taller than its text does not overlap the next one.
+ * The part of a text box its lines fill (an estimate), so a box drawn taller than its text
+ * does not overlap the next one.
  */
 function inkBox(el: CanvasElement, box: RBox): RBox {
   if (el.type !== 'text' || el.rotation || el.vertical) return box
   const size = el.fontSize || 16
-  const advance = (ch: string) => (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size)
-  let lines = 0
-  let widest = 0
-  for (const par of el.text.split('\n')) {
-    let w = 0
-    for (const ch of par) w += advance(ch) + (el.letterSpacing || 0)
-    widest = Math.max(widest, w)
-    lines += Math.max(1, Math.ceil(w / Math.max(1, el.width - 8)))
-  }
+  const widths = lineWidths(el, size)
+  const lines = widths.reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, el.width - 8))), 0)
+  const widest = Math.max(0, ...widths)
   // one line narrower than its box: the box's ink is where its alignment puts it
   let x = box.x
   let wide = box.w
@@ -114,7 +128,7 @@ function inkBox(el: CanvasElement, box: RBox): RBox {
     wide = widest + 0.5 * size
     x = el.align === 'center' ? box.x + (box.w - wide) / 2 : el.align === 'right' ? box.x + box.w - wide : box.x
   }
-  const h = Math.min(box.h, lines * size * (el.lineHeight || 1.2) + 0.3 * size)
+  const h = Math.min(box.h, estimateTextHeight(el, el.width, size))
   const y =
     el.verticalAlign === 'middle'
       ? box.y + (box.h - h) / 2
@@ -171,7 +185,7 @@ function widestGap(items: Item[], axis: 'x' | 'y'): { size: number; before: Item
     const b = sorted[i]!.box
     const s = start(b)
     // rows that share a border (a list's rules) overlap by a few percent of their size
-    const tol = Math.max(TOL, 0.08 * Math.min(end(b) - s, end(last) - start(last)))
+    const tol = Math.max(TOL, 0.12 * Math.min(end(b) - s, end(last) - start(last)))
     if (s >= reach - tol && (!best || s - reach > best.size)) best = { size: s - reach, at: i }
     if (end(b) >= reach) last = b
     reach = Math.max(reach, end(b))
@@ -370,7 +384,26 @@ function sectionsOf(page: Page, W: number, H: number): { box: RBox; items: Item[
     const u = union([s.box, ...s.items.filter((i) => !tall(i)).map((i) => i.box)])
     s.box = { x: 0, y: u.y, w: W, h: u.h }
   }
-  return all.sort((a, b) => a.box.y - b.box.y)
+  // sections over one another (a header over the hero's ground) are one section: the later
+  // section group joins the first as a group of its content
+  const sorted = all.sort((a, b) => a.box.y - b.box.y)
+  const out: typeof sorted = []
+  for (const s of sorted) {
+    const prev = out[out.length - 1]
+    if (prev && s.box.y < bottom(prev.box) - TOL) {
+      const own = 'id' in s && s.id ? shown.find((e) => e.id === s.id) : undefined
+      if (own) {
+        prev.items.push({ el: own, box: boxOf(own, 0, 0) })
+        // loose art that joined it stays loose in the merged section
+        const kids = new Set(own.type === 'group' ? own.children.map((c) => c.id) : [])
+        prev.items.push(...s.items.filter((i) => !kids.has(i.el.id)))
+      } else prev.items.push(...s.items)
+      prev.box = union([prev.box, s.box])
+      continue
+    }
+    out.push(s)
+  }
+  return out
 }
 
 /**

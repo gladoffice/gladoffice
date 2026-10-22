@@ -4,7 +4,7 @@
 // canvases. Only CSS lays it out; nothing here runs in the exported page.
 import type { CanvasElement, Page } from '../../../types'
 import { isPlainColor } from '../../../text/runs'
-import { responsiveLayout, type Floater, type RBox, type RNode, type RPage } from './layout'
+import { responsiveLayout, type Floater, type RBox, type RNode, type RPage } from '../../../layout/cut'
 
 /** px in inline styles become design units of the box they are in */
 const PX = /(-?\d*\.?\d+)px\b/g

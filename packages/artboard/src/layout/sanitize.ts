@@ -35,6 +35,7 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
   grow: (v) => num(v) && v > 0,
   minWidth: nonNeg,
   maxWidth: nonNeg,
+  minHeight: nonNeg,
   margin: insets,
   absolute: (v) => typeof v === 'boolean',
   constraints: (v) => obj(v) && H.has(v.h as string) && V.has(v.v as string),
