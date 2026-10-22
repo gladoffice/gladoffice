@@ -143,6 +143,7 @@ export default {
     'Arquivos restaurados da recuperação local: {n}. Salve uma cópia para manter seu trabalho fora deste navegador.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
   updateReady: 'Uma atualização do GladOffice está pronta.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'Recarregar',
   reloadConfirm:
     'Alguns arquivos têm alterações não salvas. Salve seu trabalho antes de recarregar. Recarregar mesmo assim?',

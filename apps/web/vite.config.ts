@@ -19,7 +19,7 @@ import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
-import { headersForPath, parseStaticHeaders } from './config/static-headers'
+import { headersForPath, missingFile, parseStaticHeaders } from './config/static-headers'
 import {
   allowTemplateImages,
   templateSiteBase,
@@ -270,10 +270,16 @@ function productionPreviewHeaders(): Plugin {
       if (!existsSync(path))
         throw new Error('Build the static distribution before previewing its security headers.')
       const rules = parseStaticHeaders(readFileSync(path, 'utf8'))
+      const served = resolve(server.config.root, server.config.build.outDir)
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
         for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
           response.setHeader(name, value)
+        if (missingFile(served, pathname)) {
+          response.statusCode = 404
+          response.end()
+          return
+        }
         next()
       })
     },

@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A window opened before a release asks for lazy chunks the release removed
+ * (docs/spec/architecture.md, Build and hosting › A release removes the previous
+ * release's lazy chunks): reload once to pick up the new release, or offer a reload
+ * when that could lose work or was already tried.
+ */
+
+/** The event an editor frame's report becomes in the shell window. */
+export const STALE_BUILD_EVENT = 'gladoffice-stale-build'
+
+const KEY = 'gladoffice-stale-build-reload'
+
+type SessionStore = Pick<Storage, 'getItem' | 'setItem'>
+
+/** Whether an error is a failed load of a build script or style, in any browser's words. */
+export function isStaleChunkError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  return /dynamically imported module|Importing a module script failed|not a valid JavaScript MIME type|Unable to preload CSS/i.test(
+    message,
+  )
+}
+
+/**
+ * Takes the one automatic reload `build` gets in this tab's session. False when it was
+ * taken already (the reload brought back the same build) or the storage cannot keep the
+ * claim, so a chunk that is really missing never reloads in a loop.
+ */
+export function claimReload(storage: SessionStore | undefined, build: string): boolean {
+  try {
+    if (!storage || storage.getItem(KEY) === build) return false
+    storage.setItem(KEY, build)
+    return storage.getItem(KEY) === build
+  } catch {
+    return false
+  }
+}
+
+/** The tab's session storage, or nothing where the browser refuses it. */
+export function sessionStore(): SessionStore | undefined {
+  try {
+    return window.sessionStorage
+  } catch {
+    return undefined
+  }
+}
+
+export interface StaleChunkOptions {
+  /** this page's build: its version and its entry script's URL */
+  build: string
+  storage: SessionStore | undefined
+  /** whether any open file has unsaved changes */
+  dirty(): boolean
+  online(): boolean
+  reload(): void
+  /** show the notice with Reload */
+  offer(): void
+}
+
+/** What the shell does on a failed chunk; it acts once per page, however many fail. */
+export function staleChunkHandler(options: StaleChunkOptions): () => void {
+  let handled = false
+  return () => {
+    // Offline the chunk is simply not cached; a reload would not bring it.
+    if (handled || !options.online()) return
+    handled = true
+    if (!options.dirty() && claimReload(options.storage, options.build)) options.reload()
+    else options.offer()
+  }
+}

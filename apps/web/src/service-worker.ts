@@ -55,3 +55,46 @@ export function registerServiceWorker(
   if (document.readyState === 'complete') register()
   else window.addEventListener('load', register, { once: true })
 }
+
+/**
+ * Before a reload for a new release (docs/spec/architecture.md, A release removes the
+ * previous release's lazy chunks): fetch the newest worker and let it take over. The
+ * worker in control answers page loads with its own release's shell, so without this a
+ * reload would bring back the old page. Gives up after `timeout` ms; the reload goes on.
+ */
+export async function takeNewestWorker(
+  container: ServiceWorkerContainer | undefined = globalThis.navigator?.serviceWorker,
+  timeout = 10_000,
+): Promise<void> {
+  if (!container?.controller) return
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const giveUp = new Promise<void>((resolve) => (timer = setTimeout(resolve, timeout)))
+  const takeOver = (async () => {
+    const registration = await container.getRegistration()
+    if (!registration) return
+    await registration.update()
+    const worker = registration.installing ?? registration.waiting
+    if (!worker || worker === container.controller) return
+    const changed = new Promise<void>((resolve) =>
+      container.addEventListener('controllerchange', () => resolve(), { once: true }),
+    )
+    const state = await new Promise<ServiceWorkerState>((resolve) => {
+      const settled = () => {
+        if (worker.state === 'installing') return
+        worker.removeEventListener('statechange', settled)
+        resolve(worker.state)
+      }
+      worker.addEventListener('statechange', settled)
+      settled()
+    })
+    // a worker whose install failed is gone; the one in control stays
+    if (state === 'redundant') return
+    worker.postMessage({ type: 'APPLY_UPDATE' })
+    await changed
+  })()
+  try {
+    await Promise.race([takeOver.catch(() => undefined), giveUp])
+  } finally {
+    clearTimeout(timer)
+  }
+}
