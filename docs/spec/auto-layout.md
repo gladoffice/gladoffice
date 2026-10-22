@@ -435,6 +435,13 @@ approximation (catalogue reports only).
 | floater       | an absolute `scale` × `scale` child of a group around its host (a text host: an auto-layout column; any other host: a `scaleContent` group)                                                                                                       |
 | leaf          | text width fixed (capped at its stack), height hug; pictures and shapes width fixed (fill in wide columns), height `ratio`; rules (≤ 8 px) height fixed; a vertical rule between wide columns is hidden where they stack                         |
 
+- **Charts drawn from parts** (a line, or a shape drawn by its own `path`, with the `chart`
+  role or `deco: drawing`, over points, ticks, grid lines and labels) stay one `scaleContent`
+  group: everything reaching into the plot's box (widened by 48 px sideways, 32 px up and
+  down for axis labels) joins it, except headings and running text. A shape drawn by its
+  own path counts only its path's extent (`pathBox`), so a line drawn over a page-sized box
+  is where its line is. Labels in it scale with it (a hand pass if they would fall under
+  11 px on a phone).
 - Sections over one another (a header over the hero's ground) merge: the later section
   group becomes a group of the first's content.
 - New wrapper groups get ids `<page>-al-<n>`, no role. Element ids, roles, links,

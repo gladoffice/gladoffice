@@ -74,15 +74,38 @@ const READING = new Set([
 interface Item {
   el: CanvasElement
   box: RBox
+  /** already laid out (a chart kept whole) */
+  fixed?: RNode
 }
 
 const right = (b: RBox) => b.x + b.w
 const bottom = (b: RBox) => b.y + b.h
 
 /** the axis-aligned box of an element at offset (dx, dy), rotated by its own rotation */
+/**
+ * A shape drawn by its own path (`path`, in its 0 0 100 100 box) covers only the path's
+ * extent: a chart's line over a page-sized box is where its line is.
+ */
+function pathBox(el: CanvasElement, x: number, y: number): RBox | null {
+  const d = el.type === 'shape' ? (el as { path?: string }).path : undefined
+  if (!d || el.rotation) return null
+  const n = (d.match(/-?\d*\.?\d+(e-?\d+)?/g) ?? []).map(Number)
+  if (n.length < 4) return null
+  const xs = n.filter((_, i) => i % 2 === 0)
+  const ys = n.filter((_, i) => i % 2 === 1)
+  const pad = 4
+  const x0 = x + (Math.max(0, Math.min(...xs)) / 100) * el.width - pad
+  const x1 = x + (Math.min(100, Math.max(...xs)) / 100) * el.width + pad
+  const y0 = y + (Math.max(0, Math.min(...ys)) / 100) * el.height - pad
+  const y1 = y + (Math.min(100, Math.max(...ys)) / 100) * el.height + pad
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null
+}
+
 function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
   const x = el.x + dx
   const y = el.y + dy
+  const drawn = pathBox(el, x, y)
+  if (drawn) return drawn
   const r = (((el.rotation || 0) % 180) + 180) % 180
   if (!r) return { x, y, w: el.width, h: el.height }
   const a = (r * Math.PI) / 180
@@ -227,6 +250,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   // nothing cuts: a shape or picture holding all the others is a box
   const host = items.find(
     (h) =>
+      !h.fixed &&
       (h.el.type === 'shape' || h.el.type === 'image') &&
       items.every((o) => o === h || contains(h.box, o.box)),
   )
@@ -239,6 +263,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
 }
 
 function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
+  if (it.fixed) return it.fixed
   const el = it.el
   if (el.type === 'group' && el.children.length) {
     // a drawing (a chart, a diagram, an icon drawn from parts) stays one picture
@@ -259,17 +284,54 @@ function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
   return { kind: 'leaf', id: el.id, box: it.box, text: isText(el), floaters: [] }
 }
 
+/** a chart's line: a path shape or a line with the chart role, or a drawing part */
+const isPlot = (el: CanvasElement) =>
+  (el.type === 'line' || (el.type === 'shape' && !!(el as { path?: string }).path)) &&
+  (el.role === 'chart' || el.deco === 'drawing')
+
+/**
+ * A chart drawn from parts (a line or path over points, ticks and labels) stays one
+ * self-scaling picture (docs/spec/auto-layout.md, Converter): every item reaching into the
+ * plot's box (widened by 48 px for axis labels) joins it, except long running text.
+ */
+function chartClusters(items: Item[], stuck: string[]): Item[] {
+  const used = new Set<Item>()
+  const out: Item[] = []
+  for (const plot of items.filter((i) => isPlot(i.el))) {
+    if (used.has(plot)) continue
+    const zone = { x: plot.box.x - 48, y: plot.box.y - 32, w: plot.box.w + 96, h: plot.box.h + 64 }
+    const near = items.filter(
+      (i) =>
+        i !== plot &&
+        !used.has(i) &&
+        overlap(zone, { x: i.box.x - TOL, y: i.box.y - TOL, w: i.box.w + 2 * TOL, h: i.box.h + 2 * TOL }) > 0 &&
+        i.box.w * i.box.h <= plot.box.w * plot.box.h &&
+        !(i.box.w >= 0.9 * plot.box.w + 96 && i.box.h >= plot.box.h) &&
+        !(i.el.type === 'text' && (i.el.text.length > 30 || ['title', 'heading', 'subtitle', 'body'].includes(i.el.role ?? ''))),
+    )
+    if (near.length < 2) continue
+    const members = [plot, ...near]
+    members.forEach((m) => used.add(m))
+    const box = union(members.map((m) => m.box))
+    for (const m of members) readingTexts(m.el, stuck)
+    out.push({ el: plot.el, box, fixed: { kind: 'canvas', box, ids: members.map((m) => m.el.id) } })
+  }
+  return [...out, ...items.filter((i) => !used.has(i))]
+}
+
 /**
  * Content and decoration of one container: decoration over one content element rides on
  * it; decoration over several, or not inside the one it covers, goes behind (`backdrop`).
  */
 function layoutItems(
-  items: Item[],
+  all: Item[],
   opts: CutOptions,
   stuck: string[],
 ): { node: RNode; floaters: Floater[] } {
-  const content = items.filter((i) => isContent(i.el))
-  const deco = items.filter((i) => !isContent(i.el))
+  // charts first, with their grid lines and ticks, before decoration is sorted out
+  const items = chartClusters(all, stuck)
+  const content = items.filter((i) => i.fixed || isContent(i.el))
+  const deco = items.filter((i) => !i.fixed && !isContent(i.el))
   const flow: Item[] = [...content]
   const rides = new Map<Item, Item[]>()
   const behind: Floater[] = []
