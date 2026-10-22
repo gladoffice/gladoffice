@@ -104,7 +104,8 @@ describe('scope', () => {
   it('the category comes from the template, else the document kind', () => {
     expect(motionCategory(doc('design'), 'mobile-video')).toBe('video')
     expect(motionCategory(doc('design'), 'social-post')).toBe('design')
-    expect(motionCategory(doc('design'), 'flyer')).toBe('print')
+    expect(motionCategory(doc('design'), 'flyer')).toBe('design')
+    expect(motionCategory(doc('design'), 'resume')).toBe('print')
     expect(motionCategory(doc('site'), 'website')).toBe('website')
     expect(motionCategory(doc('deck'))).toBe('presentation')
     expect(motionCategory(doc('site'))).toBe('website')

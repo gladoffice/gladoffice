@@ -300,7 +300,12 @@ export function writePlanV2(text, plan) {
   for (const p of plan.pages) {
     const pageNode = pageNodes[p.index]
     const nodes = elementNodes(pageNode)
-    const ids = new Set([...p.elements.keys(), ...p.cleared, ...p.depth.keys()])
+    const ids = new Set([
+      ...p.elements.keys(),
+      ...p.cleared,
+      ...p.depth.keys(),
+      ...(p.links?.keys() ?? []),
+    ])
     for (const id of ids) {
       const node = nodes.get(id)
       if (!node) continue
@@ -314,6 +319,8 @@ export function writePlanV2(text, plan) {
       if (animations.length) set.push(['animations', animations])
       else remove.push('animations')
       if (p.depth.has(id)) set.push(['depth', p.depth.get(id)])
+      // a link to the screen a button, card or row opens (7.13); never one it has
+      if (p.links?.has(id) && !member(node, 'link')) set.push(['link', p.links.get(id)])
       edits.push(...changeMembers(text, node, set, remove))
     }
     const set = []

@@ -152,11 +152,11 @@ describe('auto-animate v2', () => {
     expect(levelOf('website', 'website-a')).toBe(levelOf('website', 'website-a'))
     expect(levelOf('presentation', 'x')).toBe('full')
     expect(levelOf('video', 'x')).toBe('full')
-    expect(levelOf('poster', 'x')).toBe('none')
+    expect(levelOf('resume', 'x')).toBe('none')
     expect(levelOf('social-post', 'x', ['writable-grid'])).toBe('none')
   })
 
-  it('about 60 % of websites, 30 % of apps and 80 % of posts are animated', () => {
+  it('about 60 % of websites are animated, and every app, post and logo (7.13)', () => {
     const share = (category: string, level: string) => {
       let k = 0
       for (let i = 0; i < 4000; i++) if (levelOf(category, `${category}-${i}`) === level) k++
@@ -164,9 +164,9 @@ describe('auto-animate v2', () => {
     }
     expect(share('website', 'full')).toBeCloseTo(0.6, 1)
     expect(share('website', 'hover')).toBeCloseTo(0.4, 1)
-    expect(share('mobile-app', 'subtle')).toBeCloseTo(0.3, 1)
-    expect(share('social-post', 'intro')).toBeCloseTo(0.8, 1)
-    expect(share('logo', 'reveal')).toBeCloseTo(0.8, 1)
+    expect(share('mobile-app', 'subtle')).toBe(1)
+    expect(share('social-post', 'intro')).toBe(1)
+    expect(share('logo', 'reveal')).toBe(1)
   })
 
   it("an effect not registered yet plays as its PowerPoint column's effect", () => {

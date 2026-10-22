@@ -60,30 +60,32 @@ export const CATEGORY_MODES: Readonly<Record<string, AnimateMode>> = {
   invitation: 'intro',
   card: 'intro',
   announcement: 'intro',
+  // every design shown on screens moves (7.13)
+  quote: 'intro',
+  poster: 'intro',
+  flyer: 'intro',
+  infographic: 'intro',
+  'photo-collage': 'intro',
+  'youtube-thumbnail': 'intro',
   logo: 'logo',
 }
 
 /**
- * How much a template moves (7.6): `full` (presentations, videos, stories, 60 % of
- * websites), `subtle` (30 % of apps), `intro` (80 % of posts, banners, invitations, cards,
- * announcements), `reveal` (80 % of logos), `hover` (the other websites: hover states
- * only), `none` (print-first categories and the rest).
+ * How much a template moves (7.6, 7.13): `full` (presentations, videos, stories, 60 % of
+ * websites), `subtle` (every app), `intro` (every post, banner, invitation, card,
+ * announcement, quote card, poster, flyer, infographic, photo collage and thumbnail),
+ * `reveal` (every logo), `hover` (the other websites: hover states only), `none` (print
+ * and document categories).
  */
 export type MotionLevel = 'full' | 'subtle' | 'intro' | 'reveal' | 'hover' | 'none'
 
 /** `fnv1a(templateId + ':motion') mod 1000`: the gate's deterministic draw */
 export const gateHash = (id: string) => fnv1a(`${id}:motion`) % 1000
 
-/** the share (per mille) of each gated category that animates */
+/** the share (per mille) of each gated category that animates; since every document has
+ * an animation switch, only websites keep a gate (7.13) */
 export const GATES: Readonly<Record<string, number>> = {
   website: 600,
-  'mobile-app': 300,
-  'social-post': 800,
-  banner: 800,
-  invitation: 800,
-  card: 800,
-  announcement: 800,
-  logo: 800,
 }
 
 export function levelOf(category: string, id: string, looks: readonly string[] = []): MotionLevel {
@@ -561,6 +563,11 @@ export type ContentKind =
   | 'announcement'
   | 'logo'
   | 'meme'
+  // 7.13: the designs shown on screens
+  | 'poster'
+  | 'infographic'
+  | 'collage'
+  | 'thumbnail'
 
 export interface Palette {
   S: string
@@ -590,6 +597,8 @@ export interface PagePlan {
   depth: Map<string, number>
   /** transition, hero effect, content, direction (7.7) */
   fingerprint: [string, string, string, string]
+  /** links added to an app's buttons, cards and rows (7.13): element id → its target */
+  links?: Map<string, { page: string }>
 }
 
 export interface ChoreoReport {
@@ -878,6 +887,67 @@ function fit<S extends { delay: number; duration: number; tail?: number }>(
   return out.map((s) => ({ ...s, duration: Math.round(s.duration * 0.7) }))
 }
 
+/** text compared for a link (7.13): lower case, spacing collapsed */
+const linkText = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+
+/**
+ * Links for an app's buttons, cards and rows that have none (7.13): the screen whose title
+ * or first heading their text names; else a card's nearest later screen arriving by
+ * container transform, a button's next screen. Links the template has stay.
+ */
+function appLinks(t: ChoreoInput, plan: ChoreoPlan) {
+  const pages = t.pages
+  const names = pages.map((page) => {
+    const texts: { role: string; text: string; y: number; x: number }[] = []
+    walkEls(page.elements, (el) => {
+      if (el.type === 'text' && !el.hidden && (el.role === 'title' || el.role === 'heading'))
+        texts.push({ role: el.role, text: linkText(el.text), y: el.y, x: el.x })
+    })
+    texts.sort(
+      (a, b) =>
+        (a.role === 'title' ? 0 : 1) - (b.role === 'title' ? 0 : 1) || a.y - b.y || a.x - b.x,
+    )
+    const name = texts[0]?.text ?? ''
+    return name.length >= 3 ? name : ''
+  })
+  const textOf = (el: CanvasElement): string =>
+    el.type === 'text' ? el.text : el.type === 'group' ? el.children.map(textOf).join(' ') : ''
+  plan.pages.forEach((pg, i) => {
+    const links = new Map<string, { page: string }>()
+    walkEls(pages[i]!.elements, (el) => {
+      if (el.hidden || el.link || (el.role !== 'cta' && el.role !== 'item')) return
+      const own = linkText(textOf(el))
+      // the nearest other screen the text names, later ones first at equal distance
+      const named = pages
+        .map((_, j) => j)
+        .filter((j) => j !== i && names[j] && own.includes(names[j]!))
+        .sort((a, b) => Math.abs(a - i) - Math.abs(b - i) || b - a)[0]
+      let to = named
+      if (to === undefined && el.role === 'item')
+        to = plan.pages.findIndex((q, j) => j > i && q.transition?.effect === 'container-transform')
+      if ((to === undefined || to < 0) && el.role === 'cta' && i + 1 < pages.length) to = i + 1
+      if (to !== undefined && to >= 0) links.set(el.id, { page: pages[to]!.id })
+    })
+    if (links.size) pg.links = links
+  })
+}
+
+/** the page kinds of the designs 7.13 brought in */
+const INTRO_KINDS: Readonly<Record<string, ContentKind>> = {
+  poster: 'poster',
+  flyer: 'poster',
+  infographic: 'infographic',
+  'photo-collage': 'collage',
+  'youtube-thumbnail': 'thumbnail',
+}
+/** their sequence budgets (7.13); the others take the intro's 2500 */
+const INTRO_BUDGETS: Partial<Record<ContentKind, number>> = {
+  poster: 3200,
+  infographic: 4500,
+  collage: 3200,
+  thumbnail: 2000,
+}
+
 const deckRole = (page: Page, index: number, count: number): ContentKind | null => {
   const r = page.role
   if (r === 'title' || (index === 0 && !r)) return 'cover'
@@ -1150,7 +1220,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
               ? 'card'
               : t.category === 'announcement'
                 ? 'announcement'
-                : 'post'
+                : (INTRO_KINDS[t.category] ?? 'post')
     const strong = ['cover', 'section', 'closing', 'picture'].includes(content)
 
     // ── the hero (4.1): the largest picture of 15 % or more, else the title, else a chart
@@ -1808,6 +1878,100 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (after && notes.get(after.id)?.large !== true)
         after.delay = Math.max(after.delay, Math.min(900, Math.round(heroStep.duration / 3)))
     }
+    // ── the designs shown on screens (7.13): a poster's hero and type sequence, an
+    // infographic built block by block, a collage's pieces one by one
+    const sequenceIntro = (kind: 'poster' | 'infographic' | 'collage') => {
+      const old = startsOf(auto)
+      const at = new Map(auto.map((x, i) => [x, old[i]!]))
+      const main = auto.filter((x) => !x.extra && x.sync === undefined && placed.has(x.id))
+      const boxOf = (x: Step) => placed.get(x.id)!.box
+      const elOf = (x: Step) => placed.get(x.id)!.el
+      // reading order: rows top first (within 2 % of the page), then from the reading start
+      const reading = (a: Box, b: Box) =>
+        Math.abs(a.y - b.y) > H * 0.02 ? a.y - b.y : rtl ? b.x + b.w - (a.x + a.w) : a.x - b.x
+      const next = new Map<Step, number>()
+      const titleStep = main.find((x) => x.id === titleEl?.el.id)
+      if (kind === 'poster') {
+        const heroStep = main.find((x) => x.id === hero?.el.id && hero.el.type !== 'text')
+        let t0 = 0
+        if (heroStep) {
+          next.set(heroStep, 0)
+          t0 = Math.min(900, Math.round(heroStep.duration / 3))
+        }
+        if (titleStep) {
+          next.set(titleStep, t0)
+          t0 += 300
+          // the title plays word by word (a segmented effect without its own split)
+          const words =
+            elOf(titleStep).type === 'text' ? wordsIn((elOf(titleStep) as TextElement).text) : 0
+          if (SEGMENTED.has(titleStep.r.effect) && !titleStep.r.split && !rtl && words <= 14)
+            titleStep.r = { ...titleStep.r, split: 'word' }
+        }
+        const cta = (x: Step) => (elOf(x).role === 'cta' ? 1 : 0)
+        main
+          .filter((x) => x !== titleStep && x !== heroStep && elOf(x).type === 'text')
+          .sort((a, b) => cta(a) - cta(b) || reading(boxOf(a), boxOf(b)))
+          .forEach((x, k) => next.set(x, t0 + k * 180))
+      } else if (kind === 'infographic') {
+        // blocks: v1's units, the title's first, then top to bottom
+        const blocks = new Map<string, Step[]>()
+        for (const x of main) {
+          const unit = notes.get(x.id)?.unit
+          const k = unit === undefined ? `el:${x.id}` : `unit:${unit}`
+          blocks.set(k, [...(blocks.get(k) ?? []), x])
+        }
+        const boxes = new Map(
+          [...blocks.values()].map((list) => {
+            const bs = list.map(boxOf)
+            const x0 = Math.min(...bs.map((b) => b.x))
+            const y0 = Math.min(...bs.map((b) => b.y))
+            const box: Box = {
+              x: x0,
+              y: y0,
+              w: Math.max(...bs.map((b) => b.x + b.w)) - x0,
+              h: Math.max(...bs.map((b) => b.y + b.h)) - y0,
+            }
+            return [list, box] as const
+          }),
+        )
+        const titled = (list: Step[]) => (titleStep && list.includes(titleStep) ? 0 : 1)
+        const ordered = [...blocks.values()].sort(
+          (a, b) => titled(a) - titled(b) || reading(boxes.get(a)!, boxes.get(b)!),
+        )
+        let t0 = 0
+        ordered.forEach((list, k) => {
+          if (k) t0 += titled(ordered[k - 1]!) ? 150 : 300
+          const base = Math.min(...list.map((x) => at.get(x)!))
+          for (const x of list) next.set(x, t0 + at.get(x)! - base)
+        })
+      } else {
+        const piece = (x: Step) =>
+          elOf(x).type === 'image' || (elOf(x).type === 'group' && elOf(x).role === 'picture')
+        const pieces = main.filter(piece).sort((a, b) => reading(boxOf(a), boxOf(b)))
+        pieces.forEach((x, k) => next.set(x, k * 160))
+        const rest = main.filter((x) => !piece(x))
+        const base = Math.min(...rest.map((x) => at.get(x)!))
+        const after = pieces.length ? (pieces.length - 1) * 160 + 200 : 0
+        for (const x of rest) next.set(x, after + at.get(x)! - base)
+      }
+      // extras and synced steps move with the step they follow
+      const shift = (id: string) => {
+        const lead = main.find((x) => x.id === id && next.has(x))
+        return lead ? next.get(lead)! - at.get(lead)! : 0
+      }
+      restart(
+        auto,
+        auto.map((x) =>
+          next.has(x) ? next.get(x)! : at.get(x)! + shift(x.extra ? x.id : (x.sync ?? '')),
+        ),
+      )
+    }
+    if (
+      mode === 'intro' &&
+      !route &&
+      (content === 'poster' || content === 'infographic' || content === 'collage')
+    )
+      sequenceIntro(content)
     // budgets (1.3)
     const timeline =
       content === 'timeline' || [...notes.values()].some((x) => x.block === 'timeline')
@@ -1821,7 +1985,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         : content === 'meme'
           ? 3000
           : mode === 'intro'
-            ? 2500
+            ? (INTRO_BUDGETS[content] ?? 2500)
             : mode === 'logo'
               ? logoBudget(
                   auto.map((x) => x.r.intended ?? x.r.effect),
@@ -1961,7 +2125,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       }
     }
 
-    // ── loops (1.2, 7.5): by category, on the elements that carry them
+    // ── loops (1.2, 7.5): by category, on the elements that carry them; three a page at
+    // most, two on a design shown on screens (7.13)
+    const loopCap = mode === 'intro' ? 2 : 3
     const loopPage =
       mode === 'video' ||
       (mode === 'presentation' &&
@@ -2012,7 +2178,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
                       ? marqueeBand([...placed.values()], W)
                       : []
       if (!targets.length) report.notes.push(`${id}: no element carries the loop`)
-      for (const p of targets.slice(0, 3)) {
+      for (const p of targets.slice(0, loopCap)) {
         const r = element(L, {}, row?.ms)
         if (!r) continue
         const list = out.get(p.el.id) ?? []
@@ -2032,7 +2198,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     if (loopPage && level !== 'subtle') {
       const loops = () => [...out.values()].flat().filter((x) => x.trigger === 'loop').length
       const addLoop = (p: Placed, spec: EffectSpec, ms?: number) => {
-        if (loops() >= 3) return
+        if (loops() >= loopCap) return
         const r = element(spec, {}, ms ?? rowOf(specId(spec), 'element')?.ms)
         if (!r) return
         const list = out.get(p.el.id) ?? []
@@ -2092,7 +2258,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const looping = (p: Placed) => !!out.get(p.el.id)?.some((x) => x.trigger === 'loop')
       const loopCount = () => [...out.values()].flat().filter((x) => x.trigger === 'loop').length
       const loop = (p: Placed, spec: EffectSpec, ms?: number) => {
-        if (loopCount() >= 3 || looping(p)) return false
+        if (loopCount() >= loopCap || looping(p)) return false
         const r = element(spec, {}, ms ?? rowOf(specId(spec), 'element')?.ms)
         if (!r) return false
         out.set(p.el.id, [
@@ -2404,15 +2570,16 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         return { effect: 'fade-through', ms: 300 }
       return { effect: 'shared-axis', ms: 300 }
     }
+    // buttons, cards, rows, tabs and whatever links somewhere press, in every family (7.13)
     if (mode === 'app' && level === 'subtle') {
-      const ui = family.family === 'interface-ui'
       for (const p of placed.values()) {
         const role = p.el.role ?? ''
         if (p.el.hidden) continue
         if (
           role === 'cta' ||
-          (ui && role === 'item') ||
-          (ui && role === 'nav' && area(p.box) <= W * H * 0.05)
+          role === 'item' ||
+          (role === 'nav' && area(p.box) <= W * H * 0.05) ||
+          (p.el.link && 'page' in p.el.link)
         )
           piece(p, 'tap-press', 'hover', 120)
       }
@@ -2539,6 +2706,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       if (effectsOfEl(el).length && !out.has(el.id)) plan.pages.at(-1)!.cleared.push(el.id)
     })
   }
+
+  // ── links between an app's screens wherever a user would tap (7.13)
+  if (mode === 'app' && level === 'subtle') appLinks(t, plan)
 
   // ── variety (7.7): adjacent pages differ in at least two of the four
   for (let i = 1; i < plan.pages.length; i++) {
@@ -2720,6 +2890,8 @@ export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
         }
         const d = pg.depth.get(el.id)
         if (d !== undefined) next = { ...next, depth: d }
+        const link = pg.links?.get(el.id)
+        if (link && !next.link) next = { ...next, link }
         return next.type === 'group' ? { ...next, children: set(next.children) } : next
       })
     const out: Page = { ...page, elements: set(page.elements) }

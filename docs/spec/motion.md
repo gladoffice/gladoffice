@@ -1084,7 +1084,8 @@ Section 6 gives the mechanics. Choreography per section kind (`section` field):
 
 Section 6.8. A screen's entrance: header at 0 (`rise` 8 px, 280), content blocks 40 apart
 (at most 8 staggered, the rest with the last), the primary button `scale-in` last; total
-≤ 600 ms. Status bar, tab bar and home indicator never animate.
+≤ 600 ms. Status bar, tab bar and home indicator never animate. Buttons, cards, rows and
+tabs press (`tap-press`) and link to the screen they open (7.13).
 
 ### 4.18 Video pacing (`advanceAfter`)
 
@@ -1115,9 +1116,12 @@ loop (`L`) for the rest of its time. Multi-page stories use the video rules (4.1
 the family's transition; a progress row (if the template draws one) `progress-fill`s with
 the page's time.
 
-### 4.20 Posts, banners, invitations, cards, announcements
+### 4.20 Posts, banners, invitations, cards, announcements, and every design shown on screens
 
-A short intro (2.5 s budget) and then stillness, except at most one loop:
+A short intro (2.5 s budget) and then stillness, except at most two subtle loops (7.13; one
+until 2026-10-22). One considered entrance sequence, no clicks. The same rules hold for
+quote cards, posters, flyers, infographics, photo collages and YouTube thumbnails, with
+their own choreography (7.13):
 
 - **Post (square, portrait):** hero `S`, headline `T`, details `rise` 100 apart, the handle
   or footer still.
@@ -1391,8 +1395,9 @@ one scrubbed section a page. Reduced motion: final state.
 
 ### 6.8 App motion
 
-- Share: about 30 % of app templates animate, and quietly (7.6).
-- Screen entrances: 4.17. Taps: `tap-press`. Transitions between linked screens in the
+- Share: every app template animates, quietly (7.6, 7.13; until 2026-10-22 about 30 %).
+- Screen entrances: 4.17. Taps: `tap-press` on buttons, cards, rows and tabs, in every
+  family. Links between screens wherever a user would tap (7.13). Transitions between linked screens in the
   prototype: `shared-axis` forward and back, `container-transform` when a tapped card
   links to a detail screen, `fade-through` for tab switches; a modal sheet slides up
   (300, `settle`) over a 40 % scrim (not built). How an exported app plays them: 9.12,
@@ -1528,15 +1533,19 @@ carry structure, not personality. A deck therefore has 3–5 personality effects
 
 The gate is deterministic: `h = fnv1a(templateId + ':motion') mod 1000`.
 
-| Category                                                                    | Animated               | Level                                                                                                                                                                         |
-| --------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| presentation                                                                | all                    | Full: transitions on every page, entrances with the page, click steps for builds (v1); loops only on title, section, closing pages                                            |
-| website                                                                     | `h < 600` (about 60 %) | Full web motion: scroll reveal, hover, parallax, and the showy effects (6.4–6.7) where content fits. The other 40 %: hover states on links and buttons only (open question 1) |
-| mobile-app                                                                  | `h < 300` (about 30 %) | Subtle: screen transitions, short entrances, taps; no loops or signatures beyond onboarding                                                                                   |
-| video, mobile-video, social-story                                           | all                    | Full, timed, loops allowed                                                                                                                                                    |
-| social-post, banner, invitation, card, announcement                         | `h < 800` (about 80 %) | Intro only (4.20), one loop at most                                                                                                                                           |
-| logo                                                                        | `h < 800`              | Reveal (4.21)                                                                                                                                                                 |
-| print-first categories (v1 list), youtube-thumbnail, email, whiteboard, doc | none                   | v1: transitions and times removed; static exports only                                                                                                                        |
+| Category                                                                                                                                                        | Animated                                         | Level                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| presentation                                                                                                                                                    | all                                              | Full: transitions on every page, entrances with the page, click steps for builds (v1); loops only on title, section, closing pages                                            |
+| website                                                                                                                                                         | `h < 600` (about 60 %)                           | Full web motion: scroll reveal, hover, parallax, and the showy effects (6.4–6.7) where content fits. The other 40 %: hover states on links and buttons only (open question 1) |
+| mobile-app                                                                                                                                                      | all (7.13; about 30 % until 2026-10-22)          | Material app motion: screen transitions, short entrances, presses, links between screens; no loops or signatures beyond the first screen                                      |
+| video, mobile-video, social-story                                                                                                                               | all                                              | Full, timed, loops allowed                                                                                                                                                    |
+| social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail                                        | all (7.13; posts and the like about 80 % before) | Intro (4.20, 7.13): one entrance sequence, at most two subtle loops, no clicks                                                                                                |
+| logo                                                                                                                                                            | all (7.13; about 80 % before)                    | Reveal (4.21)                                                                                                                                                                 |
+| print and document categories: resume, business-card, letterhead, doc, worksheet, planner, calendar, newsletter, brochure, menu, certificate, email, whiteboard | none                                             | Still: transitions and times removed; static exports only (7.13)                                                                                                              |
+
+Every document has an animation switch (never, follow the system's reduced-motion setting,
+always), so a share gate no longer protects anyone from motion: every design that can
+usefully move on a screen moves (owner, 2026-10-22; 7.13). Only websites keep the gate.
 
 **Parallax share:** at least a third of the animated templates with pictures (a picture
 role covering 25 % of a page or more) in each category get parallax (owner, 2026-10-21; B
@@ -1588,7 +1597,7 @@ Acceptance (`packages/artboard` animation and `packages/templates` tests): `auto
 family of the first non-profession style`, `auto-animate gives a deck a palette of three
 to five personality effects`, `no two adjacent pages share a fingerprint`, `the signature
 is used only on hero elements`, `the gate gives the same answer for the same template id`,
-`about 60 % of websites, 30 % of apps and 80 % of posts are animated`, `a time label sets
+`about 60 % of websites are animated, and every app, post and logo (7.13)`, `a time label sets
 the page's time`, `placeholder transitions are replaced and hand-set ones kept`,
 `auto-animate output is identical on two runs`.
 
@@ -1630,9 +1639,9 @@ notes). Same input, same plan: every choice between equals hashes the template's
 | ------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
 | presentation, video, mobile-video, social-story         | any                                             | `full`                                               |
 | website                                                 | `< 600` / else                                  | `full` / `hover` (hover states only, 9.5 decision 1) |
-| mobile-app                                              | `< 300` / else                                  | `subtle` / `none`                                    |
-| social-post, banner, invitation, card, announcement     | `< 800` / else                                  | `intro` / `none`                                     |
-| logo                                                    | `< 800` / else                                  | `reveal` / `none`                                    |
+| mobile-app                                              | any (7.13; `< 300` before)                      | `subtle`                                             |
+| the intro categories (7.13)                             | any (7.13; `< 800` before)                      | `intro`                                              |
+| logo                                                    | any (7.13; `< 800` before)                      | `reveal`                                             |
 | every other category; any template with `writable-grid` | –                                               | `none` (print-first: the plan is skipped)            |
 
 A template that auto-animate animated before and that the gate now leaves out gets its
@@ -1875,8 +1884,8 @@ eleven groups of section 3`, `every style resolves to one motion family`, `every
 family names is in the catalogue, and plays now or falls back to one that does`,
 `auto-animate picks the family of the first non-profession style`, `the humour families
 come from their own styles or tags; looks pick print and textile families`, `the gate
-gives the same answer for the same template id`, `about 60 % of websites, 30 % of apps
-and 80 % of posts are animated`, `an effect not registered yet plays as its PowerPoint
+gives the same answer for the same template id`, `about 60 % of websites are animated,
+and every app, post and logo (7.13)`, `an effect not registered yet plays as its PowerPoint
 column's effect`, `the choreographer looks the registry up at run time`, `auto-animate
 gives a deck a palette of three to five personality effects`, `the signature is used
 only on hero elements`, `no two adjacent pages share a fingerprint`, `auto-animate v2
@@ -2150,6 +2159,75 @@ background takes the shape's colours and the template's palette`, `websites take
 pieces where the page has what they need`, `app screens arrive by container transform,
 fade through or shared axis; CTAs press`.
 
+### 7.13 Every on-screen design moves (2026-10-22)
+
+**Why.** Every document now has an animation switch (never, follow the system's
+reduced-motion setting, always), so a viewer who wants stillness gets it whatever the
+template does. The owner therefore widened the scope (2026-10-22): every design that can
+usefully move on a screen gets motion. Where this section and 7.6, 7.10 to 7.12 differ, this
+one says what the code does.
+
+**Gates.** `levelOf` gates only websites now (60 % `full`, the rest `hover`):
+
+| Category                                                                                                                         | Level    | Notes                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| mobile-app                                                                                                                       | `subtle` | every app: Material-quality motion (below)                                                       |
+| social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail         | `intro`  | every design shown on screens; posters and flyers are widely used digitally                      |
+| logo                                                                                                                             | `reveal` | every logo                                                                                       |
+| resume, business-card, letterhead, doc, worksheet, planner, calendar, newsletter, brochure, menu, certificate, email, whiteboard | `none`   | print and document categories stay still; a page transition or time auto-animate wrote comes off |
+
+`writable-grid` still means no motion; hand-made motion is still never touched.
+
+**Apps: Material-quality motion.** The hand-made app flagships (`APP_FLAGSHIPS` in
+`flagship-motion-crafts.test.ts`) are the standard:
+
+- _Arrivals:_ the first screen fades in (300); a later one by `container-transform` (360),
+  `fade-through` (300) or `shared-axis` (300), as 7.12 decides.
+- _Content on first view:_ each screen's header and blocks `rise` 8 px in 280, 40 ms apart
+  (eight at most staggered); the primary button `scale-in` 300; the first screen's largest
+  picture its `appS` (450); everything within 600 (4.17). Status bar, tab bar (`nav`) and
+  home indicator never enter.
+- _Presses:_ `tap-press` (120, trigger `hover`, played on press) on every button (`cta`),
+  tab (`nav` of 5 % of the screen or less), card or row (`item`) and every element that
+  links somewhere, in every family (7.12 kept cards and tabs to interface-ui).
+- _Links:_ a button, card or row without a `link` gets one, in this order: the other screen
+  whose title or first heading appears in its text (case and spacing ignored, three
+  characters or more); for a card or row, the nearest later screen that arrives by
+  `container-transform` (the detail it opens); for a button, the next screen. Else none.
+  Links the template has are kept; auto-animate only adds. The plan carries them per page
+  (`links`), and the writer writes `link: { page }`.
+
+**Designs shown on screens (`intro`).** One considered entrance sequence on each page, at
+most two loops a page (7.11's ambient loops, the family's `L`, the 7.12 subject loops and
+showpiece share the two), no clicks (v1 plans clicks only in presentations). The post,
+banner, invitation, card and announcement choreographies stay (4.20, 7.11); the new
+categories get their own page kinds:
+
+| Category          | Kind          | Choreography                                                                                                                                                                                                                                                                                      | Budget |
+| ----------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| poster, flyer     | `poster`      | A hero reveal (the `hero` pool at `scene`, 1800 for a material signature), then a type sequence: the title split by word, then every other text in reading order, each at least 150 after the one before; the CTA `scale-in` and its underline last                                               | 3200   |
+| infographic       | `infographic` | The title, then the data and diagrams built top to bottom: charts `chart-grow`, figures count (`figure`) with their bars filling, icons and nodes `mark`, connectors and rules draw (`rule`), routes and rails as 7.10, four or more units rippling; each block at least 150 after the one before | 4500   |
+| photo-collage     | `collage`     | The pieces arrive in sequence: the largest with the hero's signature, the others from the `picture` pool, in reading order (top first, then the reading start), 160 apart; the title and text start 200 after the last piece                                                                      | 3200   |
+| youtube-thumbnail | `thumbnail`   | The post's choreography, quicker: a thumbnail is glanced at                                                                                                                                                                                                                                       | 2000   |
+| quote             | `post`        | The post's choreography; the quotation takes the `quote` pool and its mark and attribution 7.11's quote rules, by role                                                                                                                                                                            | 2500   |
+
+**Still no motion.** Résumés, business cards, letterheads, docs, worksheets, planners,
+calendars, newsletters, brochures, menus, certificates, emails and whiteboards are read on
+paper or as documents; they stay still. Their templates may still be presented, but
+auto-animate plans nothing for them (`skip: 'print-first'`).
+
+**Run.** The catalogue is replanned once, at the end, with
+`node tools/auto-animate.mjs --v2 --all`; the dry run prints the templates it would change
+per category (`by category: …`).
+
+Acceptance (`scope.test.ts`): `every app, post, poster, infographic,
+collage, thumbnail and logo is animated; websites keep their gate`, `print and document
+categories stay still`, `app buttons, cards, rows and tabs press in every family`, `app
+cards and buttons link to the screen they open`, `app status and tab bars never enter`,
+`an intro page has at most two loops and no clicks`, `a poster reveals its hero, then its
+type in sequence`, `an infographic builds its data and diagrams in order`, `a collage's
+pieces arrive in sequence before its text`.
+
 ---
 
 ## 8. Ten storyboards
@@ -2316,7 +2394,7 @@ page, readable, with the pause toggle hidden (nothing moves).
 
 ### 8.5 Paper-layers app: `mobile-app-kenya-listening-waypoints-g8633`
 
-Mobile app · `paper-layers` · 4 screens. Subtle level (the test forces the gate). Palette:
+Mobile app · `paper-layers` · 4 screens. Subtle level (every app since 7.13). Palette:
 `S` `fold-up` (onboarding and home hero only, subtle), `T` `rise` 8 px, `P` `scale-in`;
 screen transitions `shared-axis` (`container-transform` into a screen that opens on a
 picture, `fade-through` between tabs, 7.12).
@@ -4362,8 +4440,8 @@ kitsch-web or meme, so each plays on a borrowed piece whose own family is vector
 professional: `motion.family` names the humour family, deliberately cheap (WordArt, pop-up
 slams, PowerPoint blinds, on-threes clip-art and blink; a caption slam, a crash zoom held
 like a reaction shot, a page quake and a deep fry). A YouTube thumbnail plays its motion
-when presented or exported to video, but auto-animate treats the category as print-first,
-so it never plans one (`skip: 'print-first'`).
+when presented or exported to video; auto-animate treated the category as print-first
+(`skip: 'print-first'`) until 7.13 made it an intro category.
 
 Ideas worth reusing: a sticker's offset outline popping a beat after its picture; a level
 map whose zones pop as the route reaches them; dialogue typed with a caret in a quote
