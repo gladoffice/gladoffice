@@ -3006,7 +3006,8 @@ view move with the same keys`.
   sequence moves a step up or down together with the steps that play with it (one click
   reveals the steps sharing an order), past the neighbouring group. Picking an effect
   previews it on the canvas; a new preview, or closing the pane, ends the one playing,
-  and the preview's keyframes go with the pane.
+  and the preview's keyframes go with the pane. The effect picker, its parameters and
+  the transitions are described in Animate panel below.
 - **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
@@ -3015,6 +3016,100 @@ view move with the same keys`.
 brackets still animates`, `add animation lists several effects on one element` (E2E),
   `moving a step keeps the steps one click reveals together`, `closing the pane stops its
 canvas preview and leaves no style behind`.
+
+### Animate panel (Design and Slides)
+
+Owner request, 2026-10-22: every effect and transition of the motion engine
+(docs/spec/motion.md, section 2 as built in 9.6 to 9.10) can be picked in the Animate panel,
+with a name, a one-line description, a live preview and its parameters.
+
+- **One catalogue** drives the panel: `packages/artboard/src/animation/catalogue.ts`, a
+  typed module next to the registry (`effects/index.ts`, `effects/transitions.ts`). It is
+  not `data/motion-effects.json`: that file is auto-animate v2's view (kind, default
+  duration, fallback) and also lists effects that are not built. A row is
+
+  | Field                    | What                                                                                                                                                                                                                                                          |
+  | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `id`                     | the registry id                                                                                                                                                                                                                                               |
+  | `group`                  | where the picker lists it: `entrance`, `text`, `emphasis`, `exit`, `loop`, `material` (material and assembly), `data` (charts and data), `humour`, `web` (scroll and hover, websites and apps), `path` (motion paths), `media`, `camera` (page), `transition` |
+  | `label`                  | the English label, an i18n key of the artboard dictionary (`i18n/en.ts`)                                                                                                                                                                                      |
+  | `description`            | one line, also an English key                                                                                                                                                                                                                                 |
+  | `preview`                | the sample the preview plays it on: `shape` (default), `text`, `number`, `lines` (paragraphs), `stroke` (an outlined shape), `bar`, `chart`                                                                                                                   |
+  | `only`                   | element types it applies to (text effects: `text`; chart effects: `chart`); absent: any                                                                                                                                                                       |
+  | `params`                 | the parameters the panel shows, each with its control and English label: `range` (min, max, step, unit), `choice` (values with labels), `toggle`, `color`, `text`; defaults come from the registry, never from the row                                        |
+  | `categories`, `triggers` | overrides; by default both follow the registry kind (below)                                                                                                                                                                                                   |
+
+  Adding an effect is one row plus its English keys (label, description, any new
+  parameter or option label) and English placeholders in the other dictionaries.
+
+- **Scope by document category.** The category is the gallery category of the template
+  the document was made from (`doc.template` in the template index), else the document
+  kind: a deck is a presentation, a website a website, an app an app, a design whose pages
+  have times (`advanceAfter`) a video, any other design a design.
+
+  | Category       | From templates                                                       | Triggers offered                                   |
+  | -------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
+  | `presentation` | presentation                                                         | With the page, On click, Loop                      |
+  | `website`      | website                                                              | When scrolled into view, Loop, On hover, On scroll |
+  | `app`          | mobile-app                                                           | With the page, On hover                            |
+  | `video`        | video, mobile-video, social-story                                    | With the page, Loop                                |
+  | `design`       | social-post, banner, invitation, card, announcement, logo            | With the page, Loop                                |
+  | `print`        | every other category (the print-first ones, docs/spec/motion.md 7.6) | none                                               |
+
+  By registry kind, an effect suits: entrances and emphases every category but print
+  (emphases also loop); exits presentations, videos and designs; loops presentations,
+  websites, videos and designs (not apps, motion.md 6.8); hover effects websites and apps;
+  scroll effects websites; motion paths and media commands presentations, videos and
+  designs; camera moves presentations, videos and designs (never websites, motion.md 5.1);
+  transitions presentations, videos, designs and apps, and on websites only the kitsch
+  family's (motion.md 9.5, decision 5). Rows narrow this where the spec does
+  (`cursor-trail` websites only; `bar-race` videos and presentations) or widen the
+  triggers (`wordart-bounce` and `stuck-progress` also loop). The picker lists the
+  effects whose triggers include the chosen one and that apply to the selection's types.
+  A print document shows a short note instead of the list, with "Show effects anyway"
+  (the design scope for the rest of the session). An effect a document already has is
+  listed under its element whatever the scope.
+
+- **Picker** (selection): "Starts" picks the trigger first (the current effect's trigger;
+  a trigger the effect does not allow only changes the list until an effect is picked).
+  Then a search box and the grouped list: Recently used (the last eight effects picked
+  anywhere, `localStorage['gladoffice-motion-recent']`, ignored where storage is blocked),
+  then the groups in the order of the table above. Search matches the label and the
+  description in the UI language and in English and the id, every word of the query,
+  accents and case ignored. Each entry is a button with its label; hovering or focusing it
+  shows its description and plays it in the preview at the top of the list: one small
+  sample page (the row's `preview`) rendered by the page renderer and played by the same
+  engine (`buildTimeline`, `artboardPlayer`) with the motion setting applied, again
+  600 ms after each run ends (loops and camera moves run 3 s, at most 2.4 s a period),
+  one at a time, stopped when the pointer or focus leaves or
+  the pane closes. Picking an entry applies it to the selection (one undo step), records
+  it as recent and previews it on the canvas as before.
+- **Parameters** of the selected effect: Duration and Delay, Sequence for text boxes with
+  several paragraphs, then the row's parameters (direction first). A parameter equal to
+  the registry default is removed from `params`; every change is one undo step and
+  previews the effect on the canvas.
+- **Page transitions:** the same picker over the transition rows (no trigger): each entry
+  is a thumbnail of two pages, the new one standing at 45 % of the transition, which plays
+  in full on hover or focus; then Duration, Advance after, Apply to all pages and Rehearse
+  timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
+  2.5D parallax) with its amount and direction, in the categories that have one.
+- **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the
+  panel imports when it first shows; the catalogue and the labels ship with the editor.
+- **Keyboard:** the list is one tab stop; arrow keys move between entries, Home and End
+  go to the first and last, Enter or Space picks, Down from the search box enters the
+  list. Colours come from the theme tokens.
+- **Translations:** the labels and descriptions are English keys; the other dictionaries
+  carry English placeholders until they are translated (`tools/i18n-untranslated.mjs`).
+- **Acceptance** (`animation/catalogue.test.ts`, `AnimatePanel.test.ts`, E2E
+  `animate-panel.spec.ts`): `every registered effect, camera move and transition has a
+catalogue row`, `every catalogue row names a registered id`, `every label, description
+and parameter label is an English key`, `catalogue parameters exist in the registry with
+values of their type`, `websites offer scroll and hover and no click steps`, `videos
+offer no click`, `print documents show a note instead of the list`, `the picker lists
+only effects that allow the chosen trigger`, `the category comes from the template, else
+the document kind`, `search matches the UI language and English`, `recent effects come
+first`, `search, preview, apply, change a parameter and undo` (E2E), `the transitions
+picker previews and applies a transition` (E2E).
 
 ### Auto-animate (Design and Slides)
 
@@ -3176,8 +3271,7 @@ Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it 
   figure fades in over 200 ms with its final number (docs/spec/motion.md, 1.5).
 - **PowerPoint:** PowerPoint has no count up; it exports as a fade, with the export notice
   that typewriter effects get, and comes back as a fade.
-- **Animate panel:** count up is not in the gallery yet (its label needs translations;
-  TODO.md); an element that has it lists it by its id under Entrance.
+- **Animate panel:** Count up is in the picker's Charts and data group (Animate panel).
 - **Acceptance** (`animation/countup.test.ts`, `player.test.ts`, pptx-artboard
   `export.test.ts`): `count-up keeps the number's prefix, suffix, separators and
 decimals`, `count-up keeps non-Latin digits in their script`, `count-up never counts

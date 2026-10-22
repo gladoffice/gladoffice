@@ -44,6 +44,7 @@
     --animate-spin: ab-spin 1s linear infinite;
     --animate-pulse: ab-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --blur-sm: 8px;
+    --aspect-video: 16 / 9;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
@@ -269,6 +270,9 @@
   }
 .gladoffice-artboard .inset-0 {
     inset: 0px;
+  }
+.gladoffice-artboard .inset-\[18\%\] {
+    inset: 18%;
   }
 .gladoffice-artboard .inset-x-0 {
     inset-inline: 0px;
@@ -554,6 +558,9 @@
   }
 .gladoffice-artboard .aspect-square {
     aspect-ratio: 1 / 1;
+  }
+.gladoffice-artboard .aspect-video {
+    aspect-ratio: var(--aspect-video);
   }
 .gladoffice-artboard .h-0\.5 {
     height: calc(var(--spacing) * 0.5);
@@ -1209,6 +1216,9 @@
 .gladoffice-artboard .bg-brand-100 {
     background-color: var(--color-brand-100);
   }
+.gladoffice-artboard .bg-brand-200 {
+    background-color: var(--color-brand-200);
+  }
 .gladoffice-artboard .bg-brand-500 {
     background-color: var(--color-brand-500);
   }
@@ -1235,6 +1245,9 @@
   }
 .gladoffice-artboard .bg-ink-200 {
     background-color: var(--color-ink-200);
+  }
+.gladoffice-artboard .bg-ink-300 {
+    background-color: var(--color-ink-300);
   }
 .gladoffice-artboard .bg-ink-700 {
     background-color: var(--color-ink-700);

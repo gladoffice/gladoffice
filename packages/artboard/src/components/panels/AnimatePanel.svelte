@@ -5,9 +5,20 @@
   import { autoAnimate, modeForKind } from '../../animation/auto'
   import { resolveKind } from '../../export/html/kind'
   import {
-    EMPHASIS_EFFECTS,
-    ENTRANCE_EFFECTS,
-    EXIT_EFFECTS,
+    CATEGORY_TRIGGERS,
+    cameraRow,
+    camerasFor,
+    effectLabelKey,
+    effectRow,
+    effectsFor,
+    motionCategory,
+    transitionsFor,
+    triggerLabel,
+    triggersOf,
+    type CatalogueRow,
+    type Trigger,
+  } from '../../animation/catalogue'
+  import {
     animationKind,
     durationOf,
     effectsOf,
@@ -19,6 +30,7 @@
     transitionToAll,
     type AnimationKind,
   } from '../../animation/effects'
+  import type { ParamValue } from '../../animation/registry'
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
   import {
@@ -31,13 +43,16 @@
   } from '../../animation/timeline'
   import { motionLevel, reduceTimeline } from '../../animation/reduce'
   import { editor, findElement } from '../../store/editorStore.svelte'
+  import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
   import type {
     AnimationEffect,
     CanvasElement,
     ElementAnimation,
+    ElementType,
     Page,
+    PageCamera,
     TransitionEffect,
   } from '../../types'
   import { pageHeight } from '../../utils/pages'
@@ -47,41 +62,14 @@
 
   /**
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
-   * or the page's animation list, transition and auto-animate.
+   * picked from the motion catalogue with a live preview and their parameters, or the
+   * page's animation list, transition, camera and auto-animate (docs/spec/editors.md,
+   * Animate panel).
    */
-  // count up, scroll parallax and the newer effects have no labels yet (they need
-  // translations; TODO.md): they show by their ids
-  const EFFECT_LABEL: Partial<Record<AnimationEffect, string>> = {
-    fade: 'Fade',
-    'fly-up': 'Fly up',
-    'fly-down': 'Fly down',
-    'fly-left': 'Fly in from left',
-    'fly-right': 'Fly in from right',
-    zoom: 'Zoom',
-    wipe: 'Wipe',
-    typewriter: 'Typewriter',
-    play: 'Play',
-    pause: 'Pause',
-    stop: 'Stop',
-    pulse: 'Pulse',
-    spin: 'Spin',
-    grow: 'Grow/Shrink',
-    teeter: 'Teeter',
-    disappear: 'Disappear',
-    'fade-out': 'Fade',
-    'fly-out-down': 'Fly out down',
-    'fly-out-up': 'Fly out up',
-    'fly-out-left': 'Fly out to left',
-    'fly-out-right': 'Fly out to right',
-    'wipe-out': 'Wipe',
-    'zoom-out': 'Zoom',
-    'shrink-turn': 'Shrink & turn',
-    path: 'Motion path',
-  }
-  const effectLabel = (effect: AnimationEffect) => {
-    const label = EFFECT_LABEL[effect]
-    return label ? t(label) : effect
-  }
+  // the picker, the parameters and the previews load when the panel first shows
+  const motionUi = import('./motion')
+
+  const effectLabel = (effect: AnimationEffect) => t(effectLabelKey(effect))
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
@@ -118,12 +106,20 @@
     })
   }
 
-  const preview = (ids: string[], effect: AnimationEffect, duration: number, path?: string) =>
+  const preview = (
+    ids: string[],
+    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params'>,
+  ) =>
     previewOnCanvas(
       previewTimeline(
         editor.page,
         ids,
-        { effect, duration, ...(path ? { path } : {}) },
+        {
+          effect: a.effect,
+          duration: a.duration,
+          ...(a.path ? { path: a.path } : {}),
+          ...(a.params ? { params: a.params } : {}),
+        },
         pageContext(editor.doc, editor.page),
       ),
     )
@@ -142,12 +138,34 @@
       effect: effectLabel(effect),
     })
 
+  // ── scope: what the document is for (its template's category, else its kind)
+  const templates = (() => {
+    try {
+      return getEditorConfig()?.templates
+    } catch {
+      return undefined
+    }
+  })()
+  const templateCategory = $derived(
+    editor.doc.template
+      ? templates?.index.find((s) => s.id === editor.doc.template)?.category
+      : undefined,
+  )
+  /** "Show effects anyway" on a print document: the design scope for the session */
+  let anyway = $state(false)
+  const found = $derived(motionCategory(editor.doc, templateCategory))
+  const category = $derived(found === 'print' && anyway ? 'design' : found)
+
   const ids = $derived(editor.selection)
   const page = $derived(editor.page)
-  // a video or audio clip can also be played by the show
-  const media = $derived(
-    ids.length > 0 && ids.every((id) => findElement(editor.page, id)?.type === 'media'),
-  )
+  const types = $derived([
+    ...new Set(
+      ids.flatMap((id): ElementType[] => {
+        const type = findElement(editor.page, id)?.type
+        return type ? [type] : []
+      }),
+    ),
+  ])
   // text boxes with several paragraphs can build paragraph by paragraph
   const paragraphed = $derived(
     ids.length > 0 &&
@@ -156,37 +174,41 @@
         return el?.type === 'text' && el.text.includes('\n')
       }),
   )
-  const KINDS = $derived<AnimationKind[]>(
-    media
-      ? ['entrance', 'emphasis', 'exit', 'path', 'media']
-      : ['entrance', 'emphasis', 'exit', 'path'],
-  )
-  const GALLERY: Record<AnimationKind, AnimationEffect[]> = {
-    entrance: ENTRANCE_EFFECTS,
-    emphasis: EMPHASIS_EFFECTS,
-    exit: EXIT_EFFECTS,
-    media: ['play', 'pause', 'stop'],
-    path: [],
-  }
   const PATHS = $derived(motionPaths(editor.doc.width))
+  /** a motion path preset at the preview sample's size */
+  const samplePath = (path: string) => {
+    const id = PATHS.find((p) => p.path === path)?.id
+    return motionPaths(320).find((p) => p.id === id)?.path
+  }
 
-  // ── selection: its effects, the one being edited, and the gallery's kind
+  // ── selection: its effects, the one being edited, and the trigger the picker lists
   const list = $derived(ids.length ? effectsOf(findElement(page, ids[0]) ?? {}) : [])
   let current = $state(0)
   let adding = $state(false)
-  let kind = $state<AnimationKind>('entrance')
+  let trigger = $state<Trigger>('auto')
   const at = $derived(Math.min(current, Math.max(0, list.length - 1)))
   const anim = $derived(list[at] as ElementAnimation | undefined)
-  // a new selection starts on its first effect, the gallery on that effect's kind
+  const row = $derived(anim ? effectRow(anim.effect) : undefined)
+  // a new selection starts on its first effect
   const selected = $derived(ids.join(' '))
   $effect(() => {
     void selected
     current = 0
     adding = false
   })
+  // the picker lists the edited effect's trigger
   $effect(() => {
-    if (anim && !adding) kind = animationKind(anim.effect)
+    if (anim && !adding) trigger = anim.trigger
   })
+  /** the triggers offered: the category's, and the edited effect's own */
+  const offered = $derived<Trigger[]>([
+    ...CATEGORY_TRIGGERS[category],
+    ...(anim && !adding && !CATEGORY_TRIGGERS[category].includes(anim.trigger)
+      ? [anim.trigger]
+      : []),
+  ])
+  const listTrigger = $derived(offered.includes(trigger) ? trigger : (offered[0] ?? 'auto'))
+  const rows = $derived(effectsFor({ category, trigger: listTrigger, types }))
 
   /** change the effects of every selected element */
   const editEffects = (fn: (effects: ElementAnimation[], el: CanvasElement) => void) =>
@@ -196,32 +218,32 @@
       setEffects(el, effects)
     })
 
-  const pick = (effect: AnimationEffect, path?: string) => {
-    const fresh = (order: number, trigger: ElementAnimation['trigger']) =>
-      freshEffect(effect, order, trigger, path)
+  const pick = (picked: CatalogueRow, path?: string) => {
+    const effect = picked.id as AnimationEffect
+    const fresh = (order: number) => freshEffect(effect, order, listTrigger, path)
     if (adding || !list.length) {
-      // Add Animation: one more effect, after everything on the page, on a click
+      // Add Animation: one more effect, after everything on the page
       const order = nextOrder(page.elements)
-      const trigger = list.length ? 'click' : 'auto'
-      editEffects((effects) => effects.push(fresh(order, trigger)))
+      editEffects((effects) => effects.push(fresh(order)))
       current = list.length
       adding = false
     } else {
       editEffects((effects) => {
         const was = effects[at]
-        const { path: _old, ...kept } = was ?? fresh(nextOrder(page.elements), 'auto')
-        effects[at] = was
-          ? {
-              ...kept,
-              effect,
-              duration: was.effect === effect ? was.duration : durationOf(effect),
-              ...(path ? { path } : {}),
-            }
-          : fresh(nextOrder(page.elements), 'auto')
+        if (!was) return void (effects[at] = fresh(nextOrder(page.elements)))
+        // another effect starts from its own defaults
+        const { path: _old, params: _params, ...kept } = was
+        effects[at] = {
+          ...kept,
+          ...(was.effect === effect && was.params ? { params: was.params } : {}),
+          effect,
+          trigger: listTrigger,
+          duration: was.effect === effect ? was.duration : durationOf(effect),
+          ...(path ? { path } : {}),
+        }
       })
     }
-    if (path) preview(ids, effect, 2000, path)
-    else preview(ids, effect, durationOf(effect))
+    preview(ids, { effect, duration: path ? 2000 : durationOf(effect), path })
   }
   const patch = (p: Partial<ElementAnimation>) =>
     editEffects((effects) => {
@@ -231,8 +253,27 @@
     editEffects((effects) => effects.splice(i, 1))
     current = Math.max(0, i - 1)
   }
+  /** a trigger: the edited effect takes it when it allows it; the list follows it */
+  const setTrigger = (to: Trigger) => {
+    trigger = to
+    if (anim && !adding && row && triggersOf(row).includes(to)) patch({ trigger: to })
+  }
+  /** one parameter of the edited effect; a default is removed */
+  const setParam = (key: string, value: ParamValue | undefined) => {
+    editEffects((effects) => {
+      const e = effects[at]
+      if (!e) return
+      const params = { ...e.params }
+      if (value === undefined) delete params[key]
+      else params[key] = value
+      if (Object.keys(params).length) e.params = params
+      else delete e.params
+    })
+    const now = list[at]
+    if (now) preview(ids, now)
+  }
 
-  // ── page: its animation list and transition
+  // ── page: its animation list, transition and camera
   const timeline = $derived(buildTimeline(page, pageContext(editor.doc, page)))
   // a By Paragraph build is listed once, by its first paragraph
   const steps = $derived(listedSteps(page))
@@ -259,28 +300,45 @@
     })
 
   const transition = $derived(page.transition)
-  const TRANSITIONS: { value: 'none' | TransitionEffect; label: string }[] = [
-    { value: 'none', label: 'None' },
-    { value: 'fade', label: 'Fade' },
-    { value: 'push', label: 'Push' },
-    { value: 'wipe', label: 'Wipe' },
-    { value: 'split', label: 'Split' },
-    { value: 'zoom', label: 'Zoom' },
-    { value: 'circle', label: 'Circle' },
-    { value: 'cover', label: 'Cover' },
-    { value: 'uncover', label: 'Uncover' },
-    { value: 'dissolve', label: 'Dissolve' },
-    { value: 'random', label: 'Random' },
-    { value: 'morph', label: 'Morph' },
-  ]
+  const transitionRows = $derived(transitionsFor(category))
   const pickTransition = (effect: 'none' | TransitionEffect) =>
     editPage((p) => setTransition(p, effect))
+
+  const camera = $derived(page.camera)
+  const cameraRows = $derived(camerasFor(category))
+  const setCamera = (move: PageCamera['move'] | null) =>
+    editPage((p) => {
+      if (!move) delete p.camera
+      else p.camera = { move }
+    })
+  const setCameraParam = (key: string, value: ParamValue | undefined) =>
+    editPage((p) => {
+      if (!p.camera) return
+      const cam = p.camera as unknown as Record<string, unknown>
+      if (value === undefined) delete cam[key]
+      else cam[key] = value
+    })
 </script>
 
 <!-- the previews' keyframes, while the pane is open (the show brings its own) -->
 <svelte:head>
   {@html `<style>${ANIMATION_CSS}</style>`}
 </svelte:head>
+
+{#snippet printNote()}
+  <div class="space-y-2 rounded-lg bg-ink-50 p-3 text-ink-600" data-print-note>
+    <p>
+      {t(
+        'This design is meant for print, so it does not move. Prints and exports show it as designed.',
+      )}
+    </p>
+    <button
+      type="button"
+      class="font-semibold text-brand-600 hover:underline"
+      onclick={() => (anyway = true)}>{t('Show effects anyway')}</button
+    >
+  </div>
+{/snippet}
 
 {#if ids.length}
   <div class="space-y-4 px-3 pb-4 text-xs" data-animate-selection>
@@ -320,7 +378,11 @@
         type="button"
         data-add-animation
         aria-pressed={adding}
-        onclick={() => (adding = !adding)}
+        onclick={() => {
+          adding = !adding
+          // an added effect waits for a click where clicks are offered
+          if (adding) trigger = offered.includes('click') ? 'click' : (offered[0] ?? 'auto')
+        }}
         class="flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold transition-colors {adding
           ? 'border-brand-400 bg-brand-50 text-brand-700'
           : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
@@ -330,54 +392,34 @@
       </button>
     {/if}
 
-    <Segmented
-      value={kind}
-      onChange={(k) => (kind = k)}
-      options={KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]) }))}
-    />
-    <div class="grid grid-cols-2 gap-1.5" data-effect-gallery={kind}>
-      {#each kind === 'path' ? PATHS : [] as p (p.id)}
-        {@const on = !adding && anim?.effect === 'path' && anim.path === p.path}
-        <button
-          type="button"
-          aria-pressed={on}
-          data-pick-path={p.id}
-          onclick={() => pick('path', p.path)}
-          class="rounded-lg border px-2 py-2 text-left font-medium transition-colors {on
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
-        >
-          {t(p.label)}
-        </button>
-      {/each}
-      {#each GALLERY[kind] as effect (effect)}
-        {@const on = !adding && anim?.effect === effect}
-        <button
-          type="button"
-          aria-pressed={on}
-          data-pick-effect={effect}
-          onclick={() => pick(effect)}
-          class="rounded-lg border px-2 py-2 text-left font-medium transition-colors {on
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
-        >
-          {effectLabel(effect)}
-        </button>
-      {/each}
-    </div>
+    {#if category === 'print' && !list.length}
+      {@render printNote()}
+    {:else}
+      {#if offered.length > 1}
+        <div class="space-y-2" data-trigger>
+          <span class="block font-semibold text-ink-500">{t('Starts')}</span>
+          <Segmented
+            value={listTrigger}
+            onChange={setTrigger}
+            options={offered.map((v) => ({ value: v, label: t(triggerLabel(v, category)) }))}
+          />
+        </div>
+      {/if}
+
+      {#await motionUi then m}
+        <m.MotionPicker
+          mode="effect"
+          {rows}
+          value={adding ? undefined : anim?.effect}
+          path={adding ? undefined : anim?.path}
+          paths={PATHS}
+          sample={(r, path) => m.effectSample(r, undefined, path ? samplePath(path) : undefined)}
+          onPick={pick}
+        />
+      {/await}
+    {/if}
 
     {#if anim && !adding}
-      <div class="space-y-2">
-        <span class="block font-semibold text-ink-500">{t('Starts')}</span>
-        <Segmented
-          value={anim.trigger}
-          onChange={(trigger) => patch({ trigger })}
-          options={[
-            { value: 'auto', label: t('With the page') },
-            { value: 'click', label: t('On click') },
-          ]}
-        />
-      </div>
       {#if paragraphed && animationKind(anim.effect) !== 'media' && anim.effect !== 'path'}
         <!-- PowerPoint's Effect Options › Sequence -->
         <div class="space-y-2" data-sequence>
@@ -400,18 +442,18 @@
       <div class="flex flex-wrap gap-2">
         {#if animationKind(anim.effect) !== 'media'}
           <NumberField
-            width={40}
+            width={48}
             label={t('Duration')}
             suffix="ms"
             min={1}
-            max={5000}
+            max={20000}
             step={100}
             value={anim.duration}
             onCommit={(duration) => patch({ duration })}
           />
         {/if}
         <NumberField
-          width={40}
+          width={48}
           label={t('Delay')}
           suffix="ms"
           min={0}
@@ -421,9 +463,14 @@
           onCommit={(delay) => patch({ delay })}
         />
       </div>
+      {#if row?.params?.length}
+        {#await motionUi then m}
+          <m.MotionParams {row} params={anim.params} onChange={setParam} />
+        {/await}
+      {/if}
       <button
         type="button"
-        onclick={() => preview(ids, anim.effect, anim.duration)}
+        onclick={() => preview(ids, anim)}
         class="flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
       >
         <Icon icon={Play} size={13} />
@@ -431,7 +478,7 @@
       </button>
     {:else if adding}
       <p class="text-ink-400">{t('Pick the effect to add.')}</p>
-    {:else}
+    {:else if category !== 'print'}
       <p class="text-ink-400">{t('Pick an effect to animate the selection.')}</p>
     {/if}
   </div>
@@ -516,21 +563,27 @@
 
     <div class="space-y-2">
       <span class="block font-semibold text-ink-500">{t('Page transition')}</span>
-      <!-- PowerPoint's transitions gallery -->
-      <div class="grid grid-cols-3 gap-1" data-transitions>
-        {#each TRANSITIONS as tr (tr.value)}
-          {@const on = (transition?.effect ?? 'none') === tr.value}
-          <button
-            type="button"
-            aria-pressed={on}
-            data-transition={tr.value}
-            onclick={() => pickTransition(tr.value)}
-            class="rounded-md border px-1.5 py-1.5 font-medium transition-colors {on
-              ? 'border-brand-400 bg-brand-50 text-brand-700'
-              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t(tr.label)}</button
-          >
-        {/each}
-      </div>
+      {#if category === 'print' && !transition}
+        {@render printNote()}
+      {:else}
+        <button
+          type="button"
+          aria-pressed={!transition}
+          data-transition="none"
+          onclick={() => pickTransition('none')}
+          class="w-full rounded-md border px-1.5 py-1.5 font-medium transition-colors {!transition
+            ? 'border-brand-400 bg-brand-50 text-brand-700'
+            : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t('None')}</button
+        >
+        {#await motionUi then m}
+          <m.MotionPicker
+            mode="transition"
+            rows={transitionRows}
+            value={transition?.effect}
+            onPick={(r) => pickTransition(r.id as TransitionEffect)}
+          />
+        {/await}
+      {/if}
       {#if transition}
         <NumberField
           label={t('Duration')}
@@ -577,5 +630,40 @@
         }}>{t('Rehearse timings')}</button
       >
     </div>
+
+    {#if cameraRows.length || camera}
+      {@const camRow = camera ? cameraRow(camera.move) : undefined}
+      <div class="space-y-2" data-page-camera>
+        <span class="block font-semibold text-ink-500">{t('Camera')}</span>
+        <button
+          type="button"
+          aria-pressed={!camera}
+          data-camera="none"
+          onclick={() => setCamera(null)}
+          class="w-full rounded-md border px-1.5 py-1.5 font-medium transition-colors {!camera
+            ? 'border-brand-400 bg-brand-50 text-brand-700'
+            : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t('None')}</button
+        >
+        {#await motionUi then m}
+          <m.MotionPicker
+            mode="camera"
+            rows={cameraRows}
+            value={camera?.move}
+            sample={(r) => m.cameraSample(r)}
+            onPick={(r) => setCamera(r.id as PageCamera['move'])}
+          />
+          {#if camera && camRow}
+            <m.MotionParams
+              row={camRow}
+              params={{
+                ...(camera.amount !== undefined ? { amount: camera.amount } : {}),
+                ...(camera.direction ? { direction: camera.direction } : {}),
+              }}
+              onChange={setCameraParam}
+            />
+          {/if}
+        {/await}
+      </div>
+    {/if}
   </div>
 {/if}

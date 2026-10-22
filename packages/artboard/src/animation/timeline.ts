@@ -703,7 +703,12 @@ export function pageContext(
 export function previewTimeline(
   page: Page,
   ids: string[],
-  a: { effect: AnimationEffect; duration: number; path?: string },
+  a: {
+    effect: AnimationEffect
+    duration: number
+    path?: string
+    params?: ElementAnimation['params']
+  },
   ctx: TimelineContext = DEFAULT_CONTEXT,
 ): Timeline {
   const find = (els: CanvasElement[]): CanvasElement[] =>

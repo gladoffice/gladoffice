@@ -32,10 +32,8 @@ test('add animation lists several effects on one element', async ({ page }, test
   await expect(effects).toHaveCount(1)
 
   await panel.locator('[data-add-animation]').click()
-  await panel.getByRole('button', { name: 'Emphasis', exact: true }).click()
   await panel.locator('[data-pick-effect="pulse"]').click()
   await panel.locator('[data-add-animation]').click()
-  await panel.getByRole('button', { name: 'Exit', exact: true }).click()
   await panel.locator('[data-pick-effect="fly-out-left"]').click()
   await expect(effects).toHaveCount(3)
   await expect(effects.nth(2)).toContainText('Exit: Fly out to left')
@@ -63,7 +61,6 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
   await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
-  await panel.getByRole('button', { name: 'Motion paths', exact: true }).click()
   await panel.locator('[data-pick-path="diagonal"]').click()
   await expect(panel.locator('[data-effects] li')).toHaveCount(1)
   await expect(panel.locator('[data-effects] li').first()).toContainText('Motion path')

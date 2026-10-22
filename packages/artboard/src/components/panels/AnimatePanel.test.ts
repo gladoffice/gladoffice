@@ -2,13 +2,25 @@
 // @vitest-environment jsdom
 // The Animations pane (docs/spec/editors.md, Emphasis and exit animations).
 import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createText } from '../../utils/factory'
+import { createDocument, createShape, createText } from '../../utils/factory'
 import AnimatePanel from './AnimatePanel.svelte'
 
+// the first render waits for the panel's lazy chunk (the picker and its previews)
+vi.setConfig({ testTimeout: 30_000 })
+
+/** the panel's lazy picker has arrived and rendered */
+async function settled() {
+  flushSync()
+  await vi.dynamicImportSettled()
+  await tick()
+  flushSync()
+}
+
 afterEach(() => {
+  localStorage.clear()
   vi.useRealTimers()
   document.body.replaceChildren()
   delete (HTMLElement.prototype as { animate?: unknown }).animate
@@ -28,7 +40,6 @@ function recordAnimations() {
 }
 
 it('closing the pane stops its canvas preview and leaves no style behind', async () => {
-  vi.useFakeTimers()
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   doc.pages[0]!.elements = [createText({ id: 'a', text: 'Hello' })]
   editor.loadDoc(doc)
@@ -43,7 +54,8 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   const runs = recordAnimations()
 
   const pane = render(AnimatePanel)
-  flushSync()
+  await settled()
+  vi.useFakeTimers()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
   // the entrance is playing on the canvas
   expect(runs.length).toBeGreaterThan(0)
@@ -58,7 +70,6 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
 })
 
 it('closing a motion path preview restores the canvas position', async () => {
-  vi.useFakeTimers()
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   doc.pages[0]!.elements = [createText({ id: 'moving', x: 10, text: 'Motion' })]
   editor.loadDoc(doc)
@@ -68,8 +79,8 @@ it('closing a motion path preview restores the canvas position', async () => {
   const node = viewport.appendChild(document.createElement('div'))
   node.dataset.elId = 'moving'
   const pane = render(AnimatePanel)
-  flushSync()
-  await fireEvent.click(pane.getByRole('button', { name: 'Motion paths' }))
+  await settled()
+  vi.useFakeTimers()
   await fireEvent.click(pane.getByRole('button', { name: 'Line right' }))
   pane.unmount()
   expect(editor.page.elements[0]!.x).toBe(10)
@@ -78,4 +89,107 @@ it('closing a motion path preview restores the canvas position', async () => {
   expect(node.classList.contains('artboard-anim-hidden')).toBe(false)
   vi.advanceTimersByTime(10_000)
   expect(node.style.translate).toBe('')
+})
+
+/** a deck with one shape, selected */
+function deck(kind: 'deck' | 'site' = 'deck') {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind }
+  doc.pages[0]!.elements = [createShape({ id: 's' })]
+  editor.loadDoc(doc)
+  editor.select(['s'])
+}
+const effect = () => editor.page.elements[0]!.animation
+
+it('search matches labels and descriptions and picks the effect', async () => {
+  recordAnimations()
+  deck()
+  const pane = render(AnimatePanel)
+  await settled()
+  const search = pane.getByRole('searchbox', { name: 'Search effects' })
+  await fireEvent.input(search, { target: { value: 'wet paper' } })
+  flushSync()
+  const shown = [...document.querySelectorAll<HTMLElement>('[data-pick-effect]')]
+  expect(shown.map((b) => b.dataset.pickEffect)).toEqual(['ink-bleed'])
+  // focusing an entry shows its description beside the preview
+  shown[0]!.focus()
+  flushSync()
+  expect(document.querySelector('[data-motion-description]')!.textContent).toContain(
+    'Spreads like watercolor on wet paper.',
+  )
+  await fireEvent.click(shown[0]!)
+  expect(effect()?.effect).toBe('ink-bleed')
+  pane.unmount()
+})
+
+it('recent effects come first', async () => {
+  recordAnimations()
+  deck()
+  let pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="stamp"]')!)
+  pane.unmount()
+  pane = render(AnimatePanel)
+  await settled()
+  const first = document.querySelector<HTMLElement>('[data-entry]')!
+  expect(first.dataset.recent).toBe('stamp')
+  expect(first.closest('section')!.querySelector('h3')!.textContent).toContain('Recently used')
+  pane.unmount()
+})
+
+it('a parameter change is one undo step and a default is removed', async () => {
+  recordAnimations()
+  deck()
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="rise"]')!)
+  await settled()
+  const distance = () =>
+    document.querySelector<HTMLInputElement>('[data-param="distance"] input[type="range"]')!
+  await fireEvent.change(distance(), { target: { value: '60' } })
+  expect(effect()?.params).toEqual({ distance: 60 })
+  editor.undo()
+  flushSync()
+  expect(effect()?.effect).toBe('rise')
+  expect(effect()?.params).toBeUndefined()
+  await fireEvent.change(distance(), { target: { value: '24' } })
+  expect(effect()?.params).toBeUndefined()
+  pane.unmount()
+})
+
+it('the picker lists only effects that allow the chosen trigger', async () => {
+  recordAnimations()
+  deck('site')
+  const pane = render(AnimatePanel)
+  await settled()
+  const triggers = [...document.querySelectorAll('[data-trigger] button')].map((b) =>
+    b.textContent!.trim(),
+  )
+  expect(triggers).toEqual(['When scrolled into view', 'Loop', 'On hover', 'On scroll'])
+  await fireEvent.click(pane.getByRole('button', { name: 'On hover' }))
+  flushSync()
+  const ids = [...document.querySelectorAll<HTMLElement>('[data-pick-effect]')].map(
+    (b) => b.dataset.pickEffect,
+  )
+  expect(ids).toEqual(expect.arrayContaining(['hover-lift', 'hover-zoom', 'cursor-trail']))
+  expect(ids).not.toContain('fade')
+  await fireEvent.click(
+    document.querySelector<HTMLButtonElement>('[data-pick-effect="hover-lift"]')!,
+  )
+  expect(effect()).toMatchObject({ effect: 'hover-lift', trigger: 'hover' })
+  pane.unmount()
+})
+
+it('the transitions picker applies a transition with its thumbnail', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  editor.loadDoc(doc)
+  editor.select([])
+  const pane = render(AnimatePanel)
+  await settled()
+  const cube = document.querySelector<HTMLButtonElement>('[data-transition="cube"]')!
+  expect(cube.querySelector('[data-transition-thumb]')).not.toBeNull()
+  await fireEvent.click(cube)
+  expect(editor.page.transition?.effect).toBe('cube')
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-camera="drift"]')!)
+  expect(editor.page.camera).toEqual({ move: 'drift' })
+  pane.unmount()
 })

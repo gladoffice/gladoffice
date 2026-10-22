@@ -2287,8 +2287,10 @@ rendering, the browser's own animations alike.
    (`keyframes.ts`).
 5. Tests: a sampled look at a few times (`samplePage`), its reduced form, its PowerPoint
    mapping; the registry's determinism and purity tests cover it on their own.
-6. The Animate panel's gallery lists the effects of `animation/effects.ts`; a new effect
-   joins it once its label is translated.
+6. The Animate panel lists an effect once it has a row in `animation/catalogue.ts` (its
+   group, English label and description keys, preview sample and parameter controls;
+   docs/spec/editors.md, Animate panel) and its keys are in the artboard dictionaries
+   (English placeholders until translated). A test fails while a registered id has no row.
 
 Acceptance (`animation/*.test.ts`, pptx-artboard `motion.test.ts`, templates
 `motion-validate.test.ts`, E2E `motion.spec.ts`): `the kept effects sample as the first
