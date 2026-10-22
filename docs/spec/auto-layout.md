@@ -219,12 +219,19 @@ export interface Resolved {
 /** measures a text box's height at a width (the editor: the canvas text layout; tests: a stub) */
 export type MeasureText = (el: TextElement, width: number, fontSize: number) => number
 
+export interface ResolveOptions {
+  designWidth?: number // the stored design's width (doc.width); absent: `width`
+  rtl?: boolean // rows run right to left
+}
 export function resolveLayout(
   page: Page,
   width: number,
   measure: MeasureText,
+  opts?: ResolveOptions,
 ): { boxes: Map<string, Resolved>; height: number }
-export function relayoutPage(page: Page, width: number, measure: MeasureText): Page
+export function relayoutPage(page: Page, width: number, measure: MeasureText, opts?: ResolveOptions): Page
+/** an element's height at a width at desktop, at the design width (what the converter uses) */
+export function heightOf(el: CanvasElement, width: number, measure: MeasureText): number
 ```
 
 - Pure; no DOM. `relayoutPage` writes the desktop result back into the stored geometry
@@ -258,7 +265,17 @@ export function relayoutPage(page: Page, width: number, measure: MeasureText): P
   group's resolved box. `scaleContent` groups resolve their children as their desktop
   boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down.
 - **Text** inside auto layout wraps at its resolved width; its height is `measure` at that
-  width and its effective `fontSize`.
+  width and its size at that width (`fontSizeAt`, below).
+- **The desktop range** (1024 px up to the design width) shrinks with the viewport so that a
+  1024 px window shows the design rather than a squeezed copy of it (owner review of the
+  prototype, 2026-10-22):
+  - **fluid display type**: a text designed over 22 px is drawn at
+    `max(floor, size × width / designWidth)`, where `floor` is its tablet `fontSize`, else
+    the type minimum (responsive-web.md › Breakpoints) (`fontSizeAt`, `fluidFloor` in
+    `layout/breakpoints.ts`);
+  - **fluid spacing**: gaps, line gaps, padding and margins are multiplied by
+    `clamp(0.7, width / designWidth, 1)`.
+  Body and UI type (22 px or less), fixed sizes, tablet and phone are not fluid.
 
 Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and padding`,
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
@@ -275,8 +292,10 @@ keeps a converted page's design boxes`.
   `resolveLayout(page, previewWidth)`: `PageRenderer` takes an optional
   `boxes: Map<string, Resolved>` and draws each element at its resolved box (absolute, as
   today), hides `hidden` ones, uses the effective `fontSize`/`align`, and draws
-  `scaleContent` content with `transform: scale(k)` from the group's top-left. The page is
-  `previewWidth` wide and `height` tall.
+  `scaleContent` content with `transform: scale(k)` from the group's top-left
+  (`layout/render.ts`, `resolvedPage`; the group carries a drawn-only `drawScale`, which the
+  parser drops). The page is `previewWidth` wide and `height` tall. `PageRenderer` also takes
+  `designWidth` (the document's width) for fluid display type.
 - Editing at desktop writes stored geometry (then `relayoutPage`). Editing at tablet or
   phone writes the change into that breakpoint's override (the UI agent's operations
   call `setOverride(el, bp, patch)` in `layout/breakpoints.ts`, which drops values equal to
@@ -289,8 +308,8 @@ keeps a converted page's design boxes`.
 For a website whose pages have `autoLayout`, the HTML export emits flow markup; other pages
 keep the fixed export. No script lays out or scales anything.
 
-- Each element keeps its rendered node (the same renderer); its outer box gets classes
-  and inline CSS custom properties, the stylesheet maps them:
+- Each element keeps its rendered node (the same renderer); its desktop styles are inline,
+  the root is `.al-page`, a group's flex container is its inner `div.al-in`:
   - container: `display:flex; flex-direction; gap; row-gap (lineGap); padding;
 flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-end`, which
     follow `dir`);
@@ -304,11 +323,19 @@ aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`;
     inside it as `calc(N * var(--u))` with `--u: calc(100cqw / storedWidth)` (the
     prototype's unit rewrite);
   - ground pictures `object-fit: cover`.
+- **Units**: spacing (gap, padding, margin) is `calc(N * var(--s))`, with
+  `--s: clamp(0.7px, calc(100vw / designWidth), 1px)` on desktop and `1px` below; a text's
+  sizes are `calc(N * var(--fu))`, with `--fu: clamp(floor/size px, calc(100vw /
+designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
 - **Breakpoints**: one `@media (max-width:1023.98px)` and one `@media (max-width:639.98px)`
-  block per page, with a rule per overridden element (`[data-el-id="…"]`), in cascade
-  order, so the browser's cascade is the model's.
+  block per page. Every element's declarations are computed at desktop, tablet and phone
+  from the effective model (its own overrides and its parent's), and each block holds what
+  differs from the width above it (`[data-el-id="…"]{…!important}`), so the browser's
+  cascade is the model's.
+- **Pictures** in flow cover whatever box they get (`object-fit: cover`, the crop pan as
+  `object-position`); a crop zoom and PowerPoint crops are not kept.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
-  `<details class="r-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
+  `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
   document's language) listing its link children; its own children are hidden at that
   breakpoint. No script.
 - **Motion**: as responsive-web.md › Motion (live-measured reveal; pins, scrubs and
@@ -319,35 +346,44 @@ Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`,
 exports a details menu`, `pages without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
 
-## Converter (`layout/convert.ts`, `packages/templates/tools/to-auto-layout.mjs`)
+## Converter (`layout/convert.ts`)
 
-Turns today's absolute website pages into auto layout, with the prototype's cut
-(responsive-web.md › Converting absolute layout to flow):
+`convertPage(page, width, measure, { rtl })` → `{ page, wrappers, stuck, drift, moved }`.
+It turns an absolute website page into auto layout with the prototype's cut
+(responsive-web.md › Converting absolute layout to flow, now `layout/cut.ts`), relayouts it
+at the design width and reports how far any element's desktop box moved from the design
+(`drift`, page px: a text by its alignment anchor and the top of its lines). It must run
+where text can be measured: the dev harness's `__convertSite` measures on the rendered page
+(`packages/artboard/dev/src/render.ts`); outside a browser `estimateTextHeight` is an
+approximation (catalogue reports only).
 
-| Prototype node | Becomes                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------- |
-| page           | `Page.autoLayout` column, gap 0, padding 0                                                               |
-| section        | a group, `role: section` (the existing one, or a new one), `autoLayout` column, `align: center`, width fill, height hug; the design's content inset as padding; ground → absolute `left-right`×`top-bottom` child; backdrop → absolute `scale` child |
-| content wrap   | the section's single child group: width fill, `maxWidth` the content width                              |
-| rows           | a group, `autoLayout` column, gap = the median gap, each child's extra space as its top `margin`; a child narrower than the row keeps its inset as `margin` |
-| cols           | a group, `autoLayout` row, gap = the smallest gap (others as `margin`), children width `fill` with `grow` = their design width, `align: start`, their top offsets as `margin`; phone override `direction: column` (bars and rows narrower than half the page do not stack); four or more columns: tablet override `wrap: true` with `minWidth` = half the content width |
-| box            | a group, `autoLayout` column, `justify: center`, padding = the inset of its content; the shape or picture as its ground |
-| group          | the existing group, given `autoLayout` from its own cut                                                   |
-| canvas         | a group without auto layout, `scaleContent: true`, width fill, height `ratio`                             |
-| floater        | an absolute child of its host's group, constraints `scale`                                               |
-| leaf           | the element: text width fill (rows) or fill (cols), height hug; pictures width fill, height `ratio`; thin rules width fill, height fixed |
+| Cut node      | Becomes                                                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| page          | `Page.autoLayout` column, gap 0, padding 0                                                                                                                                                                                                        |
+| section       | the existing `role: section` group (else a new one), `autoLayout` column; width fill, height hug, `minHeight` its design height (tablet: 0); its content inset as padding (tablet: sides ≤ 40, top and bottom ≤ 64; phone: sides 20, ≤ 40); the gap above it as its top margin |
+| ground        | absolute child, `left-right` × `top-bottom`, drawn first                                                                                                                                                                                         |
+| backdrop      | absolute child, `scale` × `scale`; a decorative plane larger than a tenth of the section is hidden on tablet and phone                                                                                                                          |
+| rows          | a group, `autoLayout` column, gap 0; each child's distance from the one above as its top margin (tablet ≤ 64, phone ≤ 40) and its inset from the start edge as its start margin (0 below desktop); children all centred on the stack: `align: center` |
+| cols (wide)   | a group, `autoLayout` row, gap = the smallest gap (floored), the rest as start margins; children width fill, `grow` = their design width (text columns reach their real box where it fits); phone: `direction: column`, gap 28, stretch, margins 0; a column under 180 px on a 768 px tablet: the same on tablet; four or more: tablet `wrap` with `minWidth` half a tablet line |
+| cols (narrow) | (under half the page wide, or in the topbar) a group, `autoLayout` row with `wrap`, children `fixed` at their widths                                                                                                                             |
+| topbar        | its row split into two ends pushed apart (`justify: space-between`) at its widest space; its run of nav links (texts, or groups around one) a row with tablet `collapse`, `order: 99`, width hug                                               |
+| box           | a group, `autoLayout` column; the shape or picture an absolute `left-right` × `top-bottom` ground; padding the content's inset (the far side at most the near side, at least 24); width fixed, height hug, `minHeight` the design height (phone 0) |
+| group         | the existing group (id, role, link, motion kept), `autoLayout` column holding its own cut                                                                                                                                                       |
+| canvas        | a group without auto layout, `scaleContent: true`, width fixed, height `ratio`                                                                                                                                                                  |
+| turned leaf   | (rotation ≠ 0) a `scaleContent` group of its turned bounds holding it                                                                                                                                                                           |
+| floater       | an absolute `scale` × `scale` child of a group around its host (a text host: an auto-layout column; any other host: a `scaleContent` group)                                                                                                       |
+| leaf          | text width fixed (capped at its stack), height hug; pictures and shapes width fixed (fill in wide columns), height `ratio`; rules (≤ 8 px) height fixed; a vertical rule between wide columns is hidden where they stack                         |
 
-- New wrapper groups get ids `<page>-al-<n>`, no role, and are listed per template in the
-  conversion report. Element ids, roles, links, animations and translations are untouched.
-- Phone `fontSize` overrides from the type minimum (responsive-web.md › Breakpoints) where
-  the desktop size is larger than 22 px; body and UI sizes stay.
-- The topbar (responsive-web.md › Nav) becomes a row group; its links group gets
-  `responsive.tablet.collapse: true`.
-- After converting, `relayoutPage(page, doc.width)` must reproduce the design boxes within
-  2 px (the converter sets margins so that it does); a page where it does not stays
-  absolute and is reported.
-- Run on the six review sites first (responsive-web.md › Plan), report the rate over the
-  catalogue (`tools/responsive-report.ts`), migrate nothing else until the owner agrees.
+- Sections over one another (a header over the hero's ground) merge: the later section
+  group becomes a group of the first's content.
+- New wrapper groups get ids `<page>-al-<n>`, no role. Element ids, roles, links,
+  animations and translations are untouched.
+- Text designed over 22 px gets a phone `fontSize` (the type minimum) and, from 40 px, a
+  tablet one (`max(minimum, 0.8 × size)`).
+- Art reaching past the page's edge is clipped to the page (a known drift).
+- Run on the six review sites first; report the rate over the catalogue
+  (`packages/templates/tools/responsive-report.ts` in Node, the harness in a browser);
+  migrate nothing else until the owner agrees.
 
 Acceptance (`layout/convert.test.ts`): `rows become a column group`, `columns become a row
 group with fill weights`, `a canvas becomes a scaleContent group`, `the converted page
