@@ -9,6 +9,12 @@ HTML export is still the fixed 1440 px page scaled to the window (docs/spec/edit
 Website & App design › Export). This spec is the target; "Plan" at the end says what is
 built and what is left.
 
+## Pure CSS layout (hard rule)
+
+Layout is CSS only; script may animate `transform` and `opacity` as a progressive
+enhancement, never sizes or positions, and a page without script is complete. The rule and
+its test are in [auto-layout.md](auto-layout.md) › Pure CSS layout.
+
 ## Why
 
 An exported website today is a 1440 px page of absolutely placed boxes, scaled to the
@@ -22,8 +28,7 @@ on a phone sections stack instead of shrinking.
 - **Websites only** (document kind `site`). The design in the editor stays a fixed 1440 px
   artboard; responsiveness is how the website _export_ (and Present, which shows the
   export) lays it out.
-- **Apps** stay phone-sized screens, centred, scaled down only on a narrower window (the
-  current app shell). An app screen already is a phone layout.
+- **Apps** reflow too (owner, 2026-10-22): [auto-layout.md](auto-layout.md) › Apps.
 - **Decks and designs** keep the fixed design.
 - **PPTX, PDF and PNG** keep the fixed design: they render the artboard, never the
   responsive export.

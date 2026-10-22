@@ -30,6 +30,22 @@ built against this spec.
    the width preview are offered for documents of kind `site`. Apps, decks and designs
    ignore `responsive` overrides.
 
+## Pure CSS layout (hard rule, owner, 2026-10-22)
+
+- **Layout is CSS only.** Positions, sizes, stacking, menus, swipe rows, sticky bars,
+  accordions, focal crops and reordering are flex and grid, media and container queries,
+  `position: sticky`, `scroll-snap`, `<details>`, `object-position`. No script measures or
+  writes a size or a position.
+- **Scroll motion prefers CSS**: `position: sticky` for pins and stacks, scroll-driven
+  animations (`animation-timeline: view()` / `scroll()`) inside `@supports`. Script is only
+  a progressive enhancement that animates `transform` and `opacity`, where CSS cannot (a
+  browser without scroll timelines).
+- **Without script** (off or failing) the page is complete, readable and laid out.
+- Acceptance (`export/html/flow-runtime.test.ts`): `the site runtime never writes sizes or
+  positions`, `the app runtime never writes sizes or positions` (no width, height, inset,
+  margin, padding, flex, grid, order, display or position in any style attribute changes
+  after load, resize and scroll).
+
 ## Data model (`packages/artboard/src/types.ts`)
 
 ### On groups: `autoLayout`
@@ -208,6 +224,35 @@ boxes that differ from the resolved desktop layout`.
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and
 `responsive`. PPTX export writes groups as today; PPTX import never creates auto layout.
+
+## Apps (owner, 2026-10-22)
+
+App screens use the same model and engine (`kind: 'app'` in `ResolveOptions`, `convertPage`,
+`flowMarkup`); the editor gives them `layoutKind="app"`.
+
+- **Base and breakpoints.** The design (390 wide) is the base, from 320 to 599 px: content
+  reflows, text keeps its size, lists and cards fill the width. `tablet` applies from 600 to
+  1023 px (`breakpointAt(width, 'app')`, `APP` in `layout/breakpoints.ts`); `phone` is unused.
+  From 1024 px the app is a phone-wide column (`max-width: 480px`), centred on a neutral
+  backdrop, unscaled. No fluid range.
+- **Bars.** `layout.pin: 'top' | 'bottom'` on a child of the screen keeps it at the
+  viewport's edge (`position: sticky`); a bottom bar takes the free space above it
+  (`margin-top: auto` in a screen at least `100dvh` tall), so a short phone never clips the
+  content and a tall one leaves no gap under the bar. The engine does the same with
+  `viewportHeight`. Pinned bars pad themselves with `env(safe-area-inset-*)` and the page
+  sets `viewport-fit=cover`.
+- **Tablet.** The scrolling content is a centred column (`APP.tabletContent`, 720 px; bars
+  span the width); a list or grid of three or more similar cards is two to a line.
+- **Design chrome.** `chrome: 'status-bar'` marks a phone status bar drawn in the design
+  (the converter's `statusBar`: within the top 60 px, a `time` text or an element named
+  status, battery, signal, clock, wifi or notch). The editor, PNG and PDF draw it; the HTML
+  export and Present never do, and the top bar's padding leaves out its band (the device's
+  own bar and safe area take its place). It is an absolute child of the top bar, so it never
+  moves the flow.
+- **Converter.** As for websites, without website breakpoints; the top band (≤ 160 px) is
+  pinned top and a band within 60 px of the screen's bottom (≤ 160 px) pinned bottom; what
+  spans most of its stack fills it with its insets kept on both sides; scaled art grows at
+  most 1.25 × on a tablet.
 
 ## Layout engine (`packages/artboard/src/layout/`)
 

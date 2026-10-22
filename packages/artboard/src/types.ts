@@ -562,6 +562,11 @@ interface ElementBase {
   layout?: LayoutChild
   /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
   responsive?: Responsive
+  /**
+   * design chrome (docs/spec/auto-layout.md, Apps): a phone's status bar drawn in the design.
+   * The editor, PNG and PDF draw it; the HTML export and Present never do (the device draws its own)
+   */
+  chrome?: 'status-bar'
 }
 
 // ───────────────────────── auto layout and breakpoints (docs/spec/auto-layout.md)

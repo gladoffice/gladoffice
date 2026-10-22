@@ -92,6 +92,7 @@ export function sanitizeLayout(target: Record<string, unknown>, kind: 'group' | 
   const container = kind !== 'element'
   // drawn only, never stored
   delete target.drawScale
+  if (target.chrome !== undefined && target.chrome !== 'status-bar') delete target.chrome
   if (target.autoLayout !== undefined && !(container && validAutoLayout(target.autoLayout)))
     delete target.autoLayout
   if (target.scaleContent !== undefined && !(kind === 'group' && target.scaleContent === true && !target.autoLayout))

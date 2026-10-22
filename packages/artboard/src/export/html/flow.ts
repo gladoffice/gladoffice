@@ -234,6 +234,11 @@ export function flowMarkup(
       const sel = `[data-el-id="${el.id.replace(/["\\]/g, '\\$&')}"]`
       const eff = BPS.map((bp) => effectiveElement(el, bp))
       const kept = { transform: n.style.transform, opacity: n.style.opacity, filter: n.style.filter }
+      // design chrome (a drawn status bar) is never exported: the device draws its own
+      if (el.chrome) {
+        n.setAttribute('style', 'display:none')
+        continue
+      }
       if (!scaled) {
         const decls = BPS.map((bp, i) => {
           const o = overrideAt(el.responsive, bp)
@@ -300,8 +305,15 @@ export function flowMarkup(
       if (scaled) continue
       const g = el as GroupElement
       if (box && g.autoLayout) {
+        // the chrome's band is left out of the padding above the content: the device's own bar
+        // (its safe area) takes that place
+        const band = Math.max(0, ...g.children.filter((c) => c.chrome).map((c) => c.y + c.height))
+        const al0 = (i: number) => {
+          const a = (eff[i] as GroupElement).autoLayout ?? g.autoLayout!
+          return band ? { ...a, padding: { ...a.padding, t: Math.max(0, a.padding.t - band) } } : a
+        }
         const cd = BPS.map((_, i) => ({
-          ...containerDecls((eff[i] as GroupElement).autoLayout ?? g.autoLayout!),
+          ...containerDecls(al0(i)),
           position: 'relative',
           width: '100%',
           height: 'auto',

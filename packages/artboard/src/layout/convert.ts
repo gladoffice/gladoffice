@@ -535,6 +535,34 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
   return g
 }
 
+/**
+ * The ids of a phone status bar drawn in an app screen: what lies within the top 60 px and
+ * is a clock (`role: time`) or named for the status bar (status, battery, signal, clock,
+ * wifi, notch); a group of them is taken whole.
+ */
+export function statusBar(page: Page, width: number): Set<string> {
+  const out = new Set<string>()
+  const NAME = /status|battery|signal|clock|wifi|notch/i
+  const visit = (els: CanvasElement[], dx: number, dy: number) => {
+    for (const el of els) {
+      const y = el.y + dy
+      const top = y + el.height <= 60
+      const named = NAME.test(el.id) || NAME.test(el.name ?? '')
+      if (top && el.width < 0.9 * width + 1 && (el.role === 'time' || named)) out.add(el.id)
+      else if (top && named && el.type === 'shape') out.add(el.id)
+      else if (el.type === 'group') visit(el.children, el.x + dx, y)
+    }
+  }
+  visit(page.elements, 0, 0)
+  return out
+}
+
+function withoutIds(page: Page, ids: Set<string>): Page {
+  const strip = (els: CanvasElement[]): CanvasElement[] =>
+    els.filter((e) => !ids.has(e.id)).map((e) => (e.type === 'group' ? { ...e, children: strip(e.children) } : e))
+  return { ...page, elements: strip(page.elements) }
+}
+
 export interface Conversion {
   page: Page
   /** new wrapper groups' ids */
@@ -560,7 +588,10 @@ export function convertPage(
   opts: { rtl?: boolean; kind?: LayoutKind } = {},
 ): Conversion {
   const height = page.height ?? 0
-  const cut = responsiveLayout(page, width, height, { rtl: opts.rtl })
+  // an app's drawn status bar is design chrome: out of the flow, never exported
+  const chrome = opts.kind === 'app' ? statusBar(page, width) : new Set<string>()
+  const flowPage = chrome.size ? withoutIds(page, chrome) : page
+  const cut = responsiveLayout(flowPage, width, height, { rtl: opts.rtl })
   const ctx: Ctx = {
     W: width,
     els: placedById(page),
@@ -574,6 +605,15 @@ export function convertPage(
   }
   ctx.sections = cut.sections
   const sections = cut.sections.map((s) => section(ctx, s, page))
+  if (chrome.size && sections[0]) {
+    // the chrome rides on the top bar, placed as designed
+    const top = sections[0]
+    const marks = [...chrome]
+      .map((id) => at(ctx, id))
+      .filter((e): e is CanvasElement => !!e)
+      .map((e) => ({ ...withLayout(e, { absolute: true, constraints: { h: 'left', v: 'top' } }), chrome: 'status-bar' as const }))
+    sections[0] = { ...top, children: [...marks, ...top.children] }
+  }
   // built at page coordinates; stored children are relative to their group
   const relative = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] =>
     els.map((e) => {
