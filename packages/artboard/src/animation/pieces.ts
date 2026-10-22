@@ -456,13 +456,17 @@ export function artboardPieces(
           for (const node of u as HTMLElement[]) {
             if (cell.k) play(node, frames(cell.k, cell.e), D, 0)
             if (cell.x === undefined) continue
-            // a strip of characters over the grapheme, which keeps its place meanwhile
+            // a strip of characters over the grapheme, which keeps its place meanwhile; it
+            // draws in the text's colour, not the see-through fill it would inherit (9.26)
             const strip = document.createElement('span')
+            const c = getComputedStyle(node).color
             strip.setAttribute('aria-hidden', 'true')
             strip.textContent = cell.x
             strip.style.cssText =
               'position:absolute;left:0;top:0;width:100%;white-space:pre;text-align:center;color:' +
-              getComputedStyle(node).color
+              c +
+              ';-webkit-text-fill-color:' +
+              c
             style(node, 'position', 'relative')
             style(node, 'clip-path', 'inset(0 -0.2em)')
             style(node, 'color', 'transparent')

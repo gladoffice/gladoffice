@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The named easing set (docs/spec/motion.md, 1.4): each easing is a pure function of
 // progress, and the browser plays the same curve (a CSS easing, or keyframes sampled from
-// the function where CSS has none, as for springs and `on-twos`).
+// the function where CSS has none, as for springs, `on-twos` and `flicker`).
+import { mulberry32 } from './random'
 
 export type Ease = (p: number) => number
 
@@ -110,8 +111,22 @@ export const EASING_IDS = [
   'spring-snappy',
   'on-twos',
   'on-threes',
+  'flicker',
 ] as const
-export type EasingId = (typeof EASING_IDS)[number]
+/** a named easing, or `steps(n)`: n held frames, as CSS `steps(n, end)` (1.4) */
+export type EasingId = (typeof EASING_IDS)[number] | `steps(${number})`
+
+/** whether an element's `easing` may name `id` (docs/spec/motion.md, 1.4) */
+export const isEasingId = (id: string): id is EasingId =>
+  (EASING_IDS as readonly string[]).includes(id) || /^steps\([1-9]\d?\)$/.test(id)
+
+/**
+ * `flicker` for a run of `duration` ms over the effect's own easing `base`: the easing's
+ * spec with its dips, at most 3 a second, between 10 % and 85 % of the run, placed from
+ * `seed` (docs/spec/motion.md, 1.4)
+ */
+export const flickerSpec = (duration: number, seed: number, base: string) =>
+  `flicker(${Math.min(3, Math.floor((2.25 * duration) / 1000))},${seed >>> 0},${base})`
 
 /** frames a second of the stop-motion modifiers */
 export const STEPPED_FPS = { 'on-twos': 12, 'on-threes': 8 } as const
@@ -146,7 +161,26 @@ function makeEasing(spec: string | undefined): Ease {
   }
   const step = /^steps\((\d+)\s*(?:,\s*(end|start|jump-end|jump-start))?\)$/.exec(spec)
   if (step) return steps(Number(step[1]), step[2]?.endsWith('start') ? 'start' : 'end')
+  const flicker = /^flicker(?:\((\d+),(\d+),(.+)\))?$/.exec(spec)
+  if (flicker) return flickered(Number(flicker[1] ?? 2), Number(flicker[2] ?? 0), flicker[3])
   return (p) => Math.min(1, Math.max(0, p))
+}
+
+/**
+ * `n` dips over `base` between 10 % and 85 % of the run, one in each of `n` equal windows at
+ * a seeded place: the progress drops to a quarter for 4 % of the run, a flash of a tube or
+ * a candle (never more than 3 a second: flickerSpec counts them)
+ */
+function flickered(n: number, seed: number, base?: string): Ease {
+  const ease = easing(base)
+  const rand = mulberry32(seed)
+  const width = 0.04
+  const span = 0.75 / Math.max(1, n)
+  const at = Array.from({ length: n }, (_, k) => 0.1 + k * span + rand() * (span - width))
+  return (p) => {
+    const v = ease(p)
+    return at.some((a) => p >= a && p < a + width) ? v * 0.25 : v
+  }
 }
 
 /** The CSS easing that plays `spec` in the browser, or null when CSS has none (springs). */
