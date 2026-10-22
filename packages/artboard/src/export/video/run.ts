@@ -44,12 +44,18 @@ export interface ClipReader {
 
 /** a clip's frames, decoded with WebCodecs through Mediabunny; null when it cannot be */
 export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader | null> {
+  let input: { dispose(): void } | null = null
   try {
     // the clips Insert › Video takes: mp4, webm, mov
     const { BlobSource, CanvasSink, Input, MATROSKA, MP4, QTFF, WEBM } = await import('./media')
-    const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, WEBM, MATROSKA] })
-    const track = await input.getPrimaryVideoTrack()
-    if (!track || !(await track.canDecode())) return null
+    const source = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, WEBM, MATROSKA] })
+    input = source
+    const track = await source.getPrimaryVideoTrack()
+    // a clip that cannot be read lets its input go (the export shows its poster)
+    if (!track || !(await track.canDecode())) {
+      source.dispose()
+      return null
+    }
     const duration = await track.computeDuration()
     const sink = new CanvasSink(track, { poolSize: 2 })
     type Wrapped = { canvas: HTMLCanvasElement | OffscreenCanvas; timestamp: number }
@@ -76,10 +82,11 @@ export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader 
       },
       close() {
         void iter?.return(undefined)
-        input.dispose()
+        source.dispose()
       },
     }
   } catch {
+    input?.dispose()
     return null
   }
 }
