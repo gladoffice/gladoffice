@@ -4649,3 +4649,52 @@ linear by default, so its dots read`, `pendulum can fade in as it starts to swin
 bleed spreads over its run, not all at its start`, `the default tape shows on a cream
 page`, `spotlight opens gently by default`, `ink roll inks at an even pace by default`,
 `stamp can shake the page as it lands`.
+
+### 9.29 Hand-made flagships, round 2 (A) (2026-10-22)
+
+A second hand-made template for each photography, painting and drawing family of 9.16 (and
+cartographic and natural-history): a second presentation, different in subject and mostly in
+language and layout, and one design piece (post, invitation, card, banner or announcement)
+whose intro reads as an animated post and exports to MP4 or GIF (2.5 s budget, then still but
+for one loop). Choreographed as in 9.16 with the built signatures of 9.17 and the transition
+options of 9.20 (`fade` through black, `wipe` and `push` directions): the family's signature
+leads on several elements a page, one hero moment a page, click steps where a presenter talks,
+at most 35 % plain `rise` or `fade` a page, at most two generated masks at once. Marked
+hand-made (`motion` keeps only `family`); layout, text and pictures are untouched.
+
+| Family             | Presentation                                               | Design piece                                              | Key ideas                                                                                                |
+| ------------------ | ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| photo-editorial    | `presentation-aiguilles-stone-briefing-g9122` (fr)         | `announcement-deepotsav-lamp-carton-g3222` (hi)           | Breathing refuge, titles gathered by `letters-converge`; checkpoints count in row by row; cut-off flips  |
+| photo-aerial       | `presentation-bartoli-letterpress-year-g3117` (it)         | `card-graduate-woven-year-g5018`                          | `pull-out` off the type case; photos `drop` from the edge; a proof `pull-print`ed under a `press`        |
+| photo-studio       | `presentation-yingchuan-qingbai-opening-g5347` (zh)        | `banner-orbit-marble-planetarium-g9008` (fr, low key)     | Strobe `light-sweep` and glints on the glaze, `shutter` between shots; a `spotlight` finds the marbles   |
+| photo-cinematic    | `presentation-memory-pathways-g11007` (pt)                 | `invitation-leman-waterline-gala-g7239` (fr)              | Out of black, `blur-in` under `push-in`, candles `lamp-flicker`; `whip-pan` and `film-burn` cuts         |
+| photo-film         | none (the flagship is its only deck)                       | `social-post-afterglow-way-home-g3375`                    | The night frame `film-develop`s, the caption is typed                                                    |
+| photo-process      | `presentation-harbin-snowline-fieldnotes-g12207` (zh)      | `social-post-nagi-cyanotype-breath-g13350` (ja)           | Sun prints darken out of white paper; the fern develops; vintage `circle` irises                         |
+| watercolour        | `presentation-shanghai-paper-harbor-learning-g4263` (zh)   | `social-post-maryam-sky-seven-g3316` (ar)                 | Washes bloom from wet points on pictures and colour fields; `ripple-ring` round the boat; `ripple` pages |
+| gouache            | `presentation-crete-festival-field-guide-g8614` (el)       | `social-post-como-scooter-ribbon-g3377` (it)              | Matte strokes paint the fields, the colour shares and the portraits; samples painted on clicks           |
+| oil-paint          | `presentation-prairie-shop-routines-g6405`                 | `card-fire-horse-ink-gift-g7152` (fr)                     | Impasto strokes; a blue band poured with `drip`; the seal `stamp`s last                                  |
+| pastel-crayon      | `presentation-soil-takes-the-stage-g10369` (de)            | `social-post-local1000-teacher-appreciation-chalk-g20381` | Crayon `scribble-in` on pictures and cards; `squash-pop` numbers; the A+ stamped                         |
+| ink-wash           | `presentation-ink-night-programme-g8094` (pt)              | `card-qixi-river-letter-g13166` (zh)                      | Ink bleeds, titles `inscribe`d, a sentence `scroll-unroll`s; petals fall on the Qixi card                |
+| impressionist      | none (the flagship is its only deck)                       | `social-post-huellitas-adoption-route-fair-g7327` (es)    | The dog painted in `dab-in` dabs under a slow `ken-burns`                                                |
+| classical-painting | `presentation-first-light-trail-g4019` (ko)                | `invitation-borgo-four-courses-g5254` (it)                | Dawn as a `spotlight` from the sun; `gallery` between designs; the candlelit table flickers              |
+| quiet-minimal      | `presentation-tsuchi-te-clay-atlas-g9231` (ja)             | `social-post-unglazed-matinee-object-g11084`              | Stillness: each vessel `blur-in`s alone, words by grapheme and word, slow `glide` wipes, `fade` only     |
+| pencil             | `presentation-porto-cat-at-the-table-g10209` (pt)          | `social-post-kaiho-night-section-g13369` (ja)             | `hatch-in` at changing angles, hand underlines; the spec sheet typed row by row, figures counting        |
+| pen-line           | `presentation-barro-barrio-g10065` (es)                    | `social-post-altai-eagle-field-journal-g5383` (kk)        | The continuous-line drawings and every title `inscribe`d with a nib; the rings `line-boil`               |
+| chalk              | `presentation-dot-casa-de-afeto-pet-adoption-g9373` (pt)   | `card-lupita-talavera-chalk-g9029` (es)                   | `chalk-write` titles, `scribble-in` pictures, chalk underlines, `eraser-wipe`; a rosette `pattern-grow`s |
+| doodle-cartoon     | `presentation-paris-minou-minute-g10324` (fr)              | `banner-quebec-mains-en-fete-g10515` (fr)                 | `squash-pop` and `text-pop`, outlines `line-boil`, bars shoot out with `overshoot`, a `wiggle` each page |
+| technical          | `presentation-munich-kleiner-takt-g10615` (de)             | `social-post-mug-making-steps-tl027`                      | `blueprint-build` products, `decode`d numbers, `grid-push`; the step cards inked along the arrows        |
+| cartographic       | `presentation-barcelona-walking-letter-g8440` (es)         | `card-meridian-decade-map-g3008`                          | The walk drawn leg by leg with a follower on clicks; rails `route-draw`; ten years ring out              |
+| natural-history    | `presentation-mexico-city-listening-courtyard-g12348` (es) | `invitation-naxos-olive-vow-g5266` (el)                   | Specimen plates: frames drawn, pictures `focus-in`, a `breeze`; stages appear as the line reaches them   |
+
+photo-film and impressionist have only their flagship as a presentation, so they get a design
+piece alone. Review strips, before and after, are in the round's review page.
+
+Found while making them (left for the engine): `film-develop` has no `tone` (cyanotype's
+`cyan` of 3.3), so the sun prints stand in with a `focus-in` from a white overexposure;
+`spotlight` and `iris` with their default `reveal` easing have opened most of a wide picture
+within 150 ms, so the light pool barely reads (`glide` makes it read); `count-up` does not take
+a clock time such as `29:00` (`flip-board` does it); three material masks in one moment fall
+back to wipes, so painted pages stagger their strokes.
+
+Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_A`): `<family>: <id> is hand-made,
+so auto-animate skips it` for each row.
