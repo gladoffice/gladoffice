@@ -32,6 +32,11 @@ export interface EditorContext {
   lang: string
   /** For a new document: start from this template id (editors with a template library). */
   template?: string
+  /**
+   * The language to open `template` in, chosen in its preview: one of its translations or
+   * its own language. Without it, the template opens in `lang` when it has that.
+   */
+  templateLang?: string
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   /**

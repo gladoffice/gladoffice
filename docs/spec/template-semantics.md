@@ -702,7 +702,9 @@ its letters`.
   text it described), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed. The gallery,
   the Templates panel and their previews draw thumbnails the same way, and draw them
-  again in the new language when the UI language changes.
+  again in the new language when the UI language changes. The shell's template preview
+  can choose another of the template's languages; its Use this template then opens
+  the design in that one (shell.md, Home › Templates › Preview language).
 - **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
   - `extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir>` writes one job file per
     template that is not in that language and has no translation yet (`--all` includes

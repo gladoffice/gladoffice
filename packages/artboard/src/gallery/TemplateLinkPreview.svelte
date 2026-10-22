@@ -7,6 +7,7 @@
   import { locale } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { fetchTemplate, templateLang } from './templateCache'
+  import { defaultTemplateLanguage } from './templateLangs'
   import TemplatePreview from './TemplatePreview.svelte'
 
   /**
@@ -22,7 +23,8 @@
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
-    onOpen: (meta: TemplateMeta) => void | Promise<void>
+    /** `lang`: the language chosen in the preview (its code, or the template's own) */
+    onOpen: (meta: TemplateMeta, lang: string) => void | Promise<void>
     onClose: () => void
     actions?: Snippet<[TemplateMeta]>
   } = $props()
@@ -31,9 +33,15 @@
   // opening a template that failed to load says it could not open (docs/spec/shell.md, Cards)
   let failed = $state(false)
   let busy = $state(false)
+  /**
+   * the language chosen in the list; until then the interface language when the template
+   * has it, else its own (docs/spec/shell.md, Home › Templates › Preview language)
+   */
+  let picked = $state<string>()
+  const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
 
   $effect(() => {
-    const wanted = templateLang(meta, locale.current)
+    const wanted = templateLang(meta, lang)
     let alive = true
     failed = false
     void fetchTemplate(meta.id, wanted, (...args) => library.load(...args))
@@ -53,7 +61,7 @@
     if (busy) return
     busy = true
     try {
-      await onOpen(meta)
+      await onOpen(meta, lang)
     } finally {
       busy = false
     }
@@ -66,6 +74,8 @@
     {template}
     {failed}
     {busy}
+    {lang}
+    onLang={(code) => (picked = code)}
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}
     {onClose}

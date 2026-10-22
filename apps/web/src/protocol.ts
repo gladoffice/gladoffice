@@ -33,6 +33,8 @@ export type ShellToEditor =
       theme: 'light' | 'dark'
       lang: Lang
       template?: string
+      /** the language the template's preview chose (docs/spec/shell.md, Preview language) */
+      templateLang?: string
       blank?: DesignBlank
       ai: boolean
       /** Shell-minted per mount; never supplied by a tool or document. */

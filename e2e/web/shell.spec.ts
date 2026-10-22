@@ -235,6 +235,39 @@ test('a template link opens its preview, and Copy link gives it back', async ({
   await expect(page).toHaveURL(/#\/home$/)
 })
 
+// docs/spec/shell.md, Home › Templates › Preview language
+test("the preview's language list redraws the template and opens it in that language", async ({
+  page,
+}) => {
+  // a French poster with English, Chinese, Spanish, Japanese and Korean translations
+  const id = 'poster-dieppe-kite-festival-g2267'
+  await page.goto(`/#/templates/${id}`)
+  const preview = page.getByRole('dialog', { name: 'Dieppe Kite Festival Poster' })
+  await expect(preview).toBeVisible({ timeout: 15_000 })
+  const list = preview.getByRole('combobox', { name: 'Language' })
+  // the interface language, which the template has
+  await expect(list).toHaveValue('en')
+  await expect(list.locator('option')).toHaveText([
+    'French (original)',
+    'English',
+    'Simplified Chinese',
+    'Traditional Chinese',
+    'Spanish',
+    'Japanese',
+    'Korean',
+  ])
+  await list.selectOption('zh')
+  await expect(page.getByRole('dialog', { name: '迪耶普国际风筝节海报' })).toBeVisible()
+  // nothing else changes: the interface and the address stay
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
+  await expect(page).toHaveURL(new RegExp(`#/templates/${id}$`))
+  await page.getByRole('button', { name: 'Use this template' }).click()
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText(
+    '迪耶普国际风筝节海报',
+    { timeout: 20_000 },
+  )
+})
+
 /** Copy link writes here instead of the system clipboard, on every engine. */
 async function recordCopies(page: Page) {
   await page.addInitScript(() => {

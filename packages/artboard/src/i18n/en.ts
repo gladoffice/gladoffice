@@ -2266,6 +2266,8 @@ export const en = {
   Axis: 'Axis',
   // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
   'Offset (0: standard)': 'Offset (0: standard)',
+  // template preview language (docs/spec/shell.md, Home › Templates › Preview language)
+  '{language} (original)': '{language} (original)',
 }
 
 export type MessageKey = keyof typeof en

@@ -2207,4 +2207,6 @@ export default {
   Axis: 'المحور',
   // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
   'Offset (0: standard)': 'Offset (0: standard)',
+  // template preview language (docs/spec/shell.md): English until translated
+  '{language} (original)': '{language} (original)',
 } satisfies Record<MessageKey, string>

@@ -119,6 +119,8 @@ export class Tab {
   lastAutosaveError?: string
   /** A new document starts from this template (editors with a template library). */
   template?: string
+  /** the language its preview chose (docs/spec/shell.md, Home › Templates › Preview language) */
+  templateLang?: string
   /**
    * The tab shows a real file's name: opened from disk or saved at least once.
    * Until then the shell's localized "Untitled …" wins over names editors invent.
@@ -675,9 +677,9 @@ export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, kind, template } = tab
+  const { file, kind, template, templateLang } = tab
   void closeTab(tab).then(() => {
-    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template)
+    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, undefined, templateLang)
   })
 }
 
@@ -688,6 +690,7 @@ export function createTab(
   activateOnCreate = true,
   template?: string,
   blank?: DesignBlank,
+  templateLang?: string,
 ): Tab {
   if (file) {
     const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
@@ -706,6 +709,7 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
+  tab.templateLang = template ? templateLang : undefined
   // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
   tab.blank =
     blank ??
@@ -951,6 +955,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       theme: theme.effective,
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
+      ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
