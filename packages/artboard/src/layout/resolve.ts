@@ -48,6 +48,8 @@ export interface ResolveOptions {
   kind?: LayoutKind
   /** apps: the viewport's height; a shorter screen grows to it, its bottom bar at the bottom */
   viewportHeight?: number
+  /** the stored design's height, for a page without its own (`doc.height`) */
+  designHeight?: number
 }
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
@@ -57,6 +59,7 @@ interface Ctx {
   /** the viewport and design widths (fluid display type) */
   width: number
   kind?: LayoutKind
+  viewportHeight?: number
   designWidth: number
   measure: MeasureText
   rtl: boolean
@@ -191,9 +194,12 @@ function layoutAuto(
     }
     return true
   })
+  // in `order`, else the array index (docs/spec/auto-layout.md, Container algorithm)
+  const index = new Map(children.map((c, i) => [c.id, i]))
   const flow = shown
-    .map((c, i) => ({ c, i, order: overrideAt(c.responsive, ctx.bp).order ?? i }))
-    .filter((x) => !sizing(x.c).absolute)
+    .map((c) => ({ c, i: index.get(c.id) ?? 0 }))
+    .map((x) => ({ ...x, order: overrideAt(x.c.responsive, ctx.bp).order ?? x.i }))
+    .filter((x) => !sizing(x.c).absolute && x.c.layout?.pin !== 'stay')
     .sort((a, b) => a.order - b.order || a.i - b.i)
     .map((x) => x.c)
   const m = (c: CanvasElement) => ins(c.layout?.margin ?? NO)
@@ -304,9 +310,22 @@ function layoutAuto(
     }
   }
   if (record)
-    for (const c of shown.filter((c) => sizing(c).absolute))
-      placeByConstraints(c, { x, y, w, h: height }, design, ctx)
+    for (const c of shown.filter((c) => sizing(c).absolute || c.layout?.pin === 'stay'))
+      if (c.layout?.pin === 'stay')
+        // a floating child: where it was designed on the screen (the viewport at the top)
+        placeByConstraints(c, { x: 0, y: 0, w: ctx.width, h: ctx.viewportHeight ?? design.h }, design, ctx)
+      else placeByConstraints(c, { x, y, w, h: height }, design, ctx)
   return height
+}
+
+/**
+ * Absent constraints: left and top, except that a child covering its parent's whole width
+ * (height) as designed stretches with it (a bar's background).
+ */
+export function defaultConstraints(c: CanvasElement, design: { w: number; h: number }): NonNullable<LayoutChild['constraints']> {
+  const wide = design.w > 0 && c.x <= 1 && c.x + c.width >= design.w - 1
+  const tall = design.h > 0 && c.y <= 1 && c.y + c.height >= design.h - 1
+  return { h: wide ? 'left-right' : 'left', v: tall ? 'top-bottom' : 'top' }
 }
 
 /** a child placed by its constraints in its parent's box, from its stored offsets */
@@ -321,7 +340,7 @@ function placeByConstraints(
     place(c, parent.x + c.x * k, parent.y + c.y * k, c.width * k, c.height * k, ctx, k)
     return
   }
-  const con = c.layout?.constraints ?? { h: 'left', v: 'top' }
+  const con = c.layout?.constraints ?? defaultConstraints(c, design)
   const axis = (mode: string, off: number, size: number, p0: number, pd: number, dd: number) => {
     switch (mode) {
       case 'right':
@@ -421,13 +440,14 @@ export function resolveLayout(
     bp: breakpointAt(width, opts.kind),
     width: w,
     kind: opts.kind,
+    viewportHeight: opts.viewportHeight,
     // apps have no fluid range: the design width is the width
     designWidth: app ? w : (opts.designWidth ?? width),
     measure,
     rtl: !!opts.rtl,
     boxes: new Map(),
   }
-  const design = { w: opts.designWidth ?? width, h: page.height ?? 0 }
+  const design = { w: opts.designWidth ?? width, h: page.height ?? opts.designHeight ?? 0 }
   const p = effectivePage(page, ctx.bp)
   if (p.autoLayout) {
     // a hugging page: lay out to find its height (an app screen: at least the viewport's),
@@ -440,7 +460,7 @@ export function resolveLayout(
     const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true)
     return { boxes: ctx.boxes, height }
   }
-  const height = page.height ?? 0
+  const height = page.height ?? opts.designHeight ?? 0
   for (const el of page.elements) {
     if (isHidden(el, ctx)) hide(el, ctx)
     else placeByConstraints(effectiveElement(el, ctx.bp), { x: 0, y: 0, w: width, h: height }, design, ctx)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, GroupElement, Page } from '../types'
-import { convertPage } from './convert'
+import { convertGroup, convertPage } from './convert'
 import { estimateTextHeight } from './cut'
 import { resolveLayout, type MeasureText } from './resolve'
 
@@ -105,5 +105,17 @@ describe('convertPage', () => {
     const bar = groups(c.page.elements).find((g) => g.responsive?.tablet?.collapse)!
     expect(bar.children.map((k) => k.id)).toEqual(links.map((l) => l.id))
     expect(find(c.page.elements, links[0]!.id)).toBeTruthy()
+  })
+
+  it('a single group turns to auto layout in place', () => {
+    const a = text(20, 20, 300, 30)
+    const b = text(20, 80, 300, 30)
+    const g = { id: 'card', type: 'group', x: 400, y: 500, width: 340, height: 140, rotation: 0, opacity: 1, children: [a, b] } as never as GroupElement
+    const out = convertGroup(g, measure)
+    expect([out.x, out.y, out.id]).toEqual([400, 500, 'card'])
+    expect(out.autoLayout?.direction).toBe('column')
+    const ids = JSON.stringify(out)
+    expect(ids).toContain(a.id)
+    expect(ids).toContain(b.id)
   })
 })

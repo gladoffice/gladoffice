@@ -158,4 +158,35 @@ describe('resolveLayout', () => {
     // and again: stable
     expect(relayoutPage(p, 1440, measure)).toEqual(p)
   })
+
+  it('a background covering its group stretches with it without constraints', () => {
+    const bar = group('bar', 390, 60, [box('bg', 390, 60, { layout: { absolute: true } }), box('t', 100, 20)], {
+      autoLayout: al({ padding: { t: 20, r: 0, b: 20, l: 0 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const b = at(page([bar]), 430)
+    expect(xywh(b.get('bg'))).toEqual([0, 0, 430, 60])
+  })
+
+  it('a floating child stays where it was designed on the screen', () => {
+    const fab = base('fab', 1340, 800, 60, 60, { type: 'shape', shapeId: 'circle', layout: { pin: 'stay', constraints: { h: 'right', v: 'bottom' } } }) as CanvasElement
+    const { boxes } = resolveLayout(page([box('a', 100, 2000), fab], { height: 900 }), 390, measure, { designWidth: 1440, viewportHeight: 844 })
+    expect(xywh(boxes.get('fab'))).toEqual([290, 744, 60, 60])
+    expect(boxes.get('a')!.y).toBe(0)
+  })
+
+  it('order falls back to the array index, hidden siblings included', () => {
+    const a = setOverride(box('a', 100, 50), 'phone', { hidden: true })
+    const c = setOverride(box('c', 100, 50), 'phone', { order: 1 })
+    const b = at(page([a, box('b', 100, 50), c]), 390)
+    // b keeps index 1, c takes order 1 and comes after it (ties keep array order)
+    expect(b.get('b')!.y).toBe(0)
+    expect(b.get('c')!.y).toBe(50)
+  })
+
+  it('a page without a height takes the document height', () => {
+    const p = { ...page([box('a', 100, 50, { y: 800, layout: { absolute: true, constraints: { h: 'left', v: 'bottom' } } })]), height: undefined, autoLayout: undefined } as unknown as Page
+    const { boxes } = resolveLayout(p, 1440, measure, { designWidth: 1440, designHeight: 900 })
+    expect(boxes.get('a')!.y).toBe(800)
+  })
 })

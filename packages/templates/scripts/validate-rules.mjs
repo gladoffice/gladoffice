@@ -798,6 +798,7 @@ function layoutProblems(l) {
   if (l.width !== undefined && !SIZINGS.includes(l.width)) out.push(`layout.width must be one of ${SIZINGS.join(', ')}`)
   if (l.height !== undefined && ![...SIZINGS, 'ratio'].includes(l.height)) out.push('layout.height must be fixed, fill, hug or ratio')
   if (l.grow !== undefined && !(typeof l.grow === 'number' && l.grow > 0)) out.push('layout.grow must be a number > 0')
+  if (l.pin !== undefined && !['top', 'bottom', 'stay'].includes(l.pin)) out.push('layout.pin must be top, bottom or stay')
   if (l.constraints !== undefined && !(H_CON.includes(l.constraints?.h) && V_CON.includes(l.constraints?.v)))
     out.push('layout.constraints must be { h, v } from the constraint lists')
   return out
@@ -810,7 +811,8 @@ function checkLayoutFields(errors, el, where, cat, isPage = false) {
   }
   if (el.scaleContent !== undefined && (el.scaleContent !== true || el.type !== 'group' || el.autoLayout))
     errors.push(`${where}: scaleContent is true, on a group without autoLayout`)
-  if (el.layout !== undefined) for (const p of layoutProblems(el.layout)) errors.push(`${where}: ${p}`)
+  // a page's `layout` is its slide layout's name, not a child's sizing
+  if (!isPage && el.layout !== undefined) for (const p of layoutProblems(el.layout)) errors.push(`${where}: ${p}`)
   if (el.responsive !== undefined) {
     if (cat.kind !== 'site') errors.push(`${where}: responsive overrides only on websites`)
     for (const [bp, o] of Object.entries(el.responsive ?? {})) {

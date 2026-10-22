@@ -125,11 +125,17 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   stored width (an approximation of CSS max-content), capped at the available width.
 - **ratio** (height): `width × storedHeight / storedWidth`, for pictures, shapes and
   `scaleContent` groups.
+- **Pins** (`layout.pin`, websites and apps): `top` and `bottom` keep a child of the page at
+  the viewport's edge as the page scrolls (`position: sticky`; a bottom one takes the free
+  space above it); `stay` keeps a floating child (a floating button) where it was designed on
+  the screen (`position: fixed`, its constraints measured against the viewport).
 - Constraints, measured from the parent's box (its padding is ignored, as in Figma), with
-  the stored desktop geometry as reference: `left` keeps the left distance, `right` the
+  the stored desktop geometry as reference (absent: `left` / `top`, except that a child
+  covering its parent's whole width or height as designed stretches with it,
+  `defaultConstraints`): `left` keeps the left distance, `right` the
   right one, `left-right` both (the width stretches), `center` the offset of its centre
   from the parent's centre, `scale` left and width as fractions of the parent's width (and
-  likewise vertically). Absent: `left` / `top`.
+  likewise vertically).
 - A **ground** (a section's background rect or picture) is an `absolute` child with
   `left-right` × `top-bottom`, drawn first. A picture stretched this way covers its box
   (the existing crop pan `cropX`/`cropY` applies).
@@ -277,7 +283,10 @@ export type MeasureText = (el: TextElement, width: number, fontSize: number) => 
 
 export interface ResolveOptions {
   designWidth?: number // the stored design's width (doc.width); absent: `width`
+  designHeight?: number // doc.height, for a page without its own height
   rtl?: boolean // rows run right to left
+  kind?: 'site' | 'app' // an app's breakpoints (Apps)
+  viewportHeight?: number // the screen's height: app screens grow to it; `stay` pins measure from it
 }
 export function resolveLayout(
   page: Page,
@@ -495,6 +504,9 @@ approximation (catalogue reports only).
   tablet one (`max(minimum, 0.68 × size)`, under the 0.71 a 1024 px window gives, so the
   desktop range is plain proportion).
 - Art reaching past the page's edge is clipped to the page (a known drift).
+- `convertGroup(group, measure, { rtl })` turns one group to auto layout (the editor's
+  "auto layout" on a selection): its children cut as a section's are, laid out at its width,
+  so nothing moves; the group keeps its id, place, role, link, motion and own `layout`.
 - Run on the six review sites first; report the rate over the catalogue
   (`packages/templates/tools/responsive-report.ts` in Node, the harness in a browser);
   migrate nothing else until the owner agrees.

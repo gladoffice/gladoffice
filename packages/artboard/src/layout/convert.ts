@@ -11,7 +11,7 @@ import type {
   LayoutChild,
   Page,
 } from '../types'
-import { responsiveLayout, type RBox, type RNode, type RSection } from './cut'
+import { cutChildren, responsiveLayout, type RBox, type RNode, type RSection } from './cut'
 import { APP, BREAKPOINTS, isRunning, minFontSize, setOverride, type LayoutKind } from './breakpoints'
 import { accordionPairs, heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
 
@@ -638,6 +638,48 @@ function withoutIds(page: Page, ids: Set<string>): Page {
   const strip = (els: CanvasElement[]): CanvasElement[] =>
     els.filter((e) => !ids.has(e.id)).map((e) => (e.type === 'group' ? { ...e, children: strip(e.children) } : e))
   return { ...page, elements: strip(page.elements) }
+}
+
+/**
+ * One group turned to auto layout (the editor's "auto layout" on a selected group): its
+ * children cut into rows and columns as the converter does for a section, then laid out at
+ * the group's width so its stored geometry stays where it was. The group keeps its id,
+ * place, role, link and motion; its children keep theirs.
+ */
+export function convertGroup(group: GroupElement, measure: MeasureText, opts: { rtl?: boolean } = {}): GroupElement {
+  const at0 = { ...group, x: 0, y: 0 } as GroupElement
+  const page: Page = { id: group.id, background: 'transparent', elements: [at0], height: group.height }
+  const ctx: Ctx = {
+    W: group.width,
+    els: placedById(page),
+    measure,
+    rtl: !!opts.rtl,
+    H: group.height,
+    n: 0,
+    prefix: group.id,
+    wrappers: [],
+  }
+  const { node, floaters } = cutChildren(group.children, { rtl: opts.rtl })
+  const built = build(ctx, {
+    kind: 'group',
+    id: group.id,
+    box: { x: 0, y: 0, w: group.width, h: group.height },
+    inner: node,
+    floaters,
+  }) as GroupElement
+  const relative = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] =>
+    els.map((e) => {
+      const out = { ...e, x: e.x - ox, y: e.y - oy } as CanvasElement
+      if (out.type === 'group') out.children = relative(out.children, e.x, e.y)
+      return out
+    })
+  const draft = { ...built, x: 0, y: 0, children: relative(built.children, built.x, built.y), layout: { width: 'fill' as const, height: 'hug' as const } }
+  const laid = relayoutPage({ ...page, elements: [draft], autoLayout: auto({}) }, group.width, measure, { rtl: opts.rtl })
+  const g = laid.elements[0] as GroupElement
+  const out: GroupElement = { ...g, x: group.x, y: group.y }
+  if (group.layout) out.layout = group.layout
+  else delete out.layout
+  return out
 }
 
 export interface Conversion {
