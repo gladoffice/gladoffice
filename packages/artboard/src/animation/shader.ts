@@ -63,6 +63,11 @@ export function artboardShader(): ShaderRuntime {
   let shared: { c: HTMLCanvasElement; gl: GL } | null = null
 
   const phase = (plan: ShaderPlan, t: number) => ((((plan.st + t) / plan.d) % 1) + 1) % 1
+  /** a context let go at once: browsers keep few and lose the oldest live one */
+  const lose = (gl: GL) => {
+    const x = gl.getExtension && gl.getExtension('WEBGL_lose_context')
+    if (x) x.loseContext()
+  }
 
   function context(canvas: HTMLCanvasElement): GL | null {
     try {
@@ -145,7 +150,10 @@ export function artboardShader(): ShaderRuntime {
       const canvas = document.createElement('canvas')
       const gl = context(canvas)
       const g = gl && program(gl, plan.f)
-      if (!gl || !g || typeof canvas.animate !== 'function') return none
+      if (!gl || !g || typeof canvas.animate !== 'function') {
+        if (gl) lose(gl)
+        return none
+      }
       canvas.setAttribute('aria-hidden', 'true')
       canvas.setAttribute('data-motion-shader', plan.p)
       canvas.style.cssText =
@@ -223,8 +231,7 @@ export function artboardShader(): ShaderRuntime {
         u: () => {
           stop()
           canvas.remove()
-          const lose = gl.getExtension && gl.getExtension('WEBGL_lose_context')
-          if (lose) lose.loseContext()
+          lose(gl)
         },
       }
     },
