@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+// The video export's worker (docs/spec/editors.md, Video and animated GIF export): draws
+// the frames on an OffscreenCanvas and encodes them, asking the page for each page's
+// layers (only the page can render them), so the editor stays responsive.
+import { gifSink, webCodecsSink, type EncoderChoice, type FrameSink } from './encoder'
+import type { Picture } from './draw'
+import type { CapturedPage } from './layers'
+import { runFrames, type VideoJob } from './run'
+
+export type ToWorker =
+  | { type: 'start'; job: VideoJob; choice: Exclude<EncoderChoice, { kind: 'recorder' }> }
+  | { type: 'page'; index: number; page: CapturedPage }
+  | { type: 'page-error'; index: number; message: string }
+  | { type: 'sampled'; id: number; picture: Picture | null; message?: string }
+  | { type: 'cancel' }
+
+export type FromWorker =
+  | { type: 'need'; index: number }
+  | { type: 'sample'; id: number; index: number; layer: number; local: number }
+  | { type: 'release'; index: number }
+  | { type: 'progress'; done: number; total: number }
+  | { type: 'note'; note: string }
+  | { type: 'done'; blob: Blob; ext: string }
+  | { type: 'error'; message: string; cancelled?: boolean }
+
+const scope = self as unknown as {
+  postMessage(message: FromWorker): void
+  onmessage: ((e: MessageEvent<ToWorker>) => void) | null
+}
+const waiting = new Map<number, { resolve(p: CapturedPage): void; reject(e: Error): void }>()
+const samples = new Map<number, { resolve(p: Picture | null): void; reject(e: Error): void }>()
+let nextSample = 0
+const abort = new AbortController()
+
+scope.onmessage = (e) => {
+  const msg = e.data
+  if (msg.type === 'page') waiting.get(msg.index)?.resolve(msg.page)
+  else if (msg.type === 'page-error') waiting.get(msg.index)?.reject(new Error(msg.message))
+  else if (msg.type === 'sampled') {
+    const wait = samples.get(msg.id)
+    samples.delete(msg.id)
+    if (msg.message !== undefined) wait?.reject(new Error(msg.message))
+    else wait?.resolve(msg.picture)
+  } else if (msg.type === 'cancel') abort.abort()
+  else if (msg.type === 'start') void start(msg.job, msg.choice)
+}
+
+async function start(job: VideoJob, choice: Exclude<EncoderChoice, { kind: 'recorder' }>) {
+  let sink: FrameSink | null = null
+  try {
+    const canvas = new OffscreenCanvas(job.width, job.height)
+    sink =
+      choice.kind === 'gif'
+        ? gifSink(canvas, job.fps)
+        : await webCodecsSink(canvas, choice, job.fps)
+    const notes = new Set<string>()
+    await runFrames(
+      job,
+      {
+        page: (index) =>
+          new Promise<CapturedPage>((resolve, reject) => {
+            waiting.set(index, { resolve, reject })
+            scope.postMessage({ type: 'need', index })
+          }),
+        sample: (index, layer, local) =>
+          new Promise<Picture | null>((resolve, reject) => {
+            const id = nextSample++
+            samples.set(id, { resolve, reject })
+            scope.postMessage({ type: 'sample', id, index, layer, local })
+          }),
+        release: (index) => scope.postMessage({ type: 'release', index }),
+      },
+      canvas,
+      sink,
+      {
+        signal: abort.signal,
+        onProgress: (done, total) => scope.postMessage({ type: 'progress', done, total }),
+        onNote: (note) => {
+          if (notes.has(note)) return
+          notes.add(note)
+          scope.postMessage({ type: 'note', note })
+        },
+      },
+    )
+    const { blob, ext } = await sink.finish()
+    scope.postMessage({ type: 'done', blob, ext })
+  } catch (err) {
+    await sink?.cancel().catch(() => undefined)
+    scope.postMessage({
+      type: 'error',
+      message: err instanceof Error ? err.message : String(err),
+      cancelled: abort.signal.aborted,
+    })
+  }
+}

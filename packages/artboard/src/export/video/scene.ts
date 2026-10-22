@@ -1,0 +1,486 @@
+// SPDX-License-Identifier: Apache-2.0
+// One video frame as data (docs/spec/editors.md, Video and animated GIF export): which
+// layers of which pages are drawn, with what opacity, transform and clips, computed from
+// the sampler's numbers alone. `draw.ts` paints it; the tests compare it.
+import type { MotionFrame } from '../../animation/frame'
+import type { Piece } from '../../animation/registry'
+import { sampleTimeline, type ElementState } from '../../animation/sample'
+import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
+import type { Step, Timeline } from '../../animation/timeline'
+import type { MaskPlan } from '../../animation/pieces'
+import { videoAt, type VideoPlan } from './plan'
+
+/** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
+export type Mat = [number, number, number, number, number, number]
+
+export const IDENTITY: Mat = [1, 0, 0, 1, 0, 0]
+
+/** `m` then `n`: the matrix that applies `n` first, then `m` (as `m · n`) */
+export function mul(m: Mat, n: Mat): Mat {
+  return [
+    m[0] * n[0] + m[2] * n[1],
+    m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3],
+    m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4],
+    m[1] * n[4] + m[3] * n[5] + m[5],
+  ]
+}
+
+export function invert(m: Mat): Mat {
+  const det = m[0] * m[3] - m[1] * m[2] || 1e-12
+  return [
+    m[3] / det,
+    -m[1] / det,
+    -m[2] / det,
+    m[0] / det,
+    (m[2] * m[5] - m[3] * m[4]) / det,
+    (m[1] * m[4] - m[0] * m[5]) / det,
+  ]
+}
+
+export const translate = (x: number, y: number): Mat => [1, 0, 0, 1, x, y]
+export const scaling = (s: number): Mat => [s, 0, 0, s, 0, 0]
+export function rotation(deg: number): Mat {
+  const r = (deg * Math.PI) / 180
+  const c = Math.cos(r)
+  const s = Math.sin(r)
+  return [c, s, -s, c, 0, 0]
+}
+
+/** where a target sits at rest: what it moves in and its own box (page px) */
+export interface TargetGeom {
+  /** its parent's coordinates → page px (the page itself: identity) */
+  parent: Mat
+  /** its transform origin in its parent's coordinates (the box's centre unless set) */
+  cx: number
+  cy: number
+  /** its box's top-left corner in its parent's coordinates (where its pieces are placed) */
+  x?: number
+  y?: number
+  /** its box's size (the base of % moves and clips) */
+  w: number
+  h: number
+  /** its own box (0,0 – w,h) → page px, its own rotation included */
+  box: Mat
+  /** its colour (CSS currentColor: a glow, pieces without a colour of their own) */
+  color?: string
+  /** a material reveal's generated mask (pieces.ts MaskPlan), which `mk` steps through */
+  mask?: MaskPlan
+}
+
+/** a layer: what it draws (page px) and which targets move it, outermost first */
+export interface LayerMeta {
+  chain: string[]
+  /** where its picture goes, page px */
+  rect: { x: number; y: number; w: number; h: number }
+  /** a count up's layer: its pictures by the text it shows */
+  texts?: string[]
+  /** a video clip played from its Play command (element id) */
+  media?: string
+  /**
+   * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
+   * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed
+   * style, a stroke drawn along its length, an outline morph, a text mark): at each
+   * moment, or at `at` throughout (an entrance waiting at its first frame)
+   */
+  sampled?: { from: number; to: number; at?: number }[]
+  /** a hand-drawn boil's frames, each captured once */
+  boil?: number[]
+}
+
+export interface PageMeta {
+  /** page px */
+  width: number
+  height: number
+  targets: Record<string, TargetGeom>
+  layers: LayerMeta[]
+}
+
+/**
+ * a clip in its target's own box, px: a rectangle (x, y, w, h), a circle (cx, cy, r) or a
+ * polygon (x y pairs, filled nonzero as CSS fills it)
+ */
+export type ClipShape =
+  | { rect: [number, number, number, number] }
+  | { circle: [number, number, number] }
+  | { poly: number[] }
+
+/** a CSS filter function with its length in page px (the drawing scales lengths) */
+export type FilterFn =
+  | ['blur', number]
+  | ['brightness' | 'grayscale' | 'sepia' | 'saturate' | 'contrast', number]
+  | ['hue-rotate', number]
+  | ['drop-shadow', number, number, number, string]
+
+/** a soft mask in a target's own box: a radial spot, or a material mask's frame */
+export interface SoftMask {
+  /** the box → page px, and its size */
+  matrix: Mat
+  w: number
+  h: number
+  /** [radius px, cx %, cy %, feather %] */
+  spot?: [number, number, number, number]
+  /** the generated mask and the frame (0 … n − 1) shown */
+  mask?: { plan: MaskPlan; frame: number }
+}
+
+/** a generated piece drawn beside its element (registry.ts Piece) */
+export interface PieceOp {
+  look: Piece['look']
+  /** its box (0,0 – w,h) → page px, its frame applied */
+  matrix: Mat
+  w: number
+  h: number
+  alpha: number
+  color: string
+  /** a ghost: the element's own picture (its layer) moved as the piece */
+  ghost?: { layer: number; matrix: Mat }
+}
+
+/** one layer as drawn */
+export interface DrawOp {
+  layer: number
+  alpha: number
+  /** page px → page px: the layer's picture as its targets move it */
+  matrix: Mat
+  /** clip paths in their target's own box (`matrix`: that box → page px) */
+  clips: { matrix: Mat; shape: ClipShape }[]
+  /** a count up: the picture for this text */
+  text?: string
+  /** a playing clip: seconds into it (its picture replaces the poster), and its box */
+  clip?: number
+  clipBox?: { matrix: Mat; w: number; h: number }
+  /** CSS filters, outermost first */
+  filters?: FilterFn[]
+  /** soft masks, outermost first */
+  masks?: SoftMask[]
+  /** drawn as the player shows it at this page-clock time (LayerMeta.sampled) */
+  sample?: number
+  /** a hand-drawn boil's frame (LayerMeta.boil) */
+  boil?: number
+  /** pieces drawn right after the layer */
+  pieces?: PieceOp[]
+}
+
+const pct = (n: number, of: number) => (n / 100) * of
+
+/**
+ * The move a frame makes, in page px, about the target's transform origin: translate,
+ * rotate, then scale as CSS composes them; squash and stretch (`squash`, `sx`, `sy`) scale
+ * each axis as the player does. A 3-D turn (`rx`, `ry`) is drawn flattened: the turned
+ * axis shrinks by the cosine of the angle, without perspective (the notice says so).
+ */
+export function motionMatrix(f: MotionFrame, g: TargetGeom): Mat {
+  const tx = (f.x ?? 0) + pct(f.xp ?? 0, g.w)
+  const ty = (f.y ?? 0) + pct(f.yp ?? 0, g.h)
+  const k = f.scale ?? 1
+  const q = f.squash ?? 1
+  const turnY = Math.cos(((f.ry ?? 0) * Math.PI) / 180)
+  const turnX = Math.cos(((f.rx ?? 0) * Math.PI) / 180)
+  const sx = (k / q) * (f.sx ?? 1) * turnY
+  const sy = k * q * (f.sy ?? 1) * turnX
+  const r = f.rotate ?? 0
+  if (!tx && !ty && sx === 1 && sy === 1 && !r) return IDENTITY
+  let local = mul(translate(g.cx + tx, g.cy + ty), rotation(r))
+  local = mul(mul(local, [sx, 0, 0, sy, 0, 0]), translate(-g.cx, -g.cy))
+  return mul(mul(g.parent, local), invert(g.parent))
+}
+
+/** the canvas 2D filter functions of a frame (the player's CSS filter, keyframes.ts frameCss) */
+export function filtersOf(f: MotionFrame, color = '#ffffff'): FilterFn[] {
+  const out: FilterFn[] = []
+  if (f.bright !== undefined && f.bright !== 1) out.push(['brightness', f.bright])
+  if (f.gray) out.push(['grayscale', f.gray])
+  if (f.sepia) out.push(['sepia', f.sepia])
+  if (f.blur) out.push(['blur', f.blur])
+  if (f.saturate !== undefined && f.saturate !== 1) out.push(['saturate', f.saturate])
+  if (f.contrast !== undefined && f.contrast !== 1) out.push(['contrast', f.contrast])
+  if (f.hue) out.push(['hue-rotate', f.hue])
+  if (f.lift)
+    out.push([
+      'drop-shadow',
+      0,
+      f.lift * 0.6,
+      f.lift,
+      `rgba(0,0,0,${Math.min(0.28, f.lift * 0.02)})`,
+    ])
+  if (f.plates && (f.plates[0] || f.plates[1])) {
+    const [dx, dy] = f.plates
+    const a = Math.min(0.55, Math.hypot(dx, dy) / 12)
+    out.push(['drop-shadow', dx, dy, 0, `rgba(255,72,176,${a})`])
+    out.push(['drop-shadow', -dx, -dy, 0, `rgba(0,120,191,${a})`])
+  }
+  if (f.glow) out.push(['drop-shadow', 0, 0, f.glow, color])
+  return out
+}
+
+/** a CSS transform origin (`50% 100%`, `left top`, `0 0`, px) in a box of `w` × `h` */
+export function parseOrigin(origin: string, w: number, h: number): [number, number] {
+  const words: Record<string, [number, 'x' | 'y' | '']> = {
+    left: [0, 'x'],
+    right: [100, 'x'],
+    top: [0, 'y'],
+    bottom: [100, 'y'],
+    center: [50, ''],
+  }
+  const parts = origin.trim().split(/\s+/)
+  let x = w / 2
+  let y = h / 2
+  const value = (part: string, of: number) =>
+    part.endsWith('%') ? (parseFloat(part) / 100) * of : parseFloat(part) || 0
+  // keywords may come in either order (`bottom left`)
+  if (parts.length === 2 && words[parts[0]!]?.[1] === 'y' && words[parts[1]!]?.[1] !== 'y')
+    parts.reverse()
+  parts.slice(0, 2).forEach((part, i) => {
+    const word = words[part]
+    const of = i === 0 ? w : h
+    const v = word ? (word[0] / 100) * of : value(part, of)
+    if (i === 0) x = v
+    else y = v
+  })
+  return [x, y]
+}
+
+/** a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2) */
+export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
+  if (f.polygon && f.polygon.length >= 6)
+    return { poly: f.polygon.map((v, i) => pct(v, i % 2 ? h : w)) }
+  if (f.circle) {
+    const [r, cx, cy] = f.circle
+    return { circle: [pct(cx, w), pct(cy, h), pct(r, Math.hypot(w, h) / Math.SQRT2)] }
+  }
+  if (f.inset && f.inset.some((n) => n !== 0)) {
+    const [top, right, bottom, left] = f.inset
+    const x = pct(left, w)
+    const y = pct(top, h)
+    return { rect: [x, y, Math.max(0, w - x - pct(right, w)), Math.max(0, h - y - pct(bottom, h))] }
+  }
+  return null
+}
+
+/** what a frame's pieces draw: each in its box beside the target, moved by its own frame */
+function pieceOps(st: ElementState, g: TargetGeom, outer: Mat, ghost: number): PieceOp[] {
+  const out: PieceOp[] = []
+  for (const p of st.pieces ?? []) {
+    const x = (g.x ?? g.cx - g.w / 2) + p.x
+    const y = (g.y ?? g.cy - g.h / 2) + p.y
+    const box = mul(g.parent, translate(x, y))
+    const geom: TargetGeom = {
+      parent: g.parent,
+      cx: x + p.w / 2,
+      cy: y + p.h / 2,
+      w: p.w,
+      h: p.h,
+      box,
+    }
+    const move = mul(outer, motionMatrix(p.frame, geom))
+    // a piece is unseen until its frames say otherwise (the player starts it at opacity 0)
+    const alpha = p.frame.opacity ?? 0
+    if (alpha <= 0) continue
+    const op: PieceOp = {
+      look: p.look,
+      matrix: mul(move, box),
+      w: p.w,
+      h: p.h,
+      alpha,
+      color: p.color ?? g.color ?? '#ffffff',
+    }
+    if (p.look === 'ghost')
+      op.ghost = {
+        layer: ghost,
+        matrix: mul(move, mul(mul(g.parent, translate(p.x, p.y)), invert(g.parent))),
+      }
+    out.push(op)
+  }
+  return out
+}
+
+/** the moment a sampled layer shows at `t`, or undefined outside its windows */
+const sampledAt = (windows: LayerMeta['sampled'], t: number): number | undefined => {
+  const w = windows?.find((w) => t >= w.from && t < w.to)
+  return w ? (w.at ?? t) : undefined
+}
+
+/**
+ * The draw list of one page at one moment (states from the sampler, `local` ms on the
+ * page's clock): each layer with its targets' moves, clips, filters and soft masks
+ * multiplied out, outermost first; a layer the player must show (`sampled`) as it is.
+ */
+export function pageOps(
+  meta: PageMeta,
+  states: Map<string, ElementState>,
+  clips: Map<string, number | null> = new Map(),
+  local = 0,
+): DrawOp[] {
+  const ops: DrawOp[] = []
+  meta.layers.forEach((layer, i) => {
+    const sample = sampledAt(layer.sampled, local)
+    if (sample !== undefined) {
+      // the player's picture has every move in it; the pieces are drawn here
+      const op: DrawOp = { layer: i, alpha: 1, matrix: IDENTITY, clips: [], sample }
+      const key = layer.chain.at(-1)
+      const st = key ? states.get(key) : undefined
+      const g = key ? meta.targets[key] : undefined
+      if (st?.visible && st.pieces?.length && g) op.pieces = pieceOps(st, g, IDENTITY, i)
+      ops.push(op)
+      return
+    }
+    let alpha = 1
+    let matrix = IDENTITY
+    const shapes: DrawOp['clips'] = []
+    const filters: FilterFn[] = []
+    const masks: SoftMask[] = []
+    const pieces: PieceOp[] = []
+    let text: string | undefined
+    let boil: number | undefined
+    for (const key of layer.chain) {
+      const st = states.get(key)
+      if (!st) continue
+      if (!st.visible) return
+      alpha *= st.opacity ?? 1
+      const g = meta.targets[key]
+      if (g) {
+        const outer = matrix
+        matrix = mul(matrix, motionMatrix(st, g))
+        const box = mul(matrix, g.box)
+        const shape = clipOf(st, g.w, g.h)
+        if (shape) shapes.push({ matrix: box, shape })
+        filters.push(...filtersOf(st, g.color))
+        if (st.spot) masks.push({ matrix: box, w: g.w, h: g.h, spot: st.spot })
+        if (st.mk !== undefined && g.mask) {
+          const n = g.mask.n - 1
+          masks.push({
+            matrix: box,
+            w: g.w,
+            h: g.h,
+            mask: { plan: g.mask, frame: n > 0 ? Math.round(st.mk * n) : 0 },
+          })
+        }
+        // the pieces of the layer's own target
+        if (key === layer.chain.at(-1) && st.pieces?.length)
+          pieces.push(...pieceOps(st, g, outer, i))
+      }
+      if (st.text !== undefined) text = st.text
+      if (st.boil !== undefined && st.boil >= 0) boil = Math.round(st.boil)
+    }
+    if (alpha <= 0 && !pieces.length) return
+    const op: DrawOp = { layer: i, alpha: Math.max(0, alpha), matrix, clips: shapes }
+    if (filters.length) op.filters = filters
+    if (masks.length) op.masks = masks
+    if (pieces.length) op.pieces = pieces
+    if (text !== undefined && layer.texts) op.text = text
+    if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
+    const clip = layer.media ? clips.get(layer.media) : undefined
+    const g = layer.media ? meta.targets[layer.media] : undefined
+    if (clip != null && g) {
+      op.clip = clip
+      op.clipBox = { matrix: mul(matrix, g.box), w: g.w, h: g.h }
+    }
+    ops.push(op)
+  })
+  return ops
+}
+
+/**
+ * When a clip shows which of its seconds at `t` ms on its page's clock: from its Play
+ * command on (PowerPoint's play from the start), held at a Pause, back to its poster
+ * (null) at a Stop; null before it plays.
+ */
+export function clipTime(
+  timeline: Pick<Timeline, 'auto' | 'clicks'>,
+  clicks: number[],
+  id: string,
+  t: number,
+): number | null {
+  const commands: { at: number; effect: string }[] = []
+  const group = (steps: Step[], at: number) => {
+    let start = 0
+    for (const s of steps) {
+      start += s.delay
+      if (s.id === id && s.kind === 'media') commands.push({ at: at + start, effect: s.effect })
+    }
+  }
+  group(timeline.auto, 0)
+  timeline.clicks.forEach((steps, k) => {
+    const at = clicks[k]
+    if (at !== undefined) group(steps, at)
+  })
+  commands.sort((a, b) => a.at - b.at)
+  let shown: number | null = null
+  let playingFrom: number | null = null
+  for (const c of commands) {
+    if (c.at > t) break
+    if (playingFrom !== null) shown = (c.at - playingFrom) / 1000
+    if (c.effect === 'play') {
+      playingFrom = c.at
+      shown = 0
+    } else {
+      playingFrom = null
+      if (c.effect === 'stop') shown = null
+    }
+  }
+  return playingFrom !== null ? (t - playingFrom) / 1000 : shown
+}
+
+/** a page drawn in a frame */
+export interface PageDraw {
+  /** the plan's page */
+  page: number
+  ops: DrawOp[]
+  /** the incoming page in a transition: its frame on the whole page, and its origin */
+  transition?: MotionFrame
+  origin?: string
+  /** the page shaken by an effect (caption slam), px */
+  shake?: [number, number]
+}
+
+/** whatever the frame needs of each planned page */
+export interface PageInput {
+  meta: PageMeta
+  texts: Map<string, string>
+}
+
+/** the draw list of planned page `i` at `local` ms on its clock */
+export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: number): PageDraw {
+  const p = plan.pages[i]!
+  const states = sampleTimeline(p.timeline, local, { clicks: p.clicks, texts: input.texts })
+  const clips = new Map<string, number | null>()
+  for (const layer of input.meta.layers)
+    if (layer.media) clips.set(layer.media, clipTime(p.timeline, p.clicks, layer.media, local))
+  const draw: PageDraw = { page: i, ops: pageOps(input.meta, states, clips, local) }
+  // the page moves with every shake (the player adds them on the page's root)
+  let sx = 0
+  let sy = 0
+  for (const st of states.values())
+    if (st.shake && st.visible) {
+      sx += st.shake[0]
+      sy += st.shake[1]
+    }
+  if (sx || sy) draw.shake = [sx, sy]
+  return draw
+}
+
+/** The frame at `t` ms on the video's clock: the pages drawn, bottom first. */
+export function frameScene(
+  plan: VideoPlan,
+  t: number,
+  input: (planIndex: number) => PageInput,
+): PageDraw[] {
+  const at = videoAt(plan, t)
+  const out: PageDraw[] = []
+  if (at.previous)
+    out.push(sampleAt(plan, at.previous.index, input(at.previous.index), at.previous.local))
+  const current = sampleAt(plan, at.current, input(at.current), at.local)
+  if (at.transition) {
+    current.transition = transitionFrame(
+      at.transition.effect,
+      at.transition.duration,
+      at.transition.local,
+    )
+    const origin = transitionOrigin(at.transition.effect)
+    if (origin) current.origin = origin
+  }
+  out.push(current)
+  return out
+}

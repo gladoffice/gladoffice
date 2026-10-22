@@ -147,6 +147,27 @@ function workspaceAliases(): Alias[] {
   return sorted
 }
 
+/**
+ * Mediabunny (the video export's muxer) reads files from paths only in Node, through its
+ * own `node.js` (node:fs). The browser build gets an empty module in its place instead of
+ * Vite's browser-external stub, which the boundary below forbids.
+ */
+function mediabunnyWithoutNode(): Plugin {
+  const empty = '\0mediabunny-node'
+  return {
+    name: 'gladoffice-mediabunny-without-node',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source === './node.js' && importer && /[\\/]mediabunny[\\/]dist[\\/]/.test(importer))
+        return empty
+      return null
+    },
+    load(id) {
+      return id === empty ? 'export {}' : null
+    },
+  }
+}
+
 function webBoundary(): Plugin {
   let serving = false
   return {
@@ -669,6 +690,7 @@ export default defineConfig(({ command }) => ({
     translationsPlugin(),
     svelte(),
     ...gladofficePdf(),
+    mediabunnyWithoutNode(),
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
@@ -707,7 +729,10 @@ export default defineConfig(({ command }) => ({
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },
-  worker: { format: 'es', plugins: () => [pdfResolve(), webBoundary(), captureWorkerGraph()] },
+  worker: {
+    format: 'es',
+    plugins: () => [pdfResolve(), mediabunnyWithoutNode(), webBoundary(), captureWorkerGraph()],
+  },
   build: {
     outDir,
     emptyOutDir: true,
