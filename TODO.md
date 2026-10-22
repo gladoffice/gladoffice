@@ -251,6 +251,10 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 需要你决定
 
+- 动效代码审查（2026-10-22，`fix/motion-review` 已合并，修了 35 处）留下的两个取舍：
+  - 自动动画重跑时会去掉和风格家族默认转场相同的手工转场（规范允许，但“写两次结果相同”不成立）。保留现状还是改成手工设置一律不动？
+  - 图表逐类出现后的下一步延时，现在从最后一个类别算起（与 PowerPoint 一致）。保持吗？
+
 - [x] 【2026-10-21，`fix/search-budget-palette`，你的三个决定】(1) 模板目录和搜索数据**按类别计预算**，不再有覆盖全部类别的上限：每个文件单独算（Brotli 11）——类别目录和名称文件 256 KiB、类别搜索文件 1,024 KiB、词库／外观分语言文件 128 KiB、摘要加首页候选 250 KiB（`catalog-files.mjs` 的 `CATALOGUE_BUDGETS`），`check-web-build` 超了就失败，并打印每类大小和「全部模板」合计。原来的 1,800 KiB 是把各类搜索数据拼成一个文件算的（1,793 KiB），浏览器从来不下载这样的文件；「全部模板」实际按类别并行取 31 个文件：浏览 935.8 KiB、首次搜索再加 2,104.7 KiB（gzip 2,835 KiB）和查询需要的词库分片，共 3.0–3.3 MiB；本机预览 Chromium 首次搜索 1.7 s（英文）／2.8 s（中文）出结果。最大类演示文稿 192.3／467.1 KiB。与本身标签相同的译文标签**没有恢复**：放得下（+36 KiB），但不改变任何结果集合，只按「法文碰巧和英文拼法相同」给部分模板加权，68 个记录查询里 29 个顺序会变；本次改动前后这 68 个查询结果完全相同。(2) 调色板**不再限六色**：导入的 palette 步骤去掉上限，那 23 个模板补齐（7–15 色，最多的是 `presentation-a-walking-notebook-hoi-an-g10433`）；校验器本来就没有上限，颜色筛选、搜索颜色词、目录都正常。另：更早交付的 1,341 个模板调色板也缺颜色（规则 4），已于 2026-10-21 在 `fix/palettes-html-lang` 补齐（见下文「调色板补齐」）。(3) **「部分可换风格」标记**：`packages/templates/partly-restylable.json`（模板 id → 原因），620 个：Dot 在 017 列的 138 个，加上用了被图片库按画框／纹理／装饰排除的配图的 482 个（其中 012–019 的 70 个，更早交付的 412 个）。完整校验会查 id 存在、有原因、按 id 排序、用这类配图的模板都已标记；Dot 导入的 restyle 步骤追加报告里的「未完全可换风格」，library 步骤追加用这类配图的新模板。界面暂不显示；以后可在设计面板（改设计项时）或模板卡片上读它提示（需要先让目录带上这个字段）。
 - 【2026-10-20，`feat/template-looks`】screen-print 按 stylepick 的映射改写成 gig-poster 后，这些模板的风格名「Screen-printed gig poster」带 poster，搜「复古海报」「affiche rétro」会多出贺卡、作业纸等非海报模板。可选：映射改为别的版画风格，或给 gig-poster 的搜索名去掉 poster。
 - [x] 删除画廊布局匹配死代码（2026-10-20，`codex/dead-layoutfit`）：移除 artboard 评分器、模板特征加载和生成、31 个分类特征文件及其测试、构建检查和过时规格。保留 Dot 导入、目录/搜索/图片生成、角色和装饰推断及相关测试；`packages/stylepick` 零改动。templates、artboard、web 单测、全仓类型检查、模板校验、lint/格式/英文注释/主题检查、生产构建和预算检查通过；4219 端口 Chromium 7 项通过、2 项独立资源站模式用例按条件跳过。两条无关单测超时，单独复跑通过（偶发）。
@@ -301,6 +305,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - `ornament-tiling` 三个浏览器都跑过（2026-10-20，`fix/webkit-tiling`）：Chromium 6/6、Firefox 6/6、WebKit 6/6（其中 2 条按预期失败，见下）。WebKit 原来 4 条全挂是测试问题：Desktop Safari 设备像素比是 2，截图是 3840×2160，测试按 CSS 像素裁；1080×1080 页面在 y=419.84，按 CSS 像素取整截图后页面比截图上沿低 1.68 个设备像素，超出 1 像素邻域。现在按设备像素比对（PNG 按同样倍率导出），从页面实际起点裁截图；三个浏览器平铺比对都在 0–0.17 %（墨迹占比）。比对中查出一个真问题，新加两条用例「an edge fret/chevron on the canvas is as sharp as in the PNG export」（1920×1080，页面在整设备像素上，逐像素比，阈值墨迹的 0.5 %），WebKit 下用 `test.fail` 标为已知失败，见待做。
 
 ## 待做
+
+- [ ] 动效审查未修的问题（中等）：路线节点在超预算时提前出现且按线性计时（给节点写 `sync`）；`parallax-push` 远景放大到 1.8 倍；`danmaku` 速度参数无效；导出网站中图片入场时视差丢失后跳变；Present 对大视频站点生成过大的 data URL；`on-twos`/弹簧下撕纸、上色、track-in、毛玻璃的叠层仍线性播放；悬停效果写在 `animation` 而规范要求 `animations`；`tools/ooxml-validate` 不检查 `mc:Choice` 内容（新转场和图表动画没有被模式校验）。另有约 30 个小问题，见合并提交 0447e696af 之前的审查记录。
 
 - [ ] 机器空闲时再跑的本地重活（不花 Claude 用量，但很占 CPU 和内存；你的决定 2026-10-22：延后）：
   - 近地面抠图：工具和规则已在 `feat/cutout-near-ground`（未合并）。样本 74 张已跑 3 张；全量约 2,553 张图、1,692 个模板，空闲时模型约 9 小时，新增图片最多约 540 MB。步骤见 `../cutout-work/near-ground/RESUME.txt`（`run-model.sh` 会等内存 ≥ 22 GB、负载 < 40 再跑，被杀后自动续跑）；先出样本对比图给你看，再决定是否全量。
