@@ -584,6 +584,7 @@
   "packages/artboard/src/i18n/locales|Arc": ["fr"],
   "packages/artboard/src/i18n/locales|Audio": ["fr", "de", "es", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Aurora": ["es", "pt", "it", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Auto": ["fr", "de", "es", "pt", "it", "nl", "pl", "cs", "ms"],
   "packages/artboard/src/i18n/locales|Banner": ["de", "pt", "it", "nl", "cs", "id"],
   "packages/artboard/src/i18n/locales|Banner 1500×500": ["de", "pt", "it", "nl", "cs", "id"],
   "packages/artboard/src/i18n/locales|Banner 728×90": ["de", "pt", "it", "nl", "cs", "id"],
@@ -616,6 +617,7 @@
   "packages/artboard/src/i18n/locales|Denim": ["fr", "de", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Design": ["fr", "de", "pt", "it"],
   "packages/artboard/src/i18n/locales|Devanagari": ["de", "es", "it", "nl", "vi", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Diagonal": ["de", "es", "pt", "id"],
   "packages/artboard/src/i18n/locales|Direction": ["fr"],
   "packages/artboard/src/i18n/locales|Display": ["de", "it", "nl"],
   "packages/artboard/src/i18n/locales|Distance": ["fr"],
@@ -649,6 +651,7 @@
   "packages/artboard/src/i18n/locales|Glitter": ["pt", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|gradient": ["pl"],
   "packages/artboard/src/i18n/locales|H": ["fr", "de", "nl"],
+  "packages/artboard/src/i18n/locales|Halftone": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Hei / Gothic": [
     "de",
     "es",
@@ -773,9 +776,11 @@
     "ms"
   ],
   "packages/artboard/src/i18n/locales|Saturation": ["fr"],
+  "packages/artboard/src/i18n/locales|Scanlines": ["de"],
   "packages/artboard/src/i18n/locales|Section {n}": ["fr"],
   "packages/artboard/src/i18n/locales|Sepia": ["de", "es", "nl", "pl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Serif": ["it", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Silhouette": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Slide {n}": ["pt", "id"],
   "packages/artboard/src/i18n/locales|Slides": ["pt"],
   "packages/artboard/src/i18n/locales|Song / Mincho": [
@@ -790,7 +795,9 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Spiral": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Spotlight": ["nl"],
+  "packages/artboard/src/i18n/locales|Stencil": ["it"],
   "packages/artboard/src/i18n/locales|Stop motion": ["es", "pt", "it", "cs", "id"],
   "packages/artboard/src/i18n/locales|Story": ["fr", "de", "pt", "nl"],
   "packages/artboard/src/i18n/locales|Story 9:16": ["fr", "de", "pt", "nl"],
