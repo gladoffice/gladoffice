@@ -10,6 +10,7 @@ import { samplePage } from './sample'
 import { frameAt } from './frame'
 import { pathPoints } from './effects/path'
 import { arrivalCss, exportAnimationCss } from './keyframes'
+import { EFFECTS } from './effects/index'
 
 const SIZE = { width: 1920, height: 1080, seed: 'review' }
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -298,5 +299,11 @@ describe('stuck-progress', () => {
       if (at100 < 0 && level(t) >= 100) at100 = t
     }
     expect(Math.abs(at100 - at99 - 1600)).toBeLessThanOrEqual(125)
+  })
+})
+
+describe('effect defaults', () => {
+  it("every effect's own time fits a template's 0–20 s (the validator's range, 1.3)", () => {
+    for (const e of Object.values(EFFECTS)) expect(e.duration, e.id).toBeLessThanOrEqual(20000)
   })
 })
