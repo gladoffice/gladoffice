@@ -266,8 +266,11 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   }
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
-    // in the reader's language when the template has a translation for it
-    const template = await context.templates.load(context.template, context.lang)
+    // in the language its preview chose, else the reader's, when it has a translation
+    const template = await context.templates.load(
+      context.template,
+      context.templateLang ?? context.lang,
+    )
     return docFromTemplate(await inlineTemplateImages(template))
   }
   const blank = context.blank ?? DEFAULT_BLANK

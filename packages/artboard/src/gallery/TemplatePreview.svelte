@@ -2,10 +2,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
-  import { locale, localized, t } from '../i18n'
+  import { locale, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
-  import { languageName } from '../utils/lang'
   import { pageHeight } from '../utils/pages'
+  import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
   /**
    * Look before you leap: a large preview of every page with the facts that
@@ -16,6 +16,8 @@
     template,
     failed = false,
     busy,
+    lang,
+    onLang,
     categoryLabel = (id) => id,
     onUse,
     onClose,
@@ -26,6 +28,13 @@
     /** the template could not be loaded: nothing to show, but it can still be opened */
     failed?: boolean
     busy: boolean
+    /**
+     * the language the preview shows the template in, one of its languages
+     * (docs/spec/shell.md, Home › Templates › Preview language)
+     */
+    lang: string
+    /** another of the template's languages was chosen */
+    onLang: (lang: string) => void
     /** English category name; translated here */
     categoryLabel?: (id: string) => string
     onUse: () => void
@@ -37,8 +46,14 @@
   let page = $state(0)
   let stageW = $state(0)
   let stageH = $state(0)
+  const langId = $props.id()
 
-  const loc = $derived(localized(template ?? meta, locale.current))
+  const loc = $derived(previewTexts(meta, template, lang))
+  const languages = $derived(templateLanguages(meta))
+  const languageLabel = (code: string, original: boolean) => {
+    const name = templateLanguageName(code, languages, locale.current)
+    return original ? t('{language} (original)', { language: name }) : name
+  }
   const pages = $derived(template?.pages ?? [])
   const currentPage = $derived(pages[Math.min(page, pages.length - 1)])
   const longPage = $derived(!!template && pageHeight(template, currentPage) > template.height * 1.3)
@@ -52,9 +67,6 @@
       [t('Size'), `${meta.width} × ${meta.height} px`],
       [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
     ]
-    // a translated template is in the language it was translated to
-    const lang = template?.lang ?? meta.lang
-    if (lang && lang !== 'und') list.push([t('Language'), languageName(lang, locale.current)])
     list.push([t('Photos to add'), meta.photos ? String(meta.photos) : t('None — ready to edit')])
     if (meta.author) list.push([t('Made with'), meta.author])
     return list
@@ -168,7 +180,41 @@
         <p class="text-sm leading-relaxed text-ink-500">{loc.description}</p>
       {/if}
       <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-        {#each facts as [k, v] (k)}
+        {#each facts.slice(0, 2) as [k, v] (k)}
+          <div>
+            <dt class="text-ink-400">{k}</dt>
+            <dd class="font-medium text-ink-800">{v}</dd>
+          </div>
+        {/each}
+        {#if languages.length > 1}
+          <div>
+            <dt class="text-ink-400"><label for={langId}>{t('Language')}</label></dt>
+            <!-- its keys are the list's own: not page turning or Use this template -->
+            <dd
+              role="none"
+              onkeydown={(e) => {
+                if (e.key !== 'Escape') e.stopPropagation()
+              }}
+            >
+              <select
+                id={langId}
+                value={lang}
+                onchange={(e) => onLang(e.currentTarget.value)}
+                class="template-preview-lang w-full max-w-full rounded-md border border-ink-200 bg-surface px-1 py-0.5 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                {#each languages as option (option.code)}
+                  <option value={option.code}>{languageLabel(option.code, option.original)}</option>
+                {/each}
+              </select>
+            </dd>
+          </div>
+        {:else if lang !== 'und'}
+          <div>
+            <dt class="text-ink-400">{t('Language')}</dt>
+            <dd class="font-medium text-ink-800">{languageLabel(lang, false)}</dd>
+          </div>
+        {/if}
+        {#each facts.slice(2) as [k, v] (k)}
           <div>
             <dt class="text-ink-400">{k}</dt>
             <dd class="font-medium text-ink-800">{v}</dd>

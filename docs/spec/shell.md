@@ -262,6 +262,39 @@ to load can still be opened, to say it could not open`
     `a template card opens its preview at the template's address, and Back closes it`,
     `a gallery card's preview returns to the gallery on Back`, `Use this template in a
 card's preview opens the design` (`e2e/web/shell.spec.ts`).
+  - **Preview language** (owner request, 2026-10-22). The preview's Language fact is a
+    list of the languages the template can be read in: its own language (the
+    catalogue's `lang`), marked "(original)", then the languages its catalogue entry
+    lists in `tr`, in the language menu's order (i18n.md). Traditional Chinese is
+    generated from Simplified with OpenCC, and the catalogue already lists it wherever
+    the template has Simplified Chinese (template-semantics.md, Translations), so the
+    list takes it from `tr` too and never offers a language the loader cannot give. When
+    both Chinese scripts are offered they are named Simplified and Traditional Chinese
+    (`zh-Hans`, `zh-Hant` display names); a template in one language shows it as text.
+    The list starts on the interface language when the template has it, otherwise on
+    the template's own language. Choosing another language swaps what the preview shows
+    to that language: the pages are drawn again with the same renderer as the cards
+    (the translation loads on demand; nothing is pre-rendered), and the name,
+    description and tags are the ones the catalogue has in that language (names come
+    from the loaded translation; tags and descriptions fall back to the catalogue's own,
+    as most templates translate only their names). Nothing else changes: the interface
+    language, the address and Copy link stay as they were. **Use this template** opens
+    the design in the chosen language: the editor loads the template in that language
+    instead of the interface language (`templateLang` in the editor's start message),
+    while its interface keeps the interface language. The list is a native select:
+    arrow keys and Enter on it are its own, not page turning or Use this template;
+    Escape still closes the preview. Tests: `lists the template's own language first,
+then its translations in the language menu's order`, `takes Traditional Chinese from
+the catalogue only`, `names Simplified and Traditional Chinese when both are offered`,
+    `starts on the interface language when the template has it, else its own`
+    (`packages/artboard/src/gallery/templateLangs.test.ts`), `choosing a language draws
+the template and its name in that language`, `Use this template opens in the chosen
+language` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`), `creates a
+design from a template in the language its preview chose`
+    (`packages/artboard/src/mount.test.ts`), `a template tab passes its chosen language
+to the editor` (`apps/web/tests/editor-runtime-template.test.ts`); acceptance: `the
+preview's language list redraws the template and opens it in that language`
+    (`e2e/web/shell.spec.ts`).
   - **Search.** A search box in the strip's heading searches every template: Enter
     opens the gallery with the words in its own search box. It uses the catalogue's
     multilingual search data (`packages/templates`), which starts loading when the box

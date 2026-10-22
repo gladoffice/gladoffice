@@ -241,6 +241,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       platform,
       lang: currentLang,
       ...(message.template ? { template: message.template } : {}),
+      ...(message.template && message.templateLang ? { templateLang: message.templateLang } : {}),
       ...(blank ? { blank } : {}),
       ...(design ? { design } : {}),
       ...(stylePicker ? { stylePicker } : {}),
