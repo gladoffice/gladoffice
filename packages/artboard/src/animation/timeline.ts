@@ -203,7 +203,7 @@ export function compileEffect(
   const n = Math.max(2, Math.min(240, Math.ceil((a.duration / 1000) * rate)))
   // stepped: one keyframe at the start of each held frame (and the end), so a frame
   // shows for its whole 1/12 or 1/8 s whatever the duration
-  const frame = fps && n < 240 ? 1000 / fps / a.duration : 1 / n
+  const frame = fps && n < 240 && a.duration > 0 ? 1000 / fps / a.duration : 1 / n
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
