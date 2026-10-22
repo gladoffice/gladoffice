@@ -4118,3 +4118,102 @@ Found on the flagships after 9.17. Where 9.17 differs, this section is what is b
 Acceptance (`animation/signatures.test.ts`): `dab-in's mask scales with the element`,
 `tile-flip's tiles are square on a tall picture`, `regions overlap by a pixel`, `pull-print's
 sheet is clipped to the element's outline`, `dab-in paints petals`.
+
+### 9.23 Hand-made flagship websites, batch 1 (2026-10-22)
+
+Owner request: one flagship website per family of the photography, painting, drawing,
+printmaking and paper-and-craft groups, choreographed by hand with the scroll vocabulary of
+9.11 and 9.13, as a web motion designer would. Each is the family's best-designed website
+(English and multi-page where the family has one), hand-made as in 9.16 (no
+`motion.version`). Every page follows one plan, used with restraint:
+
+- the hero arrives on load with the family's signature on its picture, then fades as it
+  leaves (`scroll-fade`, opacity 0, 48 px up, over 0.9 viewports) while its picture drifts
+  (`scroll-parallax`);
+- one signature scroll moment a page: a pinned section whose parts play in their slices
+  (`pin-scrub` with `scroll-scrub` steps), a sticky stack of opaque cards, a value counted by
+  the scroll inside a pin, or a picture scrubbed through a key-frame reveal (`colour-in`,
+  `focus-in`, `iris`, `wipe`, `row-build`, `plate-register`, `card-flip`, `fold-up`, `carve`);
+- the page colour shifts (`scroll-theme`) only where the page shows between bands, and only
+  to a palette colour;
+- parallax on large pictures; `hover-underline` on nav and footer links, `hover-fill` on
+  call-to-action labels, `hover-lift` on cards, `hover-zoom` on card pictures;
+- links to sections (`{ page, element }`): a site's overview links to the section that
+  tells the rest, on its own page or another.
+
+Layout, text and pictures are untouched. Flat layouts had their bands wrapped in
+`role: section` groups (children keep their places) where a pin, a stack or a band needs
+them: a pin holds a top-level group, and a sticky stack's cards are item groups inside one
+parent section. Hero buttons whose group and label both carried a link keep one of the two
+(below).
+
+| Family             | Flagship website                                    |
+| ------------------ | --------------------------------------------------- |
+| photo-editorial    | `website-local1000-casa-falesia-ocean-light-g20083` |
+| photo-aerial       | `website-maker-departures-g6150`                    |
+| photo-film         | `website-nonna-pina-gelato-tl010`                   |
+| photo-process      | `website-pune-attention-room-g10229`                |
+| watercolour        | `website-weather-walk-club-g8096`                   |
+| gouache            | `website-local1000-ecommerce-shop-hero-g20340`      |
+| oil-paint          | `website-after-hours-supper-g6518`                  |
+| pastel-crayon      | `website-small-sky-club-g10628`                     |
+| classical-painting | `website-nigeria-small-shop-ledger-g8469`           |
+| quiet-minimal      | `website-pantry-notebook-table-g6570`               |
+| pencil             | `website-india-joinery-interiors-g8154`             |
+| pen-line           | `website-new-zealand-field-notes-g6351`             |
+| chalk              | `website-south-africa-after-school-table-g4061`     |
+| doodle-cartoon     | `website-mango-yard-family-weekend-g12680`          |
+| technical          | `website-woven-family-day-g10135`                   |
+| natural-history    | `website-southern-field-trip-g8265`                 |
+| relief-print       | `website-dog-field-club-g8165`                      |
+| intaglio           | `website-steady-shop-controls-g6343`                |
+| screen-print       | `website-lantern-fold-weekend-g10059`               |
+| newsprint-xerox    | `website-south-africa-hand-to-hand-g4140`           |
+| ephemera           | `website-brno-ticket-walk-g8261`                    |
+| paper-layers       | `website-workflow-stage-studio-g6498`               |
+| fold-cut           | `website-little-makers-yard-g6330`                  |
+| collage-scrapbook  | `website-aotearoa-letter-fair-g8441`                |
+| stitch-textile     | `website-loose-thread-writing-g10705`               |
+| weave-knit         | `website-shetland-fair-isle-knitting-trust-g14731`  |
+
+photo-studio, ink-wash and cartographic keep their flagships (9.16,
+`website-india-river-field-atlas-g6644`); photo-cinematic, impressionist and expressive have
+no website template. ephemera has no English website (the Czech one was chosen).
+
+Found while making them (open, TODO.md):
+
+- **Nested links in the HTML export.** A linked group (a button) holding a linked text
+  writes an `<a>` inside an `<a>`; the browser closes the outer link and the label falls out
+  of its button (an empty button, or a label at the top of the hero). The exporter should
+  unwrap the inner link; these flagships keep the link on one of the two.
+- **Hero buttons near the fold wait for a scroll.** An auto entrance in view at load but
+  below the reveal's 85 % line plays only after a scroll, against 6.1 ("elements in view at
+  load play with the hero").
+- **`scroll-scrub` hides its effect's own `from`.** The window's `from` and `to` take the
+  names, so a scrubbed `wipe` keeps its default side, `colour-in` its grey, `drop` and
+  `scale-in` their defaults. A scrubbed effect that starts at opacity 0 hides a picture
+  before its pin starts; a negative window `from` (−0.25) shows it greyed or blurred at the
+  pin's start.
+- **`scroll-scrub` of `draw-on` on a line does nothing**: the scrub compiles it without the
+  element's route, so it falls back to stroke parts the scroll module does not play.
+  `draw-on` (entrance or scrubbed) also does not hide a dashed or dotted stroke; rules are
+  wiped.
+- **Pins and page-tall decoration.** A pin moves only the top-level elements that start
+  below it, so a page-tall frame or rectangle stays where it is while the page below the pin
+  runs past it, and a pinned band much shorter than the viewport shows the page's ground
+  below it for the whole pin. Such pages (ledger frames, full-height colour columns) have no
+  pins.
+- **`fixed-backdrop`** does nothing on a picture as tall as the page (no travel).
+- **`scroll-theme`**: the first theme of a page cannot `blend` (nothing to blend from; it
+  jumps), and a theme on a section near the page's end never reaches the viewport's centre.
+- **Counted values**: `scroll-value` and `count-up` find no number in "45-minute sample
+  programme" or "NZD 65, 2 h" (a number before a hyphenated word or before ", 2").
+- **Signatures not built**: `pull-print` (intaglio), `scan` and `halftone-develop`
+  (newsprint-xerox), `cut-unfold` (fold-cut), `stitch` (stitch-textile), `weave`
+  (weave-knit), `wiggle` (doodle-cartoon's loop) are in the catalogue but not registered (the
+  validator rejects them); `row-build`, `blinds`, `wipe`, `torn-reveal`, `diagonal-wipe`,
+  `fold-up` and `card-flip` stand in. `plate-register` has no distance setting, so its
+  12–24 px offset is a thin fringe on large pictures.
+
+Acceptance (`flagship-motion-crafts.test.ts`): `<family>: <id> is hand-made, so
+auto-animate skips it` for each website.
