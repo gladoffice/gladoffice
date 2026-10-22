@@ -455,22 +455,42 @@ Links work when presenting, in the HTML export (real `<a>` tags) and in the app 
 
 ## Animations
 
-Optional entrance animations (played in present mode and in the HTML export):
+Optional animations (played in present mode, in the HTML export and in video export):
 
 ```jsonc
-"animation": { "effect": "fly-up", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
+"animation": { "effect": "rise", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
 ```
 
-- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`,
-  `count-up` (a figure's number rolls up from 0; exports to PowerPoint as a fade).
-- `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
-- `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
-  (each click / → key reveals the next one; presentations only).
+A second effect on the same element (an emphasis, a loop, a hover) goes in `"animations": [ … ]`
+beside `animation`. Don't list effect ids from memory; the sources are:
+
+- **What exists:** the Animate panel's catalogue, `packages/artboard/src/animation/catalogue.ts`
+  (each effect's label, kind, parameters and the element kinds it is allowed on), and
+  `packages/artboard/src/animation/data/motion-effects.json` (kind, default time, PowerPoint
+  fallback).
+- **What each effect does and when to use it:** `docs/spec/motion.md` (section 2 the
+  catalogue, 4 the choreographies per page kind, 6 websites and apps, 9 as built), and
+  `docs/spec/pptx-mapping.md` for what PowerPoint keeps.
+- **What a template may write:** the validator, `scripts/validate-rules.mjs` (the effect,
+  transition and camera ids it accepts, which effects need which `trigger`, and the
+  ranges). Today: `duration` 0–20000 ms, `delay` 0–10000 ms (after the previous step of the
+  same group starts), a transition's `duration` 100–3000 ms.
+
+Fields:
+
+- `trigger`: `auto` (when the page appears; on websites, when scrolled into view), `click`
+  (each click / → key reveals the next one; presentations only), `loop` (after the page's
+  automatic sequence, until the page leaves or the effect's `stop`), `hover` (websites and
+  apps) or `scroll` (scrubbed by the scroll position, websites). Loop, hover and scroll
+  effects take only their own trigger (the validator says which).
 - `order`: play order on the page (ascending). Animate a group to move it as one. Click
   elements that share an `order` are revealed by the same click (a number and its label).
-- Pages may set `"transition": { "effect": "fade", "duration": 600 }`. Effects: `fade`,
-  `push`, `zoom`, `wipe`, `split`, `circle`, `cover`, `uncover`, `dissolve`, `random`,
-  `morph`. Use one family per deck.
+- Optional: `params` (the effect's parameters where they differ from its defaults),
+  `easing`, `split` (`line`, `word`, `grapheme` for text effects) and `sync` (the id of
+  the element whose step this one starts with; a route's nodes start when the line's head
+  reaches them). Pages may also set `camera` and elements `depth` (motion.md 5).
+- Pages may set `"transition": { "effect": "fade", "duration": 600 }` (ids in the
+  validator's list). Use one family per deck.
 - `morph` (PowerPoint's Morph) goes on the slide it moves to: elements of the previous
   slide and this one with the same `name` (else the same content) move, resize, turn and
   recolour between their two states; the rest fades. Give the shared elements the same
@@ -479,12 +499,12 @@ Optional entrance animations (played in present mode and in the HTML export):
   default.
 - Pages may set `"advanceAfter": 5200` (ms): the page moves on by itself that long after it
   appears, once its animations have played (PowerPoint's Advance Slide › After).
-- Taste: the reference is `presentation-tidal-marsh-restoration-report-g2262`. Large
-  pictures first (fade 1400, zoom 1000 or wipe 1400), eyebrow fade 500, title fly-up 700–900,
-  body fade 600, small items 120–250 ms apart in reading order; a number with its label
-  (count-up, then the label's fade), revealed one group per click in a presentation; rules
-  wipe; never animate backgrounds, textures, footers or tiny ornaments; at most three clicks
-  and about 3 s of automatic sequence a page.
+- Taste: `docs/spec/motion.md` 1 (what motion is for, restraint, the timing scale and
+  easings) and 4 (the choreography of each page kind). Large pictures first, then the
+  title, then what supports it, in reading order; a number with its label; never animate
+  backgrounds, textures, footers or tiny ornaments; at most three clicks and about 3 s of
+  automatic sequence a presentation page. Prefer running auto-animate (below) to writing
+  effects by hand.
 
 ### Auto-animate (`tools/auto-animate.mjs`)
 
