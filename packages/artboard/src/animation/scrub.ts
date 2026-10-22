@@ -146,7 +146,11 @@ export function scrubPlan(
       case 'pin-scrub':
         continue
       case 'scroll-scrub': {
-        const { of: _of, from: _from, to: _to, ...rest } = a.params ?? {}
+        const { of: _of, from: _from, to: _to, ...own } = a.params ?? {}
+        // `of-<name>` is `of`'s own <name>, for the names the scrub takes itself (9.11)
+        const rest = Object.fromEntries(
+          Object.entries(own).map(([k, v]) => [k.startsWith('of-') ? k.slice(3) : k, v]),
+        )
         const of = String(p.of)
         const kind = effectOf(of).kind
         const playable = kind === 'entrance' || kind === 'emphasis' || kind === 'path'

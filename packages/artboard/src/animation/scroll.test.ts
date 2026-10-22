@@ -158,6 +158,16 @@ describe('scroll effects on a page', () => {
     expect(seen(p, 0, 'title', { view: undefined })?.opacity).toBeUndefined()
   })
 
+  it('scroll scrub passes of- params to its effect', () => {
+    const t = {
+      ...hero(),
+      animation: fx('scroll-scrub', { params: { of: 'wipe', 'of-from': 'bottom', from: 0.2, to: 0.6 } }),
+    }
+    const s = buildTimeline(page([t]), CTX).scrub![0]!
+    // wipe's own side: hidden from the bottom, not the default left
+    expect(s.kf![0]!.inset).toEqual([100, 0, 0, 0])
+  })
+
   it('scroll scrub of an effect that needs the pieces scrubs a fade', () => {
     const t = { ...hero(), animation: fx('scroll-scrub', { params: { of: 'text-rise' } }) }
     const tl = buildTimeline(page([t]), CTX)
