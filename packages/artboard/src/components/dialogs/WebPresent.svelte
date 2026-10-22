@@ -29,8 +29,10 @@
   const start = untrack(() => editor.pageIndex)
 
   let site = $state.raw<PresentedExport | null>(null)
-  /** the export file on show */
+  /** the export file on show, and the element it opens at (an in-page link's target) */
   let file = $state('')
+  /** the element a link opened the page at (docs/spec/motion.md, 9.11, In-page links) */
+  let anchor = ''
   /** the query of the link that opened it: an app screen's arrival (docs/spec/motion.md, 9.12) */
   let query = ''
   /** puts the query on the page (present.ts `arriving`, loaded with the export) */
@@ -62,6 +64,7 @@
     const target = href.split(/[?#]/)[0]!
     if (site?.pages.includes(target)) {
       file = target
+      anchor = href.split('#')[1] ?? ''
       query = /\?([^#]*)/.exec(href)?.[1] ?? ''
       visit += 1
       return
@@ -108,7 +111,7 @@
       const data = e.data as { type?: unknown; href?: unknown } | null
       if (data?.type === 'gladoffice-present-ready') {
         frame.contentWindow?.postMessage(
-          { type: 'gladoffice-present-page', html: arrive(site.page(file) ?? '', query) },
+          { type: 'gladoffice-present-page', html: arrive(site.page(file, anchor) ?? '', query) },
           '*',
         )
         // the keyboard scrolls the page from the start

@@ -10,6 +10,7 @@ import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
 import { MATERIAL_SOURCE } from '../../animation/material'
 import { SEGMENT_SOURCE } from '../../animation/segment'
+import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -275,7 +276,9 @@ const PAGE_RUNTIME = `
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
-  var hooks = null, check = null, k = 1, top = 0, queued = 0;
+  var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
+  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11)
+  function at(y) { return sc ? sc.at(y) : y; }
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
@@ -284,12 +287,15 @@ const PAGE_RUNTIME = `
     if (mode === 'app' && vw <= 500) k = vw / W;
     inner.style.transform = 'scale(' + k + ')';
     frame.style.width = W * k + 'px';
-    frame.style.height = H * k + 'px';
+    frame.style.height = (H + (sc ? sc.fit(k) : 0)) * k + 'px';
     top = frame.getBoundingClientRect().top + scrollY;
-    if (hooks) hooks.fit(k);
+    if (hooks) hooks.fit(k, at);
     if (check) check();
   }
   var T = reduceTimeline(TIMELINE, MOTION);
+  // pins, sticking, scrubbing, values and page colours, when the page has them
+  if (typeof artboardScroll === 'function' && (T.scrub || T.pins))
+    sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   fit();
@@ -332,8 +338,8 @@ const PAGE_RUNTIME = `
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + x.it.bottom * k < y) { x.done = true; x.p.finish(); return; }
-          if (top + x.it.top * k > y + vh * 0.85) return;
+          if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); return; }
+          if (top + at(x.it.top) * k > y + vh * 0.85) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
@@ -346,6 +352,18 @@ const PAGE_RUNTIME = `
       check();
     }
   }
+  // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
+  // opens a page at an element (docs/spec/motion.md, 9.11, In-page links)
+  addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
+    var to = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!to) return;
+    e.preventDefault();
+    to.scrollIntoView({ behavior: MOTION === 'full' ? 'smooth' : 'auto' });
+    if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
+  });
+  var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || '');
+  if (anchor) anchor.scrollIntoView();
   if (PAUSE && T.loops && T.loops.length && document.getAnimations) {
     var KEY = 'gladoffice-motion-paused', paused = false;
     var b = document.createElement('button');
@@ -405,6 +423,7 @@ var REVEAL = ${json(opts.reveal ?? [])};
 var PAUSE = ${json(opts.pause ?? null)};
 ${MOTION_RUNTIME}
 ${piecesRuntime([opts.timeline])}
+${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}

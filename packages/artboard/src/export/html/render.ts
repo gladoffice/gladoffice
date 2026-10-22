@@ -3,7 +3,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'
-import { safeLinkUrl } from '../../utils/links'
+import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 
@@ -71,13 +71,29 @@ export function renderPageMarkup(
     )
     box.replaceChildren(player)
   }
+  // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
+  const targets = new Set<string>()
+  for (const p of doc.pages)
+    forEachElement(p, (el) => {
+      if (el.link && 'page' in el.link && el.link.element) targets.add(el.link.element)
+    })
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const id = node.getAttribute('data-el-id') ?? ''
+    if (targets.has(id) && byId.has(id)) node.id = anchorId(id)
+  }
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
   )) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
+    const target = el.getAttribute('data-link-element')
+    el.removeAttribute('data-link-element')
     const via = el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? undefined
-    const href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
+    let href = pageId ? hrefFor(pageId, via) : safeLinkUrl(url)
+    // a link to an element: on this page an anchor, on another the page at the anchor (a
+    // deck's slide link, `#n`, stays the slide's)
+    if (href && pageId && target && !href.startsWith('#'))
+      href = (pageId === page?.id ? '' : href) + '#' + anchorId(target)
     if (!href) {
       el.removeAttribute('data-link-page')
       el.removeAttribute('data-link-url')

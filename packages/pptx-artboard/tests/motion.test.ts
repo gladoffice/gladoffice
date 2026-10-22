@@ -417,6 +417,48 @@ describe('batch 2 in PowerPoint (docs/spec/motion.md, 9.10)', () => {
   })
 })
 
+describe('batch 3, the scroll half, in PowerPoint (docs/spec/motion.md, 9.11)', () => {
+  it('scroll effects are left out of PowerPoint and listed', async () => {
+    const doc = createDocument({ width: 1440, height: 900, name: 'Scroll' })
+    const scroll = [
+      'scroll-scrub',
+      'sticky-stack',
+      'h-scroll',
+      'fixed-backdrop',
+      'scroll-fade',
+      'scroll-value',
+    ]
+    for (const [i, effect] of scroll.entries()) {
+      const el = createShape({ x: i * 200, y: 100, width: 150, height: 100 })
+      el.animation = fx(effect, { trigger: 'scroll' })
+      doc.pages[0]!.elements.push(el)
+    }
+    const band = createText({ text: 'NEW · NEW', x: 0, y: 400, width: 1440, height: 60 })
+    band.animation = fx('marquee', { trigger: 'loop' })
+    const card = createShape({ x: 0, y: 600, width: 300, height: 200 })
+    card.animation = fx('hover-tilt', { trigger: 'hover' })
+    const kept = createShape({ x: 600, y: 600, width: 300, height: 200 })
+    kept.animation = fx('fade')
+    doc.pages[0]!.elements.push(band, card, kept)
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((x) => x.effect)).toEqual(['fade'])
+    expect(result.notice.map((n) => n.element)).toEqual([...scroll, 'marquee', 'hover-tilt'])
+  })
+
+  it('a link to an element of a page links to its slide', async () => {
+    const doc = createDocument({ width: 1440, height: 900, name: 'Links' })
+    doc.pages.push(createPage())
+    const nav = createShape({ x: 0, y: 0, width: 200, height: 80 })
+    nav.link = { page: doc.pages[1]!.id, element: 'contact' }
+    doc.pages[0]!.elements.push(nav)
+    const result = await exportPptx(doc)
+    const back = await importPptx(result.bytes)
+    const link = back.doc.pages[0]!.elements.find((e) => e.link)?.link
+    expect(link).toEqual({ page: back.doc.pages[1]!.id })
+  })
+})
+
 describe('batch 3, the app and material half, in PowerPoint (docs/spec/motion.md, 9.12)', () => {
   it('the new effects and transitions export as their nearest PowerPoint form and are listed', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 3' })

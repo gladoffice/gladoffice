@@ -334,6 +334,17 @@ const EFFECTS = new Set([
   'build-up',
   'mesh-drift',
   'film-burn',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  'scroll-scrub',
+  'pin-scrub',
+  'sticky-stack',
+  'h-scroll',
+  'fixed-backdrop',
+  'scroll-theme',
+  'scroll-fade',
+  'scroll-value',
+  'marquee',
+  'hover-tilt',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -779,6 +790,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
           link !== null &&
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
+        // a link to an element of the page (docs/spec/motion.md, 9.11)
+        else if (link.element !== undefined && typeof link.element !== 'string') delete link.element
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth

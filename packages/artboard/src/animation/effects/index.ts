@@ -111,6 +111,17 @@ import { filmBurn } from './film-burn'
 import { infiniteZoom } from './infinite-zoom'
 import { meshDrift } from './mesh-drift'
 import { tapPress } from './tap-press'
+// batch 3, the scroll half (docs/spec/motion.md, 9.11)
+import { fixedBackdrop } from './fixed-backdrop'
+import { hScroll } from './h-scroll'
+import { hoverTilt } from './hover-tilt'
+import { marquee } from './marquee'
+import { pinScrub } from './pin-scrub'
+import { scrollFade } from './scroll-fade'
+import { scrollScrub } from './scroll-scrub'
+import { scrollTheme } from './scroll-theme'
+import { scrollValue } from './scroll-value'
+import { stickyStack } from './sticky-stack'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -239,6 +250,17 @@ const ALL: MotionEffect[] = [
   buildUp,
   meshDrift,
   filmBurn,
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
+  scrollScrub,
+  pinScrub,
+  stickyStack,
+  hScroll,
+  fixedBackdrop,
+  scrollTheme,
+  scrollFade,
+  scrollValue,
+  marquee,
+  hoverTilt,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

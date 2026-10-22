@@ -621,6 +621,10 @@ Page-level moves (section 5). The camera transforms the whole page except elemen
 | `container-transform` · B3 | screen transition | App: a tapped card grows into the next screen                                         | 360 ms                         | M    |
 | `fade-through` · B3        | screen transition | App: tab switch, out 90 ms then in 210 ms                                             | 300 ms                         | S    |
 
+Built (9.11, which decides where it differs): `scroll-scrub`, `pin-scrub`, `sticky-stack`,
+`h-scroll`, `hover-tilt`, and beside them `fixed-backdrop`, `scroll-theme`, `scroll-fade` and
+`scroll-value`.
+
 ### 2.14 Batch 4
 
 | Id                  | Looks like                                                                            | Notes                                                                                     |
@@ -2189,6 +2193,9 @@ have their full signatures, and the top fifteen (82 %) have theirs or a close st
 - **Batch 3:** `sticky-stack`, `pin-scrub`, `scroll-scrub`, `h-scroll`, `infinite-zoom`,
   `hover-tilt`, `marquee`, app transitions (`shared-axis`, `container-transform`,
   `fade-through`, `tap-press`), `carve`, `drip`, `build-up`, `mesh-drift`, `film-burn`.
+  The scroll half is built (9.11): `scroll-scrub`, `pin-scrub`, `sticky-stack`, `h-scroll`,
+  `hover-tilt`, `marquee`, and from TheGallery's sites `fixed-backdrop`, `scroll-theme`,
+  `scroll-fade`, `scroll-value` and in-page links.
   The app and material half is built (9.12, 2026-10-22): `shared-axis`,
   `container-transform`, `fade-through` and `tap-press` (app exports and app Present play
   screen arrivals), `infinite-zoom` (a loop), `carve`, `drip`, `build-up`, `mesh-drift`
@@ -2753,6 +2760,134 @@ PowerPoint's chart build by category`, `native PowerPoint transitions are writte
 fallback and read back`, `the signature transitions export as their nearest PowerPoint
 transition and are listed`, `particles, loops, morphs and the bar race are left out and
 listed; card flip is Grow & Turn`, `batch 2 plays in the browser as the sampler says` (E2E).
+
+### 9.11 Batch 3, the scroll half: website scroll motion as built (2026-10-22)
+
+The scroll-driven effects that the 50 sites of TheGallery (MIT, imported as website
+templates) rely on, designed from what those sites do (the study in `gallery-study/`):
+pinned stages whose parts move in their own slices of the scroll (betonbrut, escapement,
+aeropost, afterhours, kiln, lido, millefeuille), backdrops that stay while panels scroll
+over them (nightdrive, nordlys, windborne), page colours that follow the section or the
+scroll (cinnabar, caldera, benthica, nimbus, sillage), heroes that fade out, numbers bound
+to the scroll (depth gauges, clocks, years), tickers, tilting cards and in-page links. Where
+this section and the rows of 2.13, 6.4 to 6.7 differ, this section is what is built.
+
+**Scroll coordinates.** Everything is a pure function of two numbers in page px: `v`, the
+viewport's top on the page as scrolled, and `vh`, the viewport's height (the window's height
+divided by the page's scale). A **window** is two points, each `p + q·vh`, and a step's
+progress is `clamp((v − a) / (b − a))`. A band's **passage** (as scroll parallax, 6.3) runs
+from 0, its top at the viewport's bottom, to 1, its bottom at the viewport's top: the
+point of passage `s` is `top + s·height + (s − 1)·vh`. The band of an element is the
+`role: section` element holding its centre (boxes in page px, also for a group's
+children), else its own box.
+
+**Pins.** A pinned section stays at the viewport's top for a distance `D = d + dv·vh`
+(page px) while the page below it moves down by `D`: the page grows by the sum of its pins,
+everything below a pin is placed `D` lower (once, on load and resize), and every point of
+a window maps to the page as scrolled (`at(y)`: `y` plus the pins that end above it). A step
+inside a pinned section follows the pin's own progress, `clamp((v − at(top)) / D)`, cut
+to its slice. A section taller than the viewport pins when its top reaches the viewport's
+top too.
+
+**Sticking.** An element that sticks stays at its place on the screen for a window of the
+viewport's top: it moves down by `clamp(v − at(a), 0, at(b) − at(a))`, so it keeps up with
+the viewport across pins inside that window.
+
+| Id               | On                                               | Params (defaults)                                                        | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). |
+| `pin-scrub`      | a group (a section)                              | `length` 2 (viewports)                                                   | The section pins for `length` viewports (`dv`) while its children's scroll steps play in their slices. A picture sequence (kiln's pot, nimbus' skies) is pictures stacked in the section, each a `scroll-scrub` of `fade` in its own slice.                                                                                                                                                                                                                        |
+| `sticky-stack`   | each card (one element: a group holds its parts) | `gap` 40 (px at 1440 wide, scaled), `scale` 0.96, `dim` 0.08             | The band's cards, in order down the page, each stick `gap × index` below the viewport's top until the band ends (the window from `top − gap·index` for the band's bottom minus the card's bottom), so each next card slides over the one before; while the next one comes from the viewport's bottom to its place, the covered card scales to `scale` and darkens by `dim` (brightness).                                                                           |
+| `h-scroll`       | the track: an element wider than the page        | none                                                                     | Its band pins for the track's overflow (`d`, the track's right edge to the page's width less its left margin) and the track slides left by that overflow, one px a px of scroll. A track that fits the page does nothing.                                                                                                                                                                                                                                          |
+| `fixed-backdrop` | any element (a picture, a HUD)                   | `span` page / section                                                    | Sticks at its place on the screen while its span (the whole page, or its band) scrolls by: the window from the span's top to its bottom less the element's bottom. A page-wide backdrop sits at the page's top, first in the order, and the sections that should show it (the "windows") have no fill of their own.                                                                                                                                                |
+| `scroll-theme`   | a section                                        | `color` (a colour of the template's palette), `blend` false              | Once the section's top passes the viewport's centre, the page's background takes `color` (a 1.1 s change); before the first such section, the page's own. With `blend`, the colour mixes from the one before over the half viewport before the top reaches the centre, by scroll, instead. Sections with a fill of their own keep it; the colour shows where the page shows.                                                                                       |
+| `scroll-fade`    | any element (a hero)                             | `opacity` 0, `scale` 0.96, `y` −40 (px at 1440 wide, scaled), `over` 0.7 | Fades, shrinks and moves to these values, linearly, over the first `over` viewports of scroll after its band's top passes the viewport's top.                                                                                                                                                                                                                                                                                                                      |
+| `scroll-value`   | a text with a number or a time (`HH:MM`)         | `from` 0 (or `'05:07'`), `over` section / page                           | The text's first number (years too) or time reads `from` at progress 0 and as written at 1, linearly, written as the text writes it (count up's formatting, 121 values): over the band's passage, the whole page (`v` from 0 to the page's end), or the pin's progress inside a pinned section. A fixed gauge is this and `fixed-backdrop`.                                                                                                                        |
+| `marquee`        | a one-line band across the page (loop)           | `speed` 60 (px/s at 1440 wide, scaled), `direction` left / right         | Slides by its own width each period (width ÷ speed), linear, with a copy of itself (a `ghost` piece, 9.8) right behind it, so the band never empties; the page clips it.                                                                                                                                                                                                                                                                                           |
+| `hover-tilt`     | a card (hover)                                   | `angle` 4, `sheen` true                                                  | Tilts up to `angle` degrees towards the pointer (in perspective, about its centre; each pointer move turns it), with the sheen band (9.7, Parts) coming a third of the way in; keyboard focus tilts it towards its top edge. 160 ms in, 240 ms out.                                                                                                                                                                                                                |
+
+The scroll effects take the trigger `scroll`, `marquee` takes `loop` and `hover-tilt`
+`hover` (the validator). They join `AnimationEffect`, the parser's `EFFECTS`, the
+validator's `ANIMATION_EFFECTS` and the catalogue (`animation/data/motion-effects.json`).
+None has a PowerPoint form: PowerPoint export writes the elements in their final state and
+the notice lists the effect (9.4, "Not kept"). Auto-animate v2 gives `marquee` (the
+neo-brutal family's loop) to the page's widest one-line `label`, `brand` or `caption` text
+spanning 90 % of the page (6.4); the scroll effects stay hand-set or template-set.
+
+**One clock.** The scroll steps compile into a timeline group of their own (`scrub`, with
+the page's `pins`): each is keyframes (`scroll-scrub`'s from its `of`, `scroll-fade`'s,
+`sticky-stack`'s cover, `h-scroll`'s slide), a count (`scroll-value`), a stick
+(`sticky-stack`, `fixed-backdrop`) or a colour (`scroll-theme`), with its window or its
+pin's slice. The browser plays the keyframes as Web Animations whose time the scroll sets,
+as scroll parallax does without scroll-driven animations; the math (`scrollMath`:
+`at`, a step's progress, a stick, a pin, the theme) is one pure function that the sampler
+(`opts.view`: the viewport's top and height in page px) and the runtime share, so a frame at
+any scroll position is testable without a browser.
+
+**The runtime module** (`animation/scroll.ts`, `artboardScroll`): self-contained like the
+player and serialised with `toString()`, in an exported page only when one of its steps
+uses it. On load and resize it measures once (the frame's place, the viewport), grows the
+page by its pins and places what is below them lower; on each scroll, one scroll read a
+frame, it moves the pinned sections and the sticking elements (`translate`, inline), sets
+the scrubbed animations' time, writes counted text and the page's colour. The scroll
+reveal (6.1) and scroll parallax measure their places through `at`, so they stay right
+below a pin. Without JavaScript and in every static export the page is as designed.
+
+**Reduced motion** (1.5): nothing scrubs, pins, sticks or changes colour; everything shows
+as designed and marquees stand still (loops are off; the pause toggle also stops them).
+**Static exports** (PDF, PNG, the poster frame, thumbnails) draw the page as designed:
+every `scroll-scrub` at its end, a hero not faded, a track at its place, a value as written.
+
+**Editor preview.** The Animate pane previews a scroll effect as a simulated scroll: the
+page scrolls from its top at 600 px/s with a viewport of the document's first screen, and
+each scrubbed step plays over the time its window takes (a pin's length too); "Preview
+page" adds them to the page's sequence. Sticking and pinning need a real viewport and are
+not previewed (Present shows them); `scroll-theme` previews as the canvas page fading to its
+colour and back. Present (6.9) plays everything, being the export.
+
+**In-page links.** `ElementLink` gains `{ page, element }`: a link to an element (usually a
+section) of a page. The HTML export gives the target an `id` (`s-` and its id, characters
+other than letters, digits, `-` and `_` as `_`) and the link the `href` `#s-…`, or
+`page.html#s-…` on another page; a click scrolls there, smoothly unless the viewer asks
+for reduced motion (the page runtime; other scrolling stays instant), and a page opened at
+`#s-…` starts there. Present follows them inside the frame, and a
+link to another page opens that page at the element. Deck shows, PowerPoint (a link to the
+slide) and the other exports go to the page; PDF and PNG write no page links (as before).
+The link popover offers the target page's sections. The validator checks that the element
+is on the linked page; the parser drops an `element` that is not a string; duplicating a
+page or keeping content on another template drops what no longer exists, as for pages.
+
+**Budget.** Measured 2026-10-22, gzip, unminified: the core runtime (player, reduction,
+hooks) 6,484 bytes before this batch and 6,689 after (the tilt in the hooks); with batch 2
+merged (9.10) 6,893, and with the app half (9.12) 7,008; the scroll module 1,813 bytes;
+every piece together 12,456 bytes without the scroll module and 13,790 with it, under the
+14 KB budget (14,336 bytes, a test; 546 bytes left). An export without these effects carries none of the module. `hover-tilt` turns
+with batch 2's `rx`, `ry` and `pz` (800 px) fields.
+
+**Not built** (TODO.md): pausing a marquee on hover and focus (6.4; the pause toggle stops
+it), the sticky nav's shrink (6.4), scroll velocity (nightdrive),
+`scroll-theme` tinting fixed chrome and text (it colours the page), an exploded view as one
+effect (escapement, millefeuille: a group's parts as `scroll-scrub`s of `path` today),
+PDF links to a page or a section, Firefox and WebKit runs of the new E2E.
+
+Acceptance (`animation/scroll.test.ts`, templates `motion-validate.test.ts`, pptx-artboard
+`motion.test.ts`, `export/html/html.test.ts`, E2E `motion-scroll.spec.ts`): `a window's
+progress is a pure function of the viewport`, `scroll scrub plays its effect over its slice
+of the band and back`, `scroll scrub of an effect that needs the pieces scrubs a fade`, `a
+pin holds its section for its length and moves the page below`, `steps in a pinned section
+follow the pin's progress`, `sticky stack cards stick in turn and the covered card shrinks
+and darkens`, `h-scroll pins its band for the track's overflow and slides it`, `a fixed
+backdrop stays on the screen across its span and across pins`, `scroll theme takes the
+colour of the section at the viewport's centre; blend mixes by scroll`, `scroll fade
+fades the hero as it leaves`, `scroll value reads from at the start and as written at the
+end`, `a marquee slides by its width each period with a copy behind it`, `hover tilt
+turns towards the pointer and its sheen comes in`, `reduced motion and static exports show
+the page as designed`, `the scroll module is exported only when a page uses it`,
+`the runtime fits the 14 KB budget`, `scroll effects are left out of PowerPoint and listed`,
+`scroll effects play only on scroll, marquee only as a loop, hover tilt only on hover`
+(validator), `a link to an element is on the linked page` (validator), `an in-page link is
+an anchor and its target has the id` (HTML), `website Present scrubs, pins, stacks and
+follows in-page links` (E2E).
 
 ### 9.12 Batch 3, the app and material half as built (2026-10-22)
 

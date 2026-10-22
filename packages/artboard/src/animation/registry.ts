@@ -129,6 +129,8 @@ export interface MotionEffect {
   pieces?(ctx: EffectContext): Piece[]
   /** segments, a material mask, styled overlays or a style move (RuntimePlan, 9.9) */
   runtime?(ctx: EffectContext): RuntimePlan
+  /** a loop whose period follows from the element (a marquee's width at its speed), ms */
+  period?(ctx: EffectContext): number
   /** stepped at 12 (`on-twos`) or 8 (`on-threes`) frames a second unless the element names an easing */
   fps?: 8 | 12
   /** a text box's effect plays on each of its paragraphs as its own step (danmaku) */

@@ -32,6 +32,12 @@
       : els[0].link,
   )
   const target = $derived(linkTarget({ pages }, link))
+  // a page's sections, which a link can scroll to (docs/spec/motion.md, 9.11, In-page links)
+  const linkedPage = $derived(target?.kind === 'page' ? pages[target.index] : undefined)
+  const sections = $derived(
+    (linkedPage?.elements ?? []).filter((el) => el.role === 'section' && !el.hidden),
+  )
+  const linkedSection = $derived(link && 'page' in link ? (link.element ?? '') : '')
   const linkedUrl = $derived(link && 'url' in link ? link.url : '')
   const selectionKey = $derived(ids.join(','))
   // the address being typed and its error start over when another element is selected
@@ -101,6 +107,25 @@
           {/each}
         </select>
       </label>
+      {#if linkedPage && sections.length && !ranged}
+        <label class="block">
+          <span class="mb-1 block font-semibold text-ink-500">{t('Go to section')}</span>
+          <select
+            data-link-section
+            class="w-full rounded-md border border-ink-200 bg-surface px-2 py-1.5"
+            value={linkedSection}
+            onchange={(e) => {
+              const element = e.currentTarget.value
+              setLink(element ? { page: linkedPage.id, element } : { page: linkedPage.id })
+            }}
+          >
+            <option value="">{t('Top of the page')}</option>
+            {#each sections as el, i (el.id)}
+              <option value={el.id}>{el.name || t('Section {n}', { n: i + 1 })}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
       {#if target?.kind === 'missing'}
         <p class="text-[11px] font-medium text-warning">{t('Page deleted')}</p>
       {/if}

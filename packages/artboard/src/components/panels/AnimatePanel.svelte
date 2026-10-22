@@ -29,6 +29,8 @@
     previewTimeline,
     type Timeline,
   } from '../../animation/timeline'
+  import { effectOf } from '../../animation/effects/index'
+  import { withSimulatedScroll } from '../../animation/scroll'
   import { motionLevel, reduceTimeline } from '../../animation/reduce'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
@@ -77,17 +79,71 @@
     'zoom-out': 'Zoom',
     'shrink-turn': 'Shrink & turn',
     path: 'Motion path',
+    // batch 3, websites (docs/spec/motion.md, 9.11)
+    'scroll-scrub': 'Scrub with scroll',
+    'pin-scrub': 'Pin while scrolling',
+    'sticky-stack': 'Sticky stack',
+    'h-scroll': 'Scroll sideways',
+    'fixed-backdrop': 'Fixed backdrop',
+    'scroll-theme': 'Page color by section',
+    'scroll-fade': 'Fade out on scroll',
+    'scroll-value': 'Number by scroll',
+    marquee: 'Marquee',
+    'hover-tilt': 'Tilt on hover',
   }
   const effectLabel = (effect: AnimationEffect) => {
     const label = EFFECT_LABEL[effect]
     return label ? t(label) : effect
   }
-  const KIND_LABEL: Record<AnimationKind, string> = {
+  /** the gallery's kinds: a website's also has scroll and hover effects (9.11) */
+  type GalleryKind = AnimationKind | 'web'
+  const KIND_LABEL: Record<GalleryKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
     exit: 'Exit',
     media: 'Media',
     path: 'Motion paths',
+    web: 'Scroll & hover',
+  }
+  const WEB_EFFECTS: AnimationEffect[] = [
+    'scroll-scrub',
+    'pin-scrub',
+    'sticky-stack',
+    'h-scroll',
+    'fixed-backdrop',
+    'scroll-theme',
+    'scroll-fade',
+    'scroll-value',
+    'marquee',
+    'hover-tilt',
+  ]
+  const kindOf = (effect: AnimationEffect): GalleryKind =>
+    WEB_EFFECTS.includes(effect) ? 'web' : animationKind(effect)
+  /** the trigger a web effect plays on (scroll, loop, hover); others keep theirs, or auto */
+  const triggerFor = (
+    effect: AnimationEffect,
+    was: ElementAnimation['trigger'],
+  ): ElementAnimation['trigger'] => {
+    if (!WEB_EFFECTS.includes(effect)) return was === 'auto' || was === 'click' ? was : 'auto'
+    const kind = effectOf(effect).kind
+    return kind === 'loop' ? 'loop' : kind === 'hover' ? 'hover' : 'scroll'
+  }
+  /** a page colour's preview: the canvas page fades to it and back */
+  function previewColor(ids: string[]) {
+    const el = findElement(editor.page, ids[0] ?? '')
+    const color = el ? effectsOf(el).find((a) => a.effect === 'scroll-theme')?.params?.color : null
+    const node = document.querySelector<HTMLElement>('.artboard-viewport [data-artboard-page]')
+    if (typeof color !== 'string' || !node || typeof node.animate !== 'function') return
+    const was = getComputedStyle(node).backgroundColor
+    node.animate(
+      [
+        { backgroundColor: was },
+        { backgroundColor: color, offset: 0.3 },
+        { backgroundColor: color, offset: 0.7 },
+        { backgroundColor: was },
+      ],
+      { duration: 1800, easing: 'ease-in-out' },
+    )
   }
 
   /** the preview playing on the canvas: a new preview, or closing the pane, ends it */
@@ -119,14 +175,16 @@
   }
 
   const preview = (ids: string[], effect: AnimationEffect, duration: number, path?: string) =>
-    previewOnCanvas(
-      previewTimeline(
-        editor.page,
-        ids,
-        { effect, duration, ...(path ? { path } : {}) },
-        pageContext(editor.doc, editor.page),
-      ),
-    )
+    effect === 'scroll-theme'
+      ? previewColor(ids)
+      : previewOnCanvas(
+          previewTimeline(
+            editor.page,
+            ids,
+            { effect, duration, ...(path ? { path } : {}) },
+            pageContext(editor.doc, editor.page),
+          ),
+        )
 
   function label(el: CanvasElement): string {
     if (el.type === 'text') return el.text.replace(/\s+/g, ' ').slice(0, 28) || t('Text')
@@ -138,7 +196,7 @@
   /** an effect as the lists show it: its kind and its name */
   const effectName = (effect: AnimationEffect) =>
     t('{kind}: {effect}', {
-      kind: t(KIND_LABEL[animationKind(effect)]),
+      kind: t(KIND_LABEL[kindOf(effect)]),
       effect: effectLabel(effect),
     })
 
@@ -156,17 +214,22 @@
         return el?.type === 'text' && el.text.includes('\n')
       }),
   )
-  const KINDS = $derived<AnimationKind[]>(
-    media
-      ? ['entrance', 'emphasis', 'exit', 'path', 'media']
-      : ['entrance', 'emphasis', 'exit', 'path'],
-  )
-  const GALLERY: Record<AnimationKind, AnimationEffect[]> = {
+  const site = $derived(resolveKind(editor.doc) === 'site')
+  const KINDS = $derived<GalleryKind[]>([
+    'entrance',
+    'emphasis',
+    'exit',
+    'path',
+    ...(media ? (['media'] as const) : []),
+    ...(site ? (['web'] as const) : []),
+  ])
+  const GALLERY: Record<GalleryKind, AnimationEffect[]> = {
     entrance: ENTRANCE_EFFECTS,
     emphasis: EMPHASIS_EFFECTS,
     exit: EXIT_EFFECTS,
     media: ['play', 'pause', 'stop'],
     path: [],
+    web: WEB_EFFECTS,
   }
   const PATHS = $derived(motionPaths(editor.doc.width))
 
@@ -174,7 +237,7 @@
   const list = $derived(ids.length ? effectsOf(findElement(page, ids[0]) ?? {}) : [])
   let current = $state(0)
   let adding = $state(false)
-  let kind = $state<AnimationKind>('entrance')
+  let kind = $state<GalleryKind>('entrance')
   const at = $derived(Math.min(current, Math.max(0, list.length - 1)))
   const anim = $derived(list[at] as ElementAnimation | undefined)
   // a new selection starts on its first effect, the gallery on that effect's kind
@@ -185,7 +248,7 @@
     adding = false
   })
   $effect(() => {
-    if (anim && !adding) kind = animationKind(anim.effect)
+    if (anim && !adding) kind = kindOf(anim.effect)
   })
 
   /** change the effects of every selected element */
@@ -198,7 +261,7 @@
 
   const pick = (effect: AnimationEffect, path?: string) => {
     const fresh = (order: number, trigger: ElementAnimation['trigger']) =>
-      freshEffect(effect, order, trigger, path)
+      freshEffect(effect, order, triggerFor(effect, trigger), path)
     if (adding || !list.length) {
       // Add Animation: one more effect, after everything on the page, on a click
       const order = nextOrder(page.elements)
@@ -214,6 +277,7 @@
           ? {
               ...kept,
               effect,
+              trigger: triggerFor(effect, kept.trigger),
               duration: was.effect === effect ? was.duration : durationOf(effect),
               ...(path ? { path } : {}),
             }
@@ -367,7 +431,7 @@
     </div>
 
     {#if anim && !adding}
-      <div class="space-y-2">
+      <div class="space-y-2" hidden={WEB_EFFECTS.includes(anim.effect)}>
         <span class="block font-semibold text-ink-500">{t('Starts')}</span>
         <Segmented
           value={anim.trigger}
@@ -461,7 +525,7 @@
         {#if steps.length > 0}
           <button
             type="button"
-            onclick={() => previewOnCanvas(timeline)}
+            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height))}
             class="flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-brand-600 hover:bg-brand-50"
           >
             <Icon icon={Play} size={12} />

@@ -43,21 +43,26 @@ export function createPage(background: Page['background'] = '#ffffff'): Page {
 /** Build a fresh, editable document from a template: pages are deep-cloned with
  * new ids so edits never mutate the shared (module-cached) template data. */
 export function docFromTemplate(t: Template): ArtboardDocument {
-  const reId = (els: CanvasElement[]) => {
+  const reId = (els: CanvasElement[], ids: Map<string, string>) => {
     for (const el of els) {
-      el.id = uid()
-      if (el.type === 'group') reId(el.children)
+      const id = uid()
+      ids.set(el.id, id)
+      el.id = id
+      if (el.type === 'group') reId(el.children, ids)
     }
   }
   const idMap = new Map<string, string>()
+  const elementIds = new Map<string, Map<string, string>>()
   const pages = (JSON.parse(JSON.stringify(t.pages)) as Page[]).map((p) => {
     const id = uid()
+    const ids = new Map<string, string>()
     idMap.set(p.id, id)
+    elementIds.set(p.id, ids)
     p.id = id
-    reId(p.elements)
+    reId(p.elements, ids)
     return p
   })
-  remapPageLinks(pages, idMap)
+  remapPageLinks(pages, idMap, elementIds)
   const doc = createDocument({ name: t.name, width: t.width, height: t.height })
   doc.pages = pages
   doc.kind = docKindFor(t.category)

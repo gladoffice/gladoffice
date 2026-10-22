@@ -462,6 +462,73 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
   })
 })
 
+describe('scroll motion and in-page links in the HTML export (docs/spec/motion.md, 9.11)', () => {
+  const fx = (effect: string, extra: Record<string, unknown> = {}) =>
+    ({ effect, duration: 1000, delay: 0, trigger: 'scroll', order: 0, ...extra }) as never
+  const html = (files: Map<string, string | Uint8Array>, name = 'index.html') =>
+    files.get(name) as string
+
+  it('the scroll module is exported only when a page uses it', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [createText({ text: 'Hero', animation: fx('scroll-fade') })]
+    d.pages[1].elements = [createImage({ src: PNG, animation: fx('scroll-parallax') })]
+    const files = buildHtmlFiles(d)
+    expect(html(files)).toContain('var artboardScroll = ')
+    expect(html(files)).toContain('var scrollMath = ')
+    expect(html(files, 'page-2.html')).not.toContain('var artboardScroll = ')
+    // in-page links scroll smoothly, unless the viewer asks for less motion
+    expect(html(files)).toContain("behavior: MOTION === 'full' ? 'smooth' : 'auto'")
+  })
+
+  it('an in-page link is an anchor and its target has the id', () => {
+    const d = doc()
+    d.kind = 'site'
+    const section = {
+      ...createShape({ id: 'contact form', y: 400 }),
+      type: 'group',
+      role: 'section',
+      children: [],
+    } as unknown as GroupElement
+    d.pages[0].elements = [
+      createText({
+        id: 'nav',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
+      section,
+    ]
+    d.pages[1].elements = [
+      createText({
+        id: 'back',
+        text: 'Contact',
+        link: { page: d.pages[0].id, element: 'contact form' },
+      }),
+    ]
+    const files = buildHtmlFiles(d)
+    const home = new DOMParser().parseFromString(html(files), 'text/html')
+    expect(home.querySelector('a[data-el-id="nav"]')?.getAttribute('href')).toBe('#s-contact_form')
+    expect(home.getElementById('s-contact_form')?.getAttribute('data-el-id')).toBe('contact form')
+    expect(home.querySelector('[data-link-element]')).toBeNull()
+    const other = new DOMParser().parseFromString(html(files, 'page-2.html'), 'text/html')
+    expect(other.querySelector('a[data-el-id="back"]')?.getAttribute('href')).toBe(
+      'index.html#s-contact_form',
+    )
+  })
+
+  it('a deck keeps a link to an element as a link to its slide', () => {
+    const d = doc()
+    d.kind = 'deck'
+    d.pages[0].elements = [
+      createText({ id: 'go', text: 'Go', link: { page: d.pages[2].id, element: 'x' } }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page).toMatch(
+      /<a[^>]*data-el-id="go"[^>]*href="#3"|<a[^>]*href="#3"[^>]*data-el-id="go"/,
+    )
+  })
+})
+
 describe('app transitions in the HTML export (docs/spec/motion.md, 9.12)', () => {
   const html = (files: Map<string, string | Uint8Array>, name: string) => files.get(name) as string
   const app = () => {

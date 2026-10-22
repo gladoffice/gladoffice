@@ -36,7 +36,11 @@
   const dot = $derived(
     Math.max(5, 1.6 * (el.type === 'line' || el.type === 'shape' ? el.strokeWidth || 0 : 0)),
   )
-  const sheen = $derived(effectParams(el, 'sheen'))
+  // a tilting card's sheen is a soft, wide band (docs/spec/motion.md, 9.11)
+  const tilt = $derived(effectParams(el, 'hover-tilt'))
+  const sheen = $derived(
+    effectParams(el, 'sheen') ?? (tilt?.sheen ? { angle: 25, band: 0.5 } : null),
+  )
   const fill = $derived(effectParams(el, 'hover-fill'))
   const boil = $derived(effectParams(el, 'line-boil'))
   const frames = $derived(boil ? Math.max(2, Math.min(6, Math.round(Number(boil.frames)) || 3)) : 0)

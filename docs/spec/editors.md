@@ -3595,7 +3595,8 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
     desktop app's single CSP already allows `blob:` scripts.
   - **Links.** A link to another page of the site opens that page in the frame, from its
-    top. A web, mail or phone link opens in a new tab, as in the export and the slide show
+    top, or at the element it names; a link to an element of the same page scrolls there
+    (docs/spec/motion.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
     (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
   - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
     in a phone-sized frame (the document's width and height), scaled to fit the window and
