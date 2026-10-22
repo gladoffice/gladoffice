@@ -98,12 +98,34 @@ describe('the scroll module on a page', () => {
     const { sc, root, node, to, extra } = mount(page)
     expect(extra).toBe(1800)
     expect(root.style.height).toBe('5800px')
-    expect(node('after').style.top).toBe('3800px')
     expect(sc.at(2000)).toBe(3800)
+    // what follows the section comes with it while it is pinned (docs/spec/motion.md, 9.24)
+    expect(node('after').style.top).toBe('2000px')
     to(1800)
     expect(node('stage').style.translate).toBe('0px 900px')
+    expect(node('after').style.top).toBe('2900px')
+    expect(sc.at(2000, 1800)).toBe(2900)
     to(9000)
     expect(node('stage').style.translate).toBe('0px 1800px')
+    expect(node('after').style.top).toBe('3800px')
+  })
+
+  it('a pin carries nested elements below it in their groups', () => {
+    const page: Page = {
+      ...createPage(),
+      elements: [
+        section('stage', 900, 900, { animation: fx('pin-scrub', { length: 2 }) }),
+        {
+          ...section('column', 0, 4000),
+          role: undefined,
+          children: [createText({ id: 'deep', y: 2500, text: 'Deep' })],
+        } as GroupElement,
+      ],
+    }
+    const { node, to } = mount(page)
+    to(9000)
+    expect(node('column').style.top).toBe('0px')
+    expect(node('deep').style.top).toBe('4300px')
   })
 
   it('a fixed backdrop sticks, a value counts and the page takes the section colour', () => {

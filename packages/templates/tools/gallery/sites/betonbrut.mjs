@@ -199,7 +199,7 @@ export default {
       // the cured concrete over the drawing, poured from the ground up
       const pic = picture(cast, { id: `${key}-cast`, ...box })
       g.children.splice(g.children.indexOf(labels), 0, pic)
-      scrub(pic, 'wipe', 0.6, 0.92, { 'of-from': 'bottom' })
+      scrub(pic, 'wipe', 0.6, 0.92, { 'of.from': 'bottom' })
       // the HUD: the level and the percentage count with the pin, the bar fills
       animate(byText(g, /NIVEAU/), 'scroll-value', { trigger: 'scroll', duration: 1000, params: { from: 0 } })
       animate(byText(g, /^100%$/), 'scroll-value', { trigger: 'scroll', duration: 1000, params: { from: 0 } })

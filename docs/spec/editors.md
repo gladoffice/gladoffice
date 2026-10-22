@@ -3319,7 +3319,8 @@ Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it 
   each frame. The value at a time is a function of that time alone (`countUpAt(text, t)`
   in `animation/countup.ts`), so an export can seek to any frame; at the end the text is
   exactly its own again. Default duration 1200 ms.
-- **What counts:** the first number of a text of 24 characters or fewer. Everything
+- **What counts:** the first number of a text of 24 characters or fewer, or of a longer
+  text that opens with it ("45-minute sample programme"; docs/spec/motion.md, 9.24). Everything
   around it stays as written (prefix, suffix, units: `$3.2M`, `12.5%`, `+48`, `3.5×`);
   the number keeps its decimals, its separators and their grouping (`1,234`, `1 234`,
   `12,34,567`) and its digits' script (Arabic-Indic, Devanagari, Thai, full-width…) while

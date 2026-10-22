@@ -1286,7 +1286,9 @@ first element of a page, more than three clicks a page.
 - An element with an `auto` entrance plays it once when it enters the viewport: the
   observer's root margin is 15 % from the bottom (the element starts when its top passes
   85 % of the viewport height), threshold 0.
-- Elements in view at load play in reading order with the hero choreography (4.16).
+- Elements in view at load play in reading order with the hero choreography (4.16): on
+  load the whole viewport counts, so an element below the 85 % line but above the fold
+  (a hero's buttons) plays with the hero instead of waiting for a scroll (9.24).
 - A section reveals as a unit: its items' delays are relative to the section's first
   revealed element and capped at 400 ms each (v1 cap), 1.2 s for the whole section.
   Elements outside every `role: section` element reveal as a unit with the others of their
@@ -3138,7 +3140,7 @@ the viewport across pins inside that window.
 
 | Id               | On                                               | Params (defaults)                                                        | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). A parameter of `of` whose name the scrub uses itself goes with the prefix `of-`: `{ of: 'wipe', 'of-from': 'bottom' }` scrubs a wipe from the bottom (2026-10-22). |
+| `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). The effect's own parameters are written `of.` and their name (`'of.from': 'bottom'`, 9.24). |
 | `pin-scrub`      | a group (a section)                              | `length` 2 (viewports)                                                   | The section pins for `length` viewports (`dv`) while its children's scroll steps play in their slices. A picture sequence (kiln's pot, nimbus' skies) is pictures stacked in the section, each a `scroll-scrub` of `fade` in its own slice.                                                                                                                                                                                                                        |
 | `sticky-stack`   | each card (one element: a group holds its parts) | `gap` 40 (px at 1440 wide, scaled), `scale` 0.96, `dim` 0.08             | The band's cards, in order down the page, each stick `gap × index` below the viewport's top until the band ends (the window from `top − gap·index` for the band's bottom minus the card's bottom), so each next card slides over the one before; while the next one comes from the viewport's bottom to its place, the covered card scales to `scale` and darkens by `dim` (brightness).                                                                           |
 | `h-scroll`       | the track: an element wider than the page        | none                                                                     | Its band pins for the track's overflow (`d`, the track's right edge to the page's width less its left margin) and the track slides left by that overflow, one px a px of scroll. A track that fits the page does nothing.                                                                                                                                                                                                                                          |
@@ -4188,7 +4190,8 @@ photo-studio, ink-wash and cartographic keep their flagships (9.16,
 `website-india-river-field-atlas-g6644`); photo-cinematic, impressionist and expressive have
 no website template. ephemera has no English website (the Czech one was chosen).
 
-Found while making them (open, TODO.md):
+Found while making them (since fixed: nested links, the scrubbed and dashed draw-on, empty
+pinned sections and late values in 9.21, the signatures in 9.22, the rest in 9.24):
 
 - **Nested links in the HTML export.** A linked group (a button) holding a linked text
   writes an `<a>` inside an `<a>`; the browser closes the outer link and the label falls out
@@ -4225,3 +4228,103 @@ Found while making them (open, TODO.md):
 
 Acceptance (`flagship-motion-crafts.test.ts`): `<family>: <id> is hand-made, so
 auto-animate skips it` for each website.
+
+### 9.24 Website flagship fixes, part 2 (2026-10-22)
+
+The rest of the engine findings of 9.23. Where 6.1, 9.11 or 9.21 differs, this section is
+what is built.
+
+**The first viewport plays on load.** The page runtime's first check (on load) starts
+every element whose top is inside the viewport, not only those above its 85 % line; from
+the first scroll on, the line is 85 % again. Hero buttons just above the fold play with the
+hero (6.1).
+
+**A scrubbed effect's own parameters.** `scroll-scrub`'s `from` and `to` stay its window
+(so files written before keep their meaning). The effect it plays (`of`) takes every other
+parameter, and a parameter written `of.` and its name is the effect's even when the name
+is `from` or `to`: `{ of: 'wipe', from: 0, to: 0.6, 'of.from': 'right' }` wipes from the
+right, `{ of: 'colour-in', 'of.from': 'sepia' }` starts sepia. `of.` is the spelling to
+write; `of-` and the name (`'of-from'`, an earlier spelling the TheGallery imports used)
+is read the same way. (Nested objects would need
+a new parameter type in the file, the parser and the validator; a prefix keeps parameters
+flat.) The Animate panel still sets only `of`, `from` and `to`; templates write the rest.
+
+**Before its window a scrubbed element shows its effect's first frame**, everywhere (the
+exported page, the sampler, the editor's simulated scroll): a fade or a `colour-in` is not
+there yet, a `wipe` is cut away, a `scale-in` is small. Inside a pin the first slice still
+plays while the section comes in (9.21); a later slice waits in that first frame. To show a
+picture before its pin starts, give it a slice from 0 or a window `from` below 0, or scrub
+an effect that keeps it visible (`focus-in`, `ken-burns`, an emphasis).
+
+**Pins carry everything that follows.** A pin (`pin-scrub`, `h-scroll`) lists the elements
+it carries at any depth: each one that starts below its section (a group that starts below
+is carried whole; one that reaches across the section's bottom is looked into), and each
+one reaching from above the section's bottom to below it (a page-tall frame, a colour
+column). Elements that stick by themselves (`fixed-backdrop`, `sticky-stack`) are left to
+their stick. The carried elements move down with the pin as its section does (the scroll
+module writes their `top`, their own place plus the pin's travel so far; the sampler adds
+the same move), so they end the pin its length lower as before, while during the pin:
+
+- what follows a band shorter than the viewport stays right below it, so no empty gap
+  opens below a short pinned band (we chose this over pinning the band in the viewport's
+  centre, which leaves gaps above and below it);
+- a page-tall decoration stays put on the screen with the pinned section and runs on with
+  the page after it; the part of it that the move uncovers is always above the viewport.
+
+`at(y, v)` (scrollMath, the scroll module's `at`) gives a point's place as scrolled to `v`,
+which the scroll reveal uses, so content carried into view during a pin reveals there. The
+scroll module writes a carried element's `top` only when it changes. Because a carried
+section is at its designed place until its pin starts, the page runtime measures the
+in-page link targets (`id` `s-…`) before anything moves and scrolls a link (and a page
+opened at an anchor, by Present's `data-anchor` or the address's `#s-…`) to `at(y)` of the
+target, where it is once the pins above it have run.
+
+**`fixed-backdrop` as tall as the page.** With `span: page`, an element with no room left
+below it (its bottom at or below the page's) keeps up with the viewport to the end of the
+page; the page's frame clips what passes its end. With `span: section` such an element
+still does nothing.
+
+**`scroll-theme`.** A theme's window is the half viewport before its section's top reaches
+the viewport's centre (`[top, −1, top, −0.5]`); it is taken at the window's end and, with
+`blend`, mixed in over the window. Windows end by the page's end like all scroll windows
+(9.21), so a theme on a section near the bottom of the page is taken there at the latest.
+When the first theme blends and the page's own background is a colour (`#rgb` or
+`#rrggbb`), the page's colour is a theme of its own from the start, so the first one blends
+from it; on a page with a gradient or a picture the first theme still changes at once.
+
+**Numbers in words** (`countToken`, docs/spec/editors.md, Count up): a number followed by
+a hyphen and a word (`45-minute`) counts, as before; a figure may now be a longer text that
+opens with its number (only signs, currency and spaces before it: "45-minute sample
+programme"), and `scroll-value` counts the first number of a text of any length. An ISO
+4217 currency code may stand right before the number ("NZD65"; "IPX7" is still a code). A
+comma and a space after a number start a list, not a range ("NZD 65, 2 h": 65 counts;
+before a four-digit number it is a date, "Nov 14, 2026"). The month and am / pm checks and
+the count of other digits (phone numbers) look at the whole of a short text and at the words
+within 24 characters of the number in a longer one. Auto-animate still counts only texts of
+24 characters or fewer.
+
+**`plate-register` `distance`.** The plates start `distance` % of the element's shorter
+side away, give or take a third (seeded); 0, the default, keeps the standard 12–24 px. The
+Animate panel offers it as _Offset (0: standard)_, 0 to 10 %.
+
+**Runtime.** The base runtime with every piece and the scroll module is 14,244 bytes gzip
+(14,265 before; the page colour now uses the windows' progress, and the carried elements'
+places moved from fit to scroll), under the 14,336 budget. The first-viewport reveal and
+the in-page links are in the page runtime, outside it.
+
+Acceptance (`animation/web4.test.ts`, `animation/scroll-dom.test.ts`,
+`export/html/runtime.test.ts`): `everything in the first viewport plays on load, also below
+the reveal line`, `a scrubbed effect's own parameters are written with of. before them`,
+`of- is read as of.`,
+`an in-page link to a section below a pin goes where the pin places it`, `old files read
+from and to as the window`, `before its window a scrubbed element shows its
+effect's first frame`, `a pin moves the elements below its section whatever their nesting`,
+`a pin carries nested elements below it in their groups`, `a page-tall decoration runs on
+with the pinned section`, `what follows a short pinned band comes with it, so no gap opens
+below it`, `a sticking element is left to its stick`, `a fixed backdrop as tall as the page
+stays on the screen to the end of the page`, `the first page colour blends from the page's
+own`, `a page colour near the page's end changes by the end of the page`, `a number before
+a hyphen and a unit word counts, in a text of any length`, `a currency code before the
+number and a list after it do not stop a count`, `codes, ranges and long sentences that do
+not open with a number still do not count`, `plate register's distance scales with the
+element`, `the Animate panel offers the distance`.

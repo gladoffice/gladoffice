@@ -257,7 +257,8 @@ export function autoAnimate(
   // ── the figure a count up rolls: a stat, or a large short text that is mostly its number
   const figure = (it: Item): 'count' | 'fly' | null => {
     if (it.el.type !== 'text') return null
-    const found = countToken(it.el.text)
+    // a short text only: a longer one that opens with its number is a sentence here
+    const found = it.el.text.trim().length <= 24 ? countToken(it.el.text) : null
     // a single digit has nothing to count (a step's number, a rank)
     const token = found && (found.value >= 10 || found.decimals) ? found : null
     if (it.el.role === 'stat') return token ? 'count' : 'fly'

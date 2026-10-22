@@ -12,7 +12,10 @@ export interface Pin {
   height: number
   d: number
   dv: number
-  /** the page's elements below it, which move down by its distance */
+  /**
+   * the page's elements below it, at any depth (and those reaching below it from above),
+   * which move down with it (docs/spec/motion.md, 9.24)
+   */
   below?: string[]
 }
 
@@ -31,11 +34,14 @@ export function scrollMath(pins: Pin[], vh: number, H?: number) {
   let extra = 0
   for (const d of D) extra += d
   const clamp = (n: number) => (n > 0 ? (n < 1 ? n : 1) : 0)
-  /** a point of the page as designed, on the page as scrolled: after the pins above it */
-  const at = (y: number) => {
+  /**
+   * a point of the page as designed, on the page as scrolled: after the pins above it; with
+   * the viewport's top `v`, where it is then (a pin carries what follows it, 9.24)
+   */
+  const at = (y: number, v?: number): number => {
     let out = y
     pins.forEach((p, i) => {
-      if (p.top + p.height <= y) out += D[i]!
+      if (p.top + p.height <= y) out += v == null ? D[i]! : pinY(i, v)
     })
     return out
   }
@@ -80,19 +86,20 @@ export function scrollMath(pins: Pin[], vh: number, H?: number) {
     const h = c.length < 5 ? c.replace(/\w/g, '$&$&') : c
     return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
   }
-  /** the page's colour (null: its own) from theme steps in order down the page */
+  /**
+   * the page's colour (null: its own) from theme steps in order down the page, each one
+   * taken when its window ends (its section's top at the viewport's centre, by the page's
+   * end at the latest) and with `blend` mixed in over its window
+   */
   const theme = (steps: Pick<Step, 'w' | 'color' | 'blend'>[], v: number): string | null => {
-    const c = v + vh / 2
     let out: string | null = null
     for (const s of steps) {
-      const top = at(s.w![0])
-      if (c >= top) {
+      const k = progress(s, v)
+      if (k >= 1) {
         out = s.color!
         continue
       }
-      // mixed in over the half viewport before the top reaches the centre
-      if (s.blend && out && c > top - vh / 2) {
-        const k = (c - top + vh / 2) / (vh / 2)
+      if (s.blend && out && k > 0) {
         const x = rgb(out)
         const y = rgb(s.color!)
         out = 'rgb(' + x.map((n, i) => Math.round(n + (y[i]! - n) * k)).join(',') + ')'
@@ -107,8 +114,9 @@ export function scrollMath(pins: Pin[], vh: number, H?: number) {
 export interface Scroll {
   /** measure for scale `k` (on load and resize): the page grows; returns by how much (page px) */
   fit(k: number): number
-  /** a point of the page as designed, on the page as scrolled (page px) */
-  at(y: number): number
+  /** a point of the page as designed, on the page as scrolled (page px); with the viewport's
+   * top `v` (page px), where it is then */
+  at(y: number, v?: number): number
 }
 
 /**
@@ -153,8 +161,8 @@ export function artboardScroll(
   if (page && themes.length && !themes.some((s) => s.blend))
     page.style.transition = 'background-color 1.1s'
   const pinned = pins.map((p) => nodes(p.id))
-  /** the elements below the pins, their own places, and the pins above each */
-  const moved = new Map<HTMLElement, { top: number; pins: number[] }>()
+  /** the elements below the pins, their own places, and the pins above each (they move with them) */
+  const moved = new Map<HTMLElement, { top: number; pins: number[]; y?: number }>()
   pins.forEach((p, j) => {
     for (const id of p.below || [])
       for (const n of nodes(id)) {
@@ -173,6 +181,11 @@ export function artboardScroll(
     const v = (scrollY - top) / k
     pins.forEach((_, j) => {
       for (const n of pinned[j]!) down(n, m.pinY(j, v))
+    })
+    moved.forEach((x, n) => {
+      let y = x.top
+      for (const j of x.pins) y += m.pinY(j, v)
+      if (x.y !== y) n.style.top = (x.y = y) + 'px'
     })
     for (const it of items) {
       const s = it.s
@@ -203,16 +216,11 @@ export function artboardScroll(
       k = scale
       m = math(pins, innerHeight / k, H)
       top = frame.getBoundingClientRect().top + scrollY
-      moved.forEach((x, n) => {
-        let y = x.top
-        for (const j of x.pins) y += m.D[j]!
-        n.style.top = y + 'px'
-      })
       if (page) page.style.height = H + m.extra + 'px'
       scrolled()
       return m.extra
     },
-    at: (y) => m.at(y),
+    at: (y, v) => m.at(y, v),
   }
 }
 

@@ -87,8 +87,8 @@ node tools/gallery/gallery.mjs compare <site> --out <dir>    # contact sheet: th
    look at every page.
 5. Motion and roles in `finish` (docs/spec/motion.md 9.11, 9.13, 9.14): reveals as the
    site's; a pinned stage is `pin-scrub` on its section with `scroll-scrub` steps in the
-   site's windows of the pin (`of` an entrance; a param of `of` named like the scrub's own
-   goes with `of-`: `{ of: 'wipe', 'of-from': 'bottom' }`); a fixed canvas or header is
+   site's windows of the pin (`of` an entrance; the effect's own params are written `of.` and their
+   name: `{ of: 'wipe', 'of.from': 'bottom' }`; `of-from` is read too, motion.md 9.24); a fixed canvas or header is
    `fixed-backdrop`; a hero that fades is `scroll-fade`; numbers bound to the scroll are
    `scroll-value`; a shader hero is `shader-bg` on the captured picture (live over it, the
    picture at rest). Group what reveals together (`wrap`) to stay within 24 moving

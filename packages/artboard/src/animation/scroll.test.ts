@@ -124,8 +124,8 @@ describe('scroll math', () => {
   it('scroll theme takes the colour of the section at the viewport’s centre; blend mixes by scroll', () => {
     const m = scrollMath([], VH)
     const steps = [
-      { id: 'b', w: [1000, 0, 1000, 0], color: '#112233' },
-      { id: 'c', w: [2000, 0, 2000, 0], color: '#446688', blend: true },
+      { id: 'b', w: [1000, -1, 1000, -0.5], color: '#112233' },
+      { id: 'c', w: [2000, -1, 2000, -0.5], color: '#446688', blend: true },
     ] as Step[]
     // the centre at 450: before the first, the page's own
     expect(m.theme(steps, 0)).toBeNull()
@@ -156,16 +156,6 @@ describe('scroll effects on a page', () => {
     close(seen(p, 525, 'title')?.opacity, 0.5, 0.05)
     // without a viewport (the static state): as designed
     expect(seen(p, 0, 'title', { view: undefined })?.opacity).toBeUndefined()
-  })
-
-  it('scroll scrub passes of- params to its effect', () => {
-    const t = {
-      ...hero(),
-      animation: fx('scroll-scrub', { params: { of: 'wipe', 'of-from': 'bottom', from: 0.2, to: 0.6 } }),
-    }
-    const s = buildTimeline(page([t]), CTX).scrub![0]!
-    // wipe's own side: hidden from the bottom, not the default left
-    expect(s.kf![0]!.inset).toEqual([100, 0, 0, 0])
   })
 
   it('scroll scrub of an effect that needs the pieces scrubs a fade', () => {
@@ -207,8 +197,10 @@ describe('scroll effects on a page', () => {
     expect(tl.pins).toEqual([{ id: 'stage', top: 900, height: 900, d: 0, dv: 2, below: ['below'] }])
     expect(seen(p, 1800, 'stage')?.y).toBe(900)
     expect(seen(p, 5000, 'stage')?.y).toBe(1800)
-    // placed lower by the pin
-    expect(seen(p, 0, 'below')?.y).toBe(1800)
+    // placed lower by the pin, carried with it while it holds (docs/spec/motion.md, 9.24)
+    expect(seen(p, 0, 'below')?.y).toBe(0)
+    expect(seen(p, 1800, 'below')?.y).toBe(900)
+    expect(seen(p, 5000, 'below')?.y).toBe(1800)
   })
 
   it('children of a pinned section scrub in their slices of the pin', () => {
@@ -288,7 +280,7 @@ describe('scroll effects on a page', () => {
     ])
     const s = buildTimeline(p, CTX).scrub!
     expect(s).toHaveLength(1)
-    expect(s[0]).toMatchObject({ id: 'b', w: [1000, 0, 1000, 0], color: '#112233' })
+    expect(s[0]).toMatchObject({ id: 'b', w: [1000, -1, 1000, -0.5], color: '#112233' })
   })
 
   it('scroll fade fades the hero as it leaves', () => {

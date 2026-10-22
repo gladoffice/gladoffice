@@ -41,7 +41,11 @@ const fade = (id: string, over: Partial<Step> = {}): Step => ({
 })
 
 /** a page in jsdom; every animation it starts is recorded with whether it was cancelled */
-function run(html: string, size?: { width: number; height: number; scroll: number }) {
+function run(
+  html: string,
+  size?: { width: number; height: number; scroll: number },
+  setup?: (window: PageWindow) => void,
+) {
   const started: {
     target: Element
     cancelled: boolean
@@ -94,6 +98,7 @@ function run(html: string, size?: { width: number; height: number; scroll: numbe
         Object.defineProperty(window, 'innerHeight', { get: () => 800 })
         Object.defineProperty(window, 'scrollY', { get: () => size.scroll })
       }
+      setup?.(window)
     },
   })
   return { window: dom.window, started }
@@ -162,6 +167,63 @@ describe('the exported website', () => {
     const { window, started } = run(html, { width: 1000, height: 2000, scroll: 1200 })
     await new Promise((done) => window.setTimeout(done, 50))
     expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true)
+  })
+
+  it('everything in the first viewport plays on load, also below the reveal line', async () => {
+    const steps = [fade('fold'), fade('under')]
+    const html = pageHtml({
+      ...HEAD,
+      mode: 'site',
+      width: 1000,
+      height: 3000,
+      markup:
+        '<div data-el-id="fold" style="position:absolute;top:720px">x</div>' +
+        '<div data-el-id="under" style="position:absolute;top:900px">y</div>',
+      timeline: { auto: steps, clicks: [] },
+      reveal: [
+        { steps: [steps[0]!], top: 720, bottom: 780, section: 0, at: 0 },
+        { steps: [steps[1]!], top: 900, bottom: 960, section: 1, at: 0 },
+      ],
+    })
+    // an 800 px window at the top of the page: 720 is past its 85 % line (680)
+    const { window, started } = run(html, { width: 1000, height: 3000, scroll: 0 })
+    await new Promise((done) => window.setTimeout(done, 50))
+    const played = (id: string) => started.some((a) => a.target.getAttribute('data-el-id') === id)
+    expect(played('fold')).toBe(true)
+    // below the viewport it waits for the scroll
+    expect(played('under')).toBe(false)
+  })
+
+  it('an in-page link to a section below a pin goes where the pin places it', async () => {
+    const html = pageHtml({
+      ...HEAD,
+      mode: 'site',
+      width: 1000,
+      height: 3000,
+      markup:
+        '<div data-artboard-page style="height:3000px">' +
+        '<a data-el-id="nav" href="#s-after" style="position:absolute;top:0px">Go</a>' +
+        '<div data-el-id="stage" style="position:absolute;top:900px">s</div>' +
+        '<div data-el-id="after" id="s-after" style="position:absolute;top:2000px">a</div></div>',
+      timeline: {
+        auto: [],
+        clicks: [],
+        pins: [{ id: 'stage', top: 900, height: 900, d: 0, dv: 2, below: ['after'] }],
+      },
+      reveal: [],
+    })
+    const went: number[] = []
+    const { window } = run(html, { width: 1000, height: 4600, scroll: 0 }, (w) => {
+      w.scrollTo = ((o: ScrollToOptions) => went.push(o.top!)) as typeof w.scrollTo
+      // jsdom lays nothing out: a box's top is its own `top` (the page starts at 0)
+      w.Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        return { top: parseFloat(this.style?.top) || 0 } as DOMRect
+      }
+    })
+    await new Promise((done) => window.setTimeout(done, 20))
+    window.document.querySelector<HTMLElement>('a[data-el-id="nav"]')!.click()
+    // 2000 as designed, below a pin of two 800 px viewports
+    expect(went).toEqual([3600])
   })
 })
 

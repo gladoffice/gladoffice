@@ -2292,4 +2292,6 @@ export default {
   Level: 'Nivel',
   Through: 'Pasando por',
   Axis: 'Eje',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
+  'Offset (0: standard)': 'Offset (0: standard)',
 } satisfies Record<MessageKey, string>
