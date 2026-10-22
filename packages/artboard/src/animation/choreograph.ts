@@ -2425,6 +2425,8 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
                   : 'hover-lift'
                 : null
         if (!hover || p.section === 'footer') continue
+        // a link with a nav state has its own hover device (9.30)
+        if (p.el.type === 'text' && p.el.navState) continue
         const r = element(hover, {}, 160)
         if (!r) continue
         // the underline marks text runs: a nav group's links take it, not the group or its
@@ -2437,7 +2439,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
                   ['brand', 'logo', 'nav'].includes(c.role ?? '') ? [] : links(c),
                 )
               : []
-        const targets = hover === 'hover-underline' ? links(p.el) : [p.el]
+        const targets = (hover === 'hover-underline' ? links(p.el) : [p.el]).filter(
+          (x) => !(x.type === 'text' && x.navState),
+        )
         for (const target of targets) {
           const list = out.get(target.id) ?? []
           list.push({

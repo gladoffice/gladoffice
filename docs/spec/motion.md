@@ -1322,7 +1322,7 @@ Only on `pointer: fine`; keyboard focus (`:focus-visible`) shows the same state.
 | Buttons (`cta`, a shape holding one) | `hover-fill` from the pointer's side; `tap-press` on activation                                                                                                                                 |
 | Cards, items with a link             | `hover-lift`                                                                                                                                                                                    |
 | Pictures in cards or galleries       | `hover-zoom` inside the frame                                                                                                                                                                   |
-| Nav links                            | `hover-underline` on each link's text (a nav group's text children other than its brand; it marks text runs, so never on the group)                                                             |
+| Nav links                            | the link's nav state (9.30) when it has one; else `hover-underline` on each link's text (a nav group's text children other than its brand; it marks text runs, so never on the group)           |
 | Showy families' feature cards        | `hover-tilt` (pop-maximal, vector-3d, digital-neon, interface-ui)                                                                                                                               |
 | Family hovers                        | screen-print: the card's plates misregister by 3 px; neon: the glow brightens; stitch: a running stitch draws around the card; kitsch-web: the button text `blink`s and the cursor leaves stars |
 
@@ -4851,3 +4851,58 @@ back to wipes, so painted pages stagger their strokes.
 
 Acceptance (`flagship-motion-crafts.test.ts`, block `ROUND2_A`): `<family>: <id> is hand-made,
 so auto-animate skips it` for each row.
+
+### 9.30 Nav-link states (2026-10-22)
+
+Owner feedback: website topbar links underlined on hover, and the active page showed a
+second line, a border below that underline and off the text's centre. The cause was in the
+templates and the choreographer, not the export: each template drew its active page as a
+line element of a fixed width under the left edge of the link's box (`active-nav`,
+`nav-state-0`, … ; a text box is wider than its word, and translations change the word), and
+the choreographer gave every nav link `hover-underline` as well, the active one included.
+Two devices, one of them drawn beside the text instead of on it.
+
+A nav link now carries one **nav state** (`navState` on the text element): one device for both
+hover and the active page, drawn on the link's own runs, so it is centred on the text at any
+length and in any language and never moves layout. The active page shows the device in full;
+hover shows the same device lighter. `{ style, active?, color? }`: `color` is the device's
+accent (the text colour when absent), `active` marks the link of the page it is on.
+
+| Style     | Device                                    | Hover                       | Active                                      |
+| --------- | ----------------------------------------- | --------------------------- | ------------------------------------------- |
+| `pill`    | a soft rounded chip behind the word       | the chip at 16 %            | the chip filled; the text takes a contrast  |
+| `invert`  | a hard square block (brutalist)           | a 2 px frame                | the block filled; the text takes a contrast |
+| `capsule` | an outlined capsule (minimal)             | a hairline at 50 %          | a 1.5 px outline                            |
+| `dot`     | a short centred dot under the word        | the dot at 50 %             | the dot                                     |
+| `bar`     | a short centred bar under the word        | a half bar at 50 %, growing | the bar                                     |
+| `bracket` | brackets either side of the word          | the brackets at 55 %        | the brackets; the text in the accent        |
+| `slash`   | a slash before the word                   | the slash at 55 %           | the slash; the text in the accent           |
+| `swash`   | a hand-drawn marker swash behind the word | a light swash drawing in    | a stronger swash                            |
+| `weight`  | colour and weight                         | the accent colour           | the accent colour, bolder                   |
+| `color`   | colour alone (quiet styles)               | the accent colour           | the accent colour                           |
+
+- The device is CSS on the run spans (`navRunCss`, `text/nav-state.ts`): the canvas, Present,
+  the HTML, PDF and picture exports draw the active page the same way. Boxes reach past the
+  word with padding and an equal negative margin, marks under it with bottom padding, which
+  inline layout ignores.
+- Hover is CSS alone: the HTML export carries the nav-state rules (`NAV_CSS`, about 1 KB) only
+  when a page has a nav state, outside the motion runtime and its budget. 160 ms, none under
+  reduced motion; keyboard focus (`:focus-visible`) shows the hover.
+- A link with a nav state takes no `hover-underline`: the choreographer skips it.
+- PowerPoint draws the link at rest: the nav state is left out.
+- Files: `navState` is dropped on open when its style is unknown, `active` is not a boolean
+  or `color` is not a plain colour.
+
+Every website's topbar links were moved to nav states (`packages/templates/tools/nav-states.mjs`):
+the template's own active marker (a line or box under or behind the active link, on every
+page) removed, the active link's underline, weight and colour reset to the others', and a
+style chosen from the family (two per family, picked by the template id, so neighbouring
+families differ; `AUTHORING.md`, Websites). The accent is the removed marker's colour when it
+reads on the bar, else a palette colour that does, else the text colour.
+
+Acceptance (`text/nav-state.test.ts`, `export/html/html.test.ts`): `a nav state draws its
+active device centred on the runs and none at rest`, `a filled nav state takes a readable
+text colour`, `the nav-state rules are exported only when a page uses them`, `a nav link
+with a nav state takes no hover underline` (`animation/choreograph.test.ts`); templates:
+`validate` rejects a website topbar link without a nav state or with a nav state and an
+underline.

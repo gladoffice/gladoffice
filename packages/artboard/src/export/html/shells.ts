@@ -18,6 +18,10 @@ import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { SCROLL_SOURCE, scrollNeeded } from '../../animation/scroll'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
+import { NAV_CSS } from '../../text/nav-state'
+
+/** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
+const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
 
@@ -261,7 +265,7 @@ export function deckHtml(
     )
     .join('\n')
   return `${head(
-    { ...opts, css: DECK_CSS + (loops ? PAUSE_CSS : '') + opts.css },
+    { ...opts, css: DECK_CSS + (loops ? PAUSE_CSS : '') + navCss(sections) + opts.css },
     opts.slides.map((s) => s.transition),
   )}
 <body>
@@ -498,7 +502,7 @@ export function pageHtml(
   // a page that never moves carries only what its final state needs (9.26)
   const never = opts.policy === 'never'
   const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + opts.css })}
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
 <div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
 <div class="artboard-scale">${opts.markup}</div>

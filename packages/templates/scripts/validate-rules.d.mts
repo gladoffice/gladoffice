@@ -32,6 +32,14 @@ export const STROKE_PARAMS: string[]
 export const DESIGN_ITEMS: string[]
 /** Element ids that occur more than once among `elements` and their groups' children. */
 export function repeatedIds(elements: unknown[]): string[]
+export const NAV_STYLES: Set<string>
+export type Box = { x: number; y: number; width: number; height: number }
+export function pageBoxes(page: { elements?: unknown[] }): Map<Record<string, any>, Box>
+export function topbarLinks(
+  page: { elements?: unknown[] },
+  boxes?: Map<Record<string, any>, Box>,
+): Record<string, any>[]
+export function navStateProblems(t: Record<string, unknown>): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]
