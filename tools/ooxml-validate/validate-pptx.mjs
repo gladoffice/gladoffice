@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * OOXML schema gate for .pptx files.
  *
