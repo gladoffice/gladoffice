@@ -3149,8 +3149,10 @@ with a name, a one-line description, a live preview and its parameters.
   previews the effect on the canvas.
 - **Page transitions:** the same picker over the transition rows (no trigger): each entry
   is a thumbnail of two pages, the new one standing at 45 % of the transition, which plays
-  in full on hover or focus; then Duration, Advance after, Apply to all pages and Rehearse
-  timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
+  in full on hover or focus; then Duration, the transition's own options (motion.md 9.20:
+  `fade` through black, the side `wipe`, `push`, `cover` and `uncover` come from,
+  `shared-axis`'s axis; a default is written as nothing, a new duration keeps them, another
+  transition drops them), Advance after, Apply to all pages and Rehearse timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
   2.5D parallax) with its amount and direction, in the categories that have one.
 - **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the
   panel imports when it first shows; the catalogue and the labels ship with the editor.

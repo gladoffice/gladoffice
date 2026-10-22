@@ -44,33 +44,37 @@ export function signatureMask(
   }
   const n = (v: unknown, d: number) => (Number.isFinite(Number(v)) && v !== '' ? Number(v) : d)
   if (pattern === 'tile-flip') {
-    // tiles turning from edge-on to face-on: each opens from its vertical centre line
+    // square tiles turning from edge-on to face-on: each opens from its vertical centre
+    // line; `tiles` across the shorter side (docs/spec/motion.md, 9.22)
     const T = Math.max(2, Math.min(16, Math.round(n(q.tiles, 8))))
+    const X = w < h ? T : Math.min(24, Math.round((T * w) / h))
+    const Y = w < h ? Math.min(24, Math.round((T * h) / w)) : T
     const order = String(q.order)
     const F = 0.35
     const delays: number[] = []
-    for (let j = 0; j < T; j++)
-      for (let i = 0; i < T; i++) {
-        const c = (T - 1) / 2
+    for (let j = 0; j < Y; j++)
+      for (let i = 0; i < X; i++) {
+        const cx = (X - 1) / 2
+        const cy = (Y - 1) / 2
         const d =
           order === 'rows'
-            ? (j * T + i) / (T * T - 1)
+            ? (j * X + i) / (X * Y - 1)
             : order === 'random'
               ? hash(i, j, s)
               : order === 'spiral'
-                ? Math.hypot(i - c, j - c) / Math.hypot(c, c) +
-                  (Math.atan2(j - c, i - c) / Math.PI + 1) * 0.04
-                : (i + j) / (2 * (T - 1))
+                ? Math.hypot(i - cx, j - cy) / Math.hypot(cx, cy) +
+                  (Math.atan2(j - cy, i - cx) / Math.PI + 1) * 0.04
+                : (i + j) / (X + Y - 2)
         delays.push(d + 0.06 * hash(i, j, s + 1))
       }
     const top = Math.max(...delays)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const fx = ((x + 0.5) / w) * T
-        const fy = ((y + 0.5) / h) * T
-        const i = Math.min(T - 1, Math.floor(fx))
-        const j = Math.min(T - 1, Math.floor(fy))
-        const d = delays[j * T + i]! / top
+        const fx = ((x + 0.5) / w) * X
+        const fy = ((y + 0.5) / h) * Y
+        const i = Math.min(X - 1, Math.floor(fx))
+        const j = Math.min(Y - 1, Math.floor(fy))
+        const d = delays[j * X + i]! / top
         out[y * w + x] = d * (1 - F) + F * Math.min(1, Math.abs(fx - i - 0.5) * 2)
       }
   } else if (pattern === 'halftone-develop') {
@@ -87,9 +91,11 @@ export function signatureMask(
         out[y * w + x] = Math.min(1, (d / Math.SQRT1_2) * 0.97 + 0.03 * hash(x, y, s))
       }
   } else if (pattern === 'dab-in') {
-    // seeded dabs (or dots) on a jittered grid, each at its own moment
+    // seeded dabs (or dots, or petals: teardrops at any angle) on a jittered grid, each at
+    // its own moment
     const L = Math.max(2, (n(q.size, 2.5) / 100) * w)
     const dot = q.shape === 'dot'
+    const petal = q.shape === 'petal'
     const g = L * (dot ? 0.55 : 0.5)
     const main = hash(1, 2, s) * Math.PI
     const cols = Math.ceil(w / g) + 1
@@ -99,7 +105,7 @@ export function signatureMask(
         const t = 0.96 * hash(i, j, s + 3)
         const cx = (i + hash(i, j, s + 4) - 0.5) * g
         const cy = (j + hash(i, j, s + 5) - 0.5) * g
-        const th = main + (hash(i, j, s + 6) - 0.5) * 1.4
+        const th = petal ? hash(i, j, s + 6) * 2 * Math.PI : main + (hash(i, j, s + 6) - 0.5) * 1.4
         const rl = dot ? L * 0.42 : L * 0.55
         const rw = dot ? rl : L * 0.24
         const co = Math.cos(th)
@@ -110,7 +116,9 @@ export function signatureMask(
             const dx = x - cx
             const dy = y - cy
             const u = (dx * co + dy * si) / rl
-            const v = (-dx * si + dy * co) / rw
+            // a petal narrows to a point at its base (u = −1)
+            const v =
+              (-dx * si + dy * co) / (petal ? rw * (0.15 + 0.85 * Math.sqrt((1 + u) / 2 || 0)) : rw)
             if (u * u + v * v <= 1 && t < out[y * w + x]!) out[y * w + x] = t
           }
       }

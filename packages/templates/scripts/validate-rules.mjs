@@ -195,6 +195,11 @@ const ANIMATION_EFFECTS = new Set([
   'smear-in',
   'stomp',
   'scroll-unroll',
+  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
+  'blur-in',
+  'wiggle',
+  'shake',
+  'glow-up',
 ])
 // the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
 const SHADER_PRESETS = new Set([
@@ -778,9 +783,21 @@ function checkElement(errors, el, W, H, path, cat) {
         (typeof l.element !== 'string' || !cat.elementIds?.get(l.page)?.has(l.element))
       )
         errors.push(`${where}: link points to missing element "${l.element}" of page "${l.page}"`)
+      // the arrival an app screen plays when reached through this link (docs/spec/motion.md, 9.20)
+      if (
+        l.transition !== undefined &&
+        (typeof l.transition !== 'object' ||
+          l.transition === null ||
+          !TRANSITIONS.has(l.transition.effect) ||
+          (l.transition.duration !== undefined &&
+            !(l.transition.duration >= 100 && l.transition.duration <= 3000)) ||
+          !validParams(l.transition.params))
+      )
+        errors.push(`${where}: invalid link transition ${JSON.stringify(l.transition)}`)
     } else if ('url' in l) {
       if (typeof l.url !== 'string' || !/^(https:\/\/|mailto:|tel:)/.test(l.url))
         errors.push(`${where}: link url must start with https://, mailto: or tel:`)
+      if (l.transition !== undefined) errors.push(`${where}: a web link has no transition`)
     } else errors.push(`${where}: link needs page or url`)
   }
   if (el.animations !== undefined && !Array.isArray(el.animations))

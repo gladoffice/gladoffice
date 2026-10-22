@@ -3,6 +3,7 @@
 // so the transition a link plays travels with it, as a query the next screen reads.
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { pageHeight } from '../utils/pages'
+import { TRANSITIONS } from './effects/transitions'
 import { formOf } from './effects/transitions-b3'
 import { playedTransition } from './keyframes'
 import { documentSeed } from './random'
@@ -24,9 +25,11 @@ const pct = (n: number) => String(Math.round(Math.min(100, Math.max(0, n)) * 10)
 /**
  * The query a link from screen `from` to screen `to` carries: `?tr=<form>&ms=<duration>`,
  * with `&box=<top>,<right>,<bottom>,<left>` (% of the next screen) when `container-transform`
- * grows from the tapped element `via`; '' when nothing plays. Going to a later screen plays
- * its transition; going back to an earlier one, the back form of the transition of the
- * screen being left (none without one).
+ * grows from the tapped element `via`; '' when nothing plays. A link's own transition (on
+ * `via`'s link, docs/spec/motion.md, 9.20) wins: going back it plays its back form when it
+ * has one, else its form. Without one, going to a later screen plays its transition; going
+ * back to an earlier one, the back form of the transition of the screen being left (none
+ * without one).
  */
 export function arrivalQuery(
   doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'pages'>,
@@ -35,14 +38,21 @@ export function arrivalQuery(
   via?: string,
 ): string {
   const back = to < from
-  const own = doc.pages[back ? from : to]
-  const tr = own?.transition
+  const target = doc.pages[to]
+  const tapped = via ? boxOf(doc.pages[from]?.elements ?? [], via) : null
+  const link = tapped?.link && 'page' in tapped.link ? tapped.link : null
+  const carried = link?.page === target?.id ? link?.transition : undefined
+  const own = carried ? target : doc.pages[back ? from : to]
+  const tr = carried ?? own?.transition
   if (!own || !tr || from === to) return ''
   const effect = playedTransition(tr.effect, `${documentSeed(doc)}:${own.id}`)
-  const form = formOf(effect, tr.params ?? {}, back)
+  const form = carried
+    ? (formOf(effect, tr.params ?? {}, back) ?? formOf(effect, tr.params ?? {}))
+    : formOf(effect, tr.params ?? {}, back)
   if (!form) return ''
-  let query = `?tr=${form}&ms=${Math.round(tr.duration)}`
-  const el = via && form === 'container-transform' ? boxOf(doc.pages[from]!.elements, via) : null
+  const ms = tr.duration ?? TRANSITIONS[effect]?.duration ?? 600
+  let query = `?tr=${form}&ms=${Math.round(ms)}`
+  const el = tapped && form === 'container-transform' ? tapped : null
   if (el) {
     const w = doc.width
     const h = pageHeight(doc, doc.pages[to])

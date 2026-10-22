@@ -121,6 +121,41 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-artboard-page]')).not.toBeNull()
   })
 
+  it('a link inside a linked group is the only anchor; the group links by keyboard and click (docs/spec/motion.md, 9.21)', () => {
+    const d = doc()
+    const card = {
+      ...createShape({ id: 'card', x: 100, y: 100, width: 400, height: 300 }),
+      type: 'group',
+      link: { page: d.pages[1].id },
+      children: [
+        createText({ id: 'title', x: 0, y: 0, width: 400, height: 40, text: 'Card' }),
+        createText({
+          id: 'more',
+          x: 0,
+          y: 200,
+          width: 200,
+          height: 40,
+          text: 'More',
+          link: { url: 'https://example.com' },
+        }),
+      ],
+    } as unknown as GroupElement
+    d.pages[0].elements = [card]
+    const html = renderPageMarkup(d, 0, (id) => (id === d.pages[1].id ? 'about.html' : null))
+    const box = document.createElement('div')
+    box.innerHTML = html
+    expect(box.querySelectorAll('a a')).toHaveLength(0)
+    const group = box.querySelector<HTMLElement>('[data-el-id="card"]')!
+    expect(group.tagName).toBe('DIV')
+    expect(group.getAttribute('data-href')).toBe('about.html')
+    expect(group.getAttribute('role')).toBe('link')
+    expect(group.getAttribute('tabindex')).toBe('0')
+    // the inner link stays an anchor, inside its group
+    const inner = group.querySelector('a[data-el-id="more"]')!
+    expect(inner.getAttribute('href')).toBe('https://example.com')
+    expect(group.contains(box.querySelector('[data-el-id="title"]'))).toBe(true)
+  })
+
   it('elements carry their layer name and a stable class for whoever rebuilds the page', () => {
     const d = doc()
     d.pages[0].elements = [

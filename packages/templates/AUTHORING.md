@@ -453,6 +453,18 @@ Any element may carry `"link"`:
 
 Links work when presenting, in the HTML export (real `<a>` tags) and in the app prototype.
 
+In an app, a page link may carry the transition the screen arrives with when reached through
+it, so a screen that is both a tab and a button's target arrives differently from each:
+`{ "page": "cart", "transition": { "effect": "fade-through" } }` on the tab,
+`{ "page": "cart", "transition": { "effect": "shared-axis", "params": { "axis": "z" } } }` on
+the button (`duration` in ms is optional). Going back through such a link plays the
+transition's back form. Without one, the screen's own `transition` plays
+(`docs/spec/motion.md`, 9.18).
+
+A button drawn as a shape with a label (and an icon) on it presses as one: `tap-press` on the
+label, or on the shape, presses the whole button about its centre (9.18), so there is no need
+to group them.
+
 ## Animations
 
 Optional animations (played in present mode, in the HTML export and in video export):

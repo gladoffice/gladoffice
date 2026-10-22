@@ -389,6 +389,11 @@ const EFFECTS = new Set([
   'smear-in',
   'stomp',
   'scroll-unroll',
+  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
+  'blur-in',
+  'wiggle',
+  'shake',
+  'glow-up',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -613,6 +618,19 @@ function sanitizeTable(t: TableElement) {
   }
 }
 
+/** a page link's transition (docs/spec/motion.md, 9.20): a known one, its time and options */
+function validLinkTransition(link: Record<string, unknown>): boolean {
+  const tr = link.transition as Record<string, unknown> | null
+  return (
+    typeof link.page === 'string' &&
+    typeof tr === 'object' &&
+    tr !== null &&
+    TRANSITIONS.has(tr.effect as string) &&
+    (tr.duration === undefined || (isFiniteNumber(tr.duration) && tr.duration > 0)) &&
+    (tr.params === undefined || validParams(tr.params))
+  )
+}
+
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
 const validTile = (v: unknown): boolean => {
@@ -834,8 +852,12 @@ function sanitizeExtras(doc: ArtboardDocument) {
           link !== null &&
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
-        // a link to an element of the page (docs/spec/motion.md, 9.11)
-        else if (link.element !== undefined && typeof link.element !== 'string') delete link.element
+        else {
+          // a link to an element of the page (docs/spec/motion.md, 9.11)
+          if (link.element !== undefined && typeof link.element !== 'string') delete link.element
+          // the arrival the link carries (9.18): a page link's, well formed, else dropped
+          if (link.transition !== undefined && !validLinkTransition(link)) delete link.transition
+        }
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth

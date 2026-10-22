@@ -69,6 +69,11 @@ export interface EffectContext {
   // the gallery effects (docs/spec/motion.md, 9.13)
   /** a group's children, their boxes relative to the group's (an effect on a group) */
   kids?: Kid[]
+  /**
+   * the element's outline as a CSS `clip-path` (a shape's outline, a picture's mask or
+   * corner radius), for effects with `outline` (docs/spec/motion.md, 9.22)
+   */
+  clip?: string
 }
 
 /** a child of a group as an effect on the group sees it (docs/spec/motion.md, 9.13) */
@@ -208,4 +213,6 @@ export interface MotionEffect {
   members?(ctx: EffectContext): Member[]
   /** websites: the viewer can drag the effect's progress (slider-reveal, 9.13) */
   drag?: true
+  /** its overlays cover the element as drawn: it reads the element's outline (`ctx.clip`) */
+  outline?: true
 }

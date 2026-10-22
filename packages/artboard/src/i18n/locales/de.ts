@@ -2274,4 +2274,16 @@ export default {
     'Lands in three hard steps with a heavy shadow.',
   'Hand scroll': 'Hand scroll',
   'Hanging scroll': 'Hanging scroll',
+  // the gaps the flagship designers found (docs/spec/motion.md, 9.20)
+  'Blur in': 'Blur in',
+  'Comes into focus from blurred and slightly larger.':
+    'Comes into focus from blurred and slightly larger.',
+  Wiggle: 'Wiggle',
+  'Two quick turns either way, then still.': 'Two quick turns either way, then still.',
+  'Jolts four times, as on an impact.': 'Jolts four times, as on an impact.',
+  'Glow up': 'Glow up',
+  'Brightens with a glow, a level at a time.': 'Brightens with a glow, a level at a time.',
+  Level: 'Level',
+  Through: 'Through',
+  Axis: 'Axis',
 } satisfies Record<MessageKey, string>

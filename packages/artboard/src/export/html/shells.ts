@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
+import { LINKS_SOURCE, linksNeeded } from './links'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
@@ -255,6 +256,7 @@ ${MOTION_RUNTIME}
 ${piecesRuntime(opts.timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
+${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 </script>
 </body>
@@ -468,6 +470,7 @@ ${MOTION_RUNTIME}
 ${piecesRuntime([opts.timeline])}
 ${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
+${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
 ${trailNeeded(opts.timeline) ? TRAIL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAUSE_RUNTIME}

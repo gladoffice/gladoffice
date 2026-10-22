@@ -94,9 +94,11 @@ export function renderPageMarkup(
     const id = node.getAttribute('data-el-id') ?? ''
     if (targets.has(id) && byId.has(id)) node.id = anchorId(id)
   }
+  // innermost first: a link inside a linked element (a card's own button) stays the anchor,
+  // and the element around it links without being one (docs/spec/motion.md, 9.21)
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
-  )) {
+  ).reverse()) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
     const target = el.getAttribute('data-link-element')
@@ -110,6 +112,18 @@ export function renderPageMarkup(
     if (!href) {
       el.removeAttribute('data-link-page')
       el.removeAttribute('data-link-url')
+      continue
+    }
+    // nested anchors fall apart in the browser: the outer link is a keyboard-reachable
+    // `role="link"` the page's link runtime follows (links.ts)
+    if (el.querySelector('a[href]')) {
+      el.removeAttribute('data-link-page')
+      el.removeAttribute('data-link-url')
+      el.setAttribute('data-href', href)
+      if (url) el.setAttribute('data-blank', '')
+      el.setAttribute('role', 'link')
+      el.setAttribute('tabindex', '0')
+      el.style.cursor = 'pointer'
       continue
     }
     const a = document.createElement('a')

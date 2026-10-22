@@ -174,7 +174,7 @@
 
     "wiggle": { "kind": "emphasis", "ms": 600, "fallback": "teeter" },
     "sheen": { "kind": "emphasis", "ms": 900, "fallback": null },
-    "shake": { "kind": "emphasis", "ms": 300, "fallback": "teeter" },
+    "shake": { "kind": "emphasis", "ms": 330, "fallback": "teeter" },
     "glow-up": { "kind": "emphasis", "ms": 500, "fallback": "pulse" },
 
     "ken-burns": { "kind": "loop", "ms": 14000, "fallback": null },

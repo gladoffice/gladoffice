@@ -12,6 +12,7 @@
     effectRow,
     effectsFor,
     motionCategory,
+    transitionRow,
     transitionsFor,
     triggerLabel,
     triggersOf,
@@ -27,9 +28,11 @@
     nextOrder,
     setEffects,
     setTransition,
+    setTransitionParam,
     transitionToAll,
     type AnimationKind,
   } from '../../animation/effects'
+  import { TRANSITIONS } from '../../animation/effects/transitions'
   import type { ParamValue } from '../../animation/registry'
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
@@ -324,6 +327,10 @@
   const transitionRows = $derived(transitionsFor(category))
   const pickTransition = (effect: 'none' | TransitionEffect) =>
     editPage((p) => setTransition(p, effect))
+  /** the transition's own options (docs/spec/motion.md, 9.20) */
+  const transitionOptions = $derived(transition ? transitionRow(transition.effect) : undefined)
+  const setTransitionOption = (key: string, value: ParamValue | undefined) =>
+    editPage((p) => setTransitionParam(p, key, value))
 
   const camera = $derived(page.camera)
   const cameraRows = $derived(camerasFor(category))
@@ -615,6 +622,16 @@
           value={transition.duration}
           onCommit={(duration) => editPage((p) => setTransition(p, transition.effect, duration))}
         />
+        {#if transitionOptions?.params?.length}
+          {#await motionUi then m}
+            <m.MotionParams
+              row={transitionOptions}
+              params={transition.params}
+              defaults={TRANSITIONS[transition.effect]?.params}
+              onChange={setTransitionOption}
+            />
+          {/await}
+        {/if}
       {/if}
       <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->
       <label class="flex items-center justify-between gap-2" data-advance-after>

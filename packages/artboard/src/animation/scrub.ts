@@ -6,6 +6,7 @@ import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { valueFrames } from './countup'
 import { effectOf } from './effects/index'
 import { trackOverflow } from './effects/h-scroll'
+import { strokeOf } from './parts'
 import type { Pin } from './scroll'
 import type { Step, TimelineContext, compileEffect as Compile } from './timeline'
 
@@ -83,7 +84,11 @@ export function scrubPlan(
   const params = (a: ElementAnimation) => ({ ...effectOf(a.effect).params, ...a.params })
   /** the effect compiled for the element where it is on the page */
   const compiled = (a: ElementAnimation, el: CanvasElement) =>
-    compile(a, { ...el, ...boxOf(el) }, ctx, { text: el.type === 'text' ? el.text : undefined })
+    compile(a, { ...el, ...boxOf(el) }, ctx, {
+      text: el.type === 'text' ? el.text : undefined,
+      // a scrubbed draw-on draws by the stroke's length on the page, as an entrance does
+      ...strokeOf(el),
+    })
 
   // ── pins: pinned sections, then the bands of horizontal tracks
   const pins: (Pin & { track?: ScrubSource })[] = []
@@ -153,7 +158,8 @@ export function scrubPlan(
         Object.assign(s, look, { kind: 'scroll', rm: 'none' })
         const from = Number(p.from)
         const to = a.params?.to === undefined && pin !== undefined ? 1 : Number(p.to)
-        if (pin !== undefined) Object.assign(s, { pin, w: [from, 0, to, 0] })
+        // a first slice plays while the section comes in, so it never arrives empty (9.19)
+        if (pin !== undefined) Object.assign(s, { pin, w: [from, from > 0 ? 0 : -1, to, 0] })
         else s.w = [...passage(band, from), ...passage(band, to)] as Step['w']
         break
       }

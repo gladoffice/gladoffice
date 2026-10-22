@@ -23,7 +23,8 @@ function regionOverlays(cells: Cell[], order: number[], filter: string, start: n
     const at = start + (span * k) / Math.max(1, order.length - 1)
     const end = Math.min(1, at + TURN)
     return {
-      st: `inset:0;clip-path:${polygonOf(cells[index]!.pts)};backdrop-filter:${filter};-webkit-backdrop-filter:${filter}`,
+      // a pixel over its neighbours: no hairline between regions (9.20)
+      st: `inset:0;clip-path:${polygonOf(cells[index]!.pts, 1)};backdrop-filter:${filter};-webkit-backdrop-filter:${filter}`,
       kf: [
         { offset: 0, opacity: 1 },
         { offset: Math.round(at * 1e4) / 1e4, opacity: 1, easing: cssOf('settle') },

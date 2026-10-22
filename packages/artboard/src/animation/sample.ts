@@ -25,7 +25,7 @@ export interface SampleOptions {
    * websites: the viewport in page px, its top on the page as scrolled (pins included), for
    * the scroll module's steps (docs/spec/motion.md, 9.11); without it they are at rest
    */
-  view?: { top: number; height: number }
+  view?: { top: number; height: number; page?: number }
   /** the elements the pointer or keyboard focus is on (their hover steps at full) */
   hover?: string[]
   /** the static state that exports draw (1.6): every entrance done, no exit, all at rest */
@@ -212,7 +212,7 @@ export function sampleTimeline(
   const view = opts.view
   if (view && (timeline.scrub || timeline.pins)) {
     const pins = timeline.pins ?? []
-    const m = scrollMath(pins, view.height)
+    const m = scrollMath(pins, view.height, view.page)
     const v = view.top
     const move = (id: string, y: number) => {
       if (!out.has(id)) out.set(id, { visible: true, base: 1 })
@@ -241,7 +241,8 @@ export function sampleTimeline(
     }
   }
   for (const s of timeline.hover ?? []) {
-    const local = opts.hover?.includes(s.id) ? s.duration : 0
+    // a press plays when any element of its button is pressed (9.18)
+    const local = (s.on ?? [s.id]).some((id) => opts.hover?.includes(id)) ? s.duration : 0
     push(s, stepFrame(s, local))
     parts(s, local)
   }
@@ -266,5 +267,7 @@ export function samplePage(page: Page, t: number, opts: SampleOptions): Map<stri
     }
   }
   walk(page.elements)
-  return sampleTimeline(timeline, t, { ...opts, texts })
+  // the page's height as designed: windows end by its last scroll position (9.19)
+  const view = opts.view && { page: opts.height, ...opts.view }
+  return sampleTimeline(timeline, t, { ...opts, texts, ...(view ? { view } : {}) })
 }

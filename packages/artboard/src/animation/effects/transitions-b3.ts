@@ -50,12 +50,16 @@ const fadeIn = (from: Omit<MotionKeyframe, 'o'>): MotionKeyframe[] => {
 }
 
 export const BATCH3_TRANSITIONS: Record<string, MotionEffect> = {
-  'shared-axis': transition('shared-axis', 300, { effect: 'push', lossy: true }, (p) => {
-    const back = p.back === true
-    if (p.axis === 'z') return fadeIn({ scale: back ? 1.1 : 0.8 })
-    const d = back ? -30 : 30
-    return fadeIn(p.axis === 'y' ? { y: d } : { x: d })
-  }),
+  // its axis is an option of the Animate panel (9.18): x by default
+  'shared-axis': {
+    ...transition('shared-axis', 300, { effect: 'push', lossy: true }, (p) => {
+      const back = p.back === true
+      if (p.axis === 'z') return fadeIn({ scale: back ? 1.1 : 0.8 })
+      const d = back ? -30 : 30
+      return fadeIn(p.axis === 'y' ? { y: d } : { x: d })
+    }),
+    params: { axis: 'x' },
+  },
   'container-transform': transition(
     'container-transform',
     360,

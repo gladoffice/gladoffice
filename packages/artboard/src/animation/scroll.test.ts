@@ -486,3 +486,61 @@ describe('in-page links', () => {
     expect(moved).toEqual({ page: copy!.id, element: copy!.elements[1]!.id })
   })
 })
+
+describe('the website flagship fixes (docs/spec/motion.md, 9.21)', () => {
+  it('a scrubbed draw-on hides its line and draws it by its length on the page', () => {
+    const line = {
+      ...createShape({ id: 'rule', x: 100, y: 1100, width: 1000, height: 500 }),
+      stroke: '#000',
+      strokeWidth: 4,
+      animation: fx('scroll-scrub', {
+        easing: 'linear',
+        params: { of: 'draw-on', from: 0, to: 1 },
+      }),
+    }
+    const p = page([section('s', 1000, 900, [{ ...line, y: 100 }])])
+    const s = buildTimeline(p, CTX).scrub![0]!
+    const stroke = s.parts!.find((x) => x.part === 'stroke')!
+    // the outline's length on the page, as an entrance's draw-on gets it
+    expect(stroke.len).toBe(3000)
+    // before the band comes in: not drawn
+    expect(
+      samplePage(p, 0, { ...CTX, view: { top: 0, height: VH } }).get('rule@stroke')?.draw,
+    ).toBe(0)
+  })
+
+  it('a scroll value near the page bottom reads as written at the end of the page', () => {
+    const year = {
+      ...createText({ id: 'year', x: 100, y: 3700, width: 400, height: 100, text: '2026' }),
+      animation: fx('scroll-value', { params: { from: 1900 } }),
+    }
+    const p = page([section('s', 3600, 400, [{ ...year, y: 100 }])])
+    // the page ends at 4000: the viewport's top goes no further than 3100
+    expect(seen(p, 3100, 'year')?.text).toBe('2026')
+    expect(seen(p, 2700, 'year')?.text).toBe('1900')
+  })
+
+  it('the first slice of a pinned section plays while the section comes in', () => {
+    const first = {
+      ...createShape({ id: 'first', x: 0, y: 0, width: 100, height: 100 }),
+      animation: fx('scroll-scrub', { easing: 'linear', params: { of: 'fade', from: 0, to: 0.5 } }),
+    }
+    const later = {
+      ...createShape({ id: 'later', x: 0, y: 200, width: 100, height: 100 }),
+      animation: fx('scroll-scrub', { easing: 'linear', params: { of: 'fade', from: 0.5, to: 1 } }),
+    }
+    const p = page([
+      section('stage', 900, 900, [first, later], {
+        animation: fx('pin-scrub', { params: { length: 2 } }),
+      }),
+    ])
+    // the section comes in from v = 0 (its top at the viewport's bottom) to 900 (the pin)
+    close(seen(p, 0, 'first')?.opacity, 0)
+    expect(seen(p, 450, 'first')!.opacity!).toBeGreaterThan(0.1)
+    // its slice ends where it did: half way through the pin
+    close(seen(p, 900 + 900, 'first')?.opacity, 1)
+    // a later slice waits for its turn
+    close(seen(p, 900, 'later')?.opacity, 0)
+    close(seen(p, 900 + 1350, 'later')?.opacity, 0.5, 0.05)
+  })
+})

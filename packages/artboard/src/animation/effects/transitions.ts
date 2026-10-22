@@ -44,23 +44,38 @@ export const SWEEP_FROM: Record<string, [number, number, number, number]> = {
   bottom: [100, 0, 0, 0],
 }
 
+/** a transition with its options' defaults (the Animate panel shows them, 9.18) */
+const withParams = (t: MotionEffect, params: Record<string, string>): MotionEffect => ({
+  ...t,
+  params,
+})
+
 export const TRANSITIONS: Record<string, MotionEffect> = {
   // `through: 'black'`: black for the first half, then the new page fades in
-  fade: transition('fade', (ctx) =>
-    ctx?.params?.through === 'black'
-      ? [
-          { o: 0, opacity: 0 },
-          { o: 0.5, opacity: 0 },
-        ]
-      : [{ o: 0, opacity: 0 }],
+  fade: withParams(
+    transition('fade', (ctx) =>
+      ctx?.params?.through === 'black'
+        ? [
+            { o: 0, opacity: 0 },
+            { o: 0.5, opacity: 0 },
+          ]
+        : [{ o: 0, opacity: 0 }],
+    ),
+    { through: 'none' },
   ),
   // the slides and sweeps come from `from` (left, right, top, bottom)
-  push: transition('push', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
+  push: withParams(
+    transition('push', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
+    { from: 'right' },
+  ),
   zoom: transition('zoom', () => [{ o: 0, opacity: 0, scale: 0.92 }]),
-  wipe: transition('wipe', (ctx) => [
-    { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'left')]! },
-    { o: 1, inset: [0, 0, 0, 0] },
-  ]),
+  wipe: withParams(
+    transition('wipe', (ctx) => [
+      { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'left')]! },
+      { o: 1, inset: [0, 0, 0, 0] },
+    ]),
+    { from: 'left' },
+  ),
   split: transition('split', () => [
     { o: 0, inset: [0, 50, 0, 50] },
     { o: 1, inset: [0, 0, 0, 0] },
@@ -69,11 +84,17 @@ export const TRANSITIONS: Record<string, MotionEffect> = {
     { o: 0, circle: [0, 50, 50] },
     { o: 1, circle: [75, 50, 50] },
   ]),
-  cover: transition('cover', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
-  uncover: transition('uncover', (ctx) => [
-    { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'right')]! },
-    { o: 1, inset: [0, 0, 0, 0] },
-  ]),
+  cover: withParams(
+    transition('cover', (ctx) => [{ o: 0, ...SLIDE_FROM[fromOf(ctx, 'right')]! }]),
+    { from: 'right' },
+  ),
+  uncover: withParams(
+    transition('uncover', (ctx) => [
+      { o: 0, inset: SWEEP_FROM[fromOf(ctx, 'right')]! },
+      { o: 1, inset: [0, 0, 0, 0] },
+    ]),
+    { from: 'right' },
+  ),
   // a dissolve appears in coarse steps, as PowerPoint's speckles do
   dissolve: transition('dissolve', () => [{ o: 0, opacity: 0 }], 'steps(8,end)'),
   // batch 1 (docs/spec/motion.md, 9.7): PowerPoint plays the nearest of its own
