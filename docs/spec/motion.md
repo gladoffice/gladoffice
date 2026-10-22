@@ -2833,7 +2833,11 @@ decides.
   on a full-page section for the whole page); none on touch, none under reduced motion.
 - `danmaku` reads its box's paragraphs as the comments: the box is the band they fly in
   (its height split into `lanes`), each line enters at the page's right edge and leaves
-  past its left at a seeded speed, in a seeded lane, staggered by `density`.
+  past its left at a seeded speed, in a seeded lane, staggered by `density`. The period
+  is the element's time or, if longer, what the slowest line (`speed` − 40 px/s) needs to
+  cross the page in 95 % of it, so `speed` is kept (an 8 s period capped every crossing
+  before the 2026-10-22 review); with a `stop`, the period is at most the stop (or the
+  element's time, if longer), so the loop still ends within it.
 - The three transitions: `checkerboard` (8 × 6 cells, the second half of each row's cells
   after the first), `blinds-tr` (6 bars growing down) and `newsflash` (two turns from the
   centre) play in present mode and every export; PowerPoint gets the nearest transition
