@@ -1209,7 +1209,8 @@ unless the template's style says otherwise.
   or up, chosen from `fnv1a(seed + ':' + pageId + ':camera')` (right-to-left reading
   direction: not yet). The camera adds to the elements' own effects (an entrance on a
   moving element is not cut short). Far pictures pan inside their own frame (5.2).
-  `push-in`, `pull-out` and `depth-parallax` are built (9.7).
+  `push-in`, `pull-out` and `depth-parallax` are built (9.7); auto-animate puts
+  `depth-parallax` on the layered scenes of decks and videos (7.14).
 - `descend`: a tall page is travelled top to bottom in bands (memes, long infographics in
   video).
 - In presentations the camera is used on title, section, picture and closing pages only;
@@ -2228,6 +2229,78 @@ cards and buttons link to the screen they open`, `app status and tab bars never 
 type in sequence`, `an infographic builds its data and diagrams in order`, `a collage's
 pieces arrive in sequence before its text`.
 
+### 7.14 Layered scenes: depth parallax on slides (2026-10-22)
+
+**Why.** No template used the `depth-parallax` camera: slides got parallax only from the
+`parallax-push` transition, websites from `scroll-parallax`. The owner wants real
+parallax on slides: layered scenes whose background, subject and foreground move at
+different depths. Where this section and 5.1, 7.10 or 7.11 differ, this one says what the
+code does.
+
+**A layered scene** (`sceneDepths`, `depth.ts`) is a deck or video page (presentation,
+video, mobile-video, social-story) whose top-level elements (the camera moves only those)
+hold layers over one another:
+
+- the _backdrop_: the largest picture that is a ground (`deco: ground`), spans the page
+  edge to edge in width or height, or covers 40 % of the page or more; not a cut-out, not a
+  texture, not rotated (a rotated picture cannot pan inside its frame); and
+- over it, later in z-order and lying at least half on it, a front layer: a _cut-out_
+  (the picture library's), an _inset_ picture (2 % of the page or more, smaller than the
+  backdrop), or _text_ (a text, or a group of text without pictures; not footers, page
+  numbers or decorations).
+
+A cut-out of 2 % of the page or more over a texture or a plain ground (no backdrop) is a
+scene too: the subject floats over a still page. A cut-out covering 60 % of the page or
+more is an overlay (doodles, a trail the page's items sit on), not a subject: it makes no
+scene and does not move. Pages with neither are not scenes, so a
+picture beside its text (a split page) keeps 7.10's camera.
+
+**Depths by role and z-order**, written on the scene's elements (`depth`):
+
+| Layer                                                                                                                                                       | Depth                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| The backdrop                                                                                                                                                | −1; −0.6 under a cut-out that stands on it (5.2's 2.5D)       |
+| An inset picture                                                                                                                                            | 0 (the page plane: the backdrop slides behind it)             |
+| Text over the backdrop, and a panel it sits on (a plain or `card` shape behind it holding its centre, under 40 % of the page, not a band from edge to edge) | +0.3                                                          |
+| A cut-out                                                                                                                                                   | +0.5 over a larger picture holding its centre (2.5D), else +1 |
+
+A cut-out over a picture keeps 5.2's pair (they part by 1.1 % of the page width, so the hole
+it leaves in its own photo never shows); one over a still page moves 1 %. Text moves 0.3 %
+of the page width (6 px on a 1920 px slide): legible, and never on a far layer (5.1).
+Ornaments, solid grounds, bands and scrims stay on the page plane.
+
+**The camera.** `depth-parallax` moves the pictures and every element whose `depth` is
+written (9.7 kept text still; written depths now move: only auto-animate's scenes and an
+author write them). One camera a page: the scene's camera replaces 7.10's `push-in` or
+`drift` on that page; other pages keep theirs. An entrance that clips its picture (`wipe`,
+`iris`, a material reveal) composes with the camera's frame cover (9.26), so the hero keeps
+its signature.
+
+**Which pages.** One or two a deck: candidates are the scene pages, in presentations only
+the camera's pages (cover, section, picture, closing: 5.1), in videos and stories any page.
+They rank cover first, then section and picture pages, then closing, then the rest; a
+cut-out scene before a text scene within a rank; then by page order. The first is taken,
+and a second when the deck has five pages or more and another candidate that is not next
+to the first.
+
+**Which decks.** A deck with a candidate gets depth parallax when it has a cut-out scene,
+when its family lists parallax (7.6), or when `fnv1a(id + ':depth') mod 4` is not 0 (three
+in four of the rest), so at least a third of the decks with picture pages have it in every
+deck category (7.6's share counts it), with variety: cut-out, inset and text scenes, by
+the seeded camera direction (right or up). The parallax push stays on its own rules.
+
+**Websites.** 7.6's share for websites is counted over every website with pictures, the
+`hover` ones included (they never parallax), so the parallax set takes at least 34 % of all
+picture websites from the `full` ones.
+
+Acceptance (`choreograph.test.ts`, `scene.test.ts`): `a cut-out over a backdrop is a layered
+scene with the 2.5D pair`, `a hero picture with text over it is a scene: the backdrop far,
+the text and its panel near`, `an inset picture stays on the page plane while the backdrop
+slides`, `a picture beside its text is not a scene`, `a deck takes depth parallax on one or
+two scene pages, cover first`, `presentations take it only on camera pages`, `depth
+parallax moves text whose depth is written`, `at least a third of picture websites take
+scroll parallax`.
+
 ---
 
 ## 8. Ten storyboards
@@ -2436,13 +2509,14 @@ Exported MP4: 12.0 s, the labels' timestamps match the video's clock (±1 frame)
 ### 8.7 Photo mobile video: `mobile-video-epure-garden-drop-g7064`
 
 Mobile video 1080×1920 · `photo-editorial` · look `split-layout` · 1 page. Palette: `S`
-`focus-in` under `ken-burns`, `T` `text-rise` by line, `L` `ken-burns`. Depth: the photo
-−0.5, the cream panels 0.
+`focus-in` under `ken-burns`, `T` `text-rise` by line, `L` `ken-burns`. Depth (a layered
+scene, 7.14): the photo −1; the four lines of text over it +0.3; the panels (bands from
+edge to edge) and the title on the top one 0.
 
 | ms        | Element                                                   | Effect                                                                                                                                       |
 | --------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0         | Fashion photo (1080×1114, bottom half)                    | `fade` from black 900 (first page), `focus-in` 900, then `ken-burns` 1.00 → 1.08 towards the face (the picture's focus) over the page's time |
-| 0         | Camera                                                    | `drift` up 1 % (the photo slides under the anchored panels: parallax)                                                                        |
+| 0         | Camera                                                    | `depth-parallax` (7.14): the photo slides 1 % under the panels, the text over it 0.3 % the other way                                         |
 | 300       | Eyebrow "Atelier Neuf"                                    | `rise` 500                                                                                                                                   |
 | 450       | Title "Ligne / Épure" (966×364)                           | `text-rise` by line 1000, `reveal`                                                                                                           |
 | 1300      | Heading "Encore 3 jours"                                  | `flip-board` on the "3" 700 (a countdown, not a count-up: never counts from 0)                                                               |
@@ -2816,7 +2890,8 @@ focus (the centre of its largest cut-out, else its largest picture, else the pag
 centre); each element by `1 + amount × (1 + 0.2 × depth)`, at most 6 %, and moved so it
 scales about the focus; fixed elements stay. Same time as `drift`, `glide`. PowerPoint:
 left out and listed (5.4). `depth-parallax` is the 2.5D photo as a camera move: `drift`
-with only pictures moving (text, shapes and ornaments stay), `amount` 0.01 per unit of
+with only pictures moving (text, shapes and ornaments stay unless their `depth` is
+written: 7.14's scenes), `amount` 0.01 per unit of
 depth, so a cut-out at +0.5 and its ground at −0.6 part by 1.1 % of the page width; the
 ground pans inside its frame. PowerPoint: one path per layer, as `drift`. Depths come from
 the document (`depth`); `cutoutDepths(page, isCutout)` (`depth.ts`) infers them from the

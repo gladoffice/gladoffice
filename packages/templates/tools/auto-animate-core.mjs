@@ -238,13 +238,18 @@ export const hasParallax = (plan, later = false) =>
  * animated templates with a picture of a quarter of a page or more get parallax: those
  * with cut-outs first, then the families that list parallax among their fits, then the
  * rest, each by ascending gate hash. Counted on what the plans intend (a parallax push
- * plays as a push until it is built). Drawn over all the templates given (a `--family`
+ * plays as a push until it is built). Websites count the hover-only ones with pictures
+ * too, so a third of all picture websites scroll-parallax (7.14). Drawn over all the templates given (a `--family`
  * run still passes them all), so it is the same set on every run. Returns the ids.
  */
 export function parallaxSet(templates, ctx, registered) {
   const byCategory = new Map()
+  /** picture websites that only hover: they count towards the share but never parallax (7.14) */
+  const hoverOnly = new Map()
   for (const t of templates) {
     const none = choreograph(t, { ...ctx, registered, parallax: false })
+    if (!none.skip && none.mode === 'web' && none.level === 'hover' && none.pictured)
+      hoverOnly.set(t.category, (hoverOnly.get(t.category) ?? 0) + 1)
     if (none.skip || !['full', 'intro'].includes(none.level) || !none.pictured) continue
     const open = choreograph(t, { ...ctx, registered, parallax: true })
     const rank = open.cutouts ? 0 : familySlots(open.family).parallax ? 1 : 2
@@ -259,9 +264,9 @@ export function parallaxSet(templates, ctx, registered) {
     byCategory.set(t.category, list)
   }
   const out = new Set()
-  for (const list of byCategory.values()) {
+  for (const [category, list] of byCategory) {
     list.sort((a, b) => a.rank - b.rank || a.h - b.h)
-    const need = Math.ceil(list.length * 0.34)
+    const need = Math.ceil((list.length + (hoverOnly.get(category) ?? 0)) * 0.34)
     let have = list.filter((x) => x.free).length
     for (const x of list)
       if (!x.free && x.can && (x.rank === 0 || have < need)) {

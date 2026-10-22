@@ -556,10 +556,10 @@ exports[`auto-animate v2 storyboards (docs/spec/motion.md, 8) > 8.6 chalkboard v
 ]
 `;
 
-exports[`auto-animate v2 storyboards (docs/spec/motion.md, 8) > 8.7 photo mobile video: focus in under Ken Burns, a drifting camera, the page time 1`] = `
+exports[`auto-animate v2 storyboards (docs/spec/motion.md, 8) > 8.7 photo mobile video: focus in under Ken Burns, a layered scene, the page time 1`] = `
 [
   "photo-editorial full {"S":"focus-in","T":"text-rise","P":"focus-in","X":"push","X2":"parallax-push","L":"ken-burns"}",
-  "p0 cover hero=image1 S transition=fade camera=drift time=5900",
+  "p0 cover hero=image1 S transition=fade camera=depth-parallax time=5900",
   "  0 image1 focus-in 900",
   "  300 text3 track-in 500",
   "  450 text4 text-rise 1000",
