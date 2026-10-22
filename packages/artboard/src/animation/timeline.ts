@@ -31,7 +31,7 @@ import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
 import { strokeRoute } from './parts'
 import { partTimes } from './chart-parts'
-import { pathPoints } from './effects/path'
+import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
 
@@ -57,6 +57,8 @@ export interface Step {
   kf?: MotionKeyframe[]
   /** the CSS easing of each keyframe segment */
   ease?: string
+  /** a stroke's length in page px, when the node's own length is in other units (StepPart.len) */
+  len?: number
   /** the CSS easing of the whole run (motion paths) */
   curve?: string
   /** the target's own opacity: opacity keyframes are a factor on it */
@@ -109,6 +111,12 @@ export interface StepPart {
   kf: MotionKeyframe[]
   ease: string
   curve?: string
+  /**
+   * a shape's stroke length in page px: its outline is drawn in a 0–100 box with a
+   * non-scaling stroke, whose dashes are in px while the browser's getTotalLength is in
+   * the box's units
+   */
+  len?: number
 }
 
 /**
@@ -397,8 +405,18 @@ export function compileEffect(
       ease: fps ? 'steps(1,end)' : 'linear',
     }
   }
+  // a shape's stroke draws by its length on the page (StepPart.len)
+  const len = el.type === 'shape' && ectx.route ? Math.round(pathLength(ectx.route)) : 0
   const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] =>
-    kf.length ? [{ part, ...(play(withEnds(kf)) as Omit<StepPart, 'part'>) }] : [],
+    kf.length
+      ? [
+          {
+            part,
+            ...(play(withEnds(kf)) as Omit<StepPart, 'part'>),
+            ...(len && part === 'stroke' ? { len } : {}),
+          },
+        ]
+      : [],
   )
   if (parts.length) out.parts = parts
   if (effect.sample) {

@@ -2715,6 +2715,13 @@ cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that p
 −0.6; the templates package reads the flags from `assets/library.json`
 (`libraryCutout`).
 
+**Stroke length.** A stroke draws with `stroke-dasharray: L L` and an offset from `L` to
+0, `L` the stroke's length. A shape's outline is drawn in a 0–100 box with a
+non-scaling stroke, whose dashes are in page px while the browser's `getTotalLength` is in
+the box's units, so its stroke part carries its length in page px (`StepPart.len`, the
+outline's pieces without the jumps between them); before the 2026-10-22 review a shape's
+stroke (a dashed route most visibly) showed as long dashes before and while it drew.
+
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
 the route nearest the step's element (`glide` inverted). The group is then re-ordered by

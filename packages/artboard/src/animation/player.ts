@@ -355,8 +355,8 @@ export function artboardPlayer(
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
     // a stroke draws along the node's own length
     const geometry = el as unknown as { getTotalLength?: () => number }
-    let len = 0
-    if (s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
+    let len = s.len || 0
+    if (!len && s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
       try {
         len = geometry.getTotalLength()
       } catch {
@@ -422,7 +422,7 @@ export function artboardPlayer(
           // its step has started: the part stops waiting at its first frame
           held = held.filter((h) => h.node !== n || (h.a.cancel(), false))
           const b = moving
-            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
+            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve, len: p.len }, local)
             : null
           if (b) list.push(b)
         }
@@ -504,7 +504,11 @@ export function artboardPlayer(
             const first = p.kf[0]
             if (!first) continue
             const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
-            const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
+            const a = animate(
+              n,
+              { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear', len: p.len },
+              1,
+            )
             if (a) held.push({ node: n, a })
           }
       }

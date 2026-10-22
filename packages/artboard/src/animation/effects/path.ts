@@ -94,6 +94,15 @@ function polylines(d: string): Point[][] {
   return lines
 }
 
+/** the path's length: its pieces' lengths, without the jumps between them */
+export function pathLength(d: string): number {
+  let total = 0
+  for (const line of polylines(d))
+    for (let k = 1; k < line.length; k++)
+      total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
+  return total
+}
+
 /**
  * `n + 1` points evenly spaced along the path's length (as the browser's
  * getPointAtLength gives them); a path that cannot be read goes straight to its last pair.

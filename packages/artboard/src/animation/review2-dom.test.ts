@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+// Fixes from the second motion review pass (2026-10-22) that need a DOM.
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createPage, createShape } from '../utils/factory'
+import { artboardPlayer } from './player'
+import { buildTimeline } from './timeline'
+
+const CTX = { width: 1920, height: 1080, seed: 'review' }
+let made: { target: Element; keyframes: Keyframe[] }[] = []
+beforeEach(() => {
+  made = []
+  Object.assign(Element.prototype, {
+    animate(this: Element, keyframes: Keyframe[]) {
+      made.push({ target: this, keyframes })
+      return { cancel() {}, pause() {}, play() {}, finish() {} }
+    },
+    // the outline's length in its 0–100 box, as a browser gives it
+    getTotalLength: () => 200,
+  })
+})
+afterEach(() => {
+  delete (Element.prototype as { animate?: unknown }).animate
+  delete (Element.prototype as { getTotalLength?: unknown }).getTotalLength
+})
+
+describe('draw-on on a shape drawn with a non-scaling stroke', () => {
+  it("hides the stroke by its length on the page, not in the shape's 0–100 box", () => {
+    // a 1000 × 500 rectangle: its outline is 3000 px on the page, 400 in its box
+    const shape = createShape({ x: 0, y: 0, width: 1000, height: 500 })
+    Object.assign(shape, { stroke: '#000', strokeWidth: 4, strokeStyle: 'dashed' })
+    shape.animation = { effect: 'draw-on', duration: 1000, delay: 0, trigger: 'auto', order: 0 }
+    const timeline = buildTimeline({ ...createPage(), elements: [shape] }, CTX)
+    const root = document.createElement('div')
+    root.innerHTML = `<div data-el-id="${shape.id}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path data-shape-d d="M0 0H100V100H0Z" vector-effect="non-scaling-stroke" stroke-dasharray="12 8.8"/></svg></div>`
+    const player = artboardPlayer(root, timeline)
+    player.reset()
+    void player.playAuto()
+    const path = root.querySelector('path')!
+    const first = made.filter((m) => m.target === path && m.keyframes[0]!.strokeDasharray).at(-1)!
+      .keyframes[0]!
+    const [dash, gap] = String(first.strokeDasharray).split(' ').map(Number)
+    expect(dash).toBeCloseTo(3000, -1)
+    expect(gap).toBeGreaterThanOrEqual(dash!)
+    expect(Number(first.strokeDashoffset)).toBeCloseTo(dash!, 3)
+    player.cancel()
+  })
+})
