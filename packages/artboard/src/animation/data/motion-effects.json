@@ -179,7 +179,7 @@
 
     "ken-burns": { "kind": "loop", "ms": 14000, "fallback": null },
     "float": { "kind": "loop", "ms": 5000, "fallback": null },
-    "rotate-loop": { "kind": "loop", "ms": 24000, "fallback": "spin" },
+    "rotate-loop": { "kind": "loop", "ms": 20000, "fallback": "spin" },
     "heartbeat": { "kind": "loop", "ms": 1200, "fallback": "pulse" },
     "line-boil": { "kind": "loop", "ms": 300, "fallback": null },
     "fall-loop": { "kind": "loop", "ms": 6000, "fallback": null, "overlay": true },

@@ -11,7 +11,7 @@ export interface RevealItem {
   /** its box's top and bottom, page px */
   top: number
   bottom: number
-  /** the section it reveals with (elements outside every section are their own) */
+  /** the section it reveals with (outside every section: the screen it is in, else its own) */
   section: number
   /** ms after the section's first revealed element */
   at: number
@@ -24,9 +24,16 @@ const SECTION_MS = 1200
 /**
  * The page's auto and click steps (a website plays both as it scrolls) as one item per
  * element, in play order: delays relative to the section's first element, each at most
- * 400 ms, the section's reveal ending within 1.2 s.
+ * 400 ms, the section's reveal ending within 1.2 s. Given the page's `width`, elements outside
+ * every section reveal with the others of their screen (a 16:9 band of the page), so a page
+ * without sections still plays its hero in order; without it each is its own.
  */
-export function revealPlan(page: Page, timeline: Pick<Timeline, 'auto' | 'clicks'>): RevealItem[] {
+export function revealPlan(
+  page: Page,
+  timeline: Pick<Timeline, 'auto' | 'clicks'>,
+  width?: number,
+): RevealItem[] {
+  const screen = width ? width * 0.5625 : 0
   const boxes = new Map<string, { top: number; bottom: number; mid: number }>()
   const walk = (els: CanvasElement[], dy: number) => {
     for (const el of els) {
@@ -53,7 +60,10 @@ export function revealPlan(page: Page, timeline: Pick<Timeline, 'auto' | 'clicks
     }
     const box = boxes.get(s.id) ?? { top: 0, bottom: 0, mid: 0 }
     const band = sections.findIndex((sec) => sec.y <= box.mid && sec.y + sec.height >= box.mid)
-    const section = band >= 0 ? band : sections.length + items.length
+    const section =
+      band >= 0
+        ? band
+        : sections.length + (screen ? Math.floor(Math.max(0, box.top) / screen) : items.length)
     const prev = last.get(section)
     const at = Math.min(
       Math.max(0, SECTION_MS - Math.min(SECTION_MS, s.duration)),

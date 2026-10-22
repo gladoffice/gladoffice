@@ -142,6 +142,13 @@ describe('motion families', () => {
     expect(familyOf({ styles: ['scandi'], looks: ['textile'] }, categoryOf).family).toBe(
       'stitch-textile',
     )
+    // a rug is woven; rugby, a drug or a shrug are not
+    const textile = (tag: string) =>
+      familyOf({ styles: ['scandi'], looks: ['textile'], tags: [tag] }, categoryOf).family
+    for (const tag of ['rug', 'rugs', 'kilim rug', 'handwoven'])
+      expect(textile(tag), tag).toBe('weave-knit')
+    for (const tag of ['rugby', 'drug store', 'shrug'])
+      expect(textile(tag), tag).toBe('stitch-textile')
   })
 
   it("a member's variant overrides its family's slots", () => {

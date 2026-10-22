@@ -125,6 +125,19 @@ describe('Present for websites and apps', () => {
     void unmount(app)
   })
 
+  it("a page's big files go with it, for the frame to make blob URLs of", async () => {
+    const files = new Map([['gladoffice-file:0:', new Blob(['clip'], { type: 'video/mp4' })]])
+    build.next = async () => ({ ...shown(), files })
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    expect(ready()).toEqual({
+      type: 'gladoffice-present-page',
+      html: '<!doctype html><title>index.html</title>',
+      files,
+    })
+    void unmount(app)
+  })
+
   it('leaving selects the page last shown', async () => {
     build.next = async () => shown()
     const app = open('site')

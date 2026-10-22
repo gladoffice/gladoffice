@@ -8,7 +8,9 @@ import { createImage, createLine, createPage, createShape, createText } from '..
 import { fnv1a } from './random'
 import {
   choreograph,
+  everyEffect,
   festiveOf,
+  logoBudget,
   isRegistered,
   shaderColors,
   textAxes,
@@ -158,6 +160,49 @@ describe('auto-animate v3 voices (7.11)', () => {
     chalk.pages.forEach((_, i) =>
       expect(entrances(chalk, i).some((a) => a.effect === 'chalk-write')).toBe(true),
     )
+  })
+
+  it('a right-to-left logo wordmark takes no segmented text effect', () => {
+    for (const name of ['مقهى البن', 'בית קפה']) {
+      for (const s of ['flat-vector', 'surf-retro', 'neon-sign']) {
+        const brand = text('brand', 700, 700, 520, 120, { fontSize: 72, text: name })
+        const t: ChoreoInput = {
+          id: `logo-rtl-${s}`,
+          category: 'logo',
+          styles: [s],
+          width: 1080,
+          height: 1080,
+          pages: [
+            page([
+              createShape({ id: id('mark'), x: 390, y: 200, width: 300, height: 300 }),
+              brand,
+              text('subtitle', 340, 860, 400, 60, { text: 'قهوة مختصة' }),
+            ]),
+          ],
+        }
+        const plan = choreograph(t, opts)
+        expect(plan.skip, s).toBeUndefined()
+        const a = plan.pages[0]!.elements.get(brand.id)?.[0]
+        expect(a, `${s} ${name}`).toBeDefined()
+        expect(['text-rise', 'text-blur', 'text-pop', 'typewriter', 'track-in']).not.toContain(
+          a!.effect,
+        )
+      }
+    }
+  })
+
+  it("a logo takes 2.4 s only when its mark plays the family's signature, else 1.5 s", () => {
+    // the mark drawn on (an SVG) or no signature at all: 1.5 s (1.3)
+    expect(logoBudget(['draw-on', 'text-rise', 'fade'], 'stamp')).toBe(1500)
+    expect(logoBudget(['stamp', 'text-rise', 'fade'], 'fade')).toBe(1500)
+    expect(logoBudget(['stamp', 'text-rise', 'fade'], 'stamp')).toBe(2400)
+  })
+
+  it('a theatrical deck opens its cover with the curtains', () => {
+    const cover = { ...content(0), role: 'title' as const }
+    const t = deck(['art-deco'], [cover, content(1), content(2)], { looks: ['theatrical'] })
+    const plan = choreograph(t, { ...opts, registered: everyEffect })
+    expect(plan.pages[0]!.transition?.effect).toBe('curtains')
   })
 
   it('right-to-left pages take no segmented text effects', () => {

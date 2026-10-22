@@ -127,6 +127,7 @@ export function buildHtmlFiles(
         fonts: withFonts,
         css: '',
         width: doc.width,
+        pause,
         timelines: shown.map((i) => timelines[i]),
         slides: shown.map((i) => {
           const p = doc.pages[i]
@@ -183,7 +184,7 @@ export function buildHtmlFiles(
           markup: markups[i]!,
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
-          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i]) } : {}),
+          ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
           pause,
         }),
       )

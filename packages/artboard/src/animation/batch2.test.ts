@@ -92,7 +92,12 @@ describe('charts', () => {
     const fill = (w: number, h: number, params = {}) =>
       compileEffect(
         { effect: 'progress-fill', duration: 1200, params },
-        { ...createShape({ width: w, height: h }), id: 'p' },
+        // a square is a ring when it is round (review2.test.ts: a square rectangle is a bar)
+        {
+          ...createShape({ width: w, height: h }),
+          id: 'p',
+          ...(w === h ? { shapeId: 'circle' } : {}),
+        },
         CTX,
       )
     expect(fill(600, 40).kf![0]!.inset).toEqual([0, 100, 0, 0])

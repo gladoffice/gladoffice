@@ -3,7 +3,6 @@
 // out from the text's centre, each `spread` em further per letter from it (as a share of
 // its own width, about 0.6 em), and close up while fading in, 45 ms apart in reading order,
 // on luthier's long expo-out. The word keeps its centre.
-import { cssEasing } from '../easing'
 import type { SegmentCell } from '../pieces'
 import type { MotionEffect } from '../registry'
 import { animatedSegments } from '../segment'
@@ -26,8 +25,8 @@ export const lettersConverge: MotionEffect = {
     const { run, st } = inTurn(n, D, num(ctx.params.stagger, 45), 0.5)
     const spread = (num(ctx.params.spread, 0.16) / 0.6) * 100
     const c = (n - 1) / 2
-    // the element's own easing where CSS has it (not a spring or stepped time)
-    const e = (ctx.easing && cssEasing(ctx.easing)) || 'cubic-bezier(.19,1,.22,1)'
+    // the element's own easing, springs and stepped time included (`ctx.ease`)
+    const e = (ctx.easing && ctx.ease) || 'cubic-bezier(.19,1,.22,1)'
     const per: SegmentCell[] = segs.map((_, i) => {
       const a = r3((i * st) / D)
       const from = { opacity: 0, xp: r3((i - c) * spread) }

@@ -82,7 +82,7 @@ export const tornReveal: MotionEffect = {
             {
               offset: 0,
               clipPath: band(a!),
-              easing: cssEasing(ctx.easing ?? 'reveal') ?? 'linear',
+              easing: ctx.ease ?? cssEasing('reveal')!,
             },
             { offset: 1, clipPath: band(b! + depth * 1.3) },
           ],

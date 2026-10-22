@@ -94,12 +94,29 @@ function polylines(d: string): Point[][] {
   return lines
 }
 
+/** the path's length: its pieces' lengths, without the jumps between them */
+export function pathLength(d: string): number {
+  let total = 0
+  for (const line of polylines(d))
+    for (let k = 1; k < line.length; k++)
+      total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
+  return total
+}
+
 /**
  * `n + 1` points evenly spaced along the path's length (as the browser's
  * getPointAtLength gives them); a path that cannot be read goes straight to its last pair.
  */
 export function pathPoints(d: string, n = 32): Point[] {
-  const pts = polylines(d).flat()
+  const lines = polylines(d)
+  const pts = lines.flat()
+  // a piece's first point: a move, which adds no length
+  const jumps = new Set<number>()
+  let at = 0
+  for (const line of lines) {
+    if (at) jumps.add(at)
+    at += line.length
+  }
   if (pts.length < 2) {
     const nums = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number)
     return [
@@ -109,7 +126,10 @@ export function pathPoints(d: string, n = 32): Point[] {
   }
   const lengths = [0]
   for (let k = 1; k < pts.length; k++)
-    lengths.push(lengths[k - 1]! + Math.hypot(pts[k]!.x - pts[k - 1]!.x, pts[k]!.y - pts[k - 1]!.y))
+    lengths.push(
+      lengths[k - 1]! +
+        (jumps.has(k) ? 0 : Math.hypot(pts[k]!.x - pts[k - 1]!.x, pts[k]!.y - pts[k - 1]!.y)),
+    )
   const total = lengths.at(-1)!
   const out: Point[] = []
   let k = 1

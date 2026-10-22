@@ -25,10 +25,10 @@ export const colourIn: MotionEffect = {
       { o: 1, ...(params.from === 'sepia' ? { sepia: 0 } : { gray: 0 }) },
     ]
   },
-  runtime: ({ params, easing }) => {
+  runtime: ({ params, ease }) => {
     if (params.flood !== 'left' && params.flood !== 'centre') return {}
     const filter = params.from === 'sepia' ? 'sepia(1)' : 'grayscale(1)'
-    const e = cssEasing(easing ?? 'settle') ?? 'linear'
+    const e = ease ?? cssEasing('settle')!
     // a hole in the grey: from nothing to past the corners
     const hole = (k: number) => {
       const a = 50 - k

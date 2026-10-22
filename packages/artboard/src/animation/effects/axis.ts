@@ -56,7 +56,7 @@ export const axisMorph: MotionEffect = {
   runtime: (ctx) => ({
     sty: {
       p: 'axes',
-      e: cssEasing(ctx.easing ?? (ctx.loop ? 'glide' : 'reveal')) ?? 'linear',
+      e: (ctx.easing && ctx.ease) || cssEasing(ctx.loop ? 'glide' : 'reveal')!,
       from: parseAxes(ctx.params.from),
       k: ctx.loop
         ? [

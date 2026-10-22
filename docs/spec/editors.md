@@ -3674,7 +3674,12 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
     is turned into one self-contained document (`presentedExport`,
     `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
-    pictures, clips and font files as data URLs, its scripts as they are. Nothing is
+    pictures, clips and font files as data URLs, its scripts as they are. A file of
+    64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
+    (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
+    (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token
+    before it writes the page, so a site with big clips does not build and post a page
+    of tens of megabytes (2026-10-22 motion review). Nothing is
     requested from the network: the document's pictures are already its own data
     (Library pictures are inlined when a template opens), and the fonts are the ones the
     export carries. Building the pages requests nothing either: each page is drawn

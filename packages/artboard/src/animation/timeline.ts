@@ -10,10 +10,11 @@ import type {
   PageCamera,
 } from '../types'
 import { pageHeight } from '../utils/pages'
+import { splitSubpaths } from '../utils/pathCommands'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
-import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
+import { cssEasing, easing, runtimeEasing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
 import type {
   EffectContext,
@@ -31,7 +32,7 @@ import { cameraFocus, depthOf } from './depth'
 import { documentSeed, fnv1a, seedOf } from './random'
 import { strokeRoute } from './parts'
 import { partTimes } from './chart-parts'
-import { pathPoints } from './effects/path'
+import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
 
@@ -57,6 +58,8 @@ export interface Step {
   kf?: MotionKeyframe[]
   /** the CSS easing of each keyframe segment */
   ease?: string
+  /** a stroke's length in page px, when the node's own length is in other units (StepPart.len) */
+  len?: number
   /** the CSS easing of the whole run (motion paths) */
   curve?: string
   /** the target's own opacity: opacity keyframes are a factor on it */
@@ -109,6 +112,12 @@ export interface StepPart {
   kf: MotionKeyframe[]
   ease: string
   curve?: string
+  /**
+   * a shape's stroke length in page px: its outline is drawn in a 0–100 box with a
+   * non-scaling stroke, whose dashes are in px while the browser's getTotalLength is in
+   * the box's units
+   */
+  len?: number
 }
 
 /**
@@ -159,6 +168,7 @@ export function effectContext(
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
     duration: a.duration,
     type: el.type,
+    ...(el.type === 'shape' && 'shapeId' in el ? { shape: String(el.shapeId) } : {}),
     ...(extra.text !== undefined ? { text: extra.text } : {}),
     ...(a.path !== undefined ? { path: a.path } : {}),
     ...(extra.at ? { at: extra.at } : {}),
@@ -363,7 +373,10 @@ export function compileEffect(
       kf: withEnds(p.kf),
     }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
-  if (effect.runtime) Object.assign(out, effect.runtime(ectx))
+  if (effect.runtime) {
+    ectx.ease = runtimeEasing(spec, a.duration, fps)
+    Object.assign(out, effect.runtime(ectx))
+  }
   let frames: MotionKeyframe[] = []
   if (effect.keyframes) {
     const kf = effect.keyframes(ectx)
@@ -394,9 +407,26 @@ export function compileEffect(
       ease: fps ? 'steps(1,end)' : 'linear',
     }
   }
-  const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] =>
-    kf.length ? [{ part, ...(play(withEnds(kf)) as Omit<StepPart, 'part'>) }] : [],
-  )
+  // a shape's stroke draws by its length on the page (StepPart.len)
+  const len = el.type === 'shape' && ectx.route ? Math.round(pathLength(ectx.route)) : 0
+  // a shape's outline of several pieces: ShapeBody draws each as `piece-k` (StepPart.len)
+  const subpaths = len ? splitSubpaths(ectx.route!) : []
+  const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] => {
+    if (!kf.length) return []
+    if (part === 'stroke' && subpaths.length > 1) {
+      const track = withEnds(kf)
+      const draw = (q: number) =>
+        frameAt(track, fps ? stepped(q, a.duration, fps) : q, segment, whole).draw ?? 0
+      return pieceParts(draw, subpaths.map(pathLength), fps ? 'steps(1,end)' : 'linear')
+    }
+    return [
+      {
+        part,
+        ...(play(withEnds(kf)) as Omit<StepPart, 'part'>),
+        ...(len && part === 'stroke' ? { len } : {}),
+      },
+    ]
+  })
   if (parts.length) out.parts = parts
   if (effect.sample) {
     out.kf = sampled((q) => effect.sample!(whole ? whole(q) : ease(q), ectx))
@@ -410,6 +440,43 @@ export function compileEffect(
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
+}
+
+/**
+ * A stroke of several pieces drawn one after another along their total length
+ * (docs/spec/motion.md, 9.7, Stroke length): the dash pattern starts again on each piece, so
+ * each piece is its own part, `piece-k`, drawn while the whole stroke's draw passes over it.
+ * `draw(q)` is the whole stroke's draw at the share `q` of the run.
+ */
+function pieceParts(draw: (q: number) => number, lens: number[], ease: string): StepPart[] {
+  const total = lens.reduce((s, l) => s + l, 0) || 1
+  /** the first share of the run at which the whole has drawn `at` px */
+  const when = (at: number) => {
+    let lo = 0
+    let hi = 1
+    for (let k = 0; k < 30; k++) {
+      const mid = (lo + hi) / 2
+      if (draw(mid) * total < at) lo = mid
+      else hi = mid
+    }
+    return hi
+  }
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
+  let start = 0
+  return lens.map((l, k): StepPart => {
+    const a = when(start + 1e-6)
+    const b = when(start + l - 1e-6)
+    const m = 2 + Math.ceil((24 * l) / total)
+    const kf: MotionKeyframe[] = [{ o: 0, draw: 0 }]
+    for (let i = 0; i <= m; i++) {
+      const q = a + ((b - a) * i) / m
+      const d = l > 0 ? (draw(q) * total - start) / l : 1
+      kf.push({ o: r(q), draw: r(Math.min(1, Math.max(0, d))) })
+    }
+    kf.push({ o: 1, draw: 1 })
+    start += l
+    return { part: `piece-${k}`, kf, ease, len: Math.round(l) }
+  })
 }
 
 /** a chart's data as batch 2's chart effects read it, and the part a step plays (chart-parts.ts) */
@@ -612,6 +679,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       own[group].forEach(compile)
       // a loop repeats whatever its effect is
       if (group === 'loops') for (const step of own[group]) step.kind = 'loop'
+      // scroll parallax moves on top of the element's entrance (6.3)
+      if (group === 'scroll') for (const step of own[group]) step.add = true
       timeline[group] = own[group]
     }
   const plan = scrubPlan(page, scrubs, ctx, boxes, compileEffect)

@@ -16,6 +16,7 @@ import {
   type ChoreoInput,
   type ChoreoPlan,
 } from '../../artboard/src/animation/choreograph'
+import { buildTimeline } from '../../artboard/src/animation/timeline'
 import type { CanvasElement, ElementAnimation, Page } from '../../artboard/src/types'
 import {
   loadMotionContext,
@@ -30,8 +31,9 @@ const load = (id: string): ChoreoInput => JSON.parse(read(id))
 const ctx = loadMotionContext()
 const later = { ...ctx, registered: everyEffect }
 
-/** each page's steps by start time: `ms id effect duration` (click steps marked) */
-function steps(plan: ChoreoPlan, index: number) {
+/** each page's steps by start time: `ms id effect duration` (click steps marked); a synced
+ * step (a route's node, a figure's bar) starts where the page's timeline puts it */
+function steps(plan: ChoreoPlan, index: number, t: ChoreoInput) {
   const pg = plan.pages[index]!
   const list = [...pg.elements.entries()].flatMap(([id, fx]) => fx.map((a) => ({ id, a })))
   const auto = list.filter((x) => x.a.trigger === 'auto').sort((x, y) => x.a.order - y.a.order)
@@ -40,6 +42,25 @@ function steps(plan: ChoreoPlan, index: number) {
   for (const x of auto) {
     at += x.a.delay
     out.set(x.id, { at, a: x.a })
+  }
+  if (auto.some((x) => x.a.sync !== undefined)) {
+    const page = applyPlan(t, plan).pages[index]!
+    let t0 = 0
+    const played = new Map<string, number>()
+    for (const s of buildTimeline(page, {
+      width: t.width ?? 1920,
+      height: t.height ?? 1080,
+      seed: '',
+    }).auto)
+      if (!played.has(s.id)) played.set(s.id, (t0 += s.delay))
+      else t0 += s.delay
+    for (const x of auto)
+      if (x.a.sync !== undefined && played.has(x.id))
+        out.set(x.id, { at: played.get(x.id)!, a: x.a })
+    // by start time, as the page plays
+    const sorted = [...out.entries()].sort(([, p], [, q]) => p.at - q.at)
+    out.clear()
+    for (const [id, v] of sorted) out.set(id, v)
   }
   return { out, all: list, end: Math.max(0, ...[...out.values()].map((s) => s.at + s.a.duration)) }
 }
@@ -54,7 +75,7 @@ function summary(plan: ChoreoPlan, t: ChoreoInput): string[] {
     lines.push(
       `p${pg.index} ${pg.content} hero=${pg.hero ?? '-'}${pg.signature ? ' S' : ''} transition=${(pg.transition === undefined ? t.pages[pg.index]!.transition : pg.transition)?.effect ?? '-'} camera=${(pg.camera === undefined ? t.pages[pg.index]!.camera : pg.camera)?.move ?? '-'} time=${timeOf(plan, t, pg.index) ?? '-'}`,
     )
-    const { out, all } = steps(plan, pg.index)
+    const { out, all } = steps(plan, pg.index, t)
     for (const [id, s] of out)
       lines.push(
         `  ${s.at} ${id} ${s.a.effect} ${s.a.duration}${s.a.params ? ` ${JSON.stringify(s.a.params)}` : ''}`,
@@ -100,7 +121,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     for (let i = 1; i < turns.length; i++) expect(turns[i]).not.toBe(turns[i - 1])
     expect(plan.pages[6]!.transition?.effect).toBe('press')
     // p1: the woodcut inks first (2 passes, a scene), the eyebrow at its first third
-    const p1 = steps(plan, 0).out
+    const p1 = steps(plan, 0, t).out
     expect(effectOf(plan, 0, 'art-0')).toMatchObject({
       effect: 'ink-roll',
       duration: 1800,
@@ -114,7 +135,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     expect(effectOf(plan, 1, 'p2-stat1')).toMatchObject({ effect: 'count-up', trigger: 'click' })
     // the stamp: the closing page's short label, and labels across the deck (7.11)
     expect(effectOf(plan, 6, 'p5-buna')!.effect).toBe('stamp')
-    for (const i of [0, 1, 2, 3, 4, 5, 6]) expect(steps(plan, i).end).toBeLessThanOrEqual(4000)
+    for (const i of [0, 1, 2, 3, 4, 5, 6]) expect(steps(plan, i, t).end).toBeLessThanOrEqual(4000)
     // until they are built, ink roll and press play as PowerPoint's wipe, the stamp as a zoom
     const now = writesOnlyRegistered(t)
     for (const [id, kind, fallback] of [
@@ -145,7 +166,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       duration: 1200,
     })
     // the route: drawn at constant speed, the seven day rings as the head passes them
-    const route = steps(plan, 2).out
+    const route = steps(plan, 2, t).out
     expect(route.get('climbing-route')!.a).toMatchObject({ effect: 'route-draw', duration: 2600 })
     const rings = [0, 1, 2, 3, 4, 5, 6].map((k) => route.get(`day-ring-${k}`)!)
     expect(rings.every((r) => String(r.a.effect) === 'squash-pop')).toBe(true)
@@ -208,7 +229,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     const plan = choreograph(t, { ...later, level: 'subtle' })
     expect(effectOf(plan, 0, 'g8633-home-wayfinding-collage')!.effect).toBe('fold-up')
     expect(effectOf(plan, 0, 'g8633-home-primary-cta')!.effect).toBe('scale-in')
-    expect(steps(plan, 0).end).toBeLessThanOrEqual(600)
+    expect(steps(plan, 0, t).end).toBeLessThanOrEqual(600)
     for (const k of [0, 1, 2, 3])
       expect(plan.pages[0]!.elements.has(`g8633-home-tab-${k}`)).toBe(false)
     expect(plan.pages[0]!.elements.has('g8633-home-status-time')).toBe(false)
@@ -235,7 +256,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     ])
     for (const i of [0, 1, 2]) {
       expect(effectOf(plan, i, 'title')!.effect).toBe('chalk-write')
-      expect(steps(plan, i).end).toBeLessThanOrEqual(plan.pages[i]!.advanceAfter! * 0.45)
+      expect(steps(plan, i, t).end).toBeLessThanOrEqual(plan.pages[i]!.advanceAfter! * 0.45)
     }
     expect(effectOf(plan, 0, 'art-2')!.effect).toBe('scribble-in')
     expect(summary(plan, t)).toMatchSnapshot()
@@ -280,7 +301,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
       ([, l]) => String(l[0]!.effect) === 'track-in',
     )
     expect(title).toBeDefined()
-    expect(steps(plan, 0).end).toBeLessThanOrEqual(2500)
+    expect(steps(plan, 0, t).end).toBeLessThanOrEqual(2500)
     expect(plan.pages[0]!.transition).toBeUndefined()
     expect(summary(plan, t)).toMatchSnapshot()
   })
@@ -380,7 +401,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     }
     const plan = choreograph(t, { ...later, level: 'intro' })
     expect(plan.family.family).toBe('meme')
-    const s = steps(plan, 0).out
+    const s = steps(plan, 0, t).out
     expect(s.get('title')).toMatchObject({ at: 0, a: { effect: 'caption-slam' } })
     expect(['S', 'A', 'B', 'C', 'D'].map((x) => s.get(`row-${x}`)!.at)).toEqual([
       300, 380, 460, 540, 620,

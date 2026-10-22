@@ -115,6 +115,22 @@ export const TRANSITION_FORMS: Record<string, { id: string; params: Params }> = 
   'shared-axis-y-back': { id: 'shared-axis', params: { axis: 'y', back: true } },
   'shared-axis-z-back': { id: 'shared-axis', params: { axis: 'z', back: true } },
   'container-transform-back': { id: 'container-transform', params: { back: true } },
+  // PowerPoint's own transitions with their effect options (docs/spec/motion.md, 2.11)
+  'fade-black': { id: 'fade', params: { through: 'black' } },
+  ...Object.fromEntries(
+    (
+      [
+        ['wipe', 'left'],
+        ['push', 'right'],
+        ['cover', 'right'],
+        ['uncover', 'right'],
+      ] as const
+    ).flatMap(([id, own]) =>
+      ['left', 'right', 'top', 'bottom']
+        .filter((side) => side !== own)
+        .map((side) => [`${id}-from-${side}`, { id, params: { from: side } }]),
+    ),
+  ),
 }
 
 /**
@@ -124,6 +140,10 @@ export const TRANSITION_FORMS: Record<string, { id: string; params: Params }> = 
 export function formOf(effect: string, params: Params = {}, back = false): string | null {
   if (back && !BACK.has(effect)) return null
   if (effect === 'fade-through') return effect
+  // a plain transition's effect options: a form of its own when not its default
+  if (effect === 'fade' && params.through === 'black') return 'fade-black'
+  const side = `${effect}-from-${String(params.from)}`
+  if (TRANSITION_FORMS[side]) return side
   const axis = effect === 'shared-axis' && (params.axis === 'y' || params.axis === 'z')
   const name = axis ? `${effect}-${String(params.axis)}` : effect
   return back ? `${name}-back` : name

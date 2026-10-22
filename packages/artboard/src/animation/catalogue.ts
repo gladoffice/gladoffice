@@ -384,6 +384,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
         { value: 'bar', label: 'Bar' },
         { value: 'ring', label: 'Ring' },
       ]),
+      choice('from', 'Direction', [{ value: 'auto', label: 'Automatic' }, ...SIDES_FROM]),
     ],
   }),
   row(

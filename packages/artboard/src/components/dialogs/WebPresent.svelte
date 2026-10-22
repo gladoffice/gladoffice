@@ -111,7 +111,12 @@
       const data = e.data as { type?: unknown; href?: unknown } | null
       if (data?.type === 'gladoffice-present-ready') {
         frame.contentWindow?.postMessage(
-          { type: 'gladoffice-present-page', html: arrive(site.page(file, anchor) ?? '', query) },
+          {
+            type: 'gladoffice-present-page',
+            html: arrive(site.page(file, anchor) ?? '', query),
+            // big clips and pictures as blobs, which the frame names by blob URLs of its own
+            ...(site.files?.size ? { files: site.files } : {}),
+          },
           '*',
         )
         // the keyboard scrolls the page from the start

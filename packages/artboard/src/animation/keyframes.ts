@@ -3,9 +3,8 @@
 // Modified by GladOffice.
 import type { TransitionEffect } from '../types'
 import { cssEasing } from './easing'
-import { KITSCH_TRANSITIONS, TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
-import { BATCH2_TRANSITIONS } from './effects/transitions-b2'
-import { BATCH3_TRANSITIONS, CT_BOX, formOf, TRANSITION_FORMS } from './effects/transitions-b3'
+import { TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
+import { CT_BOX, formOf, TRANSITION_FORMS } from './effects/transitions-b3'
 import { withEnds, type MotionFrame } from './frame'
 import { fnv1a } from './random'
 import type { MotionLevel } from './reduce'
@@ -114,27 +113,19 @@ ${HIDDEN_CSS}
 ${transitionCss([...Object.keys(TRANSITIONS), ...Object.keys(TRANSITION_FORMS)])}
 `
 
-/** the transitions (and played forms) an export carries only when it plays them */
-const ON_DEMAND = [
-  ...KITSCH_TRANSITIONS,
-  ...Object.keys(BATCH2_TRANSITIONS),
-  ...Object.keys(BATCH3_TRANSITIONS),
-  ...Object.keys(TRANSITION_FORMS),
-]
-
 /**
- * What an export carries (docs/spec/motion.md, 9.8): the hidden state and the transitions,
- * the kitsch and batch-2 ones (large keyframes) only when its pages use them (`used`: their CSS
- * animation values).
+ * What an export carries (docs/spec/motion.md, 9.8): the hidden state, the fade (reduced
+ * motion plays it for every transition) and the transitions and played forms its pages
+ * use (`used`: their CSS animation values), no others.
  */
 export function exportAnimationCss(used: readonly (string | undefined)[] = []): string {
-  // the kitsch, batch-2 and batch-3 transitions (and batch 3's forms) only when used
-  const onDemand = ON_DEMAND
-  const kitsch = onDemand.filter((id) => used.some((v) => v?.startsWith(`artboard-tr-${id} `)))
-  const plain = Object.keys(TRANSITIONS).filter((id) => !onDemand.includes(id))
+  const names = [...Object.keys(TRANSITIONS), ...Object.keys(TRANSITION_FORMS)]
+  const played = names.filter(
+    (id) => id === 'fade' || used.some((v) => v?.startsWith(`artboard-tr-${id} `)),
+  )
   return `
 ${HIDDEN_CSS}
-${transitionCss([...plain, ...kitsch])}
+${transitionCss(played)}
 `
 }
 
@@ -180,7 +171,8 @@ export function arrivalCss(forms: readonly string[]): string {
   const known = [...new Set(forms)].filter((f) => played(f))
   if (!known.length) return ''
   return [
-    transitionCss(known.filter((f) => ON_DEMAND.includes(f))),
+    // the head carries the fade only (exportAnimationCss)
+    transitionCss(known.filter((f) => f !== 'fade')),
     ...known.map(
       (f) =>
         `[data-artboard-page].artboard-arrive-${f}{animation:artboard-tr-${f} var(--arrive-ms,300ms) ${easingOf(f)} both}`,

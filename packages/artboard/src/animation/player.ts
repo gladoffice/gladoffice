@@ -303,8 +303,14 @@ export function artboardPlayer(
         n = el.cloneNode(true) as HTMLElement
         n.removeAttribute('data-el-id')
         n.classList.remove(HIDDEN)
-        Array.prototype.forEach.call(n.querySelectorAll('[data-el-id]'), (c: HTMLElement) =>
-          c.removeAttribute('data-el-id'),
+        // a copy to look at: no links to follow or focus, no second video or sound
+        n.setAttribute('inert', '')
+        Array.prototype.forEach.call(
+          n.querySelectorAll('[data-el-id],video,audio'),
+          (c: HTMLElement) =>
+            c.localName === 'video' || c.localName === 'audio'
+              ? c.remove()
+              : c.removeAttribute('data-el-id'),
         )
       } else {
         n = document.createElement('i')
@@ -356,8 +362,8 @@ export function artboardPlayer(
     if (!s.kf || !s.kf.length || typeof el.animate !== 'function') return null
     // a stroke draws along the node's own length
     const geometry = el as unknown as { getTotalLength?: () => number }
-    let len = 0
-    if (s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
+    let len = s.len || 0
+    if (!len && s.kf[0]!.draw !== undefined && typeof geometry.getTotalLength === 'function')
       try {
         len = geometry.getTotalLength()
       } catch {
@@ -407,9 +413,13 @@ export function artboardPlayer(
       return
     }
     run.nodes.forEach((el, i) => {
-      // an entrance shows the element (its first frame holds until it starts); an
-      // emphasis or an exit plays on what is there
-      if ((s.kind || 'entrance') === 'entrance') el.classList.remove(HIDDEN)
+      // an entrance shows the element when it starts (never its first frame while it
+      // waits: a clipped or moved copy); an emphasis or an exit plays on what is there
+      if ((s.kind || 'entrance') === 'entrance') {
+        if (local >= 0) el.classList.remove(HIDDEN)
+        else if (pausedAt === null)
+          timers.push(setTimeout(() => el.classList.remove(HIDDEN), -local))
+      }
       const end = span(s)
       const done = local >= end
       const list: Animation[] = []
@@ -423,7 +433,7 @@ export function artboardPlayer(
           // its step has started: the part stops waiting at its first frame
           held = held.filter((h) => h.node !== n || (h.a.cancel(), false))
           const b = moving
-            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local)
+            ? animate(n, { ...s, kf: p.kf, ease: p.ease, curve: p.curve, len: p.len }, local)
             : null
           if (b) list.push(b)
         }
@@ -476,6 +486,19 @@ export function artboardPlayer(
     }
     if (running && pausedAt === null) raf = nextFrame(tick)
   }
+  /** playAuto's promises, and the clock time their sequence ends */
+  let waiting: (() => void)[] = []
+  let until = 0
+  /** resolve them (the sequence has ended, or the show was stopped) */
+  function settle() {
+    const w = waiting
+    waiting = []
+    for (const f of w) f()
+  }
+  /** resolve them when the sequence ends on the clock, unless paused */
+  function wait() {
+    if (waiting.length && pausedAt === null) timers.push(setTimeout(settle, until - time()))
+  }
   /** stop timers, frames and animations; put counted text back */
   function stop() {
     for (const t of timers) clearTimeout(t)
@@ -505,7 +528,11 @@ export function artboardPlayer(
             const first = p.kf[0]
             if (!first) continue
             const still = { ...s, kind: 'entrance' as const, duration: 1, curve: undefined }
-            const a = animate(n, { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear' }, 1)
+            const a = animate(
+              n,
+              { ...still, kf: [first, { ...first, o: 1 }], ease: 'linear', len: p.len },
+              1,
+            )
             if (a) held.push({ node: n, a })
           }
       }
@@ -520,6 +547,7 @@ export function artboardPlayer(
       mount(run)
     }
     tick()
+    wait()
   }
   /** start a group of steps at clock time `at`; returns the ms until the last one ends */
   function play(steps: Step[], at: number): number {
@@ -560,6 +588,7 @@ export function artboardPlayer(
   return {
     reset() {
       stop()
+      settle()
       runs = []
       clickIndex = 0
       pausedAt = null
@@ -574,8 +603,10 @@ export function artboardPlayer(
       if (timeline.camera) play(timeline.camera, 0)
       // loops start after the automatic sequence and repeat until the page leaves
       if (timeline.loops) play(timeline.loops, ms)
+      until = ms
       return new Promise((resolve) => {
-        timers.push(setTimeout(resolve, ms))
+        waiting.push(resolve)
+        wait()
       })
     },
     next() {
@@ -586,6 +617,7 @@ export function artboardPlayer(
     },
     cancel() {
       stop()
+      settle()
       runs = []
       pathEnds().forEach((_, el) => (el.style.translate = ''))
       for (const s of all) for (const el of nodes(s)) el.classList.remove(HIDDEN)
@@ -593,6 +625,7 @@ export function artboardPlayer(
     },
     finish() {
       stop()
+      settle()
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest

@@ -10,6 +10,7 @@ import {
   cropGeometry,
   buildTimeline,
   effectOf,
+  slamSide,
   marksAsRuns,
   pageContext,
   effectsOf,
@@ -687,6 +688,8 @@ export type Animated = {
   paragraphs?: number[]
   /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
   chart?: { type: string; categories: number }
+  /** its box on the slide (a block slams from its nearest edge) */
+  box?: { x: number; y: number; width: number; height: number }
 }
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
   effectsOf(el).map((animation) => {
@@ -694,6 +697,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     return {
       spid,
       animation,
+      box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
       ...(paragraphs.length ? { paragraphs } : {}),
       ...(el.type === 'chart'
@@ -828,7 +832,7 @@ function timing(
   /** the later paragraphs of By Paragraph builds, written after their group */
   const pending: SlideAnimation[] = []
   let group: string | null = null
-  for (const { spid, animation, media, paragraphs, chart } of sorted) {
+  for (const { spid, animation, media, paragraphs, chart, box } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -843,8 +847,21 @@ function timing(
       preset.effect === 'flyIn' ||
       ['window-drag', 'annotate'].includes(animation.effect)
     // a wipe's side is always written: PowerPoint's own default is the bottom, ours the left
+    // a block slams from its nearest edge, a grid slide along its axis (2.2, 2.7)
+    const own =
+      animation.effect === 'block-slam' && box
+        ? slamSide({
+            box: { ...box, rotation: 0 },
+            page: size,
+            params: animation.params ?? {},
+          } as Parameters<typeof slamSide>[0])
+        : animation.effect === 'grid-slide'
+          ? animation.params?.axis === 'y'
+            ? 'top'
+            : 'left'
+          : undefined
     const from = sided
-      ? (animation.params?.from ?? (animation.effect === 'wipe' ? 'left' : undefined))
+      ? (animation.params?.from ?? own ?? (animation.effect === 'wipe' ? 'left' : undefined))
       : preset.effect === 'wipeOut'
         ? (animation.params?.to ?? 'left')
         : undefined
@@ -1403,6 +1420,25 @@ export function writeTiming(
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
+/** PowerPoint's move for each side a page comes from */
+const AWAY: Record<string, string> = { left: 'r', right: 'l', top: 'd', bottom: 'u' }
+/** each sided transition's own side when `from` is not set (its played keyframes') */
+const OWN_SIDE: Record<string, string> = {
+  wipe: 'left',
+  push: 'right',
+  cover: 'right',
+  uncover: 'right',
+}
+
+/** a plain transition's effect options as PowerPoint's attributes, or null */
+function transitionOptions(t: NonNullable<Page['transition']>): string | null {
+  if (t.effect === 'fade') return t.params?.through === 'black' ? ' thruBlk="1"' : null
+  const own = OWN_SIDE[t.effect]
+  if (!own) return null
+  const from = String(t.params?.from ?? own)
+  return ` dir="${AWAY[from] ?? AWAY[own]}"`
+}
+
 /**
  * The page transition with its speed, or none. A transition the engine does not write
  * (the kitsch family's, docs/spec/motion.md, 9.8; batch 1's and batch 2's, 9.7 and 9.10)
@@ -1429,6 +1465,14 @@ export function writeTransition(
         ? (nearest!.effect as Kind)
         : ((effect ?? 'none') as Kind),
   )
+  // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
+  // the side the new page comes from) and a fade through black
+  const options = effect && !nearest?.lossy && !native ? transitionOptions(transition!) : null
+  if (options)
+    live.bodySuffix = live.bodySuffix.replace(
+      /(<p:transition\b[^>]*>)<p:(fade|wipe|push|cover|pull)\b[^>]*\/>/,
+      (_m, open: string, kind: string) => `${open}<p:${kind}${options}/>`,
+    )
   // p14:dur is an unsigned int of ms
   const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {

@@ -355,7 +355,8 @@ vec3 shade(vec2 uv, float asp) {
   }
   c = 1.17 - pow(c / 4.0, 1.4);
   float k = pow(abs(c), 8.0);
-  return mix(uC0, uC2, uv.y * 0.6) + uC1 * clamp(k * (0.5 + uInt), 0.0, 1.0);
+  // the light blends in, under half strength at the default intensity (a subtle ripple)
+  return mix(mix(uC0, uC2, uv.y * 0.6), uC1, clamp(k, 0.0, 1.0) * (0.15 + 0.5 * uInt));
 }
 `,
   },

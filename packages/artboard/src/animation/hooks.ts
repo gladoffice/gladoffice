@@ -3,11 +3,14 @@
 // scroll step follows its band's passage through the viewport, a hover step plays while
 // the pointer or keyboard focus is on its element and plays back when it leaves.
 import type { LensRuntime } from './lens'
+import type { artboardTrail } from './trail'
 import type { Player } from './player'
 import type { Timeline } from './timeline'
 
 /** exported HTML defines this when a page has an axis lens (shells.ts) */
 declare const motionLens: LensRuntime | undefined
+/** exported HTML defines this when a page has a cursor trail (shells.ts, trail.ts) */
+declare const motionTrail: typeof artboardTrail | undefined
 
 export interface Hooks {
   /**
@@ -15,6 +18,9 @@ export interface Hooks {
    * `at` places a point of the page below the scroll module's pins (scroll.ts)
    */
   fit(k: number, at?: (y: number) => number): void
+  /** put the scroll steps back on top of what started since (a website's entrances), so
+   * they add to it (docs/spec/motion.md, 6.3) */
+  top(): void
 }
 
 /**
@@ -33,9 +39,19 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
   const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline })
     .ViewTimeline
   const native = fine && typeof View === 'function'
-  const items = (timeline.scroll || []).map((s) => {
+  /** a scroll step's animations, on its view timeline when there is one */
+  const run = (s: Timeline['auto'][number], view?: AnimationTimeline) => {
     const anims = player.animations(s)
+    if (view)
+      for (const a of anims) {
+        a.timeline = view
+        a.play()
+      }
+    return anims
+  }
+  const items = (timeline.scroll || []).map((s) => {
     let proxy: HTMLElement | null = null
+    let view: AnimationTimeline | undefined
     if (native && View && s.range) {
       proxy = document.createElement('div')
       proxy.setAttribute('aria-hidden', 'true')
@@ -43,13 +59,9 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         'position:absolute;left:0;width:1px;visibility:hidden;pointer-events:none'
       // in the document, not the frame: a clipped frame is a scroll container of its own
       document.body.appendChild(proxy)
-      const view = new View({ subject: proxy, axis: 'block' })
-      for (const a of anims) {
-        a.timeline = view
-        a.play()
-      }
+      view = new View({ subject: proxy, axis: 'block' })
     }
-    return { s, anims, proxy, top: 0, height: 0 }
+    return { s, anims: run(s, view), view, proxy, top: 0, height: 0 }
   })
   let vh = window.innerHeight
   let queued = 0
@@ -88,43 +100,11 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         for (const n of nodes) motionLens.mount(n, s.lens, 0, false)
       continue
     }
-    // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8)
-    const star = s.effect === 'cursor-trail' && s.pieces ? s.pieces[0] : null
-    if (star) {
-      let last = 0
-      let alive = 0
-      for (const n of nodes)
-        n.addEventListener('pointermove', (e) => {
-          const now = e.timeStamp
-          if (!fine || alive >= 12 || now - last < 50) return
-          last = now
-          const i = document.createElement('i')
-          i.setAttribute('aria-hidden', 'true')
-          i.style.cssText =
-            'position:fixed;pointer-events:none;z-index:2147483647;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
-          i.style.left = e.clientX + star.x + 'px'
-          i.style.top = e.clientY + star.y + 'px'
-          i.style.width = star.w + 'px'
-          i.style.height = star.h + 'px'
-          i.style.background = star.color || 'currentColor'
-          document.body.appendChild(i)
-          alive++
-          const gone = () => {
-            if (i.parentNode) {
-              i.parentNode.removeChild(i)
-              alive--
-            }
-          }
-          if (typeof i.animate !== 'function') return void setTimeout(gone, s.duration)
-          const kf = star.kf.map((f) => ({
-            offset: f.o,
-            opacity: String(f.opacity === undefined ? 1 : f.opacity),
-            scale: String(f.scale === undefined ? 1 : f.scale),
-            rotate: (f.rotate || 0) + 'deg',
-            translate: '0px ' + (f.y || 0) + 'px',
-          }))
-          i.animate(kf, { duration: s.duration, fill: 'forwards' }).onfinish = gone
-        })
+    // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8): the
+    // trail module, which a page with a cursor trail carries (trail.ts)
+    if (s.effect === 'cursor-trail') {
+      if (s.pieces && typeof motionTrail === 'function')
+        motionTrail(nodes, s.pieces[0]!, s.duration, fine)
       continue
     }
     const anims = player.animations(s)
@@ -243,6 +223,13 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
           it.proxy.style.top = it.top + 'px'
           it.proxy.style.height = it.height + 'px'
         }
+      }
+      scrolled()
+    },
+    top() {
+      for (const it of items) {
+        for (const a of it.anims) a.cancel()
+        it.anims = run(it.s, it.view)
       }
       scrolled()
     },

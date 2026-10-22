@@ -160,4 +160,23 @@ describe('Present for websites and apps', () => {
     expect(shown.page('tokens.css')).toBeNull()
     expect(shown.page('README.md')).toBeNull()
   })
+
+  it('a big clip goes to the frame as a file of its own, not a data URL in the page', () => {
+    const d = site()
+    // a 1 MB clip
+    let raw = ''
+    for (let i = 0; i < 1 << 20; i++) raw += String.fromCharCode(i % 251)
+    const big = btoa(raw)
+    ;(d.pages[1]!.elements[0] as { src: string }).src = `data:video/webm;base64,${big}`
+    const shown = build(d, 'site')
+    const html = shown.page('menu.html')!
+    expect(html.length).toBeLessThan(200_000)
+    const src = parse(html).querySelector('video')!.getAttribute('src')!
+    expect(src).not.toMatch(/^data:/)
+    const blob = shown.files!.get(src)!
+    expect(blob.type).toBe('video/webm')
+    expect(blob.size).toBe(1 << 20)
+    // small pictures stay inline
+    expect(parse(html).querySelector('video')!.getAttribute('poster')).toBe(PNG)
+  })
 })

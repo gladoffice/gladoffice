@@ -166,7 +166,8 @@ export function sampleTimeline(
     if (s.kind === 'media') continue
     const local = t - at
     const st = state(s)
-    if ((s.kind ?? 'entrance') === 'entrance') st.visible = true
+    // an entrance shows its element once it starts, never its first frame while it waits
+    if ((s.kind ?? 'entrance') === 'entrance' && local >= 0) st.visible = true
     // a loop runs until the page leaves, or for its periods (`reps`)
     const end = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
     const done = local >= end

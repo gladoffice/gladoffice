@@ -853,6 +853,14 @@ function endOf(steps: readonly { delay: number; duration: number; tail?: number 
   return end
 }
 
+/**
+ * A logo's budget (1.3): 2.4 s when its mark plays the family's signature `S` (a stamp, an
+ * ink roll), else 1.5 s (a mark drawn on, a fade family).
+ */
+export function logoBudget(effects: readonly string[], S: string): number {
+  return S !== 'fade' && effects.includes(S) ? 2400 : 1500
+}
+
 /** steps fitted to a budget: delays scaled (40 ms at least), then durations to 70 % */
 function fit<S extends { delay: number; duration: number; tail?: number }>(
   steps: S[],
@@ -1305,6 +1313,9 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           return isSvg(el) || el.type === 'shape' || el.type === 'line'
             ? element('draw-on', ctxOf(p), 700)
             : element(S, ctxOf(p), 900)
+        // a right-to-left wordmark is neither segmented nor letter-spaced (7.11): it rises whole
+        if ((role === 'brand' || role === 'title') && awkward(el.type === 'text' ? el.text : ''))
+          return element('rise', {}, 700)
         if (role === 'brand' || role === 'title')
           return element(
             slots.T.some((x) => specId(x) === 'track-in') ? 'track-in' : 'text-rise',
@@ -1445,8 +1456,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       delay: number
       duration: number
       tail?: number
-      /** starts with this element's step (a bar filling with its figure) */
+      /** starts with this element's step (a bar filling with its figure; on a route-draw
+       * when its head reaches this element), `offset` ms later */
       sync?: string
+      offset?: number
       /** a second effect on an element that already entered (an underline, a burst) */
       extra?: boolean
     }
@@ -1542,8 +1555,13 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const titleAt = kept.find((x) => x.s.id === titleEl?.el.id)?.start ?? 0
       const begin = titleAt + 300
       const D = Math.round(Math.min(2600, Math.max(1200, (route.length / 600) * 1000)))
-      const add = (p: Placed, r: Resolved | null, start: number) => {
-        if (!r) return
+      const add = (
+        p: Placed,
+        r: Resolved | null,
+        start: number,
+        sync?: { id: string; offset: number },
+      ): boolean => {
+        if (!r) return false
         const a: ElementAnimation = {
           effect: 'fade',
           duration: r.duration,
@@ -1552,25 +1570,39 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           order: 0,
         }
         kept.push({
-          s: { id: p.el.id, a, r, delay: 0, duration: r.duration },
+          s: {
+            id: p.el.id,
+            a,
+            r,
+            delay: 0,
+            duration: r.duration,
+            ...(sync ? { sync: sync.id, offset: sync.offset } : {}),
+          },
           start: Math.round(start),
         })
+        return true
       }
-      add(route.route, element('route-draw', { from: start }, D), begin)
+      const drawn = add(route.route, element('route-draw', { from: start }, D), begin)
+      const line = drawn ? { id: route.route.el.id, offset: 0 } : undefined
+      // the nodes and the mark start when the eased head reaches them (`sync`), their labels
+      // 100 after their node, however the page's budget squeezes the sequence (4.7)
       route.nodes.forEach((node, k) => {
         const when = begin + node.at * D
-        for (const part of node.parts)
+        const popped = node.parts.filter((part) =>
           add(
             part,
             part.el.type === 'image'
               ? element('iris', {}, 400)
               : element(usable('squash-pop') ? 'squash-pop' : card, {}, 400),
             when,
-          )
+            line,
+          ),
+        )
+        const lead = popped[0] && line ? { id: popped[0].el.id, offset: 100 } : undefined
         for (const label of route.labels.get(k) ?? [])
-          add(label, element('rise', {}, 320), when + 100)
+          add(label, element('rise', {}, 320), when + 100, lead)
       })
-      if (route.mark) add(route.mark, element('draw-on', { from: 'bottom' }, 500), begin + D)
+      if (route.mark) add(route.mark, element('draw-on', { from: 'bottom' }, 500), begin + D, line)
       kept.sort((a, b) => a.start - b.start)
       auto.length = 0
       kept.forEach((x, i) => auto.push({ ...x.s, delay: x.start - (i ? kept[i - 1]!.start : 0) }))
@@ -1791,9 +1823,10 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           : mode === 'intro'
             ? 2500
             : mode === 'logo'
-              ? signature && specId(S) !== 'fade'
-                ? 2400
-                : 1500
+              ? logoBudget(
+                  auto.map((x) => x.r.intended ?? x.r.effect),
+                  specId(S),
+                )
               : mode === 'app'
                 ? 600
                 : Infinity
@@ -1826,10 +1859,45 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         if (r) x.r = r
       }
     }
-    const sequenceEnd = endOf(fitted)
+    // a synced step starts at the latest when its lead ends (a route's head arrives)
+    const sequenceEnd = (() => {
+      const starts = new Map<string, number>()
+      let at = 0
+      let end = 0
+      for (const s of fitted) {
+        at += s.delay
+        let start = at
+        const lead = s.sync !== undefined ? fitted.find((x) => x.id === s.sync) : undefined
+        if (lead && starts.has(lead.id))
+          start =
+            starts.get(lead.id)! +
+            (lead.r.effect === 'route-draw' ? lead.duration : 0) +
+            (s.offset ?? 0)
+        if (!starts.has(s.id)) starts.set(s.id, start)
+        end = Math.max(end, start + s.duration + (s.tail ?? 0))
+      }
+      return end
+    })()
 
     let orderNo = 0
-    for (const s of fitted) {
+    // a synced step starts from its lead plus its own delay, but its delay is also a link of
+    // the chain (timeline.ts, synced): synced steps go last, the others keep their starts
+    const chained: Step[] = []
+    const syncedLast: Step[] = []
+    {
+      let at = 0
+      let prev = 0
+      for (const s of fitted) {
+        at += s.delay
+        if (s.sync !== undefined) {
+          syncedLast.push({ ...s, delay: s.offset ?? 0 })
+          continue
+        }
+        chained.push({ ...s, delay: at - prev })
+        prev = at
+      }
+    }
+    for (const s of [...chained, ...syncedLast]) {
       const a: ElementAnimation = {
         effect: s.r.effect as AnimationEffect,
         duration: s.duration,
@@ -2147,15 +2215,28 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         if (!hover || p.section === 'footer') continue
         const r = element(hover, {}, 160)
         if (!r) continue
-        const list = out.get(p.el.id) ?? []
-        list.push({
-          effect: r.effect as AnimationEffect,
-          duration: r.duration,
-          delay: 0,
-          trigger: 'hover',
-          order: orderNo++,
-        })
-        out.set(p.el.id, list)
+        // the underline marks text runs: a nav group's links take it, not the group or its
+        // brand (6.2; the catalogue allows it on text only)
+        const links = (el: CanvasElement): CanvasElement[] =>
+          el.type === 'text'
+            ? [el]
+            : el.type === 'group'
+              ? el.children.flatMap((c) =>
+                  ['brand', 'logo', 'nav'].includes(c.role ?? '') ? [] : links(c),
+                )
+              : []
+        const targets = hover === 'hover-underline' ? links(p.el) : [p.el]
+        for (const target of targets) {
+          const list = out.get(target.id) ?? []
+          list.push({
+            effect: r.effect as AnimationEffect,
+            duration: r.duration,
+            delay: 0,
+            trigger: 'hover',
+            order: orderNo++,
+          })
+          out.set(target.id, list)
+        }
       }
     }
 
@@ -2399,11 +2480,12 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     if (!keepOwn) {
       let spec: EffectSpec | null = null
       if (mode === 'presentation' || mode === 'video') {
-        if (index === 0) spec = { effect: 'fade', ms: 900 }
+        // the curtains open on a theatrical cover, the first page included (7.10)
+        if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
+          spec = 'curtains'
+        else if (index === 0) spec = { effect: 'fade', ms: 900 }
         else if (src && src === previousSrc[index - 1]) spec = { effect: 'morph', ms: 900 }
         else if (slots.cuts && mode === 'video' && index % 3 === 2) spec = null
-        else if (looks.includes('theatrical') && (content === 'cover' || content === 'closing'))
-          spec = 'curtains'
         else if (content === 'section' || content === 'closing') spec = choose('section') ?? X2 ?? X
         // the deck walks its rotation, a step a page (7.11)
         else spec = choose('transitions') ?? X
@@ -2595,6 +2677,21 @@ function easingFor(r: Resolved, family: string | undefined): string | undefined 
 }
 
 /** a plan written into the pages (the editor, the tests): a new document, the input as it is */
+/**
+ * An element's planned effects as written (7.10): an entrance first as `animation`, a
+ * loop, hover or scroll effect in `animations` (so an element with only a hover has no
+ * `animation`). Files written otherwise still read: readers take both (`effectsOf`).
+ */
+export function splitEffects(list: readonly ElementAnimation[]): {
+  animation?: ElementAnimation
+  animations: ElementAnimation[]
+} {
+  const first = list[0]
+  return first && (first.trigger === 'auto' || first.trigger === 'click')
+    ? { animation: first, animations: list.slice(1) }
+    : { animations: [...list] }
+}
+
 export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
   doc: D,
   plan: ChoreoPlan,
@@ -2617,8 +2714,9 @@ export function applyPlan<D extends { pages: Page[]; motion?: DocMotion }>(
           next = rest as typeof next
         }
         if (list?.length) {
-          next = { ...next, animation: list[0]! }
-          if (list.length > 1) next.animations = list.slice(1)
+          const { animation, animations } = splitEffects(list)
+          if (animation) next = { ...next, animation }
+          if (animations.length) next = { ...next, animations }
         }
         const d = pg.depth.get(el.id)
         if (d !== undefined) next = { ...next, depth: d }

@@ -5,7 +5,7 @@ import type { MotionEffect } from '../registry'
 export const rotateLoop: MotionEffect = {
   id: 'rotate-loop',
   kind: 'loop',
-  duration: 24000,
+  duration: 20000,
   easing: ({ params }) => (params.steps ? 'steps(12,end)' : 'linear'),
   params: { steps: false },
   keyframes: () => [

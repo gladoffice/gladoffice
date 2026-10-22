@@ -281,12 +281,22 @@ export function artboardPieces(
       iterations?: number,
     ) => {
       if (typeof (node as HTMLElement).animate !== 'function') return
-      const a = (node as HTMLElement).animate(frames, {
+      const o: KeyframeAnimationOptions = {
         duration: Math.max(1, duration),
         delay: delay - local,
         fill: 'both',
         iterations: iterations || 1,
-      })
+      }
+      let a: Animation
+      try {
+        a = (node as HTMLElement).animate(frames, o)
+      } catch {
+        // a browser without CSS linear() easing (a spring's or stepped time): linear
+        a = (node as HTMLElement).animate(
+          frames.map((f) => ({ ...f, easing: 'linear' })),
+          o,
+        )
+      }
       if (host.paused()) a.pause()
       out.push(a)
     }

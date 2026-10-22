@@ -29,4 +29,4 @@
 # address without .html that hosts with pretty URLs redirect to.
 /web-present*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-vM7ijSN0+jXCjkzlKuBrzZKoKf1xEA4H/miO8CzXrzc=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-DK0vLNcCICXwo49tpU/8w2oZb+uCnrjyoCZeBqd9Qdw=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
