@@ -5,6 +5,7 @@ import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
+import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import type { Timeline } from '../../animation/timeline'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
@@ -443,6 +444,7 @@ ${MOTION_RUNTIME}
 ${piecesRuntime([opts.timeline])}
 ${scrollNeeded(opts.timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(opts.timeline) ? DRAG_SOURCE : ''}
+${trailNeeded(opts.timeline) ? TRAIL_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}

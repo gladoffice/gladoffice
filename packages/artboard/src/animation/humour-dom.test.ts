@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compileEffect, type Step } from './timeline'
 import { artboardPlayer, PLAYER_SOURCE } from './player'
 import { artboardHooks, HOOKS_SOURCE } from './hooks'
+import { TRAIL_SOURCE, trailNeeded } from './trail'
 import { frameCss } from './keyframes'
 
 const CTX = { width: 1920, height: 1080, seed: 'test' }
@@ -189,6 +190,20 @@ describe('the cursor trail', () => {
   const fine = (on: boolean) =>
     (window.matchMedia = ((q: string) => ({ matches: q.includes('fine') ? on : false })) as never)
   const revived = new Function(`return ${HOOKS_SOURCE}`)() as typeof artboardHooks
+  // the trail is its own module (trail.ts), which an exported page with one carries
+  const g = globalThis as { motionTrail?: unknown }
+  beforeEach(() => {
+    g.motionTrail = new Function(`${TRAIL_SOURCE}; return motionTrail`)()
+  })
+  afterEach(() => {
+    delete g.motionTrail
+  })
+  it('the trail module comes only with a page that has a cursor trail', () => {
+    const trail = step('b', 'cursor-trail', { duration: 600, kind: 'hover' }, 'hover')
+    expect(trailNeeded({ hover: [trail] })).toBe(true)
+    expect(trailNeeded({ hover: [] })).toBe(false)
+    expect(HOOKS_SOURCE).not.toContain('2147483647')
+  })
 
   for (const [name, hooks] of [
     ['hooks', artboardHooks],

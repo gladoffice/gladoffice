@@ -2826,7 +2826,9 @@ decides.
 - **As a loop:** `ctx.loop` tells an effect it plays with the `loop` trigger
   (`wordart-bounce` then plays its wave instead of its entrance).
 - **Websites:** an exported website plays its loops (they start with the page);
-  `cursor-trail` lives in the hooks (6.2), on hover steps.
+  `cursor-trail` is a hover step the hooks (6.2) hand to its own module (`trail.ts`,
+  `motionTrail`), which only a page with a cursor trail carries (moved out of the base
+  runtime in the 2026-10-22 review, to keep it within its 14 KB).
 - **Transition CSS on demand:** an HTML export carries the keyframes of the transitions
   its pages use only (the checkerboard's are 10 KB).
 
