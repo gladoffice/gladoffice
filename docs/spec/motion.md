@@ -2560,6 +2560,12 @@ export). Thirty elements flying in at once in headless Chromium play at the fram
 browser's own Web Animations of them get (50–54 against 52 fps on a loaded machine with
 software rendering; 60 when idle), with 0.03 ms of script a frame and no layout while they
 play (E2E, `thirty elements animate at 60 fps without layout`, which compares the two).
+Each run starts on a settled page: a run that starts while the one before it is still
+drawing gets 10–15 % fewer frames in headless Chromium whichever animates, so the test
+waits through an idle run before each of them. A simple entrance animates only what it
+moves: a fly or a rise `translate` and `opacity`, a fade `opacity`, a zoom `scale` and
+`opacity`, a wipe `clip-path`; never `filter`, `transform` or a clip it does not use
+(`a simple entrance animates only the properties it moves`).
 Scale and rotation of thirty elements cost more frames than moves in software
 rendering, the browser's own animations alike.
 
@@ -2611,8 +2617,9 @@ a frame sets the time`, `touch devices move half as far`, `drift writes one moti
 per depth layer, with the slide; edges and text stay`, `more than three depth layers: the
 slide stays still and the notice says so`, `scroll parallax and loops are left out and
 listed; a wipe keeps its side`, `the player, the reduction and the hooks fit the 14 KB
-budget`, `the browser shows what the sampler says` (E2E), `an exported website's parallax
-follows the scroll` (E2E), `thirty elements animate at 60 fps without layout` (E2E).
+budget`, `a simple entrance animates only the properties it moves`, `the browser shows what
+the sampler says` (E2E), `an exported website's parallax follows the scroll` (E2E), `thirty
+elements animate at 60 fps without layout` (E2E).
 
 ### 9.7 Batch 1, part 1 as built (2026-10-21)
 
