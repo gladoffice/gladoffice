@@ -5,6 +5,7 @@ import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { countToken } from './countup'
+import { timeLabel } from './choreograph'
 import { buildTimeline, compileEffect } from './timeline'
 import { frameAt } from './frame'
 import { easing } from './easing'
@@ -195,5 +196,21 @@ describe('short effects', () => {
         if (!lists.every(ok)) bad.add(`${effect.id} ${duration}`)
       }
     expect([...bad]).toEqual([])
+  })
+})
+
+describe('auto-animate time labels', () => {
+  it('decades are not time labels', () => {
+    for (const text of ['the 1990–2000s', '1980–1990s', '1970-1980s'])
+      expect(timeLabel(text), text).toBeNull()
+  })
+
+  it('time labels in other scripts, digits and dashes', () => {
+    expect(timeLabel('4-8 с')).toEqual([4, 8])
+    expect(timeLabel('٠–٤ ث')).toEqual([0, 4])
+    expect(timeLabel('०-४ s')).toEqual([0, 4])
+    expect(timeLabel('0～4秒')).toEqual([0, 4])
+    expect(timeLabel('0：00－0：10')).toEqual([0, 10])
+    expect(timeLabel('4−8 s')).toEqual([4, 8])
   })
 })

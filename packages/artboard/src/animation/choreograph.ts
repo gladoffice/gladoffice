@@ -34,6 +34,7 @@ import {
   type FamilySlots,
   type StyleCategories,
 } from './families'
+import { zeroOf } from './countup'
 import { fnv1a } from './random'
 
 /** the motion v2 writes (`doc.motion.version`) */
@@ -629,9 +630,15 @@ function readingTime(text: string): number {
 
 /** a time range label on a page (4.18): seconds from and to, or null */
 export function timeLabel(text: string): [number, number] | null {
-  const digits = text.replace(/[\uff10-\uff19]/g, (d) =>
-    String.fromCharCode(d.charCodeAt(0) - 0xfee0),
-  )
+  // digits of any script as ASCII; fullwidth colons and dashes, the minus sign, as ASCII
+  const digits = text
+    .replace(/\p{Nd}/gu, (d) => {
+      const zero = zeroOf(d)
+      return zero < 0 ? d : String((d.codePointAt(0) ?? 0) - zero)
+    })
+    .replace(/\uff1a/g, ':')
+    .replace(/[\uff0d\u2212]/g, '-')
+    .replace(/\uff5e/g, '~')
   const clock = /(\d{1,2}):(\d{2})\s*[-\u2013\u2014~\u301c]\s*(\d{1,2}):(\d{2})/.exec(digits)
   if (clock) {
     const [, m1, s1, m2, s2] = clock.map(Number) as number[]
@@ -640,13 +647,14 @@ export function timeLabel(text: string): [number, number] | null {
     return b > a ? [a, b] : null
   }
   const unit =
-    /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|s\b|sec\b|secs\b|seconds\b|\u0441\b|\u062b)/i.exec(
+    /(\d+(?:\.\d+)?)\s*[-\u2013\u2014~\u301c]\s*(\d+(?:\.\d+)?)\s*(\ucd08|\u79d2|(?:s|sec|secs|seconds|\u0441)(?![\p{L}\p{N}])|\u062b)/iu.exec(
       digits,
     )
   if (unit) {
     const a = Number(unit[1])
     const b = Number(unit[2])
-    return b > a && b - a <= 60 ? [a, b] : null
+    // years never match: "1990–2000s" is two decades
+    return b > a && b - a <= 60 && b < 1000 ? [a, b] : null
   }
   return null
 }

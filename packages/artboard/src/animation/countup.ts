@@ -13,7 +13,7 @@ const ZEROS = [
 ]
 
 /** the zero of a digit's script, or -1 when the character is not a digit */
-function zeroOf(ch: string): number {
+export function zeroOf(ch: string): number {
   const cp = ch.codePointAt(0) ?? 0
   for (const z of ZEROS) if (cp >= z && cp < z + 10) return z
   return -1
