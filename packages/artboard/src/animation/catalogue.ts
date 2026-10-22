@@ -545,6 +545,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'material',
     'Print plates',
     'Color plates slide into register like a risograph.',
+    { params: [range('distance', 'Offset (0: standard)', 0, 10, 0.5, '%')] },
   ),
   row('layer-stack', 'material', 'Paper layers', 'Settles onto the page like a layer of paper.'),
   row('fold-up', 'material', 'Pop-up', 'Stands up from its bottom edge like a pop-up book.'),

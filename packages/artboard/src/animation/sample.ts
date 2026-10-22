@@ -218,9 +218,9 @@ export function sampleTimeline(
       if (!out.has(id)) out.set(id, { visible: true, base: 1 })
       push({ id, add: true } as Step, { y }, id)
     }
+    // what follows a pinned section moves with it (docs/spec/motion.md, 9.24)
     pins.forEach((p, j) => {
-      move(p.id, m.pinY(j, v))
-      for (const id of p.below ?? []) move(id, m.D[j]!)
+      for (const id of [p.id, ...(p.below ?? [])]) move(id, m.pinY(j, v))
     })
     for (const s of timeline.scrub ?? []) {
       if (s.stick) move(s.id, m.stickY(s, v))

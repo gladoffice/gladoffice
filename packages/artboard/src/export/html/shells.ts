@@ -291,8 +291,9 @@ body{background:#eceef3;min-height:100vh}
  * Fits the page to the window width (sites fill it; apps and designs never upscale) and
  * plays it: apps and designs at once; websites reveal each element as it scrolls into view
  * (docs/spec/motion.md, 6.1 and 9.7: one scroll read a frame against the places measured
- * on fit; an element starts when its top passes 85 % of the viewport, with its section;
- * one scrolled past appears at once). Loops get a pause toggle (1.5).
+ * on fit; an element starts when its top passes 85 % of the viewport, with its section, and
+ * on load everything in the viewport starts; one scrolled past appears at once). Loops get a
+ * pause toggle (1.5).
  */
 const PAGE_RUNTIME = `
 (function () {
@@ -301,8 +302,9 @@ const PAGE_RUNTIME = `
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
   var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
-  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11)
-  function at(y) { return sc ? sc.at(y) : y; }
+  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11), as
+  // scrolled to \`v\` when given: what follows a pinned section moves with it (9.24)
+  function at(y, v) { return sc ? sc.at(y, v) : y; }
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
     var vw = document.documentElement.clientWidth;
@@ -317,9 +319,20 @@ const PAGE_RUNTIME = `
     if (check) check();
   }
   var T = reduceTimeline(TIMELINE, MOTION);
+  // the in-page link targets' places as designed (page px), measured before anything moves:
+  // what follows a pin moves with it, so a link goes where the pins place it (9.24)
+  var Y = {};
   // pins, sticking, scrubbing, values and page colours, when the page has them
-  if (typeof artboardScroll === 'function' && (T.scrub || T.pins))
+  if (typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
+    var y0 = inner.getBoundingClientRect().top;
+    Array.prototype.forEach.call(inner.querySelectorAll('[id^="s-"]'), function (n) { Y[n.id] = n.getBoundingClientRect().top - y0; });
     sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
+  }
+  function go(n, smooth) {
+    var b = smooth ? 'smooth' : 'auto';
+    if (sc && Y[n.id] != null) scrollTo({ top: top + sc.at(Y[n.id]) * k, behavior: b });
+    else n.scrollIntoView({ behavior: b });
+  }
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
   hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
@@ -352,7 +365,7 @@ const PAGE_RUNTIME = `
     if (T.loops) artboardPlayer(inner, { auto: [], clicks: [], loops: T.loops }).playAuto();
     // reduced motion shows everything
     if (MOTION === 'full') {
-      var started = {};
+      var started = {}, line = 1;
       var items = REVEAL.map(function (it) {
         var p = artboardPlayer(inner, { auto: it.steps, clicks: [] });
         p.reset();
@@ -360,15 +373,16 @@ const PAGE_RUNTIME = `
       });
       check = function () {
         queued = 0;
-        var y = scrollY, vh = innerHeight, now = performance.now();
+        var y = scrollY, vh = innerHeight, now = performance.now(), v = (y - top) / k;
         // at the end of the page everything left is in view: what is low in it can never
         // pass 85 % of the viewport
         var end = y + vh >= document.documentElement.scrollHeight - 2;
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + at(x.it.bottom) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
-          if (!end && top + at(x.it.top) * k > y + vh * 0.85) return;
+          if (top + at(x.it.bottom, v) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
+          // on load the whole first viewport plays (6.1); then from 85 % of it
+          if (!end && top + at(x.it.top, v) * k > y + vh * line) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
@@ -380,6 +394,7 @@ const PAGE_RUNTIME = `
         if (!queued) queued = requestAnimationFrame(check);
       }, { passive: true });
       check();
+      line = 0.85;
     }
   }
   // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
@@ -389,11 +404,11 @@ const PAGE_RUNTIME = `
     var to = a && document.getElementById(a.getAttribute('href').slice(1));
     if (!to) return;
     e.preventDefault();
-    to.scrollIntoView({ behavior: MOTION === 'full' ? 'smooth' : 'auto' });
+    go(to, MOTION === 'full');
     if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
   });
-  var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || '');
-  if (anchor) anchor.scrollIntoView();
+  var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || location.hash.slice(1));
+  if (anchor) go(anchor, false);
   if (PAUSE && T.loops && T.loops.length) artboardPause(PAUSE);
 })();
 `

@@ -536,7 +536,7 @@ describe('scroll motion and in-page links in the HTML export (docs/spec/motion.m
     expect(html(files)).toContain('var scrollMath = ')
     expect(html(files, 'page-2.html')).not.toContain('var artboardScroll = ')
     // in-page links scroll smoothly, unless the viewer asks for less motion
-    expect(html(files)).toContain("behavior: MOTION === 'full' ? 'smooth' : 'auto'")
+    expect(html(files)).toContain("go(to, MOTION === 'full')")
   })
 
   it('an in-page link is an anchor and its target has the id', () => {

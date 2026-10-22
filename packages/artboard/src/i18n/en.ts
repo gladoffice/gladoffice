@@ -2264,6 +2264,8 @@ export const en = {
   Level: 'Level',
   Through: 'Through',
   Axis: 'Axis',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Offset (0: standard)',
 }
 
 export type MessageKey = keyof typeof en

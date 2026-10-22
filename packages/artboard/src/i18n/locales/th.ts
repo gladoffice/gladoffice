@@ -2210,4 +2210,6 @@ export default {
   Level: 'ระดับ',
   Through: 'ผ่าน',
   Axis: 'แกน',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
+  'Offset (0: standard)': 'Offset (0: standard)',
 } satisfies Record<MessageKey, string>

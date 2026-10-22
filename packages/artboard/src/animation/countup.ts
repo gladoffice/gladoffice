@@ -25,6 +25,12 @@ const SEPARATORS = new Set(['.', ',', ' ', '\u00a0', '\u202f', "'", '\u066b', '\
 const MONTHS =
   /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?(\s|$)|\d\s*(am|pm)\b/i
 
+/** ISO 4217 currency codes: one may stand right before a number ("NZD65") */
+const CURRENCIES =
+  'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RMB RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWL'.split(
+    ' ',
+  )
+
 export interface CountToken {
   /** where the number is in the text */
   start: number
@@ -44,12 +50,16 @@ export interface CountToken {
 }
 
 /**
- * The number a count up rolls: the first one of a text of 24 characters or fewer, or null
+ * The number a count up rolls: the first one of a text of 24 characters or fewer or of a
+ * longer text that opens with it ("45-minute sample programme"; `any`: of any text), or null
  * when the text is not a figure (a year, date, time, phone number, version, range, "3rd"
- * or rank).
+ * or rank). A currency code may stand right before it ("NZD65"), and a list may follow it
+ * ("NZD 65, 2 h": 65 counts).
  */
-export function countToken(text: string, opts: { years?: boolean } = {}): CountToken | null {
-  if (text.trim().length > 24 || MONTHS.test(text)) return null
+export function countToken(
+  text: string,
+  opts: { years?: boolean; any?: boolean } = {},
+): CountToken | null {
   const chars = Array.from(text)
   // indices in UTF-16 units of each character
   const at: number[] = []
@@ -62,9 +72,21 @@ export function countToken(text: string, opts: { years?: boolean } = {}): CountT
   const first = chars.findIndex((c) => zeroOf(c) >= 0)
   if (first < 0) return null
   const zero = zeroOf(chars[first]!)
-  const before = chars[first - 1] ?? ''
-  // a code or a version (v2, A4), a rank (#1, №1)
-  if (/[\p{L}#№]/u.test(before)) return null
+  const lead = chars.slice(0, first).join('')
+  const code = /(^|[^\p{L}#№])([A-Z]{3})\s?$/u.exec(lead)
+  const currency = !!code && CURRENCIES.includes(code[2]!)
+  // a code or a version (v2, A4), a rank (#1, №1); a currency code is not one (NZD65)
+  if (/[\p{L}#№]$/u.test(lead) && !currency) return null
+  // a figure is short, or opens its text: only signs, currency and spaces before it
+  const short = text.trim().length <= 24
+  if (
+    !short &&
+    !opts.any &&
+    !/^[\s\p{Sc}+\-\u2212~≈]*$/u.test(
+      currency ? lead.slice(0, code!.index + code![1]!.length) : lead,
+    )
+  )
+    return null
   // the run: digits of one script with single separators between them
   const groups: string[] = []
   const marks: string[] = []
@@ -87,10 +109,23 @@ export function countToken(text: string, opts: { years?: boolean } = {}): CountT
   groups.push(digits)
   const rest = chars.slice(i).join('')
   // a range, a date, a time, a phone number: another number joined right after this one
-  if (/^\s?[-\u2010-\u2015/:~.,]\s?\p{Nd}/u.test(rest)) return null
+  // (a comma and a space start a list instead: "65, 2 h"; before a year it is a date)
+  if (/^\s?([-\u2010-\u2015/:~.]\s?|,)\p{Nd}|^,\s\p{Nd}{4}(\D|$)/u.test(rest)) return null
   if (/^(st|nd|rd|th)\b/i.test(rest)) return null
+  // a date or a time: a month or am / pm in the text (in a long one, in the words within
+  // 24 characters of the number)
+  let a = 0
+  let b = chars.length
+  if (!short) {
+    a = Math.max(0, first - 24)
+    b = Math.min(b, i + 24)
+    while (a > 0 && /\S/.test(chars[a - 1]!)) a--
+    while (b < chars.length && /\S/.test(chars[b]!)) b++
+  }
+  const near = chars.slice(a, b)
+  if (MONTHS.test(near.join(''))) return null
   // many digits outside the number: a phone number or a code
-  const all = chars.filter((c) => zeroOf(c) >= 0).length
+  const all = near.filter((c) => zeroOf(c) >= 0).length
   const own = groups.join('').length
   if (all > own && all >= 7) return null
 
@@ -221,7 +256,7 @@ export function valueFrames(
       }),
     }
   }
-  const token = countToken(text, { years: true })
+  const token = countToken(text, { years: true, any: true })
   if (!token) return null
   const start = Number(from) || 0
   const number = text.slice(token.start, token.end)

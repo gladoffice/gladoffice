@@ -53,6 +53,9 @@ export function absoluteBoxes(page: Page): Map<string, PageBox> {
 
 type Band = { id?: string; top: number; height: number }
 
+/** a colour a page can take by scroll */
+const hex = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i
+
 /** the point of a band's passage `s` (0: its top at the viewport's bottom; 1: its bottom at the top) */
 const passage = (band: Band, s: number): [number, number] => [band.top + s * band.height, s - 1]
 
@@ -110,13 +113,32 @@ export function scrubPlan(
       pins.push({ id: band.id ?? src.el.id, top: band.top, height: band.height, d, dv: 0 })
     }
   pins.sort((x, y) => x.top - y.top)
-  const out: Pin[] = pins.map((p) => ({
-    ...p,
-    // the page's elements that start below it move down by its distance
-    below: page.elements
-      .filter((el) => !el.hidden && el.id !== p.id && el.y >= p.top + p.height)
-      .map((el) => el.id),
-  }))
+  // sticking elements keep up with the viewport by themselves
+  const sticking = new Set(
+    sources
+      .filter((s) => s.a.effect === 'fixed-backdrop' || s.a.effect === 'sticky-stack')
+      .map((s) => s.el.id),
+  )
+  /**
+   * The elements a pin carries (docs/spec/motion.md, 9.24): at any depth, each one that
+   * starts below its section (not its parts), and each one reaching below it from above
+   * (a page-tall frame); a group reaching below it is not moved, its children are looked at.
+   */
+  const carried = (p: Pin) => {
+    const end = p.top + p.height
+    const out: string[] = []
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        const b = boxOf(el)
+        if (el.hidden || el.id === p.id || b.y + b.height <= end) continue
+        if (el.type === 'group' && b.y < end) walk(el.children)
+        else if (!sticking.has(el.id)) out.push(el.id)
+      }
+    }
+    walk(page.elements)
+    return out
+  }
+  const out: Pin[] = pins.map((p) => ({ ...p, below: carried(p) }))
   /** the pin holding an element: its section is one of the element's groups, or the element */
   const pinOf = (id: string) => {
     const parents = boxes.get(id)?.parents ?? []
@@ -146,11 +168,16 @@ export function scrubPlan(
       case 'pin-scrub':
         continue
       case 'scroll-scrub': {
+        // `from` and `to` are the window; the effect's own parameters are the others, and
+        // those written `of.` and their name (`of.from`: a wipe's side) (docs/spec/motion.md, 9.24)
         const { of: _of, from: _from, to: _to, ...rest } = a.params ?? {}
+        const own = Object.fromEntries(
+          Object.entries(rest).map(([k, v]) => [k.replace(/^of\./, ''), v]),
+        )
         const of = String(p.of)
         const kind = effectOf(of).kind
         const playable = kind === 'entrance' || kind === 'emphasis' || kind === 'path'
-        let c = compiled({ ...a, effect: (playable ? of : 'fade') as never, params: rest }, el)
+        let c = compiled({ ...a, effect: (playable ? of : 'fade') as never, params: own }, el)
         // an effect that plays only through the runtime pieces scrubs as a fade
         if (!c.kf?.length && !c.parts?.length)
           c = compiled({ ...a, effect: 'fade', params: {} }, el)
@@ -187,16 +214,21 @@ export function scrubPlan(
         break
       }
       case 'fixed-backdrop': {
-        const span: Band = p.span === 'section' ? band : { top: 0, height: ctx.height }
+        const whole = p.span !== 'section'
+        const span: Band = whole ? { top: 0, height: ctx.height } : band
         const travel = span.top + span.height - (box.y + box.height)
-        if (travel <= 0) continue
-        s.stick = [span.top, span.top + travel]
+        // a backdrop as tall as the page stays on the screen to the page's end, where the
+        // page's frame clips it (docs/spec/motion.md, 9.24)
+        if (travel <= 0 && !whole) continue
+        s.stick = [span.top, span.top + (travel > 0 ? travel : span.height)]
         break
       }
       case 'scroll-theme': {
         const color = typeof p.color === 'string' ? p.color : ''
-        if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(color)) continue
-        s.w = [box.y, 0, box.y, 0]
+        if (!hex.test(color)) continue
+        // its window: blending over the half viewport before the section's top reaches
+        // the viewport's centre, taken at its end
+        s.w = [box.y, -1, box.y, -0.5]
         s.color = color
         if (p.blend) s.blend = true
         themes.push(s)
@@ -222,5 +254,15 @@ export function scrubPlan(
     scrub.push(s)
   }
   themes.sort((x, y) => x.w![0] - y.w![0])
+  // the first colour blends from the page's own (docs/spec/motion.md, 9.24): the page's
+  // colour is a theme of its own from the start
+  const first = themes[0]
+  if (first?.blend && typeof page.background === 'string' && hex.test(page.background))
+    themes.unshift({
+      ...first,
+      w: [-1e6, -1, -1e6, -0.5],
+      color: page.background,
+      blend: undefined,
+    })
   return { scrub: [...scrub, ...themes], pins: out }
 }

@@ -2250,4 +2250,6 @@ export default {
   Level: 'स्तर',
   Through: 'होकर',
   Axis: 'अक्ष',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
+  'Offset (0: standard)': 'Offset (0: standard)',
 } satisfies Record<MessageKey, string>
