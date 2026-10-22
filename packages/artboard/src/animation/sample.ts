@@ -93,7 +93,7 @@ export function stepFrame(s: Step, local: number): MotionFrame {
 /**
  * Every animated element of a compiled timeline at `t` (ms on the page's clock, the auto
  * group starting at 0), as the player shows it: later animations replace a property,
- * the camera and scroll parallax add to it.
+ * the camera and scroll parallax add to it; loops and the camera's clip play under the rest.
  */
 export function sampleTimeline(
   timeline: Timeline,
@@ -144,6 +144,8 @@ export function sampleTimeline(
     const at = opts.clicks?.[k]
     if (at !== undefined && at <= t) group(steps, at)
   })
+  // what plays under the elements' other effects is made first (loops, the camera's clip; 9.26)
+  runs.sort((a, b) => +!a.s.under - +!b.s.under)
 
   const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
   const push = (s: Step, frame: MotionFrame, key = keyOf(s)) => {

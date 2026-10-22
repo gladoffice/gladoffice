@@ -202,7 +202,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     params: [startSize(0.1, 1)],
   }),
   row('scale-in', 'entrance', 'Scale in', 'Grows from slightly smaller with a gentle spring.', {
-    params: [startSize(0.5, 1)],
+    params: [startSize(0.5, 1), range('rotate', 'Turn', -15, 15, 1, '°')],
   }),
   row('wipe', 'entrance', 'Wipe', 'Uncovered by a straight edge from one side.', {
     params: [from()],
@@ -503,7 +503,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
-  row('stamp', 'material', 'Stamp', 'Comes down hard like a rubber stamp.'),
+  row('stamp', 'material', 'Stamp', 'Comes down hard like a rubber stamp.', {
+    params: [toggle('shake', 'Shake the page')],
+  }),
   row('tape', 'material', 'Tape', 'Drops in, then strips of tape hold its corners.', {
     params: [color('color', 'Tape color')],
   }),
@@ -950,6 +952,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
         { value: 'bottom', label: 'Bottom' },
       ]),
       range('swing', 'Loop swing', 1, 20, 1, '°'),
+      toggle('fade', 'Fade'),
     ],
   }),
   row('neon-strike', 'text', 'Neon strike', 'Each letter flickers on like a neon tube.', {

@@ -231,7 +231,10 @@ const EASINGS = new Set([
   'spring-snappy',
   'on-twos',
   'on-threes',
+  'flicker',
 ])
+// `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
+const STEPS_EASING = /^steps\([1-9]\d?\)$/
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set([
   'scroll-parallax',
@@ -827,7 +830,7 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
-      (a.easing !== undefined && !EASINGS.has(a.easing)) ||
+      (a.easing !== undefined && !EASINGS.has(a.easing) && !STEPS_EASING.test(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
       // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
       // pin holds a group; a page colour is a colour

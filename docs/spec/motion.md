@@ -115,20 +115,20 @@ Per page:
 Named easings, so effects and the Animate panel share one vocabulary. Every easing is a
 pure function of progress.
 
-| Id           | Definition                                                      | Use                                                      |
-| ------------ | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `settle`     | `cubic-bezier(.22, 1, .36, 1)`                                  | Default entrance: fast, then settling                    |
-| `reveal`     | `cubic-bezier(.16, 1, .3, 1)`                                   | Masks, wipes, large pictures, mask-rise text             |
-| `glide`      | `cubic-bezier(.65, 0, .35, 1)`                                  | Camera, transitions, morph, route heads, scroll scrub    |
-| `leave`      | `cubic-bezier(.55, 0, 1, .45)`                                  | Exits only                                               |
-| `linear`     | identity                                                        | Loops' carriers, marquee, plotter pens, progress at 99 % |
-| `overshoot`  | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
-| `spring-*`   | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
-| `ink`        | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
-| `classic`    | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
-| `steps(n)`   | holds, as CSS `steps(n, end)`                                   | Dissolves, choppy windows, pixel effects                 |
-| `on-twos`    | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
-| `flicker(s)` | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
+| Id          | Definition                                                      | Use                                                      |
+| ----------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `settle`    | `cubic-bezier(.22, 1, .36, 1)`                                  | Default entrance: fast, then settling                    |
+| `reveal`    | `cubic-bezier(.16, 1, .3, 1)`                                   | Masks, wipes, large pictures, mask-rise text             |
+| `glide`     | `cubic-bezier(.65, 0, .35, 1)`                                  | Camera, transitions, morph, route heads, scroll scrub    |
+| `leave`     | `cubic-bezier(.55, 0, 1, .45)`                                  | Exits only                                               |
+| `linear`    | identity                                                        | Loops' carriers, marquee, plotter pens, progress at 99 % |
+| `overshoot` | `cubic-bezier(.34, 1.56, .64, 1)`                               | Pops, stamps landing, CTAs                               |
+| `spring-*`  | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
+| `ink`       | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
+| `classic`   | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
+| `steps(n)`  | holds, as CSS `steps(n, end)`; n from 1 to 99                   | Dissolves, choppy windows, pixel effects                 |
+| `on-twos`   | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
+| `flicker`   | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
 
 **Springs** are closed form, never simulated step by step, so any frame can be computed on
 its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d t))`, `ω_d = ω·√(1 − ζ²)`;
@@ -4556,3 +4556,96 @@ deck plays by its motion policy`, `Present shows a website under its motion poli
 policy`, `never writes PowerPoint's Show without animation, and reads back`, `the Animate
 panel sets the motion policy as one undo step`, `every kind that animates offers the
 motion policy`.
+
+### 9.28 Engine fixes from the round-2 (C) flagships (2026-10-22)
+
+The engine findings of 9.25. Where 1.4, 2.x or 9.9 differs, this section is what is built.
+
+**Character strips draw in the text's colour.** The strip of characters `flip-board`,
+`odometer` and `decode` roll over a grapheme sets `-webkit-text-fill-color` as well as
+`color` to the text's colour; it used to inherit the grapheme's see-through fill, so the
+text was blank until it locked. The strips are the only runtime piece that hides its own
+text this way (the sheen's copy is see-through on purpose, 9.20; the axis lens's spans and
+the typewriter's caret keep the text's own fill).
+
+**Loops and the camera's clip play under an element's own effects.** The browser stacks
+an element's animations by when they were made, the last on top, and a loop waits on its
+first frame until it starts, so a `ken-burns`, `infinite-zoom` or `mesh-drift` loop or the
+page camera's frame cover (5.1) replaced the clip of an `iris`, `wipe` or `diagonal-wipe`
+entrance on the same picture, which showed whole at once. Now:
+
+- a loop plays under the element's other effects (`Step.under`): the player makes the
+  loops' animations before the automatic sequence's, so an entrance or an emphasis replaces
+  whatever it shares with a loop while it runs, and the loop takes over when it ends;
+- the camera's frame cover on a picture that an effect of its own clips is a step of its
+  own, under that effect (only the clip; the camera's move and scale still add on top), so
+  the entrance's clip wins until the entrance ends and the cover's takes over from there;
+  during the entrance the picture is not clipped to its frame, which its own clip mostly
+  hides;
+- a clip is one CSS property whatever its shape: in the sampler a later inset, circle or
+  polygon replaces any earlier one, as the browser does.
+
+Click steps were already made later than the loops and the camera, so they won already.
+The rule is the engine's; auto-animate keeps planning these pairings (a picture that opens
+with an iris and then drifts is a good pairing).
+
+**Easings.** `steps(n)` (n from 1 to 99) and `flicker` are ids an element's `easing` may
+name (`isEasingId`; the file reader and the template validator accept them). `flicker`
+drops the effect's own eased progress to a quarter for 4 % of the run, at most 3 times a
+second (`floor(2.25 × duration / 1 s)` dips, at most 3), each at a seeded place in its
+own share of 10–85 % of the run; it plays as keyframes sampled at 60 fps.
+
+**Effects.**
+
+- `scale-in` takes `rotate` (−15° to 15°, the Animate panel's _Turn_): it turns from that
+  angle as it grows.
+- `halftone-develop` defaults to `linear`, so its dots read (9.19's flagships passed it).
+- `pendulum` takes `fade` (the Animate panel's _Fade_): as an entrance it fades in over
+  its first 400 ms instead of appearing at its full angle.
+- `ink-bleed` defaults to `ease-out` (31 % covered at a fifth of its run, 68 % at half)
+  instead of `ink` (74 % at a fifth), so the spread reads.
+- `tape`'s default colour is a kraft tone, `#c9b07a` at 60 %, that shows on cream paper as
+  on white (the old `#efe3c2` vanished on cream).
+
+**The round-2 designers' second list.**
+
+- `spotlight` defaults to `glide` (`reveal` had it 80 % open by 350 ms).
+- `ink-roll` defaults to `linear`, a roller at an even pace (`reveal` looked finished at a
+  third of the run on light pictures).
+- `stamp` takes `shake` (the Animate panel's _Shake the page_): the page jolts 6 page px
+  down as the stamp lands and springs back, on the stamp's own clock (`shake` keyframes,
+  as `quake` with `page`).
+- **A picture that arrives by `morph` has no entrance of its own.** On a page reached by
+  `morph`, a picture the two pages share is already there: the morph moves it from its
+  place on the page before, and that is its entrance. Its own entrance effect is skipped by
+  design (the morph tween covers it, so it never shows); give such a picture an emphasis
+  or a loop instead, or none. Its other elements' entrances play as usual.
+- Left open, not quick: `parts-reveal` on a picture whose source is an `.svg` file (only
+  inline SVG splits; the file would have to be inlined); `pattern-grow` on a single raster
+  picture opens from the box's centre, so art with an empty centre shows nothing for half
+  the run (start from the content's alpha centroid, or a ring); a vertical `grid-slide` on
+  a full-bleed field briefly shows a sliver of the page's background; the copier `scan`
+  is not built.
+
+**Runtime.** The base runtime with every piece and the scroll module is 14,299 bytes gzip
+(14,244 before), under the 14,336 budget.
+
+**Templates affected** (counted on `packages/templates/templates`, 2026-10-22): 82 play
+`flip-board`, `odometer` or `decode`; 20 pair a clip entrance with a loop (13: `ken-burns`
+or `mesh-drift`) or with the camera's frame cover (7), 14 of them planned by auto-animate;
+70 play `ink-bleed` and 44 `tape` with the default; 6 play `pendulum` as an entrance; 1
+plays `halftone-develop` with its default easing and 1 `scale-in` with `rotate`.
+
+Acceptance (`animation/engine-fixes.test.ts`, `animation/engine-fixes-dom.test.ts`):
+`<effect>: the strips draw their characters in the text's colour while they play` for
+`flip-board`, `odometer` and `decode`, `an entrance's clip wins over a loop's until it
+ends, then the loop's takes over`, `an entrance's clip wins over the camera's frame cover
+until it ends`, `the camera's clip plays under the element's effects; its move still adds
+on top`, `loops play under the other effects of their element`, `the entrance's clip is
+stacked over the loop's and the camera's; the camera's move over all`, `scale-in turns
+from its rotate parameter`, `steps(n) and flicker are easings an element may name`,
+`flicker dips the effect a few times, never more than 3 a second`, `halftone develop is
+linear by default, so its dots read`, `pendulum can fade in as it starts to swing`, `ink
+bleed spreads over its run, not all at its start`, `the default tape shows on a cream
+page`, `spotlight opens gently by default`, `ink roll inks at an even pace by default`,
+`stamp can shake the page as it lands`.

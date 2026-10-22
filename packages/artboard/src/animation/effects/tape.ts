@@ -15,8 +15,9 @@ export const tape: MotionEffect = {
   // each frame holds for 1/12 s (timeline.ts samples it on twos)
   easing: 'linear',
   fps: 12,
-  // the tape's colour, at 60 % (the renderer draws it)
-  params: { color: '#efe3c2' },
+  // the tape's colour, at 60 % (the renderer draws it): a kraft tone that shows on cream
+  // paper as on white (9.26)
+  params: { color: '#c9b07a' },
   sample: (q, ctx) => {
     const k = 1 - settle(Math.min(1, q / 0.6))
     const turn = (mulberry32(ctx.seed)() * 2 - 1) * 2.5

@@ -101,7 +101,8 @@ export const tileFlip = signature(
 export const halftoneDevelop = signature(
   'halftone-develop',
   1400,
-  'settle',
+  // linear, so the dots read as they develop (9.26)
+  'linear',
   { cell: 10, angle: 45 },
   halftoneSize,
   lossy('fade'),
