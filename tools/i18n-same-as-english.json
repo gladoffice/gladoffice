@@ -541,6 +541,7 @@
   "packages/ai-web/src/locales|provider": ["nl"],
   "packages/artboard/src/i18n/locales|{count} pages": ["fr"],
   "packages/artboard/src/i18n/locales|{count} styles": ["fr"],
+  "packages/artboard/src/i18n/locales|{language} (original)": ["es", "pt"],
   "packages/artboard/src/i18n/locales|{n} fps": [
     "zh",
     "ja",

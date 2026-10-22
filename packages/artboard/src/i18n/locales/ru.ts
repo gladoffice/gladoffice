@@ -887,7 +887,7 @@ export default {
   // ── motion paths
   'Motion path': 'Путь перемещения',
   'Motion paths': 'Пути перемещения',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Прокрутка и наведение',
   'Scrub with scroll': 'Привязка к прокрутке',
   'Pin while scrolling': 'Закрепление при прокрутке',
@@ -902,7 +902,7 @@ export default {
   'Go to section': 'Перейти к разделу',
   'Top of the page': 'Начало страницы',
   'Section {n}': 'Раздел {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Радиальный каскад',
   'Ripple rings': 'Кольца ряби',
   Quake: 'Землетрясение',
@@ -1984,7 +1984,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Этот макет предназначен для печати, поэтому не анимируется. При печати и экспорте он выглядит как задумано.',
   'Show effects anyway': 'Всё равно показывать эффекты',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 или WebM, с движением',
   'Animated GIF': 'Анимированный GIF',
   'Loops anywhere, no sound': 'Повторяется везде, без звука',
@@ -2161,7 +2161,7 @@ export default {
     'Старый экран затухает, затем появляется новый.',
   'A warm light leak burns through to the new page.':
     'Тёплая засветка прожигает путь к новой странице.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Вышивается ряд за рядом, как крестиком или гладью.',
   'Running stitch': 'Прямой шов',
@@ -2269,19 +2269,19 @@ export default {
   Level: 'Уровень',
   Through: 'Через',
   Axis: 'Ось',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Смещение (0: стандартное)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (оригинал)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Анимация для зрителей',
+  'No animation': 'Без анимации',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Страницы отображаются в конечном состоянии: без переходов, эффектов прокрутки и зацикленных анимаций.',
+  "When the viewer's system allows it": 'Если система зрителя разрешает анимацию',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Зрители, включившие в системе уменьшение движения, видят только короткие затухания.',
+  'Always animate': 'Всегда воспроизводить анимацию',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Игнорирует эту настройку. Вспышки происходят реже трёх раз в секунду, а у зацикленных анимаций остаётся кнопка паузы.',
 } satisfies Record<MessageKey, string>

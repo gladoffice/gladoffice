@@ -883,7 +883,7 @@ export default {
   // ── motion paths
   'Motion path': 'Dráha pohybu',
   'Motion paths': 'Dráhy pohybu',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Posouvání a najetí myší',
   'Scrub with scroll': 'Řízení posouváním',
   'Pin while scrolling': 'Připnutí při posouvání',
@@ -898,7 +898,7 @@ export default {
   'Go to section': 'Přejít na oddíl',
   'Top of the page': 'Začátek stránky',
   'Section {n}': 'Oddíl {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Radiální odsazení',
   'Ripple rings': 'Vlnové kruhy',
   Quake: 'Zemětřesení',
@@ -1977,7 +1977,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Tento návrh je určen pro tisk, proto se nehýbe. Výtisky a exporty ho ukazují tak, jak byl navržen.',
   'Show effects anyway': 'Přesto zobrazit efekty',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 nebo WebM, s pohybem',
   'Animated GIF': 'Animovaný GIF',
   'Loops anywhere, no sound': 'Opakuje se všude, bez zvuku',
@@ -2153,7 +2153,7 @@ export default {
     'Stará obrazovka zmizí a pak se objeví nová.',
   'A warm light leak burns through to the new page.':
     'Teplý světelný závoj se propálí až na novou stránku.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Vyšívá se řádek po řádku, jako křížkový steh nebo výšivka.',
   'Running stitch': 'Běžný steh',
@@ -2258,19 +2258,19 @@ export default {
   Level: 'Úroveň',
   Through: 'Přes',
   Axis: 'Osa',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Posun (0: standardní)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (původní)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animace pro diváky',
+  'No animation': 'Bez animací',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Stránky se zobrazí v konečném stavu: bez přechodů, efektů posouvání a opakujících se animací.',
+  "When the viewer's system allows it": 'Pokud to systém diváka umožňuje',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Diváci, kteří mají v systému nastavené omezení pohybu, uvidí jen krátká prolnutí.',
+  'Always animate': 'Vždy animovat',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Ignoruje toto nastavení. Záblesky se objevují méně než třikrát za sekundu a opakující se animace mají nadále tlačítko pro pozastavení.',
 } satisfies Record<MessageKey, string>

@@ -891,7 +891,7 @@ export default {
   // ── motion paths
   'Motion path': 'Trayectoria de movimiento',
   'Motion paths': 'Trayectorias de movimiento',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Desplazar y pasar el cursor',
   'Scrub with scroll': 'Controlado por desplazamiento',
   'Pin while scrolling': 'Fijar al desplazar',
@@ -906,7 +906,7 @@ export default {
   'Go to section': 'Ir a la sección',
   'Top of the page': 'Inicio de la página',
   'Section {n}': 'Sección {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Escalonado radial',
   'Ripple rings': 'Anillos de ondas',
   Quake: 'Terremoto',
@@ -2001,7 +2001,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Este diseño está pensado para imprimirse, así que no se mueve. Las impresiones y exportaciones lo muestran tal como se diseñó.',
   'Show effects anyway': 'Mostrar los efectos de todos modos',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 o WebM, con movimiento',
   'Animated GIF': 'GIF animado',
   'Loops anywhere, no sound': 'Se repite en cualquier sitio, sin sonido',
@@ -2186,7 +2186,7 @@ export default {
     'La pantalla anterior se desvanece y después aparece la nueva.',
   'A warm light leak burns through to the new page.':
     'Una cálida fuga de luz se funde con la página nueva.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Se borda fila a fila, como el punto de cruz o el bordado.',
   'Running stitch': 'Punto corrido',
@@ -2294,19 +2294,19 @@ export default {
   Level: 'Nivel',
   Through: 'Pasando por',
   Axis: 'Eje',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Desplazamiento (0: estándar)',
+  // template preview language (docs/spec/shell.md)
   '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animaciones para los espectadores',
+  'No animation': 'Sin animación',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Las páginas se muestran en su estado final: sin transiciones, efectos de desplazamiento ni animaciones en bucle.',
+  "When the viewer's system allows it": 'Cuando lo permita el sistema del espectador',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Los espectadores que hayan activado la reducción de movimiento en su sistema solo verán fundidos breves.',
+  'Always animate': 'Animar siempre',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Ignora ese ajuste. Los destellos se mantienen por debajo de tres por segundo y las animaciones en bucle conservan el botón de pausa.',
 } satisfies Record<MessageKey, string>

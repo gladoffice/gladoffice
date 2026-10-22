@@ -887,7 +887,7 @@ export default {
   // ── motion paths
   'Motion path': 'Trajectoire',
   'Motion paths': 'Trajectoires',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Défilement et survol',
   'Scrub with scroll': 'Progression au défilement',
   'Pin while scrolling': 'Fixer pendant le défilement',
@@ -902,7 +902,7 @@ export default {
   'Go to section': 'Aller à la section',
   'Top of the page': 'Haut de la page',
   'Section {n}': 'Section {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Décalage radial',
   'Ripple rings': 'Anneaux d’ondulation',
   Quake: 'Séisme',
@@ -2006,7 +2006,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Ce design est destiné à l’impression, il ne bouge donc pas. Les impressions et les exportations le montrent tel qu’il a été conçu.',
   'Show effects anyway': 'Afficher quand même les effets',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 ou WebM, avec animation',
   'Animated GIF': 'GIF animé',
   'Loops anywhere, no sound': 'Boucle partout, sans son',
@@ -2189,7 +2189,7 @@ export default {
     'L’ancien écran disparaît en fondu, puis le nouveau apparaît.',
   'A warm light leak burns through to the new page.':
     'Une fuite de lumière chaude brûle jusqu’à la nouvelle page.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Se brode rangée par rangée, comme au point de croix ou en broderie.',
   'Running stitch': 'Point avant',
@@ -2299,19 +2299,19 @@ export default {
   Level: 'Niveau',
   Through: 'Via',
   Axis: 'Axe',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Décalage (0 : standard)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (langue d’origine)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animations pour les spectateurs',
+  'No animation': 'Aucune animation',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Les pages s’affichent dans leur état final : sans transitions, effets de défilement ni animations en boucle.',
+  "When the viewer's system allows it": 'Si le système du spectateur l’autorise',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Les spectateurs qui ont activé la réduction des animations dans leur système ne voient que de brefs fondus.',
+  'Always animate': 'Toujours animer',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Ignore ce réglage. Les flashs restent limités à moins de trois par seconde et les animations en boucle conservent leur bouton de pause.',
 } satisfies Record<MessageKey, string>

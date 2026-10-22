@@ -880,7 +880,7 @@ export default {
   // ── motion paths
   'Motion path': 'נתיב תנועה',
   'Motion paths': 'נתיבי תנועה',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'גלילה ומעבר עכבר',
   'Scrub with scroll': 'שליטה בגלילה',
   'Pin while scrolling': 'הצמדה בזמן גלילה',
@@ -895,7 +895,7 @@ export default {
   'Go to section': 'מעבר למקטע',
   'Top of the page': 'ראש העמוד',
   'Section {n}': 'מקטע {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'מדורג רדיאלי',
   'Ripple rings': 'טבעות אדוות',
   Quake: 'רעידת אדמה',
@@ -1933,7 +1933,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'העיצוב הזה מיועד להדפסה, ולכן הוא לא זז. הדפסות וייצוא יציגו אותו כפי שתוכנן.',
   'Show effects anyway': 'הצג אפקטים בכל זאת',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 או WebM, עם תנועה',
   'Animated GIF': 'GIF מונפש',
   'Loops anywhere, no sound': 'מתנגן בלולאה בכל מקום, ללא קול',
@@ -2097,7 +2097,7 @@ export default {
   'The old screen fades out, then the new one fades in.':
     'המסך הישן נעלם בהדרגה, ואז החדש מופיע בהדרגה.',
   'A warm light leak burns through to the new page.': 'דליפת אור חמה נשרפת אל העמוד החדש.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'נרקם שורה אחר שורה, כמו תפר צלב או רקמה.',
   'Running stitch': 'תפר ריצה',
@@ -2194,19 +2194,19 @@ export default {
   Level: 'רמה',
   Through: 'דרך',
   Axis: 'ציר',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'היסט (0: רגיל)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (מקור)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'הנפשה לצופים',
+  'No animation': 'ללא הנפשה',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'העמודים מוצגים במצבם הסופי: ללא מעברים, אפקטי גלילה או לולאות.',
+  "When the viewer's system allows it": 'כשהמערכת של הצופה מאפשרת זאת',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'צופים שמגדירים במערכת הפחתת תנועה רואים אפקטי עמעום קצרים בלבד.',
+  'Always animate': 'תמיד להנפיש',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'מתעלם מהגדרה זו. יש פחות משלושה הבהובים בשנייה, וללולאות נשאר כפתור השהיה.',
 } satisfies Record<MessageKey, string>

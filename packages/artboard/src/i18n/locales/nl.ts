@@ -889,7 +889,7 @@ export default {
   // ── motion paths
   'Motion path': 'Bewegingspad',
   'Motion paths': 'Bewegingspaden',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Scrollen en aanwijzen',
   'Scrub with scroll': 'Sturen met scrollen',
   'Pin while scrolling': 'Vastzetten tijdens scrollen',
@@ -904,7 +904,7 @@ export default {
   'Go to section': 'Ga naar sectie',
   'Top of the page': 'Bovenkant van de pagina',
   'Section {n}': 'Sectie {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'Radiale verschuiving',
   'Ripple rings': 'Rimpelringen',
   Quake: 'Aardbeving',
@@ -1996,7 +1996,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Dit ontwerp is bedoeld voor print en beweegt daarom niet. Afdrukken en exports tonen het zoals ontworpen.',
   'Show effects anyway': 'Effecten toch tonen',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 of WebM, met beweging',
   'Animated GIF': 'Geanimeerde GIF',
   'Loops anywhere, no sound': 'Herhaalt overal, zonder geluid',
@@ -2173,7 +2173,7 @@ export default {
     'Het oude scherm vervaagt, daarna verschijnt het nieuwe.',
   'A warm light leak burns through to the new page.':
     'Een warme lichtlek brandt door naar de nieuwe pagina.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Rij voor rij geborduurd, als kruissteek of borduurwerk.',
   'Running stitch': 'Rijgsteek',
@@ -2281,19 +2281,19 @@ export default {
   Level: 'Niveau',
   Through: 'Via',
   Axis: 'As',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Verschuiving (0: standaard)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (origineel)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Animatie voor kijkers',
+  'No animation': 'Geen animatie',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    "Pagina's worden in hun eindtoestand weergegeven: zonder overgangen, scrolleffecten of herhalende animaties.",
+  "When the viewer's system allows it": 'Als het systeem van de kijker dit toestaat',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Kijkers die in hun systeem minder beweging instellen, zien alleen korte vervagingen.',
+  'Always animate': 'Altijd animeren',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Negeert die instelling. Er zijn minder dan drie flitsen per seconde en herhalende animaties behouden hun pauzeknop.',
 } satisfies Record<MessageKey, string>

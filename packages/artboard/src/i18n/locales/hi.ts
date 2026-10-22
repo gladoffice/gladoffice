@@ -886,7 +886,7 @@ export default {
   // ── motion paths
   'Motion path': 'गति पथ',
   'Motion paths': 'गति पथ',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'स्क्रॉल और होवर',
   'Scrub with scroll': 'स्क्रॉल से नियंत्रण',
   'Pin while scrolling': 'स्क्रॉल के दौरान पिन',
@@ -901,7 +901,7 @@ export default {
   'Go to section': 'अनुभाग पर जाएँ',
   'Top of the page': 'पेज का शीर्ष',
   'Section {n}': 'अनुभाग {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'रेडियल क्रमिक विलंब',
   'Ripple rings': 'लहर के छल्ले',
   Quake: 'भूकंप',
@@ -1972,7 +1972,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'यह डिज़ाइन प्रिंट के लिए है, इसलिए यह हिलता नहीं। प्रिंट और निर्यात इसे डिज़ाइन के अनुसार ही दिखाते हैं।',
   'Show effects anyway': 'फिर भी प्रभाव दिखाएँ',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 या WebM, गति के साथ',
   'Animated GIF': 'एनिमेटेड GIF',
   'Loops anywhere, no sound': 'कहीं भी लूप होता है, बिना आवाज़ के',
@@ -2148,7 +2148,7 @@ export default {
     'पुरानी स्क्रीन धीरे-धीरे ओझल होती है, फिर नई धीरे-धीरे उभरती है।',
   'A warm light leak burns through to the new page.':
     'गर्म प्रकाश रिसाव जलकर नए पेज तक पहुँचता है।',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'क्रॉस-स्टिच या कढ़ाई की तरह पंक्ति दर पंक्ति सिलाई होती है।',
   'Running stitch': 'रनिंग स्टिच',
@@ -2252,19 +2252,19 @@ export default {
   Level: 'स्तर',
   Through: 'होकर',
   Axis: 'अक्ष',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'ऑफ़सेट (0: मानक)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (मूल)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'दर्शकों के लिए एनिमेशन',
+  'No animation': 'कोई एनिमेशन नहीं',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'पेज अपनी अंतिम स्थिति में दिखते हैं: कोई ट्रांज़िशन, स्क्रॉल प्रभाव या लूप नहीं।',
+  "When the viewer's system allows it": 'जब दर्शक का सिस्टम अनुमति दे',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'सिस्टम में गति कम करने का विकल्प चुनने वाले दर्शकों को केवल छोटे फ़ेड दिखते हैं।',
+  'Always animate': 'हमेशा एनिमेट करें',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'उस सेटिंग को अनदेखा करता है। प्रति सेकंड तीन से कम फ़्लैश होते हैं और लूप में विराम बटन बना रहता है।',
 } satisfies Record<MessageKey, string>
