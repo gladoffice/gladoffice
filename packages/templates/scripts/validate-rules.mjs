@@ -819,10 +819,11 @@ function checkElement(errors, el, W, H, path, cat) {
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
       (HOVER_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
       (LOOP_EFFECTS.has(a.effect) && a.trigger !== 'loop') ||
-      // batch 4: a shader on a shape with a preset of ours, the axis effects on text, the
+      // batch 4: a shader on a shape or a picture with a preset of ours, the axis effects on text, the
       // lens on hover or as a loop
       (a.effect === 'shader-bg' &&
-        (el.type !== 'shape' || !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
+        ((el.type !== 'shape' && el.type !== 'image') ||
+          !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
       ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||

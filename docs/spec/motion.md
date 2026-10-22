@@ -3498,6 +3498,14 @@ WebGL is missing the gradient alone shows: never a blank shape.
 - **Video** (later): the frame renderer draws `artboardShader().still(plan, w, h, t)` at
   the sampler's `ph`.
 
+**On a picture** (2026-10-22, TheGallery import): `shader-bg` also runs on an image. The
+shader draws live over the picture's box exactly as on a shape, and at rest (static
+exports, thumbnails, reduced motion, no WebGL, PowerPoint) the element is the picture
+itself: no gradient and no still frame of the preset's, so a template can ship the site's
+own captured frame (nordlys' sky) as what every static export shows. The validator allows
+`shader-bg` on shapes and images. Acceptance (`motion-validate.test.ts`): `shader-bg is a
+loop on shapes and pictures with a known preset; axis effects are on text`.
+
 #### `turntable-3d`
 
 A loop (period `duration`, default 6000 ms): the element swings about its vertical axis
