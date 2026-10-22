@@ -13,7 +13,7 @@ import { pageHeight } from '../utils/pages'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
-import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
+import { cssEasing, easing, runtimeEasing, stepped, STEPPED_FPS, type Ease } from './easing'
 import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
 import type {
   EffectContext,
@@ -363,7 +363,10 @@ export function compileEffect(
       kf: withEnds(p.kf),
     }))
   if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
-  if (effect.runtime) Object.assign(out, effect.runtime(ectx))
+  if (effect.runtime) {
+    ectx.ease = runtimeEasing(spec, a.duration, fps)
+    Object.assign(out, effect.runtime(ectx))
+  }
   let frames: MotionKeyframe[] = []
   if (effect.keyframes) {
     const kf = effect.keyframes(ectx)

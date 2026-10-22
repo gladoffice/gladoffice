@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
-import { buildTimeline } from './timeline'
+import { buildTimeline, compileEffect } from './timeline'
+import { easing, stepped } from './easing'
 import { samplePage } from './sample'
 import { frameAt } from './frame'
 
@@ -111,5 +112,80 @@ describe('scroll parallax with an entrance', () => {
     // a third into the rise: its own offset plus the parallax's
     const rising = samplePage(p, 200, { ...SIZE }).get(pic.id)!.y!
     expect(samplePage(p, 200, opts).get(pic.id)!.y).toBeCloseTo(rising + parallax - rest, 6)
+  })
+})
+
+/** a CSS easing as a function: a cubic-bezier, `linear`, or `linear(...)` stops */
+function cssCurve(e: string): (t: number) => number {
+  if (e === 'linear') return (t) => t
+  const m = /^linear\((.*)\)$/.exec(e)
+  if (!m) {
+    const b = /^cubic-bezier\((.*)\)$/.exec(e)!
+    const [x1, y1, x2, y2] = b[1]!.split(',').map(Number)
+    return easing(`cubic-bezier(${x1},${y1},${x2},${y2})`)
+  }
+  const stops: [number, number][] = []
+  const parts = m[1]!.split(',').map((x) => x.trim().split(/\s+/))
+  parts.forEach((p, i) => {
+    const at =
+      p[1] === undefined ? (i === 0 ? 0 : i === parts.length - 1 ? 1 : NaN) : parseFloat(p[1]) / 100
+    stops.push([at, Number(p[0])])
+  })
+  // stops without a position are spread evenly between their neighbours
+  for (let i = 1; i < stops.length; i++)
+    if (Number.isNaN(stops[i]![0])) {
+      let j = i
+      while (Number.isNaN(stops[j]![0])) j++
+      const a = stops[i - 1]![0]
+      const b = stops[j]![0]
+      for (let k = i; k < j; k++) stops[k]![0] = a + ((b - a) * (k - i + 1)) / (j - i + 1)
+    }
+  return (t) => {
+    // the last stop at or before t, and the next
+    let k = 0
+    for (let i = 0; i < stops.length; i++) if (stops[i]![0] <= t) k = i
+    const [a, va] = stops[k]!
+    const next = stops[k + 1]
+    if (!next) return va
+    const [b, vb] = next
+    return b > a ? va + ((vb - va) * (t - a)) / (b - a) : vb
+  }
+}
+
+describe("an overlay's timing under on-twos or a spring", () => {
+  const el = createShape({ x: 0, y: 0, width: 800, height: 400 })
+  const text = createText({ text: 'Grand', x: 0, y: 0, width: 800, height: 120 })
+  const near = (f: (t: number) => number, g: (t: number) => number) => {
+    for (let t = 0.013; t < 1; t += 0.05) expect(f(t), String(t)).toBeCloseTo(g(t), 1)
+  }
+
+  it('the torn edge and colour-in overlays step on twos with the element', () => {
+    for (const [effect, own, params] of [
+      ['torn-reveal', 'reveal', {}],
+      ['colour-in', 'settle', { flood: 'left' }],
+    ] as const) {
+      const out = compileEffect({ effect, duration: 1000, easing: 'on-twos', params }, el, SIZE)
+      const e = String(out.ov![0]!.kf[0]!.easing)
+      expect(e, effect).not.toBe('linear')
+      near(cssCurve(e), (t) => easing(own)(stepped(t, 1000, 12)))
+    }
+  })
+
+  it('track-in and glass-focus follow a spring', () => {
+    for (const effect of ['track-in', 'glass-focus'] as const) {
+      const out = compileEffect(
+        { effect, duration: 1500, easing: 'spring-bouncy' },
+        effect === 'track-in' ? text : el,
+        SIZE,
+      )
+      const e = out.sty!.e!
+      expect(e, effect).not.toBe('linear')
+      near(cssCurve(e), easing('spring-bouncy'))
+    }
+  })
+
+  it('a plain curve stays a cubic-bezier', () => {
+    const out = compileEffect({ effect: 'track-in', duration: 900 }, text, SIZE)
+    expect(out.sty!.e).toMatch(/^cubic-bezier/)
   })
 })

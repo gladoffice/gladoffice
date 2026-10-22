@@ -21,7 +21,7 @@ export const odometer: MotionEffect = {
   runtime: (ctx) => {
     const segs = animatedSegments(ctx.text ?? '', 'grapheme')
     const turns = Math.max(0, Math.min(5, Math.round(num(ctx.params.turns, 2))))
-    const e = cssEasing(ctx.easing ?? 'settle') ?? 'linear'
+    const e = ctx.ease ?? cssEasing('settle')!
     // a digit's column: its place from the right within its number (separators skipped)
     const place: number[] = []
     let k = 0

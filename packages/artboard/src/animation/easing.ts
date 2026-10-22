@@ -158,6 +158,31 @@ export function cssEasing(spec: string | undefined): string | null {
 }
 
 /**
+ * The CSS easing a runtime piece (an overlay, a style) plays with to keep its element's
+ * timing: the curve where CSS has one, else CSS `linear()` stops, held for each frame of a
+ * stepped rate (`on-twos`) or sampled 40 times over a spring (docs/spec/motion.md, 1.4).
+ */
+export function runtimeEasing(spec: string, duration: number, fps = 0): string {
+  const css = cssEasing(spec)
+  if (css && !fps) return css
+  const ease = easing(spec)
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
+  if (!fps || duration <= 0)
+    return 'linear(' + Array.from({ length: 41 }, (_, i) => r(ease(i / 40))).join(',') + ')'
+  const frame = 1000 / fps / duration
+  const n = Math.min(120, Math.ceil(1 / frame))
+  const stops: string[] = []
+  for (let k = 0; k < n; k++) {
+    const v = r(ease(stepped(k * frame, duration, fps)))
+    stops.push(
+      v + ' ' + r(k * frame * 100) + '%',
+      v + ' ' + r(Math.min(1, (k + 1) * frame) * 100) + '%',
+    )
+  }
+  return 'linear(' + stops.join(',') + ',1 100%)'
+}
+
+/**
  * Stop-motion time (`on-twos`: 12 fps, `on-threes`: 8 fps): progress held for each frame
  * of the stepped rate, over an effect lasting `duration` ms.
  */
