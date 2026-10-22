@@ -2096,12 +2096,12 @@
         { "effect": "text-rise", "split": "line" },
         { "effect": "text-blur", "split": "line" },
         "rise",
-        "wipe"
+        "focus-in"
       ],
       "label": [
         "track-in",
         { "effect": "text-rise", "split": "word" },
-        "wipe",
+        "focus-in",
         { "effect": "text-blur", "split": "word" }
       ],
       "quote": [
