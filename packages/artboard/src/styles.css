@@ -525,6 +525,9 @@
 .gladoffice-artboard .ml-auto {
     margin-left: auto;
   }
+.gladoffice-artboard .\!hidden {
+    display: none !important;
+  }
 .gladoffice-artboard .block {
     display: block;
   }
