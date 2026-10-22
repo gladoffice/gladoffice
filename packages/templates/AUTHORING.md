@@ -463,6 +463,8 @@ uses. Display type is free; everything people read or click is not:
 - `tools/audit.mjs` warns (`web-type`) when a website has body text over 22 px or UI text
   over 18 px, display type excepted. Acceptance (`src/audit.test.ts`):
   `web-type: flags website body over 22 px and UI over 18 px, not display type`.
+- A button is about 2.6–3.2× its label size tall (44–56 px for a 16–18 px label), not
+  much wider than its longest translated label plus padding.
 
 ## Mobile apps (multi-screen)
 
