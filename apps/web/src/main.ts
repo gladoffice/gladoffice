@@ -64,6 +64,7 @@ registerServiceWorker(
       () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
       true,
     ),
+  platform.app,
 )
 startIdlePrefetch()
 

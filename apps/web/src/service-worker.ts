@@ -12,14 +12,18 @@ export function updateWaiting(
   return waiting !== null && active !== null && controller !== null && waiting !== controller
 }
 
-/** onCacheError gets the browser's reason, or nothing when the cache is full. */
+/**
+ * onCacheError gets the browser's reason, or nothing when the cache is full. `app` is
+ * `platform.app`: the desktop app serves every file locally and has no worker; the mobile
+ * app serves its own files from its package but loads templates, pictures and fonts from
+ * their sites, so its worker keeps only those (`sw.js?sites`, docs/spec/mobile.md).
+ */
 export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
   onCacheError: (reason?: string) => void,
+  app?: 'desktop' | 'mobile',
 ): void {
-  // The desktop app serves its files locally; offline caching has nothing to add.
-  const desktop = '__TAURI_INTERNALS__' in globalThis
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD || desktop) return
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD || app === 'desktop') return
   let cacheWarningShown = false
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'OFFLINE_CACHE_UNAVAILABLE' && !cacheWarningShown) {
@@ -29,7 +33,9 @@ export function registerServiceWorker(
   })
   const register = () => {
     void navigator.serviceWorker
-      .register(new URL('sw.js', document.baseURI), { scope: './' })
+      .register(new URL(app === 'mobile' ? 'sw.js?sites' : 'sw.js', document.baseURI), {
+        scope: './',
+      })
       .then((registration) => {
         const offerUpdate = () => {
           if (!updateWaiting(registration, navigator.serviceWorker.controller)) return

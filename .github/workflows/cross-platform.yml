@@ -89,7 +89,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: bun install --frozen-lockfile --ignore-scripts
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/mobile-web.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight
