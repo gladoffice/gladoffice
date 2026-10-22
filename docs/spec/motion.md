@@ -3529,3 +3529,90 @@ pure function of time and seed`, `reduced: the batch-4 loops and the lens do not
 axis-morph fades`, `batch 4 effects export to PowerPoint as listed`, `shader-bg is a loop
 on shapes with a known preset; axis effects are on text` (validator), `the runtime fits
 the 14 KB budget; the shader and the lens have their own`.
+
+### 9.15 The motion showcase (2026-10-22)
+
+Owner request (TODO.md, the motion section): the fastest way to check every effect by
+eye. The showcase is a set of documents that show every registered effect, camera move
+and transition, labelled, made from the registry, so a new effect is in them as soon as
+it is registered.
+
+**Where.** `packages/artboard/src/animation/showcase/` (`motionShowcase(names)`, exported as
+`@gladoffice/artboard/motion-showcase`): `index.ts` builds the documents, `samples.ts` the
+sample element each effect plays on, `names.ts` the labels.
+
+**The documents** (`SHOWCASE_KEYS`):
+
+| Key              | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slides`         | A deck: a title slide with the counts, a contents slide, then one slide per effect group (at most twelve cells in a 4 × 3 grid; a larger group continues on more slides), a slide with a cell for each of `shader-bg`'s ten presets, one slide per camera move (a far picture, a near one and text, by depth) and one slide per transition (titled with its id, `random` and `morph` included; a shared orb named `!!orb` moves between them for Morph). Every element effect except the website's. |
+| `website`        | A site: a hero whose pictures parallax and whose title fades as it leaves (`scroll-fade`), a scroll reveal section, count up on scroll, a card per hover effect (`tap-press`, `hover-tilt` and `axis-lens` included), a section per scroll effect built for it (below), loops with the pause toggle and a `marquee` band across the page. Presented with web Present.                                                                                                                               |
+| `app`            | A 390 × 844 app: a start screen and one screen per app transition (`shared-axis` on each of its axes x, y and z, `container-transform`, `fade-through`, `film-burn`), each titled with it; Next and Back are pressable buttons (`tap-press`) linking the screens, so each screen arrives with its transition and Back plays the back form. Presented as the clickable prototype.                                                                                                                    |
+| `video`          | 1920 × 1080 pages that advance by themselves (`advanceAfter`: the sequence plus 2.5 s): entrances, data, loops and a finale, each page with a camera move and a transition, as a video template uses them.                                                                                                                                                                                                                                                                                          |
+| `vertical-video` | The same at 1080 × 1920 (mobile video and social story).                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `design`         | A social post and a poster (over a `sunset-bands` shader) that animate when presented or exported: a picture's loop, titles, a sticker, a burst.                                                                                                                                                                                                                                                                                                                                                    |
+
+**Website scroll sections.** Each scroll effect gets a section built for what it does:
+`scroll-scrub` three pictures, each scrubbing another entrance (`of` rise, zoom, wipe) over
+its own window; `pin-scrub` a section that is a group, pinned for two screens while three
+stacked pictures cross-fade in thirds of the pin (`scroll-scrub` of `fade` in their slices);
+`sticky-stack` four cards (groups) down a tall band; `h-scroll` a track of six pictures
+wider than the page; `fixed-backdrop` a picture that stays (`span` section) while
+paragraphs scroll past; `scroll-theme` two sections without fills of their own, each with
+its colour; `scroll-fade` a title and a picture; `scroll-value` a year from 1900 and a
+clock from 05:07. A scroll effect without a section of its own gets two pictures at depths
+and a label.
+
+**Cells.** Each cell is a card with its number, its effect's id, its English name and a
+sample suited to the effect: text for text effects (a variable font, Instrument Sans, for
+`axis-morph` and `axis-lens`), a number for count-up and odometer, a split-flap board, a
+picture for picture and material reveals, `infinite-zoom`, `carve`, `drip`, `film-burn`,
+`row-build` and `turntable-3d`, the "after" picture over a grey "before" one in the same
+box for `slider-reveal`, a chart for `chart-grow` (a bar chart with three earlier periods
+for `bar-race`), a bar for progress effects, a gauge for `needle-sweep` (a dial, the needle
+drawn at its value turning about its foot, a hub over it), groups for the group effects (six
+shapes for `parts-reveal`; five cards for `deal`; three parts with callout lines and labels
+for `explode` and `callout-draw`; stroked shapes, a rule and a word for `inscribe`; a
+honeycomb of cells for `radial-stagger`; three courses of bricks for `build-up`), a
+gradient for `mesh-drift`, a rectangle for `shader-bg` (one per preset on its own slide), a
+button (a group: pill and label) for `tap-press`, a drawn shape or line for strokes, a
+silent clip for the media effects, a curve for `path`, else a shape that reads as the
+effect (a heart beats, a flame flickers). An effect without a sample of its own takes the
+catalogue's preview sample, else a shape. Entrances, emphasis, exits, paths and media play
+automatically one after another, left to right and top to bottom, each starting 350 ms
+after the one before ends (the first 600 ms after the slide appears): a click per row would
+be clearer only for a few cells, and a page of twelve plays in about twenty seconds. Loops
+start after the sequence and never stop (a loop's `stop` is set to 0).
+
+**Names.** From the Animate panel's catalogue (`animation/catalogue.ts`): each id's English
+label under it, the catalogue's groups and their order (`namesFrom` reads any module of
+that shape, so tests can pass their own).
+
+**Opening them** (decided 2026-10-22). The address `#/showcase/motion` opens all six
+documents as new tabs, the deck in front; `#/showcase/motion/<key>` opens one. It works in
+every build, the static preview included, because the documents are made in the browser
+when the address is opened (a lazy chunk; the initial JavaScript is unchanged). Nothing in
+the app links to it and no showcase file ships: it is not in the template gallery, the
+template site or any menu, so end users do not meet it, and that is fine. A document is
+opened under an id that includes a hash of its text, so after a build with new effects
+the address opens the new version in a new tab rather than showing an old one. The user
+presses Present (F5) in each.
+
+**Regenerating.** Nothing to re-run: a build with new effects shows them. `node
+packages/templates/tools/motion-showcase.mjs [--out <dir>]` writes the same documents as
+`.glad` files (for File > Open or the CLI) and prints what they cover; `--check` writes
+nothing and fails when a registered id is missing. When an effect needs a better sample
+than its kind gives, add it to `BY_ID` (`samples.ts`); a scroll effect that needs a page
+structure gets a case in the website's scroll sections (`index.ts`).
+
+Acceptance (`animation/showcase.test.ts`, `apps/web/tests/routes.test.ts`, E2E
+`motion-showcase.spec.ts`): `every registered effect, camera move and transition is in the
+showcase`, `the showcase documents survive saving and reopening`, `every showcase page
+builds its timeline and samples without errors`, `cells play one after another`, `loops
+keep going in the showcase`, `the names come from the catalogue given, else the ids`,
+`every registered id has its English name from the catalogue`, `the multi-card scroll
+effects, the compare, the needle and the group effects get samples of their own`, `the app
+arrives with each app transition and its buttons press`, `the same registry gives the same
+files`, `the motion showcase has its own address`, `the <key> showcase presents to the end
+without errors` (E2E, one per document), `the address opens every showcase document, the
+first in front` (E2E).

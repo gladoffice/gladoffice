@@ -19,6 +19,7 @@
     "./gallery": "./src/gallery/index.ts",
     "./template-search": "./src/gallery/template-search.ts",
     "./thumbnail": "./src/thumbnail.ts",
+    "./motion-showcase": "./src/animation/showcase/index.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
