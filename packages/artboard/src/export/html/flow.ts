@@ -33,8 +33,7 @@ img[src=""]{visibility:hidden}
 .al-menu nav a{display:block;padding:12px 20px;font-size:17px;color:var(--menu-fg);text-decoration:none;font-family:var(--menu-font,inherit)}
 @media (max-width:1023.98px){
 .al-br{white-space:normal}
-.al-page [data-el-type="text"]{overflow-wrap:break-word}
-.al-page .al-run{hyphens:auto;-webkit-hyphens:auto}
+.al-page [data-el-type="text"]{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 }
 `
 const px = (n: number) => `${Math.round(n * 100) / 100}px`
@@ -230,7 +229,11 @@ export function flowMarkup(
         const decls = BPS.map((bp, i) => {
           const o = overrideAt(el.responsive, bp)
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
-          return childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : o.order, parent(bp), design)
+          const d = childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : o.order, parent(bp), design)
+          // an auto-layout group's box is a column its container fills, so a min-height on the
+          // group reaches the container and the absolute children (a ground) placed in it
+          if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          return d
         }) as [Decls, Decls, Decls]
         n.setAttribute('style', style(decls[0]))
         for (const [k, v] of Object.entries(kept)) if (v) n.style.setProperty(k, v)
@@ -284,7 +287,7 @@ export function flowMarkup(
           position: 'relative',
           width: '100%',
           height: 'auto',
-          'min-height': '100%',
+          flex: '1 0 auto',
           'box-sizing': 'border-box',
         })) as unknown as [Decls, Decls, Decls]
         box.setAttribute('style', style(cd[0]))

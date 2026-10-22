@@ -22,6 +22,8 @@ export interface Resolved {
   hidden: boolean
   /** scaleContent groups and their content: the factor the content is drawn at */
   scale: number
+  /** a group collapsed into a menu button at this width (its children are hidden) */
+  menu?: true
 }
 
 /** a text box's height at a width and font size */
@@ -89,6 +91,8 @@ function naturalWidth(el: CanvasElement, ctx: Ctx): number {
 function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
   if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
+  if (el.type === 'group' && ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse)
+    return Math.max(MENU_BUTTON, s.minHeight ?? 0)
   if (s.height === 'hug') {
     const min = s.minHeight ?? 0
     if (el.type === 'text') {
@@ -282,6 +286,11 @@ function placeByConstraints(
 function place(el: CanvasElement, x: number, y: number, w: number, h: number, ctx: Ctx, scale = 1) {
   ctx.boxes.set(el.id, { x, y, width: w, height: h, hidden: false, scale })
   if (el.type !== 'group') return
+  if (ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse) {
+    ctx.boxes.set(el.id, { x, y, width: w, height: h, hidden: false, scale, menu: true })
+    for (const c of el.children) hide(c, ctx)
+    return
+  }
   if (scale !== 1) {
     for (const c of el.children) {
       if (isHidden(c, ctx)) hide(c, ctx)

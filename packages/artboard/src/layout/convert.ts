@@ -367,10 +367,10 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
   if (ctx.bar) out = setOverride(out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
   else if (wide) {
     out = setOverride(out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
-    // columns that would be narrower than 240 px on a 768 px tablet stack there already
+    // columns that would be narrower than 300 px on a 768 px tablet stack there already
     const grows = kids.map((k) => k.layout?.grow ?? 0)
     const total = grows.reduce((a, b) => a + b, 0)
-    if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 240)
+    if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 300)
     {
       out = setOverride(out, 'tablet', { autoLayout: { direction: 'column', gap: 32, align: 'stretch' } })
       out = {

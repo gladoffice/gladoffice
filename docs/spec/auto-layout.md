@@ -347,8 +347,9 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   verse) and lists keep their breaks. Export: each soft break is a `span.al-br` whose
   `white-space` is `normal` below 1024 px; the canvas preview and the engine's measure use
   `softText`.
-- **Hyphenation**: below 1024 px running text (`.al-run`) takes `hyphens: auto` (the page's
-  `lang` picks the rules); every text may break an overlong word (`overflow-wrap`).
+- **Hyphenation**: below 1024 px every text takes `hyphens: auto` (the page's `lang` picks
+  the rules) and may break an overlong word (`overflow-wrap`); running text is marked
+  `.al-run`.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
   document's language) listing its link children; its own children are hidden at that
@@ -379,7 +380,7 @@ approximation (catalogue reports only).
 | ground        | absolute child, `left-right` × `top-bottom`, drawn first                                                                                                                                                                                         |
 | backdrop      | absolute child, `scale` × `scale`; a decorative plane larger than a tenth of the section is hidden on tablet and phone                                                                                                                          |
 | rows          | a group, `autoLayout` column, gap 0; each child's distance from the one above as its top margin (tablet ≤ 64, phone ≤ 40) and its inset from the start edge as its start margin (0 below desktop); children all centred on the stack: `align: center` |
-| cols (wide)   | a group, `autoLayout` row, gap = the smallest gap (floored), the rest as start margins; children width fill, `grow` = their design width (text columns reach their real box where it fits); phone: `direction: column`, gap 28, stretch, margins 0; a column under 240 px on a 768 px tablet: the same on tablet; four or more: tablet `wrap` with `minWidth` half a tablet line |
+| cols (wide)   | a group, `autoLayout` row, gap = the smallest gap (floored), the rest as start margins; children width fill, `grow` = their design width (text columns reach their real box where it fits); phone: `direction: column`, gap 28, stretch, margins 0; a column under 300 px on a 768 px tablet: the same on tablet; four or more: tablet `wrap` with `minWidth` half a tablet line |
 | cols (narrow) | (under half the page wide, or in the topbar) a group, `autoLayout` row with `wrap`, children `fixed` at their widths                                                                                                                             |
 | topbar        | (only the columns holding its links) its row split into two ends pushed apart (`justify: space-between`) at its widest space; below desktop the first end fills and the second hugs; its run of nav links (texts, or groups around one) a row with tablet `collapse`, `order: 99`, width hug; an end holding that menu and a button (no brand) collapses whole on phone, so header actions never clip |
 | box           | a group, `autoLayout` column; the shape or picture an absolute `left-right` × `top-bottom` ground; padding the content's inset (the far side at most the near side, at least 24; tablet sides ≤ 40, phone ≤ 20); width fixed, height hug, `minHeight` the design height; below desktop a picture box keeps its proportions as `minHeight` (a shape box: 0) |
