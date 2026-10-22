@@ -138,6 +138,10 @@ import { rippleRing } from './ripple-ring'
 import { rowBuild } from './row-build'
 import { skewSettle } from './skew-settle'
 import { sliderReveal } from './slider-reveal'
+// batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+import { axisLens, axisMorph } from './axis'
+import { shaderBg } from './shader-bg'
+import { turntable3d } from './turntable-3d'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -294,6 +298,11 @@ const ALL: MotionEffect[] = [
   lettersConverge,
   sliderReveal,
   rowBuild,
+  // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
+  shaderBg,
+  turntable3d,
+  axisMorph,
+  axisLens,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

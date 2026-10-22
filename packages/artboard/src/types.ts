@@ -239,6 +239,11 @@ export type AnimationEffect =
   | 'letters-converge'
   | 'slider-reveal'
   | 'row-build'
+  /** batch 4 (docs/spec/motion.md, 9.14): shader backgrounds, the turntable, variable axes */
+  | 'shader-bg'
+  | 'turntable-3d'
+  | 'axis-morph'
+  | 'axis-lens'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {

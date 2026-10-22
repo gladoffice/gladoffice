@@ -362,6 +362,11 @@ const EFFECTS = new Set([
   'letters-converge',
   'slider-reveal',
   'row-build',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])

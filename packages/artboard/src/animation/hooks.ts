@@ -2,8 +2,12 @@
 // Scroll and hover for exported websites and apps (docs/spec/motion.md, 6.2 and 6.3): a
 // scroll step follows its band's passage through the viewport, a hover step plays while
 // the pointer or keyboard focus is on its element and plays back when it leaves.
+import type { LensRuntime } from './lens'
 import type { Player } from './player'
 import type { Timeline } from './timeline'
+
+/** exported HTML defines this when a page has an axis lens (shells.ts) */
+declare const motionLens: LensRuntime | undefined
 
 export interface Hooks {
   /**
@@ -78,6 +82,12 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
       frame.querySelectorAll('[data-el-id]'),
       (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
     )
+    // an axis lens follows the pointer over its text (docs/spec/motion.md, 9.14)
+    if (s.lens) {
+      if (typeof motionLens !== 'undefined' && motionLens)
+        for (const n of nodes) motionLens.mount(n, s.lens, 0, false)
+      continue
+    }
     // stars follow a fine pointer over the element and fade (docs/spec/motion.md, 9.8)
     const star = s.effect === 'cursor-trail' && s.pieces ? s.pieces[0] : null
     if (star) {

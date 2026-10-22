@@ -2,8 +2,8 @@
 <script lang="ts">
   /**
    * What an element's effects add to it (docs/spec/motion.md, 9.7, Parts), drawn in its
-   * final state: tape strips stay; the route's follower, the sheen band and the hover fill
-   * wait outside the element or hidden. The player moves each as `data-motion-part`; the
+   * final state: tape strips stay; the route's follower, the sheen band, the hover fill and
+   * the turntable's glint (9.14) wait outside the element or hidden. The player moves each as `data-motion-part`; the
    * hand-drawn boil's filters are defined here for it.
    */
   import type { CanvasElement } from '../../types'
@@ -42,6 +42,11 @@
     effectParams(el, 'sheen') ?? (tilt?.sheen ? { angle: 25, band: 0.5 } : null),
   )
   const fill = $derived(effectParams(el, 'hover-fill'))
+  const turntable = $derived(effectParams(el, 'turntable-3d'))
+  const glint = $derived(turntable && turntable.glint !== false && turntable.glint !== 'false')
+  /** the glint's band: a soft white diagonal that sweeps across the turning card */
+  const GLINT =
+    'linear-gradient(105deg, transparent 32%, rgba(255,255,255,0.42) 50%, transparent 68%)'
   const boil = $derived(effectParams(el, 'line-boil'))
   // the compare's handle (9.13): a divider with a round grip, hidden at rest
   const slider = $derived(effectParams(el, 'slider-reveal'))
@@ -201,6 +206,23 @@
       style:border-radius="50%"
       style:background={solid(slider.color)}
       style:box-shadow="0 0 12px rgba(0,0,0,0.6)"
+    ></div>
+  </div>
+{/if}
+{#if glint}
+  <div
+    aria-hidden="true"
+    style:position="absolute"
+    style:inset="0"
+    style:overflow="hidden"
+    style:pointer-events="none"
+  >
+    <div
+      data-motion-part="glint"
+      style:position="absolute"
+      style:inset="0"
+      style:opacity="0"
+      style:background={GLINT}
     ></div>
   </div>
 {/if}

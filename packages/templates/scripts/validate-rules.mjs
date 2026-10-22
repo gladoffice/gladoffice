@@ -168,6 +168,24 @@ const ANIMATION_EFFECTS = new Set([
   'letters-converge',
   'slider-reveal',
   'row-build',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
+  'axis-morph',
+  'axis-lens',
+])
+// the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
+const SHADER_PRESETS = new Set([
+  'aurora',
+  'mesh-gradient',
+  'flow-field',
+  'film-grain',
+  'liquid-chrome',
+  'noise-clouds',
+  'sunset-bands',
+  'starfield',
+  'caustics',
+  'plasma-soft',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -216,6 +234,9 @@ const LOOP_EFFECTS = new Set([
   // the gallery effects (docs/spec/motion.md, 9.13)
   'fire-flicker',
   'lamp-flicker',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'turntable-3d',
 ])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
@@ -759,6 +780,12 @@ function checkElement(errors, el, W, H, path, cat) {
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
       (HOVER_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
       (LOOP_EFFECTS.has(a.effect) && a.trigger !== 'loop') ||
+      // batch 4: a shader on a shape with a preset of ours, the axis effects on text, the
+      // lens on hover or as a loop
+      (a.effect === 'shader-bg' &&
+        (el.type !== 'shape' || !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
+      ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
+      (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||

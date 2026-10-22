@@ -74,6 +74,11 @@ export interface MotionFrame {
   // the gallery effects (docs/spec/motion.md, 9.13)
   /** a shear in degrees along x and y, after the element's own rotation (a poster slam) */
   skew?: [number, number]
+  // batch 4: shader backgrounds and variable axes (docs/spec/motion.md, 9.14)
+  /** the phase (0–1) of a loop its runtime piece draws itself: a shader's frame, a lens's place */
+  ph?: number
+  /** how far a text's axes have moved from the effect's `from` to the text's own (0–1) */
+  ax?: number
 }
 
 /** a frame at `o` (0–1) of the effect's run */
@@ -134,6 +139,9 @@ export const REST: Required<
   // batch 3
   carve: -1,
   skew: [0, 0],
+  // batch 4
+  ph: 0,
+  ax: 1,
 }
 
 const PROPS: FrameProp[] = [
@@ -178,6 +186,9 @@ const PROPS: FrameProp[] = [
   'carve',
   // the gallery effects
   'skew',
+  // batch 4
+  'ph',
+  'ax',
 ]
 
 /** the properties a list of keyframes animates */

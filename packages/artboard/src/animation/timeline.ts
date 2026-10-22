@@ -81,6 +81,9 @@ export interface Step {
   ov?: RuntimePlan['ov']
   sty?: RuntimePlan['sty']
   origin?: string
+  /** batch 4 (docs/spec/motion.md, 9.14): a shader background, an axis lens */
+  gl?: RuntimePlan['gl']
+  lens?: RuntimePlan['lens']
   /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
   chartPart?: true
   // the scroll half of batch 3 (docs/spec/motion.md, 9.11; scroll.ts reads these)
@@ -167,6 +170,7 @@ export function effectContext(
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
     ...(extra.kids ? { kids: extra.kids } : {}),
+    id: el.id,
   }
 }
 

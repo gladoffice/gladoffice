@@ -572,3 +572,25 @@ describe('batch 3, the app and material half, in PowerPoint (docs/spec/motion.md
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 })
+
+describe('batch 4 in PowerPoint (docs/spec/motion.md, 9.14)', () => {
+  it('batch 4 effects export to PowerPoint as listed', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 4' })
+    const sky = createShape({ x: 0, y: 0, width: 1920, height: 1080 })
+    sky.animation = fx('shader-bg', { trigger: 'loop', duration: 20000 })
+    const card = createShape({ x: 600, y: 200, width: 600, height: 400 })
+    card.animation = fx('turntable-3d', { trigger: 'loop', duration: 6000 })
+    const title = createText({ text: 'Under tension', x: 100, y: 800, width: 900, height: 120 })
+    title.animation = fx('axis-morph', { duration: 1200 })
+    const lens = createText({ text: 'Lens', x: 1100, y: 800, width: 600, height: 120 })
+    lens.animation = fx('axis-lens', { trigger: 'hover' })
+    doc.pages[0]!.elements.push(sky, card, title, lens)
+    const result = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    // axis-morph is a fade; the loops and the lens are left out
+    expect(anims.map((a) => a.effect)).toEqual(['fade'])
+    expect(result.notice.map((n) => n.element).sort()).toEqual(
+      ['axis-lens', 'axis-morph', 'shader-bg', 'turntable-3d'].sort(),
+    )
+  })
+})

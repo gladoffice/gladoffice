@@ -24,6 +24,8 @@ const DRAWN_PARTS = new Set([
   'hover-tilt',
   // the gallery effects (docs/spec/motion.md, 9.13)
   'slider-reveal',
+  // batch 4: the turntable's glint (docs/spec/motion.md, 9.14)
+  'turntable-3d',
 ])
 
 /** does the element have an effect that adds parts to it */

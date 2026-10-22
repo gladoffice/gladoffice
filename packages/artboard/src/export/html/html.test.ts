@@ -450,6 +450,29 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(html(files)).toContain('artboard-pause')
   })
 
+  it('the exported page carries the shader runtime only when a page uses it', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({ animation: fx('shader-bg', { trigger: 'loop', duration: 20000 }) }),
+    ]
+    d.pages[1].elements = [
+      { ...createText({ text: 'Glyph' }), animation: fx('axis-lens', { trigger: 'hover' }) },
+    ]
+    const files = buildHtmlFiles(d)
+    // the shader's runtime and its preset's source, beside the pieces; no lens on this page
+    expect(html(files)).toContain('var motionShader = (function artboardShader')
+    expect(html(files)).toContain('vec3 shade(vec2 uv, float asp)')
+    expect(html(files)).not.toContain('motionLens =')
+    // its still frame is not in the markup: the gradient stays under the live canvas
+    expect(html(files)).not.toContain('data-shader-still')
+    // the shape draws its preset's designed gradient (aurora: the horizon colour first)
+    expect(html(files)).toMatch(/<linearGradient[^>]*>\s*<stop offset="0%?" stop-color="#1d3b4f"/)
+    const second = [...files.keys()].find((k) => k.endsWith('.html') && k !== 'index.html')!
+    expect(html(files, second)).toContain('var motionLens = (function artboardLens')
+    expect(html(files, second)).not.toContain('artboardShader')
+  })
+
   it("the pause toggle speaks the document's language", { timeout: 60_000 }, async () => {
     const d = doc()
     d.kind = 'site'
