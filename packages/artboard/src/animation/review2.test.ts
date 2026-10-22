@@ -270,3 +270,18 @@ describe("an export's transition CSS", () => {
     expect(arrivalCss(['push'])).toContain('@keyframes artboard-tr-push{')
   })
 })
+
+describe('line-boil', () => {
+  it('switches frames at its fps: one period is its frames at that rate', () => {
+    const line = createShape({ x: 0, y: 0, width: 400, height: 4 })
+    const period = (params: object) =>
+      compileEffect(
+        { effect: 'line-boil', duration: 300, trigger: 'loop', params: params as never },
+        line,
+        SIZE,
+      ).duration
+    expect(period({ fps: 5, frames: 3 })).toBe(600)
+    expect(period({ fps: 12, frames: 4 })).toBe(333)
+    expect(period({})).toBe(300)
+  })
+})
