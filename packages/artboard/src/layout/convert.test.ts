@@ -118,4 +118,30 @@ describe('convertPage', () => {
     expect(ids).toContain(a.id)
     expect(ids).toContain(b.id)
   })
+
+  it('a group of three boxes keeps their places within 1 px', () => {
+    const boxAt = (x: number, n: number): CanvasElement[] => [
+      base(x, 0, 120, 90, { type: 'shape', shapeId: 'rect', id: `bg${n}` }),
+      text(x + 20, 30, 80, 24, { role: 'label', id: `t${n}`, text: 'Box' }),
+    ]
+    const g = {
+      id: 'three',
+      type: 'group',
+      x: 200,
+      y: 300,
+      width: 400,
+      height: 90,
+      rotation: 0,
+      opacity: 1,
+      children: [...boxAt(0, 1), ...boxAt(140, 2), ...boxAt(280, 3)],
+    } as never as GroupElement
+    const out = convertGroup(g, measure, { designWidth: 1440 })
+    expect([out.width, out.height]).toEqual([400, 90])
+    const page = { id: 'p', background: '#fff', height: 900, elements: [out] } as Page
+    const { boxes } = resolveLayout(page, 1440, measure, { designWidth: 1440 })
+    for (const [id, x] of [['bg1', 200], ['bg2', 340], ['bg3', 480]] as const) {
+      expect(Math.abs(boxes.get(id)!.x - x)).toBeLessThanOrEqual(1)
+      expect(Math.abs(boxes.get(id)!.width - 120)).toBeLessThanOrEqual(1)
+    }
+  })
 })

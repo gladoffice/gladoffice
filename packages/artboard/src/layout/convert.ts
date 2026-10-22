@@ -139,8 +139,8 @@ function inset(outer: RBox, cut: RBox, inner: CanvasElement | null): Insets {
   return {
     t: r1(cut.y - outer.y),
     l: r1(l),
-    // content set to one side keeps its width, not the far inset (which would squeeze it)
-    r: r1(Math.min(Math.max(0, outer.x + outer.w - x - w), Math.max(l, 24))),
+    // the design's own inset (tablet and phone overrides narrow it)
+    r: r1(Math.max(0, outer.x + outer.w - x - w)),
     b: 0,
   }
 }
@@ -647,7 +647,11 @@ function withoutIds(page: Page, ids: Set<string>): Page {
  * the group's width so its stored geometry stays where it was. The group keeps its id,
  * place, role, link and motion; its children keep theirs.
  */
-export function convertGroup(group: GroupElement, measure: MeasureText, opts: { rtl?: boolean } = {}): GroupElement {
+export function convertGroup(
+  group: GroupElement,
+  measure: MeasureText,
+  opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind } = {},
+): GroupElement {
   const at0 = { ...group, x: 0, y: 0 } as GroupElement
   const page: Page = { id: group.id, background: 'transparent', elements: [at0], height: group.height }
   const ctx: Ctx = {
@@ -674,8 +678,14 @@ export function convertGroup(group: GroupElement, measure: MeasureText, opts: { 
       if (out.type === 'group') out.children = relative(out.children, e.x, e.y)
       return out
     })
-  const draft = { ...built, x: 0, y: 0, children: relative(built.children, built.x, built.y), layout: { width: 'fill' as const, height: 'hug' as const } }
-  const laid = relayoutPage({ ...page, elements: [draft], autoLayout: auto({}) }, group.width, measure, { rtl: opts.rtl })
+  // laid out at the document's width (its desktop or an app's base), the group at its own width
+  const width = Math.max(group.width, opts.designWidth ?? 1440)
+  const draft = { ...built, x: 0, y: 0, children: relative(built.children, built.x, built.y), layout: { width: 'fixed' as const, height: 'hug' as const } }
+  const laid = relayoutPage({ ...page, elements: [draft], autoLayout: auto({}) }, width, measure, {
+    rtl: opts.rtl,
+    designWidth: width,
+    ...(opts.kind ? { kind: opts.kind } : {}),
+  })
   const g = laid.elements[0] as GroupElement
   const out: GroupElement = { ...g, x: group.x, y: group.y }
   if (group.layout) out.layout = group.layout

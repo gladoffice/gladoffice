@@ -504,9 +504,10 @@ approximation (catalogue reports only).
   tablet one (`max(minimum, 0.68 × size)`, under the 0.71 a 1024 px window gives, so the
   desktop range is plain proportion).
 - Art reaching past the page's edge is clipped to the page (a known drift).
-- `convertGroup(group, measure, { rtl })` turns one group to auto layout (the editor's
-  "auto layout" on a selection): its children cut as a section's are, laid out at its width,
-  so nothing moves; the group keeps its id, place, role, link, motion and own `layout`.
+- `convertGroup(group, measure, { rtl, designWidth, kind })` turns one group to auto layout (the editor's
+  "auto layout" on a selection): its children cut as a section's are, laid out at the
+  document's width (the desktop breakpoint, or an app's base) with the group at its own
+  width and the design's own insets, so nothing moves; the group keeps its id, place, role, link, motion and own `layout`.
 - Run on the six review sites first; report the rate over the catalogue
   (`packages/templates/tools/responsive-report.ts` in Node, the harness in a browser);
   migrate nothing else until the owner agrees.
