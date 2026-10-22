@@ -21,6 +21,8 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { ui } from '../uiState.svelte'
+  import { RAIL_CHROME } from './railWidth'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
@@ -73,7 +75,11 @@
     renaming = editor.addSection(t('Untitled section'))
   }
   const targetWidth = $derived(
-    vertical ? 148 : doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height),
+    vertical
+      ? ui.railWidth - RAIL_CHROME
+      : doc.width >= doc.height
+        ? 96
+        : Math.round((96 * doc.width * 1.2) / doc.height),
   )
   const label = (key: 'item' | 'duplicate' | 'delete' | 'add', n = 0) =>
     vertical
@@ -269,8 +275,9 @@
   aria-label={vertical ? t('Slides') : undefined}
   tabindex={vertical ? 0 : undefined}
   onkeydown={railKey}
+  style:width={vertical ? `${ui.railWidth}px` : undefined}
   class="artboard-scroll flex shrink-0 bg-surface {vertical
-    ? 'w-[196px] flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
+    ? 'flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
     : 'items-end gap-2 overflow-x-auto border-t border-ink-100 px-3 py-2'}"
 >
   {#each doc.pages as page, i (page.id)}

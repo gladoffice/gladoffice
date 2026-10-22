@@ -247,6 +247,8 @@ export default {
   'Speaker notes': '발표자 노트',
   'Click to add speaker notes': '클릭하여 발표자 노트 추가',
   'Resize speaker notes': '발표자 노트 크기 조절',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': '슬라이드 축소판 크기 조절',
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',
@@ -882,7 +884,7 @@ export default {
   // ── motion paths
   'Motion path': '이동 경로',
   'Motion paths': '이동 경로',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': '스크롤 및 호버',
   'Scrub with scroll': '스크롤에 맞춰 재생',
   'Pin while scrolling': '스크롤 중 고정',
@@ -897,7 +899,7 @@ export default {
   'Go to section': '섹션으로 이동',
   'Top of the page': '페이지 맨 위',
   'Section {n}': '섹션 {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': '방사형 시차',
   'Ripple rings': '물결 고리',
   Quake: '지진',
@@ -1965,7 +1967,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     '이 디자인은 인쇄용이라 움직이지 않습니다. 인쇄와 내보내기에서는 디자인한 그대로 표시됩니다.',
   'Show effects anyway': '그래도 효과 표시',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': '모션이 있는 MP4 또는 WebM',
   'Animated GIF': '애니메이션 GIF',
   'Loops anywhere, no sound': '어디서나 반복, 소리 없음',
@@ -2138,7 +2140,7 @@ export default {
     '이전 화면이 사라진 뒤 새 화면이 나타납니다.',
   'A warm light leak burns through to the new page.':
     '따뜻한 빛 번짐이 번지며 새 페이지로 넘어갑니다.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     '십자수나 자수처럼 한 줄씩 수놓듯 나타납니다.',
   'Running stitch': '러닝 스티치',
@@ -2241,19 +2243,19 @@ export default {
   Level: '단계',
   Through: '경유',
   Axis: '축',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': '오프셋(0: 표준)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (원본)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': '보는 사람에게 표시할 애니메이션',
+  'No animation': '애니메이션 없음',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    '페이지가 최종 상태로 표시되며 전환, 스크롤 효과, 반복 애니메이션은 재생되지 않습니다.',
+  "When the viewer's system allows it": '보는 사람의 시스템이 허용할 때',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    '시스템에서 동작 줄이기를 설정한 사람에게는 짧은 페이드 효과만 표시됩니다.',
+  'Always animate': '항상 애니메이션 재생',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    '해당 설정을 무시합니다. 깜박임은 초당 3회 미만으로 유지되며 반복 애니메이션에는 일시 중지 버튼이 계속 표시됩니다.',
 } satisfies Record<MessageKey, string>

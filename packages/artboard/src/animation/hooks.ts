@@ -2,6 +2,7 @@
 // Scroll and hover for exported websites and apps (docs/spec/motion.md, 6.2 and 6.3): a
 // scroll step follows its band's passage through the viewport, a hover step plays while
 // the pointer or keyboard focus is on its element and plays back when it leaves.
+import type { artboardHit } from './hit'
 import type { LensRuntime } from './lens'
 import type { artboardTrail } from './trail'
 import type { Player } from './player'
@@ -11,6 +12,8 @@ import type { Timeline } from './timeline'
 declare const motionLens: LensRuntime | undefined
 /** exported HTML defines this when a page has a cursor trail (shells.ts, trail.ts) */
 declare const motionTrail: typeof artboardTrail | undefined
+/** exported HTML defines this when a page has a hover that moves (shells.ts, hit.ts) */
+declare const motionHit: ReturnType<typeof artboardHit> | undefined
 
 export interface Hooks {
   /**
@@ -171,15 +174,18 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         n.addEventListener('keyup', up)
         continue
       }
-      if (fine) {
+      // a hover that moves is caught on the element's box at rest (9.31, hit.ts)
+      const hit = fine && typeof motionHit == 'function' ? motionHit(n, s, go) : null
+      if (fine && !hit) {
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
-      // a tilt turns towards the pointer (docs/spec/motion.md, 9.11)
+      // a tilt turns towards the pointer (docs/spec/motion.md, 9.11), measured on the box at
+      // rest
       const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]! : null
       if (tilt && fine)
         n.addEventListener('pointermove', (e) => {
-          const b = n.getBoundingClientRect()
+          const b = (hit || n).getBoundingClientRect()
           const k = 2 * (tilt.rx || 0)
           const x = ((e.clientX - b.left) / b.width - 0.5) * k
           const y = ((b.top - e.clientY) / b.height + 0.5) * k

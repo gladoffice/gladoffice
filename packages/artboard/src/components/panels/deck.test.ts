@@ -67,6 +67,42 @@ describe('slides layout', () => {
     expect(design.host.querySelector('[data-speaker-notes]')).toBeNull()
   })
 
+  it('the rail handle resizes with the arrow keys and a double-click resets it', async () => {
+    localStorage.removeItem('artboard:rail-width:deck')
+    const { host } = await open(deck)
+    const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+    const handle = host.querySelector<HTMLElement>('[data-rail-resize]')!
+    expect(handle.getAttribute('role')).toBe('separator')
+    expect(handle.getAttribute('aria-orientation')).toBe('vertical')
+    expect(handle.tabIndex).toBe(0)
+    expect(rail.style.width).toBe('196px')
+    const key = (k: string) => {
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+      flushSync()
+    }
+    key('ArrowRight')
+    expect(rail.style.width).toBe('212px')
+    expect(handle.getAttribute('aria-valuenow')).toBe('212')
+    // the thumbnails follow the width
+    expect(rail.querySelector<HTMLElement>('[data-page-thumb] [style*="width"]')!.style.width).toBe(
+      '164px',
+    )
+    expect(localStorage.getItem('artboard:rail-width:deck')).toBe('212')
+    key('End')
+    expect(rail.style.width).toBe('480px')
+    key('ArrowRight')
+    expect(rail.style.width).toBe('480px')
+    handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    expect(rail.style.width).toBe('196px')
+    expect(localStorage.getItem('artboard:rail-width:deck')).toBe('196')
+    // a design has no rail and no handle
+    dispose?.()
+    document.body.replaceChildren()
+    const design = await open({ width: 1080, height: 1080 })
+    expect(design.host.querySelector('[data-rail-resize]')).toBeNull()
+  })
+
   it('the rail adds slides and moves through them with the arrow keys', async () => {
     const { host } = await open(deck)
     const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!

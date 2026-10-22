@@ -896,6 +896,17 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
     reorder, duplicate, delete, add a slide) instead of the bottom page strip;
+  - the rail is resizable: a handle on its inner edge (resize cursor; a focusable
+    `role="separator"` with `aria-orientation="vertical"`, labelled "Resize slide
+    thumbnails") sets its width live between 120 and 480 px (default 196). ←/→ step it
+    by 16 px (towards the canvas widens it, also right to left), Home and End go to the
+    bounds, a double-click returns to the default, and the thumbnails scale to the
+    width. The width is kept per document kind in `localStorage`
+    (`artboard:rail-width:<kind>`; storage that throws falls back to the default).
+    Designs and websites keep their bottom page strip, and phones the strip, with no
+    handle. Acceptance: `the rail width is clamped and remembered per kind`
+    (`packages/artboard/src/components/panels/railWidth.test.ts`), `the rail handle
+resizes with the arrow keys and a double-click resets it` (`deck.test.ts`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
     collapsible; notes are `Page.notes` (plain text) and travel in `.glad`;
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
@@ -3667,6 +3678,24 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
 - **Export:**
   - Pixel-accurate HTML (absolute layout, scaled pages) as a zip, from File › Export
     design › HTML (one file per page for a website, one app for an app).
+  - **Website and app exports never use JavaScript for layout or scaling** (owner
+    decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
+    never shows at its designed size and then jumps: the body is an inline-size container
+    and the frame's scale is `--artboard-k: tan(atan2(100cqw, <width>px))`, the container's width
+    (the window less a classic vertical scrollbar) over the page's width, a plain number.
+    A website fills the width; an app screen or a design never grows past its size (an app
+    fills a window up to 500 px wide; a design keeps 32 px each side). The frame's height
+    is the page's height times the scale, plus what its scroll pins add (`d` page px
+    each, times the scale, and `dv` viewports each, as `100vh`; none under reduced
+    motion, as the runtime drops pins then), so the scroll length is right before any
+    script runs. A browser without `atan2` or container units shows the page unscaled at
+    its own width, centred, and may scroll sideways; no script steps in. The runtime only
+    reads the scale back (the frame's width over the page's) for scroll reveals, scroll
+    effects and in-page links, on load and on resize. This scale is an interim step; a
+    reflowing, responsive website export replaces it later.
+    Acceptance (`packages/artboard/src/export/html/runtime.test.ts`): `a page export scales
+in CSS before first paint and no script sizes or scales it`, `a page export adds its
+pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out frame`.
   - With an AI key: "Generate semantic code" (Export › HTML, website or app) sends the
     design's structured description (the HTML export's README: pages, texts, links,
     colours, fonts) and a PNG of its first page to the user's provider through

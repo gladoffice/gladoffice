@@ -248,6 +248,8 @@ export default {
   'Speaker notes': 'Ghi chú của người thuyết trình',
   'Click to add speaker notes': 'Bấm để thêm ghi chú của người thuyết trình',
   'Resize speaker notes': 'Đổi kích thước ghi chú của người thuyết trình',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'Đổi kích thước hình thu nhỏ của trang chiếu',
   'Show notes': 'Hiện ghi chú',
   'Hide notes': 'Ẩn ghi chú',
   'Presenter view': 'Chế độ xem Người thuyết trình',
@@ -880,7 +882,7 @@ export default {
   // ── motion paths
   'Motion path': 'Đường chuyển động',
   'Motion paths': 'Đường chuyển động',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Cuộn & di chuột',
   'Scrub with scroll': 'Phát theo thao tác cuộn',
   'Pin while scrolling': 'Ghim khi cuộn',
@@ -895,7 +897,7 @@ export default {
   'Go to section': 'Chuyển đến phần',
   'Top of the page': 'Đầu trang',
   'Section {n}': 'Phần {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'So le tỏa tròn',
   'Ripple rings': 'Vòng gợn sóng',
   Quake: 'Động đất',
@@ -1964,7 +1966,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'Thiết kế này dành cho in ấn nên không chuyển động. Bản in và bản xuất sẽ hiển thị đúng như thiết kế.',
   'Show effects anyway': 'Vẫn hiện hiệu ứng',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 hoặc WebM, có chuyển động',
   'Animated GIF': 'GIF động',
   'Loops anywhere, no sound': 'Lặp lại ở mọi nơi, không có âm thanh',
@@ -2142,7 +2144,7 @@ export default {
     'Màn hình cũ mờ dần đi, rồi màn hình mới hiện dần lên.',
   'A warm light leak burns through to the new page.':
     'Ánh sáng rò ấm cháy xuyên qua để hiện trang mới.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'Được thêu vào từng hàng, như thêu chữ thập hoặc thêu tay.',
   'Running stitch': 'Mũi chạy',
@@ -2245,19 +2247,19 @@ export default {
   Level: 'Mức',
   Through: 'Qua',
   Axis: 'Trục',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'Độ lệch (0: tiêu chuẩn)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (bản gốc)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'Hiệu ứng chuyển động cho người xem',
+  'No animation': 'Không có hiệu ứng chuyển động',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'Các trang hiển thị ở trạng thái cuối cùng, không có hiệu ứng chuyển trang, hiệu ứng cuộn hay chuyển động lặp lại.',
+  "When the viewer's system allows it": 'Khi hệ thống của người xem cho phép',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'Người xem đã bật chế độ giảm chuyển động trong hệ thống chỉ thấy hiệu ứng mờ dần nhanh.',
+  'Always animate': 'Luôn phát hiệu ứng chuyển động',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'Bỏ qua cài đặt đó. Tần suất nhấp nháy vẫn dưới 3 lần mỗi giây và các chuyển động lặp lại vẫn có nút tạm dừng.',
 } satisfies Record<MessageKey, string>

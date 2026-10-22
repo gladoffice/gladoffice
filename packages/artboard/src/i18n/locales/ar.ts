@@ -247,6 +247,8 @@ export default {
   'Speaker notes': 'ملاحظات المتحدث',
   'Click to add speaker notes': 'انقر لإضافة ملاحظات المتحدث',
   'Resize speaker notes': 'تغيير حجم ملاحظات المتحدث',
+  // English placeholder, to be translated
+  'Resize slide thumbnails': 'تغيير حجم الصور المصغرة للشرائح',
   'Show notes': 'إظهار الملاحظات',
   'Hide notes': 'إخفاء الملاحظات',
   'Presenter view': 'عرض مقدم العرض',
@@ -878,7 +880,7 @@ export default {
   // ── motion paths
   'Motion path': 'مسار الحركة',
   'Motion paths': 'مسارات الحركة',
-  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'التمرير والمرور بالمؤشر',
   'Scrub with scroll': 'التحكم بالتمرير',
   'Pin while scrolling': 'تثبيت أثناء التمرير',
@@ -893,7 +895,7 @@ export default {
   'Go to section': 'انتقل إلى القسم',
   'Top of the page': 'أعلى الصفحة',
   'Section {n}': 'القسم {n}',
-  // the gallery effects (docs/spec/motion.md, 9.13): English until translated (TODO.md)
+  // the gallery effects (docs/spec/motion.md, 9.13)
   'Radial stagger': 'تتابع شعاعي',
   'Ripple rings': 'حلقات التموّج',
   Quake: 'زلزال',
@@ -1940,7 +1942,7 @@ export default {
   'This design is meant for print, so it does not move. Prints and exports show it as designed.':
     'هذا التصميم مخصص للطباعة، لذا لا يتحرك. تظهر المطبوعات والتصديرات كما صُمم.',
   'Show effects anyway': 'عرض التأثيرات على أي حال',
-  // ── video and animated GIF export (English until translated)
+  // ── video and animated GIF export
   'MP4 or WebM, with motion': 'MP4 أو WebM، مع الحركة',
   'Animated GIF': 'GIF متحرك',
   'Loops anywhere, no sound': 'يتكرر في كل مكان، بلا صوت',
@@ -2106,7 +2108,7 @@ export default {
     'تتلاشى الشاشة القديمة ثم تظهر الجديدة تدريجيًا.',
   'A warm light leak burns through to the new page.':
     'يحترق تسرّب ضوء دافئ وصولًا إلى الصفحة الجديدة.',
-  // the signature effects (docs/spec/motion.md, 9.17): English until translated (TODO.md)
+  // the signature effects (docs/spec/motion.md, 9.17)
   'Stitched in row by row, as cross-stitch or embroidery.':
     'تُطرَّز صفًّا بعد صف، كما في التطريز المتقاطع أو التطريز اليدوي.',
   'Running stitch': 'غرزة جارية',
@@ -2205,19 +2207,19 @@ export default {
   Level: 'المستوى',
   Through: 'عبر',
   Axis: 'المحور',
-  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24): English until translated
-  'Offset (0: standard)': 'Offset (0: standard)',
-  // template preview language (docs/spec/shell.md): English until translated
-  '{language} (original)': '{language} (original)',
-  // the motion policy (docs/spec/motion.md, 9.27): English until translated
-  'Animation for viewers': 'Animation for viewers',
-  'No animation': 'No animation',
+  // website flagship fixes, part 2 (docs/spec/motion.md, 9.24)
+  'Offset (0: standard)': 'الإزاحة (0: القيمة القياسية)',
+  // template preview language (docs/spec/shell.md)
+  '{language} (original)': '{language} (الأصلية)',
+  // the motion policy (docs/spec/motion.md, 9.27)
+  'Animation for viewers': 'الحركة للمشاهدين',
+  'No animation': 'بلا حركة',
   'Pages show in their final state: no transitions, scroll effects or loops.':
-    'Pages show in their final state: no transitions, scroll effects or loops.',
-  "When the viewer's system allows it": "When the viewer's system allows it",
+    'تظهر الصفحات بحالتها النهائية: بلا انتقالات أو تأثيرات تمرير أو تكرار.',
+  "When the viewer's system allows it": 'عندما يسمح نظام المشاهد بذلك',
   'Viewers who ask their system for less motion see short fades only.':
-    'Viewers who ask their system for less motion see short fades only.',
-  'Always animate': 'Always animate',
+    'لا يرى المشاهدون الذين يختارون تقليل الحركة في نظامهم إلا تأثيرات تلاشي قصيرة.',
+  'Always animate': 'التحريك دائمًا',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+    'يتجاهل ذلك الإعداد. تظل الومضات أقل من ثلاث في الثانية، وتحتفظ التأثيرات المتكررة بزر الإيقاف المؤقت.',
 } satisfies Record<MessageKey, string>

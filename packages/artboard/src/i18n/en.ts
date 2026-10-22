@@ -426,6 +426,7 @@ export const en = {
   'Speaker notes': 'Speaker notes',
   'Click to add speaker notes': 'Click to add speaker notes',
   'Resize speaker notes': 'Resize speaker notes',
+  'Resize slide thumbnails': 'Resize slide thumbnails',
   'Show notes': 'Show notes',
   'Hide notes': 'Hide notes',
   'Presenter view': 'Presenter view',

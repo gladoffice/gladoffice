@@ -1288,6 +1288,73 @@ export function navStateProblems(t) {
   return problems
 }
 
+// hovers that do not move their element (docs/spec/motion.md, 9.31); a press is a press
+const STILL_HOVERS = new Set([
+  'hover-zoom',
+  'hover-fill',
+  'hover-underline',
+  'cursor-trail',
+  'tap-press',
+  'axis-lens',
+])
+/** the most a large card may lift (px) or tilt (degrees) on hover (motion.md, 9.31) */
+export const LIFT_MAX = 6
+export const TILT_MAX = 4
+
+/** does this step move its element on hover (a lift above 0, a tilt, any other hover) */
+export function movingHover(a) {
+  if (a?.trigger !== 'hover' || STILL_HOVERS.has(a.effect)) return false
+  if (a.effect === 'hover-lift') return (a.params?.distance ?? LIFT_MAX) > 0
+  return true
+}
+
+/** a card that may lift or tilt on hover: a group with both sides at least 200 px */
+export const largeCard = (el) => el?.type === 'group' && el.width >= 200 && el.height >= 200
+
+/**
+ * Hovers that move (docs/spec/motion.md, 9.31; AUTHORING.md, Animations): never on a link,
+ * a nav item or a button; else only on a large card, lifting at most 6 px or tilting at
+ * most 4°.
+ */
+export function hoverMotionProblems(t) {
+  const problems = []
+  if (!Array.isArray(t?.pages)) return problems
+  for (const p of t.pages) {
+    const walk = (els) => {
+      for (const el of Array.isArray(els) ? els : []) {
+        if (!el || typeof el !== 'object') continue
+        const where = `page ${p.id} ${el.id}`
+        const effects = [
+          ...(el.animation ? [el.animation] : []),
+          ...(Array.isArray(el.animations) ? el.animations : []),
+        ]
+        for (const a of effects) {
+          if (!movingHover(a)) continue
+          if ((el.link && el.type !== 'group') || el.role === 'nav' || el.role === 'cta')
+            problems.push(
+              `${where}: a link, nav item or button never moves on hover (${a.effect}): give it a colour, fill or underline state`,
+            )
+          else if (!largeCard(el))
+            problems.push(
+              `${where}: ${a.effect} moves an element that is not a large card (a group, both sides >= 200 px): use the shadow (hover-lift, distance 0) or hover-zoom`,
+            )
+          else if (a.effect === 'hover-lift' && a.params?.distance > LIFT_MAX)
+            problems.push(`${where}: hover-lift distance at most ${LIFT_MAX}`)
+          else if (a.effect === 'hover-tilt' && (a.params?.angle ?? TILT_MAX) > TILT_MAX)
+            problems.push(`${where}: hover-tilt angle at most ${TILT_MAX}`)
+          else if (a.effect !== 'hover-lift' && a.effect !== 'hover-tilt')
+            problems.push(
+              `${where}: ${a.effect} on hover moves the card: use hover-lift or hover-tilt`,
+            )
+        }
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(p.elements)
+  }
+  return problems
+}
+
 export function repeatedIds(elements) {
   const seen = new Set()
   const repeated = new Set()
@@ -1517,5 +1584,7 @@ export function validateDocument(doc, cat) {
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })
-  return { errors: [...errors, ...pages.errors], warnings: pages.warnings }
+  // a hover that moves a link or a small element (motion.md, 9.31): a warning in a document
+  const moving = hoverMotionProblems(doc).map((message) => ({ code: 'motion', message }))
+  return { errors: [...errors, ...pages.errors], warnings: [...pages.warnings, ...moving] }
 }

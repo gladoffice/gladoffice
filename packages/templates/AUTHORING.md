@@ -478,6 +478,23 @@ Vary the bar itself too; new websites should not all be a left logo with right l
 Whatever the layout, the links take a nav state; a call to action in the bar is a `cta`, not
 a nav link.
 
+### Hovers never move links
+
+A hover that moves its element (a lift, a tilt, a scale) jitters: the element leaves the
+pointer, drops back, meets it again and lifts again (`docs/spec/motion.md`, 9.31). So:
+
+- **Links, nav items and buttons never move on hover.** Nav takes its nav state (above);
+  buttons (`cta`) `hover-fill` or a colour change; other links `hover-underline`.
+- **Default to states that do not move:** colour, fill (`hover-fill`), shadow (`hover-lift`
+  with `"params": { "distance": 0 }`), underline drawing in, opacity, a picture zooming
+  inside its frame (`hover-zoom`).
+- **Only a large card may lift or tilt:** a group with both sides at least 200 px, `hover-lift`
+  at most 6 px (`distance` 0–6, default 6) or `hover-tilt` at most 4°. The engine keeps its
+  hit area still (the box at rest), so it does not jitter.
+
+`validate` rejects any other moving hover. `node tools/hover-policy.mjs [<slug>…] [--write]`
+moves a template over (it is safe to run again).
+
 - At least 2 `asset:` images per site (hero + one more); inner pages reuse the art direction.
 - Size text from the web type scale below, not like a poster.
 
