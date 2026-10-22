@@ -145,7 +145,9 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   if (el.type === 'group' && ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse)
     return Math.max(MENU_BUTTON, s.minHeight ?? 0)
   if (s.height === 'hug') {
-    const min = s.minHeight ?? 0
+    // the desktop range's spacing factor applies to a designed minimum height too
+    const k = ctx.bp === 'desktop' && ctx.kind !== 'app' ? Math.max(0.7, Math.min(1, ctx.width / ctx.designWidth)) : 1
+    const min = (s.minHeight ?? 0) * k
     if (el.type === 'text') {
       const t = ctx.bp === 'desktop' ? el : { ...el, text: softText(el) }
       return Math.max(min, ctx.measure(t, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth, ctx.kind) : el.fontSize))

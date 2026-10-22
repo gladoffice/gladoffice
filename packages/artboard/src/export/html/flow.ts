@@ -35,6 +35,9 @@ img[src=""]{visibility:hidden}
 .al-acc details>:not(summary){margin-top:10px!important}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
+a.artboard-el,[data-href]{min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
+}
+@media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
 html{scroll-padding-bottom:88px}
 @supports (animation-timeline: view()){
@@ -120,7 +123,11 @@ function childDecls(
     } else if (w === 'fixed') {
       d.width = px(el.width)
       d['max-width'] = '100%'
+      // a text in a row too narrow for it gives way down to its longest word
+      if (row && el.type === 'text') Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
     } else d.width = 'auto'
+    // text paints over the art it was set on (an overlap kept as a negative margin)
+    if (el.type === 'text') d['z-index'] = '1'
     if (h === 'ratio') {
       d['aspect-ratio'] = l.ratio ? String(l.ratio) : `${el.width} / ${el.height}`
       d.height = 'auto'
@@ -131,7 +138,8 @@ function childDecls(
     } else d.height = 'auto'
     if (l.minWidth !== undefined) d['min-width'] = px(l.minWidth)
     if (l.maxWidth !== undefined) d['max-width'] = `min(100%, ${px(l.maxWidth)})`
-    if (l.minHeight !== undefined) d['min-height'] = px(l.minHeight)
+    // a designed minimum height shrinks with the desktop range's spacing (no empty bands)
+    if (l.minHeight !== undefined) d['min-height'] = sp(l.minHeight)
     const m = l.margin
     d.margin = m ? `${sp(m.t)} ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : '0px'
     if (order !== undefined) d.order = String(order)

@@ -397,6 +397,11 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   from the effective model (its own overrides and its parent's), and each block holds what
   differs from the width above it (`[data-el-id="…"]{…!important}`), so the browser's
   cascade is the model's.
+- **QA rules** (QA run on feat/responsive-qa, 2026-10-23): on a phone every link is at least
+  44 px tall (`a.artboard-el`, `[data-href]`); a designed `minHeight` shrinks with the desktop
+  range's spacing (no empty bands at 1024); a fixed-width text in a row may shrink to its
+  longest word before the row overflows (`flex: 0 1 auto; min-width: min-content`); text
+  paints above the art it was set on (`z-index: 1`).
 - **Pictures** in flow cover whatever box they get (`object-fit: cover`, the crop pan as
   `object-position`); a crop zoom and PowerPoint crops are not kept.
 - **Soft line breaks**: below desktop, the designer's manual line breaks inside running
@@ -496,6 +501,11 @@ approximation (catalogue reports only).
   own path counts only its path's extent (`pathBox`), so a line drawn over a page-sized box
   is where its line is. Labels in it scale with it (a hand pass if they would fall under
   11 px on a phone).
+- **Text partly over art** (a title over the edge of a picture or plain shape) is cut from
+  it when the overlap is at most a third of the text's extent on that axis; the overlap
+  stays as a negative margin, so the desktop is the design and a phone stacks them apart.
+  Only text deeply over art stays in scaled art.
+- Turned cards (a rotated shape holding content) are boxes of their own unturned size.
 - Sections over one another (a header over the hero's ground) merge: the later section
   group becomes a group of the first's content.
 - New wrapper groups get ids `<page>-al-<n>`, no role. Element ids, roles, links,

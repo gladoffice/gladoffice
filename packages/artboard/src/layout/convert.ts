@@ -205,15 +205,17 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       const bg = at(ctx, node.id)
       if (!bg) return null
       const inner = build(ctx, node.inner)
-      const pad = inset(node.box, node.inner.box, inner)
+      // a turned card is its own box, turned: the box is its unturned size, not its bounds
+      const own = bg.rotation ? realBox(ctx, node.id, node.box) : node.box
+      const pad = inset(own, node.inner.box, inner)
       const kids = [withLayout(bg, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })]
       if (inner) kids.push(withLayout(inner, { width: 'fill' }))
-      let g: CanvasElement = wrapper(ctx, node.box, kids, {
+      let g: CanvasElement = wrapper(ctx, own, kids, {
         autoLayout: auto({ padding: pad }),
-        layout: { width: 'fixed', height: 'hug', minHeight: r1(node.box.h) },
+        layout: { width: 'fixed', height: 'hug', minHeight: r1(own.h) },
       })
       // below desktop a picture box keeps its proportions as it narrows; a shape box its content
-      const tall = (avail: number) => (bg.type === 'image' ? Math.round(node.box.h * Math.min(1, avail / node.box.w)) : 0)
+      const tall = (avail: number) => (bg.type === 'image' ? Math.round(own.h * Math.min(1, avail / own.w)) : 0)
       const side = (n: number) => ({ t: Math.min(pad.t, 2 * n), r: Math.min(pad.r, n), b: Math.min(pad.t, n), l: Math.min(pad.l, n) })
       g = over(ctx, g, 'tablet', { layout: { minHeight: tall(BREAKPOINTS.tablet.preview - 80) }, autoLayout: { padding: side(40) } })
       g = over(ctx, g, 'phone', { layout: { minHeight: tall(BREAKPOINTS.phone.preview - 40) }, autoLayout: { padding: side(20) } })
@@ -259,7 +261,7 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
   // centred rows (every child centred on the row) align centre, without insets
   const centred =
     built.some(({ el }) => el.width < box.w - 4) &&
-    built.every(({ el }) => Math.abs(el.x + el.width / 2 - (box.x + box.w / 2)) < 0.01 * ctx.W)
+    built.every(({ el }) => Math.abs(el.x + el.width / 2 - (box.x + box.w / 2)) < 2)
   for (const { c, el } of built) {
     // where it really is: a leaf's own box, a new group's (columns reach real text boxes)
     const real = { x: el.x, y: el.y, w: el.width, h: el.height }
@@ -406,8 +408,9 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
   reading.forEach((e, i) => {
     const el = made.get(e.c)
     if (!el) return
-    const extra = i ? Math.abs(ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
-    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: Math.floor(Math.max(0, extra)) }
+    const extra = i ? (ctx.rtl ? reading[i - 1]!.x0 - e.x1 : e.x0 - reading[i - 1]!.x1) - g : 0
+    // an overlap as designed (text partly over art) is a negative margin
+    const margin = { t: r1(e.c.box.y - node.box.y), r: 0, b: 0, l: Math.floor(extra) }
     const m = ctx.rtl ? { ...margin, l: 0, r: margin.l } : margin
     // layout columns share the width; a bar, a button pair or a row of figures keeps its widths
     const share = wide && !ctx.bar

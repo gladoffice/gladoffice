@@ -197,20 +197,31 @@ function readingTexts(el: CanvasElement, out: string[]): string[] {
 }
 
 /** the widest gap across `axis` between the items' extents, and where it cuts */
-function widestGap(items: Item[], axis: 'x' | 'y'): { size: number; before: Item[]; after: Item[] } | null {
+function widestGap(
+  items: Item[],
+  axis: 'x' | 'y',
+  soft = false,
+): { size: number; before: Item[]; after: Item[] } | null {
   const start = (b: RBox) => (axis === 'x' ? b.x : b.y)
   const end = (b: RBox) => (axis === 'x' ? right(b) : bottom(b))
   const sorted = [...items].sort((a, b) => start(a.box) - start(b.box) || end(a.box) - end(b.box))
   let reach = end(sorted[0]!.box)
-  let last = sorted[0]!.box
+  let last = sorted[0]!
   let best: { size: number; at: number } | null = null
   for (let i = 1; i < sorted.length; i++) {
-    const b = sorted[i]!.box
+    const it = sorted[i]!
+    const b = it.box
     const s = start(b)
     // rows that share a border (a list's rules) overlap by a few percent of their size
-    const tol = Math.max(TOL, 0.12 * Math.min(end(b) - s, end(last) - start(last)))
+    let tol = Math.max(TOL, 0.12 * Math.min(end(b) - s, end(last.box) - start(last.box)))
+    // soft: text set partly over art (a title over the edge of a picture) may overlap it by
+    // up to a third of the text's own extent; the layout keeps the overlap as a negative margin
+    if (soft && isText(it.el) !== isText(last.el) && !(it.fixed || last.fixed)) {
+      const t = isText(it.el) ? b : last.box
+      tol = Math.max(tol, 0.35 * (end(t) - start(t)))
+    }
     if (s >= reach - tol && (!best || s - reach > best.size)) best = { size: s - reach, at: i }
-    if (end(b) >= reach) last = b
+    if (end(b) >= reach) last = it
     reach = Math.max(reach, end(b))
   }
   return best ? { size: best.size, before: sorted.slice(0, best.at), after: sorted.slice(best.at) } : null
@@ -257,6 +268,15 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (host) {
     const rest = items.filter((o) => o !== host)
     return { kind: 'box', id: host.el.id, box: host.box, inner: cut(rest, opts, stuck), floaters: [] }
+  }
+  // text partly over art: cut where the overlap is shallow, rows first
+  const sy = widestGap(items, 'y', true)
+  const sx = widestGap(items, 'x', true)
+  if (sy && (!sx || sy.size >= sx.size))
+    return flat('rows', [cut(sy.before, opts, stuck), cut(sy.after, opts, stuck)])
+  if (sx) {
+    const [a, b] = opts.rtl ? [sx.after, sx.before] : [sx.before, sx.after]
+    return flat('cols', [cut(a, opts, stuck), cut(b, opts, stuck)])
   }
   for (const it of items) readingTexts(it.el, stuck)
   return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
