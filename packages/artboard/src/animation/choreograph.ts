@@ -2414,13 +2414,15 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     if (mode === 'web') {
       for (const p of placed.values()) {
         const role = p.el.role ?? ''
+        // only a large card moves on hover; others deepen their shadow (9.31)
+        const large = p.el.type === 'group' && p.el.width >= 200 && p.el.height >= 200
         const hover =
           role === 'cta'
             ? 'hover-fill'
             : role === 'nav'
               ? 'hover-underline'
               : role === 'item'
-                ? tilt
+                ? tilt && large
                   ? 'hover-tilt'
                   : 'hover-lift'
                 : null
@@ -2450,6 +2452,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
             delay: 0,
             trigger: 'hover',
             order: orderNo++,
+            ...(hover === 'hover-lift' && !large ? { params: { distance: 0 } } : {}),
           })
           out.set(target.id, list)
         }

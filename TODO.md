@@ -322,6 +322,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-22，`fix/hover-lift`，三个浏览器都没跑，新用例也还没写；规格 `docs/spec/motion.md` 9.31）：悬停的稳定命中区。建议新用例（`web-present` 或 `motion`）：导出一个大卡片带 `hover-lift` 的网站，指针停在卡片底边内 3 px 处，等 500 ms 内多帧读卡片的 `transform`，应一直是抬起状态、不来回跳；指针移出原位方框后落回；卡片是链接时点在抬起后露出的底边条上仍能跳转；`hover-tilt` 同样不抖。
 - 待跑（2026-10-22，`feat/template-lang-picker`，三个浏览器都还没跑，按要求没跑 E2E 也没构建）：模板预览的语言下拉框：`shell` 里的新用例「the preview's language list redraws the template and opens it in that language」，以及同文件里模板预览相关的老用例（`a template link opens its preview…`、`a template card opens its preview…`、`Use this template in a card's preview opens the design`）；`template-translations`（打开模板仍按界面语言）。另跑 `bun run build:web` 和 `node tools/check-web-build.mjs`（改动都在已懒加载的模板预览里，初始 JS 应不变）。
 - 待跑（2026-10-22，`feat/motion-batch3-scroll`）：`motion-scroll`（新：网站放映里的滚动驱动、钉住、吸顶叠放、页内链接，减少动态效果）和 `motion-batch1` 在最后一版上 Chromium 已过（7/7），Firefox 和 WebKit 没跑；`web-present`、`motion`、`motion-b1b` 在页内链接改为点击时平滑滚动之前 Chromium 已过，之后三个浏览器都要重跑（`web-present` 需要带模板的完整构建）；`check-web-build` 在改动前跑过（75.2 KiB Brotli 初始 JS），最后一版要重跑。
 - 待跑（2026-10-22，`feat/motion-batch3-app`，三个浏览器都没跑，新用例也还没写）：第三批 App 与材质：`web-present`（App 放映点链接播进入切换）、`motion`（新增：导出 App 的链接切换、`carve` 的 SVG 光照滤镜、`drip`、`build-up`、`film-burn`、`infinite-zoom` 与采样器一致）、`slides-show`（`shared-axis` 等切换的 `params`）、`html-media-export`、`design` 里的 HTML 导出。WebKit 要确认 `@keyframes` 里的 `var()` 方框和 HTML 元素上的 SVG 光照滤镜。

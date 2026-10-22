@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { cutoutDepths } from '@gladoffice/artboard/model'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
+import { hoverMotionProblems } from '../scripts/validate-rules.mjs'
 import { libraryCutout } from '../scripts/picture-records.mjs'
 
 const cat = loadCatalog()
@@ -158,6 +159,67 @@ describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
       expect(errorsOf(doc(els, { camera: { move } })), move).toEqual([])
     for (const effect of ['parallax-push', 'brush-wipe', 'plate-slide', 'eraser-wipe', 'grid-push'])
       expect(errorsOf(doc(els, { transition: { effect, duration: 900 } })), effect).toEqual([])
+  })
+
+  describe('hovers that move (docs/spec/motion.md, 9.31)', () => {
+    const hover = (effect: string, params?: Record<string, unknown>) =>
+      fx({ effect, trigger: 'hover', ...(params ? { params } : {}) })
+    const card = (id: string, w: number, h: number, extra: Record<string, unknown> = {}) => ({
+      ...shape(id),
+      type: 'group',
+      width: w,
+      height: h,
+      children: [shape(`${id}-bg`, { width: w, height: h })],
+      ...extra,
+    })
+    const problems = (els: unknown[]) => hoverMotionProblems(doc(els))
+
+    it('validate rejects a moving hover on a link, a nav item or a button', () => {
+      for (const el of [
+        shape('link', { link: { url: 'https://example.com' }, animation: hover('hover-lift') }),
+        shape('nav', { role: 'nav', animation: hover('hover-tilt') }),
+        shape('cta', { role: 'cta', animations: [hover('hover-lift', { distance: 3 })] }),
+      ])
+        expect(problems([el]), el.id).toEqual([expect.stringContaining('never moves on hover')])
+      // a document hears it as a warning
+      const verdict = validateDocument(
+        doc([shape('cta', { role: 'cta', animation: hover('hover-lift') })]),
+        cat,
+      )
+      expect(verdict.errors).toEqual([])
+      expect(verdict.warnings.map((w: { code: string }) => w.code)).toContain('motion')
+    })
+
+    it('validate rejects a moving hover on an element that is not a large card', () => {
+      expect(problems([card('small', 180, 300, { animation: hover('hover-lift') })])).toEqual([
+        expect.stringContaining('not a large card'),
+      ])
+      expect(problems([shape('rect', { animation: hover('hover-tilt') })])).toHaveLength(1)
+      // inside a group too
+      expect(
+        problems([
+          card('big', 400, 400, { children: [shape('x', { animation: hover('wiggle') })] }),
+        ]),
+      ).toHaveLength(1)
+    })
+
+    it('a large card lifts at most 6 px and tilts at most 4°; hovers that do not move pass', () => {
+      expect(
+        problems([
+          card('a', 400, 300, { animation: hover('hover-lift') }),
+          card('b', 400, 300, { link: { page: 'p1' }, animation: hover('hover-tilt') }),
+          shape('c', { role: 'cta', animation: hover('hover-fill') }),
+          shape('d', { link: { page: 'p1' }, animation: hover('hover-lift', { distance: 0 }) }),
+          shape('e', { role: 'nav', animations: [hover('tap-press'), hover('hover-zoom')] }),
+        ]),
+      ).toEqual([])
+      expect(
+        problems([
+          card('a', 400, 300, { animation: hover('hover-lift', { distance: 10 }) }),
+          card('b', 400, 300, { animation: hover('hover-tilt', { angle: 12 }) }),
+        ]),
+      ).toEqual([expect.stringContaining('at most 6'), expect.stringContaining('at most 4')])
+    })
   })
 
   it('hover and loop effects play only on their trigger', () => {

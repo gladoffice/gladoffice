@@ -7,6 +7,7 @@ import { PLAYER_SOURCE } from '../../animation/player'
 import { REDUCE_SOURCE, reduceTimeline } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
+import { HIT_SOURCE, hitNeeded } from '../../animation/hit'
 import type { Timeline } from '../../animation/timeline'
 import type { MotionPolicy } from '../../types'
 import type { RevealItem } from '../../animation/reveal'
@@ -541,6 +542,7 @@ ${scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(timeline) ? DRAG_SOURCE : ''}
 ${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
 ${trailNeeded(timeline) ? TRAIL_SOURCE : ''}
+${hitNeeded(timeline) ? HIT_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
 ${PAUSE_RUNTIME}
 ${PAGE_RUNTIME}

@@ -40,10 +40,15 @@ export function topbarLinks(
   boxes?: Map<Record<string, any>, Box>,
 ): Record<string, any>[]
 export function navStateProblems(t: Record<string, unknown>): string[]
+export const LIFT_MAX: number
+export const TILT_MAX: number
+export function movingHover(a: unknown): boolean
+export function largeCard(el: unknown): boolean
+export function hoverMotionProblems(t: Record<string, unknown>): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]
-  warnings: { code: 'layout' | 'font' | 'font-axes'; message: string }[]
+  warnings: { code: 'layout' | 'font' | 'font-axes' | 'motion'; message: string }[]
 }
 export function validatePages(
   doc: unknown,

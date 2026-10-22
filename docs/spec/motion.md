@@ -639,7 +639,7 @@ Page-level moves (section 5). The camera transforms the whole page except elemen
 | -------------------------- | ----------------- | ------------------------------------------------------------------------------------- | ------------------------------ | ---- |
 | `scroll-reveal` · B1       | scroll            | Any entrance plays once when its element enters the viewport (6.1)                    | threshold 15 % from the bottom | S    |
 | `scroll-parallax` · B1     | scroll            | Elements move against the scroll by depth (6.3)                                       | depth                          | S    |
-| `hover-lift` · B1          | hover             | Rises 6 px, shadow deepens                                                            | `micro`, `spring-snappy`       | S    |
+| `hover-lift` · B1          | hover             | Rises up to 6 px, shadow deepens; `distance` 0 is the shadow alone (9.31)             | `micro`, `spring-snappy`       | S    |
 | `hover-zoom` · B1          | hover             | The picture scales 1.05 inside its frame (the frame stays)                            | `micro`                        | S    |
 | `hover-fill` · B1          | hover             | The button fills with its accent from the pointer's entry side; text colour inverts   | `micro`                        | S/M  |
 | `hover-tilt` · B3          | hover             | The card tilts up to 4° towards the pointer with a sheen                              | `micro`                        | M    |
@@ -1054,7 +1054,7 @@ lines `draw-on`) with their labels; the CTA last `scale-in`. Video: the camera `
 A collection whose items each hold a `price`: tiers left to right 120 apart (`rise`); the
 featured tier (the one with an accent fill, a badge or the largest box) last, with
 `scale-in` and a `pulse` once; prices `count-up`; feature lists `rise` by line 40 apart.
-Websites: hover lifts a tier (`hover-lift`).
+Websites: hover lifts a tier (`hover-lift`) when it is a large card, else its shadow deepens (9.31).
 
 ### 4.15 Closing and call to action (deck `closing`, CTA sections)
 
@@ -1320,14 +1320,16 @@ Only on `pointer: fine`; keyboard focus (`:focus-visible`) shows the same state.
 | Element                              | Hover                                                                                                                                                                                           |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Buttons (`cta`, a shape holding one) | `hover-fill` from the pointer's side; `tap-press` on activation                                                                                                                                 |
-| Cards, items with a link             | `hover-lift`                                                                                                                                                                                    |
+| Cards, items with a link             | large cards (a group, both sides ≥ 200 px) `hover-lift`, at most 6 px; other cards the shadow alone (`hover-lift`, `distance` 0; 9.31)                                                          |
 | Pictures in cards or galleries       | `hover-zoom` inside the frame                                                                                                                                                                   |
 | Nav links                            | the link's nav state (9.30) when it has one; else `hover-underline` on each link's text (a nav group's text children other than its brand; it marks text runs, so never on the group)           |
 | Showy families' feature cards        | `hover-tilt` (pop-maximal, vector-3d, digital-neon, interface-ui)                                                                                                                               |
 | Family hovers                        | screen-print: the card's plates misregister by 3 px; neon: the glow brightens; stitch: a running stitch draws around the card; kitsch-web: the button text `blink`s and the cursor leaves stars |
 
 All 160 ms in, 240 ms out, `spring-snappy` or `settle`. Hover never moves layout, never
-hides content, never starts a sound.
+hides content, never starts a sound. Links, nav items and buttons never move on hover;
+moving hovers (lift, tilt) are for large cards only and keep a stable hit area, the
+element's unmoved box (9.31).
 
 ### 6.3 Parallax depths
 
@@ -1814,7 +1816,8 @@ picture; the tier list's last item. Overlay loops (`fall-loop`, `twinkle`, `gate
 its fallback (`rotate-loop` and `hourglass` spin, `heartbeat` pulse) or nothing.
 
 **Hover (websites).** `cta` → `hover-fill`, `nav` → `hover-underline`, `item` →
-`hover-lift`, with trigger `hover`; none is built yet, so nothing is written.
+`hover-lift` (a large card; others the shadow alone, `distance` 0, 9.31), with trigger
+`hover`; none is built yet, so nothing is written.
 
 **Times (4.18).** Video, mobile-video and story pages: when every page has a time label
 (`0–4초`, `00:00-00:10`, `4–8 s`: a clock range or a range with a unit; years never
@@ -2132,7 +2135,7 @@ what they need, each at most once a page unless it says otherwise:
 | `sticky-stack`                 | three or more cards of one band in one column (each at least half the page wide, overlapping across)                                                                                                          | always      |
 | `h-scroll`                     | an element wider than the page                                                                                                                                                                                | always      |
 | `pin-scrub` and `scroll-scrub` | a band with three pictures or more on one box, or two that are not a compare: the band pins (`length` one viewport a picture after the first) and each later picture fades in its slice instead of its reveal | always      |
-| `hover-tilt`                   | the cards (`item`) take it instead of `hover-lift`                                                                                                                                                            | `mod 2 = 0` |
+| `hover-tilt`                   | the large cards (`item`, 9.31) take it instead of `hover-lift`                                                                                                                                                | `mod 2 = 0` |
 | `marquee`                      | 6.4's band (a family whose `L` is not the marquee)                                                                                                                                                            | always      |
 | `axis-lens`                    | the first band's title in a family with axes (as `axis-morph`), on hover                                                                                                                                      | `mod 2 = 0` |
 
@@ -4906,3 +4909,68 @@ text colour`, `the nav-state rules are exported only when a page uses them`, `a 
 with a nav state takes no hover underline` (`animation/choreograph.test.ts`); templates:
 `validate` rejects a website topbar link without a nav state or with a nav state and an
 underline.
+
+### 9.31 Hovers that stay under the pointer (2026-10-22)
+
+Owner complaint: an element whose hover moves it (a lift, a tilt, a scale) jitters. The
+pointer near its edge lifts it, the element leaves the pointer, drops back, meets the pointer
+again and lifts again. Two parts fix it: the engine keeps the hit area still, and the policy
+keeps moving hovers rare.
+
+**Stable hit area (engine).** Hover is detected on the element's unmoved box, and only the
+drawing moves. Hovers are played by the motion hooks (`animation/hooks.ts`), which the HTML
+export and website and app Present share (6.9: Present is the export); the editor's canvas
+never plays a hover (the Animate panel's preview samples it, `sample.ts`), so there is
+nothing to fix there. For every hover step whose keyframes move or scale the element (`x`,
+`y`, `xp`, `yp`, `rotate`, `rx`, `ry`, `skew`, or `scale`, `sx`, `sy`, `squash` other than 1;
+a press, `tap-press`, is a press and not a hover), the hooks put an empty, transparent
+stand-in (`data-hover-hit`, `aria-hidden`) just before the element: the element's own box at
+rest (its `left`, `top`, `width`, `height`, its own rotation and `z-index`), drawn under it.
+The hover holds while the pointer is over the element or its stand-in and ends only when it
+leaves both (`pointerleave` whose `relatedTarget` is neither), so the hover area is the union
+of the box at rest and the box as moved, and it never changes under a pointer that stands
+still. A tilt measures the pointer against the stand-in, which does not turn. A click on the
+stand-in of a link follows the link (the stand-in shows the pointer cursor). Fine pointers
+only: touch has no hover, so no stand-in. CSS cannot do this alone here: hovers are played by
+the motion runtime (Web Animations on the element itself, fill both), not by `:hover`. The
+stand-in is its own module (`animation/hit.ts`, `motionHit`), carried only by a page with a
+hover that moves (`hitNeeded`), as the trail and drag modules are, so the base runtime stays
+within its budget (1.8).
+
+**Lift is capped.** `hover-lift` rises `distance` page px times the page unit (min(width,
+height) / 1080), at most 6 px: a 1440-wide website rose 8 before. `distance` 0–6, default 6;
+0 is the shadow deepening alone, a hover that does not move.
+
+**Policy.** Moving hovers are discouraged everywhere. The default states do not move: colour,
+fill (`hover-fill`), shadow (`hover-lift` with `distance` 0), outline, underline drawing in
+(`hover-underline`, nav states 9.30), opacity, a picture zooming inside its clipped frame
+(`hover-zoom`).
+
+- Links, nav items and buttons never move on hover: a text or shape with a `link`, and any
+  element with the role `nav` or `cta`. Nav takes its nav state (9.30), buttons a fill or a
+  colour change (`hover-fill`).
+- A large card may lift slightly (`hover-lift`, at most 6 px) or tilt (`hover-tilt`, at most
+  4°), always with the stable hit area. A large card is a group with both sides at least
+  200 px; a linked large card may lift (the card is not a text link).
+- Everything else that took a lift or a tilt takes the shadow (`hover-lift`, `distance` 0);
+  pictures take `hover-zoom`.
+- The choreographer (`choreograph.ts`, auto-animate) follows this: a card (`item`) lifts or
+  tilts only when it is large, else it takes the shadow; `cta` keeps `hover-fill` and `nav`
+  `hover-underline` or its nav state.
+- The semantic-code prompt (`export/semantic.ts`) asks for hover states that never move links,
+  nav items or buttons.
+
+`validate` rejects a template with a moving hover on a link, a nav item or a button, on any
+element that is not a large card, a lift over 6 px or a tilt over 4°
+(`hoverMotionProblems`, `scripts/validate-rules.mjs`); a saved document gets the same as
+`motion` warnings. The catalogue was moved over by `packages/templates/tools/hover-policy.mjs`
+(it replaces each moving hover with the fitting state above and is safe to run again).
+
+Acceptance (`animation/hooks.test.ts`, `animation/batch1.test.ts`,
+`animation/choreograph.test.ts`, `packages/templates/src/motion-validate.test.ts`): `a moving
+hover is caught on the element's unmoved box`, `the hover holds while the pointer moves from
+the element to its stand-in`, `a hover that does not move has no stand-in`, `the module is
+exported only when a page has a hover that moves`, `a click on a
+link's stand-in follows the link`, `hover-lift rises at most 6 px`, `the choreographer lifts
+only large cards`, `validate rejects a moving hover on a link, a nav item or a button`,
+`validate rejects a moving hover on an element that is not a large card`.
