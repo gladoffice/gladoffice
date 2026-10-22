@@ -8,6 +8,7 @@ import { buildTimeline, compileEffect } from './timeline'
 import { easing, stepped } from './easing'
 import { samplePage } from './sample'
 import { frameAt } from './frame'
+import { pathPoints } from './effects/path'
 
 const SIZE = { width: 1920, height: 1080, seed: 'review' }
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -209,5 +210,46 @@ describe('progress-fill', () => {
     expect(fill(600, 40, {}, { from: 'right' }).inset).toEqual([0, 0, 0, 100])
     expect(fill(40, 600, {}, { from: 'top' }).inset).toEqual([0, 0, 100, 0])
     expect(fill(40, 600, {}, { from: 'bottom' }).inset).toEqual([100, 0, 0, 0])
+  })
+})
+
+describe('a route of several pieces', () => {
+  // two pieces in the 0–100 box of a 1000 px wide shape: 500 px, a 100 px jump, 400 px
+  const route = () => ({
+    ...createShape({ x: 0, y: 0, width: 1000, height: 100 }),
+    id: 'r',
+    stroke: '#000',
+    strokeWidth: 4,
+    path: 'M0 50L50 50M60 50L100 50',
+  })
+  const parts = (effect: 'draw-on' | 'route-draw') => {
+    const el = { ...route(), animation: anim({ effect, duration: 1000, easing: 'linear' }) }
+    return { p: page([el]), step: buildTimeline(page([el]), SIZE).auto[0]! }
+  }
+
+  it('draws the pieces one after another along their total length', () => {
+    for (const effect of ['draw-on', 'route-draw'] as const) {
+      const { p, step } = parts(effect)
+      const names = step.parts!.map((x) => x.part)
+      expect(names, effect).toContain('stroke-0')
+      expect(names, effect).toContain('stroke-1')
+      expect(step.parts!.find((x) => x.part === 'stroke-1')!.len).toBe(400)
+      // when the first piece is half drawn, the second has not started
+      const end = effect === 'draw-on' ? 800 : 1000
+      const t = (250 / 900) * end
+      const f = samplePage(p, t, SIZE)
+      expect(f.get('r@stroke-0')!.draw, effect).toBeCloseTo(0.5, 1)
+      expect(f.get('r@stroke-1')!.draw, effect).toBe(0)
+      const late = samplePage(p, (700 / 900) * end, SIZE)
+      expect(late.get('r@stroke-0')!.draw, effect).toBe(1)
+      expect(late.get('r@stroke-1')!.draw, effect).toBeCloseTo(0.5, 1)
+    }
+  })
+
+  it('a path is measured without the jumps between its pieces', () => {
+    const pts = pathPoints('M0 0L50 0M60 0L100 0', 9)
+    // 90 units drawn: ten points 10 apart, the jump not counted
+    expect(pts[5]!.x).toBeCloseTo(50, 6)
+    expect(pts[6]!.x).toBeCloseTo(70, 6)
   })
 })

@@ -233,6 +233,19 @@ export function moveVertex(
 const ARITY: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 }
 
 /** scale an SVG path by (sx, sy); arcs scale their radii and keep rotation and flags */
+/**
+ * A path's pieces (subpaths), each its own path data; the whole path when a piece starts
+ * with a relative move (it would need the pieces before it).
+ */
+export function splitSubpaths(d: string): string[] {
+  const t = d.trim()
+  if (/m/.test(t.slice(1))) return [t]
+  return t
+    .split(/(?=M)/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+}
+
 export function scalePath(d: string, sx: number, sy: number): string {
   const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
   let out = ''

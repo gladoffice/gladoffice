@@ -10,6 +10,7 @@ import type {
   PageCamera,
 } from '../types'
 import { pageHeight } from '../utils/pages'
+import { splitSubpaths } from '../utils/pathCommands'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
@@ -408,17 +409,24 @@ export function compileEffect(
   }
   // a shape's stroke draws by its length on the page (StepPart.len)
   const len = el.type === 'shape' && ectx.route ? Math.round(pathLength(ectx.route)) : 0
-  const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] =>
-    kf.length
-      ? [
-          {
-            part,
-            ...(play(withEnds(kf)) as Omit<StepPart, 'part'>),
-            ...(len && part === 'stroke' ? { len } : {}),
-          },
-        ]
-      : [],
-  )
+  // a shape's outline of several pieces: ShapeBody draws each as `stroke-k` (StepPart.len)
+  const subpaths = len ? splitSubpaths(ectx.route!) : []
+  const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] => {
+    if (!kf.length) return []
+    if (part === 'stroke' && subpaths.length > 1) {
+      const track = withEnds(kf)
+      const draw = (q: number) =>
+        frameAt(track, fps ? stepped(q, a.duration, fps) : q, segment, whole).draw ?? 0
+      return pieceParts(draw, subpaths.map(pathLength), fps ? 'steps(1,end)' : 'linear')
+    }
+    return [
+      {
+        part,
+        ...(play(withEnds(kf)) as Omit<StepPart, 'part'>),
+        ...(len && part === 'stroke' ? { len } : {}),
+      },
+    ]
+  })
   if (parts.length) out.parts = parts
   if (effect.sample) {
     out.kf = sampled((q) => effect.sample!(whole ? whole(q) : ease(q), ectx))
@@ -432,6 +440,43 @@ export function compileEffect(
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
+}
+
+/**
+ * A stroke of several pieces drawn one after another along their total length
+ * (docs/spec/motion.md, 9.7, Stroke length): the dash pattern starts again on each piece, so
+ * each piece is its own part, `stroke-k`, drawn while the whole stroke's draw passes over it.
+ * `draw(q)` is the whole stroke's draw at the share `q` of the run.
+ */
+function pieceParts(draw: (q: number) => number, lens: number[], ease: string): StepPart[] {
+  const total = lens.reduce((s, l) => s + l, 0) || 1
+  /** the first share of the run at which the whole has drawn `at` px */
+  const when = (at: number) => {
+    let lo = 0
+    let hi = 1
+    for (let k = 0; k < 30; k++) {
+      const mid = (lo + hi) / 2
+      if (draw(mid) * total < at) lo = mid
+      else hi = mid
+    }
+    return hi
+  }
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
+  let start = 0
+  return lens.map((l, k): StepPart => {
+    const a = when(start + 1e-6)
+    const b = when(start + l - 1e-6)
+    const m = 2 + Math.ceil((24 * l) / total)
+    const kf: MotionKeyframe[] = [{ o: 0, draw: 0 }]
+    for (let i = 0; i <= m; i++) {
+      const q = a + ((b - a) * i) / m
+      const d = l > 0 ? (draw(q) * total - start) / l : 1
+      kf.push({ o: r(q), draw: r(Math.min(1, Math.max(0, d))) })
+    }
+    kf.push({ o: 1, draw: 1 })
+    start += l
+    return { part: `stroke-${k}`, kf, ease, len: Math.round(l) }
+  })
 }
 
 /** a chart's data as batch 2's chart effects read it, and the part a step plays (chart-parts.ts) */

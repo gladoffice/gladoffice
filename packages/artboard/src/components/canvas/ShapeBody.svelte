@@ -8,7 +8,8 @@
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
-  import { scalePath } from '../../utils/pathCommands'
+  import { scalePath, splitSubpaths } from '../../utils/pathCommands'
+  import { effectParams } from '../../animation/parts'
   import { shaderLook } from '../../animation/shader-still'
 
   let { el }: { el: ShapeElement } = $props()
@@ -87,6 +88,16 @@
   )
   /** a compound line: the stroke cut into bands by a mask */
   const bands = $derived(el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : [])
+  /** an outline of several pieces that draws on: each piece its own stroke part, drawn one
+   * after another (docs/spec/motion.md, 9.7, Stroke length; timeline.ts pieceParts) */
+  const pieces = $derived(
+    !drawn &&
+      !bands.length &&
+      geometry.line === undefined &&
+      (effectParams(el, 'draw-on') || effectParams(el, 'route-draw'))
+      ? splitSubpaths(geometry.d)
+      : [],
+  )
 </script>
 
 {#if special && !special.inner}
@@ -255,13 +266,28 @@
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length || geometry.line !== undefined ? 'none' : strokePaint}
+    stroke={bands.length || geometry.line !== undefined || pieces.length > 1 ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if pieces.length > 1}
+    {#each pieces as d, k (k)}
+      <path
+        data-motion-part="stroke-{k}"
+        {d}
+        fill="none"
+        stroke={strokePaint}
+        stroke-width={el.strokeWidth}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap={strokeLinecap(el)}
+        stroke-linejoin={strokeLinejoin(el)}
+      />
+    {/each}
+  {/if}
   {#if shader?.still}
     <!-- the shader's still frame (an HTML export drops it and keeps the gradient) -->
     <defs>
@@ -277,7 +303,7 @@
       preserveAspectRatio="none"
       clip-path="url(#{gradientId}-shader)"
     />
-    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length}
+    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && pieces.length <= 1}
       <path
         d={geometry.d}
         fill="none"

@@ -2720,7 +2720,14 @@ cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that p
 non-scaling stroke, whose dashes are in page px while the browser's `getTotalLength` is in
 the box's units, so its stroke part carries its length in page px (`StepPart.len`, the
 outline's pieces without the jumps between them); before the 2026-10-22 review a shape's
-stroke (a dashed route most visibly) showed as long dashes before and while it drew.
+stroke (a dashed route most visibly) showed as long dashes before and while it drew. An
+outline of several pieces (subpaths) draws them one after another along their total
+length: the dash pattern starts again on each piece, so `ShapeBody` draws each piece of a
+drawn-on outline as its own path (`data-motion-part="stroke-k"`, the outline itself keeping
+the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
+over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
+(`pathPoints`, as the browser's `getPointAtLength`), so a route's follower and synced nodes
+keep the same pace. A piece that starts with a relative move keeps the whole outline as one.
 
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
