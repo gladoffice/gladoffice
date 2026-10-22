@@ -391,8 +391,9 @@ describe('the camera: push and 2.5D', () => {
       [ground.id, 'parallax-push', true],
       [cutout.id, 'parallax-push', true],
     ])
-    // far 0.6×: it lags 40 % of the width behind the page; near 1.25 × 0.4 leads by 10 %
-    expect(at(p, 0, ground.id)!.x).toBeCloseTo(-0.4 * 1920, 3)
+    // far 0.6× would lag 40 % of the width; a picture pans in its frame, at most a tenth of
+    // its width (review2.test.ts); near 1.25 × 0.4 leads by 10 %
+    expect(at(p, 0, ground.id)!.x).toBeCloseTo(-0.1 * 1920, 3)
     expect(at(p, 0, cutout.id)!.x).toBeCloseTo(0.1 * 1920, 3)
     expect(at(p, 0, title.id)?.x).toBeUndefined()
     expect(isRest(at(p, 1000, ground.id)!, 1e-6)).toBe(true)
