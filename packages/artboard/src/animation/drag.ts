@@ -50,6 +50,7 @@ export function artboardDrag(
       n.setAttribute('role', 'slider')
       n.setAttribute('aria-valuemin', '0')
       n.setAttribute('aria-valuemax', '100')
+      n.setAttribute('aria-valuenow', String(v * 100))
       const name = n.getAttribute('data-name')
       if (name) n.setAttribute('aria-label', name)
       n.style.touchAction = 'pan-y'
@@ -67,7 +68,14 @@ export function artboardDrag(
       for (const end of ['pointerup', 'pointercancel'])
         n.addEventListener(end, () => (down = false))
       n.addEventListener('keydown', (e) => {
-        const step = { ArrowLeft: -0.05, ArrowRight: 0.05, Home: -1, End: 1 }[e.key]
+        const step = {
+          ArrowLeft: -0.05,
+          ArrowDown: -0.05,
+          ArrowRight: 0.05,
+          ArrowUp: 0.05,
+          Home: -1,
+          End: 1,
+        }[e.key]
         if (step === undefined) return
         e.preventDefault()
         set(v + step)
