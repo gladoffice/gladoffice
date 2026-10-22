@@ -8,6 +8,7 @@ import {
   applyReplacements,
   clipToConvex,
   galleryId,
+  mapLinks,
   parsePath,
   pathToShape,
   restack,
@@ -173,6 +174,36 @@ describe('gallery import tool', () => {
     // the header and the footer keep their ids on every page
     expect(pages[0].elements.at(-1).id).toBe('head')
     expect(pages[0].elements.at(-2).children[0].id).toBe('foot-t1')
+  })
+
+  it('nav links reach the section on its page, and the footer on the page they are on', () => {
+    const nav = () => ({
+      id: 'head',
+      type: 'group',
+      children: [
+        { id: 'head-t1', type: 'text', link: { url: '#top' } },
+        { id: 'head-t2', type: 'text', link: { url: '#about' } },
+        { id: 'head-t3', type: 'text', link: { url: '#work' } },
+        { id: 'head-t4', type: 'text', link: { url: '#foot' } },
+        { id: 'head-t5', type: 'text', link: { url: '#gone' } },
+      ],
+    })
+    const pages = [
+      { id: 'home', elements: [{ id: 'hero' }, { id: 'about' }, { id: 'foot' }, nav()] },
+      { id: 'work', elements: [{ id: 'work' }, { id: 'foot' }, nav()] },
+    ]
+    const plan = { footer: 'foot', links: { top: 'home', about: 'home', work: 'work', foot: 'home' } }
+    mapLinks(pages, plan)
+    const links = (i: number) => pages[i].elements[pages[i].elements.length - 1].children.map((c: { link?: unknown }) => c.link)
+    expect(links(0)).toEqual([
+      { page: 'home' },
+      { page: 'home', element: 'about' },
+      { page: 'work' },
+      { page: 'home', element: 'foot' },
+      undefined,
+    ])
+    // on the second page the footer link stays on that page
+    expect(links(1)[3]).toEqual({ page: 'work', element: 'foot' })
   })
 
   it('replacements are applied to every text and run', () => {

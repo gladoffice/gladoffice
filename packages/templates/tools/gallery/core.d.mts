@@ -19,6 +19,7 @@ export function segmentsToShape(segs: Segment[], opts?: { min?: number }): Shape
 export function matrixScale(m: Matrix): number
 export function polylines(segs: Segment[]): [number, number][][] | null
 export function isConvex(poly: [number, number][]): boolean
+export function mapLinks(pages: unknown[], plan: { footer?: string; links?: Record<string, string> }): void
 export function clipToConvex(
   segments: [number, number][][],
   poly: number[][],

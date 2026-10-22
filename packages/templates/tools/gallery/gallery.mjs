@@ -26,6 +26,7 @@ import { parseArgs } from '../images/lib.mjs'
 import { inlineAssetsForRender, withRenderPage, TEMPLATES_ROOT } from '../lib/browser.mjs'
 import {
   applyReplacements,
+  mapLinks,
   clipToConvex,
   galleryId,
   isConvex,
@@ -1243,17 +1244,8 @@ async function build(s) {
     background: plan.background ?? draft.background,
     elements: p.elements,
   }))
-  // nav links: the plan maps the site's #anchors to pages
-  for (const page of pages)
-    for (const g of page.elements)
-      for (const el of g.children) {
-        const href = el.link?.url
-        if (href?.startsWith('#')) {
-          const target = plan.links?.[href.slice(1)]
-          if (target) el.link = { page: target }
-          else delete el.link
-        }
-      }
+  // nav links: the plan maps the site's #anchors to pages, and to sections in them
+  mapLinks(pages, plan)
   const t = {
     id,
     name: plan.name,

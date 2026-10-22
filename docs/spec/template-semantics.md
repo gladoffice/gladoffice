@@ -892,14 +892,15 @@ gallery templates and notes are strings`.
   its neighbour. Each page is about 2000-4500 tall (2400-4500 for authored websites; a
   site whose sections are short gives shorter pages rather than pages of filler); a page of
   pinned stages that belong together (betonbrut's three works) may reach 6000. The validator allows
-  300-20000, but one long page is not used: nav links reach pages, not sections, until
-  in-page section links land; the motion budget is per page (motion.md, Budgets); and the
+  300-20000, but one long page is not used: the motion budget is per page (motion.md, Budgets); and the
   gallery card, thumbnails and translation size checks render whole pages.
 - The header and the footer repeat on every page (AUTHORING.md, Websites). A fixed header
   sits at the top of each page; a footer that is the site's contact section closes every
   page. Nav items link to the page holding their section; the brand links to the first
-  page. Once in-page section links exist, a nav item whose section is not at the top of
-  its page links to the section.
+  page. A nav item whose section is not at the top of its page links to the section
+  (`{ page, element }`, motion.md 9.11, In-page links); a nav item for the footer links to
+  the footer of the page it is on. Acceptance: `nav links reach the section on its page,
+  and the footer on the page they are on`.
 - A pinned or scrubbed track (a 300vh sticky stage) collapses to its stage, one viewport,
   followed by what comes after it; the scroll distance comes back with `pin-scrub`, which
   extends the section in the export (motion.md 6.5).

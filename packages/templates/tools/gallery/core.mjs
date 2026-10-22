@@ -440,6 +440,30 @@ export function restack(draft, plan) {
   })
 }
 
+/**
+ * The site's `#anchor` links on each page's top-level groups → page links (plan `links`:
+ * anchor → page id). A section that is not at the top of its page is linked in the page
+ * (`{ page, element }`); the footer's anchor goes to the footer of the page the link is on.
+ * An anchor the plan does not map loses its link.
+ */
+export function mapLinks(pages, plan) {
+  for (const page of pages)
+    for (const g of page.elements)
+      for (const el of g.children ?? []) {
+        const href = el.link?.url
+        if (!href?.startsWith('#')) continue
+        const key = href.slice(1)
+        const target = plan.links?.[key]
+        const to = key === plan.footer ? page : pages.find((p) => p.id === target)
+        if (!target || !to) {
+          delete el.link
+          continue
+        }
+        const top = to.elements[0]?.id
+        el.link = key !== top && to.elements.some((s) => s.id === key) ? { page: to.id, element: key } : { page: to.id }
+      }
+}
+
 /** every text element of a page list, groups included */
 export function* texts(elements) {
   for (const el of elements) {
