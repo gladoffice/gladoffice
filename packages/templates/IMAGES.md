@@ -507,8 +507,8 @@ node tools/images/cutout-fix.mjs --candidates candidates.json \
 - **`circled-cutout`** needs no model: the picture keeps its `src`; its mask,
   `radius: "circle"` and border go, and the element shrinks to the object's box (alpha ≥ 32,
   plus a 2 % margin) where and as large as it showed it, with the crop that shows just that box.
-- **`masked-object`**: every picture of the run goes through the model in one Python process
-  (`cutout.py`, three threads), then is cleaned, trimmed and recorded as `cutout.mjs` does
+- **`masked-object`**: every picture of the run goes through the model (`cutout.py`, three
+  threads, one process per five pictures, so an interrupted run resumes where it stopped), then is cleaned, trimmed and recorded as `cutout.mjs` does
   (`<original>-cut.webp`, the record right after the original's; a cut-out the manifest
   already has is reused). A side of the picture the object runs into (more than 2 % of that
   side opaque) fades out (`fade <side>:0.1`) unless its new place lies on the page's edge.

@@ -585,12 +585,13 @@ if (a.render) {
 
 /* ---- helpers ---- */
 
-/** the model's cut-out of each picture not yet in the alpha folder (one Python process per 20) */
+/** the model's cut-out of each picture not yet in the alpha folder: one Python process per 5
+ * pictures, so an interrupted run loses little and the next one resumes */
 function runModel(names) {
   mkdirSync(alphaDir, { recursive: true })
   const todo = names.filter((n) => !existsSync(join(alphaDir, `${stem(n)}.json`)))
-  for (let i = 0; i < todo.length; i += 20) {
-    const chunk = todo.slice(i, i + 20)
+  for (let i = 0; i < todo.length; i += 5) {
+    const chunk = todo.slice(i, i + 5)
     log(`model: ${i}/${todo.length} pictures`)
     const out = execFileSync(
       python,
