@@ -80,6 +80,39 @@ function hide(el: CanvasElement, ctx: Ctx) {
 const isHidden = (el: CanvasElement, ctx: Ctx) =>
   ctx.bp === 'desktop' ? !!el.hidden : (overrideAt(el.responsive, ctx.bp).hidden ?? !!el.hidden)
 
+/** the elements an accordion being laid out keeps closed (its answers), at any depth */
+let closedIds: Set<string> = new Set()
+
+/**
+ * A stack's heading-and-text pairs: a heading with what follows it up to the next, or a
+ * group (a FAQ card) holding a heading and its answer.
+ */
+export function accordionPairs(children: CanvasElement[]): { head: CanvasElement; body: CanvasElement[] }[] {
+  const isHead = (c: CanvasElement) =>
+    c.type === 'text' && (c.role === 'heading' || c.role === 'subtitle' || (!c.role && c.fontWeight >= 600))
+  const out: { head: CanvasElement; body: CanvasElement[] }[] = []
+  for (const c of children) {
+    if (c.layout?.absolute) continue
+    if (isHead(c)) out.push({ head: c, body: [] })
+    else if (c.type === 'group') {
+      // a card: its heading (at any depth of its own stack) and the rest of its content
+      const flat: CanvasElement[] = []
+      const walk = (els: CanvasElement[]) => {
+        for (const e of els) {
+          if (e.layout?.absolute || e.type === 'line') continue
+          if (e.type === 'group' && e.autoLayout) walk(e.children)
+          else flat.push(e)
+        }
+      }
+      walk(c.children)
+      const heads = flat.filter(isHead)
+      if (heads.length === 1 && flat.length > 1) out.push({ head: heads[0]!, body: flat.filter((e) => e !== heads[0]) })
+      else if (out.length) out[out.length - 1]!.body.push(c)
+    } else if (out.length) out[out.length - 1]!.body.push(c)
+  }
+  return out
+}
+
 /** a menu button's size (docs/spec/auto-layout.md, Nav) */
 export const MENU_BUTTON = 44
 
@@ -105,7 +138,7 @@ function naturalWidth(el: CanvasElement, ctx: Ctx): number {
 /** the height an element takes at a width, laying out its content when it hugs */
 function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
-  if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
+  if (s.height === 'ratio') return s.ratio ? w / s.ratio : el.width ? (w * el.height) / el.width : el.height
   if (el.type === 'group' && ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse)
     return Math.max(MENU_BUTTON, s.minHeight ?? 0)
   if (s.height === 'hug') {
@@ -150,8 +183,9 @@ function layoutAuto(
   const pad = al.padding ?? NO
   const cw = Math.max(0, w - pad.l - pad.r)
   const all = children.map((c) => effectiveElement(c, ctx.bp))
+  // an accordion shows its headings, closed
   const shown = all.filter((c, i) => {
-    if (isHidden(children[i]!, ctx)) {
+    if (isHidden(children[i]!, ctx) || closedIds.has(children[i]!.id)) {
       if (record) hide(children[i]!, ctx)
       return false
     }
@@ -207,10 +241,12 @@ function layoutAuto(
     }
   } else {
     // rows: main sizes, lines, then fill shares and cross sizes
+    // a swipe row: each child min(80 %, 320 px) wide, the row running past the edge
+    const swipe = al.swipe ? Math.min(0.8 * cw, 320) : 0
     const base = flow.map((c) => {
-      const s = sizing(c)
+      const s = swipe ? { ...sizing(c), width: 'fixed' as const } : sizing(c)
       const mm = m(c)
-      const main = s.width === 'fill' ? 0 : Math.min(clampW(naturalWidth(c, ctx), s), cw)
+      const main = swipe ? swipe : s.width === 'fill' ? 0 : Math.min(clampW(naturalWidth(c, ctx), s), cw)
       return { c, s, mm, main, basis: s.width === 'fill' ? (s.minWidth ?? 0) : main }
     })
     const lines: (typeof base)[] = []
@@ -218,7 +254,7 @@ function layoutAuto(
     let used = 0
     for (const it of base) {
       const need = it.basis + it.mm.l + it.mm.r + (line.length ? al.gap : 0)
-      if (al.wrap && line.length && used + need > cw + 0.01) {
+      if (al.wrap && !al.swipe && line.length && used + need > cw + 0.01) {
         lines.push(line)
         line = []
         used = 0
@@ -340,7 +376,14 @@ function layoutGroup(
   const stored = { w: g.width, h: g.height }
   if (own.autoLayout) {
     const hugs = sizing(own).height === 'hug'
-    return layoutAuto(own.autoLayout, g.children, x, y, w, hugs && !record ? undefined : h, stored, ctx, record)
+    const was = closedIds
+    if (ctx.bp !== 'desktop' && overrideAt(g.responsive, ctx.bp).accordion)
+      closedIds = new Set([...was, ...accordionPairs(g.children).flatMap((p) => p.body.map((b) => b.id))])
+    try {
+      return layoutAuto(own.autoLayout, g.children, x, y, w, hugs && !record ? undefined : h, stored, ctx, record)
+    } finally {
+      closedIds = was
+    }
   }
   if (!record) return g.height
   if (g.scaleContent) {

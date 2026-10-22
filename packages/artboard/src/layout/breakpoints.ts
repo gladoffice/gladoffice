@@ -79,6 +79,7 @@ export function effectiveElement<T extends CanvasElement>(el: T, bp: Width): T {
   if (el.type === 'text') {
     if (o.fontSize !== undefined) (out as { fontSize: number }).fontSize = o.fontSize
     if (o.align !== undefined) (out as { align: string }).align = o.align
+    if (o.lineHeight !== undefined) (out as { lineHeight: number }).lineHeight = o.lineHeight
   }
   return out
 }

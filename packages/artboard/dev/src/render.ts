@@ -319,7 +319,7 @@ window.__convertSite = async (t, opts = {}) => {
   for (let i = 0; i < t.pages.length; i++) {
     // the original page, rendered with its fonts, is what texts are measured on
     await window.__renderPage(t, i)
-    const c = convertPage(t.pages[i] as never, t.width, domMeasure, opts)
+    const c = convertPage({ ...t.pages[i], height: t.pages[i].height ?? t.height } as never, t.width, domMeasure, { ...opts, landing: i === 0 })
     doc.pages[i] = c.page as never
     report.push({ page: t.pages[i].id, drift: Math.round(c.drift), worst: c.worst, stuck: c.stuck.length, wrappers: c.wrappers.length })
   }

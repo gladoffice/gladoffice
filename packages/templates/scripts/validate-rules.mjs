@@ -777,7 +777,7 @@ const AL_ENUMS = {
 const SIZINGS = ['fixed', 'fill', 'hug']
 const H_CON = ['left', 'right', 'left-right', 'center', 'scale']
 const V_CON = ['top', 'bottom', 'top-bottom', 'center', 'scale']
-const OVERRIDE_KEYS = ['hidden', 'order', 'x', 'y', 'width', 'height', 'layout', 'autoLayout', 'fontSize', 'align', 'collapse']
+const OVERRIDE_KEYS = ['hidden', 'order', 'x', 'y', 'width', 'height', 'layout', 'autoLayout', 'fontSize', 'align', 'collapse', 'lineHeight', 'accordion', 'ctaBar']
 
 function autoLayoutProblems(al, partial) {
   const out = []

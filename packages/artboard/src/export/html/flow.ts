@@ -15,6 +15,7 @@ import {
   overrideAt,
   type Width,
 } from '../../layout/breakpoints'
+import { accordionPairs } from '../../layout/resolve'
 
 type Decls = Record<string, string>
 
@@ -24,6 +25,18 @@ html{overflow-x:hidden}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
 .al-menu{display:none;position:relative;z-index:20}
+.al-acc{display:none}
+.al-acc details{border-bottom:1px solid currentColor;padding:14px 0}
+.al-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.al-acc summary>*{flex:1 1 auto;min-width:0}
+.al-acc summary::-webkit-details-marker{display:none}
+.al-acc summary::after{content:'+';font-size:22px;line-height:1}
+.al-acc details[open] summary::after{content:'\\2212'}
+.al-acc details>:not(summary){margin-top:10px!important}
+.al-cta-bar{display:none}
+@media (max-width:639.98px){
+.al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
+}
 .al-pin::after{content:'';display:block;height:var(--pin,0px)}
 .al-pinned{position:sticky!important;top:0!important}
 .al-stick{position:sticky!important;top:var(--stick,0px)!important;z-index:1}
@@ -61,6 +74,10 @@ function containerDecls(al: AutoLayout): Decls {
     'flex-wrap': al.wrap && al.direction === 'row' ? 'wrap' : 'nowrap',
     'align-items': a[al.align],
     'justify-content': j[al.justify],
+    // a swipe row scrolls sideways and snaps (docs/spec/auto-layout.md, Mobile patterns)
+    ...(al.swipe && al.direction === 'row'
+      ? { 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'scroll-snap-type': 'x mandatory', 'scrollbar-width': 'none' }
+      : { 'overflow-x': 'visible', 'scroll-snap-type': 'none' }),
   }
 }
 
@@ -98,7 +115,7 @@ function childDecls(
       d['max-width'] = '100%'
     } else d.width = 'auto'
     if (h === 'ratio') {
-      d['aspect-ratio'] = `${el.width} / ${el.height}`
+      d['aspect-ratio'] = l.ratio ? String(l.ratio) : `${el.width} / ${el.height}`
       d.height = 'auto'
     } else if (h === 'fixed') d.height = px(el.height)
     else if (h === 'fill') {
@@ -165,6 +182,21 @@ function markSoftBreaks(n: HTMLElement, text: string, soft: number[]) {
     span.textContent = '\n'
     t.parentNode!.insertBefore(span, after)
   }
+}
+
+/** a copy of an element node for a second place: no id, in the flow, as wide as it can be */
+function strip(n: HTMLElement): HTMLElement {
+  for (const e of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[data-el-id],[id]'))]) {
+    e.removeAttribute('data-el-id')
+    e.removeAttribute('id')
+  }
+  n.style.position = 'relative'
+  n.style.left = 'auto'
+  n.style.top = 'auto'
+  n.style.margin = '0'
+  n.style.width = 'auto'
+  n.style.maxWidth = '100%'
+  return n
 }
 
 const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
@@ -237,7 +269,9 @@ export function flowMarkup(
   })) as unknown as [Decls, Decls, Decls]
   const bg = root.style.background
   root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
-  if (isPlainColor(page.background)) root.style.setProperty('--menu-bg', page.background)
+  // the menu's and the call-to-action bar's ground: the page's colour, else white
+  const solid = isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
+  root.style.setProperty('--menu-bg', solid ? (page.background as string) : '#ffffff')
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
@@ -296,6 +330,8 @@ export function flowMarkup(
         if (soft.length) markSoftBreaks(n, el.text, soft)
         const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
         rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
+        const lh = eff.map((e) => (e.type === 'text' ? e.lineHeight : 0))
+        rules.push({ sel: `${sel} [style*="line-height"]`, decls: lh.map((v, i) => (i && v !== el.lineHeight ? { 'line-height': String(v) } : {})) as [Decls, Decls, Decls] })
       }
       if (el.type !== 'group') continue
       const box = inner(n)
@@ -376,6 +412,49 @@ export function flowMarkup(
           }
         }
         visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false)
+        // a swipe row's children: a share of the row each, snapping
+        const swipe = BPS.map((_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe)
+        if (swipe.some(Boolean))
+          rules.push({
+            sel: `${sel}>.al-in>[data-el-id]`,
+            decls: swipe.map((on) => (on ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' } : {})) as [Decls, Decls, Decls],
+          })
+        // an accordion: each heading and what follows it as <details>, the stack hidden there
+        const acc = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).accordion)
+        const pairs = acc.some(Boolean) ? accordionPairs(g.children) : []
+        if (pairs.length) {
+          const list = doc.createElement('div')
+          list.className = 'al-acc'
+          // a card's ground colours its question (its text was set on it)
+          const groundOf = (head: CanvasElement): string | undefined => {
+            const card = g.children.find((c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`)) as GroupElement | undefined
+            const find = (els: CanvasElement[]): string | undefined => {
+              for (const c of els) {
+                if (c.layout?.absolute && c.type === 'shape' && isPlainColor(c.fill) && c.fill !== 'transparent') return c.fill
+                const f = c.type === 'group' ? find(c.children) : undefined
+                if (f) return f
+              }
+            }
+            return card ? find(card.children) : undefined
+          }
+          for (const p of pairs) {
+            const d = doc.createElement('details')
+            const ground = groundOf(p.head)
+            if (ground) d.setAttribute('style', `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`)
+            const sm = doc.createElement('summary')
+            const head = nodes.get(p.head.id)?.cloneNode(true) as HTMLElement | undefined
+            if (head) sm.appendChild(strip(head))
+            d.appendChild(sm)
+            for (const b of p.body) {
+              const c = nodes.get(b.id)?.cloneNode(true) as HTMLElement | undefined
+              if (c) d.appendChild(strip(c))
+            }
+            list.appendChild(d)
+          }
+          n.appendChild(list)
+          rules.push({ sel: `${sel}>.al-in`, decls: acc.map((a) => (a ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
+          rules.push({ sel: `${sel}>.al-acc`, decls: acc.map((a) => (a ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+        }
       } else if (box) {
         // an absolute group: its children by their constraints
         box.style.height = '100%'
@@ -384,6 +463,16 @@ export function flowMarkup(
     }
   }
   visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
+
+  // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
+  const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
+  const source = cta ? nodes.get(cta) : undefined
+  if (source) {
+    const bar = doc.createElement('div')
+    bar.className = 'al-cta-bar'
+    bar.appendChild(strip(source.cloneNode(true) as HTMLElement))
+    root.appendChild(bar)
+  }
 
   // scroll motion's structure (docs/spec/auto-layout.md, Scroll motion): each top-level
   // section says where it was designed; a pinned section sticks in a wrapper as tall as its

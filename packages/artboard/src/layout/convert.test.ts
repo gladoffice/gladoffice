@@ -73,8 +73,30 @@ describe('convertPage', () => {
     const p = pic(760, 100, 560, 300)
     const c = convertPage(page([a, p]), 1440, measure)
     const { boxes } = resolveLayout(c.page, 390, measure, { designWidth: 1440 })
-    expect(boxes.get(p.id)!.y).toBeGreaterThan(boxes.get(a.id)!.y + boxes.get(a.id)!.height - 1)
+    // stacked, the picture first (Mobile patterns)
+    expect(boxes.get(a.id)!.y).toBeGreaterThan(boxes.get(p.id)!.y + boxes.get(p.id)!.height - 1)
     expect(boxes.get(p.id)!.x).toBe(20)
+  })
+
+  it('a row of cards becomes a swipe row on phone', () => {
+    const cards = [120, 560, 1000].map((x) =>
+      ({ id: `card${x}`, type: 'group', x, y: 100, width: 320, height: 300, rotation: 0, opacity: 1, role: 'item', children: [text(0, 0, 320, 40)] }) as never as CanvasElement,
+    )
+    const c = convertPage(page(cards), 1440, measure)
+    const row = groups(c.page.elements).find((g) => g.responsive?.phone?.autoLayout?.swipe)!
+    expect(row.children.map((k) => k.id)).toEqual(cards.map((k) => k.id))
+    const { boxes } = resolveLayout(c.page, 390, measure, { designWidth: 1440 })
+    // side by side, past the right edge
+    expect(boxes.get('card560')!.y).toBe(boxes.get('card120')!.y)
+    expect(boxes.get('card1000')!.x).toBeGreaterThan(390)
+  })
+
+  it('running text gets phone leading and display type a phone size', () => {
+    const t = text(120, 100, 600, 60, { lineHeight: 1.2 })
+    const h = text(120, 300, 900, 140, { role: 'title', fontSize: 116, text: 'Big' })
+    const c = convertPage(page([t, h]), 1440, measure)
+    expect(find(c.page.elements, t.id)!.responsive?.phone?.lineHeight).toBe(1.5)
+    expect(find(c.page.elements, h.id)!.responsive?.phone?.fontSize).toBe(60)
   })
 
   it('the topbar collapses below 1024', () => {

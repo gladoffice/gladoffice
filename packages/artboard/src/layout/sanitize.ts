@@ -27,6 +27,7 @@ const AUTO: Record<string, (v: unknown) => boolean> = {
   wrap: (v) => typeof v === 'boolean',
   align: (v) => ALIGN.has(v as string),
   justify: (v) => JUSTIFY.has(v as string),
+  swipe: (v) => typeof v === 'boolean',
 }
 
 const CHILD: Record<string, (v: unknown) => boolean> = {
@@ -36,6 +37,7 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
   minWidth: nonNeg,
   maxWidth: nonNeg,
   minHeight: nonNeg,
+  ratio: (v) => num(v) && v > 0,
   margin: insets,
   absolute: (v) => typeof v === 'boolean',
   pin: (v) => v === 'top' || v === 'bottom',
@@ -67,6 +69,9 @@ const OVERRIDE: Record<string, (v: unknown) => boolean> = {
   fontSize: (v) => num(v) && v > 0,
   align: (v) => TEXT_ALIGN.has(v as string),
   collapse: (v) => typeof v === 'boolean',
+  lineHeight: (v) => num(v) && v > 0,
+  accordion: (v) => typeof v === 'boolean',
+  ctaBar: (v) => typeof v === 'string' && v.length > 0,
 }
 
 function cleanOverride(v: unknown, group: boolean): Record<string, unknown> | null {
@@ -79,7 +84,7 @@ function cleanOverride(v: unknown, group: boolean): Record<string, unknown> | nu
     } else if (k === 'autoLayout' && group) {
       const a = clean(x, AUTO)
       if (a && Object.keys(a).length) out.autoLayout = a
-    } else if (OVERRIDE[k]?.(x) && (k !== 'collapse' || group)) out[k] = x
+    } else if (OVERRIDE[k]?.(x) && ((k !== 'collapse' && k !== 'accordion') || group)) out[k] = x
   }
   return Object.keys(out).length ? out : null
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // How the website templates convert to responsive flow (docs/spec/responsive-web.md, Plan):
 // per template, the reading texts left in canvases and the canvases' share of the content.
-// usage: bun tools/responsive-report.ts [--json out.json]
+// usage: bun tools/responsive-report.ts [--apps] [--json out.json]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { estimateTextHeight, responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
@@ -34,7 +34,9 @@ function canvases(n: RNode | null, out: RNode[] = []): RNode[] {
 }
 
 const rows: Row[] = []
-for (const f of readdirSync(DIR).filter((f) => f.startsWith('website-') && f.endsWith('.json'))) {
+const APPS = process.argv.includes('--apps')
+const prefix = APPS ? 'mobile-app-' : 'website-'
+for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWith('.json'))) {
   const t = JSON.parse(readFileSync(join(DIR, f), 'utf8'))
   const rtl = t.lang ? ['ar', 'he', 'fa', 'ur'].includes(t.lang) : RTL.test(JSON.stringify(t.pages).slice(0, 20000))
   let stuck = 0
@@ -44,12 +46,12 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith('website-') && f.end
   let failed: string | undefined
   for (const p of t.pages as Page[]) {
     try {
-      const c = convertPage(p, t.width, (el, w, size) => estimateTextHeight(el, w, size), { rtl })
+      const c = convertPage({ ...p, height: p.height ?? t.height }, t.width, (el, w, size) => estimateTextHeight(el, w, size), { rtl, ...(APPS ? { kind: 'app' as const } : {}) })
       drift = Math.max(drift, c.drift)
     } catch (e) {
       failed = `${p.id}: ${(e as Error).message}`
     }
-    const r = responsiveLayout(p, t.width, p.height ?? t.height, { rtl })
+    const r = responsiveLayout({ ...p, height: p.height ?? t.height }, t.width, p.height ?? t.height, { rtl })
     stuck += r.stuck.length
     for (const s of r.sections)
       for (const c of canvases(s.content)) {
@@ -64,7 +66,7 @@ const n = rows.length
 const clean = rows.filter((r) => r.clean).length
 const few = rows.filter((r) => !r.clean && r.stuck <= 3).length
 const pct = (k: number) => `${((k / n) * 100).toFixed(1)} %`
-console.log(`website templates: ${n}`)
+console.log(`${APPS ? 'app' : 'website'} templates: ${n}`)
 console.log(`clean (no reading text in a canvas): ${clean} (${pct(clean)})`)
 console.log(`1–3 texts in canvases (a small hand pass): ${few} (${pct(few)})`)
 console.log(`more (a real hand pass): ${n - clean - few} (${pct(n - clean - few)})`)

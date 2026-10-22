@@ -12,8 +12,8 @@ import type {
   Page,
 } from '../types'
 import { responsiveLayout, type RBox, type RNode, type RSection } from './cut'
-import { APP, BREAKPOINTS, minFontSize, setOverride, type LayoutKind } from './breakpoints'
-import { heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
+import { APP, BREAKPOINTS, isRunning, minFontSize, setOverride, type LayoutKind } from './breakpoints'
+import { accordionPairs, heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
 const r1 = (n: number) => Math.round(n * 10) / 10
@@ -52,6 +52,8 @@ interface Ctx {
   sections?: RSection[]
   /** the page's height as designed */
   H: number
+  /** building a FAQ section */
+  faq?: boolean
 }
 
 /** a website breakpoint override; an app screen takes none of them (it has its own) */
@@ -117,9 +119,16 @@ function typeOverrides(ctx: Ctx, el: CanvasElement): CanvasElement {
   // under 0.7 of the design, so the desktop range (from 0.71 of 1440) is plain proportion
   const tablet = Math.round(Math.max(minFontSize(el.fontSize), el.fontSize * 0.68))
   if (el.fontSize >= 40 && tablet < el.fontSize) out = over(ctx, out, 'tablet', { fontSize: tablet })
-  const phone = Math.round(minFontSize(el.fontSize))
+  // a phone's type rhythm: punchy display sizes (Mobile patterns)
+  const phone = Math.round(Math.min(el.fontSize, 14 + 0.4 * el.fontSize))
   if (phone < el.fontSize) out = over(ctx, out, 'phone', { fontSize: phone })
   return out
+}
+
+/** running text breathes on a phone: a line height of at least 1.5 (Mobile patterns) */
+function leading(ctx: Ctx, el: CanvasElement): CanvasElement {
+  if (el.type !== 'text' || !isRunning(el) || (el.lineHeight || 1.2) >= 1.5) return el
+  return over(ctx, el, 'phone', { lineHeight: 1.5 })
 }
 
 /** the padding around content: its top from the cut, its sides from the built element */
@@ -142,10 +151,11 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
     case 'leaf': {
       const el = at(ctx, node.id)
       if (!el) return null
+      let leafArt: CanvasElement | undefined
       // a turned element keeps its turn inside a box of its turned bounds, scaled as one
       if ((el.rotation || 0) % 360 && !node.floaters.length)
         return wrapper(ctx, node.box, [el], { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
-      const leaf = typeOverrides(
+      const leaf = leading(ctx, typeOverrides(
         ctx,
         withLayout(
           el,
@@ -155,8 +165,14 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
               ? { width: el.width <= 8 ? 'fixed' : 'fill', height: 'fixed' }
               : { width: 'fixed', height: 'ratio' },
         ),
-      )
-      if (!node.floaters.length) return leaf
+      ))
+      // art direction: a phone crops very tall or very wide pictures (Mobile patterns)
+      if (el.type === 'image' && el.height > 8 && el.width > 8) {
+        const r = el.width / el.height
+        const to = r < 0.8 ? 0.8 : r > 1.78 ? 1.78 : 0
+        if (to) leafArt = over(ctx, leaf, 'phone', { layout: { ratio: to } })
+      }
+      if (!node.floaters.length) return leafArt ?? leaf
       // a host and what rides on it: an auto-layout text host, a picture host scales as one
       const host = realBox(ctx, node.id, node.box)
       const riders = node.floaters
@@ -164,11 +180,15 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
         .filter((e): e is CanvasElement => !!e)
         .map((e) => withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } }))
       if (el.type === 'text')
-        return wrapper(ctx, host, [withLayout(leaf, { width: 'fill' }), ...riders], {
+        return wrapper(ctx, host, [withLayout(leaf, { width: 'fill' }), ...riders.map((r) => over(ctx, r, 'phone', { hidden: true }))], {
           autoLayout: auto({}),
           layout: { width: 'fixed', height: 'hug' },
         })
-      const all = [withLayout(leaf, { constraints: { h: 'scale', v: 'scale' } }), ...riders.map((r) => withLayout(r, { absolute: false }))]
+      // in the design's paint order: a plane drawn behind the picture stays behind it
+      const z = (e: CanvasElement) => [...ctx.els.keys()].indexOf(e.id)
+      const all = [withLayout(leaf, { constraints: { h: 'scale', v: 'scale' } }), ...riders.map((r) => withLayout(r, { absolute: false }))].sort(
+        (a, b) => z(a) - z(b),
+      )
       return wrapper(ctx, host, all, { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
     }
     case 'canvas': {
@@ -270,6 +290,18 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     autoLayout: auto({ align: centred ? 'center' : 'start' }),
     layout: { width: 'fill', height: 'hug' },
   })
+  // questions and answers (a FAQ section's, or three or more heading-and-text pairs): an
+  // accordion on a phone (Mobile patterns)
+  const pairs = accordionPairs(kids)
+  const qa =
+    pairs.length >= (ctx.faq ? 2 : 3) &&
+    pairs.every((p) => p.body.length && p.body.every((b) => b.type === 'text'))
+  // every part of the stack is in a pair (a heading and its texts, or a card of them)
+  const boxes = kids.filter((k) => !k.layout?.absolute && k.type === 'group').length
+  const loose = kids.filter((k) => !k.layout?.absolute && k.type !== 'group').length
+  // all cards (each one question) or all loose headings and texts, never a mix
+  if (qa && ((boxes === pairs.length && loose === 0) || (boxes === 0 && pairs.reduce((a, p) => a + 1 + p.body.length, 0) >= loose)))
+    out = over(ctx, out, 'phone', { accordion: true })
   // an app's list or grid of similar cards: two to a line on a tablet
   const cards = kids.filter((k) => k.type === 'group' && k.width >= 0.8 * box.w)
   if (ctx.app && cards.length >= 3 && cards.length === kids.length) {
@@ -283,6 +315,33 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
 }
 
 /** columns: fill shares of their design widths; the smallest gap, the rest as margins */
+/** the first call to action with a link: a box holding one (its id), else the text */
+function primaryCta(sections: CanvasElement[]): string | undefined {
+  const linked = (e: CanvasElement): boolean => !!e.link || (e.type === 'group' && e.children.some(linked))
+  const cta = (e: CanvasElement): boolean => (e.type === 'text' && e.role === 'cta') || (e.type === 'group' && e.children.some(cta))
+  const find = (els: CanvasElement[]): string | undefined => {
+    for (const e of els) {
+      if (e.type === 'text' && e.role === 'cta' && e.link) return e.id
+      // a button: a group whose ground is a shape and which holds the call to action
+      if (e.type === 'group' && e.autoLayout && cta(e) && linked(e) && e.children.some((c) => c.layout?.absolute && c.type === 'shape') && e.width < 600)
+        return e.id
+      if (e.type === 'group') {
+        const f = find(e.children)
+        if (f) return f
+      }
+    }
+  }
+  return find(sections)
+}
+
+/** three or more cards of a kind: groups within 30 % of each other's width and height */
+function swipeable(kids: CanvasElement[]): boolean {
+  if (kids.length < 3 || !kids.every((k) => k.type === 'group')) return false
+  const ws = kids.map((k) => k.width)
+  const hs = kids.map((k) => k.height)
+  return Math.max(...ws) <= 1.3 * Math.min(...ws) && Math.max(...hs) <= 1.3 * Math.min(...hs)
+}
+
 /** the linked nav texts in a node, at any depth */
 function navLinks(ctx: Ctx, n: RNode): number {
   const of = (el: CanvasElement | undefined): number =>
@@ -400,8 +459,21 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
     layout: { width: 'fill', height: 'hug' },
   })
   if (ctx.bar) out = over(ctx, out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
-  else if (wide) {
+  else if (wide && ctx.faq && kids.length >= 2 && accordionPairs(kids).length === kids.length) {
+    // FAQ cards side by side: a stacked accordion on a phone (Mobile patterns)
+    out = over(ctx, out, 'phone', { autoLayout: { direction: 'column', gap: 0, align: 'stretch' }, accordion: true })
+  } else if (wide && swipeable(kids)) {
+    // a row of cards on a phone: a swipe row instead of a long stack (Mobile patterns)
+    out = over(ctx, out, 'phone', { autoLayout: { swipe: true, gap: 16, wrap: false } })
+    out = { ...out, children: (out as GroupElement).children.map((k) => over(ctx, k, 'phone', { layout: { margin: { ...NO } } })) } as GroupElement
+    if (kids.length >= 4) out = over(ctx, out, 'tablet', { autoLayout: { wrap: true, lineGap: 40 } })
+  } else if (wide) {
     out = over(ctx, out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
+    // a picture and its text: the picture first once they stack (Mobile patterns)
+    const pic = (k: CanvasElement) =>
+      k.type === 'image' || (k.type === 'group' && (k.scaleContent || k.children.some((c) => c.type === 'image' && c.layout?.absolute)))
+    if (kids.length === 2 && kids.some(pic) && !kids.every(pic))
+      out = { ...out, children: (out as GroupElement).children.map((k) => over(ctx, k, 'phone', { order: pic(k) ? 0 : 1 })) } as GroupElement
     // columns that would be narrower than 300 px on a 768 px tablet stack there already
     const grows = kids.map((k) => k.layout?.grow ?? 0)
     const total = grows.reduce((a, b) => a + b, 0)
@@ -490,11 +562,16 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
     let k = withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } })
     // a large decorative plane would stretch over the text of a taller, narrower section
     if (e.type !== 'image' && b.box.w * b.box.h > 0.1 * s.box.w * s.box.h) k = over(ctx, k, 'tablet', { hidden: true })
+    // quiet decoration on a phone: ornaments, accents and textures behind the content
+    else if (e.deco === 'ornament' || e.deco === 'accent' || e.deco === 'texture') k = over(ctx, k, 'phone', { hidden: true })
     kids.push(k)
   }
   ctx.bar = s.nav
+  const kind = s.id ? ctx.els.get(s.id)?.el : undefined
+  ctx.faq = kind?.type === 'group' && kind.section === 'faq'
   const body = s.content ? build(ctx, s.content) : null
   ctx.bar = false
+  ctx.faq = false
   const pad: Insets =
     body && s.content
       ? {
@@ -585,7 +662,7 @@ export function convertPage(
   page: Page,
   width: number,
   measure: MeasureText,
-  opts: { rtl?: boolean; kind?: LayoutKind } = {},
+  opts: { rtl?: boolean; kind?: LayoutKind; landing?: boolean } = {},
 ): Conversion {
   const height = page.height ?? 0
   // an app's drawn status bar is design chrome: out of the flow, never exported
@@ -624,6 +701,11 @@ export function convertPage(
   let draft: Page = { ...page, elements: relative(sections, 0, 0), autoLayout: auto({}) }
   // an app screen's tablet layout centres its content column
   if (ctx.app) draft = setOverride(draft, 'tablet', { autoLayout: { align: 'center' } })
+  // a landing page's call to action in a sticky bar on a phone (Mobile patterns)
+  if (opts.landing && !ctx.app) {
+    const id = primaryCta(sections.slice(0, 3).filter((g) => !cut.sections[sections.indexOf(g)]?.nav))
+    if (id) draft = setOverride(draft, 'phone', { ctaBar: id })
+  }
   const screen = ctx.app ? { viewportHeight: page.height ?? height } : {}
   const out = relayoutPage(draft, width, measure, { rtl: opts.rtl, kind: opts.kind, ...screen })
   // how far the converted desktop is from the design: elements' left, top and width

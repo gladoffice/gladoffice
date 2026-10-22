@@ -586,6 +586,8 @@ export interface AutoLayout {
   align: 'start' | 'center' | 'end' | 'stretch'
   /** main axis */
   justify: 'start' | 'center' | 'end' | 'space-between'
+  /** a row that scrolls sideways with snapping instead of wrapping (Mobile patterns) */
+  swipe?: boolean
 }
 
 export interface Insets {
@@ -611,6 +613,8 @@ export interface LayoutChild {
   maxWidth?: number
   /** a hugging element is at least this tall (a section keeps its design height) */
   minHeight?: number
+  /** with height 'ratio': width / height instead of the stored one (art direction) */
+  ratio?: number
   /** px outside the child */
   margin?: Insets
   /** out of the auto layout: placed by its constraints */
@@ -636,6 +640,12 @@ export interface LayoutOverride {
   align?: TextAlign
   /** an auto-layout group of links drawn as a menu button */
   collapse?: boolean
+  /** text: line height */
+  lineHeight?: number
+  /** a stack of heading-and-text pairs drawn as an accordion */
+  accordion?: boolean
+  /** pages: the id of the call to action repeated in a sticky bar */
+  ctaBar?: string
 }
 
 export type Responsive = Partial<Record<Breakpoint, LayoutOverride>>
