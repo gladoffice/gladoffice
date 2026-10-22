@@ -37,9 +37,39 @@ const FLAGSHIPS: Record<string, string> = {
   swiss: 'presentation-brightwire-site-annual-g11204',
 }
 
-/** websites choreographed beside their family's deck */
+/**
+ * websites choreographed beside their family's deck; the batch-1 web flagships (docs/spec/
+ * motion.md, 9.17) tell their story with the scroll: pins, sticky stacks, counted values,
+ * colour shifts and links to sections
+ */
 const WEBSITES: [family: string, id: string][] = [
   ['cartographic', 'website-india-river-field-atlas-g6644'],
+  ['photo-editorial', 'website-local1000-casa-falesia-ocean-light-g20083'],
+  ['photo-aerial', 'website-maker-departures-g6150'],
+  ['photo-film', 'website-nonna-pina-gelato-tl010'],
+  ['photo-process', 'website-pune-attention-room-g10229'],
+  ['watercolour', 'website-weather-walk-club-g8096'],
+  ['gouache', 'website-local1000-ecommerce-shop-hero-g20340'],
+  ['oil-paint', 'website-after-hours-supper-g6518'],
+  ['pastel-crayon', 'website-small-sky-club-g10628'],
+  ['classical-painting', 'website-nigeria-small-shop-ledger-g8469'],
+  ['quiet-minimal', 'website-pantry-notebook-table-g6570'],
+  ['pencil', 'website-india-joinery-interiors-g8154'],
+  ['pen-line', 'website-new-zealand-field-notes-g6351'],
+  ['chalk', 'website-south-africa-after-school-table-g4061'],
+  ['doodle-cartoon', 'website-mango-yard-family-weekend-g12680'],
+  ['technical', 'website-woven-family-day-g10135'],
+  ['natural-history', 'website-southern-field-trip-g8265'],
+  ['relief-print', 'website-dog-field-club-g8165'],
+  ['intaglio', 'website-steady-shop-controls-g6343'],
+  ['screen-print', 'website-lantern-fold-weekend-g10059'],
+  ['newsprint-xerox', 'website-south-africa-hand-to-hand-g4140'],
+  ['ephemera', 'website-brno-ticket-walk-g8261'],
+  ['paper-layers', 'website-workflow-stage-studio-g6498'],
+  ['fold-cut', 'website-little-makers-yard-g6330'],
+  ['collage-scrapbook', 'website-aotearoa-letter-fair-g8441'],
+  ['stitch-textile', 'website-loose-thread-writing-g10705'],
+  ['weave-knit', 'website-shetland-fair-isle-knitting-trust-g14731'],
 ]
 
 const dir = join(import.meta.dirname, '..', 'templates')
