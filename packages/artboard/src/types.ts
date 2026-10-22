@@ -610,6 +610,8 @@ export interface LayoutChild {
   margin?: Insets
   /** out of the auto layout: placed by its constraints */
   absolute?: boolean
+  /** apps: a child of the screen kept at the top or bottom of the viewport (a top bar, a tab bar) */
+  pin?: 'top' | 'bottom'
   constraints?: { h: HConstraint; v: VConstraint }
 }
 

@@ -12,7 +12,7 @@ import type {
   Page,
 } from '../types'
 import { responsiveLayout, type RBox, type RNode, type RSection } from './cut'
-import { BREAKPOINTS, minFontSize, setOverride } from './breakpoints'
+import { APP, BREAKPOINTS, minFontSize, setOverride, type LayoutKind } from './breakpoints'
 import { heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
@@ -46,6 +46,17 @@ interface Ctx {
   wrappers: string[]
   /** building a topbar: its columns keep their widths */
   bar?: boolean
+  /** an app screen (docs/spec/auto-layout.md, Apps): no website breakpoints */
+  app?: boolean
+  /** the page's sections, in order */
+  sections?: RSection[]
+  /** the page's height as designed */
+  H: number
+}
+
+/** a website breakpoint override; an app screen takes none of them (it has its own) */
+function over<T extends CanvasElement>(ctx: Ctx, el: T, bp: 'tablet' | 'phone', patch: Parameters<typeof setOverride>[2]): T {
+  return ctx.app ? el : setOverride(el, bp, patch)
 }
 
 function placedById(page: Page): Map<string, Placed> {
@@ -82,10 +93,15 @@ const withLayout = (el: CanvasElement, l: LayoutChild): CanvasElement => ({
   layout: { ...el.layout, ...l },
 })
 
-/** an element (or a copy, for groups) placed at page coordinates, children relative */
+/** a copy of an element at page coordinates, its children too (the draft is built so) */
 function at(ctx: Ctx, id: string): CanvasElement | null {
   const p = ctx.els.get(id)
-  return p ? ({ ...p.el, x: p.x, y: p.y } as CanvasElement) : null
+  if (!p) return null
+  const deep = (el: CanvasElement, x: number, y: number): CanvasElement =>
+    el.type === 'group'
+      ? ({ ...el, x, y, children: el.children.map((c) => deep(c, x + c.x, y + c.y)) } as CanvasElement)
+      : ({ ...el, x, y } as CanvasElement)
+  return deep(p.el, p.x, p.y)
 }
 
 /** the box an element really occupies (its real box, not the cut's ink estimate) */
@@ -95,14 +111,14 @@ function realBox(ctx: Ctx, id: string, fallback: RBox): RBox {
 }
 
 /** text: the phone (and tablet) sizes of display type */
-function typeOverrides(el: CanvasElement): CanvasElement {
+function typeOverrides(ctx: Ctx, el: CanvasElement): CanvasElement {
   if (el.type !== 'text' || el.fontSize <= 22) return el
   let out: CanvasElement = el
   // under 0.7 of the design, so the desktop range (from 0.71 of 1440) is plain proportion
   const tablet = Math.round(Math.max(minFontSize(el.fontSize), el.fontSize * 0.68))
-  if (el.fontSize >= 40 && tablet < el.fontSize) out = setOverride(out, 'tablet', { fontSize: tablet })
+  if (el.fontSize >= 40 && tablet < el.fontSize) out = over(ctx, out, 'tablet', { fontSize: tablet })
   const phone = Math.round(minFontSize(el.fontSize))
-  if (phone < el.fontSize) out = setOverride(out, 'phone', { fontSize: phone })
+  if (phone < el.fontSize) out = over(ctx, out, 'phone', { fontSize: phone })
   return out
 }
 
@@ -130,6 +146,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       if ((el.rotation || 0) % 360 && !node.floaters.length)
         return wrapper(ctx, node.box, [el], { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
       const leaf = typeOverrides(
+        ctx,
         withLayout(
           el,
           el.type === 'text'
@@ -156,7 +173,9 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
     }
     case 'canvas': {
       const kids = node.ids.map((id) => at(ctx, id)).filter((e): e is CanvasElement => !!e)
-      return wrapper(ctx, node.box, kids, { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
+      // an app's art grows on a tablet only a little: its text would grow with it
+      const cap = ctx.app ? { maxWidth: Math.round(node.box.w * 1.25) } : {}
+      return wrapper(ctx, node.box, kids, { scaleContent: true, layout: { width: 'fixed', height: 'ratio', ...cap } })
     }
     case 'rows':
       return rows(ctx, node)
@@ -176,8 +195,8 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       // below desktop a picture box keeps its proportions as it narrows; a shape box its content
       const tall = (avail: number) => (bg.type === 'image' ? Math.round(node.box.h * Math.min(1, avail / node.box.w)) : 0)
       const side = (n: number) => ({ t: Math.min(pad.t, 2 * n), r: Math.min(pad.r, n), b: Math.min(pad.t, n), l: Math.min(pad.l, n) })
-      g = setOverride(g, 'tablet', { layout: { minHeight: tall(BREAKPOINTS.tablet.preview - 80) }, autoLayout: { padding: side(40) } })
-      g = setOverride(g, 'phone', { layout: { minHeight: tall(BREAKPOINTS.phone.preview - 40) }, autoLayout: { padding: side(20) } })
+      g = over(ctx, g, 'tablet', { layout: { minHeight: tall(BREAKPOINTS.tablet.preview - 80) }, autoLayout: { padding: side(40) } })
+      g = over(ctx, g, 'phone', { layout: { minHeight: tall(BREAKPOINTS.phone.preview - 40) }, autoLayout: { padding: side(20) } })
       return g
     }
     case 'group': {
@@ -235,16 +254,32 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     // a group narrower than the stack keeps its width (capped by the stack's on narrow screens)
     const narrow = el.layout?.width === 'fill' && width < box.w - 2
     let child = withLayout(sized, narrow ? { margin, width: 'fixed' } : { margin })
+    // an app's content reflows with the screen: what spans most of the stack fills it, keeping
+    // its insets on both sides
+    if (ctx.app && width >= 0.8 * box.w && !centred && el.type !== 'line') {
+      const r = r1(Math.max(0, box.x + box.w - real.x - width))
+      child = withLayout(child, { width: 'fill', margin: { ...margin, r: ctx.rtl ? margin.r : r, l: ctx.rtl ? r : margin.l } })
+    }
     if (inset || margin.t > 40)
-      child = setOverride(child, 'tablet', { layout: { margin: { ...NO, t: Math.min(margin.t, 64) } } })
-    if (inset || margin.t > 24) child = setOverride(child, 'phone', { layout: { margin: { ...NO, t: Math.min(margin.t, 40) } } })
+      child = over(ctx, child, 'tablet', { layout: { margin: { ...NO, t: Math.min(margin.t, 64) } } })
+    if (inset || margin.t > 24) child = over(ctx, child, 'phone', { layout: { margin: { ...NO, t: Math.min(margin.t, 40) } } })
     kids.push(child)
     bottom = top + heightOf(child, width, ctx.measure)
   }
-  return wrapper(ctx, box, kids, {
+  let out = wrapper(ctx, box, kids, {
     autoLayout: auto({ align: centred ? 'center' : 'start' }),
     layout: { width: 'fill', height: 'hug' },
   })
+  // an app's list or grid of similar cards: two to a line on a tablet
+  const cards = kids.filter((k) => k.type === 'group' && k.width >= 0.8 * box.w)
+  if (ctx.app && cards.length >= 3 && cards.length === kids.length) {
+    const hs = cards.map((k) => k.height)
+    if (Math.max(...hs) <= 1.3 * Math.min(...hs)) {
+      out = setOverride(out, 'tablet', { autoLayout: { direction: 'row', wrap: true, gap: 16, lineGap: 16 } }) as GroupElement
+      out = { ...out, children: out.children.map((k) => setOverride(k, 'tablet', { layout: { width: 'fill', minWidth: Math.floor((APP.tabletContent - 2 * 24 - 16) / 2) - 1, margin: { ...NO } } })) }
+    }
+  }
+  return out
 }
 
 /** columns: fill shares of their design widths; the smallest gap, the rest as margins */
@@ -324,9 +359,9 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
       ...(el.type === 'image' || (el.type === 'group' && el.scaleContent) ? { height: 'ratio' as const } : {}),
       margin: m,
     })
-    if (m.t || m.l || m.r) child = setOverride(child, 'phone', { layout: { margin: { ...NO } } })
+    if (m.t || m.l || m.r) child = over(ctx, child, 'phone', { layout: { margin: { ...NO } } })
     // a vertical rule between columns has nothing to divide once they stack
-    if (rule && share) child = setOverride(child, 'phone', { hidden: true })
+    if (rule && share) child = over(ctx, child, 'phone', { hidden: true })
     kids.push(child)
     spans.push(e)
   })
@@ -349,9 +384,9 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
         })
       }
       // below desktop the first end (the brand's) takes the room, the other end sits at the far edge
-      const first = setOverride(end(0, j), 'tablet', { layout: { width: 'fill', grow: 1, minWidth: 0 } })
-      return setOverride(
-        wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, [first, setOverride(end(j, kids.length), 'tablet', { layout: { width: 'hug' } })], {
+      const first = over(ctx, end(0, j), 'tablet', { layout: { width: 'fill', grow: 1, minWidth: 0 } })
+      return over(ctx, 
+        wrapper(ctx, { ...node.box, x: ext[0]!.x0, w: ext[ext.length - 1]!.x1 - ext[0]!.x0 }, [first, over(ctx, end(j, kids.length), 'tablet', { layout: { width: 'hug' } })], {
           autoLayout: auto({ direction: 'row', justify: 'space-between' }),
           layout: { width: 'fill', height: 'hug' },
         }),
@@ -364,19 +399,19 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
     autoLayout: auto({ direction: 'row', gap: g, ...(wide && !ctx.bar ? {} : { wrap: true, lineGap: 16 }) }),
     layout: { width: 'fill', height: 'hug' },
   })
-  if (ctx.bar) out = setOverride(out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
+  if (ctx.bar) out = over(ctx, out, 'tablet', { autoLayout: { justify: 'space-between', align: 'center' } })
   else if (wide) {
-    out = setOverride(out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
+    out = over(ctx, out, 'phone', { autoLayout: { direction: 'column', gap: 28, align: 'stretch' } })
     // columns that would be narrower than 300 px on a 768 px tablet stack there already
     const grows = kids.map((k) => k.layout?.grow ?? 0)
     const total = grows.reduce((a, b) => a + b, 0)
     if (kids.length < 4 && total && Math.min(...grows) / total * (BREAKPOINTS.tablet.preview - 80) < 300)
     {
-      out = setOverride(out, 'tablet', { autoLayout: { direction: 'column', gap: 32, align: 'stretch' } })
+      out = over(ctx, out, 'tablet', { autoLayout: { direction: 'column', gap: 32, align: 'stretch' } })
       out = {
         ...out,
         children: (out as GroupElement).children.map((k) =>
-          setOverride(k, 'tablet', {
+          over(ctx, k, 'tablet', {
             layout: { margin: { ...NO } },
             ...(k.width <= 8 && k.height > 40 ? { hidden: true } : {}),
           }),
@@ -384,14 +419,14 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
       } as GroupElement
     }
     if (kids.length >= 4)
-      out = setOverride(out, 'tablet', { autoLayout: { wrap: true, lineGap: 40 } })
+      out = over(ctx, out, 'tablet', { autoLayout: { wrap: true, lineGap: 40 } })
   }
   if (kids.length >= 4 && wide && !ctx.bar)
     out = {
       ...out,
       children: (out as GroupElement).children.map((k) =>
         // two to a line on a tablet; one on a phone, where the row is a column
-        setOverride(setOverride(k, 'tablet', { layout: { minWidth: Math.floor((BREAKPOINTS.tablet.preview - 80 - g) / 2) - 2 } }), 'phone', { layout: { minWidth: 0 } }),
+        over(ctx, over(ctx, k, 'tablet', { layout: { minWidth: Math.floor((BREAKPOINTS.tablet.preview - 80 - g) / 2) - 2 } }), 'phone', { layout: { minWidth: 0 } }),
       ),
     } as GroupElement
   return out as GroupElement
@@ -406,7 +441,7 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
   const visit = (g: GroupElement): GroupElement => {
     const links = g.children.filter(isLink)
     if (g.autoLayout?.direction === 'row' && links.length >= 2 && links.length === g.children.length)
-      return setOverride(g, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } })
+      return over(ctx, g, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } })
     if (g.autoLayout?.direction === 'row' && links.length >= 2) {
       // consecutive links become one row group
       const first = g.children.findIndex(isLink)
@@ -423,7 +458,7 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
           },
         })
         const kids = [...g.children]
-        kids.splice(first, run.length, setOverride(inner, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } }))
+        kids.splice(first, run.length, over(ctx, inner, 'tablet', { collapse: true, order: 99, layout: { width: 'hug', margin: { ...NO } } }))
         return endMenu({ ...g, children: kids })
       }
     }
@@ -438,7 +473,7 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
     g.children.some((c) => c.responsive?.tablet?.collapse) &&
     g.children.some((c) => !c.responsive?.tablet?.collapse) &&
     !g.children.some((c) => has(c, ['brand', 'logo']))
-      ? (setOverride(g, 'phone', { collapse: true, layout: { width: 'hug' } }) as GroupElement)
+      ? (over(ctx, g, 'phone', { collapse: true, layout: { width: 'hug' } }) as GroupElement)
       : g
   return visit(section)
 }
@@ -454,7 +489,7 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
     if (!e) continue
     let k = withLayout(e, { absolute: true, constraints: { h: 'scale', v: 'scale' } })
     // a large decorative plane would stretch over the text of a taller, narrower section
-    if (e.type !== 'image' && b.box.w * b.box.h > 0.1 * s.box.w * s.box.h) k = setOverride(k, 'tablet', { hidden: true })
+    if (e.type !== 'image' && b.box.w * b.box.h > 0.1 * s.box.w * s.box.h) k = over(ctx, k, 'tablet', { hidden: true })
     kids.push(k)
   }
   ctx.bar = s.nav
@@ -480,8 +515,21 @@ function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
     autoLayout: auto({ padding: pad }),
     layout: { width: 'fill', height: 'hug', minHeight: r1(s.box.h), ...(s.gap ? { margin: { ...NO, t: r1(s.gap) } } : {}) },
   }
-  g = setOverride(g, 'tablet', { autoLayout: { padding: { t: Math.min(pad.t, 64), r: Math.min(pad.r, 40), b: Math.min(pad.t, 64), l: Math.min(pad.l, 40) } }, layout: { minHeight: 0 } }) as GroupElement
-  g = setOverride(g, 'phone', { autoLayout: { padding: { t: Math.min(pad.t, 40), r: 20, b: Math.min(pad.t, 40), l: 20 } } }) as GroupElement
+  if (ctx.app) {
+    // a bar at the top or bottom of the screen stays there; the rest is the scrolling content,
+    // a centred column on a tablet
+    const H = ctx.H
+    const pin =
+      s.box.y <= 4 && s.box.h <= 160
+        ? 'top'
+        : H && s.box.h <= 160 && s.box.y + s.box.h >= H - 60
+          ? 'bottom'
+          : undefined
+    if (pin) g = { ...g, layout: { ...g.layout, pin, minHeight: undefined } as LayoutChild }
+    else g = setOverride(g, 'tablet', { width: APP.tabletContent, layout: { width: 'fixed' } }) as GroupElement
+  }
+  g = over(ctx, g, 'tablet', { autoLayout: { padding: { t: Math.min(pad.t, 64), r: Math.min(pad.r, 40), b: Math.min(pad.t, 64), l: Math.min(pad.l, 40) } }, layout: { minHeight: 0 } }) as GroupElement
+  g = over(ctx, g, 'phone', { autoLayout: { padding: { t: Math.min(pad.t, 40), r: 20, b: Math.min(pad.t, 40), l: 20 } } }) as GroupElement
   if (s.nav) g = collapseNav(ctx, g)
   void page
   return g
@@ -509,7 +557,7 @@ export function convertPage(
   page: Page,
   width: number,
   measure: MeasureText,
-  opts: { rtl?: boolean } = {},
+  opts: { rtl?: boolean; kind?: LayoutKind } = {},
 ): Conversion {
   const height = page.height ?? 0
   const cut = responsiveLayout(page, width, height, { rtl: opts.rtl })
@@ -518,10 +566,13 @@ export function convertPage(
     els: placedById(page),
     measure,
     rtl: !!opts.rtl,
+    app: opts.kind === 'app',
+    H: height,
     n: 0,
     prefix: page.id,
     wrappers: [],
   }
+  ctx.sections = cut.sections
   const sections = cut.sections.map((s) => section(ctx, s, page))
   // built at page coordinates; stored children are relative to their group
   const relative = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] =>
@@ -530,10 +581,13 @@ export function convertPage(
       if (out.type === 'group') out.children = relative(out.children, e.x, e.y)
       return out
     })
-  const draft: Page = { ...page, elements: relative(sections, 0, 0), autoLayout: auto({}) }
-  const out = relayoutPage(draft, width, measure, { rtl: opts.rtl })
+  let draft: Page = { ...page, elements: relative(sections, 0, 0), autoLayout: auto({}) }
+  // an app screen's tablet layout centres its content column
+  if (ctx.app) draft = setOverride(draft, 'tablet', { autoLayout: { align: 'center' } })
+  const screen = ctx.app ? { viewportHeight: page.height ?? height } : {}
+  const out = relayoutPage(draft, width, measure, { rtl: opts.rtl, kind: opts.kind, ...screen })
   // how far the converted desktop is from the design: elements' left, top and width
-  const { boxes } = resolveLayout(out, width, measure, { designWidth: width, rtl: opts.rtl })
+  const { boxes } = resolveLayout(out, width, measure, { designWidth: width, rtl: opts.rtl, kind: opts.kind, ...screen })
   let drift = 0
   let worst: string | undefined
   const moved: [string, number, number][] = []

@@ -5,6 +5,7 @@
 import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
 import { isPlainColor } from '../../text/runs'
 import {
+  APP,
   BREAKPOINTS,
   isRunning,
   softBreaks,
@@ -105,6 +106,10 @@ function childDecls(
     const m = l.margin
     d.margin = m ? `${sp(m.t)} ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : '0px'
     if (order !== undefined) d.order = String(order)
+    // an app's bars stay at the viewport's edge, clear of the device's own (safe areas)
+    if (l.pin === 'top') Object.assign(d, { position: 'sticky', top: '0px', 'z-index': '10', 'padding-top': 'env(safe-area-inset-top, 0px)' })
+    if (l.pin === 'bottom')
+      Object.assign(d, { position: 'sticky', bottom: '0px', 'margin-top': 'auto', 'z-index': '10', 'padding-bottom': 'env(safe-area-inset-bottom, 0px)' })
     return d
   }
   // by constraints, from the stored offsets in the parent's design box
@@ -173,6 +178,8 @@ interface Rule {
 
 export interface FlowOptions {
   rtl?: boolean
+  /** an app screen (docs/spec/auto-layout.md, Apps): pinned bars, its own breakpoints */
+  app?: boolean
   /** the menu button's label in the document's language */
   menu?: string
 }
@@ -210,7 +217,9 @@ export function flowMarkup(
     width: '100%',
     height: 'auto',
     overflow: 'clip',
-    '--s': i ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
+    '--s': i || opts.app ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
+    // an app is a screen at least as tall as the viewport, a phone-wide column on a desktop
+    ...(opts.app ? { 'min-height': '100dvh', 'max-width': i ? 'none' : `${APP.maxWidth}px`, margin: '0 auto' } : {}),
   })) as unknown as [Decls, Decls, Decls]
   const bg = root.style.background
   root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
@@ -253,7 +262,7 @@ export function flowMarkup(
         const size = el.fontSize || 16
         const fu = eff.map((e, i) => {
           if (i === 0)
-            return size > 22
+            return size > 22 && !opts.app
               ? { '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)` }
               : { '--fu': '1px' }
           const k = e.type === 'text' ? e.fontSize / size : 1
@@ -275,6 +284,15 @@ export function flowMarkup(
         // the content scales as one picture: every length inside in units of its width
         n.style.setProperty('container-type', 'inline-size')
         n.style.setProperty('--u', `calc(100cqw / ${el.width})`)
+        // drawings in px (lines, connectors) scale with their box: a viewBox of their size
+        for (const svg of Array.from(n.querySelectorAll('svg:not([viewBox])'))) {
+          const w = parseFloat(svg.getAttribute('width') ?? '')
+          const h = parseFloat(svg.getAttribute('height') ?? '')
+          if (!(w > 0 && h > 0)) continue
+          svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
+          svg.setAttribute('width', '100%')
+          svg.setAttribute('height', '100%')
+        }
         for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
           s.setAttribute('style', s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`))
         continue
@@ -342,11 +360,13 @@ export function flowMarkup(
   visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
 
   // the breakpoints: what each changes from the width above it
-  const media = [
-    `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
-    `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
-  ]
-  const blocks = [1, 2].map((i) => {
+  const media = opts.app
+    ? [`@media (min-width:${APP.tabletFrom}px) and (max-width:${APP.desktopFrom - 0.02}px){`, '']
+    : [
+        `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
+        `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
+      ]
+  const blocks = (opts.app ? [1] : [1, 2]).map((i) => {
     const lines: string[] = []
     for (const r of rules) {
       const d = i === 1 ? diff(r.decls[0], r.decls[1]) : diff(r.decls[1], r.decls[2])
@@ -361,5 +381,7 @@ export function flowMarkup(
     return lines.length ? `${media[i - 1]}\n${lines.join('\n')}\n}` : ''
   })
   void menus
-  return { markup: tpl.innerHTML, css: blocks.filter(Boolean).join('\n') }
+  // around an app on a desktop window: a quiet backdrop
+  const around = opts.app ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}` : ''
+  return { markup: tpl.innerHTML, css: blocks.filter(Boolean).join('\n') + around }
 }

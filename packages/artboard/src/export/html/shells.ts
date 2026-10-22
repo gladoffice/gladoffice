@@ -73,6 +73,7 @@ ${fonts}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 img{display:block}
+a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}
 ${exportAnimationCss(transitions)}
 ${css}
 </style>
@@ -526,7 +527,10 @@ export function pageHtml(
   const frame = opts.responsive
     ? `<div class="artboard-frame" data-mode="${opts.mode}" data-responsive>`
     : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">`
-  return `${head({ ...opts, css: (opts.responsive ? RESPONSIVE_CSS : PAGE_CSS[opts.mode]) + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
+  // an app laid out by CSS reaches under the device's bars; its own bars keep clear (safe areas)
+  const cover = (html: string) =>
+    opts.responsive && opts.mode === 'app' ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"') : html
+  return cover(`${head({ ...opts, css: (opts.responsive ? RESPONSIVE_CSS : PAGE_CSS[opts.mode]) + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
 ${frame}
 <div class="artboard-scale">${opts.markup}</div>
@@ -548,7 +552,7 @@ ${MEDIA_RUNTIME}
 </script>
 </body>
 </html>
-`
+`)
 }
 
 // ───────────────────────────────────────────── app overview

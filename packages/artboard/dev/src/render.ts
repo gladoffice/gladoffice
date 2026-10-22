@@ -28,7 +28,7 @@ declare global {
     /** the template's pages converted to auto layout (docs/spec/auto-layout.md, Converter) */
     __convertSite: (
       t: Template,
-      opts?: { rtl?: boolean },
+      opts?: { rtl?: boolean; kind?: 'site' | 'app' },
     ) => Promise<{ doc: Template; report: { page: string; drift: number; worst?: string; stuck: number; wrappers: number }[] }>
     /** resolved boxes of a converted page at a width, page px */
     __resolveBoxes: (t: Template, pageIndex: number, width: number, opts?: { rtl?: boolean }) => Promise<Record<string, [number, number, number, number]>>

@@ -241,7 +241,9 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
 function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
   const el = it.el
   if (el.type === 'group' && el.children.length) {
-    if ((el.rotation || 0) % 360) {
+    // a drawing (a chart, a diagram, an icon drawn from parts) stays one picture
+    const drawing = el.children.filter((c) => c.deco === 'drawing' || c.type === 'line').length
+    if ((el.rotation || 0) % 360 || drawing >= Math.max(2, el.children.length / 2)) {
       readingTexts(el, stuck)
       return { kind: 'canvas', box: it.box, ids: [el.id] }
     }

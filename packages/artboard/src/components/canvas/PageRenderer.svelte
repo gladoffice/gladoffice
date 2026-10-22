@@ -20,6 +20,7 @@
     number,
     boxes,
     designWidth,
+    layoutKind,
   }: {
     page: Page
     width: number
@@ -34,8 +35,10 @@
     boxes?: Map<string, Resolved>
     /** the design's width, for fluid display type at a preview width */
     designWidth?: number
+    /** an app screen's breakpoints (docs/spec/auto-layout.md, Apps) */
+    layoutKind?: 'site' | 'app'
   } = $props()
-  const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width) : page)
+  const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page)
   providePageNumber(() => number)
 </script>
 

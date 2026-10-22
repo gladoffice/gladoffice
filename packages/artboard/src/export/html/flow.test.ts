@@ -60,6 +60,16 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
   })
 
+  it('links never take the browser\'s underline or colour', () => {
+    const doc = site([])
+    const t = { ...createText({ id: 'go', text: 'Go', role: 'nav' }), link: { page: doc.pages[0]!.id } }
+    doc.pages[0]!.elements = [group('row', [t], { autoLayout: al() })]
+    for (const html of [page(doc), page({ ...doc, pages: [{ ...doc.pages[0]!, autoLayout: undefined }] })]) {
+      expect(html).toContain('a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}')
+      expect(html).toMatch(/<a [^>]*class="[^"]*artboard-el[^"]*"[^>]*data-el-id="go"|<a [^>]*data-el-id="go"[^>]*class="[^"]*artboard-el/)
+    }
+  })
+
   it('pages without auto layout keep the fixed export', () => {
     const html = page(site([createShape({ id: 'a' })], false))
     expect(html).not.toContain('al-page')

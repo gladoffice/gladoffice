@@ -38,6 +38,7 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
   minHeight: nonNeg,
   margin: insets,
   absolute: (v) => typeof v === 'boolean',
+  pin: (v) => v === 'top' || v === 'bottom',
   constraints: (v) => obj(v) && H.has(v.h as string) && V.has(v.v as string),
 }
 

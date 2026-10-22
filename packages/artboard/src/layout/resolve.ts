@@ -11,7 +11,17 @@ import type {
   Page,
   TextElement,
 } from '../types'
-import { breakpointAt, effectiveElement, effectivePage, fontSizeAt, overrideAt, softText, type Width } from './breakpoints'
+import {
+  APP,
+  breakpointAt,
+  effectiveElement,
+  effectivePage,
+  fontSizeAt,
+  overrideAt,
+  softText,
+  type LayoutKind,
+  type Width,
+} from './breakpoints'
 
 export interface Resolved {
   /** page px at this width */
@@ -34,6 +44,10 @@ export interface ResolveOptions {
   designWidth?: number
   /** right to left: rows run from the right */
   rtl?: boolean
+  /** an app screen (docs/spec/auto-layout.md, Apps): its own breakpoints, no fluid range */
+  kind?: LayoutKind
+  /** apps: the viewport's height; a shorter screen grows to it, its bottom bar at the bottom */
+  viewportHeight?: number
 }
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
@@ -42,6 +56,7 @@ interface Ctx {
   bp: Width
   /** the viewport and design widths (fluid display type) */
   width: number
+  kind?: LayoutKind
   designWidth: number
   measure: MeasureText
   rtl: boolean
@@ -97,7 +112,7 @@ function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
     const min = s.minHeight ?? 0
     if (el.type === 'text') {
       const t = ctx.bp === 'desktop' ? el : { ...el, text: softText(el) }
-      return Math.max(min, ctx.measure(t, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth) : el.fontSize))
+      return Math.max(min, ctx.measure(t, w, ctx.bp === 'desktop' ? fontSizeAt(el, ctx.width, ctx.designWidth, ctx.kind) : el.fontSize))
     }
     if (el.type === 'group' && el.autoLayout)
       return Math.max(min, layoutGroup(el, 0, 0, w, undefined, ctx, false))
@@ -167,10 +182,21 @@ function layoutAuto(
     const free = Math.max(0, height - pad.t - pad.b - content)
     let cy = y + pad.t
     let between = al.gap
-    if (al.justify === 'center') cy += free / 2
+    // a bottom bar takes the free space above it (CSS margin-top: auto)
+    const pinned = items.findIndex((it) => it.c.layout?.pin === 'bottom')
+    if (pinned >= 0) {
+      for (const [i, it] of items.entries()) {
+        if (i === pinned) cy += free
+        const left = x + pad.l + it.mm.l
+        const room = cw - it.mm.l - it.mm.r
+        const off = al.align === 'center' ? (room - it.w) / 2 : al.align === 'end' ? room - it.w : 0
+        if (record) place(it.c, left + off, cy + it.mm.t, it.w, it.h, ctx)
+        cy += it.mm.t + it.h + it.mm.b + al.gap
+      }
+    } else if (al.justify === 'center') cy += free / 2
     else if (al.justify === 'end') cy += free
     else if (al.justify === 'space-between' && items.length > 1) between += free / (items.length - 1)
-    for (const it of items) {
+    if (pinned < 0) for (const it of items) {
       const left = x + pad.l + it.mm.l
       const room = cw - it.mm.l - it.mm.r
       const off = al.align === 'center' ? (room - it.w) / 2 : al.align === 'end' ? room - it.w : 0
@@ -343,10 +369,17 @@ export function resolveLayout(
   measure: MeasureText,
   opts: ResolveOptions = {},
 ): { boxes: Map<string, Resolved>; height: number } {
+  const app = opts.kind === 'app'
+  // an app on a desktop window is a phone-wide column in the middle
+  const wide = app && width >= APP.desktopFrom
+  const w = wide ? APP.maxWidth : width
+  const x0 = wide ? (width - w) / 2 : 0
   const ctx: Ctx = {
-    bp: breakpointAt(width),
-    width,
-    designWidth: opts.designWidth ?? width,
+    bp: breakpointAt(width, opts.kind),
+    width: w,
+    kind: opts.kind,
+    // apps have no fluid range: the design width is the width
+    designWidth: app ? w : (opts.designWidth ?? width),
     measure,
     rtl: !!opts.rtl,
     boxes: new Map(),
@@ -354,8 +387,14 @@ export function resolveLayout(
   const design = { w: opts.designWidth ?? width, h: page.height ?? 0 }
   const p = effectivePage(page, ctx.bp)
   if (p.autoLayout) {
-    // a hugging page: lay out to find its height, then place its absolute children
-    const height = layoutAuto(p.autoLayout, page.elements, 0, 0, width, undefined, design, ctx, true)
+    // a hugging page: lay out to find its height (an app screen: at least the viewport's),
+    // then place its children
+    let h: number | undefined
+    if (app && opts.viewportHeight) {
+      const content = layoutAuto(p.autoLayout, page.elements, x0, 0, w, undefined, design, { ...ctx, boxes: new Map() }, false)
+      h = Math.max(content, opts.viewportHeight)
+    }
+    const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true)
     return { boxes: ctx.boxes, height }
   }
   const height = page.height ?? 0

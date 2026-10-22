@@ -18,8 +18,17 @@ export const BREAKPOINTS = {
   phone: { preview: 390, below: 640 },
 } as const
 
-/** the breakpoint a viewport width is in */
-export function breakpointAt(width: number): Width {
+/**
+ * Apps (docs/spec/auto-layout.md, Apps): the design is the phone and the base; `tablet`
+ * applies from 600 px up to the desktop width, where the app is a phone-wide column again.
+ */
+export const APP = { tabletFrom: 600, desktopFrom: 1024, maxWidth: 480, tabletContent: 720 } as const
+
+export type LayoutKind = 'site' | 'app'
+
+/** the breakpoint a viewport width is in (the base is `desktop`: an app's phone design) */
+export function breakpointAt(width: number, kind: LayoutKind = 'site'): Width {
+  if (kind === 'app') return width >= APP.tabletFrom && width < APP.desktopFrom ? 'tablet' : 'desktop'
   if (width < BREAKPOINTS.phone.below) return 'phone'
   if (width < BREAKPOINTS.tablet.below) return 'tablet'
   return 'desktop'
@@ -92,9 +101,10 @@ export function minFontSize(n: number): number {
  * breakpoint's size; on desktop, display type (over 22 px) shrinks with the viewport below
  * the design width, never under its tablet size (or its minimum).
  */
-export function fontSizeAt(el: CanvasElement, width: number, designWidth: number): number {
+export function fontSizeAt(el: CanvasElement, width: number, designWidth: number, kind: LayoutKind = 'site'): number {
   if (el.type !== 'text') return 0
-  const bp = breakpointAt(width)
+  const bp = breakpointAt(width, kind)
+  if (kind === 'app') return (effectiveElement(el, bp) as typeof el).fontSize
   const own = effectiveElement(el, bp) as typeof el
   if (bp !== 'desktop' || el.fontSize <= 22 || width >= designWidth) return own.fontSize
   return Math.max(fluidFloor(el), (el.fontSize * width) / designWidth)
