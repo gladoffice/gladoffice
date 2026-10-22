@@ -286,6 +286,8 @@ test('an app offers its phone sizes and a tablet', async ({ page }) => {
       id,
       [
         rect(`${id}-bg`, pin === 'top' ? '#fdf1dc' : '#ffffff', {
+          x: 0,
+          y: 0,
           width: 390,
           height: 64,
           layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
