@@ -12,6 +12,7 @@ import {
   createShape,
   createText,
 } from '../../packages/artboard/src/utils/factory'
+import { documentSeed } from '../../packages/artboard/src/animation/random'
 import { samplePage } from '../../packages/artboard/src/animation/sample'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
@@ -479,7 +480,12 @@ test('the gallery effects play in the browser as the sampler says', async ({
       p.playAuto()
       p.seek(t)
     }, t)
-    const states = samplePage(doc.pages[0]!, t, { width: 1280, height: 720 })
+    // seeded effects: the export plays with the document's motion seed
+    const states = samplePage(doc.pages[0]!, t, {
+      width: 1280,
+      height: 720,
+      seed: documentSeed(doc),
+    })
     const where = `at ${t} ms`
     for (const id of ['card0', 'card1', 'card2', 'needle']) {
       const want = states.get(id)!
