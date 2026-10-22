@@ -558,7 +558,78 @@ interface ElementBase {
    * edits add to it; templates never carry it (utils/custom.ts)
    */
   custom?: string[]
+  /** how it sits in its parent: sizing, margin, constraints (docs/spec/auto-layout.md) */
+  layout?: LayoutChild
+  /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
+  responsive?: Responsive
 }
+
+// ───────────────────────── auto layout and breakpoints (docs/spec/auto-layout.md)
+
+/** a group (or a page) that lays out its children in a row or a column */
+export interface AutoLayout {
+  direction: 'row' | 'column'
+  /** px between children on the main axis */
+  gap: number
+  /** px between lines when wrapping; absent: `gap` */
+  lineGap?: number
+  /** px inside the group's edges */
+  padding: Insets
+  /** rows only: children flow onto further lines when they do not fit */
+  wrap?: boolean
+  /** cross axis */
+  align: 'start' | 'center' | 'end' | 'stretch'
+  /** main axis */
+  justify: 'start' | 'center' | 'end' | 'space-between'
+}
+
+export interface Insets {
+  t: number
+  r: number
+  b: number
+  l: number
+}
+
+export type Sizing = 'fixed' | 'fill' | 'hug'
+export type HConstraint = 'left' | 'right' | 'left-right' | 'center' | 'scale'
+export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
+
+/** how an element sits in its parent (auto layout or absolute) */
+export interface LayoutChild {
+  /** absent: 'fixed' */
+  width?: Sizing
+  /** absent: 'fixed' (text: 'hug'); 'ratio': the stored width:height ratio */
+  height?: Sizing | 'ratio'
+  /** with 'fill' on the main axis: its share of the free space; absent 1 */
+  grow?: number
+  minWidth?: number
+  maxWidth?: number
+  /** px outside the child */
+  margin?: Insets
+  /** out of the auto layout: placed by its constraints */
+  absolute?: boolean
+  constraints?: { h: HConstraint; v: VConstraint }
+}
+
+export type Breakpoint = 'tablet' | 'phone'
+
+/** what a breakpoint changes; everything else is inherited */
+export interface LayoutOverride {
+  hidden?: boolean
+  order?: number
+  x?: number
+  y?: number
+  width?: number
+  height?: number
+  layout?: Partial<LayoutChild>
+  autoLayout?: Partial<AutoLayout>
+  fontSize?: number
+  align?: TextAlign
+  /** an auto-layout group of links drawn as a menu button */
+  collapse?: boolean
+}
+
+export type Responsive = Partial<Record<Breakpoint, LayoutOverride>>
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
@@ -1006,6 +1077,10 @@ export interface LineElement extends ElementBase {
 export interface GroupElement extends ElementBase {
   type: 'group'
   children: CanvasElement[]
+  /** lays out its children in a row or column (docs/spec/auto-layout.md) */
+  autoLayout?: AutoLayout
+  /** without auto layout: the content scales as one picture with the group's width */
+  scaleContent?: true
 }
 
 export interface CellBorder {
@@ -1246,6 +1321,9 @@ export interface Page {
   hidden?: boolean
   /** the layout it was made from (`ArtboardDocument.layouts`, or a built-in one) */
   layout?: string
+  /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
+  autoLayout?: AutoLayout
+  responsive?: Responsive
 }
 
 /** PowerPoint's colour scheme slots */

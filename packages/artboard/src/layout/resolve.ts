@@ -1,0 +1,330 @@
+// SPDX-License-Identifier: Apache-2.0
+// The layout engine (docs/spec/auto-layout.md, Layout engine): auto layout, sizing,
+// constraints and breakpoint overrides resolved into boxes at a viewport width. Pure: the
+// editor canvas draws these boxes; the CSS export emits the same rules as flexbox.
+import type {
+  AutoLayout,
+  CanvasElement,
+  GroupElement,
+  Insets,
+  LayoutChild,
+  Page,
+  TextElement,
+} from '../types'
+import { breakpointAt, effectiveElement, effectivePage, overrideAt, type Width } from './breakpoints'
+
+export interface Resolved {
+  /** page px at this width */
+  x: number
+  y: number
+  width: number
+  height: number
+  hidden: boolean
+  /** scaleContent groups and their content: the factor the content is drawn at */
+  scale: number
+}
+
+/** a text box's height at a width and font size */
+export type MeasureText = (el: TextElement, width: number, fontSize: number) => number
+
+export interface ResolveOptions {
+  /** the design's width (the stored geometry's page width); absent: `width` */
+  designWidth?: number
+  /** right to left: rows run from the right */
+  rtl?: boolean
+}
+
+const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
+
+interface Ctx {
+  bp: Width
+  measure: MeasureText
+  rtl: boolean
+  boxes: Map<string, Resolved>
+}
+
+const sizing = (el: CanvasElement): Required<Pick<LayoutChild, 'width' | 'height'>> & LayoutChild => ({
+  ...el.layout,
+  width: el.layout?.width ?? 'fixed',
+  height: el.layout?.height ?? (el.type === 'text' ? 'hug' : 'fixed'),
+})
+
+const clampW = (w: number, l: LayoutChild) =>
+  Math.max(l.minWidth ?? 0, Math.min(l.maxWidth ?? Infinity, w))
+
+function hide(el: CanvasElement, ctx: Ctx) {
+  ctx.boxes.set(el.id, { x: 0, y: 0, width: 0, height: 0, hidden: true, scale: 1 })
+  if (el.type === 'group') for (const c of el.children) hide(c, ctx)
+}
+
+const isHidden = (el: CanvasElement, ctx: Ctx) =>
+  ctx.bp === 'desktop' ? !!el.hidden : (overrideAt(el.responsive, ctx.bp).hidden ?? !!el.hidden)
+
+/** the height an element takes at a width, laying out its content when it hugs */
+function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
+  const s = sizing(el)
+  if (s.height === 'ratio') return el.width ? (w * el.height) / el.width : el.height
+  if (s.height === 'hug') {
+    if (el.type === 'text') return ctx.measure(el, w, el.fontSize)
+    if (el.type === 'group' && el.autoLayout) return layoutGroup(el, 0, 0, w, undefined, ctx, false)
+  }
+  return el.height
+}
+
+/**
+ * Lays out an auto-layout container's children inside (x, y, w, h); `h` absent: it hugs.
+ * Returns its height. With `record` false it only measures.
+ */
+function layoutAuto(
+  al: AutoLayout,
+  children: CanvasElement[],
+  x: number,
+  y: number,
+  w: number,
+  h: number | undefined,
+  design: { w: number; h: number },
+  ctx: Ctx,
+  record: boolean,
+): number {
+  const pad = al.padding ?? NO
+  const cw = Math.max(0, w - pad.l - pad.r)
+  const all = children.map((c) => effectiveElement(c, ctx.bp))
+  const shown = all.filter((c, i) => {
+    if (isHidden(children[i]!, ctx)) {
+      if (record) hide(children[i]!, ctx)
+      return false
+    }
+    return true
+  })
+  const flow = shown
+    .map((c, i) => ({ c, i, order: overrideAt(c.responsive, ctx.bp).order ?? i }))
+    .filter((x) => !sizing(x.c).absolute)
+    .sort((a, b) => a.order - b.order || a.i - b.i)
+    .map((x) => x.c)
+  const m = (c: CanvasElement) => c.layout?.margin ?? NO
+  let height: number
+  if (al.direction === 'column') {
+    // cross sizes first, then heights, stacked
+    const items = flow.map((c) => {
+      const s = sizing(c)
+      const mm = m(c)
+      const avail = Math.max(0, cw - mm.l - mm.r)
+      const wide =
+        s.width === 'fill' || al.align === 'stretch' && s.width !== 'fixed'
+          ? avail
+          : Math.min(clampW(c.width, s), avail)
+      return { c, w: clampW(wide, s), h: heightAt(c, clampW(wide, s), ctx), mm }
+    })
+    const content =
+      items.reduce((a, it) => a + it.h + it.mm.t + it.mm.b, 0) + Math.max(0, items.length - 1) * al.gap
+    height = h ?? content + pad.t + pad.b
+    const free = Math.max(0, height - pad.t - pad.b - content)
+    let cy = y + pad.t
+    let between = al.gap
+    if (al.justify === 'center') cy += free / 2
+    else if (al.justify === 'end') cy += free
+    else if (al.justify === 'space-between' && items.length > 1) between += free / (items.length - 1)
+    for (const it of items) {
+      const left = x + pad.l + it.mm.l
+      const room = cw - it.mm.l - it.mm.r
+      const off = al.align === 'center' ? (room - it.w) / 2 : al.align === 'end' ? room - it.w : 0
+      // a column's start is the left edge in either direction; rtl mirrors start and end
+      const cx = ctx.rtl && al.align !== 'center' ? left + room - it.w - off : left + off
+      if (record) place(it.c, cx, cy + it.mm.t, it.w, it.h, ctx)
+      cy += it.mm.t + it.h + it.mm.b + between
+    }
+  } else {
+    // rows: main sizes, lines, then fill shares and cross sizes
+    const base = flow.map((c) => {
+      const s = sizing(c)
+      const mm = m(c)
+      const main = s.width === 'fill' ? 0 : Math.min(clampW(c.width, s), cw)
+      return { c, s, mm, main, basis: s.width === 'fill' ? (s.minWidth ?? 0) : main }
+    })
+    const lines: (typeof base)[] = []
+    let line: typeof base = []
+    let used = 0
+    for (const it of base) {
+      const need = it.basis + it.mm.l + it.mm.r + (line.length ? al.gap : 0)
+      if (al.wrap && line.length && used + need > cw + 0.01) {
+        lines.push(line)
+        line = []
+        used = 0
+      }
+      used += line.length ? need : it.basis + it.mm.l + it.mm.r
+      line.push(it)
+    }
+    if (line.length) lines.push(line)
+    const lineGap = al.lineGap ?? al.gap
+    const laid = lines.map((ln) => {
+      const fixed = ln.reduce((a, it) => a + it.main + it.mm.l + it.mm.r, 0) + (ln.length - 1) * al.gap
+      const grow = ln.reduce((a, it) => a + (it.s.width === 'fill' ? (it.s.grow ?? 1) : 0), 0)
+      const free = Math.max(0, cw - fixed)
+      const sized = ln.map((it) => {
+        const wv = it.s.width === 'fill' ? clampW(grow ? (free * (it.s.grow ?? 1)) / grow : 0, it.s) : it.main
+        const stretch = al.align === 'stretch' && it.s.height !== 'fixed' && it.s.height !== 'ratio'
+        return { ...it, w: wv, h: stretch && it.s.height === 'fill' ? 0 : heightAt(it.c, wv, ctx) }
+      })
+      const tall = Math.max(0, ...sized.map((it) => it.h + it.mm.t + it.mm.b))
+      for (const it of sized)
+        if (it.s.height === 'fill' || (al.align === 'stretch' && it.s.height !== 'fixed' && it.s.height !== 'ratio' && it.c.type !== 'text'))
+          it.h = tall - it.mm.t - it.mm.b
+      const usedW = sized.reduce((a, it) => a + it.w + it.mm.l + it.mm.r, 0) + (sized.length - 1) * al.gap
+      return { sized, tall, left: Math.max(0, cw - usedW) }
+    })
+    const content = laid.reduce((a, l) => a + l.tall, 0) + Math.max(0, laid.length - 1) * lineGap
+    height = h ?? content + pad.t + pad.b
+    let cy = y + pad.t
+    for (const ln of laid) {
+      let cx = 0
+      let between = al.gap
+      if (al.justify === 'center') cx += ln.left / 2
+      else if (al.justify === 'end') cx += ln.left
+      else if (al.justify === 'space-between' && ln.sized.length > 1)
+        between += ln.left / (ln.sized.length - 1)
+      for (const it of ln.sized) {
+        const room = ln.tall - it.mm.t - it.mm.b
+        const off = al.align === 'center' ? (room - it.h) / 2 : al.align === 'end' ? room - it.h : 0
+        const from = cx + it.mm.l
+        const px = ctx.rtl ? x + pad.l + cw - from - it.w : x + pad.l + from
+        if (record) place(it.c, px, cy + it.mm.t + off, it.w, it.h, ctx)
+        cx += it.mm.l + it.w + it.mm.r + between
+      }
+      cy += ln.tall + lineGap
+    }
+  }
+  if (record)
+    for (const c of shown.filter((c) => sizing(c).absolute))
+      placeByConstraints(c, { x, y, w, h: height }, design, ctx)
+  return height
+}
+
+/** a child placed by its constraints in its parent's box, from its stored offsets */
+function placeByConstraints(
+  c: CanvasElement,
+  parent: { x: number; y: number; w: number; h: number },
+  design: { w: number; h: number },
+  ctx: Ctx,
+  k?: number,
+) {
+  if (k !== undefined) {
+    place(c, parent.x + c.x * k, parent.y + c.y * k, c.width * k, c.height * k, ctx, k)
+    return
+  }
+  const con = c.layout?.constraints ?? { h: 'left', v: 'top' }
+  const axis = (mode: string, off: number, size: number, p0: number, pd: number, dd: number) => {
+    switch (mode) {
+      case 'right':
+      case 'bottom':
+        // the far edge keeps its distance: left = parent's far edge − (far distance + size)
+        return [p0 + pd - (dd - off), size]
+      case 'left-right':
+      case 'top-bottom':
+        return [p0 + off, Math.max(0, pd - (dd - size))]
+      case 'center':
+        return [p0 + pd / 2 + (off + size / 2 - dd / 2) - size / 2, size]
+      case 'scale':
+        return dd ? [p0 + (off / dd) * pd, (size / dd) * pd] : [p0 + off, size]
+      default:
+        return [p0 + off, size]
+    }
+  }
+  const [x, w] = axis(con.h, c.x, c.width, parent.x, parent.w, design.w)
+  const [y, h] = axis(con.v, c.y, c.height, parent.y, parent.h, design.h)
+  place(c, x!, y!, w!, h!, ctx)
+}
+
+/** records an element's box and lays out its content */
+function place(el: CanvasElement, x: number, y: number, w: number, h: number, ctx: Ctx, scale = 1) {
+  ctx.boxes.set(el.id, { x, y, width: w, height: h, hidden: false, scale })
+  if (el.type !== 'group') return
+  if (scale !== 1) {
+    for (const c of el.children) {
+      if (isHidden(c, ctx)) hide(c, ctx)
+      else placeByConstraints(c, { x, y, w, h }, { w: el.width, h: el.height }, ctx, scale)
+    }
+    return
+  }
+  layoutGroup(el, x, y, w, h, ctx, true)
+}
+
+function layoutGroup(
+  g: GroupElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number | undefined,
+  ctx: Ctx,
+  record: boolean,
+): number {
+  const own = effectiveElement(g, ctx.bp)
+  const stored = { w: g.width, h: g.height }
+  if (own.autoLayout) {
+    const hugs = sizing(own).height === 'hug'
+    return layoutAuto(own.autoLayout, g.children, x, y, w, hugs && !record ? undefined : h, stored, ctx, record)
+  }
+  if (!record) return g.height
+  if (g.scaleContent) {
+    const k = g.width ? w / g.width : 1
+    for (const c of g.children) {
+      if (isHidden(c, ctx)) hide(c, ctx)
+      else placeByConstraints(c, { x, y, w, h: h ?? g.height }, stored, ctx, k)
+    }
+    return h ?? g.height
+  }
+  for (const c of g.children) {
+    const e = effectiveElement(c, ctx.bp)
+    if (isHidden(c, ctx)) hide(c, ctx)
+    else placeByConstraints(e, { x, y, w, h: h ?? g.height }, stored, ctx)
+  }
+  return h ?? g.height
+}
+
+/**
+ * Every element's box at a viewport `width` (docs/spec/auto-layout.md, Layout engine), and
+ * the page's height. A page without auto layout keeps its stored boxes.
+ */
+export function resolveLayout(
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  opts: ResolveOptions = {},
+): { boxes: Map<string, Resolved>; height: number } {
+  const ctx: Ctx = { bp: breakpointAt(width), measure, rtl: !!opts.rtl, boxes: new Map() }
+  const design = { w: opts.designWidth ?? width, h: page.height ?? 0 }
+  const p = effectivePage(page, ctx.bp)
+  if (p.autoLayout) {
+    // a hugging page: lay out to find its height, then place its absolute children
+    const height = layoutAuto(p.autoLayout, page.elements, 0, 0, width, undefined, design, ctx, true)
+    return { boxes: ctx.boxes, height }
+  }
+  const height = page.height ?? 0
+  for (const el of page.elements) {
+    if (isHidden(el, ctx)) hide(el, ctx)
+    else placeByConstraints(effectiveElement(el, ctx.bp), { x: 0, y: 0, w: width, h: height }, design, ctx)
+  }
+  return { boxes: ctx.boxes, height }
+}
+
+/**
+ * The page with its stored geometry set to the layout at `width` (the document's width):
+ * what the editor writes back after a change inside auto layout. Children keep coordinates
+ * relative to their group, as stored.
+ */
+export function relayoutPage(page: Page, width: number, measure: MeasureText, opts: ResolveOptions = {}): Page {
+  const { boxes, height } = resolveLayout(page, width, measure, { designWidth: width, ...opts })
+  const r1 = (n: number) => Math.round(n * 100) / 100
+  const visit = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] =>
+    els.map((el) => {
+      const b = boxes.get(el.id)
+      if (!b || b.hidden) return el
+      const out = { ...el, x: r1(b.x - ox), y: r1(b.y - oy), width: r1(b.width), height: r1(b.height) }
+      if (out.type === 'group') out.children = visit(out.children, b.x, b.y)
+      return out as CanvasElement
+    })
+  return {
+    ...page,
+    elements: visit(page.elements, 0, 0),
+    ...(page.autoLayout ? { height: Math.round(height) } : {}),
+  }
+}
