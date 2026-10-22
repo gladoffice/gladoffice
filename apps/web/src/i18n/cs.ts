@@ -144,7 +144,7 @@ export default {
     'Obnoveno souborů z místních kopií: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
   updateReady: 'Je připravena aktualizace GladOffice.',
-  newVersionReload: 'A new version is available. Reload to continue.',
+  newVersionReload: 'Je dostupná nová verze. Pokračujte opětovným načtením.',
   reload: 'Načíst znovu',
   reloadConfirm:
     'Některé soubory mají neuložené změny. Před opětovným načtením svou práci uložte. Přesto načíst znovu?',

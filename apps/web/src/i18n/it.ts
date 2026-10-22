@@ -143,7 +143,7 @@ export default {
     'File recuperati dalle copie locali: {n}. Salva una copia per conservare il lavoro fuori da questo browser.',
   restoreTabsFailed: 'Impossibile ripristinare le schede aperte: {error}',
   updateReady: 'È pronto un aggiornamento di GladOffice.',
-  newVersionReload: 'A new version is available. Reload to continue.',
+  newVersionReload: 'È disponibile una nuova versione. Ricarica per continuare.',
   reload: 'Ricarica',
   reloadConfirm:
     'Alcuni file hanno modifiche non salvate. Salva il lavoro prima di ricaricare. Ricaricare comunque?',

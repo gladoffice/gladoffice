@@ -144,7 +144,7 @@ export default {
     'Archivos restaurados desde la recuperación local: {n}. Guarda una copia para conservar tu trabajo fuera de este navegador.',
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',
   updateReady: 'Hay una actualización de GladOffice lista.',
-  newVersionReload: 'A new version is available. Reload to continue.',
+  newVersionReload: 'Hay una versión nueva disponible. Recarga para continuar.',
   reload: 'Recargar',
   reloadConfirm:
     'Algunos archivos tienen cambios sin guardar. Guarda tu trabajo antes de recargar. ¿Recargar de todos modos?',

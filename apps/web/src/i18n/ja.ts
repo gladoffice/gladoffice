@@ -143,7 +143,7 @@ export default {
     'ローカル復元から{n}個のファイルを復元しました。このブラウザーの外にも作業を残すにはコピーを保存してください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
   updateReady: 'GladOfficeのアップデートがあります。',
-  newVersionReload: 'A new version is available. Reload to continue.',
+  newVersionReload: '新しいバージョンがあります。続行するには再読み込みしてください。',
   reload: '再読み込み',
   reloadConfirm:
     '未保存の変更があるファイルがあります。再読み込みする前に保存してください。それでも再読み込みしますか？',
