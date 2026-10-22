@@ -132,18 +132,18 @@
     a.effect === 'scroll-theme'
       ? previewColor(ids)
       : previewOnCanvas(
-      previewTimeline(
-        editor.page,
-        ids,
-        {
-          effect: a.effect,
-          duration: a.duration,
-          ...(a.path ? { path: a.path } : {}),
-          ...(a.params ? { params: a.params } : {}),
-        },
-        pageContext(editor.doc, editor.page),
-      ),
-    )
+          previewTimeline(
+            editor.page,
+            ids,
+            {
+              effect: a.effect,
+              duration: a.duration,
+              ...(a.path ? { path: a.path } : {}),
+              ...(a.params ? { params: a.params } : {}),
+            },
+            pageContext(editor.doc, editor.page),
+          ),
+        )
 
   function label(el: CanvasElement): string {
     if (el.type === 'text') return el.text.replace(/\s+/g, ' ').slice(0, 28) || t('Text')

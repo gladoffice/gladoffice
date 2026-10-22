@@ -134,7 +134,11 @@
   }
 
   const previewPage = $derived(
-    active && sample && mode !== 'transition' && active.row.group !== 'media'
+    active &&
+      sample &&
+      mode !== 'transition' &&
+      active.row.group !== 'media' &&
+      active.row.preview !== 'none'
       ? sample(active.row, active.path)
       : null,
   )

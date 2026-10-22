@@ -37,7 +37,16 @@ export type MotionCategory = 'presentation' | 'website' | 'app' | 'video' | 'des
 export type Trigger = ElementAnimation['trigger']
 
 /** the sample page the picker's preview plays an entry on */
-export type PreviewSample = 'shape' | 'text' | 'number' | 'lines' | 'stroke' | 'bar' | 'chart'
+export type PreviewSample =
+  | 'shape'
+  | 'text'
+  | 'number'
+  | 'lines'
+  | 'stroke'
+  | 'bar'
+  | 'chart'
+  /** no preview: it needs a scrolling viewport (Present shows it) */
+  | 'none'
 
 /** one choice of a `choice` parameter: its value and English label */
 export interface ParamOption {
@@ -105,6 +114,21 @@ const LINE_STYLES: readonly ParamOption[] = [
   { value: 'hand', label: 'Hand-drawn' },
   { value: 'stitch', label: 'Stitched' },
   { value: 'chalk', label: 'Chalk' },
+]
+
+/** a named point of a group's bounds (orders.ts Origin) */
+const ORIGIN_POINTS: readonly ParamOption[] = [
+  { value: 'centre', label: 'Center' },
+  { value: 'start', label: 'Reading start' },
+  { value: 'end', label: 'Reading end' },
+  { value: 'top-left', label: 'Top left' },
+  { value: 'top-right', label: 'Top right' },
+  { value: 'bottom-left', label: 'Bottom left' },
+  { value: 'bottom-right', label: 'Bottom right' },
+  { value: 'top', label: 'Top' },
+  { value: 'bottom', label: 'Bottom' },
+  { value: 'left', label: 'Left' },
+  { value: 'right', label: 'Right' },
 ]
 
 const from = (key = 'from'): ParamSpec => ({
@@ -685,6 +709,351 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     ],
   }),
 
+  // batch 3, websites: scroll and hover (docs/spec/motion.md, 9.11, 9.12)
+  row(
+    'scroll-scrub',
+    'web',
+    'Scrub with scroll',
+    'Plays an effect forwards and back as the page scrolls.',
+    {
+      preview: 'none',
+      params: [
+        choice('of', 'Effect', [
+          { value: 'fade', label: 'Fade' },
+          { value: 'rise', label: 'Rise' },
+          { value: 'zoom', label: 'Zoom' },
+          { value: 'scale-in', label: 'Scale in' },
+          { value: 'wipe', label: 'Wipe' },
+          { value: 'fly-up', label: 'Fly up' },
+          { value: 'iris', label: 'Iris' },
+          { value: 'draw-on', label: 'Draw on' },
+          { value: 'path', label: 'Motion path' },
+        ]),
+        percent('from', 'Starts at', 0, 1, 0.05),
+        percent('to', 'Ends at', 0, 1, 0.05),
+      ],
+    },
+  ),
+  row(
+    'pin-scrub',
+    'web',
+    'Pin while scrolling',
+    'The section stays on screen while its parts play by scroll.',
+    {
+      preview: 'none',
+      params: [range('length', 'Length (screens)', 0.5, 6, 0.5)],
+    },
+  ),
+  row('sticky-stack', 'web', 'Sticky stack', 'Cards stick in turn as the next one slides over.', {
+    preview: 'none',
+    params: [
+      range('gap', 'Gap', 0, 120, 4, 'px'),
+      percent('scale', 'Covered size', 0.8, 1),
+      percent('dim', 'Darken', 0, 0.3),
+    ],
+  }),
+  row(
+    'h-scroll',
+    'web',
+    'Scroll sideways',
+    'A wide row slides sideways as the page scrolls down.',
+    {
+      preview: 'none',
+    },
+  ),
+  row('fixed-backdrop', 'web', 'Fixed backdrop', 'Stays in place while the page scrolls over it.', {
+    preview: 'none',
+    params: [
+      choice('span', 'Stays for', [
+        { value: 'page', label: 'The whole page' },
+        { value: 'section', label: 'Its section' },
+      ]),
+    ],
+  }),
+  row(
+    'scroll-theme',
+    'web',
+    'Page color by section',
+    'The page takes this color when the section scrolls in.',
+    {
+      preview: 'none',
+      params: [color('color'), toggle('blend', 'Blend by scroll')],
+    },
+  ),
+  row(
+    'scroll-fade',
+    'web',
+    'Fade out on scroll',
+    'Fades and shrinks as the page scrolls past it.',
+    {
+      preview: 'none',
+      params: [
+        percent('opacity', 'End opacity', 0, 1, 0.05),
+        percent('scale', 'End size', 0.5, 1),
+        range('y', 'Move', -200, 200, 5, 'px'),
+        range('over', 'Over (screens)', 0.1, 2, 0.1),
+      ],
+    },
+  ),
+  row('scroll-value', 'web', 'Number by scroll', 'A number or time counts along with the scroll.', {
+    preview: 'none',
+    only: ['text'],
+    params: [
+      { key: 'from', label: 'Starts at', control: 'text', placeholder: '0' },
+      choice('over', 'Counts over', [
+        { value: 'section', label: 'Its section' },
+        { value: 'page', label: 'The whole page' },
+      ]),
+    ],
+  }),
+  row('marquee', 'web', 'Marquee', 'A line of text or logos scrolls across without end.', {
+    preview: 'text',
+    params: [
+      range('speed', 'Speed', 10, 300, 10, 'px/s'),
+      choice('direction', 'Direction', [
+        { value: 'left', label: 'Left' },
+        { value: 'right', label: 'Right' },
+      ]),
+    ],
+  }),
+  row('hover-tilt', 'web', 'Tilt on hover', 'Tilts towards the pointer with a sheen.', {
+    params: [angle('angle', 'Angle', 1, 15), toggle('sheen', 'Sheen')],
+  }),
+  row('tap-press', 'web', 'Press', 'Presses in a little when tapped or clicked.', {
+    params: [percent('scale', 'Press to', 0.85, 1)],
+  }),
+  row(
+    'axis-lens',
+    'web',
+    'Axis lens',
+    'Letters near the pointer swell, like a lens over the text.',
+    {
+      preview: 'text',
+      only: ['text'],
+      triggers: ['hover', 'loop'],
+      categories: ['website', 'app'],
+      params: [
+        { key: 'axes', label: 'Lens axes', control: 'text', placeholder: 'wght 900, wdth 125' },
+        percent('radius', 'Lens size', 0.05, 0.4),
+        range('lift', 'Lift', 0, 0.2, 0.01, 'em'),
+        color('color'),
+      ],
+    },
+  ),
+
+  // batch 3, material; the gallery effects; batch 4 (docs/spec/motion.md, 9.12 to 9.14)
+  row('carve', 'material', 'Carve', 'A raking light shows it carved in relief, then it settles.', {
+    params: [angle('angle', 'Light angle', 10, 80), range('depth', 'Depth', 1, 10, 1)],
+  }),
+  row('drip', 'material', 'Drip', 'Flows down from the top with drips running ahead.', {
+    params: [range('drips', 'Drips', 2, 20, 1), range('length', 'Drip length', 0, 50, 1, '%')],
+  }),
+  row(
+    'build-up',
+    'material',
+    'Build up',
+    'Rises out of its bottom edge, a group course by course.',
+    {
+      params: [stagger],
+    },
+  ),
+  row('film-burn', 'material', 'Film burn', 'Burns in from overexposed under a warm light leak.'),
+  row('radial-stagger', 'material', 'Radial stagger', 'A group pops in outwards from a point.', {
+    params: [
+      choice('origin', 'Starts from', ORIGIN_POINTS),
+      range('rate', 'Delay per pixel', 0.1, 3, 0.05, 'ms'),
+      range('jitter', 'Jitter', 0, 300, 10, 'ms'),
+      choice('of', 'Each part', [
+        { value: '', label: 'Pop' },
+        { value: 'fade', label: 'Fade' },
+        { value: 'rise', label: 'Rise' },
+        { value: 'scale-in', label: 'Scale in' },
+        { value: 'zoom', label: 'Zoom' },
+        { value: 'wipe', label: 'Wipe' },
+        { value: 'iris', label: 'Iris' },
+      ]),
+      choice('dir', 'Direction', [{ value: '', label: 'Automatic' }, ...SIDES_FROM]),
+    ],
+  }),
+  row('deal', 'material', 'Deal', 'A group is dealt out from a stack, like cards.', {
+    params: [
+      choice('origin', 'Starts from', ORIGIN_POINTS),
+      stagger,
+      range('turn', 'Turn', 0, 10, 0.2, '°'),
+    ],
+  }),
+  row(
+    'explode',
+    'material',
+    'Explode',
+    'The parts of a group spread out from the middle, then labels draw in.',
+    {
+      params: [
+        percent('gather', 'Gathered', 0, 1, 0.05),
+        range('lift', 'Lift', 0, 40, 1, 'px'),
+        toggle('callouts', 'Callouts'),
+      ],
+    },
+  ),
+  row('callout-draw', 'material', 'Callout draw', 'Leader lines draw on and their labels fade in.'),
+  row('inscribe', 'material', 'Inscribe', 'Stroke after stroke is drawn, as with a pen.', {
+    preview: 'stroke',
+    params: [
+      range('rate', 'Delay per pixel', 0.1, 3, 0.05, 'ms'),
+      percent('overlap', 'Overlap', 0, 0.9, 0.05),
+      toggle('nib', 'Nib'),
+      range('fill', 'Fill after', 0, 1000, 50, 'ms'),
+    ],
+  }),
+  row('row-build', 'material', 'Row build', 'Appears row by row, as if woven.', {
+    params: [range('row', 'Row height', 2, 40, 1, 'px'), from()],
+  }),
+  row('skew-settle', 'entrance', 'Skew settle', 'Slides in leaning, then kicks level.', {
+    params: [
+      choice('from', 'Direction', [
+        { value: 'bottom', label: 'From bottom' },
+        { value: 'left', label: 'From left' },
+        { value: 'right', label: 'From right' },
+      ]),
+    ],
+  }),
+  row(
+    'slider-reveal',
+    'entrance',
+    'Before and after',
+    'A divider sweeps across to show the picture after.',
+    {
+      params: [from(), range('at', 'Stops at', 0, 100, 1, '%'), color('color', 'Handle color')],
+    },
+  ),
+  row('pendulum', 'entrance', 'Pendulum', 'Swings from its pivot and slowly comes to rest.', {
+    triggers: ['auto', 'click', 'loop'],
+    params: [
+      range('angle', 'Swing', 2, 45, 1, '°'),
+      range('period', 'Period', 400, 4000, 100, 'ms'),
+      choice('pivot', 'Pivot', [
+        { value: 'top', label: 'Top' },
+        { value: 'bottom', label: 'Bottom' },
+      ]),
+      range('swing', 'Loop swing', 1, 20, 1, '°'),
+    ],
+  }),
+  row('neon-strike', 'text', 'Neon strike', 'Each letter flickers on like a neon tube.', {
+    preview: 'text',
+    params: [toggle('dying', 'A dying letter'), range('glow', 'Glow', 0, 30, 1, 'px')],
+  }),
+  row(
+    'letters-converge',
+    'text',
+    'Letters converge',
+    'Letters close in on the middle while fading in.',
+    {
+      preview: 'text',
+      params: [range('spread', 'Spread', 0, 0.5, 0.02, 'em'), stagger],
+    },
+  ),
+  row(
+    'axis-morph',
+    'text',
+    'Axis morph',
+    'The font’s weight and width move to their own while it fades in.',
+    {
+      preview: 'text',
+      only: ['text'],
+      triggers: ['auto', 'click', 'loop'],
+      params: [
+        { key: 'from', label: 'Start axes', control: 'text', placeholder: 'wght 200, wdth 75' },
+      ],
+    },
+  ),
+  row('needle-sweep', 'data', 'Needle sweep', 'A gauge needle swings past its value and settles.', {
+    triggers: ['auto', 'click', 'loop'],
+    params: [
+      angle('from', 'Start angle', -180, 180),
+      choice('pivot', 'Pivot', [
+        { value: 'bottom', label: 'Bottom' },
+        { value: 'centre', label: 'Center' },
+        { value: 'top', label: 'Top' },
+        { value: 'left', label: 'Left' },
+        { value: 'right', label: 'Right' },
+      ]),
+      percent('damping', 'Damping', 0.1, 0.9, 0.05),
+      range('quiver', 'Quiver', 0, 3, 0.1, '°'),
+    ],
+  }),
+  row('ripple-ring', 'emphasis', 'Ripple rings', 'Rings spread out from a point and fade.', {
+    params: [
+      range('rings', 'Rings', 1, 6, 1),
+      range('gap', 'Gap', 40, 600, 20, 'ms'),
+      range('line', 'Line width', 1, 8, 1, 'px'),
+      ...focus,
+    ],
+  }),
+  row('quake', 'emphasis', 'Quake', 'Buzzes, then sways like an earthquake, and settles.', {
+    params: [
+      range('amount', 'Amount', 2, 40, 1, 'px'),
+      percent('lag', 'Sway delay', 0, 0.5, 0.05),
+      toggle('page', 'Shake the page'),
+    ],
+  }),
+  row('infinite-zoom', 'loop', 'Infinite zoom', 'Zooms into itself without end.', {
+    triggers: ['loop', 'auto'],
+    params: [
+      range('ratio', 'Zoom per period', 1.5, 6, 0.5, '×'),
+      range('fx', 'Center across', 0, 100, 1, '%'),
+      range('fy', 'Center down', 0, 100, 1, '%'),
+    ],
+  }),
+  row(
+    'mesh-drift',
+    'loop',
+    'Mesh drift',
+    'Colors breathe and drift slowly, like a gradient mesh.',
+    {
+      params: [percent('amount', 'Amount', 0, 0.3), range('hue', 'Hue swing', 0, 30, 1, '°')],
+    },
+  ),
+  row('fire-flicker', 'loop', 'Fire flicker', 'Flickers and glows like firelight.', {
+    params: [percent('amount', 'Amount', 0, 0.4), range('glow', 'Glow', 0, 30, 1, 'px')],
+  }),
+  row('lamp-flicker', 'loop', 'Lamp flicker', 'Wavers like a candle, now and then dipping.', {
+    params: [percent('depth', 'Dip', 0, 1, 0.05)],
+  }),
+  row(
+    'shader-bg',
+    'loop',
+    'Shader background',
+    'A slow generated background: aurora, clouds, stars and more.',
+    {
+      only: ['shape'],
+      params: [
+        choice('preset', 'Look', [
+          { value: 'aurora', label: 'Aurora' },
+          { value: 'mesh-gradient', label: 'Mesh gradient' },
+          { value: 'flow-field', label: 'Flow field' },
+          { value: 'film-grain', label: 'Film grain' },
+          { value: 'liquid-chrome', label: 'Liquid chrome' },
+          { value: 'noise-clouds', label: 'Clouds' },
+          { value: 'sunset-bands', label: 'Sunset bands' },
+          { value: 'starfield', label: 'Starfield' },
+          { value: 'caustics', label: 'Caustics' },
+          { value: 'plasma-soft', label: 'Soft plasma' },
+        ]),
+        { key: 'colors', label: 'Colors', control: 'text', placeholder: '#0b1626, #5cf0a6' },
+        range('speed', 'Speed', 0.25, 4, 0.25, '×'),
+        percent('intensity', 'Intensity', 0, 1, 0.05),
+        range('still', 'Still frame at', 0, 20000, 500, 'ms'),
+      ],
+    },
+  ),
+  row('turntable-3d', 'loop', 'Turntable', 'Turns to and fro in 3D with a glint of light.', {
+    params: [
+      angle('angle', 'Angle', 2, 45),
+      angle('tilt', 'Tilt', 0, 15),
+      toggle('glint', 'Glint'),
+    ],
+  }),
+
   // motion paths (the picker lists the preset paths) and media commands
   row('path', 'path', 'Motion path', 'Travels along a path and stays at its end.'),
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),
@@ -767,6 +1136,18 @@ export const TRANSITION_ROWS: readonly CatalogueRow[] = [
   tr('pixel-dissolve', 'Pixels', 'The new page appears block by block.'),
   tr('scroll-roll', 'Scroll', 'The old page rolls up like a hand scroll.'),
   tr('whip-pan', 'Whip pan', 'A fast pan with motion blur.'),
+  tr(
+    'shared-axis',
+    'Shared axis',
+    'Slides and fades along one axis, as apps move between screens.',
+  ),
+  tr(
+    'container-transform',
+    'Container transform',
+    'The new screen grows out of the card that was tapped.',
+  ),
+  tr('fade-through', 'Fade through', 'The old screen fades out, then the new one fades in.'),
+  tr('film-burn', 'Film burn', 'A warm light leak burns through to the new page.'),
   tr('checkerboard', 'Checkerboard', 'A checkerboard of squares, as in the early 2000s.', {
     categories: ['presentation', 'video', 'design', 'app', 'website'],
   }),
@@ -806,7 +1187,7 @@ export const GROUP_LABEL: Readonly<Record<MotionGroup, string>> = {
   material: 'Handmade and material',
   data: 'Charts and data',
   humour: 'Humor',
-  web: 'Scroll and hover',
+  web: 'Scroll & hover',
   path: 'Motion paths',
   media: 'Media',
   camera: 'Camera',

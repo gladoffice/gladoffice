@@ -7,7 +7,7 @@ import { SAMPLE_ID, cameraSample, effectSample, sampleTimeline } from './samples
 describe('previews', () => {
   it('every effect previews on its sample with the engine', () => {
     for (const row of EFFECT_ROWS) {
-      if (row.group === 'media') continue
+      if (row.group === 'media' || row.preview === 'none') continue
       const tl = sampleTimeline(effectSample(row))
       const steps = [...tl.auto, ...(tl.loops ?? [])]
       expect(

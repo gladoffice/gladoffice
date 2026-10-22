@@ -77,7 +77,9 @@ describe('catalogue', () => {
               ? p.options.some((o) => o.value === v)
               : p.control === 'toggle'
                 ? typeof v === 'boolean'
-                : typeof v === 'string'
+                : p.control === 'text'
+                  ? typeof v === 'string' || typeof v === 'number'
+                  : typeof v === 'string'
         if (!ok) wrong.push(`${r.id}.${p.key} = ${JSON.stringify(v)}`)
       }
     }
@@ -120,7 +122,19 @@ describe('scope', () => {
     expect(ids(effectsFor({ category: 'website', trigger: 'hover' }))).toEqual(
       expect.arrayContaining(['hover-lift', 'hover-zoom', 'hover-fill', 'cursor-trail']),
     )
-    expect(ids(effectsFor({ category: 'website', trigger: 'scroll' }))).toEqual(['scroll-parallax'])
+    expect(ids(effectsFor({ category: 'website', trigger: 'scroll' }))).toEqual(
+      expect.arrayContaining(['scroll-parallax', 'scroll-scrub', 'pin-scrub', 'scroll-value']),
+    )
+    expect(ids(effectsFor({ category: 'website', trigger: 'hover' }))).toEqual(
+      expect.arrayContaining(['hover-tilt', 'tap-press', 'axis-lens']),
+    )
+    // scroll and hover effects are listed together, in the website's Scroll & hover group
+    for (const trigger of ['scroll', 'hover'] as Trigger[])
+      for (const r of effectsFor({ category: 'website', trigger }))
+        if (r.id !== 'cursor-trail') expect(r.group, r.id).toBe('web')
+    expect(
+      effectsFor({ category: 'presentation', trigger: 'auto' }).map((r) => r.id),
+    ).not.toContain('scroll-scrub')
     expect(effectsFor({ category: 'website', trigger: 'click' })).toEqual([])
     expect(ids(transitionsFor('website')).sort()).toEqual([...KITSCH_TRANSITIONS].sort())
     expect(camerasFor('website')).toEqual([])

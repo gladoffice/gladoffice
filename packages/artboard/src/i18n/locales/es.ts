@@ -1565,7 +1565,6 @@ export default {
   'Handmade and material': 'Artesanal y materiales',
   'Charts and data': 'Gráficos y datos',
   Humor: 'Humor',
-  'Scroll and hover': 'Desplazamiento y cursor',
   Camera: 'Cámara',
   'On hover': 'Al pasar el cursor',
   'On scroll': 'Al desplazar',
@@ -2025,4 +2024,156 @@ export default {
   'Exported. {notes}': 'Exported. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':
     'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
+  // ── animate panel: batch 3, gallery and batch 4 effects
+  'Plays an effect forwards and back as the page scrolls.':
+    'Plays an effect forwards and back as the page scrolls.',
+  Effect: 'Effect',
+  'Starts at': 'Starts at',
+  'Ends at': 'Ends at',
+  'The section stays on screen while its parts play by scroll.':
+    'The section stays on screen while its parts play by scroll.',
+  'Length (screens)': 'Length (screens)',
+  'Cards stick in turn as the next one slides over.':
+    'Cards stick in turn as the next one slides over.',
+  'Covered size': 'Covered size',
+  Darken: 'Darken',
+  'A wide row slides sideways as the page scrolls down.':
+    'A wide row slides sideways as the page scrolls down.',
+  'Stays in place while the page scrolls over it.':
+    'Stays in place while the page scrolls over it.',
+  'Stays for': 'Stays for',
+  'The whole page': 'The whole page',
+  'Its section': 'Its section',
+  'The page takes this color when the section scrolls in.':
+    'The page takes this color when the section scrolls in.',
+  'Blend by scroll': 'Blend by scroll',
+  'Fades and shrinks as the page scrolls past it.':
+    'Fades and shrinks as the page scrolls past it.',
+  'End opacity': 'End opacity',
+  'End size': 'End size',
+  Move: 'Move',
+  'Over (screens)': 'Over (screens)',
+  'A number or time counts along with the scroll.':
+    'A number or time counts along with the scroll.',
+  'Counts over': 'Counts over',
+  'A line of text or logos scrolls across without end.':
+    'A line of text or logos scrolls across without end.',
+  'Tilts towards the pointer with a sheen.': 'Tilts towards the pointer with a sheen.',
+  'Presses in a little when tapped or clicked.': 'Presses in a little when tapped or clicked.',
+  'Press to': 'Press to',
+  'Axis lens': 'Axis lens',
+  'Letters near the pointer swell, like a lens over the text.':
+    'Letters near the pointer swell, like a lens over the text.',
+  'Lens axes': 'Lens axes',
+  'Lens size': 'Lens size',
+  Carve: 'Carve',
+  'A raking light shows it carved in relief, then it settles.':
+    'A raking light shows it carved in relief, then it settles.',
+  'Light angle': 'Light angle',
+  Depth: 'Depth',
+  Drip: 'Drip',
+  'Flows down from the top with drips running ahead.':
+    'Flows down from the top with drips running ahead.',
+  Drips: 'Drips',
+  'Drip length': 'Drip length',
+  'Build up': 'Build up',
+  'Rises out of its bottom edge, a group course by course.':
+    'Rises out of its bottom edge, a group course by course.',
+  'Film burn': 'Film burn',
+  'Burns in from overexposed under a warm light leak.':
+    'Burns in from overexposed under a warm light leak.',
+  'A group pops in outwards from a point.': 'A group pops in outwards from a point.',
+  'Starts from': 'Starts from',
+  Center: 'Center',
+  'Reading start': 'Reading start',
+  'Reading end': 'Reading end',
+  'Top left': 'Top left',
+  'Top right': 'Top right',
+  'Bottom left': 'Bottom left',
+  'Bottom right': 'Bottom right',
+  'Delay per pixel': 'Delay per pixel',
+  Pop: 'Pop',
+  'A group is dealt out from a stack, like cards.':
+    'A group is dealt out from a stack, like cards.',
+  'The parts of a group spread out from the middle, then labels draw in.':
+    'The parts of a group spread out from the middle, then labels draw in.',
+  Gathered: 'Gathered',
+  'Leader lines draw on and their labels fade in.':
+    'Leader lines draw on and their labels fade in.',
+  'Stroke after stroke is drawn, as with a pen.': 'Stroke after stroke is drawn, as with a pen.',
+  Overlap: 'Overlap',
+  Nib: 'Nib',
+  'Appears row by row, as if woven.': 'Appears row by row, as if woven.',
+  'Row height': 'Row height',
+  'Slides in leaning, then kicks level.': 'Slides in leaning, then kicks level.',
+  'A divider sweeps across to show the picture after.':
+    'A divider sweeps across to show the picture after.',
+  'Stops at': 'Stops at',
+  'Handle color': 'Handle color',
+  'Swings from its pivot and slowly comes to rest.':
+    'Swings from its pivot and slowly comes to rest.',
+  Swing: 'Swing',
+  Period: 'Period',
+  Pivot: 'Pivot',
+  'Loop swing': 'Loop swing',
+  'Each letter flickers on like a neon tube.': 'Each letter flickers on like a neon tube.',
+  'A dying letter': 'A dying letter',
+  'Letters close in on the middle while fading in.':
+    'Letters close in on the middle while fading in.',
+  Spread: 'Spread',
+  'Axis morph': 'Axis morph',
+  'The font’s weight and width move to their own while it fades in.':
+    'The font’s weight and width move to their own while it fades in.',
+  'Start axes': 'Start axes',
+  'A gauge needle swings past its value and settles.':
+    'A gauge needle swings past its value and settles.',
+  Damping: 'Damping',
+  Quiver: 'Quiver',
+  'Rings spread out from a point and fade.': 'Rings spread out from a point and fade.',
+  Rings: 'Rings',
+  'Buzzes, then sways like an earthquake, and settles.':
+    'Buzzes, then sways like an earthquake, and settles.',
+  'Sway delay': 'Sway delay',
+  'Shake the page': 'Shake the page',
+  'Infinite zoom': 'Infinite zoom',
+  'Zooms into itself without end.': 'Zooms into itself without end.',
+  'Zoom per period': 'Zoom per period',
+  'Mesh drift': 'Mesh drift',
+  'Colors breathe and drift slowly, like a gradient mesh.':
+    'Colors breathe and drift slowly, like a gradient mesh.',
+  'Hue swing': 'Hue swing',
+  'Flickers and glows like firelight.': 'Flickers and glows like firelight.',
+  'Wavers like a candle, now and then dipping.': 'Wavers like a candle, now and then dipping.',
+  Dip: 'Dip',
+  'Shader background': 'Shader background',
+  'A slow generated background: aurora, clouds, stars and more.':
+    'A slow generated background: aurora, clouds, stars and more.',
+  Look: 'Look',
+  Aurora: 'Aurora',
+  'Mesh gradient': 'Mesh gradient',
+  'Flow field': 'Flow field',
+  'Film grain': 'Film grain',
+  'Liquid chrome': 'Liquid chrome',
+  Clouds: 'Clouds',
+  'Sunset bands': 'Sunset bands',
+  Starfield: 'Starfield',
+  Caustics: 'Caustics',
+  'Soft plasma': 'Soft plasma',
+  Intensity: 'Intensity',
+  'Still frame at': 'Still frame at',
+  Turntable: 'Turntable',
+  'Turns to and fro in 3D with a glint of light.': 'Turns to and fro in 3D with a glint of light.',
+  Tilt: 'Tilt',
+  Glint: 'Glint',
+  'Shared axis': 'Shared axis',
+  'Slides and fades along one axis, as apps move between screens.':
+    'Slides and fades along one axis, as apps move between screens.',
+  'Container transform': 'Container transform',
+  'The new screen grows out of the card that was tapped.':
+    'The new screen grows out of the card that was tapped.',
+  'Fade through': 'Fade through',
+  'The old screen fades out, then the new one fades in.':
+    'The old screen fades out, then the new one fades in.',
+  'A warm light leak burns through to the new page.':
+    'A warm light leak burns through to the new page.',
 } satisfies Record<MessageKey, string>
