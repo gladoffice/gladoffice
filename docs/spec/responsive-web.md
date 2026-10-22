@@ -2,7 +2,9 @@
 
 # Responsive websites
 
-Status: **prototype** behind a flag (`responsive` export option, 2026-10-22). The default
+Status: **prototype** behind a flag (`responsive` export option, 2026-10-22), superseded by
+[auto-layout.md](auto-layout.md) (v2: auto layout and breakpoints in the editor), which
+reuses this converter as its migration and this spec's Motion and Nav rules. The default
 HTML export is still the fixed 1440 px page scaled to the window (docs/spec/editors.md,
 Website & App design › Export). This spec is the target; "Plan" at the end says what is
 built and what is left.
@@ -139,13 +141,14 @@ start`.
 The nav is the top section (or the band in the top 220 px) holding two or more `role: nav`
 texts with links.
 
-- Desktop and tablet: the converted row, as designed, with its nav states.
-- Phone: the brand stays; the links and the bar's call to action collapse into a menu
+- Desktop: the converted row, as designed, with its nav states.
+- Below 1024 px (tablet and phone; the links do not fit a tablet bar): the brand stays;
+  the links and the bar's call to action collapse into a menu
   without script, a `<details class="r-menu">` whose `<summary>` is a menu button
   (`aria-label` "Menu" in the document's language). Opened, it lists the links in the nav's
   font and colours, the page it is on marked (its nav state's `active`).
-- The details element is hidden at desktop width and the designed links are hidden at
-  phone width (CSS `@media`), so each width has one set of links in the accessibility tree.
+- The details element is hidden at desktop width and the designed links are hidden below
+  1024 px (CSS `@media`), so each width has one set of links in the accessibility tree.
 
 ## Motion
 
