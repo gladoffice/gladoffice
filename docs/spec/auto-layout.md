@@ -158,6 +158,12 @@ export interface LayoutOverride {
   align?: TextAlign
   /** an auto-layout group of links shown as a menu button (Nav, below) */
   collapse?: boolean
+  /** text: line height (Mobile patterns) */
+  lineHeight?: number
+  /** a stack of heading-and-text pairs shown as an accordion (Mobile patterns) */
+  accordion?: boolean
+  /** pages: the id of the call to action repeated in a sticky bar (Mobile patterns) */
+  ctaBar?: string
 }
 
 // on ElementBase and Page:
@@ -426,6 +432,25 @@ without it every element shows its final state.
 - Acceptance: `export/html/flow-runtime.test.ts` (no layout writes); in a browser (review
   harness), a pinned section of a converted flagship plays frame for frame as the fixed
   export at 1440.
+
+## Mobile patterns (owner, 2026-10-22)
+
+Phone-specific forms the converter applies where they fit; each is an ordinary override, so
+the editor can change or remove it per breakpoint. All are CSS.
+
+| Pattern | Model | Converter applies it to | Export |
+| --- | --- | --- | --- |
+| **Swipe row** | `autoLayout.swipe: true` on a row (an override) | a wide row of three or more similar cards (groups within 30 % of each other's size, or a `collection`), on phone instead of stacking | `overflow-x: auto; scroll-snap-type: x mandatory`; each child `flex: 0 0 min(80%, 320px)`, `scroll-snap-align: start`; the engine lays children out the same, past the right edge |
+| **Art direction** | `layout.ratio` (width / height) overrides a picture's stored ratio; the crop pan (`cropX`, `cropY`) is its focal point | a picture taller than 4:5 or wider than 16:9, on phone: clamped into 4:5 … 16:9 | `aspect-ratio`; the picture covers, `object-position` from the focal point |
+| **Picture first** | `order` | a stacking row of a picture and its text: on phone the picture comes first | `order` |
+| **Quiet decoration** | `hidden` | on phone, ornaments and decoration riding on text (`deco` ornament, accent or texture, and floaters on a text) | `display: none` |
+| **Phone type rhythm** | `fontSize`, `lineHeight` overrides | display type: phone size `min(size, 14 + 0.4 × size)` (a 116 px title 60, a 48 px heading 33); running text: line height at least 1.5 on phone | `--fu`, `line-height` |
+| **Sticky call to action** | `responsive.phone.ctaBar` on a page: the id of its primary call to action | a website's first page with a call to action (a `cta` text, or a box holding one) in its first two sections | a copy of the link in `.al-cta-bar`, `position: sticky; bottom: 0` at the page's end, shown only on phone |
+| **Accordion** | `accordion: true` on a stack (an override) | on phone, a `faq` section's stack, or a stack of three or more heading-and-text pairs | each pair becomes `<details>` (the heading the `<summary>`); the designed stack is hidden there |
+
+- `LayoutOverride` gains `lineHeight`, `accordion` (groups) and `ctaBar` (pages);
+  `AutoLayout` gains `swipe`; `LayoutChild` gains `ratio`. The parser and validator accept
+  them on the same terms as the other fields.
 
 ## Converter (`layout/convert.ts`)
 
