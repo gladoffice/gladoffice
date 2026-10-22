@@ -134,3 +134,17 @@ describe('keyframes the browser plays as written', () => {
     expect(at.bright).toBeGreaterThan(1)
   })
 })
+
+describe('text effects', () => {
+  it('chalk-write by word writes every word', () => {
+    const el = createText({ text: 'Hello big world' })
+    const out = compileEffect(
+      { effect: 'chalk-write', duration: 1200, split: 'word' },
+      el,
+      SIZE,
+      { text: 'Hello big world' },
+    )
+    expect(out.seg).toMatchObject({ by: 'word', n: 3 })
+    expect(out.seg!.per).toHaveLength(3)
+  })
+})
