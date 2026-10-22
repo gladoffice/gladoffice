@@ -287,6 +287,11 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] 机器空闲时再跑的本地重活（不花 Claude 用量，但很占 CPU 和内存；你的决定 2026-10-22：延后）：
+  - 近地面抠图：工具和规则已在 `feat/cutout-near-ground`（未合并）。样本 74 张已跑 3 张；全量约 2,553 张图、1,692 个模板，空闲时模型约 9 小时，新增图片最多约 540 MB。步骤见 `../cutout-work/near-ground/RESUME.txt`（`run-model.sh` 会等内存 ≥ 22 GB、负载 < 40 再跑，被杀后自动续跑）；先出样本对比图给你看，再决定是否全量。
+  - Dot A 包交回后：913 个重排模板的抠图。
+  - 最后统一跑：一次 `bun run build:web`、全部 E2E（Chromium、Firefox、WebKit），以及手机 App 的 cargo/Gradle/APK 尺寸和模拟器检查（命令见下方「待跑」与 `feat/mobile-size` 的 TODO）。
+
 - [ ] **翻译**（2026-10-22，`feat/text-axes`）：设计和幻灯片文字工具栏新增 3 条英文占位，其他语言待翻译（Codex gpt-6.1-sol xhigh，繁中脚本生成）：`Weight and width`、`Weight`、`This font has no width axis`。
 - [ ] **AI 还不能设字宽和可变轴**（2026-10-22，`feat/text-axes`）：`fontStretch`、`fontVariation` 没有加进设计 AI 的 `updateElement` 字段，因为 artboard 的工具清单离 13,500 字节上限只剩约 40 字节（`surface-templates.test.ts`）。要加先给清单腾地方或提高上限（你决定）。
 - [ ] **字宽的已知限制**（2026-10-22，`feat/text-axes`，规格 `docs/spec/editors.md`「Font width and variable axes」）：「保留内容」按画布 2D 字体简写量字，没有百分比字宽，带 `fontStretch` 的框按正常宽度估；PowerPoint 没有字宽和可变轴，只有 Archivo、Barlow、PT Sans、Roboto、Saira 变窄时换成同族窄体，其余丢掉（不进导出提示）。`fontVariation` 还没有界面控件，只有模板写。动效 `axis-morph`、`axis-lens` 记在 `motion.md` 9.3。
