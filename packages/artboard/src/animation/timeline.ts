@@ -14,7 +14,7 @@ import { isPlainColor, textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
 import { countUpFrames } from './countup'
 import { cssEasing, easing, stepped, STEPPED_FPS, type Ease } from './easing'
-import { frameAt, withEnds, type MotionKeyframe } from './frame'
+import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
 import type { EffectContext, MotionKind, ParamValue, Piece, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { DRIFT_DIRECTIONS } from './effects/drift'
@@ -218,7 +218,10 @@ export function compileEffect(
     }) as MotionKeyframe[]
   /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */
   const play = (kf: MotionKeyframe[]): Pick<Step, 'kf' | 'ease' | 'curve'> => {
-    if (css && !fps) return effect.curve ? { kf, curve: css, ease: 'linear' } : { kf, ease: css }
+    if (css && !fps)
+      return effect.curve
+        ? { kf: filled(kf, segment), curve: css, ease: 'linear' }
+        : { kf: filled(kf, segment), ease: css }
     return {
       kf: sampled((q) => frameAt(kf, q, segment, whole)),
       ease: fps ? 'steps(1,end)' : 'linear',

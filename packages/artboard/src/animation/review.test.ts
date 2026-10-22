@@ -5,6 +5,8 @@ import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { EFFECTS } from './effects/index'
 import { buildTimeline, compileEffect } from './timeline'
+import { frameAt } from './frame'
+import { easing } from './easing'
 
 const SIZE = { width: 1920, height: 1080, seed: 'review' }
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -99,5 +101,36 @@ describe('humour effects', () => {
       expect(out.pieces?.length, effect).toBeGreaterThan(0)
       for (const p of out.pieces ?? []) expect(p.color ?? '', effect).not.toContain('url(')
     }
+  })
+})
+
+describe('keyframes the browser plays as written', () => {
+  // the player writes one CSS property from each of these groups of frame fields
+  const GROUPS = [
+    ['x', 'y', 'xp', 'yp'],
+    ['scale', 'squash', 'sy', 'sx'],
+    ['bright', 'gray', 'sepia', 'blur', 'saturate', 'contrast', 'hue', 'lift', 'plates', 'glow'],
+  ]
+
+  it('set every field of a CSS property they touch, so the browser shows what the sampler says', () => {
+    const el = createShape({ x: 100, y: 100, width: 600, height: 400 })
+    for (const effect of Object.values(EFFECTS)) {
+      const out = compileEffect({ effect: effect.id, duration: effect.duration || 500 }, el, SIZE)
+      if (!out.kf) continue
+      const used = GROUPS.map((g) => g.filter((p) => out.kf!.some((f) => p in f)))
+      for (const f of out.kf)
+        for (const g of used) {
+          const set = g.filter((p) => (f as Record<string, unknown>)[p] !== undefined)
+          if (set.length) expect(set, `${effect.id} at ${f.o}`).toEqual(g)
+        }
+    }
+  })
+
+  it('film-develop is as bright in the browser as in the sampler halfway through', () => {
+    const el = createShape({ x: 100, y: 100, width: 600, height: 400 })
+    const out = compileEffect({ effect: 'film-develop', duration: 1800 }, el, SIZE)
+    const at = out.kf!.find((f) => f.o === 0.6)!
+    expect(at.bright).toBeCloseTo(frameAt(out.kf!, 0.6, easing(out.ease)).bright!, 5)
+    expect(at.bright).toBeGreaterThan(1)
   })
 })

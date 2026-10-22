@@ -240,6 +240,39 @@ export function frameAt(
   return out
 }
 
+/** frame fields the browser draws through one CSS property (player.ts css) */
+const CSS_GROUPS: FrameProp[][] = [
+  ['x', 'y', 'xp', 'yp'],
+  ['scale', 'squash', 'sy', 'sx'],
+  ['rx', 'ry', 'pz'],
+  ['bright', 'gray', 'sepia', 'blur', 'saturate', 'contrast', 'hue', 'lift', 'plates', 'glow', 'boil'],
+]
+
+/**
+ * Keyframes with explicit ends where each keyframe that sets one field of a CSS property
+ * sets all of that property's fields the keyframes use, at the value the sampler has there
+ * (`ease` per segment). The browser writes the whole property at every keyframe that sets
+ * a part of it (the rest at rest), so without this a filter or a move set in parts plays
+ * otherwise than the sampler says.
+ */
+export function filled(frames: MotionKeyframe[], ease: Ease): MotionKeyframe[] {
+  const props = propsOf(frames)
+  const groups = CSS_GROUPS.map((g) => g.filter((p) => props.includes(p))).filter(
+    (g) => g.length > 1,
+  )
+  if (!groups.length) return frames
+  return frames.map((f) => {
+    const missing = groups.flatMap((g) =>
+      g.some((p) => f[p] !== undefined) ? g.filter((p) => f[p] === undefined) : [],
+    )
+    if (!missing.length) return f
+    const at = frameAt(frames, f.o, ease)
+    const out = { ...f } as Record<string, unknown>
+    for (const p of missing) out[p] = at[p]
+    return out as unknown as MotionKeyframe
+  })
+}
+
 /**
  * Frames on one element combined in the order their animations started: later ones replace
  * a property (as the browser composites animations), `add` frames add their move and
