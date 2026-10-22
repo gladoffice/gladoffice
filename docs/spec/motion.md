@@ -3636,27 +3636,27 @@ A hand-made template has element animations and no `motion.version` (7.10, exist
 its `motion` keeps only `family`, so auto-animate skips it (`skip: 'hand-made'`) and never
 replans it. Layout, text and pictures are untouched.
 
-| Family             | Flagship                                                   |
-| ------------------ | ---------------------------------------------------------- |
-| photo-editorial    | `presentation-helios-built-horizon-g13288`                 |
-| photo-aerial       | `presentation-ledger-green-lane-g5005`                     |
-| photo-studio       | `presentation-glaze-and-thread-g8711`                      |
-| photo-cinematic    | `presentation-northbound-move-map-g13176`                  |
-| photo-film         | `presentation-maof-rooftop-zine-g13086`                    |
-| photo-process      | `presentation-singapore-order-handover-case-g4580`         |
-| watercolour        | `presentation-jamaica-clubhouse-garden-review-g4568`       |
-| gouache            | `presentation-bandung-library-fifty-years-tl001`           |
-| oil-paint          | `presentation-atelier-linen-sample-register-g5380`         |
-| pastel-crayon      | `presentation-little-stage-lab-g10409`                     |
-| ink-wash           | `presentation-kenya-cloudline-learning-identity-g4552`     |
-| impressionist      | `presentation-shanghai-cloud-route-g6346`                  |
-| classical-painting | `presentation-ireland-weather-screenings-g8615`            |
-| quiet-minimal      | `presentation-jamaica-sound-specimens-g8064`               |
-| pencil             | `presentation-prairie-porch-g12231`                        |
-| pen-line           | `presentation-puddle-instruments-g12412`                   |
-| chalk              | `presentation-scotland-trail-reading-g10032`               |
-| doodle-cartoon     | `presentation-tiny-bean-first-year-tl031`                  |
-| technical          | `presentation-ireland-room-for-weather-g12313`             |
+| Family             | Flagship                                               |
+| ------------------ | ------------------------------------------------------ |
+| photo-editorial    | `presentation-helios-built-horizon-g13288`             |
+| photo-aerial       | `presentation-ledger-green-lane-g5005`                 |
+| photo-studio       | `presentation-glaze-and-thread-g8711`                  |
+| photo-cinematic    | `presentation-northbound-move-map-g13176`              |
+| photo-film         | `presentation-maof-rooftop-zine-g13086`                |
+| photo-process      | `presentation-singapore-order-handover-case-g4580`     |
+| watercolour        | `presentation-jamaica-clubhouse-garden-review-g4568`   |
+| gouache            | `presentation-bandung-library-fifty-years-tl001`       |
+| oil-paint          | `presentation-atelier-linen-sample-register-g5380`     |
+| pastel-crayon      | `presentation-little-stage-lab-g10409`                 |
+| ink-wash           | `presentation-kenya-cloudline-learning-identity-g4552` |
+| impressionist      | `presentation-shanghai-cloud-route-g6346`              |
+| classical-painting | `presentation-ireland-weather-screenings-g8615`        |
+| quiet-minimal      | `presentation-jamaica-sound-specimens-g8064`           |
+| pencil             | `presentation-prairie-porch-g12231`                    |
+| pen-line           | `presentation-puddle-instruments-g12412`               |
+| chalk              | `presentation-scotland-trail-reading-g10032`           |
+| doodle-cartoon     | `presentation-tiny-bean-first-year-tl031`              |
+| technical          | `presentation-ireland-room-for-weather-g12313`         |
 
 Two websites follow the same idea with scroll reveal, scroll pieces and hover:
 `website-listening-courtyard-g6503` (photo-studio: each page's hero lit differently, fading
