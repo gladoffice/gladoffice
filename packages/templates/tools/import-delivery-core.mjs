@@ -558,7 +558,7 @@ export function paletteGaps(template) {
       add(el.stroke)
       add(el.color)
       for (const r of el.runs ?? []) add(r.color)
-      // a section's page colour (docs/spec/motion.md, 9.10, scroll-theme)
+      // a section's page colour (docs/spec/motion.md, 9.11, scroll-theme)
       for (const a of [el.animation, ...(el.animations ?? [])])
         if (a?.effect === 'scroll-theme') add(a.params?.color)
     }

@@ -608,6 +608,9 @@ export default {
   'Line height & letter spacing': 'Giãn dòng & giãn chữ',
   'Line height': 'Giãn dòng',
   'Letter spacing': 'Giãn chữ',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Chữ hoa',
   'Bulleted list': 'Danh sách dấu đầu dòng',
   'Numbered list': 'Danh sách đánh số',
@@ -877,7 +880,7 @@ export default {
   // ── motion paths
   'Motion path': 'Đường chuyển động',
   'Motion paths': 'Đường chuyển động',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

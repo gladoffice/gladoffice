@@ -611,6 +611,9 @@ export default {
   'Line height & letter spacing': 'Interligne et espacement',
   'Line height': 'Interligne',
   'Letter spacing': 'Espacement des lettres',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Majuscules',
   'Bulleted list': 'Liste à puces',
   'Numbered list': 'Liste numérotée',
@@ -882,7 +885,7 @@ export default {
   // ── motion paths
   'Motion path': 'Trajectoire',
   'Motion paths': 'Trajectoires',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

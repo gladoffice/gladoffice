@@ -607,6 +607,9 @@ export default {
   'Line height & letter spacing': 'ارتفاع السطر وتباعد الأحرف',
   'Line height': 'ارتفاع السطر',
   'Letter spacing': 'تباعد الأحرف',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'أحرف كبيرة',
   'Bulleted list': 'قائمة نقطية',
   'Numbered list': 'قائمة مرقمة',
@@ -875,7 +878,7 @@ export default {
   // ── motion paths
   'Motion path': 'مسار الحركة',
   'Motion paths': 'مسارات الحركة',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

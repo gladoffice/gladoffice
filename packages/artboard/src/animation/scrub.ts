@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The scroll half of batch 3 compiled (docs/spec/motion.md, 9.10): each scroll step's
+// The scroll half of batch 3 compiled (docs/spec/motion.md, 9.11): each scroll step's
 // window, pin, stick, count or colour, and the page's pins, for the scroll module
 // (scroll.ts) and the sampler.
 import type { CanvasElement, ElementAnimation, Page } from '../types'
@@ -56,7 +56,7 @@ type Band = { id?: string; top: number; height: number }
 const passage = (band: Band, s: number): [number, number] => [band.top + s * band.height, s - 1]
 
 /**
- * The scroll module's steps and the page's pins (docs/spec/motion.md, 9.10), compiled for
+ * The scroll module's steps and the page's pins (docs/spec/motion.md, 9.11), compiled for
  * the page's size and seed; each step keeps its element and effect.
  */
 export function scrubPlan(
@@ -75,7 +75,9 @@ export function scrubPlan(
     const s = sections
       .filter((x) => x.y <= mid && x.y + x.height >= mid)
       .sort((x, y) => x.height - y.height)[0]
-    return s ? { id: s.id, top: s.y, height: s.height } : { id: box.id, top: box.y, height: box.height }
+    return s
+      ? { id: s.id, top: s.y, height: s.height }
+      : { id: box.id, top: box.y, height: box.height }
   }
   const unit = ctx.width / 1440
   const params = (a: ElementAnimation) => ({ ...effectOf(a.effect).params, ...a.params })
@@ -94,7 +96,10 @@ export function scrubPlan(
   for (const src of sources)
     if (src.a.effect === 'h-scroll') {
       const b = boxOf(src.el)
-      const d = trackOverflow({ box: { ...b, rotation: 0 }, page: { width: ctx.width, height: ctx.height } })
+      const d = trackOverflow({
+        box: { ...b, rotation: 0 },
+        page: { width: ctx.width, height: ctx.height },
+      })
       const band = bandOf({ ...b, id: src.el.id })
       if (!d || pins.some((p) => p.id === band.id)) continue
       pins.push({ id: band.id ?? src.el.id, top: band.top, height: band.height, d, dv: 0 })
@@ -142,7 +147,8 @@ export function scrubPlan(
         const playable = kind === 'entrance' || kind === 'emphasis' || kind === 'path'
         let c = compiled({ ...a, effect: (playable ? of : 'fade') as never, params: rest }, el)
         // an effect that plays only through the runtime pieces scrubs as a fade
-        if (!c.kf?.length && !c.parts?.length) c = compiled({ ...a, effect: 'fade', params: {} }, el)
+        if (!c.kf?.length && !c.parts?.length)
+          c = compiled({ ...a, effect: 'fade', params: {} }, el)
         const { seg: _s, mask: _m, ov: _o, sty: _y, pieces: _p, reps: _r, ...look } = c
         Object.assign(s, look, { kind: 'scroll', rm: 'none' })
         const from = Number(p.from)

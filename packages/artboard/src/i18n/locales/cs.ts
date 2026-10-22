@@ -609,6 +609,9 @@ export default {
   'Line height & letter spacing': 'Řádkování a mezery mezi znaky',
   'Line height': 'Řádkování',
   'Letter spacing': 'Mezery mezi znaky',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Velká písmena',
   'Bulleted list': 'Odrážky',
   'Numbered list': 'Číslování',
@@ -878,7 +881,7 @@ export default {
   // ── motion paths
   'Motion path': 'Dráha pohybu',
   'Motion paths': 'Dráhy pohybu',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

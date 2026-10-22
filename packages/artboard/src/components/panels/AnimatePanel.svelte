@@ -79,7 +79,7 @@
     'zoom-out': 'Zoom',
     'shrink-turn': 'Shrink & turn',
     path: 'Motion path',
-    // batch 3, websites (docs/spec/motion.md, 9.10)
+    // batch 3, websites (docs/spec/motion.md, 9.11)
     'scroll-scrub': 'Scrub with scroll',
     'pin-scrub': 'Pin while scrolling',
     'sticky-stack': 'Sticky stack',
@@ -95,7 +95,7 @@
     const label = EFFECT_LABEL[effect]
     return label ? t(label) : effect
   }
-  /** the gallery's kinds: a website's also has scroll and hover effects (9.10) */
+  /** the gallery's kinds: a website's also has scroll and hover effects (9.11) */
   type GalleryKind = AnimationKind | 'web'
   const KIND_LABEL: Record<GalleryKind, string> = {
     entrance: 'Entrance',

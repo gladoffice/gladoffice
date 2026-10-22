@@ -243,7 +243,9 @@
       {/if}
     </defs>
   {/if}
+  <!-- data-shape-d: the outline a shape morph animates (animation/effects/shape-morph.ts) -->
   <path
+    data-shape-d
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}

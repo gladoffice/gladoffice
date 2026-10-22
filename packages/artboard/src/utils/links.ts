@@ -36,7 +36,7 @@ export function linkTarget(
 }
 
 /**
- * The HTML id of a link's target element (docs/spec/motion.md, 9.10, In-page links): `s-`
+ * The HTML id of a link's target element (docs/spec/motion.md, 9.11, In-page links): `s-`
  * and its id, characters other than letters, digits, `-` and `_` as `_`.
  */
 export const anchorId = (elementId: string) => `s-${elementId.replace(/[^\w-]/g, '_')}`

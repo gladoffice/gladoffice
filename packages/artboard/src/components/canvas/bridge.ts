@@ -4,6 +4,7 @@ import { createContext } from 'svelte'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import type { TextAlign, TextElement, TextParagraph } from '../../types'
 import { verticalShift } from '../../text/runs'
+import { axesCss } from '../../text/axes'
 
 /** keyboard text styles the in-place editor handles itself (Ctrl/Cmd+B/I/U) */
 export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike' | 'superscript' | 'subscript'
@@ -55,6 +56,9 @@ export function textCss(el: TextElement): string {
     `font-size:${el.fontSize}px`,
     `font-weight:${el.fontWeight}`,
     `font-style:${el.italic ? 'italic' : 'normal'}`,
+    // width and variable axes; optical sizes never automatic (fonts.md, Italics and axes)
+    ...axesCss(el),
+    'font-optical-sizing:none',
     `text-decoration:${decoration}`,
     `text-align:${el.align}`,
     `line-height:${el.lineHeight}`,

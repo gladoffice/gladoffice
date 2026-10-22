@@ -71,7 +71,7 @@ export function renderPageMarkup(
     )
     box.replaceChildren(player)
   }
-  // the elements links name get an id to scroll to (docs/spec/motion.md, 9.10)
+  // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
   const targets = new Set<string>()
   for (const p of doc.pages)
     forEachElement(p, (el) => {

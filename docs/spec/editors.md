@@ -1329,8 +1329,9 @@ Text boxes carry per-run styling, so one word can be bold or another colour. It 
 text model of Design, Website & App and Slides (PPTX text runs map onto it).
 
 - **Model** (`TextElement`, `.glad` schema 3):
-  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
-    `underline`, `strike`, `color`, `letterSpacing`, `baseline`, `textTransform`) and its
+  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`,
+    `fontStretch`, `italic`, `underline`, `strike`, `color`, `letterSpacing`, `baseline`,
+    `textTransform`) and its
     box-level properties (`align`, `lineHeight`, `listStyle`, `shadow`, `backgroundColor`,
     outline, `autoHeight`). Those stay where they are.
   - `paragraphs?: { runs: TextRun[] }[]` holds the styled text. A run is `{ text, ...overrides }`;
@@ -1346,7 +1347,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family and weight (a display face for the digits, a bolder word), and template
+  font family, weight and width (a display face for the digits, a bolder word), and template
   paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
   reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
@@ -1386,7 +1387,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - `svg export writes a tspan per run`
   - `html export renders run spans`
   - `fonts of every run are embedded`
-  - `template runs set only fonts and weights, paragraphs only alignment and direction`
+  - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
   - `a link or highlight every run shares stays on the runs`
 
@@ -1890,6 +1891,64 @@ Options menu.
   `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
   `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
 its box and default margins`, `text box margins pad the SVG text`.
+
+### Font width and variable axes (Design, Website & App, Slides)
+
+Variable fonts draw more than a weight: a family hosted with a width axis draws any
+width in its range, and a few hosted families have other axes (fonts.md, Italics and
+variable axes). TheGallery's sites need both (Archivo at 125 % in BÉTON BRUT, Recursive's
+casual and mono axes in Glyphaus).
+
+- **Model** (`TextElement`, `.glad` schema 3, no schema change since both are optional):
+  - `fontStretch?: number`: the width in percent of the face's normal width, 50–200
+    (CSS `font-stretch`); 100 when absent. It is a base-style field a run may override,
+    like `fontWeight`, and runs keep it canonical (an override equal to the base drops;
+    the base is 100 when absent).
+  - `fontVariation?: Record<string, number>`: other axes by their four-letter tag
+    (`{ "CASL": 1, "MONO": 0, "slnt": -8 }`), for the whole box. Never `wght`, `wdth` or
+    `ital`: weight, width and italic are their own fields.
+  - Reading a file drops a `fontStretch` that is not a number from 50 to 200 and every
+    `fontVariation` entry whose tag is not four letters or digits or whose value is not
+    finite (and those three tags), so nothing else reaches a style attribute.
+- **Rendering:** `font-stretch:<n>%` on the box or the run span, `font-variation-settings`
+  on the box, and `font-optical-sizing:none` on every box. The canvas, thumbnails,
+  PNG/JPG, the PDF page picture, HTML export and web Present all draw through the same
+  CSS. SVG export writes `font-stretch` and a `style` with the variation settings. The
+  PDF's text layer embeds subsets pinned to the same instance (fonts.md, Exports). A
+  family without the axis draws its normal width: browsers do not synthesize widths.
+- **PowerPoint** has no width or axis setting: a run whose width is nearer a hosted
+  condensed or expanded sibling than its own family's normal width names that sibling
+  (`widthFamily` in `@gladoffice/fonts`, with each sibling's width measured on its Latin
+  letters: Archivo → Archivo Narrow 81 %; Barlow → Barlow Semi Condensed 88 % or Barlow
+  Condensed 74 %; PT Sans → PT Sans Narrow 81 %; Roboto → Roboto Condensed 88 %; Saira →
+  Saira Semi Condensed 87 % or Saira Condensed 74 %). Otherwise the
+  width is left out, like `fontVariation`, without a notice: the text keeps its family
+  and weight and only its width changes. A PowerPoint import sets neither field.
+- **Editing:** the text toolbar's **Weight and width** popover, beside Bold, has a Weight
+  slider (100–900, the family's hosted range when it is a GladOffice font) and a Width
+  slider (the family's hosted width range, in percent). Both style the selection while
+  editing, else the whole box, like the size and letter spacing. For a family without a
+  hosted width axis the popover says "This font has no width axis" instead of the Width
+  slider. `fontVariation` has no control yet: templates set it. The AI's operations do not
+  offer either field yet (the agent manifest is at its byte budget; TODO.md).
+- **Keeping content** measures text with the canvas 2D font shorthand, which has no
+  percentage widths: a box with a width is measured at its normal width (a known limit).
+- **Templates:** the validator accepts `fontStretch` (50–200) only in a family hosted with
+  a width axis, within its range, and `fontVariation` only with axes the family hosts,
+  within their ranges; template runs may set `fontStretch` besides a family and weight.
+  A saved design gets warnings instead of errors.
+- **Motion:** `axis-morph` and `axis-lens` (motion.md, 9.3) will animate these fields;
+  the model and the rendering are ready for them.
+- **Acceptance:**
+  - `font width and axes reach the text CSS of the box and its runs`
+  - `a file's font width and axes are kept when valid and dropped otherwise`
+  - `runs keep font width canonical`
+  - `svg export writes font-stretch and variation settings`
+  - `html export declares italic and width faces`
+  - `pptx export names a hosted width sibling or leaves the width out`
+  - `the validator checks font width and axes against the hosted axes`
+  - `the weight and width popover styles the box and has no width without an axis` (E2E)
+  - `a wide Archivo headline exports to PDF in the wide face` (E2E)
 
 ### Text highlight (Slides P3)
 
@@ -3440,7 +3499,7 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     desktop app's single CSP already allows `blob:` scripts.
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
-    (docs/spec/motion.md, 9.10, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
+    (docs/spec/motion.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
     (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
   - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
     in a phone-sized frame (the document's width and height), scaled to fit the window and

@@ -277,7 +277,7 @@ const PAGE_RUNTIME = `
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
   var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
-  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.10)
+  // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11)
   function at(y) { return sc ? sc.at(y) : y; }
   function fit() {
     // the width without a classic vertical scrollbar, so long pages never scroll sideways
@@ -335,7 +335,7 @@ const PAGE_RUNTIME = `
     }
   }
   // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
-  // opens a page at an element (docs/spec/motion.md, 9.10, In-page links)
+  // opens a page at an element (docs/spec/motion.md, 9.11, In-page links)
   addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
     var to = a && document.getElementById(a.getAttribute('href').slice(1));

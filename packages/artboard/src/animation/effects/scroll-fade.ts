@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Scroll fade (docs/spec/motion.md, 9.10): a hero fades, shrinks and moves away over the
+// Scroll fade (docs/spec/motion.md, 9.11): a hero fades, shrinks and moves away over the
 // first `over` viewports of scroll after its band's top passes the viewport's top.
 import type { MotionEffect } from '../registry'
 import { r3 } from './units'

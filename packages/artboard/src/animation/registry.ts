@@ -51,6 +51,9 @@ export interface EffectContext {
   /** a text effect's segments (ElementAnimation.split) and the element's own easing */
   split?: 'line' | 'word' | 'grapheme'
   easing?: string
+  // batch 2 (docs/spec/motion.md, 9.10)
+  /** a chart's type, number of categories and first series (its parts are `part`) */
+  chart?: { type: string; categories: number; values: (number | null)[] }
 }
 
 /**
@@ -72,8 +75,11 @@ export interface RuntimePlan {
  * placed beside the element and played on the step's clock.
  */
 export interface Piece {
-  /** a filled circle, a four-point spark, or a copy of the element */
-  look: 'dot' | 'spark' | 'ghost'
+  /**
+   * a filled circle, a four-point spark, a copy of the element, or batch 2's (9.10) paper
+   * scrap, leaf, petal or bubble (a ring)
+   */
+  look: 'dot' | 'spark' | 'ghost' | 'paper' | 'leaf' | 'petal' | 'bubble'
   /** its box in px from the element's top-left corner */
   x: number
   y: number
@@ -140,4 +146,6 @@ export interface MotionEffect {
   pptx: PptxMapping | null
   /** notes for the video frame renderer ("exact": nothing special) */
   video: string
+  /** a page transition's CSS transform-origin (3-D turns about an edge, batch 2) */
+  origin?: string
 }

@@ -34,7 +34,7 @@
   const dot = $derived(
     Math.max(5, 1.6 * (el.type === 'line' || el.type === 'shape' ? el.strokeWidth || 0 : 0)),
   )
-  // a tilting card's sheen is a soft, wide band (docs/spec/motion.md, 9.10)
+  // a tilting card's sheen is a soft, wide band (docs/spec/motion.md, 9.11)
   const tilt = $derived(effectParams(el, 'hover-tilt'))
   const sheen = $derived(
     effectParams(el, 'sheen') ?? (tilt?.sheen ? { angle: 25, band: 0.5 } : null),

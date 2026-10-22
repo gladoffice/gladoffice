@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Marquee (docs/spec/motion.md, 6.4 and 9.10): a band slides by its own width each period
+// Marquee (docs/spec/motion.md, 6.4 and 9.11): a band slides by its own width each period
 // with a copy of itself right behind it, so it never empties; the page clips it.
 import type { EffectContext, MotionEffect } from '../registry'
 import { r3 } from './units'

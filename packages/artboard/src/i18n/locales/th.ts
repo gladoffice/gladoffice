@@ -604,6 +604,9 @@ export default {
   'Line height & letter spacing': 'ความสูงบรรทัดและระยะห่างตัวอักษร',
   'Line height': 'ความสูงบรรทัด',
   'Letter spacing': 'ระยะห่างตัวอักษร',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'ตัวพิมพ์ใหญ่',
   'Bulleted list': 'รายการหัวข้อย่อย',
   'Numbered list': 'รายการลำดับเลข',
@@ -875,7 +878,7 @@ export default {
   // ── motion paths
   'Motion path': 'เส้นทางการเคลื่อนที่',
   'Motion paths': 'เส้นทางการเคลื่อนที่',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

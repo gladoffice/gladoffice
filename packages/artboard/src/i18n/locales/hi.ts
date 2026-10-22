@@ -610,6 +610,9 @@ export default {
   'Line height & letter spacing': 'पंक्ति की ऊँचाई और अक्षर अंतराल',
   'Line height': 'पंक्ति की ऊँचाई',
   'Letter spacing': 'अक्षर अंतराल',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'बड़े अक्षर',
   'Bulleted list': 'बुलेट वाली सूची',
   'Numbered list': 'क्रमांकित सूची',
@@ -881,7 +884,7 @@ export default {
   // ── motion paths
   'Motion path': 'गति पथ',
   'Motion paths': 'गति पथ',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

@@ -4,6 +4,7 @@
 import type { TransitionEffect } from '../types'
 import { cssEasing } from './easing'
 import { KITSCH_TRANSITIONS, TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
+import { BATCH2_TRANSITIONS } from './effects/transitions-b2'
 import { withEnds, type MotionFrame } from './frame'
 import { fnv1a } from './random'
 import type { MotionLevel } from './reduce'
@@ -22,6 +23,9 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
     out.scale = f.squash === undefined ? String(r(k)) : `${r(k / f.squash)} ${r(k * f.squash)}`
   }
   if (f.rotate !== undefined) out.rotate = `${r(f.rotate)}deg`
+  // batch 2: a turn in perspective (docs/spec/motion.md, 9.10)
+  if (f.rx !== undefined || f.ry !== undefined)
+    out.transform = `perspective(${r(f.pz ?? 1600)}px) rotateX(${r(f.rx ?? 0)}deg) rotateY(${r(f.ry ?? 0)}deg)`
   if (f.inset) out['clip-path'] = `inset(${f.inset.map((n) => `${r(n)}%`).join(' ')})`
   if (f.circle)
     out['clip-path'] = `circle(${r(f.circle[0])}% at ${r(f.circle[1])}% ${r(f.circle[2])}%)`
@@ -65,8 +69,10 @@ export function transitionCss(ids: readonly string[] = Object.keys(TRANSITIONS))
     .flatMap((id) => (TRANSITIONS[id] ? [TRANSITIONS[id]] : []))
     .map((tr) => {
       const frames = withEnds(tr.keyframes!({} as never))
+      // a 3-D turn about an edge (batch 2)
+      const origin = tr.origin ? `;transform-origin:${tr.origin}` : ''
       const stops = frames.map(
-        (f) => `${Math.round(f.o * 1000) / 10}%{${declarations(frameCss(f))}}`,
+        (f) => `${Math.round(f.o * 1000) / 10}%{${declarations(frameCss(f))}${origin}}`,
       )
       return `@keyframes artboard-tr-${tr.id}{${stops.join('')}}`
     })
@@ -85,14 +91,14 @@ ${transitionCss()}
 
 /**
  * What an export carries (docs/spec/motion.md, 9.8): the hidden state and the transitions,
- * the kitsch ones (large keyframes) only when its pages use them (`used`: their CSS
+ * the kitsch and batch-2 ones (large keyframes) only when its pages use them (`used`: their CSS
  * animation values).
  */
 export function exportAnimationCss(used: readonly (string | undefined)[] = []): string {
-  const kitsch = KITSCH_TRANSITIONS.filter((id) =>
-    used.some((v) => v?.startsWith(`artboard-tr-${id} `)),
-  )
-  const plain = Object.keys(TRANSITIONS).filter((id) => !KITSCH_TRANSITIONS.includes(id))
+  // the kitsch and batch-2 transitions only when used
+  const onDemand = [...KITSCH_TRANSITIONS, ...Object.keys(BATCH2_TRANSITIONS)]
+  const kitsch = onDemand.filter((id) => used.some((v) => v?.startsWith(`artboard-tr-${id} `)))
+  const plain = Object.keys(TRANSITIONS).filter((id) => !onDemand.includes(id))
   return `
 ${HIDDEN_CSS}
 ${transitionCss([...plain, ...kitsch])}

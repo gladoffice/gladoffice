@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Scroll scrub (docs/spec/motion.md, 9.10): an entrance or emphasis (`of`) played by the
+// Scroll scrub (docs/spec/motion.md, 9.11): an entrance or emphasis (`of`) played by the
 // scroll over a slice of its band's passage, or of its pin's progress inside a pinned
 // section. Its keyframes are `of`'s, compiled for the element (scrub.ts).
 import type { MotionEffect } from '../registry'

@@ -192,7 +192,7 @@ export function countUpFrames(
 }
 
 /**
- * A value bound to the scroll (docs/spec/motion.md, 9.10, `scroll-value`): `n` frames of the
+ * A value bound to the scroll (docs/spec/motion.md, 9.11, `scroll-value`): `n` frames of the
  * text's first time (`HH:MM`, from the time `from`, by the minute begun) or else its first
  * number (years too, from the number `from`), evenly from `from` to the text as written.
  */
@@ -201,8 +201,7 @@ export function valueFrames(
   from: number | string,
   n = 121,
 ): { number: string; frames: string[] } | null {
-  const steps = (f: (k: number) => string) =>
-    Array.from({ length: n }, (_, i) => f(i / (n - 1)))
+  const steps = (f: (k: number) => string) => Array.from({ length: n }, (_, i) => f(i / (n - 1)))
   const time = /(\d{1,2}):(\d{2})/.exec(text)
   if (time) {
     const mins = (h: string, m: string) => Number(h) * 60 + Number(m)

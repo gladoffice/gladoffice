@@ -299,3 +299,125 @@ test('thirty elements animate at 60 fps without layout', async ({ page, context 
   expect(layouts).toBeLessThanOrEqual(3)
   expect(script).toBeLessThan(2)
 })
+
+test('batch 2 plays in the browser as the sampler says', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000)
+  const doc = createDocument({ name: 'Batch 2', width: 1280, height: 720 })
+  doc.kind = 'deck'
+  // PowerPoint's sample column chart (chart/data.ts sampleChart)
+  const chart = {
+    id: 'chart',
+    type: 'chart' as const,
+    x: 40,
+    y: 40,
+    width: 640,
+    height: 360,
+    rotation: 0,
+    opacity: 1,
+    chart: {
+      type: 'column' as const,
+      grouping: 'clustered' as const,
+      categories: ['Category 1', 'Category 2', 'Category 3', 'Category 4'],
+      series: [
+        { name: 'Series 1', values: [4.3, 2.5, 3.5, 4.5] },
+        { name: 'Series 2', values: [2.4, 4.4, 1.8, 2.8] },
+      ],
+      legend: 'bottom' as const,
+    },
+    animation: fx('chart-grow', { duration: 1200 }),
+  }
+  const bar = createShape({
+    x: 720,
+    y: 60,
+    width: 480,
+    height: 40,
+    animation: fx('progress-fill', { duration: 1000 }),
+  })
+  const morph = {
+    ...createShape({
+      x: 760,
+      y: 200,
+      width: 200,
+      height: 200,
+      animation: fx('shape-morph', { duration: 900, params: { from: 'triangle' } }),
+    }),
+    id: 'm',
+  }
+  const burst = createShape({
+    x: 1000,
+    y: 450,
+    width: 200,
+    height: 120,
+    animation: fx('confetti', { duration: 2400 }),
+  })
+  doc.pages[0]!.elements = [chart, bar, morph, burst]
+  doc.pages.push({
+    ...doc.pages[0]!,
+    id: 'p2',
+    elements: [],
+    transition: { effect: 'cube', duration: 1000 },
+  })
+  const url = await exportHtml(page, testInfo, doc)
+
+  const shown = await context.newPage()
+  await shown.goto(url)
+  await shown.waitForTimeout(500)
+  // the cube transition's keyframes travel with the deck that uses it
+  expect(await shown.content()).toMatch(/@keyframes artboard-tr-cube\{/)
+  // confetti starts after the chart's categories (180 ms)
+  for (const t of [100, 400, 700]) {
+    await shown.evaluate((t) => {
+      for (const a of document.getAnimations()) a.cancel()
+      const w = window as unknown as {
+        artboardPlayer: (
+          root: Element,
+          timeline: unknown,
+          pieces?: unknown,
+        ) => { reset(): void; playAuto(): void; seek(t: number): void }
+        TIMELINES: unknown[]
+        motionPieces?: unknown
+      }
+      const p = w.artboardPlayer(
+        document.querySelector('.artboard-slide.is-current')!,
+        w.TIMELINES[0],
+      )
+      p.reset()
+      p.playAuto()
+      p.seek(t)
+    }, t)
+    const states = samplePage(doc.pages[0]!, t, { width: 1280, height: 720 })
+    const got = await shown.evaluate((barId) => {
+      const slide = document.querySelector('.artboard-slide.is-current')!
+      const node = (id: string) =>
+        [...slide.querySelectorAll<HTMLElement>('[data-el-id]')].find(
+          (n) => n.getAttribute('data-el-id') === id,
+        )!
+      const inset = (el: Element) => {
+        const m = /inset\(([^)]*)\)/.exec(getComputedStyle(el).clipPath)
+        return m ? m[1]!.split(/\s+/).map(parseFloat).concat(0, 0, 0).slice(0, 4) : [0, 0, 0, 0]
+      }
+      const cats = [0, 1, 2, 3].map((i) =>
+        inset(node('chart').querySelector(`[data-para-index="${i}"]`)!),
+      )
+      const path = node('m').querySelector('[data-shape-d]')!
+      return {
+        cats,
+        bar: inset(node(barId)),
+        d: getComputedStyle(path).getPropertyValue('d'),
+        // the pieces shown (those of the page's own first play stay, unseen)
+        pieces: [...slide.querySelectorAll('i[aria-hidden="true"]')].filter(
+          (n) => Number(getComputedStyle(n).opacity) > 0,
+        ).length,
+      }
+    }, bar.id)
+    const where = `at ${t} ms`
+    for (const i of [0, 1, 2, 3])
+      expect(got.cats[i]![0], `category ${i} ${where}`).toBeCloseTo(
+        states.get(`chart#${i}`)?.inset?.[0] ?? 0,
+        0,
+      )
+    expect(got.bar[1], where).toBeCloseTo(states.get(bar.id)?.inset?.[1] ?? 0, 0)
+    expect(got.d, where).toMatch(/^path\("M/)
+    expect(got.pieces, where).toBe(states.get(burst.id)?.pieces?.length ?? 0)
+  }
+})

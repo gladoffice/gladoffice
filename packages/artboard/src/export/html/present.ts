@@ -16,7 +16,7 @@ export interface PresentedExport {
   pages: string[]
   /**
    * a page as one self-contained document; null when the export has no such page. With
-   * `anchor` it opens at that element (docs/spec/motion.md, 9.10, In-page links).
+   * `anchor` it opens at that element (docs/spec/motion.md, 9.11, In-page links).
    */
   page(file: string, anchor?: string): string | null
 }

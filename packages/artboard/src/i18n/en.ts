@@ -993,6 +993,9 @@ export const en = {
   'Line height & letter spacing': 'Line height & letter spacing',
   'Line height': 'Line height',
   'Letter spacing': 'Letter spacing',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Uppercase',
   'Bulleted list': 'Bulleted list',
   'Numbered list': 'Numbered list',
@@ -1276,7 +1279,7 @@ export const en = {
   // ── motion paths
   'Motion path': 'Motion path',
   'Motion paths': 'Motion paths',
-  // batch 3 effects (docs/spec/motion.md, 9.10)
+  // batch 3 effects (docs/spec/motion.md, 9.11)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

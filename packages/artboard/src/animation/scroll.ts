@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The scroll module of exported websites (docs/spec/motion.md, 9.10): pinned sections,
+// The scroll module of exported websites (docs/spec/motion.md, 9.11): pinned sections,
 // sticking elements, scrubbed steps, values and page colours, all as pure functions of the
 // viewport (`scrollMath`), which the sampler shares; `artboardScroll` puts them on the page.
 import type { Player } from './player'
@@ -216,7 +216,7 @@ export const scrollNeeded = (t: Pick<Timeline, 'scrub' | 'pins'>) =>
 const SPEED = 600
 
 /**
- * The scroll module's scrubbed steps as the editor previews them (docs/spec/motion.md, 9.10):
+ * The scroll module's scrubbed steps as the editor previews them (docs/spec/motion.md, 9.11):
  * the page scrolls from its top at 600 px/s with a viewport `vh` page px tall, and each
  * step plays over the time its window takes, in order of start (sticks and pins need a
  * real viewport and are left out). Delays are as in an auto group.

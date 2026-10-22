@@ -611,6 +611,9 @@ export default {
   'Line height & letter spacing': 'Межстрочный интервал и расстояние между буквами',
   'Line height': 'Межстрочный интервал',
   'Letter spacing': 'Межбуквенный интервал',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Прописные буквы',
   'Bulleted list': 'Маркированный список',
   'Numbered list': 'Нумерованный список',
@@ -882,7 +885,7 @@ export default {
   // ── motion paths
   'Motion path': 'Путь перемещения',
   'Motion paths': 'Пути перемещения',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

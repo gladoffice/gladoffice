@@ -609,6 +609,9 @@ export default {
   'Line height & letter spacing': '줄 간격 및 자간',
   'Line height': '줄 간격',
   'Letter spacing': '자간',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: '대문자',
   'Bulleted list': '글머리 기호 목록',
   'Numbered list': '번호 매기기 목록',
@@ -879,7 +882,7 @@ export default {
   // ── motion paths
   'Motion path': '이동 경로',
   'Motion paths': '이동 경로',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

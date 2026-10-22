@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The scroll module on a page (docs/spec/motion.md, 9.10): pins grow the page and place
+// The scroll module on a page (docs/spec/motion.md, 9.11): pins grow the page and place
 // what is below lower, sticking elements and pinned sections move, values and the page's
 // colour follow the scroll.
 // @vitest-environment jsdom

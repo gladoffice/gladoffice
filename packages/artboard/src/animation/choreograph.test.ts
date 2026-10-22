@@ -431,7 +431,7 @@ describe('auto-animate v2', () => {
       for (const a of list) expect(a.duration).toBeLessThanOrEqual(600)
   })
 
-  it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.10)', () => {
+  it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)', () => {
     const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
     const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })
     const t: ChoreoInput = {

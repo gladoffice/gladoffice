@@ -23,7 +23,7 @@ export interface SampleOptions {
   scroll?: (range: { top: number; height: number }) => number
   /**
    * websites: the viewport in page px, its top on the page as scrolled (pins included), for
-   * the scroll module's steps (docs/spec/motion.md, 9.10); without it they are at rest
+   * the scroll module's steps (docs/spec/motion.md, 9.11); without it they are at rest
    */
   view?: { top: number; height: number }
   /** the elements the pointer or keyboard focus is on (their hover steps at full) */
@@ -207,7 +207,7 @@ export function sampleTimeline(
     const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
     push(s, stepFrame(s, p * s.duration))
   }
-  // the scroll module's steps and pins (docs/spec/motion.md, 9.10): moves add to the rest
+  // the scroll module's steps and pins (docs/spec/motion.md, 9.11): moves add to the rest
   const view = opts.view
   if (view && (timeline.scrub || timeline.pins)) {
     const pins = timeline.pins ?? []

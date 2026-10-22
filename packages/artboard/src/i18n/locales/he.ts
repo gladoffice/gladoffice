@@ -606,6 +606,9 @@ export default {
   'Line height & letter spacing': 'גובה שורה ומרווח אותיות',
   'Line height': 'גובה שורה',
   'Letter spacing': 'מרווח אותיות',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'אותיות רישיות',
   'Bulleted list': 'רשימת תבליטים',
   'Numbered list': 'רשימה ממוספרת',
@@ -875,7 +878,7 @@ export default {
   // ── motion paths
   'Motion path': 'נתיב תנועה',
   'Motion paths': 'נתיבי תנועה',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

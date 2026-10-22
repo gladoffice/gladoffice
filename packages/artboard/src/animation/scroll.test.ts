@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch 3, the scroll half (docs/spec/motion.md, 9.10): scroll scrub, pins, sticky stacks,
+// Batch 3, the scroll half (docs/spec/motion.md, 9.11): scroll scrub, pins, sticky stacks,
 // horizontal tracks, fixed backdrops, page colours by section, hero fades, values bound to
 // the scroll, marquees and tilting cards, as pure functions of the viewport.
 import { gzipSync } from 'node:zlib'
@@ -373,11 +373,12 @@ describe('marquee and hover tilt', () => {
     }
     const tl = buildTimeline(page([card]), CTX)
     const s = tl.hover![0]!
-    expect(s.kf!.at(-1)!.tilt).toEqual([4, 0])
+    expect(s.kf!.at(-1)).toMatchObject({ rx: 4, ry: 0, pz: 800 })
     expect(s.parts?.map((p) => p.part)).toEqual(['sheen'])
-    expect(samplePage(page([card]), 0, { ...CTX, hover: ['card'] }).get('card')?.tilt).toEqual([
-      4, 0,
-    ])
+    expect(samplePage(page([card]), 0, { ...CTX, hover: ['card'] }).get('card')).toMatchObject({
+      rx: 4,
+      ry: 0,
+    })
   })
 })
 

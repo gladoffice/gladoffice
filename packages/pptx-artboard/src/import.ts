@@ -90,6 +90,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
+import { NATIVE_TRANSITIONS } from './transitions'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart, toBase64 } from './media'
@@ -1600,9 +1601,14 @@ const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
 function transition(slide: Slide): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
-  if (kind === 'none') return undefined
+  // PowerPoint 2010 and 2013 transitions GladOffice plays (docs/spec/motion.md, 2.11)
+  const native = Object.keys(NATIVE_TRANSITIONS).find((id) =>
+    NATIVE_TRANSITIONS[id]!.read.test(slide.bodySuffix),
+  ) as TransitionEffect | undefined
+  if (kind === 'none' && !native) return undefined
   // PowerPoint's Uncover is its pull transition
-  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind
+  const effect: TransitionEffect =
+    native ?? (kind === 'pull' ? 'uncover' : (kind as TransitionEffect))
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
   return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }

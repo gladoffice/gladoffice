@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Horizontal scroll (docs/spec/motion.md, 6.7 and 9.10): a track wider than the page
+// Horizontal scroll (docs/spec/motion.md, 6.7 and 9.11): a track wider than the page
 // slides left by its overflow while its band is pinned, one px a px of scroll.
 import type { EffectContext, MotionEffect } from '../registry'
 import { r3 } from './units'

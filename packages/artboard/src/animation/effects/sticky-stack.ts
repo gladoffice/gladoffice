@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Sticky stack (docs/spec/motion.md, 6.4 and 9.10): each card sticks below the one before
+// Sticky stack (docs/spec/motion.md, 6.4 and 9.11): each card sticks below the one before
 // and the next slides over it; while the next comes in, the covered card shrinks to
 // `scale` and darkens by `dim` (these keyframes; the sticking is scroll.ts).
 import type { MotionEffect } from '../registry'

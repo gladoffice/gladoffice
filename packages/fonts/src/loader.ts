@@ -35,15 +35,19 @@ export function fontFaceRule(
 ): string {
   const [lo, hi] = face.weight
   const range = face.r === undefined ? '' : `unicode-range:${ranges[face.r]};`
-  return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
+  const stretch = face.stretch ? `font-stretch:${face.stretch[0]}% ${face.stretch[1]}%;` : ''
+  return `@font-face{font-family:${JSON.stringify(family)};font-style:${face.italic ? 'italic' : 'normal'};font-weight:${lo === hi ? lo : `${lo} ${hi}`};${stretch}font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
 }
 
 /**
- * The faces a weight renders with, chosen as CSS font matching does: the faces covering
- * it, else for 400–500 the next heavier weight up to 500, then lighter ones; below 400
- * the lighter ones first, above 500 the heavier ones first.
+ * The faces a weight renders with, chosen as CSS font matching does: the style first
+ * (italic faces for italic text when the family has them, else the upright ones), then
+ * the faces covering the weight, else for 400–500 the next heavier weight up to 500, then
+ * lighter ones; below 400 the lighter ones first, above 500 the heavier ones first.
  */
-export function facesForWeight(faces: HostedFace[], weight: number): HostedFace[] {
+export function facesForWeight(all: HostedFace[], weight: number, italic = false): HostedFace[] {
+  const styled = all.filter((f) => !!f.italic === italic)
+  const faces = styled.length ? styled : all.filter((f) => !f.italic)
   const covering = faces.filter((f) => f.weight[0] <= weight && weight <= f.weight[1])
   if (covering.length) return covering
   const lighter = faces.map((f) => f.weight[1]).filter((w) => w < weight)
@@ -125,7 +129,12 @@ const declared = new Map<string, Promise<void>>()
  * weight or text, it also waits until the files that text needs at that weight have
  * loaded (only those: a Cyrillic word never fetches the Greek file).
  */
-export async function ensureFont(family: string, weight?: number, text?: string): Promise<void> {
+export async function ensureFont(
+  family: string,
+  weight?: number,
+  text?: string,
+  italic = false,
+): Promise<void> {
   if (!HOSTED[family]) return
   let declaring = declared.get(family)
   if (!declaring) {
@@ -138,7 +147,10 @@ export async function ensureFont(family: string, weight?: number, text?: string)
   await declaring
   if (weight === undefined && text === undefined) return
   try {
-    await document.fonts?.load(`${weight ?? 400} 16px ${JSON.stringify(family)}`, text)
+    await document.fonts?.load(
+      `${italic ? 'italic ' : ''}${weight ?? 400} 16px ${JSON.stringify(family)}`,
+      text,
+    )
   } catch {
     // a file that fails to load draws in the fallback font, as CSS would
   }

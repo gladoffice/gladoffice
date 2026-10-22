@@ -344,7 +344,7 @@ interface Box {
   h: number
 }
 /**
- * A marquee's band (docs/spec/motion.md, 6.4 and 9.10): the widest one-line label, brand or
+ * A marquee's band (docs/spec/motion.md, 6.4 and 9.11): the widest one-line label, brand or
  * caption spanning 90 % of the page (a sentence never marquees)
  */
 function marqueeBand(placed: Placed[], width: number): Placed[] {

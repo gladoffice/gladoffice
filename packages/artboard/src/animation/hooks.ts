@@ -170,18 +170,28 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         n.addEventListener('pointerenter', (e) => go(true, sideOf(n, e)))
         n.addEventListener('pointerleave', () => go(false))
       }
-      // a tilt turns towards the pointer (docs/spec/motion.md, 9.10)
-      const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]!.tilt : null
+      // a tilt turns towards the pointer (docs/spec/motion.md, 9.11)
+      const tilt = s.effect === 'hover-tilt' && s.kf ? s.kf[s.kf.length - 1]! : null
       if (tilt && fine)
         n.addEventListener('pointermove', (e) => {
           const b = n.getBoundingClientRect()
-          const x = ((e.clientX - b.left) / b.width - 0.5) * 2 * tilt[0]
-          const y = ((b.top - e.clientY) / b.height + 0.5) * 2 * tilt[0]
+          const k = 2 * (tilt.rx || 0)
+          const x = ((e.clientX - b.left) / b.width - 0.5) * k
+          const y = ((b.top - e.clientY) / b.height + 0.5) * k
           for (const a of anims) {
             if (part(a)) continue
             const f = (a.effect as KeyframeEffect).getKeyframes()
+            // as the player writes a turn in perspective
             f[f.length - 1]!.transform =
-              'perspective(800px) rotateX(' + y + 'deg) rotateY(' + x + 'deg) ' + n.style.transform
+              'perspective(' +
+              (tilt.pz || 1600) +
+              'px) ' +
+              n.style.transform +
+              ' rotateX(' +
+              y +
+              'deg) rotateY(' +
+              x +
+              'deg)'
             ;(a.effect as KeyframeEffect).setKeyframes(f)
           }
         })

@@ -72,7 +72,7 @@ export interface Shadow {
 
 /**
  * where clicking an element goes: another page of this document (or an element of it, such
- * as a section: docs/spec/motion.md, 9.10, In-page links), or a URL
+ * as a section: docs/spec/motion.md, 9.11, In-page links), or a URL
  */
 export type ElementLink = { page: string; element?: string } | { url: string }
 
@@ -189,7 +189,17 @@ export type AnimationEffect =
   | 'blueprint-build'
   | 'glass-focus'
   | 'block-slam'
-  /** batch 3, the scroll half (docs/spec/motion.md, 9.10): websites, trigger `scroll` */
+  /** batch 2 (docs/spec/motion.md, 9.10): charts, orders, particles and ambient, morph */
+  | 'chart-grow'
+  | 'progress-fill'
+  | 'bar-race'
+  | 'card-flip'
+  | 'confetti'
+  | 'fall-loop'
+  | 'twinkle'
+  | 'breeze'
+  | 'shape-morph'
+  /** batch 3, the scroll half (docs/spec/motion.md, 9.11): websites, trigger `scroll` */
   | 'scroll-scrub'
   | 'pin-scrub'
   | 'sticky-stack'
@@ -284,6 +294,23 @@ export type TransitionEffect =
   | 'checkerboard'
   | 'blinds-tr'
   | 'newsflash'
+  /** batch 2 (docs/spec/motion.md, 2.11): PowerPoint 2010 and 2013's, then signatures */
+  | 'zoom-through'
+  | 'page-curl'
+  | 'curtains'
+  | 'ripple'
+  | 'gallery'
+  | 'conveyor'
+  | 'cube'
+  | 'press'
+  | 'pop-up-page'
+  | 'ink-wipe'
+  | 'torn-paper'
+  | 'seam'
+  | 'shutter'
+  | 'pixel-dissolve'
+  | 'scroll-roll'
+  | 'whip-pan'
 
 interface PageTransition {
   effect: TransitionEffect
@@ -464,6 +491,7 @@ export type TextRunStyle = Partial<
     | 'fontFamily'
     | 'fontSize'
     | 'fontWeight'
+    | 'fontStretch'
     | 'italic'
     | 'underline'
     | 'strike'
@@ -514,6 +542,17 @@ export interface TextElement extends ElementBase {
   fontFamily: string
   fontSize: number
   fontWeight: number
+  /**
+   * the width, % of the face's normal width (CSS font-stretch), 50–200; 100 when absent.
+   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and
+   * variable axes)
+   */
+  fontStretch?: number
+  /**
+   * other variable-font axes by tag (font-variation-settings), e.g. { CASL: 1, slnt: -8 };
+   * never wght, wdth or ital (their own fields)
+   */
+  fontVariation?: Record<string, number>
   italic: boolean
   underline: boolean
   strike: boolean

@@ -23,7 +23,15 @@
  * static families get the weights templates use, plus 400 and 700 when the family has them
  * (static CJK families: the most used regular and bold weight). Selected refreshes keep
  * the existing hosted weights. Other weights render with the nearest hosted one.
- * Italics are not fetched (no template uses them; the browser slants the upright face).
+ * Italics, the width axis and a few other axes are hosted by rule (docs/spec/fonts.md,
+ * Italics and variable axes): italics of families whose template text is italic and of
+ * GALLERY_ITALICS, `wdth` of every family that has it (not the Noto script families),
+ * and the axes AXIS_FAMILIES names. Other families get the upright face, which the
+ * browser slants, and Google's defaults for their other axes.
+ *
+ *   node tools/fonts/fetch.mjs --catalog  refresh catalog.json's axes (`a`) and italic
+ *                                          weights (`iw`) from Google's family metadata
+ *
  * This is the only place that talks to Google; the app loads fonts from our own domain.
  */
 import { createHash } from 'node:crypto'
@@ -90,6 +98,71 @@ export const AUTHORING_FAMILIES = {
   Yomogi: [400],
   'Zen Kurenaido': [400],
 }
+/**
+ * The Google families TheGallery's sites use that no template used yet (fonts.md,
+ * TheGallery families), with the weights the sites use. Glyphaus' Kolosse VF is Anybody
+ * and Betrieb VF is Recursive; Big Shoulders Display is Big Shoulders at opsz 72.
+ */
+export const GALLERY_FAMILIES = {
+  'Alegreya SC': [400, 500, 700],
+  'Alegreya Sans': [400, 500, 700],
+  Anybody: [400],
+  'Archivo Narrow': [400],
+  B612: [400, 700],
+  'B612 Mono': [400, 700],
+  Besley: [400],
+  Bevan: [400],
+  Cardo: [400, 700],
+  'Chivo Mono': [400],
+  'Cormorant SC': [400, 500, 600, 700],
+  'Cormorant Unicase': [400, 500, 600, 700],
+  'Cutive Mono': [400],
+  'Fragment Mono': [400],
+  'League Gothic': [400],
+  Michroma: [400],
+  Recursive: [400],
+  'Sorts Mill Goudy': [400],
+  'Spline Sans': [400],
+  'Spline Sans Mono': [400],
+  Syncopate: [400, 700],
+}
+/** Families TheGallery's sites set in italic: their italics are hosted with them. */
+export const GALLERY_ITALICS = [
+  'Alegreya',
+  'Alegreya SC',
+  'Alegreya Sans',
+  'Archivo',
+  'B612',
+  'Besley',
+  'Bevan',
+  'Bodoni Moda',
+  'Cardo',
+  'Cormorant',
+  'Cormorant Garamond',
+  'Courier Prime',
+  'EB Garamond',
+  'Fraunces',
+  'IBM Plex Mono',
+  'Josefin Sans',
+  'Jost',
+  'Karla',
+  'Newsreader',
+  'Old Standard TT',
+  'Sorts Mill Goudy',
+  'Spectral',
+]
+/** Axes other than wght and wdth hosted for a family (TheGallery sets them). */
+export const AXIS_FAMILIES = {
+  Recursive: ['CASL', 'CRSV', 'MONO', 'slnt'],
+  Fraunces: ['opsz', 'SOFT', 'WONK'],
+  'Bodoni Moda': ['opsz'],
+  Newsreader: ['opsz'],
+  Playfair: ['opsz'],
+  'Big Shoulders': ['opsz'],
+}
+/** The width axis is hosted for every family that has one, except the Noto script families. */
+const hostsWidth = (family) => !family.startsWith('Noto ')
+
 /** families we do not host: the system's emoji font renders emoji better and costs nothing */
 const SKIP = new Set(['Noto Color Emoji'])
 
@@ -101,16 +174,28 @@ const isCjk = (info) =>
 // ───────────────────────────── what the templates use
 
 function usage() {
-  const fams = new Map() // family → { weights: Set, chars: Set, allSubsets? }
-  const add = (family, weight, text = '') => {
+  const fams = new Map() // family → { weights: Map, chars: Set, italic?, allSubsets? }
+  const add = (family, weight, text = '', italic = false) => {
     let u = fams.get(family)
     if (!u) fams.set(family, (u = { weights: new Map(), chars: new Set() }))
     u.weights.set(weight, (u.weights.get(weight) ?? 0) + 1)
     for (const ch of text) u.chars.add(ch.codePointAt(0))
+    if (italic) u.italic = true
   }
   const visit = (els) => {
     for (const el of els) {
-      if (el.type === 'text') add(el.fontFamily, el.fontWeight ?? 400, el.text)
+      if (el.type === 'text') {
+        add(el.fontFamily, el.fontWeight ?? 400, el.text, !!el.italic)
+        for (const p of el.paragraphs ?? [])
+          for (const r of p.runs ?? [])
+            if (r.fontFamily || r.italic)
+              add(
+                r.fontFamily ?? el.fontFamily,
+                r.fontWeight ?? el.fontWeight ?? 400,
+                r.text,
+                r.italic ?? !!el.italic,
+              )
+      }
       if (el.type === 'group') visit(el.children)
     }
   }
@@ -125,6 +210,9 @@ function usage() {
     for (const w of weights) add(family, w)
     fams.get(family).allSubsets = true
   }
+  for (const [family, weights] of Object.entries(GALLERY_FAMILIES))
+    for (const w of weights) add(family, w)
+  for (const family of GALLERY_ITALICS) if (fams.has(family)) fams.get(family).italic = true
   return fams
 }
 
@@ -162,6 +250,7 @@ function parseFaces(text) {
       subset,
       style: prop('font-style'),
       weight: prop('font-weight'),
+      stretch: prop('font-stretch'),
       url: /url\(([^)]+)\)/.exec(body)?.[1],
       unicodeRange: prop('unicode-range'),
     })
@@ -188,14 +277,58 @@ function inRange(range, cp) {
 
 const fam = (family) => family.replace(/ /g, '+')
 
-/** Faces for a family: a weight range first (variable fonts), discrete weights otherwise. */
-export async function familyFaces(family, info, used, cjk, hostedWeights) {
+/** Google's order of axis tags in a css2 request: lower-case tags, then upper-case ones. */
+const axisOrder = ([a], [b]) => {
+  const lower = (t) => (t === t.toLowerCase() ? 0 : 1)
+  return lower(a) - lower(b) || (a < b ? -1 : a > b ? 1 : 0)
+}
+
+/**
+ * A css2 request for ranged axes (`[tag, min, max]`), with an italic tuple when `italic`
+ * gives the italic weight range: `family=Fraunces:ital,opsz,wght,SOFT@0,9..144,100..900,0..100;1,…`.
+ */
+export function axisQuery(family, axes, italic) {
+  const value = (lo, hi) => (lo === hi ? `${lo}` : `${lo}..${hi}`)
+  if (!italic) {
+    const sorted = [...axes].sort(axisOrder)
+    return `family=${fam(family)}:${sorted.map(([t]) => t).join(',')}@${sorted.map(([, lo, hi]) => value(lo, hi)).join(',')}`
+  }
+  const sorted = [...axes, ['ital', 0, 0]].sort(axisOrder)
+  const tuple = (ital) =>
+    sorted
+      .map(([t, lo, hi]) =>
+        t === 'ital' ? ital : t === 'wght' && ital ? value(...italic) : value(lo, hi),
+      )
+      .join(',')
+  return `family=${fam(family)}:${sorted.map(([t]) => t).join(',')}@${tuple(0)};${tuple(1)}`
+}
+
+/** The axes to host for a family besides wght: `[tag, min, max]` from the catalog's `a`. */
+export function hostedAxes(family, info) {
+  const axes = Object.entries(info.a ?? {})
+  const extra = new Set(AXIS_FAMILIES[family] ?? [])
+  if (hostsWidth(family)) extra.add('wdth')
+  return axes.filter(([tag]) => extra.has(tag)).map(([tag, [lo, hi]]) => [tag, lo, hi])
+}
+
+/**
+ * Faces for a family: a range of every hosted axis first (variable fonts), discrete
+ * weights otherwise; with `italic`, the italic faces too (Google's italic weights, `iw`).
+ */
+export async function familyFaces(family, info, used, cjk, hostedWeights, italic = false) {
   const all = info.w
   const min = Math.min(...all)
   const max = Math.max(...all)
-  if (min < max) {
-    const ranged = await css(`family=${fam(family)}:wght@${min}..${max}`)
-    if (ranged) return { variable: true, faces: parseFaces(ranged), weights: all }
+  const axes = hostedAxes(family, info)
+  const iw = italic ? (info.iw ?? []) : []
+  if (min < max || axes.length) {
+    const ranged = [...(min < max ? [['wght', min, max]] : []), ...axes]
+    const italics = iw.length ? [Math.min(...iw), Math.max(...iw)] : null
+    const text = await css(axisQuery(family, ranged, italics))
+    const faces = text ? parseFaces(text) : []
+    // a static family's weights are no axis: Google refuses the range, or drops its tuple
+    const ok = faces.some((f) => upright(f.style) && (min === max || f.weight?.includes(' ')))
+    if (ok) return { variable: true, faces, weights: all }
   }
   // used: weight → number of text elements
   let want = new Set(used.keys())
@@ -210,13 +343,81 @@ export async function familyFaces(family, info, used, cjk, hostedWeights) {
   if (hostedWeights) want = new Set(hostedWeights)
   const weights = [...want].filter((w) => all.includes(w)).sort((a, b) => a - b)
   if (!weights.length) weights.push(all.includes(400) ? 400 : all[0])
+  // the italic weights: those of the upright ones Google has, else its nearest to 400
+  let italics = weights.filter((w) => iw.includes(w))
+  if (iw.length && !italics.length)
+    italics = [[...iw].sort((a, b) => Math.abs(a - 400) - Math.abs(b - 400))[0]]
   const text = await css(
-    weights.length === 1 && weights[0] === 400
-      ? `family=${fam(family)}`
-      : `family=${fam(family)}:wght@${weights.join(';')}`,
+    italics.length
+      ? `family=${fam(family)}:ital,wght@${[...weights.map((w) => `0,${w}`), ...italics.map((w) => `1,${w}`)].join(';')}`
+      : weights.length === 1 && weights[0] === 400
+        ? `family=${fam(family)}`
+        : `family=${fam(family)}:wght@${weights.join(';')}`,
   )
   if (!text) throw new Error(`Google Fonts has no CSS for ${family} ${weights}`)
   return { variable: false, faces: parseFaces(text), weights }
+}
+
+/** Does a face from Google's CSS draw upright text? An oblique range (Recursive's slnt) does. */
+export function upright(style) {
+  return style === 'normal' || !!style?.startsWith('oblique')
+}
+
+/** A face's percent range of `font-stretch: 62% 125%`, or undefined for one width. */
+export function stretchRange(value) {
+  const [lo, hi] = (value ?? '').split(/\s+/).map((v) => parseFloat(v))
+  return Number.isFinite(lo) && Number.isFinite(hi) && lo < hi ? [lo, hi] : undefined
+}
+
+/** The faces.json entries and manifest fields of a fetched family (`byUrl`: url → file). */
+export function faceList(faces, byUrl) {
+  const ranges = []
+  const out = new Map()
+  for (const f of faces) {
+    const got = byUrl.get(f.url)
+    let r = f.unicodeRange ? ranges.indexOf(f.unicodeRange) : -1
+    if (f.unicodeRange && r < 0) r = ranges.push(f.unicodeRange) - 1
+    const [lo, hi = lo] = f.weight.split(' ').map(Number)
+    const prev = out.get(got.file)
+    if (prev) {
+      prev.weight = [Math.min(prev.weight[0], lo), Math.max(prev.weight[1], hi)]
+      continue
+    }
+    const stretch = stretchRange(f.stretch)
+    out.set(got.file, {
+      weight: [lo, hi],
+      ...(f.style === 'italic' ? { italic: true } : {}),
+      ...(stretch ? { stretch } : {}),
+      file: got.file,
+      sha256: got.sha256,
+      ...(r < 0 ? {} : { r }),
+    })
+  }
+  return { ranges, faces: [...out.values()] }
+}
+
+/** Google's axes (other than wght) and italic weights per family, for catalog.json. */
+export function catalogAxes(catalog, metadata) {
+  const byFamily = new Map(metadata.familyMetadataList.map((f) => [f.family, f]))
+  return catalog.map((entry) => {
+    const meta = byFamily.get(entry.f)
+    const { a: _a, iw: _iw, ...rest } = entry
+    if (!meta) return rest
+    const axes = Object.fromEntries(
+      (meta.axes ?? [])
+        .filter((x) => x.tag !== 'wght')
+        .map((x) => [x.tag, [x.min, x.max, x.defaultValue]]),
+    )
+    const iw = Object.keys(meta.fonts)
+      .filter((k) => k.endsWith('i'))
+      .map((k) => Number(k.slice(0, -1)))
+      .sort((a, b) => a - b)
+    return {
+      ...rest,
+      ...(Object.keys(axes).length ? { a: axes } : {}),
+      ...(iw.length ? { iw } : {}),
+    }
+  })
 }
 
 // ───────────────────────────── licenses
@@ -280,8 +481,18 @@ async function main() {
       sizes: { type: 'boolean' },
       whole: { type: 'boolean' },
       family: { type: 'string', multiple: true },
+      catalog: { type: 'boolean' },
     },
   })
+  if (options.catalog) {
+    const res = await get('https://fonts.google.com/metadata/fonts')
+    const text = await res.text()
+    const metadata = JSON.parse(text.slice(text.indexOf('{')))
+    const next = catalogAxes(CATALOG, metadata)
+    writeFileSync(join(here, 'catalog.json'), JSON.stringify(next))
+    console.log(`catalog: ${next.filter((f) => f.a).length} families with axes besides wght`)
+    return
+  }
   const selected = options.whole || options.family?.length
   const manifest = refreshManifest(
     JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')),
@@ -296,7 +507,11 @@ async function main() {
     if (fams.has(family)) continue
     const hosted = manifest.families[family]
     if (!hosted) throw new Error(`Unknown hosted family: ${family}`)
-    fams.set(family, { weights: new Map(hosted.weights.map((w) => [w, 1])), chars: new Set() })
+    fams.set(family, {
+      weights: new Map(hosted.weights.map((w) => [w, 1])),
+      chars: new Set(),
+      italic: hosted.italic || GALLERY_ITALICS.includes(family) || undefined,
+    })
   }
   if (selected) for (const family of fams.keys()) if (!families.has(family)) fams.delete(family)
   const plan = []
@@ -316,16 +531,27 @@ async function main() {
         u.weights,
         cjk,
         manifest.families[family]?.weights,
+        !!u.italic,
       )
       const kept = faces.filter((f) => {
-        if (f.style !== 'normal') return false
+        if (!upright(f.style) && !(f.style === 'italic' && u.italic)) return false
         if (!f.unicodeRange) return true // a whole face
         if (cjk) return true // retain the complete upstream CJK family
         if (f.subset.startsWith('[')) return false
         if (BASE_SUBSETS.has(f.subset) || u.allSubsets) return true
+        // a selected refresh keeps the scripts a family already hosts
+        if (selected && manifest.families[family]?.subsets.includes(f.subset)) return true
         return [...u.chars].some((cp) => inRange(f.unicodeRange, cp))
       })
-      plan.push({ family, info, variable, weights, faces: kept, cjk })
+      plan.push({
+        family,
+        info,
+        variable,
+        weights,
+        faces: kept,
+        cjk,
+        axes: hostedAxes(family, info),
+      })
     },
   )
   plan.sort((a, b) => a.family.localeCompare(b.family))
@@ -380,26 +606,9 @@ async function main() {
       byUrl.set(url, { file, sha256, size: buf.length })
     })
     // one entry per file: the weights a variable file covers merge into one range
-    const ranges = []
-    const faces = new Map()
-    for (const f of p.faces) {
-      const got = byUrl.get(f.url)
-      let r = f.unicodeRange ? ranges.indexOf(f.unicodeRange) : -1
-      if (f.unicodeRange && r < 0) r = ranges.push(f.unicodeRange) - 1
-      const [lo, hi = lo] = f.weight.split(' ').map(Number)
-      const prev = faces.get(got.file)
-      if (prev) {
-        prev.weight = [Math.min(prev.weight[0], lo), Math.max(prev.weight[1], hi)]
-      } else {
-        const face = { weight: [lo, hi], file: got.file, sha256: got.sha256 }
-        faces.set(got.file, r < 0 ? face : { ...face, r })
-      }
-    }
+    const list = faceList(p.faces, byUrl)
     writeFileSync(join(dir, lic.file), lic.text)
-    writeFileSync(
-      join(dir, 'faces.json'),
-      `${JSON.stringify({ ranges, faces: [...faces.values()] })}\n`,
-    )
+    writeFileSync(join(dir, 'faces.json'), `${JSON.stringify(list)}\n`)
     const size = [...byUrl.values()].reduce((n, x) => n + x.size, 0)
     bytes += size
     files += byUrl.size
@@ -416,6 +625,11 @@ async function main() {
       subsets: whole ? [...p.info.s].sort() : [...new Set([...named, ...cjkScripts])].sort(),
       // one whole file per weight, no unicode-range: megabytes on first use
       whole: whole || undefined,
+      // the hosted axes besides wght, and whether italic faces are hosted (fonts.md)
+      axes: p.axes.length
+        ? Object.fromEntries(p.axes.map(([tag, lo, hi]) => [tag, [lo, hi]]))
+        : undefined,
+      italic: list.faces.some((f) => f.italic) || undefined,
       license: lic.id,
       licenseFile: lic.file,
       files: byUrl.size,

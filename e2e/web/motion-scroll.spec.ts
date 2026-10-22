@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch 3, the scroll half, in website Present (docs/spec/motion.md, 9.10): an element
+// Batch 3, the scroll half, in website Present (docs/spec/motion.md, 9.11): an element
 // scrubbed by the scroll, a sticky stack of cards, a pinned stage and an in-page link,
 // played by the HTML export in Present's frame; reduced motion shows the page as designed.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'

@@ -608,6 +608,9 @@ export default {
   'Line height & letter spacing': 'Tinggi baris & jarak huruf',
   'Line height': 'Tinggi baris',
   'Letter spacing': 'Jarak huruf',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: 'Huruf besar',
   'Bulleted list': 'Senarai berbulet',
   'Numbered list': 'Senarai bernombor',
@@ -879,7 +882,7 @@ export default {
   // ── motion paths
   'Motion path': 'Laluan Gerak',
   'Motion paths': 'Laluan Gerak',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

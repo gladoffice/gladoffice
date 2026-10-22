@@ -32,7 +32,7 @@
       : els[0].link,
   )
   const target = $derived(linkTarget({ pages }, link))
-  // a page's sections, which a link can scroll to (docs/spec/motion.md, 9.10, In-page links)
+  // a page's sections, which a link can scroll to (docs/spec/motion.md, 9.11, In-page links)
   const linkedPage = $derived(target?.kind === 'page' ? pages[target.index] : undefined)
   const sections = $derived(
     (linkedPage?.elements ?? []).filter((el) => el.role === 'section' && !el.hidden),

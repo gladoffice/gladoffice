@@ -137,6 +137,7 @@ export default {
     'الملفات المستعادة من الاسترداد المحلي: {n}. احفظ نسخة للاحتفاظ بعملك خارج هذا المتصفح.',
   restoreTabsFailed: 'تعذّرت استعادة علامات التبويب المفتوحة: {error}',
   updateReady: 'تحديث GladOffice جاهز.',
+  newVersionReload: 'A new version is available. Reload to continue.',
   reload: 'إعادة التحميل',
   reloadConfirm:
     'بعض الملفات تحتوي على تغييرات غير محفوظة. احفظ عملك قبل إعادة التحميل. هل تريد إعادة التحميل على أي حال؟',

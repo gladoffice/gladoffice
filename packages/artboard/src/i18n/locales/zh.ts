@@ -602,6 +602,9 @@ export default {
   'Line height & letter spacing': '行高与字间距',
   'Line height': '行高',
   'Letter spacing': '字间距',
+  'Weight and width': 'Weight and width',
+  Weight: 'Weight',
+  'This font has no width axis': 'This font has no width axis',
   Uppercase: '全部大写',
   'Bulleted list': '项目符号列表',
   'Numbered list': '编号列表',
@@ -870,7 +873,7 @@ export default {
   // ── motion paths
   'Motion path': '动作路径',
   'Motion paths': '动作路径',
-  // batch 3 effects (docs/spec/motion.md, 9.10): English until translated (TODO.md)
+  // batch 3 effects (docs/spec/motion.md, 9.11): English until translated (TODO.md)
   'Scroll & hover': 'Scroll & hover',
   'Scrub with scroll': 'Scrub with scroll',
   'Pin while scrolling': 'Pin while scrolling',

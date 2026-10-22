@@ -222,7 +222,7 @@ describe('validator: the humour effects (docs/spec/motion.md, 9.8)', () => {
   })
 })
 
-describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.10)', () => {
+describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.11)', () => {
   const group = (id: string, children: unknown[], extra: Record<string, unknown> = {}) => ({
     id,
     type: 'group',

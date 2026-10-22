@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Scroll theme (docs/spec/motion.md, 9.10): once a section's top passes the viewport's
+// Scroll theme (docs/spec/motion.md, 9.11): once a section's top passes the viewport's
 // centre, the page's background takes the section's colour (a palette colour); with
 // `blend`, mixed in by scroll. The colour is scroll.ts's.
 import type { MotionEffect } from '../registry'

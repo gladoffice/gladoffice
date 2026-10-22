@@ -106,7 +106,9 @@ export function artboardPlayer(
     const found = el.querySelectorAll(
       geometry
         ? 'path,line,polyline,polygon,rect,circle,ellipse'
-        : '[data-motion-part="' + part + '"]',
+        : part === 'outline'
+          ? '[data-shape-d]'
+          : '[data-motion-part="' + part + '"]',
     )
     return Array.prototype.filter.call(
       found,
@@ -115,7 +117,12 @@ export function artboardPlayer(
     )
   }
   /** a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter */
-  function css(f: NonNullable<Step['kf']>[number], s: Step, length?: number): Keyframe {
+  function css(
+    f: NonNullable<Step['kf']>[number],
+    s: Step,
+    length?: number,
+    own?: string,
+  ): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     if (f.opacity !== undefined)
@@ -124,12 +131,37 @@ export function artboardPlayer(
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
       out.translate = len(f.x, f.xp) + ' ' + len(f.y, f.yp)
-    if (f.scale !== undefined || f.squash !== undefined || f.sy !== undefined) {
+    if (
+      f.scale !== undefined ||
+      f.squash !== undefined ||
+      f.sy !== undefined ||
+      f.sx !== undefined
+    ) {
       const k = f.scale === undefined ? 1 : f.scale
       const q = f.squash === undefined ? 1 : f.squash
       const h = f.sy === undefined ? 1 : f.sy
+      const w = f.sx === undefined ? 1 : f.sx
       out.scale =
-        f.squash === undefined && f.sy === undefined ? String(r(k)) : r(k / q) + ' ' + r(k * q * h)
+        f.squash === undefined && f.sy === undefined && f.sx === undefined
+          ? String(r(k))
+          : r((k / q) * w) + ' ' + r(k * q * h)
+    }
+    // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10)
+    if (f.rx !== undefined || f.ry !== undefined)
+      out.transform =
+        'perspective(' +
+        r(f.pz || 1600) +
+        'px) ' +
+        (own || '') +
+        ' rotateX(' +
+        r(f.rx || 0) +
+        'deg) rotateY(' +
+        r(f.ry || 0) +
+        'deg)'
+    if (f.pts) {
+      const d: string[] = []
+      for (let i = 0; i + 1 < f.pts.length; i += 2) d.push(r(f.pts[i]!) + ' ' + r(f.pts[i + 1]!))
+      out.d = 'path("M' + d.join('L') + 'Z")'
     }
     if (f.rotate !== undefined) out.rotate = r(f.rotate) + 'deg'
     if (f.inset) out.clipPath = 'inset(' + f.inset.map((n) => r(n) + '%').join(' ') + ')'
@@ -161,10 +193,6 @@ export function artboardPlayer(
       out.maskPosition = (n > 0 ? (Math.round(f.mk * n) / n) * 100 : 0) + '% 0%'
     }
     if (s.origin) out.transformOrigin = s.origin
-    // batch 3: a tilt in perspective (the element's own turn is added in animate)
-    if (f.tilt)
-      out.transform =
-        'perspective(800px) rotateX(' + r(f.tilt[0]) + 'deg) rotateY(' + r(f.tilt[1]) + 'deg)'
     // one CSS filter from every field that draws through it
     const filter: string[] = []
     if (f.bright !== undefined || f.gray !== undefined || f.sepia !== undefined)
@@ -280,10 +308,22 @@ export function artboardPlayer(
       } else {
         n = document.createElement('i')
         n.style.background = p.color || 'currentColor'
-        if (p.look === 'dot') n.style.borderRadius = '50%'
+        // batch 2's paper, leaves, petals and bubbles have rounded corners of their own
+        const round = (
+          { dot: '50%', paper: '1px', leaf: '0 80%', petal: '0 70%', bubble: '50%' } as Record<
+            string,
+            string
+          >
+        )[p.look]
+        if (round) n.style.borderRadius = round
         else
           n.style.clipPath =
             'polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'
+        if (p.look === 'bubble') {
+          n.style.background = 'transparent'
+          n.style.border = '1.5px solid ' + (p.color || 'currentColor')
+          n.style.boxSizing = 'border-box'
+        }
       }
       n.setAttribute('aria-hidden', 'true')
       n.style.position = 'absolute'
@@ -318,10 +358,10 @@ export function artboardPlayer(
       } catch {
         len = 0
       }
-    const kf = s.kf.map((f) => css(f, s, len))
-    // a tilt keeps the element's own turn (its inline transform)
-    for (const k of kf) if (k.transform) k.transform += ' ' + el.style.transform
-    const a = el.animate(kf, timing(s, local, 'both'))
+    const a = el.animate(
+      s.kf.map((f) => css(f, s, len, el.style.transform)),
+      timing(s, local, 'both'),
+    )
     if (pausedAt !== null) a.pause()
     return a
   }

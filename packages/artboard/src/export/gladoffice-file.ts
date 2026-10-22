@@ -32,6 +32,7 @@ import {
 import { validStretch } from '../utils/crop'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
+import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
@@ -315,7 +316,17 @@ const EFFECTS = new Set([
   'blueprint-build',
   'glass-focus',
   'block-slam',
-  // batch 3, the scroll half (docs/spec/motion.md, 9.10)
+  // batch 2 (docs/spec/motion.md, 9.10)
+  'chart-grow',
+  'progress-fill',
+  'bar-race',
+  'card-flip',
+  'confetti',
+  'fall-loop',
+  'twinkle',
+  'breeze',
+  'shape-morph',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
   'scroll-scrub',
   'pin-scrub',
   'sticky-stack',
@@ -354,6 +365,23 @@ const TRANSITIONS = new Set([
   'checkerboard',
   'blinds-tr',
   'newsflash',
+  // batch 2 (docs/spec/motion.md, 2.11)
+  'zoom-through',
+  'page-curl',
+  'curtains',
+  'ripple',
+  'gallery',
+  'conveyor',
+  'cube',
+  'press',
+  'pop-up-page',
+  'ink-wipe',
+  'torn-paper',
+  'seam',
+  'shutter',
+  'pixel-dissolve',
+  'scroll-roll',
+  'whip-pan',
 ])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
@@ -624,6 +652,13 @@ function sanitizeBasics(el: CanvasElement) {
   }
   if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
     delete el.textTransform
+  // a width and axes reach a style attribute: numbers in range, four-letter tags
+  if (el.type === 'text') {
+    if (el.fontStretch !== undefined && !isFontStretch(el.fontStretch)) delete el.fontStretch
+    const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
+    if (variation) el.fontVariation = variation
+    else delete el.fontVariation
+  }
   if (el.type === 'image') {
     if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
     // a mask is a shape of the library, or nothing (utils/mask.ts)
@@ -742,7 +777,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           link !== null &&
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
-        // a link to an element of the page (docs/spec/motion.md, 9.10)
+        // a link to an element of the page (docs/spec/motion.md, 9.11)
         else if (link.element !== undefined && typeof link.element !== 'string') delete link.element
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation

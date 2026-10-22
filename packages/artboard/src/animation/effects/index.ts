@@ -93,7 +93,17 @@ import { textPop } from './text-pop'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
-// batch 3, the scroll half (docs/spec/motion.md, 9.10)
+// batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+import { barRace } from './bar-race'
+import { breeze } from './breeze'
+import { cardFlip } from './card-flip'
+import { chartGrow } from './chart-grow'
+import { confetti } from './confetti'
+import { fallLoop } from './fall-loop'
+import { progressFill } from './progress-fill'
+import { shapeMorph } from './shape-morph'
+import { twinkle } from './twinkle'
+// batch 3, the scroll half (docs/spec/motion.md, 9.11)
 import { fixedBackdrop } from './fixed-backdrop'
 import { hScroll } from './h-scroll'
 import { hoverTilt } from './hover-tilt'
@@ -214,7 +224,17 @@ const ALL: MotionEffect[] = [
   blueprintBuild,
   glassFocus,
   blockSlam,
-  // batch 3, the scroll half (docs/spec/motion.md, 9.10)
+  // batch 2: charts, orders, particles and ambient, morph (docs/spec/motion.md, 9.10)
+  chartGrow,
+  progressFill,
+  barRace,
+  cardFlip,
+  confetti,
+  fallLoop,
+  twinkle,
+  breeze,
+  shapeMorph,
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
   scrollScrub,
   pinScrub,
   stickyStack,

@@ -4,7 +4,7 @@
 /**
  * The template and design validation rules without Node APIs: the browser (the
  * artboard editor's agent) and validate-core.mjs (CLI, CI and tests) share them.
- * Every function takes the catalog `cat` ({ FONTS, FONT_SCRIPTS, SHAPE_IDS,
+ * Every function takes the catalog `cat` ({ FONTS, FONT_SCRIPTS, FONT_AXES?, SHAPE_IDS,
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
@@ -122,7 +122,17 @@ const ANIMATION_EFFECTS = new Set([
   'blueprint-build',
   'glass-focus',
   'block-slam',
-  // batch 3, the scroll half (docs/spec/motion.md, 9.10)
+  // batch 2 (docs/spec/motion.md, 9.10)
+  'chart-grow',
+  'progress-fill',
+  'bar-race',
+  'card-flip',
+  'confetti',
+  'fall-loop',
+  'twinkle',
+  'breeze',
+  'shape-morph',
+  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
   'scroll-scrub',
   'pin-scrub',
   'sticky-stack',
@@ -155,7 +165,7 @@ const EASINGS = new Set([
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set([
   'scroll-parallax',
-  // batch 3 (docs/spec/motion.md, 9.10)
+  // batch 3 (docs/spec/motion.md, 9.11)
   ...['scroll-scrub', 'pin-scrub', 'sticky-stack', 'h-scroll', 'fixed-backdrop'],
   ...['scroll-theme', 'scroll-fade', 'scroll-value'],
 ])
@@ -208,6 +218,23 @@ const TRANSITIONS = new Set([
   'checkerboard',
   'blinds-tr',
   'newsflash',
+  // batch 2 (docs/spec/motion.md, 2.11)
+  'zoom-through',
+  'page-curl',
+  'curtains',
+  'ripple',
+  'gallery',
+  'conveyor',
+  'cube',
+  'press',
+  'pop-up-page',
+  'ink-wipe',
+  'torn-paper',
+  'seam',
+  'shutter',
+  'pixel-dissolve',
+  'scroll-roll',
+  'whip-pan',
 ])
 const CHART_TYPES = new Set([
   'column',
@@ -494,6 +521,56 @@ function checkFont(errors, family, where, cat, what = 'font') {
   return false
 }
 
+/** axes that have their own fields: weight, width and italic */
+const OWN_AXES = new Set(['wght', 'wdth', 'ital'])
+
+/**
+ * A text's width (`fontStretch`, percent) and other axes (`fontVariation`) in a family
+ * (docs/spec/editors.md, Font width and variable axes): well-formed always; within the
+ * axes the family hosts (`cat.FONT_AXES`) in a template, a warning in a saved document.
+ */
+function checkAxes(errors, family, look, where, cat) {
+  const { fontStretch: stretch, fontVariation: variation } = look
+  if (stretch === undefined && variation === undefined) return
+  if (
+    stretch !== undefined &&
+    !(typeof stretch === 'number' && Number.isFinite(stretch) && stretch >= 50 && stretch <= 200)
+  )
+    errors.push(`${where}: fontStretch must be a percentage from 50 to 200`)
+  const tags =
+    variation === undefined
+      ? []
+      : typeof variation === 'object' && variation !== null && !Array.isArray(variation)
+        ? Object.entries(variation)
+        : null
+  if (!tags) errors.push(`${where}: fontVariation must map axis tags to numbers`)
+  for (const [tag, value] of tags ?? [])
+    if (!/^[A-Za-z0-9]{4}$/.test(tag) || OWN_AXES.has(tag) || !Number.isFinite(value))
+      errors.push(`${where}: fontVariation "${tag}" is not an axis tag with a number`)
+  // what the family hosts; a family the catalog does not host has no axis data
+  if (!cat.FONT_AXES || !cat.FONTS.has(family)) return
+  const axes = cat.FONT_AXES.get(family) ?? {}
+  const problems = []
+  const outside = (tag, value) => {
+    const range = axes[tag]
+    if (!range) return `"${family}" has no ${tag} axis`
+    if (value < range[0] || value > range[1])
+      return `${tag} ${value} is outside "${family}"'s ${range[0]}–${range[1]}`
+    return null
+  }
+  if (typeof stretch === 'number' && stretch !== 100) problems.push(outside('wdth', stretch))
+  for (const [tag, value] of tags ?? [])
+    if (Number.isFinite(value) && !OWN_AXES.has(tag)) problems.push(outside(tag, value))
+  for (const problem of problems.filter(Boolean)) {
+    if (cat.fallbackFonts)
+      cat.warnings.push({
+        code: 'font-axes',
+        message: `${where}: ${problem}; it draws at the family's default`,
+      })
+    else errors.push(`${where}: ${problem}`)
+  }
+}
+
 function checkFill(errors, fill, where) {
   if (typeof fill === 'string') return checkColor(errors, fill, where)
   if (typeof fill === 'object' && fill) {
@@ -610,7 +687,7 @@ function checkElement(errors, el, W, H, path, cat) {
     else if ('page' in l) {
       if (!cat.pageIds?.has(l.page))
         errors.push(`${where}: link points to missing page "${l.page}"`)
-      // an in-page link names an element of that page (docs/spec/motion.md, 9.10)
+      // an in-page link names an element of that page (docs/spec/motion.md, 9.11)
       else if (
         l.element !== undefined &&
         (typeof l.element !== 'string' || !cat.elementIds?.get(l.page)?.has(l.element))
@@ -644,7 +721,7 @@ function checkElement(errors, el, W, H, path, cat) {
       !validParams(a.params) ||
       (a.easing !== undefined && !EASINGS.has(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
-      // batch 3 (docs/spec/motion.md, 9.10): a scrub plays an entrance or an emphasis; a
+      // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
       // pin holds a group; a page colour is a colour
       (a.effect === 'scroll-scrub' &&
         a.params?.of !== undefined &&
@@ -684,6 +761,7 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof el.text !== 'string' || (!el.text.length && !el.placeholder && !el.field))
         errors.push(`${where}: empty text`)
       checkFont(errors, el.fontFamily, where, cat)
+      checkAxes(errors, el.fontFamily, el, where, cat)
       if (typeof el.fontSize !== 'number' || el.fontSize < 6 || el.fontSize > 600)
         errors.push(`${where}: fontSize out of range`)
       if (typeof el.fontWeight !== 'number') errors.push(`${where}: fontWeight must be numeric`)
@@ -935,6 +1013,14 @@ function checkRuns(errors, el, where, cat) {
       errors.push(`${where}: run fontWeight must be numeric`)
     if (r.letterSpacing !== undefined && typeof r.letterSpacing !== 'number')
       errors.push(`${where}: run letterSpacing must be a number`)
+    if (r.fontStretch !== undefined)
+      checkAxes(
+        errors,
+        r.fontFamily ?? el.fontFamily,
+        { fontStretch: r.fontStretch },
+        `${where} run`,
+        cat,
+      )
     for (const k of ['italic', 'underline', 'strike'])
       if (r[k] !== undefined && typeof r[k] !== 'boolean')
         errors.push(`${where}: run ${k} must be boolean`)
@@ -1029,7 +1115,7 @@ export function validatePages(
     noCustom,
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
-    // each page's element ids, for in-page links (docs/spec/motion.md, 9.10)
+    // each page's element ids, for in-page links (docs/spec/motion.md, 9.11)
     elementIds: new Map(
       t.pages.map((p) => {
         const ids = new Set()

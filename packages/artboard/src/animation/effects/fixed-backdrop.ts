@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fixed backdrop (docs/spec/motion.md, 9.10): an element that stays at its place on the
+// Fixed backdrop (docs/spec/motion.md, 9.11): an element that stays at its place on the
 // screen while its span (the whole page, or its band) scrolls by; a backdrop under
 // panels, or a gauge. The sticking is scroll.ts.
 import type { MotionEffect } from '../registry'

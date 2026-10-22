@@ -461,7 +461,7 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
   })
 })
 
-describe('scroll motion and in-page links in the HTML export (docs/spec/motion.md, 9.10)', () => {
+describe('scroll motion and in-page links in the HTML export (docs/spec/motion.md, 9.11)', () => {
   const fx = (effect: string, extra: Record<string, unknown> = {}) =>
     ({ effect, duration: 1000, delay: 0, trigger: 'scroll', order: 0, ...extra }) as never
   const html = (files: Map<string, string | Uint8Array>, name = 'index.html') =>

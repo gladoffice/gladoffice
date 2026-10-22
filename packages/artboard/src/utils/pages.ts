@@ -32,7 +32,7 @@ function visit(els: CanvasElement[], fn: (el: CanvasElement) => void) {
 
 /**
  * point page links at new page ids (after re-iding pages), in place; a link to an element
- * of a page (docs/spec/motion.md, 9.10) follows that page's new element ids
+ * of a page (docs/spec/motion.md, 9.11) follows that page's new element ids
  * (`elementIds`: old page id → old element id → new element id)
  */
 export function remapPageLinks(

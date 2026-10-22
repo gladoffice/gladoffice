@@ -14,13 +14,18 @@ import {
  * Template assets do not exist in a document, so an `asset:` image is reported.
  */
 
-const families = (manifest as { families: Record<string, { subsets: string[] }> }).families
+const families = (
+  manifest as unknown as {
+    families: Record<string, { subsets: string[]; axes?: Record<string, [number, number]> }>
+  }
+).families
 let catalog: ValidationCatalog | undefined
 
 export function designCatalog(): ValidationCatalog {
   catalog ??= {
     FONTS: new Set([...Object.keys(families), ...SYSTEM_FONTS]),
     FONT_SCRIPTS: new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)])),
+    FONT_AXES: new Map(Object.entries(families).map(([f, m]) => [f, m.axes ?? {}])),
     SHAPE_IDS: new Set(SHAPES.map((s) => s.id)),
     CATEGORIES: new Set(),
     ASSETS: { root: '', manifest: {}, files: new Map() },
