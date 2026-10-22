@@ -76,6 +76,16 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
       2. 手机网页构建和 APK（`apps/desktop`，环境变量见 `docs/spec/mobile.md`「Building」）：`bunx tauri android build --debug --apk --split-per-abi --target aarch64 --target x86_64` 和 `bunx tauri android build --apk --split-per-abi --target aarch64 --target x86_64`（未签名），记下每个 ABI 的大小；对照组用改动前（`next` 上）的调试包 x86_64（预计 3.9 GB 以上，可能超过 4 GB 的 zip 上限）。目标：每个 ABI 远小于 200 MB。
       3. 模拟器（`gladoffice-test`，Android 16 x86_64）：本机起三个站点（`GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/ GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web`，再 `node tools/serve-static.mjs dist-tmpl 4175`、`dist-img 4177`、`dist-font 4176`），`adb reverse tcp:4175 tcp:4175`（4176、4177 同样），用同样三个变量构建调试包并加 `--config "$(node scripts/mobile-web.mjs --config)"`。检查：Service Worker 注册成功（`sw.js?sites`，若 Android WebView 不经 `ServiceWorkerClient` 取脚本会失败，届时改用 WebView 的 HTTP 缓存）；打开一个模板、配图和字体从三个站点加载；`adb reverse --remove-all` 后重开应用，同一模板仍能打开；新建文档按保存弹出系统选择器，存到 Download 后 `adb shell cat` 内容正确；再按保存不再询问且内容更新；强退后再保存仍写回同一文档；取消选择器不报错；导出 PNG 走选择器。
       4. 网页：`bun run build:web` + `node tools/check-web-build.mjs`，Chromium E2E `e2e/web/template-site.spec.ts`、`font-site.spec.ts`、`offline.spec.ts`（注册逻辑改了，浏览器里应不变）。
+      - **进度（2026-10-22 下午，分支 `fix/mobile-checks`，worktree `worktrees/mobile-checks`，用量到 90% 时暂停）**：
+        - 1 通过：`cargo test` 60 条全过（含新测试）；`cargo check --target x86_64-linux-android` 无错无警告（Android 专用 Rust 首次编译通过）。
+        - 2 部分：Gradle 构建通过（`DocumentPlugin.kt`、`MainActivity.kt` 编译无误）；调试包 x86_64（本地站点 URL）254,332,651 字节（约 243 MiB），其中 `libgladoffice_desktop_lib.so` 247 MB 未压缩、带调试符号，strip 后 105 MB。**未签名发布包和 aarch64 还没构建**。`check-web-build` 通过（dist 1,236 个文件，137 MB）。
+        - 修复：rustls 的 Android 库自带 network security config，只允许证书吊销列表的主机走 HTTP，WebView 因此读不到 `http://127.0.0.1` 的三个站点（`ERR_CLEARTEXT_NOT_PERMITTED`）。调试包改用一份带 `127.0.0.1`/`localhost` 的副本（`gen/android/app/src/debug/res/xml/network_security_config.xml`），发布包不变；规格和测试已加（提交 b9188ed519）。
+        - 3 模拟器：Service Worker `sw.js?sites` 注册并接管 ✓；网站模板库预览图、模板（After the Last Bus Reading Club）的配图和字体（Lato、PT Sans）从三个站点加载 ✓；`adb reverse --remove-all` 后强退重开，同一模板仍能打开（图和字体都在）✓；导出 PNG 走系统选择器，写入 6.6 MB、3840×2160，内容正确 ✓；取消选择器（选择器被关掉）后回到导出对话框，无报错 ✓；保存 .glad 弹出选择器并写入 ✓；再次保存不弹选择器、原地覆盖（7 页→6 页，文件变小，JSON 有效，说明 `wt` 截断正常）✓。
+        - **强退后再保存：未验证**。强退重开后恢复出的标签是模板原来那份（7 页、"未保存"、本地恢复），不是已保存的 6 页 .glad；另有一个 ".glad — 无未保存更改" 的标签。需要查清会话恢复为何恢复旧快照、以及恢复的标签是否还记得文档地址，然后重测。
+        - 发现：在模拟器上大文件写入很慢，6.6 MB PNG 约 1 分钟，期间 GladOffice 报"未响应"（Android IPC 把字节当 JSON 数字数组传，主线程解析）；真机应快些，但值得在 Tom 的手机上看一下，必要时改用分块或 base64。
+        - 小问题：导出耗时较长时提示"Continue to let your browser choose a location"，在手机/桌面应用里不该说 browser（需新文案，翻译走 Codex）。
+        - 截图：`/tmp/claude-1000/-home-chen-githubprojects-gladoffice-gladoffice/966d580b-e62c-445f-906d-5158dc53f0ba/scratchpad/mobile-shots/`。
+        - 剩下：强退后保存、发布包（每个 ABI 的大小）、4（网页 E2E）。三个站点服务（4175–4177）和模拟器仍在运行。
     - [ ] 发布准备：签名、Android 许可声明（现有脚本只管 Linux）、备份规则。
     - [ ] iOS：代码已按 iOS 写好（key 走系统 Keychain），需要 Mac + Xcode 跑 `tauri ios init` 再实测。
     - [ ] 小项：Anthropic、OpenAI 的帮助文字在桌面和手机应用里仍提到浏览器和 CORS。
