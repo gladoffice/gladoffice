@@ -158,3 +158,26 @@ describe('count up', () => {
       expect(countToken(text), text).toBeNull()
   })
 })
+
+describe('parameters from a file', () => {
+  it('a parameter that is not a number never makes a frame NaN', () => {
+    const el = createText({ text: 'Hello world', x: 100, y: 100, width: 600, height: 200 })
+    const bad: string[] = []
+    const finite = (v: unknown): boolean =>
+      typeof v === 'number' ? Number.isFinite(v) : Array.isArray(v) ? v.every(finite) : true
+    for (const effect of Object.values(EFFECTS)) {
+      for (const name of Object.keys(effect.params ?? {})) {
+        if (typeof effect.params![name] !== 'number') continue
+        const out = compileEffect(
+          { effect: effect.id, duration: effect.duration || 500, params: { [name]: 'left' } },
+          el,
+          SIZE,
+          { text: 'Hello world' },
+        )
+        const frames = [...(out.kf ?? []), ...(out.pieces ?? []).flatMap((p) => p.kf)]
+        if (!frames.every((f) => Object.values(f).every(finite))) bad.push(`${effect.id}.${name}`)
+      }
+    }
+    expect(bad).toEqual([])
+  })
+})

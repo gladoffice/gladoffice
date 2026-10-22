@@ -4,6 +4,7 @@
 // releases to rest.
 import type { MotionEffect } from '../registry'
 import { r2 } from './humour'
+import { num } from './kit'
 
 const FRAME = 125
 
@@ -17,15 +18,15 @@ export const crashZoom: MotionEffect = {
   sample: (p, { duration, params, box }) => {
     const t = p * duration
     const frame = Math.floor(t / FRAME + 1e-6)
-    const to = Number(params.to)
-    const release = 3 + Math.round(Number(params.hold) / FRAME)
+    const to = num(params.to, 2.2)
+    const release = 3 + Math.round(num(params.hold, 800) / FRAME)
     // 1, three jumps to `to`, held, then two steps back to rest
     const k =
       p >= 1 ? 0 : frame <= 3 ? frame / 3 : frame < release ? 1 : frame === release ? 0.5 : 0
     const s = 1 + (to - 1) * k
     const blur = p < 1 && (frame >= 1 && frame <= 3 ? 4 - frame : frame === release ? 2 : 0)
-    const fx = Number(params.fx)
-    const fy = Number(params.fy)
+    const fx = num(params.fx, 0.5)
+    const fy = num(params.fy, 0.4)
     const cut = 100 * (1 - 1 / s)
     return {
       opacity: 1,

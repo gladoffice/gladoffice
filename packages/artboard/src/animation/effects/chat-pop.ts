@@ -6,10 +6,11 @@ import { springAt, SPRINGS } from '../easing'
 import type { MotionFrame, MotionKeyframe } from '../frame'
 import type { EffectContext, MotionEffect, Piece } from '../registry'
 import { clamp, EPS, r2, rng } from './humour'
+import { num } from './kit'
 
 /** how long the dots type, ms */
 const typing = (ctx: EffectContext) =>
-  clamp(Number(ctx.params.typing) + (rng(ctx.seed)() - 0.5) * 400, 200, ctx.duration - 200)
+  clamp(num(ctx.params.typing, 700) + (rng(ctx.seed)() - 0.5) * 400, 200, ctx.duration - 200)
 
 const leftSide = (ctx: EffectContext) =>
   ctx.params.side === 'left' ||
