@@ -3821,12 +3821,9 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   page could not be converted without moving its design.").
 - **Layout popover.** The context toolbar of a website has **Layout** (next to Position)
   for one selected element. Its parts:
-  - **Auto layout** (a group): on/off. Turning it on converts the group (`inferAutoLayout`;
-    the converter works on whole pages): direction from
-    its children's arrangement (side by side: row, else column), gap the median space
-    between them, padding the group's inset around them, align from their common edge,
-    children `fixed` (text `hug` height), the group `hug` × `hug`; the stored geometry is
-    then relaid at the document's width, one undo step. Turning it off removes
+  - **Auto layout** (a group): on/off. Turning it on converts the group with the converter
+    (`convertGroup(group, measure, { rtl })`, auto-layout.md › Converter); the stored
+    geometry is then relaid at the document's width, one undo step. Turning it off removes
     `autoLayout` (the stored desktop boxes stay). On: **Direction** (row, column),
     **Gap**, **Padding** (one value, or per side with the per-side toggle), **Wrap** (rows),
     **Alignment**: a 3 × 3 grid (`role="radiogroup"`, arrows move, the main axis across
@@ -3844,9 +3841,9 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
     removes the element's whole override at this breakpoint.
 - **Fixed when scrolling** (any element, every width): Off, **Top**, **Bottom**, **In
   place**, as Figma's "Fix position when scrolling", for top bars, tab bars and floating
-  buttons. Top and Bottom write `layout.pin` (auto-layout.md › Apps); In place writes
-  `pin: 'stay'`, proposed to the model and dropped by the parser until it lands. Like any
-  `layout` field it is overridden per breakpoint.
+  buttons. They write `layout.pin` (`top`, `bottom`, `stay`;
+  auto-layout.md), for websites and apps alike. Like any `layout` field it is overridden per
+  breakpoint.
 - **Mobile patterns** (auto-layout.md › Mobile patterns), in the Layout popover at tablet
   or phone, each an override of that breakpoint: **Swipe row** (a row: `autoLayout.swipe`),
   **Accordion** (a column: `accordion`), **Crop ratio** of a picture (Original, 4:5, 1:1,
@@ -3880,7 +3877,8 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
   hidden into its override`, `reordering at a breakpoint writes order for the moved
   siblings only`, `reordering at desktop moves the element in its group`, `turning auto
-  layout on infers direction, gap and padding and keeps the design boxes`, `turning auto
+  layout on converts the group: its row stays a row at desktop`, `a stack of children
+  becomes a column`, `turning auto
   layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
   as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
   written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the

@@ -8,7 +8,6 @@ import { resolveLayout, type MeasureText } from '../../layout/resolve'
 import { editor, findElement } from '../../store/editorStore.svelte'
 import type { Page } from '../../types'
 import { estimateTextHeight } from './measure'
-import { pageHeight } from '../../utils/pages'
 
 export const MIN_PREVIEW = 320
 export const MAX_PREVIEW = 1920
@@ -151,15 +150,13 @@ class Preview {
 
   #layout = $derived.by((): PreviewLayout | null => {
     if (!this.active) return null
-    const stored = editor.page
-    if (!stored) return null
-    // a page without its own height is the document's height (constraints measure from it)
-    const page =
-      stored.height === undefined ? { ...stored, height: pageHeight(editor.doc, stored) } : stored
+    const page = editor.page
+    if (!page) return null
     const width = this.width
     const kind = this.kind ?? 'site'
     const { boxes, height } = resolveLayout(page, width, this.measure, {
       designWidth: editor.doc.width,
+      designHeight: editor.doc.height,
       kind,
       viewportHeight: this.height ?? undefined,
     })

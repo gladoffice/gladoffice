@@ -218,6 +218,11 @@ test('the width switch previews a website at tablet and phone', async ({ page })
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
   }
   await frame.locator('[data-el-id="hero-title"]').first().waitFor()
+  // the Templates panel beside it loads its website templates
+  await expect(frame.getByText('Website (', { exact: false }).first()).toBeVisible()
+  await expect(frame.getByRole('alert').filter({ hasText: 'Could not load template' })).toHaveCount(
+    0,
+  )
   await shot('desktop-1440')
 
   // tablet: the page is 768 wide; the cards still sit side by side
@@ -262,6 +267,9 @@ test('the width switch previews a website at tablet and phone', async ({ page })
   await page.keyboard.press('Escape')
   await switcher.locator('[data-width="desktop"]').click()
   await expect(pageEl).toHaveCSS('width', '1440px')
+  await expect(frame.getByRole('alert').filter({ hasText: 'Could not load template' })).toHaveCount(
+    0,
+  )
 })
 
 test('an app offers its phone sizes and a tablet', async ({ page }) => {

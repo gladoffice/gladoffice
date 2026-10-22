@@ -49,7 +49,8 @@ export const hideAt = (id: string, bp: Breakpoint, hidden: boolean) =>
 export const moveInLayout = (id: string, delta: number) =>
   commit((p) => reorder(p, id, delta, preview.bp))
 
-export const toggleAutoLayout = (id: string, on: boolean) => commit((p) => setAutoLayout(p, id, on))
+export const toggleAutoLayout = (id: string, on: boolean) =>
+  commit((p) => setAutoLayout(p, id, on, storedMeasure))
 
 /** the one selected element sits in auto layout at the previewed width (arrow keys reorder) */
 export function selectedInAutoLayout(): string | null {

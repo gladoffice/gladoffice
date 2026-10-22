@@ -2,12 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
 import type { MeasureText } from '../../layout/resolve'
+import { pagePlacement } from '../../utils/transform'
 import {
   ctaBarOf,
   focalFromClick,
   overriddenFields,
   setCtaBar,
-  type PatternOverride,
   pinOf,
   pinPatch,
   relayoutChanged,
@@ -155,47 +155,37 @@ describe('reorder', () => {
 })
 
 describe('auto layout on and off', () => {
-  it('turning auto layout on infers direction, gap and padding and keeps the design boxes', () => {
+  it('turning auto layout on converts the group: its row stays a row at desktop', () => {
     const g = group('g', [box('b', 140, 20), box('a', 20, 20), box('c', 260, 20)], {
       width: 400,
       height: 90,
     })
-    const p = setAutoLayout(page([g]), 'g', true)
-    const out = find(p, 'g') as GroupElement
-    expect(out.autoLayout).toEqual({
-      direction: 'row',
-      gap: 20,
-      padding: { t: 20, r: 40, b: 20, l: 20 },
-      align: 'start',
-      justify: 'start',
-    })
-    expect(out.children.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+    const before = page([g])
+    const p = setAutoLayout(before, 'g', true, measure)
+    expect((find(p, 'g') as GroupElement).autoLayout).toBeDefined()
+    // relaid at the document's width (as the store does after every change)
     const laid = relayoutChanged(p, 1440, measure)
-    for (const [id, x] of [
-      ['a', 20],
-      ['b', 140],
-      ['c', 260],
-    ] as const) {
-      expect(find(laid, id).x).toBe(x)
-      expect(find(laid, id).y).toBe(20)
-    }
-    expect(find(laid, 'g').height).toBe(90)
+    const at = (id: string) => pagePlacement(laid, id)!
+    expect(at('a').y).toBe(at('b').y)
+    expect(at('b').y).toBe(at('c').y)
+    expect(at('a').x).toBeLessThan(at('b').x)
+    expect(at('b').x).toBeLessThan(at('c').x)
+    // (the converter's own drift from the design boxes is the engine's: convert.test.ts)
+    expect(Math.abs(at('a').x - pagePlacement(before, 'a')!.x)).toBeLessThanOrEqual(2)
   })
 
-  it('a stack of children becomes a centred column', () => {
+  it('a stack of children becomes a column', () => {
     const g = group('g', [box('a', 50, 0, 100, 40), box('b', 25, 60, 150, 40)], {
       width: 200,
       height: 100,
     })
-    const out = find(setAutoLayout(page([g]), 'g', true), 'g') as GroupElement
+    const out = find(setAutoLayout(page([g]), 'g', true, measure), 'g') as GroupElement
     expect(out.autoLayout?.direction).toBe('column')
-    expect(out.autoLayout?.gap).toBe(20)
-    expect(out.autoLayout?.align).toBe('center')
   })
 
   it('turning auto layout off keeps the stored boxes', () => {
     const p = row()
-    const off = setAutoLayout(p, 'g', false)
+    const off = setAutoLayout(p, 'g', false, measure)
     const g = find(off, 'g') as GroupElement
     expect(g.autoLayout).toBeUndefined()
     expect(g.children).toBe((find(p, 'g') as GroupElement).children)
@@ -235,8 +225,8 @@ describe('mobile patterns', () => {
   })
 
   it('swipe, accordion and line height are written at a breakpoint only', () => {
-    let p = writeAt(row(), 'g', 'phone', { autoLayout: { swipe: true } } as PatternOverride)
-    p = writeAt(p, 'g', 'phone', { accordion: true } as PatternOverride)
+    let p = writeAt(row(), 'g', 'phone', { autoLayout: { swipe: true } })
+    p = writeAt(p, 'g', 'phone', { accordion: true })
     expect(find(p, 'g').responsive).toEqual({
       phone: { autoLayout: { swipe: true }, accordion: true },
     })

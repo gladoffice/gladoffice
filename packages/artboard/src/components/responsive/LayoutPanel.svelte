@@ -13,6 +13,7 @@
     HConstraint,
     Insets,
     LayoutChild,
+    LayoutOverride,
     Sizing,
     TextAlign,
     TextElement,
@@ -32,9 +33,7 @@
     ctaBarOf,
     pinOf,
     pinPatch,
-    type PatternOverride,
     type FieldPath,
-    type Pin,
   } from './ops'
   import {
     hideAt,
@@ -72,10 +71,8 @@
   const setAl = (patch: Partial<AutoLayout>) => writeLayout(el.id, { autoLayout: patch })
   const setLayout = (patch: Partial<LayoutChild>) => writeLayout(el.id, { layout: patch })
   /** the mobile patterns' fields (auto-layout.md, Mobile patterns) */
-  const pattern = $derived(
-    (bp === 'desktop' ? {} : overrideAt(el.responsive, bp)) as PatternOverride,
-  )
-  const writePattern = (patch: PatternOverride) => writeLayout(el.id, patch)
+  const pattern = $derived(bp === 'desktop' ? {} : overrideAt(el.responsive, bp))
+  const writePattern = (patch: LayoutOverride) => writeLayout(el.id, patch)
   const RATIOS: { value: string; label: string; ratio?: number }[] = [
     { value: 'original', label: 'Original' },
     { value: '4:5', label: '4:5', ratio: 4 / 5 },
@@ -83,7 +80,7 @@
     { value: '16:9', label: '16:9', ratio: 16 / 9 },
   ]
   const ratioValue = $derived.by(() => {
-    const r = (eff.layout as { ratio?: number } | undefined)?.ratio
+    const r = eff.layout?.ratio
     return RATIOS.find((x) => x.ratio && r && Math.abs(x.ratio - r) < 0.01)?.value ?? 'original'
   })
   const isCta = $derived(ctaBarOf(editor.page) === el.id)
@@ -412,7 +409,7 @@
         { value: 'bottom', label: t('Bottom') },
         { value: 'stay', label: t('In place') },
       ]}
-      onChange={(v) => setLayout(pinPatch(v === 'off' ? null : (v as Pin)))}
+      onChange={(v) => setLayout(pinPatch(v === 'off' ? null : v))}
     />
   </div>
 
@@ -482,7 +479,7 @@
         {@render label(t('Swipe row'), 'autoLayout.swipe')}
         <Switch
           label={t('Swipe row')}
-          on={!!(al as { swipe?: boolean }).swipe}
+          on={!!al.swipe}
           onChange={(on) => writePattern({ autoLayout: { swipe: on || undefined } })}
         />
       </div>

@@ -13,6 +13,7 @@ import type {
 } from '../../types'
 import { effectiveElement, overrideAt, setOverride, type Width } from '../../layout/breakpoints'
 import { resolveLayout, type MeasureText } from '../../layout/resolve'
+import { convertGroup } from '../../layout/convert'
 
 /** the page itself (`null`) or one of its elements */
 export type TargetId = string | null
@@ -227,94 +228,23 @@ export function reorder(page: Page, id: string, delta: number, bp: Width): Page 
 
 // ───────────────────────── turning auto layout on and off
 
-const median = (xs: number[]) => {
-  if (!xs.length) return 0
-  const s = xs.slice().sort((a, b) => a - b)
-  const m = s.length >> 1
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2
-}
-const r0 = (n: number) => Math.max(0, Math.round(n))
-
 /**
- * Auto layout read from a group's children as they stand (docs/spec/editors.md, Layout
- * popover): side by side → row, else column; gap the median space between them; padding
- * the group's inset around them; align their common edge. The children come in their
- * main-axis order.
+ * Turns a group's auto layout on, converted by the engine's converter for that group
+ * (`convertGroup`, auto-layout.md › Converter), or off (the stored boxes stay).
  */
-export function inferAutoLayout(group: GroupElement): {
-  autoLayout: AutoLayout
-  children: CanvasElement[]
-} {
-  const kids = group.children.filter((c) => !c.hidden && !c.layout?.absolute)
-  const rest = group.children.filter((c) => !kids.includes(c))
-  if (!kids.length)
-    return {
-      autoLayout: {
-        direction: 'column',
-        gap: 0,
-        padding: { t: 0, r: 0, b: 0, l: 0 },
-        align: 'start',
-        justify: 'start',
-      },
-      children: group.children,
-    }
-  const minX = Math.min(...kids.map((c) => c.x))
-  const minY = Math.min(...kids.map((c) => c.y))
-  const maxR = Math.max(...kids.map((c) => c.x + c.width))
-  const maxB = Math.max(...kids.map((c) => c.y + c.height))
-  const spreadX = maxR - minX - Math.max(...kids.map((c) => c.width))
-  const spreadY = maxB - minY - Math.max(...kids.map((c) => c.height))
-  const row = spreadX > spreadY
-  const sorted = kids.slice().sort((a, b) => (row ? a.x - b.x : a.y - b.y))
-  const gaps = sorted
-    .slice(1)
-    .map((c, i) =>
-      row ? c.x - (sorted[i]!.x + sorted[i]!.width) : c.y - (sorted[i]!.y + sorted[i]!.height),
-    )
-  const same = (f: (c: CanvasElement) => number) =>
-    kids.every((c) => Math.abs(f(c) - f(kids[0]!)) <= 1)
-  const align: AutoLayout['align'] =
-    kids.length === 1
-      ? 'start'
-      : row
-        ? same((c) => c.y)
-          ? 'start'
-          : same((c) => c.y + c.height / 2)
-            ? 'center'
-            : same((c) => c.y + c.height)
-              ? 'end'
-              : 'start'
-        : same((c) => c.x)
-          ? 'start'
-          : same((c) => c.x + c.width / 2)
-            ? 'center'
-            : same((c) => c.x + c.width)
-              ? 'end'
-              : 'start'
-  return {
-    autoLayout: {
-      direction: row ? 'row' : 'column',
-      gap: r0(median(gaps)),
-      padding: { t: r0(minY), r: r0(group.width - maxR), b: r0(group.height - maxB), l: r0(minX) },
-      align,
-      justify: 'start',
-    },
-    // in-flow children in their main-axis order; the others keep their place after them
-    children: [...sorted, ...rest],
-  }
-}
-
-/** turns a group's auto layout on (inferred from its children) or off (stored boxes stay) */
-export function setAutoLayout(page: Page, id: string, on: boolean): Page {
+export function setAutoLayout(
+  page: Page,
+  id: string,
+  on: boolean,
+  measure: MeasureText,
+  opts: { rtl?: boolean } = {},
+): Page {
   return updateIn(page, id, (el) => {
     if (el.type !== 'group' || !!el.autoLayout === on) return el
-    if (!on) {
-      const out = { ...el }
-      delete out.autoLayout
-      return out
-    }
-    const { autoLayout, children } = inferAutoLayout(el)
-    return { ...el, autoLayout, children, layout: { ...el.layout, height: 'hug' } }
+    if (on) return convertGroup(el, measure, opts)
+    const out = { ...el }
+    delete out.autoLayout
+    return out
   })
 }
 
@@ -366,38 +296,23 @@ export function relayoutChanged(page: Page, width: number, measure: MeasureText)
 
 /**
  * Where an element stays while the page scrolls (Figma's "Fix position when scrolling"):
- * `layout.pin` (auto-layout.md, Apps): the viewport's top or bottom; `stay`, its own spot
- * (a floating button), is proposed and not yet in the model (the .glad parser drops it).
+ * `layout.pin` (auto-layout.md): the viewport's top or bottom, or `stay`, its own spot.
  */
-export type Pin = NonNullable<LayoutChild['pin']> | 'stay'
+export type Pin = NonNullable<LayoutChild['pin']>
 
-export const pinOf = (el: CanvasElement): Pin | undefined => el.layout?.pin as Pin | undefined
+export const pinOf = (el: CanvasElement): Pin | undefined => el.layout?.pin
 
 /** the layout patch that pins an element (null: it scrolls with the page) */
-export const pinPatch = (pin: Pin | null): Partial<LayoutChild> =>
-  ({ pin: pin ?? undefined }) as Partial<LayoutChild>
+export const pinPatch = (pin: Pin | null): Partial<LayoutChild> => ({ pin: pin ?? undefined })
 
 // ───────────────────────── mobile patterns (auto-layout.md, Mobile patterns)
 
-/**
- * The patterns' override fields (`lineHeight`, `accordion`, a page's `ctaBar`), the row's
- * `autoLayout.swipe` and a picture's `layout.ratio`. Typed here until types.ts has them.
- */
-export type PatternOverride = LayoutOverride & {
-  lineHeight?: number
-  accordion?: boolean
-  ctaBar?: string
-  autoLayout?: Partial<AutoLayout> & { swipe?: boolean }
-  layout?: Partial<LayoutChild> & { ratio?: number }
-}
-
 /** a page's sticky call to action on phone (an element id) */
-export const ctaBarOf = (page: Page): string | undefined =>
-  (page.responsive?.phone as PatternOverride | undefined)?.ctaBar
+export const ctaBarOf = (page: Page): string | undefined => page.responsive?.phone?.ctaBar
 
 /** sets (or clears) a page's sticky call to action on phone */
 export const setCtaBar = (page: Page, id: string | null): Page =>
-  writeAt(page, null, 'phone', { ctaBar: id ?? undefined } as PatternOverride)
+  writeAt(page, null, 'phone', { ctaBar: id ?? undefined })
 
 /**
  * The crop pan that makes the point clicked at (`fx`, `fy`, fractions of the picture's box)
