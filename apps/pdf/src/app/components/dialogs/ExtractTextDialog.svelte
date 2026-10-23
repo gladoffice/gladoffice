@@ -6,7 +6,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { convertActions } from '@/app/convert/convertActions';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   let scope = $state(defaultScope('all'));
   let text: string | null = $state(null);
@@ -19,7 +19,7 @@
     if (text === null) return;
     try {
       await navigator.clipboard.writeText(text);
-      useUiStore.getState().toast('success', t('dialogs.extractText.copied'));
+      uiStore.getState().toast('success', t('dialogs.extractText.copied'));
     } catch {
       /* clipboard blocked: the text stays visible for manual copying */
     }

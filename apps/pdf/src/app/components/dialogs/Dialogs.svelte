@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { watch } from '@/web-svelte/reactive';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
   import PageToolsHost from './PageToolsHost.svelte';
@@ -34,9 +34,9 @@
   import CompareDialog from './CompareDialog.svelte';
   import TrustDialog from './TrustDialog.svelte';
   import PrintDialog from './PrintDialog.svelte';
-  const ui = watch(useUiStore);
+  const ui = watch(uiStore);
   const dialog = $derived(ui.current.dialog);
-  const close = () => useUiStore.getState().closeDialog();
+  const close = () => uiStore.getState().closeDialog();
   const dialogs = {
     bates: BatesDialog,
     html: HtmlDialog,

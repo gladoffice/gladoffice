@@ -8,9 +8,9 @@ import PageStage from '@/app/components/stage/PageStage.svelte';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { rotatePages } from '@/engine/pdfium/pages';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
@@ -45,7 +45,7 @@ beforeEach(async () => {
   ) {
     return this.dataset.testid === 'page-stage' ? 600 : 0;
   });
-  useViewStore.setState({
+  viewStore.setState({
     readingKey: null,
     facing: false,
     zoom: 1,
@@ -56,17 +56,17 @@ beforeEach(async () => {
     tab: 'home',
     ribbonCollapsed: false,
   });
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'mixed.pdf',
     bytes: await createBlankDocument(3, { width: 200, height: 400 }),
   });
-  rotatePages(useDocumentStore.getState().doc!, [1], 1);
-  useDocumentStore.getState().refreshPages();
+  rotatePages(documentStore.getState().doc!, [1], 1);
+  documentStore.getState().refreshPages();
 });
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
-  useUiStore.setState({ dialog: null });
+  documentStore.getState().close();
+  uiStore.setState({ dialog: null });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -78,31 +78,31 @@ it('PDF facing controls keep second-page rectangle tools and navigation on their
   const view = within(document.body);
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.facingPages') }));
   flushSync();
-  await waitFor(() => expect(useViewStore.getState().facing).toBe(true));
+  await waitFor(() => expect(viewStore.getState().facing).toBe(true));
   const first = view.getByTestId('page-0').parentElement!;
   const second = view.getByTestId('page-1').parentElement!;
   expect(first.style.top).toBe(second.style.top);
   expect(parseFloat(second.style.left)).toBeGreaterThan(parseFloat(first.style.left));
-  expect(useViewStore.getState().zoom).toBeCloseTo((900 - 48 - 16) / 600);
-  flushSync(() => useViewStore.getState().goToPage(1));
-  expect(useViewStore.getState().currentPage).toBe(1);
+  expect(viewStore.getState().zoom).toBeCloseTo((900 - 48 - 16) / 600);
+  flushSync(() => viewStore.getState().goToPage(1));
+  expect(viewStore.getState().currentPage).toBe(1);
   const canvas = view.getByTestId('page-1').querySelector('canvas')!;
-  const zoom = useViewStore.getState().zoom;
+  const zoom = viewStore.getState().zoom;
   vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(400, 24, 400 * zoom, 200 * zoom),
   );
-  flushSync(() => useViewStore.getState().setTool('link'));
+  flushSync(() => viewStore.getState().setTool('link'));
   fireEvent.pointerDown(canvas, { button: 0, clientX: 420, clientY: 44 });
   fireEvent.pointerMove(canvas, { clientX: 480, clientY: 84 });
   fireEvent.pointerUp(canvas);
-  expect(useUiStore.getState().dialog).toMatchObject({
+  expect(uiStore.getState().dialog).toMatchObject({
     kind: 'link',
     payload: {
       pageIndex: 1,
-      rect: deviceRectToPage(useDocumentStore.getState().doc!, 1, 20, 20, 80, 60, zoom),
+      rect: deviceRectToPage(documentStore.getState().doc!, 1, 20, 20, 80, 60, zoom),
     },
   });
-  flushSync(() => useViewStore.getState().goToPage(2));
+  flushSync(() => viewStore.getState().goToPage(2));
   expect(view.getByTestId('page-stage').scrollTop).toBe(
     parseFloat(view.getByTestId('page-2').parentElement!.style.top) - 24,
   );
@@ -118,8 +118,8 @@ it('PDF reading position restores a stable identity and flushes the final scroll
     zoomMode: 'custom',
     facing: false,
   });
-  useViewStore.setState({ readingKey: 'office-stage-test', zoomMode: 'custom', facing: false });
-  const before = useDocumentStore.getState().doc!.save();
+  viewStore.setState({ readingKey: 'office-stage-test', zoomMode: 'custom', facing: false });
+  const before = documentStore.getState().doc!.save();
   const view = renderSvelte(PageStage, {});
   const stage = view.getByTestId('page-stage');
   await waitFor(() => expect(stage.scrollTop).toBe(712));
@@ -130,9 +130,9 @@ it('PDF reading position restores a stable identity and flushes the final scroll
   const saved = readReadingPosition('office-stage-test', 3)!;
   expect(saved.page).toBe(0);
   expect(saved.fraction).toBeCloseTo(0.3);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useDocumentStore.getState().doc!.save()).toEqual(before);
-  useViewStore.setState({ currentPage: 2 });
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().doc!.save()).toEqual(before);
+  viewStore.setState({ currentPage: 2 });
   const reopened = renderSvelte(PageStage, {});
   await waitFor(() => expect(reopened.getByTestId('page-stage').scrollTop).toBe(120));
 });
@@ -148,24 +148,24 @@ it('PDF reading fit mode restores after measurement and survives byte replacemen
     zoomMode: 'fit-width',
     facing: true,
   });
-  useViewStore.setState({
+  viewStore.setState({
     readingKey: 'office-fit-test',
     zoomMode: 'custom',
     zoom: 1,
     facing: false,
   });
   const view = renderSvelte(PageStage, {});
-  await waitFor(() => expect(useViewStore.getState().zoom).toBeCloseTo((900 - 48 - 16) / 600));
-  expect(useViewStore.getState().facing).toBe(true);
-  expect(useViewStore.getState().zoomMode).toBe('fit-width');
+  await waitFor(() => expect(viewStore.getState().zoom).toBeCloseTo((900 - 48 - 16) / 600));
+  expect(viewStore.getState().facing).toBe(true);
+  expect(viewStore.getState().zoomMode).toBe('fit-width');
   const stage = view.getByTestId('page-stage');
   const position = stage.scrollTop;
-  await useDocumentStore.getState().replaceBytes(useDocumentStore.getState().doc!.save());
+  await documentStore.getState().replaceBytes(documentStore.getState().doc!.save());
   flushSync();
   expect(stage.scrollTop).toBeCloseTo(position);
   flushSync(() => {
-    deletePages(useDocumentStore.getState().doc!, [1, 2]);
-    useDocumentStore.getState().refreshPages();
+    deletePages(documentStore.getState().doc!, [1, 2]);
+    documentStore.getState().refreshPages();
   });
   await view.unmount();
   expect(readReadingPosition('office-fit-test', 1)?.page).toBe(0);
@@ -176,12 +176,12 @@ it('PDF Save As reading restore preserves custom zoom and fractional scroll from
     await import('@/app/view/reading-position');
   const { currentDocumentBytes } = await import('@/app/editor/editorSession');
   const source = await createBlankDocument(4, { width: 600, height: 800 });
-  await useDocumentStore.getState().openBytes({ name: 'reading-source.pdf', bytes: source });
-  useViewStore.setState({ readingKey: 'reading-save-source' });
+  await documentStore.getState().openBytes({ name: 'reading-source.pdf', bytes: source });
+  viewStore.setState({ readingKey: 'reading-save-source' });
   const view = renderSvelte(CommentedPageStage, {});
   flushSync(() => {
-    useViewStore.getState().setFacing(true);
-    useViewStore.getState().setZoom(1.5);
+    viewStore.getState().setFacing(true);
+    viewStore.getState().setZoom(1.5);
   });
   const stage = view.getByTestId('page-stage');
   stage.scrollTop = 1300;
@@ -192,16 +192,16 @@ it('PDF Save As reading restore preserves custom zoom and fractional scroll from
   // Follow the host's Save As receipt: flush/copy identity, then adopt saved bytes.
   flushReadingPositions();
   copyReadingPosition('reading-save-source', 'reading-save-copy');
-  useViewStore.getState().setReadingKey('reading-save-copy');
-  await useDocumentStore.getState().replaceBytes(saved!);
+  viewStore.getState().setReadingKey('reading-save-copy');
+  await documentStore.getState().replaceBytes(saved!);
   flushSync();
   expect(stage.scrollTop).toBe(1300);
   await view.unmount();
   const position = readReadingPosition('reading-save-copy', 4)!;
   expect(position).toMatchObject({ zoom: 1.5, zoomMode: 'custom', facing: true });
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   // Reopening uses a new frame's defaults, not the previous frame's custom mode.
-  useViewStore.setState({
+  viewStore.setState({
     readingKey: 'reading-save-copy',
     facing: false,
     zoom: 1,
@@ -209,17 +209,17 @@ it('PDF Save As reading restore preserves custom zoom and fractional scroll from
     currentPage: 0,
     scrollTarget: null,
   });
-  await useDocumentStore.getState().openBytes({ name: 'reading-saved.pdf', bytes: saved! });
+  await documentStore.getState().openBytes({ name: 'reading-saved.pdf', bytes: saved! });
   const reopened = renderSvelte(CommentedPageStage, {});
-  await waitFor(() => expect(useViewStore.getState().zoom).toBe(1.5));
-  expect(useViewStore.getState()).toMatchObject({ zoomMode: 'custom', facing: true });
+  await waitFor(() => expect(viewStore.getState().zoom).toBe(1.5));
+  expect(viewStore.getState()).toMatchObject({ zoomMode: 'custom', facing: true });
   expect(reopened.getByTestId('page-stage').scrollTop).toBe(1300);
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
   expect(await currentDocumentBytes()).toEqual(source);
   // The restore gate must release normal fit controls and retain the same anchor.
-  flushSync(() => useViewStore.getState().setZoomMode('fit-page'));
-  expect(useViewStore.getState().zoom).toBeCloseTo((600 - 48) / 800);
-  flushSync(() => useViewStore.getState().setZoom(1.5));
+  flushSync(() => viewStore.getState().setZoomMode('fit-page'));
+  expect(viewStore.getState().zoom).toBeCloseTo((600 - 48) / 800);
+  flushSync(() => viewStore.getState().setZoom(1.5));
   expect(reopened.getByTestId('page-stage').scrollTop).toBe(1300);
   // A completed restore must allow the new scroll to be captured and persisted.
   reopened.getByTestId('page-stage').scrollTop = 1400;
@@ -231,7 +231,7 @@ it('PDF Save As reading restore preserves custom zoom and fractional scroll from
 
 it('PDF reading teardown retains the last visible position when its iframe has lost layout', async () => {
   const { readReadingPosition } = await import('@/app/view/reading-position');
-  useViewStore.setState({ readingKey: 'hidden-frame-reading', zoom: 1.5, zoomMode: 'custom' });
+  viewStore.setState({ readingKey: 'hidden-frame-reading', zoom: 1.5, zoomMode: 'custom' });
   const view = renderSvelte(CommentedPageStage, {});
   const stage = view.getByTestId('page-stage');
   stage.scrollTop = 700;
@@ -251,17 +251,17 @@ it('PDF reading teardown retains the last visible position when its iframe has l
 });
 
 it('PDF unchanged page-input blur preserves fractional scroll while changes and Enter navigate', async () => {
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'status-reading.pdf',
     bytes: await createBlankDocument(4, { width: 600, height: 800 }),
   });
-  useViewStore.setState({ facing: true, zoom: 1.5, zoomMode: 'custom' });
+  viewStore.setState({ facing: true, zoom: 1.5, zoomMode: 'custom' });
   renderSvelte(CommentedPageStage, {});
   renderSvelte(StatusBar, {});
   const view = within(document.body);
   const stage = view.getByTestId('page-stage');
   const input = view.getByTestId('page-input');
-  flushSync(() => useViewStore.getState().goToPage(2));
+  flushSync(() => viewStore.getState().goToPage(2));
   input.focus();
   stage.scrollTop = 1300;
   fireEvent.scroll(stage);
@@ -272,9 +272,9 @@ it('PDF unchanged page-input blur preserves fractional scroll while changes and 
   fireEvent.input(input, { target: { value: '1' } });
   fireEvent.blur(input);
   flushSync();
-  expect(useViewStore.getState().currentPage).toBe(0);
+  expect(viewStore.getState().currentPage).toBe(0);
   expect(stage.scrollTop).toBe(0);
-  flushSync(() => useViewStore.getState().goToPage(2));
+  flushSync(() => viewStore.getState().goToPage(2));
   stage.scrollTop = 1300;
   fireEvent.scroll(stage);
   flushSync();
@@ -284,12 +284,12 @@ it('PDF unchanged page-input blur preserves fractional scroll while changes and 
 });
 
 it('PDF current-page tracking ignores tall comment margins after clamped navigation', async () => {
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'short-pages-tall-margin.pdf',
     bytes: await createBlankDocument(2, { width: 400, height: 600 }),
   });
-  useViewStore.setState({ zoom: 0.1, zoomMode: 'custom', currentPage: 0 });
-  const before = useDocumentStore.getState().doc!.save();
+  viewStore.setState({ zoom: 0.1, zoomMode: 'custom', currentPage: 0 });
+  const before = documentStore.getState().doc!.save();
   let width = 150;
   let height = 215;
   let resized: (() => void) | undefined;
@@ -326,48 +326,48 @@ it('PDF current-page tracking ignores tall comment margins after clamped navigat
     },
   });
   expect(parseFloat(view.getByTestId('page-1').parentElement!.style.top)).toBe(158);
-  flushSync(() => useViewStore.getState().goToPage(1));
+  flushSync(() => viewStore.getState().goToPage(1));
   expect(stage.scrollTop).toBe(27);
-  expect(useViewStore.getState().currentPage).toBe(1);
+  expect(viewStore.getState().currentPage).toBe(1);
   // The real scroll event from the clamped navigation must retain its page.
   fireEvent.scroll(stage);
   flushSync();
-  expect(useViewStore.getState().currentPage).toBe(1);
+  expect(viewStore.getState().currentPage).toBe(1);
   stage.scrollTop = 0;
   fireEvent.scroll(stage);
   flushSync();
-  expect(useViewStore.getState().currentPage).toBe(0);
+  expect(viewStore.getState().currentPage).toBe(0);
   stage.scrollTop = 27;
   fireEvent.scroll(stage);
   flushSync();
-  expect(useViewStore.getState().currentPage).toBe(1);
-  flushSync(() => useViewStore.getState().goToPage(0));
+  expect(viewStore.getState().currentPage).toBe(1);
+  flushSync(() => viewStore.getState().goToPage(0));
   expect(stage.scrollTop).toBe(0);
-  expect(useViewStore.getState().currentPage).toBe(0);
+  expect(viewStore.getState().currentPage).toBe(0);
   // A normal desktop-sized page layout still follows manual scroll and requests.
   flushSync(() => {
     width = 900;
     height = 600;
     resized?.();
-    useViewStore.getState().setZoom(1);
+    viewStore.getState().setZoom(1);
   });
-  flushSync(() => useViewStore.getState().goToPage(1));
+  flushSync(() => viewStore.getState().goToPage(1));
   expect(stage.scrollTop).toBe(616);
-  expect(useViewStore.getState().currentPage).toBe(1);
+  expect(viewStore.getState().currentPage).toBe(1);
   stage.scrollTop = 0;
   fireEvent.scroll(stage);
   flushSync();
-  expect(useViewStore.getState().currentPage).toBe(0);
+  expect(viewStore.getState().currentPage).toBe(0);
   // Resizing and zooming back must not reintroduce the comment-height selection.
   flushSync(() => {
     width = 150;
     height = 215;
     resized?.();
-    useViewStore.getState().setZoom(0.1);
+    viewStore.getState().setZoom(0.1);
   });
-  flushSync(() => useViewStore.getState().goToPage(1));
+  flushSync(() => viewStore.getState().goToPage(1));
   expect(stage.scrollTop).toBe(27);
-  expect(useViewStore.getState().currentPage).toBe(1);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useDocumentStore.getState().doc!.save()).toEqual(before);
+  expect(viewStore.getState().currentPage).toBe(1);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().doc!.save()).toEqual(before);
 });

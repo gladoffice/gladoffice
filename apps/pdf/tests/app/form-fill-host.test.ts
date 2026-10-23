@@ -5,24 +5,24 @@ import '../engine/helpers/pdfium';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import FormsTab from '@/app/components/ribbon/tabs/FormsTab.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useFormStore } from '@/app/forms/formActions';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { formStore } from '@/app/forms/formActions';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { initI18n, changeLanguage } from '@/app/i18n';
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'flat.pdf', bytes: await createBlankDocument() });
 });
 afterEach(() => {
-  useDocumentStore.getState().close();
-  useUiStore.setState({ toasts: [] });
-  useFormStore.setState({ filling: false });
+  documentStore.getState().close();
+  uiStore.setState({ toasts: [] });
+  formStore.setState({ filling: false });
 });
 it('PDF Forms ribbon exposes fill navigation and completion on flat documents', async () => {
   renderSvelte(FormsTab, {});
@@ -31,7 +31,7 @@ it('PDF Forms ribbon exposes fill navigation and completion on flat documents', 
   flushSync();
   await waitFor(() =>
     expect(
-      useUiStore.getState().toasts.some((x) => x.message === 'All required fields are complete.'),
+      uiStore.getState().toasts.some((x) => x.message === 'All required fields are complete.'),
     ).toBe(true),
   );
 });
@@ -40,8 +40,8 @@ it('PDF Forms ribbon offers annotation-based check marks for flat documents', as
   expect(screen.getByTestId('forms-check')).toBeEnabled();
   fireEvent.click(screen.getByTestId('forms-check'));
   flushSync();
-  await waitFor(() => expect(useViewStore.getState().tool).toBe('stamp'));
-  expect(useAnnotationStore.getState().stamp).toMatchObject({
+  await waitFor(() => expect(viewStore.getState().tool).toBe('stamp'));
+  expect(annotationStore.getState().stamp).toMatchObject({
     kind: 'image',
     width: 24,
     labelKey: 'forms.fill.check',

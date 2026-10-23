@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { watch } from '@/web-svelte/reactive';
 
 /** Closing, unmounting or another source aborts the dialog's decoration. */
 export function decorationOperation(onClose: () => void) {
-  const owner = useDocumentStore.getState();
-  const document = watch(useDocumentStore);
+  const owner = documentStore.getState();
+  const document = watch(documentStore);
   const current = $derived(!!owner.doc && document.current.doc === owner.doc);
   let operation: AbortController | null = null;
   let pending = $state(false);

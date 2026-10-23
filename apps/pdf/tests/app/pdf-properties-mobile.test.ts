@@ -3,18 +3,18 @@ import { fireEvent, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useFormStore } from '@/app/forms/formActions';
+import { viewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { formStore } from '@/app/forms/formActions';
 import { initI18n, changeLanguage } from '@/app/i18n';
 
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
   vi.stubGlobal('innerWidth', 390);
-  useViewStore.setState({ tool: 'edit', tab: 'home', sidebarWidth: 146 });
-  useAnnotationStore.setState({ selected: null });
-  useFormStore.setState({ selected: null });
+  viewStore.setState({ tool: 'edit', tab: 'home', sidebarWidth: 146 });
+  annotationStore.setState({ selected: null });
+  formStore.setState({ selected: null });
   localStorage.setItem('gladoffice-pdf-view-preferences', JSON.stringify({ sidebarWidth: 146 }));
 });
 const mounted: ReturnType<typeof mount>[] = [];
@@ -59,6 +59,6 @@ it('PDF narrow properties collapse preserves focus and viewing preferences', () 
   flushSync();
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveFocus();
-  expect(useViewStore.getState().sidebarWidth).toBe(146);
+  expect(viewStore.getState().sidebarWidth).toBe(146);
   expect(localStorage.getItem('gladoffice-pdf-view-preferences')).toBe(preferences);
 });

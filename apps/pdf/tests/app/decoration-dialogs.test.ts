@@ -9,13 +9,13 @@ import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
 import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
 import { decorationActions, type DecorationActionGuard } from '@/app/document/decoration-actions';
 import type { WatermarkSpec, HeaderFooterSpec } from '@/engine/pdfium/decorations';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 
 const mounted: ReturnType<typeof mount>[] = [];
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
 });
@@ -23,7 +23,7 @@ afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
   vi.restoreAllMocks();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
 });
 for (const kind of ['watermark', 'headerFooter'] as const) {
   it.each(['cancel', 'dispose', 'document'] as const)(
@@ -53,14 +53,14 @@ for (const kind of ['watermark', 'headerFooter'] as const) {
       fireEvent.click(apply);
       flushSync();
       expect(submit).toHaveBeenCalledTimes(1);
-      expect(guard!.document).toBe(useDocumentStore.getState().doc);
+      expect(guard!.document).toBe(documentStore.getState().doc);
       expect(apply).toBeDisabled();
       if (reason === 'cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       if (reason === 'dispose') {
         await unmount(view);
         mounted.splice(mounted.indexOf(view), 1);
       }
-      if (reason === 'document') useDocumentStore.getState().close();
+      if (reason === 'document') documentStore.getState().close();
       await waitFor(() => expect(guard!.signal!.aborted).toBe(true));
       resolve(true);
       await Promise.resolve();

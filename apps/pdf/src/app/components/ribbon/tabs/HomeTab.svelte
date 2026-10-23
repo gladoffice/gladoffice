@@ -20,34 +20,34 @@
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonStack from '../RibbonStack.svelte';
   import RibbonButton from '../RibbonButton.svelte';
-  import { useViewStore } from '@/app/stores/viewStore';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { enterEditMode, exitEditMode } from '@/app/editor/editorSession';
   import { pageActions } from '@/app/document/pageActions';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import { convertActions } from '@/app/convert/convertActions';
   import ViewControls from '@/web-svelte/ViewControls.svelte';
 
-  const view = watch(useViewStore);
-  const document = watch(useDocumentStore);
-  const annotation = watch(useAnnotationStore);
+  const view = watch(viewStore);
+  const document = watch(documentStore);
+  const annotation = watch(annotationStore);
   const facing = $derived(view.current.facing);
-  const setFacing = useViewStore.getState().setFacing;
+  const setFacing = viewStore.getState().setFacing;
   const night = $derived(view.current.night);
-  const setNight = useViewStore.getState().setNight;
+  const setNight = viewStore.getState().setNight;
   const tool = $derived(view.current.tool);
-  const setTool = useViewStore.getState().setTool;
-  const zoomIn = useViewStore.getState().zoomIn;
-  const zoomOut = useViewStore.getState().zoomOut;
+  const setTool = viewStore.getState().setTool;
+  const zoomIn = viewStore.getState().zoomIn;
+  const zoomOut = viewStore.getState().zoomOut;
   const zoomMode = $derived(view.current.zoomMode);
-  const setZoomMode = useViewStore.getState().setZoomMode;
-  const setZoom = useViewStore.getState().setZoom;
+  const setZoomMode = viewStore.getState().setZoomMode;
+  const setZoom = viewStore.getState().setZoom;
   const hasDoc = $derived(document.current.doc !== null);
   const editing = $derived(tool === 'edit' || tool === 'addText');
-  const setFindOpen = useAnnotationStore.getState().setFindOpen;
+  const setFindOpen = annotationStore.getState().setFindOpen;
   const findOpen = $derived(annotation.current.findOpen);
-  const openDialog = useUiStore.getState().openDialog;
+  const openDialog = uiStore.getState().openDialog;
 </script>
 
 <RibbonGroup label={t('ribbon.groups.tools')}>

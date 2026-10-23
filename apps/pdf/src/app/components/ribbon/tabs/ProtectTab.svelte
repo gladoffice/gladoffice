@@ -14,18 +14,18 @@
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonButton from '../RibbonButton.svelte';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { useViewStore, type Tool } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { viewStore, type Tool } from '@/app/stores/viewStore';
   import { protectActions } from '@/app/protect/protectActions';
   import { isEncrypted } from '@/engine/pdfium/security';
 
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const tool = $derived(view.current.tool);
-  const openDialog = useUiStore.getState().openDialog;
+  const openDialog = uiStore.getState().openDialog;
   const d = $derived(!doc);
   const encrypted = $derived.by(() => {
     void revision;
@@ -37,7 +37,7 @@
   });
   const removeMetadata = async () => {
     if (await protectActions.removeMetadata())
-      useUiStore.getState().toast('success', t('protect.metadataRemoved'));
+      uiStore.getState().toast('success', t('protect.metadataRemoved'));
   };
 </script>
 
@@ -47,7 +47,7 @@
     {label}
     disabled={d}
     active={tool === id}
-    onclick={() => useViewStore.getState().setTool(tool === id ? 'hand' : id)}
+    onclick={() => viewStore.getState().setTool(tool === id ? 'hand' : id)}
     {testId}
     {hint}
   />
@@ -89,7 +89,7 @@
     label={t('ribbon.protect.certify')}
     disabled={d}
     onclick={() =>
-      openDialog('sign', { pageIndex: useViewStore.getState().currentPage, certify: true })}
+      openDialog('sign', { pageIndex: viewStore.getState().currentPage, certify: true })}
     testId="protect-certify"
     hint={t('protect.certifyHint')}
   />
@@ -97,7 +97,7 @@
     icon={ShieldCheck}
     label={t('ribbon.protect.validate')}
     disabled={d}
-    onclick={() => useViewStore.getState().setLeftPanel('signatures')}
+    onclick={() => viewStore.getState().setLeftPanel('signatures')}
     testId="protect-validate"
   />
   <RibbonButton

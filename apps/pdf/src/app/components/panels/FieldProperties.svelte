@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { FIELD, FIELD_FLAG } from '@/engine/pdfium/forms';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { formActions, pageFields, useFormStore } from '@/app/forms/formActions';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { formActions, pageFields, formStore } from '@/app/forms/formActions';
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t, watch } from '@/web-svelte/reactive';
 
   const input = 'h-6 w-32 rounded border border-slate-300 px-1 text-[12px]';
-  const document = watch(useDocumentStore);
-  const form = watch(useFormStore);
+  const document = watch(documentStore);
+  const form = watch(formStore);
   const selected = $derived(form.current.selected);
   const f = $derived(
     selected && document.current.doc

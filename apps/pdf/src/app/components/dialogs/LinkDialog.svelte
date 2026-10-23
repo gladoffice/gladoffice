@@ -8,7 +8,7 @@
   import Modal from './Modal.svelte';
   import { addLink, type Rect } from '@/engine/pdfium/links';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   let {
     onClose,
     payload,
@@ -16,7 +16,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const pageCount = $derived(document.current.pages.length);
   const pageIndex = $derived((payload?.pageIndex as number | undefined) ?? 0);
   const rect = $derived(payload?.rect as Rect | undefined);

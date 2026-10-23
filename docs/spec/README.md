@@ -81,8 +81,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
   artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
   separate later step.
 - **Editor isolation.**
-  - React islands (GenOffice Docs and Sheets, and gladoffice-pdf)
-    run in same-origin iframes. This keeps their global CSS and `window.*` bridges
+  - Docs, Sheets, PDF, Design and Slides run in same-origin editor frames. This keeps their global CSS and `window.*` bridges
     contained.
   - Svelte editors mount directly in the shell page. Docs keeps its existing iframe
     during phase 6b while embedded fonts, metrics, note formatting and document CSS

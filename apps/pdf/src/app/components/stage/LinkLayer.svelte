@@ -2,12 +2,12 @@
 <script lang="ts">
   import { readLinks, type PageLink } from '@/engine/pdfium/links';
   import { rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { getPlatform } from '@/platform';
 
   import { watch } from '@/web-svelte/reactive';
-  const documentState = watch(useDocumentStore);
+  const documentState = watch(documentStore);
 
   /** Clickable hot-spots for the page's link annotations (viewer mode). */
   let {
@@ -49,7 +49,7 @@
       e.preventDefault();
       e.stopPropagation();
       if (l.uri) void getPlatform().openExternal(l.uri);
-      else if (l.pageIndex !== undefined) useViewStore.getState().goToPage(l.pageIndex);
+      else if (l.pageIndex !== undefined) viewStore.getState().goToPage(l.pageIndex);
     }}
   ></a>
 {/each}

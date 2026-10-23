@@ -9,20 +9,20 @@ import { ANNOT } from '@/engine/pdfium/annots';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import { formActions } from '@/app/forms/formActions';
 import { annotationActions } from '@/app/annotations/annotationActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { BUILTIN_STAMPS, useAnnotationStore } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 
 async function open() {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'stamp.pdf', bytes: await makeFixture('blank') });
 }
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 function place(view: ReturnType<typeof renderSvelte>) {
@@ -38,7 +38,7 @@ function place(view: ReturnType<typeof renderSvelte>) {
 it('flat marks use 24pt stamp placement with a captured current-permission guard', async () => {
   await open();
   expect(await formActions.chooseStaticMark('check')).toBe(true);
-  expect(useAnnotationStore.getState().stamp.width).toBe(24);
+  expect(annotationStore.getState().stamp.width).toBe(24);
   const create = vi.spyOn(annotationActions, 'create').mockResolvedValue(true);
   const view = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   place(view);
@@ -49,7 +49,7 @@ it('flat marks use 24pt stamp placement with a captured current-permission guard
   expect(spec.rect.right - spec.rect.left).toBe(24);
   expect(guard?.assertCurrent).toBeTypeOf('function');
   expect(() => guard!.assertCurrent!()).not.toThrow();
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   vi.spyOn(doc.m, 'EPDF_IsOwnerUnlocked').mockReturnValue(false);
   vi.spyOn(doc.m, 'FPDF_GetDocPermissions').mockReturnValue(0);
   expect(() => guard!.assertCurrent!()).toThrow(DocumentOpCancelled);
@@ -64,7 +64,7 @@ it('stamp placement refuses a revoked document and a captured guard cannot targe
   const guard = create.mock.calls[0]![3]!;
   await open();
   expect(() => guard.assertCurrent!()).toThrow(DocumentOpCancelled);
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   vi.spyOn(doc.m, 'EPDF_IsOwnerUnlocked').mockReturnValue(false);
   vi.spyOn(doc.m, 'FPDF_GetDocPermissions').mockReturnValue(0);
   create.mockClear();

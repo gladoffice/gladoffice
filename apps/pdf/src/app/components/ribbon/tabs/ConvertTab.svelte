@@ -15,15 +15,15 @@
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonButton from '../RibbonButton.svelte';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { useFileActions } from '@/app/hooks/useFileActions';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { fileActions } from '@/app/hooks/fileActions';
   import { convertActions } from '@/app/convert/convertActions';
 
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const hasDoc = $derived(document.current.doc !== null);
-  const openDialog = useUiStore.getState().openDialog;
-  const { openGeneratedFile } = useFileActions();
+  const openDialog = uiStore.getState().openDialog;
+  const { openGeneratedFile } = fileActions();
   const d = $derived(!hasDoc);
   const openResult = async (p: Promise<{ name: string; bytes: Uint8Array } | null>) => {
     const file = await p;

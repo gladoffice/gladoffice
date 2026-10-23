@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Build integration of the PDF editor into the GladOffice web build
- * (apps/web/vite.config.ts): the React Compiler and Tailwind for this app
+ * (apps/web/vite.config.ts): Tailwind for this app
  * only, its `@/` import alias, browser stand-ins for the Node-only corners of
  * the pdf2docx engine, and the OCR language files at a fixed static path.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import react from '@vitejs/plugin-react';
 import tailwindModule from '@tailwindcss/vite';
 import type { Plugin, PluginOption } from 'vite';
 
@@ -87,13 +86,5 @@ function ocrLanguageFiles(): Plugin {
 
 /** Plugins for the page build. */
 export function gladofficePdf(): PluginOption[] {
-  return [
-    pdfResolve(),
-    react({
-      include: new RegExp(`^${appRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/src/.*\\.tsx?$`),
-      babel: { plugins: ['babel-plugin-react-compiler'] },
-    }),
-    tailwindcss(),
-    ocrLanguageFiles(),
-  ];
+  return [pdfResolve(), tailwindcss(), ocrLanguageFiles()];
 }

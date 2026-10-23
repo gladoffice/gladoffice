@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { BadgeCheck, CircleAlert, CircleX, ShieldCheck, TriangleAlert } from 'lucide';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { protectActions } from '@/app/protect/protectActions';
-  import { useTrustStore } from '@/app/protect/trustStore';
+  import { trustStore } from '@/app/protect/trustStore';
   import type { SignatureReport } from '@/engine/sign';
   import Icon from '@/web-svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
 
-  const document = watch(useDocumentStore);
-  const trust = watch(useTrustStore);
+  const document = watch(documentStore);
+  const trust = watch(trustStore);
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const trusted = $derived(trust.current.certificates);

@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { watch } from '@/web-svelte/reactive';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore, RECT_TOOLS } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore, RECT_TOOLS } from '@/app/stores/viewStore';
   import PageView from './PageView.svelte';
   import type { CommentMarginProps } from '@/app/annotations/comment-threads';
   import MarqueeSelector from '@/app/editor/components/MarqueeSelector.svelte';
   import { editorStore } from '@/app/editor/editorSession';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useFormStore } from '@/app/forms/formActions';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { formStore } from '@/app/forms/formActions';
   import { deviceRectToPage } from '@/engine/pdfium/coords';
   import { protectActions } from '@/app/protect/protectActions';
   import '@/web-svelte/view-controls.css';
@@ -36,8 +36,8 @@
     pageMargins?: readonly (PageMarginGeometry | undefined)[];
     pageComments?: readonly (CommentMarginProps | undefined)[];
   } = $props();
-  const documentState = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const documentState = watch(documentStore);
+  const view = watch(viewStore);
   const pages = $derived(documentState.current.pages);
   const pageRevisions = $derived(documentState.current.pageRevisions);
   const zoom = $derived(view.current.zoom);
@@ -104,7 +104,7 @@
     }
     if (saved) {
       pendingRestore = saved;
-      useViewStore.setState({
+      viewStore.setState({
         facing: saved.facing,
         zoom: saved.zoom,
         zoomMode: saved.zoomMode,
@@ -126,7 +126,7 @@
       return;
     if (!pages.length || !viewport.width || !viewport.height || zoomMode === 'custom') return;
     const next = fitRows(pages, facing, zoomMode, viewport, currentPage, pageMargins);
-    if (Math.abs(next - zoom) > 1e-3) useViewStore.setState({ zoom: next });
+    if (Math.abs(next - zoom) > 1e-3) viewStore.setState({ zoom: next });
   });
 
   $effect(() => {
@@ -206,8 +206,8 @@
         distance = next;
       }
     }
-    const selected = useViewStore.getState().currentPage;
-    if (!best.pages.includes(selected)) useViewStore.getState().setCurrentPage(best.pages[0]!);
+    const selected = viewStore.getState().currentPage;
+    if (!best.pages.includes(selected)) viewStore.getState().setCurrentPage(best.pages[0]!);
     // Persist the row intersecting the viewport's top, not its centre.
     const top = scrollTop + PADDING;
     const row =
@@ -244,7 +244,7 @@
       );
       scrollTop = el.scrollTop;
     }
-    useViewStore.setState({ scrollTarget: null });
+    viewStore.setState({ scrollTarget: null });
   });
 
   // Ctrl/⌘ + wheel zooms.
@@ -254,7 +254,7 @@
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      const s = useViewStore.getState();
+      const s = viewStore.getState();
       if (e.deltaY < 0) s.zoomIn();
       else s.zoomOut();
     };
@@ -293,9 +293,9 @@
       const onAnnot = (e.target as HTMLElement).closest(
         '[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select',
       );
-      if (!onAnnot && useAnnotationStore.getState().selected)
-        useAnnotationStore.getState().select(null);
-      if (!onAnnot && useFormStore.getState().selected) useFormStore.getState().select(null);
+      if (!onAnnot && annotationStore.getState().selected)
+        annotationStore.getState().select(null);
+      if (!onAnnot && formStore.getState().selected) formStore.getState().select(null);
     }
     if (editing) {
       // A plain press on bare page clears the selection; shift extends and
@@ -338,7 +338,7 @@
       const bounds = bandRect;
       band = null;
       bandRect = null;
-      const doc = useDocumentStore.getState().doc;
+      const doc = documentStore.getState().doc;
       if (!doc) return;
       const big = bounds.width > 4 && bounds.height > 4;
       const rect = big
@@ -353,10 +353,10 @@
           )
         : undefined;
       if (tool === 'link') {
-        if (rect) useUiStore.getState().openDialog('link', { pageIndex: b.page, rect });
+        if (rect) uiStore.getState().openDialog('link', { pageIndex: b.page, rect });
       } else if (tool === 'sign') {
         // A click without a drag asks for an invisible signature.
-        useUiStore.getState().openDialog('sign', { pageIndex: b.page, ...(rect ? { rect } : {}) });
+        uiStore.getState().openDialog('sign', { pageIndex: b.page, ...(rect ? { rect } : {}) });
       } else if (tool === 'redact-area') {
         if (rect) void protectActions.markArea(b.page, rect);
       }

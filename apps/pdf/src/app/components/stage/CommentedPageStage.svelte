@@ -14,9 +14,9 @@
   } from '@/app/annotations/comment-threads';
   import { NOTE_MARGIN_SLOT } from '@/app/annotations/note-margin-layout';
   import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
   import { type PageMarginGeometry } from '@/app/view/spread';
   import PageStage from './PageStage.svelte';
 
@@ -29,13 +29,13 @@
   }
 
   function sourceKey(): string {
-    return `${useViewStore.getState().readingKey ?? 'standalone'}:${useDocumentStore.getState().sourceGeneration}`;
+    return `${viewStore.getState().readingKey ?? 'standalone'}:${documentStore.getState().sourceGeneration}`;
   }
 
   /** Production annotation view; all PDF mutations stay in annotationActions. */
-  const documentState = watch(useDocumentStore);
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const documentState = watch(documentStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
   const doc = $derived(documentState.current.doc);
   const pages = $derived(documentState.current.pages);
   const revisions = $derived(documentState.current.pageRevisions);
@@ -90,7 +90,7 @@
     const isCurrent = () =>
       !!document &&
       !document.isDisposed &&
-      useDocumentStore.getState().doc === document &&
+      documentStore.getState().doc === document &&
       sourceKey() === key;
     const guard = {
       assertCurrent() {
@@ -129,11 +129,11 @@
             pageAnnotations(
               document,
               target.pageIndex,
-              useDocumentStore.getState().pageRevisions[target.pageIndex] ?? 0,
+              documentStore.getState().pageRevisions[target.pageIndex] ?? 0,
             ),
             target,
           );
-          if (found) useAnnotationStore.getState().select({ ...target, index: found.index });
+          if (found) annotationStore.getState().select({ ...target, index: found.index });
         },
         async onMutate(request) {
           try {
@@ -145,7 +145,7 @@
                 pageAnnotations(
                   document,
                   index,
-                  useDocumentStore.getState().pageRevisions[index] ?? 0,
+                  documentStore.getState().pageRevisions[index] ?? 0,
                 ),
               actions: annotationActions,
             });

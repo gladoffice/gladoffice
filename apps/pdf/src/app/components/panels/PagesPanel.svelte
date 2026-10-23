@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import { pageActions } from '@/app/document/pageActions';
   import { t, watch } from '@/web-svelte/reactive';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import PageThumb from './PageThumb.svelte';
 
   const DRAG_MIME = 'application/x-gladoffice-pdf-pages';
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const pages = $derived(document.current.pages);
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);
@@ -60,14 +60,14 @@
         dropBefore={dropAt === i}
         dropAfter={dropAt === pages.length && i === pages.length - 1}
         onclick={(event) => {
-          useViewStore
+          viewStore
             .getState()
             .selectPage(
               i,
               event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'range' : 'single',
             );
           if (!event.ctrlKey && !event.metaKey && !event.shiftKey)
-            useViewStore.getState().goToPage(i);
+            viewStore.getState().goToPage(i);
         }}
         ondragstart={(event) => {
           event.dataTransfer!.setData(DRAG_MIME, JSON.stringify(draggedPages(i)));
@@ -128,7 +128,7 @@
     'separator',
     {
       label: t('layout.menu.extract'),
-      onSelect: () => useUiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
+      onSelect: () => uiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
     },
     {
       label: t('layout.menu.delete'),

@@ -8,10 +8,10 @@
   import Modal from './Modal.svelte';
   import type { Base14 } from '@/engine/pdfium/objects';
   import { decorationActions } from '@/app/document/decoration-actions';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { decorationOperation } from './decoration-operation.svelte';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const operation = decorationOperation(() => onClose());
   const fileName = $derived(document.current.file?.name ?? '');
   let h = $state({ left: '', center: '', right: '' });

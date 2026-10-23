@@ -4,13 +4,13 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { COMPRESS_PRESETS as PRESETS, compressPdf } from '@/app/document/compress-action';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   function fmtSize(n: number): string {
     return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
   }
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const size = $derived(document.current.file?.bytes.length ?? 0);
   let preset: keyof typeof PRESETS = $state('medium');
   let removeMeta = $state(false);
@@ -22,8 +22,8 @@
       flattenAnnotations: flatten,
     });
     if (ok) {
-      const after = useDocumentStore.getState().file?.bytes.length ?? 0;
-      useUiStore
+      const after = documentStore.getState().file?.bytes.length ?? 0;
+      uiStore
         .getState()
         .toast(
           'success',

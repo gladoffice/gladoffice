@@ -8,7 +8,7 @@ import { RotateCw } from 'lucide';
 import RibbonMenuButton from '@/app/components/ribbon/RibbonMenuButton.svelte';
 import ColorButton from '@/app/components/ribbon/ColorButton.svelte';
 import { initI18n } from '@/app/i18n';
-import { useViewStore } from '@/app/stores/viewStore';
+import { viewStore } from '@/app/stores/viewStore';
 
 describe('Ribbon', () => {
   beforeAll(() => initI18n());
@@ -23,12 +23,12 @@ describe('Ribbon', () => {
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Review' }));
     flushSync();
-    expect(useViewStore.getState().tab).toBe('review');
+    expect(viewStore.getState().tab).toBe('review');
     expect(screen.getByText('Sticky note')).toBeInTheDocument();
   });
 
   it('PDF ribbon isolates scrolling tabs from File and collapse controls', () => {
-    useViewStore.setState({ tab: 'home', tool: 'edit', ribbonCollapsed: false });
+    viewStore.setState({ tab: 'home', tool: 'edit', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
     const strip = screen.getByRole('tablist');
     expect(strip).toHaveClass('min-w-0', 'overflow-x-auto');
@@ -40,14 +40,14 @@ describe('Ribbon', () => {
     expect(strip).not.toContainElement(screen.getByRole('button', { name: 'Collapse ribbon' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
     flushSync();
-    expect(useViewStore.getState().tab).toBe('edit');
+    expect(viewStore.getState().tab).toBe('edit');
     fireEvent.click(screen.getByRole('button', { name: 'Collapse ribbon' }));
     flushSync();
-    expect(useViewStore.getState().ribbonCollapsed).toBe(true);
+    expect(viewStore.getState().ribbonCollapsed).toBe(true);
     fireEvent.click(screen.getByRole('tab', { name: 'Page Layout' }));
     flushSync();
-    expect(useViewStore.getState().tab).toBe('layout');
-    expect(useViewStore.getState().ribbonCollapsed).toBe(false);
+    expect(viewStore.getState().tab).toBe('layout');
+    expect(viewStore.getState().ribbonCollapsed).toBe(false);
   });
 
   it('PDF ribbon scrolls a keyboard-focused tab or command fully into view', () => {
@@ -69,7 +69,7 @@ describe('Ribbon', () => {
       return keyboard && document.activeElement === this;
     });
     try {
-      useViewStore.setState({ tab: 'home', ribbonCollapsed: false });
+      viewStore.setState({ tab: 'home', ribbonCollapsed: false });
       renderSvelte(Ribbon, {});
       const protect = screen.getByRole('tab', { name: 'Protect' });
       const hand = screen.getByRole('button', { name: 'Hand' });

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const ui = watch(useUiStore);
+  const ui = watch(uiStore);
 </script>
 
 {#if ui.current.busy}

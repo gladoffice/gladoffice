@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { parsePageRanges } from '@/engine/pdfium/pages';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { watch } from '@/web-svelte/reactive';
 
-const document = watch(useDocumentStore);
-const view = watch(useViewStore);
+const document = watch(documentStore);
+const view = watch(viewStore);
 
 export const input =
   'h-7 min-w-0 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-400';
@@ -37,8 +37,8 @@ export function resolveScope(v: PageScopeValue): number[] | null {
 
 /** Initial scope: the selection when there is one, else the current page. */
 export function defaultScope(prefer: PageScope = 'current'): PageScopeValue {
-  const selected = useViewStore.getState().selectedPages;
-  const current = useViewStore.getState().currentPage;
+  const selected = viewStore.getState().selectedPages;
+  const current = viewStore.getState().currentPage;
   return { scope: selected.length ? 'selected' : prefer, range: String(current + 1) };
 }
 

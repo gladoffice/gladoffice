@@ -10,7 +10,7 @@
     type PageComparison,
   } from '@/engine/compare';
   import { currentDocumentBytes } from '@/app/editor/editorSession';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import BitmapCanvas from '../BitmapCanvas.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -66,7 +66,7 @@
     try {
       const bytes = await currentDocumentBytes();
       if (!bytes) throw new Error(t('panels.empty'));
-      opened.push(await PdfDocument.open(bytes, useDocumentStore.getState().password));
+      opened.push(await PdfDocument.open(bytes, documentStore.getState().password));
       opened.push(await PdfDocument.open(file.bytes, password));
       controller.signal.throwIfAborted();
       documents = opened;

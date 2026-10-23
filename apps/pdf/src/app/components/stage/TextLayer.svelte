@@ -4,9 +4,9 @@
   import { charIndexAt, selectionRects, wordAt } from '@/engine/pdfium/textsel';
   import { deviceToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
   import { ANNOT } from '@/engine/pdfium/annots';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
   import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
   import { protectActions } from '@/app/protect/protectActions';
   import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
@@ -19,9 +19,9 @@
     squiggly: ANNOT.SQUIGGLY,
   };
 
-  const documentState = watch(useDocumentStore);
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const documentState = watch(documentStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
 
   /** Text selection by dragging; markup tools apply on release. */
   let { pageIndex, zoom }: { pageIndex: number; zoom: number } = $props();
@@ -43,7 +43,7 @@
   const isMarkup = $derived((MARKUP_TOOLS as readonly string[]).includes(tool));
 
   const currentDocument = () => {
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     const captured = gesture;
     if (
       !captured ||
@@ -76,7 +76,7 @@
     rects = selectionRects(doc, pageIndex, start, count).map((r) =>
       rectToDevice(doc, pageIndex, r, zoom),
     );
-    useAnnotationStore.getState().setTextSelection({ pageIndex, start, count });
+    annotationStore.getState().setTextSelection({ pageIndex, start, count });
   };
 
   const onPointerDown = (e: PointerEvent & { currentTarget: HTMLDivElement }) => {
@@ -88,7 +88,7 @@
     // first character the pointer reaches.
     anchor = i;
     rects = [];
-    useAnnotationStore.getState().setTextSelection(null);
+    annotationStore.getState().setTextSelection(null);
     e.currentTarget.setPointerCapture(e.pointerId);
     if (i < 0) return;
     if (e.detail >= 2) {
@@ -110,11 +110,11 @@
   };
   const onPointerUp = () => {
     anchor = null;
-    const sel = useAnnotationStore.getState().textSelection;
+    const sel = annotationStore.getState().textSelection;
     const captured = currentDocument();
     gesture = null;
     if (!captured) {
-      useAnnotationStore.getState().setTextSelection(null);
+      annotationStore.getState().setTextSelection(null);
       rects = [];
       return;
     }
@@ -122,7 +122,7 @@
       capturePdfAgentSelection(captured, sel);
     if (tool === 'redact-text' && sel && sel.pageIndex === pageIndex && sel.count > 0) {
       const quads = selectionRects(captured, pageIndex, sel.start, sel.count);
-      useAnnotationStore.getState().setTextSelection(null);
+      annotationStore.getState().setTextSelection(null);
       rects = [];
       void protectActions.markText(pageIndex, quads);
       return;
@@ -133,7 +133,7 @@
       const color = hexToRgb(
         subtype === ANNOT.HIGHLIGHT ? style.highlightColor : style.strokeColor,
       );
-      useAnnotationStore.getState().setTextSelection(null);
+      annotationStore.getState().setTextSelection(null);
       rects = [];
       void annotationActions.create(
         pageIndex,
@@ -156,7 +156,7 @@
   onpointercancel={() => {
     anchor = null;
     gesture = null;
-    useAnnotationStore.getState().setTextSelection(null);
+    annotationStore.getState().setTextSelection(null);
     rects = [];
   }}
 >

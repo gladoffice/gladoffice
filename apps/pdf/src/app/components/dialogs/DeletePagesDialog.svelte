@@ -5,10 +5,10 @@
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { pageActions } from '@/app/document/pageActions';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const pageCount = $derived(document.current.pages.length);
   let scope = $state(defaultScope());
   const pages = $derived(resolveScope(scope));

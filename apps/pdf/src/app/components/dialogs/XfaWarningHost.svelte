@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { useXfaWarningStore } from '@/app/forms/xfa-session';
+  import { xfaWarningStore } from '@/app/forms/xfa-session';
   import XfaWarning from '@/web-svelte/XfaWarning.svelte';
   import { t, watch } from '@/web-svelte/reactive';
 
   // Save warnings are independent of ordinary editing dialogs and keep their response token.
-  const warning = watch(useXfaWarningStore);
+  const warning = watch(xfaWarningStore);
 </script>
 
 {#if warning.current.state}

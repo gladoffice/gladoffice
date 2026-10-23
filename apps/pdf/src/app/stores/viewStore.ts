@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import {
   clampSidebarWidth,
   loadViewPreferences,
@@ -126,7 +126,7 @@ export function nextZoomStep(zoom: number, direction: 1 | -1): number {
   return prev ?? ZOOM_STEPS[0]!;
 }
 
-export const useViewStore = create<ViewState>((set, get) => ({
+export const viewStore = createStore<ViewState>((set, get) => ({
   facing: false,
   setFacing(facing) {
     set({ facing });

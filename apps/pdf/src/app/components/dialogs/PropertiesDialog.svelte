@@ -13,14 +13,14 @@
     type Metadata,
   } from '@/engine/pdfium/metadata';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
   function fmtSize(n: number, lang: string): string {
     return n > 1024 * 1024
       ? `${(n / 1024 / 1024).toLocaleString(lang, { maximumFractionDigits: 2 })} MB`
       : `${Math.round(n / 1024).toLocaleString(lang)} KB`;
   }
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const doc = $derived(document.current.doc);
   const file = $derived(document.current.file);
   const pages = $derived(document.current.pages);

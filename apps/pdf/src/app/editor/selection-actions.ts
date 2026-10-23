@@ -19,7 +19,7 @@ import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
 import type { Command } from '@/engine/text/commands/Command';
 import { ensureFamilyFont, isGladOfficeFamily } from '@/engine/fonts/fallback';
 import { withTextFonts } from '@/app/editor/editorSession';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import i18next from 'i18next';
 
 /** The fields the selection actions read off a run they are about to change. */
@@ -116,14 +116,14 @@ export function selectionActions(store: EditorStore) {
     const doc = store.document;
     const selection = store.selection.value;
     const text = selectedText();
-    const ui = useUiStore.getState();
+    const ui = uiStore.getState();
     const embeds = nearestStandardFont(family) !== family;
     if (embeds) ui.setBusy('textFonts');
     let refusal: Awaited<ReturnType<typeof ensureFamilyFont>> = null;
     try {
       refusal = await ensureFamilyFont(family, text);
     } finally {
-      if (embeds && useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+      if (embeds && uiStore.getState().busy === 'textFonts') ui.setBusy(null);
     }
     if (store.document !== doc || store.selection.value !== selection) return;
     if (refusal === 'unavailable' && isGladOfficeFamily(family)) {

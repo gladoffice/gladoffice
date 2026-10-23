@@ -17,7 +17,7 @@ import {
   type ImageTransformMode,
 } from '@/engine/text/commands/TransformImageObjectCommand';
 import type { EditorStore } from '@/engine/text/store/EditorStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
 type AlignMode = 'left' | 'center-h' | 'right' | 'top' | 'middle-v' | 'bottom';
@@ -28,8 +28,8 @@ export function toolbarController(store: EditorStore) {
   const sel = selectionActions(store);
   const state = store.getState();
   const selection = store.selection.value;
-  const documentCanUndo = useHistoryStore.getState().past.length > 0;
-  const documentCanRedo = useHistoryStore.getState().future.length > 0;
+  const documentCanUndo = historyStore.getState().past.length > 0;
+  const documentCanRedo = historyStore.getState().future.length > 0;
 
   const onToggleLock = () => {
     const doc = store.document;

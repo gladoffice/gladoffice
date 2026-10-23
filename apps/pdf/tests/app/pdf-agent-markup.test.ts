@@ -3,8 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
 import { annotationActions } from '@/app/annotations/annotationActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
@@ -15,10 +15,10 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
-const annotations = (page = 0) => readAnnotations(useDocumentStore.getState().doc!, page);
+const annotations = (page = 0) => readAnnotations(documentStore.getState().doc!, page);
 
 it('PDF agent marks searched text through the annotation command and undoes the run', async () => {
   agent = await openAgent(await textPdf());
@@ -28,7 +28,7 @@ it('PDF agent marks searched text through the annotation command and undoes the 
   ]);
   expect(reply).toMatchObject({ ok: true, value: { mutated: true } });
   expect(action).toHaveBeenCalledTimes(1);
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
   const marks = await saved((doc) => [0, 1].flatMap((page) => readAnnotations(doc, page)));
   expect(marks.map((mark) => mark.subtype)).toEqual([ANNOT.HIGHLIGHT, ANNOT.HIGHLIGHT]);
   expect(marks[0]!.color).toEqual({ r: 0, g: 255, b: 0 });
@@ -40,7 +40,7 @@ it('PDF agent marks searched text through the annotation command and undoes the 
 
 it('PDF agent markup picks one occurrence and refuses missing or invalid targets', async () => {
   agent = await openAgent(await textPdf());
-  const before = useDocumentStore.getState().file!.bytes;
+  const before = documentStore.getState().file!.bytes;
   const replies = await send(agent, 'run', [
     call('pdf_markup_add', { pages: [1, 2], query: 'Page', type: 'strikeout', occurrence: 3 }),
     call('pdf_markup_add', { pages: [1], query: 'absent', type: 'underline' }),
@@ -50,7 +50,7 @@ it('PDF agent markup picks one occurrence and refuses missing or invalid targets
     call('pdf_markup_add', { pages: [1], query: 'Page', type: 'underline', extra: 1 }),
   ]);
   expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(6).fill('invalid'));
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
+  expect(documentStore.getState().file!.bytes).toBe(before);
   const [second] = await send(agent, 'second', [
     call('pdf_markup_add', { pages: [1, 2], query: 'Page', type: 'underline', occurrence: 2 }),
   ]);
@@ -61,7 +61,7 @@ it('PDF agent markup picks one occurrence and refuses missing or invalid targets
 
 it('PDF agent marks exactly the captured selection', async () => {
   agent = await openAgent(await textPdf());
-  const [hit] = searchPage(useDocumentStore.getState().doc!, 0, 'one');
+  const [hit] = searchPage(documentStore.getState().doc!, 0, 'one');
   const selectionId = agent.captureSelection(
     pdfSelection('one', [1], { start: hit!.start, count: hit!.count }),
   )!;
@@ -135,7 +135,7 @@ it('PDF agent offers markup only when the PDF permits annotating', async () => {
   });
   const bytes = source.save();
   source.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'locked.pdf', bytes }, 'user');
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes }, 'user');
   agent = createPdfAgentSurface();
   const names = await toolNames(agent);
   expect(names).toContain('pdf_text_search');
@@ -144,5 +144,5 @@ it('PDF agent offers markup only when the PDF permits annotating', async () => {
     call('pdf_markup_add', { pages: [1], query: 'Page', type: 'highlight' }),
   ]);
   expect(refused).toMatchObject({ ok: false });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
 });

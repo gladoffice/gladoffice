@@ -6,10 +6,10 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { parsePageRanges } from '@/engine/pdfium/pages';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { pageActions } from '@/app/document/pageActions';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const pageCount = $derived(document.current.pages.length);
   let mode: 'every' | 'ranges' = $state('every');
   let every = $state(1);

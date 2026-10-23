@@ -34,7 +34,7 @@ import { serviceWorkerSource } from './config/service-worker'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
-// The PDF editor brings its own React Compiler, Tailwind and engine resolution.
+// The PDF editor brings its own Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
 const require = createRequire(import.meta.url)

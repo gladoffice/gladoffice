@@ -6,7 +6,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { getPlatform } from '@/platform';
-  import { openGeneratedFile } from '@/app/hooks/useFileActions';
+  import { openGeneratedFile } from '@/app/hooks/fileActions';
   let { onClose }: { onClose: () => void } = $props();
   let source = $state('');
   let name = $state('document.html');

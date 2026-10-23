@@ -4,26 +4,25 @@
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */
-import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
+import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
-import { App } from '@/app/App';
+import App from '@/app/App.svelte';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
-import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/useFileActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/fileActions';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
 import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -64,7 +63,7 @@ export async function mountEditor(
   let disposed = false;
   const cancelled = () => new DOMException('The save was cancelled.', 'AbortError');
   const identity = { id: context.file?.id ?? crypto.randomUUID(), name: context.file?.name };
-  useViewStore.getState().setReadingKey(identity.id);
+  viewStore.getState().setReadingKey(identity.id);
   const platform = gladofficePlatform(context.platform, {
     openNew: context.openNew,
     exportFile: context.exportFile,
@@ -78,8 +77,7 @@ export async function mountEditor(
   await initI18n(lang);
 
   const releaseScreenTips = installScreenTips();
-  const root = createRoot(container);
-  root.render(createElement(App));
+  const root = mount(App, { target: container });
   if (context.file) {
     context.onTitle(context.file.name);
     await openFile({ name: context.file.name, bytes: context.file.bytes.slice() });
@@ -105,12 +103,12 @@ export async function mountEditor(
   window.addEventListener('keydown', onNewShortcut);
 
   const revisionToken = () => {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     const editor = editorStore.getState();
     return `${state.revision}:${state.pageRevisions.join(',')}:${editor.pages.map((page) => page.revision).join(',')}:${editor.dirty}`;
   };
   const snapshot = () => {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     const live =
       !disposed && getPlatform() === platform && !state.loading && !state.doc?.isDisposed;
     return {
@@ -137,7 +135,7 @@ export async function mountEditor(
     changes++;
     context.onDirty(true);
   };
-  const stopDocument = useDocumentStore.subscribe((state, previous) => {
+  const stopDocument = documentStore.subscribe((state, previous) => {
     warning.sync();
     if (
       state.dirty &&
@@ -163,7 +161,7 @@ export async function mountEditor(
         bytes: Uint8Array;
         changes: number;
         sourceGeneration: number;
-        document: ReturnType<typeof useDocumentStore.getState>['doc'];
+        document: ReturnType<typeof documentStore.getState>['doc'];
         generation: number;
       }
     | undefined;
@@ -173,7 +171,7 @@ export async function mountEditor(
     const detail = (event as CustomEvent<{ file?: OfficeFile; clean?: boolean }>).detail;
     const file = detail?.file;
     const receipt = lastSaved;
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     if (
       disposed ||
       getPlatform() !== platform ||
@@ -194,7 +192,7 @@ export async function mountEditor(
     if (identity.id !== file.id) {
       copyReadingPosition(identity.id, file.id);
       identity.id = file.id;
-      useViewStore.getState().setReadingKey(file.id);
+      viewStore.getState().setReadingKey(file.id);
     }
     identity.name = file.name;
     if (!state.file) {
@@ -207,7 +205,7 @@ export async function mountEditor(
     // Undo across the save (docs/spec/pdf-parity-plan.md, Acceptance ‡).
     if (state.doc && isEditorAttached() && !isSigned(state.doc)) {
       editorStore.markSaved();
-      useDocumentStore.getState().markSaved({ name: file.name, bytes: receipt.bytes });
+      documentStore.getState().markSaved({ name: file.name, bytes: receipt.bytes });
       return;
     }
     // A signed one adopts its incremental update, which restarts the editor history.
@@ -228,15 +226,15 @@ export async function mountEditor(
         if (
           !installed ||
           disposed ||
-          useDocumentStore.getState().doc !== installed ||
+          documentStore.getState().doc !== installed ||
           changes !== receipt.changes
         )
           return;
-        const now = useDocumentStore.getState();
+        const now = documentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
         if (dropsEditorHistory)
-          useUiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
+          uiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.
@@ -278,14 +276,14 @@ export async function mountEditor(
       if (!disposed) entry?.setAvailable(available);
     },
     async save(options) {
-      const before = useDocumentStore.getState();
+      const before = documentStore.getState();
       const background = options?.background === true;
       const generation = background ? userSaveGeneration : ++userSaveGeneration;
       if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
         throw cancelled();
       if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
         throw cancelled();
-      let target = useDocumentStore.getState();
+      let target = documentStore.getState();
       if (
         disposed ||
         target.loading ||
@@ -303,7 +301,7 @@ export async function mountEditor(
           : context.file
             ? context.file.bytes.slice()
             : await createBlankDocument();
-        const current = useDocumentStore.getState();
+        const current = documentStore.getState();
         if (
           disposed ||
           getPlatform() !== platform ||
@@ -358,9 +356,9 @@ export async function mountEditor(
       return exportPdfAs(format, options);
     },
     navigate(target) {
-      const pages = useDocumentStore.getState().pages.length;
+      const pages = documentStore.getState().pages.length;
       if (disposed || target.page === undefined || target.page > pages) return false;
-      useViewStore.getState().goToPage(target.page - 1);
+      viewStore.getState().goToPage(target.page - 1);
       return true;
     },
     focus() {
@@ -390,12 +388,12 @@ export async function mountEditor(
       window.removeEventListener('gladoffice-save-complete', onSaveComplete);
       stopDocument();
       stopEditor();
-      root.unmount();
+      void unmount(root);
       releaseScreenTips();
       releaseCjkPreferences();
       if (getPlatform() === platform) {
-        useDocumentStore.getState().close();
-        useViewStore.getState().setReadingKey(null);
+        documentStore.getState().close();
+        viewStore.getState().setReadingKey(null);
       }
     },
   };

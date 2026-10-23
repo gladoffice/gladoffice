@@ -1,5 +1,5 @@
 /** Explicit, local certificate trust. Certificates in a document never enter this store. */
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import forge from 'node-forge';
 import { t } from 'i18next';
 import { UserFacingError } from '@/app/error-message';
@@ -38,7 +38,7 @@ function save(certificates: TrustedCertificate[]) {
     /* Trust is still usable for this session. */
   }
 }
-export const useTrustStore = create<{
+export const trustStore = createStore<{
   certificates: TrustedCertificate[];
   add(certificates: TrustedCertificate[]): void;
   remove(fingerprint: string): void;
@@ -59,7 +59,7 @@ export const useTrustStore = create<{
   },
 }));
 export function trustedCertificateBytes(): Uint8Array[] {
-  return useTrustStore
+  return trustStore
     .getState()
     .certificates.map((c) => Uint8Array.from(forge.util.decode64(c.der), (ch) => ch.charCodeAt(0)));
 }

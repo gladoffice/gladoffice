@@ -4,9 +4,9 @@
   import { editorStore } from '@/app/editor/editorSession';
   import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
   import type { ImageObjectSnapshot, TextRunSnapshot } from '@/engine/text/types';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore } from '@/app/stores/viewStore';
-  import { useFormStore } from '@/app/forms/formActions';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore } from '@/app/stores/viewStore';
+  import { formStore } from '@/app/forms/formActions';
   import { t, watch } from '@/web-svelte/reactive';
   import Icon from '@/web-svelte/Icon.svelte';
   import AnnotationProperties from './AnnotationProperties.svelte';
@@ -17,9 +17,9 @@
     getState: () => editorStore.selection.value,
     subscribe: (listener) => editorStore.selection.subscribe(listener),
   });
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
-  const form = watch(useFormStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
+  const form = watch(formStore);
   const editing = $derived(view.current.tool === 'edit' || view.current.tool === 'addText');
   const mode = $derived(
     !editing && view.current.tab === 'forms' && form.current.selected

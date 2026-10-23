@@ -14,7 +14,7 @@ import {
   enterEditMode,
   exitEditMode,
 } from '@/app/editor/editorSession';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 
 const image: ImageObjectSnapshot = {
   id: 'mobile-image',
@@ -74,7 +74,7 @@ afterEach(async () => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
   exitEditMode();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 
@@ -205,7 +205,7 @@ it('PDF image selection at 10% zoom leaves source bytes and history unchanged', 
   );
   pdf.addPage([400, 600]).drawImage(png, image.bounds);
   const original = await pdf.save();
-  await useDocumentStore.getState().openBytes({ name: 'Image selection.pdf', bytes: original });
+  await documentStore.getState().openBytes({ name: 'Image selection.pdf', bytes: original });
   await enterEditMode();
   const target = document.body.appendChild(document.createElement('div'));
   target.style.cssText = 'width:40px;height:60px';
@@ -216,11 +216,11 @@ it('PDF image selection at 10% zoom leaves source bytes and history unchanged', 
   const handle = document.querySelector<HTMLElement>('[data-testid^="pdf-editor-image-"]')!;
   expect(handle.style.width).toBe('9px');
   expect(handle.style.height).toBe('8px');
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
   expect(editorStore.history.size()).toEqual({ undo: 0, redo: 0 });
   drag(handle);
   expect(editorStore.selection.value.imageIds).toHaveLength(1);
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
   expect(editorStore.history.size()).toEqual({ undo: 0, redo: 0 });
   expect(await currentDocumentBytes()).toEqual(original);
 });

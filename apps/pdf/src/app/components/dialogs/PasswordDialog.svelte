@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { openFile } from '@/app/hooks/useFileActions';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { openFile } from '@/app/hooks/fileActions';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  const ui = watch(useUiStore);
+  const ui = watch(uiStore);
   const prompt = $derived(ui.current.passwordPrompt);
-  const cancel = () => useUiStore.getState().setPasswordPrompt(null);
+  const cancel = () => uiStore.getState().setPasswordPrompt(null);
   let passwordInput = $state<HTMLInputElement>();
 </script>
 

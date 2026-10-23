@@ -5,17 +5,17 @@ import { fireEvent, screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import FindBar from '@/app/components/FindBar.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { initI18n, changeLanguage } from '@/app/i18n';
 
 let component: ReturnType<typeof mount>;
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  useAnnotationStore.setState({
+  annotationStore.setState({
     findOpen: true,
     findQuery: '',
     findMatchCase: false,
@@ -26,7 +26,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await unmount(component);
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   document.body.replaceChildren();
   vi.useRealTimers();
 });
@@ -53,10 +53,10 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
   expect(input).toHaveClass('min-w-0', 'w-full', 'sm:w-56');
   expect(input).toHaveFocus();
   fireEvent.input(input, { target: { value: 'Mobile' } });
-  expect(useAnnotationStore.getState().findQuery).toBe('Mobile');
+  expect(annotationStore.getState().findQuery).toBe('Mobile');
   flushSync();
   flushSync(() => {
-    useAnnotationStore.getState().setFindHits(
+    annotationStore.getState().setFindHits(
       [
         { pageIndex: 0, start: 0, count: 6, rects: [] },
         { pageIndex: 1, start: 0, count: 6, rects: [] },
@@ -65,20 +65,20 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
     );
   });
   flushSync(() => fireEvent.keyDown(input, { key: 'Enter' }));
-  expect(useAnnotationStore.getState().findCurrent).toBe(1);
-  expect(useViewStore.getState().currentPage).toBe(1);
+  expect(annotationStore.getState().findCurrent).toBe(1);
+  expect(viewStore.getState().currentPage).toBe(1);
   flushSync(() => fireEvent.keyDown(input, { key: 'Enter', shiftKey: true }));
-  expect(useAnnotationStore.getState().findCurrent).toBe(0);
+  expect(annotationStore.getState().findCurrent).toBe(0);
   fireEvent.click(view.getByTestId('find-next'));
-  expect(useAnnotationStore.getState().findCurrent).toBe(1);
+  expect(annotationStore.getState().findCurrent).toBe(1);
   for (const checkbox of view.getAllByRole('checkbox')) fireEvent.click(checkbox);
-  expect(useAnnotationStore.getState()).toMatchObject({
+  expect(annotationStore.getState()).toMatchObject({
     findMatchCase: true,
     findWholeWord: true,
   });
   flushSync(() => fireEvent.keyDown(input, { key: 'Escape' }));
   expect(view.queryByTestId('find-bar')).not.toBeInTheDocument();
-  flushSync(() => useAnnotationStore.getState().setFindOpen(true));
+  flushSync(() => annotationStore.getState().setFindOpen(true));
   expect(view.getByTestId('find-input')).toHaveFocus();
   expect(view.getByTestId('find-input')).toHaveValue('Mobile');
   flushSync(() => fireEvent.click(view.getByRole('button', { name: 'Close' })));
@@ -86,7 +86,7 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
 });
 
 it('PDF Find searches real text again after query, option and document changes', async () => {
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'subset-fonts.pdf',
     bytes: new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
   });
@@ -95,7 +95,7 @@ it('PDF Find searches real text again after query, option and document changes',
   const input = view.getByTestId('find-input');
   const search = () => flushSync(() => vi.advanceTimersByTime(150));
   flushSync(() => fireEvent.input(input, { target: { value: 'FOX' } }));
-  expect(useAnnotationStore.getState().findHits).toHaveLength(0);
+  expect(annotationStore.getState().findHits).toHaveLength(0);
   search();
   expect(view.getByTestId('find-count')).toHaveTextContent('1 of 1');
   flushSync(() => fireEvent.click(view.getByRole('checkbox', { name: 'Match case' })));
@@ -110,12 +110,12 @@ it('PDF Find searches real text again after query, option and document changes',
   flushSync(() => fireEvent.input(input, { target: { value: 'fox' } }));
   search();
   expect(view.getByTestId('find-count')).toHaveTextContent('1 of 1');
-  await useDocumentStore.getState().replaceBytes(await createBlankDocument());
+  await documentStore.getState().replaceBytes(await createBlankDocument());
   flushSync();
   search();
   expect(view.getByTestId('find-count')).toHaveTextContent('No matches');
   flushSync(() => fireEvent.input(input, { target: { value: '   ' } }));
-  expect(useAnnotationStore.getState().findHits).toHaveLength(0);
+  expect(annotationStore.getState().findHits).toHaveLength(0);
   flushSync(() => fireEvent.keyDown(input, { key: 'Escape' }));
   search();
   expect(view.queryByTestId('find-bar')).toBeNull();

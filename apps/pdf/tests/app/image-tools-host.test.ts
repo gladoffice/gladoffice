@@ -5,7 +5,7 @@ import type QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelt
 import type ImageTools from '@/web-svelte/ImageTools.svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { initI18n } from '@/app/i18n';
 const mounted: ReturnType<typeof mount>[] = [];
 const captured = vi.hoisted(() => ({
@@ -46,11 +46,11 @@ afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
   vi.restoreAllMocks();
-  useUiStore.getState().closeDialog();
+  uiStore.getState().closeDialog();
 });
 it('PDF signature dialogs retain the captured field target', () => {
   const target = { document: {}, field: { pageIndex: 0, index: 1 } };
-  useUiStore.getState().openDialog('quickSign', { target });
+  uiStore.getState().openDialog('quickSign', { target });
   setup();
   expect(screen.getByTestId('quicksign-dialog')).toBeInTheDocument();
   expect(captured.target).toBe(target);
@@ -63,10 +63,10 @@ it('PDF image dialogs bind the exact captured session and localized mode', () =>
     apply: () => false,
     dispose: vi.fn(),
   };
-  useUiStore.getState().openDialog('imageTools', { session, mode: 'crop' });
+  uiStore.getState().openDialog('imageTools', { session, mode: 'crop' });
   setup();
   expect(screen.getByText('Crop image')).toBeInTheDocument();
   expect(captured.props!.session).toBe(session);
   flushSync(() => fireEvent.click(screen.getByRole('button', { name: 'Cancel' })));
-  expect(useUiStore.getState().dialog).toBeNull();
+  expect(uiStore.getState().dialog).toBeNull();
 });

@@ -160,7 +160,7 @@ This does not change document mutation authorities or global touch-scroll policy
 - `PDF stage pointer cancellation does not open an invisible signature dialog`
 - `PDF stage pointer cancellation ends hand panning and permits a fresh gesture`
 
-`apps/pdf/tests/app/pdf-stage-pointer-cancel.test.tsx` uses real DOM PointerEvent
+`apps/pdf/tests/app/pdf-stage-pointer-cancel.test.ts` uses real DOM PointerEvent
 instances against the mounted production stage, real PDFium page geometry and
 the existing stores. Canvas worker painting is stubbed; the test is not a browser
 or actual-device touch acceptance result.

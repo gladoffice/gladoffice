@@ -1,29 +1,29 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { lang, watch } from '@/web-svelte/reactive';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useUiStore, type DialogRequest } from '@/app/stores/uiStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import { pageActions } from '@/app/document/pageActions';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
 
   let { request }: { request: DialogRequest } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const doc = $derived(document.current.doc);
   const pages = $derived(document.current.pages);
   // Bind each modal to the exact document and request that opened it.
-  const owner = useDocumentStore.getState().doc;
+  const owner = documentStore.getState().doc;
   const mode = $derived(
     request.kind === 'pageSize' ? 'size' : request.kind === 'nup' ? 'nup' : 'grid',
   );
   const close = () => {
-    if (useUiStore.getState().dialog === request) useUiStore.getState().closeDialog();
+    if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
   };
   $effect(() => {
     if (doc !== owner || !doc) close();
   });
   const allowed = () => {
-    if (!owner || owner.isDisposed || useDocumentStore.getState().doc !== owner) return false;
+    if (!owner || owner.isDisposed || documentStore.getState().doc !== owner) return false;
     const permissions = readPermissions(owner);
     return isOwnerUnlocked(owner) || (mode === 'size' ? permissions.modify : permissions.copy);
   };

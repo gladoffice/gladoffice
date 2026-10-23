@@ -7,8 +7,8 @@ import { decorationActions } from '@/app/document/decoration-actions';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { searchPage } from '@/engine/pdfium/textsel';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD, FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
@@ -394,14 +394,14 @@ export async function executePdfDocumentOperation(
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<{ output: string; applied?: boolean }> {
   guard.assertCurrent();
-  const captured = useDocumentStore.getState();
+  const captured = documentStore.getState();
   const doc = captured.doc;
   if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
   const list = (items: unknown[]) =>
     JSON.stringify({ items: items.slice(0, 1000), truncated: items.length > 1000 });
   switch (operation.kind) {
     case 'navigate':
-      useViewStore.getState().goToPage(operation.index);
+      viewStore.getState().goToPage(operation.index);
       return { output: `Navigated to page ${operation.index + 1}.` };
     case 'metadataRead':
       return {

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { initI18n } from '@/app/i18n';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
 
 const queue = vi.hoisted(() => ({
@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 
 it('PDF thumbnail releases its render when it leaves the viewport and renders again on return', async () => {
-  useDocumentStore.setState({
+  documentStore.setState({
     doc: { isDisposed: false } as never,
     pages: [
       { index: 0, width: 595, height: 842, rotation: 0 },

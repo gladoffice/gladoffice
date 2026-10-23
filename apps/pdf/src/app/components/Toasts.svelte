@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import { watch } from '@/web-svelte/reactive';
 
-  const ui = watch(useUiStore);
+  const ui = watch(uiStore);
 </script>
 
 {#if ui.current.toasts.length}
@@ -15,7 +15,7 @@
     {#each ui.current.toasts as toast (toast.id)}
       <button
         type="button"
-        onclick={() => useUiStore.getState().dismissToast(toast.id)}
+        onclick={() => uiStore.getState().dismissToast(toast.id)}
         class={[
           'pointer-events-auto max-w-sm rounded-md px-3 py-2 text-left text-[13px] shadow-lg',
           toast.kind === 'error'

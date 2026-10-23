@@ -1,7 +1,7 @@
 // Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
 import { t } from 'i18next';
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import type { Rect } from '@/engine/pdfium/links';
 import { clearMetadata } from '@/engine/pdfium/metadata';
 import {
@@ -28,9 +28,9 @@ import type { SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { trustedCertificateBytes } from './trustStore';
 
@@ -43,7 +43,7 @@ interface SignState {
   setId(id: DigitalId | null, label?: string): void;
 }
 
-export const useSignStore = create<SignState>((set) => ({
+export const signStore = createStore<SignState>((set) => ({
   id: null,
   idLabel: '',
   setId(id, label = '') {
@@ -77,7 +77,7 @@ export const protectActions = {
 
   /** True when the current document needs an owner password before its security can be removed. */
   needsOwnerPassword(): boolean {
-    const doc = useDocumentStore.getState().doc;
+    const doc = documentStore.getState().doc;
     return !!doc && isEncrypted(doc) && !isOwnerUnlocked(doc);
   },
 
@@ -106,7 +106,7 @@ export const protectActions = {
   },
 
   redactionCount(): number {
-    const doc = useDocumentStore.getState().doc;
+    const doc = documentStore.getState().doc;
     if (!doc) return 0;
     try {
       return listRedactions(doc).length;
@@ -116,7 +116,7 @@ export const protectActions = {
   },
 
   applyRedactions(rasterizePages: boolean): Promise<boolean> {
-    const password = useDocumentStore.getState().password;
+    const password = documentStore.getState().password;
     return runBytesOp('redactApply', async (bytes) => {
       // Work on a private document: a failed sanitisation cannot half-redact the viewer.
       const doc = await PdfDocument.open(bytes, password);
@@ -137,7 +137,7 @@ export const protectActions = {
 
   loadId(file: OpenedFile, password: string): DigitalId {
     const id = loadPkcs12(file.bytes, password);
-    useSignStore.getState().setId(id, `${id.subject} (${file.name})`);
+    signStore.getState().setId(id, `${id.subject} (${file.name})`);
     return id;
   },
 
@@ -148,7 +148,7 @@ export const protectActions = {
     password: string;
     years: number;
   }): Promise<DigitalId | null> {
-    const ui = useUiStore.getState();
+    const ui = uiStore.getState();
     ui.setBusy('createId');
     try {
       const { id, p12 } = await createSelfSignedId({
@@ -158,7 +158,7 @@ export const protectActions = {
         password: opts.password,
         days: Math.round(opts.years * 365),
       });
-      useSignStore.getState().setId(id, id.subject);
+      signStore.getState().setId(id, id.subject);
       const safe = opts.name.replace(/[^\w.-]+/g, '_') || 'digital-id';
       await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER]);
       return id;
@@ -171,7 +171,7 @@ export const protectActions = {
   },
 
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
-    const id = useSignStore.getState().id;
+    const id = signStore.getState().id;
     if (!id) return false;
     const ok = await runBytesOp('sign', (bytes) =>
       signDocument(bytes, {
@@ -182,14 +182,14 @@ export const protectActions = {
       }),
     );
     if (ok) {
-      useViewStore.getState().setTool('hand');
-      useViewStore.getState().setLeftPanel('signatures');
+      viewStore.getState().setTool('hand');
+      viewStore.getState().setLeftPanel('signatures');
     }
     return ok;
   },
 
   verify(): SignatureReport[] {
-    const st = useDocumentStore.getState();
+    const st = documentStore.getState();
     if (!st.doc || !st.file) return [];
     try {
       return verifySignatures(st.doc, st.file.bytes);
@@ -199,7 +199,7 @@ export const protectActions = {
   },
   async verifyDetailed(): Promise<SignatureReport[]> {
     const { verifySignaturesDetailed } = await import('@/engine/sign/verifyDetailed');
-    const st = useDocumentStore.getState();
+    const st = documentStore.getState();
     if (!st.doc || !st.file) return [];
     return verifySignaturesDetailed(st.doc, st.file.bytes, trustedCertificateBytes());
   },

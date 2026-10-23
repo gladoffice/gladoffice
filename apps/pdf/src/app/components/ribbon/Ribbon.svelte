@@ -2,10 +2,10 @@
 <script lang="ts">
   import { isLang } from '@gladoffice/i18n';
   import { t, lang, watch } from '@/web-svelte/reactive';
-  import { useViewStore, type RibbonTab } from '@/app/stores/viewStore';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { canCreateNewPdf, useFileActions } from '@/app/hooks/useFileActions';
+  import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { canCreateNewPdf, fileActions } from '@/app/hooks/fileActions';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
@@ -29,9 +29,9 @@
     layout: LayoutTab,
     edit: EditTab,
   };
-  const view = watch(useViewStore);
-  const documentState = watch(useDocumentStore);
-  const { setTab, setRibbonCollapsed: setCollapsed } = useViewStore.getState();
+  const view = watch(viewStore);
+  const documentState = watch(documentStore);
+  const { setTab, setRibbonCollapsed: setCollapsed } = viewStore.getState();
   const tab = $derived(view.current.tab);
   const collapsed = $derived(view.current.ribbonCollapsed);
   const tool = $derived(view.current.tool);
@@ -39,11 +39,11 @@
     tool === 'edit' || tool === 'addText' ? [...TABS, ...CONTEXTUAL] : TABS,
   );
   const Content = $derived(CONTENT[tab] ?? HomeTab);
-  const actions = useFileActions();
+  const actions = fileActions();
   const preferences = getCjkPreferences();
   const preference = watch({ getState: preferences.getSnapshot, subscribe: preferences.subscribe });
   const language = $derived(lang());
-  const openDialog = useUiStore.getState().openDialog;
+  const openDialog = uiStore.getState().openDialog;
 
   // Browsers leave a partly visible focused control in place. Only keyboard focus
   // scrolls it into view: moving it under a pressed mouse button loses the click.

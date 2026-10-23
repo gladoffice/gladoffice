@@ -15,8 +15,8 @@
   import Icon from '@/web-svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 
   type Path = number[];
@@ -42,13 +42,13 @@
     return list.map((b) => ({ ...b, children: clone(b.children) }));
   }
 
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const pageRevisions = $derived(document.current.pageRevisions);
   const currentPage = $derived(view.current.currentPage);
-  const goToPage = useViewStore.getState().goToPage;
+  const goToPage = viewStore.getState().goToPage;
   // A new document revision resets the authored outline and its selection.
   let list = $derived.by(() => {
     void revision;
@@ -76,9 +76,9 @@
     let cancelled = false;
     const isCurrent = () =>
       !cancelled &&
-      useDocumentStore.getState().doc === source &&
-      useDocumentStore.getState().revision === version &&
-      useDocumentStore.getState().pageRevisions === versions;
+      documentStore.getState().doc === source &&
+      documentStore.getState().revision === version &&
+      documentStore.getState().pageRevisions === versions;
     void buildHeadingOutline(source, isCurrent)
       .then((nodes) => {
         if (nodes && isCurrent())

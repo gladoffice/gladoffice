@@ -6,7 +6,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let {
     onClose,
     payload,
@@ -31,11 +31,11 @@
       years,
     });
     if (id) {
-      useUiStore.getState().toast('success', t('dialogs.createId.done', { name: id.subject }));
+      uiStore.getState().toast('success', t('dialogs.createId.done', { name: id.subject }));
       onClose();
       // Return to the Sign dialog when we came from there.
       if (next?.then === 'sign')
-        useUiStore
+        uiStore
           .getState()
           .openDialog('sign', next.signPayload as Record<string, unknown> | undefined);
     }

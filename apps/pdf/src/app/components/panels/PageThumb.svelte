@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import type { PageInfo } from '@/engine/pdfium/document';
   import { renderThumbnail } from '@/engine/pdfium/render';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
   import { nearView } from '@gladoffice/ui/in-view';
 
@@ -48,7 +48,7 @@
     }
     let cancelled = false;
     enqueueRender(key, 2, () => {
-      const doc = useDocumentStore.getState().doc;
+      const doc = documentStore.getState().doc;
       if (!doc || doc.isDisposed) return null;
       return renderThumbnail(
         doc,

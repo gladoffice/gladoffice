@@ -7,9 +7,9 @@ import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { changeLanguage, initI18n } from '@/app/i18n';
 import { setPlatform, type Platform } from '@/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readMetadata } from '@/engine/pdfium/metadata';
@@ -35,16 +35,16 @@ beforeEach(async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ saveAs, openFiles: vi.fn(), openExternal: vi.fn() });
-  useUiStore.setState({ errorDialog: null, toasts: [], busy: null });
-  await useDocumentStore
+  uiStore.setState({ errorDialog: null, toasts: [], busy: null });
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
-  useViewStore.setState({ currentPage: 0, selectedPages: [] });
+  viewStore.setState({ currentPage: 0, selectedPages: [] });
 });
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 function setup(
@@ -77,13 +77,13 @@ it('PDF delete dialog validates ranges, follows current pages and deletes with u
   input(screen.getByTestId('scope-range'), '3');
   expect(screen.getByTestId('delete-submit')).toBeDisabled();
   click(screen.getByRole('radio', { name: 'Current page' }));
-  flushSync(() => useViewStore.getState().goToPage(1));
+  flushSync(() => viewStore.getState().goToPage(1));
   click(screen.getByTestId('delete-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(useDocumentStore.getState().pages).toHaveLength(1);
-  expect(useDocumentStore.getState().pages[0]!.width).toBe(595);
+  expect(documentStore.getState().pages).toHaveLength(1);
+  expect(documentStore.getState().pages[0]!.width).toBe(595);
   expect(await undoDocumentOp()).toBe(true);
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(documentStore.getState().pages).toHaveLength(2);
 });
 it('PDF extract dialog exports its preset selection and removes it only after delivery', async () => {
   const close = setup(ExtractPagesDialog, { pages: [1] });
@@ -94,7 +94,7 @@ it('PDF extract dialog exports its preset selection and removes it only after de
   expect(output.pageCount).toBe(1);
   expect(output.pageInfo(0).width).toBe(842);
   output.dispose();
-  expect(useDocumentStore.getState().pages).toHaveLength(1);
+  expect(documentStore.getState().pages).toHaveLength(1);
 });
 it('PDF split dialog validates ranges and exports the chosen groups', async () => {
   const close = setup(SplitDialog);
@@ -117,17 +117,17 @@ it('PDF crop dialog applies numeric margins in the selected unit', async () => {
   input(screen.getByTestId('crop-top'), '24');
   click(screen.getByTestId('crop-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(useDocumentStore.getState().pages[0]).toMatchObject({ width: 583, height: 818 });
-  expect(useDocumentStore.getState().pages[1]).toMatchObject({ width: 842, height: 595 });
+  expect(documentStore.getState().pages[0]).toMatchObject({ width: 583, height: 818 });
+  expect(documentStore.getState().pages[1]).toMatchObject({ width: 842, height: 595 });
 });
 it('PDF properties dialog writes edited metadata and supports undo', async () => {
   const close = setup(PropertiesDialog);
   input(screen.getByTestId('prop-title'), 'Edited title');
   click(screen.getByTestId('prop-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(readMetadata(useDocumentStore.getState().doc!).title).toBe('Edited title');
+  expect(readMetadata(documentStore.getState().doc!).title).toBe('Edited title');
   expect(await undoDocumentOp()).toBe(true);
-  expect(readMetadata(useDocumentStore.getState().doc!).title).not.toBe('Edited title');
+  expect(readMetadata(documentStore.getState().doc!).title).not.toBe('Edited title');
 });
 it('PDF link dialog validates its URL and writes the chosen link rectangle', async () => {
   const rect = { left: 10, bottom: 10, right: 100, top: 40 };
@@ -140,7 +140,7 @@ it('PDF link dialog validates its URL and writes the chosen link rectangle', asy
   input(screen.getByTestId('link-url'), 'https://example.test/');
   click(screen.getByTestId('link-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(readLinks(useDocumentStore.getState().doc!, 1)[0]).toMatchObject({
+  expect(readLinks(documentStore.getState().doc!, 1)[0]).toMatchObject({
     rect,
     uri: 'https://example.test/',
   });
@@ -158,17 +158,17 @@ it.each([
     );
     click(screen.getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(close).toHaveBeenCalledOnce());
-    const source = useDocumentStore.getState().doc!;
+    const source = documentStore.getState().doc!;
     expect(readDecorationGroups(source)[0]).toMatchObject({ kind, pages: [0, 1] });
     const saved = await PdfDocument.open(source.save());
     expect(extractPageText(saved, 1)).toContain('Dialog text');
     saved.dispose();
     expect(await undoDocumentOp()).toBe(true);
-    expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(0);
+    expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(0);
   },
 );
 it('PDF extract text dialog displays and saves real document text', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('text') });
   setup(ExtractTextDialog);

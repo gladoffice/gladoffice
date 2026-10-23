@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/dom';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Toasts from '@/app/components/Toasts.svelte';
 import Button from '@/app/components/dialogs/Button.svelte';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 
 let toasts: ReturnType<typeof mount>;
 let button: ReturnType<typeof mount>;
@@ -12,13 +12,13 @@ afterEach(async () => {
   await unmount(toasts);
   await unmount(button);
   document.body.replaceChildren();
-  useUiStore.setState({ toasts: [] });
+  uiStore.setState({ toasts: [] });
 });
 
 // In the dark theme Tailwind's white is the dark surface colour, which is unreadable
 // on red and green; text on those status colours uses the on-accent token instead.
 it('PDF error and success toasts and the danger button keep light text in both themes', () => {
-  useUiStore.setState({
+  uiStore.setState({
     toasts: [
       { id: 1, kind: 'error', message: 'Failed' },
       { id: 2, kind: 'success', message: 'Saved' },

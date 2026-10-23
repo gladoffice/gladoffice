@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { fireEvent } from '@testing-library/dom';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
+import { watch } from '@/web-svelte/reactive';
 import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
-import { SvelteFeature } from '@/app/components/SvelteFeature';
 import SidebarResize from '@/web-svelte/SidebarResize.svelte';
 import { i18next, initI18n } from '@/app/i18n';
-import { useViewStore } from '@/app/stores/viewStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { loadViewPreferences } from '@/app/preferences/view-preferences';
 
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -17,39 +19,32 @@ afterEach(() => {
 it('PDF sidebar resize is keyboard accessible, clamped and restored after reopen', async () => {
   await initI18n();
   vi.stubGlobal('innerWidth', 1000);
-  useViewStore.setState({ sidebarWidth: 168 });
-  function Resize() {
-    const width = useViewStore((state) => state.sidebarWidth);
-    return (
-      <SvelteFeature
-        component={SidebarResize}
-        props={{ lang: 'en', width, onResize: useViewStore.getState().setSidebarWidth }}
-      />
-    );
-  }
-  const view = render(<Resize />);
+  viewStore.setState({ sidebarWidth: 168 });
+  const state = watch(viewStore);
+  const view = renderSvelte(SidebarResize, {
+    lang: 'en',
+    get width() {
+      return state.current.sidebarWidth;
+    },
+    onResize: viewStore.getState().setSidebarWidth,
+  });
   const divider = view.getByRole('separator', { name: i18next.t('view.resizeSidebar') });
   divider.focus();
   fireEvent.keyDown(divider, { key: 'ArrowRight' });
-  expect(useViewStore.getState().sidebarWidth).toBe(178);
-  fireEvent.keyDown(divider, { key: 'End' });
+  expect(viewStore.getState().sidebarWidth).toBe(178);
+  flushSync(() => fireEvent.keyDown(divider, { key: 'End' }));
   expect(divider).toHaveAttribute('aria-valuenow', '320');
   expect(loadViewPreferences().sidebarWidth).toBe(320);
   vi.stubGlobal('innerWidth', 250);
-  act(() => window.dispatchEvent(new Event('resize')));
-  expect(useViewStore.getState().sidebarWidth).toBe(100);
+  flushSync(() => window.dispatchEvent(new Event('resize')));
+  expect(viewStore.getState().sidebarWidth).toBe(100);
   expect(divider).toHaveFocus();
 });
 
 it('PDF sidebar pointer cancellation restores width and releases its capture', async () => {
   await initI18n();
   const resize = vi.fn();
-  const view = render(
-    <SvelteFeature
-      component={SidebarResize}
-      props={{ lang: 'en', width: 168, onResize: resize }}
-    />,
-  );
+  const view = renderSvelte(SidebarResize, { lang: 'en', width: 168, onResize: resize });
   const divider = view.getByRole('separator');
   const capture = vi.fn();
   const release = vi.fn();
@@ -77,20 +72,22 @@ it('PDF facing display updates live without replacing the focused control', asyn
   await initI18n();
   const { default: ViewControls } = await import('@/web-svelte/ViewControls.svelte');
   const onFacing = vi.fn();
-  const props = {
+  const props = createComponentProps({
     lang: 'en',
     night: false,
     facing: false,
     disabled: false,
     onNight: vi.fn(),
     onFacing,
-  };
-  const view = render(<SvelteFeature component={ViewControls} props={props} />);
+  });
+  const view = renderSvelte(ViewControls, props);
   const button = view.getByRole('button', { name: i18next.t('view.facingPages') });
   button.focus();
   fireEvent.click(button);
   expect(onFacing).toHaveBeenCalledWith(true);
-  view.rerender(<SvelteFeature component={ViewControls} props={{ ...props, facing: true }} />);
+  flushSync(() => {
+    props.facing = true;
+  });
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(button).toHaveFocus();
 });
@@ -99,24 +96,22 @@ it('PDF sidebar keeps the stored width while its frame has no layout width', asy
   await initI18n();
   // A hidden editor frame mounts before layout: its window reports no width.
   vi.stubGlobal('innerWidth', 0);
-  useViewStore.setState({ sidebarWidth: 200 });
+  viewStore.setState({ sidebarWidth: 200 });
   localStorage.setItem('gladoffice-pdf-view-preferences', JSON.stringify({ sidebarWidth: 200 }));
-  function Resize() {
-    const width = useViewStore((state) => state.sidebarWidth);
-    return (
-      <SvelteFeature
-        component={SidebarResize}
-        props={{ lang: 'en', width, onResize: useViewStore.getState().setSidebarWidth }}
-      />
-    );
-  }
-  const view = render(<Resize />);
-  expect(useViewStore.getState().sidebarWidth).toBe(200);
+  const state = watch(viewStore);
+  const view = renderSvelte(SidebarResize, {
+    lang: 'en',
+    get width() {
+      return state.current.sidebarWidth;
+    },
+    onResize: viewStore.getState().setSidebarWidth,
+  });
+  expect(viewStore.getState().sidebarWidth).toBe(200);
   expect(loadViewPreferences().sidebarWidth).toBe(200);
   // Once laid out, the stored width is still within bounds and is kept.
   vi.stubGlobal('innerWidth', 1000);
-  act(() => window.dispatchEvent(new Event('resize')));
-  expect(useViewStore.getState().sidebarWidth).toBe(200);
+  flushSync(() => window.dispatchEvent(new Event('resize')));
+  expect(viewStore.getState().sidebarWidth).toBe(200);
   expect(view.getByRole('separator')).toHaveAttribute('aria-valuenow', '200');
   expect(loadViewPreferences().sidebarWidth).toBe(200);
 });
@@ -124,23 +119,24 @@ it('PDF sidebar keeps the stored width while its frame has no layout width', asy
 it('PDF sidebar resize subscribes to window resizes once, not on every width change', async () => {
   await initI18n();
   vi.stubGlobal('innerWidth', 1000);
-  useViewStore.setState({ sidebarWidth: 168 });
+  viewStore.setState({ sidebarWidth: 168 });
   const add = vi.spyOn(window, 'addEventListener');
-  const resize = vi.fn(useViewStore.getState().setSidebarWidth);
-  function Resize() {
-    const width = useViewStore((state) => state.sidebarWidth);
-    return (
-      <SvelteFeature component={SidebarResize} props={{ lang: 'en', width, onResize: resize }} />
-    );
-  }
-  const view = render(<Resize />);
+  const resize = vi.fn(viewStore.getState().setSidebarWidth);
+  const state = watch(viewStore);
+  const view = renderSvelte(SidebarResize, {
+    lang: 'en',
+    get width() {
+      return state.current.sidebarWidth;
+    },
+    onResize: resize,
+  });
   const divider = view.getByRole('separator');
   const subscriptions = () => add.mock.calls.filter(([type]) => type === 'resize').length;
   expect(subscriptions()).toBe(1);
   resize.mockClear();
-  for (let i = 0; i < 5; i++) fireEvent.keyDown(divider, { key: 'ArrowRight' });
+  for (let i = 0; i < 5; i++) flushSync(() => fireEvent.keyDown(divider, { key: 'ArrowRight' }));
   flushSync();
-  expect(useViewStore.getState().sidebarWidth).toBe(218);
+  expect(viewStore.getState().sidebarWidth).toBe(218);
   expect(subscriptions()).toBe(1);
   // each key press reports its width once; nothing echoes it back
   expect(resize).toHaveBeenCalledTimes(5);

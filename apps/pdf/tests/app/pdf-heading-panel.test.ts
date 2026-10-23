@@ -4,9 +4,9 @@ import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import BookmarksPanel from '@/app/components/panels/BookmarksPanel.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -26,16 +26,16 @@ function setup() {
 afterEach(async () => {
   for (const item of mounted.splice(0)) await unmount(item);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
 });
 it('PDF narrow bookmark toolbar retains every action without changing the outline', async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'bookmarks.pdf',
     bytes: await createBlankDocument(1),
   });
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   writeBookmarks(doc, [
     {
       title: 'Parent bookmark',
@@ -63,43 +63,43 @@ it('PDF narrow bookmark toolbar retains every action without changing the outlin
   fireEvent.keyDown(title, { key: 'Escape' });
   flushSync();
   expect(view.getByText('Child bookmark')).toBeInTheDocument();
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
   expect(doc.save()).toEqual(before);
 });
 it('PDF bookmark fallback navigates to heading geometry without changing document bytes', async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'headings.pdf', bytes: await headingFixture() });
-  const before = useDocumentStore.getState().doc!.save();
-  const history = useHistoryStore.getState();
+  const before = documentStore.getState().doc!.save();
+  const history = historyStore.getState();
   const view = setup();
   await waitFor(() => expect(view.getByTestId('heading-outline')).toBeTruthy());
   fireEvent.click(view.getByRole('button', { name: 'Section 2' }));
   flushSync();
-  expect(useViewStore.getState().scrollTarget).toMatchObject({
+  expect(viewStore.getState().scrollTarget).toMatchObject({
     page: 1,
     fraction: expect.any(Number),
   });
-  expect(useViewStore.getState().scrollTarget!.fraction).toBeGreaterThan(0.4);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(readBookmarks(useDocumentStore.getState().doc!)).toEqual([]);
-  expect(useDocumentStore.getState().doc!.save()).toEqual(before);
-  expect(useHistoryStore.getState()).toBe(history);
+  expect(viewStore.getState().scrollTarget!.fraction).toBeGreaterThan(0.4);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(readBookmarks(documentStore.getState().doc!)).toEqual([]);
+  expect(documentStore.getState().doc!.save()).toEqual(before);
+  expect(historyStore.getState()).toBe(history);
 });
 it('PDF embedded bookmarks win and stale heading scans cannot replace a new outline', async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore.getState().openBytes({ name: 'old.pdf', bytes: await headingFixture() });
+  await documentStore.getState().openBytes({ name: 'old.pdf', bytes: await headingFixture() });
   const view = setup();
   const bytes = await createBlankDocument(1);
   {
-    await useDocumentStore.getState().openBytes({ name: 'new.pdf', bytes });
-    writeBookmarks(useDocumentStore.getState().doc!, [
+    await documentStore.getState().openBytes({ name: 'new.pdf', bytes });
+    writeBookmarks(documentStore.getState().doc!, [
       { title: 'Authored bookmark', pageIndex: 0, children: [] },
     ]);
-    useDocumentStore.getState().bump();
+    documentStore.getState().bump();
   }
   flushSync();
   await waitFor(() => expect(view.getByText('Authored bookmark')).toBeTruthy());

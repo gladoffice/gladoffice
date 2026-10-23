@@ -8,7 +8,7 @@
 
 **禁止 push，禁止部署。**
 
-- [ ] PDF 界面 React → Svelte 5 重写（`feat/pdf-svelte`，2026-10-23，计划见 `docs/spec/pdf-parity-plan.md` → React to Svelte rewrite）：Codex gpt-6-astra 写、协调者审。已完成：B1 共用件与状态栏、提示、忙碌层、欢迎页、查找栏、XFA 提示；B2a 模态框外壳、表单控件与 23 个对话框；B3 侧栏、属性面板与页面右键菜单。待做：B2b 其余对话框（含密码、错误对话框进入顶层）、B4 功能区、B5 页面层、B6 根组件与去除 React 依赖。
+- [ ] PDF 界面 React → Svelte 5 重写（`feat/pdf-svelte`，2026-10-23，计划见 `docs/spec/pdf-parity-plan.md` → React to Svelte rewrite）：Codex gpt-6-astra 写、协调者审，B1–B6 全部完成；`apps/pdf` 已无 React、react-dom、radix-ui、lucide-react、react-i18next、react-rnd，状态库改用 `zustand/vanilla`。Chromium PDF E2E 逐批通过（见分支提交）；待：Firefox、WebKit 全量 E2E（Tom 统一跑），合并进 next。
 
 - [x] 设计内 AI 五要素需求与局部修改（2026-10-20，`codex/ai-brief`）：Design、Slides、Website & App 共用提示词加入缺项一次问清、直接做时用用户语言写具体内容、不添未要求模块；只改指定部分，跨文档颜色、字体、线条、形状走 `restyle_design {items}`，仅整体方向不对时重做。收紧生成工具描述，保留可编辑和撤销，无新界面字符串。规格 `agent-editors.md` 与 25 条提示词单测已补；系统提示词 1,987 → 2,764 UTF-8 字节，完整 manifest 13,460 字节，上限仍为 13,500。Artboard 累计 915 条单测通过（4 条超时单独复跑通过，偶发）；包类型、lint、格式、英文注释、主题颜色检查通过；按要求未跑 E2E。
 - [x] 风格提示词界面（2026-10-20，`codex/style-prompt-ui`）：画廊风格卡片和图片灯箱可复制提示词，使用当前界面语言、按分类传 `kind`，成功提示、失败可重试；提示词模块和分桶按需加载，分块 9,186 字节 gzip，未进入首屏，构建预算通过。只读 AI 工具 `style_prompt` 仅在有 picker 数据时提供，不改文档或撤销记录；CLI 已能读取同一数据，因此补齐 `guide style --prompt` 和 MCP 同名工具，目录一致性测试通过，相关 Chromium 5 条通过。包检查累计 Web 344、stylepick 332、CLI 492 过（另 1 跳过），Artboard 894 过、2 条既有图标测试隔离重跑仍超时；其余超时和性能失败单跑通过，记偶发。新增词条均为英文占位：`Copy prompt`、`The prompt could not be loaded. Try again.`、`Could not copy. Allow clipboard access and try again.`，繁中由脚本生成，待协调者翻译；多浏览器列入下方队列。

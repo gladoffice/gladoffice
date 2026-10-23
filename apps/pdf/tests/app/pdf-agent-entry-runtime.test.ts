@@ -8,9 +8,9 @@ import type { AgentHostPort, AgentLaunchRequest } from '@gladoffice/platform';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import { installPdfAgentEntry, getPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { initI18n, changeLanguage } from '@/app/i18n';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -56,18 +56,18 @@ afterEach(async () => {
   await session?.dispose();
   entry?.dispose();
   surface?.dispose();
-  useDocumentStore.getState().close();
-  useAnnotationStore.getState().setTextSelection(null);
+  documentStore.getState().close();
+  annotationStore.getState().setTextSelection(null);
   await forgetConfiguration();
   vi.clearAllMocks();
 });
 async function setup(tool: string, input: Record<string, unknown>) {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'scope.pdf', bytes: await makeFixture('text') });
-  useViewStore.getState().setTool('select');
+  viewStore.getState().setTool('select');
   const requests: Record<string, unknown>[] = [];
   const fetch = vi.fn<typeof globalThis.fetch>(async (_url, init) => {
     requests.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -109,7 +109,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
   const presets = await loadPdfAgentPresets('en');
   const onOpen = vi.fn(() => {
     screen.getByRole('textbox').focus();
-    useAnnotationStore.getState().setTextSelection(null);
+    annotationStore.getState().setTextSelection(null);
   });
   launcher = createAgentPanelLauncher({
     sessionId: 'mounted-entry',
@@ -131,7 +131,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
   composer.setAttribute('aria-label', 'Shared composer fixture');
   const layer = screen.getByTestId('text-layer-0');
   Object.defineProperty(layer, 'setPointerCapture', { configurable: true, value: vi.fn() });
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   const point = (index: number) => {
     const r = rectToDevice(doc, 0, selectionRects(doc, 0, index, 1)[0]!, 1);
     return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
@@ -170,7 +170,7 @@ it.each([
       asked.push(snapshot.confirm.id);
       queueMicrotask(() => model!.answerConfirm(true));
     });
-    const before = useDocumentStore.getState().file!.bytes.slice();
+    const before = documentStore.getState().file!.bytes.slice();
     fireEvent.click(screen.getByText('Suggested prompts'));
     flushSync();
     expect(fetch).not.toHaveBeenCalled();
@@ -186,13 +186,13 @@ it.each([
     expect(JSON.stringify(requests)).toContain('One True');
     expect(JSON.stringify(requests)).not.toContain('Hello GladOffice PDF');
     expect(JSON.stringify(requests)).not.toContain('pdf_pages_delete');
-    const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
     try {
       const text = extractPageText(saved, 0);
       expect(text).toContain('Hello');
       expect(text).toContain('PDF');
       if (mutated) expect(text).not.toContain('One True');
-      else expect(useDocumentStore.getState().file!.bytes).toEqual(before);
+      else expect(documentStore.getState().file!.bytes).toEqual(before);
       if (presetId === 'pdf.rewrite') expect(text).toContain('Better');
     } finally {
       saved.dispose();
@@ -207,7 +207,7 @@ it.each([
       await model!.undo(sent.value.kind === 'sent' ? sent.value.run.runId : '');
       flushSync();
       expect(model!.snapshot.notice).toBe('undone');
-      const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+      const restored = await PdfDocument.open(documentStore.getState().file!.bytes);
       try {
         expect(extractPageText(restored, 0)).toContain('Hello GladOffice PDF');
       } finally {

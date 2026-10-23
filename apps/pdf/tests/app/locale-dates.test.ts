@@ -9,7 +9,7 @@ import { createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { fromPdfDate, writeMetadata } from '@/engine/pdfium/metadata';
 import PropertiesDialog from '@/app/components/dialogs/PropertiesDialog.svelte';
 import CommentsPanel from '@/app/components/panels/CommentsPanel.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { changeLanguage, initI18n } from '@/app/i18n';
 
 let comments: ReturnType<typeof mount>;
@@ -27,13 +27,13 @@ beforeEach(async () => {
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'dated.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'dated.pdf', bytes });
 });
 
 afterEach(async () => {
   if (comments) await unmount(comments);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   await changeLanguage('en');
 });
 
@@ -48,7 +48,7 @@ it('PDF dates in properties and comments follow the UI language', async () => {
   flushSync();
   expect(screen.getAllByText(german).length).toBeGreaterThan(0);
   await unmount(properties);
-  const modified = readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.modified;
+  const modified = readAnnotations(documentStore.getState().doc!, 0)[0]!.modified;
   const target = document.createElement('div');
   document.body.append(target);
   comments = mount(CommentsPanel, { target });

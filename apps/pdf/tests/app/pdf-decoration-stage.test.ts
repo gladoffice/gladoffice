@@ -5,10 +5,10 @@ import '../engine/helpers/pdfium';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useDecorationSelectionStore } from '@/app/stores/decorationSelectionStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { decorationSelectionStore } from '@/app/stores/decorationSelectionStore';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import * as decorations from '@/engine/pdfium/decoration-groups';
@@ -46,7 +46,7 @@ beforeEach(async () => {
   ) {
     return this.dataset.testid === 'page-stage' ? 900 : 0;
   });
-  useViewStore.setState({
+  viewStore.setState({
     readingKey: null,
     facing: true,
     zoom: 1,
@@ -65,7 +65,7 @@ beforeEach(async () => {
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'decorated.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'decorated.pdf', bytes });
   expect(
     await decorationActions.watermark({
       kind: 'text',
@@ -80,7 +80,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -97,27 +97,27 @@ it('PDF mounted decoration groups select across pages and remove through one und
     fireEvent.click(member);
   });
   expect(view.getByTestId('page-stage').className).not.toContain('cursor-grabbing');
-  expect(useDecorationSelectionStore.getState().selectedId).toBe(id);
+  expect(decorationSelectionStore.getState().selectedId).toBe(id);
   expect(
     view.container.querySelectorAll('[data-testid="decoration-member"][aria-pressed="true"]'),
   ).toHaveLength(2);
-  const before = useHistoryStore.getState().past.length;
+  const before = historyStore.getState().past.length;
   flushSync(() => {
     fireEvent.click(
       [...page.querySelectorAll('button')].find((button) => button.textContent === 'Remove')!,
     );
   });
   await waitFor(() =>
-    expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(0),
+    expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(0),
   );
-  expect(useHistoryStore.getState().past).toHaveLength(before + 1);
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.contents).toBe(
+  expect(historyStore.getState().past).toHaveLength(before + 1);
+  expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.contents).toBe(
     'Keep this comment',
   );
-  await waitFor(() => expect(useDecorationSelectionStore.getState().selectedId).toBeNull());
+  await waitFor(() => expect(decorationSelectionStore.getState().selectedId).toBeNull());
   await undoDocumentOp();
   flushSync();
-  expect(readDecorationGroups(useDocumentStore.getState().doc!)[0]!.id).toBe(id);
+  expect(readDecorationGroups(documentStore.getState().doc!)[0]!.id).toBe(id);
   expect(view.container.querySelectorAll('[data-testid="decoration-member"]')).toHaveLength(2);
 });
 
@@ -125,18 +125,18 @@ it('PDF decoration hit targets yield to text selection and reject live permissio
   const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-testid="decoration-member"]')).not.toBeNull();
   flushSync(() => {
-    useViewStore.getState().setTool('select');
+    viewStore.getState().setTool('select');
   });
   expect(view.container.querySelector('[data-testid="decoration-member"]')).toBeNull();
   flushSync(() => {
-    useViewStore.getState().setTool('hand');
+    viewStore.getState().setTool('hand');
   });
   const member = view.getByTestId('page-0').querySelector('[data-testid="decoration-member"]')!;
   flushSync(() => {
     fireEvent.click(member);
   });
-  const before = useHistoryStore.getState().past.length;
-  const permissions = security.readPermissions(useDocumentStore.getState().doc!);
+  const before = historyStore.getState().past.length;
+  const permissions = security.readPermissions(documentStore.getState().doc!);
   vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
   vi.spyOn(security, 'readPermissions').mockReturnValue({ ...permissions, modify: false });
   flushSync(() => {
@@ -149,9 +149,9 @@ it('PDF decoration hit targets yield to text selection and reject live permissio
   await Promise.resolve();
   flushSync();
   flushSync();
-  expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(1);
-  expect(useHistoryStore.getState().past).toHaveLength(before);
-  expect(useDecorationSelectionStore.getState().selectedId).not.toBeNull();
+  expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(1);
+  expect(historyStore.getState().past).toHaveLength(before);
+  expect(decorationSelectionStore.getState().selectedId).not.toBeNull();
 });
 
 it('PDF decoration native reads ignore unrelated store updates and follow page revisions', () => {
@@ -163,10 +163,10 @@ it('PDF decoration native reads ignore unrelated store updates and follow page r
   const calls = read.mock.calls.length;
   flushSync(() => fireEvent.click(member));
   expect(member).toHaveAttribute('aria-pressed', 'true');
-  flushSync(() => useViewStore.setState({ night: true }));
-  flushSync(() => useDocumentStore.getState().setDirty(true));
+  flushSync(() => viewStore.setState({ night: true }));
+  flushSync(() => documentStore.getState().setDirty(true));
   expect(read.mock.calls.length).toBe(calls);
-  flushSync(() => useDocumentStore.getState().bump(0));
+  flushSync(() => documentStore.getState().bump(0));
   expect(read.mock.calls.length).toBe(calls + 1);
   expect(member).toHaveAttribute('aria-pressed', 'true');
 });

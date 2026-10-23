@@ -5,9 +5,9 @@ import '../engine/helpers/pdfium';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PageStage from '@/app/components/stage/PageStage.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore, type Tool } from '@/app/stores/viewStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore, type Tool } from '@/app/stores/viewStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { protectActions } from '@/app/protect/protectActions';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
@@ -41,8 +41,8 @@ beforeEach(async () => {
   ) {
     return this.dataset.testid === 'page-stage' ? 600 : 0;
   });
-  useUiStore.setState({ dialog: null });
-  useViewStore.setState({
+  uiStore.setState({ dialog: null });
+  viewStore.setState({
     readingKey: null,
     facing: false,
     zoom: 1,
@@ -52,7 +52,7 @@ beforeEach(async () => {
     tool: 'hand',
     tab: 'home',
   });
-  await useDocumentStore.getState().openBytes({
+  await documentStore.getState().openBytes({
     name: 'pointer-cancel.pdf',
     bytes: await createBlankDocument(1, { width: 600, height: 800 }),
   });
@@ -60,15 +60,15 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
-  useUiStore.setState({ dialog: null });
+  documentStore.getState().close();
+  uiStore.setState({ dialog: null });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
 
 function openStage(tool: Tool) {
-  useViewStore.getState().setTool(tool);
+  viewStore.getState().setTool(tool);
   const view = renderSvelte(PageStage, {});
   const stage = view.getByTestId('page-stage');
   const canvas = view.getByTestId('page-0').querySelector('canvas')!;
@@ -106,7 +106,7 @@ it.each(['link', 'sign', 'redact-area'] as const)(
   (tool) => {
     const mark = vi.spyOn(protectActions, 'markArea').mockResolvedValue(true);
     const { stage, canvas, capture } = openStage(tool);
-    const document = useDocumentStore.getState().doc!;
+    const document = documentStore.getState().doc!;
     const before = document.save();
     const preview = () => stage.querySelector('.pointer-events-none.absolute.z-20');
 
@@ -115,16 +115,16 @@ it.each(['link', 'sign', 'redact-area'] as const)(
     expect(capture).toHaveBeenCalledWith(7);
     expect(preview()).not.toBeNull();
     pointer(canvas, 'pointercancel', { clientX: 124, clientY: 104 });
-    expect(useUiStore.getState().dialog).toBeNull();
+    expect(uiStore.getState().dialog).toBeNull();
     expect(mark).not.toHaveBeenCalled();
     expect(preview()).toBeNull();
     expect(stage).not.toHaveClass('cursor-grabbing');
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
     expect(document.save()).toEqual(before);
 
     pointer(canvas, 'pointermove', { clientX: 180, clientY: 170 });
     pointer(canvas, 'pointerup');
-    expect(useUiStore.getState().dialog).toBeNull();
+    expect(uiStore.getState().dialog).toBeNull();
     expect(mark).not.toHaveBeenCalled();
     expect(preview()).toBeNull();
 
@@ -135,9 +135,9 @@ it.each(['link', 'sign', 'redact-area'] as const)(
     const rect = deviceRectToPage(document, 0, 20, 20, 100, 80, 1);
     if (tool === 'redact-area') {
       expect(mark).toHaveBeenCalledExactlyOnceWith(0, rect);
-      expect(useUiStore.getState().dialog).toBeNull();
+      expect(uiStore.getState().dialog).toBeNull();
     } else {
-      expect(useUiStore.getState().dialog).toEqual({
+      expect(uiStore.getState().dialog).toEqual({
         kind: tool,
         payload: { pageIndex: 0, rect },
       });
@@ -152,10 +152,10 @@ it('PDF stage pointer cancellation does not open an invisible signature dialog',
   pointer(canvas, 'pointerdown');
   pointer(canvas, 'pointercancel');
   pointer(canvas, 'pointerup');
-  expect(useUiStore.getState().dialog).toBeNull();
+  expect(uiStore.getState().dialog).toBeNull();
   pointer(canvas, 'pointerdown');
   pointer(canvas, 'pointerup');
-  expect(useUiStore.getState().dialog).toEqual({ kind: 'sign', payload: { pageIndex: 0 } });
+  expect(uiStore.getState().dialog).toEqual({ kind: 'sign', payload: { pageIndex: 0 } });
 });
 
 it('PDF stage pointer cancellation ends hand panning and permits a fresh gesture', () => {
@@ -180,6 +180,6 @@ it('PDF stage pointer cancellation ends hand panning and permits a fresh gesture
   expect(stage.scrollLeft).toBe(50);
   expect(stage.scrollTop).toBe(150);
   expect(stage).toHaveClass('cursor-grab');
-  expect(useUiStore.getState().dialog).toBeNull();
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(uiStore.getState().dialog).toBeNull();
+  expect(documentStore.getState().dirty).toBe(false);
 });

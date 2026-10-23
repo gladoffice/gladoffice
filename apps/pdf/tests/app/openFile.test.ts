@@ -1,10 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
 import { PdfError } from '@/engine/errors';
 import { setPlatform, type OpenedFile, type Platform } from '@/platform';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { LARGE_FILE_BYTES, useFileActions } from '@/app/hooks/useFileActions';
+import { uiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { LARGE_FILE_BYTES, fileActions } from '@/app/hooks/fileActions';
 import { initI18n } from '@/app/i18n';
 import en from '@/locales/en.json';
 
@@ -20,8 +20,8 @@ const saveAs = vi.fn<Platform['saveAs']>();
 beforeAll(() => initI18n());
 
 beforeEach(() => {
-  useUiStore.setState({ toasts: [], errorDialog: null });
-  useDocumentStore.setState({ doc: null, openBytes });
+  uiStore.setState({ toasts: [], errorDialog: null });
+  documentStore.setState({ doc: null, openBytes });
   setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn() });
 });
 
@@ -33,36 +33,36 @@ afterEach(() => {
 describe('opening large files', () => {
   it('warns before opening a file of 200 MB or more', async () => {
     openBytes.mockResolvedValue();
-    const { result } = renderHook(() => useFileActions());
-    await result.current.openFile(fileOfSize(LARGE_FILE_BYTES - 1));
-    expect(useUiStore.getState().toasts).toHaveLength(0);
-    await result.current.openFile(fileOfSize(300 * 2 ** 20));
-    const toasts = useUiStore.getState().toasts;
+    const actions = fileActions();
+    await actions.openFile(fileOfSize(LARGE_FILE_BYTES - 1));
+    expect(uiStore.getState().toasts).toHaveLength(0);
+    await actions.openFile(fileOfSize(300 * 2 ** 20));
+    const toasts = uiStore.getState().toasts;
     expect(toasts).toHaveLength(1);
     expect(toasts[0]!.message).toContain('300 MB');
   });
 
   it('explains a failed wasm allocation instead of showing the raw error', async () => {
     openBytes.mockRejectedValue(new PdfError('OUT_OF_MEMORY', 'pdfium: malloc(1) failed'));
-    const { result } = renderHook(() => useFileActions());
-    await result.current.openFile(fileOfSize(10));
-    expect(useUiStore.getState().errorDialog?.message).toMatch(/too large to open/);
+    const actions = fileActions();
+    await actions.openFile(fileOfSize(10));
+    expect(uiStore.getState().errorDialog?.message).toMatch(/too large to open/);
   });
 
   it('PDF open failures show a translated message, never the engine text', async () => {
     openBytes.mockRejectedValue(new PdfError('PAGE_LOAD', 'Cannot load page 1'));
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { result } = renderHook(() => useFileActions());
-    await result.current.openFile(fileOfSize(10));
-    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    const actions = fileActions();
+    await actions.openFile(fileOfSize(10));
+    expect(uiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
     quiet.mockRestore();
   });
 
   it('treats a refused ArrayBuffer the same way', async () => {
     openBytes.mockRejectedValue(new RangeError('Array buffer allocation failed'));
-    const { result } = renderHook(() => useFileActions());
-    await result.current.openFile(fileOfSize(10));
-    expect(useUiStore.getState().errorDialog?.message).toMatch(/too large to open/);
+    const actions = fileActions();
+    await actions.openFile(fileOfSize(10));
+    expect(uiStore.getState().errorDialog?.message).toMatch(/too large to open/);
   });
 });
 
@@ -70,10 +70,10 @@ describe('one document per editor', () => {
   it('PDF made from the open document opens in a new tab instead of replacing it', async () => {
     const openNew = vi.fn(() => true);
     setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn(), openNew });
-    useDocumentStore.setState({ doc: {} as never });
-    const { result } = renderHook(() => useFileActions());
+    documentStore.setState({ doc: {} as never });
+    const actions = fileActions();
     const file = { name: 'images.pdf', bytes: new Uint8Array([1]) };
-    result.current.openGeneratedFile(file);
+    actions.openGeneratedFile(file);
     expect(openNew).toHaveBeenCalledWith(file);
     expect(openBytes).not.toHaveBeenCalled();
     expect(saveAs).not.toHaveBeenCalled();
@@ -85,10 +85,10 @@ describe('one document per editor', () => {
       events.push(`${event.type}:${JSON.stringify((event as CustomEvent).detail ?? null)}`);
     window.addEventListener('gladoffice-save-request', record);
     window.addEventListener('gladoffice-open-request', record);
-    const { result } = renderHook(() => useFileActions());
-    result.current.save();
-    result.current.saveAs();
-    result.current.open();
+    const actions = fileActions();
+    actions.save();
+    actions.saveAs();
+    actions.open();
     window.removeEventListener('gladoffice-save-request', record);
     window.removeEventListener('gladoffice-open-request', record);
     expect(events).toEqual([

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import {
     Ruler,
     Columns2,
@@ -29,22 +29,22 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import ColorButton from '../ColorButton.svelte';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore, type Tool } from '@/app/stores/viewStore';
-  import { BUILTIN_STAMPS, useAnnotationStore } from '@/app/stores/annotationStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore, type Tool } from '@/app/stores/viewStore';
+  import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
   import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
 
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
   const hasDoc = $derived(document.current.doc !== null);
   const tool = $derived(view.current.tool);
-  const setTool = useViewStore.getState().setTool;
+  const setTool = viewStore.getState().setTool;
   const leftPanel = $derived(view.current.leftPanel);
-  const setLeftPanel = useViewStore.getState().setLeftPanel;
+  const setLeftPanel = viewStore.getState().setLeftPanel;
   const style = $derived(annotation.current.style);
-  const setStyle = useAnnotationStore.getState().setStyle;
-  const setStamp = useAnnotationStore.getState().setStamp;
+  const setStyle = annotationStore.getState().setStyle;
+  const setStamp = annotationStore.getState().setStamp;
   const stamp = $derived(annotation.current.stamp);
   const d = $derived(!hasDoc);
   const toggle = (next: Tool) => setTool(tool === next ? 'hand' : next);
@@ -90,7 +90,7 @@
     icon={Columns2}
     label={t('compare.title')}
     disabled={d}
-    onclick={() => useUiStore.getState().openDialog('compare')}
+    onclick={() => uiStore.getState().openDialog('compare')}
     testId="review-compare"
   />
   {@render btn('note', StickyNote, t('ribbon.review.note'), 'tool-note')}
@@ -110,7 +110,7 @@
     icon={Ruler}
     label={t('measure.title')}
     disabled={d}
-    onclick={() => useUiStore.getState().openDialog('measure')}
+    onclick={() => uiStore.getState().openDialog('measure')}
     testId="review-measure"
   />
   {@render btn('rect', Square, t('ribbon.review.rectangle'), 'tool-rect')}

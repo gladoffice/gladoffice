@@ -4,13 +4,13 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
     const ok = await protectActions.applyRedactions(rasterize);
-    if (ok) useUiStore.getState().toast('success', t('dialogs.applyRedactions.done', { count }));
+    if (ok) uiStore.getState().toast('success', t('dialogs.applyRedactions.done', { count }));
     onClose();
   };
 </script>

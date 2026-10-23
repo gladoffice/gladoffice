@@ -6,9 +6,9 @@ import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { renderPage } from '@/engine/pdfium/render';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
@@ -25,23 +25,23 @@ beforeEach(async () => {
     },
   );
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
-  useViewStore.setState({ tab: 'home', tool: 'hand', night: false, ribbonCollapsed: false });
+  viewStore.setState({ tab: 'home', tool: 'hand', night: false, ribbonCollapsed: false });
 });
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   localStorage.clear();
   vi.unstubAllGlobals();
 });
 
 it('PDF night display leaves saved bytes and printed page pixels unchanged', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'blank.pdf', bytes: await createBlankDocument() });
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   const bytes = doc.save();
   const pixels = renderPage(doc, 0, { scale: 0.2 }).data;
-  const history = useHistoryStore.getState().past;
+  const history = historyStore.getState().past;
   renderSvelte(Ribbon, {});
   renderSvelte(PageStage, {});
   const view = within(document.body);
@@ -53,8 +53,8 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
   expect(loadViewPreferences().night).toBe(true);
   expect(doc.save()).toEqual(bytes);
   expect(renderPage(doc, 0, { scale: 0.2 }).data).toEqual(pixels);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useHistoryStore.getState().past).toBe(history);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(historyStore.getState().past).toBe(history);
 });
 
 it('PDF active-tab click collapses and restores the ribbon without losing its command state', async () => {

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { act } from '@testing-library/react';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { readFileSync } from 'node:fs';
@@ -59,10 +58,8 @@ it('PDF Svelte file controls preserve preference and focus across live language 
   flushSync();
   await waitFor(() => expect(preferences.getSnapshot()).toBe('JP'));
   expect(getCjkRegion()).toBe('JP');
-  await act(async () => {
-    await changeLanguage('zh-TW');
-    preferences.setLanguage('zh-TW');
-  });
+  await changeLanguage('zh-TW');
+  preferences.setLanguage('zh-TW');
   flushSync();
   expect(view.getByRole('combobox')).toBe(select);
   expect(select).toHaveFocus();

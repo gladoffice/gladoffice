@@ -8,10 +8,10 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, changeLanguage, i18next } from '@/app/i18n';
 import QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { addSignatureField } from '@/engine/sign';
 import { captureVisualSignatureTarget } from '@/app/forms/signature-placement';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
@@ -105,12 +105,12 @@ beforeEach(async () => {
   vi.mocked(decodeImageForEmbed).mockResolvedValue({ decoded: pixels } as Awaited<
     ReturnType<typeof decodeImageForEmbed>
   >);
-  useViewStore.getState().setTool('hand');
+  viewStore.getState().setTool('hand');
 });
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -121,7 +121,7 @@ async function openField() {
     { left: 100, bottom: 100, right: 300, top: 180 },
     'Approval',
   );
-  await useDocumentStore.getState().openBytes({ name: 'signature.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'signature.pdf', bytes });
   return captureVisualSignatureTarget(0, 0)!;
 }
 async function chooseImage() {
@@ -186,8 +186,8 @@ describe('QuickSign image and field integration', () => {
     click(screen.getByTestId('quicksign-place'));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
-    expect(useHistoryStore.getState().past).toHaveLength(1);
-    expect(useViewStore.getState().tool).toBe('hand');
+    expect(historyStore.getState().past).toHaveLength(1);
+    expect(viewStore.getState().tool).toBe('hand');
     expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(1);
   });
 
@@ -211,7 +211,7 @@ describe('QuickSign image and field integration', () => {
       if (reason === 'dispose') await view.unmount();
       if (reason === 'replace')
         await act(() =>
-          useDocumentStore
+          documentStore
             .getState()
             .openBytes({ name: 'other.pdf', bytes: target.document.save() }),
         );
@@ -220,13 +220,13 @@ describe('QuickSign image and field integration', () => {
         await Promise.resolve();
       });
       expect(
-        readAnnotations(useDocumentStore.getState().doc!, 0).filter(
+        readAnnotations(documentStore.getState().doc!, 0).filter(
           (a) => a.subtype === ANNOT.STAMP,
         ),
       ).toHaveLength(0);
-      expect(useHistoryStore.getState().past).toHaveLength(0);
+      expect(historyStore.getState().past).toHaveLength(0);
       expect(localStorage.getItem('otp.signatures')).toBeNull();
-      expect(useViewStore.getState().tool).toBe('hand');
+      expect(viewStore.getState().tool).toBe('hand');
     },
   );
 
@@ -262,14 +262,14 @@ describe('QuickSign image and field integration', () => {
       await Promise.resolve();
     });
     expect(screen.getByTestId('quicksign-place')).toBeDisabled();
-    expect(useHistoryStore.getState().past).toHaveLength(0);
+    expect(historyStore.getState().past).toHaveLength(0);
     expect(localStorage.getItem('otp.signatures')).toBeNull();
     await act(async () => {
       second();
       await Promise.resolve();
     });
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(historyStore.getState().past).toHaveLength(1);
   });
 
   it.each(['draw', 'type'] as const)(
@@ -296,8 +296,8 @@ describe('QuickSign image and field integration', () => {
       expect(screen.getByTestId('quicksign-place')).toBeEnabled();
       click(screen.getByTestId('quicksign-place'));
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-      expect(useAnnotationStore.getState().stamp.kind).toBe('image');
-      expect(useViewStore.getState().tool).toBe('stamp');
+      expect(annotationStore.getState().stamp.kind).toBe('image');
+      expect(viewStore.getState().tool).toBe('stamp');
       expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(1);
     },
   );
@@ -309,9 +309,9 @@ describe('QuickSign image and field integration', () => {
     await chooseImage();
     click(screen.getByTestId('quicksign-place'));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(useAnnotationStore.getState().stamp.kind).toBe('image');
-    expect(useViewStore.getState().tool).toBe('stamp');
-    expect(useHistoryStore.getState().past).toHaveLength(0);
+    expect(annotationStore.getState().stamp.kind).toBe('image');
+    expect(viewStore.getState().tool).toBe('stamp');
+    expect(historyStore.getState().past).toHaveLength(0);
     await view.unmount();
     const reused = setup({ onClose });
     click(screen.getByTitle(i18next.t('quickSign.use')));

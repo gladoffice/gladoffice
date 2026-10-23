@@ -3,9 +3,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { numberedPages } from '../engine/helpers/page-tools';
 import { pageActions } from '@/app/document/pageActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { setPlatform, type OpenedFile } from '@/platform';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractDocumentText } from '@/engine/pdfium/text';
@@ -21,17 +21,17 @@ beforeEach(() => {
   setPlatform(host);
 });
 afterEach(() => {
-  useDocumentStore.getState().close();
-  useUiStore.getState().setBusy(null);
+  documentStore.getState().close();
+  uiStore.getState().setBusy(null);
 });
 
 it('PDF N-up opens a generated result while retaining the edited source document', async () => {
   const bytes = await numberedPages(3);
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
   await attachToCurrentDocument();
   const run = readPage(editorStore, 0).runs[0]!;
   editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: 'Edited' }));
-  const source = useDocumentStore.getState().doc;
+  const source = documentStore.getState().doc;
   expect(await pageActions.nup({ perSheet: 2, direction: 'horizontal', separator: true })).toBe(
     true,
   );
@@ -45,19 +45,19 @@ it('PDF N-up opens a generated result while retaining the edited source document
   } finally {
     result.dispose();
   }
-  expect(useDocumentStore.getState().doc).toBe(source);
-  expect(useDocumentStore.getState().dirty).toBe(true);
-  expect(useHistoryStore.getState().past).toEqual([]);
+  expect(documentStore.getState().doc).toBe(source);
+  expect(documentStore.getState().dirty).toBe(true);
+  expect(historyStore.getState().past).toEqual([]);
   expect(host.saveAs).not.toHaveBeenCalled();
 });
 
 it.each(['cancel', 'permission', 'document', 'host'] as const)(
   'PDF page tools cancel stale document work and recheck live permissions before committing or opening output (%s)',
   async (kind) => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'source.pdf', bytes: await numberedPages(3) });
-    const source = useDocumentStore.getState().doc!;
+    const source = documentStore.getState().doc!;
     const abort = new AbortController();
     let allowed = true;
     const operation = pageActions.nup(
@@ -66,17 +66,17 @@ it.each(['cancel', 'permission', 'document', 'host'] as const)(
     );
     if (kind === 'cancel') abort.abort();
     if (kind === 'permission') allowed = false;
-    if (kind === 'document') useDocumentStore.getState().close();
+    if (kind === 'document') documentStore.getState().close();
     if (kind === 'host') setPlatform({ ...host, openNew: vi.fn(() => true) });
     expect(await operation).toBe(false);
     expect(openNew).not.toHaveBeenCalled();
-    expect(useHistoryStore.getState().past).toEqual([]);
+    expect(historyStore.getState().past).toEqual([]);
     expect(host.saveAs).not.toHaveBeenCalled();
   },
 );
 
 it('PDF N-up does not export a download when the host cannot open generated documents', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await numberedPages(2) });
   setPlatform({ ...host, openNew: undefined });
@@ -84,25 +84,25 @@ it('PDF N-up does not export a download when the host cannot open generated docu
     false,
   );
   expect(host.saveAs).not.toHaveBeenCalled();
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 
 it('PDF generated page tools remain cancellable through the busy overlay', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await numberedPages(8) });
   const operation = pageActions.nup({ perSheet: 2, direction: 'horizontal', separator: false });
-  expect(useUiStore.getState().busyCancel).toBeTypeOf('function');
-  useUiStore.getState().busyCancel!();
+  expect(uiStore.getState().busyCancel).toBeTypeOf('function');
+  uiStore.getState().busyCancel!();
   expect(await operation).toBe(false);
   expect(openNew).not.toHaveBeenCalled();
-  expect(useUiStore.getState().busyCancel).toBeNull();
+  expect(uiStore.getState().busyCancel).toBeNull();
 });
 
 it('PDF grid split opens its result while retaining the edited source document', async () => {
   const bytes = await numberedPages(2);
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
-  const source = useDocumentStore.getState().doc;
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  const source = documentStore.getState().doc;
   expect(await pageActions.splitGrid(4)).toBe(true);
   expect(openNew).toHaveBeenCalledTimes(1);
   const file = openNew.mock.calls[0]![0];
@@ -113,26 +113,26 @@ it('PDF grid split opens its result while retaining the edited source document',
   } finally {
     result.dispose();
   }
-  expect(useDocumentStore.getState().doc).toBe(source);
-  expect(useDocumentStore.getState().file!.bytes).toBe(bytes);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useHistoryStore.getState().past).toEqual([]);
+  expect(documentStore.getState().doc).toBe(source);
+  expect(documentStore.getState().file!.bytes).toBe(bytes);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(historyStore.getState().past).toEqual([]);
   expect(host.saveAs).not.toHaveBeenCalled();
 });
 
 it.each(['nup', 'grid'] as const)(
   'PDF generated page tools retain source history and flush pending text into both output modes (%s)',
   async (mode) => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'source.pdf', bytes: await numberedPages(2) });
     expect(await pageActions.rotate([0], 1)).toBe(true);
     await attachToCurrentDocument();
     const run = readPage(editorStore, 0).runs[0]!;
     editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: 'Edited' }));
-    const source = useDocumentStore.getState().doc;
+    const source = documentStore.getState().doc;
     const before = await currentDocumentBytes();
-    const history = [...useHistoryStore.getState().past];
+    const history = [...historyStore.getState().past];
     expect(history).toHaveLength(1);
     const success =
       mode === 'nup'
@@ -147,10 +147,10 @@ it.each(['nup', 'grid'] as const)(
     } finally {
       result.dispose();
     }
-    expect(useDocumentStore.getState().doc).toBe(source);
-    expect(useDocumentStore.getState().dirty).toBe(true);
+    expect(documentStore.getState().doc).toBe(source);
+    expect(documentStore.getState().dirty).toBe(true);
     expect(await currentDocumentBytes()).toEqual(before);
-    expect(useHistoryStore.getState().past).toEqual(history);
+    expect(historyStore.getState().past).toEqual(history);
     expect(host.saveAs).not.toHaveBeenCalled();
   },
 );

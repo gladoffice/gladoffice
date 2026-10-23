@@ -8,7 +8,7 @@
     loadPdfAgentPresets,
   } from '@gladoffice/ai-web/agent-panel-pdf-presets';
   import { createAgentPanelLocale } from '@gladoffice/ai-web/agent-panel-locale';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import PdfAgentActions from './PdfAgentActions.svelte';
   import { type PdfAgentEntrySnapshot, type PdfPreparedAgentAction } from './pdf-agent-entry';
 
@@ -66,9 +66,9 @@
       prepared = null;
       try {
         const result = captured.ok ? entry.request(captured.value, action) : captured;
-        if (!result.ok) useUiStore.getState().toast('error', labels!.actionFailed);
+        if (!result.ok) uiStore.getState().toast('error', labels!.actionFailed);
       } catch {
-        useUiStore.getState().toast('error', labels!.actionFailed);
+        uiStore.getState().toast('error', labels!.actionFailed);
       }
     }}
   />

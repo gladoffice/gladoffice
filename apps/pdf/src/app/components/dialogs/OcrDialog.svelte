@@ -7,7 +7,7 @@
   import Modal from './Modal.svelte';
   import { OCR_LANGUAGES } from '@/engine/ocr/languages';
   import { convertActions } from '@/app/convert/convertActions';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   let lang = $state('eng');
   let scope = $state(defaultScope('all'));
@@ -18,7 +18,7 @@
     onClose();
     const result = await convertActions.ocr({ langs: [lang], pages, skipPagesWithText: skip });
     if (result)
-      useUiStore.getState().toast(
+      uiStore.getState().toast(
         'success',
         t('dialogs.ocr.done', {
           pages: result.pagesProcessed,

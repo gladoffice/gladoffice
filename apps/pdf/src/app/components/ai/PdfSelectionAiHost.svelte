@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { watch } from '@/web-svelte/reactive';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import type { DeviceRect } from '@/engine/pdfium/coords';
   import { getPdfAgentEntry, subscribePdfAgentEntry } from './pdf-agent-entry';
   import PdfAgentControls from './PdfAgentControls.svelte';
   let { pageIndex, rects, zoom }: { pageIndex: number; rects: DeviceRect[]; zoom: number } =
     $props();
   const entry = watch({ getState: getPdfAgentEntry, subscribe: subscribePdfAgentEntry });
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const page = $derived(document.current.pages[pageIndex]);
   const last = $derived(rects[rects.length - 1]);
 </script>

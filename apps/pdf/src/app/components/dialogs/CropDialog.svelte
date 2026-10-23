@@ -7,12 +7,12 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { pageActions } from '@/app/document/pageActions';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   let { onClose }: { onClose: () => void } = $props();
   type Unit = 'pt' | 'mm' | 'in';
-  const view = watch(useViewStore);
-  const document = watch(useDocumentStore);
+  const view = watch(viewStore);
+  const document = watch(documentStore);
   const TO_PT: Record<Unit, number> = { pt: 1, mm: 72 / 25.4, in: 72 };
   const currentPage = $derived(view.current.currentPage);
   const current = $derived(document.current.pages[currentPage]);

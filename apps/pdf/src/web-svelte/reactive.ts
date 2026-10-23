@@ -5,7 +5,7 @@ import { i18next } from '@/app/i18n';
 
 /**
  * A store (zustand, or the text editor's store) read reactively:
- * `const view = watch(useViewStore)`, then `view.current.zoom` in markup or `$derived`.
+ * `const view = watch(viewStore)`, then `view.current.zoom` in markup or `$derived`.
  */
 export function watch<S>(store: { getState(): S; subscribe(listener: () => void): () => void }): {
   readonly current: S;

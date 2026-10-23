@@ -45,23 +45,23 @@
   import ColorButton from '../ColorButton.svelte';
   import { editorStore } from '@/app/editor/editorSession';
   import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
-  import { useHistoryStore } from '@/app/stores/historyStore';
+  import { historyStore } from '@/app/stores/historyStore';
   import { toolbarController } from '@/app/editor/toolbar-controller';
   import { selectionActions } from '@/app/editor/selection-actions';
   import { editActions } from '@/app/editor/edit-actions';
   import { toCssHex } from '@/engine/text/model/Color';
   import { flipBold } from '@/engine/text/util/fontFamily';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { viewStore } from '@/app/stores/viewStore';
 
   const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
 
-  const view = watch(useViewStore);
+  const view = watch(viewStore);
   const editor = watch(editorStore);
   const selected = watch({
     getState: () => editorStore.selection.value,
     subscribe: (update) => editorStore.selection.subscribe(update),
   });
-  const history = watch(useHistoryStore);
+  const history = watch(historyStore);
   const fonts = watch({ getState: deviceFonts, subscribe: onDeviceFonts });
   const state = $derived(editor.current);
   const pages = $derived(state.pages);
@@ -82,7 +82,7 @@
   const sel = selectionActions(editorStore);
   const actions = editActions();
   const tool = $derived(view.current.tool);
-  const setTool = useViewStore.getState().setTool;
+  const setTool = viewStore.getState().setTool;
   const ts = $derived(c.state);
   const boldTarget = $derived(ts.fontFamily ? flipBold(ts.fontFamily, !ts.bold) : null);
   const noRuns = $derived(!c.hasRunSelection);

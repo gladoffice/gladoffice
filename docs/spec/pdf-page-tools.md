@@ -130,7 +130,7 @@ Apache-2.0 provenance; original wrappers and tests use Apache-2.0.
 
 `PageToolsDialog` receives mode (`size`, `nup` or `grid`), live `lang`, a stable
 `documentKey`, `pageCount`, `firstPageSize`, live `canApply`, `onApply(request,
-signal): Promise<boolean>` and `onClose`. The host mounts it with `SvelteFeature`.
+signal): Promise<boolean>` and `onClose`. The Svelte dialog host mounts it directly.
 `canApply` describes document validity and permissions; it must not include the
 operation's own busy state. The dialog prevents repeat submission, while the
 existing global busy overlay exposes cancellation during output generation.

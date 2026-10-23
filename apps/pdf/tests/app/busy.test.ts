@@ -3,13 +3,13 @@ import { fireEvent, screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import Busy from '@/app/components/Busy.svelte';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 
 let component: ReturnType<typeof mount>;
 afterEach(async () => {
   await unmount(component);
-  useUiStore.getState().setBusy(null);
+  uiStore.getState().setBusy(null);
   vi.restoreAllMocks();
   document.body.replaceChildren();
 });
@@ -22,9 +22,9 @@ it('PDF busy progress stays above dialogs and cancels the operation', async () =
   const target = document.body.appendChild(document.createElement('div'));
   component = mount(Busy, { target });
   flushSync(() => {
-    useUiStore.getState().setBusy('textFonts');
-    useUiStore.getState().setBusyDetail('1 / 3');
-    useUiStore.getState().setBusyCancel(() => useUiStore.getState().setBusy(null));
+    uiStore.getState().setBusy('textFonts');
+    uiStore.getState().setBusyDetail('1 / 3');
+    uiStore.getState().setBusyCancel(() => uiStore.getState().setBusy(null));
   });
   const busy = screen.getByTestId('busy');
   expect(busy).toHaveAttribute('popover', 'manual');

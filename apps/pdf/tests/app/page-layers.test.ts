@@ -17,10 +17,10 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { rectToDevice } from '@/engine/pdfium/coords';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { createField, FIELD, FIELD_FLAG, allFields } from '@/engine/pdfium/forms';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { setPlatform, type Platform } from '@/platform';
@@ -29,15 +29,15 @@ import { initI18n, changeLanguage } from '@/app/i18n';
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  useViewStore.getState().setTool('hand');
+  viewStore.getState().setTool('hand');
 });
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 async function open(bytes: Uint8Array) {
-  await useDocumentStore.getState().openBytes({ name: 'layers.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'layers.pdf', bytes });
 }
 function pointer(element: HTMLElement, type: string, x: number, y: number) {
   element.setPointerCapture = vi.fn();
@@ -55,7 +55,7 @@ function pointer(element: HTMLElement, type: string, x: number, y: number) {
 }
 async function committed(count: number) {
   await waitFor(() => {
-    expect(useHistoryStore.getState().past).toHaveLength(count);
+    expect(historyStore.getState().past).toHaveLength(count);
     expect(blocked()).toBe(false);
   });
   flushSync();
@@ -73,7 +73,7 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
   const props = createComponentProps({ pageIndex: 0, zoom: 2, revision: 0 });
   const view = renderSvelte(LinkLayer, props);
   const internal = view.getByTestId('link-0-0');
-  const box = rectToDevice(useDocumentStore.getState().doc!, 0, rect, 2);
+  const box = rectToDevice(documentStore.getState().doc!, 0, rect, 2);
   expect(internal).toHaveStyle({
     left: `${box.left}px`,
     top: `${box.top}px`,
@@ -82,7 +82,7 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
   });
   expect(internal).toHaveAttribute('title', 'Page 2');
   fireEvent.click(internal);
-  expect(useViewStore.getState().scrollTarget?.page).toBe(1);
+  expect(viewStore.getState().scrollTarget?.page).toBe(1);
   fireEvent.click(view.getByTestId('link-0-1'));
   expect(openExternal).toHaveBeenCalledExactlyOnceWith('https://example.com/');
   flushSync(() => {
@@ -93,16 +93,16 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
 
 it('PDF find highlights follow the current hit and page zoom', async () => {
   await open(await makeFixture('text'));
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   const hits = searchPage(doc, 0, 'o');
-  useAnnotationStore.getState().setFindHits(hits, 0);
+  annotationStore.getState().setFindHits(hits, 0);
   const props = createComponentProps({ pageIndex: 0, zoom: 1 });
   const view = renderSvelte(FindLayer, props);
   const boxes = () => view.container.querySelectorAll<HTMLElement>('.rounded-sm');
   expect(boxes()).toHaveLength(hits.length);
   expect(boxes()[0]!.style.outline).toBe('1px solid #ea580c');
   flushSync(() => {
-    useAnnotationStore.getState().setFindCurrent(1);
+    annotationStore.getState().setFindCurrent(1);
     props.zoom = 2;
   });
   const box = rectToDevice(doc, 0, hits[1]!.rects[0]!, 2);
@@ -128,13 +128,13 @@ it('PDF annotations move, resize and edit with undo through page hit boxes', asy
   });
   const view = renderSvelte(AnnotLayer, { pageIndex: 0, zoom: 2, revision: 0 });
   const item = () => view.getByTestId('annot-0-0');
-  const before = readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect;
+  const before = readAnnotations(documentStore.getState().doc!, 0)[0]!.rect;
   pointer(item(), 'pointerdown', 40, 204);
   pointer(item(), 'pointermove', 60, 224);
   expect(item()).toHaveStyle({ left: '60px', top: '224px' });
   pointer(item(), 'pointerup', 60, 224);
   await committed(2);
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect.left).toBe(before.left + 10);
+  expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.rect.left).toBe(before.left + 10);
   const handle = item().querySelector<HTMLElement>('[data-handle="se"]')!;
   pointer(handle, 'pointerdown', 260, 304);
   pointer(handle, 'pointermove', 280, 324);
@@ -161,7 +161,7 @@ it('PDF annotations move, resize and edit with undo through page hit boxes', asy
 
 it('PDF drawing previews commit shapes and ink and finish polygons from the keyboard', async () => {
   await open(await makeFixture('blank'));
-  useViewStore.getState().setTool('rect');
+  viewStore.getState().setTool('rect');
   const view = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 2 });
   const layer = view.getByTestId('draw-layer-0');
   pointer(layer, 'pointerdown', 20, 20);
@@ -170,19 +170,19 @@ it('PDF drawing previews commit shapes and ink and finish polygons from the keyb
   pointer(layer, 'pointerup', 100, 60);
   await committed(1);
   expect(layer.querySelector('rect')).toBeNull();
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect).toEqual({
+  expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.rect).toEqual({
     left: 10,
     right: 50,
     top: 832,
     bottom: 812,
   });
-  flushSync(() => useViewStore.getState().setTool('ink'));
+  flushSync(() => viewStore.getState().setTool('ink'));
   pointer(layer, 'pointerdown', 20, 20);
   pointer(layer, 'pointermove', 30, 40);
   expect(layer.querySelector('polyline')).toHaveAttribute('points', '20,20 30,40');
   pointer(layer, 'pointerup', 30, 40);
   await committed(2);
-  flushSync(() => useViewStore.getState().setTool('polygon'));
+  flushSync(() => viewStore.getState().setTool('polygon'));
   for (const [x, y] of [
     [20, 20],
     [60, 20],
@@ -191,7 +191,7 @@ it('PDF drawing previews commit shapes and ink and finish polygons from the keyb
     pointer(layer, 'pointerdown', x!, y!);
   flushSync(() => fireEvent.keyDown(layer, { key: 'Enter' }));
   await committed(3);
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0).map((a) => a.subtype)).toEqual([
+  expect(readAnnotations(documentStore.getState().doc!, 0).map((a) => a.subtype)).toEqual([
     ANNOT.SQUARE,
     ANNOT.INK,
     ANNOT.POLYGON,
@@ -201,7 +201,7 @@ it('PDF drawing previews commit shapes and ink and finish polygons from the keyb
   flushSync(() => fireEvent.keyDown(layer, { key: 'Escape' }));
   expect(layer.querySelector('polyline')).toBeNull();
   expect(await undoDocumentOp()).toBe(true);
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(2);
+  expect(readAnnotations(documentStore.getState().doc!, 0)).toHaveLength(2);
 });
 
 it('PDF form choices and text drafts retain their values through field refreshes', async () => {
@@ -236,7 +236,7 @@ it('PDF form choices and text drafts retain their values through field refreshes
   expect(combo).toHaveValue('Gamma');
   fireEvent.blur(text);
   await committed(2);
-  const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
   expect(allFields(saved).map(({ field }) => field.value)).toEqual(['New draft', 'Gamma', 'Alpha']);
   saved.dispose();
   flushSync(() => {

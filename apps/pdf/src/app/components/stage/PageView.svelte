@@ -8,12 +8,12 @@
   import { readPageDecorationRegions } from '@/engine/pdfium/decoration-groups';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import { decorationActions } from '@/app/document/decoration-actions';
-  import { useDecorationSelectionStore } from '@/app/stores/decorationSelectionStore';
+  import { decorationSelectionStore } from '@/app/stores/decorationSelectionStore';
   import type { CommentMarginProps } from '@/app/annotations/comment-threads';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import type { PageInfo } from '@/engine/pdfium/document';
   import { deviceScale, renderPage } from '@/engine/pdfium/render';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
   import EditOverlay from '@/app/editor/components/EditOverlay.svelte';
   import LinkLayer from './LinkLayer.svelte';
@@ -22,8 +22,8 @@
   import DrawLayer from './DrawLayer.svelte';
   import FindLayer from './FindLayer.svelte';
   import FormLayer from './FormLayer.svelte';
-  import { useViewStore, MARKUP_TOOLS, isAnnotTool } from '@/app/stores/viewStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
+  import { viewStore, MARKUP_TOOLS, isAnnotTool } from '@/app/stores/viewStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
 
   let {
     info,
@@ -49,10 +49,10 @@
     editing: boolean;
     commentMargin?: CommentMarginProps;
   } = $props();
-  const documentState = watch(useDocumentStore);
-  const decoration = watch(useDecorationSelectionStore);
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const documentState = watch(documentStore);
+  const decoration = watch(decorationSelectionStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
   const doc = $derived(documentState.current.doc);
   const tool = $derived(view.current.tool);
   const tab = $derived(view.current.tab);
@@ -78,7 +78,7 @@
     if (!document || !decorationRegions.length) return null;
     const canModify = () =>
       !document.isDisposed &&
-      useDocumentStore.getState().doc === document &&
+      documentStore.getState().doc === document &&
       (isOwnerUnlocked(document) || readPermissions(document).modify);
     return {
       documentKey: document,
@@ -87,11 +87,11 @@
       zoom: cssWidth / info.width,
       selectedId: selectedDecoration,
       canRemove: canModify(),
-      onSelect: (id) => useDecorationSelectionStore.getState().select(id),
+      onSelect: (id) => decorationSelectionStore.getState().select(id),
       async onRemove(id, signal) {
         const ok = await decorationActions.remove(id, { document, signal, canApply: canModify });
-        if (ok && useDecorationSelectionStore.getState().selectedId === id)
-          useDecorationSelectionStore.getState().select(null);
+        if (ok && decorationSelectionStore.getState().selectedId === id)
+          decorationSelectionStore.getState().select(null);
         return ok;
       },
     };
@@ -117,7 +117,7 @@
       const timer = setTimeout(
         () => {
           enqueueRender(key, priority, () => {
-            const doc = useDocumentStore.getState().doc;
+            const doc = documentStore.getState().doc;
             if (!doc || doc.isDisposed) return null;
             const scale = deviceScale(info, zoom, dpr);
             return renderPage(doc, info.index, { scale });
@@ -184,7 +184,7 @@
       zoom={cssWidth / info.width}
       {revision}
       design={tab === 'forms'}
-      onSignField={(target) => useUiStore.getState().openDialog('quickSign', { target })}
+      onSignField={(target) => uiStore.getState().openDialog('quickSign', { target })}
     />
     <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} {revision} />
     {#if tool === 'select' || tool === 'redact-text' || (MARKUP_TOOLS as readonly string[]).includes(tool)}

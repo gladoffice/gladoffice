@@ -3,10 +3,10 @@
   import { untrack } from 'svelte';
   import { t, watch } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
-  import { protectActions, useSignStore } from '@/app/protect/protectActions';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { protectActions, signStore } from '@/app/protect/protectActions';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { isSigned } from '@/app/document/saveDocument';
   import { readPermissions } from '@/engine/pdfium/security';
   import Button from './Button.svelte';
@@ -17,9 +17,9 @@
   import type { ValidationFiles } from '@/engine/sign/ltv';
 
   let { onClose, payload }: { onClose: () => void; payload?: Record<string, unknown> } = $props();
-  const sign = watch(useSignStore);
-  const view = watch(useViewStore);
-  const document = watch(useDocumentStore);
+  const sign = watch(signStore);
+  const view = watch(viewStore);
+  const document = watch(documentStore);
   const id = $derived(sign.current.id);
   const doc = $derived(document.current.doc);
   const pageIndex = $derived(
@@ -77,7 +77,7 @@
         certify: certify && canCertify ? (Number(level) as 1 | 2 | 3) : undefined,
       });
       if (ok) {
-        useUiStore.getState().toast('success', t('dialogs.sign.done'));
+        uiStore.getState().toast('success', t('dialogs.sign.done'));
         onClose();
       }
     } finally {
@@ -121,7 +121,7 @@
               </span>
             {/if}
           </span>
-          <Button onclick={() => useSignStore.getState().setId(null)}>
+          <Button onclick={() => signStore.getState().setId(null)}>
             {t('dialogs.sign.change')}
           </Button>
         </div>
@@ -153,7 +153,7 @@
             data-testid="sign-create-id"
             onclick={() => {
               onClose();
-              useUiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload });
+              uiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload });
             }}
           >
             {t('dialogs.sign.createNew')}

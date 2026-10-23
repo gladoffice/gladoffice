@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { decorationActions } from '@/app/document/decoration-actions';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { extractPageText } from '@/engine/pdfium/text';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
 
@@ -11,7 +11,7 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 const pageTexts = () => saved((doc) => [0, 1].map((page) => extractPageText(doc, page)));

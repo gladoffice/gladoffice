@@ -6,7 +6,7 @@
  */
 import { pageActions } from '@/app/document/pageActions';
 import { readDocument } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages } from '@/engine/pdfium/pages';
 import { edited, opTool, pageIndices, schema, type PdfOpDefinition } from './ops';
@@ -22,7 +22,7 @@ const range = {
 };
 
 const baseName = () =>
-  (useDocumentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
+  (documentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
 
 /** One PDF per list of zero-based pages, read from the current document. */
 async function readRanges(ranges: number[][]): Promise<Uint8Array[]> {
@@ -174,7 +174,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
       ) as Record<(typeof sides)[number], number>;
       if (sides.every((side) => !margins[side]))
         throw new PdfAgentFailure('invalid', 'Give at least one margin, or reset: true.');
-      const { pages } = useDocumentStore.getState();
+      const { pages } = documentStore.getState();
       if (
         indices.some(
           (index) =>

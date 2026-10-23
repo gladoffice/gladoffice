@@ -2,13 +2,14 @@
 // Undo across Save (docs/spec/pdf-parity-plan.md, "Acceptance (2026-10-11)", ‡).
 import '../engine/helpers/pdfium';
 import { readFileSync } from 'node:fs';
-import { act, cleanup, waitFor } from '@testing-library/react';
+import { flushSync } from 'svelte';
+import { waitFor } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { editorStore, enterEditMode, isEditorAttached } from '@/app/editor/editorSession';
 import { undoEditorOp } from '@/app/document/runDocumentOp';
 import { readPage } from '@/engine/text/session';
@@ -18,7 +19,7 @@ import { extractPageText } from '@/engine/pdfium/text';
 import { countSignatures } from '@/engine/sign/verify';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
 
-vi.mock('@/app/App', () => ({ App: () => null }));
+vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 // The browser converter and its worker are not here; the Convert tab's own action still runs.
 vi.mock('@/engine/convert/office', () => ({
   pdfToOffice: async (
@@ -39,10 +40,9 @@ const NOTICE =
 
 let handle: PdfEditorHandle | undefined;
 afterEach(() => {
-  cleanup();
-  act(() => handle?.dispose());
+  flushSync(() => handle?.dispose());
   handle = undefined;
-  useUiStore.setState({ toasts: [] });
+  uiStore.setState({ toasts: [] });
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -64,13 +64,13 @@ async function open(bytes: Uint8Array) {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
   };
-  handle = await act(() => mountEditor(document.createElement('div'), context));
+  handle = await mountEditor(document.createElement('div'), context);
 }
 
 /** Save through the host and report the shell's clean "saved" receipt. */
 async function save(): Promise<OfficeFile> {
   const file = await handle!.save();
-  act(() =>
+  flushSync(() =>
     window.dispatchEvent(
       new CustomEvent('gladoffice-save-complete', { detail: { file, clean: true } }),
     ),
@@ -85,7 +85,7 @@ async function editFox() {
   editorStore.dispatch(
     new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: fox.text.replace('dog', 'cat') }),
   );
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().dirty).toBe(true);
 }
 
 async function text(bytes: Uint8Array): Promise<string> {
@@ -119,37 +119,37 @@ async function signed(): Promise<Uint8Array> {
 it('PDF Save keeps the text history of an unsigned document so Undo after Save restores the text and the next Save writes it', async () => {
   await open(ORIGINAL);
   await editFox();
-  const document = useDocumentStore.getState().doc;
+  const document = documentStore.getState().doc;
 
   const first = await save();
   expect(await text(first.bytes)).toContain('lazy cat');
-  expect(useDocumentStore.getState().doc === document).toBe(true);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useDocumentStore.getState().file?.bytes).toEqual(first.bytes);
+  expect(documentStore.getState().doc === document).toBe(true);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().file?.bytes).toEqual(first.bytes);
   expect(editorStore.history.canUndo).toBe(true);
 
   expect(await undoEditorOp()).toBe(true);
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().dirty).toBe(true);
   const second = await save();
   expect(await text(second.bytes)).toContain('lazy dog');
   expect(await text(second.bytes)).not.toContain('lazy cat');
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useUiStore.getState().toasts).toEqual([]);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(uiStore.getState().toasts).toEqual([]);
 });
 
 it('PDF Save of a signed document appends an incremental update, restarts the text history and says so', async () => {
   const original = await signed();
   await open(original);
   await editFox();
-  const document = useDocumentStore.getState().doc;
+  const document = documentStore.getState().doc;
 
   const file = await save();
   expect(file.bytes.subarray(0, original.length)).toEqual(original);
   expect(await signatures(file.bytes)).toBe(1);
   expect(await text(file.bytes)).toContain('lazy cat');
-  await waitFor(() => expect(useDocumentStore.getState().doc === document).toBe(false));
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useUiStore.getState().toasts.map((toast) => toast.message)).toEqual([NOTICE]);
+  await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(uiStore.getState().toasts.map((toast) => toast.message)).toEqual([NOTICE]);
   await waitFor(() => expect(isEditorAttached()).toBe(true));
   expect(editorStore.history.canUndo).toBe(false);
 });
@@ -157,10 +157,10 @@ it('PDF Save of a signed document appends an incremental update, restarts the te
 it('PDF Save of a signed document without text history shows no notice', async () => {
   await open(await signed());
   await enterEditMode();
-  const document = useDocumentStore.getState().doc;
+  const document = documentStore.getState().doc;
   await save();
-  await waitFor(() => expect(useDocumentStore.getState().doc === document).toBe(false));
-  expect(useUiStore.getState().toasts).toEqual([]);
+  await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
+  expect(uiStore.getState().toasts).toEqual([]);
 });
 
 it("the workspace control runs the PDF editor's own Undo and Redo and goes to a page", async () => {
@@ -170,9 +170,9 @@ it("the workspace control runs the PDF editor's own Undo and Redo and goes to a 
   expect(editorStore.history.canUndo).toBe(false);
   expect(await handle!.redo!()).toBe(true);
   expect(editorStore.history.canUndo).toBe(true);
-  const pages = useDocumentStore.getState().pages.length;
+  const pages = documentStore.getState().pages.length;
   expect(await handle!.navigate!({ page: pages })).toBe(true);
-  expect(useViewStore.getState().currentPage).toBe(pages - 1);
+  expect(viewStore.getState().currentPage).toBe(pages - 1);
   expect(await handle!.navigate!({ page: pages + 1 })).toBe(false);
   expect(await handle!.navigate!({ slide: 1 })).toBe(false);
 });
@@ -192,8 +192,8 @@ it("the workspace control exports the PDF through the Convert tab's own actions"
   expect(new TextDecoder().decode(docx.bytes)).toBe('converted to docx');
   expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]]);
   // the current page as a PNG
-  const pages = useDocumentStore.getState().pages.length;
-  useViewStore.getState().goToPage(pages - 1);
+  const pages = documentStore.getState().pages.length;
+  viewStore.getState().goToPage(pages - 1);
   const png = await handle!.exportAs!('png');
   expect(png).toMatchObject({ name: `source-${pages}.png`, mimeType: 'image/png' });
   expect([...png.bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
@@ -201,10 +201,10 @@ it("the workspace control exports the PDF through the Convert tab's own actions"
   const images = await handle!.exportAs!('images', { onProgress: progress });
   expect(images.name).toBe(pages > 1 ? 'source-images.zip' : 'source-1.png');
   expect(progress).toHaveBeenLastCalledWith({ done: pages, total: pages });
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().dirty).toBe(true);
   // under another operation's busy overlay nothing starts
-  useUiStore.getState().setBusy('print');
+  uiStore.getState().setBusy('print');
   await expect(handle!.exportAs!('txt')).rejects.toMatchObject({ code: 'busy' });
-  useUiStore.getState().setBusy(null);
+  uiStore.getState().setBusy(null);
   await expect(handle!.exportAs!('pdf')).rejects.toMatchObject({ code: 'unsupported' });
 });

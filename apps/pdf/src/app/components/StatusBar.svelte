@@ -3,13 +3,13 @@
   import { Lock, Minus, Plus, ShieldCheck } from 'lucide';
   import { isSigned } from '@/app/document/saveDocument';
   import { isEncrypted } from '@/engine/pdfium/security';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
   import Icon from '@/web-svelte/Icon.svelte';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const zoom = $derived(view.current.zoom);
@@ -28,7 +28,7 @@
     const n = parseInt(pageInput, 10);
     if (Number.isFinite(n) && n >= 1 && n <= pageCount) {
       // Leaving an unchanged field must not reset a scrolled page to its top.
-      if (explicit || n - 1 !== currentPage) useViewStore.getState().goToPage(n - 1);
+      if (explicit || n - 1 !== currentPage) viewStore.getState().goToPage(n - 1);
     } else pageInput = String(currentPage + 1);
   }
 </script>
@@ -56,7 +56,7 @@
       <button
         type="button"
         class="flex items-center gap-1 text-green-700 hover:underline"
-        onclick={() => useViewStore.getState().setLeftPanel('signatures')}
+        onclick={() => viewStore.getState().setLeftPanel('signatures')}
         data-testid="status-signed"
       >
         <Icon icon={ShieldCheck} size={13} />
@@ -74,7 +74,7 @@
       <button
         type="button"
         aria-label={t('ribbon.home.zoomOut')}
-        onclick={() => useViewStore.getState().zoomOut()}
+        onclick={() => viewStore.getState().zoomOut()}
         class="rounded p-0.5 hover:bg-slate-200"><Icon icon={Minus} size={14} /></button
       >
       <select
@@ -84,7 +84,7 @@
         value={ZOOM_STEPS.includes(zoom) ? String(zoom) : 'custom'}
         onchange={(e) =>
           e.currentTarget.value !== 'custom' &&
-          useViewStore.getState().setZoom(Number(e.currentTarget.value))}
+          viewStore.getState().setZoom(Number(e.currentTarget.value))}
       >
         {#if !ZOOM_STEPS.includes(zoom)}
           <option value="custom">{Math.round(zoom * 100)}%</option>
@@ -96,7 +96,7 @@
       <button
         type="button"
         aria-label={t('ribbon.home.zoomIn')}
-        onclick={() => useViewStore.getState().zoomIn()}
+        onclick={() => viewStore.getState().zoomIn()}
         class="rounded p-0.5 hover:bg-slate-200"><Icon icon={Plus} size={14} /></button
       >
     </span>

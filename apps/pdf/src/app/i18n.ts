@@ -1,5 +1,4 @@
 import i18next from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import type { Lang } from '@gladoffice/i18n';
 import en from '@/locales/en.json';
 
@@ -37,7 +36,7 @@ let initPromise: Promise<void> | null = null;
 export function initI18n(lng: Lang = 'en'): Promise<void> {
   if (!initPromise) {
     initPromise = (async () => {
-      await i18next.use(initReactI18next).init({
+      await i18next.init({
         resources: { en: { translation: en } },
         lng: 'en',
         fallbackLng: 'en',

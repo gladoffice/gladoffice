@@ -5,8 +5,8 @@ import type { OfficeFile } from '@gladoffice/platform';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addDisplayedText, numberedPages } from '../engine/helpers/page-tools';
 import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { pageActions } from '@/app/document/pageActions';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import {
@@ -25,7 +25,7 @@ afterEach(() => {
   surface?.dispose();
   surface = undefined;
   detachEditor();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 
@@ -40,7 +40,7 @@ async function setup(
     bytes = fixture.save();
     fixture.dispose();
   }
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
   surface = createPdfAgentSurface(options.openOutput ? { openOutput: options.openOutput } : {});
   return surface;
 }
@@ -60,7 +60,7 @@ async function run(
   await agent.endRun({ runId });
   return replies;
 }
-const rotations = () => useDocumentStore.getState().pages.map((page) => page.rotation);
+const rotations = () => documentStore.getState().pages.map((page) => page.rotation);
 const rotate = (page = 1, quarterTurns = 1) =>
   call('pdf_pages_rotate', { pages: [page], quarterTurns });
 
@@ -75,9 +75,9 @@ it('PDF agent reads and mutates real documents through the manual operations', a
   expect(read).toMatchObject({ ok: true });
   expect(read!.ok && read!.value.output).toContain('Page two');
   expect(rotated).toMatchObject({ ok: true, value: { mutated: true } });
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
-  expect(useDocumentStore.getState().dirty).toBe(true);
-  const reopened = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
+  expect(documentStore.getState().dirty).toBe(true);
+  const reopened = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     expect(reopened.pageInfo(0).rotation).toBe(1);
     expect(extractPageText(reopened, 0)).toContain('Page one');
@@ -105,12 +105,12 @@ it('PDF agent selection runs offer only the captured selection tools', async () 
   expect(read).toMatchObject({ ok: true, value: { output: 'Page one' } });
   expect(pageWide).toMatchObject({ ok: false, code: 'unsupported' });
   expect(readPages).toMatchObject({ ok: false, code: 'unsupported' });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF agent refuses invalid input and tools outside the catalog without a change', async () => {
   const agent = await setup();
-  const before = useDocumentStore.getState().file!.bytes;
+  const before = documentStore.getState().file!.bytes;
   const replies = await run(agent, 'run', [
     rotate(9),
     call('pdf_pages_rotate', { pages: [1], quarterTurns: 1, extra: true }),
@@ -127,19 +127,19 @@ it('PDF agent refuses invalid input and tools outside the catalog without a chan
     'invalid',
   ]);
   expect(replies[5]).toMatchObject({ ok: false, code: 'unsupported' });
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF agent run undoes as one step while it is the latest change', async () => {
   const agent = await setup();
   await run(agent, 'run', [rotate(), call('pdf_pages_reverse')]);
   expect(rotations()).toEqual([0, 1]);
-  expect(useHistoryStore.getState().past).toHaveLength(2);
+  expect(historyStore.getState().past).toHaveLength(2);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(rotations()).toEqual([0, 0]);
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Page one');
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Page one');
+  expect(historyStore.getState().past).toHaveLength(0);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'gone' });
   // Redo brings the run back, one tool edit at a time.
   expect(await redoDocumentOp()).toBe(true);
@@ -177,9 +177,9 @@ it('PDF agent Undo run still works after the document is saved', async () => {
   const agent = await setup();
   await run(agent, 'run', [rotate()]);
   // The mount adopts the saved bytes after a clean save (src/web/index.ts).
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   expect(await state.replaceBytes(state.file!.bytes)).not.toBeNull();
-  useDocumentStore.getState().setDirty(false);
+  documentStore.getState().setDirty(false);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(rotations()).toEqual([0, 0]);
 });
@@ -204,7 +204,7 @@ it('PDF agent runs a hundred runs in one tab without reaching a limit', async ()
 it('PDF agent output opens a background tab and leaves the source unchanged', async () => {
   const openOutput = vi.fn<(file: OfficeFile) => void>();
   const agent = await setup({ bytes: await numberedPages(4), openOutput });
-  const before = useDocumentStore.getState().file!.bytes;
+  const before = documentStore.getState().file!.bytes;
   const replies = await run(agent, 'run', [
     call('pdf_pages_nup', { perSheet: 2, direction: 'horizontal', separator: false }),
     call('pdf_pages_split_grid', { count: 2 }),
@@ -218,7 +218,7 @@ it('PDF agent output opens a background tab and leaves the source unchanged', as
     expect(derived.pageCount).toBeGreaterThan(0);
     derived.dispose();
   }
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
+  expect(documentStore.getState().file!.bytes).toBe(before);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'gone' });
   // Without an output host the tools are not offered.
   surface!.dispose();
@@ -235,13 +235,13 @@ it('PDF agent stops a run when the source is replaced', async () => {
     ok: true,
     value: null,
   });
-  await useDocumentStore.getState().openBytes({ name: 'other.pdf', bytes: await numberedPages(2) });
+  await documentStore.getState().openBytes({ name: 'other.pdf', bytes: await numberedPages(2) });
   expect(await agent.execute({ runId: 'run', call: rotate() })).toMatchObject({
     ok: false,
     code: 'stale',
   });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(historyStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 
 function editText(find: string, nextText: string) {
@@ -281,7 +281,7 @@ it('PDF agent preserves manual text entered during an asynchronous AI replacemen
   editText('Hello', 'LATER MANUAL EDIT GladOffice PDF');
   release();
   expect(await pending).toMatchObject({ ok: false, code: 'stale' });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
   const saved = await PdfDocument.open((await currentDocumentBytes())!);
   try {
     expect(extractPageText(saved, 0)).toContain('LATER MANUAL EDIT GladOffice PDF');
@@ -289,7 +289,7 @@ it('PDF agent preserves manual text entered during an asynchronous AI replacemen
     saved.dispose();
   }
   editorStore.undo();
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello GladOffice PDF');
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello GladOffice PDF');
 });
 
 it('PDF captured selection refuses another matching run after manual edits', async () => {
@@ -323,7 +323,7 @@ it('PDF captured selection refuses another matching run after manual edits', asy
   } finally {
     saved.dispose();
   }
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF captured selection follows its own successful replacements', async () => {
@@ -342,7 +342,7 @@ it('PDF captured selection follows its own successful replacements', async () =>
     { ok: true, value: { mutated: true } },
     { ok: true, value: { mutated: true } },
   ]);
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
 });
 
 it('PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm', async () => {
@@ -365,8 +365,8 @@ it('PDF agent marks page deletion, redaction, flattening and compression for the
     ok: true,
     value: null,
   });
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().pages).toHaveLength(2);
+  expect(historyStore.getState().past).toHaveLength(0);
   await agent.endRun({ runId: 'assess' });
 });
 
@@ -388,7 +388,7 @@ it('the PDF guide spells out what the compact tools leave out; inputs are still 
   expect(unknown!.ok && unknown!.value).toMatchObject({ isError: true });
   expect(unknown!.ok && unknown!.value.output).toContain('did you mean "markup"');
   expect(bad).toMatchObject({ ok: false, code: 'invalid' });
-  expect(useHistoryStore.getState().past).toEqual([]);
+  expect(historyStore.getState().past).toEqual([]);
 });
 
 it('the PDF manifest stays within its byte budget', async () => {

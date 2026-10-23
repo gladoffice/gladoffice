@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Review markup and drawn annotations through the annotation commands (docs/spec/pdf-agent.md). */
 import { annotationActions } from '@/app/annotations/annotationActions';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { ANNOT, LINE_ENDING, readAnnotations, type AnnotationSpec } from '@/engine/pdfium/annots';
 import type { Rect } from '@/engine/pdfium/links';
 import { searchPage, selectionRects } from '@/engine/pdfium/textsel';
@@ -44,7 +44,7 @@ const point = {
 };
 
 function doc() {
-  const current = useDocumentStore.getState().doc;
+  const current = documentStore.getState().doc;
   if (!current || current.isDisposed) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
   return current;
 }
@@ -57,7 +57,7 @@ function markupSpec(
   input: Record<string, unknown>,
 ): AnnotationSpec {
   const subtype = MARKUP[input.type as MarkupType];
-  const style = useAnnotationStore.getState().style;
+  const style = annotationStore.getState().style;
   const quads: Rect[] = selectionRects(doc(), pageIndex, start, count);
   if (!quads.length) throw new PdfAgentFailure('invalid', 'The text has no marked area.');
   return {
@@ -96,7 +96,7 @@ async function markText(input: Record<string, unknown>, context: PdfOpContext) {
 }
 
 function style(input: Record<string, unknown>) {
-  const current = useAnnotationStore.getState().style;
+  const current = annotationStore.getState().style;
   return {
     color: hexColor((input.color as string | undefined) ?? current.strokeColor),
     interiorColor: input.fill ? hexColor(input.fill as string) : null,
@@ -221,7 +221,7 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
     effect: 'source-edit',
     async execute(input, context) {
       const index = pageIndex(input.page, context.pageCount);
-      const current = useAnnotationStore.getState().style;
+      const current = annotationStore.getState().style;
       return edited(
         await annotationActions.create(
           index,

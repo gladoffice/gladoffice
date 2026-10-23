@@ -5,7 +5,7 @@
   import { normalizeLang } from '@gladoffice/i18n';
   import ImageToolsSignature from '@/web-svelte/ImageToolsSignature.svelte';
   import { signatureInkPixels } from '@/app/editor/image-tools-pixels';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { readPermissions, isOwnerUnlocked } from '@/engine/pdfium/security';
   import {
     placeCapturedVisualSignature,
@@ -13,8 +13,8 @@
   } from '@/app/forms/signature-placement';
   import type { ImagePixels } from '@/engine/text/util/imagePixels';
   import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { field, input } from './form';
@@ -104,7 +104,7 @@
   }
 
   let { onClose, target }: { onClose: () => void; target?: VisualSignatureTarget } = $props();
-  const owner = useDocumentStore.getState().doc;
+  const owner = documentStore.getState().doc;
   let lifetime = 0;
   let working = false;
   let busy = $state(false);
@@ -128,7 +128,7 @@
       version !== lifetime ||
       !owner ||
       owner.isDisposed ||
-      useDocumentStore.getState().doc !== owner ||
+      documentStore.getState().doc !== owner ||
       (target && target.document !== owner)
     )
       return false;
@@ -198,10 +198,10 @@
         // protects persistence and callbacks if the dialog was dismissed meanwhile.
         if (lifetime !== version) return;
       } else {
-        useAnnotationStore
+        annotationStore
           .getState()
           .setStamp({ kind: 'image', image, labelKey: 'quickSign.title' });
-        useViewStore.getState().setTool('stamp');
+        viewStore.getState().setTool('stamp');
       }
       if (remember) {
         const next = [

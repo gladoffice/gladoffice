@@ -7,7 +7,7 @@ import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
-import { useViewStore } from '@/app/stores/viewStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { exportSelectedImage } from '@/app/document/exportActions';
 
 const INSERTED_IMAGE_RATIO = 0.4;
@@ -58,7 +58,7 @@ export function editActions() {
     const file = await pickImageFile();
     if (!file) return;
     const { decoded, jpegBytes } = await decodeImageForEmbed(file);
-    const pageIndex = useViewStore.getState().currentPage;
+    const pageIndex = viewStore.getState().currentPage;
     const snapshot = editorStore.getState().pages[pageIndex];
     if (!snapshot) return;
     const w = snapshot.width * INSERTED_IMAGE_RATIO;

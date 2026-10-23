@@ -6,14 +6,14 @@
   import { imageStampSize } from '@/app/annotations/stamp-size';
   import { ANNOT, LINE_ENDING, type AnnotationSpec, type Point } from '@/engine/pdfium/annots';
   import { deviceToPage } from '@/engine/pdfium/coords';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
 
   type Pt = Point;
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
 
   /** Shape, ink, text-box, note and stamp tools: pointer capture + SVG preview, create on release. */
   let { pageIndex, zoom }: { pageIndex: number; zoom: number } = $props();
@@ -30,7 +30,7 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const toPage = (p: Pt): Point => {
-    const doc = useDocumentStore.getState().doc!;
+    const doc = documentStore.getState().doc!;
     return deviceToPage(doc, pageIndex, p.x, p.y, zoom);
   };
   const base = () => ({
@@ -63,7 +63,7 @@
   };
 
   const onPointerDown = (e: PointerEvent & { currentTarget: HTMLDivElement }) => {
-    if (e.button !== 0 || !useDocumentStore.getState().doc) return;
+    if (e.button !== 0 || !documentStore.getState().doc) return;
     const p = local(e);
     if (tool === 'polygon' || tool === 'polyline') {
       if (e.detail >= 2) {
@@ -85,14 +85,14 @@
         rect: { left: pp.x, bottom: pp.y - 20, right: pp.x + 20, top: pp.y },
         color: hexToRgb(style.highlightColor === '#ffeb3b' ? '#ffd200' : style.highlightColor),
       });
-      useViewStore.getState().setLeftPanel('comments');
+      viewStore.getState().setLeftPanel('comments');
       return;
     }
     if (tool === 'stamp') {
-      const captured = useDocumentStore.getState();
+      const captured = documentStore.getState();
       const document = captured.doc!;
       const canPlace = () => {
-        const current = useDocumentStore.getState();
+        const current = documentStore.getState();
         return (
           current.doc === document &&
           current.sourceGeneration === captured.sourceGeneration &&
@@ -209,8 +209,8 @@
           : {}),
       };
       void annotationActions.create(pageIndex, spec, true).then(() => {
-        const sel = useAnnotationStore.getState().selected;
-        if (sel) useAnnotationStore.getState().setEditing(sel);
+        const sel = annotationStore.getState().selected;
+        if (sel) annotationStore.getState().setEditing(sel);
       });
     }
   };

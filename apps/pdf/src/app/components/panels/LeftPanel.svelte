@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Bookmark, FileStack, MessageSquare, Paperclip, ShieldCheck } from 'lucide';
-  import { useViewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewStore';
+  import { viewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewStore';
   import { lang, t, watch } from '@/web-svelte/reactive';
   import Icon from '@/web-svelte/Icon.svelte';
   import SidebarResize from '@/web-svelte/SidebarResize.svelte';
@@ -18,7 +18,7 @@
     { id: 'signatures', icon: ShieldCheck, key: 'panels.signatures' },
     { id: 'comments', icon: MessageSquare, key: 'panels.comments' },
   ] satisfies { id: LeftPanelId; icon: typeof FileStack; key: string }[];
-  const view = watch(useViewStore);
+  const view = watch(viewStore);
   const panel = $derived(view.current.leftPanel);
 </script>
 
@@ -32,7 +32,7 @@
         data-testid={`panel-${id}`}
         data-tip={t(key)}
         data-tip-place="right"
-        onclick={() => useViewStore.getState().toggleLeftPanel(id)}
+        onclick={() => viewStore.getState().toggleLeftPanel(id)}
         class={[
           'flex h-8 w-8 items-center justify-center rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
           panel === id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:bg-slate-200',
@@ -61,7 +61,7 @@
     <SidebarResize
       lang={lang()}
       width={view.current.sidebarWidth}
-      onResize={useViewStore.getState().setSidebarWidth}
+      onResize={viewStore.getState().setSidebarWidth}
     />
   {/if}
 </div>

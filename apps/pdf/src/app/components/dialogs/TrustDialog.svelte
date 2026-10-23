@@ -7,11 +7,11 @@
   import { getPlatform } from '@/platform';
   import {
     inspectCertificates,
-    useTrustStore,
+    trustStore,
     type TrustedCertificate,
   } from '@/app/protect/trustStore';
   let { onClose }: { onClose: () => void } = $props();
-  const trust = watch(useTrustStore);
+  const trust = watch(trustStore);
   const certificates = $derived(trust.current.certificates);
   let pending: TrustedCertificate[] = $state.raw([]);
   let error = $state('');
@@ -47,7 +47,7 @@
     {#each certificates as c (c.fingerprint)}
       <div class="flex items-start gap-2 rounded border p-2">
         <div class="min-w-0 flex-1">{@render entry(c)}</div>
-        <Button onclick={() => useTrustStore.getState().remove(c.fingerprint)}>
+        <Button onclick={() => trustStore.getState().remove(c.fingerprint)}>
           {t('common.remove')}
         </Button>
       </div>
@@ -66,7 +66,7 @@
         variant="primary"
         onclick={() => {
           try {
-            useTrustStore.getState().add(pending);
+            trustStore.getState().add(pending);
             pending = [];
           } catch (e) {
             error = errorMessage(e);

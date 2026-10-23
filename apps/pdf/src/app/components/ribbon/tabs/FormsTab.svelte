@@ -2,8 +2,8 @@
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
   import FormFillControls from '@/web-svelte/FormFillControls.svelte';
-  import { useUiStore } from '@/app/stores/uiStore';
-  import { canFillForms, useFormStore } from '@/app/forms/formActions';
+  import { uiStore } from '@/app/stores/uiStore';
+  import { canFillForms, formStore } from '@/app/forms/formActions';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import {
     Braces,
@@ -21,16 +21,16 @@
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonButton from '../RibbonButton.svelte';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore, type Tool } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore, type Tool } from '@/app/stores/viewStore';
   import { formActions } from '@/app/forms/formActions';
   import { hasFormScripts } from '@/engine/forms/scripts';
 
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const hasDoc = $derived(document.current.doc !== null);
   const tool = $derived(view.current.tool);
-  const setTool = useViewStore.getState().setTool;
+  const setTool = viewStore.getState().setTool;
   const d = $derived(!hasDoc);
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
@@ -44,8 +44,8 @@
       return false;
     }
   });
-  const ui = watch(useUiStore);
-  const forms = watch(useFormStore);
+  const ui = watch(uiStore);
+  const forms = watch(formStore);
   const pageRevisions = $derived(document.current.pageRevisions);
   const loading = $derived(document.current.loading);
   const focusRevision = $derived(forms.current.focusRevision);
@@ -65,13 +65,13 @@
   });
   const run = async (action: () => Promise<unknown>) => {
     if (pending || busy) return;
-    const generation = useDocumentStore.getState().sourceGeneration;
+    const generation = documentStore.getState().sourceGeneration;
     pending = true;
     try {
       await action();
     } catch {
-      if (generation === useDocumentStore.getState().sourceGeneration)
-        useUiStore.getState().toast('error', t('forms.fill.unavailable'));
+      if (generation === documentStore.getState().sourceGeneration)
+        uiStore.getState().toast('error', t('forms.fill.unavailable'));
     } finally {
       pending = false;
     }
@@ -115,7 +115,7 @@
         result.status === 'missing'
           ? t('forms.fill.missing', { count: result.missing.length })
           : t(`forms.fill.${result.status}`);
-      useUiStore.getState().toast(result.status === 'complete' ? 'success' : 'info', message);
+      uiStore.getState().toast(result.status === 'complete' ? 'success' : 'info', message);
     })}
 />
 <RibbonGroup label={t('ribbon.groups.fields')}>

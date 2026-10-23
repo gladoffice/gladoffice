@@ -7,12 +7,12 @@ import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { changeLanguage, initI18n, i18next } from '@/app/i18n';
 import { setPlatform, type Platform } from '@/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useUiStore } from '@/app/stores/uiStore';
-import { protectActions, useSignStore } from '@/app/protect/protectActions';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { protectActions, signStore } from '@/app/protect/protectActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
-import { openFile } from '@/app/hooks/useFileActions';
+import { openFile } from '@/app/hooks/fileActions';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { createSelfSignedId } from '@/engine/sign';
@@ -34,23 +34,23 @@ beforeEach(async () => {
   openFiles.mockReset();
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ openFiles, saveAs, openExternal: vi.fn() });
-  useUiStore.setState({
+  uiStore.setState({
     dialog: null,
     passwordPrompt: null,
     errorDialog: null,
     toasts: [],
     busy: null,
   });
-  useSignStore.getState().setId(null);
-  await useDocumentStore
+  signStore.getState().setId(null);
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
-  useViewStore.setState({ currentPage: 0, selectedPages: [] });
+  viewStore.setState({ currentPage: 0, selectedPages: [] });
 });
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -77,10 +77,10 @@ it('PDF insert dialog inserts blank pages and selected file pages with undo', as
   select(screen.getByRole('combobox'), 'letter');
   click(screen.getByTestId('insert-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(useDocumentStore.getState().pages).toHaveLength(4);
-  expect(useDocumentStore.getState().pages[1]).toMatchObject({ width: 612, height: 792 });
+  expect(documentStore.getState().pages).toHaveLength(4);
+  expect(documentStore.getState().pages[1]).toMatchObject({ width: 612, height: 792 });
   expect(await undoDocumentOp()).toBe(true);
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(documentStore.getState().pages).toHaveLength(2);
   click(screen.getByRole('radio', { name: i18next.t('dialogs.insert.fromFile') }));
   expect(screen.getByTestId('insert-submit')).toBeDisabled();
   openFiles.mockResolvedValue([{ name: 'more.pdf', bytes: await makeFixture('two-pages') }]);
@@ -90,14 +90,14 @@ it('PDF insert dialog inserts blank pages and selected file pages with undo', as
   click(screen.getByText(i18next.t('dialogs.insert.atStart')));
   click(screen.getByTestId('insert-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledTimes(2));
-  expect(useDocumentStore.getState().pages).toHaveLength(3);
-  expect(useDocumentStore.getState().pages[0]!.width).toBe(842);
+  expect(documentStore.getState().pages).toHaveLength(3);
+  expect(documentStore.getState().pages[0]!.width).toBe(842);
   expect(await undoDocumentOp()).toBe(true);
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(documentStore.getState().pages).toHaveLength(2);
 });
 
 it('PDF compare dialog reports real page differences and switches previews', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   openFiles.mockResolvedValue([{ name: 'blank.pdf', bytes: await makeFixture('blank') }]);
@@ -144,13 +144,13 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   point(200);
   click(screen.getByTestId('measure-save'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toEqual(
+  expect(readAnnotations(documentStore.getState().doc!, 0)).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ subtype: ANNOT.LINE, contents: expect.stringContaining('50 mm') }),
     ]),
   );
   expect(await undoDocumentOp()).toBe(true);
-  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(0);
+  expect(readAnnotations(documentStore.getState().doc!, 0)).toHaveLength(0);
 });
 
 it('PDF batch dialog reorders files and exports processed PDFs', async () => {
@@ -178,7 +178,7 @@ it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   expect(output.pageCount).toBe(2);
   expect(output.pageInfo(0).rotation).toBe(2);
   output.dispose();
-  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(0);
+  expect(documentStore.getState().pages[0]!.rotation).toBe(0);
 });
 
 it('PDF sign dialog loads an ID with Enter and certifies the document', async () => {
@@ -204,7 +204,7 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
     reason: 'Approved',
     docMdp: 3,
   });
-  expect(useViewStore.getState().leftPanel).toBe('signatures');
+  expect(viewStore.getState().leftPanel).toBe('signatures');
 });
 
 it('PDF password dialog retries an encrypted file and error dialog dismisses its message', async () => {
@@ -227,8 +227,8 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   input(retry, 'secret');
   click(screen.getByTestId('password-submit'));
   await waitFor(() => expect(screen.queryByTestId('password-dialog')).not.toBeInTheDocument());
-  expect(useDocumentStore.getState().file!.name).toBe('locked.pdf');
-  expect(useDocumentStore.getState().password).toBe('secret');
+  expect(documentStore.getState().file!.name).toBe('locked.pdf');
+  expect(documentStore.getState().password).toBe('secret');
   await openFile({ name: 'invalid.pdf', bytes: new Uint8Array([1, 2, 3]) });
   mounted.push(mount(ErrorDialog, { target: document.body }));
   flushSync();
@@ -237,5 +237,5 @@ it('PDF password dialog retries an encrypted file and error dialog dismisses its
   );
   click(screen.getByRole('button', { name: 'OK' }));
   expect(screen.queryByTestId('error-dialog')).not.toBeInTheDocument();
-  expect(useUiStore.getState().errorDialog).toBeNull();
+  expect(uiStore.getState().errorDialog).toBeNull();
 });

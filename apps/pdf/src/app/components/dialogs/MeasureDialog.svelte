@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { currentDocumentBytes } from '@/app/editor/editorSession';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { renderPage, type RenderedBitmap } from '@/engine/pdfium/render';
@@ -22,8 +22,8 @@
   import { field, input } from './form';
 
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(useDocumentStore);
-  let page = $state(useViewStore.getState().currentPage);
+  const document = watch(documentStore);
+  let page = $state(viewStore.getState().currentPage);
   let kind = $state<MeasureKind>('distance');
   let unit = $state<MeasureUnit>('mm');
   let ratio = $state(1);
@@ -40,7 +40,7 @@
     void currentDocumentBytes()
       .then(() => {
         if (!active) return;
-        const doc = useDocumentStore.getState().doc;
+        const doc = documentStore.getState().doc;
         if (!doc) return;
         const info = doc.pageInfo(index);
         size = info;

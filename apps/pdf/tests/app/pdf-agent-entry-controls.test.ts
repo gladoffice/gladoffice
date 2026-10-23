@@ -6,9 +6,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { selectionRects } from '@/engine/pdfium/textsel';
@@ -23,10 +23,10 @@ const requestAgent = vi.fn();
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
-  useViewStore.setState({ tool: 'select', tab: 'home', ribbonCollapsed: false });
+  viewStore.setState({ tool: 'select', tab: 'home', ribbonCollapsed: false });
   surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({
     surface,
@@ -39,14 +39,14 @@ afterEach(async () => {
   await cleanupSvelte();
   entry.dispose();
   surface.dispose();
-  useDocumentStore.getState().close();
-  useAnnotationStore.getState().setTextSelection(null);
+  documentStore.getState().close();
+  annotationStore.getState().setTextSelection(null);
   vi.restoreAllMocks();
 });
 function dragSelection() {
   const layer = screen.getByTestId('text-layer-0');
   Object.defineProperty(layer, 'setPointerCapture', { configurable: true, value: vi.fn() });
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   const point = (index: number) => {
     const r = rectToDevice(doc, 0, selectionRects(doc, 0, index, 1)[0]!, 1);
     return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
@@ -82,7 +82,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
     selectionId: request.selectionId,
   });
   expect(context.ok && context.value.document).toBe('One True');
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 it('PDF preset opening prepares nothing remotely and an explicit preset sends once', async () => {
   entry.setAvailable(true);
@@ -112,7 +112,7 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
   flushSync();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
-  flushSync(() => useAnnotationStore.getState().setTextSelection(null));
+  flushSync(() => annotationStore.getState().setTextSelection(null));
   flushSync();
   expect(screen.queryByText('Ask AI')).toBeNull();
   dragSelection();
@@ -166,7 +166,7 @@ it('PDF cancelled native drags do not expose a captured AI action', async () => 
   flushSync();
   fireEvent(layer, new MouseEvent('pointercancel', { bubbles: true, button: 0 }));
   flushSync();
-  expect(useAnnotationStore.getState().textSelection).toBeNull();
+  expect(annotationStore.getState().textSelection).toBeNull();
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });

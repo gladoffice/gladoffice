@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { act } from '@testing-library/react';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import '../engine/helpers/pdfium';
@@ -9,9 +8,9 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 import WelcomeScreen from '@/app/components/WelcomeScreen.svelte';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
-import { useFileActions } from '@/app/hooks/useFileActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { fileActions } from '@/app/hooks/fileActions';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { rotatePages } from '@/engine/pdfium/pages';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -22,13 +21,13 @@ import { getCjkRegion, setCjkRegion } from '@/engine/text/config';
 
 // Keep the real host, file controls, PDFium and document operations. The canvas
 // renderer is unrelated to the file lifecycle and requires browser workers.
-vi.mock('@/app/App', () => ({ App: () => null }));
+vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 let handle: PdfEditorHandle | undefined;
 const cleanups: Array<() => void> = [];
 afterEach(async () => {
   for (const undo of cleanups.splice(0)) undo();
   await cleanupSvelte();
-  act(() => handle?.dispose());
+  flushSync(() => handle?.dispose());
   flushSync();
   handle = undefined;
   vi.restoreAllMocks();
@@ -54,14 +53,14 @@ async function open() {
   window.addEventListener('gladoffice-new-request', onNewRequest);
   cleanups.push(() => window.removeEventListener('gladoffice-new-request', onNewRequest));
   const container = document.body.appendChild(document.createElement('div'));
-  handle = await act(() => mountEditor(container, context));
+  handle = await mountEditor(container, context);
   return { context, openNew, save, container, newRequests };
 }
 
 it('PDF empty islands initialize editable blank documents', async () => {
   const { context } = await open();
-  expect(useDocumentStore.getState().doc).not.toBeNull();
-  expect(useDocumentStore.getState().pages).toHaveLength(1);
+  expect(documentStore.getState().doc).not.toBeNull();
+  expect(documentStore.getState().pages).toHaveLength(1);
   const saved = await handle!.save();
   const reopened = await PdfDocument.open(saved.bytes);
   expect(reopened.pageCount).toBe(1);
@@ -73,8 +72,8 @@ it('PDF empty islands initialize editable blank documents', async () => {
 it('PDF New asks the shell for a new document without replacing the dirty source', async () => {
   const { openNew, save, newRequests } = await open();
   expect(await runDocumentOp('rotate', (doc) => rotatePages(doc, [0], 1))).toBe(true);
-  const source = useDocumentStore.getState();
-  const history = useHistoryStore.getState().past;
+  const source = documentStore.getState();
+  const history = historyStore.getState().past;
   const before = (await handle!.save()).bytes;
   const menu = renderSvelte(Ribbon, {});
   fireEvent.click(menu.getByRole('button', { name: 'File' }));
@@ -84,9 +83,9 @@ it('PDF New asks the shell for a new document without replacing the dirty source
   // The shell's own New route (as Home and Docs use): it names the tab and keeps it clean.
   await waitFor(() => expect(newRequests).toEqual(['pdf']));
   expect(openNew).not.toHaveBeenCalled();
-  expect(useDocumentStore.getState().doc).toBe(source.doc);
-  expect(useDocumentStore.getState().dirty).toBe(true);
-  expect(useHistoryStore.getState().past).toBe(history);
+  expect(documentStore.getState().doc).toBe(source.doc);
+  expect(documentStore.getState().dirty).toBe(true);
+  expect(historyStore.getState().past).toBe(history);
   expect((await handle!.save()).bytes).toEqual(before);
   expect(save).not.toHaveBeenCalled();
 });
@@ -94,11 +93,11 @@ it('PDF New asks the shell for a new document without replacing the dirty source
 it('PDF New refuses a disposed host', async () => {
   const { openNew, newRequests } = await open();
   const host = getPlatform();
-  act(() => handle!.dispose());
+  flushSync(() => handle!.dispose());
   flushSync();
   handle = undefined;
   expect(host.newDocument?.()).toBe(false);
-  expect(await useFileActions().newBlank()).toBe(false);
+  expect(await fileActions().newBlank()).toBe(false);
   expect(newRequests).toEqual([]);
   expect(openNew).not.toHaveBeenCalled();
 });
@@ -114,7 +113,7 @@ it('PDF delivered New shortcuts use the same document creation action', async ()
   window.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(true);
   await waitFor(() => expect(newRequests).toEqual(['pdf']));
-  act(() => handle!.dispose());
+  flushSync(() => handle!.dispose());
   flushSync();
   handle = undefined;
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, cancelable: true }));
@@ -126,7 +125,7 @@ it('PDF generated-document capability refuses calls after its host is disposed',
   const { openNew } = await open();
   const host = getPlatform();
   const bytes = (await handle!.save()).bytes;
-  act(() => handle!.dispose());
+  flushSync(() => handle!.dispose());
   flushSync();
   handle = undefined;
   expect(host.openNew?.({ name: 'generated.pdf', bytes })).toBe(false);
@@ -138,19 +137,19 @@ it('PDF island CJK choices preserve source bytes and history across live languag
   await open();
   expect(getCjkRegion()).toBe('JP');
   const preferences = getCjkPreferences();
-  const source = useDocumentStore.getState().doc;
-  const history = useHistoryStore.getState().past;
+  const source = documentStore.getState().doc;
+  const history = historyStore.getState().past;
   const saved = await handle!.save();
-  await act(() => handle!.setLang('zh-TW'));
+  await handle!.setLang('zh-TW');
   flushSync();
   expect(getCjkRegion()).toBe('JP');
   preferences.set('SC');
   expect(getCjkRegion()).toBe('SC');
-  expect(useDocumentStore.getState().doc).toBe(source);
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useHistoryStore.getState().past).toBe(history);
+  expect(documentStore.getState().doc).toBe(source);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(historyStore.getState().past).toBe(history);
   expect((await handle!.save()).bytes).toEqual(saved.bytes);
-  act(() => handle!.dispose());
+  flushSync(() => handle!.dispose());
   flushSync();
   handle = undefined;
   expect(preferences.set('TC')).toBe(false);
@@ -159,7 +158,7 @@ it('PDF island CJK choices preserve source bytes and history across live languag
 
 it('PDF welcome actions ask the host to create and open documents', async () => {
   const { newRequests } = await open();
-  act(() => useDocumentStore.getState().close());
+  flushSync(() => documentStore.getState().close());
   flushSync();
   const onOpen = vi.fn();
   window.addEventListener('gladoffice-open-request', onOpen);
@@ -171,5 +170,5 @@ it('PDF welcome actions ask the host to create and open documents', async () => 
   fireEvent.click(view.getByTestId('welcome-open'));
   flushSync();
   expect(onOpen).toHaveBeenCalledTimes(1);
-  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(documentStore.getState().doc).toBeNull();
 });

@@ -7,14 +7,14 @@
     listAttachments,
     type Attachment,
   } from '@/engine/pdfium/attachments';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { getPlatform } from '@/platform';
   import { exportAttachment } from '@/app/document/exportActions';
   import Icon from '@/web-svelte/Icon.svelte';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
   const items = $derived.by(() => {

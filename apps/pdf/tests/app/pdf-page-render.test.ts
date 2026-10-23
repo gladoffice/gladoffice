@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { initI18n } from '@/app/i18n';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { insertBlankPage } from '@/engine/pdfium/pages';
@@ -14,12 +14,12 @@ let component: ReturnType<typeof mount>;
 const paint = vi.fn<(image: ImageData, x: number, y: number) => void>();
 beforeEach(async () => {
   await initI18n();
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'render.pdf', bytes: await makeFixture('rect') });
-  insertBlankPage(useDocumentStore.getState().doc!, 1, { width: 595, height: 842 });
-  useDocumentStore.getState().refreshPages();
-  useViewStore.setState({
+  insertBlankPage(documentStore.getState().doc!, 1, { width: 595, height: 842 });
+  documentStore.getState().refreshPages();
+  viewStore.setState({
     zoom: 0.5,
     zoomMode: 'custom',
     facing: false,
@@ -63,7 +63,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   paint.mockClear();
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
 });
 
 it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscreen canvases', async () => {
@@ -86,10 +86,10 @@ it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscre
   const paints = paint.mock.calls.length;
 
   expect(fireEvent.wheel(stage, { deltaY: -1 })).toBe(true);
-  expect(useViewStore.getState().zoom).toBe(0.5);
+  expect(viewStore.getState().zoom).toBe(0.5);
   expect(fireEvent.wheel(stage, { deltaY: -1, ctrlKey: true })).toBe(false);
   flushSync();
-  const zoom = useViewStore.getState().zoom;
+  const zoom = viewStore.getState().zoom;
   expect(zoom).toBeGreaterThan(0.5);
   expect(page.style.width).toBe(`${Math.round(595 * zoom)}px`);
   await vi.advanceTimersByTimeAsync(119);
@@ -112,6 +112,6 @@ it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscre
   expect(page.querySelector('.animate-pulse')).not.toBeNull();
   await vi.advanceTimersByTimeAsync(20);
   flushSync();
-  expect(canvas.width).toBe(Math.round(595 * useViewStore.getState().zoom));
+  expect(canvas.width).toBe(Math.round(595 * viewStore.getState().zoom));
   expect(page.querySelector('.animate-pulse')).toBeNull();
 });

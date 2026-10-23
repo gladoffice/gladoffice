@@ -5,7 +5,7 @@ import type { AgentHostPort, OfficeFile } from '@gladoffice/platform';
 import { makeFixture } from '../../engine/helpers/fixtures';
 import { addDisplayedText } from '../../engine/helpers/page-tools';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 
 /** A two-page PDF whose pages read "Page one" and "Page two" (plus `extra` lines). */
@@ -26,7 +26,7 @@ export async function openAgent(
     readAttachment?: AgentHostPort['readAttachment'];
   } = {},
 ): Promise<PdfAgentSurface> {
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
   return createPdfAgentSurface(options);
 }
 
@@ -58,7 +58,7 @@ export async function send(
 
 /** Reopen the current saved bytes and read them. */
 export async function saved<T>(read: (doc: PdfDocument) => T): Promise<T> {
-  const doc = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const doc = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     return read(doc);
   } finally {

@@ -7,7 +7,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { pageActions } from '@/app/document/pageActions';
-  import { useDocumentStore } from '@/app/stores/documentStore';
+  import { documentStore } from '@/app/stores/documentStore';
   let {
     onClose,
     payload,
@@ -15,7 +15,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
-  const document = watch(useDocumentStore);
+  const document = watch(documentStore);
   const pageCount = $derived(document.current.pages.length);
   const preset = untrack(() => payload?.pages as number[] | undefined);
   let scope: PageScopeValue = $state(

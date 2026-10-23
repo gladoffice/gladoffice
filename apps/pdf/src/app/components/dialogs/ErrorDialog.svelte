@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  const ui = watch(useUiStore);
+  const ui = watch(uiStore);
   const error = $derived(ui.current.errorDialog);
-  const clear = () => useUiStore.getState().clearError();
+  const clear = () => uiStore.getState().clearError();
 </script>
 
 {#if error}

@@ -11,9 +11,9 @@
     rectToDevice,
     type DeviceRect,
   } from '@/engine/pdfium/coords';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore, isFormTool } from '@/app/stores/viewStore';
-  import { formActions, pageFields, TOOL_FIELD_TYPE, useFormStore } from '@/app/forms/formActions';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore, isFormTool } from '@/app/stores/viewStore';
+  import { formActions, pageFields, TOOL_FIELD_TYPE, formStore } from '@/app/forms/formActions';
   import FillControl from './FormFillControl.svelte';
   import { watch } from '@/web-svelte/reactive';
 
@@ -36,9 +36,9 @@
     design: boolean;
     onSignField?: (target: VisualSignatureTarget) => void;
   } = $props();
-  const documentState = watch(useDocumentStore);
-  const view = watch(useViewStore);
-  const form = watch(useFormStore);
+  const documentState = watch(documentStore);
+  const view = watch(viewStore);
+  const form = watch(formStore);
   const doc = $derived(documentState.current.doc);
   const generation = $derived(documentState.current.sourceGeneration);
   const tool = $derived(view.current.tool);
@@ -84,7 +84,7 @@
     const type = TOOL_FIELD_TYPE[tool];
     if (type === undefined) return;
     const small = Math.abs(b.x1 - b.x0) < 6 && Math.abs(b.y1 - b.y0) < 6;
-    const info = useDocumentStore.getState().pages[pageIndex]!;
+    const info = documentStore.getState().pages[pageIndex]!;
     const rect = small
       ? (() => {
           const p = deviceToPage(doc, pageIndex, b.x0, b.y0, zoom);
@@ -93,7 +93,7 @@
       : deviceRectToPage(doc, pageIndex, b.x0, b.y0, b.x1, b.y1, zoom);
     if (type === FIELD.SIGNATURE) {
       void formActions.createSignatureField(pageIndex, rect);
-      useViewStore.getState().setTool('hand');
+      viewStore.getState().setTool('hand');
       return;
     }
     const spec = { type, rect } as Parameters<typeof formActions.create>[1];
@@ -107,7 +107,7 @@
       spec.exportValue = `Choice${existing.length + 1}`;
     }
     void formActions.create(pageIndex, spec);
-    useViewStore.getState().setTool('hand');
+    viewStore.getState().setTool('hand');
   };
 
   const commitDrag = () => {
@@ -186,7 +186,7 @@
         onpointerdown={(e) => {
           if (e.button !== 0) return;
           e.stopPropagation();
-          useFormStore.getState().select({ pageIndex, index: field.index, name: field.name });
+          formStore.getState().select({ pageIndex, index: field.index, name: field.name });
           e.currentTarget.setPointerCapture(e.pointerId);
           drag = {
             index: field.index,

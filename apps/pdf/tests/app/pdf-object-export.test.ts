@@ -7,7 +7,7 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import AttachmentsPanel from '@/app/components/panels/AttachmentsPanel.svelte';
 import { editActions } from '@/app/editor/edit-actions';
 import { setPlatform, type Platform } from '@/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import {
   attachToCurrentDocument,
   currentDocumentBytes,
@@ -21,7 +21,6 @@ import { exportAttachment } from '@/app/document/exportActions';
 import { unzlibSync } from 'fflate';
 import * as pngEncoder from '@/engine/text/util/externalImageEdit';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/web-svelte/reactive', async (original) => ({
   ...(await original<typeof import('@/web-svelte/reactive')>()),
   t: (key: string) => key,
@@ -43,11 +42,11 @@ function setup() {
 afterEach(async () => {
   for (const item of mounted.splice(0)) await unmount(item);
   document.body.replaceChildren();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 async function openObjects(permissions?: number) {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
   await attachToCurrentDocument();
@@ -63,20 +62,20 @@ async function openObjects(permissions?: number) {
     height: 1,
   });
   editorStore.dispatch(image);
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   addAttachment(doc, 'report.txt', new TextEncoder().encode('original attachment'));
-  useDocumentStore.getState().bump();
+  documentStore.getState().bump();
   if (permissions !== undefined) {
     await currentDocumentBytes();
     encryptDocument(doc, { userPassword: 'reader', ownerPassword: 'owner', permissions });
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'objects.pdf', bytes: doc.save() }, 'reader');
     await attachToCurrentDocument();
   }
   readPage(editorStore, 0);
   editorStore.selection.selectImage(editorStore.document!.page(0).images[0]!.id);
-  return useDocumentStore.getState().doc!;
+  return documentStore.getState().doc!;
 }
 
 describe('PDF attachment and selected-image exports', () => {
@@ -103,7 +102,7 @@ describe('PDF attachment and selected-image exports', () => {
       saveAs.mockResolvedValue({ ok, ...(ok ? {} : { cancelled: true }) });
       const bytes = await currentDocumentBytes();
       const history = editorStore.history.size();
-      const dirty = useDocumentStore.getState().dirty;
+      const dirty = documentStore.getState().dirty;
       setup();
       fireEvent.click(screen.getByTitle('panels.attachmentSave'));
       flushSync();
@@ -112,7 +111,7 @@ describe('PDF attachment and selected-image exports', () => {
       expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toBe('original attachment');
       expect(await currentDocumentBytes()).toEqual(bytes);
       expect(editorStore.history.size()).toEqual(history);
-      expect(useDocumentStore.getState().dirty).toBe(dirty);
+      expect(documentStore.getState().dirty).toBe(dirty);
     },
   );
 
@@ -133,7 +132,7 @@ describe('PDF attachment and selected-image exports', () => {
       0, 255, 0, 0, 255, 0, 0, 255, 255,
     ]);
     expect(editorStore.history.size()).toEqual(history);
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it.each(['close', 'revision', 'failed-open'] as const)(
@@ -157,11 +156,11 @@ describe('PDF attachment and selected-image exports', () => {
       const actions = editActions();
       const pending = actions.extractSelectedImage();
       await started;
-      if (change === 'close') useDocumentStore.getState().close();
-      else if (change === 'revision') useDocumentStore.getState().bump();
+      if (change === 'close') documentStore.getState().close();
+      else if (change === 'revision') documentStore.getState().bump();
       else
         await expect(
-          useDocumentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
+          documentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
         ).rejects.toThrow();
       release();
       await pending;
@@ -172,8 +171,8 @@ describe('PDF attachment and selected-image exports', () => {
   it('an attachment row from an older revision cannot export a reassigned target', async () => {
     const doc = await openObjects();
     const row = listAttachments(doc)[0]!;
-    const revision = useDocumentStore.getState().revision;
-    useDocumentStore.getState().bump();
+    const revision = documentStore.getState().revision;
+    documentStore.getState().bump();
     expect(await exportAttachment(doc, row, revision)).toBe(false);
     expect(saveAs).not.toHaveBeenCalled();
   });
@@ -183,9 +182,9 @@ describe('PDF attachment and selected-image exports', () => {
     const pending = exportAttachment(
       doc,
       listAttachments(doc)[0]!,
-      useDocumentStore.getState().revision,
+      documentStore.getState().revision,
     );
-    useDocumentStore.getState().close();
+    documentStore.getState().close();
     expect(await pending).toBe(false);
     expect(saveAs).not.toHaveBeenCalled();
   });
@@ -194,19 +193,19 @@ describe('PDF attachment and selected-image exports', () => {
     const doc = await openObjects(PERMISSION.PRINT);
     expect(unlockOwner(doc, 'owner')).toBe(true);
     expect(
-      await exportAttachment(doc, listAttachments(doc)[0]!, useDocumentStore.getState().revision),
+      await exportAttachment(doc, listAttachments(doc)[0]!, documentStore.getState().revision),
     ).toBe(true);
     expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toBe('original attachment');
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it.each(['attachment', 'image'] as const)(
     '%s export rejects an active open intent while the old document remains visible',
     async (kind) => {
       const doc = await openObjects();
-      useDocumentStore.setState({ loading: true });
+      documentStore.setState({ loading: true });
       if (kind === 'attachment')
-        await exportAttachment(doc, listAttachments(doc)[0]!, useDocumentStore.getState().revision);
+        await exportAttachment(doc, listAttachments(doc)[0]!, documentStore.getState().revision);
       else {
         const actions = editActions();
         await actions.extractSelectedImage();

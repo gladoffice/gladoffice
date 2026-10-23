@@ -2,8 +2,8 @@
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
   import { A4, LETTER } from '@/engine/pdfium/create';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { pageActions } from '@/app/document/pageActions';
   import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
   import { parsePageRanges } from '@/engine/pdfium/pages';
@@ -13,14 +13,14 @@
   import { field, input } from './form';
 
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(useDocumentStore);
-  const view = watch(useViewStore);
+  const document = watch(documentStore);
+  const view = watch(viewStore);
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const currentInfo = $derived(document.current.pages[currentPage]);
   let source = $state<'blank' | 'file'>('blank');
   let position = $state('after');
-  let at = $state(useViewStore.getState().currentPage + 1);
+  let at = $state(viewStore.getState().currentPage + 1);
   let count = $state(1);
   let size = $state('current');
   let file = $state.raw<OpenedFile | null>(null);

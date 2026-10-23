@@ -8,7 +8,7 @@ import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots
 import { extractPageText } from '@/engine/pdfium/text';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { capturePdfTextSelection, resolvePdfAgentPreset } from '@/app/ai/presets';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import {
   createAgentSession,
   type AgentSession,
@@ -33,7 +33,7 @@ afterEach(async () => {
   surface?.dispose();
   agent = undefined;
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   await forgetConfiguration();
   vi.clearAllMocks();
 });
@@ -46,11 +46,11 @@ it.each([
 ] as const)(
   'PDF shared runtime keeps %s in the captured native text scope',
   async (presetId, tool, input, answer) => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'scope.pdf', bytes: await makeFixture('text') });
     surface = createPdfAgentSurface();
-    const selected = capturePdfTextSelection(surface, useDocumentStore.getState().doc!, {
+    const selected = capturePdfTextSelection(surface, documentStore.getState().doc!, {
       pageIndex: 0,
       start: 6,
       count: 8,
@@ -102,7 +102,7 @@ it.each([
       remember: false,
     });
     expect(fetch).not.toHaveBeenCalled();
-    const before = useDocumentStore.getState().file!.bytes.slice();
+    const before = documentStore.getState().file!.bytes.slice();
     const result = await agent.send({
       selectionId: selected.value.selectionId,
       text: resolvePdfAgentPreset(presetId)!.prompt,
@@ -114,7 +114,7 @@ it.each([
     expect(sent).toContain('One True');
     expect(sent).not.toContain('Hello GladOffice PDF');
     expect(sent).not.toContain('pdf_pages_delete');
-    const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
     try {
       const text = extractPageText(saved, 0);
       expect(text).toContain('Hello');
@@ -127,7 +127,7 @@ it.each([
         expect(text).not.toContain('One True');
         expect(result.changes).toHaveLength(1);
       } else {
-        expect(useDocumentStore.getState().file!.bytes).toEqual(before);
+        expect(documentStore.getState().file!.bytes).toEqual(before);
         expect(result.changes).toHaveLength(0);
       }
     } finally {
@@ -146,7 +146,7 @@ it.each([
       expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' });
       expect(await undoDocumentOp()).toBe(true);
       expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
-      const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+      const restored = await PdfDocument.open(documentStore.getState().file!.bytes);
       expect(extractPageText(restored, 0)).toBe('Hello GladOffice PDF');
       expect(readAnnotations(restored, 0)).toEqual([]);
       restored.dispose();

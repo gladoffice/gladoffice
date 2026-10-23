@@ -3,9 +3,9 @@
   import { watch } from '@/web-svelte/reactive';
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { deviceRectToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import {
     annotationActions,
     pageAnnotations,
@@ -37,9 +37,9 @@
     zoom: number;
     revision: number;
   } = $props();
-  const documentState = watch(useDocumentStore);
-  const view = watch(useViewStore);
-  const annotation = watch(useAnnotationStore);
+  const documentState = watch(documentStore);
+  const view = watch(viewStore);
+  const annotation = watch(annotationStore);
   const doc = $derived(documentState.current.doc);
   const tool = $derived(view.current.tool);
   const selected = $derived(annotation.current.selected);
@@ -149,7 +149,7 @@
             if (info.subtype === ANNOT.INK) void annotationActions.remove(pageIndex, info.index);
             return;
           }
-          useAnnotationStore.getState().select({ pageIndex, index: info.index, name: info.name });
+          annotationStore.getState().select({ pageIndex, index: info.index, name: info.name });
           if (!MOVABLE.has(info.subtype) || isEditing) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag = {
@@ -173,10 +173,10 @@
         ondblclick={(e) => {
           e.stopPropagation();
           if (info.subtype === ANNOT.FREETEXT)
-            useAnnotationStore
+            annotationStore
               .getState()
               .setEditing({ pageIndex, index: info.index, name: info.name });
-          else if (info.subtype === ANNOT.TEXT) useViewStore.getState().setLeftPanel('comments');
+          else if (info.subtype === ANNOT.TEXT) viewStore.getState().setLeftPanel('comments');
         }}
         title={info.contents || undefined}
       >
@@ -201,14 +201,14 @@
             onpointerdown={(e) => e.stopPropagation()}
             onblur={(e) => {
               const next = e.currentTarget.value;
-              useAnnotationStore.getState().setEditing(null);
+              annotationStore.getState().setEditing(null);
               if (next !== info.contents)
                 void annotationActions.update(pageIndex, info.index, { contents: next });
             }}
             onkeydown={(e) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
-                useAnnotationStore.getState().setEditing(null);
+                annotationStore.getState().setEditing(null);
               }
               e.stopPropagation();
             }}></textarea>

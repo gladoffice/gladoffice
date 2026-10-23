@@ -6,7 +6,7 @@
   import Modal from './Modal.svelte';
   import { PERMISSION } from '@/engine/pdfium/security';
   import { protectActions } from '@/app/protect/protectActions';
-  import { useUiStore } from '@/app/stores/uiStore';
+  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   const PERMS: { key: keyof typeof PERMISSION; label: string }[] = [
     { key: 'PRINT', label: 'print' },
@@ -32,7 +32,7 @@
       ownerPassword: owner,
       permissions,
     });
-    if (ok) useUiStore.getState().toast('success', t('dialogs.protect.done'));
+    if (ok) uiStore.getState().toast('success', t('dialogs.protect.done'));
     onClose();
   };
 </script>

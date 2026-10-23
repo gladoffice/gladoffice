@@ -4,8 +4,8 @@
   import { t, watch } from '@/web-svelte/reactive';
   import { FIELD, type FormField } from '@/engine/pdfium/forms';
   import { signatureFieldMatches } from '@/engine/pdfium/visual-signatures';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { canFillForms, formActions, formFieldFocus, pageFields } from '@/app/forms/formActions';
   import {
     captureVisualSignatureTarget,
@@ -28,7 +28,7 @@
     signatureTarget: VisualSignatureTarget | null;
     onSignField?: (target: VisualSignatureTarget) => void;
   } = $props();
-  const documentState = watch(useDocumentStore);
+  const documentState = watch(documentStore);
   const document = $derived(documentState.current.doc);
   const generation = $derived(documentState.current.sourceGeneration);
   const loading = $derived(documentState.current.loading);
@@ -78,7 +78,7 @@
   const commit = (v: string | boolean | string[], control?: ValueControl): Promise<boolean> => {
     const value = Array.isArray(v) ? v.join('\n') : v;
     if (pending?.value === value) return pending.work;
-    if (useDocumentStore.getState().doc !== document || disabled) return Promise.resolve(false);
+    if (documentStore.getState().doc !== document || disabled) return Promise.resolve(false);
     if (!pending && value === field.value) return Promise.resolve(!rejected);
     const { index, name } = field;
     const page = pageIndex;
@@ -88,7 +88,7 @@
         // A completed commit may refresh a clean control, but never a newer draft.
         if (!control || controlValue(control) === value) rejected = !ok;
         if (control?.isConnected && controlValue(control) === value) {
-          const state = useDocumentStore.getState();
+          const state = documentStore.getState();
           const saved =
             state.doc &&
             pageFields(state.doc, page, state.pageRevisions[page] ?? 0).find(
@@ -125,7 +125,7 @@
       {
         commit: commitDraft,
         focus: () => {
-          if (!control?.isConnected || useDocumentStore.getState().doc !== captured) return;
+          if (!control?.isConnected || documentStore.getState().doc !== captured) return;
           control.focus({ preventScroll: true });
           control.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         },
@@ -159,7 +159,7 @@
       : field.alternateName || field.name}
     onclick={() => {
       if (!target) {
-        useViewStore.getState().setLeftPanel('signatures');
+        viewStore.getState().setLeftPanel('signatures');
         return;
       }
       const current = captureVisualSignatureTarget(pageIndex, field.index);

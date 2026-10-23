@@ -5,10 +5,10 @@ import '../engine/helpers/pdfium';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
@@ -63,7 +63,7 @@ beforeEach(async () => {
   ) {
     return this.dataset.testid === 'page-stage' ? 700 : 0;
   });
-  useViewStore.setState({
+  viewStore.setState({
     readingKey: 'office-comments',
     facing: false,
     zoom: 1,
@@ -83,11 +83,11 @@ beforeEach(async () => {
     });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'comments.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'comments.pdf', bytes });
 });
 afterEach(async () => {
   await cleanupSvelte();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -106,13 +106,13 @@ it('PDF mounted page comments preserve drafts through real stage layout and docu
   editor.focus();
   editor.setSelectionRange(2, 9);
   flushSync(() => {
-    useViewStore.setState({ facing: true, zoom: 0.75 });
+    viewStore.setState({ facing: true, zoom: 0.75 });
   });
   await pageActions.rotate([0], 1);
   await changeLanguage('fr');
   flushSync();
   flushSync(() => {
-    useAnnotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
+    annotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
   });
   expect(view.container.querySelector('[data-thread-id="0:note-0"] textarea')).toBe(editor);
   expect(editor.value).toBe('Keep this mounted draft');
@@ -150,36 +150,36 @@ it('PDF mounted page comments save through the current annotation pipeline and r
   click('Reply');
   await waitFor(() =>
     expect(
-      readAnnotations(useDocumentStore.getState().doc!, 0).some(
+      readAnnotations(documentStore.getState().doc!, 0).some(
         (a) => a.contents === 'Saved through mounted margin',
       ),
     ).toBe(true),
   );
   await waitFor(() => expect(first.querySelector('textarea')).toBeNull());
-  expect(useHistoryStore.getState().past).toHaveLength(1);
+  expect(historyStore.getState().past).toHaveLength(1);
   click('Reply');
   flushSync(() => {
     fireEvent.input(first.querySelector('textarea')!, { target: { value: 'Must remain a draft' } });
   });
-  const prior = security.readPermissions(useDocumentStore.getState().doc!);
+  const prior = security.readPermissions(documentStore.getState().doc!);
   vi.spyOn(security, 'readPermissions').mockReturnValue({ ...prior, annotate: false });
   vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
   click('Reply');
   await waitFor(() => expect(first.querySelector('[role="alert"]')).not.toBeNull());
   expect(first.querySelector('textarea')!.value).toBe('Must remain a draft');
   expect(
-    readAnnotations(useDocumentStore.getState().doc!, 0).some(
+    readAnnotations(documentStore.getState().doc!, 0).some(
       (a) => a.contents === 'Must remain a draft',
     ),
   ).toBe(false);
-  expect(useHistoryStore.getState().past).toHaveLength(1);
+  expect(historyStore.getState().past).toHaveLength(1);
 });
 
 it('PDF mounted margins reserve outward spread slots without dirtying document bytes', async () => {
   const before = await currentDocumentBytes();
   const view = renderSvelte(CommentedPageStage, {});
   flushSync(() => {
-    useViewStore.setState({ facing: true });
+    viewStore.setState({ facing: true });
   });
   const first = view.getByTestId('page-0').parentElement!;
   const second = view.getByTestId('page-1').parentElement!;
@@ -189,7 +189,7 @@ it('PDF mounted margins reserve outward spread slots without dirtying document b
     view.getByTestId('page-1').querySelector('[data-testid="comment-margin"]'),
   ).toHaveAttribute('data-side', 'right');
   expect(await currentDocumentBytes()).toEqual(before);
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 
 it('PDF mounted imported comments gain persistent identity before a real reply and reset drafts for a new source', async () => {
@@ -202,7 +202,7 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'imported.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'imported.pdf', bytes });
   const view = renderSvelte(CommentedPageStage, {});
   const anonymous = view.container.querySelector('[data-thread-id="0:@0"]')!;
   flushSync(() => {
@@ -211,11 +211,11 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
     );
   });
   await waitFor(() =>
-    expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.name).not.toBe(''),
+    expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.name).not.toBe(''),
   );
   await waitFor(() => expect(view.getByTestId('margin-editor')).toBeVisible());
-  expect(useHistoryStore.getState().past).toHaveLength(1);
-  const name = readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.name;
+  expect(historyStore.getState().past).toHaveLength(1);
+  const name = readAnnotations(documentStore.getState().doc!, 0)[0]!.name;
   const card = view.container.querySelector(`[data-thread-id="0:${name}"]`)!;
   flushSync(() => {
     fireEvent.input(view.getByTestId('margin-editor'), {
@@ -229,7 +229,7 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
   });
   await waitFor(() =>
     expect(
-      readAnnotations(useDocumentStore.getState().doc!, 0).find(
+      readAnnotations(documentStore.getState().doc!, 0).find(
         (annotation) => annotation.inReplyTo === name,
       )?.contents,
     ).toBe('A real imported reply'),
@@ -243,8 +243,8 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
   flushSync(() => {
     fireEvent.input(view.getByTestId('margin-editor'), { target: { value: 'Old source draft' } });
   });
-  const saved = useDocumentStore.getState().file!.bytes;
-  await useDocumentStore.getState().openBytes({ name: 'new-session.pdf', bytes: saved });
+  const saved = documentStore.getState().file!.bytes;
+  await documentStore.getState().openBytes({ name: 'new-session.pdf', bytes: saved });
   flushSync();
   expect(view.queryByTestId('margin-editor')).toBeNull();
   expect(view.container.textContent).not.toContain('Old source draft');
@@ -252,26 +252,26 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
 
 it('PDF mounted signature fields open QuickSign with the exact captured document target', async () => {
   const { addSignatureField } = await import('@/engine/sign');
-  const { useUiStore } = await import('@/app/stores/uiStore');
+  const { uiStore } = await import('@/app/stores/uiStore');
   const bytes = await addSignatureField(
     await makeFixture('blank'),
     0,
     { left: 100, bottom: 400, right: 300, top: 480 },
     'Approval',
   );
-  await useDocumentStore.getState().openBytes({ name: 'signature.pdf', bytes });
-  const document = useDocumentStore.getState().doc;
+  await documentStore.getState().openBytes({ name: 'signature.pdf', bytes });
+  const document = documentStore.getState().doc;
   const view = renderSvelte(CommentedPageStage, {});
   flushSync(() => {
     fireEvent.click(view.getByTestId('fill-0-0'));
   });
-  const dialog = useUiStore.getState().dialog;
+  const dialog = uiStore.getState().dialog;
   expect(dialog?.kind).toBe('quickSign');
   expect((dialog?.payload?.target as { document: unknown }).document).toBe(document);
   expect(dialog?.payload?.target).toMatchObject({
     field: { pageIndex: 0, index: 0, name: 'Approval' },
   });
-  useUiStore.getState().closeDialog();
+  uiStore.getState().closeDialog();
 });
 
 it('PDF comment margins read every page without keeping its pages loaded', async () => {
@@ -285,8 +285,8 @@ it('PDF comment margins read every page without keeping its pages loaded', async
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'long.pdf', bytes });
-  const opened = useDocumentStore.getState().doc!;
+  await documentStore.getState().openBytes({ name: 'long.pdf', bytes });
+  const opened = documentStore.getState().doc!;
   const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-thread-id="45:late-note"]')).not.toBeNull();
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
@@ -297,7 +297,7 @@ it('PDF comment margins keep their layout when an unrelated selection changes', 
   const layoutRows = vi.mocked(spread.layoutRows);
   const calls = layoutRows.mock.calls.length;
   flushSync(() => {
-    useAnnotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
+    annotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
   });
   expect(layoutRows.mock.calls.length).toBe(calls);
 });
@@ -314,8 +314,8 @@ it('PDF comment anchors on every page release offscreen pages and preserve visib
     });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'all-pages-commented.pdf', bytes });
-  const opened = useDocumentStore.getState().doc!;
+  await documentStore.getState().openBytes({ name: 'all-pages-commented.pdf', bytes });
+  const opened = documentStore.getState().doc!;
   opened.page(0);
   const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-thread-id="0:page-note-0"]')?.textContent).toContain(
@@ -326,6 +326,6 @@ it('PDF comment anchors on every page release offscreen pages and preserve visib
   );
   expect(opened.loadedPageIndices()).toContain(0);
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
-  flushSync(() => useViewStore.setState({ zoom: 0.75 }));
+  flushSync(() => viewStore.setState({ zoom: 0.75 }));
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
 });

@@ -24,19 +24,19 @@ import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
 import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
 export function targetPages(): number[] {
-  const { selectedPages, currentPage } = useViewStore.getState();
+  const { selectedPages, currentPage } = viewStore.getState();
   return selectedPages.length ? selectedPages : [currentPage];
 }
 
 export function allPages(): number[] {
-  return useDocumentStore.getState().pages.map((p) => p.index);
+  return documentStore.getState().pages.map((p) => p.index);
 }
 
 type SourcePageGuard = PageToolGuard & DocumentOpGuard;
@@ -68,7 +68,7 @@ export const pageActions = {
       (doc) => deletePages(doc, indices),
       sourceGuard(guard),
     );
-    if (ok) useViewStore.getState().setSelectedPages([]);
+    if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
 
@@ -160,7 +160,7 @@ export const pageActions = {
       (bytes) => reorderPages(bytes, order),
       sourceGuard(guard),
     );
-    if (ok) useViewStore.getState().setSelectedPages([]);
+    if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
 

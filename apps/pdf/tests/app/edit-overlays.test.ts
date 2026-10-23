@@ -10,8 +10,8 @@ import MarqueeSelector from '@/app/editor/components/MarqueeSelector.svelte';
 import AnnotationOutline from '@/app/editor/components/AnnotationOutline.svelte';
 import TextRunOverlay from '@/app/editor/components/TextRunOverlay.svelte';
 import { attachToCurrentDocument, editorStore, detachEditor } from '@/app/editor/editorSession';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { readPage } from '@/engine/text/session';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -26,18 +26,18 @@ beforeEach(async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   await initI18n();
   await changeLanguage('en');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await attachToCurrentDocument();
-  useViewStore.getState().setTool('edit');
+  viewStore.getState().setTool('edit');
 });
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
   document.body.replaceChildren();
   detachEditor();
-  useViewStore.getState().setTool('hand');
-  useDocumentStore.getState().close();
+  viewStore.getState().setTool('hand');
+  documentStore.getState().close();
   setSpellcheckPreference({ enabled: false, lang: 'auto' });
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -74,12 +74,12 @@ it('PDF text overlay commits IME once and restores real PDF text through undo an
   fireEvent.compositionEnd(run);
   flushSync();
   expect(editorStore.history.size().undo).toBe(1);
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello EDIT PDF');
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello EDIT PDF');
   run.blur();
   await undoEditorOp();
   flushSync();
   expect(readOverlayText(run)).toBe(snapshot.text);
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain(snapshot.text);
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain(snapshot.text);
   await redoEditorOp();
   flushSync();
   expect(readOverlayText(run)).toBe('Hello EDIT PDF');

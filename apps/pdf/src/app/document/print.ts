@@ -1,8 +1,8 @@
 /** Printing: render the pages to images inside a hidden iframe and call its print(). */
 import { renderPages } from '@/engine/convert';
 import { blocked, readDocument } from './runDocumentOp';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 import { t } from 'i18next';
 import { errorMessage } from '@/app/error-message';
@@ -24,7 +24,7 @@ let cancelPendingPrint: (() => void) | null = null;
 
 /** Print `pages` at `dpi`. Resolves once the print dialog has been requested. */
 export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
-  const source = useDocumentStore.getState();
+  const source = documentStore.getState();
   const doc = source.doc;
   if (!doc || doc.isDisposed || source.loading || !Number.isFinite(dpi) || dpi <= 0) return false;
   const canPrint = () => {
@@ -35,7 +35,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
   };
   const request = printGeneration + 1;
   const isCurrent = () => {
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     return (
       request === printGeneration &&
       current.doc === doc &&
@@ -51,7 +51,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     const message = !readPermissions(doc).print
       ? t('dialogs.print.permissionDenied')
       : t('dialogs.print.highQualityDenied');
-    useUiStore.getState().showError(t('dialogs.error.title'), message);
+    uiStore.getState().showError(t('dialogs.error.title'), message);
     return false;
   }
   // another operation (an earlier print too) is running: this request is refused
@@ -73,7 +73,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
           height: info.height,
         });
       },
-      (done, total) => useUiStore.getState().setBusyDetail(`${done} / ${total}`),
+      (done, total) => uiStore.getState().setBusyDetail(`${done} / ${total}`),
     );
     return out;
   });
@@ -131,7 +131,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     };
     const cancel = () => finish(false);
     cancelPendingPrint = cancel;
-    unsubscribe = useDocumentStore.subscribe(() => {
+    unsubscribe = documentStore.subscribe(() => {
       if (!isCurrent()) finish(false);
     });
     if (!isCurrent()) {
@@ -156,7 +156,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
   }
   // afterprint is the browser's lifecycle boundary, not the return from print().
   // A late event from an older frame only releases that frame's resources.
-  const unsubscribe = useDocumentStore.subscribe((current) => {
+  const unsubscribe = documentStore.subscribe((current) => {
     if (
       current.doc !== doc ||
       doc.isDisposed ||
@@ -178,7 +178,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     return true;
   } catch (error) {
     removeFrame();
-    useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(error));
+    uiStore.getState().showError(t('dialogs.error.title'), errorMessage(error));
     return false;
   }
 }

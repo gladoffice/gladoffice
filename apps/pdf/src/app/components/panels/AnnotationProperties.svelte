@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ANNOT } from '@/engine/pdfium/annots';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
   import {
     annotationActions,
     hexToRgb,
@@ -11,8 +11,8 @@
   } from '@/app/annotations/annotationActions';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const document = watch(useDocumentStore);
-  const annotation = watch(useAnnotationStore);
+  const document = watch(documentStore);
+  const annotation = watch(annotationStore);
   const selected = $derived(annotation.current.selected);
   const info = $derived(
     selected && document.current.doc

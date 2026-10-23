@@ -1,27 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
 import { readFile } from 'node:fs/promises';
-import { openGeneratedFile } from '@/app/hooks/useFileActions';
-import { useUiStore } from '@/app/stores/uiStore';
+import { openGeneratedFile } from '@/app/hooks/fileActions';
+import { uiStore } from '@/app/stores/uiStore';
 import { imagesToPdf } from '@/engine/convert/imagesToPdf';
-import { act, cleanup, waitFor } from '@testing-library/react';
+import { flushSync } from 'svelte';
+import { waitFor } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useXfaWarningStore } from '@/app/forms/xfa-session';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
+import { xfaWarningStore } from '@/app/forms/xfa-session';
 import { captureReadingPosition, readReadingPosition } from '@/app/view/reading-position';
 import * as session from '@/app/editor/editorSession';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
 
-vi.mock('@/app/App', () => ({ App: () => null }));
+vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 let handle: PdfEditorHandle | undefined;
 afterEach(() => {
-  cleanup();
-  act(() => handle?.dispose());
+  flushSync(() => handle?.dispose());
   handle = undefined;
   vi.restoreAllMocks();
   localStorage.clear();
@@ -60,16 +60,16 @@ async function open(bytes?: Uint8Array) {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
   };
-  handle = await act(() => mountEditor(document.createElement('div'), context));
+  handle = await mountEditor(document.createElement('div'), context);
   return context;
 }
 function respond(accepted: boolean) {
-  const store = useXfaWarningStore.getState();
+  const store = xfaWarningStore.getState();
   expect(store.state).not.toBeNull();
   store.respond(store.state!, accepted);
 }
 function saved(file: OfficeFile, clean = true) {
-  act(() =>
+  flushSync(() =>
     window.dispatchEvent(new CustomEvent('gladoffice-save-complete', { detail: { file, clean } })),
   );
 }
@@ -77,7 +77,7 @@ it('PDF host installs stable reading identity before load and copies it on Save 
   const native = PdfDocument.open;
   const keys: (string | null)[] = [];
   vi.spyOn(PdfDocument, 'open').mockImplementation((...args) => {
-    keys.push(useViewStore.getState().readingKey);
+    keys.push(viewStore.getState().readingKey);
     return native(...args);
   });
   await open();
@@ -89,50 +89,52 @@ it('PDF host installs stable reading identity before load and copies it on Save 
     zoomMode: 'custom',
     facing: true,
   });
+  const opened = documentStore.getState().doc;
   const file = await handle!.save();
   saved({ ...file, id: 'saved-as-id', name: 'copy.pdf' });
-  await waitFor(() => expect(useDocumentStore.getState().file?.name).toBe('copy.pdf'));
-  expect(useViewStore.getState().readingKey).toBe('saved-as-id');
+  await waitFor(() => expect(documentStore.getState().file?.name).toBe('copy.pdf'));
+  await waitFor(() => expect(documentStore.getState().doc === opened).toBe(false));
+  expect(viewStore.getState().readingKey).toBe('saved-as-id');
   expect(readReadingPosition('saved-as-id', 1)?.fraction).toBe(0.4);
   expect((await handle!.save({ background: true })).id).toBe('saved-as-id');
 });
 it('PDF user save cancellation occurs before XFA serialization and preserves dirty state', async () => {
   const context = await open(xfaBytes());
-  expect(useXfaWarningStore.getState().state?.kind).toBe('open');
+  expect(xfaWarningStore.getState().state?.kind).toBe('open');
   respond(false);
   const pristine = await handle!.save();
   expect(pristine.bytes).toEqual(context.file!.bytes);
-  useDocumentStore.getState().bump();
-  const before = useDocumentStore.getState();
+  documentStore.getState().bump();
+  const before = documentStore.getState();
   const serialize = vi.spyOn(session, 'currentDocumentBytes');
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
-  expect(useXfaWarningStore.getState().state?.kind).toBe('save');
+  expect(xfaWarningStore.getState().state?.kind).toBe('save');
   respond(false);
   await rejected;
   expect(serialize).not.toHaveBeenCalled();
-  expect(useDocumentStore.getState().doc).toBe(before.doc);
-  expect(useDocumentStore.getState().file?.bytes).toBe(before.file!.bytes);
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().doc).toBe(before.doc);
+  expect(documentStore.getState().file?.bytes).toBe(before.file!.bytes);
+  expect(documentStore.getState().dirty).toBe(true);
   expect(context.platform.files.save).not.toHaveBeenCalled();
 });
 it('PDF background capture does not disturb a pending user XFA confirmation', async () => {
   await open(xfaBytes());
   respond(false);
-  useDocumentStore.getState().bump();
+  documentStore.getState().bump();
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
-  const confirmation = useXfaWarningStore.getState().state;
+  const confirmation = xfaWarningStore.getState().state;
   const recovery = await handle!.save({ background: true });
   expect(recovery.bytes.length).toBeGreaterThan(0);
-  expect(useXfaWarningStore.getState().state).toBe(confirmation);
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(xfaWarningStore.getState().state).toBe(confirmation);
+  expect(documentStore.getState().dirty).toBe(true);
   respond(false);
   await rejected;
 });
 it('PDF stale serialization and saved receipts cannot clean or replace a newer source', async () => {
   await open();
-  const document = useDocumentStore.getState().doc;
+  const document = documentStore.getState().doc;
   let resolve!: (bytes: Uint8Array) => void;
   vi.spyOn(session, 'currentDocumentBytes').mockImplementationOnce(
     () =>
@@ -144,21 +146,21 @@ it('PDF stale serialization and saved receipts cannot clean or replace a newer s
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   await waitFor(() => expect(resolve).toBeTypeOf('function'));
   const replacement = await createBlankDocument(2);
-  await useDocumentStore.getState().openBytes({ name: 'new-source.pdf', bytes: replacement });
+  await documentStore.getState().openBytes({ name: 'new-source.pdf', bytes: replacement });
   resolve(replacement);
   await rejected;
-  expect(useDocumentStore.getState().doc).not.toBe(document);
+  expect(documentStore.getState().doc).not.toBe(document);
 });
 it('PDF host disposal cancels pending saves and cannot reopen a released document', async () => {
   await open(xfaBytes());
   respond(false);
-  useDocumentStore.getState().bump();
+  documentStore.getState().bump();
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   handle!.dispose();
   await rejected;
-  expect(useXfaWarningStore.getState().state).toBeNull();
-  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(xfaWarningStore.getState().state).toBeNull();
+  expect(documentStore.getState().doc).toBeNull();
   await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' });
 });
 
@@ -166,17 +168,17 @@ it('PDF Save As adopts its identity while retaining later edits and rejects fore
   await open();
   const captured = await handle!.save();
   const newer = await createBlankDocument(2);
-  await useDocumentStore.getState().replaceBytes(newer);
-  useDocumentStore.getState().setDirty(true);
-  const edited = useDocumentStore.getState().doc;
+  await documentStore.getState().replaceBytes(newer);
+  documentStore.getState().setDirty(true);
+  const edited = documentStore.getState().doc;
   saved({ ...captured, id: 'foreign-id', name: 'foreign.pdf', bytes: new Uint8Array([1]) });
-  expect(useViewStore.getState().readingKey).toBe('source-id');
+  expect(viewStore.getState().readingKey).toBe('source-id');
   saved({ ...captured, id: 'adopted-id', name: 'new-name.pdf' }, false);
-  expect(useViewStore.getState().readingKey).toBe('adopted-id');
-  expect(useDocumentStore.getState().file?.name).toBe('new-name.pdf');
-  expect(useDocumentStore.getState().doc).toBe(edited);
-  expect(useDocumentStore.getState().dirty).toBe(true);
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(viewStore.getState().readingKey).toBe('adopted-id');
+  expect(documentStore.getState().file?.name).toBe('new-name.pdf');
+  expect(documentStore.getState().doc).toBe(edited);
+  expect(documentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().pages).toHaveLength(2);
 });
 it('PDF saved-byte adoption cannot erase an edit made while its document is reopening', async () => {
   await open();
@@ -191,27 +193,27 @@ it('PDF saved-byte adoption cannot erase an edit made while its document is reop
   );
   saved({ ...captured, id: 'adopted-id', name: 'new-name.pdf' });
   await waitFor(() => expect(resolve).toBeTypeOf('function'));
-  const original = useDocumentStore.getState().doc;
-  useDocumentStore.getState().bump();
+  const original = documentStore.getState().doc;
+  documentStore.getState().bump();
   resolve(candidate);
   await waitFor(() => expect(candidate.isDisposed).toBe(true));
-  expect(useDocumentStore.getState().doc).toBe(original);
-  expect(useDocumentStore.getState().dirty).toBe(true);
-  expect(useDocumentStore.getState().file?.name).toBe('new-name.pdf');
+  expect(documentStore.getState().doc).toBe(original);
+  expect(documentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().file?.name).toBe('new-name.pdf');
 });
 it('PDF pending XFA confirmation is revoked by a source revision before serialization', async () => {
   await open(xfaBytes());
   respond(false);
-  useDocumentStore.getState().bump();
+  documentStore.getState().bump();
   const serialize = vi.spyOn(session, 'currentDocumentBytes');
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
-  const token = useXfaWarningStore.getState().state!;
-  useDocumentStore.getState().bump();
-  useXfaWarningStore.getState().respond(token, true);
+  const token = xfaWarningStore.getState().state!;
+  documentStore.getState().bump();
+  xfaWarningStore.getState().respond(token, true);
   await rejected;
   expect(serialize).not.toHaveBeenCalled();
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().dirty).toBe(true);
 });
 
 it('PDF unopened original bytes retain an adopted Save As identity during recovery', async () => {
@@ -231,7 +233,7 @@ function editDuringSerialization(count: number) {
   for (let i = 0; i < count; i++)
     serialize.mockImplementationOnce(async () => {
       const bytes = await real();
-      useDocumentStore.getState().bump();
+      documentStore.getState().bump();
       return bytes;
     });
   return serialize;
@@ -254,19 +256,19 @@ it('PDF save reports a failure, not a cancel, when edits keep landing during ser
   );
   expect(error?.name).not.toBe('AbortError');
   expect(error?.message).toBe('The PDF could not be saved. Your edits are still open.');
-  expect(useDocumentStore.getState().dirty).toBe(true);
+  expect(documentStore.getState().dirty).toBe(true);
 });
 
 it('PDF generated files after password cancellation open a new tab and preserve the encrypted original', async () => {
   const encrypted = new Uint8Array(await readFile('tests/fixtures/encryption/AES-256.pdf'));
   const context = await open(encrypted);
-  expect(useDocumentStore.getState().doc).toBeNull();
-  expect(useUiStore.getState().passwordPrompt).not.toBeNull();
-  useUiStore.getState().setPasswordPrompt(null);
+  expect(documentStore.getState().doc).toBeNull();
+  expect(uiStore.getState().passwordPrompt).not.toBeNull();
+  uiStore.getState().setPasswordPrompt(null);
   const generated = await imagesToPdf([
     { width: 1, height: 1, rgba: new Uint8Array([255, 0, 0, 255]) },
   ]);
-  act(() => {
+  flushSync(() => {
     expect(openGeneratedFile({ name: 'image.pdf', bytes: generated })).toBe(true);
   });
   const sourceSave = await handle!.save();
@@ -279,6 +281,6 @@ it('PDF generated files after password cancellation open a new tab and preserve 
   const output = await PdfDocument.open(newFile.bytes);
   expect(output.pageCount).toBe(1);
   output.dispose();
-  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(documentStore.getState().doc).toBeNull();
   expect(context.onDirty).not.toHaveBeenCalled();
 });

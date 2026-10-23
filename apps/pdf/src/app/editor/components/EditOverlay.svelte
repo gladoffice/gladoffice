@@ -11,7 +11,7 @@
   import { editorStore, ensurePageRead, withTextFonts } from '@/app/editor/editorSession';
   import { familyOf } from '@/engine/text/util/fontFamily';
   import { warmFamilyFont } from '@/engine/fonts/fallback';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import TextRunOverlay from './TextRunOverlay.svelte';
   import ImageHandle from './ImageHandle.svelte';
   import AnnotationOutline from './AnnotationOutline.svelte';
@@ -36,7 +36,7 @@
     getState: () => editorStore.selection.highlight.get(),
     subscribe: (update) => editorStore.selection.highlight.subscribe(update),
   });
-  const view = watch(useViewStore);
+  const view = watch(viewStore);
   const page = $derived(editor.current.pages[pageIndex]);
   const display = $derived(page?.display);
   const transform = $derived(display ? DisplayTransform.fromData(display) : null);
@@ -58,7 +58,7 @@
     const cmd = new InsertTextCommand({ pageIndex, x: p.x, y: p.y, text: 'New text' });
     editorStore.dispatch(cmd);
     if (cmd.insertedRunId) editorStore.selection.selectOne(cmd.insertedRunId);
-    useViewStore.getState().setTool('edit');
+    viewStore.getState().setTool('edit');
   }
 </script>
 

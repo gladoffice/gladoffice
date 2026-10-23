@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
 import { t } from 'i18next';
 import { getPlatform, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { errorMessage } from '@/app/error-message';
 
 /**
@@ -22,7 +23,7 @@ export function requestOpen(): void {
 
 /** Load the host's source file, including a retry after its password prompt. */
 export async function openFile(file: OpenedFile, password?: string): Promise<void> {
-  const ui = useUiStore.getState();
+  const ui = uiStore.getState();
   if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
     ui.toast(
       'info',
@@ -30,7 +31,7 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
     );
   }
   try {
-    await useDocumentStore.getState().openBytes(file, password);
+    await documentStore.getState().openBytes(file, password);
     ui.setPasswordPrompt(null);
   } catch (e) {
     if (isPdfError(e, 'NEEDS_PASSWORD') || isPdfError(e, 'WRONG_PASSWORD')) {
@@ -64,7 +65,7 @@ export function openGeneratedFile(file: OpenedFile): boolean {
 
 export function canCreateNewPdf(): boolean {
   try {
-    return !!getPlatform().newDocument && !useDocumentStore.getState().loading;
+    return !!getPlatform().newDocument && !documentStore.getState().loading;
   } catch {
     return false;
   }
@@ -85,6 +86,6 @@ const actions = {
 };
 
 /** File-level actions shared by the ribbon, the File menu and shortcuts. */
-export function useFileActions() {
+export function fileActions() {
   return actions;
 }

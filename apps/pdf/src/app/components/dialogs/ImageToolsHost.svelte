@@ -2,7 +2,7 @@
 <script lang="ts">
   import { normalizeLang } from '@gladoffice/i18n';
   import { t, lang } from '@/web-svelte/reactive';
-  import { useUiStore, type DialogRequest } from '@/app/stores/uiStore';
+  import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import type { ImageToolsSession } from '@/app/editor/image-tools-session';
   import ImageTools from '@/web-svelte/ImageTools.svelte';
 
@@ -35,7 +35,7 @@
       ? request.payload.returnFocus
       : undefined}
     onClose={() => {
-      if (useUiStore.getState().dialog === request) useUiStore.getState().closeDialog();
+      if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
     }}
   />
 {/if}

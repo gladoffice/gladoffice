@@ -3,9 +3,9 @@
   import { Reply, Trash2 } from 'lucide';
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { fromPdfDate } from '@/engine/pdfium/metadata';
-  import { useDocumentStore } from '@/app/stores/documentStore';
-  import { useAnnotationStore } from '@/app/stores/annotationStore';
-  import { useViewStore } from '@/app/stores/viewStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import { annotationStore } from '@/app/stores/annotationStore';
+  import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
   import Icon from '@/web-svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
@@ -25,8 +25,8 @@
     [ANNOT.INK]: 'pencil',
     [ANNOT.STAMP]: 'stamp',
   };
-  const document = watch(useDocumentStore);
-  const annotation = watch(useAnnotationStore);
+  const document = watch(documentStore);
+  const annotation = watch(annotationStore);
   const selected = $derived(annotation.current.selected);
   let replyTo = $state<string | null>(null);
   let draft = $state('');
@@ -76,10 +76,10 @@
               isSel ? 'bg-blue-50' : 'hover:bg-slate-100',
             ]}
             onclick={() => {
-              useAnnotationStore
+              annotationStore
                 .getState()
                 .select({ pageIndex: g.pageIndex, index: a.index, name: a.name });
-              useViewStore.getState().goToPage(g.pageIndex);
+              viewStore.getState().goToPage(g.pageIndex);
             }}
           >
             <div class="flex items-center gap-2">

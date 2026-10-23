@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act } from '@testing-library/react';
+import { flushSync } from 'svelte';
+import { fireEvent, within } from '@testing-library/dom';
+import { uiStore } from '@/app/stores/uiStore';
+import { viewStore } from '@/app/stores/viewStore';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 
@@ -22,8 +25,10 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  act(() => handle?.dispose());
+  flushSync(() => handle?.dispose());
   handle = undefined;
+  uiStore.setState({ busy: null });
+  document.body.replaceChildren();
   vi.unstubAllGlobals();
   if (scrollIntoView)
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', scrollIntoView);
@@ -52,7 +57,7 @@ describe('the GladOffice island', () => {
       lastModified: 0,
     };
     const ctx = context(file);
-    handle = await act(() => mountEditor(document.createElement('div'), ctx));
+    handle = await mountEditor(document.createElement('div'), ctx);
     expect(ctx.onTitle).toHaveBeenCalledWith('locked.pdf');
     const saved = await handle.save();
     expect(saved).toMatchObject({ id: 'file-1', name: 'locked.pdf', mimeType: 'application/pdf' });
@@ -61,7 +66,7 @@ describe('the GladOffice island', () => {
   });
 
   it('switches theme on the document element', async () => {
-    handle = await act(() => mountEditor(document.createElement('div'), context()));
+    handle = await mountEditor(document.createElement('div'), context());
     handle.setTheme('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
     handle.setTheme('light');
@@ -69,13 +74,13 @@ describe('the GladOffice island', () => {
   });
 
   it('does not advertise an agent for a legacy mount without a shell session', async () => {
-    handle = await act(() => mountEditor(document.createElement('div'), context()));
+    handle = await mountEditor(document.createElement('div'), context());
     expect(handle.agent).toBeUndefined();
   });
 
   it('exposes a session-bound PDF agent and disposes it before document teardown', async () => {
     const ctx = { ...context(), agentSessionId: 'mounted-pdf-session' };
-    handle = await act(() => mountEditor(document.createElement('div'), ctx));
+    handle = await mountEditor(document.createElement('div'), ctx);
     const agent = handle.agent;
     expect(agent).toBeDefined();
     const inspected = await agent!.inspect({});
@@ -84,20 +89,20 @@ describe('the GladOffice island', () => {
     expect(inspected.value.manifest.tools.some((tool) => tool.name === 'pdf_pages_rotate')).toBe(
       true,
     );
-    act(() => handle!.dispose());
+    flushSync(() => handle!.dispose());
     handle = undefined;
     expect(await agent!.inspect({})).toMatchObject({ ok: false, code: 'disposed' });
   });
   it('offers derived-PDF tools only when the mount can open a new tab', async () => {
     const without = { ...context(), agentSessionId: 'mounted-no-output' };
-    handle = await act(() => mountEditor(document.createElement('div'), without));
+    handle = await mountEditor(document.createElement('div'), without);
     const plain = await handle.agent!.inspect({});
     if (!plain.ok) throw new Error('Expected mounted PDF context');
     expect(plain.value.manifest.tools.map((tool) => tool.name)).not.toContain('pdf_pages_nup');
-    act(() => handle!.dispose());
+    flushSync(() => handle!.dispose());
     const openNew = vi.fn();
     const ctx = { ...context(), agentSessionId: 'mounted-output-session', openNew };
-    handle = await act(() => mountEditor(document.createElement('div'), ctx));
+    handle = await mountEditor(document.createElement('div'), ctx);
     const inspected = await handle.agent!.inspect({});
     if (!inspected.ok) throw new Error('Expected mounted PDF context');
     expect(inspected.value.manifest.tools.map((tool) => tool.name)).toContain('pdf_pages_nup');
@@ -112,20 +117,20 @@ describe('the GladOffice island', () => {
       agentSessionId: 'mounted-no-attachments',
       agentHost: { requestAgent: vi.fn() },
     };
-    handle = await act(() => mountEditor(document.createElement('div'), without));
+    handle = await mountEditor(document.createElement('div'), without);
     const plain = await handle.agent!.inspect({});
     if (!plain.ok) throw new Error('Expected mounted PDF context');
     expect(plain.value.manifest.tools.map((tool) => tool.name)).not.toContain(
       'pdf_pages_insert_file',
     );
-    act(() => handle!.dispose());
+    flushSync(() => handle!.dispose());
     const readAttachment = vi.fn();
     const ctx = {
       ...context(),
       agentSessionId: 'mounted-attachments',
       agentHost: { requestAgent: vi.fn(), readAttachment },
     };
-    handle = await act(() => mountEditor(document.createElement('div'), ctx));
+    handle = await mountEditor(document.createElement('div'), ctx);
     const inspected = await handle.agent!.inspect({});
     if (!inspected.ok) throw new Error('Expected mounted PDF context');
     expect(inspected.value.manifest.tools.map((tool) => tool.name)).toContain(
@@ -133,4 +138,63 @@ describe('the GladOffice island', () => {
     );
     expect(readAttachment).not.toHaveBeenCalled();
   });
+});
+
+it('PDF root blocks keys and beforeinput while text fonts load and resumes afterward', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  handle = await mountEditor(target, context());
+  flushSync();
+  const view = within(target);
+  const input = view.getByTestId('page-input');
+  uiStore.getState().setBusy('textFonts');
+  flushSync();
+  expect(fireEvent.keyDown(input, { key: 'f', ctrlKey: true })).toBe(false);
+  const blocked = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data: '2' });
+  fireEvent(input, blocked);
+  expect(blocked.defaultPrevented).toBe(true);
+  expect(view.queryByTestId('find-bar')).toBeNull();
+  uiStore.getState().setBusy(null);
+  flushSync();
+  const allowed = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data: '2' });
+  fireEvent(input, allowed);
+  expect(allowed.defaultPrevented).toBe(false);
+  fireEvent.keyDown(input, { key: 'f', ctrlKey: true });
+  flushSync();
+  expect(view.getByTestId('find-input')).toHaveFocus();
+});
+
+it('PDF root installs editing shortcuts only while editing and removes them on disposal', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  handle = await mountEditor(target, context());
+  flushSync();
+  const view = within(target);
+  const saved = vi.fn();
+  window.addEventListener('gladoffice-save-request', saved);
+  try {
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+    expect(saved).not.toHaveBeenCalled();
+    viewStore.getState().setTool('addText');
+    flushSync();
+    const stage = view.getByTestId('page-stage');
+    stage.focus();
+    fireEvent.keyDown(stage, { key: 'Escape' });
+    flushSync();
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(view.getByTestId('properties-panel')).toBeVisible();
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+    expect(saved).toHaveBeenCalledOnce();
+    viewStore.getState().setTool('hand');
+    flushSync();
+    expect(view.queryByTestId('properties-panel')).toBeNull();
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+    expect(saved).toHaveBeenCalledOnce();
+    viewStore.getState().setTool('edit');
+    flushSync();
+    handle.dispose();
+    flushSync();
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+    expect(saved).toHaveBeenCalledOnce();
+  } finally {
+    window.removeEventListener('gladoffice-save-request', saved);
+  }
 });

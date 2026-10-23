@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import XfaWarningHost from '@/app/components/dialogs/XfaWarningHost.svelte';
-import { installXfaWarningSession, useXfaWarningStore } from '@/app/forms/xfa-session';
+import { installXfaWarningSession, xfaWarningStore } from '@/app/forms/xfa-session';
 import type { XfaWarningSnapshot } from '@/app/forms/xfa-warning';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { initI18n, i18next } from '@/app/i18n';
@@ -70,21 +70,21 @@ it('mounted XFA host accepts the current save request and removes its modal', as
   fireEvent.click(button('forms.xfa.continueSave'));
   await expect(result).resolves.toBe(true);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(useXfaWarningStore.getState().state).toBeNull();
+  expect(xfaWarningStore.getState().state).toBeNull();
 });
 
 it('mounted XFA host cannot apply an old response to a newly installed session', async () => {
   const old = await install();
   render();
   const oldResult = beginSave(old.session);
-  const stale = useXfaWarningStore.getState();
+  const stale = xfaWarningStore.getState();
   const next = await install();
   flushSync();
   await expect(oldResult).resolves.toBe(false);
   const nextResult = beginSave(next.session);
   const settled = vi.fn();
   void nextResult.then(settled);
-  const current = useXfaWarningStore.getState();
+  const current = xfaWarningStore.getState();
   expect(current.state).not.toBe(stale.state);
   flushSync(() => {
     stale.respond(stale.state!, true);
@@ -93,7 +93,7 @@ it('mounted XFA host cannot apply an old response to a newly installed session',
   });
   await Promise.resolve();
   expect(settled).not.toHaveBeenCalled();
-  expect(useXfaWarningStore.getState().state).toBe(current.state);
+  expect(xfaWarningStore.getState().state).toBe(current.state);
   expect(screen.getByRole('dialog')).toBeVisible();
   fireEvent.click(button('forms.xfa.continueSave'));
   await expect(nextResult).resolves.toBe(true);
@@ -104,16 +104,16 @@ it('mounted XFA host rejects an old token after the same session starts a newer 
   const { session, change } = await install();
   render();
   const oldResult = beginSave(session);
-  const stale = useXfaWarningStore.getState();
+  const stale = xfaWarningStore.getState();
   flushSync(() => {
     change({ revision: 1 });
     session.sync();
   });
   await expect(oldResult).resolves.toBe(false);
   const result = beginSave(session);
-  const current = useXfaWarningStore.getState().state;
+  const current = xfaWarningStore.getState().state;
   flushSync(() => stale.respond(stale.state!, true));
-  expect(useXfaWarningStore.getState().state).toBe(current);
+  expect(xfaWarningStore.getState().state).toBe(current);
   expect(screen.getByRole('dialog')).toBeVisible();
   fireEvent.click(button('common.cancel'));
   await expect(result).resolves.toBe(false);
@@ -139,7 +139,7 @@ it.each(['button', 'escape', 'unmount', 'session-close'] as const)(
     if (method === 'session-close') flushSync(() => session.dispose());
     await expect(result).resolves.toBe(false);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(useXfaWarningStore.getState().state).toBeNull();
+    expect(xfaWarningStore.getState().state).toBeNull();
     expect(launcher).toHaveFocus();
   },
 );
