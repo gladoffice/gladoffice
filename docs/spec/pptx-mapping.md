@@ -408,6 +408,10 @@ The play order follows the main sequence:
 - `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`.
 - `durationMs` and `delayMs` copy directly.
 
+Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
+`ElementAnimation.sound` and `Page.transitionSound` and export the same way
+([sound-effects.md](sound-effects.md), PowerPoint).
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`
