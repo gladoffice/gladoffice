@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import { flushSync, mount, unmount, type Component } from 'svelte';
+import { unzipSync } from 'fflate';
+import '../engine/helpers/pdfium';
+import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
+import { changeLanguage, initI18n, i18next } from '@/app/i18n';
+import { setPlatform, type Platform } from '@/platform';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { useUiStore } from '@/app/stores/uiStore';
+import { protectActions, useSignStore } from '@/app/protect/protectActions';
+import { undoDocumentOp } from '@/app/document/runDocumentOp';
+import { openFile } from '@/app/hooks/useFileActions';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
+import { createSelfSignedId } from '@/engine/sign';
+import InsertPagesDialog from '@/app/components/dialogs/InsertPagesDialog.svelte';
+import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
+import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
+import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
+import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
+import PasswordDialog from '@/app/components/dialogs/PasswordDialog.svelte';
+import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
+
+const mounted: ReturnType<typeof mount>[] = [];
+const openFiles = vi.fn<Platform['openFiles']>();
+const saveAs = vi.fn<Platform['saveAs']>();
+beforeEach(async () => {
+  await initI18n();
+  await changeLanguage('en');
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  openFiles.mockReset();
+  saveAs.mockReset().mockResolvedValue({ ok: true });
+  setPlatform({ openFiles, saveAs, openExternal: vi.fn() });
+  useUiStore.setState({
+    dialog: null,
+    passwordPrompt: null,
+    errorDialog: null,
+    toasts: [],
+    busy: null,
+  });
+  useSignStore.getState().setId(null);
+  await useDocumentStore
+    .getState()
+    .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
+  useViewStore.setState({ currentPage: 0, selectedPages: [] });
+});
+afterEach(async () => {
+  for (const component of mounted.splice(0)) await unmount(component);
+  document.body.replaceChildren();
+  useDocumentStore.getState().close();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+function setup(component: Component<{ onClose: () => void }>) {
+  const close = vi.fn();
+  mounted.push(mount(component, { target: document.body, props: { onClose: close } }));
+  flushSync();
+  return close;
+}
+function click(element: HTMLElement) {
+  flushSync(() => fireEvent.click(element));
+}
+function input(element: HTMLElement, value: string) {
+  flushSync(() => fireEvent.input(element, { target: { value } }));
+}
+function select(element: HTMLElement, value: string) {
+  flushSync(() => fireEvent.change(element, { target: { value } }));
+}
+
+it('PDF insert dialog inserts blank pages and selected file pages with undo', async () => {
+  const close = setup(InsertPagesDialog);
+  input(screen.getByTestId('insert-count'), '2.4');
+  expect(screen.getByTestId('insert-count')).toHaveValue(2);
+  select(screen.getByRole('combobox'), 'letter');
+  click(screen.getByTestId('insert-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(useDocumentStore.getState().pages).toHaveLength(4);
+  expect(useDocumentStore.getState().pages[1]).toMatchObject({ width: 612, height: 792 });
+  expect(await undoDocumentOp()).toBe(true);
+  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  click(screen.getByRole('radio', { name: i18next.t('dialogs.insert.fromFile') }));
+  expect(screen.getByTestId('insert-submit')).toBeDisabled();
+  openFiles.mockResolvedValue([{ name: 'more.pdf', bytes: await makeFixture('two-pages') }]);
+  click(screen.getByRole('button', { name: 'Browse…' }));
+  await waitFor(() => expect(screen.getByDisplayValue('more.pdf')).toBeInTheDocument());
+  input(screen.getByPlaceholderText(i18next.t('dialogs.insert.allPages')), '2');
+  click(screen.getByText(i18next.t('dialogs.insert.atStart')));
+  click(screen.getByTestId('insert-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledTimes(2));
+  expect(useDocumentStore.getState().pages).toHaveLength(3);
+  expect(useDocumentStore.getState().pages[0]!.width).toBe(842);
+  expect(await undoDocumentOp()).toBe(true);
+  expect(useDocumentStore.getState().pages).toHaveLength(2);
+});
+
+it('PDF compare dialog reports real page differences and switches previews', async () => {
+  await useDocumentStore
+    .getState()
+    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  openFiles.mockResolvedValue([{ name: 'blank.pdf', bytes: await makeFixture('blank') }]);
+  const close = setup(CompareDialog);
+  click(screen.getByRole('button', { name: i18next.t('compare.choose') }));
+  await waitFor(() => expect(screen.getByTestId('compare-run')).toBeEnabled());
+  click(screen.getByTestId('compare-run'));
+  await waitFor(() =>
+    expect(
+      screen.getByText(i18next.t('compare.summary', { changed: 1, total: 1 })),
+    ).toBeInTheDocument(),
+  );
+  select(screen.getByLabelText(i18next.t('compare.view')), 'text');
+  expect(screen.getByText(/GladOffice PDF/)).toBeInTheDocument();
+  select(screen.getByLabelText(i18next.t('compare.view')), 'sideBySide');
+  expect(screen.getByLabelText(i18next.t('compare.before')).tagName).toBe('CANVAS');
+  expect(screen.getByLabelText(i18next.t('compare.after')).tagName).toBe('CANVAS');
+  click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it('PDF measure dialog calibrates points and saves an undoable measurement', async () => {
+  vi.stubGlobal('PointerEvent', MouseEvent);
+  const close = setup(MeasureDialog);
+  const canvas = await screen.findByTestId('measure-canvas');
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 595,
+    height: 842,
+  } as DOMRect);
+  const point = (x: number) =>
+    flushSync(() => fireEvent.pointerDown(canvas, { clientX: x, clientY: 100 }));
+  click(screen.getByRole('button', { name: i18next.t('measure.calibrate') }));
+  point(100);
+  point(200);
+  input(screen.getByRole('spinbutton', { name: /Known/ }), '50');
+  click(screen.getByRole('button', { name: 'Apply' }));
+  point(100);
+  point(200);
+  expect(screen.getByTestId('measure-result')).toHaveTextContent('50 mm');
+  click(screen.getByRole('button', { name: i18next.t('measure.undoPoint') }));
+  expect(screen.getByTestId('measure-save')).toBeDisabled();
+  point(200);
+  click(screen.getByTestId('measure-save'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ subtype: ANNOT.LINE, contents: expect.stringContaining('50 mm') }),
+    ]),
+  );
+  expect(await undoDocumentOp()).toBe(true);
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(0);
+});
+
+it('PDF batch dialog reorders files and exports processed PDFs', async () => {
+  openFiles.mockResolvedValue([
+    { name: 'first.pdf', bytes: await makeFixture('blank') },
+    { name: 'second.pdf', bytes: await makeFixture('two-pages') },
+  ]);
+  setup(BatchDialog);
+  click(screen.getByTestId('batch-choose'));
+  await waitFor(() => expect(screen.getByText('1. first.pdf')).toBeInTheDocument());
+  click(screen.getByRole('button', { name: `${i18next.t('batch.moveUp')} 2` }));
+  expect(screen.getByText('1. second.pdf')).toBeInTheDocument();
+  select(screen.getByRole('combobox'), '2');
+  click(screen.getByTestId('batch-run'));
+  await waitFor(() =>
+    expect(screen.getByText(i18next.t('batch.result', { count: 2, total: 2 }))).toBeInTheDocument(),
+  );
+  click(screen.getByTestId('batch-download'));
+  await waitFor(() => expect(saveAs).toHaveBeenCalledOnce());
+  expect(saveAs.mock.calls[0]![0]).toBe('processed-pdfs.zip');
+  const files = unzipSync(saveAs.mock.calls[0]![1]);
+  const pdfNames = Object.keys(files).filter((name) => name.endsWith('.pdf'));
+  expect(pdfNames).toHaveLength(2);
+  const output = await PdfDocument.open(files[pdfNames[0]!]!);
+  expect(output.pageCount).toBe(2);
+  expect(output.pageInfo(0).rotation).toBe(2);
+  output.dispose();
+  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(0);
+});
+
+it('PDF sign dialog loads an ID with Enter and certifies the document', async () => {
+  const { p12 } = await createSelfSignedId({ name: 'Dialog Signer', password: 'secret', days: 5 });
+  openFiles.mockResolvedValue([{ name: 'signer.p12', bytes: p12 }]);
+  const close = setup(SignDialog);
+  click(screen.getByTestId('sign-pick-id'));
+  await waitFor(() => expect(screen.getByTestId('sign-id-password')).toBeEnabled());
+  input(screen.getByTestId('sign-id-password'), 'wrong');
+  flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
+  expect(screen.getByTestId('sign-submit')).toBeDisabled();
+  input(screen.getByTestId('sign-id-password'), 'secret');
+  flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
+  expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
+  input(screen.getByTestId('sign-reason'), 'Approved');
+  click(screen.getByTestId('sign-certify'));
+  select(screen.getByRole('combobox'), '3');
+  click(screen.getByTestId('sign-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10000 });
+  expect(protectActions.verify()[0]).toMatchObject({
+    intact: true,
+    signer: 'Dialog Signer',
+    reason: 'Approved',
+    docMdp: 3,
+  });
+  expect(useViewStore.getState().leftPanel).toBe('signatures');
+});
+
+it('PDF password dialog retries an encrypted file and error dialog dismisses its message', async () => {
+  const file = {
+    name: 'locked.pdf',
+    bytes: await encryptFixture(await makeFixture('blank'), 'secret', 'owner'),
+  };
+  await openFile(file);
+  mounted.push(mount(PasswordDialog, { target: document.body }));
+  flushSync();
+  const first = screen.getByTestId('password-input');
+  input(first, 'wrong');
+  click(screen.getByTestId('password-submit'));
+  await waitFor(() =>
+    expect(screen.getByText(i18next.t('dialogs.password.wrong'))).toBeInTheDocument(),
+  );
+  const retry = screen.getByTestId('password-input');
+  expect(retry).not.toBe(first);
+  expect(retry).toHaveValue('');
+  input(retry, 'secret');
+  click(screen.getByTestId('password-submit'));
+  await waitFor(() => expect(screen.queryByTestId('password-dialog')).not.toBeInTheDocument());
+  expect(useDocumentStore.getState().file!.name).toBe('locked.pdf');
+  expect(useDocumentStore.getState().password).toBe('secret');
+  await openFile({ name: 'invalid.pdf', bytes: new Uint8Array([1, 2, 3]) });
+  mounted.push(mount(ErrorDialog, { target: document.body }));
+  flushSync();
+  expect(screen.getByTestId('error-dialog')).toHaveTextContent(
+    i18next.t('dialogs.error.invalidFile', { name: 'invalid.pdf' }),
+  );
+  click(screen.getByRole('button', { name: 'OK' }));
+  expect(screen.queryByTestId('error-dialog')).not.toBeInTheDocument();
+  expect(useUiStore.getState().errorDialog).toBeNull();
+});

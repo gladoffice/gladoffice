@@ -6,9 +6,9 @@ import { CommentedPageStage } from './components/stage/CommentedPageStage';
 import XfaWarningHost from './components/dialogs/XfaWarningHost.svelte';
 import StatusBar from './components/StatusBar.svelte';
 import WelcomeScreen from './components/WelcomeScreen.svelte';
-import { PasswordDialog } from './components/dialogs/PasswordDialog';
-import { ErrorDialog } from './components/dialogs/ErrorDialog';
-import { Dialogs } from './components/dialogs/Dialogs';
+import PasswordDialog from './components/dialogs/PasswordDialog.svelte';
+import ErrorDialog from './components/dialogs/ErrorDialog.svelte';
+import Dialogs from './components/dialogs/Dialogs.svelte';
 import FindBar from './components/FindBar.svelte';
 import { useUiStore } from './stores/uiStore';
 import { useAnnotationStore } from './stores/annotationStore';
@@ -66,9 +66,9 @@ export function App() {
         </div>
         {editing && <EditorHotkeys />}
         <SvelteFeature component={StatusBar} props={{}} />
-        <PasswordDialog />
-        <ErrorDialog />
-        <Dialogs />
+        <SvelteFeature component={PasswordDialog} props={{}} />
+        <SvelteFeature component={ErrorDialog} props={{}} />
+        <SvelteFeature component={Dialogs} props={{}} />
         <SvelteFeature component={XfaWarningHost} props={{}} />
         <SvelteFeature component={Busy} props={{}} />
         <SvelteFeature component={Toasts} props={{}} />

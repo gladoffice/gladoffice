@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
+import { createElement } from 'react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, changeLanguage, i18next } from '@/app/i18n';
-import { QuickSignDialog } from '@/app/components/dialogs/QuickSignDialog';
+import QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelte';
 import { FormLayer } from '@/app/components/stage/FormLayer';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -25,6 +29,30 @@ const pixels = {
   height: 1,
   rgba: new Uint8Array([255, 255, 255, 255, 0, 0, 0, 80, 160, 160, 160, 128]),
 };
+const mounted: ReturnType<typeof mount>[] = [];
+function setup(initial: ComponentProps<typeof QuickSignDialog>) {
+  const props = createComponentProps(initial);
+  const component = mount(QuickSignDialog, { target: document.body, props });
+  mounted.push(component);
+  flushSync();
+  return {
+    props,
+    unmount: async () => {
+      mounted.splice(mounted.indexOf(component), 1);
+      await unmount(component);
+    },
+  };
+}
+function click(element: HTMLElement) {
+  flushSync(() => fireEvent.click(element));
+}
+function input(element: HTMLElement, value: string) {
+  flushSync(() => fireEvent.input(element, { target: { value } }));
+}
+async function act(action: () => unknown) {
+  await action();
+  flushSync();
+}
 let decode: ReturnType<typeof vi.fn<() => Promise<void>>>;
 beforeEach(async () => {
   await initI18n();
@@ -81,8 +109,10 @@ beforeEach(async () => {
   >);
   useViewStore.getState().setTool('hand');
 });
-afterEach(() => {
+afterEach(async () => {
+  for (const component of mounted.splice(0)) await unmount(component);
   cleanup();
+  document.body.replaceChildren();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -98,8 +128,8 @@ async function openField() {
   return captureVisualSignatureTarget(0, 0)!;
 }
 async function chooseImage() {
-  fireEvent.click(screen.getByTestId('quicksign-tab-image'));
-  fireEvent.click(screen.getByRole('button', { name: i18next.t('common.browse') }));
+  click(screen.getByTestId('quicksign-tab-image'));
+  click(screen.getByRole('button', { name: i18next.t('common.browse') }));
   await waitFor(() => expect(screen.getByTestId('quicksign-place')).toBeEnabled());
 }
 
@@ -108,15 +138,15 @@ describe('QuickSign image and field integration', () => {
     const target = await openField();
     const onSignField = vi.fn();
     const view = render(
-      <FormLayer pageIndex={0} zoom={1} revision={0} design={false} onSignField={onSignField} />,
+      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false, onSignField }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
+    click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
     expect(onSignField).toHaveBeenCalledOnce();
     expect(onSignField.mock.calls[0]![0].document).toBe(target.document);
     expect(onSignField.mock.calls[0]![0].field).toEqual(target.field);
     updateField(target.document, 0, 0, { flags: FIELD_FLAG.READONLY });
     view.rerender(
-      <FormLayer pageIndex={0} zoom={1} revision={1} design={false} onSignField={onSignField} />,
+      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 1, design: false, onSignField }),
     );
     expect(screen.queryByRole('button', { name: 'Add visual signature: Approval' })).toBeNull();
   });
@@ -125,28 +155,28 @@ describe('QuickSign image and field integration', () => {
     const target = await openField();
     const onSignField = vi.fn();
     render(
-      <FormLayer pageIndex={0} zoom={1} revision={0} design={false} onSignField={onSignField} />,
+      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false, onSignField }),
     );
     updateField(target.document, 0, 0, {
       rect: { ...target.field.rect, right: target.field.rect.right + 50 },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
+    click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
     expect(onSignField).not.toHaveBeenCalled();
   });
 
   it('imported signature cleanup survives live language changes and fills the captured field', async () => {
     const target = await openField();
     const onClose = vi.fn();
-    render(<QuickSignDialog target={target} onClose={onClose} />);
+    setup({ target, onClose });
     await chooseImage();
     const checkbox = await screen.findByRole('checkbox', { name: 'Black & white' });
-    fireEvent.click(checkbox);
+    click(checkbox);
     expect(checkbox).toBeChecked();
     await act(() => changeLanguage('ar'));
     expect(screen.getByRole('checkbox')).toBe(checkbox);
     expect(checkbox).toBeChecked();
     expect(screen.getByText(i18next.t('quickSign.visualHint'))).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('quicksign-place'));
+    click(screen.getByTestId('quicksign-place'));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
     expect(useHistoryStore.getState().past).toHaveLength(1);
@@ -159,7 +189,7 @@ describe('QuickSign image and field integration', () => {
     async (reason) => {
       const target = await openField();
       const onClose = vi.fn();
-      const view = render(<QuickSignDialog target={target} onClose={onClose} />);
+      const view = setup({ target, onClose });
       await chooseImage();
       let resolve!: () => void;
       decode.mockImplementationOnce(
@@ -168,10 +198,10 @@ describe('QuickSign image and field integration', () => {
             resolve = done;
           }),
       );
-      fireEvent.click(screen.getByTestId('quicksign-place'));
+      click(screen.getByTestId('quicksign-place'));
       expect(decode).toHaveBeenCalledOnce();
-      if (reason === 'cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-      if (reason === 'dispose') view.unmount();
+      if (reason === 'cancel') click(screen.getByRole('button', { name: 'Cancel' }));
+      if (reason === 'dispose') await view.unmount();
       if (reason === 'replace')
         await act(() =>
           useDocumentStore
@@ -196,7 +226,7 @@ describe('QuickSign image and field integration', () => {
   it('retargeting the signature dialog releases stale work without unlocking a newer operation', async () => {
     const target = await openField();
     const onClose = vi.fn();
-    const view = render(<QuickSignDialog target={target} onClose={onClose} />);
+    const view = setup({ target, onClose });
     await chooseImage();
     let first!: () => void;
     let second!: () => void;
@@ -213,11 +243,13 @@ describe('QuickSign image and field integration', () => {
             second = done;
           }),
       );
-    fireEvent.click(screen.getByTestId('quicksign-place'));
+    click(screen.getByTestId('quicksign-place'));
     expect(screen.getByTestId('quicksign-place')).toBeDisabled();
-    view.rerender(<QuickSignDialog target={{ ...target }} onClose={onClose} />);
+    flushSync(() => {
+      view.props.target = { ...target };
+    });
     expect(screen.getByTestId('quicksign-place')).toBeEnabled();
-    fireEvent.click(screen.getByTestId('quicksign-place'));
+    click(screen.getByTestId('quicksign-place'));
     await act(async () => {
       first();
       await Promise.resolve();
@@ -238,22 +270,24 @@ describe('QuickSign image and field integration', () => {
     async (mode) => {
       await openField();
       const onClose = vi.fn();
-      render(<QuickSignDialog onClose={onClose} />);
-      fireEvent.click(screen.getByTestId(`quicksign-tab-${mode}`));
+      setup({ onClose });
+      screen.getByTestId(`quicksign-tab-${mode}`).focus();
+      click(screen.getByTestId(`quicksign-tab-${mode}`));
+      if (mode === 'type') expect(screen.getByTestId('quicksign-typed')).toHaveFocus();
       const color = document.querySelector<HTMLInputElement>('input[type="color"]')!;
-      fireEvent.change(color, { target: { value: '#123456' } });
-      if (mode === 'type')
-        fireEvent.change(screen.getByTestId('quicksign-typed'), { target: { value: 'A. Signer' } });
+      input(color, '#123456');
+      if (mode === 'type') input(screen.getByTestId('quicksign-typed'), 'A. Signer');
       else {
         const canvas = screen.getByTestId('quicksign-canvas');
         canvas.setPointerCapture = vi.fn();
         fireEvent.pointerDown(canvas, { clientX: 10, clientY: 10 });
         fireEvent.pointerMove(canvas, { clientX: 80, clientY: 40 });
         fireEvent.pointerUp(canvas);
+        flushSync();
       }
       expect(color.value).toBe('#123456');
       expect(screen.getByTestId('quicksign-place')).toBeEnabled();
-      fireEvent.click(screen.getByTestId('quicksign-place'));
+      click(screen.getByTestId('quicksign-place'));
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
       expect(useAnnotationStore.getState().stamp.kind).toBe('image');
       expect(useViewStore.getState().tool).toBe('stamp');
@@ -264,20 +298,20 @@ describe('QuickSign image and field integration', () => {
   it('ordinary image signatures still use free placement and support saved reuse and deletion', async () => {
     await openField();
     const onClose = vi.fn();
-    const view = render(<QuickSignDialog onClose={onClose} />);
+    const view = setup({ onClose });
     await chooseImage();
-    fireEvent.click(screen.getByTestId('quicksign-place'));
+    click(screen.getByTestId('quicksign-place'));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     expect(useAnnotationStore.getState().stamp.kind).toBe('image');
     expect(useViewStore.getState().tool).toBe('stamp');
     expect(useHistoryStore.getState().past).toHaveLength(0);
-    view.unmount();
-    const reused = render(<QuickSignDialog onClose={onClose} />);
-    fireEvent.click(screen.getByTitle(i18next.t('quickSign.use')));
+    await view.unmount();
+    const reused = setup({ onClose });
+    click(screen.getByTitle(i18next.t('quickSign.use')));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
-    reused.unmount();
-    render(<QuickSignDialog onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: i18next.t('common.remove') }));
+    await reused.unmount();
+    setup({ onClose });
+    click(screen.getByRole('button', { name: i18next.t('common.remove') }));
     expect(JSON.parse(localStorage.getItem('otp.signatures')!)).toHaveLength(0);
   });
 });
