@@ -72,6 +72,7 @@ export function textCss(el: TextElement): string {
     // Wrap text in shape off: each paragraph stays on one line
     el.wrap === false ? 'white-space:pre' : 'white-space:pre-wrap',
     'word-break:break-word',
+    ...cjkWrapCss(el),
     'width:100%',
     // internal margins pad the text inside its box (measured with it)
     ...insetCss(el),
@@ -82,6 +83,22 @@ export function textCss(el: TextElement): string {
   ]
     .filter(Boolean)
     .join(';')
+}
+
+const CJK_TEXT = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/
+const BALANCED_ROLES = new Set(['title', 'subtitle', 'heading'])
+
+/**
+ * CJK line breaking (docs/spec/agent-editors.md, CJK line breaking): strict kinsoku, no
+ * lone character on the last line, balanced headings. Browsers without `text-wrap`
+ * ignore it.
+ */
+function cjkWrapCss(el: TextElement): string[] {
+  if (el.wrap === false || !CJK_TEXT.test(el.text ?? '')) return []
+  return [
+    'line-break:strict',
+    BALANCED_ROLES.has(el.role ?? '') ? 'text-wrap:balance' : 'text-wrap:pretty',
+  ]
 }
 
 /** a text box's internal margins (docs/spec/editors.md, Text box options) */
