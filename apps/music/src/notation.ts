@@ -496,12 +496,13 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const pitches =
       first?.event.perc ?? first?.event.pitches ?? last?.event.perc ?? last?.event.pitches ?? []
     const next = last?.event.perc ?? last?.event.pitches ?? []
+    const only = Array.isArray(first?.event.tie) ? first.event.tie : undefined
     const indexes = pitches
       .map((pitch, i) => ({
         first: i,
         last: last ? (next as (string | number)[]).indexOf(pitch) : i,
       }))
-      .filter((p) => !last || p.last >= 0)
+      .filter((p) => (!last || p.last >= 0) && (!only || only.includes(pitches[p.first] as number)))
     if (!indexes.length) return
     new StaveTie({
       firstNote: first?.note ?? null,

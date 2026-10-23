@@ -416,6 +416,22 @@ describe('music schema 2 arrange', () => {
       [67, 0, 2, 1],
       [65, 2, 2, 1],
     ])
+    // a tie on some pitches of a chord joins only those
+    const partial = score([
+      [
+        { pitch: 60, chord: [64], dur: { base: 2 }, tie: [60] },
+        { pitch: 60, chord: [64], dur: { base: 2 } },
+      ],
+    ])
+    expect(melody(partial).map((e) => [e.pitches[0], e.start, e.dur])).toEqual([
+      [60, 0, 4],
+      [64, 0, 2],
+      [64, 2, 2],
+    ])
+    expect(serializeText(partial)).toContain('"tie": [60]')
+    expect(
+      parseMusicFile(serializeText(partial)).sections[0]!.bars[0]!.notes.melody![0]!.tie,
+    ).toEqual([60])
     const moved = ok(doc, [{ op: 'transpose', section: 'a', semitones: 2 }])
     expect(bar(moved, 1)[0]).toMatchObject({ pitch: 62, chord: [66, 69] })
     const set = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, chord: ['A4', 'C5'] }])

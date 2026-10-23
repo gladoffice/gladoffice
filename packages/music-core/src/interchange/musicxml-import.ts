@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Score assembly: source-order parts, staff-local voices and shared bar context. */
 import {
+  PRESETS,
   barTicks,
   defaultMaster,
   defaultMix,
@@ -16,6 +17,7 @@ import {
 } from '../model'
 import { parseMusicFile, serialize } from '../file'
 import type { ImportResult, InterchangeNote } from './report'
+import { presetForProgram } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import {
   appendChord,
@@ -26,6 +28,7 @@ import {
   type Report,
 } from './musicxml-notes'
 import {
+  mergeMark,
   readDirection,
   readHarmony,
   readKey,
@@ -35,12 +38,22 @@ import {
   type DirectionResult,
 } from './musicxml-directions'
 
-function presetForPart(): InstrumentPreset {
-  // TODO(gm): replace with the shared score-instrument / MIDI program mapping.
+/**
+ * A part's preset: our own preset name (as our export writes it), else its General MIDI
+ * program (MusicXML counts programs and channels from 1), else a piano.
+ */
+function presetForPart(definition: Xml | undefined): InstrumentPreset {
+  const name = value(child(definition, 'score-instrument'), 'instrument-name')
+  if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
+  const midi = child(definition, 'midi-instrument')
+  const program = number(midi, 'midi-program', 0)
+  if (program >= 1 && program <= 128)
+    return presetForProgram(program - 1, number(midi, 'midi-channel', 1) - 1)
   return 'epiano'
 }
 interface SourcePart {
   name: string
+  preset: InstrumentPreset
   measures: Xml[]
   staves: string[]
   tracks: Map<string, Track>
@@ -108,7 +121,8 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
         for (let s = 1; s <= Number(value(count)); s++) staves.add(String(s))
     }
     return {
-      name: value(definition, 'part-name') || id,
+      name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
+      preset: presetForPart(definition),
       measures,
       staves: [...staves].filter(Boolean).sort((a, b) => Number(a) - Number(b)),
       tracks: new Map(),
@@ -142,7 +156,7 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
   }
   for (const part of parts)
     for (const staff of part.staves) {
-      const preset = presetForPart()
+      const preset = part.preset
       const track: Track = {
         id: `track${doc.tracks.length + 1}`,
         name: part.staves.length > 1 ? `${part.name} ${staff}` : part.name,
@@ -462,9 +476,10 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             if (!close(next.start, at))
               direction.report('approximated', 'direction moved to nearest following voice event')
             for (const [key, v] of Object.entries(direction.marks)) {
-              if (next.event[key as 'dyn'] !== undefined && next.event[key as 'dyn'] !== v)
+              const merged = mergeMark(key, next.event[key as 'dyn'] as unknown, v)
+              if (merged === undefined)
                 direction.report('approximated', `colliding ${key}; last mark used`)
-              Object.assign(next.event, { [key]: v })
+              Object.assign(next.event, { [key]: merged ?? v })
             }
             found = true
             break

@@ -962,27 +962,18 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
           for (let i = from; i <= Math.min(to, events.length); i++) {
             const event = events[i - 1]!
             if (event.pitch === null) continue
-            const next =
-              op.steps !== undefined
-                ? diatonicStep(event.pitch, op.steps, key)
-                : event.pitch + op.semitones!
-            if (next < 0 || next > 127)
-              throw new OpError(
-                `bar ${b} note ${i} would move to ${next}, outside MIDI 0-127`,
-                'out_of_range',
-              )
-            event.pitch = next
-            if (event.chord)
-              event.chord = event.chord.map((p) => {
-                const q =
-                  op.steps !== undefined ? diatonicStep(p, op.steps, key) : p + op.semitones!
-                if (q < 0 || q > 127)
-                  throw new OpError(
-                    `bar ${b} note ${i} would move to ${q}, outside MIDI 0-127`,
-                    'out_of_range',
-                  )
-                return q
-              })
+            const move = (p: number) => {
+              const q = op.steps !== undefined ? diatonicStep(p, op.steps, key) : p + op.semitones!
+              if (q < 0 || q > 127)
+                throw new OpError(
+                  `bar ${b} note ${i} would move to ${q}, outside MIDI 0-127`,
+                  'out_of_range',
+                )
+              return q
+            }
+            event.pitch = move(event.pitch)
+            if (event.chord) event.chord = event.chord.map(move)
+            if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
             moved++
           }
           list.save()

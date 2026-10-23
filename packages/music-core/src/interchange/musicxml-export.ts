@@ -2,11 +2,13 @@
 /** MusicXML 4.0 serialization; generated accompaniment is materialized from arrange(). */
 import { arrange } from '../arrange'
 import {
+  DRUM_PRESETS,
   barEvents,
   defaultMaster,
   defaultMix,
   defaultParams,
   eventPitches,
+  tiedPitches,
   sectionContexts,
   timeVoice,
   tupletGroupAt,
@@ -17,6 +19,7 @@ import {
   type NoteEvent,
   type TimeSig,
 } from '../model'
+import { programForPreset } from './gm'
 import type { InterchangeNote } from './report'
 import { escapeXml as x } from './musicxml-xml'
 import { fragments, TYPES } from './musicxml-notes'
@@ -201,8 +204,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   for (const track of doc.tracks)
     if (
       track.kind === 'notes' &&
-      (track.instrument.preset !== 'epiano' ||
-        JSON.stringify(track.instrument.params) !== JSON.stringify(defaultParams('epiano')) ||
+      (JSON.stringify(track.instrument.params) !==
+        JSON.stringify(defaultParams(track.instrument.preset)) ||
         JSON.stringify(track.mix) !== JSON.stringify(defaultMix()))
     )
       report.push({
@@ -265,10 +268,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 : bi > 0
                   ? voiceEvents(bars[bi - 1]!.bar.notes[track.id] ?? [], voice).at(-1)
                   : undefined
-            const stopTie = Boolean(incoming?.tie)
+            const stopping = incoming ? tiedPitches(incoming) : []
+            const starting = tiedPitches(e)
             const notations: string[] = []
-            if (stopTie && e.pitch !== null) notations.push('<tied type="stop"/>')
-            if (e.tie) notations.push('<tied type="start"/>')
             if (group?.first === ei) notations.push('<tuplet type="start"/>')
             if (group?.last === ei) notations.push('<tuplet type="stop"/>')
             const arts = (e.art ?? []).filter((a) => a !== 'fermata')
@@ -284,15 +286,22 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               if (pi) content += '<chord/>'
               content += pitch === null ? '<rest/>' : pitchXml(pitch)
               if (!e.grace) content += tag('duration', units(duration))
-              if (stopTie && pitch !== null) content += '<tie type="stop"/>'
-              if (e.tie) content += '<tie type="start"/>'
+              const stops = pitch !== null && stopping.includes(pitch)
+              const starts = pitch !== null && starting.includes(pitch)
+              if (stops) content += '<tie type="stop"/>'
+              if (starts) content += '<tie type="start"/>'
               content +=
                 tag('voice', voice) +
                 tag('type', TYPES[Math.log2(e.dur.base)]!) +
                 '<dot/>'.repeat(e.dur.dots ?? 0)
               if (group && !e.grace)
                 content += `<time-modification><actual-notes>${group.tuplet.n}</actual-notes><normal-notes>${group.tuplet.m}</normal-notes><normal-type>${TYPES[Math.log2(group.tuplet.unit)]}</normal-type></time-modification>`
-              if (!pi && notations.length) content += tag('notations', notations.join(''))
+              const own = [
+                ...(stops ? ['<tied type="stop"/>'] : []),
+                ...(starts ? ['<tied type="start"/>'] : []),
+                ...(pi ? [] : notations),
+              ]
+              if (own.length) content += tag('notations', own.join(''))
               content += '</note>'
             }
           })
@@ -303,7 +312,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       })
       .join('\n')
     return {
-      definition: `<score-part id="${id}"><part-name>${x(track.name)}</part-name><score-instrument id="${id}-I1"><instrument-name>${x(track.instrument.preset)}</instrument-name></score-instrument></score-part>`,
+      definition: `<score-part id="${id}"><part-name>${x(track.name)}</part-name><score-instrument id="${id}-I1"><instrument-name>${x(track.instrument.preset)}</instrument-name></score-instrument>${DRUM_PRESETS.includes(track.instrument.preset) ? '' : `<midi-instrument id="${id}-I1"><midi-program>${programForPreset(track.instrument.preset) + 1}</midi-program></midi-instrument>`}</score-part>`,
       body: `<part id="${id}">\n${measures}\n</part>`,
     }
   })

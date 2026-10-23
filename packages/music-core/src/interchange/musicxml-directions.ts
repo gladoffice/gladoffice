@@ -86,12 +86,24 @@ export interface DirectionResult {
   ramp?: 'rit' | 'accel'
   fields: Partial<Bar>
 }
+/**
+ * Two marks of one kind on one event: a hairpin that starts there also ends the one
+ * before, so a start wins over an end without loss. Undefined: a real collision.
+ */
+export function mergeMark<T>(key: string, before: T | undefined, next: T): T | undefined {
+  if (before === undefined || before === next) return next
+  if (key === 'hairpin' && (before === 'end' || next === 'end'))
+    return (before === 'end' ? next : before) as T
+  return undefined
+}
+
 export function readDirection(node: Xml, at: number, report: Report): DirectionResult {
   const result: DirectionResult = { marks: [], fields: {} }
   const marks: DirectionMark['marks'] = {}
   const set = <K extends keyof typeof marks>(key: K, v: NonNullable<(typeof marks)[K]>) => {
-    if (marks[key] !== undefined) report('approximated', `simultaneous ${key} marks; last used`)
-    marks[key] = v
+    const merged = mergeMark(key, marks[key], v)
+    if (merged === undefined) report('approximated', `simultaneous ${key} marks; last used`)
+    marks[key] = merged ?? v
   }
   for (const type of children(node, 'direction-type'))
     for (const mark of type.children) {
@@ -120,7 +132,13 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
         const words = value(mark).replace(/\s+/g, ' ').trim()
         if (/^(rit(?:ardando)?|rall(?:entando)?)\.?$/i.test(words)) result.ramp = 'rit'
         else if (/^accel(?:erando)?\.?$/i.test(words)) result.ramp = 'accel'
-        else if (/D\.?\s*C\.?/i.test(words)) {
+        else if (/^cresc(?:endo)?\.?$/i.test(words)) {
+          set('hairpin', 'cresc')
+          report('approximated', `text ${words} as a crescendo hairpin`)
+        } else if (/^(?:dim(?:inuendo)?|decresc(?:endo)?)\.?$/i.test(words)) {
+          set('hairpin', 'dim')
+          report('approximated', `text ${words} as a diminuendo hairpin`)
+        } else if (/D\.?\s*C\.?/i.test(words)) {
           result.fields.jump = 'dc'
           if (/fine/i.test(words)) report('dropped', 'al Fine text; requires a separate Fine mark')
         } else if (/D\.?\s*S\.?/i.test(words)) result.fields.jump = 'ds'

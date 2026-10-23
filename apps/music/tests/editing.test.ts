@@ -29,7 +29,9 @@ it('music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys', async
       onOpen: () => {},
       onSave: () => {},
       onSaveAs: () => {},
-      onExportWav: async () => {},
+      onExport: async () => {},
+      onImport: async () => {},
+      audioFormats: [],
       onOpenExample: async () => {},
     },
   })

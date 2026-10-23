@@ -12,6 +12,7 @@ import {
   durationTicks,
   eventPitches,
   sectionContexts,
+  tiedPitches,
   timeVoice,
   voiceEvents,
   voicesIn,
@@ -223,9 +224,18 @@ const ACCIACCATURA = 0.125
 /** The notes of one voice of one bar, one per pitch, grace notes placed, ties not yet joined. */
 function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: Mark[]) {
   const out: (Played & { tie: boolean })[] = []
-  const play = (event: NoteEvent, start: number, dur: number, tie: boolean) => {
+  const play = (event: NoteEvent, start: number, dur: number) => {
+    const tied = tiedPitches(event)
     for (const pitch of eventPitches(event))
-      out.push({ start, dur, pitch, vel: event.vel ?? 1, bar: index, event, tie })
+      out.push({
+        start,
+        dur,
+        pitch,
+        vel: event.vel ?? 1,
+        bar: index,
+        event,
+        tie: tied.includes(pitch),
+      })
   }
   let graces: { event: NoteEvent; written: number }[] = []
   for (const { event, start, ticks } of timeVoice(events)) {
@@ -250,14 +260,14 @@ function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: M
       const scale = Math.min(1, dur / 2 / sum)
       graces.forEach((g, k) => {
         const len = wanted[k]! * scale
-        play(g.event, begin, len, false)
+        play(g.event, begin, len)
         marks.push({ at: begin, dur: len, event: g.event })
         begin += len
         dur -= len
       })
       graces = []
     }
-    play(event, begin, dur, !!event.tie)
+    play(event, begin, dur)
   }
   return out
 }

@@ -14,6 +14,7 @@ import {
   VOICE_NUMBERS,
   barTicks,
   durationTicks,
+  eventPitches,
   paramSpecs,
   sectionContexts,
   tupletWritten,
@@ -68,7 +69,7 @@ export const noteEventSchema = z.strictObject({
   pitch: midi.nullable(),
   chord: z.array(midi).min(1).max(15).optional(),
   dur: durationSchema,
-  tie: z.literal(true).optional(),
+  tie: z.union([z.literal(true), z.array(midi).min(1).max(16)]).optional(),
   vel: vel.optional(),
   voice: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
   tuplet: tupletSchema.optional(),
@@ -304,6 +305,7 @@ export function schema2Path(doc: MusicDoc): string | undefined {
           const key = EVENT_V2.find((k) => event[k] !== undefined)
           if (key) return `${here}.${key}`
           if (event.dur.base > 16 || event.dur.dots === 2) return `${here}.dur`
+          if (Array.isArray(event.tie)) return `${here}.tie`
         }
     }
   return undefined
@@ -419,6 +421,11 @@ export function validateReferences(doc: MusicDoc): void {
               'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
               `${barAt}.notes.${trackId}[${e}].dur`,
             )
+          if (Array.isArray(event.tie) && event.tie.some((p) => !eventPitches(event).includes(p)))
+            throw new MusicFileError(
+              'a tie lists only pitches of its event',
+              `${barAt}.notes.${trackId}[${e}].tie`,
+            )
           if (event.chord && event.pitch === null)
             throw new MusicFileError('a rest has no chord', `${barAt}.notes.${trackId}[${e}].chord`)
         })
@@ -455,7 +462,7 @@ function canonical(doc: MusicDoc): MusicDoc {
     pitch: e.pitch,
     ...(e.chord ? { chord: [...e.chord] } : {}),
     dur: dur(e.dur),
-    ...(e.tie ? { tie: e.tie } : {}),
+    ...(e.tie ? { tie: e.tie === true ? e.tie : [...e.tie] } : {}),
     ...(e.vel !== undefined ? { vel: e.vel } : {}),
     ...(e.voice ? { voice: e.voice } : {}),
     ...(e.tuplet ? { tuplet: { n: e.tuplet.n, m: e.tuplet.m, unit: e.tuplet.unit } } : {}),

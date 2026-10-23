@@ -25,7 +25,8 @@ export interface RawNote {
   ratio?: Tuplet
   stop?: boolean
   nested?: boolean
-  ties: boolean[]
+  /** the pitches whose tie starts here */
+  tied: number[]
 }
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -172,7 +173,7 @@ export function readNote(
     ...(ratio ? { ratio } : {}),
     stop: tuplets.some((t) => t.attrs.type === 'stop'),
     nested: tuplets.filter((t) => t.attrs.type === 'start').length > 1,
-    ties: [tie],
+    tied: tie && midi !== null && !grace ? [midi] : [],
   }
 }
 
@@ -193,11 +194,11 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
     return false
   }
   previous.event.chord = pitches
-  previous.ties.push(note.ties[0]!)
-  if (previous.ties.some(Boolean) && !previous.ties.every(Boolean)) {
-    delete previous.event.tie
-    report('approximated', 'partial chord ties omitted')
-  } else if (previous.ties.every(Boolean)) previous.event.tie = true
+  previous.tied.push(...note.tied)
+  // a tie on every pitch is `true`, on some of them the list of those pitches
+  if (previous.tied.length === pitches.length + 1) previous.event.tie = true
+  else if (previous.tied.length) previous.event.tie = [...previous.tied].sort((a, b) => a - b)
+  else delete previous.event.tie
   if (JSON.stringify(previous.event.art) !== JSON.stringify(note.event.art) && note.event.art)
     report('dropped', 'different articulations on chord members')
   return true

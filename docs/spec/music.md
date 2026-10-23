@@ -66,7 +66,7 @@ interface NoteEvent {
   pitch: number | null // MIDI 0-127; null is a rest
   chord?: number[] // schema 2: more pitches struck with it on one stem
   dur: { base: 1 | 2 | 4 | 8 | 16 | 32 | 64; dots?: 1 | 2 } // whole … 64th (32, 64, 2 dots: schema 2)
-  tie?: true // tied to the next event of its voice (the next bar's first one at a bar end)
+  tie?: true | number[] // tied to the voice's next event: every pitch, or the listed ones (list: schema 2)
   vel?: number // 0-1, linear amplitude; 1 when omitted
   // schema 2
   voice?: 2 | 3 | 4 // the track's voice; voice 1 when omitted
@@ -418,11 +418,12 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 
 - Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
   are numbered per staff in appearance order; a fifth voice is dropped and reported.
-  The temporary instrument mapping is epiano (`TODO(gm)`). One section `score`, form
+  A part's preset is its `instrument-name` when that is one of ours (our export writes
+  it), else its `midi-program` through `gm.ts`, else epiano. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
 - Written type, dots and time-modification determine duration; duration is checked.
-  Missing types use duration. Chords share a stem when timing agrees. Partial chord
-  ties are reported: a schema tie is kept only when all pitches continue.
+  Missing types use duration. Chords share a stem when timing agrees. Ties are kept
+  per pitch: `tie: true` when every pitch is tied, else the list of tied pitches.
 - Tuplets close by written duration, with normal-type (otherwise note type) as unit.
   Nested/incomplete groups flatten with a report. Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
@@ -434,6 +435,11 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - First key/time/tempo establishes global values. Later changes are bar fields;
   mid-bar changes move to the next bar (reported). Conflicting part-local changes
   use the first part's value (reported). Implicit short measures become partial bars.
+- Text "cresc."/"crescendo" and "dim."/"decresc." become `hairpin` cresc/dim (they
+  mean the same: to the next dynamic), reported as approximated (shown as a hairpin);
+  their dashes are reported as dropped. A hairpin end and a new hairpin on one event
+  keep the new one without a report (it ends the previous hairpin). Part names
+  collapse whitespace.
 - Directions attach at their time or to the nearest following staff voice-1 event;
   an explicit voice is retained. Directions between grace notes follow source order.
   Displacement/collisions/missing following events are reported. Dynamics outside
@@ -461,6 +467,9 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   Tempo ramps use a standard `other-direction` with text
   `gladoffice:ramp:<bpm>:<bars>` beside a visible tempo-change word; MusicXML has no
   standard field for an exact linear ramp over a number of bars.
+- `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
+  `meta.source` with the report as `deviations`; a file missing from it, or a licence
+  other than CC0 or public domain, is an error.
 - Batch conversion writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
   others, and exit 1; approximations alone exit 0.
@@ -876,7 +885,8 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6019054.mxl`
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
 - `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
-- `musicxml reports fifth voices, nested tuplets, partial ties and ambiguous ramps`
+- `musicxml reads text crescendos as hairpins and lets a new hairpin end the last`
+- `musicxml reports fifth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
 
 - `music file round-trips the sample score byte-identically`
 - `music file writes schema 1 unless a schema 2 feature is used`

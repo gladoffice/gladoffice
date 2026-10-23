@@ -177,7 +177,24 @@ describe('MusicXML', () => {
     await roundTrip(doc)
     expect(exportMusicXml(doc).text).toContain('<divisions>4</divisions>')
   })
-  it('musicxml reports fifth voices, nested tuplets, partial ties and ambiguous ramps', async () => {
+  it('musicxml reads text crescendos as hairpins and lets a new hairpin end the last', async () => {
+    const words = (text: string) =>
+      `<direction><direction-type><words>${text}</words></direction-type></direction>`
+    const wedge = (type: string) =>
+      `<direction><direction-type><wedge type="${type}"/></direction-type></direction>`
+    const xml = score(
+      `<measure number="1">${attrs}${words('cresc.')}${note()}${wedge('stop')}${wedge('diminuendo')}${note()}${words('decresc.')}${note()}${note()}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    const events = Object.values(doc.sections[0]!.bars[0]!.notes)[0]!
+    expect(events.map((e) => e.hairpin)).toEqual(['cresc', 'dim', 'dim', undefined])
+    expect(report.filter((r) => r.what.includes('hairpin')).map((r) => r.what)).toEqual([
+      'text cresc. as a crescendo hairpin',
+      'text decresc. as a diminuendo hairpin',
+    ])
+  })
+
+  it('musicxml reports fifth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties', async () => {
     const voices = [1, 2, 3, 4, 5]
       .map(
         (v) =>
@@ -185,7 +202,7 @@ describe('MusicXML', () => {
       )
       .join('')
     const xml = score(
-      `<measure number="23">${attrs}<direction><direction-type><words>rit.</words></direction-type></direction>${voices}</measure><measure number="24">${note('<tie type="start"/>')}${note('<chord/>')}${note()}${note()}${note()}</measure><measure number="25"><note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="start" number="1"/><tuplet type="start" number="2"/></notations></note></measure>`,
+      `<measure number="23">${attrs}<direction><direction-type><words>rit.</words></direction-type></direction>${voices}</measure><measure number="24">${note('<tie type="start"/>')}<note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>${note()}${note()}${note()}</measure><measure number="25"><note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="start" number="1"/><tuplet type="start" number="2"/></notations></note></measure>`,
     )
     const { doc, report } = await importMusicXml(xml)
     expect(report).toContainEqual({
@@ -195,7 +212,8 @@ describe('MusicXML', () => {
       what: 'voice 5 beyond four voices per staff',
     })
     expect(report.some((r) => r.measure === 23 && r.what.includes('ambiguous rit.'))).toBe(true)
-    expect(report.some((r) => r.measure === 24 && r.what.includes('partial chord ties'))).toBe(true)
+    expect(report.some((r) => r.what.includes('partial chord ties'))).toBe(false)
+    expect(Object.values(doc.sections[0]!.bars[1]!.notes)[0]![0]!.tie).toEqual([60])
     expect(report.some((r) => r.measure === 25 && r.what.includes('nested tuplets'))).toBe(true)
     full(doc)
     await roundTrip(doc)

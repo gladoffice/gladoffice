@@ -44,8 +44,8 @@ export interface NoteEvent {
   /** more pitches struck with `pitch` on the same stem, lowest first */
   chord?: number[]
   dur: Duration
-  /** tied to the next event of its voice (each pitch to the same pitch) */
-  tie?: true
+  /** tied to the next event of its voice, each pitch to the same pitch: all, or the listed pitches */
+  tie?: true | number[]
   /** linear amplitude 0-1; 1 when omitted */
   vel?: number
   /** the track's voice 2 to 4; voice 1 when omitted */
@@ -286,6 +286,12 @@ export const voicesIn = (events: NoteEvent[]): VoiceNo[] =>
 /** An event's pitches: `pitch` and its chord; none for a rest. */
 export const eventPitches = (event: NoteEvent): number[] =>
   event.pitch === null ? [] : [event.pitch, ...(event.chord ?? [])]
+/** The pitches of an event tied to the voice's next event. */
+export function tiedPitches(event: NoteEvent): number[] {
+  const { tie } = event
+  if (!tie) return []
+  return tie === true ? eventPitches(event) : eventPitches(event).filter((p) => tie.includes(p))
+}
 /** A tuplet group's written length: n × unit. */
 export const tupletWritten = (t: Tuplet) => t.n * (TICKS_PER_WHOLE / t.unit)
 /** A tuplet group's length in the bar: m × unit. */
