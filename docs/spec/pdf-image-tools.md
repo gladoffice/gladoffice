@@ -95,7 +95,7 @@ Acceptance criteria:
 
 Integration keeps the existing editor session and document mutation pipeline as
 owners. The image launcher captures `captureImageToolsSession(editorStore,
-{canEdit})`, then mounts `ImageTools.svelte` through `SvelteFeature` with the mode,
+{canEdit})`, then mounts `ImageTools.svelte` directly with the mode,
 live language/labels, close callback and optional connected return-focus element.
 `FormLayer.onSignField` supplies a `VisualSignatureTarget` to the existing dialog
 state; `QuickSignDialog.target` selects field placement. Omitting it keeps free

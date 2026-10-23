@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 
 export interface Snapshot {
   label: string;
@@ -33,7 +33,7 @@ const entry = (label: string, bytes: Uint8Array, run?: string, password?: string
   ...(password !== undefined ? { password } : {}),
 });
 
-export const useHistoryStore = create<HistoryState>((set, get) => ({
+export const historyStore = createStore<HistoryState>((set, get) => ({
   past: [],
   future: [],
   push(label, bytes, run, password) {

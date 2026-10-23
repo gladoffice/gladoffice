@@ -5,7 +5,7 @@
  * with runBytesOp, as the text tools are.
  */
 import { runBytesOp } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import type { Rect } from '@/engine/pdfium/links';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
@@ -35,7 +35,7 @@ function editContent(
   context: PdfOpContext,
   edit: (session: EditSession) => void,
 ): Promise<boolean> {
-  const { password } = useDocumentStore.getState();
+  const { password } = documentStore.getState();
   return runBytesOp(
     label,
     async (bytes) => {

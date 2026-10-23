@@ -13,7 +13,7 @@ import {
 import { removeDecorationGroup } from '@/engine/pdfium/decoration-groups';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { DocumentOpCancelled, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 export interface DecorationActionGuard extends DocumentOpGuard {
@@ -23,12 +23,12 @@ export interface DecorationActionGuard extends DocumentOpGuard {
 }
 
 function captureDecorationAction(guard: DecorationActionGuard): () => void {
-  const owner = guard.document ?? useDocumentStore.getState().doc;
+  const owner = guard.document ?? documentStore.getState().doc;
   return () => {
     if (
       !owner ||
       owner.isDisposed ||
-      useDocumentStore.getState().doc !== owner ||
+      documentStore.getState().doc !== owner ||
       guard.signal?.aborted ||
       guard.canApply?.() === false
     )

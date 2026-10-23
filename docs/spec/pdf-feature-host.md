@@ -2,13 +2,13 @@
 
 # PDF Svelte features and document creation
 
-New PDF controls mount in the current React island through one PDF-local
-`SvelteFeature` adapter. The adapter keeps one Svelte instance while props change,
-updates props shallowly, and releases the instance when its owner unmounts. PDFium
-documents, buffers and host callbacks keep their caller-owned identities. Svelte
+The PDF root and controls are Svelte 5 components, mounted directly in the editor
+frame. Props update without remounting; PDFium documents, buffers and host
+callbacks keep their caller-owned identities. Svelte
 effects own their event listeners and pending UI callbacks; asynchronous document
 operations still validate their captured document and host before committing.
-The PDF test and type-check commands compile actual Svelte components.
+The PDF test and type-check commands compile actual Svelte components. The former
+adapter tests now mount Svelte directly to check identity and effect cleanup.
 
 - `PDF feature props preserve raw document identity across live language updates`
 - `PDF feature unmount disposes its Svelte instance and pending callbacks`

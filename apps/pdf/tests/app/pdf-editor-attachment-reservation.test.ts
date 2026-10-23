@@ -4,8 +4,8 @@ import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import * as engineSession from '@/engine/text/session';
 import { EditorStore } from '@/engine/text/store/EditorStore';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import {
   attachToCurrentDocument,
   currentDocumentBytes,
@@ -22,8 +22,8 @@ function deferred<T>() {
   return { resolve, promise };
 }
 afterEach(() => {
-  useViewStore.getState().setTool('hand');
-  useDocumentStore.getState().close();
+  viewStore.getState().setTool('hand');
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 
@@ -32,17 +32,17 @@ it.each(['open', 'close'])(
   async (action) => {
     const first = await makeFixture('two-pages');
     const next = await makeFixture('blank');
-    await useDocumentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
+    await documentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
     const repair = deferred<Uint8Array>();
     vi.spyOn(engineSession, 'prepareBytes').mockImplementationOnce(() => repair.promise);
     const loading = attachToCurrentDocument();
     if (action === 'open')
-      await useDocumentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
-    else useDocumentStore.getState().close();
-    const successor = useDocumentStore.getState();
+      await documentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
+    else documentStore.getState().close();
+    const successor = documentStore.getState();
     repair.resolve(first.slice());
     await loading;
-    expect(useDocumentStore.getState() === successor).toBe(true);
+    expect(documentStore.getState() === successor).toBe(true);
     expect(editorStore.document).toBeNull();
     if (action === 'open') expect(successor.file!.bytes).toEqual(next);
   },
@@ -51,18 +51,18 @@ it.each(['open', 'close'])(
 it('a successor attachment does not join or get cleared by an earlier source attachment', async () => {
   const first = await makeFixture('two-pages');
   const next = await makeFixture('blank');
-  await useDocumentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
+  await documentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
   const repair = deferred<Uint8Array>();
   vi.spyOn(engineSession, 'prepareBytes').mockImplementationOnce(() => repair.promise);
   const old = attachToCurrentDocument();
-  await useDocumentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
+  await documentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
   const fresh = attachToCurrentDocument();
   repair.resolve(first);
   await Promise.all([old, fresh]);
   expect(isEditorAttached()).toBe(true);
-  expect(editorStore.document!.hostDocument).toBe(useDocumentStore.getState().doc);
+  expect(editorStore.document!.hostDocument).toBe(documentStore.getState().doc);
   expect(editorStore.getState().pageCount).toBe(1);
-  expect(useDocumentStore.getState().file!.name).toBe('next.pdf');
+  expect(documentStore.getState().file!.name).toBe('next.pdf');
   expect(await currentDocumentBytes()).toEqual(next);
 });
 
@@ -105,7 +105,7 @@ it('engine attachment rechecks the exact model after awaited adoption before rea
 it('a source opened during repair adoption is never overwritten or disposed by stale cleanup', async () => {
   const first = await makeFixture('two-pages');
   const next = await makeFixture('blank');
-  await useDocumentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
+  await documentStore.getState().openBytes({ name: 'first.pdf', bytes: first });
   vi.spyOn(engineSession, 'prepareBytes').mockResolvedValueOnce(first.slice());
   const nativeOpen = PdfDocument.open.bind(PdfDocument);
   const entered = deferred<void>();
@@ -117,11 +117,11 @@ it('a source opened during repair adoption is never overwritten or disposed by s
   });
   const loading = attachToCurrentDocument();
   await entered.promise;
-  await useDocumentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
-  const successor = useDocumentStore.getState();
+  await documentStore.getState().openBytes({ name: 'next.pdf', bytes: next });
+  const successor = documentStore.getState();
   finish.resolve();
   await loading;
-  expect(useDocumentStore.getState() === successor).toBe(true);
+  expect(documentStore.getState() === successor).toBe(true);
   expect(successor.doc!.isDisposed).toBe(false);
   expect(await currentDocumentBytes()).toEqual(next);
 });

@@ -9,7 +9,7 @@
 | `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
 | `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/pdf`                 | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
+| `apps/pdf`                 | gladoffice-pdf, Svelte 5 UI in an editor frame                                                                                                                                                          | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
 | `packages/artboard`        | artboard editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                            | Apache-2.0              |
@@ -88,7 +88,7 @@ Acceptance criteria:
 - **Svelte editors** (Code & Text, Design, Website & App, Slides, and later Docs and
   Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
   shared stores, so a switch reaches them without any messaging.
-- **React islands** (GenOffice Docs and Sheets, and gladoffice-pdf) run in a
+- **Editor frames** (Docs, Sheets, PDF, Design and Slides) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
   `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
@@ -97,8 +97,8 @@ Acceptance criteria:
   the shell.
 - A Slides tab mounts Slides (the design island on a deck) in its frame. A `.pptx`
   reports `import-report` with what it could not show as it is.
-- An island is deleted as soon as its Svelte replacement passes the same acceptance
-  tests.
+- PDF keeps its editor frame after the Svelte rewrite to isolate document CSS and
+  frame-scoped engine state.
 
 ## File formats (to do; parity with Microsoft Office and LibreOffice)
 
@@ -745,8 +745,8 @@ dependencies the bundle leaves external`).
 - The shell never imports an editor, engine or WASM module statically.
 - An engine package never imports UI code, the DOM or the shell.
 - `apps/*` never import each other. Shared code moves to a package.
-- React appears only inside island editors. Svelte appears in the shell, `packages/ui`,
-  `packages/fonts` (its picker) and Svelte editors.
+- React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
+  PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).

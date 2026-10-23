@@ -3,9 +3,9 @@ import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import '../engine/helpers/pdfium';
 import { formScriptPdf, SAMPLE_FIELDS } from '../engine/helpers/formScriptFixture';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { formActions } from '@/app/forms/formActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
@@ -16,10 +16,10 @@ import en from '@/locales/en.json';
 
 const values = () =>
   Object.fromEntries(
-    allFields(useDocumentStore.getState().doc!).map(({ field }) => [field.name, field.value]),
+    allFields(documentStore.getState().doc!).map(({ field }) => [field.name, field.value]),
   );
 const index = (name: string) =>
-  allFields(useDocumentStore.getState().doc!).find((f) => f.field.name === name)!.field.index;
+  allFields(documentStore.getState().doc!).find((f) => f.field.name === name)!.field.index;
 
 beforeAll(async () => {
   if (!i18next.isInitialized)
@@ -32,12 +32,12 @@ beforeAll(async () => {
   setFormScriptRunner(async (req) => evaluateFormScript(quickjs, req));
 });
 afterEach(() => {
-  useDocumentStore.getState().close();
-  useUiStore.setState({ toasts: [], errorDialog: null });
+  documentStore.getState().close();
+  uiStore.setState({ toasts: [], errorDialog: null });
 });
 
 async function open() {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'form.pdf', bytes: formScriptPdf(SAMPLE_FIELDS, ['total', 'double']) });
 }
@@ -47,11 +47,11 @@ describe('form scripts in the app', () => {
     await open();
     expect(await formActions.setValue(0, index('a'), '10')).toBe(true);
     expect(values()).toMatchObject({ a: '10', total: '' });
-    expect(useUiStore.getState().toasts.map((t) => t.message)).toEqual([
+    expect(uiStore.getState().toasts.map((t) => t.message)).toEqual([
       en.forms.scripts.available,
     ]);
     expect(await formActions.setValue(0, index('b'), '4')).toBe(true);
-    expect(useUiStore.getState().toasts).toHaveLength(1);
+    expect(uiStore.getState().toasts).toHaveLength(1);
   });
 
   it('recalculates on fill, reset and undo once enabled', async () => {
@@ -59,7 +59,7 @@ describe('form scripts in the app', () => {
     formActions.setScriptsEnabled(true);
     expect(await formActions.setValue(0, index('a'), '10')).toBe(true);
     expect(values()).toMatchObject({ a: '10', total: '13', double: '26' });
-    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(historyStore.getState().past).toHaveLength(1);
     expect(await undoDocumentOp()).toBe(true);
     expect(values()).toMatchObject({ a: '2', total: '', double: '' });
     expect(await formActions.reset()).toBe(true);
@@ -69,12 +69,12 @@ describe('form scripts in the app', () => {
   it('rejects an invalid value without changing the document or its history', async () => {
     await open();
     formActions.setScriptsEnabled(true);
-    const doc = useDocumentStore.getState().doc;
+    const doc = documentStore.getState().doc;
     expect(await formActions.setValue(0, index('age'), '150')).toBe(false);
-    expect(useDocumentStore.getState().doc === doc).toBe(true);
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
-    expect(useUiStore.getState().errorDialog).toEqual({
+    expect(documentStore.getState().doc === doc).toBe(true);
+    expect(documentStore.getState().dirty).toBe(false);
+    expect(historyStore.getState().past).toHaveLength(0);
+    expect(uiStore.getState().errorDialog).toEqual({
       title: 'Invalid value',
       message: 'The value must be between 0 and 120.',
     });
@@ -84,6 +84,6 @@ describe('form scripts in the app', () => {
     await open();
     formActions.setScriptsEnabled(true);
     await open();
-    expect(useDocumentStore.getState().formScripts).toBe(false);
+    expect(documentStore.getState().formScripts).toBe(false);
   });
 });

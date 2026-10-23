@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import type { SearchHit } from '@/engine/pdfium/textsel';
 
@@ -103,7 +103,7 @@ function loadAuthor(): string {
   }
 }
 
-export const useAnnotationStore = create<AnnotationState>((set, get) => ({
+export const annotationStore = createStore<AnnotationState>((set, get) => ({
   style: {
     strokeColor: '#e11d1d',
     fillColor: null,

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import type { OpenedFile } from '@/platform/types';
-import { useHistoryStore } from './historyStore';
+import { historyStore } from './historyStore';
 
 export interface DocumentState {
   doc: PdfDocument | null;
@@ -50,7 +50,7 @@ export interface DocumentState {
   setFormScripts(on: boolean): void;
 }
 
-export const useDocumentStore = create<DocumentState>((set, get) => ({
+export const documentStore = createStore<DocumentState>((set, get) => ({
   doc: null,
   sourceGeneration: 0,
   file: null,
@@ -82,7 +82,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         throw error;
       }
       get().doc?.dispose();
-      useHistoryStore.getState().clear();
+      historyStore.getState().clear();
       const prevRevs = get().pageRevisions;
       set({
         doc,
@@ -146,7 +146,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   close() {
     get().doc?.dispose();
-    useHistoryStore.getState().clear();
+    historyStore.getState().clear();
     set({
       sourceGeneration: get().sourceGeneration + 1,
       loading: false,

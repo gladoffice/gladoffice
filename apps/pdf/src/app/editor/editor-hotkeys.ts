@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+import { editorStore, exitEditMode, isEditing, withTextFonts } from '@/app/editor/editorSession';
+import { listenEditorKeyboardShortcuts } from '@/app/editor/hooks/editorKeyboardShortcuts';
+import { listenEditorClipboard } from '@/app/editor/editor-clipboard';
+import { selectionActions } from '@/app/editor/selection-actions';
+import { editActions } from '@/app/editor/edit-actions';
+import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
+import { readAllPages } from '@/engine/text/session';
+import { fileActions } from '@/app/hooks/fileActions';
+import { viewStore } from '@/app/stores/viewStore';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+
+/** Keyboard shortcuts and clipboard behaviour that only apply while editing. */
+export function listenEditorHotkeys() {
+  const sel = selectionActions(editorStore);
+  const actions = editActions();
+  const files = fileActions();
+
+  const hasSelection = () => {
+    const v = editorStore.selection.value;
+    return v.runIds.length + v.imageIds.length > 0;
+  };
+
+  const getSelectedText = () => {
+    const ids = new Set(editorStore.selection.value.runIds);
+    if (ids.size === 0) return null;
+    const texts: string[] = [];
+    for (const page of editorStore.getState().pages) {
+      for (const run of page.runs) if (ids.has(run.id)) texts.push(run.text);
+    }
+    return texts.length ? texts.join('\n') : null;
+  };
+
+  const insertPastedText = (text: string, stripFormatting: boolean) => {
+    const doc = editorStore.document;
+    if (!doc) return;
+    const normalised = stripFormatting
+      ? text.replace(/\r\n?/g, '\n').trim()
+      : text.replace(/\r\n?/g, '\n');
+    if (!normalised) return;
+    const pageIndex = viewStore.getState().currentPage;
+    const page = doc.page(pageIndex);
+    const anchor = page.display.invert(page.width / 2 - 80, page.height * 0.55);
+    const cmd = new InsertTextCommand({ pageIndex, x: anchor.x, y: anchor.y, text: normalised });
+    withTextFonts(normalised, () => {
+      editorStore.dispatch(cmd);
+      if (cmd.insertedRunId) editorStore.selection.selectOne(cmd.insertedRunId);
+    });
+  };
+
+  const stopKeyboard = listenEditorKeyboardShortcuts({
+    store: editorStore,
+    onUndo: () => void undoEditorOp(),
+    onRedo: () => void redoEditorOp(),
+    onSave: () => void files.save(),
+    onDelete: sel.deleteSelection,
+    onDuplicate: sel.duplicateFirstSelected,
+    onSelectAll: () => {
+      readAllPages(editorStore);
+      const ids = editorStore.getState().pages.flatMap((p) => p.runs.map((r) => r.id));
+      if (ids.length > 0) editorStore.selection.selectMany(ids);
+    },
+    onToggleHelp: () => {},
+    onOpenFind: () => {},
+    onFindNext: () => {},
+    onEscape: () => {
+      const view = viewStore.getState();
+      if (view.tool === 'addText') {
+        view.setTool('edit');
+        return;
+      }
+      if (hasSelection()) editorStore.selection.clear();
+      else if (isEditing()) exitEditMode();
+    },
+    onMergeSelection: actions.mergeRuns,
+  });
+
+  const stopClipboard = listenEditorClipboard({
+    hasSelection,
+    getSelectedText,
+    deleteSelection: () => selectionActions(editorStore).deleteSelection(),
+    insertPastedText,
+  });
+  return () => {
+    stopKeyboard();
+    stopClipboard();
+  };
+}

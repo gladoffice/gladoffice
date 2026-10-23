@@ -12,18 +12,18 @@ import {
   commentThreadAnchors,
   type CommentMutation,
 } from '@/app/annotations/comment-threads';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { undoDocumentOp, redoDocumentOp } from '@/app/document/runDocumentOp';
 import { pageActions } from '@/app/document/pageActions';
 
 afterEach(() => {
-  useDocumentStore.getState().close();
-  useAnnotationStore.getState().select(null);
+  documentStore.getState().close();
+  annotationStore.getState().select(null);
 });
 const current = () => {
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   return pageAnnotations(state.doc!, 0, state.pageRevisions[0]!);
 };
 const mutate = (request: CommentMutation) =>
@@ -35,7 +35,7 @@ const mutate = (request: CommentMutation) =>
 const target = (name: string) => ({ pageIndex: 0, name });
 
 async function openNotes() {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'notes.pdf', bytes: await makeFixture('blank') });
   await annotationActions.create(0, {
@@ -61,7 +61,7 @@ describe('PDF comment margin persistence through existing annotation actions', (
       true,
     );
     expect(current().find((a) => a.name === 'thread')!.index).toBe(0);
-    const historyBefore = useHistoryStore.getState().past.length;
+    const historyBefore = historyStore.getState().past.length;
     expect(
       await mutate({
         documentKey: 'fixture',
@@ -78,14 +78,14 @@ describe('PDF comment margin persistence through existing annotation actions', (
         contents: '  Saved reply  ',
       }),
     ).toBe(true);
-    expect(useHistoryStore.getState().past.length).toBe(historyBefore + 2);
-    const selected = useAnnotationStore.getState().selected;
+    expect(historyStore.getState().past.length).toBe(historyBefore + 2);
+    const selected = annotationStore.getState().selected;
     const thread = buildCommentThreads(0, current())[0]!;
     expect(thread.root.contents).toBe('Edited beside the page');
     expect(thread.replies[0]!.contents).toBe('Saved reply');
     expect(thread.replies[0]!.inReplyTo).toBe(thread.root.name);
     // The same fresh records feed CommentsPanel; no margin-specific data is saved.
-    const saved = await PdfDocument.open(useDocumentStore.getState().doc!.save());
+    const saved = await PdfDocument.open(documentStore.getState().doc!.save());
     try {
       expect(readAnnotations(saved, 0).map((a) => [a.name, a.contents, a.inReplyTo])).toEqual(
         current().map((a) => [a.name, a.contents, a.inReplyTo]),
@@ -132,7 +132,7 @@ describe('PDF comment margin persistence through existing annotation actions', (
   it('projects real saved rotated annotation rectangles at both zoom levels and spread sides', async () => {
     await openNotes();
     await pageActions.rotate([0], 1);
-    const doc = useDocumentStore.getState().doc!;
+    const doc = documentStore.getState().doc!;
     const threads = buildCommentThreads(0, current());
     for (const scale of [0.65, 1.5])
       for (const side of ['left', 'right'] as const) {
@@ -201,20 +201,20 @@ describe('PDF imported thread preparation through annotationActions', () => {
     });
     const bytes = doc.save();
     doc.dispose();
-    await useDocumentStore.getState().openBytes({ name: 'imported.pdf', bytes });
+    await documentStore.getState().openBytes({ name: 'imported.pdf', bytes });
     const name = await annotationActions.ensureName(0, 0);
     expect(name).toBeTruthy();
     expect(current()[0]!.name).toBe(name);
-    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(historyStore.getState().past).toHaveLength(1);
     expect(await annotationActions.ensureName(0, 0)).toBe(name);
-    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(historyStore.getState().past).toHaveLength(1);
     expect(await undoDocumentOp()).toBe(true);
     expect(current()[0]!.name).toBe('');
     expect(await redoDocumentOp()).toBe(true);
     expect(current()[0]!.name).toBe(name);
   });
   it('PDF annotation creation rechecks the supplied guard through asynchronous commit boundaries', async () => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'blank.pdf', bytes: await makeFixture('blank') });
     const { DocumentOpCancelled } = await import('@/app/document/runDocumentOp');
@@ -237,7 +237,7 @@ describe('PDF imported thread preparation through annotationActions', () => {
     expect(ok).toBe(false);
     expect(checks).toBeGreaterThan(1);
     expect(current()).toHaveLength(0);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
+    expect(historyStore.getState().past).toHaveLength(0);
   });
 });
 
@@ -246,7 +246,7 @@ describe('PDF margin mutation-time permissions', () => {
     await openNotes();
     const { DocumentOpCancelled } = await import('@/app/document/runDocumentOp');
     const before = current().map((annotation) => [annotation.name, annotation.contents]);
-    const history = useHistoryStore.getState().past.length;
+    const history = historyStore.getState().past.length;
     for (const kind of ['update', 'reply', 'remove'] as const) {
       let checks = 0;
       const guard = {
@@ -270,6 +270,6 @@ describe('PDF margin mutation-time permissions', () => {
       expect(checks).toBeGreaterThan(1);
     }
     expect(current().map((annotation) => [annotation.name, annotation.contents])).toEqual(before);
-    expect(useHistoryStore.getState().past).toHaveLength(history);
+    expect(historyStore.getState().past).toHaveLength(history);
   });
 });

@@ -6,7 +6,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import {
   createAgentSession,
   type AgentSession,
@@ -35,7 +35,7 @@ afterEach(async () => {
   surface?.dispose();
   agent = undefined;
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   await forgetConfiguration();
   vi.clearAllMocks();
 });
@@ -50,8 +50,8 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
-  const field = readFields(useDocumentStore.getState().doc!, 0)[0]!;
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  const field = readFields(documentStore.getState().doc!, 0)[0]!;
   const requests: Record<string, unknown>[] = [];
   const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
     requests.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -128,7 +128,7 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
   expect(getPlatform).not.toHaveBeenCalled();
   expect(JSON.stringify(result)).not.toContain('PROVIDER_KEY_SENTINEL');
   expect(JSON.stringify(agent.snapshot)).not.toContain('PROVIDER_KEY_SENTINEL');
-  const reopened = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const reopened = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     expect(reopened.pageInfo(1).rotation).toBe(1);
     expect(readFields(reopened, 0)[0]!.value).toBe('Ada');
@@ -153,7 +153,7 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
   expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' });
   expect(await undoDocumentOp()).toBe(true);
   expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
-  const afterUndo = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const afterUndo = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     expect(afterUndo.pageInfo(1).rotation).toBe(0);
     expect(readFields(afterUndo, 0)[0]!.value).toBe('Before');

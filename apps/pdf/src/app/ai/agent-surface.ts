@@ -21,9 +21,9 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import {
   DocumentOpCommittedError,
   undoRunEntries,
@@ -211,7 +211,7 @@ export function pdfSelection(
   pages: number[],
   range?: { start: number; count: number },
 ): PdfAgentSelection {
-  const { sourceGeneration, revision, pageRevisions } = useDocumentStore.getState();
+  const { sourceGeneration, revision, pageRevisions } = documentStore.getState();
   return {
     text,
     pages: [...pages],
@@ -226,7 +226,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   const runs = new Map<string, RunEdits>();
   /** Counts edits that bypass the PDF history (text typed in edit mode). */
   let unrecorded = 0;
-  const stopWatching = useDocumentStore.subscribe((state, previous) => {
+  const stopWatching = documentStore.subscribe((state, previous) => {
     if (state.sourceGeneration !== previous.sourceGeneration) surface.abortRun();
     else if (
       state.doc === previous.doc &&
@@ -237,11 +237,11 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   });
 
   const open = () => {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     return state.doc && !state.doc.isDisposed && !state.loading && state.file ? state : null;
   };
   const stale = (selection: PdfAgentSelection) => {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     return (
       selection.sourceGeneration !== state.sourceGeneration ||
       selection.revision !== state.revision ||
@@ -283,7 +283,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   /** Records one committed edit of `runId`; its history entry was just pushed. */
   function recordEdit(runId: string, sourceGeneration: number): void {
     const previous = runs.get(runId);
-    const below = useHistoryStore.getState().past.at(-2);
+    const below = historyStore.getState().past.at(-2);
     runs.delete(runId);
     runs.set(runId, {
       count: (previous?.count ?? 0) + 1,
@@ -315,7 +315,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const pageCount = state.pages.length;
     const assertCurrent = () => {
       if (run.signal.aborted) throw new PdfAgentFailure('stale', 'The run was stopped.');
-      const now = useDocumentStore.getState();
+      const now = documentStore.getState();
       if (now.doc !== doc || now.sourceGeneration !== sourceGeneration || doc.isDisposed)
         throw new PdfAgentFailure('stale', 'The PDF was replaced.');
       if (now.revision !== state.revision || now.pageRevisions !== state.pageRevisions)
@@ -363,9 +363,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       if (result.applied === undefined) return { output: result.output, summary };
       if (committed && run.selection) {
         // A markup leaves the selected text as it was; the run keeps its capture.
-        run.selection.revision = useDocumentStore.getState().revision;
+        run.selection.revision = documentStore.getState().revision;
         run.selection.pageRevisions = run.selection.pages.map(
-          (page) => useDocumentStore.getState().pageRevisions[page - 1]!,
+          (page) => documentStore.getState().pageRevisions[page - 1]!,
         );
       }
       return edit(result.applied, result.output);
@@ -394,9 +394,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         // The run keeps working on its own result.
         selection.text = operation.replacement;
         delete selection.range;
-        selection.revision = useDocumentStore.getState().revision;
+        selection.revision = documentStore.getState().revision;
         selection.pageRevisions = selection.pages.map(
-          (page) => useDocumentStore.getState().pageRevisions[page - 1]!,
+          (page) => documentStore.getState().pageRevisions[page - 1]!,
         );
       }
       return result;
@@ -416,7 +416,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         return {
           output: JSON.stringify(
             indices.map((index) => ({
-              ...useDocumentStore.getState().pages[index],
+              ...documentStore.getState().pages[index],
               page: index + 1,
             })),
           ),
@@ -523,9 +523,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     },
     async undoRun(runId): Promise<UndoStatus> {
       const edits = runs.get(runId);
-      if (!edits || edits.sourceGeneration !== useDocumentStore.getState().sourceGeneration)
+      if (!edits || edits.sourceGeneration !== documentStore.getState().sourceGeneration)
         return 'gone';
-      const past = useHistoryStore.getState().past;
+      const past = historyStore.getState().past;
       const tail = past.slice(-edits.count);
       if (
         edits.split ||
@@ -534,7 +534,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         tail.some((snapshot) => snapshot.run !== runId)
       )
         return 'not-latest';
-      if (useUiStore.getState().busy || !(await undoRunEntries(runId, edits.count)))
+      if (uiStore.getState().busy || !(await undoRunEntries(runId, edits.count)))
         throw new AgentSurfaceError('busy', 'The PDF is busy with another operation. Try again.');
       runs.delete(runId);
       return 'undone';

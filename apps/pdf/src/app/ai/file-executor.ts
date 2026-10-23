@@ -8,7 +8,7 @@ import { convertActions } from '@/app/convert/convertActions';
 import { compressPdf } from '@/app/document/compress-action';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
 import { OCR_LANGUAGES, officeOcrLanguages } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
@@ -48,7 +48,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     needs: ['copy'],
     effect: 'read',
     async execute() {
-      const doc = useDocumentStore.getState().doc;
+      const doc = documentStore.getState().doc;
       if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
       const items = flatten(readBookmarks(doc));
       return {
@@ -138,7 +138,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     needs: ['modify'],
     effect: 'source-edit',
     async execute(input, context) {
-      const before = useDocumentStore.getState().file?.bytes.length ?? 0;
+      const before = documentStore.getState().file?.bytes.length ?? 0;
       const applied = await compressPdf(
         input.quality as 'high' | 'medium' | 'low',
         {
@@ -148,7 +148,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         },
         context.guard,
       );
-      const after = useDocumentStore.getState().file?.bytes.length ?? 0;
+      const after = documentStore.getState().file?.bytes.length ?? 0;
       return edited(applied, `Compressed the PDF from ${before} to ${after} bytes.`);
     },
   },

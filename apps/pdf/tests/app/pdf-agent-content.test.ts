@@ -3,8 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import type { AgentHostPort } from '@gladoffice/platform';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { extractPageText } from '@/engine/pdfium/text';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
 
@@ -20,7 +20,7 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.clearAllMocks();
 });
 /** Attachment `n` is a picture whose pixels all have the value `shades[n]`. */
@@ -54,7 +54,7 @@ it('PDF agent adds page text with the edit-mode command and undoes it', async ()
   ]);
   expect(inserted).toMatchObject({ ok: true, value: { mutated: true } });
   expect(empty).toMatchObject({ ok: false, code: 'invalid' });
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
   expect(await saved((doc) => extractPageText(doc, 1))).toContain('Added line');
   expect(await saved((doc) => extractPageText(doc, 0))).not.toContain('Added line');
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
@@ -92,7 +92,7 @@ it('PDF agent inserts and replaces pictures from attachments', async () => {
   );
   expect(replaced).toMatchObject({ ok: true, value: { mutated: true } });
   expect(missing).toMatchObject({ ok: false, code: 'invalid' });
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['insert', 'replace']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['insert', 'replace']);
   expect(await agent.undoRun({ runId: 'replace' })).toEqual({ ok: true, value: 'undone' });
   expect(await agent.undoRun({ runId: 'insert' })).toEqual({ ok: true, value: 'undone' });
   await agent.beginRun({ runId: 'read', attachmentIds: [] });

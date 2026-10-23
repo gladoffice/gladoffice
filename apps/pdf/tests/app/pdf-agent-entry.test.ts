@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
 import type { AgentHostPort } from '@gladoffice/platform';
@@ -16,7 +16,7 @@ let surface: ReturnType<typeof createPdfAgentSurface>;
 let entry: ReturnType<typeof installPdfAgentEntry>;
 const requestAgent = vi.fn();
 beforeEach(async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
   surface = createPdfAgentSurface();
@@ -30,14 +30,14 @@ beforeEach(async () => {
 afterEach(() => {
   entry.dispose();
   surface.dispose();
-  useDocumentStore.getState().close();
-  useAnnotationStore.getState().setTextSelection(null);
+  documentStore.getState().close();
+  annotationStore.getState().setTextSelection(null);
   vi.restoreAllMocks();
 });
 const select = () => {
   const selection = { pageIndex: 0, start: 6, count: 8 };
-  useAnnotationStore.getState().setTextSelection(selection);
-  return capturePdfAgentSelection(useDocumentStore.getState().doc!, selection);
+  annotationStore.getState().setTextSelection(selection);
+  return capturePdfAgentSelection(documentStore.getState().doc!, selection);
 };
 it('PDF entry gates visibility through the shell AI availability', async () => {
   expect(getPdfAgentEntry().available).toBe(false);
@@ -54,7 +54,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
   const prepared = getPdfAgentEntry().prepare();
   expect(prepared.ok).toBe(true);
   if (!prepared.ok) return;
-  useAnnotationStore.getState().setTextSelection(null);
+  annotationStore.getState().setTextSelection(null);
   expect(requestAgent).not.toHaveBeenCalled();
   expect(getPdfAgentEntry().request(prepared.value, { intent: 'compose' }).ok).toBe(true);
   expect(requestAgent).toHaveBeenCalledTimes(1);
@@ -79,12 +79,12 @@ it('PDF entry rejects source, revision, permission and provider changes after ca
   select();
   const revised = getPdfAgentEntry().prepare();
   if (!revised.ok) throw new Error('Missing captured action');
-  useDocumentStore.setState({ revision: useDocumentStore.getState().revision + 1 });
+  documentStore.setState({ revision: documentStore.getState().revision + 1 });
   expect(getPdfAgentEntry().request(revised.value, { intent: 'compose' }).ok).toBe(false);
   select();
   const swapped = getPdfAgentEntry().prepare();
   if (!swapped.ok) throw new Error('Missing captured action');
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'other.pdf', bytes: await makeFixture('text') });
   expect(
@@ -97,10 +97,10 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
   entry.setAvailable(true);
   select();
   expect(getPdfAgentEntry().selection).not.toBeNull();
-  useAnnotationStore.getState().setTextSelection(null);
+  annotationStore.getState().setTextSelection(null);
   expect(getPdfAgentEntry().selection).toBeNull();
   select();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   expect(getPdfAgentEntry().selection).toBeNull();
   expect(getPdfAgentEntry().available).toBe(false);
   entry.dispose();
@@ -111,16 +111,16 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
 it('PDF entry blocks permission drift and does not widen an uncaptured native selection', async () => {
   entry.setAvailable(true);
   const native = { pageIndex: 0, start: 6, count: 8 };
-  useAnnotationStore.getState().setTextSelection(native);
+  annotationStore.getState().setTextSelection(native);
   expect(getPdfAgentEntry().prepare()).toMatchObject({ ok: false, code: 'stale' });
   expect(select().ok).toBe(true);
   const prepared = getPdfAgentEntry().prepare();
   if (!prepared.ok) throw new Error('Missing action');
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   vi.spyOn(doc.m, 'EPDF_IsOwnerUnlocked').mockReturnValue(false);
   vi.spyOn(doc.m, 'FPDF_GetDocPermissions').mockReturnValue(0);
   expect(getPdfAgentEntry().request(prepared.value, { intent: 'compose' }).ok).toBe(false);
-  useDocumentStore.setState({});
+  documentStore.setState({});
   expect(getPdfAgentEntry().available).toBe(false);
   expect(getPdfAgentEntry().selection).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
@@ -154,8 +154,8 @@ it('PDF entry rejects a superseded selection instead of sending an older prepare
   const prepared = getPdfAgentEntry().prepare();
   if (!prepared.ok) throw new Error('Missing original capture');
   const next = { pageIndex: 0, start: 0, count: 5 };
-  useAnnotationStore.getState().setTextSelection(next);
-  capturePdfAgentSelection(useDocumentStore.getState().doc!, next);
+  annotationStore.getState().setTextSelection(next);
+  capturePdfAgentSelection(documentStore.getState().doc!, next);
   expect(getPdfAgentEntry().request(prepared.value, { intent: 'compose' })).toMatchObject({
     ok: false,
     code: 'stale',

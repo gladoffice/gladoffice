@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../engine/helpers/pdfium';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -168,11 +168,11 @@ async function open(bytes: Uint8Array) {
   setFallbackFontSource({
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
   });
-  await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();
   return readPage(editorStore, 0).runs;
 }
-afterEach(() => useDocumentStore.getState().close());
+afterEach(() => documentStore.getState().close());
 
 describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () => {
   for (const path of DOCS) {
@@ -193,7 +193,7 @@ describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () =
         const quarterTurn = /Page\s+1 rot:\s+(90|270)/.test(info);
         const ink = rowInk(saved, quarterTurn);
         const overlapping = new Set(overlaps(saved));
-        useDocumentStore.getState().close();
+        documentStore.getState().close();
 
         const failures: string[] = [];
         for (const { id, text } of runs) {
@@ -210,7 +210,7 @@ describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () =
               editorStore.redo();
             }
             const out = (await currentDocumentBytes())!;
-            useDocumentStore.getState().close();
+            documentStore.getState().close();
 
             const final = steps[steps.length - 1] ?? text;
             const expected = new Map(base);

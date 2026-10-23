@@ -27,9 +27,8 @@ PDF ID. Without the host preparation callback they remain safely readable.
 
 `CommentMarginProps` accepts a stable `documentKey`, `lang`, localized `labels`,
 `threads`, page-local CSS-pixel `anchors`, `pageWidth`, `side`, `selectedName`,
-`canEdit`, `onSelect`, `onMutate`, and optional `onHeightChange`. Root wires the
-existing React PageView through `SvelteFeature`, without locale/zoom/revision
-keys. The stable key changes only when a different file/session is opened, never
+`canEdit`, `onSelect`, `onMutate`, and optional `onHeightChange`. The Svelte stage mounts the
+margin directly, without locale/zoom/revision keys. The stable key changes only when a different file/session is opened, never
 on annotation history replacement, rotation, locale or Save As.
 
 The host projects each thread root's rectangle using `rectToDevice`, including

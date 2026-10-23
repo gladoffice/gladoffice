@@ -17,8 +17,8 @@ import {
 } from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
 import {
   DocumentOpCancelled,
   readDocument,
@@ -37,9 +37,9 @@ import { getFormScriptRunner } from '@/engine/forms/scriptRunner';
 import i18next from 'i18next';
 import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
-import { create } from 'zustand';
-import { useViewStore } from '@/app/stores/viewStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { createStore } from 'zustand/vanilla';
+import { viewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
@@ -90,7 +90,7 @@ interface FormUiState {
   select(sel: SelectedField | null): void;
 }
 
-export const useFormStore = create<FormUiState>((set) => ({
+export const formStore = createStore<FormUiState>((set) => ({
   selected: null,
   filling: false,
   focusRevision: 0,
@@ -100,16 +100,16 @@ export const useFormStore = create<FormUiState>((set) => ({
 }));
 
 export function canFillForms(): boolean {
-  const { doc, loading } = useDocumentStore.getState();
+  const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading) return false;
   const permissions = readPermissions(doc);
   return isOwnerUnlocked(doc) || permissions.fillForms;
 }
 
 export const formFieldFocus = createFieldFocusController({
-  getDocument: () => useDocumentStore.getState().sourceGeneration,
-  goToField: ({ pageIndex }) => useViewStore.getState().goToPage(pageIndex),
-  onChange: () => useFormStore.setState((state) => ({ focusRevision: state.focusRevision + 1 })),
+  getDocument: () => documentStore.getState().sourceGeneration,
+  goToField: ({ pageIndex }) => viewStore.getState().goToPage(pageIndex),
+  onChange: () => formStore.setState((state) => ({ focusRevision: state.focusRevision + 1 })),
 });
 
 export interface FormFillResult {
@@ -120,18 +120,18 @@ let pendingFieldCommit: Promise<boolean> | null = null;
 let fillingRequest = 0;
 
 async function prepareFilling(request: number): Promise<FormFillResult['status'] | null> {
-  const { sourceGeneration } = useDocumentStore.getState();
+  const { sourceGeneration } = documentStore.getState();
   if (!canFillForms()) return 'unavailable';
   const pending = pendingFieldCommit;
   const accepted = await formFieldFocus.commitActive();
   const previousAccepted = pending ? await pending : true;
-  const current = useDocumentStore.getState();
+  const current = documentStore.getState();
   if (request !== fillingRequest || current.sourceGeneration !== sourceGeneration || !current.doc)
     return 'stale';
   if (!canFillForms()) return 'unavailable';
   if (!accepted || !previousAccepted) return 'rejected';
-  useFormStore.setState({ filling: true, selected: null });
-  useViewStore.getState().setTool('hand');
+  formStore.setState({ filling: true, selected: null });
+  viewStore.getState().setTool('hand');
   return null;
 }
 
@@ -148,7 +148,7 @@ function alertText(text: string): string {
 
 function report(outcome: ScriptOutcome | null): void {
   if (!outcome) return;
-  const ui = useUiStore.getState();
+  const ui = uiStore.getState();
   if (!outcome.accepted) {
     const lines = (outcome.rejection ?? []).map(alertText).filter(Boolean);
     ui.showError(
@@ -172,12 +172,12 @@ function report(outcome: ScriptOutcome | null): void {
 
 /** Once per document: point out scripts that are not running yet. */
 function hintAvailableScripts(): void {
-  const st = useDocumentStore.getState();
+  const st = documentStore.getState();
   if (st.formScriptsHinted || !st.doc) return;
-  useDocumentStore.setState({ formScriptsHinted: true });
+  documentStore.setState({ formScriptsHinted: true });
   try {
     if (hasFormScripts(st.doc))
-      useUiStore.getState().toast('info', i18next.t('forms.scripts.available'));
+      uiStore.getState().toast('info', i18next.t('forms.scripts.available'));
   } catch {
     /* a hint is optional */
   }
@@ -185,7 +185,7 @@ function hintAvailableScripts(): void {
 
 /** Recalculate after a bulk change when the user enabled this document's scripts. */
 async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
-  return useDocumentStore.getState().formScripts
+  return documentStore.getState().formScripts
     ? runCalculations(doc, getFormScriptRunner())
     : null;
 }
@@ -197,7 +197,7 @@ async function applyFieldValue(
   value: string | boolean | string[],
   guard: DocumentOpGuard,
 ): Promise<boolean> {
-  const captured = useDocumentStore.getState();
+  const captured = documentStore.getState();
   const expected = captured.doc;
   if (
     !expected ||
@@ -220,7 +220,7 @@ async function applyFieldValue(
     return false;
   const assertCurrent = () => {
     guard.assertCurrent?.();
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     if (
       current.doc !== expected ||
       current.sourceGeneration !== captured.sourceGeneration ||
@@ -247,7 +247,7 @@ async function applyFieldValue(
     },
     { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
   );
-  if (useDocumentStore.getState().sourceGeneration === captured.sourceGeneration) {
+  if (documentStore.getState().sourceGeneration === captured.sourceGeneration) {
     report(outcome);
     if (ok && !captured.formScripts) hintAvailableScripts();
   }
@@ -262,7 +262,7 @@ export const formActions = {
     name?: string,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const st = useDocumentStore.getState();
+    const st = documentStore.getState();
     const existing = st.doc
       ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length
       : 0;
@@ -283,13 +283,13 @@ export const formActions = {
       guard,
     );
     if (ok && name) {
-      const st = useDocumentStore.getState();
+      const st = documentStore.getState();
       const found = st.doc
         ? pageFields(st.doc, pageIndex, st.pageRevisions[pageIndex] ?? 0).find(
             (f) => f.name === name,
           )
         : undefined;
-      if (found) useFormStore.getState().select({ pageIndex, index: found.index, name });
+      if (found) formStore.getState().select({ pageIndex, index: found.index, name });
     }
     return ok;
   },
@@ -300,9 +300,9 @@ export const formActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     if (patch.name !== undefined) {
-      const sel = useFormStore.getState().selected;
+      const sel = formStore.getState().selected;
       if (sel && sel.pageIndex === pageIndex && sel.index === index)
-        useFormStore.getState().select({ ...sel, name: patch.name });
+        formStore.getState().select({ ...sel, name: patch.name });
     }
     return runDocumentOp(
       'field',
@@ -325,11 +325,11 @@ export const formActions = {
     value: string | boolean | string[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const { sourceGeneration } = useDocumentStore.getState();
+    const { sourceGeneration } = documentStore.getState();
     const previous = pendingFieldCommit;
     const work = (async () => {
       if (previous) await previous.catch(() => false);
-      if (useDocumentStore.getState().sourceGeneration !== sourceGeneration) return false;
+      if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
       return applyFieldValue(pageIndex, index, value, guard);
     })();
     pendingFieldCommit = work;
@@ -343,7 +343,7 @@ export const formActions = {
     return work;
   },
   fillProgress() {
-    const { doc, loading } = useDocumentStore.getState();
+    const { doc, loading } = documentStore.getState();
     return fieldProgress(
       doc && !loading ? logicalFields(allFields(doc)) : [],
       formFieldFocus.active(),
@@ -353,7 +353,7 @@ export const formActions = {
     const active = formFieldFocus.active();
     const request = ++fillingRequest;
     if (await prepareFilling(request)) return false;
-    const { doc } = useDocumentStore.getState();
+    const { doc } = documentStore.getState();
     if (!doc) return false;
     const target = nextField(logicalFields(allFields(doc)), active, direction);
     if (!target) return false;
@@ -370,7 +370,7 @@ export const formActions = {
     const request = ++fillingRequest;
     const blocked = await prepareFilling(request);
     if (blocked) return { status: blocked, missing: [] };
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     const doc = current.doc;
     if (!doc) return { status: 'unavailable', missing: [] };
     const fields = allFields(doc);
@@ -381,7 +381,7 @@ export const formActions = {
       )
     ) {
       const bytes = await currentDocumentBytes();
-      const after = useDocumentStore.getState();
+      const after = documentStore.getState();
       if (
         request !== fillingRequest ||
         !bytes ||
@@ -401,7 +401,7 @@ export const formActions = {
     return { status: missing.length ? 'missing' : 'complete', missing };
   },
   async chooseStaticMark(kind: StaticFormMark): Promise<boolean> {
-    const generation = useDocumentStore.getState().sourceGeneration;
+    const generation = documentStore.getState().sourceGeneration;
     const request = ++fillingRequest;
     const pending = pendingFieldCommit;
     const accepted = await formFieldFocus.commitActive();
@@ -409,11 +409,11 @@ export const formActions = {
     if (
       !accepted ||
       !previousAccepted ||
-      generation !== useDocumentStore.getState().sourceGeneration ||
+      generation !== documentStore.getState().sourceGeneration ||
       request !== fillingRequest
     )
       return false;
-    const { doc, loading } = useDocumentStore.getState();
+    const { doc, loading } = documentStore.getState();
     if (
       !doc ||
       loading ||
@@ -421,18 +421,18 @@ export const formActions = {
       (!isOwnerUnlocked(doc) && !readPermissions(doc).annotate)
     )
       return false;
-    useAnnotationStore.getState().setStamp({
+    annotationStore.getState().setStamp({
       kind: 'image',
       image: staticFormMark(kind),
       width: 24,
       labelKey: `forms.fill.${kind}`,
     });
-    useViewStore.getState().setTool('stamp');
+    viewStore.getState().setTool('stamp');
     return true;
   },
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index), guard);
-    if (ok) useFormStore.getState().select(null);
+    if (ok) formStore.getState().select(null);
     return ok;
   },
   async reset(guard: DocumentOpGuard = {}): Promise<boolean> {
@@ -450,17 +450,17 @@ export const formActions = {
   },
   /** Allow or stop this document's calculation / validation scripts. */
   setScriptsEnabled(on: boolean): void {
-    useDocumentStore.getState().setFormScripts(on);
+    documentStore.getState().setFormScripts(on);
   },
   flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
     return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
   },
   async exportXfdf(): Promise<boolean> {
-    const captured = useDocumentStore.getState();
+    const captured = documentStore.getState();
     const source = captured.doc;
     if (!source || source.isDisposed || captured.loading) return false;
     const isCurrent = () => {
-      const current = useDocumentStore.getState();
+      const current = documentStore.getState();
       return (
         current.doc === source &&
         !source.isDisposed &&
@@ -490,7 +490,7 @@ export const formActions = {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });
-    if (ok) useUiStore.getState().toast('success', i18next.t('forms.imported', { count: applied }));
+    if (ok) uiStore.getState().toast('success', i18next.t('forms.imported', { count: applied }));
     report(outcome);
     return ok;
   },
@@ -506,15 +506,15 @@ export const TOOL_FIELD_TYPE: Record<string, FieldType> = {
   'field-signature': FIELD.SIGNATURE,
 };
 
-useDocumentStore.subscribe((state, prev) => {
+documentStore.subscribe((state, prev) => {
   if (state.sourceGeneration !== prev.sourceGeneration) {
     formFieldFocus.sync();
-    useFormStore.setState({ selected: null, filling: false });
+    formStore.setState({ selected: null, filling: false });
   }
   if (state.doc !== prev.doc) {
-    const sel = useFormStore.getState().selected;
+    const sel = formStore.getState().selected;
     if (!state.doc || !sel) {
-      if (!state.doc) useFormStore.getState().select(null);
+      if (!state.doc) formStore.getState().select(null);
       return;
     }
     const found = pageFields(
@@ -522,8 +522,8 @@ useDocumentStore.subscribe((state, prev) => {
       sel.pageIndex,
       state.pageRevisions[sel.pageIndex] ?? 0,
     ).find((f) => f.name === sel.name);
-    if (!found) useFormStore.getState().select(null);
+    if (!found) formStore.getState().select(null);
     else if (found.index !== sel.index)
-      useFormStore.getState().select({ ...sel, index: found.index });
+      formStore.getState().select({ ...sel, index: found.index });
   }
 });

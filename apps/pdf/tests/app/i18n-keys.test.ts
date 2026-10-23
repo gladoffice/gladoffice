@@ -4,12 +4,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import en from '@/locales/en.json';
 import ts from 'typescript';
+import { parse } from 'svelte/compiler';
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(ts|tsx)$/.test(name)) out.push(p);
+    else if (/\.(ts|tsx|svelte)$/.test(name)) out.push(p);
   }
   return out;
 }
@@ -120,12 +121,28 @@ function missingLiteralKeys(
   return missing;
 }
 
+function missingSvelteKeys(source: string, dictionary: unknown): string[] {
+  const missing: string[] = [];
+  function visit(value: unknown): void {
+    if (!value || typeof value !== 'object') return;
+    const node = value as { type?: string; start: number; end: number };
+    if (node.type === 'CallExpression')
+      missing.push(...missingLiteralKeys(source.slice(node.start, node.end), dictionary));
+    Object.values(value).forEach(visit);
+  }
+  visit(parse(source, { modern: true }));
+  return missing;
+}
+
 describe('i18n keys', () => {
   it('every literal t("...") key used in src exists in en.json', () => {
     const missing = new Set<string>();
     for (const file of walk(join(process.cwd(), 'src'))) {
       const src = readFileSync(file, 'utf8');
-      for (const key of missingLiteralKeys(src, en, file)) missing.add(`${key} (${file})`);
+      const keys = file.endsWith('.svelte')
+        ? missingSvelteKeys(src, en)
+        : missingLiteralKeys(src, en, file);
+      for (const key of keys) missing.add(`${key} (${file})`);
     }
     expect([...missing]).toEqual([]);
   });
@@ -136,6 +153,15 @@ describe('literal key validator', () => {
     forms: { fill: { missing_one: 'One required field', missing_other: 'Required fields' } },
     common: { close: 'Close' },
   };
+  it('checks Svelte script and markup translation calls', () => {
+    expect(
+      missingSvelteKeys(
+        `<script lang="ts">const label: string = t('script.missing');</script>
+<button>{t('markup.missing')}{t('common.close')}</button>`,
+        dictionary,
+      ),
+    ).toEqual(['markup.missing', 'script.missing']);
+  });
   it.each([
     "t('forms.fill.missing', { count: missing.length })",
     "i18next.t('forms.fill.missing', { count })",

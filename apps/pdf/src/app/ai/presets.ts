@@ -2,7 +2,7 @@
 import type { AgentHostPort, Reply } from '@gladoffice/platform';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { charCount, textRange } from '@/engine/pdfium/textsel';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import type { TextSelection } from '@/app/stores/annotationStore';
 import { pdfSelection, type PdfAgentSurface } from './agent-surface';
 import { pdfPermissions } from './page-executor';
@@ -92,7 +92,7 @@ export function capturePdfTextSelection(
   displayedDocument: PdfDocument,
   selection: TextSelection,
 ): Reply<{ selectionId: string }> {
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   if (state.doc !== displayedDocument || displayedDocument.isDisposed || state.loading)
     return { ok: false, code: 'stale', message: 'The selected PDF source changed' };
   if (

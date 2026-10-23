@@ -9,7 +9,7 @@ import {
   captureVisualSignatureTarget,
   placeCapturedVisualSignature,
 } from '@/app/forms/signature-placement';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { ANNOT } from '@/engine/pdfium/annots';
 import { FIELD, readFields } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
@@ -41,7 +41,7 @@ export const PDF_SIGNATURE_OPS: readonly PdfOpDefinition[] = [
         throw new PdfAgentFailure('invalid', 'Give either rect, or fieldIndex and name.');
       const rect = input.rect ? validRect(input.rect as Rect) : null;
       if (inField) {
-        const doc = useDocumentStore.getState().doc;
+        const doc = documentStore.getState().doc;
         const field = doc && readFields(doc, index).find((item) => item.index === input.fieldIndex);
         if (!field || field.name !== input.name || field.type !== FIELD.SIGNATURE)
           throw new PdfAgentFailure('invalid', 'No signature field has that fieldIndex and name.');
