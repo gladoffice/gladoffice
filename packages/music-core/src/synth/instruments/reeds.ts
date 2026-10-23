@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Free reeds and bagpipe (docs/spec/music.md, Synthesizer). */
+/** Accordion, bandoneon and bagpipe (docs/spec/music.md, Instrument families). */
 import type { Voice } from './voice'
 
 export const REEDS = {} satisfies Record<string, Voice>

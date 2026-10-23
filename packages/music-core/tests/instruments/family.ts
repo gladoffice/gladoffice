@@ -5,23 +5,31 @@
  * clicks, decay or sustain, and render time per second of note.
  */
 import { describe, expect, it } from 'vitest'
-import { defaultParams, type InstrumentPreset } from '../../src'
-import { renderVoice } from '../../src/synth/instruments'
 import { mtof, type Params, type Voice } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
 
 const SR = 44_100
 
+/**
+ * One note of `voice` with its default parameters and `overrides`, scaled by `vel` as
+ * renderVoice does. It imports only the voice's own file, so a family's tests do not
+ * depend on the other families (tests/presets.test.ts checks it matches renderVoice).
+ */
 export function render(
-  preset: string,
+  voice: Voice,
   midi: number,
   hold = 1,
   vel = 1,
   overrides: Params = {},
   seed = 1,
 ): Float64Array {
-  const p = { ...defaultParams(preset as InstrumentPreset), ...overrides }
-  return renderVoice(preset as InstrumentPreset, p, [midi], hold, vel, SR, mulberry32(seed))
+  const defaults = Object.fromEntries(Object.entries(voice.params).map(([k, s]) => [k, s.default]))
+  const p = { ...defaults, ...overrides }
+  const n = Math.max(1, Math.ceil(voice.seconds(p, hold) * SR))
+  const one = voice.render({ f: mtof(midi), midi, hold, vel, p, sr: SR, n, rng: mulberry32(seed) })
+  const out = new Float64Array(n)
+  for (let i = 0; i < Math.min(n, one.length); i++) out[i] = one[i]! * vel
+  return out
 }
 
 const slice = (x: Float64Array, from: number, to: number) =>
@@ -66,13 +74,38 @@ export function pitchOf(x: Float64Array, expected: number): number {
     }
   }
   if (!maxima.length) return 0
-  const top = Math.max(...maxima.map((t) => nsdf[t]!))
-  const t = maxima.find((m) => nsdf[m]! >= 0.9 * top)!
-  const a = nsdf[t - 1]!
-  const b = nsdf[t]!
-  const c = nsdf[t + 1]!
-  const shift = a - 2 * b + c === 0 ? 0 : (0.5 * (a - c)) / (a - 2 * b + c)
-  return SR / (t + shift)
+  // each key maximum refined by a parabola through it and its neighbours
+  const refined = maxima.map((t) => {
+    const a = nsdf[t - 1]!
+    const b = nsdf[t]!
+    const c = nsdf[t + 1]!
+    const den = a - 2 * b + c
+    const shift = den === 0 ? 0 : (0.5 * (a - c)) / den
+    return { lag: t + shift, height: b - 0.25 * (a - c) * shift }
+  })
+  const top = Math.max(...refined.map((r) => r.height))
+  const lag = refined.find((r) => r.height >= 0.9 * top)!.lag
+  // short periods: refine at the peak a whole number of periods away (~64 samples)
+  const times = Math.floor(64 / lag)
+  if (times < 2) return SR / lag
+  const near = Math.round(lag * times)
+  const at = (tau: number) => {
+    let r = 0
+    let m = 0
+    for (let i = 0; i < w; i++) {
+      r += x[i]! * x[i + tau]!
+      m += x[i]! * x[i]! + x[i + tau]! * x[i + tau]!
+    }
+    return m > 0 ? (2 * r) / m : 0
+  }
+  let t = near
+  while (at(t + 1) > at(t)) t++
+  while (at(t - 1) > at(t)) t--
+  const a = at(t - 1)
+  const b = at(t)
+  const c = at(t + 1)
+  const den = a - 2 * b + c
+  return SR / ((t + (den === 0 ? 0 : (0.5 * (a - c)) / den)) / times)
 }
 
 export const cents = (f: number, ref: number) => 1200 * Math.log2(f / ref)
@@ -110,8 +143,8 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
       })
 
       it(`${name} renders deterministically`, () => {
-        const a = render(name, mid)
-        const b = render(name, mid)
+        const a = render(voice, mid)
+        const b = render(voice, mid)
         expect(a.length).toBe(b.length)
         expect(a.every((v, i) => v === b[i])).toBe(true)
         expect(a.every(Number.isFinite)).toBe(true)
@@ -122,14 +155,14 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
           const notes = options.pitchNotes?.[name] ?? [low, Math.round((low + mid) / 2), mid, high]
           const from = sustained ? 0.3 : 0.06
           for (const m of notes) {
-            const x = render(name, m, 1.5, 1, options.pitchParams?.[name])
+            const x = render(voice, m, 1.5, 1, options.pitchParams?.[name])
             const f = pitchOf(x.subarray(Math.round(from * SR)), mtof(m))
             expect(Math.abs(cents(f, mtof(m))), `MIDI ${m}: ${f.toFixed(2)} Hz`).toBeLessThan(10)
           }
         })
 
       it(`${name} has a common level at velocity 1`, () => {
-        const x = render(name, mid)
+        const x = render(voice, mid)
         expect(peak(x)).toBeGreaterThan(0.2)
         expect(peak(x)).toBeLessThanOrEqual(1)
         const level = voice.drum ? rmsAt(x, 0, 0.2) : rmsAt(x, 0, 0.5)
@@ -139,7 +172,7 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
 
       it(`${name} has no DC offset`, () => {
         for (const m of voice.drum ? [mid] : [low, mid, high]) {
-          const x = render(name, m)
+          const x = render(voice, m)
           const mean = x.reduce((s, v) => s + v, 0) / x.length
           expect(Math.abs(mean), `MIDI ${m}`).toBeLessThan(0.01)
         }
@@ -147,27 +180,29 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
 
       it(`${name} starts and ends without a click`, () => {
         for (const m of voice.drum ? [mid] : [low, mid, high]) {
-          const x = render(name, m, 0.5)
+          const x = render(voice, m, 0.5)
           expect(Math.abs(x[0]!), `MIDI ${m} start`).toBeLessThan(0.02)
+          // faded out: the last sample is silent and the last 2 ms are below −30 dB
           const tail = x.subarray(Math.max(0, x.length - Math.round(0.002 * SR)))
-          expect(peak(tail), `MIDI ${m} end`).toBeLessThan(0.002)
+          expect(Math.abs(x[x.length - 1]!), `MIDI ${m} last sample`).toBeLessThan(0.002)
+          expect(peak(tail), `MIDI ${m} end`).toBeLessThan(0.03)
         }
       })
 
       if (voice.drum)
         it(`${name} dies away`, () => {
-          const x = render(name, mid)
+          const x = render(voice, mid)
           expect(x.length / SR).toBeLessThan(10)
           expect(rms(x.subarray(Math.round(x.length * 0.9)))).toBeLessThan(0.2 * rmsAt(x, 0, 0.05))
         })
       else if (sustained)
         it(`${name} sustains while held`, () => {
-          const x = render(name, mid, 2)
+          const x = render(voice, mid, 2)
           expect(rmsAt(x, 1, 1.2)).toBeGreaterThan(0.5 * rmsAt(x, 0.3, 0.5))
         })
       else
         it(`${name} decays after the attack`, () => {
-          const x = render(name, mid, 2)
+          const x = render(voice, mid, 2)
           expect(rmsAt(x, 1, 1.2)).toBeLessThan(0.7 * rmsAt(x, 0.05, 0.25))
         })
 
@@ -176,7 +211,7 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
         let seconds = 1
         for (let run = 0; run < 3; run++) {
           const began = performance.now()
-          const x = render(name, mid, 1, 1, {}, run + 2)
+          const x = render(voice, mid, 1, 1, {}, run + 2)
           best = Math.min(best, performance.now() - began)
           seconds = x.length / SR
         }

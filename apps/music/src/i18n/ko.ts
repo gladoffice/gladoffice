@@ -128,6 +128,12 @@ export default {
   track_snare: '스네어',
   track_hat: '하이햇',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: '일렉트릭 피아노',
   preset_pluck: '플럭',
   preset_pad: '소프트 패드',

@@ -127,6 +127,12 @@ export default {
   track_snare: '军鼓',
   track_hat: '踩镲',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: '电钢琴',
   preset_pluck: '拨弦',
   preset_pad: '柔和铺底',

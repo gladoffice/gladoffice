@@ -128,6 +128,12 @@ export default {
   track_snare: 'Werbel',
   track_hat: 'Hi-hat',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'Pianino elektryczne',
   preset_pluck: 'Brzmienie szarpane',
   preset_pad: 'Miękki pad',

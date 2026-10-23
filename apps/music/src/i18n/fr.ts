@@ -130,6 +130,12 @@ export default {
   track_snare: 'Caisse claire',
   track_hat: 'Charleston',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'Piano électrique',
   preset_pluck: 'Cordes pincées',
   preset_pad: 'Nappe douce',

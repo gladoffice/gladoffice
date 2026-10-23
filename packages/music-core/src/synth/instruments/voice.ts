@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The interface every instrument family implements (docs/spec/music.md, Synthesizer) and
- * the small DSP blocks they share: envelopes, one-pole and biquad filters, and a tuned
- * Karplus-Strong string. Everything is deterministic: randomness comes only from the
- * event's `rng`.
+ * The interface every instrument family implements (docs/spec/music.md, Instrument
+ * families) and the small DSP blocks they share: envelopes, one-pole and biquad
+ * filters, and a tuned Karplus-Strong string. Everything is deterministic: randomness
+ * comes only from the event's `rng`.
  */
-import type { ParamSpec } from '../../model'
+import type { ParamSpec, PresetGroup } from '../../model'
 import type { Random } from '../prng'
 
 export type Params = Record<string, number>
@@ -30,6 +30,8 @@ export interface VoiceInput {
 }
 
 export interface Voice {
+  /** where the editor's preset menu lists it */
+  group: PresetGroup
   /** playable MIDI range */
   range: [number, number]
   params: Record<string, ParamSpec>

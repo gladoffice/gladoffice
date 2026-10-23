@@ -128,6 +128,12 @@ export default {
   track_snare: 'Trống lẫy',
   track_hat: 'Hi-hat',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'Piano điện',
   preset_pluck: 'Âm gảy',
   preset_pad: 'Âm nền dịu',

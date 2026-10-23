@@ -307,6 +307,39 @@ export const PRESETS: Record<
 
 export type InstrumentPreset = keyof typeof PRESETS
 export const PRESET_NAMES = Object.keys(PRESETS) as InstrumentPreset[]
+
+/** The families of the editor's preset menu, in menu order. */
+export const PRESET_GROUP_NAMES = [
+  'keys',
+  'plucked',
+  'bowed',
+  'winds',
+  'synth',
+  'percussion',
+] as const
+export type PresetGroup = (typeof PRESET_GROUP_NAMES)[number]
+const CORE_GROUPS: Record<keyof typeof CORE_PRESETS, PresetGroup> = {
+  epiano: 'keys',
+  organ: 'keys',
+  bell: 'keys',
+  pluck: 'synth',
+  pad: 'synth',
+  bass: 'synth',
+  squareLead: 'synth',
+  stringPad: 'synth',
+  kick: 'percussion',
+  snare: 'percussion',
+  hat: 'percussion',
+}
+export const presetGroup = (preset: InstrumentPreset): PresetGroup =>
+  preset in CORE_GROUPS
+    ? CORE_GROUPS[preset as keyof typeof CORE_PRESETS]
+    : (VOICES as Record<string, Voice>)[preset]!.group
+/** Every preset by family, in menu order; families without presets are left out. */
+export const PRESET_GROUPS = PRESET_GROUP_NAMES.map((group) => ({
+  group,
+  presets: PRESET_NAMES.filter((preset) => presetGroup(preset) === group),
+})).filter((g) => g.presets.length > 0)
 export const DRUM_PRESETS: InstrumentPreset[] = [
   'kick',
   'snare',

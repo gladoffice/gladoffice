@@ -128,6 +128,12 @@ export default {
   track_snare: 'سنير',
   track_hat: 'هاي هات',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'بيانو كهربائي',
   preset_pluck: 'نقر الأوتار',
   preset_pad: 'باد ناعم',

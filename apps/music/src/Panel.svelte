@@ -4,7 +4,7 @@
     BPM_RANGE,
     MASTER_RANGES,
     MIX_RANGES,
-    PRESET_NAMES,
+    PRESET_GROUPS,
     REVERB_RANGES,
     effectiveParams,
     paramSpecs,
@@ -15,6 +15,7 @@
   import {
     KEYS,
     TIME_SIGNATURES,
+    groupLabel,
     keyLabel,
     paramLabel,
     presetLabel,
@@ -109,8 +110,12 @@
                   },
                 ])}
             >
-              {#each PRESET_NAMES as preset (preset)}
-                <option value={preset}>{presetLabel(preset, strings)}</option>
+              {#each PRESET_GROUPS as { group, presets } (group)}
+                <optgroup label={groupLabel(group, strings)}>
+                  {#each presets as preset (preset)}
+                    <option value={preset}>{presetLabel(preset, strings)}</option>
+                  {/each}
+                </optgroup>
               {/each}
             </select>
           </label>

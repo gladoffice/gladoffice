@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Flutes and single reeds (docs/spec/music.md, Synthesizer). */
+/** Single reeds and the harmonica (docs/spec/music.md, Instrument families). */
 import type { Voice } from './voice'
 
 export const WINDS = {} satisfies Record<string, Voice>

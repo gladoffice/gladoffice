@@ -129,6 +129,12 @@ export default {
   track_snare: 'स्नेयर',
   track_hat: 'हाई-हैट',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'इलेक्ट्रिक पियानो',
   preset_pluck: 'प्लक',
   preset_pad: 'सॉफ़्ट पैड',

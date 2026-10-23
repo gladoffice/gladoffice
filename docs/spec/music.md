@@ -223,6 +223,54 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 - `encodeWav(channels, sampleRate, bits: 16 | 24)`: RIFF/WAVE PCM, little-endian,
   clipped to ±1.
 
+### Instrument families
+
+The acoustic, world and synth instruments are voices in
+`packages/music-core/src/synth/instruments/`, one file per family. Each file exports a
+record of `Voice`s (`voice.ts`): `group` (the editor menu's family), `range`, `params`
+(named, each with default, min, max, step and unit), `drum`, `seconds(params, hold)`
+and `render(…)`, which returns one pitch at unit velocity scale; `renderVoice` scales by
+velocity and divides a chord by its size, as for the presets above. `index.ts` merges
+the families and `model.ts` adds them to `PRESETS`, so the strict parse of preset and
+parameter names, `check`'s ranges and the JSON Schema follow the files with no other
+change. Voices share the blocks in `voice.ts` (envelopes, one-pole and RBJ biquad
+filters, a Karplus-Strong string tuned by a first-order allpass).
+
+| File            | Presets                                                                                     | Menu family |
+| --------------- | ------------------------------------------------------------------------------------------- | ----------- |
+| `keys.ts`       | `harpsichord`, `celesta`, `musicBox`, `vibraphone`, `marimba`, `xylophone`, `glockenspiel`  | keys        |
+| `guitars.ts`    | `cleanGuitar`, `distortionGuitar`, `fingerBass`, `slapBass`                                 | plucked     |
+| `folk.ts`       | `harp`, `banjo`, `mandolin`, `ukulele`                                                      | plucked     |
+| `world.ts`      | `oud`, `kora`, `charango`                                                                   | plucked     |
+| `asia.ts`       | `sitar`, `koto`, `guzheng`, `pipa`                                                          | plucked     |
+| `bowed.ts`      | `violin`, `cello`, `erhu`, `fiddle`                                                         | bowed       |
+| `flutes.ts`     | `flute`, `dizi`, `shakuhachi`, `quena`, `ney`                                               | winds       |
+| `winds.ts`      | `clarinet`, `saxophone`, `harmonica`                                                        | winds       |
+| `brass.ts`      | `trumpet`, `brassSection`, `frenchHorn`                                                     | winds       |
+| `reeds.ts`      | `accordion`, `bandoneon` (keys), `bagpipe` (winds)                                          | keys, winds |
+| `synths.ts`     | `sawLead`, `supersaw`, `sub808`, `fmBass`, `choir`                                          | synth       |
+| `kit.ts`        | `clap`, `shaker`, `tambourine`, `toms`, `crash`, `ride`, `cowbell`, `woodblock`, `triangle` | percussion  |
+| `hand-drums.ts` | `congas`, `bongos`, `djembe`, `cajon`, `tabla`                                              | percussion  |
+| `percussion.ts` | `taiko`, `timpani`, `gong`, `steelpan`                                                      | percussion  |
+
+The acoustic piano and the nylon and steel guitars are written separately and join
+`keys.ts` and `guitars.ts` once accepted. The older presets sit in the menu as keys
+(`epiano`, `organ`, `bell`), synth (`pluck`, `pad`, `bass`, `squareLead`, `stringPad`)
+and percussion (`kick`, `snare`, `hat`). A row per instrument with its parameters joins
+the preset table above as each family lands.
+
+Nobody listens while the tests run, so every voice passes the same objective checks
+(`tests/instruments/family.ts`, one `<family>.test.ts` per file): defaults inside their
+ranges; a deterministic render; in tune within ±10 cents (normalized square difference
+function) at the low, low-middle, middle and high notes of its range, unless it is a
+drum; at velocity 1 a peak in (0.2, 1] and an RMS of the first half second in
+(0.04, 0.5) (drums: the first 0.2 s, (0.02, 0.5)); |mean| below 0.01; a first sample
+below 0.02, a silent last sample and the last 2 ms below −30 dB; plucked and struck
+voices decay (RMS at 1.0-1.2 s below 0.7 × RMS at 0.05-0.25 s), held voices sustain
+(above 0.5 × RMS at 0.3-0.5 s) and drums die away within 10 s; and the render time per
+second of note stays within the family's budget (15-40 ms), so the sample still renders
+in well under 3 s.
+
 ### Incremental rendering
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments
@@ -356,6 +404,16 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music synth partial render equals the matching slice of a full render`
 - `music synth keeps the sample's peak below 0 dBFS`
 - `music renderer re-renders only the changed track and bar`
+- `every preset is in exactly one menu family`
+- `every preset parses with its parameters and rejects unknown ones`
+- `check reports a preset parameter outside its range`
+- `the schema file lists every preset`
+- `a family voice renders through renderVoice as its family tests render it`
+- per voice: `<preset> renders deterministically`, `<preset> is in tune within 10 cents
+over its range`, `<preset> has a common level at velocity 1`, `<preset> has no DC
+offset`, `<preset> starts and ends without a click`, `<preset> decays after the attack`
+  / `sustains while held` / `dies away`, `<preset> renders within <budget> ms per note-second`
+- `every preset, preset family and parameter has an English label`
 - `music wav encodes 16-bit and 24-bit headers correctly`
 - `music surface applies ops as one undoable step`
 - `music surface undoes a run only while it is the latest change`

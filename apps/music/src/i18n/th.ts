@@ -128,6 +128,12 @@ export default {
   track_snare: 'สแนร์',
   track_hat: 'ไฮแฮต',
   // instruments
+  group_keys: 'Keys and mallets',
+  group_plucked: 'Plucked strings',
+  group_bowed: 'Bowed strings',
+  group_winds: 'Winds and brass',
+  group_synth: 'Synthesizers',
+  group_percussion: 'Drums and percussion',
   preset_epiano: 'เปียโนไฟฟ้า',
   preset_pluck: 'เสียงดีด',
   preset_pad: 'แพดนุ่ม',
