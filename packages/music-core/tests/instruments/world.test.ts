@@ -1,10 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { dataOf } from '../../src/synth/data'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import type { PluckedModel } from '../../src/synth/instruments/commuted'
 import { WORLD } from '../../src/synth/instruments/world'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
 
+loadDataFromDisk()
 checkFamily('world', WORLD, { budget: 30 })
+
+for (const name of ['oud', 'kora', 'charango'] as const) {
+  it(`${name} decodes its body model and renders deterministic notes`, () => {
+    const voice = WORLD[name]
+    const file = `body-world-${name}.json`
+    expect('data' in voice && voice.data).toEqual([file])
+    const bytes = dataOf(file)
+    expect(bytes.byteLength).toBeLessThanOrEqual(50_000)
+    const model = JSON.parse(new TextDecoder().decode(bytes)) as PluckedModel
+    expect(model.anchors.length).toBeGreaterThan(0)
+    expect(model.loop.length).toBe(model.anchors.length)
+    expect(model.bands.length).toBe(model.anchors.length)
+    expect(model.detail.length).toBeGreaterThan(0)
+    for (const row of model.loop) {
+      expect(row.every(Number.isFinite)).toBe(true)
+      expect(row[1]).toBeGreaterThan(0)
+    }
+    for (const bands of model.bands) {
+      expect(bands).toHaveLength(3)
+      for (const dynamic of bands) {
+        expect(dynamic).toHaveLength(26)
+        expect(dynamic.every(Number.isFinite)).toBe(true)
+      }
+    }
+    for (const midi of voice.range) {
+      const first = render(voice, midi, 0.7, 0.6, {}, 83)
+      const second = render(voice, midi, 0.7, 0.6, {}, 83)
+      expect(first.every((sample, i) => Number.isFinite(sample) && sample === second[i])).toBe(true)
+      expect(rms(first)).toBeGreaterThan(0.005)
+    }
+  })
+}
 
 function trebleFraction(x: Float64Array): number {
   const attack = x.slice(0, 22_050)
