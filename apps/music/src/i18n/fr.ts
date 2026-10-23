@@ -162,6 +162,8 @@ export default {
   preset_distortionGuitar: 'Distorted electric guitar',
   preset_fingerBass: 'Electric bass (finger)',
   preset_slapBass: 'Electric bass (slap)',
+  preset_nylonGuitar: 'Nylon-string guitar',
+  preset_steelGuitar: 'Steel-string guitar',
   preset_harp: 'Harp',
   preset_banjo: 'Banjo',
   preset_mandolin: 'Mandolin',

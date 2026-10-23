@@ -1,14 +1,47 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Guitars and electric basses (docs/spec/music.md, Instrument families). */
+import measured from '../../../models/body-guitar.json'
+import type { ParamSpec } from '../../model'
+import { commutedNote, type PluckOptions, type PluckedModel } from './commuted'
 import {
   biquad,
   fadeIn,
   highpass1,
   pluckedString,
   release,
+  type Params,
   type Voice,
   type VoiceInput,
 } from './voice'
+
+const GUITAR: PluckedModel = measured
+
+/** The acoustic guitars' parameters: the measured instrument at the defaults. */
+const ACOUSTIC_PARAMS: Record<string, ParamSpec> = {
+  brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
+  decay: { default: 1, min: 0.3, max: 2.5, step: 0.05, unit: '' },
+  release: { default: 0.15, min: 0.02, max: 1, step: 0.01, unit: 's' },
+  pluckPosition: { default: 0, min: 0, max: 0.45, step: 0.01, unit: '' },
+}
+
+/** An acoustic guitar note: the measured classical guitar, with `string` changes. */
+function acoustic(
+  input: VoiceInput,
+  string: Pick<PluckOptions, 'tilt' | 'treble'> & { decay: number },
+) {
+  const { p } = input
+  return commutedNote(input, GUITAR, {
+    decay: p.decay! * string.decay,
+    brightness: 2 * p.brightness! - 1,
+    position: p.pluckPosition!,
+    tilt: string.tilt,
+    treble: string.treble,
+    release: p.release!,
+    level: 0.75,
+  })
+}
+
+const acousticSeconds = (p: Params, hold: number) => Math.min(hold, 8) + p.release!
 
 type Style = 'clean' | 'distorted' | 'finger' | 'slap'
 
@@ -155,6 +188,26 @@ function electric(input: VoiceInput, style: Style): Float64Array {
 }
 
 export const GUITARS = {
+  nylonGuitar: {
+    group: 'plucked',
+    author: 'Claude Opus 5.5',
+    source: 'University of Iowa MIS, Guitar (Raimundo 118 classical guitar, nylon strings)',
+    range: [40, 88],
+    params: ACOUSTIC_PARAMS,
+    seconds: acousticSeconds,
+    render: (input) => acoustic(input, { decay: 1, tilt: 0, treble: 1 }),
+  },
+  steelGuitar: {
+    group: 'plucked',
+    author: 'Claude Opus 5.5',
+    source:
+      'University of Iowa MIS, Guitar (Raimundo 118 classical guitar), with steel strings: brighter and longer',
+    range: [40, 88],
+    params: ACOUSTIC_PARAMS,
+    seconds: acousticSeconds,
+    // steel strings ring longer and keep their upper partials; a pick adds treble
+    render: (input) => acoustic(input, { decay: 1.5, tilt: 3, treble: 0.6 }),
+  },
   cleanGuitar: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
