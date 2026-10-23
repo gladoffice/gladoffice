@@ -13,14 +13,27 @@ import {
   type OpCatalogBody,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
-import { durationSchema, patternSchema } from './file'
 import {
+  durationSchema,
+  dynamicSchema,
+  graceSchema,
+  hairpinSchema,
+  patternSchema,
+  pedalSchema,
+  rampSchema,
+} from './file'
+import {
+  ARTICULATIONS,
   BPM_RANGE,
+  DURATION_BASES,
   MASTER_RANGES,
   MIX_RANGES,
   PRESET_NAMES,
   REVERB_RANGES,
+  TICKS_PER_WHOLE,
+  VOICE_NUMBERS,
   barEvents,
+  barSteps,
   barTicks,
   clone,
   defaultParams,
@@ -29,15 +42,24 @@ import {
   fillTicks,
   paramSpecs,
   rests,
+  sectionContexts,
+  timeVoice,
+  tupletGroupAt,
+  tupletTicks,
+  tupletWritten,
   validDuration,
+  voiceEvents,
+  voicesIn,
   type AutoPattern,
   type Bar,
+  type BarContext,
   type Duration,
   type InstrumentPreset,
   type MusicDoc,
   type NoteEvent,
   type Section,
   type Track,
+  type VoiceNo,
 } from './model'
 import {
   diatonicStep,
@@ -59,8 +81,15 @@ const pitch = z
   .union([z.number().int().min(0).max(127), z.string().min(2).max(5)])
   .describe('MIDI number or note name such as "F#5"')
 const dur = z
-  .union([durationSchema, z.string().regex(/^(1|2|4|8|16)\.?$/)])
-  .describe('{base, dots?} or "4", "8.", "16" (whole = 1)')
+  .union([durationSchema, z.string().regex(/^(1|2|4|8|16|32|64)\.{0,2}$/)])
+  .describe('{base, dots?} or "4", "8.", "4..", "16", "32", "64" (whole = 1)')
+const voiceNo = z
+  .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+  .describe('voice of the track (default 1); note counts the events of this voice')
+const timeSig = z.tuple([
+  z.number().int().min(1).max(16),
+  z.union([z.literal(2), z.literal(4), z.literal(8)]),
+])
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 const OP_SCHEMAS = {
@@ -71,7 +100,14 @@ const OP_SCHEMAS = {
       bar: barNo,
       note: noteNo,
       track: trackRef.optional(),
+      voice: voiceNo.optional(),
       pitch: pitch.nullable().optional().describe('null makes a rest'),
+      chord: z
+        .array(pitch)
+        .max(15)
+        .nullable()
+        .optional()
+        .describe('more pitches struck with it on one stem; null or [] removes'),
       dur: dur.optional(),
       vel: z.number().min(0).max(1).optional(),
       tie: z.boolean().optional(),
@@ -84,6 +120,7 @@ const OP_SCHEMAS = {
       bar: barNo,
       note: noteNo.describe('insert before this event'),
       track: trackRef.optional(),
+      voice: voiceNo.optional(),
       pitch: pitch.nullable(),
       dur,
     })
@@ -95,8 +132,9 @@ const OP_SCHEMAS = {
       bar: barNo,
       note: noteNo,
       track: trackRef.optional(),
+      voice: voiceNo.optional(),
     })
-    .describe('Turn a note into a rest of the same length'),
+    .describe('Turn a note into a rest of the same length; a grace note is removed'),
   transpose: z
     .strictObject({
       op: z.literal('transpose'),
@@ -106,10 +144,90 @@ const OP_SCHEMAS = {
       toBar: barNo.optional().describe('last bar (default: bar, or the last bar without bar)'),
       toNote: noteNo.optional().describe('last event of the last bar (default: its last)'),
       track: trackRef.optional(),
+      voice: voiceNo.optional().describe('only this voice (default: all)'),
       steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
       semitones: z.number().int().min(-48).max(48).optional(),
     })
     .describe('Move notes by diatonic steps in the key or by semitones (give one of them)'),
+  add_tuplet: z
+    .strictObject({
+      op: z.literal('add_tuplet'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo,
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      n: z.number().int().min(2).max(16).optional().describe('notes in the group (default 3)'),
+      m: z
+        .number()
+        .int()
+        .min(1)
+        .max(16)
+        .optional()
+        .describe('in the time of (default: the largest power of two below n; 3 for n = 2)'),
+    })
+    .describe(
+      'Split an event into n notes in the time of m: the first keeps the pitch, the others are rests',
+    ),
+  remove_tuplet: z
+    .strictObject({
+      op: z.literal('remove_tuplet'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.describe('any event of the group'),
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+    })
+    .describe("Turn a tuplet group back into plain events of the group's length"),
+  insert_grace: z
+    .strictObject({
+      op: z.literal('insert_grace'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.describe('the grace note goes before this event'),
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      pitch,
+      dur: dur.optional().describe('how it is written (default "8")'),
+      kind: graceSchema.optional().describe('default acciaccatura'),
+    })
+    .describe('Insert a grace note, which takes no bar time'),
+  delete_voice: z
+    .strictObject({
+      op: z.literal('delete_voice'),
+      section: sectionRef,
+      bar: barNo,
+      track: trackRef.optional(),
+      voice: z
+        .union([z.literal(2), z.literal(3), z.literal(4)])
+        .optional()
+        .describe('default 2'),
+    })
+    .describe("Remove a voice (2 to 4) of a track's bar"),
+  set_expression: z
+    .strictObject({
+      op: z.literal('set_expression'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo,
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      dyn: dynamicSchema.nullable().optional().describe('pp p mp mf f ff; null removes'),
+      hairpin: hairpinSchema
+        .nullable()
+        .optional()
+        .describe('cresc or dim starts a hairpin here, end stops one; null removes'),
+      pedal: pedalSchema
+        .nullable()
+        .optional()
+        .describe('sustain pedal at this event; null removes'),
+      art: z
+        .array(z.enum(ARTICULATIONS))
+        .max(4)
+        .optional()
+        .describe('staccato, accent, tenuto, fermata: replaces the list; [] clears'),
+    })
+    .describe("An event's dynamic, hairpin, pedal and articulations"),
   set_chord: z
     .strictObject({
       op: z.literal('set_chord'),
@@ -123,6 +241,60 @@ const OP_SCHEMAS = {
         .describe('a chord symbol such as "Cmaj7/E"; null removes'),
     })
     .describe('Set or remove the chord symbol at a beat'),
+  set_bar: z
+    .strictObject({
+      op: z.literal('set_bar'),
+      section: sectionRef,
+      bar: barNo,
+      key: z.string().min(1).max(20).nullable().optional().describe('key change from this bar'),
+      timeSig: timeSig.nullable().optional().describe('time signature change from this bar'),
+      partial: z
+        .number()
+        .int()
+        .min(1)
+        .nullable()
+        .optional()
+        .describe('ticks (192 a whole) this bar lasts instead: a pickup bar'),
+      tempo: z
+        .number()
+        .min(BPM_RANGE.min)
+        .max(BPM_RANGE.max)
+        .nullable()
+        .optional()
+        .describe('BPM from this bar'),
+      ramp: rampSchema
+        .nullable()
+        .optional()
+        .describe('rit. or accel.: reach bpm over this many bars'),
+      repeatStart: z.boolean().optional(),
+      repeatEnd: z
+        .number()
+        .int()
+        .min(2)
+        .max(16)
+        .nullable()
+        .optional()
+        .describe('a repeat ends here; how many times the passage plays'),
+      ending: z
+        .array(z.number().int().min(1).max(16))
+        .min(1)
+        .max(16)
+        .nullable()
+        .optional()
+        .describe('volta: the passes that play this bar'),
+      segno: z.boolean().optional(),
+      jump: z
+        .enum(['dc', 'ds'])
+        .nullable()
+        .optional()
+        .describe("D.C. or D.S. at this bar's end, taken once"),
+      fine: z.boolean().optional().describe('after the jump, stop after this bar'),
+      toCoda: z.boolean().optional().describe('after the jump, go on at the coda bar'),
+      coda: z.boolean().optional(),
+    })
+    .describe(
+      'Changes at a bar start (key, time, tempo, ramp) and repeats; null removes a field. Changes hold to the next one in the section',
+    ),
   add_bar: z
     .strictObject({
       op: z.literal('add_bar'),
@@ -175,12 +347,7 @@ const OP_SCHEMAS = {
       op: z.literal('set_global'),
       bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional(),
       key: z.string().max(20).optional().describe('"D major", "B minor"'),
-      timeSig: z
-        .tuple([
-          z.number().int().min(1).max(16),
-          z.union([z.literal(2), z.literal(4), z.literal(8)]),
-        ])
-        .optional(),
+      timeSig: timeSig.optional(),
     })
     .describe('Tempo, key or time signature (bars are re-filled to the new length)'),
   set_track_instrument: z
@@ -248,14 +415,29 @@ export type MusicOp = { [K in MusicOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[Mu
 const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   {
     name: 'notes',
-    summary: 'pitches, durations, rests, transposing; bars stay full',
-    ops: ['set_note', 'insert_note', 'delete_note', 'transpose'],
+    summary: 'pitches, durations, rests, transposing, tuplets, grace notes, voices; bars stay full',
+    ops: [
+      'set_note',
+      'insert_note',
+      'delete_note',
+      'transpose',
+      'add_tuplet',
+      'remove_tuplet',
+      'insert_grace',
+      'delete_voice',
+    ],
+  },
+  {
+    name: 'expression',
+    summary: 'dynamics, hairpins, sustain pedal, articulations',
+    ops: ['set_expression'],
   },
   { name: 'harmony', summary: 'chord symbols per beat', ops: ['set_chord'] },
   {
     name: 'structure',
-    summary: 'bars, sections and the form',
+    summary: 'key, time and tempo changes, repeats, bars, sections and the form',
     ops: [
+      'set_bar',
       'add_bar',
       'delete_bar',
       'duplicate_bar',
@@ -277,6 +459,14 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
   transpose: ['{"op":"transpose","section":"b","steps":2}'],
+  add_tuplet: ['{"op":"add_tuplet","section":"a","bar":2,"note":1,"n":3}'],
+  set_expression: [
+    '{"op":"set_expression","section":"a","bar":1,"note":1,"dyn":"p","hairpin":"cresc"}',
+  ],
+  set_bar: [
+    '{"op":"set_bar","section":"b","bar":1,"timeSig":[3,4],"tempo":72}',
+    '{"op":"set_bar","section":"a","bar":4,"repeatEnd":2}',
+  ],
   set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
   set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"intro","pattern":null}'],
 }
@@ -380,11 +570,48 @@ function findTrack(doc: MusicDoc, id: string | undefined, kind?: Track['kind']):
   return track
 }
 
-/** The bar's events of a notes track, materialized (a missing track becomes rests). */
-function eventsOf(doc: MusicDoc, bar: Bar, track: Track): NoteEvent[] {
-  const events = barEvents(doc, bar, track.id).map((e) => ({ ...e, dur: { ...e.dur } }))
-  bar.notes[track.id] = events
-  return events
+/** The bar's context (key, time signature, length) in its section. */
+function contextOf(doc: MusicDoc, section: Section, bar: number): BarContext {
+  return sectionContexts(doc, section)[bar - 1]!
+}
+
+/** One voice of a track's bar, materialized: edit `events`, then `save`. */
+interface VoiceList {
+  events: NoteEvent[]
+  ticks: number
+  context: BarContext
+  save(events?: NoteEvent[]): void
+}
+
+function voiceList(
+  doc: MusicDoc,
+  section: Section,
+  barNo: number,
+  track: Track,
+  voice: VoiceNo = 1,
+): VoiceList {
+  const bar = findBar(section, barNo)
+  const context = contextOf(doc, section, barNo)
+  const all = barEvents(doc, bar, track.id, context.ticks).map((e) => clone(e))
+  const byVoice = new Map(VOICE_NUMBERS.map((v) => [v, voiceEvents(all, v)]))
+  if (!byVoice.get(voice)!.length) byVoice.set(voice, rests(context.ticks))
+  const list: VoiceList = {
+    events: byVoice.get(voice)!,
+    ticks: context.ticks,
+    context,
+    save(events = list.events) {
+      list.events = events
+      byVoice.set(voice, events)
+      bar.notes[track.id] = VOICE_NUMBERS.flatMap((v) =>
+        byVoice.get(v)!.map((e) => {
+          if (v === 1) delete e.voice
+          else e.voice = v
+          return e
+        }),
+      )
+    },
+  }
+  return list
 }
 
 function checkNote(events: NoteEvent[], note: number): void {
@@ -394,24 +621,51 @@ function checkNote(events: NoteEvent[], note: number): void {
     })
 }
 
-export function parseDuration(value: Duration | string): Duration {
-  if (typeof value !== 'string')
-    return value.dots ? { base: value.base, dots: 1 } : { base: value.base }
-  const base = Number(value.replace('.', '')) as Duration['base']
-  return value.endsWith('.') ? { base, dots: 1 } : { base }
+/**
+ * A voice's units: a plain event or a whole tuplet group, each with the grace notes
+ * before it (`from` to `to`, exclusive); trailing grace notes are a unit of no ticks.
+ */
+function units(events: NoteEvent[]): { from: number; to: number; ticks: number }[] {
+  const out: { from: number; to: number; ticks: number }[] = []
+  let from = 0
+  for (let i = 0; i < events.length;) {
+    const event = events[i]!
+    if (event.grace) {
+      i++
+      continue
+    }
+    const group = event.tuplet ? tupletGroupAt(events, i) : undefined
+    const ticks = group ? tupletTicks(group.tuplet) : durationTicks(event.dur)
+    i = group ? group.last + 1 : i + 1
+    out.push({ from, to: i, ticks })
+    from = i
+  }
+  if (from < events.length) out.push({ from, to: events.length, ticks: 0 })
+  return out
 }
 
-function resolvePitch(value: number | string, op: MusicOpName): number {
-  if (typeof value === 'number') return value
-  const midi = parsePitchName(value)
-  if (midi === undefined) throw rejected(`"${value}" is not a note name such as "F#5"`, op)
-  return midi
+/** Ticks from the voice's start to event `index` (tuplet groups count m × unit). */
+const start = (events: NoteEvent[], index: number) => timeVoice(events)[index]?.start ?? 0
+
+/**
+ * The events of a tuplet group as a plain list in written ticks, edited by `edit`, then
+ * put back with the group's marker on its first note (docs/spec/music.md, Bar integrity).
+ */
+function inGroup(
+  events: NoteEvent[],
+  index: number,
+  withFirst: boolean,
+  edit: (slice: NoteEvent[], at: number, length: number) => NoteEvent[],
+): boolean {
+  const group = tupletGroupAt(events, index)
+  if (!group || (index === group.first && !withFirst)) return false
+  const slice = events.slice(group.first, group.last + 1)
+  delete slice[0]!.tuplet
+  const next = edit(slice, index - group.first, tupletWritten(group.tuplet))
+  next.find((e) => !e.grace)!.tuplet = { ...group.tuplet }
+  events.splice(group.first, group.last - group.first + 1, ...next)
+  return true
 }
-
-const keyOf = (doc: MusicDoc): KeyInfo => parseKey(doc.global.key) ?? parseKey('C major')!
-
-const start = (events: NoteEvent[], index: number) =>
-  events.slice(0, index).reduce((sum, e) => sum + durationTicks(e.dur), 0)
 
 /** Give event `index` a new duration, keeping the bar full (docs/spec/music.md, Bar integrity). */
 export function setDuration(
@@ -421,11 +675,23 @@ export function setDuration(
   barLength: number,
 ): void {
   const event = events[index]!
+  if (event.grace) {
+    event.dur = { ...next }
+    return
+  }
+  if (
+    inGroup(events, index, true, (slice, at, length) => {
+      setDuration(slice, at, next, length)
+      return slice
+    })
+  )
+    return
   const before = durationTicks(event.dur)
   const after = durationTicks(next)
-  if (start(events, index) + after > barLength)
+  const at = start(events, index)
+  if (at + after > barLength)
     throw new OpError(
-      `a ${describeDuration(next)} at this place crosses the bar line (${barLength - start(events, index)} sixteenths are left)`,
+      `a ${describeDuration(next)} at this place crosses the bar line (${(barLength - at) / (TICKS_PER_WHOLE / 16)} sixteenths are left)`,
       'op_rejected',
     )
   event.dur = { ...next }
@@ -434,39 +700,79 @@ export function setDuration(
     return
   }
   let need = after - before
-  while (need > 0 && index + 1 < events.length) {
-    const following = events[index + 1]!
-    const ticks = durationTicks(following.dur)
-    if (ticks <= need) {
-      events.splice(index + 1, 1)
-      need -= ticks
+  while (need > 0) {
+    const unit = units(events).find((u) => u.from > index)
+    if (!unit) break
+    if (unit.ticks <= need) {
+      events.splice(unit.from, unit.to - unit.from)
+      need -= unit.ticks
     } else {
-      events.splice(index + 1, 1, ...rests(ticks - need))
+      events.splice(unit.from, unit.to - unit.from, ...rests(unit.ticks - need))
       need = 0
     }
   }
 }
 
-/** Cut the events at the bar line: a crossing note keeps the part that fits. */
+/**
+ * Cut a voice at the bar line: a crossing note keeps the part that fits, a crossing
+ * tuplet group becomes rests; a short voice is padded with rests.
+ */
 export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
   const out: NoteEvent[] = []
   let at = 0
-  for (const event of events) {
+  for (const unit of units(events)) {
     if (at >= barLength) break
-    const ticks = durationTicks(event.dur)
-    if (at + ticks <= barLength) {
-      out.push(event)
-      at += ticks
+    const part = events.slice(unit.from, unit.to)
+    if (at + unit.ticks <= barLength) {
+      out.push(...part)
+      at += unit.ticks
       continue
     }
+    const event = part.find((e) => !e.grace)!
     const [first, ...others] = fillTicks(barLength - at)
-    const { tie: _tie, ...rest } = event
-    out.push({ ...rest, dur: first! }, ...others.map((d) => ({ pitch: null, dur: d })))
+    if (event.tuplet) out.push(...rests(barLength - at))
+    else {
+      const { tie: _tie, ...rest } = event
+      out.push(
+        ...part.filter((e) => e.grace),
+        { ...rest, dur: first! },
+        ...others.map((d) => ({ pitch: null, dur: d })),
+      )
+    }
     at = barLength
   }
   if (at < barLength) out.push(...rests(barLength - at))
   return out
 }
+
+/** Insert an event before `index`, cutting at the bar (or the tuplet group's) end. */
+function insertEvent(events: NoteEvent[], index: number, event: NoteEvent, length: number) {
+  if (
+    inGroup(events, index, false, (slice, at, groupLength) => {
+      slice.splice(at, 0, event)
+      return cutToBar(slice, groupLength)
+    })
+  )
+    return events
+  events.splice(index, 0, event)
+  return cutToBar(events, length)
+}
+export function parseDuration(value: Duration | string): Duration {
+  if (typeof value !== 'string')
+    return value.dots ? { base: value.base, dots: value.dots } : { base: value.base }
+  const base = Number(value.replace(/\./g, '')) as Duration['base']
+  const dots = value.length - value.replace(/\./g, '').length
+  return dots ? { base, dots: dots as 1 | 2 } : { base }
+}
+
+function resolvePitch(value: number | string, op: MusicOpName): number {
+  if (typeof value === 'number') return value
+  const midi = parsePitchName(value)
+  if (midi === undefined) throw rejected(`"${value}" is not a note name such as "F#5"`, op)
+  return midi
+}
+
+const barKey = (context: BarContext): KeyInfo => parseKey(context.key) ?? parseKey('C major')!
 
 export function describeDuration(d: Duration): string {
   const names: Record<number, string> = {
@@ -475,8 +781,10 @@ export function describeDuration(d: Duration): string {
     4: 'quarter',
     8: 'eighth',
     16: '16th',
+    32: '32nd',
+    64: '64th',
   }
-  return `${d.dots ? 'dotted ' : ''}${names[d.base]}`
+  return `${d.dots === 2 ? 'double-dotted ' : d.dots ? 'dotted ' : ''}${names[d.base]}`
 }
 
 function checkMidi(value: number, op: MusicOpName): void {
@@ -502,23 +810,45 @@ function emptyBar(): Bar {
   return { notes: {} }
 }
 
-/** Every bar re-filled to a new time signature; drum rows cut or padded. */
-function refill(doc: MusicDoc, timeSig: [number, number]): void {
-  const length = barTicks(timeSig)
+/** Drum rows cut or padded to a new global time signature. */
+function resizeDrums(doc: MusicDoc): void {
+  const length = barSteps(doc.global.timeSig)
   const resize = (p: AutoPattern | null | undefined) => {
     if (p?.role === 'drums') p.steps = Array.from({ length }, (_, i) => p.steps[i] ?? 0)
   }
   for (const track of doc.tracks) resize(track.pattern)
   for (const section of doc.sections) {
     for (const p of Object.values(section.patterns ?? {})) resize(p)
-    for (const bar of section.bars) {
-      for (const [trackId, events] of Object.entries(bar.notes))
-        bar.notes[trackId] = cutToBar(events, length)
-      for (const p of Object.values(bar.patterns ?? {})) resize(p)
-      if (bar.chords) {
-        bar.chords = bar.chords.filter((c) => c.beat <= timeSig[0])
-        if (!bar.chords.length) delete bar.chords
-      }
+    for (const bar of section.bars) for (const p of Object.values(bar.patterns ?? {})) resize(p)
+  }
+}
+
+/** Every bar's length and time signature, by bar. */
+function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
+  const out = new Map<Bar, BarContext>()
+  for (const section of doc.sections)
+    sectionContexts(doc, section).forEach((c, b) => out.set(section.bars[b]!, c))
+  return out
+}
+
+/**
+ * Bars whose length an op changed are re-filled to their new length, voice by voice,
+ * and lose chords past their beats (docs/spec/music.md, Bar integrity).
+ */
+function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
+  for (const [bar, context] of barSigs(doc)) {
+    const old = before.get(bar)
+    if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) continue
+    for (const [trackId, events] of Object.entries(bar.notes))
+      bar.notes[trackId] = voicesIn(events).flatMap((v) =>
+        cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
+          if (v !== 1) e.voice = v
+          return e
+        }),
+      )
+    if (bar.chords) {
+      bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
+      if (!bar.chords.length) delete bar.chords
     }
   }
 }
@@ -529,13 +859,15 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
   switch (op.op) {
     case 'set_note': {
       const section = findSection(doc, op.section)
-      const bar = findBar(section, op.bar)
       const track = findTrack(doc, op.track, 'notes')
-      const events = eventsOf(doc, bar, track)
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      const { events } = list
       checkNote(events, op.note)
       const event = events[op.note - 1]!
       if (op.pitch !== undefined) {
         if (op.pitch === null) {
+          if (event.grace)
+            throw rejected('a grace note is not a rest; delete_note removes it', op.op)
           event.pitch = null
           delete event.tie
         } else {
@@ -543,46 +875,65 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
           checkMidi(event.pitch, op.op)
         }
       }
+      if (op.chord !== undefined) {
+        const chord = (op.chord ?? []).map((p) => resolvePitch(p, op.op))
+        chord.forEach((p) => checkMidi(p, op.op))
+        if (chord.length && event.pitch === null) throw rejected('a rest has no chord', op.op)
+        if (chord.length) event.chord = [...new Set(chord)].sort((x, y) => x - y)
+        else delete event.chord
+      }
+      if (event.pitch === null) delete event.chord
       if (op.vel !== undefined) event.vel = op.vel
       if (op.tie !== undefined) {
         if (op.tie && event.pitch === null) throw rejected('a rest cannot be tied', op.op)
+        if (op.tie && event.grace) throw rejected('a grace note cannot be tied', op.op)
         if (op.tie) event.tie = true
         else delete event.tie
       }
       if (op.dur !== undefined) {
         const next = parseDuration(op.dur)
         if (!validDuration(next))
-          throw rejected('a dot is allowed on whole to eighth notes only', op.op)
-        setDuration(events, op.note - 1, next, barTicks(doc.global.timeSig))
+          throw rejected(
+            'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
+            op.op,
+          )
+        setDuration(events, op.note - 1, next, list.ticks)
       }
-      const what = event.pitch === null ? 'rest' : pitchName(event.pitch, keyOf(doc))
+      list.save()
+      const what = event.pitch === null ? 'rest' : pitchName(event.pitch, barKey(list.context))
       return `${section.name} bar ${op.bar} note ${op.note}: ${what}, ${describeDuration(event.dur)}`
     }
     case 'insert_note': {
       const section = findSection(doc, op.section)
-      const bar = findBar(section, op.bar)
       const track = findTrack(doc, op.track, 'notes')
-      const events = eventsOf(doc, bar, track)
-      checkNote(events, op.note)
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      checkNote(list.events, op.note)
       const next = parseDuration(op.dur)
       if (!validDuration(next))
-        throw rejected('a dot is allowed on whole to eighth notes only', op.op)
+        throw rejected(
+          'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
+          op.op,
+        )
       const value = op.pitch === null ? null : resolvePitch(op.pitch, op.op)
       if (value !== null) checkMidi(value, op.op)
-      events.splice(op.note - 1, 0, { pitch: value, dur: next })
-      bar.notes[track.id] = cutToBar(events, barTicks(doc.global.timeSig))
-      return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, keyOf(doc))} before note ${op.note}`
+      list.save(insertEvent(list.events, op.note - 1, { pitch: value, dur: next }, list.ticks))
+      return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, barKey(list.context))} before note ${op.note}`
     }
     case 'delete_note': {
       const section = findSection(doc, op.section)
-      const bar = findBar(section, op.bar)
       const track = findTrack(doc, op.track, 'notes')
-      const events = eventsOf(doc, bar, track)
-      checkNote(events, op.note)
-      const event = events[op.note - 1]!
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      checkNote(list.events, op.note)
+      const event = list.events[op.note - 1]!
+      if (event.grace) {
+        list.events.splice(op.note - 1, 1)
+        list.save()
+        return `${section.name} bar ${op.bar}: grace note ${op.note} removed`
+      }
       event.pitch = null
       delete event.tie
       delete event.vel
+      list.save()
       return `${section.name} bar ${op.bar} note ${op.note}: rest`
     }
     case 'transpose': {
@@ -595,46 +946,196 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       findBar(section, first)
       findBar(section, last)
       if (last < first) throw rejected(`toBar ${last} is before bar ${first}`, op.op)
-      const key = keyOf(doc)
       let moved = 0
       for (let b = first; b <= last; b++) {
         const bar = section.bars[b - 1]!
-        if (!bar.notes[track.id]) continue
-        const events = eventsOf(doc, bar, track)
-        const from = b === first && op.note ? op.note : 1
-        const to = b === last && op.toNote ? op.toNote : events.length
-        if (b === first && op.note) checkNote(events, op.note)
-        for (let i = from; i <= Math.min(to, events.length); i++) {
-          const event = events[i - 1]!
-          if (event.pitch === null) continue
-          const next =
-            op.steps !== undefined
-              ? diatonicStep(event.pitch, op.steps, key)
-              : event.pitch + op.semitones!
-          if (next < 0 || next > 127)
-            throw new OpError(
-              `bar ${b} note ${i} would move to ${next}, outside MIDI 0-127`,
-              'out_of_range',
-            )
-          event.pitch = next
-          moved++
+        const written = bar.notes[track.id]
+        if (!written) continue
+        const voices: VoiceNo[] = op.voice ? [op.voice] : voicesIn(written)
+        for (const voice of voices) {
+          const list = voiceList(doc, section, b, track, voice)
+          const { events } = list
+          const key = barKey(list.context)
+          const from = b === first && op.note ? op.note : 1
+          const to = b === last && op.toNote ? op.toNote : events.length
+          if (b === first && op.note) checkNote(events, op.note)
+          for (let i = from; i <= Math.min(to, events.length); i++) {
+            const event = events[i - 1]!
+            if (event.pitch === null) continue
+            const next =
+              op.steps !== undefined
+                ? diatonicStep(event.pitch, op.steps, key)
+                : event.pitch + op.semitones!
+            if (next < 0 || next > 127)
+              throw new OpError(
+                `bar ${b} note ${i} would move to ${next}, outside MIDI 0-127`,
+                'out_of_range',
+              )
+            event.pitch = next
+            if (event.chord)
+              event.chord = event.chord.map((p) => {
+                const q =
+                  op.steps !== undefined ? diatonicStep(p, op.steps, key) : p + op.semitones!
+                if (q < 0 || q > 127)
+                  throw new OpError(
+                    `bar ${b} note ${i} would move to ${q}, outside MIDI 0-127`,
+                    'out_of_range',
+                  )
+                return q
+              })
+            moved++
+          }
+          list.save()
         }
       }
       const by = op.steps !== undefined ? `${op.steps} steps` : `${op.semitones} semitones`
       return `${section.name}: ${moved} notes moved ${by}`
     }
+    case 'add_tuplet': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      const { events } = list
+      checkNote(events, op.note)
+      const index = op.note - 1
+      const event = events[index]!
+      if (event.grace) throw rejected('a grace note cannot start a tuplet', op.op)
+      if (tupletGroupAt(events, index)) throw rejected('the event is in a tuplet already', op.op)
+      const n = op.n ?? 3
+      const m = op.m ?? (n === 2 ? 3 : 2 ** Math.floor(Math.log2(n - 1)))
+      if (n === m) throw rejected('n and m must differ', op.op)
+      const unitTicks = durationTicks(event.dur) / m
+      const unit = DURATION_BASES.find((base) => TICKS_PER_WHOLE / base === unitTicks)
+      if (!unit)
+        throw rejected(
+          `a ${describeDuration(event.dur)} does not divide into ${m} plain notes`,
+          op.op,
+        )
+      const { tie: _tie, ...first } = event
+      events.splice(
+        index,
+        1,
+        { ...first, dur: { base: unit }, tuplet: { n, m, unit } },
+        ...Array.from({ length: n - 1 }, () => ({ pitch: null, dur: { base: unit } })),
+      )
+      list.save()
+      return `${section.name} bar ${op.bar} note ${op.note}: ${n} in the time of ${m}`
+    }
+    case 'remove_tuplet': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      const { events } = list
+      checkNote(events, op.note)
+      const group = tupletGroupAt(events, op.note - 1)
+      if (!group || events[op.note - 1]!.grace)
+        throw rejected(`note ${op.note} is not in a tuplet`, op.op)
+      const { tuplet: _tuplet, tie: _tie, ...head } = events[group.first]!
+      const [first, ...others] = fillTicks(tupletTicks(group.tuplet))
+      events.splice(
+        group.first,
+        group.last - group.first + 1,
+        { ...head, dur: first! },
+        ...others.map((dur) => ({ pitch: null, dur })),
+      )
+      list.save()
+      return `${section.name} bar ${op.bar}: tuplet removed`
+    }
+    case 'insert_grace': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      checkNote(list.events, op.note)
+      const value = resolvePitch(op.pitch, op.op)
+      checkMidi(value, op.op)
+      const written = parseDuration(op.dur ?? '8')
+      if (!validDuration(written))
+        throw rejected(
+          'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
+          op.op,
+        )
+      list.events.splice(op.note - 1, 0, {
+        pitch: value,
+        dur: written,
+        grace: op.kind ?? 'acciaccatura',
+      })
+      list.save()
+      return `${section.name} bar ${op.bar}: ${op.kind ?? 'acciaccatura'} ${pitchName(value, barKey(list.context))} before note ${op.note}`
+    }
+    case 'delete_voice': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const track = findTrack(doc, op.track, 'notes')
+      const voice = op.voice ?? 2
+      const events = bar.notes[track.id]
+      if (!events?.some((e) => e.voice === voice))
+        return `${section.name} bar ${op.bar}: no voice ${voice}`
+      bar.notes[track.id] = events.filter((e) => e.voice !== voice)
+      return `${section.name} bar ${op.bar}: voice ${voice} removed`
+    }
+    case 'set_expression': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const list = voiceList(doc, section, op.bar, track, op.voice)
+      checkNote(list.events, op.note)
+      const event = list.events[op.note - 1]!
+      const marks = event as unknown as Record<string, unknown>
+      for (const key of ['dyn', 'hairpin', 'pedal'] as const) {
+        const value = op[key]
+        if (value === undefined) continue
+        if (value === null) delete marks[key]
+        else marks[key] = value
+      }
+      if (op.art !== undefined) {
+        const art = ARTICULATIONS.filter((a) => op.art!.includes(a))
+        if (art.length) event.art = art
+        else delete event.art
+      }
+      list.save()
+      const set = (['dyn', 'hairpin', 'pedal', 'art'] as const).filter((k) => op[k] !== undefined)
+      return `${section.name} bar ${op.bar} note ${op.note}: ${set.join(', ') || 'no change'}`
+    }
+    case 'set_bar': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const fields = bar as unknown as Record<string, unknown>
+      const put = (key: keyof Bar, value: unknown) => {
+        if (value === undefined) return
+        if (value === null || value === false) delete fields[key]
+        else fields[key] = value
+      }
+      if (op.key) {
+        const key = parseKey(op.key)
+        if (!key)
+          throw rejected(`unknown key "${op.key}" (write it as "D major" or "B minor")`, op.op)
+        put('key', keyName(key))
+      } else put('key', op.key)
+      put('timeSig', op.timeSig && [op.timeSig[0], op.timeSig[1]])
+      put('tempo', op.tempo)
+      put('ramp', op.ramp && { bpm: op.ramp.bpm, bars: op.ramp.bars })
+      put('repeatStart', op.repeatStart)
+      put('repeatEnd', op.repeatEnd)
+      put('ending', op.ending && [...new Set(op.ending)].sort((x, y) => x - y))
+      if (op.partial && op.partial > barTicks(contextOf(doc, section, op.bar).timeSig))
+        throw rejected("a partial bar is not longer than its time signature's bar", op.op)
+      put('partial', op.partial)
+      put('segno', op.segno)
+      put('jump', op.jump)
+      put('fine', op.fine)
+      put('toCoda', op.toCoda)
+      put('coda', op.coda)
+      const set = Object.keys(op).filter((k) => !['op', 'section', 'bar'].includes(k))
+      return `${section.name} bar ${op.bar}: ${set.join(', ') || 'no change'}`
+    }
     case 'set_chord': {
       const section = findSection(doc, op.section)
       const bar = findBar(section, op.bar)
       const beat = op.beat ?? 1
-      if (beat > doc.global.timeSig[0])
-        throw new OpError(
-          `beat ${beat} out of range (1-${doc.global.timeSig[0]})`,
-          'out_of_range',
-          {
-            valid_range: [1, doc.global.timeSig[0]],
-          },
-        )
+      const beats = contextOf(doc, section, op.bar).timeSig[0]
+      if (beat > beats)
+        throw new OpError(`beat ${beat} out of range (1-${beats})`, 'out_of_range', {
+          valid_range: [1, beats],
+        })
       const chords = (bar.chords ?? []).filter((c) => c.beat !== beat)
       if (op.symbol !== null) {
         const symbol = op.symbol.trim()
@@ -733,7 +1234,7 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       }
       if (op.timeSig !== undefined) {
         doc.global.timeSig = [op.timeSig[0], op.timeSig[1]]
-        refill(doc, doc.global.timeSig)
+        resizeDrums(doc)
         parts.push(`${op.timeSig[0]}/${op.timeSig[1]}`)
       }
       return parts.join(', ') || 'no change'
@@ -779,9 +1280,9 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
             `"${track.id}" plays ${track.role} patterns, not ${op.pattern.role}`,
             op.op,
           )
-        if (op.pattern.role === 'drums' && op.pattern.steps.length !== barTicks(doc.global.timeSig))
+        if (op.pattern.role === 'drums' && op.pattern.steps.length !== barSteps(doc.global.timeSig))
           throw rejected(
-            `a drum row has one step per 16th: ${barTicks(doc.global.timeSig)} steps`,
+            `a drum row has one step per 16th: ${barSteps(doc.global.timeSig)} steps`,
             op.op,
           )
       }
@@ -830,7 +1331,9 @@ export function applyMusicOps(doc: MusicDoc, rawOps: unknown[]): MusicOpsResult 
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
+      const sigs = barSigs(copy)
       summary.push(applyOne(copy, parseOp(rawOps[index])))
+      refillChanged(copy, sigs)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }

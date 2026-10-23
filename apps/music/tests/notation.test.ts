@@ -89,23 +89,23 @@ describe('music notation', () => {
   })
 
   it('draws a bar of rest as a whole-measure rest hanging from the fourth line, centred', () => {
-    const [rest] = staveNotes([n(null, 1)].map(fromNote), 'treble', key, 16)
+    const [rest] = staveNotes([n(null, 1)].map(fromNote), 'treble', key, 192)
     expect(rest!.getDuration()).toBe('w')
     expect(rest!.isRest()).toBe(true)
     // VexFlow counts lines from the bottom: line 4 is the fourth line from the bottom
     expect(rest!.getKeyProps()[0]!.line).toBe(4)
     expect(rest!.getXShift()).toBe(0)
-    const [bass] = staveNotes([n(null, 1)].map(fromNote), 'bass', key, 16)
+    const [bass] = staveNotes([n(null, 1)].map(fromNote), 'bass', key, 192)
     expect(bass!.getKeyProps()[0]!.line).toBe(4)
     // a whole-bar rest in 3/4 is a whole rest too, and a half rest stays on the middle line
     const [threeFour] = staveNotes(
       [fromNote({ pitch: null, dur: { base: 2, dots: 1 } })],
       'treble',
       key,
-      12,
+      144,
     )
     expect(threeFour!.getDuration()).toBe('w')
-    const [, half] = staveNotes([n(72, 2), n(null, 2)].map(fromNote), 'treble', key, 16)
+    const [, half] = staveNotes([n(72, 2), n(null, 2)].map(fromNote), 'treble', key, 192)
     expect(half!.getKeyProps()[0]!.line).toBe(3)
     const { bars } = draw(system([n(null, 1)]))
     const box = bars[0]!.staves[0]!.events[0]!.box
@@ -161,15 +161,15 @@ describe('music playback cursor', () => {
           // the first note of the bar on any staff, else (an empty bar) where notes start
           const first = notes.filter((e) => e.start === 0).map((e) => e.x)
           const expected = first.length ? Math.min(...first) : bar.notesX
-          expect(Math.abs(cursorX(bar, 0, 16) - expected)).toBeLessThanOrEqual(2)
+          expect(Math.abs(cursorX(bar, 0, 192) - expected)).toBeLessThanOrEqual(2)
           // and it moves forward through the bar, never back
           let previous = -Infinity
-          for (let tick = 0; tick < 16; tick++) {
-            const x = cursorX(bar, tick, 16)
+          for (let tick = 0; tick < 192; tick += 12) {
+            const x = cursorX(bar, tick, 192)
             expect(x).toBeGreaterThanOrEqual(previous)
             previous = x
           }
-          expect(cursorX(bar, 8, 16)).toBeLessThan(bar.x + bar.width)
+          expect(cursorX(bar, 96, 192)).toBeLessThan(bar.x + bar.width)
           checked++
         }
       }

@@ -2,6 +2,8 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import {
+    TICKS_PER_QUARTER,
+    TICKS_PER_WHOLE,
     barBeats,
     barTicks,
     parseKey,
@@ -151,7 +153,7 @@
   })
 
   const keyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
-  const ticksPerBeat = $derived(16 / controller.doc.global.timeSig[1])
+  const ticksPerBeat = $derived(TICKS_PER_WHOLE / controller.doc.global.timeSig[1])
 
   const selectedSet = $derived.by(() => {
     void controller.revision
@@ -294,7 +296,7 @@
               : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
           offset += count
           if (!bar) return
-          const tickInBar = ((beats - at.start) / length) * (length * 4)
+          const tickInBar = ((beats - at.start) / length) * (length * TICKS_PER_QUARTER)
           const top = first(bar).top
           const bottom = bar.staves.at(-1)!.bottom
           cursor = {

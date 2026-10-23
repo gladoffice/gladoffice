@@ -107,7 +107,15 @@
   }
   function durationKey(d: Duration): MusicKey {
     const plain = (
-      { 1: 'durWhole', 2: 'durHalf', 4: 'durQuarter', 8: 'durEighth', 16: 'dur16th' } as const
+      {
+        1: 'durWhole',
+        2: 'durHalf',
+        4: 'durQuarter',
+        8: 'durEighth',
+        16: 'dur16th',
+        32: 'dur32nd',
+        64: 'dur64th',
+      } as const
     )[d.base]
     return d.dots ? (`${plain}Dotted` as MusicKey) : plain
   }

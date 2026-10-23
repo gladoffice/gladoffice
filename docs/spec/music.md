@@ -26,7 +26,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 ```ts
 interface MusicDoc {
   format: 'gladmusic'
-  schema: 1
+  schema: 1 | 2 // 2 when the score uses anything of "Schema 2" below
   meta: { title: string; composer?: string }
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
@@ -45,12 +45,37 @@ interface Bar {
   chords?: { beat: number; symbol: string }[] // beat: 1-based, whole beats of the bar
   notes: Record<string, NoteEvent[]> // per notes track; a missing track is a full-bar rest
   patterns?: Record<string, AutoPattern | null> // per auto track, over the section's
+  // schema 2: changes at the bar's start, held to the next change in the section
+  key?: string
+  timeSig?: [number, number]
+  partial?: number // ticks this bar lasts instead: a pickup, or the bar completing one
+  tempo?: number // BPM
+  ramp?: { bpm: number; bars: number } // rit. or accel.: reach bpm over this many bars
+  // schema 2: repeats
+  repeatStart?: true
+  repeatEnd?: number // how many times the passage plays (2: once repeated)
+  ending?: number[] // volta: the passes that play this bar (1st ending: [1])
+  // schema 2: navigation
+  segno?: true
+  jump?: 'dc' | 'ds' // D.C. or D.S. at this bar's end
+  fine?: true // after the jump, stop after this bar
+  toCoda?: true // after the jump, go on at the coda after this bar
+  coda?: true
 }
 interface NoteEvent {
   pitch: number | null // MIDI 0-127; null is a rest
-  dur: { base: 1 | 2 | 4 | 8 | 16; dots?: 1 } // whole … 16th; a dot on bases 1 to 8 only
-  tie?: true // tied to the next event of the track (the next bar's first one at a bar end)
+  chord?: number[] // schema 2: more pitches struck with it on one stem
+  dur: { base: 1 | 2 | 4 | 8 | 16 | 32 | 64; dots?: 1 | 2 } // whole … 64th (32, 64, 2 dots: schema 2)
+  tie?: true // tied to the next event of its voice (the next bar's first one at a bar end)
   vel?: number // 0-1, linear amplitude; 1 when omitted
+  // schema 2
+  voice?: 2 | 3 | 4 // the track's voice; voice 1 when omitted
+  tuplet?: { n: number; m: number; unit: 1 | 2 | 4 | 8 | 16 | 32 | 64 } // starts a group
+  grace?: 'acciaccatura' | 'appoggiatura' // takes no bar time
+  art?: ('staccato' | 'accent' | 'tenuto' | 'fermata')[]
+  dyn?: 'pp' | 'p' | 'mp' | 'mf' | 'f' | 'ff'
+  hairpin?: 'cresc' | 'dim' | 'end' // starts or ends a hairpin at this event
+  pedal?: 'down' | 'up' | 'change' // the sustain pedal at this event's start
 }
 interface Track {
   id: string
@@ -80,10 +105,15 @@ Decisions taken while building (change them if you disagree):
   sample's intro without drums, its busier B section and its ending with one kick.
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
-- **Durations stop at the 16th** in phase 1, and a dot is allowed on whole to eighth
-  notes only. Every duration is then a whole number of 16ths (a "tick"), so whatever a
-  shorter note leaves behind is always expressible as rests. Time signatures have 2, 4 or
-  8 as the lower number; a bar is `upper × 16 / lower` ticks.
+- **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
+  a triplet 32nd 4, a double-dotted 16th 21, so every written duration and every
+  tuplet group is a whole number of ticks. (Phase 1 counted 16ths; schema 1 files have
+  no shorter values, so nothing in a file changed.) Time signatures have 2, 4 or 8 as the
+  lower number; a bar is `upper × 192 / lower` ticks. Drum rows still have one step per
+  16th (`barSteps`).
+- **Durations** go from the whole note to the 64th. One dot is allowed on whole to
+  32nd, two dots on whole to 16th (the others are not a whole number of ticks).
+  Rests that fill a gap use plain and single-dotted values only.
 - **Reverb `damping`** replaces the brief's `size`: `decay` (RT60, seconds) already sets
   how large the room sounds; `damping` (0-1) darkens the tail.
 - **`driveDb`** joins the master: the gain into the `tanh` soft clip (the reference drives
@@ -102,30 +132,106 @@ A bar of a notes track is always exactly full, as in MuseScore:
   (a cut note keeps the part that fits, the rest of the bar is rests);
 - a note may not cross the bar line: lengthening past it is rejected.
 
-Rests that fill a gap are the largest durations that fit, in order (a 7-tick gap is a
-dotted quarter then a 16th).
+Rests that fill a gap are the largest durations that fit, in order (a gap of seven
+16ths is a dotted quarter then a 16th).
+
+The rules hold **per voice**: voice 1 of a notes track is always full (a missing track
+is a full-bar rest); voices 2 to 4 exist in a bar only when one of its events names
+them, and are then full too. A bar's length is its time signature's, or its `partial`. A **tuplet group** counts as `m × unit` ticks; inside it the same
+rules hold against the group's written length `n × unit` (lengthening consumes the
+group's later events and stops at its end; an insert is cut at its end). A **grace
+note** counts as nothing. A time-signature change re-fills the bars it governs as
+`set_global` does (a tuplet group that no longer fits becomes rests).
+
+### Schema 2: classical notation
+
+Everything here is optional and additive; a score that uses none of it is still
+schema 1 and is written as such.
+
+- **Tuplets.** `tuplet: {n, m, unit}` on the first event of a group: n notes of `unit`
+  in the time of m (a triplet of eighths is `{n: 3, m: 2, unit: 8}`). The group is that
+  event and the following events of its voice (grace notes aside) whose written
+  durations add up to exactly `n × unit`; each sounds for `written × m / n`. The group
+  lasts `m × unit` ticks, always a whole number. Groups do not nest and stay in their
+  bar; a group that does not close exactly is a parse error. `2 ≤ n ≤ 16`,
+  `1 ≤ m ≤ 16`, `n ≠ m`.
+- **Grace notes.** `grace` marks a note that takes no bar time (`dur` is how it is
+  written). It belongs to the next non-grace note of its voice in the bar; a grace note
+  with none after it is a check warning and is not played. An acciaccatura plays a 32nd
+  (or half the main note when that is shorter) on the beat and delays the main note by
+  as much; an appoggiatura takes its written length (at most half the main note) from
+  the main note. Grace notes are never rests, tied or in a tuplet's count.
+- **Chords on one stem.** `chord` lists more pitches struck with `pitch`, for the
+  same length (piano chords). They sound as separate notes at full velocity; a tie joins
+  each pitch to the same pitch of the voice's next event.
+- **Voices.** `voice: 2` to `4` puts an event in another voice of the track (MusicXML
+  piano parts use up to four per staff). Ops address a note by its voice (`voice`,
+  default 1) and its 1-based index in that voice. Ties join within a voice. The
+  serializer writes a bar's events voice by voice.
+- **Pickup bars.** `partial` (ticks) makes a bar shorter than its time signature,
+  without showing a new one: an anacrusis, or the last bar that completes it.
+- **Key, time and tempo changes** at a bar's start: `key`, `timeSig`, `tempo` hold until
+  the next change **in the same section**; every section starts from `global`, so each
+  bar's key and length are known from its section alone and stay the same in every
+  pass of the form. `ramp: {bpm, bars}` changes the tempo gradually from the bar's
+  start (after its `tempo`, if any) to `bpm` over `bars` bars (cut at the section's
+  end), linear in beats, and holds `bpm` after it. Chord beats count in the bar's own
+  time signature.
+- **Dynamics.** `dyn` sets the track's level from this event on, in play order across
+  bars and sections; a track with no mark yet plays at full level. Levels scale the
+  velocity: pp 0.25, p 0.4, mp 0.55, mf 0.7, f 0.85, ff 1. `hairpin: 'cresc' | 'dim'`
+  starts a hairpin at the event; it runs to the track's next event (any voice) with
+  `hairpin: 'end'`, a `dyn` or another hairpin, and the level moves linearly in time to
+  that event's `dyn`, or else one level up (cresc) or down (dim). A hairpin with no end is
+  a check warning and runs to the end.
+- **Articulations** (`art`): staccato sounds half the written length; accent plays
+  1.3 × the velocity; tenuto sounds the full length (as an unmarked note does here);
+  fermata holds: every track's time runs at half speed for the length of the event, so
+  the whole band waits (overlapping fermatas count once).
+- **Sustain pedal** (`pedal`, at the event's start): `down` presses it, `up` lifts it,
+  `change` lifts and presses at once. A note of the track whose sound ends while the
+  pedal is down (strictly after it went down) sounds until the pedal lifts; a pedal
+  never lifted lifts at the end.
+- **Repeats** inside a section: `repeatStart` on a bar, `repeatEnd: times` on the bar
+  that ends the passage (a repeat end with no start goes back to the section's first
+  bar, or to the bar after the previous repeat end), and `ending: [passes]` on the bars
+  of a volta (a bar is skipped on passes it does not list). The arranger writes them
+  out: `|: 1 2 [3 e1 :|] [4 e2]` plays 1 2 3 1 2 4. Repeats do not nest. After the
+  last pass of a repeat, the pass count stays until a bar with no `ending` is played.
+- **D.C., D.S., Fine and Coda** inside a section: `jump: 'dc' | 'ds'` on a bar goes, at
+  its end and once (after the bar's own repeat), back to the section's first bar or to
+  the bar with `segno`. From there repeats are not taken and voltas play only their
+  last ending; play stops after a bar with `fine`, or goes on at the next bar with
+  `coda` after a bar with `toCoda`.
 
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
-`"format": "gladmusic"` and `"schema": 1`. It is not a `.glad` kind: `.glad` belongs to
+`"format": "gladmusic"` and `"schema": 1` or `2`. It is not a `.glad` kind: `.glad` belongs to
 the artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename.
 
 - `serialize(doc)` writes keys in a fixed order, two-space indented, with every object or
   array that fits in 96 characters on one line (each note event on one line), and a final
   newline. `parseMusicFile` then `serialize` gives the same bytes.
+- **Versions.** `serialize` writes the lowest schema that holds the score: 1 when it
+  uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
+  1 app refuses with its "unsupported schema version" message instead of a confusing
+  unknown key. The parser reads both; a file that says 1 but uses a schema 2 field is
+  refused with that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
-  unknown `format`, a `schema` other than 1, unknown track ids in `notes` or `patterns`,
+  unknown `format`, a `schema` other than 1 or 2, unknown track ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
-  outside the allowed set, a pattern that does not fit its role, or a parameter name the
-  preset does not have, all throw `MusicFileError` with the JSON path. Values that are
+  outside the allowed set, a tuplet group that does not close, a grace note that is a
+  rest, tied or starts a tuplet, a chord beat past its bar's time signature, a pattern
+  that does not fit its role, or a parameter name the preset does not have, all throw `MusicFileError` with the JSON path. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
 - The JSON Schema is generated from the same zod schema into
-  `packages/music-core/schema/gladmusic-1.json` (`bun run --filter @gladoffice/music-core
-schema`); a test fails when the committed file differs.
+  `packages/music-core/schema/gladmusic-2.json` (`bun run --filter @gladoffice/music-core
+schema`); a test fails when the committed file differs. `gladmusic-1.json` stays as
+  published for schema 1 and is no longer generated.
 
 ## Op catalog
 
@@ -136,23 +242,44 @@ and MCP server all call it. The batch is atomic: the first rejected op returns
 describes the ops for the agent's tool schema (`schemaOpsArray`) and the guide.
 
 Addresses: `section` is a section id, `bar` and `note` are 1-based. `track` defaults to the
-first notes track. A pitch is a MIDI number or a note name (`"F#5"`); a duration is
-`{base, dots?}` or the short form `"4"`, `"8."`, `"16"`.
+first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that voice
+(rests and grace notes count). A pitch is a MIDI number or a note name (`"F#5"`); a
+duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4.."`.
 
-| Group     | Ops                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| notes     | `set_note`, `insert_note`, `delete_note`, `transpose`                                                                        |
-| harmony   | `set_chord` (validated with tonal; `null` removes)                                                                           |
-| structure | `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
-| sound     | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                   |
-| song      | `set_global` (bpm, key, time signature), `set_meta`                                                                          |
+| Group      | Ops                                                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| notes      | `set_note`, `insert_note`, `delete_note`, `transpose`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                                                              |
+| expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
+| harmony    | `set_chord` (validated with tonal; `null` removes)                                                                                                                                |
+| structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
+| sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
+| song       | `set_global` (bpm, key, time signature), `set_meta`                                                                                                                               |
 
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
   applies, a chromatic note keeps its offset from the key), `semitones` chromatically.
-- `set_global` with a new time signature re-fills every bar: events past the new bar
-  length are cut, a shorter bar is padded with rests, drum steps are cut or padded.
-  A new key does not move notes; `transpose` does.
+- `set_global` with a new time signature re-fills every bar it governs (bars after a
+  `timeSig` change in their section keep theirs): events past the new bar length are
+  cut, a shorter bar is padded with rests, drum steps are cut or padded. A new key does
+  not move notes; `transpose` does (in each bar's own key).
+- `set_bar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
+repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?}`: `null` (or `false`)
+  removes a field. A change of a bar's length re-fills the bars it now governs, as
+  `set_global` does.
+- `add_tuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
+  events of `D / m` (the first keeps the pitch, the others are rests); `n` defaults to 3,
+  `m` to the largest power of two below `n` (3 for a duplet). `D / m` must be a plain duration. The event
+  may not be a grace note or in a group already. `remove_tuplet` turns the group that
+  holds `note` back into plain events of the group's length (the first keeps its pitch).
+- Inside a tuplet group, `set_note`'s and `insert_note`'s durations are written values
+  and keep the group full (Bar integrity).
+- `insert_grace {section, bar, note, pitch, dur?, kind?}` puts a grace note (default an
+  eighth acciaccatura) before `note`; `delete_note` on a grace note removes it.
+- `delete_voice {section, bar, track?, voice?}` removes a voice (default 2) of the bar.
+- `set_note`'s `chord` sets the other pitches of a chord (`null` or `[]` removes);
+  `transpose` moves them with the note.
+- `set_expression {section, bar, note, dyn?, hairpin?, pedal?, art?}`: `null` removes a
+  mark; `art` replaces the list (`[]` clears it).
 - `set_track_instrument` with a new preset starts from that preset's defaults; `params`
   must name the preset's parameters, within their ranges.
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
@@ -162,15 +289,24 @@ first notes track. A pitch is a MIDI number or a note name (`"F#5"`); a duration
 ## Check
 
 `checkScore(doc) → Issue[]` (`{ severity, code, message, section?, bar?, track? }`), for the
-UI and phase 2's `music_check`: bars under- or over-full (`bar-underfull`,
-`bar-overfull`), notes outside the instrument's range (`out-of-range`), unknown chord
-symbols (`unknown-chord`), parameters out of range (`param-range`), a form that is empty.
+UI and phase 2's `music_check`: bars under- or over-full, per voice, in the bar's own
+time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
+(`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
+key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
+(`param-range`), a form that is empty, a grace note with no note after it
+(`grace-dangling`, warning) and a hairpin with no end (`hairpin-open`, warning).
 
 ## Arranger
 
-`arrange(doc)` expands the form into a flat timeline (beats are quarter notes) and an
-event list per track: `{ start, dur, pitches, vel, bar }` (`bar` is the bar's index in the
-expanded form). Notes tracks follow their bars, joining tied notes of the same pitch.
+`arrange(doc)` expands the form, then each section's repeats and voltas, into a flat
+timeline (beats are quarter notes; each timeline bar carries its own length, time
+signature and key) and an event list per track: `{ start, dur, pitches, vel, bar }`
+(`bar` is the bar's index in the expanded timeline). Notes tracks follow their bars per
+voice, joining tied notes of the same pitch, with tuplets, grace notes, articulations,
+dynamics and the pedal applied as in Schema 2. Times stay in beats; the arrangement's
+`tempo` map (`{beat, seconds, spb}` segments from the tempo changes, ramps in 16th steps
+and fermatas) turns them into seconds: `secondsAt(arrangement, beat)` and
+`beatAt(arrangement, seconds)`. The renderer places every segment and note through it.
 Auto tracks follow the chord timeline and their effective pattern in each bar:
 
 - `pad {low}`: one event per chord span, every chord tone at its lowest MIDI pitch at or
@@ -182,7 +318,8 @@ Auto tracks follow the chord timeline and their effective pattern in each bar:
   plus `interval` semitones, at `beat` within each bar-long stretch of the span, for hits
   that fall inside the span.
 - `drums {steps, pitch?}`: one 16th-note step per entry (a velocity, 0 is off), relative
-  to the bar; `steps` has the bar's tick count.
+  to the bar; `steps` has one entry per 16th of the global time signature; steps past a
+  shorter bar are not played.
 
 ## Synthesizer
 
@@ -397,13 +534,35 @@ difference is computed (the reverb is linear), cut 1.5 × the decay after it end
 
 ## Out of scope for phase 1
 
-The multi-voice UI, ties across bars in the UI, tuplets, key or time changes mid-piece,
-MIDI and MusicXML, the MCP/CLI `music` domain, AI composing beyond the generic ops,
+Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the generic ops,
 SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
 
 - `music file round-trips the sample score byte-identically`
+- `music file writes schema 1 unless a schema 2 feature is used`
+- `music parse refuses a schema 2 field in a schema 1 file`
+- `music parse rejects a tuplet group that does not close`
+- `music file round-trips every schema 2 feature`
+- `music ops keep every voice of every bar exactly full`
+- `music ops make and remove a triplet`
+- `music ops change a duration inside a tuplet within the group`
+- `music ops insert and delete a grace note without bar time`
+- `music ops set_bar changes the time signature and re-fills the bars it governs`
+- `music ops set_expression sets and clears marks`
+- `music check reports a voice that is not full, a dangling grace note and an open hairpin`
+- `music arrange plays a triplet in the time of two`
+- `music arrange expands repeats and voltas`
+- `music arrange follows D.C. al Fine and D.S. al Coda`
+- `music arrange plays chords on one stem and ties each pitch`
+- `music arrange shortens a pickup bar`
+- `music arrange follows time-signature changes within a section`
+- `music arrange maps tempo changes, ramps and fermatas to seconds`
+- `music arrange scales velocities by dynamics and hairpins`
+- `music arrange shortens staccato, raises accents and holds notes under the pedal`
+- `music arrange plays grace notes before their main note`
+- `music arrange plays two voices and joins ties within a voice`
+- `music synth places notes through the tempo map`
 - `music parse rejects unknown schema versions and malformed bars`
 - `music schema file matches the zod schema`
 - `music ops keep every bar exactly full`

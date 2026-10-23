@@ -30,16 +30,16 @@ describe('gladmusic file', () => {
       expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(MusicFileError)
       expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(message)
     }
-    reject((d) => (d.schema = 2), /unsupported schema version 2/)
+    reject((d) => (d.schema = 3), /unsupported schema version 3/)
     reject((d) => (d.format = 'other'), /not a \.gladmusic file/)
     reject(
       (d) => (d.sections[1].bars[0].notes.melody[0].dur = { base: 3 }),
       /sections\[1\]\.bars\[0\]\.notes\.melody\[0\]\.dur\.base/,
     )
-    reject(
-      (d) => (d.sections[1].bars[0].notes.melody[0].dur = { base: 16, dots: 1 }),
-      /dot is allowed/,
-    )
+    reject((d) => {
+      d.schema = 2
+      d.sections[1].bars[0].notes.melody[0].dur = { base: 32, dots: 2 }
+    }, /two dots on whole to 16th/)
     reject((d) => (d.sections[1].bars[0].notes.melody[0].pitch = 128), /pitch/)
     reject((d) => (d.sections[1].bars[0].notes.pad = []), /"pad" is not a notes track/)
     reject((d) => (d.sections[1].bars[0].extra = 1), /extra|Unrecognized/i)
@@ -55,7 +55,7 @@ describe('gladmusic file', () => {
   })
 
   it('music schema file matches the zod schema', () => {
-    const path = fileURLToPath(new URL('../schema/gladmusic-1.json', import.meta.url))
+    const path = fileURLToPath(new URL('../schema/gladmusic-2.json', import.meta.url))
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(gladmusicJsonSchema())
   })
 

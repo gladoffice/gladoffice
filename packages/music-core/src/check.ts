@@ -9,11 +9,18 @@ import {
   MIX_RANGES,
   PRESETS,
   REVERB_RANGES,
-  barTicks,
-  durationTicks,
+  TICKS_PER_QUARTER,
   effectiveParams,
   paramSpecs,
+  sectionContexts,
+  timeVoice,
+  voiceEvents,
+  voicesIn,
+  voiceTicks,
+  eventPitches,
   type MusicDoc,
+  type VoiceNo,
+  type NoteEvent,
 } from './model'
 import { parseChord, parseKey } from './theory'
 
@@ -25,6 +32,8 @@ export type IssueCode =
   | 'unknown-key'
   | 'param-range'
   | 'empty-form'
+  | 'grace-dangling'
+  | 'hairpin-open'
 
 export interface Issue {
   severity: 'error' | 'warning'
@@ -33,14 +42,15 @@ export interface Issue {
   section?: string
   /** 1-based */
   bar?: number
-  /** 1-based event of the bar */
+  /** 1-based event of the bar's voice */
   note?: number
   track?: string
+  /** the voice, when it is not 1 */
+  voice?: 2 | 3 | 4
 }
 
 export function checkScore(doc: MusicDoc): Issue[] {
   const issues: Issue[] = []
-  const length = barTicks(doc.global.timeSig)
   const tracks = new Map(doc.tracks.map((t) => [t.id, t]))
   const range = (
     value: number,
@@ -65,9 +75,22 @@ export function checkScore(doc: MusicDoc): Issue[] {
       message: `unknown key "${doc.global.key}"`,
     })
   range(doc.global.bpm, BPM_RANGE, 'tempo')
-  for (const section of doc.sections)
+  /** an open hairpin per track, in written order */
+  const hairpins = new Map<string, Issue>()
+  for (const section of doc.sections) {
+    const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
       const at = { section: section.id, bar: b + 1 }
+      const length = contexts[b]!.ticks
+      if (bar.key && !parseKey(bar.key))
+        issues.push({
+          severity: 'error',
+          code: 'unknown-key',
+          message: `unknown key "${bar.key}"`,
+          ...at,
+        })
+      if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', at)
+      if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', at)
       for (const chord of bar.chords ?? [])
         if (!parseChord(chord.symbol))
           issues.push({
@@ -77,31 +100,65 @@ export function checkScore(doc: MusicDoc): Issue[] {
             ...at,
           })
       for (const [trackId, events] of Object.entries(bar.notes)) {
-        const total = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)
-        if (total !== length)
-          issues.push({
-            severity: 'error',
-            code: total < length ? 'bar-underfull' : 'bar-overfull',
-            message: `the bar holds ${total} of ${length} sixteenths`,
-            track: trackId,
-            ...at,
-          })
         const track = tracks.get(trackId)
-        if (!track) continue
-        const [low, high] = PRESETS[track.instrument.preset].range
-        events.forEach((e, n) => {
-          if (e.pitch !== null && (e.pitch < low || e.pitch > high))
+        const marks: { start: number; event: NoteEvent; note: number; voice: VoiceNo }[] = []
+        for (const voice of voicesIn(events)) {
+          const own = voiceEvents(events, voice)
+          const where = { track: trackId, ...at, ...(voice !== 1 ? { voice } : {}) }
+          const total = voiceTicks(own)
+          if (total !== length)
             issues.push({
-              severity: 'warning',
-              code: 'out-of-range',
-              message: `pitch ${e.pitch} is outside ${track.instrument.preset}'s range ${low}-${high}`,
-              track: trackId,
-              note: n + 1,
-              ...at,
+              severity: 'error',
+              code: total < length ? 'bar-underfull' : 'bar-overfull',
+              message: `${voice !== 1 ? `voice ${voice} of ` : ''}the bar holds ${total / TICKS_PER_QUARTER} of ${length / TICKS_PER_QUARTER} quarter beats`,
+              ...where,
             })
-        })
+          own.forEach((e, n) => {
+            if (!e.grace) return
+            const main = own.slice(n + 1).find((next) => !next.grace)
+            if (!main || main.pitch === null)
+              issues.push({
+                severity: 'warning',
+                code: 'grace-dangling',
+                message: 'a grace note with no note after it in its voice and bar is not played',
+                note: n + 1,
+                ...where,
+              })
+          })
+          for (const timed of timeVoice(own))
+            marks.push({ start: timed.start, event: timed.event, note: timed.index + 1, voice })
+          if (!track) continue
+          const [low, high] = PRESETS[track.instrument.preset].range
+          own.forEach((e, n) => {
+            const out = eventPitches(e).find((p) => p < low || p > high)
+            if (out !== undefined)
+              issues.push({
+                severity: 'warning',
+                code: 'out-of-range',
+                message: `pitch ${out} is outside ${track.instrument.preset}'s range ${low}-${high}`,
+                note: n + 1,
+                ...where,
+              })
+          })
+        }
+        marks.sort((x, y) => x.start - y.start)
+        for (const { event, note, voice } of marks) {
+          if (event.dyn || event.hairpin) hairpins.delete(trackId)
+          if (event.hairpin === 'cresc' || event.hairpin === 'dim')
+            hairpins.set(trackId, {
+              severity: 'warning',
+              code: 'hairpin-open',
+              message: `the ${event.hairpin === 'cresc' ? 'crescendo' : 'diminuendo'} has no end (a "end" hairpin or a dynamic)`,
+              track: trackId,
+              note,
+              ...at,
+              ...(voice !== 1 ? { voice } : {}),
+            })
+        }
       }
     })
+  }
+  issues.push(...hairpins.values())
   for (const track of doc.tracks) {
     const specs = paramSpecs(track.instrument.preset)
     for (const [name, value] of Object.entries(effectiveParams(track))) {

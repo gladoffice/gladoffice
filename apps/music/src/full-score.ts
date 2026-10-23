@@ -9,6 +9,7 @@ import {
   barEvents,
   barTicks,
   fillTicks,
+  TICKS_PER_QUARTER,
   type ArrangedEvent,
   type MusicDoc,
   type TimelineBar,
@@ -40,7 +41,7 @@ export interface FullScore {
 const KIT: Record<string, string> = { kick: 'f/4', snare: 'c/5', hat: 'g/5/x2' }
 const OTHER_DRUM = 'e/5'
 /** A drum stroke is written until the next one, at most a beat. */
-const DRUM_MAX = 4
+const DRUM_MAX = TICKS_PER_QUARTER
 
 interface Onset {
   start: number
@@ -122,7 +123,7 @@ function intoBars(list: Onset[], bars: number, length: number, drums: boolean): 
   return out
 }
 
-const TICKS_PER_BEAT = 4
+const TICKS_PER_BEAT = TICKS_PER_QUARTER
 const toTicks = (e: ArrangedEvent) => ({
   start: e.start * TICKS_PER_BEAT,
   length: e.dur * TICKS_PER_BEAT,

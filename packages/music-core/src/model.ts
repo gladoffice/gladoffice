@@ -1,26 +1,64 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The score model of `.gladmusic` (docs/spec/music.md, Score model): types, durations
- * in ticks (16th notes), instrument presets with their parameters, and defaults.
+ * in ticks (1/192 of a whole note), instrument presets with their parameters, and defaults.
  */
 
-export const SCHEMA_VERSION = 1
+/** The newest schema this app writes and reads; schema 1 is still read and written. */
+export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSIONS = [1, 2] as const
+export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number]
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
 
-export type DurationBase = 1 | 2 | 4 | 8 | 16
+export type DurationBase = 1 | 2 | 4 | 8 | 16 | 32 | 64
 export interface Duration {
   base: DurationBase
-  dots?: 1
+  dots?: 1 | 2
+}
+export const ARTICULATIONS = ['staccato', 'accent', 'tenuto', 'fermata'] as const
+export type Articulation = (typeof ARTICULATIONS)[number]
+export const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
+export type Dynamic = (typeof DYNAMICS)[number]
+/** The velocity scale of each dynamic (docs/spec/music.md, Schema 2). */
+export const DYNAMIC_LEVELS: Record<Dynamic, number> = {
+  pp: 0.25,
+  p: 0.4,
+  mp: 0.55,
+  mf: 0.7,
+  f: 0.85,
+  ff: 1,
+}
+export type Hairpin = 'cresc' | 'dim' | 'end'
+export type Pedal = 'down' | 'up' | 'change'
+export type GraceKind = 'acciaccatura' | 'appoggiatura'
+/** n notes of `unit` in the time of m, starting at the event that carries it */
+export interface Tuplet {
+  n: number
+  m: number
+  unit: DurationBase
 }
 export interface NoteEvent {
   /** MIDI 0-127; null is a rest */
   pitch: number | null
+  /** more pitches struck with `pitch` on the same stem, lowest first */
+  chord?: number[]
   dur: Duration
-  /** tied to the track's next event */
+  /** tied to the next event of its voice (each pitch to the same pitch) */
   tie?: true
   /** linear amplitude 0-1; 1 when omitted */
   vel?: number
+  /** the track's voice 2 to 4; voice 1 when omitted */
+  voice?: 2 | 3 | 4
+  /** starts a tuplet group */
+  tuplet?: Tuplet
+  /** takes no bar time */
+  grace?: GraceKind
+  art?: Articulation[]
+  dyn?: Dynamic
+  hairpin?: Hairpin
+  /** the sustain pedal at this event's start */
+  pedal?: Pedal
 }
 export interface ChordSlot {
   /** 1-based whole beat of the bar */
@@ -61,10 +99,35 @@ export type TrackRole = AutoPattern['role']
 /** per auto track: an override; null silences the track there */
 export type PatternOverrides = Record<string, AutoPattern | null>
 
+export type TimeSig = [number, number]
+export interface TempoRamp {
+  bpm: number
+  bars: number
+}
 export interface Bar {
   chords?: ChordSlot[]
   notes: Record<string, NoteEvent[]>
   patterns?: PatternOverrides
+  /** changes at the bar's start, held to the next change in the section */
+  key?: string
+  timeSig?: TimeSig
+  /** ticks this bar lasts instead of its time signature's: a pickup, or the bar completing one */
+  partial?: number
+  tempo?: number
+  ramp?: TempoRamp
+  repeatStart?: true
+  /** how many times the passage plays */
+  repeatEnd?: number
+  /** the passes of a repeat that play this bar */
+  ending?: number[]
+  /** navigation: D.S. jumps back to the segno, D.C. to the section's start (at this bar's end) */
+  segno?: true
+  jump?: 'dc' | 'ds'
+  /** after a jump: stop after this bar */
+  fine?: true
+  /** after a jump: go on at the coda after this bar */
+  toCoda?: true
+  coda?: true
 }
 export interface Section {
   id: string
@@ -107,7 +170,7 @@ export interface Global {
 }
 export interface MusicDoc {
   format: 'gladmusic'
-  schema: 1
+  schema: SchemaVersion
   meta: { title: string; composer?: string }
   global: Global
   seed: number
@@ -119,31 +182,43 @@ export interface MusicDoc {
 
 // ── durations ─────────────────────────────────────────────────────────
 
-export const DURATION_BASES: DurationBase[] = [1, 2, 4, 8, 16]
-/** a 16th note: every duration of phase 1 is a whole number of ticks */
-export const TICKS_PER_WHOLE = 16
+export const DURATION_BASES: DurationBase[] = [1, 2, 4, 8, 16, 32, 64]
+/** ticks per whole note: a 64th is 3, a 32nd 6, a triplet 32nd 4, a double-dotted 16th 21 */
+export const TICKS_PER_WHOLE = 192
+export const TICKS_PER_QUARTER = TICKS_PER_WHOLE / 4
+/** drum rows have one step per 16th */
+export const STEPS_PER_WHOLE = 16
 
 export function durationTicks(dur: Duration): number {
   const plain = TICKS_PER_WHOLE / dur.base
-  return dur.dots ? (plain * 3) / 2 : plain
+  return dur.dots === 2 ? (plain * 7) / 4 : dur.dots ? (plain * 3) / 2 : plain
 }
 
-/** Durations that may be written: every base, a dot on whole to eighth. */
+/** Durations that may be written: one dot on whole to 32nd, two dots on whole to 16th. */
 export function validDuration(dur: Duration): boolean {
-  return DURATION_BASES.includes(dur.base) && (!dur.dots || dur.base <= 8)
+  return (
+    DURATION_BASES.includes(dur.base) &&
+    (!dur.dots || dur.base <= 32) &&
+    (dur.dots !== 2 || dur.base <= 16)
+  )
 }
 
-/** Every writable duration, longest first. */
-const ALL_DURATIONS: Duration[] = DURATION_BASES.flatMap((base) =>
-  base <= 8 ? [{ base, dots: 1 as const }, { base }] : [{ base }],
+/** Durations rests are filled with (plain and single-dotted), longest first. */
+const FILL_DURATIONS: Duration[] = DURATION_BASES.flatMap((base) =>
+  base <= 32 ? [{ base, dots: 1 as const }, { base }] : [{ base }],
 ).sort((a, b) => durationTicks(b) - durationTicks(a))
+/** Every writable duration, longest first. */
+const ALL_DURATIONS: Duration[] = [
+  ...FILL_DURATIONS,
+  ...DURATION_BASES.filter((base) => base <= 16).map((base) => ({ base, dots: 2 as const })),
+].sort((a, b) => durationTicks(b) - durationTicks(a))
 
-/** The largest writable durations that fill `ticks`, in order (docs/spec/music.md). */
+/** The largest plain or dotted durations that fill `ticks`, in order (docs/spec/music.md). */
 export function fillTicks(ticks: number): Duration[] {
   const out: Duration[] = []
   let left = ticks
   while (left > 0) {
-    const next = ALL_DURATIONS.find((d) => durationTicks(d) <= left)
+    const next = FILL_DURATIONS.find((d) => durationTicks(d) <= left)
     if (!next) break
     out.push({ ...next })
     left -= durationTicks(next)
@@ -158,20 +233,106 @@ export function durationFor(ticks: number): Duration | undefined {
 }
 
 /** Ticks in one bar of a time signature. */
-export function barTicks(timeSig: [number, number]): number {
+export function barTicks(timeSig: TimeSig): number {
   return (timeSig[0] * TICKS_PER_WHOLE) / timeSig[1]
 }
+/** 16th-note drum steps in one bar of a time signature. */
+export function barSteps(timeSig: TimeSig): number {
+  return (timeSig[0] * STEPS_PER_WHOLE) / timeSig[1]
+}
 /** Quarter-note beats in one bar. */
-export function barBeats(timeSig: [number, number]): number {
+export function barBeats(timeSig: TimeSig): number {
   return (timeSig[0] * 4) / timeSig[1]
 }
 /** The bar's chord beats: the upper number of the time signature. */
-export function chordBeats(timeSig: [number, number]): number {
+export function chordBeats(timeSig: TimeSig): number {
   return timeSig[0]
 }
 
 export const rests = (ticks: number): NoteEvent[] =>
   fillTicks(ticks).map((dur) => ({ pitch: null, dur }))
+
+// ── voices, tuplets and grace notes ───────────────────────────────────
+
+export type VoiceNo = 1 | 2 | 3 | 4
+export const VOICE_NUMBERS: VoiceNo[] = [1, 2, 3, 4]
+export const voiceOf = (event: NoteEvent): VoiceNo => event.voice ?? 1
+/** The events of one voice, in order. */
+export const voiceEvents = (events: NoteEvent[], voice: VoiceNo): NoteEvent[] =>
+  events.filter((e) => voiceOf(e) === voice)
+/** The voices a bar's events use: always 1, and any other an event names. */
+export const voicesIn = (events: NoteEvent[]): VoiceNo[] =>
+  VOICE_NUMBERS.filter((v) => v === 1 || events.some((e) => e.voice === v))
+/** An event's pitches: `pitch` and its chord; none for a rest. */
+export const eventPitches = (event: NoteEvent): number[] =>
+  event.pitch === null ? [] : [event.pitch, ...(event.chord ?? [])]
+/** A tuplet group's written length: n × unit. */
+export const tupletWritten = (t: Tuplet) => t.n * (TICKS_PER_WHOLE / t.unit)
+/** A tuplet group's length in the bar: m × unit. */
+export const tupletTicks = (t: Tuplet) => t.m * (TICKS_PER_WHOLE / t.unit)
+
+/** An event of one voice placed in its bar: ticks from the bar's start, possibly fractional in a tuplet. */
+export interface TimedEvent {
+  event: NoteEvent
+  /** index in the voice's events */
+  index: number
+  start: number
+  /** sounding ticks; 0 for a grace note */
+  ticks: number
+  /** the index of the tuplet group's first event, when inside one */
+  group?: number
+}
+
+/**
+ * The events of one voice with their place in the bar (docs/spec/music.md, Schema 2):
+ * a tuplet member lasts `written × m / n`, a grace note nothing. An unclosed group (only
+ * in a score that failed to parse) ends at the voice's end.
+ */
+export function timeVoice(events: NoteEvent[]): TimedEvent[] {
+  const out: TimedEvent[] = []
+  let at = 0
+  let group: { first: number; tuplet: Tuplet; left: number } | null = null
+  events.forEach((event, index) => {
+    if (event.grace) {
+      out.push({ event, index, start: at, ticks: 0, ...(group ? { group: group.first } : {}) })
+      return
+    }
+    if (event.tuplet && !group)
+      group = { first: index, tuplet: event.tuplet, left: tupletWritten(event.tuplet) }
+    const written = durationTicks(event.dur)
+    const ticks = group ? (written * group.tuplet.m) / group.tuplet.n : written
+    out.push({ event, index, start: at, ticks, ...(group ? { group: group.first } : {}) })
+    at += ticks
+    if (group) {
+      group.left -= written
+      if (group.left <= 0) group = null
+    }
+  })
+  return out
+}
+
+/** Ticks a voice fills in its bar: tuplet groups count m × unit, grace notes nothing. */
+export function voiceTicks(events: NoteEvent[]): number {
+  const timed = timeVoice(events)
+  const last = timed.at(-1)
+  return last ? Math.round(last.start + last.ticks) : 0
+}
+
+/**
+ * The tuplet group that holds the voice's event `index`: its first and last index
+ * (last inclusive), or undefined.
+ */
+export function tupletGroupAt(
+  events: NoteEvent[],
+  index: number,
+): { first: number; last: number; tuplet: Tuplet } | undefined {
+  const timed = timeVoice(events)
+  const first = timed[index]?.group
+  if (first === undefined) return undefined
+  let last = first
+  for (let i = first; i < timed.length && timed[i]!.group === first; i++) last = i
+  return { first, last, tuplet: events[first]!.tuplet! }
+}
 
 // ── instruments ───────────────────────────────────────────────────────
 
@@ -350,8 +511,8 @@ export const defaultMaster = (): Master => ({
 })
 
 /** A 16-step row (one 4/4 bar) with the given steps on. */
-export function drumSteps(ticks: number, on: Record<number, number>): number[] {
-  return Array.from({ length: ticks }, (_, i) => on[i] ?? 0)
+export function drumSteps(steps: number, on: Record<number, number>): number[] {
+  return Array.from({ length: steps }, (_, i) => on[i] ?? 0)
 }
 
 /** The default auto tracks of a new score: pad, arpeggio, bass and a three-piece kit. */
@@ -473,9 +634,35 @@ export function newScore(title = 'Untitled'): MusicDoc {
 
 export const clone = <T>(value: T): T => structuredClone(value)
 
-/** The events of a notes track in a bar: a missing track is a full-bar rest. */
-export function barEvents(doc: MusicDoc, bar: Bar, trackId: string): NoteEvent[] {
-  return bar.notes[trackId] ?? rests(barTicks(doc.global.timeSig))
+/**
+ * The events of a notes track in a bar: a missing track is a full-bar rest. `ticks` is
+ * the bar's length (default: the global time signature's).
+ */
+export function barEvents(
+  doc: MusicDoc,
+  bar: Bar,
+  trackId: string,
+  ticks = barTicks(doc.global.timeSig),
+): NoteEvent[] {
+  return bar.notes[trackId] ?? rests(ticks)
+}
+
+/** What holds in a bar: the key and time signature in force at its start. */
+export interface BarContext {
+  key: string
+  timeSig: TimeSig
+  ticks: number
+}
+
+/** Every bar's context in a section: each section starts from `global` (docs/spec/music.md). */
+export function sectionContexts(doc: MusicDoc, section: Section): BarContext[] {
+  let key = doc.global.key
+  let timeSig: TimeSig = doc.global.timeSig
+  return section.bars.map((bar) => {
+    if (bar.key) key = bar.key
+    if (bar.timeSig) timeSig = bar.timeSig
+    return { key, timeSig, ticks: bar.partial ?? barTicks(timeSig) }
+  })
 }
 
 export function notesTracks(doc: MusicDoc): Track[] {

@@ -5,7 +5,7 @@
  * same wherever its bar sits, so a render of part of the piece equals the same slice of
  * a full render.
  */
-import { arrange, type Arrangement } from '../arrange'
+import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import { effectiveParams, type Master, type MusicDoc, type Track } from '../model'
 import { renderVoice, voiceSeconds } from './instruments'
 import { hash32, mulberry32 } from './prng'
@@ -36,7 +36,6 @@ export function panGains(pan: number): [number, number] {
 
 /** The segments of every track, in track then bar order. */
 export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number): SegmentSpec[] {
-  const spb = arrangement.secondsPerBeat
   const specs: SegmentSpec[] = []
   for (const { track, events } of arrangement.tracks) {
     const params = effectiveParams(track)
@@ -49,8 +48,8 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     for (const [bar, list] of byBar) {
       const barStart = arrangement.bars[bar]!.start
       const placed = list.map((e) => ({
-        offset: Math.round((e.start - barStart) * spb * sr),
-        hold: e.dur * spb,
+        offset: Math.round(secondsFor(arrangement, barStart, e.start - barStart) * sr),
+        hold: secondsFor(arrangement, e.start, e.dur),
         pitches: e.pitches,
         vel: e.vel,
       }))
@@ -63,7 +62,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
       specs.push({
         key,
         track,
-        start: Math.round(barStart * spb * sr),
+        start: Math.round(secondsAt(arrangement, barStart) * sr),
         length,
         events: placed,
         params,

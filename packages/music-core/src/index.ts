@@ -5,6 +5,8 @@ export {
   MusicFileError,
   gladmusicJsonSchema,
   parseMusicFile,
+  requiredSchema,
+  schema2Path,
   serialize,
   serializeText,
   validateReferences,
@@ -23,12 +25,18 @@ export {
 export { checkScore, type Issue, type IssueCode } from './check'
 export {
   arrange,
+  barIndexAt,
+  beatAt,
   chordSpans,
   effectivePattern,
+  playOrder,
+  secondsAt,
+  secondsFor,
   timeline,
   type ArrangedEvent,
   type Arrangement,
   type ChordSpan,
+  type TempoSegment,
   type TimelineBar,
 } from './arrange'
 export { SAMPLE_RATE, renderScore, type RenderOptions, type StereoBuffer } from './synth/render'

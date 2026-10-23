@@ -21,7 +21,7 @@ import {
   Voice,
 } from 'vexflow/core'
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { durationTicks, spell, type KeyInfo } from '@gladoffice/music-core'
+import { TICKS_PER_WHOLE, durationTicks, spell, type KeyInfo } from '@gladoffice/music-core'
 import { isRest, type Clef, type StaffEvent } from './staff-events'
 
 export type { Clef } from './staff-events'
@@ -113,7 +113,14 @@ const BELOW = 120
 
 export const systemHeight = (staves: number) => STAVE_Y + (staves - 1) * STAFF_GAP + BELOW
 
-const DURATIONS: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q', 8: '8', 16: '16' }
+const DURATIONS: Record<number, string> = {
+  1: 'w',
+  2: 'h',
+  4: 'q',
+  8: '8',
+  16: '16',
+  32: '32',
+}
 /** Where a rest sits: a whole rest hangs from the fourth line, others centre on the third. */
 const REST_KEYS: Record<Clef, { whole: string; other: string }> = {
   treble: { whole: 'd/5', other: 'b/4' },
@@ -170,7 +177,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   const renderer = new Renderer(target as HTMLDivElement, Renderer.Backends.SVG)
   renderer.resize(spec.width, systemHeight(spec.staves.length))
   const context = renderer.getContext()
-  const barTicks = (spec.timeSig[0] * 16) / spec.timeSig[1]
+  const barTicks = (spec.timeSig[0] * TICKS_PER_WHOLE) / spec.timeSig[1]
   const signature = `${spec.timeSig[0]}/${spec.timeSig[1]}`
   const drawn: DrawnBar[] = []
   /** each staff's notes in system order, for the ties */

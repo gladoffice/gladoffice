@@ -5,34 +5,78 @@
  */
 import { z } from 'zod'
 import {
+  ARTICULATIONS,
   DURATION_BASES,
+  DYNAMICS,
   PRESET_NAMES,
   SCHEMA_VERSION,
+  SCHEMA_VERSIONS,
+  VOICE_NUMBERS,
+  barTicks,
+  durationTicks,
   paramSpecs,
+  sectionContexts,
+  tupletWritten,
   validDuration,
+  voiceEvents,
   type AutoPattern,
   type Bar,
   type Duration,
   type MusicDoc,
   type NoteEvent,
   type PatternOverrides,
+  type SchemaVersion,
   type Track,
+  type Tuplet,
 } from './model'
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127)
 const vel = z.number().min(0).max(1)
 
+const durationBase = z.union(
+  DURATION_BASES.map((b) => z.literal(b)) as [z.ZodLiteral<1>, z.ZodLiteral<2>],
+)
 export const durationSchema = z.strictObject({
-  base: z.union(DURATION_BASES.map((b) => z.literal(b)) as [z.ZodLiteral<1>, z.ZodLiteral<2>]),
-  dots: z.literal(1).optional(),
+  base: durationBase,
+  dots: z.union([z.literal(1), z.literal(2)]).optional(),
+})
+
+const timeSigSchema = z.tuple([
+  z.number().int().min(1).max(16),
+  z.union([z.literal(2), z.literal(4), z.literal(8)]),
+])
+const bpmSchema = z.number().min(1).max(1000)
+export const tupletSchema = z
+  .strictObject({
+    n: z.number().int().min(2).max(16),
+    m: z.number().int().min(1).max(16),
+    unit: durationBase,
+  })
+  .refine((t) => t.n !== t.m, 'n and m must differ')
+export const articulationsSchema = z.array(z.enum(ARTICULATIONS)).min(1).max(4)
+export const dynamicSchema = z.enum(DYNAMICS)
+export const hairpinSchema = z.enum(['cresc', 'dim', 'end'])
+export const pedalSchema = z.enum(['down', 'up', 'change'])
+export const graceSchema = z.enum(['acciaccatura', 'appoggiatura'])
+export const rampSchema = z.strictObject({
+  bpm: bpmSchema,
+  bars: z.number().int().min(1).max(512),
 })
 
 export const noteEventSchema = z.strictObject({
   pitch: midi.nullable(),
+  chord: z.array(midi).min(1).max(15).optional(),
   dur: durationSchema,
   tie: z.literal(true).optional(),
   vel: vel.optional(),
+  voice: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+  tuplet: tupletSchema.optional(),
+  grace: graceSchema.optional(),
+  art: articulationsSchema.optional(),
+  dyn: dynamicSchema.optional(),
+  hairpin: hairpinSchema.optional(),
+  pedal: pedalSchema.optional(),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -73,6 +117,24 @@ export const barSchema = z.strictObject({
     .optional(),
   notes: z.record(z.string(), z.array(noteEventSchema).max(256)),
   patterns: overridesSchema.optional(),
+  key: z.string().max(20).optional(),
+  timeSig: timeSigSchema.optional(),
+  partial: z
+    .number()
+    .int()
+    .min(1)
+    .max(16 * 192)
+    .optional(),
+  tempo: bpmSchema.optional(),
+  ramp: rampSchema.optional(),
+  repeatStart: z.literal(true).optional(),
+  repeatEnd: z.number().int().min(2).max(16).optional(),
+  ending: z.array(z.number().int().min(1).max(16)).min(1).max(16).optional(),
+  segno: z.literal(true).optional(),
+  jump: z.enum(['dc', 'ds']).optional(),
+  fine: z.literal(true).optional(),
+  toCoda: z.literal(true).optional(),
+  coda: z.literal(true).optional(),
 })
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, 'must be 1-40 letters, digits, "-" or "_"')
@@ -105,15 +167,12 @@ export const trackSchema = z.strictObject({
 
 export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
-  schema: z.literal(SCHEMA_VERSION),
+  schema: z.union([z.literal(1), z.literal(2)]),
   meta: z.strictObject({ title: z.string().max(200), composer: z.string().max(200).optional() }),
   global: z.strictObject({
     bpm: finite,
     key: z.string().max(20),
-    timeSig: z.tuple([
-      z.number().int().min(1).max(16),
-      z.union([z.literal(2), z.literal(4), z.literal(8)]),
-    ]),
+    timeSig: timeSigSchema,
   }),
   seed: z.number().int().min(0).max(0xffffffff),
   sections: z.array(sectionSchema).min(1).max(64),
@@ -127,11 +186,11 @@ export const musicDocSchema = z.strictObject({
   }),
 })
 
-/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-1.json). */
+/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-2.json). */
 export function gladmusicJsonSchema(): Record<string, unknown> {
   return {
-    $id: 'https://gladoffice.com/schema/gladmusic-1.json',
-    title: 'GladOffice music score (.gladmusic), schema 1',
+    $id: `https://gladoffice.com/schema/gladmusic-${SCHEMA_VERSION}.json`,
+    title: `GladOffice music score (.gladmusic), schemas 1 to ${SCHEMA_VERSION}`,
     ...(z.toJSONSchema(musicDocSchema, { io: 'input' }) as Record<string, unknown>),
   }
 }
@@ -165,9 +224,9 @@ export function parseMusicFile(input: Uint8Array | string): MusicDoc {
   const head = raw as { format?: unknown; schema?: unknown } | null
   if (!head || typeof head !== 'object' || head.format !== 'gladmusic')
     throw new MusicFileError('not a .gladmusic file ("format" must be "gladmusic")', 'format')
-  if (head.schema !== SCHEMA_VERSION)
+  if (!SCHEMA_VERSIONS.includes(head.schema as SchemaVersion))
     throw new MusicFileError(
-      `unsupported schema version ${JSON.stringify(head.schema)} (this app reads ${SCHEMA_VERSION})`,
+      `unsupported schema version ${JSON.stringify(head.schema)} (this app reads ${SCHEMA_VERSIONS.join(' and ')})`,
       'schema',
     )
   const parsed = musicDocSchema.safeParse(raw)
@@ -176,8 +235,94 @@ export function parseMusicFile(input: Uint8Array | string): MusicDoc {
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
   const doc = parsed.data as MusicDoc
+  if (doc.schema === 1) {
+    const path = schema2Path(doc)
+    if (path) throw new MusicFileError('needs schema 2 (the file says "schema": 1)', path)
+  }
   validateReferences(doc)
   return doc
+}
+
+const EVENT_V2: (keyof NoteEvent)[] = [
+  'chord',
+  'voice',
+  'tuplet',
+  'grace',
+  'art',
+  'dyn',
+  'hairpin',
+  'pedal',
+]
+const BAR_V2: (keyof Bar)[] = [
+  'key',
+  'timeSig',
+  'partial',
+  'tempo',
+  'ramp',
+  'repeatStart',
+  'repeatEnd',
+  'ending',
+  'segno',
+  'jump',
+  'fine',
+  'toCoda',
+  'coda',
+]
+
+/** The JSON path of the first schema 2 feature the score uses, or undefined. */
+export function schema2Path(doc: MusicDoc): string | undefined {
+  for (const [s, section] of doc.sections.entries())
+    for (const [b, bar] of section.bars.entries()) {
+      const at = `sections[${s}].bars[${b}]`
+      const field = BAR_V2.find((k) => bar[k] !== undefined)
+      if (field) return `${at}.${field}`
+      for (const [trackId, events] of Object.entries(bar.notes))
+        for (const [e, event] of events.entries()) {
+          const here = `${at}.notes.${trackId}[${e}]`
+          const key = EVENT_V2.find((k) => event[k] !== undefined)
+          if (key) return `${here}.${key}`
+          if (event.dur.base > 16 || event.dur.dots === 2) return `${here}.dur`
+        }
+    }
+  return undefined
+}
+
+/** The lowest schema that holds the score (docs/spec/music.md, File format). */
+export const requiredSchema = (doc: MusicDoc): SchemaVersion => (schema2Path(doc) ? 2 : 1)
+
+/** Tuplet groups close exactly; grace notes are notes, untied and outside a group's count. */
+function validateVoice(events: NoteEvent[], at: (index: number) => string): void {
+  let group: { first: number; left: number } | null = null
+  events.forEach((event, index) => {
+    if (event.grace) {
+      if (event.pitch === null) throw new MusicFileError('a grace note is not a rest', at(index))
+      if (event.tie || event.tuplet)
+        throw new MusicFileError('a grace note is not tied and starts no tuplet', at(index))
+      return
+    }
+    if (event.tuplet) {
+      if (group)
+        throw new MusicFileError(
+          'tuplets do not nest: the group before this one has not closed',
+          `${at(index)}.tuplet`,
+        )
+      group = { first: index, left: tupletWritten(event.tuplet as Tuplet) }
+    }
+    if (group) {
+      group.left -= durationTicks(event.dur)
+      if (group.left < 0)
+        throw new MusicFileError(
+          'the tuplet group does not close: its notes run past n × unit',
+          `${at(group.first)}.tuplet`,
+        )
+      if (group.left === 0) group = null
+    }
+  })
+  if (group)
+    throw new MusicFileError(
+      "the tuplet group does not close before the bar's end",
+      `${at((group as { first: number }).first)}.tuplet`,
+    )
 }
 
 /** What the schema cannot say: ids, references, roles, parameter names, durations. */
@@ -226,13 +371,20 @@ export function validateReferences(doc: MusicDoc): void {
       throw new MusicFileError(`duplicate section id "${section.id}"`, `${at}.id`)
     sections.add(section.id)
     checkOverrides(section.patterns, at)
+    const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
       const barAt = `${at}.bars[${b}]`
+      const beats = contexts[b]!.timeSig[0]
+      if (bar.partial !== undefined && bar.partial > barTicks(contexts[b]!.timeSig))
+        throw new MusicFileError(
+          "a partial bar is not longer than its time signature's bar",
+          `${barAt}.partial`,
+        )
       checkOverrides(bar.patterns, barAt)
       for (const chord of bar.chords ?? [])
-        if (chord.beat > doc.global.timeSig[0])
+        if (chord.beat > beats)
           throw new MusicFileError(
-            `beat ${chord.beat} is past the bar's ${doc.global.timeSig[0]} beats`,
+            `beat ${chord.beat} is past the bar's ${beats} beats`,
             `${barAt}.chords`,
           )
       for (const [trackId, events] of Object.entries(bar.notes)) {
@@ -242,10 +394,19 @@ export function validateReferences(doc: MusicDoc): void {
         events.forEach((event, e) => {
           if (!validDuration(event.dur))
             throw new MusicFileError(
-              'a dot is allowed on whole to eighth notes only',
+              'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
               `${barAt}.notes.${trackId}[${e}].dur`,
             )
+          if (event.chord && event.pitch === null)
+            throw new MusicFileError('a rest has no chord', `${barAt}.notes.${trackId}[${e}].chord`)
         })
+        for (const voice of VOICE_NUMBERS) {
+          const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
+          validateVoice(
+            voiceEvents(events, voice),
+            (i) => `${barAt}.notes.${trackId}[${indices[i]}]`,
+          )
+        }
       }
     })
   })
@@ -270,10 +431,21 @@ function canonical(doc: MusicDoc): MusicDoc {
     d.dots ? { base: d.base, dots: d.dots } : { base: d.base }
   const event = (e: NoteEvent): NoteEvent => ({
     pitch: e.pitch,
+    ...(e.chord ? { chord: [...e.chord] } : {}),
     dur: dur(e.dur),
     ...(e.tie ? { tie: e.tie } : {}),
     ...(e.vel !== undefined ? { vel: e.vel } : {}),
+    ...(e.voice ? { voice: e.voice } : {}),
+    ...(e.tuplet ? { tuplet: { n: e.tuplet.n, m: e.tuplet.m, unit: e.tuplet.unit } } : {}),
+    ...(e.grace ? { grace: e.grace } : {}),
+    ...(e.art ? { art: [...e.art] } : {}),
+    ...(e.dyn ? { dyn: e.dyn } : {}),
+    ...(e.hairpin ? { hairpin: e.hairpin } : {}),
+    ...(e.pedal ? { pedal: e.pedal } : {}),
   })
+  // voice by voice, each in its order
+  const voiced = (events: NoteEvent[]) =>
+    VOICE_NUMBERS.flatMap((v) => voiceEvents(events, v).map(event))
   const pattern = (p: AutoPattern | null): AutoPattern | null => {
     if (!p) return null
     switch (p.role) {
@@ -311,9 +483,22 @@ function canonical(doc: MusicDoc): MusicDoc {
         }
       : {}
   const bar = (b: Bar): Bar => ({
+    ...(b.key !== undefined ? { key: b.key } : {}),
+    ...(b.timeSig ? { timeSig: [b.timeSig[0], b.timeSig[1]] } : {}),
+    ...(b.partial !== undefined ? { partial: b.partial } : {}),
+    ...(b.tempo !== undefined ? { tempo: b.tempo } : {}),
+    ...(b.ramp ? { ramp: { bpm: b.ramp.bpm, bars: b.ramp.bars } } : {}),
+    ...(b.segno ? { segno: b.segno } : {}),
+    ...(b.coda ? { coda: b.coda } : {}),
+    ...(b.repeatStart ? { repeatStart: b.repeatStart } : {}),
+    ...(b.ending ? { ending: [...b.ending] } : {}),
     ...(b.chords ? { chords: b.chords.map((c) => ({ beat: c.beat, symbol: c.symbol })) } : {}),
-    notes: Object.fromEntries(Object.entries(byTracks(b.notes)).map(([k, v]) => [k, v.map(event)])),
+    notes: Object.fromEntries(Object.entries(byTracks(b.notes)).map(([k, v]) => [k, voiced(v)])),
     ...overrides(b.patterns),
+    ...(b.repeatEnd !== undefined ? { repeatEnd: b.repeatEnd } : {}),
+    ...(b.fine ? { fine: b.fine } : {}),
+    ...(b.toCoda ? { toCoda: b.toCoda } : {}),
+    ...(b.jump ? { jump: b.jump } : {}),
   })
   const params = (t: Track) => {
     const specs = Object.keys(paramSpecs(t.instrument.preset))
@@ -327,7 +512,7 @@ function canonical(doc: MusicDoc): MusicDoc {
   const { reverb } = doc.master
   return {
     format: doc.format,
-    schema: doc.schema,
+    schema: requiredSchema(doc),
     meta: {
       title: doc.meta.title,
       ...(doc.meta.composer !== undefined ? { composer: doc.meta.composer } : {}),
