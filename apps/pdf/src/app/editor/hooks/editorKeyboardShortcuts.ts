@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { EditorStore } from '@/engine/text/store/EditorStore';
 import {
   findVisiblePageIndex,
@@ -24,6 +25,20 @@ interface KeyboardShortcutCallbacks {
   onMergeSelection: () => void;
 }
 
+/**
+ * An open dialog, menu or picker owns the keyboard: its Escape must reach the native
+ * `cancel`, and Delete or Ctrl+Z must not edit the page behind it.
+ */
+function ownedElsewhere(e: KeyboardEvent): boolean {
+  if (e.defaultPrevented || document.querySelector('dialog[open]')) return true;
+  return (
+    e.target instanceof Element &&
+    !!e.target.closest(
+      '[role="dialog"], [role="alertdialog"], [role="menu"], [data-pdf-keyboard-owner]',
+    )
+  );
+}
+
 /** Bind every editor-level keyboard shortcut to `window` for the session. */
 export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
   const {
@@ -43,7 +58,7 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
 
   function onMetaKey(e: KeyboardEvent) {
     const meta = e.ctrlKey || e.metaKey;
-    if (!meta) return;
+    if (!meta || ownedElsewhere(e)) return;
     // Normalise: with Shift or CapsLock the letter arrives UPPERCASE.
     switch (e.key.toLowerCase()) {
       case 'z':
@@ -107,7 +122,7 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
   }
 
   function onPlainKey(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || ownedElsewhere(e)) return;
     if (e.key === '?' || e.key === 'F1') {
       if (isFocusInContentEditable()) return;
       e.preventDefault();
@@ -136,7 +151,7 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
   }
 
   function onPageNav(e: KeyboardEvent) {
-    if (isFocusInContentEditable()) return;
+    if (isFocusInContentEditable() || ownedElsewhere(e)) return;
     const isHome = e.key === 'Home' && (e.ctrlKey || e.metaKey);
     const isEnd = e.key === 'End' && (e.ctrlKey || e.metaKey);
     if (e.key !== 'PageDown' && e.key !== 'PageUp' && !isHome && !isEnd) {
