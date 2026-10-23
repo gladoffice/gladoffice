@@ -71,7 +71,7 @@ describe('music presets', () => {
 
   it('every preset has an author', () => {
     for (const preset of PRESET_NAMES) expect(presetAuthor(preset).trim(), preset).not.toBe('')
-    expect(presetAuthor('epiano')).toBe('Claude Opus 5.5')
+    expect(presetAuthor('epiano')).toBe('GPT 6.1 Sol xhigh')
   })
 
   it('the schema file lists every preset', () => {

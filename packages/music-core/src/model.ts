@@ -4,6 +4,7 @@
  * in ticks (16th notes), instrument presets with their parameters, and defaults.
  */
 
+import { CLASSIC_KEYS } from './synth/instruments'
 import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 
@@ -188,16 +189,7 @@ export interface ParamSpec {
 }
 
 const CORE_PRESETS = {
-  epiano: {
-    range: [21, 108],
-    params: {
-      index: { default: 1.6, min: 0, max: 8, step: 0.05 },
-      indexDecay: { default: 4, min: 0, max: 40, step: 0.1 },
-      decay: { default: 1.4, min: 0, max: 20, step: 0.05 },
-      release: { default: 0.35, min: 0.01, max: 5, step: 0.01, unit: 's' },
-      tine: { default: 0.06, min: 0, max: 1, step: 0.01 },
-    },
-  },
+  epiano: CLASSIC_KEYS.epiano,
   pluck: {
     range: [28, 100],
     params: {
@@ -251,32 +243,8 @@ const CORE_PRESETS = {
       level: { default: 0.25, min: 0, max: 1, step: 0.01 },
     },
   },
-  organ: {
-    range: [24, 96],
-    params: {
-      d16: { default: 8, min: 0, max: 8, step: 1 },
-      d513: { default: 8, min: 0, max: 8, step: 1 },
-      d8: { default: 8, min: 0, max: 8, step: 1 },
-      d4: { default: 0, min: 0, max: 8, step: 1 },
-      d223: { default: 0, min: 0, max: 8, step: 1 },
-      d2: { default: 0, min: 0, max: 8, step: 1 },
-      d135: { default: 0, min: 0, max: 8, step: 1 },
-      d113: { default: 0, min: 0, max: 8, step: 1 },
-      d1: { default: 0, min: 0, max: 8, step: 1 },
-      attack: { default: 0.01, min: 0.001, max: 2, step: 0.001, unit: 's' },
-      release: { default: 0.08, min: 0.01, max: 3, step: 0.01, unit: 's' },
-    },
-  },
-  bell: {
-    range: [48, 108],
-    params: {
-      ratio: { default: 3.5, min: 0.5, max: 12, step: 0.01 },
-      index: { default: 4, min: 0, max: 16, step: 0.1 },
-      indexDecay: { default: 2, min: 0, max: 40, step: 0.1 },
-      decay: { default: 1.5, min: 0, max: 20, step: 0.05 },
-      release: { default: 1, min: 0.01, max: 8, step: 0.01, unit: 's' },
-    },
-  },
+  organ: CLASSIC_KEYS.organ,
+  bell: CLASSIC_KEYS.bell,
   squareLead: {
     range: [36, 96],
     params: {
@@ -332,7 +300,7 @@ const CORE_GROUPS: Record<keyof typeof CORE_PRESETS, PresetGroup> = {
   hat: 'percussion',
 }
 const familyVoice = (preset: InstrumentPreset): Voice | undefined =>
-  (VOICES as Record<string, Voice>)[preset]
+  (CLASSIC_KEYS as Record<string, Voice>)[preset] ?? (VOICES as Record<string, Voice>)[preset]
 export const presetGroup = (preset: InstrumentPreset): PresetGroup =>
   preset in CORE_GROUPS
     ? CORE_GROUPS[preset as keyof typeof CORE_PRESETS]

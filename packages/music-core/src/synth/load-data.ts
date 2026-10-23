@@ -5,6 +5,8 @@
  */
 import type { MusicDoc } from '../model'
 import { loadData } from './data'
+import { CLASSIC_KEYS } from './instruments'
+import type { Voice } from './instruments/voice'
 import { voiceOf } from './instruments/index'
 
 export {
@@ -18,7 +20,15 @@ export {
 
 /** The data files of the presets `doc` uses. */
 export const dataFilesFor = (doc: Pick<MusicDoc, 'tracks'>): string[] => [
-  ...new Set(doc.tracks.flatMap((t) => voiceOf(t.instrument.preset)?.data ?? [])),
+  ...new Set(
+    doc.tracks.flatMap(
+      (t) =>
+        (
+          (CLASSIC_KEYS as Record<string, Voice>)[t.instrument.preset] ??
+          voiceOf(t.instrument.preset)
+        )?.data ?? [],
+    ),
+  ),
 ]
 
 /** Loads the data files of the presets `doc` uses (idempotent: each loads once). */
