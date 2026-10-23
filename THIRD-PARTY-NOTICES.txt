@@ -96490,3 +96490,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+OpenScore Lieder — MusicXML test fixtures (CC0 1.0 Universal)
+-----------------------------------------------------------
+Source: https://github.com/OpenScore/Lieder
+License: https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt
+CC0 legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Unmodified published MXL downloads, fetched 2026-10-24:
+- Corona Schröter, An Laura (25 Lieder, no. 3), lc6019054.mxl:
+  https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schr%C3%B6ter,_Corona/25_Lieder/03_An_Laura/lc6019054.mxl
+- Franz Schubert, Wandrers Nachtlied, D.768 (Op.96, no. 3), lc6486443.mxl:
+  https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/4_Lieder,_Op.96/3_Wandrers_Nachtlied,_D.768/lc6486443.mxl
+
+These scores were transcribed and proofread by OpenScore Lieder contributors.
+OpenScore has dedicated the scores to the public domain under CC0 1.0 Universal.
+See ASSET-MODIFICATIONS.md for the fixture provenance and use.

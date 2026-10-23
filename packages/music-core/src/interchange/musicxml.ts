@@ -2,16 +2,19 @@
 /** MusicXML import and export (docs/spec/music.md, Interchange › MusicXML). */
 import type { MusicDoc } from '../model'
 import type { ImportResult, InterchangeNote } from './report'
+import { musicXmlText, readXml } from './musicxml-xml'
+import { importScore } from './musicxml-import'
+import { exportScore } from './musicxml-export'
 
 /** A score from MusicXML text (`.musicxml`, `.xml`) or compressed `.mxl` bytes. */
 export async function importMusicXml(
-  _input: Uint8Array | string,
-  _options: { title?: string } = {},
+  input: Uint8Array | string,
+  options: { title?: string } = {},
 ): Promise<ImportResult> {
-  throw new Error('MusicXML import is not implemented yet')
+  return importScore(readXml(await musicXmlText(input)), options)
 }
 
 /** A score as MusicXML 4.0 partwise text, auto tracks written out as notes. */
-export function exportMusicXml(_doc: MusicDoc): { text: string; report: InterchangeNote[] } {
-  throw new Error('MusicXML export is not implemented yet')
+export function exportMusicXml(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
+  return exportScore(doc)
 }
