@@ -10,12 +10,13 @@ export default {
   exportWav24: 'WAV (24-बिट) के रूप में निर्यात करें…',
   scoreLabel: '{title} की स्वरलिपि',
   loadingScore: 'स्वरलिपि लोड हो रही है…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'स्वरलिपि दृश्य',
+  viewMelody: 'धुन की स्वरलिपि',
+  viewFull: 'पूर्ण स्वरलिपि',
+  fullReadOnly:
+    'पूर्ण स्वरलिपि केवल पढ़ने के लिए है। स्वरों को संपादित करने के लिए “धुन की स्वरलिपि” पर जाएँ।',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    '{track} ट्रैक कॉर्ड चिह्नों और अपने पैटर्न के आधार पर बजाया जाता है। इन्हें “ट्रैक” पैनल में बदलें।',
   scoreUnavailable: 'स्वरलिपि दिखाई नहीं जा सकी। प्लेबैक और संपादन अब भी काम करते हैं।',
   // transport
   transport: 'प्लेबैक',

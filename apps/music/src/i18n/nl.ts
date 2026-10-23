@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Exporteren als WAV (24-bit)…',
   scoreLabel: 'Partituur van {title}',
   loadingScore: 'Partituur laden…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Partituurweergave',
+  viewMelody: 'Melodiepartituur',
+  viewFull: 'Volledige partituur',
+  fullReadOnly:
+    'De volledige partituur is alleen-lezen. Schakel over naar ‘Melodiepartituur’ om noten te bewerken.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    '{track} wordt gespeeld op basis van de akkoordsymbolen en het bijbehorende begeleidingspatroon. Wijzig deze in het paneel ‘Sporen’.',
   scoreUnavailable:
     'De partituur kan niet worden weergegeven. Afspelen en bewerken blijven mogelijk.',
   // transport

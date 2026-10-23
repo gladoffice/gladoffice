@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Esporta come WAV (24 bit)…',
   scoreLabel: 'Spartito di {title}',
   loadingScore: 'Caricamento dello spartito…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Visualizzazione della partitura',
+  viewMelody: 'Partitura della melodia',
+  viewFull: 'Partitura completa',
+  fullReadOnly:
+    'La partitura completa è di sola lettura. Passa a «Partitura della melodia» per modificare le note.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'La traccia {track} viene riprodotta in base ai simboli degli accordi e al suo pattern di accompagnamento. Modificali nel pannello «Tracce».',
   scoreUnavailable: 'Impossibile visualizzare lo spartito. Puoi comunque riprodurlo e modificarlo.',
   // transport
   transport: 'Riproduzione',

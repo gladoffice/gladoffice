@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Exporter en WAV (24 bits)…',
   scoreLabel: 'Partition de {title}',
   loadingScore: 'Chargement de la partition…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Vue de la partition',
+  viewMelody: 'Partition de la mélodie',
+  viewFull: 'Conducteur',
+  fullReadOnly:
+    'Le conducteur est en lecture seule. Passez à « Partition de la mélodie » pour modifier les notes.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'La piste {track} est jouée à partir des symboles d’accords et de son motif d’accompagnement. Modifiez-les dans le panneau « Pistes ».',
   scoreUnavailable:
     'Impossible d’afficher la partition. La lecture et la modification restent possibles.',
   // transport

@@ -10,12 +10,12 @@ export default {
   exportWav24: 'WAV(24비트)로 내보내기…',
   scoreLabel: '{title} 악보',
   loadingScore: '악보 불러오는 중…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: '악보 보기',
+  viewMelody: '멜로디 악보',
+  viewFull: '총보',
+  fullReadOnly: '총보는 읽기 전용입니다. 음표를 편집하려면 “멜로디 악보”로 전환하세요.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    '{track} 트랙은 코드 기호와 해당 트랙의 반주 패턴에 따라 연주됩니다. “트랙” 패널에서 변경하세요.',
   scoreUnavailable: '악보를 표시할 수 없습니다. 재생과 편집은 계속 사용할 수 있습니다.',
   // transport
   transport: '재생',

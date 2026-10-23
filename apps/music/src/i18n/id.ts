@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Ekspor sebagai WAV (24-bit)…',
   scoreLabel: 'Partitur {title}',
   loadingScore: 'Memuat partitur…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Tampilan partitur',
+  viewMelody: 'Partitur melodi',
+  viewFull: 'Partitur lengkap',
+  fullReadOnly:
+    'Partitur lengkap hanya dapat dibaca. Beralihlah ke “Partitur melodi” untuk mengedit not.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'Trek {track} dimainkan berdasarkan simbol akor dan pola iringannya. Ubah keduanya di panel “Trek”.',
   scoreUnavailable: 'Partitur tidak dapat ditampilkan. Pemutaran dan pengeditan tetap berfungsi.',
   // transport
   transport: 'Pemutaran',

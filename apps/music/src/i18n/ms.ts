@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Eksport sebagai WAV (24-bit)…',
   scoreLabel: 'Skor {title}',
   loadingScore: 'Memuatkan skor…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Paparan skor',
+  viewMelody: 'Skor melodi',
+  viewFull: 'Skor penuh',
+  fullReadOnly:
+    'Skor penuh adalah untuk bacaan sahaja. Beralih ke “Skor melodi” untuk menyunting not.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'Trek {track} dimainkan berdasarkan simbol kord dan corak iringannya. Ubah kedua-duanya dalam panel “Trek”.',
   scoreUnavailable: 'Skor tidak dapat dipaparkan. Main balik dan penyuntingan masih berfungsi.',
   // transport
   transport: 'Main balik',

@@ -10,12 +10,11 @@ export default {
   exportWav24: '导出为WAV（24位）…',
   scoreLabel: '{title}的乐谱',
   loadingScore: '正在加载乐谱…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
-  fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+  scoreView: '乐谱视图',
+  viewMelody: '旋律谱',
+  viewFull: '总谱',
+  fullReadOnly: '总谱为只读模式。切换到“旋律谱”以编辑音符。',
+  fullAutoHint: '{track}根据和弦符号及其伴奏型演奏。请在“音轨”面板中修改和弦符号和伴奏型。',
   scoreUnavailable: '无法显示乐谱。仍可播放和编辑。',
   // transport
   transport: '播放',

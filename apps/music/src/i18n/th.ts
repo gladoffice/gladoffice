@@ -10,12 +10,12 @@ export default {
   exportWav24: 'ส่งออกเป็น WAV (24 บิต)…',
   scoreLabel: 'โน้ตเพลงของ {title}',
   loadingScore: 'กำลังโหลดโน้ตเพลง…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'มุมมองโน้ตเพลง',
+  viewMelody: 'โน้ตทำนอง',
+  viewFull: 'สกอร์รวม',
+  fullReadOnly: 'สกอร์รวมเป็นแบบอ่านอย่างเดียว สลับไปที่ “โน้ตทำนอง” เพื่อแก้ไขตัวโน้ต',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'แทร็ก {track} เล่นตามสัญลักษณ์คอร์ดและแพตเทิร์นของแทร็กนั้น เปลี่ยนได้ในแผง “แทร็ก”',
   scoreUnavailable: 'ไม่สามารถแสดงโน้ตเพลงได้ ยังเล่นและแก้ไขได้',
   // transport
   transport: 'การเล่น',

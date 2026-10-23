@@ -10,12 +10,12 @@ export default {
   exportWav24: 'Xuất dưới dạng WAV (24-bit)…',
   scoreLabel: 'Bản nhạc của {title}',
   loadingScore: 'Đang tải bản nhạc…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Chế độ xem bản nhạc',
+  viewMelody: 'Bản nhạc giai điệu',
+  viewFull: 'Tổng phổ',
+  fullReadOnly: 'Tổng phổ chỉ để đọc. Chuyển sang “Bản nhạc giai điệu” để chỉnh sửa nốt nhạc.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'Rãnh {track} được phát dựa trên các ký hiệu hợp âm và mẫu đệm của rãnh đó. Thay đổi chúng trong bảng “Rãnh”.',
   scoreUnavailable: 'Không thể hiển thị bản nhạc. Bạn vẫn có thể phát và chỉnh sửa.',
   // transport
   transport: 'Phát nhạc',

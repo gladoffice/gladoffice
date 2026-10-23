@@ -10,12 +10,13 @@ export default {
   exportWav24: 'Exportovat jako WAV (24 bitů)…',
   scoreLabel: 'Notový zápis: {title}',
   loadingScore: 'Načítání notového zápisu…',
-  scoreView: 'Score view',
-  viewMelody: 'Melody score',
-  viewFull: 'Full score',
-  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  scoreView: 'Zobrazení partitury',
+  viewMelody: 'Notový zápis melodie',
+  viewFull: 'Úplná partitura',
+  fullReadOnly:
+    'Úplná partitura je jen pro čtení. Pro úpravu not přepněte na „Notový zápis melodie“.',
   fullAutoHint:
-    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
+    'Stopa {track} se přehrává podle akordových značek a svého doprovodného vzoru. Změňte je v panelu „Stopy“.',
   scoreUnavailable: 'Notový zápis se nepodařilo vykreslit. Přehrávání a úpravy nadále fungují.',
   // transport
   transport: 'Přehrávání',
