@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
-import { barsOf, displayBars, loopRange, selectBar, wrapPosition } from '../src/loop'
+import { barsAt, barsOf, displayBars, loopRange, selectBar, wrapPosition } from '../src/loop'
 
 const doc = () => parseMusicFile(sample)
 const spb = 60 / 96
@@ -43,6 +43,25 @@ describe('music loop', () => {
   it('loops the whole song when no bars are selected', () => {
     expect(loopRange(doc(), 'full', null)).toEqual({ start: 0, end: 108 * spb })
     expect(loopRange(doc(), 'melody', null)).toEqual({ start: 0, end: 108 * spb })
+  })
+
+  it('maps loop bands back through a tempo ramp and a pickup', () => {
+    const changed = applyMusicOps(doc(), [
+      {
+        op: 'set_bar',
+        section: 'intro',
+        bar: 1,
+        partial: 48,
+        tempo: 120,
+        ramp: { bpm: 60, bars: 2 },
+      },
+      { op: 'set_bar', section: 'intro', bar: 2, timeSig: [3, 4] },
+    ]) as { doc: MusicDoc }
+    const range = loopRange(changed.doc, 'full', { from: 0, to: 1 })
+    expect(range.end).toBeGreaterThan(2)
+    expect(range.end).toBeLessThan(4)
+    expect(barsAt(changed.doc, 'full', range)).toEqual({ from: 0, to: 1 })
+    expect(barsAt(changed.doc, 'melody', range)).toEqual({ from: 0, to: 1 })
   })
 
   it('wraps playback inside the loop', () => {

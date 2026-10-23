@@ -2,7 +2,13 @@
 // The full score (docs/spec/music.md, Full score): every track on a staff, the
 // accompaniment from the arranger, the drums on one percussion staff.
 import { describe, expect, it } from 'vitest'
-import { applyMusicOps, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  applyMusicOps,
+  durationTicks,
+  newScore,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { fullScore, layoutFull } from '../src/full-score'
 import { MARGIN } from '../src/layout'
@@ -120,6 +126,28 @@ describe('music full score', () => {
     const score = fullScore(repeated.doc)
     expect(score.bars).toHaveLength(18)
     expect(score.bars[10]).toMatchObject({ section: { id: 'a' }, bar: 1, pass: 1 })
+  })
+
+  it('music full score splits auto tracks at changing bar lengths', () => {
+    const doc = newScore()
+    doc.schema = 2
+    doc.sections[0]!.bars = [
+      { notes: {}, partial: 48, chords: [{ beat: 1, symbol: 'C' }] },
+      { notes: {}, timeSig: [3, 4] },
+      { notes: {}, timeSig: [4, 4] },
+    ]
+    const score = fullScore(doc)
+    expect(score.bars.map((b) => b.beats)).toEqual([1, 3, 4])
+    for (const staff of score.staves)
+      expect(
+        staff.bars.map((events) => events.reduce((sum, e) => sum + durationTicks(e.dur), 0)),
+      ).toEqual([48, 144, 192])
+    expect(score.staves.find((s) => s.id === 'pad')!.bars[0]![0]!.tie).toBe(true)
+    expect(
+      layoutFull(doc, 900)
+        .flatMap((s) => s.spec.bars)
+        .map((b) => b.ticks),
+    ).toEqual([48, 144, 192])
   })
 
   it('music full score fits every system in the page', () => {

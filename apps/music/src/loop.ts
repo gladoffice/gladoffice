@@ -5,7 +5,15 @@
  * in document order; the full score writes the form out, so its n-th bar is the n-th
  * bar played.
  */
-import { barBeats, timeline, type MusicDoc } from '@gladoffice/music-core'
+import {
+  arrange,
+  beatAt,
+  secondsAt,
+  TICKS_PER_QUARTER,
+  timeline,
+  type Arrangement,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 
 export type ScoreView = 'melody' | 'full'
 
@@ -55,11 +63,11 @@ export function displayBars(doc: MusicDoc, view: ScoreView): { section: string; 
  * bar's first time after that.
  */
 export function loopRange(doc: MusicDoc, view: ScoreView, range: BarRange | null): TimeRange {
-  const spb = 60 / doc.global.bpm
-  const length = barBeats(doc.global.timeSig)
-  const played = timeline(doc)
+  const arrangement = arrange(doc)
+  const played = arrangement.bars
   if (!played.length) return { start: 0, end: 0 }
-  const whole = { start: 0, end: played.length * length * spb }
+  const end = played.at(-1)!
+  const whole = { start: 0, end: secondsAt(arrangement, end.start + end.beats) }
   if (!range) return whole
   let first: number
   let last: number
@@ -89,7 +97,10 @@ export function loopRange(doc: MusicDoc, view: ScoreView, range: BarRange | null
       }
     }
   }
-  return { start: played[first]!.start * spb, end: (played[last]!.start + length) * spb }
+  return {
+    start: secondsAt(arrangement, played[first]!.start),
+    end: secondsAt(arrangement, played[last]!.start + played[last]!.beats),
+  }
 }
 
 /** Where playback is at `at` seconds, inside the loop once it has reached its end. */
@@ -101,11 +112,13 @@ export function wrapPosition(at: number, loop: TimeRange | null): number {
 
 /** The bars of a view that a time range covers (to show a loop after the view changes). */
 export function barsAt(doc: MusicDoc, view: ScoreView, range: TimeRange): BarRange | null {
-  const spb = 60 / doc.global.bpm
-  const length = barBeats(doc.global.timeSig) * spb
-  const played = timeline(doc)
-  const first = Math.max(0, Math.floor(range.start / length + 1e-6))
-  const last = Math.min(played.length - 1, Math.ceil(range.end / length - 1e-6) - 1)
+  const arrangement = arrange(doc)
+  const played = arrangement.bars
+  const from = beatAt(arrangement, range.start)
+  const to = beatAt(arrangement, range.end)
+  const first = played.findIndex((b) => b.start + b.beats > from + 1e-6)
+  const last = played.reduce((found, b, i) => (b.start < to - 1e-6 ? i : found), -1)
+  if (first < 0) return null
   if (last < first) return null
   if (view === 'full') return { from: first, to: last }
   const bars = displayBars(doc, 'melody')
@@ -114,4 +127,13 @@ export function barsAt(doc: MusicDoc, view: ScoreView, range: TimeRange): BarRan
     .map((t) => bars.findIndex((b) => b.section === t.section.id && b.bar === t.bar))
     .filter((i) => i >= 0)
   return indexes.length ? { from: Math.min(...indexes), to: Math.max(...indexes) } : null
+}
+
+/** Locate the playback cursor in the expanded timeline, from the player's seconds. */
+export function playbackAt(arrangement: Arrangement, seconds: number) {
+  const beat = beatAt(arrangement, seconds)
+  const index = arrangement.bars.findIndex((b) => beat >= b.start && beat < b.start + b.beats)
+  if (index < 0) return null
+  const bar = arrangement.bars[index]!
+  return { index, bar, tick: (beat - bar.start) * TICKS_PER_QUARTER }
 }

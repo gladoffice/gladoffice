@@ -81,6 +81,17 @@ describe('music layout', () => {
 })
 
 describe('music notation', () => {
+  it('keeps the sounding length of a centred 3/4 measure rest', () => {
+    const [rest] = staveNotes(
+      [fromNote({ pitch: null, dur: { base: 2, dots: 1 } })],
+      'treble',
+      key,
+      144,
+    )
+    const [quarter] = staveNotes([fromNote({ pitch: 60, dur: { base: 4 } })], 'treble', key, 144)
+    expect(rest!.getTicks().value()).toBe(3 * quarter!.getTicks().value())
+  })
+
   it('draws stems on half notes', () => {
     const { svg } = draw(system([n(73, 2), n(69, 4), n(73, 4)]))
     const notes = svg.querySelectorAll('.vf-stavenote')

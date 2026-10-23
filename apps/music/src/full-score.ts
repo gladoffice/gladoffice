@@ -7,7 +7,6 @@
 import {
   arrange,
   barEvents,
-  barTicks,
   fillTicks,
   TICKS_PER_QUARTER,
   type ArrangedEvent,
@@ -15,7 +14,7 @@ import {
   type TimelineBar,
   type Track,
 } from '@gladoffice/music-core'
-import { clefFor, flowSystems, type FlowBar, type LaidSystem } from './layout'
+import { clefFor, flowSystems, sectionNotation, type FlowBar, type LaidSystem } from './layout'
 import type { StaffSpec } from './notation'
 import { fromNote, type Clef, type StaffEvent } from './staff-events'
 
@@ -50,7 +49,7 @@ interface Onset {
   perc: string[]
 }
 
-/** Events in ticks (16ths), simultaneous ones joined into one chord. */
+/** Events in schema 2 ticks, simultaneous ones joined into one chord. */
 function onsets(
   events: { start: number; length: number; pitches?: number[]; perc?: string[] }[],
 ): Onset[] {
@@ -79,19 +78,21 @@ function onsets(
 }
 
 /** A timeline of onsets cut into bars: gaps are rests, a note over a bar line is tied. */
-function intoBars(list: Onset[], bars: number, length: number, drums: boolean): StaffEvent[][] {
+function intoBars(list: Onset[], bars: TimelineBar[], drums: boolean): StaffEvent[][] {
+  const last = bars.at(-1)
+  const total = last ? (last.start + last.beats) * TICKS_PER_QUARTER : 0
   const notes = list.map((o, i) => {
     const next = list[i + 1]?.start ?? Infinity
     const end = drums
       ? Math.min(next, o.start + DRUM_MAX)
       : Math.min(next, o.start + Math.max(1, Math.round(o.length)))
-    return { ...o, end: Math.min(end, bars * length) }
+    return { ...o, end: Math.min(end, total) }
   })
   const out: StaffEvent[][] = []
   let n = 0
-  for (let b = 0; b < bars; b++) {
-    const from = b * length
-    const to = from + length
+  for (const bar of bars) {
+    const from = Math.round(bar.start * TICKS_PER_QUARTER)
+    const to = Math.round((bar.start + bar.beats) * TICKS_PER_QUARTER)
     const events: StaffEvent[] = []
     let at = from
     const rest = (ticks: number) => {
@@ -162,7 +163,6 @@ function half(bars: StaffEvent[][], upper: boolean): StaffEvent[][] {
 export function fullScore(doc: MusicDoc): FullScore {
   const arrangement = arrange(doc)
   const bars = arrangement.bars
-  const length = barTicks(doc.global.timeSig)
   const staves: FullStaff[] = []
   const drums: { track: Track; events: ArrangedEvent[] }[] = []
   /** the kit's staff goes where the first drum track is */
@@ -175,7 +175,11 @@ export function fullScore(doc: MusicDoc): FullScore {
         kind: 'notes',
         clef: clefFor(doc, track.id),
         label: { track: track.id },
-        bars: bars.map((t) => barEvents(doc, t.section.bars[t.bar - 1]!, track.id).map(fromNote)),
+        bars: bars.map((t) =>
+          barEvents(doc, t.section.bars[t.bar - 1]!, track.id, t.beats * TICKS_PER_QUARTER).map(
+            fromNote,
+          ),
+        ),
       })
       continue
     }
@@ -184,7 +188,7 @@ export function fullScore(doc: MusicDoc): FullScore {
       drums.push({ track, events })
       continue
     }
-    const written = intoBars(onsets(events.map(toTicks)), bars.length, length, false)
+    const written = intoBars(onsets(events.map(toTicks)), bars, false)
     if (needsGrandStaff(written)) {
       staves.push(
         {
@@ -228,7 +232,7 @@ export function fullScore(doc: MusicDoc): FullScore {
       kind: 'drums',
       clef: 'percussion',
       label: { drums: true },
-      bars: intoBars(onsets(strokes), bars.length, length, true),
+      bars: intoBars(onsets(strokes), bars, true),
     })
   }
   return { bars, staves }
@@ -237,10 +241,23 @@ export function fullScore(doc: MusicDoc): FullScore {
 /** The full score in systems `width` pixels wide (the page's content box). */
 export function layoutFull(doc: MusicDoc, width: number): LaidSystem[] {
   const score = fullScore(doc)
+  const contexts = new Map(doc.sections.map((s) => [s.id, sectionNotation(doc, s)]))
   const flow: FlowBar[] = score.bars.map((t, i) => ({
+    ...contexts.get(t.section.id)![t.bar - 1]!,
+    key: t.key,
+    timeSig: t.timeSig,
+    ticks: t.beats * TICKS_PER_QUARTER,
+    marks: { tempo: contexts.get(t.section.id)![t.bar - 1]!.marks.tempo },
+    endingStart: false,
+    endingEnd: false,
+    repeatPass: Math.max(t.repeatPass, t.pass + 1),
     section: t.section.id,
     sectionName: t.section.name,
-    sectionStart: t.bar === 1,
+    sectionStart:
+      i === 0 ||
+      t.section.id !== score.bars[i - 1]!.section.id ||
+      t.pass !== score.bars[i - 1]!.pass ||
+      t.repeatPass !== score.bars[i - 1]!.repeatPass,
     bar: t.bar,
     events: score.staves.map((s) => s.bars[i]!),
     chords: t.section.bars[t.bar - 1]!.chords ?? [],
@@ -253,5 +270,5 @@ export function layoutFull(doc: MusicDoc, width: number): LaidSystem[] {
     ...(s.label === null ? { label: false } : {}),
     ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
   }))
-  return flowSystems(doc, flow, staves, width)
+  return flowSystems(flow, staves, width)
 }

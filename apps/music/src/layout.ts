@@ -1,69 +1,133 @@
 // SPDX-License-Identifier: Apache-2.0
-/**
- * Score layout (docs/spec/music.md, Editor): bars flow into systems that fill the
- * width; each system is drawn on its own, so an edit redraws only the systems it touched.
- */
+/** Bars flow into systems; every bar carries its own notation context. */
 import {
   barEvents,
-  barTicks,
-  durationTicks,
+  TICKS_PER_QUARTER,
   parseKey,
+  sectionContexts,
+  notesTracks,
+  type Bar,
   type ChordSlot,
   type MusicDoc,
-  notesTracks,
+  type Section,
+  type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
-import { fromNote, type StaffEvent } from './staff-events'
+import { fromNote, staffVoices, timeStaff, type StaffEvent } from './staff-events'
 
 export const MARGIN = 16
 const CLEF_KEY = 44
 const ACCIDENTAL = 11
 const TIME = 28
-
-/** Room an event needs, by its length. */
-const SPACE: Record<number, number> = { 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
-
+const SPACE: Record<number, number> = { 64: 20, 32: 22, 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
+export type BarMarks = Omit<Bar, 'notes' | 'patterns' | 'chords' | 'key' | 'timeSig' | 'partial'>
+export interface RampSpan {
+  text: 'rit.' | 'accel.'
+  first: boolean
+  last: boolean
+}
 export interface FlowBar {
   section: string
   sectionName: string
-  /** the section's first bar */
   sectionStart: boolean
   bar: number
-  /** the bar's events on each staff, in the order of the staves */
   events: StaffEvent[][]
   chords: ChordSlot[]
+  key: string
+  timeSig: TimeSig
+  ticks: number
+  partial?: number
+  marks: BarMarks
+  ramp?: RampSpan
+  endingStart?: boolean
+  endingEnd?: boolean
+  repeatPass?: number
 }
-/** a bar as laid out */
 export type LaidBar = FlowBar
-
 export interface LaidSystem {
   spec: SystemSpec
   bars: LaidBar[]
-  /** what the drawing depends on: equal keys draw the same */
   key: string
 }
 
-function natural(events: StaffEvent[][]): number {
-  return Math.max(
-    ...events.map(
-      (staff) =>
-        28 +
-        staff.reduce(
-          (sum, e) =>
-            sum +
-            (SPACE[e.dur.base] ?? 30) * (e.dur.dots ? 1.15 : 1) +
-            // a chord's accidentals and seconds take a little more room
-            (e.pitches && e.pitches.length > 1 ? 6 : 0),
-          0,
-        ),
-    ),
-  )
+/** Source notation, independent of repeat expansion. Each section resets its context. */
+export function sectionNotation(doc: MusicDoc, section: Section) {
+  const contexts = sectionContexts(doc, section)
+  const ramps: (RampSpan | undefined)[] = []
+  let bpm = doc.global.bpm
+  let beat = 0
+  let active: { from: number; to: number; start: number; end: number } | undefined
+  return section.bars.map((bar, i) => {
+    if (active)
+      bpm =
+        active.from +
+        (active.to - active.from) * Math.min(1, (beat - active.start) / (active.end - active.start))
+    if (bar.tempo) {
+      bpm = bar.tempo
+      active = undefined
+    }
+    if (bar.ramp) {
+      let last = Math.min(section.bars.length - 1, i + bar.ramp.bars - 1)
+      for (let j = i + 1; j <= last; j++)
+        if (section.bars[j]!.tempo || section.bars[j]!.ramp) {
+          last = j - 1
+          break
+        }
+      const text = bar.ramp.bpm < bpm ? 'rit.' : 'accel.'
+      for (let j = i; j <= last; j++) ramps[j] = { text, first: j === i, last: j === last }
+      const ticks = contexts
+        .slice(i, Math.min(contexts.length, i + bar.ramp.bars))
+        .reduce((sum, c) => sum + c.ticks, 0)
+      active = { from: bpm, to: bar.ramp.bpm, start: beat, end: beat + ticks }
+    }
+    beat += contexts[i]!.ticks
+    const {
+      notes: _notes,
+      patterns: _patterns,
+      chords: _chords,
+      key: _key,
+      timeSig: _time,
+      partial,
+      ...marks
+    } = bar
+    if (i === 0 && !marks.tempo) marks.tempo = doc.global.bpm
+    const sameEnding = (other?: Bar) => JSON.stringify(other?.ending) === JSON.stringify(bar.ending)
+    return {
+      ...contexts[i]!,
+      partial,
+      marks,
+      ramp: ramps[i],
+      endingStart: !!bar.ending && !sameEnding(section.bars[i - 1]),
+      endingEnd: !!bar.ending && !sameEnding(section.bars[i + 1]),
+    }
+  })
 }
 
-/** A track's clef: bass when most of its notes are below middle C. */
+function natural(bar: FlowBar): number {
+  const rhythm = Math.max(
+    0,
+    ...bar.events.map((events) =>
+      Math.max(
+        0,
+        ...staffVoices(events).map((v) =>
+          timeStaff(events, v).reduce(
+            (sum, { event: e }) =>
+              sum +
+              SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
+              (e.pitches && e.pitches.length > 1 ? 6 : 0),
+            0,
+          ),
+        ),
+      ),
+    ),
+  )
+  // A sparse long bar still occupies more rhythmic space than a pickup or a 3/4 bar.
+  return 28 + Math.max(rhythm, (34 * bar.ticks) / TICKS_PER_QUARTER)
+}
+
 export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
-  let low = 0
-  let all = 0
+  let low = 0,
+    all = 0
   for (const section of doc.sections)
     for (const bar of section.bars)
       for (const e of bar.notes[track] ?? [])
@@ -74,48 +138,52 @@ export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
   return all > 0 && low / all > 0.5 ? 'bass' : 'treble'
 }
 
-/**
- * Bars flowed into systems `width` pixels wide (the page's content box), justified; no
- * system is wider than `width`. Each staff's ties into the next system are carried.
- */
-export function flowSystems(
-  doc: MusicDoc,
-  bars: FlowBar[],
-  staves: StaffSpec[],
-  width: number,
-): LaidSystem[] {
-  const key = parseKey(doc.global.key) ?? parseKey('C major')!
-  const ticks = barTicks(doc.global.timeSig)
+export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
-  // the clef, key signature and (on the first system) time signature before the notes
-  const head = CLEF_KEY + Math.abs(key.alteration) * ACCIDENTAL
-  const headOf = (system: number) => head + (system === 0 ? TIME : 0)
+  const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
+  const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
+  let shownTime = ''
+  const timeChanges = bars.map((bar) => {
+    if (bar.partial) return false
+    const signature = bar.timeSig.join('/')
+    const changed = signature !== shownTime
+    shownTime = signature
+    return changed
+  })
+  const changedTime = (i: number) => timeChanges[i]!
+  const heading = (b: FlowBar, i: number, first: boolean) =>
+    (first ? CLEF_KEY + Math.abs(keyAt(b).alteration) * ACCIDENTAL : 0) +
+    (changedKey(i)
+      ? 12 + (Math.abs(keyAt(b).alteration) + Math.abs(keyAt(bars[i - 1]!).alteration)) * ACCIDENTAL
+      : 0) +
+    (!b.partial && changedTime(i) ? TIME : 0) +
+    (b.marks.repeatStart ? 16 : 0)
   const systems: FlowBar[][] = []
-  let row: FlowBar[] = []
-  let used = 0
-  for (const bar of bars) {
-    const need = natural(bar.events) + (row.length ? 0 : headOf(systems.length))
+  let row: FlowBar[] = [],
+    used = 0
+  bars.forEach((bar, i) => {
+    let need = natural(bar) + heading(bar, i, !row.length)
     if (row.length && used + need > usable) {
       systems.push(row)
       row = []
       used = 0
+      need = natural(bar) + heading(bar, i, true)
     }
-    used += natural(bar.events) + (row.length ? 0 : headOf(systems.length))
+    used += need
     row.push(bar)
-  }
+  })
   if (row.length) systems.push(row)
-  const tieIn = staves.map(() => false)
+  const tieIn: NonNullable<StaffSpec['tieInVoices']>[] = staves.map(() => [])
+  const hairpinIn: StaffSpec['hairpinIn'][] = staves.map(() => undefined)
   return systems.map((row, s) => {
-    const widths = row.map((b, i) => natural(b.events) + (i ? 0 : headOf(s)))
+    const widths = row.map((b, i) => natural(b) + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
-    // justify every system but a short last one; never wider than the page
-    const last = s === systems.length - 1
-    const scale = last && total < usable * 0.7 ? 1 : usable / total
+    const scale = s === systems.length - 1 && total < usable * 0.7 ? 1 : usable / total
     let x = MARGIN
     const specs: BarSpec[] = row.map((bar, i) => {
-      const w = widths[i]! * scale
-      const index = bars.indexOf(bar)
-      const next = bars[index + 1]
+      const index = bars.indexOf(bar),
+        next = bars[index + 1],
+        w = widths[i]! * scale
       const spec: BarSpec = {
         section: bar.section,
         bar: bar.bar,
@@ -123,7 +191,16 @@ export function flowSystems(
         x,
         width: w,
         clefAndKey: i === 0,
-        time: s === 0 && i === 0,
+        time: !bar.partial && changedTime(index),
+        key: keyAt(bar),
+        previousKey: changedKey(index) ? keyAt(bars[index - 1]!).signature : undefined,
+        timeSig: bar.timeSig,
+        ticks: bar.ticks,
+        partial: !!bar.partial,
+        marks: bar.marks,
+        ramp: bar.ramp,
+        endingStart: bar.endingStart,
+        endingEnd: bar.endingEnd,
         end: !next ? 'final' : next.sectionStart ? 'double' : 'single',
       }
       x += w
@@ -132,71 +209,71 @@ export function flowSystems(
     const spec: SystemSpec = {
       width: Math.min(Math.floor(width), Math.ceil(x + MARGIN)),
       bars: specs,
-      key,
-      timeSig: doc.global.timeSig,
-      staves: staves.map((staff, k) => ({ ...staff, tieIn: tieIn[k]! })),
+      key: keyAt(row[0]!),
+      timeSig: row[0]!.timeSig,
+      staves: staves.map((staff, k) => ({
+        ...staff,
+        tieIn: tieIn[k]!.includes(1),
+        tieInVoices: [...tieIn[k]!],
+        hairpinIn: hairpinIn[k],
+      })),
     }
-    row.at(-1)!.events.forEach((events, k) => (tieIn[k] = !!events.at(-1)?.tie))
-    return { spec, bars: row, key: JSON.stringify([spec, ticks, key.signature]) }
+    for (const b of row)
+      b.events.forEach((events, k) => {
+        tieIn[k] = staffVoices(events).filter(
+          (v) =>
+            timeStaff(events, v)
+              .filter((t) => !t.event.grace)
+              .at(-1)?.event.tie,
+        )
+        const timed = staffVoices(events)
+          .flatMap((v) => timeStaff(events, v))
+          .sort((a, b) => a.start - b.start)
+        for (const { event: e } of timed) {
+          if (e.dyn || e.hairpin) hairpinIn[k] = undefined
+          if (e.hairpin === 'cresc' || e.hairpin === 'dim') hairpinIn[k] = e.hairpin
+        }
+      })
+    return { spec, bars: row, key: JSON.stringify(spec) }
   })
 }
 
-/** The melody score: one staff per notes track, in track order, as written. */
 export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
   const tracks = notesTracks(doc)
-  const bars: FlowBar[] = doc.sections.flatMap((section) =>
-    section.bars.map((bar, i) => ({
+  const bars: FlowBar[] = doc.sections.flatMap((section) => {
+    const contexts = sectionNotation(doc, section)
+    return section.bars.map((bar, i) => ({
+      ...contexts[i]!,
       section: section.id,
       sectionName: section.name,
       sectionStart: i === 0,
       bar: i + 1,
-      events: tracks.map((t) => barEvents(doc, bar, t.id).map(fromNote)),
+      events: tracks.map((t) => barEvents(doc, bar, t.id, contexts[i]!.ticks).map(fromNote)),
       chords: bar.chords ?? [],
-    })),
+    }))
+  })
+  return flowSystems(
+    bars,
+    tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false })),
+    width,
   )
-  const staves = tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false }))
-  return flowSystems(doc, bars, staves, width)
 }
 
-/**
- * Where the playback cursor is at `tick` (16ths) into a drawn bar. VexFlow lines the
- * staves' notes up by time, so every staff's note starts give the bar's time grid;
- * a whole-bar rest is drawn centred and says nothing about time, so it is left out.
- * Beat 1 of a bar with no other note is where the notes start; the bar line ends it.
- */
+/** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
 export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
   const at = new Map<number, number>()
   for (const staff of bar.staves)
     for (const e of staff.events) {
-      if (e.rest && e.ticks >= barTicks) continue
+      if (!e.ticks || (e.rest && e.ticks >= barTicks)) continue
       at.set(e.start, Math.min(at.get(e.start) ?? Infinity, e.x))
     }
   if (!at.has(0)) at.set(0, bar.notesX)
   at.set(barTicks, bar.x + bar.width)
   const grid = [...at.entries()].sort((a, b) => a[0] - b[0])
   for (let i = 0; i < grid.length - 1; i++) {
-    const [t0, x0] = grid[i]!
-    const [t1, x1] = grid[i + 1]!
+    const [t0, x0] = grid[i]!,
+      [t1, x1] = grid[i + 1]!
     if (tick < t1) return x0 + ((Math.max(tick, t0) - t0) / (t1 - t0)) * (x1 - x0)
   }
   return bar.x + bar.width
 }
-
-/** Where a beat of a bar is: between the drawn events, by their starts. */
-export function xForTick(
-  events: { start: number; ticks: number; x: number }[],
-  tick: number,
-  end: number,
-): number {
-  for (let i = 0; i < events.length; i++) {
-    const e = events[i]!
-    if (tick < e.start + e.ticks) {
-      const nextX = events[i + 1]?.x ?? end
-      return e.x + ((tick - e.start) / e.ticks) * (nextX - e.x)
-    }
-  }
-  return end
-}
-
-export const eventStart = (events: StaffEvent[], index: number) =>
-  events.slice(0, index).reduce((sum, e) => sum + durationTicks(e.dur), 0)

@@ -3,7 +3,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { untrack } from 'svelte'
-  import { parseKey, pitchName, type Duration } from '@gladoffice/music-core'
+  import { parseKey, pitchName, sectionContexts, type Duration } from '@gladoffice/music-core'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
@@ -72,7 +72,7 @@
     if (/at least one section/.test(error)) return t('lastSection')
     if (/form would be empty/.test(error)) return t('formEmpty')
     if (/MIDI 0-127/.test(error)) return t('pitchOutOfRange')
-    if (/dot is allowed/.test(error)) return t('noDottedSixteenth')
+    if (/dot is allowed/.test(error)) return t('noDotted64th')
     return t('editRefused')
   }
 
@@ -96,7 +96,9 @@
     const event = controller.event(address)
     const section = controller.doc.sections.find((s) => s.id === address.section)
     if (!event || !section) return ''
-    const key = parseKey(controller.doc.global.key) ?? parseKey('C major')!
+    const key =
+      parseKey(sectionContexts(controller.doc, section)[address.bar - 1]!.key) ??
+      parseKey('C major')!
     return t('selectionInfo', {
       section: section.name,
       bar: address.bar,
@@ -117,7 +119,11 @@
         64: 'dur64th',
       } as const
     )[d.base]
-    return d.dots ? (`${plain}Dotted` as MusicKey) : plain
+    return d.dots === 2
+      ? (`${plain}DoubleDotted` as MusicKey)
+      : d.dots
+        ? (`${plain}Dotted` as MusicKey)
+        : plain
   }
 
   const track = () => controller.track
@@ -151,6 +157,7 @@
         toBar: z.bar,
         toNote: z.note,
         track: track(),
+        voice: a.voice ?? 1,
         ...by,
       })
     }
@@ -164,8 +171,8 @@
     const a = first
     const event = a && controller.event(a)
     if (!a || !event) return
-    if (event.dur.base === 16) {
-      message = t('noDottedSixteenth')
+    if (event.dur.base === 64) {
+      message = t('noDotted64th')
       return
     }
     eachSelected(
@@ -198,6 +205,7 @@
             section: a.section,
             bar: a.bar,
             note: a.note + 1,
+            voice: a.voice ?? 1,
             track: track(),
             pitch,
             dur: event.dur,
@@ -213,15 +221,18 @@
       op: 'set_note',
       section: a.section,
       bar: a.bar + 1,
+      voice: a.voice ?? 1,
       note: 1,
       track: track(),
       pitch,
       dur: event.dur,
     })
-    if (apply(ops)) controller.select({ section: a.section, bar: a.bar + 1, note: 1 })
+    if (apply(ops)) controller.select({ ...a, bar: a.bar + 1, note: 1 })
   }
 
   const DURATION_KEYS: Record<string, Duration['base']> = {
+    '1': 64,
+    '2': 32,
     '3': 16,
     '4': 8,
     '5': 4,
@@ -246,7 +257,6 @@
     else if (key === 'ArrowLeft' || key === 'ArrowRight')
       controller.step(key === 'ArrowLeft' ? -1 : 1)
     else if (key in DURATION_KEYS) setDuration(DURATION_KEYS[key]!)
-    else if (key === '1' || key === '2') message = t('shortDurationsLater')
     else if (key === '.') toggleDot()
     else if (key === '0' || key === 'Delete' || key === 'Backspace') rest()
     else if (key === 'n' || key === 'N') stepInput()
@@ -348,6 +358,8 @@
   })
 
   const durations: { base: Duration['base']; key: MusicKey; digit: string }[] = [
+    { base: 64, key: 'dur64th', digit: '1' },
+    { base: 32, key: 'dur32nd', digit: '2' },
     { base: 16, key: 'dur16th', digit: '3' },
     { base: 8, key: 'durEighth', digit: '4' },
     { base: 4, key: 'durQuarter', digit: '5' },
@@ -481,6 +493,8 @@
             {#if d.base > 1}<path d="M9 12V2" />{/if}
             {#if d.base >= 8}<path d="M9 2c2 1 3 2.5 3 4" />{/if}
             {#if d.base >= 16}<path d="M9 5c2 1 3 2.5 3 4" />{/if}
+            {#if d.base >= 32}<path d="M9 7c2 1 3 2.5 3 4" />{/if}
+            {#if d.base >= 64}<path d="M9 9c2 1 3 2.5 3 4" />{/if}
           </svg>
         </button>
       {/each}

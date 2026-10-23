@@ -8,6 +8,9 @@ import {
   barEvents,
   checkScore,
   notesTracks,
+  sectionContexts,
+  voiceEvents,
+  type VoiceNo,
   type Issue,
   type MusicDoc,
   type NoteEvent,
@@ -19,6 +22,7 @@ export interface Address {
   section: string
   bar: number
   note: number
+  voice?: VoiceNo
 }
 export interface Selection {
   anchor: Address
@@ -32,7 +36,10 @@ interface Step {
 }
 
 export const sameAddress = (a: Address, b: Address) =>
-  a.section === b.section && a.bar === b.bar && a.note === b.note
+  a.section === b.section &&
+  a.bar === b.bar &&
+  a.note === b.note &&
+  (a.voice ?? 1) === (b.voice ?? 1)
 
 export class MusicController {
   doc = $state.raw<MusicDoc>(undefined as unknown as MusicDoc)
@@ -108,20 +115,39 @@ export class MusicController {
   }
 
   /** Every event of the shown track, in score order. */
-  addresses(): Address[] {
+  addresses(voice: VoiceNo = this.selection?.focus.voice ?? 1): Address[] {
     const out: Address[] = []
-    for (const section of this.doc.sections)
+    for (const section of this.doc.sections) {
+      const contexts = sectionContexts(this.doc, section)
       section.bars.forEach((bar, b) => {
-        barEvents(this.doc, bar, this.track).forEach((_, n) =>
-          out.push({ section: section.id, bar: b + 1, note: n + 1 }),
+        voiceEvents(barEvents(this.doc, bar, this.track, contexts[b]!.ticks), voice).forEach(
+          (_, n) =>
+            out.push({
+              section: section.id,
+              bar: b + 1,
+              note: n + 1,
+              ...(voice !== 1 ? { voice } : {}),
+            }),
         )
       })
+    }
     return out
   }
 
   event(address: Address): NoteEvent | undefined {
-    const bar = this.doc.sections.find((s) => s.id === address.section)?.bars[address.bar - 1]
-    return bar ? barEvents(this.doc, bar, this.track)[address.note - 1] : undefined
+    const section = this.doc.sections.find((s) => s.id === address.section)
+    const bar = section?.bars[address.bar - 1]
+    return bar && section
+      ? voiceEvents(
+          barEvents(
+            this.doc,
+            bar,
+            this.track,
+            sectionContexts(this.doc, section)[address.bar - 1]!.ticks,
+          ),
+          address.voice ?? 1,
+        )[address.note - 1]
+      : undefined
   }
 
   /** The selected events, in score order. */
@@ -136,7 +162,11 @@ export class MusicController {
 
   select(address: Address | null, extend = false): void {
     if (!address) this.selection = null
-    else if (extend && this.selection)
+    else if (
+      extend &&
+      this.selection &&
+      (this.selection.anchor.voice ?? 1) === (address.voice ?? 1)
+    )
       this.selection = { anchor: this.selection.anchor, focus: address }
     else this.selection = { anchor: address, focus: address }
   }
@@ -155,8 +185,16 @@ export class MusicController {
       const section = this.doc.sections.find((s) => s.id === address.section)
       if (!section) return null
       const bar = Math.min(address.bar, section.bars.length)
-      const events = barEvents(this.doc, section.bars[bar - 1]!, this.track)
-      return { section: address.section, bar, note: Math.min(address.note, events.length) }
+      const events = voiceEvents(
+        barEvents(
+          this.doc,
+          section.bars[bar - 1]!,
+          this.track,
+          sectionContexts(this.doc, section)[bar - 1]!.ticks,
+        ),
+        address.voice ?? 1,
+      )
+      return events.length ? { ...address, bar, note: Math.min(address.note, events.length) } : null
     }
     const anchor = fix(selection.anchor)
     const focus = fix(selection.focus)
