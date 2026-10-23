@@ -23,6 +23,7 @@ import {
 } from '../src'
 import { FAMILIES } from '../src/synth/instruments/index'
 import type { Voice } from '../src/synth/instruments/voice'
+import { loadDataFromDisk } from '../src/synth/data-disk'
 
 const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12]
 const note = (pitch: number | null, base: 2 | 4 | 8, vel = 0.9): NoteEvent => ({
@@ -86,6 +87,7 @@ function familyDoc(family: string, voices: Record<string, Voice>): MusicDoc {
   }
 }
 
+loadDataFromDisk()
 const [out, ...only] = process.argv.slice(2)
 if (!out) throw new Error('usage: bun scripts/instrument-demos.ts <out-dir> [family …]')
 mkdirSync(out, { recursive: true })

@@ -15,12 +15,16 @@ import {
   serializeText,
   type InstrumentPreset,
 } from '../src'
+import { loadDataFromDisk } from '../src/synth/data-disk'
 import { renderVoice } from '../src/synth/instruments'
 import { VOICES } from '../src/synth/instruments/index'
 import type { Voice } from '../src/synth/instruments/voice'
 import { mulberry32 } from '../src/synth/prng'
 import { render as renderFamily } from './instruments/family'
 import { sample } from './helpers'
+
+// voices fitted to recordings render from their data files
+loadDataFromDisk()
 
 /** The sample with its first track playing `preset` with `params`. */
 function withPreset(preset: InstrumentPreset, params: Record<string, number>) {

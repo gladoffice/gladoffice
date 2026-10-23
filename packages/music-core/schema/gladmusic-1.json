@@ -769,7 +769,8 @@
                   "taiko",
                   "timpani",
                   "gong",
-                  "steelpan"
+                  "steelpan",
+                  "piano"
                 ]
               },
               "params": {

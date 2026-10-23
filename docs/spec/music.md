@@ -268,6 +268,7 @@ pitch read the pitch class (`midi % 12`), as each file documents.
 
 | Preset             | Range  | Model                                                                    | Parameters (defaults)                                                                                                                                        | Author; source                                                                                                           |
 | ------------------ | ------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `piano`            | 21-108 | spectral resynthesis of analysed notes                                   | `brightness` 0.5, `decay` 1, `release` 0.3 s, `stretch` 0                                                                                                    | Claude Opus 5.5; University of Iowa MIS, Steinway & Sons model B                                                         |
 | `harpsichord`      | 29-89  | quill-plucked string pair (8′, 4′ coupler), thin box                     | `brightness` 0.8, `decay` 3 s, `release` 0.04 s, `pluckPosition` 0.1, `body` 0.25, `coupler` 0.2, `level` 0.85                                               | GPT 6 Astra xhigh                                                                                                        |
 | `celesta`          | 60-108 | felt-struck plate modes                                                  | `attack` 0.008 s, `decay` 3.2 s, `release` 0.18 s, `brightness` 0.12, `inharmonicity` 6.8, `damping` 1.4, `level` 0.62                                       | GPT 6 Astra xhigh                                                                                                        |
 | `musicBox`         | 60-108 | comb tooth with inharmonic tines and a tick                              | `attack` 0.001 s, `decay` 4.5 s, `release` 0.22 s, `brightness` 0.3, `damping` 1.6, `noise` 0.025, `level` 0.62                                              | GPT 6 Astra xhigh                                                                                                        |
@@ -383,11 +384,6 @@ loudness-weighted log-mel distance (dB) and MFCC distance to the recording over 
   median of the second half (room, hiss) subtracted;
 - partials that never come within 55 dB of the note's loudest are dropped.
 
-Run from `packages/music-core`:
-`bun tools/analyze/analyze.ts <instrument> [--kind sustained] [--every 6] [--model name]`
-writes `models/<name>.bin`; then add a `spectralVoice('<name>', …)` preset to
-`SPECTRAL` and score it.
-
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,
 sustain point and vibrato; per partial its harmonic number, deviation (0.5 cents), beat
@@ -411,13 +407,27 @@ grid of a held instrument, or damps a decaying one (T60 = `release`, longer in t
 and above MIDI 88, shorter for high partials); `decay` stretches the envelope after 60 ms;
 a sustained model adds its vibrato. Partials and bands below the floors are not rendered.
 
-**Loading.** Models are hashed static assets, fetched on demand, never in a JS chunk:
-`setModelSource(load)` says where bytes come from, `loadModelsFor(doc)` loads the models
-of the spectral presets a score uses (once each; `@gladoffice/music-core/spectral`), and
-rendering a spectral preset whose model is not loaded throws
-`spectral model "<name>" is not loaded`. The editor's render Worker awaits
-`loadModelsFor(doc)` before each update, with URLs from Vite's `import.meta.glob`; Node
-tools and tests call `loadModelsFromDisk()` (`src/synth/spectral/disk.ts`).
+**Loading.** Data files (spectral models, body responses) live in
+`packages/music-core/models/`, are hashed static assets fetched on demand and never sit
+in a JS chunk. A voice lists its files in `Voice.data` (a spectral preset:
+`['<name>.bin']`). `setDataSource(load)` says where bytes come from, `loadDataFor(doc)`
+loads the files of every preset a score uses (once each), `dataOf(file)` hands a voice
+the bytes and `modelOf(name)` the decoded spectral model; rendering a voice whose file
+is not loaded throws `data file "<file>" is not loaded`. The editor's render Worker
+(`@gladoffice/music-core/data`) awaits `loadDataFor(doc)` before each update, with URLs
+from Vite's `import.meta.glob` over `models/*`; Node tools, scripts and tests call
+`loadDataFromDisk()` (`src/synth/data-disk.ts`).
+
+**Adding an instrument.** Build its corpus (`tools/analyze/corpus.ts`), then from
+`packages/music-core` run
+`bun tools/analyze/analyze.ts <instrument> [--kind sustained] [--every 6] [--model <preset>]`,
+which writes `models/<preset>.bin` and prints each note's partial count and the size
+(keep an instrument under about 50 KB: fewer analysed notes with `--every`); add
+`<preset>: spectralVoice('<preset>', { group, author, source, range, params })` to
+`SPECTRAL`, then `bun tools/analyze/score.ts <preset> <instrument> --label after` and
+compare with the preset it replaces. Held instruments (bowed, winds) take
+`--kind sustained`: the note holds at its analysed sustain level with its measured
+vibrato (`vibrato` parameter, a depth scale) and ends with the recorded release.
 
 **Piano** (`piano`, keys, MIDI 21-108; `brightness` 0.5, `decay` 1, `release` 0.3 s,
 `stretch` 0; by Claude Opus 5.5 from the Iowa Steinway & Sons model B): all 87 corpus

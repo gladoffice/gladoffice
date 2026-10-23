@@ -2,8 +2,10 @@
 /**
  * How close a render is to a real recording (docs/spec/music.md, Realism): the distance
  * over time between their log-mel spectra (dB) and between their MFCCs, after both are
- * scaled to the same RMS (timbre and its evolution count, loudness does not), averaged
- * over frames weighted by the reference's loudness and floored 60 dB below its peak.
+ * highpassed at 25 Hz and scaled to the same RMS (timbre and its evolution count,
+ * loudness does not), averaged over frames weighted by the reference's loudness above
+ * its noise floor, both spectra floored per band at the reference's hiss + 3 dB or 60 dB
+ * below its peak.
  * Lower is closer; equal signals score 0.
  *
  *   bun tools/analyze/score.ts <preset> <instrument> [--params '{"brightness":0.5}']
@@ -17,8 +19,12 @@ import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultParams, type InstrumentPreset } from '../../src'
 import { renderVoice } from '../../src/synth/instruments'
+import { biquad } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
-import { SR, VELOCITY, corpusAudio, corpusIndex } from './audio'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { SR, VELOCITY, corpusAudio, corpusIndex, soundingSeconds } from './audio'
+
+export { soundingSeconds }
 import { melFilters, stft } from './dsp'
 
 export const SCORES = '../samples/scores'
@@ -66,8 +72,11 @@ export interface Distance {
 /** Distance of `render` from `reference` over their first `seconds`, both from onset. */
 export function distance(render: Float64Array, reference: Float64Array, seconds = 3): Distance {
   const n = Math.min(Math.round(seconds * SR), reference.length)
-  const a = render.subarray(0, n)
-  const b = reference.subarray(0, n)
+  // 4th-order highpass at 25 Hz: subsonic drift in a recording must not set its level
+  const a = render.slice(0, n)
+  const b = reference.slice(0, n)
+  for (const x of [a, b])
+    for (let pass = 0; pass < 2; pass++) biquad(x, 'highpass', 25, Math.SQRT1_2, SR)
   const ga = 1 / rmsOf(a)
   const gb = 1 / rmsOf(b)
   const frames = Math.max(1, Math.floor(n / HOP))
@@ -81,16 +90,21 @@ export function distance(render: Float64Array, reference: Float64Array, seconds 
   )
   let top = -Infinity
   for (const f of mb) for (const v of f) top = Math.max(top, v)
-  const floor = top - FLOOR_DB
+  // per band, the reference's hiss (its 10th-percentile level) + 3 dB, or 60 dB below its
+  // peak if that is higher: a clean render is not penalised for the recording's noise
+  const floors = Float64Array.from({ length: BANDS }, (_, k) => {
+    const levels = mb.map((f) => f[k]!).sort((x, y) => x - y)
+    return Math.max(top - FLOOR_DB, levels[Math.floor(levels.length * 0.1)]! + 3)
+  })
   // frames weigh by the reference's loudness above the floor, so the attack and the
   // body of the note count more than a quiet tail
   let envelope = 0
   let cepstral = 0
   let total = 0
   for (let t = 0; t < frames; t++) {
-    const fa = ma[t]!.map((v) => Math.max(v, floor))
-    const fb = mb[t]!.map((v) => Math.max(v, floor))
-    const weight = Math.max(...fb) - floor
+    const fa = ma[t]!.map((v, k) => Math.max(v, floors[k]!))
+    const fb = mb[t]!.map((v, k) => Math.max(v, floors[k]!))
+    const weight = Math.max(...mb[t]!.map((v, k) => v - floors[k]!))
     if (weight <= 0) continue
     let s = 0
     for (let k = 0; k < BANDS; k++) s += (fa[k]! - fb[k]!) ** 2
@@ -105,22 +119,8 @@ export function distance(render: Float64Array, reference: Float64Array, seconds 
   return { envelope: envelope / (total || 1), mfcc: cepstral / (total || 1) }
 }
 
-/** Seconds until the 50 ms RMS stays below `db` of its peak: how long the note sounds. */
-export function soundingSeconds(x: Float64Array, db = -40): number {
-  const w = Math.round(0.05 * SR)
-  const rms: number[] = []
-  for (let i = 0; i + w <= x.length; i += w) {
-    let s = 0
-    for (let j = i; j < i + w; j++) s += x[j]! * x[j]!
-    rms.push(Math.sqrt(s / w))
-  }
-  const top = Math.max(...rms)
-  let last = 0
-  rms.forEach((r, i) => {
-    if (r >= top * 10 ** (db / 20)) last = i
-  })
-  return ((last + 1) * w) / SR
-}
+/** the spectral models load on the first render, so tools that only cut audio never need them */
+let modelsLoaded = false
 
 /** One note of a preset with its defaults and `params`, as the synth renders it. */
 export function renderNote(
@@ -130,6 +130,10 @@ export function renderNote(
   hold: number,
   params: Record<string, number> = {},
 ): Float64Array {
+  if (!modelsLoaded) {
+    loadDataFromDisk()
+    modelsLoaded = true
+  }
   const p = { ...defaultParams(preset as InstrumentPreset), ...params }
   return renderVoice(preset as InstrumentPreset, p, [midi], hold, vel, SR, mulberry32(1))
 }
