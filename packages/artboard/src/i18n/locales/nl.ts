@@ -2297,4 +2297,7 @@ export default {
   'Always animate': 'Altijd animeren',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Negeert die instelling. Er zijn minder dan drie flitsen per seconde en herhalende animaties behouden hun pauzeknop.',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

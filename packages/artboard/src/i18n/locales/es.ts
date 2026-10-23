@@ -2310,4 +2310,7 @@ export default {
   'Always animate': 'Animar siempre',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignora ese ajuste. Los destellos se mantienen por debajo de tres por segundo y las animaciones en bucle conservan el botón de pausa.',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

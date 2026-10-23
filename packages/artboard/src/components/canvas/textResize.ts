@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { TextElement } from '../../types'
+import { scaleTextFrom } from '../../text/runs'
+
+/** a selection handle: corners are two letters, edges one */
+export type HandleId = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+
+/** a text box always shows all eight (docs/spec/editors.md, Resizing a text box) */
+export const TEXT_HANDLES: HandleId[] = ['nw', 'ne', 'se', 'sw', 'e', 'w', 'n', 's']
+
+/**
+ * One step of a resize drag on a text box: `start` is the box as the drag began, `next`
+ * its new frame. Corners scale the type, left and right change the width only (a growing
+ * box re-measures its height), top and bottom set the height and make it fixed.
+ */
+export function resizeTextBox(
+  draft: TextElement,
+  start: TextElement,
+  handle: HandleId,
+  next: { x: number; y: number; width: number; height: number },
+) {
+  draft.x = next.x
+  draft.y = next.y
+  draft.width = next.width
+  if (handle.length === 2) {
+    scaleTextFrom(draft, start, next.width / start.width, 2)
+    draft.height = next.height
+  } else if (handle === 'n' || handle === 's') {
+    draft.height = next.height
+    // a shrinking box keeps its autofit and refits to the new height
+    draft.autoHeight = false
+  }
+}
+
+/** Text box options › Resize shape to fit text: the height follows the text again */
+export function fitHeightToText(el: TextElement) {
+  el.autoHeight = true
+  delete el.autofit
+  delete el.fontScale
+  delete el.lnSpcReduction
+}

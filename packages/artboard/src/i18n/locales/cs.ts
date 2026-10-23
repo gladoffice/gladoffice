@@ -2274,4 +2274,7 @@ export default {
   'Always animate': 'Vždy animovat',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignoruje toto nastavení. Záblesky se objevují méně než třikrát za sekundu a opakující se animace mají nadále tlačítko pro pozastavení.',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

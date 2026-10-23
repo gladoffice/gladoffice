@@ -2180,4 +2180,7 @@ export default {
   'Always animate': '始终播放动画',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     '忽略该设置。每秒闪烁仍少于3次，循环动画仍有暂停按钮。',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

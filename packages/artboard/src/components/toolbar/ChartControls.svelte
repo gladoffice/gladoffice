@@ -23,6 +23,7 @@
   import Switch from '../ui/Switch.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import ChartDataDialog from './ChartDataDialog.svelte'
+  import { ui } from '../uiState.svelte'
 
   /**
    * The chart toolbar (docs/spec/editors.md, Charts): chart type, Edit data, chart
@@ -32,7 +33,6 @@
 
   const chart = $derived(el.chart)
   const pie = $derived(isPie(chart.type))
-  let editing = $state(false)
   /** this chart with style `n` applied, for its preview */
   const styledChart = (n: number) => {
     const copy = structuredClone($state.snapshot(chart))
@@ -122,10 +122,19 @@
   />
 {/if}
 <ToolbarDivider />
-<IconBtn label={t('Edit data')} onclick={() => (editing = true)}>
+<!-- labelled where the toolbar has room; double-clicking the chart opens it too -->
+<button
+  type="button"
+  title={t('Edit data')}
+  aria-label={t('Edit data')}
+  data-chart-edit-data
+  onclick={() => (ui.chartData = el.id)}
+  class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-700 transition-colors hover:bg-ink-100"
+>
   <Icon icon={Sheet} size={15} />
-</IconBtn>
-<ChartDataDialog open={editing} onClose={() => (editing = false)} {el} />
+  <span class="hidden lg:inline">{t('Edit data')}</span>
+</button>
+<ChartDataDialog open={ui.chartData === el.id} onClose={() => (ui.chartData = null)} {el} />
 {#if !pie && chart.type !== 'scatter'}
   <IconBtn label={t('Switch Row/Column')} onclick={() => change(switchRowColumn)}>
     <Icon icon={ArrowLeftRight} size={15} />

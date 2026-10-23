@@ -1597,6 +1597,10 @@ within their ranges`.
     chart area's fill and text colour (`background`, `color`), gridlines, data labels and
     legend (`style` remembers which). PPTX: `c:spPr` and `c:txPr` of the chart space,
     both ways.
+  - Edit data opens from the chart toolbar (a labelled button; icon only when the
+    toolbar is narrow) or by double-clicking the chart, as in PowerPoint
+    (`ui.chartData` names the chart whose dialog is open). Acceptance: `double-clicking
+a chart opens Edit data` (`mount.test.ts`).
   - Edit data: a grid of categories by series; add and remove rows and columns, rename
     series and categories, type numbers (blank for none). Changes are one undo step.
     "Color single values" opens on when the chart has a point colour and then stays as
@@ -1930,6 +1934,49 @@ Options menu.
   `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
   `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
 its box and default margins`, `text box margins pad the SVG text`.
+
+### Resizing a text box (Design, Website & App, Slides)
+
+Figma's model: the height of a text box is either its text's (`autoHeight`, the default)
+or the user's (`autoHeight: false`), and the handles switch between them.
+
+- **Handles:** a selected text box (not inside a group) always shows all eight: four
+  corners, left and right, top and bottom, whatever its autofit.
+- **Left and right** change the width; a growing box re-measures its height.
+- **Corners** keep the box's proportions and scale the type with it (every run's size);
+  a growing box then re-measures its height.
+- **Top and bottom** set the height and make it fixed (`autoHeight: false`) in the same
+  undo step as the drag. Text taller than the box overflows it visibly, as in any
+  fixed-height box (there is no overflow marker yet), and the text toolbar offers
+  Top, Middle and Bottom (`verticalAlign`, schema 3 below). A shrinking box
+  (`autofit: 'shrink'`) stays one and refits its text to the new height.
+- **Back to auto height:** double-click the bottom handle, or Text box options ›
+  Resize shape to fit text (the same menu in all three editors). Both clear a shrink
+  autofit as that menu item does, and both are one undo step.
+- **PowerPoint:** unchanged: a growing box is `spAutoFit`, a fixed one has no autofit,
+  a shrinking one `normAutofit`.
+- **Acceptance** (`components/canvas/textResize.test.ts`): `a text box shows top and
+bottom handles whatever its autofit`, `dragging a text box's bottom handle fixes its
+height in one undo step`, `a shrinking box stays shrinking when its height is dragged`,
+  `double-clicking the bottom handle gives the height back to the text`.
+
+### Draw tab (Design, Website & App, Slides)
+
+The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas
+then draws or erases ink (docs/spec/parity/slides-replacement.md, rows 101–103).
+
+- **Putting the pen down:** Esc (also while the keyboard is in the Draw panel), clicking
+  the armed pen again, another tool, V, or leaving the Draw panel (another panel, or
+  closing it). Each clears `ui.pen` and an armed shape (`ui.drawShape`).
+- **While armed** the canvas shows a small chip, "Drawing · Esc to stop", with a Stop
+  button, and a crosshair cursor; once the pen is down the cursor is the default again.
+- **V** is the select tool: with a pen, eraser, shape or Format Painter armed it puts it
+  down (otherwise a typed V reaches a selected text box as before). The shortcuts
+  dialog lists it.
+- **Acceptance:** `leaving the Draw panel puts the pen down`, `Esc in the Draw panel
+puts the pen down` (`panels/DrawPanel.test.ts`), `the canvas cursor is the default
+once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
+  (`shortcuts.test.ts`).
 
 ### Font width and variable axes (Design, Website & App, Slides)
 

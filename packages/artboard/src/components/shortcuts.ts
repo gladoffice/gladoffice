@@ -67,8 +67,7 @@ export function bindShortcuts(
 
     if (e.key === 'Escape') {
       if (ui.painter) ui.painter = null
-      else if (ui.drawShape) ui.drawShape = null
-      else if (ui.pen) ui.pen = null
+      else if (ui.drawShape || ui.pen) ui.putToolsDown()
       else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()
       else if (editor.pointsId) editor.stopEditPoints()
@@ -294,6 +293,20 @@ export function bindShortcuts(
       if (!els[next]) return
       e.preventDefault()
       editor.select([els[next].id])
+      return
+    }
+
+    // ── V, the select tool (Figma, Canva): puts an armed tool down; with none armed a
+    // typed V still reaches a selected text box below
+    if (
+      !mod &&
+      !e.altKey &&
+      e.key.toLowerCase() === 'v' &&
+      (ui.pen || ui.drawShape || ui.painter)
+    ) {
+      e.preventDefault()
+      ui.painter = null
+      ui.putToolsDown()
       return
     }
 

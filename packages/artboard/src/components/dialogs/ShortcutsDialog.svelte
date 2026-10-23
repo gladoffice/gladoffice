@@ -33,6 +33,7 @@
         ['Ctrl+G / Ctrl+Shift+G', 'Group / ungroup'],
         ['Double-click', 'Edit text, crop image, fill photo frame'],
         ['Esc', 'Deselect / finish editing'],
+        ['V', 'Select tool (put the pen down)'],
       ],
     },
     {

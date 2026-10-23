@@ -7,6 +7,7 @@
   import { ADJUSTABLE, adjustmentsOf } from '../../data/adjust'
   import { resizeColumn, resizeRow, scaleTable, scaleTableFrom } from '../../utils/table'
   import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
+  import { fitHeightToText, resizeTextBox, TEXT_HANDLES, type HandleId } from './textResize'
   import {
     angleFrom,
     normalizeDeg,
@@ -25,15 +26,11 @@
   const HANDLE = 11 // screen px
   const ROTATE_OFFSET = 28
 
-  type HandleId = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-
   function handlesFor(el: CanvasElement, nested: boolean): HandleId[] {
     if (nested) return []
     switch (el.type) {
       case 'text':
-        return el.autoHeight === false
-          ? ['nw', 'ne', 'se', 'sw', 'e', 'w', 'n', 's']
-          : ['nw', 'ne', 'se', 'sw', 'e', 'w']
+        return TEXT_HANDLES
       case 'line':
         // a connector is edited by its ends
         return el.connector ? [] : ['e', 'w']
@@ -228,18 +225,14 @@
         editor.updateElements(
           [el.id],
           (draft) => {
+            if (draft.type === 'text' && el.type === 'text') {
+              resizeTextBox(draft, el, handle, next)
+              return
+            }
             draft.x = next.x
             draft.y = next.y
             draft.width = next.width
-            if (draft.type === 'text') {
-              if (handle.length === 2) {
-                if (el.type === 'text') scaleTextFrom(draft, el, f, 2)
-                draft.height = next.height
-              }
-              // e/w: width changed, auto-height re-syncs
-            } else {
-              draft.height = next.height
-            }
+            draft.height = next.height
             // a table's columns and rows stretch with its box
             if (draft.type === 'table' && startTable)
               scaleTableFrom(draft, startTable, next.width, next.height)
@@ -268,6 +261,16 @@
         liveSize = null
         editor.endGesture()
       },
+    })
+  }
+
+  /** double-click on a text box's bottom handle: its height follows the text again */
+  const fitHeight = (e: MouseEvent) => {
+    e.stopPropagation()
+    const id = singleEl?.id
+    if (!id) return
+    editor.updateElements([id], (draft) => {
+      if (draft.type === 'text') fitHeightToText(draft)
     })
   }
 
@@ -427,7 +430,9 @@
       role="presentation"
       class="artboard-handle"
       style={handleStyle(h)}
+      data-handle={h}
       onpointerdown={(e) => onDown(h, e)}
+      ondblclick={h === 's' && singleEl?.type === 'text' ? fitHeight : undefined}
     ></div>
   {/each}
 {/snippet}
