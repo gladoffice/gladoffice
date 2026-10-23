@@ -3,7 +3,9 @@
  * The music editor's render Worker (docs/spec/music.md, Transport): keeps a
  * `MusicRenderer`, so an edit renders only the track × bar segments it changed.
  */
-import { MusicRenderer, type MusicDoc } from '@gladoffice/music-core'
+// the engine alone, without the op and file schemas (zod)
+import { MusicRenderer } from '@gladoffice/music-core/engine'
+import type { MusicDoc } from '@gladoffice/music-core'
 
 export interface RenderRequest {
   id: number

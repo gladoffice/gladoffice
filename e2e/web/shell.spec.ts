@@ -16,9 +16,10 @@ test('each create card names its file types, and the template editors count thei
   await expect(card('docs').locator('.card-formats')).toHaveText('.docx .doc .odt')
   await expect(card('slides').locator('.card-formats')).toHaveText('.pptx .ppt .glad')
   await expect(card('code').locator('.card-formats')).toHaveText('.md .txt .html')
-  await expect(page.locator('.create-card .card-formats')).toHaveCount(7)
+  await expect(card('music').locator('.card-formats')).toHaveText('.gladmusic')
+  await expect(page.locator('.create-card .card-formats')).toHaveCount(8)
   await expect(card('docs').locator('.card-exports')).toHaveText('Also exports: PDF · HTML · PNG')
-  await expect(page.locator('.create-card .card-exports')).toHaveCount(7)
+  await expect(page.locator('.create-card .card-exports')).toHaveCount(8)
   for (const id of ['slides', 'design', 'web'])
     await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
   await expect(page.locator('.create-card .card-templates')).toHaveCount(3)
@@ -40,7 +41,7 @@ test('home is an immediately useful suite without accounts or external requests'
       name: 'Free Office directly in your browser, no account, no tracking.',
     }),
   ).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text'])
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Song'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()

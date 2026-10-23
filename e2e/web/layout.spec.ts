@@ -45,7 +45,7 @@ for (const viewport of viewports) {
         await fallbackFileApis(page)
         await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
         await page.goto('/')
-        await expect(page.locator('.create-card')).toHaveCount(7)
+        await expect(page.locator('.create-card')).toHaveCount(8)
         await expect(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
         await page.evaluate(() => document.fonts.ready)
         expect(await problems(page)).toEqual([])

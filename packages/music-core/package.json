@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "description": "GladOffice music: score model, .gladmusic format, op catalog, check, arranger, synthesizer and WAV encoder (DOM-free)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./engine": "./src/synth/engine.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

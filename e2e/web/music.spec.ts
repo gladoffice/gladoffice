@@ -44,9 +44,10 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   await music.getByRole('button', { name: 'Stop' }).click()
 
   // select A's first note (F#5) and move it a step up in D major: G5
-  const notes = music.locator('.music-system-svg').first().locator('.vf-stavenote')
+  // the intro's two whole rests come first
+  const notes = music.locator('.music-system-svg').first().locator('.vf-notehead')
   const box = (await notes.nth(2).boundingBox())!
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(music.locator('.music-status')).toContainText('A, bar 1, note 1: F#5, Quarter note')
   await page.keyboard.press('ArrowUp')
   await expect(music.locator('.music-status')).toContainText('G5, Quarter note')
