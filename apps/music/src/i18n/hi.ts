@@ -251,6 +251,7 @@ export default {
   param_vibratoDepth: 'विब्राटो की गहराई',
   param_vibratoRate: 'विब्राटो की गति',
   param_voices: 'वॉइस',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'चमक',

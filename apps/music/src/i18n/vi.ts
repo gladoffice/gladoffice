@@ -250,6 +250,7 @@ export default {
   param_vibratoDepth: 'Độ sâu rung',
   param_vibratoRate: 'Tốc độ rung',
   param_voices: 'Số giọng',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Độ sáng',

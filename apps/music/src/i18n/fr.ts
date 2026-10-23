@@ -252,6 +252,7 @@ export default {
   param_vibratoDepth: 'Profondeur du vibrato',
   param_vibratoRate: 'Vitesse du vibrato',
   param_voices: 'Voix',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Brillance',

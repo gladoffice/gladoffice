@@ -250,6 +250,7 @@ export default {
   param_vibratoDepth: 'عمق الاهتزاز',
   param_vibratoRate: 'سرعة الاهتزاز',
   param_voices: 'الأصوات',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'السطوع',

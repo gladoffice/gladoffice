@@ -251,6 +251,7 @@ export const en = {
   param_vibratoDepth: 'Vibrato depth',
   param_vibratoRate: 'Vibrato speed',
   param_voices: 'Voices',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Brightness',

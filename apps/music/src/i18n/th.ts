@@ -250,6 +250,7 @@ export default {
   param_vibratoDepth: 'ความลึกวิบราโต',
   param_vibratoRate: 'ความเร็ววิบราโต',
   param_voices: 'จำนวนเสียง',
+  param_vibrato: 'Vibrato amount',
   param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'ความใส',
