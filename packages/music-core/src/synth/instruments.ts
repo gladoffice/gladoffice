@@ -8,10 +8,10 @@
  */
 import type { InstrumentPreset } from '../model'
 import type { Random } from './prng'
+import { voiceOf } from './instruments/index'
+import { mtof, type Params } from './instruments/voice'
 
-export const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12)
-
-type Params = Record<string, number>
+export { mtof }
 
 /** Points per cycle of a wavetable; lookups interpolate linearly (error below 1e-6). */
 const TABLE = 4096
@@ -43,6 +43,8 @@ const bandLimited = (amps: number[], f: number, sr: number) =>
 
 /** How long the event sounds, in seconds, for a note held `hold` seconds. */
 export function voiceSeconds(preset: InstrumentPreset, p: Params, hold: number): number {
+  const voice = voiceOf(preset)
+  if (voice) return voice.seconds(p, hold)
   switch (preset) {
     case 'bass':
       return hold * 0.95 + p.release!
@@ -391,6 +393,8 @@ export function renderVoice(
   rng: Random,
 ): Float64Array {
   const n = Math.max(1, Math.ceil(voiceSeconds(preset, p, hold) * sr))
+  const voice = voiceOf(preset)
+  if (voice) return renderFamilyVoice(voice, p, pitches, hold, vel, sr, n, rng)
   let out: Float64Array
   switch (preset) {
     case 'kick':
@@ -430,6 +434,29 @@ export function renderVoice(
   const scale =
     vel /
     (preset === 'kick' || preset === 'snare' || preset === 'hat' ? 1 : Math.max(1, pitches.length))
+  if (scale !== 1) for (let i = 0; i < n; i++) out[i] = out[i]! * scale
+  return out
+}
+
+/** A family voice (instruments/): drums render once, pitched voices once per pitch. */
+function renderFamilyVoice(
+  voice: NonNullable<ReturnType<typeof voiceOf>>,
+  p: Params,
+  pitches: number[],
+  hold: number,
+  vel: number,
+  sr: number,
+  n: number,
+  rng: Random,
+): Float64Array {
+  const list = voice.drum ? [pitches[0] ?? 60] : pitches
+  const out = new Float64Array(n)
+  for (const midi of list) {
+    const one = voice.render({ f: mtof(midi), midi, hold, vel, p, sr, n, rng })
+    const len = Math.min(n, one.length)
+    for (let i = 0; i < len; i++) out[i] = out[i]! + one[i]!
+  }
+  const scale = vel / Math.max(1, list.length)
   if (scale !== 1) for (let i = 0; i < n; i++) out[i] = out[i]! * scale
   return out
 }

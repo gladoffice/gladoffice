@@ -4,6 +4,9 @@
  * in ticks (16th notes), instrument presets with their parameters, and defaults.
  */
 
+import { VOICES } from './synth/instruments/index'
+import type { Voice } from './synth/instruments/voice'
+
 export const SCHEMA_VERSION = 1
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -184,7 +187,7 @@ export interface ParamSpec {
   unit?: 's' | 'Hz' | 'cents' | ''
 }
 
-export const PRESETS = {
+const CORE_PRESETS = {
   epiano: {
     range: [21, 108],
     params: {
@@ -297,9 +300,21 @@ export const PRESETS = {
   },
 } satisfies Record<string, { range: [number, number]; params: Record<string, ParamSpec> }>
 
+export const PRESETS: Record<
+  keyof typeof CORE_PRESETS | keyof typeof VOICES,
+  { range: [number, number]; params: Record<string, ParamSpec> }
+> = { ...CORE_PRESETS, ...VOICES }
+
 export type InstrumentPreset = keyof typeof PRESETS
 export const PRESET_NAMES = Object.keys(PRESETS) as InstrumentPreset[]
-export const DRUM_PRESETS: InstrumentPreset[] = ['kick', 'snare', 'hat']
+export const DRUM_PRESETS: InstrumentPreset[] = [
+  'kick',
+  'snare',
+  'hat',
+  ...(Object.entries(VOICES) as [InstrumentPreset, Voice][])
+    .filter(([, voice]) => voice.drum)
+    .map(([name]) => name),
+]
 
 export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> {
   return PRESETS[preset].params as Record<string, ParamSpec>
