@@ -12,7 +12,7 @@ import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { BitmapCanvas } from '../BitmapCanvas';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Field, SelectInput, TextInput } from './form';
+import { Field, SelectInput, TextInput } from './form.tsx';
 
 export function CompareDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();

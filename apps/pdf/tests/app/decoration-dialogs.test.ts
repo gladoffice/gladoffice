@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, changeLanguage } from '@/app/i18n';
-import { WatermarkDialog } from '@/app/components/dialogs/WatermarkDialog';
-import { HeaderFooterDialog } from '@/app/components/dialogs/HeaderFooterDialog';
+import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
+import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
 import { decorationActions, type DecorationActionGuard } from '@/app/document/decoration-actions';
 import type { WatermarkSpec, HeaderFooterSpec } from '@/engine/pdfium/decorations';
 import { useDocumentStore } from '@/app/stores/documentStore';
 
+const mounted: ReturnType<typeof mount>[] = [];
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
@@ -17,8 +19,9 @@ beforeEach(async () => {
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  for (const component of mounted.splice(0)) await unmount(component);
+  document.body.replaceChildren();
   vi.restoreAllMocks();
   useDocumentStore.getState().close();
 });
@@ -39,25 +42,29 @@ for (const kind of ['watermark', 'headerFooter'] as const) {
           },
         );
       const onClose = vi.fn();
-      const view = render(
-        kind === 'watermark' ? (
-          <WatermarkDialog onClose={onClose} />
-        ) : (
-          <HeaderFooterDialog onClose={onClose} />
-        ),
-      );
+      const view = mount(kind === 'watermark' ? WatermarkDialog : HeaderFooterDialog, {
+        target: document.body,
+        props: { onClose },
+      });
+      mounted.push(view);
+      flushSync();
       const apply = screen.getByRole('button', { name: 'Apply' });
       fireEvent.click(apply);
       fireEvent.click(apply);
+      flushSync();
       expect(submit).toHaveBeenCalledTimes(1);
       expect(guard!.document).toBe(useDocumentStore.getState().doc);
       expect(apply).toBeDisabled();
       if (reason === 'cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-      if (reason === 'dispose') view.unmount();
+      if (reason === 'dispose') {
+        await unmount(view);
+        mounted.splice(mounted.indexOf(view), 1);
+      }
       if (reason === 'document') useDocumentStore.getState().close();
       await waitFor(() => expect(guard!.signal!.aborted).toBe(true));
       resolve(true);
       await Promise.resolve();
+      flushSync();
       expect(onClose).toHaveBeenCalledTimes(reason === 'cancel' ? 1 : 0);
     },
   );

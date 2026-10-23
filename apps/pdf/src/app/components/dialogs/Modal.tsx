@@ -82,7 +82,7 @@ export function Button({
 }: {
   children: ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: 'primary' | 'secondary';
   type?: 'button' | 'submit';
   disabled?: boolean;
   testId?: string;
@@ -98,7 +98,6 @@ export function Button({
         variant === 'primary' && 'shrink-0 bg-blue-600 text-white hover:bg-blue-700',
         variant === 'secondary' &&
           'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-        variant === 'danger' && 'bg-red-600 text-(--pdf-on-accent) hover:bg-red-700',
       )}
     >
       {children}

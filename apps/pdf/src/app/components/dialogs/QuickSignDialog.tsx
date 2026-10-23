@@ -18,7 +18,7 @@ import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePick
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Field, TextInput } from './form';
+import { Field, TextInput } from './form.tsx';
 
 interface SavedSignature {
   id: string;

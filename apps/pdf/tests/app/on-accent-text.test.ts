@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it } from 'vitest';
-import { createElement } from 'react';
-import { cleanup, render } from '@testing-library/react';
 import { fireEvent, screen } from '@testing-library/dom';
-import { flushSync, mount, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Toasts from '@/app/components/Toasts.svelte';
-import { Button } from '@/app/components/dialogs/Modal';
+import Button from '@/app/components/dialogs/Button.svelte';
 import { useUiStore } from '@/app/stores/uiStore';
 
 let toasts: ReturnType<typeof mount>;
+let button: ReturnType<typeof mount>;
 afterEach(async () => {
   await unmount(toasts);
-  cleanup();
+  await unmount(button);
   document.body.replaceChildren();
   useUiStore.setState({ toasts: [] });
 });
@@ -30,7 +29,14 @@ it('PDF error and success toasts and the danger button keep light text in both t
   document.body.append(target);
   toasts = mount(Toasts, { target });
   flushSync();
-  render(createElement(Button, { variant: 'danger', children: 'Delete' }));
+  button = mount(Button, {
+    target,
+    props: {
+      variant: 'danger',
+      children: createRawSnippet(() => ({ render: () => '<span>Delete</span>' })),
+    },
+  });
+  flushSync();
   for (const name of ['Failed', 'Saved', 'Delete']) {
     const element = screen.getByRole('button', { name });
     expect(element.className).toContain('text-(--pdf-on-accent)');

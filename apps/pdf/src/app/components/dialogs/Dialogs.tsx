@@ -1,37 +1,38 @@
 // Modified by GladOffice.
+import { SvelteFeature } from '../SvelteFeature';
 import { ImageToolsHost } from './ImageToolsHost';
 import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
 import { PageToolsHost } from './PageToolsHost';
 import { useUiStore } from '@/app/stores/uiStore';
 import { InsertPagesDialog } from './InsertPagesDialog';
-import { DeletePagesDialog } from './DeletePagesDialog';
-import { ExtractPagesDialog } from './ExtractPagesDialog';
-import { ReplacePagesDialog } from './ReplacePagesDialog';
-import { CropDialog } from './CropDialog';
-import { SplitDialog } from './SplitDialog';
-import { CompressDialog } from './CompressDialog';
-import { HeaderFooterDialog } from './HeaderFooterDialog';
-import { PageNumbersDialog } from './PageNumbersDialog';
-import { WatermarkDialog } from './WatermarkDialog';
-import { BackgroundDialog } from './BackgroundDialog';
-import { LinkDialog } from './LinkDialog';
-import { PropertiesDialog } from './PropertiesDialog';
+import DeletePagesDialog from './DeletePagesDialog.svelte';
+import ExtractPagesDialog from './ExtractPagesDialog.svelte';
+import ReplacePagesDialog from './ReplacePagesDialog.svelte';
+import CropDialog from './CropDialog.svelte';
+import SplitDialog from './SplitDialog.svelte';
+import CompressDialog from './CompressDialog.svelte';
+import HeaderFooterDialog from './HeaderFooterDialog.svelte';
+import PageNumbersDialog from './PageNumbersDialog.svelte';
+import WatermarkDialog from './WatermarkDialog.svelte';
+import BackgroundDialog from './BackgroundDialog.svelte';
+import LinkDialog from './LinkDialog.svelte';
+import PropertiesDialog from './PropertiesDialog.svelte';
 import { QuickSignDialog } from './QuickSignDialog';
-import { ProtectDialog } from './ProtectDialog';
-import { RemoveSecurityDialog } from './RemoveSecurityDialog';
+import ProtectDialog from './ProtectDialog.svelte';
+import RemoveSecurityDialog from './RemoveSecurityDialog.svelte';
 import { SignDialog } from './SignDialog';
-import { CreateIdDialog } from './CreateIdDialog';
-import { ApplyRedactionsDialog } from './ApplyRedactionsDialog';
-import { ToImagesDialog } from './ToImagesDialog';
-import { OcrDialog } from './OcrDialog';
-import { ExtractTextDialog } from './ExtractTextDialog';
-import { BatesDialog } from './BatesDialog';
-import { HtmlDialog } from './HtmlDialog';
+import CreateIdDialog from './CreateIdDialog.svelte';
+import ApplyRedactionsDialog from './ApplyRedactionsDialog.svelte';
+import ToImagesDialog from './ToImagesDialog.svelte';
+import OcrDialog from './OcrDialog.svelte';
+import ExtractTextDialog from './ExtractTextDialog.svelte';
+import BatesDialog from './BatesDialog.svelte';
+import HtmlDialog from './HtmlDialog.svelte';
 import { BatchDialog } from './BatchDialog';
 import { MeasureDialog } from './MeasureDialog';
 import { CompareDialog } from './CompareDialog';
-import { TrustDialog } from './TrustDialog';
-import { PrintDialog } from './PrintDialog';
+import TrustDialog from './TrustDialog.svelte';
+import PrintDialog from './PrintDialog.svelte';
 
 /** Mounts whichever feature dialog the UI store asked for. */
 export function Dialogs() {
@@ -47,9 +48,9 @@ export function Dialogs() {
     case 'splitGrid':
       return <PageToolsHost key={dialog.kind} request={dialog} />;
     case 'bates':
-      return <BatesDialog {...props} />;
+      return <SvelteFeature component={BatesDialog} props={props} />;
     case 'html':
-      return <HtmlDialog {...props} />;
+      return <SvelteFeature component={HtmlDialog} props={props} />;
     case 'batch':
       return <BatchDialog {...props} />;
     case 'measure':
@@ -57,33 +58,33 @@ export function Dialogs() {
     case 'compare':
       return <CompareDialog {...props} />;
     case 'trust':
-      return <TrustDialog {...props} />;
+      return <SvelteFeature component={TrustDialog} props={props} />;
     case 'insertPages':
       return <InsertPagesDialog {...props} />;
     case 'deletePages':
-      return <DeletePagesDialog {...props} />;
+      return <SvelteFeature component={DeletePagesDialog} props={props} />;
     case 'extractPages':
-      return <ExtractPagesDialog {...props} />;
+      return <SvelteFeature component={ExtractPagesDialog} props={props} />;
     case 'replacePages':
-      return <ReplacePagesDialog {...props} />;
+      return <SvelteFeature component={ReplacePagesDialog} props={props} />;
     case 'crop':
-      return <CropDialog {...props} />;
+      return <SvelteFeature component={CropDialog} props={props} />;
     case 'split':
-      return <SplitDialog {...props} />;
+      return <SvelteFeature component={SplitDialog} props={props} />;
     case 'compress':
-      return <CompressDialog {...props} />;
+      return <SvelteFeature component={CompressDialog} props={props} />;
     case 'headerFooter':
-      return <HeaderFooterDialog {...props} />;
+      return <SvelteFeature component={HeaderFooterDialog} props={props} />;
     case 'pageNumbers':
-      return <PageNumbersDialog {...props} />;
+      return <SvelteFeature component={PageNumbersDialog} props={props} />;
     case 'watermark':
-      return <WatermarkDialog {...props} />;
+      return <SvelteFeature component={WatermarkDialog} props={props} />;
     case 'background':
-      return <BackgroundDialog {...props} />;
+      return <SvelteFeature component={BackgroundDialog} props={props} />;
     case 'link':
-      return <LinkDialog {...props} />;
+      return <SvelteFeature component={LinkDialog} props={props} />;
     case 'properties':
-      return <PropertiesDialog {...props} />;
+      return <SvelteFeature component={PropertiesDialog} props={props} />;
     case 'quickSign':
       return (
         <QuickSignDialog
@@ -92,23 +93,23 @@ export function Dialogs() {
         />
       );
     case 'protect':
-      return <ProtectDialog {...props} />;
+      return <SvelteFeature component={ProtectDialog} props={props} />;
     case 'removeSecurity':
-      return <RemoveSecurityDialog {...props} />;
+      return <SvelteFeature component={RemoveSecurityDialog} props={props} />;
     case 'sign':
       return <SignDialog {...props} />;
     case 'createId':
-      return <CreateIdDialog {...props} />;
+      return <SvelteFeature component={CreateIdDialog} props={props} />;
     case 'applyRedactions':
-      return <ApplyRedactionsDialog {...props} />;
+      return <SvelteFeature component={ApplyRedactionsDialog} props={props} />;
     case 'toImages':
-      return <ToImagesDialog {...props} />;
+      return <SvelteFeature component={ToImagesDialog} props={props} />;
     case 'ocr':
-      return <OcrDialog {...props} />;
+      return <SvelteFeature component={OcrDialog} props={props} />;
     case 'extractText':
-      return <ExtractTextDialog {...props} />;
+      return <SvelteFeature component={ExtractTextDialog} props={props} />;
     case 'print':
-      return <PrintDialog {...props} />;
+      return <SvelteFeature component={PrintDialog} props={props} />;
     default:
       return null;
   }

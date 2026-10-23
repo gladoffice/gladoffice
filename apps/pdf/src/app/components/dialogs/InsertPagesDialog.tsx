@@ -7,7 +7,7 @@ import { pageActions } from '@/app/document/pageActions';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { parsePageRanges } from '@/engine/pdfium/pages';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Field, NumberInput, Radio, Row, SelectInput, TextInput } from './form';
+import { Field, NumberInput, Radio, Row, SelectInput, TextInput } from './form.tsx';
 
 type Position = 'start' | 'before' | 'after' | 'end' | 'at';
 

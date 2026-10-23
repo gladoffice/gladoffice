@@ -16,7 +16,7 @@ import {
 import type { Point } from '@/engine/pdfium/annots';
 import { BitmapCanvas } from '../BitmapCanvas';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Field, NumberInput, SelectInput } from './form';
+import { Field, NumberInput, SelectInput } from './form.tsx';
 
 export function MeasureDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();

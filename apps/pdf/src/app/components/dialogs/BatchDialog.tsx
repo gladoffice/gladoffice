@@ -10,7 +10,7 @@ import {
 } from '@/engine/batch';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Checkbox, Field, NumberInput, Row, SelectInput, TextInput } from './form';
+import { Checkbox, Field, NumberInput, Row, SelectInput, TextInput } from './form.tsx';
 const ORDER = ['rotate', 'watermark', 'bates', 'flatten', 'compress'] as const;
 export function BatchDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();

@@ -120,8 +120,21 @@ parents host converted children through `SvelteFeature`:
    `PDF error and success toasts and the danger button keep light text in both themes`,
    `mounted XFA host accepts the current save request and removes its modal`.
 2. B2: dialogs (modal chrome, form controls, the dialog host, every dialog,
-   password and error dialogs).
+   password and error dialogs). B2a converts the first 23 dialogs and their shared
+   controls; the remaining React dialogs keep their chrome until B2b. Native modals
+   preserve accessible descriptions, autofocus, launcher focus restoration and
+   dismissal on Escape, close-button or backdrop clicks (not padding clicks).
+   B2b must move Password/Error dialogs to the native top layer too: their retained
+   Radix overlays cannot cover an open native modal during this intermediate batch.
+   Acceptance: `PDF modal closes on Escape, the close button and a backdrop click but not on its padding`,
+   `PDF modal focuses its first control and returns focus to the launcher on close`.
 3. B3: side panels (the left panel and its five panels, the properties panels).
+   Keep thumbnail render queues and bitmap release, page selection and reordering,
+   bookmark scan cancellation, annotation/form edits and mobile properties focus.
+   The page action menu uses an auto popover, viewport-clamped pointer or anchor
+   positioning, enabled-item keyboard navigation and focus restoration on close.
+   Acceptance: `PDF action menu moves through enabled items with arrow keys and runs the chosen one`,
+   `PDF action menu closes on Escape and returns focus to its launcher`.
 4. B4: ribbon and toolbar (buttons, menus, File menu, font list, tabs, toolbar hooks).
 5. B5: page stage and its overlays (text, annotation, form, link, find and draw
    layers, page view and stage, the text and image editing overlays, marquee).

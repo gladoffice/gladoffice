@@ -8,7 +8,7 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { isSigned } from '@/app/document/saveDocument';
 import { readPermissions } from '@/engine/pdfium/security';
 import { Button, Modal, ModalButtons } from './Modal';
-import { Checkbox, Field, Row, SelectInput, TextInput } from './form';
+import { Checkbox, Field, Row, SelectInput, TextInput } from './form.tsx';
 import type { OpenedFile } from '@/platform';
 import { getPlatform } from '@/platform';
 import type { ValidationFiles } from '@/engine/sign/ltv';
