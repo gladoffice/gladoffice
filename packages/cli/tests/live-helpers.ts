@@ -93,6 +93,12 @@ export const FAKE_TOOLS: ToolInfo[] = [
     inputSchema: object({ tabId: str, name: str, revision: str }, ['tabId', 'name', 'revision']),
   },
   {
+    name: 'tab_inspect',
+    effect: 'read',
+    description: "Read a tab's AI context.",
+    inputSchema: object({ tabId: str }, ['tabId']),
+  },
+  {
     name: 'tab_execute',
     effect: 'edit',
     destructive: true,
@@ -118,6 +124,8 @@ export interface FakeApp {
   calls: FakeCall[]
   /** Answers a call; the default plays a docs tab `t1` named Report.docx. */
   answer: (call: FakeCall) => Reply | Promise<Reply>
+  /** How many list_tools to deny as a loading page does (control-unavailable). */
+  loading: number
   /** Sends bye to every connected client (the tab was closed). */
   closeTab(): void
   close(): Promise<void>
@@ -179,6 +187,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     hellos: [],
     calls: [],
     answer: defaultAnswer,
+    loading: 0,
     closeTab() {
       for (const socket of sockets)
         socket.write(encodeLine(message({ type: 'bye', reason: 'page-closed' })))
@@ -218,6 +227,17 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
           )
           break
         case 'list_tools':
+          if (app.loading > 0) {
+            app.loading--
+            send(
+              message({
+                type: 'denied',
+                ...(msg.id ? { id: msg.id } : {}),
+                reason: 'control-unavailable',
+              }),
+            )
+            break
+          }
           send(
             message({
               type: 'tools',

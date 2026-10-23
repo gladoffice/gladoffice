@@ -475,6 +475,71 @@ const CASES: [string, unknown[], () => void][] = [
     [{ op: 'moveSection', id: 's2', dir: 'up' }],
     () => expect(doc().pages[0]!.id).toBe('p2'),
   ],
+  [
+    'arrange places elements in a row, a column and a grid inside a box',
+    [
+      {
+        op: 'arrange',
+        ids: ['a', 'b', 'c'],
+        layout: 'row',
+        box: { x: 100, y: 200, width: 940, height: 100 },
+        gap: 20,
+      },
+    ],
+    () => {
+      // three cells of (940 - 2 × 20) / 3 = 300 px
+      expect(['a', 'b', 'c'].map((id) => [el(id).x, el(id).y, el(id).width])).toEqual([
+        [100, 200, 300],
+        [420, 200, 300],
+        [740, 200, 300],
+      ])
+    },
+  ],
+  [
+    'arrange a column without fitting keeps the sizes',
+    [
+      {
+        op: 'arrange',
+        ids: ['a', 'b'],
+        layout: 'column',
+        box: { x: 0, y: 0, width: 500, height: 500 },
+        gap: 10,
+        fit: false,
+      },
+    ],
+    () => {
+      expect([el('a').x, el('a').y, el('a').width, el('a').height]).toEqual([0, 0, 100, 100])
+      expect([el('b').x, el('b').y, el('b').height]).toEqual([0, 255, 100])
+    },
+  ],
+  [
+    'arrange a grid of four in two columns',
+    [
+      {
+        op: 'arrange',
+        ids: ['a', 'b', 'c', 'img'],
+        layout: 'grid',
+        columns: 2,
+        box: { x: 0, y: 0, width: 210, height: 210 },
+        gap: 10,
+      },
+    ],
+    () => {
+      expect(
+        ['a', 'b', 'c', 'img'].map((id) => [el(id).x, el(id).y, el(id).width, el(id).height]),
+      ).toEqual([
+        [0, 0, 100, 100],
+        [110, 0, 100, 100],
+        [0, 110, 100, 100],
+        [110, 110, 100, 100],
+      ])
+    },
+  ],
+  [
+    'renameDocument renames the document and its first save',
+    [{ op: 'renameDocument', name: 'Q3 review' }],
+    () => expect(doc().name).toBe('Q3 review'),
+  ],
 ]
 
 describe('design ops through the artboard agent surface', () => {
@@ -508,6 +573,40 @@ describe('design ops through the artboard agent surface', () => {
 
 describe('design ops refuse what the editor would not make', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('a refused field names its unit and range', async () => {
+    const { output } = await apply('units', [
+      { op: 'updateElement', id: 't', set: { letterSpacing: 4 } },
+    ])
+    const failure = output.failure as { error: string }
+    expect(failure.error).toMatch(/^set\.letterSpacing: .*\(letterSpacing: em, -1\.\.2\)$/)
+    const { output: px } = await apply('px', [
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'x', letterSpacing: '4px' } },
+    ])
+    expect((px.failure as { error: string }).error).toMatch(
+      /letterSpacing: .*number.*\(letterSpacing: em, -1\.\.2\)/,
+    )
+    // the guide lists the units and ranges
+    const guide = designOpCatalogBody()
+    expect(guide).toBeTruthy()
+    const { DESIGN_ELEMENT_FIELDS } = await import('./design-ops')
+    expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -1..2)')
+  })
+
+  it("addElement takes the caller's id and later ops of the batch use it", async () => {
+    const { output } = await apply('ids', [
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'card-1', x: 0, y: 0 } },
+      { op: 'addElement', page: 0, element: { type: 'text', id: 'card-1-text', text: 'One' } },
+      { op: 'move', id: 'card-1-text', x: 40, y: 40 },
+    ])
+    expect(output.applied).toBe(true)
+    expect((output.records as { created?: string }[]).map((r) => r.created)).toEqual([
+      'card-1',
+      'card-1-text',
+      undefined,
+    ])
+    expect([el('card-1-text').x, el('card-1-text').y]).toEqual([40, 40])
+  })
 
   it('updateElement writes only checked fields: animations and effects go through their ops', async () => {
     const fade = { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 }

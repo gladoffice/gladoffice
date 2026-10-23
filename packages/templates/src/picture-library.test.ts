@@ -24,6 +24,7 @@ import {
   type LibraryRecord,
 } from '../scripts/picture-records.mjs'
 import { buildLibrary } from '../scripts/build-library.mjs'
+import type { PictureEntry } from './picture-rank'
 
 const fixture = (name: string) => {
   const png = PNG.sync.read(readFileSync(join(__dirname, 'fixtures', 'library', name)))
@@ -320,5 +321,47 @@ describe('the browser index', () => {
       head.subjects.indexOf('person'),
     ])
     expect(cut).toEqual(['cut.webp', [0], 80, head.sides.indexOf('left'), INDEX_FLAGS.cutout, -1])
+  })
+})
+
+describe('searching the library', () => {
+  const entry = (name: string, subject: string, styles: string[], aspect = 1.5): PictureEntry => ({
+    name,
+    subject,
+    styles,
+    aspect,
+    textSide: 'none' as PictureEntry['textSide'],
+    cutout: false,
+    flags: [],
+    thumb: true,
+  })
+  const entries = [
+    entry('desk.jpg', 'business/desk-office', ['flat-illustration']),
+    entry('chart.jpg', 'business/finance', ['flat-illustration'], 1),
+    entry('coins.jpg', 'business/finance', ['watercolor'], 1.5),
+    entry('cake.jpg', 'food/desserts-baking', ['watercolor']),
+  ]
+
+  it('picture_search finds library pictures by subject and for a frame', async () => {
+    const { searchPictures } = await import('./picture-library')
+    // a subject word counts more than a style word; a square frame prefers the square picture
+    expect(searchPictures(entries, 'finance watercolor', { n: 8 }).map((h) => h.name)).toEqual([
+      'coins.jpg',
+      'chart.jpg',
+      'cake.jpg',
+    ])
+    expect(
+      searchPictures(entries, 'finance', { n: 8, slot: { width: 300, height: 300 } }).map(
+        (h) => h.name,
+      ),
+    ).toEqual(['chart.jpg', 'coins.jpg'])
+    expect(searchPictures(entries, 'cake.jpg', { n: 1 })[0]).toMatchObject({
+      name: 'cake.jpg',
+      subject: 'food/desserts-baking',
+      styles: ['watercolor'],
+      aspect: 1.5,
+    })
+    expect(searchPictures(entries, 'business', { n: 8, exclude: ['desk.jpg'] })).toHaveLength(2)
+    expect(searchPictures(entries, 'submarine', { n: 8 })).toEqual([])
   })
 })

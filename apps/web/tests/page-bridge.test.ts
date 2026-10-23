@@ -18,6 +18,7 @@ import {
   createWindowTransport,
   type BridgeTransport,
   type PageBridge,
+  type PageBridgeOptions,
 } from '../src/page-bridge'
 import {
   PAGE_MARK,
@@ -92,7 +93,11 @@ function fakeUser() {
   }
 }
 
-function setup(kind: EndpointKind = 'web') {
+function setup(
+  kind: EndpointKind = 'web',
+  failures = 0,
+  allowedNames?: PageBridgeOptions['allowedNames'],
+) {
   const transport = memoryTransport(kind)
   const user = fakeUser()
   const controls: ReturnType<typeof fakeControl>[] = []
@@ -102,12 +107,15 @@ function setup(kind: EndpointKind = 'web') {
     version: '1.2.3',
     controlVersion: 1,
     createControl: () => {
+      // a page still loading its modules cannot create the control yet
+      if (failures-- > 0) throw new Error('Failed to fetch dynamically imported module')
       const control = fakeControl()
       controls.push(control)
       return control as unknown as WorkspaceControl
     },
     ask: user.ask,
     onClients: (names) => void clients.push(names),
+    ...(allowedNames ? { allowedNames } : {}),
   })
   /** The messages sent to one session (undefined: the default one). */
   const to = (session?: string) =>
@@ -240,6 +248,55 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(to('s2')).toHaveLength(3))
     expect(to('s2')[2]).toMatchObject({ id: 'd', reply: { code: 'forbidden' } })
     expect(controls).toHaveLength(0)
+  })
+
+  it('page bridge creates the control again once before it answers control-unavailable', async () => {
+    for (const [failures, answer] of [
+      [1, 'tools'],
+      [2, 'denied'],
+    ] as const) {
+      const { transport, user, to } = setup('web', failures)
+      transport.deliver(hello('s1', 'Claude Code'))
+      await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+      user.questions[0]!.answer(true)
+      await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+      transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+      await vi.waitFor(() => expect(to('s1')).toHaveLength(2), { timeout: 3000 })
+      expect(to('s1')[1]).toMatchObject({ type: answer, id: 't' })
+      if (answer === 'denied') expect(to('s1')[1]).toMatchObject({ reason: 'control-unavailable' })
+    }
+  })
+
+  it('a reload restores an allowed name without asking and disconnect forgets it', async () => {
+    // the tab's sessionStorage, shared by the page loads of one tab
+    let stored: string[] = []
+    const storage = { load: () => [...stored], save: (names: string[]) => void (stored = names) }
+    const first = setup('web', 0, storage)
+    first.transport.deliver(hello('s1', 'Claude Code'))
+    first.transport.deliver(hello('s2', 'Codex', 'x'))
+    await vi.waitFor(() => expect(first.user.questions).toHaveLength(1))
+    first.user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(first.user.questions).toHaveLength(2))
+    first.user.questions[1]!.answer(false)
+    await vi.waitFor(() => expect(first.to('s2')).toHaveLength(1))
+    // only the allowed name is kept: a decline lasts one page load
+    expect(stored).toEqual(['Claude Code'])
+
+    // the page reloads: the client says hello again and is welcomed without a prompt
+    const second = setup('web', 0, storage)
+    second.transport.deliver(hello('s3', 'Claude Code'))
+    await vi.waitFor(() => expect(second.to('s3')).toEqual([welcome('s3')]))
+    expect(second.user.ask).not.toHaveBeenCalled()
+    expect(second.clients.at(-1)).toEqual(['Claude Code'])
+    second.transport.deliver(hello('s4', 'Codex'))
+    await vi.waitFor(() => expect(second.user.questions).toHaveLength(1))
+
+    // Disconnect forgets it, for this load and the next
+    second.bridge.disconnect()
+    expect(stored).toEqual([])
+    const third = setup('web', 0, storage)
+    third.transport.deliver(hello('s5', 'Claude Code'))
+    await vi.waitFor(() => expect(third.user.questions).toHaveLength(1))
   })
 
   it('disconnect sends bye to every session and ends their runs', async () => {

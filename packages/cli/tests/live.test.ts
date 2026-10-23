@@ -9,8 +9,10 @@ import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/typ
 import { afterEach, describe, expect, it } from 'vitest'
 import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
 import { createContext, disposeContext } from '../src/mcp/run'
+import { liveTiming } from '../src/mcp/live'
 import { createMcpServer } from '../src/mcp/server'
 import { run } from './helpers'
+import type { Reply } from '@gladoffice/bridge-protocol'
 import { DOCX_BYTES, FAKE_TOOLS, startFakeApp, type FakeApp } from './live-helpers'
 
 let app: FakeApp | undefined
@@ -249,6 +251,103 @@ describe('MCP live tools', () => {
     } finally {
       await client.close()
       disposeContext(ctx)
+    }
+  })
+
+  async function mcpClient(fake: FakeApp) {
+    const ctx = createContext({ cwd: fake.env.GLADOFFICE_HOME!, env: fake.env, log: () => {} })
+    const server = await createMcpServer(ctx)
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    await server.connect(serverSide)
+    const client = new Client({ name: 'claude-code', version: '9' })
+    await client.connect(clientSide)
+    return {
+      client,
+      close: async () => {
+        await client.close()
+        disposeContext(ctx)
+      },
+    }
+  }
+
+  it('MCP live results carry pictures as image blocks and editor output as text', async () => {
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const output = JSON.stringify({ pages: [{ index: 0 }] })
+      app.answer = ({ tool }): Reply =>
+        tool === 'tab_execute'
+          ? {
+              ok: true,
+              value: {
+                output,
+                summary: 'Rendered',
+                images: [{ base64: 'anBlZw==', mime: 'image/jpeg' }],
+              },
+            }
+          : {
+              ok: true,
+              value: {
+                manifest: { domain: 'artboard', tools: [], systemPrompt: 'Edit.' },
+                document: 'Design "Deck"',
+                selection: null,
+              },
+            }
+      const rendered = await client.callTool({
+        name: 'live_tab_execute',
+        arguments: { tabId: 't1', tool: 'render', input: {} },
+      })
+      // the output is the editor's own JSON, not a string inside JSON
+      expect(rendered.content).toEqual([
+        { type: 'text', text: output },
+        { type: 'image', data: 'anBlZw==', mimeType: 'image/jpeg' },
+      ])
+      const inspected = await client.callTool({
+        name: 'live_tab_inspect',
+        arguments: { tabId: 't1' },
+      })
+      expect(inspected.content).toEqual([
+        {
+          type: 'text',
+          text: JSON.stringify({
+            manifest: { domain: 'artboard', tools: [], systemPrompt: 'Edit.' },
+            selection: null,
+          }),
+        },
+        { type: 'text', text: 'Design "Deck"' },
+      ])
+      app.answer = () => ({
+        ok: true,
+        value: { output: '{"applied":false}', summary: 'Rejected', isError: true },
+      })
+      const rejected = await client.callTool({
+        name: 'live_tab_execute',
+        arguments: { tabId: 't1', tool: 'design_apply', input: {} },
+      })
+      expect(rejected.isError).toBe(true)
+      expect(rejected.content).toEqual([{ type: 'text', text: '{"applied":false}' }])
+    } finally {
+      await close()
+    }
+  })
+
+  it('live_connect retries once when the page is still loading', async () => {
+    app = await startFakeApp()
+    liveTiming.retryMs = 10
+    const { client, close } = await mcpClient(app)
+    try {
+      app.loading = 1
+      const connected = await client.callTool({ name: 'live_connect', arguments: {} })
+      expect(connected.isError).toBeFalsy()
+      expect(app.hellos).toHaveLength(2)
+      app.loading = 2
+      const failed = await client.callTool({ name: 'live_connect', arguments: {} })
+      expect(failed.isError).toBe(true)
+      expect((failed.content as any)[0].text).toMatch(/still loading or reloading/)
+    } finally {
+      liveTiming.retryMs = 1500
+      await close()
     }
   })
 })

@@ -10,6 +10,8 @@ import {
   parseContent,
   roleQuestions,
   slideRoles,
+  UNPLACED_HINT,
+  unplacedReport,
   writeContent,
 } from '../../../artboard/src/agent/content'
 import {
@@ -225,6 +227,9 @@ export async function writeContentTo(
       moved: result.moved,
       added: result.added,
       placed: result.placed,
+      ...(result.split ? { split: result.split } : {}),
+      ...(result.fonts.length ? { fonts: result.fonts } : {}),
+      ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
       ...(decided ? { decisions: decided.decisions } : {}),
     },
     ...(decided?.warning ? { warning: decided.warning } : {}),

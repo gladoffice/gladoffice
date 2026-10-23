@@ -72,6 +72,7 @@ describe('artboard agent surface', () => {
       'design_apply',
       'write_design',
       'restyle_design',
+      'measure_text',
       'render',
     ])
     expect(run.context.document).toContain('Design "Poster" (design, 1080x1080 px, 1 pages)')
@@ -505,6 +506,7 @@ describe('artboard agent surface', () => {
       'guide',
       'design_read',
       'design_check',
+      'measure_text',
       'render',
     ])
     expect(context.document).toContain('Slide Master view is open')

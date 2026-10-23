@@ -81,6 +81,31 @@ export const ARRANGE_OP_SCHEMAS = {
       axis: z.enum(['horizontal', 'vertical']),
     })
     .describe('Space three or more top-level elements evenly between the outermost two'),
+  arrange: z
+    .object({
+      op: z.literal('arrange'),
+      ids: z.array(elementId).min(1).describe('in reading order'),
+      layout: z.enum(['row', 'column', 'grid']),
+      box: z
+        .object({
+          x: z.number(),
+          y: z.number(),
+          width: z.number().positive(),
+          height: z.number().positive(),
+        })
+        .strict()
+        .optional()
+        .describe('page px; default the box around the elements'),
+      gap: z.number().min(0).optional().describe('px between cells (default 24)'),
+      columns: z.number().int().min(1).max(24).optional().describe('grid: cells per row'),
+      fit: z
+        .boolean()
+        .optional()
+        .describe('default true: each takes its cell size (a group keeps its own)'),
+    })
+    .describe(
+      'Lay top-level elements of one page out in equal cells of a box: a row, a column or a grid',
+    ),
   setEffects: z
     .object({
       op: z.literal('setEffects'),
@@ -130,6 +155,18 @@ export const ARRANGE_OP_SCHEMAS = {
     .describe('Link an element to a web address or another page of the document'),
 } as const
 
+/** the box around elements (their unrotated boxes) */
+function boundsOf(els: { x: number; y: number; width: number; height: number }[]) {
+  const x = Math.min(...els.map((e) => e.x))
+  const y = Math.min(...els.map((e) => e.y))
+  return {
+    x,
+    y,
+    width: Math.max(...els.map((e) => e.x + e.width)) - x,
+    height: Math.max(...els.map((e) => e.y + e.height)) - y,
+  }
+}
+
 type ArrangeOp = {
   [K in keyof typeof ARRANGE_OP_SCHEMAS]: z.infer<(typeof ARRANGE_OP_SCHEMAS)[K]>
 }[keyof typeof ARRANGE_OP_SCHEMAS]
@@ -162,6 +199,34 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const page = topLevelPage(doc, op.ids)
       if (new Set(op.ids).size < 3) throw new OpError('give three or more distinct elements')
       distributeElements(page, op.ids, op.axis === 'horizontal' ? 'h' : 'v')
+      return { op: op.op, page: page.id }
+    }
+    case 'arrange': {
+      const page = topLevelPage(doc, op.ids)
+      if (new Set(op.ids).size !== op.ids.length) throw new OpError('ids must be distinct')
+      const els = op.ids.map((id) => element(doc, id).el)
+      const box = op.box ?? boundsOf(els)
+      const n = els.length
+      const columns =
+        op.layout === 'row'
+          ? n
+          : op.layout === 'column'
+            ? 1
+            : Math.min(n, op.columns ?? Math.ceil(Math.sqrt(n)))
+      const rows = Math.ceil(n / columns)
+      const gap = op.gap ?? 24
+      const cellW = (box.width - gap * (columns - 1)) / columns
+      const cellH = (box.height - gap * (rows - 1)) / rows
+      if (cellW <= 0 || cellH <= 0) throw new OpError('the box is too small for the gaps')
+      els.forEach((el, i) => {
+        el.x = box.x + (i % columns) * (cellW + gap)
+        el.y = box.y + Math.floor(i / columns) * (cellH + gap)
+        // a group's children are not scaled: it keeps its size
+        if (op.fit === false || el.type === 'group') return
+        el.width = cellW
+        el.height = cellH
+        if (el.type === 'text') el.autoHeight = false
+      })
       return { op: op.op, page: page.id }
     }
     case 'setEffects': {

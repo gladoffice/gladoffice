@@ -291,13 +291,13 @@ const strokeStyle = z.enum(['solid', 'dashed', 'dotted', 'dash-dot'])
 const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const textStyle = {
   fontFamily: styleValue,
-  fontSize: z.number().min(6).max(600),
+  fontSize: z.number().min(6).max(600).describe('px'),
   fontWeight: z.number().min(1).max(1000),
   italic: z.boolean(),
   underline: z.boolean(),
   strike: z.boolean(),
   align: z.enum(['left', 'center', 'right', 'justify']),
-  lineHeight: z.number().min(0.5).max(4),
+  lineHeight: z.number().min(0.5).max(4).describe('× the font size'),
   letterSpacing: z.number().min(-1).max(2).describe('em'),
   color,
 }
@@ -308,11 +308,11 @@ const textStyle = {
  * contents) has an op of its own.
  */
 const SETTABLE = {
-  x: z.number(),
-  y: z.number(),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  rotation: z.number(),
+  x: z.number().describe('px'),
+  y: z.number().describe('px'),
+  width: z.number().positive().describe('px'),
+  height: z.number().positive().describe('px'),
+  rotation: z.number().describe('degrees'),
   opacity: z.number().min(0).max(1),
   name: z.string(),
   hidden: z.boolean(),
@@ -328,7 +328,7 @@ const SETTABLE = {
   autoHeight: z.boolean(),
   wrap: z.boolean(),
   columns: z.number().int().min(1).max(16),
-  columnGap: z.number().min(0),
+  columnGap: z.number().min(0).describe('px'),
   insets,
   bulletChar: z.string().min(1).max(4),
   bulletColor: color,
@@ -348,7 +348,7 @@ const SETTABLE = {
   shapeId: z.string().min(1),
   fill,
   stroke: color,
-  strokeWidth: z.number().min(0),
+  strokeWidth: z.number().min(0).describe('px'),
   strokeStyle,
   startCap: lineCap,
   endCap: lineCap,
@@ -371,9 +371,9 @@ const SETTABLE = {
   cropY: z.number().min(0).max(1),
   cropScale: z.number().min(1),
   borderColor: color,
-  borderWidth: z.number().min(0),
+  borderWidth: z.number().min(0).describe('px'),
   // tables
-  padding: z.number().min(0),
+  padding: z.number().min(0).describe('px'),
   rtl: z.boolean(),
   // video and audio
   loop: z.boolean(),
@@ -523,11 +523,43 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   return el
 }
 
-/** a schema issue as a message; a field updateElement does not write names the op that does */
+/** a field's unit and range as the guide and the errors name them ("em, -1..2"); "" when none */
+function fieldNote(key: string): string {
+  const field = (SETTABLE as Record<string, z.ZodType>)[key]
+  if (!field) return ''
+  const schema = z.toJSONSchema(field, { io: 'input' }) as {
+    description?: string
+    minimum?: number
+    maximum?: number
+    exclusiveMinimum?: number
+  }
+  const parts: string[] = []
+  // units only: longer descriptions are in the field list's own text
+  if (schema.description && schema.description.length <= 24) parts.push(schema.description)
+  if (schema.minimum !== undefined && schema.maximum !== undefined)
+    parts.push(`${schema.minimum}..${schema.maximum}`)
+  else if (schema.minimum !== undefined) parts.push(`>= ${schema.minimum}`)
+  else if (schema.exclusiveMinimum !== undefined) parts.push(`> ${schema.exclusiveMinimum}`)
+  else if (schema.maximum !== undefined) parts.push(`<= ${schema.maximum}`)
+  return parts.join(', ')
+}
+
+/** a field with its unit and range, for the guide's field list */
+const fieldLabel = (key: string) => {
+  const note = fieldNote(key)
+  return note ? `${key} (${note})` : key
+}
+
+/**
+ * a schema issue as a message; a field updateElement does not write names the op that
+ * does, a refused value its field's unit and range
+ */
 function issueMessage(issue: z.core.$ZodIssue): string {
-  return issue.code === 'unrecognized_keys'
-    ? `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
-    : issue.message
+  if (issue.code === 'unrecognized_keys')
+    return `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
+  const key = issue.path.at(-1)
+  const note = typeof key === 'string' ? fieldNote(key) : ''
+  return note ? `${issue.message} (${String(key)}: ${note})` : issue.message
 }
 
 const OP_SCHEMAS = {
@@ -625,6 +657,9 @@ const OP_SCHEMAS = {
       page: pageRef.optional().describe('only this page (default: every page)'),
     })
     .describe('Replace {{Field}} placeholders in text; unknown fields stay as they are'),
+  renameDocument: z
+    .object({ op: z.literal('renameDocument'), name: z.string().trim().min(1).max(200) })
+    .describe("Rename the document: its tab title and a never-saved document's file name"),
   ...ARRANGE_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
@@ -650,13 +685,14 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'arrange',
-    summary: 'z-order, group, align and distribute',
+    summary: 'z-order, group, align, distribute and lay out in a row, column or grid',
     ops: [
       'reorderElement',
       'groupElements',
       'ungroupElement',
       'alignElements',
       'distributeElements',
+      'arrange',
     ],
   },
   {
@@ -689,8 +725,9 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'document',
-    summary: 'theme, find and replace, header and footer, sections',
+    summary: 'name, theme, find and replace, header and footer, sections',
     ops: [
+      'renameDocument',
       'applyTheme',
       'findReplace',
       'applyHeaderFooter',
@@ -726,7 +763,7 @@ export function designOpCatalogBody(): OpCatalogBody {
 
 let topicsCache: GuideTopic[] | undefined
 
-/** The in-app `guide` topics: one per op group, the element fields with the elements. */
+/** The `guide` topics of the ops: one per op group, the element fields with the elements. */
 export function designGuideTopics(): GuideTopic[] {
   topicsCache ??= opGroupTopics(designOpCatalogBody(), { elements: DESIGN_ELEMENT_FIELDS })
   return topicsCache
@@ -744,10 +781,11 @@ export const DESIGN_GUIDE_INTRO = [
 /** The element field reference of `guide design`, after the op list. */
 export const DESIGN_ELEMENT_FIELDS = [
   'Element fields by type (updateElement.set / addElement.element):',
-  `  any: ${COMMON_KEYS.join(', ')}`,
+  `  any: ${COMMON_KEYS.map(fieldLabel).join(', ')}`,
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
-    (type) => `  ${type}: ${TYPE_KEYS[type].join(', ')}`,
+    (type) => `  ${type}: ${TYPE_KEYS[type].map(fieldLabel).join(', ')}`,
   ),
+  '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
 ]
 
@@ -902,6 +940,10 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       }
       pages.forEach((p) => visit(p.elements))
       return { op: op.op, changed }
+    }
+    case 'renameDocument': {
+      doc.name = op.name
+      return { op: op.op }
     }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord

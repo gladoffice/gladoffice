@@ -109,6 +109,21 @@ export interface PictureLibrary {
   ): Promise<PictureChoice[]>
   /** a library picture's URL; with `thumb`, its thumbnail (only for a choice with `thumb`) */
   url(name: string, options?: { thumb?: boolean }): string
+  /**
+   * pictures whose name, subject or styles match the words of `query` (docs/spec/agent-editors.md,
+   * Library pictures), best first; with `slot`, those that fit its shape first
+   */
+  search?(
+    query: string,
+    options: { n: number; slot?: Pick<PictureSlot, 'width' | 'height'>; exclude?: string[] },
+  ): Promise<PictureHit[]>
+}
+
+/** A picture library search hit. */
+export interface PictureHit extends PictureChoice {
+  subject?: string
+  /** its first styles */
+  styles: string[]
 }
 
 export type TemplateCatalog = Pick<

@@ -2,6 +2,8 @@
 // docs/spec/agent-editors.md, Render
 import { describe, expect, it } from 'vitest'
 import {
+  COMPACT_LONG_SIDE,
+  compactSize,
   RENDER_LONG_SIDE,
   renderPages,
   renderRatio,
@@ -40,5 +42,12 @@ describe('render tool inputs', () => {
       'pages',
       'scale',
     ])
+  })
+
+  it('compact pictures keep a long side of at most 1280 px and are never enlarged', () => {
+    expect(COMPACT_LONG_SIDE).toBe(1280)
+    expect(compactSize(1568, 882)).toEqual({ width: 1280, height: 720 })
+    expect(compactSize(882, 1568)).toEqual({ width: 720, height: 1280 })
+    expect(compactSize(800, 600)).toEqual({ width: 800, height: 600 })
   })
 })

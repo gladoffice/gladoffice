@@ -26,7 +26,16 @@ type Schema = Record<string, unknown> & {
 /** What each side has that the other cannot: MCP tools write files, in-app tools need the live editor. */
 const MCP_ONLY = { design: ['design_create'], text: [] as string[] }
 const IN_APP_ONLY = {
-  design: ['write_design', 'restyle_design', 'add_slide', 'set_slide_notes'],
+  design: [
+    'write_design',
+    'restyle_design',
+    'add_slide',
+    'set_slide_notes',
+    // measured with the browser's fonts; the picture library is the app's
+    'measure_text',
+    'picture_search',
+    'picture_replace',
+  ],
   text: [] as string[],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */

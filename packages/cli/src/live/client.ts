@@ -35,6 +35,9 @@ export function liveDirectory(env: NodeJS.ProcessEnv): string {
   return endpointDirectory({ env, home: env.GLADOFFICE_HOME || homedir() })
 }
 
+/** The page could not create its workspace control (it is loading or reloading). */
+export const CONTROL_UNAVAILABLE = 'control-unavailable'
+
 /** No app to talk to, a declined connection or a lost one. */
 export function unavailable(message: string, suggestion?: string): CliError {
   return new CliError(EXIT.file, message, undefined, {
@@ -196,6 +199,16 @@ export class LiveConnection {
   async listTools(): Promise<{ version: number; tools: ToolInfo[] }> {
     const answer = await this.request({ type: 'list_tools' })
     if (answer.type === 'tools') return { version: answer.version, tools: answer.tools }
+    if (answer.type === 'denied' && answer.reason === CONTROL_UNAVAILABLE)
+      throw new CliError(
+        EXIT.file,
+        'the GladOffice page could not start its workspace control; it is probably still loading or reloading',
+        { denied: CONTROL_UNAVAILABLE },
+        {
+          reason: 'live_unavailable',
+          suggestion: 'wait a few seconds until the page has loaded, then connect again',
+        },
+      )
     throw unavailable(
       answer.type === 'denied'
         ? `GladOffice refused the tool list (${answer.reason})`

@@ -92,14 +92,22 @@ client), all through one endpoint and, for the web, one native port.
   reloads, the background sends the client `bye { reason: 'page-closed' }` (with its
   session).
 - **Approval.** A page answers a `hello` by asking the user "<name> wants to control
-  GladOffice" (Allow / Deny), once per client name per page load; a later `hello` with an
-  allowed name is welcomed without asking, and one with a declined name is denied
-  without asking until the page reloads. A `hello` that arrives while a prompt is open
+  GladOffice" (Allow / Deny), once per client name; a later `hello` with an allowed name
+  is welcomed without asking, and one with a declined name is denied without asking until
+  the page reloads. An allowed name lasts the browser tab, not only the page load (owner
+  decision, 2026-10-23): the shell keeps the allowed names in the tab's `sessionStorage`
+  (`gladoffice-bridge-allowed`, every access in try/catch; without storage they last the
+  page load), so after a reload the client's next `hello` (the CLI connects again on its
+  next call) is welcomed without a prompt and the header shows it as before. Closing the
+  tab drops them; declines are not kept across a reload. The approval is keyed by the
+  client name: another program on this computer that connects with the same name is not
+  asked again within that tab (it shows in the header). A `hello` that arrives while a prompt is open
   waits for it: the same name gets the same answer, another name is asked next. A call or `list_tools` from a session the page
   has not welcomed answers `forbidden` (`list_tools`: `denied`). While any session is
   welcomed the shell header shows "Outside AI connected: <name>" with Disconnect, which
   sends `bye { reason: 'disconnect' }` to every session, ends their runs and forgets the
-  approvals of this page load.
+  approvals, the kept ones too (`a reload restores an allowed name without asking and
+disconnect forgets it`).
 
 ### Hop B: local socket
 
@@ -263,6 +271,23 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
     format is `format`). The delivery's `notices` stay in the answer (with `--json`, `gladoffice live save` also lists them under `warnings`).
   - The MCP process's `hello.client.name` is the MCP client's name from `initialize`
     (else `gladoffice CLI`).
+  - **Results are MCP content, never JSON inside JSON.** `live_tab_execute` answers the
+    editor's `output` as its own text block (it is already JSON or prose and is not
+    encoded again), each picture as an MCP image block (`{ type: 'image', data,
+mimeType }`; compact JPEG by default, `pictures: "full"` for the editor's own:
+    [agent-rpc.md](agent-rpc.md), Pictures for a bridge caller) and `isError` when the
+    execution is one. `live_tab_inspect` answers the JSON of the tab's manifest and
+    selection, then the document text as a text block of its own. Other tools answer one
+    JSON text block (`MCP live results carry pictures as image blocks and editor output
+as text`).
+  - **A page that is (re)loading.** The page bridge creates the workspace control on the
+    first `list_tools`; when that fails (the page is still loading its modules, or is
+    reloading), it waits 500 ms and tries once more before it answers
+    `denied { reason: 'control-unavailable' }`. The CLI then says why ("the GladOffice
+    page could not start its workspace control; it is probably still loading or
+    reloading") and `live_connect` (and the reconnection before a `live_<tool>` call)
+    connects once more after 1.5 s before it gives up (`live_connect retries once when
+the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
   `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
   `live open <path>`, `live save <tab> <path> [--format f]` (`document_save`, or
@@ -488,7 +513,8 @@ Acceptance (`cargo test` in `apps/desktop/src-tauri`):
 - `the_router_answers_pages_itself_and_queues_for_a_loading_page`
 - `the_router_refuses_another_page_id_like_a_missing_page`
 - `the_router_refuses_another_version_an_oversize_line_and_other_hops_messages`
-- `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello`
+- `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello` (the client's next hello
+  reaches the reloaded page, which welcomes an allowed name without asking)
 - `a_loading_page_queues_a_bounded_number_of_messages`
 - `the_endpoint_serves_ndjson_clients_and_removes_its_files_on_exit` (a real socket)
 - `every_app_command_is_allowed_only_for_the_main_windows_own_content`
@@ -586,6 +612,9 @@ To be written by W2a/b/c (names to keep):
 - `bridge host cleans up stale endpoints` (W2b)
 - `endpoint choice skips a refused endpoint and removes its files` (W2b)
 - `MCP live tools connect on request and mirror the live catalog` (W2b)
+- `MCP live results carry pictures as image blocks and editor output as text`,
+  `live_connect retries once when the page is still loading` (W2b)
+- `page bridge creates the control again once before it answers control-unavailable` (W2a)
 - `live open sends the file's bytes and live export writes the export` (W2b)
 - `live save refuses a path whose extension is not the delivered file's` (W2b)
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)

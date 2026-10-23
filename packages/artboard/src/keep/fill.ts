@@ -225,6 +225,8 @@ interface Context {
   copies: Map<TextElement, Follower[]>
   /** the content each text slot took */
   filled: Map<TextElement, ContentText>
+  /** a text that does not fit grows upward into free space first (write_content) */
+  reflow?: boolean
 }
 
 /** a text copy and where it sits against its original before filling */
@@ -315,13 +317,48 @@ function roomFor(
   return Math.max(el.height, floor - b.y)
 }
 
-/** fit a filled box in its room: it grows while it fits, then shrinks */
-function fitText(el: TextElement, room: number, ctx: Context) {
+/**
+ * How far a text box may grow upward (docs/spec/ai.md, Writing it out, Reflow): to the
+ * element above it in its column, keeping 0.6 of its font size, inside a panel it sits
+ * on (keeping a padding), never above 4 % of the page; 0 when something overlaps its top.
+ */
+function headroom(el: TextElement, list: CanvasElement[], page: { width: number; height: number }) {
+  const b = { x: el.x, y: el.y, width: el.width, height: el.height }
+  let ceiling = page.height * 0.04
+  for (const o of list) {
+    if (o === el || o.hidden) continue
+    const ob = elementAabb(o)
+    if (Math.min(right(ob), right(b)) - Math.max(ob.x, b.x) <= 0) continue
+    const contains =
+      ob.x <= b.x + 1 && ob.y <= b.y + 1 && right(ob) >= right(b) - 1 && bottom(ob) >= bottom(b) - 1
+    if (contains) {
+      // a background is no panel
+      if (o.type === 'text' || ob.width * ob.height >= page.width * page.height * 0.9) continue
+      ceiling = Math.max(ceiling, ob.y + Math.min(b.y - ob.y, el.fontSize))
+    } else if (bottom(ob) <= b.y + 1) ceiling = Math.max(ceiling, bottom(ob) + el.fontSize * 0.6)
+    else if (ob.y < b.y) return 0
+  }
+  return Math.max(0, b.y - ceiling)
+}
+
+/**
+ * fit a filled box in its room: it grows while it fits (with `reflow`, upward into free
+ * space too), then shrinks
+ */
+function fitText(el: TextElement, room: number, ctx: Context, list?: CanvasElement[]) {
   const m = ctx.measurer
   if (!m) return
   delete el.fontScale
   delete el.lnSpcReduction
   const full = textHeight({ ...el, autofit: undefined }, m)
+  if (full > room + 0.5 && ctx.reflow && list && !el.vertical) {
+    const up = Math.min(headroom(el, list, ctx.page), full - room)
+    if (up > 0) {
+      el.y -= up
+      if (el.autoHeight === false) el.height += up
+      room += up
+    }
+  }
   if (full <= room + 0.5) {
     if (el.autoHeight !== false) el.height = Math.ceil(full)
     else if (el.autofit === 'shrink') ctx.report.fit.push(el.id)
@@ -567,7 +604,7 @@ function fillLevel(
   for (const t of texts) {
     // inside a group, the group's own elements bound the text
     const floor = t.list === list ? limit : Math.max(...t.list.map((c) => c.y + c.height))
-    fitText(t.el, roomFor(t.el, t.list, floor, full), ctx)
+    fitText(t.el, roomFor(t.el, t.list, floor, full), ctx, t.list)
   }
 }
 
@@ -663,6 +700,7 @@ export function fillPage(
   measurer?: LineMeasurer,
   backings = false,
   copies?: Map<TextElement, TextElement>,
+  reflow = false,
 ): FillReport {
   const report: FillReport = { notes: [], placed: [], fit: [] }
   const height = page.height ?? size.height
@@ -673,6 +711,7 @@ export function fillPage(
     backings,
     copies: followers(page, copies),
     filled: new Map(),
+    reflow,
   }
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
   for (const [original, fs] of ctx.copies) for (const f of fs) follow(original, f, ctx)

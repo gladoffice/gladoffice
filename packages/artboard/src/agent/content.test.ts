@@ -9,9 +9,11 @@ import {
   roleQuestions,
   ruleRole,
   slideRoles,
+  unplacedReport,
   writeContent,
   type ContentSlide,
 } from './content'
+import { scriptFamily } from './script-fonts'
 import {
   H,
   W,
@@ -99,6 +101,79 @@ describe('content first', () => {
     expect(textsOf(closing!).map((t) => t.text)).toEqual(['Thank you', 'hello@sunroof.example'])
     expect(closing!.notes).toBe('Pause for questions')
     expect(result.moved).toBe(0)
+  })
+
+  it("write_content splits a page whose entries outnumber the template's slots", () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    const six = Array.from({ length: 6 }, (_, i) => ({ value: `${i + 1}`, label: `kpi ${i + 1}` }))
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Numbers' },
+      { role: 'stats', title: 'Traction', stats: six },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    expect(result.split).toBe(1)
+    expect(result.pages).toHaveLength(3)
+    expect(textsOf(result.pages[1]!).map((t) => t.text)).toEqual(
+      expect.arrayContaining(['Traction', '1', 'kpi 1', '3', 'kpi 3']),
+    )
+    // the continuation repeats the title and takes the next entries
+    expect(textsOf(result.pages[2]!).map((t) => t.text)).toEqual(
+      expect.arrayContaining(['Traction', '4', 'kpi 4', '6', 'kpi 6']),
+    )
+    expect(result.pages[2]!.role).toBe('stats')
+    expect(result.moved).toBe(0)
+    expect(result.unplaced).toEqual([])
+  })
+
+  it('write_content lists the text that found no slot', () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    // a closing page has no slot for a quote and its attribution
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Hello' },
+      { role: 'closing', title: 'Thanks', body: 'hi@example.com', quote: 'Q'.repeat(100) },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    expect(result.moved).toBeGreaterThan(0)
+    const report = unplacedReport(result)
+    expect(report).toEqual([{ page: 1, to: 'notes', texts: [`${'Q'.repeat(79)}…`] }])
+    expect(result.pages[1]!.notes).toContain('Q'.repeat(100))
+  })
+
+  it('write_content gives Chinese text a font that draws it', () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    const pages: ContentSlide[] = [
+      { role: 'title', title: '太阳能进入每个屋顶', subtitle: 'Seed round' },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    const [title, subtitle] = textsOf(result.pages[0]!)
+    // Fraunces is a Latin serif: the Chinese title takes the serif Chinese family
+    expect(title!.fontFamily).toBe('Noto Serif SC')
+    expect(subtitle!.fontFamily).not.toMatch(/SC$/)
+    expect(result.fonts).toEqual([{ from: 'Fraunces', to: 'Noto Serif SC', count: 1 }])
+    expect(scriptFamily('Big Shoulders', '营收增长')).toMatch(/SC$|HuangYou/)
+    expect(scriptFamily('Noto Sans SC', '营收增长')).toBeNull()
+    expect(scriptFamily('Inter', 'Revenue 营收')).not.toBeNull()
+  })
+
+  it('write_content grows a long body upward under its title', () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    // the content page's body pinned low: y = 850 of 1080, 150 px high
+    const content = template.pages[1]!
+    const body = content.elements.find((e) => e.type === 'text' && e.role === 'body')!
+    Object.assign(body, { y: 850, height: 150 })
+    const long = 'Panels are cheap and installers are idle across the country. '.repeat(6).trim()
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Hello' },
+      { role: 'content', title: 'Why now', body: long },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    const [title, text] = textsOf(result.pages[1]!)
+    expect(text!.text).toBe(long)
+    // it starts under the title instead of shrinking at the bottom
+    expect(text!.y).toBeLessThan(850)
+    expect(text!.y).toBeGreaterThanOrEqual(title!.y + title!.height)
+    expect(text!.y + text!.height).toBeLessThanOrEqual(1000.5)
+    expect(text!.fontScale ?? 1).toBe(1)
   })
 
   it('a slide without a role gets one by the rules', () => {

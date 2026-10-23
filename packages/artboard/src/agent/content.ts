@@ -15,6 +15,7 @@ import {
 } from '../roles'
 import type { ArtboardDocument, DocKind, Page, TextElement } from '../types'
 import { createPage, createText } from '../utils/factory'
+import { fitScriptFonts } from './script-fonts'
 
 export type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
 
@@ -488,9 +489,64 @@ export function contentDeck(
   return { width: size.width, height: size.height, pages }
 }
 
+/** what `writeContent` reports besides Keeping content's result */
+export interface WriteResult extends KeepResult {
+  /** pages split because their entries outnumbered the template page's slots */
+  split: number
+  /** texts given a family that draws their script */
+  fonts: { from: string; to: string; count: number }[]
+}
+
+const LIST_FIELDS = ['stats', 'items', 'people'] as const
+
+/**
+ * The pages again with each page whose entries did not all find a slot split into
+ * pages of as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
+ */
+export function splitSlides(
+  slides: ContentSlide[],
+  roles: (PageRole | undefined)[],
+  first: Pick<KeepResult, 'unplaced'>,
+): { slides: ContentSlide[]; roles: (PageRole | undefined)[]; split: number } | null {
+  const out: ContentSlide[] = []
+  const outRoles: (PageRole | undefined)[] = []
+  let split = 0
+  slides.forEach((slide, i) => {
+    const left = new Set(first.unplaced.filter((u) => u.source === i).flatMap((u) => u.texts))
+    for (const field of LIST_FIELDS) {
+      const entries = slide[field] as Record<string, string>[] | undefined
+      if (!left.size || !entries || entries.length < 2) continue
+      const missing = entries.filter((e) => Object.values(e).some((v) => left.has(v))).length
+      const room = entries.length - missing
+      if (!missing || room < 1) continue
+      for (let k = 0; k < entries.length; k += room) {
+        const chunk = entries.slice(k, k + room)
+        out.push(
+          k === 0
+            ? { ...slide, [field]: chunk }
+            : {
+                ...(slide.role ? { role: slide.role } : {}),
+                ...(slide.eyebrow ? { eyebrow: slide.eyebrow } : {}),
+                ...(slide.title ? { title: slide.title } : {}),
+                [field]: chunk,
+              },
+        )
+        outRoles.push(roles[i])
+      }
+      split++
+      return
+    }
+    out.push(slide)
+    outRoles.push(roles[i])
+  })
+  return split && out.length <= MAX_SLIDES ? { slides: out, roles: outRoles, split } : null
+}
+
 /**
  * The pages laid out with a template (Keeping content), every page redesigned; outside a
- * deck, text with no slot goes to new pages.
+ * deck, text with no slot goes to new pages. A page with more entries than its template
+ * page's slots becomes several, a long text grows upward before it shrinks and every text
+ * takes a family that draws its script (docs/spec/ai.md, Writing it out).
  */
 export function writeContent(
   slides: ContentSlide[],
@@ -499,9 +555,27 @@ export function writeContent(
   template: Pages,
   measurer?: LineMeasurer,
   kind: DocKind = 'deck',
-): KeepResult {
-  return keepContent(contentDeck(slides, roles, size, kind), template, {
-    spill: kind !== 'deck',
-    ...(measurer ? { measurer } : {}),
-  })
+): WriteResult {
+  const lay = (s: ContentSlide[], r: (PageRole | undefined)[]) =>
+    keepContent(contentDeck(s, r, size, kind), template, {
+      spill: kind !== 'deck',
+      reflow: true,
+      ...(measurer ? { measurer } : {}),
+    })
+  const first = lay(slides, roles)
+  const again = splitSlides(slides, roles, first)
+  const result = again ? lay(again.slides, again.roles) : first
+  return { ...result, split: again?.split ?? 0, fonts: fitScriptFonts(result.pages) }
 }
+
+/** the text each page had no slot for, for the model: excerpts and where they went */
+export function unplacedReport(result: Pick<KeepResult, 'unplaced'>) {
+  return result.unplaced.map(({ page, to, texts }) => ({
+    page,
+    to,
+    texts: texts.map((t) => (t.length > 80 ? `${t.slice(0, 79)}…` : t)),
+  }))
+}
+
+export const UNPLACED_HINT =
+  'These texts found no slot on their template page. Use fewer or shorter entries, another template, or design_apply to add elements for them.'

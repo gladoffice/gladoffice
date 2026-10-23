@@ -26,6 +26,8 @@ export interface KeepOptions {
    * button) goes with it
    */
   spill?: boolean
+  /** a text that does not fit grows upward into free space before it shrinks (write_content) */
+  reflow?: boolean
 }
 
 export interface KeepResult {
@@ -44,6 +46,12 @@ export interface KeepResult {
   fit: string[]
   /** the template page each redesigned page took */
   chosen: number[]
+  /**
+   * the text that found no slot, per redesigned page: `page` its index in `pages`,
+   * `source` the page it came from, `to` where it went (`notes`, or the index in `pages`
+   * of the page added for it)
+   */
+  unplaced: { page: number; source: number; to: 'notes' | number; texts: string[] }[]
 }
 
 interface Candidate extends PageRoles {
@@ -94,7 +102,15 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   const indices = opts.only !== undefined ? [opts.only] : doc.pages.map((_, i) => i)
   const uses = new Map<number, number>()
   const firstUse = new Map<string, string>()
-  const result: KeepResult = { pages: [], moved: 0, placed: 0, added: 0, fit: [], chosen: [] }
+  const result: KeepResult = {
+    pages: [],
+    moved: 0,
+    placed: 0,
+    added: 0,
+    fit: [],
+    chosen: [],
+    unplaced: [],
+  }
   let previous = -1
   for (const i of indices) {
     const source = doc.pages[i]!
@@ -130,8 +146,16 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       opts.measurer,
       opts.spill,
       roles.copies,
+      opts.reflow,
     )
     const spilt = opts.spill && report.notes.length > 0
+    if (report.notes.length)
+      result.unplaced.push({
+        page: result.pages.length,
+        source: i,
+        to: spilt ? result.pages.length + 1 : 'notes',
+        texts: report.notes,
+      })
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
