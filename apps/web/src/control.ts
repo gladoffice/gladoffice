@@ -6,7 +6,7 @@
  * now; the extension bridge, the CLI's MCP tools and the desktop app call the same
  * interface later. Framework-free: the shell supplies a `WorkspaceControlHost`.
  */
-import type { AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
+import type { AgentImage, AgentSkill, AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
 import type {
   AgentErrorCode,
   AgentProgress,
@@ -404,7 +404,14 @@ const TOOLS: ToolSpec[] = [
       tool: id("The tool's name in that tab's catalog."),
       input: { type: 'object', description: "The tool's input, as its schema describes." },
       selectionId: id('Run on a selection captured by tab_inspect (first call of a run only).'),
+      pictures: {
+        type: 'string',
+        enum: ['compact', 'full'],
+        description:
+          "Pictures in the result: compact (default; JPEG, long side up to 1280 px) or full (the editor's own).",
+      },
     },
+    bridgeOnly: ['pictures'],
     required: ['tabId', 'tool', 'input'],
   },
   {
@@ -529,6 +536,12 @@ const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
 const GENERIC = 'The workspace could not complete this request.'
 /** An editor's reply as a value, or its failure as a `ControlError`. */
+/** a picture made compact for a bridge caller; one that cannot be redrawn stays as it is */
+const compact = (image: AgentImage): Promise<AgentImage> =>
+  import('@gladoffice/platform/agent-render')
+    .then(({ compactImage }) => compactImage(image))
+    .catch(() => image)
+
 function unwrap<T>(reply: Reply<T>): T {
   if (!reply.ok) throw new ControlError(reply.code, reply.message)
   return reply.value
@@ -901,7 +914,11 @@ export function createWorkspaceControl(
       const reply = await surface.execute({ runId: run.runId, call }, progressOptions(onProgress))
       if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
         held.delete(target.id)
-      return unwrap(reply)
+      const result = unwrap(reply)
+      // an outside harness passes pictures on to a model with a result size limit
+      if (bridge && input.pictures !== 'full' && result.images?.length)
+        return { ...result, images: await Promise.all(result.images.map(compact)) }
+      return result
     },
     async tab_end_run(input) {
       return { ended: await endRun(tab(input.tabId).id) }

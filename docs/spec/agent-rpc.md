@@ -243,7 +243,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
   out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`,
   `document_mark_saved`, the `activate` property of `document_new` and `file_open`,
-  `file_open`'s `name` and `bytesBase64`, and `deliver: "bytes"`.
+  `file_open`'s `name` and `bytesBase64`, `deliver: "bytes"` and `tab_execute`'s
+  `pictures`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
   outputs, and the dock cannot close its own tab. A bridge caller's `tabId` defaults
@@ -277,7 +278,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `undo`, `redo`        | edit   | `{ tabId? }`                                              | `{ changed }`: false when there was nothing to undo or redo                                                                                                |
 | `navigate`            | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }` | `{ moved }`                                                                                                                                                |
 | `tab_inspect`         | read   | `{ tabId, selectionId? }`                                 | the tab's `AgentContext`                                                                                                                                   |
-| `tab_execute`         | edit   | `{ tabId, tool, input, selectionId? }`                    | the editor's `ToolExecution`                                                                                                                               |
+| `tab_execute`         | edit   | `{ tabId, tool, input, selectionId?, pictures? }`         | the editor's `ToolExecution`                                                                                                                               |
 | `tab_end_run`         | edit   | `{ tabId }`                                               | `{ ended }`                                                                                                                                                |
 | `tab_undo_run`        | edit   | `{ tabId }`                                               | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                             |
 
@@ -313,6 +314,14 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   tab's content in that format comes back as `{ file }` for the harness to write
   where it likes, and the tab's saved state does not change until the caller marks it
   saved.
+- **Pictures for a bridge caller.** A `tab_execute` result's pictures (`render` and any
+  other tool's `images`) are made compact for a bridge caller: each is drawn again as a
+  JPEG of quality 0.8 with its long side at most 1,280 px (never enlarged), on white.
+  `pictures: "full"` keeps them as the editor made them (PNG up to 1,568 px, or what
+  `scale` asked for); `"compact"` is the default. The property is bridge-only (the dock's
+  loop bounds its own pictures). An outside harness passes the result on to a model whose
+  tool results have a size limit, and a picture of a slide reads as well at 1,280 px
+  (`a bridge caller gets compact JPEG pictures unless it asks for full ones`).
 - **`document_mark_saved`** is that acknowledgement ([browser-bridge.md](browser-bridge.md)). Bytes
   delivered by `document_save` or `document_save_as` in the tab's own format come with
   an opaque `revision`; a conversion to another format has none (it is a copy, the tab

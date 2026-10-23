@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control over a fake host (docs/spec/agent-rpc.md, Workspace control).
 import { describe, expect, it, vi } from 'vitest'
+
+// the redraw needs a canvas: the compaction itself is tested in @gladoffice/platform
+vi.mock('@gladoffice/platform/agent-render', () => ({
+  compactImage: vi.fn(async () => ({ base64: 'c21hbGw=', mime: 'image/jpeg' })),
+}))
 import type {
   AgentContext,
   AgentSurface,
@@ -637,6 +642,34 @@ describe('workspace control', () => {
       code: 'busy',
       message: 'Another run is active.',
     })
+  })
+
+  it('a bridge caller gets compact JPEG pictures unless it asks for full ones', async () => {
+    const { host, surfaces } = setup()
+    const picture = { base64: 'YmlnIHBuZw==', mime: 'image/png' as const }
+    vi.mocked(surfaces.get('b')!.execute).mockImplementation(async () => ({
+      ok: true,
+      value: { output: 'Rendered page 0.', summary: 'Rendered', images: [picture] },
+    }))
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const compact = await bridge.call('tab_execute', { tabId: 'b', tool: 'render', input: {} })
+    expect(compact).toMatchObject({
+      ok: true,
+      value: { output: 'Rendered page 0.', images: [{ base64: 'c21hbGw=', mime: 'image/jpeg' }] },
+    })
+    const full = await bridge.call('tab_execute', {
+      tabId: 'b',
+      tool: 'render',
+      input: {},
+      pictures: 'full',
+    })
+    expect(full).toMatchObject({ ok: true, value: { images: [picture] } })
+    // the dock's loop bounds its own pictures: the property is the bridge's
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const tool = dock.listTools().tools.find((t) => t.name === 'tab_execute')!
+    expect(Object.keys((tool.inputSchema as { properties: object }).properties)).not.toContain(
+      'pictures',
+    )
   })
 
   it("control passes a long editor call's progress to its caller", async () => {

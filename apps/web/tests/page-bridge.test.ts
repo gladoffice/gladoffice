@@ -92,7 +92,7 @@ function fakeUser() {
   }
 }
 
-function setup(kind: EndpointKind = 'web') {
+function setup(kind: EndpointKind = 'web', failures = 0) {
   const transport = memoryTransport(kind)
   const user = fakeUser()
   const controls: ReturnType<typeof fakeControl>[] = []
@@ -102,6 +102,8 @@ function setup(kind: EndpointKind = 'web') {
     version: '1.2.3',
     controlVersion: 1,
     createControl: () => {
+      // a page still loading its modules cannot create the control yet
+      if (failures-- > 0) throw new Error('Failed to fetch dynamically imported module')
       const control = fakeControl()
       controls.push(control)
       return control as unknown as WorkspaceControl
@@ -240,6 +242,23 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(to('s2')).toHaveLength(3))
     expect(to('s2')[2]).toMatchObject({ id: 'd', reply: { code: 'forbidden' } })
     expect(controls).toHaveLength(0)
+  })
+
+  it('page bridge creates the control again once before it answers control-unavailable', async () => {
+    for (const [failures, answer] of [
+      [1, 'tools'],
+      [2, 'denied'],
+    ] as const) {
+      const { transport, user, to } = setup('web', failures)
+      transport.deliver(hello('s1', 'Claude Code'))
+      await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+      user.questions[0]!.answer(true)
+      await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+      transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+      await vi.waitFor(() => expect(to('s1')).toHaveLength(2), { timeout: 3000 })
+      expect(to('s1')[1]).toMatchObject({ type: answer, id: 't' })
+      if (answer === 'denied') expect(to('s1')[1]).toMatchObject({ reason: 'control-unavailable' })
+    }
   })
 
   it('disconnect sends bye to every session and ends their runs', async () => {

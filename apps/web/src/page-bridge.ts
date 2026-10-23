@@ -82,6 +82,9 @@ interface Prompt {
   stop: AbortController
 }
 
+/** How long the bridge waits before it creates a failed control again (the page may be loading). */
+const CONTROL_RETRY_MS = 500
+
 const fail = (code: 'forbidden' | 'invalid', text: string): Reply => ({
   ok: false,
   code,
@@ -198,7 +201,13 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     try {
       listed = (await controlOf(session)).listTools()
     } catch {
-      return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'control-unavailable' })
+      // the page may still be loading its modules: once more after a moment
+      await new Promise((resolve) => setTimeout(resolve, CONTROL_RETRY_MS))
+      try {
+        listed = (await controlOf(session)).listTools()
+      } catch {
+        return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'control-unavailable' })
+      }
     }
     if (!current(session)) return
     send<ToolsMessage>(key, {

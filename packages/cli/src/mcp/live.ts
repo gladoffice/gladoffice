@@ -11,6 +11,7 @@ import { z } from 'zod'
 import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
+import { CONTROL_UNAVAILABLE } from '../live/client'
 import { CliError, toJsonError } from '../result'
 import {
   exportToPath,
@@ -28,6 +29,8 @@ const APP = z
   .describe('Which app: web, desktop or a process id from live_pages (default: the newest)')
 
 export const LIVE_STATIC_TOOLS = ['live_pages', 'live_connect'] as const
+/** How long `live_connect` waits before it tries a loading page again (tests shorten it). */
+export const liveTiming = { retryMs: 1500 }
 
 type Schema = { [key: string]: Json }
 const PATH: Schema = {
@@ -98,6 +101,41 @@ const failure = (value: unknown): CallToolResult => ({
   isError: true,
   content: [{ type: 'text', text: JSON.stringify(value) }],
 })
+const record = (value: unknown): Record<string, unknown> | undefined =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined
+
+/**
+ * A control answer as MCP content (docs/spec/browser-bridge.md, CLI): an editor's output
+ * as its own text and its pictures as image blocks, a tab's document text apart from its
+ * manifest; anything else one JSON text block.
+ */
+export function liveResult(tool: string, value: unknown): CallToolResult {
+  const v = record(value)
+  if (tool === 'tab_execute' && v && typeof v.output === 'string') {
+    const content: CallToolResult['content'] = [
+      { type: 'text', text: v.output || String(v.summary ?? '') },
+    ]
+    for (const image of Array.isArray(v.images) ? v.images : []) {
+      const { base64, mime } = record(image) ?? {}
+      if (typeof base64 === 'string' && typeof mime === 'string')
+        content.push({ type: 'image', data: base64, mimeType: mime })
+    }
+    return v.isError === true ? { isError: true, content } : { content }
+  }
+  if (tool === 'tab_inspect' && v && typeof v.document === 'string') {
+    const { document, ...rest } = v
+    return {
+      content: [
+        { type: 'text', text: JSON.stringify(rest) },
+        { type: 'text', text: document },
+      ],
+    }
+  }
+  return text(value)
+}
+
 function errorResult(error: unknown): CallToolResult {
   if (error instanceof CliError) return failure(toJsonError(null, error))
   return failure({ status: 'error', message: (error as Error).message })
@@ -112,7 +150,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
 
   const clientName = () => server.server.getClientVersion()?.name || CLI_NAME
 
-  const connect = async (choice: { app?: string; pageId?: string }) => {
+  const open = async (choice: { app?: string; pageId?: string }) => {
     session?.close()
     session = undefined
     app = choice.app
@@ -121,7 +159,21 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
       ...(choice.pageId ? { pageId: choice.pageId } : {}),
       client: { name: clientName(), version: VERSION },
     })
-    const { tools } = await session.connection.listTools()
+    return session.connection.listTools()
+  }
+
+  const connect = async (choice: { app?: string; pageId?: string }) => {
+    let listed: Awaited<ReturnType<typeof open>>
+    try {
+      listed = await open(choice)
+    } catch (error) {
+      // a page that is (re)loading has no control yet: once more after a moment
+      if (!(error instanceof CliError) || error.detail?.denied !== CONTROL_UNAVAILABLE) throw error
+      session?.close()
+      await new Promise((resolve) => setTimeout(resolve, liveTiming.retryMs))
+      listed = await open(choice)
+    }
+    const { tools } = listed
     const names = new Set(tools.map((tool) => `live_${tool.name}`))
     for (const [name, registered] of mirrored)
       if (!names.has(name)) {
@@ -146,7 +198,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
         ),
       )
     }
-    return { session, tools }
+    return { session: session!, tools }
   }
 
   const run = async (tool: string, args: JsonObject, signal: AbortSignal) => {
@@ -205,7 +257,9 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           )
       }
       const reply = await live.call(tool, args, signal)
-      return reply.ok ? text(reply.value) : failure({ code: reply.code, message: reply.message })
+      return reply.ok
+        ? liveResult(tool, reply.value)
+        : failure({ code: reply.code, message: reply.message })
     } catch (error) {
       return errorResult(error)
     }

@@ -140,6 +140,51 @@ export async function canvasImage(canvas: HTMLCanvasElement): Promise<AgentImage
   throw new AgentSurfaceError('unsupported', 'The picture could not be encoded.')
 }
 
+/** The long side of a compact picture for an outside harness (agent-rpc.md, Pictures for a bridge caller). */
+export const COMPACT_LONG_SIDE = 1280
+/** The JPEG quality of a compact picture. */
+export const COMPACT_QUALITY = 0.8
+
+/** `width` × `height` scaled so the long side is at most `longSide` (never enlarged). */
+export function compactSize(
+  width: number,
+  height: number,
+  longSide = COMPACT_LONG_SIDE,
+): { width: number; height: number } {
+  const ratio = Math.min(1, longSide / Math.max(1, width, height))
+  return {
+    width: Math.max(1, Math.round(width * ratio)),
+    height: Math.max(1, Math.round(height * ratio)),
+  }
+}
+
+/**
+ * A tool picture drawn again as a JPEG (quality 0.8, on white) whose long side is at
+ * most 1,280 px: what an outside harness passes on to its model. A picture that is
+ * already a JPEG of at most that size comes back as it is.
+ */
+export async function compactImage(image: AgentImage): Promise<AgentImage> {
+  const bytes = Uint8Array.from(atob(image.base64), (c) => c.charCodeAt(0))
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mime }))
+  try {
+    const size = compactSize(bitmap.width, bitmap.height)
+    if (image.mime === 'image/jpeg' && size.width === bitmap.width) return image
+    const canvas = document.createElement('canvas')
+    canvas.width = size.width
+    canvas.height = size.height
+    const context = canvas.getContext('2d')
+    if (!context) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, size.width, size.height)
+    context.drawImage(bitmap, 0, 0, size.width, size.height)
+    const jpeg = await toBlob(canvas, 'image/jpeg', COMPACT_QUALITY)
+    if (!jpeg) throw new AgentSurfaceError('unsupported', 'The picture could not be encoded.')
+    return { base64: await base64(jpeg), mime: 'image/jpeg' }
+  } finally {
+    bitmap.close()
+  }
+}
+
 /** An encoded picture (PNG or JPEG bytes) as a tool picture. */
 export function bytesImage(bytes: Uint8Array, mime: 'image/png' | 'image/jpeg'): AgentImage {
   const base64 = base64Bytes(bytes)
