@@ -2425,6 +2425,9 @@ export default {
     'Annotazioni sulla pagina {page}: segni {marks}, segnaposti {pins}',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  'Measured text': 'Measured text',
+  'Found {count} pictures': 'Found {count} pictures',
+  'Replaced a picture': 'Replaced a picture',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
 } satisfies Record<MessageKey, string>

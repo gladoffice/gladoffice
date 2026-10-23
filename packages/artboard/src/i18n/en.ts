@@ -2397,6 +2397,10 @@ export const en = {
     'Annotations on page {page}: marks {marks}, pins {pins}',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  // ── agent activity (the AI panel's tool summaries)
+  'Measured text': 'Measured text',
+  'Found {count} pictures': 'Found {count} pictures',
+  'Replaced a picture': 'Replaced a picture',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
     'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
 }
