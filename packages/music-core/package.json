@@ -1,0 +1,29 @@
+{
+  "name": "@gladoffice/music-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice music: score model, .gladmusic format, op catalog, check, arranger, synthesizer and WAV encoder (DOM-free)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "schema": "bun scripts/write-schema.ts"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*",
+    "@tonaljs/chord": "6.2.1",
+    "@tonaljs/key": "4.11.4",
+    "@tonaljs/note": "4.12.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

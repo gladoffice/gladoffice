@@ -1,0 +1,491 @@
+{
+  "format": "gladmusic",
+  "schema": 1,
+  "meta": {"title": "晨光 Morning Light", "composer": "GladOffice"},
+  "global": {"bpm": 96, "key": "D major", "timeSig": [4, 4]},
+  "seed": 7,
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "bars": [
+        {"chords": [{"beat": 1, "symbol": "D"}], "notes": {}},
+        {"chords": [{"beat": 1, "symbol": "G"}], "notes": {}}
+      ],
+      "patterns": {"bass": null, "kick": null, "snare": null, "hat": null}
+    },
+    {
+      "id": "a",
+      "name": "A",
+      "bars": [
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [
+              {"pitch": 78, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 4, "dots": 1}},
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "Bm"}],
+          "notes": {
+            "melody": [
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 71, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "F#m"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 2}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 73, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}],
+          "notes": {
+            "melody": [
+              {"pitch": 71, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 67, "dur": {"base": 4}},
+              {"pitch": 71, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 66, "dur": {"base": 4}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}],
+          "notes": {
+            "melody": [
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 73, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 79, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 8}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 76, "dur": {"base": 2}},
+              {"pitch": 73, "dur": {"base": 4}},
+              {"pitch": null, "dur": {"base": 4}}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "B",
+      "bars": [
+        {
+          "chords": [{"beat": 1, "symbol": "Bm"}],
+          "notes": {
+            "melody": [
+              {"pitch": 71, "dur": {"base": 4, "dots": 1}},
+              {"pitch": 73, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}],
+          "notes": {
+            "melody": [
+              {"pitch": 79, "dur": {"base": 2}},
+              {"pitch": 78, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [
+              {"pitch": 78, "dur": {"base": 4, "dots": 1}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 69, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 4}},
+              {"pitch": 81, "dur": {"base": 2}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "Bm"}],
+          "notes": {
+            "melody": [
+              {"pitch": 83, "dur": {"base": 4}},
+              {"pitch": 81, "dur": {"base": 8}},
+              {"pitch": 78, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}],
+          "notes": {
+            "melody": [
+              {"pitch": 79, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 71, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "Em"}],
+          "notes": {
+            "melody": [
+              {"pitch": 76, "dur": {"base": 4}},
+              {"pitch": 79, "dur": {"base": 4}},
+              {"pitch": 71, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 2}, "tie": true},
+              {"pitch": 76, "dur": {"base": 8}}
+            ]
+          }
+        }
+      ],
+      "patterns": {
+        "kick": {"role": "drums", "steps": [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0.636, 0, 0, 0, 0, 0]}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "A'",
+      "bars": [
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [
+              {"pitch": 78, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 66, "dur": {"base": 4}},
+              {"pitch": 64, "dur": {"base": 8}},
+              {"pitch": 62, "dur": {"base": 8}},
+              {"pitch": 57, "dur": {"base": 4}},
+              {"pitch": 62, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 4, "dots": 1}},
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 61, "dur": {"base": 4, "dots": 1}},
+              {"pitch": 59, "dur": {"base": 8}},
+              {"pitch": 57, "dur": {"base": 4}},
+              {"pitch": 64, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "Bm"}],
+          "notes": {
+            "melody": [
+              {"pitch": 74, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 4}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 71, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 62, "dur": {"base": 4}},
+              {"pitch": 66, "dur": {"base": 4}},
+              {"pitch": 64, "dur": {"base": 8}},
+              {"pitch": 62, "dur": {"base": 8}},
+              {"pitch": 59, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "F#m"}],
+          "notes": {
+            "melody": [
+              {"pitch": 73, "dur": {"base": 2}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 73, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 61, "dur": {"base": 2}},
+              {"pitch": 57, "dur": {"base": 4}},
+              {"pitch": 61, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}],
+          "notes": {
+            "melody": [
+              {"pitch": 71, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 67, "dur": {"base": 4}},
+              {"pitch": 71, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 59, "dur": {"base": 4}},
+              {"pitch": 62, "dur": {"base": 8}},
+              {"pitch": 59, "dur": {"base": 8}},
+              {"pitch": 55, "dur": {"base": 4}},
+              {"pitch": 59, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 66, "dur": {"base": 4}},
+              {"pitch": 69, "dur": {"base": 4}},
+              {"pitch": 74, "dur": {"base": 4}}
+            ],
+            "low": [
+              {"pitch": 57, "dur": {"base": 4}},
+              {"pitch": 54, "dur": {"base": 4}},
+              {"pitch": 57, "dur": {"base": 4}},
+              {"pitch": 62, "dur": {"base": 4}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "G"}, {"beat": 3, "symbol": "A"}],
+          "notes": {
+            "melody": [
+              {"pitch": 71, "dur": {"base": 8}},
+              {"pitch": 73, "dur": {"base": 8}},
+              {"pitch": 74, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 8}},
+              {"pitch": 79, "dur": {"base": 4}},
+              {"pitch": 78, "dur": {"base": 8}},
+              {"pitch": 76, "dur": {"base": 8}}
+            ],
+            "low": [
+              {"pitch": 59, "dur": {"base": 8}},
+              {"pitch": 61, "dur": {"base": 8}},
+              {"pitch": 62, "dur": {"base": 8}},
+              {"pitch": 64, "dur": {"base": 8}},
+              {"pitch": 67, "dur": {"base": 4}},
+              {"pitch": 66, "dur": {"base": 8}},
+              {"pitch": 64, "dur": {"base": 8}}
+            ]
+          }
+        },
+        {
+          "chords": [{"beat": 1, "symbol": "D"}],
+          "notes": {
+            "melody": [{"pitch": 74, "dur": {"base": 1}, "tie": true}],
+            "low": [{"pitch": 62, "dur": {"base": 1}, "tie": true}]
+          },
+          "patterns": {
+            "bass": null,
+            "kick": {
+              "role": "drums",
+              "steps": [0.909, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            },
+            "snare": null,
+            "hat": null
+          }
+        },
+        {
+          "notes": {
+            "melody": [{"pitch": 74, "dur": {"base": 1}}],
+            "low": [{"pitch": 62, "dur": {"base": 1}}]
+          },
+          "patterns": {"bass": null, "kick": null, "snare": null, "hat": null}
+        }
+      ],
+      "patterns": {
+        "kick": {"role": "drums", "steps": [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0.636, 0, 0, 0, 0, 0]}
+      }
+    }
+  ],
+  "form": ["intro", "a", "b", "a2"],
+  "tracks": [
+    {
+      "id": "melody",
+      "name": "Melody",
+      "kind": "notes",
+      "instrument": {
+        "preset": "epiano",
+        "params": {"index": 1.6, "indexDecay": 4, "decay": 1.4, "release": 0.35, "tine": 0.06}
+      },
+      "mix": {"gainDb": -9.9, "pan": 0, "reverbSend": 0.45, "mute": false, "solo": false}
+    },
+    {
+      "id": "low",
+      "name": "Low melody",
+      "kind": "notes",
+      "instrument": {
+        "preset": "epiano",
+        "params": {"index": 1.6, "indexDecay": 4, "decay": 1.4, "release": 0.35, "tine": 0.06}
+      },
+      "mix": {"gainDb": -18.42, "pan": 0, "reverbSend": 0.45, "mute": false, "solo": false}
+    },
+    {
+      "id": "pad",
+      "name": "Pad",
+      "kind": "auto",
+      "role": "pad",
+      "pattern": {"role": "pad", "low": 57},
+      "instrument": {
+        "preset": "pad",
+        "params": {"detune": 7, "harmonics": 5, "rolloff": 1.6, "attack": 0.5, "release": 1}
+      },
+      "mix": {"gainDb": -20, "pan": -0.35, "reverbSend": 0.6, "mute": false, "solo": false}
+    },
+    {
+      "id": "arp",
+      "name": "Arpeggio",
+      "kind": "auto",
+      "role": "arp",
+      "pattern": {
+        "role": "arp",
+        "low": 69,
+        "rootLow": 62,
+        "order": [0, 1, 2, 3, 2, 1, 2, 3],
+        "rate": 8,
+        "velocities": [1, 0.78]
+      },
+      "instrument": {
+        "preset": "pluck",
+        "params": {"harmonics": 8, "baseDecay": 3, "decaySlope": 2.5, "release": 0.25}
+      },
+      "mix": {"gainDb": -20.92, "pan": 0.4, "reverbSend": 0.4, "mute": false, "solo": false}
+    },
+    {
+      "id": "bass",
+      "name": "Bass",
+      "kind": "auto",
+      "role": "bass",
+      "pattern": {
+        "role": "bass",
+        "low": 38,
+        "hits": [
+          {"beat": 0, "dur": 1.5, "interval": 0},
+          {"beat": 1.5, "dur": 0.5, "interval": 0},
+          {"beat": 2, "dur": 1, "interval": 0},
+          {"beat": 3, "dur": 1, "interval": 7}
+        ]
+      },
+      "instrument": {
+        "preset": "bass",
+        "params": {"second": 0.25, "decay": 1.2, "release": 0.08}
+      },
+      "mix": {"gainDb": -10.46, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}
+    },
+    {
+      "id": "kick",
+      "name": "Kick",
+      "kind": "auto",
+      "role": "drums",
+      "pattern": {"role": "drums", "steps": [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]},
+      "instrument": {
+        "preset": "kick",
+        "params": {"pitch": 48, "sweep": 110, "sweepDecay": 32, "decay": 8}
+      },
+      "mix": {"gainDb": -5.19, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}
+    },
+    {
+      "id": "snare",
+      "name": "Snare",
+      "kind": "auto",
+      "role": "drums",
+      "pattern": {"role": "drums", "steps": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]},
+      "instrument": {
+        "preset": "snare",
+        "params": {"tone": 185, "noise": 0.6, "body": 0.5, "noiseDecay": 20, "toneDecay": 25}
+      },
+      "mix": {"gainDb": -13.15, "pan": 0, "reverbSend": 0.25, "mute": false, "solo": false}
+    },
+    {
+      "id": "hat",
+      "name": "Hat",
+      "kind": "auto",
+      "role": "drums",
+      "pattern": {
+        "role": "drums",
+        "steps": [0.571, 0, 1, 0, 0.571, 0, 1, 0, 0.571, 0, 1, 0, 0.571, 0, 1, 0]
+      },
+      "instrument": {"preset": "hat", "params": {"decay": 70, "level": 0.25}},
+      "mix": {"gainDb": -9.12, "pan": 0.25, "reverbSend": 0, "mute": false, "solo": false}
+    }
+  ],
+  "master": {
+    "reverb": {"decay": 2.66, "preDelayMs": 20, "damping": 0, "wet": 0.9},
+    "driveDb": 1.58,
+    "gainDb": 0,
+    "limiter": true
+  }
+}

@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Rendering a score (docs/spec/music.md, Synthesizer): segments per track × bar, the
+ * mix with pan, gain and reverb send, the reverb and the master. A segment renders the
+ * same wherever its bar sits, so a render of part of the piece equals the same slice of
+ * a full render.
+ */
+import { arrange, type Arrangement } from '../arrange'
+import { effectiveParams, type Master, type MusicDoc, type Track } from '../model'
+import { renderVoice, voiceSeconds } from './instruments'
+import { hash32, mulberry32 } from './prng'
+import { reverbPlan, reverberate } from './reverb'
+
+export const SAMPLE_RATE = 44_100
+
+/** One track's events of one bar, rendered relative to the bar's start. */
+export interface SegmentSpec {
+  /** content key: equal keys render equal samples */
+  key: string
+  track: Track
+  /** the bar's first sample in the piece */
+  start: number
+  /** samples the segment lasts */
+  length: number
+  events: { offset: number; hold: number; pitches: number[]; vel: number }[]
+  params: Record<string, number>
+}
+
+const dbToGain = (db: number) => 10 ** (db / 20)
+
+/** Constant-power pan: −1 is left, 1 is right. */
+export function panGains(pan: number): [number, number] {
+  const angle = ((pan + 1) * Math.PI) / 4
+  return [Math.cos(angle), Math.sin(angle)]
+}
+
+/** The segments of every track, in track then bar order. */
+export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number): SegmentSpec[] {
+  const spb = arrangement.secondsPerBeat
+  const specs: SegmentSpec[] = []
+  for (const { track, events } of arrangement.tracks) {
+    const params = effectiveParams(track)
+    const byBar = new Map<number, typeof events>()
+    for (const event of events) {
+      const list = byBar.get(event.bar)
+      if (list) list.push(event)
+      else byBar.set(event.bar, [event])
+    }
+    for (const [bar, list] of byBar) {
+      const barStart = arrangement.bars[bar]!.start
+      const placed = list.map((e) => ({
+        offset: Math.round((e.start - barStart) * spb * sr),
+        hold: e.dur * spb,
+        pitches: e.pitches,
+        vel: e.vel,
+      }))
+      const length = Math.max(
+        ...placed.map(
+          (e) => e.offset + Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold) * sr),
+        ),
+      )
+      const key = JSON.stringify([track.instrument.preset, params, sr, doc.seed, placed])
+      specs.push({
+        key,
+        track,
+        start: Math.round(barStart * spb * sr),
+        length,
+        events: placed,
+        params,
+      })
+    }
+  }
+  return specs
+}
+
+/** The segment's mono samples. Each event's randomness is seeded from its own content. */
+export function renderSegment(spec: SegmentSpec, seed: number, sr: number): Float32Array {
+  const out = new Float32Array(spec.length)
+  for (const event of spec.events) {
+    const rng = mulberry32(
+      hash32(`${spec.track.instrument.preset}:${event.offset}:${event.pitches.join(',')}`, seed),
+    )
+    const voice = renderVoice(
+      spec.track.instrument.preset,
+      spec.params,
+      event.pitches,
+      event.hold,
+      event.vel,
+      sr,
+      rng,
+    )
+    const n = Math.min(voice.length, out.length - event.offset)
+    for (let i = 0; i < n; i++) out[event.offset + i] = out[event.offset + i]! + voice[i]!
+  }
+  return out
+}
+
+export interface TrackGains {
+  dryL: number
+  dryR: number
+  sendL: number
+  sendR: number
+}
+
+/** The track's dry and send gains, zero when it is muted or another track is soloed. */
+export function trackGains(doc: MusicDoc, track: Track): TrackGains {
+  const soloed = doc.tracks.some((t) => t.mix.solo)
+  const audible = !track.mix.mute && (!soloed || track.mix.solo)
+  const gain = audible ? dbToGain(track.mix.gainDb) : 0
+  const [l, r] = panGains(track.mix.pan)
+  return {
+    dryL: gain * l,
+    dryR: gain * r,
+    sendL: gain * l * track.mix.reverbSend,
+    sendR: gain * r * track.mix.reverbSend,
+  }
+}
+
+/** Samples a render lasts: the last segment's end plus the reverb's pre-delay and decay. */
+export function renderLength(specs: SegmentSpec[], tail: number): number {
+  return specs.reduce((end, s) => Math.max(end, s.start + s.length), 0) + tail
+}
+
+/** `× driveDb`, `tanh` when the limiter is on, `× gainDb`, in place. */
+export function applyMaster(master: Master, left: Float32Array, right: Float32Array): void {
+  const drive = dbToGain(master.driveDb)
+  const gain = dbToGain(master.gainDb)
+  for (const channel of [left, right])
+    for (let i = 0; i < channel.length; i++) {
+      const x = channel[i]! * drive
+      channel[i] = (master.limiter ? Math.tanh(x) : x) * gain
+    }
+}
+
+export interface RenderOptions {
+  /** seconds; default 0 */
+  from?: number
+  /** seconds; default the end */
+  to?: number
+  sampleRate?: number
+}
+export interface StereoBuffer {
+  left: Float32Array
+  right: Float32Array
+  sampleRate: number
+}
+
+/** A score, or part of it, as stereo samples after the master. */
+export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoBuffer {
+  const sr = options.sampleRate ?? SAMPLE_RATE
+  const arrangement = arrange(doc)
+  const specs = segmentSpecs(doc, arrangement, sr)
+  const plan = reverbPlan(doc.master.reverb, sr)
+  const total = renderLength(specs, plan.tail)
+  const s0 = Math.max(0, Math.round((options.from ?? 0) * sr))
+  const s1 = Math.min(total, options.to === undefined ? total : Math.round(options.to * sr))
+  const n = Math.max(0, s1 - s0)
+  const left = new Float32Array(n)
+  const right = new Float32Array(n)
+  // the reverb runs from the start, so the send bus covers everything before s1
+  const sendL = new Float64Array(s1)
+  const sendR = new Float64Array(s1)
+  for (const spec of specs) {
+    if (spec.start >= s1) continue
+    const gains = trackGains(doc, spec.track)
+    if (!gains.dryL && !gains.dryR) continue
+    const reaches = spec.start + spec.length > s0
+    const sends = gains.sendL !== 0 || gains.sendR !== 0
+    if (!reaches && !sends) continue
+    const samples = renderSegment(spec, doc.seed, sr)
+    for (let i = 0; i < samples.length; i++) {
+      const at = spec.start + i
+      if (at >= s1) break
+      const x = samples[i]!
+      if (at >= s0) {
+        left[at - s0] = left[at - s0]! + x * gains.dryL
+        right[at - s0] = right[at - s0]! + x * gains.dryR
+      }
+      sendL[at] = sendL[at]! + x * gains.sendL
+      sendR[at] = sendR[at]! + x * gains.sendR
+    }
+  }
+  if (doc.master.reverb.wet > 0)
+    reverberate(plan, sendL, sendR, left, right, s0, doc.master.reverb.wet)
+  applyMaster(doc.master, left, right)
+  return { left, right, sampleRate: sr }
+}

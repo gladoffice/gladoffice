@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Music theory through tonal (docs/spec/music.md): keys, spelling a MIDI pitch in a key,
+ * diatonic steps, chord symbols and the diatonic chords a chord editor suggests.
+ */
+import { get as getChord } from '@tonaljs/chord'
+import { majorKey, minorKey } from '@tonaljs/key'
+import { get as getNote } from '@tonaljs/note'
+
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const
+const NATURAL = [0, 2, 4, 5, 7, 9, 11]
+const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+
+export interface KeyInfo {
+  tonic: string
+  mode: 'major' | 'minor'
+  /** the seven note names of the scale */
+  scale: string[]
+  /** sharps (positive) or flats (negative) in the key signature */
+  alteration: number
+  /** the diatonic triads, degree I to vii */
+  triads: string[]
+  /** the key as VexFlow writes a key signature: "D", "Bm" */
+  signature: string
+}
+
+/** "D major", "B minor", "Eb", "F#m": the key, or undefined when tonal does not know it. */
+export function parseKey(text: string): KeyInfo | undefined {
+  const match = /^\s*([A-Ga-g](?:#{1,2}|b{1,2})?)\s*(major|minor|maj|min|m)?\s*$/i.exec(text)
+  if (!match) return undefined
+  const tonic = match[1]![0]!.toUpperCase() + match[1]!.slice(1)
+  const minor = !!match[2] && /^(minor|min|m)$/i.test(match[2]) && match[2] !== 'M'
+  if (minor) {
+    const key = minorKey(tonic)
+    if (!key.tonic) return undefined
+    return {
+      tonic,
+      mode: 'minor',
+      scale: [...key.natural.scale],
+      alteration: key.alteration,
+      triads: [...key.natural.triads],
+      signature: `${tonic}m`,
+    }
+  }
+  const key = majorKey(tonic)
+  if (!key.tonic) return undefined
+  return {
+    tonic,
+    mode: 'major',
+    scale: [...key.scale],
+    alteration: key.alteration,
+    triads: [...key.triads],
+    signature: tonic,
+  }
+}
+
+/** The canonical spelling of a key: "D major". */
+export function keyName(info: KeyInfo): string {
+  return `${info.tonic} ${info.mode}`
+}
+
+export interface Spelled {
+  /** 0 = C … 6 = B */
+  letter: number
+  /** -2 … 2 */
+  alt: number
+  octave: number
+}
+
+const altOf = (name: string) => getNote(name).alt
+const letterIndex = (name: string) => LETTERS.indexOf(name[0] as (typeof LETTERS)[number])
+
+/** The accidental the key signature gives a letter. */
+function keyAlt(key: KeyInfo, letter: number): number {
+  const name = key.scale.find((n) => letterIndex(n) === letter)
+  return name ? altOf(name) : 0
+}
+
+function fromParts(letter: number, alt: number, midi: number): Spelled {
+  return { letter, alt, octave: Math.floor((midi - NATURAL[letter]! - alt) / 12) - 1 }
+}
+
+/** A MIDI pitch as the key spells it: a scale note by its scale name, others by the key's side. */
+export function spell(midi: number, key: KeyInfo): Spelled {
+  const chroma = ((midi % 12) + 12) % 12
+  const inScale = key.scale.find((n) => getNote(n).chroma === chroma)
+  const name = inScale ?? (key.alteration < 0 ? FLATS : SHARPS)[chroma]!
+  return fromParts(letterIndex(name), altOf(name), midi)
+}
+
+export function midiOf(s: Spelled): number {
+  return (s.octave + 1) * 12 + NATURAL[s.letter]! + s.alt
+}
+
+export const accidental = (alt: number) =>
+  alt > 0 ? '#'.repeat(alt) : alt < 0 ? 'b'.repeat(-alt) : ''
+
+/** "F#5" */
+export function spelledName(s: Spelled): string {
+  return `${LETTERS[s.letter]}${accidental(s.alt)}${s.octave}`
+}
+export const pitchName = (midi: number, key: KeyInfo) => spelledName(spell(midi, key))
+
+/** The pitch `steps` letters away, keeping the note's offset from the key signature. */
+export function diatonicStep(midi: number, steps: number, key: KeyInfo): number {
+  const s = spell(midi, key)
+  const deviation = s.alt - keyAlt(key, s.letter)
+  const total = s.letter + steps
+  const letter = ((total % 7) + 7) % 7
+  const octave = s.octave + Math.floor(total / 7)
+  return midiOf({ letter, octave, alt: keyAlt(key, letter) + deviation })
+}
+
+/** The letter at a staff position, with the key signature's accidental. */
+export function staffPitch(letter: number, octave: number, key: KeyInfo): number {
+  return midiOf({ letter, octave, alt: keyAlt(key, letter) })
+}
+
+/** "F#5", "c4", "Bb3" → MIDI, or undefined. */
+export function parsePitchName(text: string): number | undefined {
+  const match = /^\s*([A-Ga-g])(#{1,2}|b{1,2})?(-?\d)\s*$/.exec(text)
+  if (!match) return undefined
+  const letter = letterIndex(match[1]!.toUpperCase())
+  const alt = match[2] ? (match[2][0] === '#' ? 1 : -1) * match[2].length : 0
+  const midi = midiOf({ letter, alt, octave: Number(match[3]) })
+  return midi >= 0 && midi <= 127 ? midi : undefined
+}
+
+export interface ChordInfo {
+  symbol: string
+  /** pitch classes of the chord tones, root first */
+  tones: number[]
+  /** pitch class of the root */
+  root: number
+  /** pitch class of the bass: the slash note, else the root */
+  bass: number
+}
+
+const chordCache = new Map<string, ChordInfo | null>()
+
+/** A chord symbol tonal knows ("Cmaj7/E", "F#m", "G"), or undefined. */
+export function parseChord(symbol: string): ChordInfo | undefined {
+  const cached = chordCache.get(symbol)
+  if (cached !== undefined) return cached ?? undefined
+  const chord = getChord(symbol.trim())
+  let info: ChordInfo | null = null
+  if (!chord.empty && chord.tonic && symbol.trim()) {
+    const root = getNote(chord.tonic).chroma
+    // tonal lists a slash chord from its bass; the tones go root first
+    const tones = [...new Set(chord.notes.map((n) => getNote(n).chroma))]
+    const from = tones.indexOf(root)
+    const ordered = from > 0 ? [...tones.slice(from), ...tones.slice(0, from)] : tones
+    info = {
+      symbol: symbol.trim(),
+      tones: ordered,
+      root,
+      bass: chord.bass ? getNote(chord.bass).chroma : root,
+    }
+  }
+  chordCache.set(symbol, info)
+  return info ?? undefined
+}
+
+/** The lowest MIDI pitch of a pitch class at or above `low`. */
+export function lowestAtOrAbove(pitchClass: number, low: number): number {
+  return low + ((((pitchClass - low) % 12) + 12) % 12)
+}
+
+/** The chords a chord editor suggests: the key's diatonic triads. */
+export function diatonicChords(key: KeyInfo): string[] {
+  return key.triads.map((t) => t.replace(/dim$/, 'dim'))
+}

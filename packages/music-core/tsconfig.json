@@ -1,0 +1,13 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@gladoffice/platform/op-catalog": ["../platform/src/op-catalog.ts"]
+    }
+  },
+  "include": ["src", "tests", "scripts", "vitest.config.ts"]
+}

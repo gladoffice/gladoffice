@@ -1,0 +1,822 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The music op catalog (docs/spec/music.md, Op catalog): the only way to change a score.
+ * Shared by the editor's UI, its agent and the phase 2 CLI and MCP server. Pure: no DOM,
+ * no Node APIs. A batch is atomic; the first rejected op comes back with its index.
+ */
+import { z } from 'zod'
+import {
+  didYouMean,
+  OpError,
+  signatureOf,
+  type JsonSchema,
+  type OpCatalogBody,
+  type OpFailure,
+} from '@gladoffice/platform/op-catalog'
+import { durationSchema, patternSchema } from './file'
+import {
+  BPM_RANGE,
+  MASTER_RANGES,
+  MIX_RANGES,
+  PRESET_NAMES,
+  REVERB_RANGES,
+  barEvents,
+  barTicks,
+  clone,
+  defaultParams,
+  durationFor,
+  durationTicks,
+  fillTicks,
+  paramSpecs,
+  rests,
+  validDuration,
+  type AutoPattern,
+  type Bar,
+  type Duration,
+  type InstrumentPreset,
+  type MusicDoc,
+  type NoteEvent,
+  type Section,
+  type Track,
+} from './model'
+import {
+  diatonicStep,
+  keyName,
+  parseChord,
+  parseKey,
+  parsePitchName,
+  pitchName,
+  type KeyInfo,
+} from './theory'
+
+// ── schemas ───────────────────────────────────────────────────────────
+
+const sectionRef = z.string().min(1).describe('section id')
+const barNo = z.number().int().min(1).describe('1-based bar of the section')
+const noteNo = z.number().int().min(1).describe('1-based event of the bar (rests count)')
+const trackRef = z.string().min(1).describe('track id (default: the first notes track)')
+const pitch = z
+  .union([z.number().int().min(0).max(127), z.string().min(2).max(5)])
+  .describe('MIDI number or note name such as "F#5"')
+const dur = z
+  .union([durationSchema, z.string().regex(/^(1|2|4|8|16)\.?$/)])
+  .describe('{base, dots?} or "4", "8.", "16" (whole = 1)')
+const finite = z.number().refine(Number.isFinite, 'must be a finite number')
+
+const OP_SCHEMAS = {
+  set_note: z
+    .strictObject({
+      op: z.literal('set_note'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo,
+      track: trackRef.optional(),
+      pitch: pitch.nullable().optional().describe('null makes a rest'),
+      dur: dur.optional(),
+      vel: z.number().min(0).max(1).optional(),
+      tie: z.boolean().optional(),
+    })
+    .describe('Change an event: pitch (null = rest), duration (keeps the bar full), velocity, tie'),
+  insert_note: z
+    .strictObject({
+      op: z.literal('insert_note'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo.describe('insert before this event'),
+      track: trackRef.optional(),
+      pitch: pitch.nullable(),
+      dur,
+    })
+    .describe('Insert an event before another; later events move right and the overflow is cut'),
+  delete_note: z
+    .strictObject({
+      op: z.literal('delete_note'),
+      section: sectionRef,
+      bar: barNo,
+      note: noteNo,
+      track: trackRef.optional(),
+    })
+    .describe('Turn a note into a rest of the same length'),
+  transpose: z
+    .strictObject({
+      op: z.literal('transpose'),
+      section: sectionRef,
+      bar: barNo.optional().describe('first bar (default 1)'),
+      note: noteNo.optional().describe('first event of the first bar (default 1)'),
+      toBar: barNo.optional().describe('last bar (default: bar, or the last bar without bar)'),
+      toNote: noteNo.optional().describe('last event of the last bar (default: its last)'),
+      track: trackRef.optional(),
+      steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
+      semitones: z.number().int().min(-48).max(48).optional(),
+    })
+    .describe('Move notes by diatonic steps in the key or by semitones (give one of them)'),
+  set_chord: z
+    .strictObject({
+      op: z.literal('set_chord'),
+      section: sectionRef,
+      bar: barNo,
+      beat: z.number().int().min(1).optional().describe('1-based beat (default 1)'),
+      symbol: z
+        .string()
+        .max(32)
+        .nullable()
+        .describe('a chord symbol such as "Cmaj7/E"; null removes'),
+    })
+    .describe('Set or remove the chord symbol at a beat'),
+  add_bar: z
+    .strictObject({
+      op: z.literal('add_bar'),
+      section: sectionRef,
+      at: z.number().int().min(1).optional().describe('insert before this bar (default: append)'),
+    })
+    .describe('Add an empty bar (rests, no chord)'),
+  delete_bar: z
+    .strictObject({ op: z.literal('delete_bar'), section: sectionRef, bar: barNo })
+    .describe('Delete a bar; a section keeps at least one'),
+  duplicate_bar: z
+    .strictObject({ op: z.literal('duplicate_bar'), section: sectionRef, bar: barNo })
+    .describe('Copy a bar right after itself'),
+  add_section: z
+    .strictObject({
+      op: z.literal('add_section'),
+      name: z.string().min(1).max(80),
+      id: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,40}$/)
+        .optional(),
+      after: sectionRef.optional().describe('place after this section (default: last)'),
+      bars: z.number().int().min(1).max(64).optional().describe('empty bars (default 4)'),
+      inForm: z.boolean().optional().describe('append to the form (default true)'),
+    })
+    .describe('Add a section of empty bars'),
+  rename_section: z
+    .strictObject({
+      op: z.literal('rename_section'),
+      section: sectionRef,
+      name: z.string().min(1).max(80),
+    })
+    .describe('Rename a section'),
+  delete_section: z
+    .strictObject({ op: z.literal('delete_section'), section: sectionRef })
+    .describe('Delete a section and its places in the form'),
+  set_form: z
+    .strictObject({ op: z.literal('set_form'), form: z.array(sectionRef).min(1).max(256) })
+    .describe('The play order: section ids, repeats allowed'),
+  set_global: z
+    .strictObject({
+      op: z.literal('set_global'),
+      bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional(),
+      key: z.string().max(20).optional().describe('"D major", "B minor"'),
+      timeSig: z
+        .tuple([
+          z.number().int().min(1).max(16),
+          z.union([z.literal(2), z.literal(4), z.literal(8)]),
+        ])
+        .optional(),
+    })
+    .describe('Tempo, key or time signature (bars are re-filled to the new length)'),
+  set_track_instrument: z
+    .strictObject({
+      op: z.literal('set_track_instrument'),
+      track: z.string().min(1),
+      preset: z
+        .enum(PRESET_NAMES as [string, ...string[]])
+        .optional()
+        .describe('starts from its defaults'),
+      params: z.record(z.string(), finite).optional(),
+    })
+    .describe('Instrument preset and its parameters'),
+  set_track_mix: z
+    .strictObject({
+      op: z.literal('set_track_mix'),
+      track: z.string().min(1),
+      gainDb: z.number().min(MIX_RANGES.gainDb.min).max(MIX_RANGES.gainDb.max).optional(),
+      pan: z.number().min(-1).max(1).optional(),
+      reverbSend: z.number().min(0).max(1).optional(),
+      mute: z.boolean().optional(),
+      solo: z.boolean().optional(),
+    })
+    .describe('Level, pan, reverb send, mute, solo'),
+  set_track_pattern: z
+    .strictObject({
+      op: z.literal('set_track_pattern'),
+      track: z.string().min(1),
+      pattern: z
+        .union([patternSchema, z.null(), z.literal('inherit')])
+        .describe('a pattern of the track role; null silences; "inherit" removes an override'),
+      section: sectionRef.optional().describe('override for this section'),
+      bar: barNo.optional().describe('override for this bar of the section'),
+    })
+    .describe("An auto track's pattern: its default, or a section or bar override"),
+  set_master: z
+    .strictObject({
+      op: z.literal('set_master'),
+      driveDb: z.number().min(MASTER_RANGES.driveDb.min).max(MASTER_RANGES.driveDb.max).optional(),
+      gainDb: z.number().min(MASTER_RANGES.gainDb.min).max(MASTER_RANGES.gainDb.max).optional(),
+      limiter: z.boolean().optional(),
+      reverb: z
+        .strictObject({
+          decay: z.number().min(REVERB_RANGES.decay.min).max(REVERB_RANGES.decay.max).optional(),
+          preDelayMs: z.number().min(0).max(REVERB_RANGES.preDelayMs.max).optional(),
+          damping: z.number().min(0).max(1).optional(),
+          wet: z.number().min(0).max(REVERB_RANGES.wet.max).optional(),
+        })
+        .optional(),
+    })
+    .describe('Master reverb, drive, gain and soft-clip limiter'),
+  set_meta: z
+    .strictObject({
+      op: z.literal('set_meta'),
+      title: z.string().max(200).optional(),
+      composer: z.string().max(200).optional(),
+    })
+    .describe('Title and composer'),
+} as const
+
+export type MusicOpName = keyof typeof OP_SCHEMAS
+export const MUSIC_OP_NAMES = Object.keys(OP_SCHEMAS) as MusicOpName[]
+export type MusicOp = { [K in MusicOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[MusicOpName]
+
+const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
+  {
+    name: 'notes',
+    summary: 'pitches, durations, rests, transposing; bars stay full',
+    ops: ['set_note', 'insert_note', 'delete_note', 'transpose'],
+  },
+  { name: 'harmony', summary: 'chord symbols per beat', ops: ['set_chord'] },
+  {
+    name: 'structure',
+    summary: 'bars, sections and the form',
+    ops: [
+      'add_bar',
+      'delete_bar',
+      'duplicate_bar',
+      'add_section',
+      'rename_section',
+      'delete_section',
+      'set_form',
+    ],
+  },
+  {
+    name: 'sound',
+    summary: 'instruments, mix, accompaniment patterns, master',
+    ops: ['set_track_instrument', 'set_track_mix', 'set_track_pattern', 'set_master'],
+  },
+  { name: 'song', summary: 'tempo, key, time signature, title', ops: ['set_global', 'set_meta'] },
+]
+
+const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
+  set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
+  transpose: ['{"op":"transpose","section":"b","steps":2}'],
+  set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
+  set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"intro","pattern":null}'],
+}
+
+const opSchemaJson = (name: MusicOpName) =>
+  z.toJSONSchema(OP_SCHEMAS[name], { io: 'input' }) as JsonSchema
+
+let cached: OpCatalogBody | undefined
+
+/** The music catalog: one entry per op with its JSON schema (the agent's tool schema, the guide). */
+export function musicOpCatalogBody(): OpCatalogBody {
+  cached ??= {
+    // GuideDomain does not list music yet: the CLI domain is phase 2
+    domain: 'music' as OpCatalogBody['domain'],
+    groups: GROUPS.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
+    ops: GROUPS.flatMap((g) =>
+      g.ops.map((op) => {
+        const schema = opSchemaJson(op)
+        return {
+          op,
+          group: g.name,
+          signature: signatureOf(schema),
+          note: OP_SCHEMAS[op].description,
+          schema,
+          ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
+        }
+      }),
+    ),
+  }
+  return cached
+}
+
+export const usageOf = (name: MusicOpName) => `Usage: ${name} ${signatureOf(opSchemaJson(name))}`
+
+function parseOp(raw: unknown): MusicOp {
+  const name = (raw as { op?: unknown } | null)?.op
+  if (typeof name !== 'string' || !(name in OP_SCHEMAS)) {
+    const guess = typeof name === 'string' ? didYouMean(name, MUSIC_OP_NAMES) : undefined
+    throw new OpError(
+      `unknown op "${String(name)}". Supported ops: [${MUSIC_OP_NAMES.join(', ')}]`,
+      'unknown_op',
+      { supported: [...MUSIC_OP_NAMES], ...(guess ? { did_you_mean: guess } : {}) },
+    )
+  }
+  const parsed = OP_SCHEMAS[name as MusicOpName].safeParse(raw)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]!
+    throw new OpError(`${issue.path.join('.') || name}: ${issue.message}`, 'op_rejected', {
+      usage: usageOf(name as MusicOpName),
+    })
+  }
+  return parsed.data as MusicOp
+}
+
+// ── helpers ───────────────────────────────────────────────────────────
+
+const rejected = (message: string, op: MusicOpName) =>
+  new OpError(message, 'op_rejected', { usage: usageOf(op) })
+
+function findSection(doc: MusicDoc, id: string): Section {
+  const section = doc.sections.find((s) => s.id === id)
+  if (section) return section
+  const ids = doc.sections.map((s) => s.id)
+  const guess = didYouMean(id, ids)
+  throw new OpError(`unknown section "${id}"`, 'target_not_found', {
+    available: ids,
+    ...(guess ? { did_you_mean: guess } : {}),
+  })
+}
+
+function findBar(section: Section, bar: number): Bar {
+  if (bar > section.bars.length)
+    throw new OpError(`bar ${bar} out of range (1-${section.bars.length})`, 'out_of_range', {
+      valid_range: [1, section.bars.length],
+    })
+  return section.bars[bar - 1]!
+}
+
+function findTrack(doc: MusicDoc, id: string | undefined, kind?: Track['kind']): Track {
+  const track =
+    id === undefined
+      ? doc.tracks.find((t) => t.kind === 'notes')
+      : doc.tracks.find((t) => t.id === id)
+  if (!track) {
+    const ids = doc.tracks.map((t) => t.id)
+    const guess = id ? didYouMean(id, ids) : undefined
+    throw new OpError(
+      id ? `unknown track "${id}"` : 'the score has no notes track',
+      'target_not_found',
+      {
+        available: ids,
+        ...(guess ? { did_you_mean: guess } : {}),
+      },
+    )
+  }
+  if (kind && track.kind !== kind)
+    throw new OpError(
+      `"${track.id}" is ${track.kind === 'auto' ? 'an auto' : 'a notes'} track`,
+      'op_rejected',
+    )
+  return track
+}
+
+/** The bar's events of a notes track, materialized (a missing track becomes rests). */
+function eventsOf(doc: MusicDoc, bar: Bar, track: Track): NoteEvent[] {
+  const events = barEvents(doc, bar, track.id).map((e) => ({ ...e, dur: { ...e.dur } }))
+  bar.notes[track.id] = events
+  return events
+}
+
+function checkNote(events: NoteEvent[], note: number): void {
+  if (note > events.length)
+    throw new OpError(`note ${note} out of range (1-${events.length})`, 'out_of_range', {
+      valid_range: [1, events.length],
+    })
+}
+
+export function parseDuration(value: Duration | string): Duration {
+  if (typeof value !== 'string')
+    return value.dots ? { base: value.base, dots: 1 } : { base: value.base }
+  const base = Number(value.replace('.', '')) as Duration['base']
+  return value.endsWith('.') ? { base, dots: 1 } : { base }
+}
+
+function resolvePitch(value: number | string, op: MusicOpName): number {
+  if (typeof value === 'number') return value
+  const midi = parsePitchName(value)
+  if (midi === undefined) throw rejected(`"${value}" is not a note name such as "F#5"`, op)
+  return midi
+}
+
+const keyOf = (doc: MusicDoc): KeyInfo => parseKey(doc.global.key) ?? parseKey('C major')!
+
+const start = (events: NoteEvent[], index: number) =>
+  events.slice(0, index).reduce((sum, e) => sum + durationTicks(e.dur), 0)
+
+/** Give event `index` a new duration, keeping the bar full (docs/spec/music.md, Bar integrity). */
+export function setDuration(
+  events: NoteEvent[],
+  index: number,
+  next: Duration,
+  barLength: number,
+): void {
+  const event = events[index]!
+  const before = durationTicks(event.dur)
+  const after = durationTicks(next)
+  if (start(events, index) + after > barLength)
+    throw new OpError(
+      `a ${describeDuration(next)} at this place crosses the bar line (${barLength - start(events, index)} sixteenths are left)`,
+      'op_rejected',
+    )
+  event.dur = { ...next }
+  if (after < before) {
+    events.splice(index + 1, 0, ...rests(before - after))
+    return
+  }
+  let need = after - before
+  while (need > 0 && index + 1 < events.length) {
+    const following = events[index + 1]!
+    const ticks = durationTicks(following.dur)
+    if (ticks <= need) {
+      events.splice(index + 1, 1)
+      need -= ticks
+    } else {
+      events.splice(index + 1, 1, ...rests(ticks - need))
+      need = 0
+    }
+  }
+}
+
+/** Cut the events at the bar line: a crossing note keeps the part that fits. */
+export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
+  const out: NoteEvent[] = []
+  let at = 0
+  for (const event of events) {
+    if (at >= barLength) break
+    const ticks = durationTicks(event.dur)
+    if (at + ticks <= barLength) {
+      out.push(event)
+      at += ticks
+      continue
+    }
+    const [first, ...others] = fillTicks(barLength - at)
+    const { tie: _tie, ...rest } = event
+    out.push({ ...rest, dur: first! }, ...others.map((d) => ({ pitch: null, dur: d })))
+    at = barLength
+  }
+  if (at < barLength) out.push(...rests(barLength - at))
+  return out
+}
+
+export function describeDuration(d: Duration): string {
+  const names: Record<number, string> = {
+    1: 'whole',
+    2: 'half',
+    4: 'quarter',
+    8: 'eighth',
+    16: '16th',
+  }
+  return `${d.dots ? 'dotted ' : ''}${names[d.base]}`
+}
+
+function checkMidi(value: number, op: MusicOpName): void {
+  if (value < 0 || value > 127)
+    throw new OpError(`pitch ${value} is outside MIDI 0-127`, 'out_of_range', {
+      usage: usageOf(op),
+    })
+}
+
+function uniqueId(base: string, taken: string[]): string {
+  const slug =
+    base
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 32) || 'section'
+  let id = slug
+  for (let n = 2; taken.includes(id); n++) id = `${slug}-${n}`
+  return id
+}
+
+function emptyBar(): Bar {
+  return { notes: {} }
+}
+
+/** Every bar re-filled to a new time signature; drum rows cut or padded. */
+function refill(doc: MusicDoc, timeSig: [number, number]): void {
+  const length = barTicks(timeSig)
+  const resize = (p: AutoPattern | null | undefined) => {
+    if (p?.role === 'drums') p.steps = Array.from({ length }, (_, i) => p.steps[i] ?? 0)
+  }
+  for (const track of doc.tracks) resize(track.pattern)
+  for (const section of doc.sections) {
+    for (const p of Object.values(section.patterns ?? {})) resize(p)
+    for (const bar of section.bars) {
+      for (const [trackId, events] of Object.entries(bar.notes))
+        bar.notes[trackId] = cutToBar(events, length)
+      for (const p of Object.values(bar.patterns ?? {})) resize(p)
+      if (bar.chords) {
+        bar.chords = bar.chords.filter((c) => c.beat <= timeSig[0])
+        if (!bar.chords.length) delete bar.chords
+      }
+    }
+  }
+}
+
+// ── applying ──────────────────────────────────────────────────────────
+
+function applyOne(doc: MusicDoc, op: MusicOp): string {
+  switch (op.op) {
+    case 'set_note': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const track = findTrack(doc, op.track, 'notes')
+      const events = eventsOf(doc, bar, track)
+      checkNote(events, op.note)
+      const event = events[op.note - 1]!
+      if (op.pitch !== undefined) {
+        if (op.pitch === null) {
+          event.pitch = null
+          delete event.tie
+        } else {
+          event.pitch = resolvePitch(op.pitch, op.op)
+          checkMidi(event.pitch, op.op)
+        }
+      }
+      if (op.vel !== undefined) event.vel = op.vel
+      if (op.tie !== undefined) {
+        if (op.tie && event.pitch === null) throw rejected('a rest cannot be tied', op.op)
+        if (op.tie) event.tie = true
+        else delete event.tie
+      }
+      if (op.dur !== undefined) {
+        const next = parseDuration(op.dur)
+        if (!validDuration(next))
+          throw rejected('a dot is allowed on whole to eighth notes only', op.op)
+        setDuration(events, op.note - 1, next, barTicks(doc.global.timeSig))
+      }
+      const what = event.pitch === null ? 'rest' : pitchName(event.pitch, keyOf(doc))
+      return `${section.name} bar ${op.bar} note ${op.note}: ${what}, ${describeDuration(event.dur)}`
+    }
+    case 'insert_note': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const track = findTrack(doc, op.track, 'notes')
+      const events = eventsOf(doc, bar, track)
+      checkNote(events, op.note)
+      const next = parseDuration(op.dur)
+      if (!validDuration(next))
+        throw rejected('a dot is allowed on whole to eighth notes only', op.op)
+      const value = op.pitch === null ? null : resolvePitch(op.pitch, op.op)
+      if (value !== null) checkMidi(value, op.op)
+      events.splice(op.note - 1, 0, { pitch: value, dur: next })
+      bar.notes[track.id] = cutToBar(events, barTicks(doc.global.timeSig))
+      return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, keyOf(doc))} before note ${op.note}`
+    }
+    case 'delete_note': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const track = findTrack(doc, op.track, 'notes')
+      const events = eventsOf(doc, bar, track)
+      checkNote(events, op.note)
+      const event = events[op.note - 1]!
+      event.pitch = null
+      delete event.tie
+      delete event.vel
+      return `${section.name} bar ${op.bar} note ${op.note}: rest`
+    }
+    case 'transpose': {
+      if ((op.steps === undefined) === (op.semitones === undefined))
+        throw rejected('give either steps or semitones', op.op)
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track, 'notes')
+      const first = op.bar ?? 1
+      const last = op.toBar ?? (op.bar === undefined ? section.bars.length : first)
+      findBar(section, first)
+      findBar(section, last)
+      if (last < first) throw rejected(`toBar ${last} is before bar ${first}`, op.op)
+      const key = keyOf(doc)
+      let moved = 0
+      for (let b = first; b <= last; b++) {
+        const bar = section.bars[b - 1]!
+        if (!bar.notes[track.id]) continue
+        const events = eventsOf(doc, bar, track)
+        const from = b === first && op.note ? op.note : 1
+        const to = b === last && op.toNote ? op.toNote : events.length
+        if (b === first && op.note) checkNote(events, op.note)
+        for (let i = from; i <= Math.min(to, events.length); i++) {
+          const event = events[i - 1]!
+          if (event.pitch === null) continue
+          const next =
+            op.steps !== undefined
+              ? diatonicStep(event.pitch, op.steps, key)
+              : event.pitch + op.semitones!
+          if (next < 0 || next > 127)
+            throw new OpError(
+              `bar ${b} note ${i} would move to ${next}, outside MIDI 0-127`,
+              'out_of_range',
+            )
+          event.pitch = next
+          moved++
+        }
+      }
+      const by = op.steps !== undefined ? `${op.steps} steps` : `${op.semitones} semitones`
+      return `${section.name}: ${moved} notes moved ${by}`
+    }
+    case 'set_chord': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      const beat = op.beat ?? 1
+      if (beat > doc.global.timeSig[0])
+        throw new OpError(
+          `beat ${beat} out of range (1-${doc.global.timeSig[0]})`,
+          'out_of_range',
+          {
+            valid_range: [1, doc.global.timeSig[0]],
+          },
+        )
+      const chords = (bar.chords ?? []).filter((c) => c.beat !== beat)
+      if (op.symbol !== null) {
+        const symbol = op.symbol.trim()
+        if (!parseChord(symbol))
+          throw rejected(
+            `unknown chord symbol "${op.symbol}" (write it as a root and a type, such as "D", "F#m", "G/B", "Cmaj7", "Bdim", "Asus4")`,
+            op.op,
+          )
+        chords.push({ beat, symbol })
+      }
+      chords.sort((a, b) => a.beat - b.beat)
+      if (chords.length) bar.chords = chords
+      else delete bar.chords
+      return `${section.name} bar ${op.bar} beat ${beat}: ${op.symbol ?? 'no chord'}`
+    }
+    case 'add_bar': {
+      const section = findSection(doc, op.section)
+      const at = op.at ?? section.bars.length + 1
+      if (at > section.bars.length + 1)
+        throw new OpError(`at ${at} out of range (1-${section.bars.length + 1})`, 'out_of_range', {
+          valid_range: [1, section.bars.length + 1],
+        })
+      section.bars.splice(at - 1, 0, emptyBar())
+      return `${section.name}: bar ${at} added`
+    }
+    case 'delete_bar': {
+      const section = findSection(doc, op.section)
+      findBar(section, op.bar)
+      if (section.bars.length === 1) throw rejected('a section keeps at least one bar', op.op)
+      section.bars.splice(op.bar - 1, 1)
+      return `${section.name}: bar ${op.bar} deleted`
+    }
+    case 'duplicate_bar': {
+      const section = findSection(doc, op.section)
+      const bar = findBar(section, op.bar)
+      section.bars.splice(op.bar, 0, clone(bar))
+      return `${section.name}: bar ${op.bar} duplicated`
+    }
+    case 'add_section': {
+      const taken = doc.sections.map((s) => s.id)
+      if (op.id && taken.includes(op.id)) throw rejected(`section id "${op.id}" is taken`, op.op)
+      const id = op.id ?? uniqueId(op.name, taken)
+      const index = op.after
+        ? doc.sections.indexOf(findSection(doc, op.after)) + 1
+        : doc.sections.length
+      doc.sections.splice(index, 0, {
+        id,
+        name: op.name,
+        bars: Array.from({ length: op.bars ?? 4 }, emptyBar),
+      })
+      if (op.inForm !== false) doc.form.push(id)
+      return `section "${op.name}" (${id}) added`
+    }
+    case 'rename_section': {
+      const section = findSection(doc, op.section)
+      section.name = op.name
+      return `section ${section.id} renamed "${op.name}"`
+    }
+    case 'delete_section': {
+      const section = findSection(doc, op.section)
+      if (doc.sections.length === 1) throw rejected('a score keeps at least one section', op.op)
+      const form = doc.form.filter((id) => id !== section.id)
+      if (!form.length) throw rejected('the form would be empty; set_form first', op.op)
+      doc.sections.splice(doc.sections.indexOf(section), 1)
+      doc.form = form
+      return `section "${section.name}" deleted`
+    }
+    case 'set_form': {
+      for (const id of op.form) findSection(doc, id)
+      doc.form = [...op.form]
+      return `form: ${op.form.join(' ')}`
+    }
+    case 'set_global': {
+      const parts: string[] = []
+      if (op.bpm !== undefined) {
+        doc.global.bpm = op.bpm
+        parts.push(`${op.bpm} BPM`)
+      }
+      if (op.key !== undefined) {
+        const key = parseKey(op.key)
+        if (!key)
+          throw rejected(`unknown key "${op.key}" (write it as "D major" or "B minor")`, op.op)
+        doc.global.key = keyName(key)
+        parts.push(doc.global.key)
+      }
+      if (op.timeSig !== undefined) {
+        doc.global.timeSig = [op.timeSig[0], op.timeSig[1]]
+        refill(doc, doc.global.timeSig)
+        parts.push(`${op.timeSig[0]}/${op.timeSig[1]}`)
+      }
+      return parts.join(', ') || 'no change'
+    }
+    case 'set_track_instrument': {
+      const track = findTrack(doc, op.track)
+      if (op.preset !== undefined) {
+        track.instrument = {
+          preset: op.preset as InstrumentPreset,
+          params: defaultParams(op.preset as InstrumentPreset),
+        }
+      }
+      const specs = paramSpecs(track.instrument.preset)
+      for (const [name, value] of Object.entries(op.params ?? {})) {
+        const spec = specs[name]
+        if (!spec) {
+          const guess = didYouMean(name, Object.keys(specs))
+          throw new OpError(
+            `"${name}" is not a parameter of ${track.instrument.preset}`,
+            'op_rejected',
+            { available: Object.keys(specs), ...(guess ? { did_you_mean: guess } : {}) },
+          )
+        }
+        if (value < spec.min || value > spec.max)
+          throw new OpError(`${name} ${value} is outside ${spec.min}-${spec.max}`, 'out_of_range', {
+            valid_range: [spec.min, spec.max],
+          })
+        track.instrument.params[name] = value
+      }
+      return `${track.name}: ${track.instrument.preset}${op.params ? ` (${Object.keys(op.params).join(', ')})` : ''}`
+    }
+    case 'set_track_mix': {
+      const track = findTrack(doc, op.track)
+      const { op: _op, track: _track, ...mix } = op
+      Object.assign(track.mix, mix)
+      return `${track.name}: mix ${Object.keys(mix).join(', ')}`
+    }
+    case 'set_track_pattern': {
+      const track = findTrack(doc, op.track, 'auto')
+      if (op.pattern && op.pattern !== 'inherit') {
+        if (op.pattern.role !== track.role)
+          throw rejected(
+            `"${track.id}" plays ${track.role} patterns, not ${op.pattern.role}`,
+            op.op,
+          )
+        if (op.pattern.role === 'drums' && op.pattern.steps.length !== barTicks(doc.global.timeSig))
+          throw rejected(
+            `a drum row has one step per 16th: ${barTicks(doc.global.timeSig)} steps`,
+            op.op,
+          )
+      }
+      if (op.section === undefined) {
+        if (op.bar !== undefined) throw rejected('a bar override needs its section', op.op)
+        if (!op.pattern || op.pattern === 'inherit')
+          throw rejected('a track default is a pattern; silence a section or bar instead', op.op)
+        track.pattern = op.pattern as AutoPattern
+        return `${track.name}: pattern`
+      }
+      const section = findSection(doc, op.section)
+      const owner: { patterns?: Record<string, AutoPattern | null> } =
+        op.bar === undefined ? section : findBar(section, op.bar)
+      if (op.pattern === 'inherit') {
+        if (owner.patterns) delete owner.patterns[track.id]
+        if (owner.patterns && !Object.keys(owner.patterns).length) delete owner.patterns
+      } else {
+        owner.patterns = { ...owner.patterns, [track.id]: op.pattern as AutoPattern | null }
+      }
+      const where = `${section.name}${op.bar !== undefined ? ` bar ${op.bar}` : ''}`
+      return `${track.name} in ${where}: ${op.pattern === null ? 'silent' : op.pattern === 'inherit' ? 'inherits' : 'pattern'}`
+    }
+    case 'set_master': {
+      const { op: _op, reverb, ...rest } = op
+      Object.assign(doc.master, rest)
+      if (reverb) Object.assign(doc.master.reverb, reverb)
+      return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
+    }
+    case 'set_meta': {
+      if (op.title !== undefined) doc.meta.title = op.title
+      if (op.composer !== undefined) {
+        if (op.composer) doc.meta.composer = op.composer
+        else delete doc.meta.composer
+      }
+      return 'title and composer'
+    }
+  }
+}
+
+export type MusicOpsResult = { doc: MusicDoc; summary: string[] } | { failure: OpFailure }
+
+/** Runs a batch on a copy of `doc`. Atomic: the first rejected op returns its index. */
+export function applyMusicOps(doc: MusicDoc, rawOps: unknown[]): MusicOpsResult {
+  const copy = clone(doc)
+  const summary: string[] = []
+  for (let index = 0; index < rawOps.length; index++) {
+    const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
+    try {
+      summary.push(applyOne(copy, parseOp(rawOps[index])))
+    } catch (err) {
+      if (!(err instanceof OpError)) throw err
+      return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
+    }
+  }
+  return { doc: copy, summary }
+}
+
+export { durationFor }
