@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The resizable panes' sizes (docs/spec/editors.md, Resizable panes).
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { NOTES, RAIL, SIDE_PANEL, clampSize, readSize, writeSize } from './paneSize'
+
+afterEach(() => {
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe('pane sizes', () => {
+  it('the rail width is clamped and remembered per kind', () => {
+    expect(clampSize(RAIL, 10)).toBe(RAIL.min)
+    expect(clampSize(RAIL, 9999)).toBe(RAIL.max)
+    expect(clampSize(RAIL, 250.6)).toBe(251)
+    expect(clampSize(RAIL, Number.NaN)).toBe(RAIL.default)
+
+    expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
+    writeSize(RAIL, 'deck', 300)
+    writeSize(RAIL, 'site', 1000)
+    expect(readSize(RAIL, 'deck')).toBe(300)
+    expect(readSize(RAIL, 'site')).toBe(RAIL.max)
+    expect(readSize(RAIL, 'design')).toBe(RAIL.default)
+    // a stored value that is out of bounds or not a number
+    localStorage.setItem('artboard:rail-width:deck', '50')
+    expect(readSize(RAIL, 'deck')).toBe(RAIL.min)
+    localStorage.setItem('artboard:rail-width:deck', 'wide')
+    expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
+  })
+
+  it('the side panel width and the notes height are clamped and remembered per kind', () => {
+    expect([SIDE_PANEL.min, SIDE_PANEL.default, SIDE_PANEL.max]).toEqual([260, 300, 560])
+    expect([NOTES.min, NOTES.default, NOTES.max]).toEqual([64, 112, 400])
+    writeSize(SIDE_PANEL, 'design', 420)
+    writeSize(SIDE_PANEL, 'site', 100)
+    writeSize(NOTES, 'deck', 9999)
+    expect(readSize(SIDE_PANEL, 'design')).toBe(420)
+    expect(readSize(SIDE_PANEL, 'site')).toBe(SIDE_PANEL.min)
+    expect(readSize(SIDE_PANEL, 'deck')).toBe(SIDE_PANEL.default)
+    expect(readSize(NOTES, 'deck')).toBe(NOTES.max)
+    // each pane has its own key: the rail's width is not the panel's
+    expect(localStorage.getItem('artboard:panel-width:design')).toBe('420')
+    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('400')
+    expect(readSize(RAIL, 'design')).toBe(RAIL.default)
+  })
+
+  it('blocked storage falls back to the default and never throws', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(() => writeSize(RAIL, 'deck', 300)).not.toThrow()
+    expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
+    expect(readSize(NOTES, 'deck')).toBe(NOTES.default)
+  })
+})

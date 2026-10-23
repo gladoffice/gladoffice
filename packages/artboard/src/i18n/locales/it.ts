@@ -250,6 +250,7 @@ export default {
   'Resize speaker notes': 'Ridimensiona le note del relatore',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Ridimensiona le miniature delle diapositive',
+  'Resize side panel': 'Ridimensiona il pannello laterale',
   'Show notes': 'Mostra note',
   'Hide notes': 'Nascondi note',
   'Presenter view': 'Visualizzazione relatore',

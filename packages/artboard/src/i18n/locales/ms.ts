@@ -249,6 +249,7 @@ export default {
   'Resize speaker notes': 'Ubah saiz nota penceramah',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Ubah saiz imej kecil slaid',
+  'Resize side panel': 'Ubah saiz panel sisi',
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',

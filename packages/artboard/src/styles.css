@@ -571,6 +571,9 @@
 .gladoffice-artboard .aspect-video {
     aspect-ratio: var(--aspect-video);
   }
+.gladoffice-artboard .h-0 {
+    height: 0px;
+  }
 .gladoffice-artboard .h-0\.5 {
     height: calc(var(--spacing) * 0.5);
   }
@@ -697,6 +700,9 @@
 .gladoffice-artboard .w-0 {
     width: 0px;
   }
+.gladoffice-artboard .w-0\.5 {
+    width: calc(var(--spacing) * 0.5);
+  }
 .gladoffice-artboard .w-1\.5 {
     width: calc(var(--spacing) * 1.5);
   }
@@ -759,9 +765,6 @@
   }
 .gladoffice-artboard .w-\[68px\] {
     width: 68px;
-  }
-.gladoffice-artboard .w-\[300px\] {
-    width: 300px;
   }
 .gladoffice-artboard .w-\[min\(360px\,calc\(100\%-24px\)\)\] {
     width: min(360px, calc(100% - 24px));
@@ -941,6 +944,15 @@
   }
 .gladoffice-artboard .grid-cols-\[minmax\(0\,3fr\)_minmax\(0\,2fr\)\] {
     grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+  }
+.gladoffice-artboard .grid-cols-\[repeat\(auto-fill\,minmax\(40px\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fill,minmax(40px,1fr));
+  }
+.gladoffice-artboard .grid-cols-\[repeat\(auto-fill\,minmax\(56px\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fill,minmax(56px,1fr));
+  }
+.gladoffice-artboard .grid-cols-\[repeat\(auto-fill\,minmax\(120px\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fill,minmax(120px,1fr));
   }
 .gladoffice-artboard .grid-cols-\[repeat\(auto-fill\,minmax\(200px\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
@@ -1969,6 +1981,9 @@
       --tw-translate-y: calc(var(--spacing) * -0.5);
       translate: var(--tw-translate-x) var(--tw-translate-y);
     }
+    .gladoffice-artboard .group-hover\:bg-brand-600:is(:where(.group):hover *) {
+      background-color: var(--color-brand-600);
+    }
     .gladoffice-artboard .group-hover\:text-brand-600:is(:where(.group):hover *) {
       color: var(--color-brand-600);
     }
@@ -1993,6 +2008,9 @@
     .gladoffice-artboard .group-hover\/my\:opacity-100:is(:where(.group\/my):hover *) {
       opacity: 100%;
     }
+  }
+.gladoffice-artboard .group-focus-visible\:bg-on-brand:is(:where(.group):focus-visible *) {
+    background-color: var(--color-on-brand);
   }
 .gladoffice-artboard .group-focus-visible\:ring-2:is(:where(.group):focus-visible *) {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);

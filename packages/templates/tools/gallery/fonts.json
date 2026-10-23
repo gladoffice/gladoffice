@@ -1,0 +1,17 @@
+{
+  "note": "Families TheGallery uses under another name or not hosted, and the hosted family the draft uses (docs/spec/template-semantics.md, Imported website templates › Fonts). Glyphaus' foundry names are renamed OFL fonts: Kolosse VF is Anybody, Falter VF Playfair, Betrieb VF Recursive. Every other gallery family is hosted (2026-10-22).",
+  "families": {
+    "Big Shoulders Display": "Big Shoulders",
+    "Kolosse VF": "Anybody",
+    "Falter VF": "Playfair",
+    "Betrieb VF": "Recursive"
+  },
+  "generic": {
+    "serif": "EB Garamond",
+    "sans-serif": "Inter",
+    "system-ui": "Inter",
+    "monospace": "IBM Plex Mono",
+    "ui-monospace": "IBM Plex Mono",
+    "cursive": "Caveat"
+  }
+}

@@ -55,7 +55,7 @@
     </button>
   </div>
   {#if myTemplates.list.length}
-    <div class="mt-2 grid grid-cols-2 gap-2">
+    <div class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
       {#each myTemplates.list as template (template.id)}
         <div class="group/my relative min-w-0" data-my-template={template.id}>
           <TemplateTile meta={template} {template} />

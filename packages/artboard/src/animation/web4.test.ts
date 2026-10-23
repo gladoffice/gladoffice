@@ -74,6 +74,20 @@ describe('scrubbed effects take their own parameters', () => {
     right.w!.forEach((n, i) => expect(n).toBeCloseTo([1000, -1, 1720, -0.2][i]!, 6))
   })
 
+  it('of- is read as of.', () => {
+    const dot = buildTimeline(
+      page([section('s', 1000, 900, [pic({ of: 'wipe', 'of.from': 'bottom', to: 0.8 })])]),
+      CTX,
+    ).scrub![0]!
+    const dash = buildTimeline(
+      page([section('s', 1000, 900, [pic({ of: 'wipe', 'of-from': 'bottom', to: 0.8 })])]),
+      CTX,
+    ).scrub![0]!
+    expect(dash.kf).toEqual(dot.kf)
+    expect(dash.kf![0]!.inset).toEqual([100, 0, 0, 0])
+    expect(dash.w).toEqual(dot.w)
+  })
+
   it('old files read from and to as the window', () => {
     const s = buildTimeline(
       page([section('s', 1000, 900, [pic({ of: 'fade', from: 0.2, to: 0.6 })])]),

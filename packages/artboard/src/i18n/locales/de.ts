@@ -250,6 +250,7 @@ export default {
   'Resize speaker notes': 'Größe der Referentennotizen ändern',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Größe der Folienminiaturen ändern',
+  'Resize side panel': 'Größe der Seitenleiste ändern',
   'Show notes': 'Notizen anzeigen',
   'Hide notes': 'Notizen ausblenden',
   'Presenter view': 'Referentenansicht',

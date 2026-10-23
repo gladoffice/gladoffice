@@ -164,6 +164,7 @@ export default {
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',
+  alsoExports: 'ส่งออกได้ด้วย: {formats}',
   templateGallery: 'เทมเพลตทั้งหมด',
   close: 'ปิด',
   importStripLabel: 'เกี่ยวกับไฟล์ PowerPoint นี้',

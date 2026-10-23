@@ -249,6 +249,7 @@ export default {
   'Resize speaker notes': 'स्पीकर नोट्स का आकार बदलें',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'स्लाइड थंबनेल का आकार बदलें',
+  'Resize side panel': 'साइड पैनल का आकार बदलें',
   'Show notes': 'नोट्स दिखाएँ',
   'Hide notes': 'नोट्स छिपाएँ',
   'Presenter view': 'प्रस्तुतकर्ता दृश्य',

@@ -221,7 +221,7 @@
     </div>
   {/if}
   {@render sectionLabel(t('Chart'))}
-  <div class="grid grid-cols-4 gap-1 px-3">
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-1 px-3">
     {#each CHART_TYPES as type (type)}
       <button
         type="button"
@@ -287,7 +287,7 @@
     />
   </div>
   {@render sectionLabel(t('Lines'))}
-  <div class="grid grid-cols-4 gap-1 px-3">
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-1 px-3">
     {#each LINE_PRESETS as preset (preset.id)}
       {@const { startCap, endCap, strokeStyle, connector } = preset.partial}
       <button

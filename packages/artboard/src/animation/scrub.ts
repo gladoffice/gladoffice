@@ -169,10 +169,11 @@ export function scrubPlan(
         continue
       case 'scroll-scrub': {
         // `from` and `to` are the window; the effect's own parameters are the others, and
-        // those written `of.` and their name (`of.from`: a wipe's side) (docs/spec/motion.md, 9.24)
+        // those written `of.` and their name (`of.from`: a wipe's side) (docs/spec/motion.md, 9.24);
+        // `of-<name>` is read the same way (an earlier spelling, 9.11)
         const { of: _of, from: _from, to: _to, ...rest } = a.params ?? {}
         const own = Object.fromEntries(
-          Object.entries(rest).map(([k, v]) => [k.replace(/^of\./, ''), v]),
+          Object.entries(rest).map(([k, v]) => [k.replace(/^of[.-]/, ''), v]),
         )
         const of = String(p.of)
         const kind = effectOf(of).kind

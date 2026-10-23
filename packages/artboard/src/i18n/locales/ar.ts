@@ -249,6 +249,7 @@ export default {
   'Resize speaker notes': 'تغيير حجم ملاحظات المتحدث',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'تغيير حجم الصور المصغرة للشرائح',
+  'Resize side panel': 'تغيير حجم اللوحة الجانبية',
   'Show notes': 'إظهار الملاحظات',
   'Hide notes': 'إخفاء الملاحظات',
   'Presenter view': 'عرض مقدم العرض',

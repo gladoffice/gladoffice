@@ -164,6 +164,7 @@ export default {
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',
+  alsoExports: 'अन्य निर्यात प्रारूप: {formats}',
   templateGallery: 'सभी टेम्पलेट',
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',

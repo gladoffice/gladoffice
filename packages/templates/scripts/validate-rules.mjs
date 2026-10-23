@@ -835,10 +835,11 @@ function checkElement(errors, el, W, H, path, cat) {
       SCROLL_EFFECTS.has(a.effect) !== (a.trigger === 'scroll') ||
       (HOVER_EFFECTS.has(a.effect) && a.trigger !== 'hover') ||
       (LOOP_EFFECTS.has(a.effect) && a.trigger !== 'loop') ||
-      // batch 4: a shader on a shape with a preset of ours, the axis effects on text, the
+      // batch 4: a shader on a shape or a picture with a preset of ours, the axis effects on text, the
       // lens on hover or as a loop
       (a.effect === 'shader-bg' &&
-        (el.type !== 'shape' || !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
+        ((el.type !== 'shape' && el.type !== 'image') ||
+          !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
       ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
@@ -857,7 +858,8 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'scroll-theme' &&
         !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(a.params?.color ?? '')) ||
       !Number.isInteger(a.order) ||
-      (a.effect === 'path'
+      // a motion path, or a scroll scrub that plays one (docs/spec/motion.md, 9.11)
+      (a.effect === 'path' || (a.effect === 'scroll-scrub' && a.params?.of === 'path')
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)
         : a.path !== undefined) ||
       (a.byParagraph !== undefined && typeof a.byParagraph !== 'boolean')
@@ -1183,9 +1185,10 @@ export function pageBoxes(page) {
 }
 
 /**
- * A website's topbar links: nav text linking to a page, in the top 220 px of the page. When
- * several link to one page (a logo or a call to action marked as nav), the one in the row
- * of links counts: the commonest size, then nearest the row's middle.
+ * A website's topbar links: nav text linking to a page or to a section of one, in the top
+ * 220 px of the page. When several link to one place (a logo or a call to action marked as
+ * nav), the one in the row of links counts: the commonest size, then nearest the row's
+ * middle.
  */
 export function topbarLinks(page, boxes = pageBoxes(page)) {
   const all = [...boxes].filter(
@@ -1200,12 +1203,24 @@ export function topbarLinks(page, boxes = pageBoxes(page)) {
   const rowX = mid(all.filter(([el]) => el.fontSize === size).map(cx))
   const best = new Map()
   for (const entry of all) {
-    const key = entry[0].link.page
+    const key = `${entry[0].link.page}#${entry[0].link.element ?? ''}`
     const score = (e) => (e[0].fontSize === size ? 0 : 1e6) + Math.abs(cx(e) - rowX)
     if (!best.has(key) || score(entry) < score(best.get(key))) best.set(key, entry)
   }
   const keep = new Set([...best.values()].map(([el]) => el))
   return all.flatMap(([el]) => (keep.has(el) ? [el] : []))
+}
+
+/**
+ * The topbar link a page shows as active (docs/spec/motion.md, 9.30): the first, left to
+ * right, that leads to the page itself, not to its footer section (which every page
+ * repeats); a page may have none.
+ */
+export function activeTopbarLink(t, page, links, boxes = pageBoxes(page)) {
+  const footers = new Set([...boxes.keys()].filter((el) => el.section === 'footer').map((el) => el.id))
+  return links
+    .filter((l) => l.link.page === page.id && !footers.has(l.link.element))
+    .sort((a, b) => boxes.get(a).x - boxes.get(b).x)[0]
 }
 
 /**
@@ -1216,19 +1231,23 @@ export function topbarLinks(page, boxes = pageBoxes(page)) {
 export function navStateProblems(t) {
   const problems = []
   if (t.category !== 'website' || !Array.isArray(t.pages)) return problems
-  for (const p of t.pages)
-    for (const el of topbarLinks(p)) {
+  for (const p of t.pages) {
+    const boxes = pageBoxes(p)
+    const links = topbarLinks(p, boxes)
+    const active = activeTopbarLink(t, p, links, boxes)
+    for (const el of links) {
       const where = `page ${p.id} ${el.id}`
       if (!el.navState) {
         problems.push(`${where}: a topbar link needs a navState`)
         continue
       }
-      if (!!el.navState.active !== (el.link.page === p.id))
-        problems.push(`${where}: navState.active must mark the link to its own page, only it`)
+      if (!!el.navState.active !== (el === active))
+        problems.push(`${where}: navState.active must mark the first link to its own page, only it`)
       const effects = [...(el.animations ?? []), ...(el.animation ? [el.animation] : [])]
       if (el.underline || effects.some((a) => a?.effect === 'hover-underline'))
         problems.push(`${where}: a link with a navState takes no underline or hover-underline`)
     }
+  }
   return problems
 }
 

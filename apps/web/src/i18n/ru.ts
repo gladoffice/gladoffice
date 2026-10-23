@@ -167,6 +167,7 @@ export default {
   untitled_web: 'Сайт без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',
+  alsoExports: 'Также экспортирует: {formats}',
   templateGallery: 'Все шаблоны',
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',

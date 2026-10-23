@@ -334,6 +334,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 待跑（2026-10-22，`feat/text-axes`，Chromium 已过，Firefox 和 WebKit 还没跑）：字宽和可变轴、斜体字面：`font-axes`（新）、`xiaolai-fonts`、`chinese-fonts`、`font-site`（字面列表多了斜体和 `font-stretch`，WebKit 对 `font-stretch` 百分比和可变轴要确认）。
 - 待跑（2026-10-22，`feat/stale-chunk-reload`，Chromium 已过（`fix/stale-chunk-e2e` 修好测试本身的模拟：发布要在编辑器打开之后才发生），Firefox 和 WebKit 还没跑）：`stale-chunk`（旧页面的按需脚本在发布后消失：刷新一次后放映可用、有未保存修改时只显示提示、一直缺失时只刷新一次再显示提示），运行：`GLADOFFICE_TEST_URL=http://127.0.0.1:4182 bunx playwright test -c e2e/web/playwright.config.ts e2e/web/stale-chunk.spec.ts`（测试自己在 4182 起服务器，不要另开预览）。
 - 待写待跑（2026-10-22，`feat/resizable-thumbs`，按要求没构建、没跑 E2E）：幻灯片左侧缩略图栏可拖宽。可在 `slides-*` 里加一条：打开演示文稿，拖 `[data-rail-resize]` 向右 100 px，栏宽和缩略图一起变宽；刷新后宽度还在；双击回到 196 px；从右到左的语言（ar）里向左拖变宽。三个浏览器都要跑（WebKit 确认指针捕获和 `cursor: col-resize`）。
+- 待写待跑（2026-10-23，`feat/ui-small-1023`，只跑了 Chromium 手动检查）：编辑器左侧面板、幻灯片栏和演讲者备注共用一个分隔条组件 `Splitter.svelte`（规格 editors.md「Resizable panes」）。可在 `design`/`slides-*` 里加：拖 `[data-panel-resize]` 向右，面板变宽、模板/元素网格多列；拖 `[data-notes-resize]` 向上，备注变高；刷新后尺寸还在；ar 里向左拖面板变宽。Firefox、WebKit 未跑。
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
@@ -363,6 +364,30 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - 设计文档没有改名操作（未保存的标签名是模板自带的文档名），只能靠 `live_document_save` 写文件改名。
   - `design_read` 和 `live_tab_inspect` 的结果是 JSON 里再套 JSON 字符串，`tab_inspect` 还带 40 个字体名，占 token 又难读。
   - 模板配图和主题绑定（如电影放映机），换题材后不搭，外部 AI 又不能生成图片；考虑让模板标出可换的装饰图或给通用插图。
+- [ ] **外部 AI 做幻灯片：和直接生成 pptx 对比后的建议**（2026-10-23，接上一条；同一份 10 页中文演示又用 `create_pptx` 直接生成、LibreOffice 转 PDF 对比过。上一条已在修的不重复）：
+  - 操作层级：
+    - 组件级操作，例如 `addBlock {kind: timeline | cards | steps | stats | compare, items, region}`，按文档主题生成一组可编辑元素，一次调用一块。这次时间线、卡片、编号步骤、误区对照都要几十个 `addElement`；它比 `arrange` 更省事，影响最大。
+    - 本机 ops 文件：`live_tab_execute`（和文件版 `*_apply`）可以读 MCP 服务器本机上的输入文件。AI 在自己这边用脚本算排版（配合 `measure_text`），把结果文件交上来，不用把几百行 JSON 抄进参数；产出仍是普通操作，照常校验、一步撤销，没有新的安全面。
+    - 页面内沙箱脚本（应用内对话栏没有本机可用）：放在无网络的 Web Worker 里跑、加超时，只开放与操作相同的 API；前提是先定下稳定的脚本 API（与「AI 控制」一节里“以后再议：沙箱化运行脚本”合并考虑）。
+  - 模板与主题：
+    - 每种页面角色提供多套版式（3、4、5 条等），`write_content` 按条目数挑，不往一种版式里硬塞。
+    - 套模板时把它实际用的颜色和字体写进主题（这次模板的主题仍是默认的 “Office”，与实际的红、藏青无关），新元素默认用主题色和主题字体，加的新页自然协调，`restyle_design` 也能整体生效。
+    - 按题材从图库自动配图（`write_content`、`apply_template` 时），替换和题材绑定的装饰图。
+  - 模板选择（所有类型，不只幻灯片）：
+    - `templates_search` / `template_search` 结果带结构信息：每种页面角色几页、每页容量（时间线节点上限、几张卡片）、配色、字体覆盖哪些书写系统、配图是否与题材绑定；附缩略图（图片块），让 AI 看得到。
+    - 按内容大纲打适配分（页数、条目数、语言），帮用户挑放得下的模板。
+  - 排版质量：
+    - 中文避头尾和均衡断行：这次出现单独一个「吗”」「入」掉到下一行。
+    - `design_check` 加排版检查：大块空白、元素重叠、行尾孤字。
+  - 工作区与演示：
+    - 工作区级 AI 对话（主页或任意页面）：问需求、推荐模板、新建并打开，再交给该标签页的对话接着编辑。现在应用内对话栏按标签页（`dockWorkspace(tabId)`）；外部 AI 已能在任何页面新建和打开。
+    - 演示控制工具：开始、下一步、上一步、跳到某页、结束，让 AI 检查动画和切换（`render` 只出静态图）或代为翻页；全屏要用户点一下（浏览器要求用户手势）。
+  - AI 编辑提示：每批操作执行期间在画布上盖半透明遮罩“AI 正在编辑… [停止]”，锁住画布编辑（避免与用户同时改），翻页、滚动、缩略图照常；改动的元素短暂高亮；结束后给“撤销这次 AI 修改”（接现有 `live_tab_undo_run`）。锁跟着一批操作，不跟整个 run（外部 AI 的 run 中间会停下来渲染、思考）。新界面文字走翻译流程。
+  - 其他：一页出 2–3 个版本让用户挑；按用户选区或页面批注修改；图表引用表格数据并随之更新；按演讲者备注估算每页时长、给排练提示。
+  - 导出：PowerPoint 没有的效果（多数动效、字宽、可变轴）导出时优雅降级，并在导出提示里逐项列出；pptx 导出和 `create_pptx` 嵌入用到的字体（至少中文子集），否则对方电脑上换字体走样。
+  - `create_pptx` 路径的发现：`slides_audit` 漏报溢出（第 9 页“事实”第二行掉出卡片，审计 0 个问题，估算的行高低于 Noto Sans CJK 的实际行高）；deck spec 没有演讲者备注字段；LibreOffice 渲染时中英文之间多出空格（“AI  是什么”“1  亿”），待查是生成的文字属性所致还是 LibreOffice 的东亚间距，PowerPoint 里是否一样。
+  - 不改：连接要用户在页面上批准，这是安全边界；实时编辑需要页面开着，不需要协作时用 `.glad` 文件和命令行。
+- [ ] **刷新后自动恢复外部 AI 连接**（你的决定，2026-10-23）：同一个浏览器会话里（同一标签页，`sessionStorage`），已允许过的客户端名在页面刷新后自动恢复，不再弹批准框；连接中的 AI 照常显示在顶栏“Outside AI connected: <name>”。顶栏的 Disconnect 清掉记住的允许，关闭标签页即失效；拒绝不跨刷新记住（仍按现在每次加载询问）。改规格 `docs/spec/browser-bridge.md`「Approval」（现为“once per client name per page load”）和测试 `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello`；页面侧在 `apps/web/src/page-bridge.ts`，与第一条修复里“刷新时自动重试一次”同一处，等那个修复合并后再做。已知取舍：按客户端名记住，本机另一个程序用同一名字连接时不再询问（只在顶栏显示）。
 - [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [x] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。（2026-10-22 已译：Codex `gpt-6.1-sol` xhigh 译成 19 种语言，繁中脚本生成；`node tools/i18n-untranslated.mjs --check` 为 0）
@@ -372,6 +397,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - 西、日、韩的模板描述和标签：翻译文件可带 `description`、`tags`（`applyTranslation` 会放进 `i18n[lang]`），目前都没有，模板页暂用英文；`tools/translations.mjs` 的 extract/apply 还不支持这两项，要先加。
   - 韩文名 “Jingdian 이발소 …”（`business-card-local1000-barber-corporate-confident-g20354`）仍是拼音，应按读音写韩文【已做，2026-10-23：“징뎬 이발소 음반 커버 명함”】；`mobile-video-yuanyuan-lantern-garden-g3245` 的中文名 “Yuanyuan花灯庭院” 原图无对应中文品牌，待定名。
   - 125 个改为简体的模板（及换了字体的 9 个）未跑渲染检查：`node tools/translations.mjs check --lang zh-TW --fix-sizes <ids>`，以及简体本身是否溢出（字体换成 SC / WenKai GB / Resource Han Rounded）。
+- [ ] **TheGallery websites, ten sites** (2026-10-23, `feat/gallery-finish`, not merged): the pilots `website-betonbrut-tg07`, `website-nordlys-tg38` and the finished group imports `website-aeropost-tg01`, `website-cinnabar-tg10`, `website-coldcase-tg11`, `website-glyphaus-tg18`, `website-grafik-tg19`, `website-jacquard-tg25`, `website-kessler-tg26`, `website-kiln-tg27`. Names, tags and descriptions in Chinese and French are done (Codex `gpt-6.1-sol` xhigh; also in each plan's `i18n`). Left: (1) page text translations (fr, zh, es, ja, ko; zh-TW generated): the pilots' English jobs are in `gallery-study/pilot/translation-jobs/<lang>/`, the others come from `node tools/translations.mjs extract <id> --lang <l> --out <dir>`; then `apply`, `check <ids> --lang <l> --fix-sizes` and `node tools/zh-tw.mjs`; names stay as they are (`docs/spec/template-semantics.md`, Imported website templates → Translations). (2) Once responsive v2 is on next: `node tools/to-auto-layout.mjs --write --max-drift 16 --only <the ten ids>`, then render at 390. (3) `feat/gallery-g1`…`g4` and `feat/gallery-measure` are superseded by this branch; `feat/gallery-g5` holds only mycelia's pictures (no template yet).
 
 - [x] 动效审查未修的问题（2026-10-22 第二轮，分支 `fix/motion-review-2`，未合并；规格 `docs/spec/motion.md` 已随改）。已修：路线节点、标签和终点标记写 `sync`，跟随缓动后的线头，超预算也不提前；`parallax-push` 远景图片最多移动自身宽度的 10 %×深度（放大不超过 1.2 倍）；`danmaku` 周期由最慢速度决定，`speed` 生效，`stop` 仍限制在内；导出网站的视差改为叠加（`add`），入场开始时重新置顶，不再丢失后跳变；Present 把 64 KB 以上的文件作为 Blob 发给框架，框架自建 blob URL（`web-present.html` 的哈希已更新，未碰 `fix/present-svg-assets`——该分支至今不存在）；`on-twos`/弹簧下的叠层和样式动画用 CSS `linear()` 跟随元素节奏（不支持的浏览器退回线性）；悬停、循环、滚动效果写进 `animations`（`splitEffects`，旧文件照读）；`tools/ooxml-validate` 增加 `mc:Choice` 检查（取第一个 Choice，去掉无模式的 p14/p15 内容后按 ISO 模式校验；p14/p15 本身的模式本机和仓库都没有，README 写明）。小问题：`playAuto` 在 seek/cancel/finish/reset 后会 resolve；暂停按钮也管之后开始的循环，导出的幻灯片也有暂停按钮；幽灵副本 inert、去掉视频音频；导出只带用到的转场 CSS；`line-boil` 的 `fps` 生效；`stuck-progress` 停在 99 % 正好 1.6 s；logo 只有标志用了签名效果时才给 2.4 s；剧场风格的封面用 curtains；`/rug/` 不再匹配 rugby；`rotate-loop` 改为 20 s；规格表与代码对齐（grid-slide、block-slam 的 PowerPoint 方向改成按轴/最近边导出，text-rise 115 %，drift 1 %）。设计师和协调者追加的也已修：RTL logo 字标用 `rise`；导航组的 `hover-underline` 落到链接文字上；`AUTHORING.md` 动画一节改为指向目录、规格和校验器；`sheen`/转台光斑按图片 alpha 遮罩；形状描边（虚线路线）按页面像素长度隐藏，开始前不再露出；`progress-fill` 按形状判断条/环，新增 `from`；多段路径依次绘制；无 section 的网站按屏分组依次揭示；入场开始前一律隐藏（不再显示被裁切的第一帧，含 grid-slide、popup-slam、window-drag）；页面转场参数生效（`fade` `through: black`，`wipe`/`push`/`cover`/`uncover` 的 `from`，含视频导出和 PowerPoint 的 `thruBlk`/`dir` 读写）；`crash-zoom` 焦点和倍数夹紧；`caustics` 光默认减弱。运行时 14,126 字节 gzip（上限 14,336），光标星迹移到单独模块 `trail.ts`。
 - [ ] 动效第二轮审查的遗留（2026-10-22）：重跑 auto-animate 后会变的模板（协调者合并后再跑）：8 个 RTL logo（text-rise → rise），4 个网站导航组（悬停下划线移到链接文字），672 个模板的悬停/循环/滚动效果从 `animation` 移到 `animations`，最多 24 个剧场风格的演示/视频/故事（首页 fade → curtains）。转场参数的控件已加（`fix/motion-gaps-3`，见下一条）。`crash-zoom`：焦点在图内时按计算不会露出页面，若设计师仍看到，需要具体模板复现。E2E 待跑（Chromium）：`e2e/web/web-present.spec.ts`、`motion-scroll.spec.ts`、`motion-showcase.spec.ts`，以及演示和 HTML 导出相关的动效 spec。

@@ -12,7 +12,7 @@
 import './lib/ts-imports.mjs'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pageBoxes, topbarLinks } from '../scripts/validate-rules.mjs'
+import { activeTopbarLink, pageBoxes, topbarLinks } from '../scripts/validate-rules.mjs'
 import { familyOf } from '../../artboard/src/animation/families.ts'
 
 const ROOT = new URL('../templates/', import.meta.url).pathname
@@ -240,7 +240,7 @@ export function applyNavStates(t, out = t) {
     if (!links.length) return
     const markers = findMarkers(page, links, boxes)
     const skip = new Set(markers.map((m) => m.id))
-    const active = links.find((l) => l.link.page === page.id)
+    const active = activeTopbarLink(t, page, links, boxes)
     const ref = links.find((l) => l !== active) ?? links[0]
     if (!decided) {
       decided = true

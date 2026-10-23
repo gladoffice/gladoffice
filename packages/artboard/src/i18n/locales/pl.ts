@@ -252,6 +252,7 @@ export default {
   'Resize speaker notes': 'Zmień rozmiar notatek prelegenta',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Zmień rozmiar miniatur slajdów',
+  'Resize side panel': 'Zmień rozmiar panelu bocznego',
   'Show notes': 'Pokaż notatki',
   'Hide notes': 'Ukryj notatki',
   'Presenter view': 'Widok prezentera',

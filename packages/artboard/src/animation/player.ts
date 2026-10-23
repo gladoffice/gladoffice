@@ -666,7 +666,8 @@ export function artboardPlayer(
         if (a) out.push(a)
         for (const p of step.parts || [])
           for (const n of partNodes(el, p.part)) {
-            const b = animate(n, { ...step, kf: p.kf, ease: p.ease, curve: p.curve }, 0)
+            // a stroke dashes by its length on the page, as a played entrance does (9.21)
+            const b = animate(n, { ...step, kf: p.kf, ease: p.ease, curve: p.curve, len: p.len }, 0)
             if (b) out.push(b)
           }
       }

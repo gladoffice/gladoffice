@@ -126,7 +126,7 @@
   <section class="create-section" aria-label={t('startNew')}>
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
-        {@const { id, kind, formats } = category}
+        {@const { id, kind, formats, exports } = category}
         <div
           class="create-slot"
           class:has-sizes={id === 'design'}
@@ -142,9 +142,9 @@
             ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
               >{t(`label_${id}`)}</span
             ><span class="card-description">{t(`description_${id}`)}</span><span
-              class="card-formats">{formats.join(' ')}</span
-            >{#if counts[id]}<span class="card-templates"
-                >{t('templateCount', { n: number.format(counts[id]) })}</span
+              class="card-exports">{t('alsoExports', { formats: exports.join(' · ') })}</span
+            ><span class="card-formats">{formats.join(' ')}</span>{#if counts[id]}<span
+                class="card-templates">{t('templateCount', { n: number.format(counts[id]) })}</span
               >{/if}</button
           >
           {#if id === 'design'}

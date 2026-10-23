@@ -84,6 +84,11 @@ jobs:
       - name: Check theme colors
         run: bun run check:theme-colors
 
+      # The artboard ships a prebuilt stylesheet: a class added to a component without
+      # rebuilding it has no style (packages/artboard/tools/build-css.mjs).
+      - name: Check the artboard stylesheet is up to date
+        run: bun run check:artboard-css
+
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
       - name: Check skill versions
