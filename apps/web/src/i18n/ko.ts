@@ -166,6 +166,7 @@ export default {
   untitled_web: '제목 없는 웹사이트',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',
+  alsoExports: '{formats}도 내보내기 지원',
   templateGallery: '모든 템플릿',
   close: '닫기',
   importStripLabel: '이 PowerPoint 파일 정보',

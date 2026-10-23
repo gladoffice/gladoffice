@@ -702,7 +702,16 @@ h2 {
   font-size: 13px;
   color: var(--text-tertiary);
   line-height: 1.45;
+}
+/* What else the editor writes: a quiet line of its own, apart from the open-format tag. */
+.card-exports {
+  grid-column: 1 / -1;
+  margin-top: -2px;
   margin-bottom: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
 }
 /* Tags on the card's edges: its file types below, its template count above. */
 .card-formats,

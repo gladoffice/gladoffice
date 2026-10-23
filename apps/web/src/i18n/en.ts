@@ -190,6 +190,7 @@ export const en = {
   untitled_web: 'Untitled website',
   templates: 'Templates',
   templateCount: '{n} templates',
+  alsoExports: 'Also exports: {formats}',
   templateGallery: 'All templates',
   close: 'Close',
   importStripLabel: 'About this PowerPoint file',

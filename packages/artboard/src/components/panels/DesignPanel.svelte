@@ -149,7 +149,10 @@
         </button>
         {#if expanded && browse}
           {@const live = picker?.previews && !editor.masterView ? previewService() : undefined}
-          <div class="grid grid-cols-2 gap-2 pb-3" data-design-options>
+          <div
+            class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 pb-3"
+            data-design-options
+          >
             {#each options.slice(0, shown) as option (option)}
               {@const current = chosen[item] === option}
               <button

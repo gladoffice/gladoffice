@@ -161,6 +161,7 @@ export default {
   untitled_web: 'موقع بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',
+  alsoExports: 'يصدّر أيضًا: {formats}',
   templateGallery: 'كل القوالب',
   close: 'إغلاق',
   importStripLabel: 'حول ملف PowerPoint هذا',

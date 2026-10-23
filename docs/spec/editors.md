@@ -896,23 +896,51 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
     reorder, duplicate, delete, add a slide) instead of the bottom page strip;
-  - the rail is resizable: a handle on its inner edge (resize cursor; a focusable
-    `role="separator"` with `aria-orientation="vertical"`, labelled "Resize slide
-    thumbnails") sets its width live between 120 and 480 px (default 196). ←/→ step it
-    by 16 px (towards the canvas widens it, also right to left), Home and End go to the
-    bounds, a double-click returns to the default, and the thumbnails scale to the
-    width. The width is kept per document kind in `localStorage`
-    (`artboard:rail-width:<kind>`; storage that throws falls back to the default).
+  - the rail is resizable on its inner edge (see Resizable panes below; 120–480 px,
+    default 196, "Resize slide thumbnails"), and the thumbnails scale to the width.
     Designs and websites keep their bottom page strip, and phones the strip, with no
-    handle. Acceptance: `the rail width is clamped and remembered per kind`
-    (`packages/artboard/src/components/panels/railWidth.test.ts`), `the rail handle
-resizes with the arrow keys and a double-click resets it` (`deck.test.ts`);
-  - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
-    collapsible; notes are `Page.notes` (plain text) and travel in `.glad`;
+    rail handle;
+  - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
+    top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
+    travel in `.glad`;
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
+- **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
+  one splitter component (`packages/artboard/src/components/panels/Splitter.svelte`) on
+  each resizable pane, so all of them look and work alike:
+  - Panes: the side panel that shows the Templates, Design, Elements, Text, Uploads, Draw,
+    Animate, Layers and Comments tabs (inner edge; 260–560 px, default 300, "Resize side
+    panel"), the slide rail in Slides (inner edge; 120–480 px, default 196, "Resize slide
+    thumbnails") and the speaker notes in Slides (top edge; 64–400 px, default 112,
+    "Resize speaker notes"). In Slides the side panel and the rail each have their own
+    handle. The bottom page strip of designs and websites has none: it is one row of
+    fixed-size thumbnails, and it collapses instead.
+  - Look: an 8 px band across the edge with the resize cursor and a small centred grip
+    line, always faintly shown (`ink-300`); hover tints the band and the grip, keyboard
+    focus fills it with the accent.
+  - Keyboard and assistive technology: a focusable `role="separator"`
+    (`aria-orientation` vertical for an edge between columns, horizontal for the notes)
+    with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. ←/→ step a width by 16 px
+    (towards the canvas widens it, also right to left), ↑/↓ step the notes' height by
+    16 px (↑ grows), Home and End go to the bounds, a double-click returns to the
+    default, and Escape cancels a drag.
+  - Each size is kept per pane and per document kind in `localStorage`
+    (`artboard:rail-width:<kind>`, `artboard:panel-width:<kind>`,
+    `artboard:notes-height:<kind>`); a stored value is clamped, and storage that throws
+    falls back to the default.
+  - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
+    options) fill the width with as many columns as fit, so a wider panel shows more
+    tiles per row.
+  - The editor ships a prebuilt stylesheet (`packages/artboard/src/styles.css`); CI fails
+    when it is out of date with the components (`bun run check:artboard-css`).
+  - Acceptance: `the rail width is clamped and remembered per kind`, `the side panel
+width and the notes height are clamped and remembered per kind`, `blocked storage falls
+back to the default and never throws` (`panels/paneSize.test.ts`); `the rail handle
+resizes with the arrow keys and a double-click resets it`, `the notes handle resizes by
+drag, arrow keys, Home and End, and a double-click resets it`, `the side panel resizes on
+its inner edge and keeps its width per kind` (`panels/deck.test.ts`).
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,

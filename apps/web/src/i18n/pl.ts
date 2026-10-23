@@ -167,6 +167,7 @@ export default {
   untitled_web: 'Strona internetowa bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',
+  alsoExports: 'Eksportuje też: {formats}',
   templateGallery: 'Wszystkie szablony',
   close: 'Zamknij',
   importStripLabel: 'Informacje o tym pliku PowerPoint',

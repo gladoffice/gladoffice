@@ -240,7 +240,7 @@
         {t('No templates match “{query}”.', { query: query.trim() })}
       </div>
     {:else}
-      <div class="grid grid-cols-2 gap-2 p-3">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-3">
         {#each filtered.slice(0, shown) as meta (meta.id)}
           <TemplateTile {meta} />
         {/each}

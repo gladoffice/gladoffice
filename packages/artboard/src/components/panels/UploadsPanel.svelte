@@ -123,7 +123,7 @@
       {t('Your uploaded images will appear here.')}
     </div>
   {:else}
-    <div class="grid grid-cols-2 gap-2 p-3">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-3">
       {#each items as item (item.id)}
         <div
           role="button"

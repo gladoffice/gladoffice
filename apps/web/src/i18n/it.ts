@@ -167,6 +167,7 @@ export default {
   untitled_web: 'Sito web senza titolo',
   templates: 'Modelli',
   templateCount: '{n} modelli',
+  alsoExports: 'Esporta anche: {formats}',
   templateGallery: 'Tutti i modelli',
   close: 'Chiudi',
   importStripLabel: 'Informazioni su questo file PowerPoint',

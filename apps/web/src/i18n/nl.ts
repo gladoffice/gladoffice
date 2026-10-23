@@ -168,6 +168,7 @@ export default {
   untitled_web: 'Naamloze website',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
+  alsoExports: 'Exporteert ook: {formats}',
   templateGallery: 'Alle sjablonen',
   close: 'Sluiten',
   importStripLabel: 'Over dit PowerPoint-bestand',

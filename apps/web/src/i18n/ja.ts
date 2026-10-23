@@ -167,6 +167,7 @@ export default {
   untitled_web: '無題のウェブサイト',
   templates: 'テンプレート',
   templateCount: 'テンプレート{n}件',
+  alsoExports: '{formats}にもエクスポート可能',
   templateGallery: 'すべてのテンプレート',
   close: '閉じる',
   importStripLabel: 'このPowerPointファイルについて',

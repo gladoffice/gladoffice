@@ -156,6 +156,7 @@ export default {
   untitled_web: '未命名网站',
   templates: '模板',
   templateCount: '{n}个模板',
+  alsoExports: '还可导出：{formats}',
   templateGallery: '全部模板',
   close: '关闭',
   importStripLabel: '关于此PowerPoint文件',

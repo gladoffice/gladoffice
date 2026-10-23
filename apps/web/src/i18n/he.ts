@@ -160,6 +160,7 @@ export default {
   untitled_web: 'אתר ללא שם',
   templates: 'תבניות',
   templateCount: '{n} תבניות',
+  alsoExports: 'מייצא גם: {formats}',
   templateGallery: 'כל התבניות',
   close: 'סגור',
   importStripLabel: 'על קובץ PowerPoint זה',

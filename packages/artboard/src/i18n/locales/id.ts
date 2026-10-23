@@ -250,6 +250,7 @@ export default {
   'Resize speaker notes': 'Ubah ukuran catatan pembicara',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Ubah ukuran gambar mini slide',
+  'Resize side panel': 'Ubah ukuran panel samping',
   'Show notes': 'Tampilkan catatan',
   'Hide notes': 'Sembunyikan catatan',
   'Presenter view': 'Tampilan Penyaji',

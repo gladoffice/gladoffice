@@ -330,6 +330,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 - 待跑（2026-10-22，`feat/text-axes`，Chromium 已过，Firefox 和 WebKit 还没跑）：字宽和可变轴、斜体字面：`font-axes`（新）、`xiaolai-fonts`、`chinese-fonts`、`font-site`（字面列表多了斜体和 `font-stretch`，WebKit 对 `font-stretch` 百分比和可变轴要确认）。
 - 待跑（2026-10-22，`feat/stale-chunk-reload`，Chromium 已过（`fix/stale-chunk-e2e` 修好测试本身的模拟：发布要在编辑器打开之后才发生），Firefox 和 WebKit 还没跑）：`stale-chunk`（旧页面的按需脚本在发布后消失：刷新一次后放映可用、有未保存修改时只显示提示、一直缺失时只刷新一次再显示提示），运行：`GLADOFFICE_TEST_URL=http://127.0.0.1:4182 bunx playwright test -c e2e/web/playwright.config.ts e2e/web/stale-chunk.spec.ts`（测试自己在 4182 起服务器，不要另开预览）。
 - 待写待跑（2026-10-22，`feat/resizable-thumbs`，按要求没构建、没跑 E2E）：幻灯片左侧缩略图栏可拖宽。可在 `slides-*` 里加一条：打开演示文稿，拖 `[data-rail-resize]` 向右 100 px，栏宽和缩略图一起变宽；刷新后宽度还在；双击回到 196 px；从右到左的语言（ar）里向左拖变宽。三个浏览器都要跑（WebKit 确认指针捕获和 `cursor: col-resize`）。
+- 待写待跑（2026-10-23，`feat/ui-small-1023`，只跑了 Chromium 手动检查）：编辑器左侧面板、幻灯片栏和演讲者备注共用一个分隔条组件 `Splitter.svelte`（规格 editors.md「Resizable panes」）。可在 `design`/`slides-*` 里加：拖 `[data-panel-resize]` 向右，面板变宽、模板/元素网格多列；拖 `[data-notes-resize]` 向上，备注变高；刷新后尺寸还在；ar 里向左拖面板变宽。Firefox、WebKit 未跑。
 - 待跑（2026-10-21，画廊风格筛选列出全部风格，三个浏览器都还没跑）：`template-filters`、`style-picker`。
 - 待跑（2026-10-21，`feat/web-present`，Chromium 已过，Firefox 和 WebKit 还没跑）：`web-present`（网站和 App 的放映；沙箱框架、`blob:` 脚本和 `document.write` 在另两个引擎里要确认）。
 - 待跑（2026-10-21，`feat/motion-engine`，Chromium 已过，Firefox 和 WebKit 没跑）：动效引擎换掉了播放器（Web Animations）、HTML 导出的运行时和视差：`motion`（新，其中网站视差在 Firefox 走每帧读滚动的路径）、`slides-animations`、`slides-show`、`html-media-export`、`design` 里的 HTML 导出。
