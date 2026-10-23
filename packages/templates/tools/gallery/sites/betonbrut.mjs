@@ -55,7 +55,19 @@ export default {
   ],
   styles: ['brutalist', 'blueprint'],
   looks: ['oversized-type', 'architectural-illustration'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "清水混凝土建筑",
+      description: "马赛清水混凝土建筑工作室：木模混凝土上的凹印灰字、逐渐凝固为浇筑建筑的蓝晒立面图，以及等宽字体注释。",
+      tags: ["网站", "建筑", "建筑师", "混凝土", "粗野主义", "蓝图", "作品集", "工作室", "灰色", "工业风", "马赛"],
+    },
+    fr: {
+      name: "Béton Brut",
+      description: "Un studio d’architecture en béton brut à Marseille : des caractères gris gravés en creux dans du béton coffré en planches, des élévations en cyanotype qui durcissent en bâtiments de béton coulé et des annotations à chasse fixe.",
+      tags: ["site web", "architecture", "architecte", "béton", "brutaliste", "plan d’architecte", "portfolio", "studio", "gris", "industriel", "Marseille"],
+    },
+  },
 
   header: 'site-head',
   footer: 'contact',

@@ -126,7 +126,19 @@ export default {
   ],
   styles: ['art-deco'],
   looks: ['dark-ground', 'frame-layout'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "南方航线",
+      description: "1931年夜航邮线化作装饰艺术旅行海报：日出双翼机主视觉、标有航点且随滚动逐段飞行的地球仪、奶油色时刻表与行李签。",
+      tags: ["网站", "装饰艺术", "旅行", "航空邮件", "航空", "复古", "海报", "地图", "时刻表", "海军蓝", "金色"],
+    },
+    fr: {
+      name: "Ligne Australe",
+      description: "Une ligne aéropostale de nuit de 1931 en affiche de voyage Art déco : un biplan au soleil levant en ouverture, un globe balisé où chaque étape du vol se parcourt au défilement, un tableau d’horaires crème et des étiquettes de bagages.",
+      tags: ["site web", "art déco", "voyage", "poste aérienne", "aviation", "rétro", "affiche", "carte", "horaires", "bleu marine", "or"],
+    },
+  },
 
   header: 'top',
   footer: 'footer',

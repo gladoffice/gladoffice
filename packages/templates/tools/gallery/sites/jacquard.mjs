@@ -32,7 +32,19 @@ export default {
   ],
   styles: ['prof-craftsperson'],
   looks: ['textile', 'editorial-layout'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "Jacquard与女儿们",
+      description: "亚麻纸上的手织工坊：织机正织靛蓝与茜红斜纹，五块织样附规格表，另有织造图、打孔卡和五步定制流程。",
+      tags: ["网站", "织造", "纺织", "手工艺", "工坊", "手工制作", "织机", "织物", "工作坊", "暖调", "衬线字体"],
+    },
+    fr: {
+      name: "Jacquard & Daughters",
+      description: "Un atelier de tissage à la main sur papier de lin, avec un métier en action tissant un sergé indigo et garance, cinq échantillons tissés accompagnés de tableaux techniques, un schéma de tissage, des cartes perforées et une commande sur mesure en cinq étapes.",
+      tags: ["site web", "tissage", "textile", "artisanat", "atelier", "fait main", "métier à tisser", "tissu", "atelier pratique", "chaleureux", "caractères à empattements"],
+    },
+  },
 
   header: 'site-head',
   footer: 'footer',

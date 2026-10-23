@@ -89,7 +89,19 @@ export default {
   ],
   styles: ['swiss'],
   looks: ['typographic', 'oversized-type'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "Glyphaus字体工坊",
+      description: "柏林字体工坊的动态可变字体样张：游移透镜使纤细大写字母变粗，三款字体附字号递进样张与规格行，骨白纸底以群青点缀。",
+      tags: ["网站", "字体工坊", "字体排印", "字体", "字体样张", "可变字体", "设计工作室", "柏林", "极简", "刊物排版", "蓝色"],
+    },
+    fr: {
+      name: "Glyphaus",
+      description: "Une fonderie berlinoise dont le site est un spécimen animé de polices variables : des capitales filiformes qui s’épaississent sous une lentille mobile, trois polices avec échelles de corps et lignes de caractéristiques, sur papier blanc os relevé d’un seul bleu outremer.",
+      tags: ["site web", "fonderie typographique", "typographie", "police de caractères", "spécimen typographique", "police variable", "studio de design", "Berlin", "minimaliste", "éditorial", "bleu"],
+    },
+  },
 
   header: 'top',
   footer: 'colophon',

@@ -26,7 +26,19 @@ export default {
   ],
   styles: ['photo-longexposure'],
   looks: ['dark-ground', 'full-bleed'],
-  i18n: null, // written by the translator (see TODO.md); build fills a placeholder
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "北极光探险",
+      description: "极夜极光下的北极探险公司，以深夜蓝为底，搭配宽阔疏朗的字体、黄铜Kp指数仪和远征清单。",
+      tags: ["网站", "极光", "北极光", "北极", "远征", "旅行", "夜空", "户外", "暗色", "极简", "挪威"],
+    },
+    fr: {
+      name: "Nordlys",
+      description: "Un organisateur d’expéditions arctiques sous une aurore de nuit polaire, avec une typographie ample et aérée, un indicateur Kp en laiton et un manifeste d’expédition sur un bleu nuit profond.",
+      tags: ["site web", "aurore polaire", "aurore boréale", "Arctique", "expédition", "voyage", "ciel nocturne", "plein air", "sombre", "minimaliste", "Norvège"],
+    },
+  }, // written by the translator (see TODO.md); build fills a placeholder
 
   header: 'site-head',
   footer: 'kontakt',

@@ -27,7 +27,19 @@ export default {
   ],
   styles: ['fui-hud', 'space'],
   looks: ['dark-ground', 'full-bleed'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "连锁反应观测站",
+      description: "深空黑底的民用轨道碎片观测站控制台：夜色地球置于追踪目标群中，平视界面以等宽字显示遥测，另有碎片统计、解体台账与管护准则。",
+      tags: ["网站", "太空", "卫星", "轨道", "观测站", "平视显示", "数据", "科学", "暗色", "仪表盘", "科技"],
+    },
+    fr: {
+      name: "Cascade Watch",
+      description: "Une console d’observatoire civil des débris orbitaux sur fond noir spatial, avec la Terre nocturne au cœur d’un essaim d’objets suivis, un affichage tête haute de télémétrie en chasse fixe, un recensement des débris, un registre des fragmentations et une doctrine de gestion responsable.",
+      tags: ["site web", "espace", "satellite", "orbite", "observatoire", "affichage tête haute", "données", "science", "sombre", "tableau de bord", "technologie"],
+    },
+  },
 
   header: null,
   footer: 'footer',

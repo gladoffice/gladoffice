@@ -62,7 +62,19 @@ export default {
   ],
   styles: ['wabi-sabi', 'japandi'],
   looks: ['negative-space', 'material-study'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "窑火陶艺",
+      description: "蓝岭柴烧炻器工坊：陶罐随滚动逐章拉坯成形，另有灰釉器皿、试釉片、72小时烧成曲线和工作坊，浅色化妆土底配衬线与等宽字。",
+      tags: ["网站", "陶艺", "陶瓷", "炻器", "手工艺", "工作室", "陶窑", "工作坊", "手工制作", "作品集", "极简"],
+    },
+    fr: {
+      name: "Kiln",
+      description: "Un atelier de grès cuit au feu de bois dans le massif des Blue Ridge : un pot tourné chapitre après chapitre au fil du défilement, des pièces à glaçure de cendre, des plaquettes d’essai d’émail, une courbe de cuisson de 72 heures et des stages, en caractères à empattements et à chasse fixe sur un engobe pâle.",
+      tags: ["site web", "poterie", "céramique", "grès", "artisanat", "studio", "four", "atelier pratique", "fait main", "portfolio", "minimaliste"],
+    },
+  },
 
   header: 'site-head',
   footer: 'visit',

@@ -38,7 +38,19 @@ export default {
   tags: ['website', 'museum', 'pigment', 'colour', 'history', 'collection', 'archive', 'art history', 'dark', 'editorial', 'serif'],
   styles: ['prof-museum', 'quiet-luxury'],
   looks: ['dark-ground', 'oversized-type'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "朱砂与钴蓝",
+      description: "收藏五种历史颜料的博物馆藏库：Bodoni标题字、绒面托盘上倾倒成堆的颜料、标本表与账册，每间展室浸染一色。",
+      tags: ["网站", "博物馆", "颜料", "色彩", "历史", "馆藏", "档案", "艺术史", "暗色", "刊物排版", "衬线字体"],
+    },
+    fr: {
+      name: "Cinnabar & Smalt",
+      description: "Une réserve muséale de cinq pigments historiques, avec des titres en Bodoni, des tas de pigments versés sur des plateaux de velours, des tableaux de spécimens et des registres, chaque salle baignant dans sa propre couleur.",
+      tags: ["site web", "musée", "pigment", "couleur", "histoire", "collection", "archives", "histoire de l’art", "sombre", "éditorial", "caractères à empattements"],
+    },
+  },
 
   header: 'masthead',
   footer: 'colophon',

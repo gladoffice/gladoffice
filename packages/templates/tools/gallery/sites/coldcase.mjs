@@ -65,7 +65,19 @@ export default {
   tags: ['website', 'mystery', 'detective', 'case file', 'evidence board', 'true crime', 'typewriter', 'vintage', '1970s', 'manila', 'stamps', 'archive'],
   styles: ['film-noir', 'lit-golden-age-detective'],
   looks: [],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "悬案档案",
+      description: "1974年悬案以马尼拉纸归档：镂版印章、红线串联的软木证据板、打字证词，以及油性铅笔圈注的逐时时间线。",
+      tags: ["网站", "悬疑", "侦探", "案卷", "证据板", "犯罪纪实", "打字机", "复古", "20世纪70年代", "马尼拉纸", "印章", "档案"],
+    },
+    fr: {
+      name: "Coldcase",
+      description: "Un dossier d’affaire non résolue de 1974 sur papier de Manille, avec des tampons au pochoir, un tableau de liège aux indices reliés par du fil rouge, des dépositions dactylographiées et une chronologie heure par heure entourée au crayon gras.",
+      tags: ["site web", "mystère", "détective", "dossier d’enquête", "tableau d’indices", "affaires criminelles réelles", "machine à écrire", "rétro", "années 1970", "papier de Manille", "tampons", "archives"],
+    },
+  },
 
   // the site has no nav: the footer carries the three sheets of the file (below)
   header: null,

@@ -32,7 +32,19 @@ export default {
   ],
   styles: ['swiss'],
   looks: ['modular-grid', 'oversized-type'],
-  i18n: null,
+  // by Codex gpt-6.1-sol (xhigh), 2026-10-23
+  i18n: {
+    zh: {
+      name: "Grafik海报展",
+      description: "巴塞尔海报展采用严整十二栏网格：单款无衬线体、红色分隔线、八幅平面几何绘制的瑞士风格海报，网格亦以红线勾出。",
+      tags: ["网站", "展览", "博物馆", "瑞士风格", "海报", "平面设计", "网格", "字体排印", "极简", "红色", "巴塞尔"],
+    },
+    fr: {
+      name: "Grafik",
+      description: "Une exposition d’affiches à Bâle sur une grille stricte de douze colonnes, avec une seule police grotesque, des filets rouges, huit affiches de style suisse en géométrie plane et la grille elle-même tracée en rouge.",
+      tags: ["site web", "exposition", "musée", "style suisse", "affiche", "graphisme", "grille", "typographie", "minimaliste", "rouge", "Bâle"],
+    },
+  },
 
   header: 'top',
   footer: 'foot',
