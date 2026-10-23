@@ -13,7 +13,7 @@ import type {
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
-import { docKindFor, remapPageLinks } from './pages'
+import { docKindFor, remapCtaBar, remapPageLinks } from './pages'
 
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
@@ -60,6 +60,7 @@ export function docFromTemplate(t: Template): ArtboardDocument {
     elementIds.set(p.id, ids)
     p.id = id
     reId(p.elements, ids)
+    remapCtaBar(p, ids)
     return p
   })
   remapPageLinks(pages, idMap, elementIds)

@@ -57,7 +57,9 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     doc.pages[0]!.elements = [nav]
     const html = page(doc)
     expect(html).toContain('<details class="al-menu"')
-    expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+    // a menu only adds rules: scoped to the tablet's own range (the phone states its own)
+    expect(html).toMatch(/@media \(min-width:640px\) and \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+    expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
   })
 
   it('links never take the browser\'s underline or colour', () => {
