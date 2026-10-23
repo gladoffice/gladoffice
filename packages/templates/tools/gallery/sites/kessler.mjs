@@ -2,7 +2,7 @@
 // TheGallery/kessler → website-kessler-tg26: the import's decisions for this site
 // (docs/spec/template-semantics.md, Imported website templates; README.md, The plan file).
 import { animate, everywhere, get, picture, wrap } from '../kit.mjs'
-import { accent, kids, renameSection, replaceIn, setText, shape, splitRects } from './_g4.mjs'
+import { kids, renameSection, replaceIn, setText, shape, splitRects } from './_g4.mjs'
 
 const reveal = (el, order, delay = 0) =>
   animate(el, 'rise', { duration: 900, delay, order, easing: 'reveal', params: { distance: 14 } })
@@ -180,13 +180,9 @@ export default {
     })
     reveal(get(record, 'ledger-t60'), 49, 60)
 
-    // the site's accents: strong phrases lighter, the manifesto's slashes amber
-    accent(get(home, 'census-t3'), 'Below 600 kilometres the atmosphere still charges rent', { color: '#d9e4ee' })
-    accent(get(record, 'ledger-t3'), '3,142 of the 5,065 fragments on the books — 62 percent', { color: '#d9e4ee' })
-    accent(get(record, 'doctrine-t3'), '//', { color: '#ffb454' })
-    accent(get(record, 'doctrine-t4'), 'At orbital speed, mass is beside the point.', { color: '#e9f0f7' })
+    // the site's colour accents inside paragraphs are not carried (a template run takes no
+    // colour); the footnote keeps its own colour
     get(record, 'ledger-t60').color = '#6b8098'
-    accent(get(record, 'ledger-t60'), 'CW/F-011 AND CW/F-014 ALONE PLACED 2,027 FRAGMENTS IN THE SUN-SYNCHRONOUS CORRIDOR.', { color: '#c98f4f' })
     setText(get(home, 'census-t2'), 'Where the\ndebris lives')
     setText(get(record, 'doctrine-t2'), 'The sky does\nnot clean itself')
     setText(get(record, 'ledger-t2'), 'Seven breakups,\none neighborhood')

@@ -303,26 +303,13 @@ export default {
     // the wall reads as one gallery
     wrap(wand, sheets.map((_, i) => `wand-werk${i + 1}`), { id: 'wand-wall', role: 'collection' })
 
-    // the footer mark: one line with red separators (the draft split it into overlapping boxes)
+    // the footer mark: one line (the draft split it into overlapping boxes); the site's red
+    // separators are not carried (a template run takes no colour)
     everywhere(t, 'foot', (g) => {
       const parts = g.children.filter((c) => /^foot-t1(-r\d)?$/.test(c.id))
       const [first] = parts
-      const run = (text, color) => ({ text, color })
-      Object.assign(first, {
-        text: 'grafik · graphisme · graphic design',
-        width: 640,
-        paragraphs: [
-          {
-            runs: [
-              run('grafik ', '#ffffff'),
-              run('·', RED),
-              run(' graphisme ', '#ffffff'),
-              run('·', RED),
-              run(' graphic design', '#ffffff'),
-            ],
-          },
-        ],
-      })
+      Object.assign(first, { text: 'grafik · graphisme · graphic design', width: 640, color: '#ffffff' })
+      delete first.paragraphs
       g.children = g.children.filter((c) => !parts.slice(1).includes(c))
     })
 

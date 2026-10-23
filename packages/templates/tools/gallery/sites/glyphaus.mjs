@@ -188,7 +188,7 @@ export default {
   ],
 
   notes: [
-    'motion: home/hero-title → axis-lens as a loop (the site moves the lens with the pointer and drifts it on a Lissajous path when idle; here it drifts, one circuit in 8 s). The site’s crosshair and live readout (U+ code, wght, wdth) that ride the lens are not carried.',
+    'motion: home/hero-title2 → axis-lens as a loop (hero-title1 and hero-title3 on hover) (the site moves the lens with the pointer and drifts it on a Lissajous path when idle; here it drifts, one circuit in 8 s). The site’s crosshair and live readout (U+ code, wght, wdth) that ride the lens are not carried.',
     'motion: waterfall rows (home/kolosse-wf*, faces/falter-wf*, faces/betrieb-wf*) → axis-wave when it lands (a sine of wght, MONO or CASL across all six rows with a phase step); until then the largest row breathes with axis-morph as a loop (a page takes at most three loops).',
     'motion: release mastheads → axis-morph from thin and narrow to their axes as they scroll in (1.25 s); the meta rows fade in 0.35 s later, as the site.',
     'not carried: the axis playground pads, sliders and Copy CSS (the pads show their knob where the site leaves it), the type tester’s editing and size slider, the character-set inspector, the OpenType switches, the trial download (the button stays for the owner’s own link), the charset grids (dropped for length).',
@@ -227,7 +227,9 @@ export default {
     everywhere(t, 'top-t1', (el) => (el.link = { page: 'home' }))
     everywhere(t, 'top-t8', (el) => (el.link = { page: 'licensing' }))
 
-    // the hero: three justified lines become one text (one lens, letters rising in turn)
+    // the hero: three justified lines, one text each (a template run takes no letter
+    // spacing), rising in turn; the lens drifts over the middle line and swells the others
+    // under the pointer (a page takes at most three loops)
     const hero = get(home, 'hero')
     const letters = hero.children.filter((c) => /^hero-t(\d|1\d)$/.test(c.id))
     const lines = [letters.slice(0, 7), letters.slice(7, 12), letters.slice(12, 19)]
@@ -235,39 +237,36 @@ export default {
     // the first letter starts and the last ends on the 65 px margins
     const natural = [359, 290, 369]
     const size = letters[0].fontSize
-    const title = {
-      ...letters[0],
-      id: 'hero-title',
-      role: 'title',
-      x: 65,
-      y: letters[0].y,
-      width: 1440,
-      height: Math.round((lines[2][0].y - lines[0][0].y + letters[0].height) * 10) / 10,
-      text: lines.map((l) => l.map((c) => c.text).join('')).join('\n'),
-      fontFamily: 'Anybody',
-      fontWeight: 170,
-      fontStretch: 68,
-      lineHeight: Math.round(((lines[1][0].y - lines[0][0].y) / size) * 1000) / 1000,
-      letterSpacing: 0,
-      wrap: false,
-      paragraphs: lines.map((l, i) => ({
-        runs: [
-          {
-            text: l.map((c) => c.text).join(''),
-            letterSpacing: Math.round(((1340 - natural[i]) / (l.length - 1) / size) * 1000) / 1000,
-          },
-        ],
-      })),
-    }
-    delete title.fontVariation
-    hero.children.splice(hero.children.indexOf(letters[0]), 0, title)
+    const titles = lines.map((l, i) => {
+      const line = {
+        ...letters[0],
+        id: `hero-title${i + 1}`,
+        role: 'title',
+        x: 65,
+        y: l[0].y,
+        width: 1440,
+        height: letters[0].height,
+        text: l.map((c) => c.text).join(''),
+        fontFamily: 'Anybody',
+        fontWeight: 170,
+        fontStretch: 68,
+        letterSpacing: Math.round(((1340 - natural[i]) / (l.length - 1) / size) * 1000) / 1000,
+        wrap: false,
+      }
+      delete line.fontVariation
+      delete line.paragraphs
+      return line
+    })
+    hero.children.splice(hero.children.indexOf(letters[0]), 0, ...titles)
     hero.children = hero.children.filter((c) => !letters.includes(c))
-    const rise = animate(title, 'text-rise', { duration: 900, delay: 120, order: 1, easing: 'reveal' })
-    rise.animation.split = 'grapheme'
-    animate(title, 'axis-lens', {
-      trigger: 'loop',
-      duration: 8000,
-      params: { axes: 'wght 900, wdth 140', radius: 0.105, lift: 0.055, color: ULTRA },
+    titles.forEach((line, i) => {
+      animate(line, 'text-rise', { duration: 900, delay: 120 + i * 80, order: 1, easing: 'reveal' })
+      line.animation.split = 'grapheme'
+      animate(line, 'axis-lens', {
+        trigger: i === 1 ? 'loop' : 'hover',
+        duration: i === 1 ? 8000 : 600,
+        params: { axes: 'wght 900, wdth 140', radius: 0.105, lift: 0.055, color: ULTRA },
+      })
     })
     const foot = wrap(hero, ['hero-t20', 'hero-b1-bottom', 'hero-t21', 'hero-t22'], { id: 'hero-foot' })
     animate(foot, 'rise', { duration: 700, delay: 150, order: 2, easing: 'reveal', params: { distance: 14 } })

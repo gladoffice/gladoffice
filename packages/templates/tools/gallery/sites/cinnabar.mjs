@@ -287,15 +287,17 @@ export default {
 
 /**
  * A chemical formula the extract split into runs (its <sub> digits are smaller): one text
- * again, the small runs as subscript runs.
+ * again, with subscript digits.
  */
 function joinSubscripts(group, id) {
   const base = group.children.find((c) => c.id === id)
   const parts = group.children.filter((c) => c.id === id || c.id.startsWith(`${id}-r`)).sort((a, b) => a.x - b.x)
   if (parts.length < 2) return base
   const x1 = Math.max(...parts.map((p) => p.x + p.width))
-  base.paragraphs = [{ runs: parts.map((p) => (p.fontSize < base.fontSize ? { text: p.text, baseline: 'sub' } : { text: p.text })) }]
-  base.text = parts.map((p) => p.text).join('')
+  // the small runs' digits as subscript digits (a template run takes no baseline)
+  const sub = (text) => text.replace(/[0-9]/g, (d) => String.fromCharCode(0x2080 + Number(d)))
+  base.text = parts.map((p) => (p.fontSize < base.fontSize ? sub(p.text) : p.text)).join('')
+  delete base.paragraphs
   base.x = Math.min(...parts.map((p) => p.x))
   base.width = Math.round((x1 - base.x) * 10) / 10
   group.children = group.children.filter((c) => c === base || !parts.includes(c))

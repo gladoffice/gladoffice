@@ -2,7 +2,7 @@
 // TheGallery/kiln → website-kiln-tg27: the import's decisions for this site
 // (docs/spec/template-semantics.md, Imported website templates; README.md, The plan file).
 import { animate, everywhere, get, picture, wrap } from '../kit.mjs'
-import { accent, kids, remove, setText, shape, text } from './_g4.mjs'
+import { kids, remove, setText, shape, text } from './_g4.mjs'
 
 // the throw: the site's caption windows and morph segments over the pinned progress
 const CAPTIONS = [
@@ -165,8 +165,14 @@ export default {
     wheel.children = wheel.children.filter((c) => c !== gauge)
     get(home, 'wheel-t2').role = 'title'
     get(home, 'wheel-t2').width = 600
-    accent(get(home, 'wheel-t2'), 'fire', { italic: true, color: '#77351d' })
-    const hero = wrap(wheel, ['wheel-t1', 'wheel-t2', 'wheel-t3'], { id: 'wheel-hero' })
+    // the accent word as its own text (a template run takes no colour or italic); in the
+    // hosted Sorts Mill Goudy "Finished by " is 366.8 px wide at 70.6 px
+    const h1 = setText(get(home, 'wheel-t2'), 'Thrown by hand.\nFinished by')
+    const lineBox = h1.lineHeight * h1.fontSize
+    const fireWord = { ...structuredClone(h1), id: 'wheel-t2-fire', role: 'title', text: 'fire.', italic: true, color: '#77351d' }
+    Object.assign(fireWord, { x: h1.x + 366.8, y: h1.y + lineBox, width: 240, height: Math.round(lineBox * 10) / 10 })
+    wheel.children.splice(wheel.children.indexOf(h1) + 1, 0, fireWord)
+    const hero = wrap(wheel, ['wheel-t1', 'wheel-t2', 'wheel-t2-fire', 'wheel-t3'], { id: 'wheel-hero' })
     wheel.children = wheel.children.filter((c) => c !== hero)
     // each caption on a backing cut from the frame it settles on (the same pixels), which
     // hides the caption before it
@@ -229,21 +235,20 @@ export default {
     const rise = (id, dur, delay, order) => animate(get(home, id), 'rise', { duration: dur, delay, order, easing: 'settle', params: { distance: 14 } })
     rise('wheel-t1', 900, 150, 21)
     rise('wheel-t2', 1000, 200, 22)
+    rise('wheel-t2-fire', 1000, 200, 22)
     rise('wheel-t3', 1000, 250, 23)
     animate(cue, 'fade', { duration: 600, delay: 400, order: 24 })
 
     // ---- philosophy
     const why = get(home, 'why')
     reveal(get(home, 'why-t1'), 30)
-    // the title as one text with its accent (two boxes met with no space in our metrics)
-    const whyTitle = setText(get(home, 'why-t2'), 'The kiln has opinions')
-    whyTitle.width = 720
-    accent(whyTitle, 'opinions', { italic: true, color: '#77351d' })
-    remove(home, 'why-t2-r2')
-    reveal(wrap(why, ['why-t2'], { id: 'why-title' }), 31)
+    // the accent word after its space in our metrics: "The kiln has " is 354.2 px in the
+    // hosted face at 64 px (the site's ends 6 px sooner)
+    const whyAccent = get(home, 'why-t2-r2')
+    Object.assign(whyAccent, { x: get(home, 'why-t2').x + 354.2, italic: true, color: '#77351d' })
+    reveal(wrap(why, ['why-t2', 'why-t2-r2'], { id: 'why-title' }), 31)
     reveal(get(home, 'why-t3'), 32)
     reveal(get(home, 'why-t4'), 33)
-    accent(get(home, 'why-t3'), 'Doe', { color: '#77351d' })
     reveal(wrap(why, kids(why, /^why-(b[1-3]-top|t([5-9]|10))$/), { id: 'why-facts' }), 34)
 
     // ---- the work: the vessels are pictures; captions as the site's, collected flags native
@@ -294,7 +299,6 @@ export default {
       animate(get(vessels, `work-${name}`), 'hover-lift', { trigger: 'hover', duration: 350 })
     }
     reveal(get(vessels, 'work-t22'), 49)
-    accent(get(vessels, 'work-t22'), '14 October 2026', { color: '#26221c' })
 
     // ---- the glazes: the test tiles are pictures, lifting on hover
     const gl = get(vessels, 'glazes')
