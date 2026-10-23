@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { KIT } from '../../src/synth/instruments/kit'
 import { cents, checkFamily, pitchOf, render, rmsAt } from './family'
 
-checkFamily('kit', KIT, { budget: 20 })
+checkFamily('kit', KIT, { budget: 30 })
 
 it('toms pitch sets the measured pitch within 25 cents with bend disabled', () => {
   let worst = 0

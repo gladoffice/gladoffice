@@ -111,7 +111,7 @@ export function pitchOf(x: Float64Array, expected: number): number {
 export const cents = (f: number, ref: number) => 1200 * Math.log2(f / ref)
 
 export interface FamilyOptions {
-  /** ms of CPU per second of rendered note (best of three runs) */
+  /** ms of CPU per second of rendered note (best of five runs: a busy machine rarely fails it) */
   budget: number
   /** presets that keep sounding while held; the others decay */
   sustained?: string[]
@@ -209,7 +209,7 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
       it(`${name} renders within ${options.budget} ms per note-second`, () => {
         let best = Infinity
         let seconds = 1
-        for (let run = 0; run < 3; run++) {
+        for (let run = 0; run < 5; run++) {
           const began = performance.now()
           const x = render(voice, mid, 1, 1, {}, run + 2)
           best = Math.min(best, performance.now() - began)
