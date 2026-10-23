@@ -108,7 +108,7 @@ export default {
   prepare: '',
 
   name: 'Ligne Australe',
-  author: 'Opus 5.5 unknown',
+  author: 'Opus 5.5 xhigh',
   description:
     'A 1931 night-airmail line as an Art Deco travel poster: a sunrise biplane hero, a pinned globe that flies each leg as you scroll, a cream timetable and luggage labels.',
   tags: [

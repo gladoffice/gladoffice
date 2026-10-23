@@ -1348,8 +1348,9 @@ async function build(s) {
   })
   t.palette = [...seen]
   writeFileSync(file, `${JSON.stringify(t, ordered, 2)}\n`)
-  // roles and decoration kinds the finish did not set (AUTHORING.md, Roles)
-  for (const tool of ['infer-roles.mjs', 'infer-deco.mjs'])
+  // roles and decoration kinds the finish did not set (AUTHORING.md, Roles), then the
+  // topbar's nav states and the hover policy (AUTHORING.md, Websites)
+  for (const tool of ['infer-roles.mjs', 'infer-deco.mjs', 'nav-states.mjs', 'hover-policy.mjs'])
     execFileSync(process.execPath, [join(TEMPLATES_ROOT, 'tools', tool), id, '--write'], { stdio: 'ignore' })
   console.log(`✓ ${file}: ${pages.map((p) => `${p.id} ${p.height}px`).join(', ')}`)
 }
@@ -1416,21 +1417,26 @@ async function compare(s) {
   const browser = await launch()
   try {
     const page = await browser.newPage({ viewport: { width: 1460, height: 400 } })
+    // the sheet loads its pictures from files: inline data URLs of tall pages time out
+    // under load
+    const sheet = join(out, `${s}-contact`)
+    mkdirSync(sheet, { recursive: true })
     const rows = pairs
       .map((p, i) => {
-        const orig = readFileSync(originals[i]).toString('base64')
-        const mine = ours[i].png.toString('base64')
-        return `<div class="row"><figure><img src="data:image/png;base64,${orig}"><figcaption>TheGallery/${s} @ ${p.at}${p.label ? ` — ${p.label}` : ''}</figcaption></figure>
-<figure><div class="crop"><img style="top:-${ours[i].y / 2}px" src="data:image/png;base64,${mine}"></div><figcaption>${ours[i].label}</figcaption></figure></div>`
+        const mine = join(sheet, `ours-${i}.png`)
+        writeFileSync(mine, ours[i].png)
+        return `<div class="row"><figure><img src="${pathToFileURL(originals[i]).href}"><figcaption>TheGallery/${s} @ ${p.at}${p.label ? ` — ${p.label}` : ''}</figcaption></figure>
+<figure><div class="crop"><img style="top:-${ours[i].y / 2}px" src="${pathToFileURL(mine).href}"></div><figcaption>${ours[i].label}</figcaption></figure></div>`
       })
       .join('\n')
-    await page.setContent(`<!doctype html><style>
+    writeFileSync(join(sheet, 'index.html'), `<!doctype html><style>
       body{margin:0;padding:10px;background:#222;font:13px/1.3 system-ui,sans-serif;color:#ddd}
       .row{display:flex;gap:10px;margin-bottom:12px} figure{margin:0;width:720px}
       figure>img{width:720px;height:450px;display:block;object-fit:cover;object-position:top}
       .crop{position:relative;width:720px;height:450px;overflow:hidden;background:#000}
       .crop img{position:absolute;left:0;width:720px}
       figcaption{padding:4px 0}</style>${rows}`)
+    await page.goto(pathToFileURL(join(sheet, 'index.html')).href, { timeout: 180_000 })
     await page.waitForTimeout(300)
     const file = join(out, `${s}-contact.png`)
     await page.screenshot({ path: file, fullPage: true, timeout: 180_000 })
