@@ -1,13 +1,52 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { decodeModel } from '../../src/synth/spectral/format'
 import { REEDS } from '../../src/synth/instruments/reeds'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, pitchOf, render, rms, rmsAt } from './family'
+
+loadDataFromDisk()
+
+it.each(['accordion', 'bagpipe'] as const)(
+  '%s decodes its model and renders deterministically',
+  (name) => {
+    const voice = REEDS[name]
+    const bytes = readFileSync(new URL(`../../models/reeds-${name}.bin`, import.meta.url))
+    const model = decodeModel(bytes)
+    expect(bytes.length).toBeLessThan(50_000)
+    expect(model.kind).toBe('sustained')
+    expect(model.notes.length).toBeGreaterThan(0)
+    expect(model.notes.every((note) => note.partials.length > 0)).toBe(true)
+    const a = render(voice, 72, 0.8)
+    const b = render(voice, 72, 0.8)
+    expect(a.every((value, i) => value === b[i] && Number.isFinite(value))).toBe(true)
+  },
+)
 
 checkFamily('reeds', REEDS, {
   budget: 30,
   sustained: ['accordion', 'bandoneon', 'bagpipe'],
   pitchParams: { bagpipe: { drone: 0 } },
+})
+
+it('bagpipe decodes measured drone harmonics without recorded waveforms', () => {
+  const bytes = readFileSync(new URL('../../models/reeds-drones.json', import.meta.url))
+  const amplitudes: number[] = JSON.parse(bytes.toString())
+  expect(bytes.length).toBeLessThan(1000)
+  expect(amplitudes).toHaveLength(32)
+  expect(amplitudes.every((value) => Number.isFinite(value) && value >= 0)).toBe(true)
+  expect(amplitudes.reduce((sum, value) => sum + (value * value) / 2, 0)).toBeCloseTo(1, 3)
+})
+
+it.each(['accordion', 'bagpipe'] as const)('%s tone control changes the rendered sound', (name) => {
+  const voice = REEDS[name]
+  const dark = render(voice, 72, 1, 1, { tone: voice.params.tone.min })
+  const bright = render(voice, 72, 1, 1, { tone: voice.params.tone.max })
+  expect(filteredLevel(bright, 'highpass', 2500) / rms(bright)).toBeGreaterThan(
+    (1.2 * filteredLevel(dark, 'highpass', 2500)) / rms(dark),
+  )
 })
 
 it.each(Object.entries(REEDS))('%s stays in tune through its beating and swell', (name, voice) => {
@@ -52,11 +91,21 @@ it('accordion has stronger musette beating than bandoneon over half a second', (
   expect(wet).toBeGreaterThan(unison * 3)
 })
 
-it('bandoneon has a darker reed spectrum than accordion', () => {
-  const accordion = render(REEDS.accordion, 60, 1.5)
-  const bandoneon = render(REEDS.bandoneon, 60, 1.5)
-  const brightness = (x: Float64Array) => filteredLevel(x, 'highpass', 2000) / rmsAt(x, 0.3, 1.3)
-  expect(brightness(bandoneon)).toBeLessThan(brightness(accordion) * 0.7)
+it('bandoneon sounds octave reed ranks deterministically', () => {
+  const first = render(REEDS.bandoneon, 60, 1.5)
+  const again = render(REEDS.bandoneon, 60, 1.5)
+  expect(first.every((v, i) => v === again[i])).toBe(true)
+  const amplitude = (hz: number) => {
+    let re = 0
+    let im = 0
+    for (let i = 22050; i < 44100; i++) {
+      const phase = (2 * Math.PI * hz * i) / 44100
+      re += first[i]! * Math.cos(phase)
+      im += first[i]! * Math.sin(phase)
+    }
+    return Math.hypot(re, im)
+  }
+  expect(amplitude(2 * mtof(60))).toBeGreaterThan(amplitude(mtof(60)) * 0.65)
 })
 
 it('bagpipe drones sound below 250 Hz throughout a held top chanter note', () => {
@@ -86,4 +135,9 @@ it('bellows swell grows the free reeds after their initial attack', () => {
     const x = render(voice, 69, 2, 1, { detune: 0, swell: 0.4 })
     expect(rmsAt(x, 0.6, 0.8)).toBeGreaterThan(rmsAt(x, 0.05, 0.15) * 1.2)
   }
+})
+
+it('accordion holds interpolated notes beyond their reference durations', () => {
+  const note = render(REEDS.accordion, 63, 3, 1, { detune: 0 })
+  expect(rmsAt(note, 2.4, 2.8)).toBeGreaterThan(0.4 * rmsAt(note, 0.3, 0.5))
 })
