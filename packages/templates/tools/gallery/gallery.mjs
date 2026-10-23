@@ -268,8 +268,17 @@ function collectPage() {
   }
   const shadowOf = (v) => {
     if (!v || v === 'none') return undefined
-    const m = /(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8})\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?/.exec(v)
-    return m ? { color: m[1], x: Number(m[2]), y: Number(m[3]), blur: Number(m[4] ?? 0) } : undefined
+    const m = /(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8})\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?(?:\s+(-?[\d.]+)px)?/.exec(v)
+    if (!m) return undefined
+    const blur = Number(m[4] ?? 0)
+    const spread = Number(m[5] ?? 0)
+    let color = m[1]
+    // shapes take no spread: a shadow pulled in under its box shows as a fainter one
+    if (spread < 0 && blur > 0) {
+      const k = Math.max(0.15, 1 + spread / blur)
+      color = color.replace(/rgba\(([^,]+),([^,]+),([^,]+),\s*([\d.]+)\)/, (_, r, g, b, a) => `rgba(${r},${g},${b}, ${Math.round(Number(a) * k * 100) / 100})`)
+    }
+    return { color, x: Number(m[2]), y: Number(m[3]), blur }
   }
   const pageRect = (r) => ({ x: r.left + sx, y: r.top + sy, width: r.width, height: r.height })
 
@@ -288,6 +297,8 @@ function collectPage() {
       underline: deco.includes('underline'),
       strike: deco.includes('line-through'),
       stretch: st.fontStretch,
+      variation: st.fontVariationSettings,
+      opticalSizing: st.fontOpticalSizing,
       lineHeight: st.lineHeight,
       shadow: shadowOf(st.textShadow),
       whiteSpace: st.whiteSpace,
@@ -376,8 +387,15 @@ function collectPage() {
         if (r.gapAfter && i < runs.length - 1 && !/^\s/.test(runs[i + 1].text) && !/\s$/.test(text)) text = `${text} `
         let rect
         if (r.node) {
+          // the glyphs only: a run's own spaces at its ends would move it off its place
           const rr = document.createRange()
-          rr.selectNodeContents(r.node)
+          const t = r.node.textContent
+          const lead = t.length - t.trimStart().length
+          const trail = t.length - t.trimEnd().length
+          if (lead < t.length) {
+            rr.setStart(r.node, lead)
+            rr.setEnd(r.node, t.length - trail)
+          } else rr.selectNodeContents(r.node)
           const rs = [...rr.getClientRects()].filter((q) => q.width > 0.5)
           if (rs.length)
             rect = {
@@ -406,7 +424,9 @@ function collectPage() {
     )
     const bg = st.backgroundColor
     const hasBg = bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)
-    const image = st.backgroundImage !== 'none' ? st.backgroundImage : undefined
+    // a gradient sized to nothing (an underline that grows on hover) draws nothing
+    const image =
+      st.backgroundImage !== 'none' && !/^0(px|%)?(\s|,|$)/.test(st.backgroundSize) ? st.backgroundImage : undefined
     const shadow = st.boxShadow !== 'none' ? shadowOf(st.boxShadow) : undefined
     if (!hasBg && !image && !borders.length && !shadow) return
     const r = el.getBoundingClientRect()
@@ -680,6 +700,30 @@ function hostedFamily(list) {
 const r2 = (n) => Math.round(n * 100) / 100
 const r1 = (n) => Math.round(n * 10) / 10
 
+/** oklab(), oklch() and color(srgb …) (what color-mix() computes to) → rgba() */
+function srgbOf(css) {
+  const m = /^(oklab|oklch|color)\(([^)]+)\)$/.exec(css ?? '')
+  if (!m) return css
+  const parts = m[2].replace(/^srgb\s+/, '').split(/[\s/]+/).filter(Boolean).map(parseFloat)
+  const [p0, p1, p2, a = 1] = parts
+  let rgb
+  if (m[1] === 'color') rgb = [p0, p1, p2]
+  else {
+    const [L, A, B] = m[1] === 'oklch' ? [p0, p1 * Math.cos((p2 * Math.PI) / 180), p1 * Math.sin((p2 * Math.PI) / 180)] : [p0, p1, p2]
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+    const mm = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+    const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+    const lin = [
+      4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
+    ]
+    rgb = lin.map((x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.max(0, x) ** (1 / 2.4) - 0.055))
+  }
+  const [r, g, b] = rgb.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255))
+  return `rgba(${r}, ${g}, ${b}, ${a})`
+}
+
 /** the weight ranges of a hosted family's variable faces (its faces.json) */
 const rangesOf = (family) => {
   const slug = HOSTED[family]?.slug
@@ -720,6 +764,7 @@ function hostedStretch(family, stretch, id, notes) {
 
 /** CSS colour → #rrggbb or rgba() (templates take no other forms) */
 function colour(css, alpha = 1) {
+  css = srgbOf(css)
   const m = /rgba?\(([^)]+)\)/.exec(css ?? '')
   if (!m) return css
   const [r, g, b, a0 = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number)
@@ -839,6 +884,16 @@ function textElement(rec, id, notes) {
   }
   const stretch = hostedStretch(font.family, b.stretch, id, notes)
   if (stretch !== undefined) el.fontStretch = stretch
+  // the other axes where the family is hosted with them (docs/spec/fonts.md): the browser
+  // sizes `opsz` automatically unless the site turns it off
+  const axes = HOSTED[font.family]?.axes ?? {}
+  const within = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v))
+  const variation = {}
+  for (const [, tag, v] of String(b.variation ?? '').matchAll(/["'](\w{4})["']\s+(-?[\d.]+)/g))
+    if (axes[tag] && tag !== 'wdth' && tag !== 'wght') variation[tag] = within(Number(v), axes[tag])
+  if (axes.opsz && variation.opsz === undefined && b.opticalSizing !== 'none')
+    variation.opsz = within(Math.round(fontSize), axes.opsz)
+  if (Object.keys(variation).length) el.fontVariation = variation
   if (b.transform && b.transform !== 'none') el.textTransform = b.transform
   if (b.shadow) el.shadow = { x: b.shadow.x, y: b.shadow.y, blur: b.shadow.blur, color: colour(b.shadow.color) }
   if (rec.base.whiteSpace === 'nowrap' && !multi) el.wrap = false
@@ -939,6 +994,9 @@ function boxElements(rec, id) {
       strokeWidth: all4 ? border[0].width : 0,
     }
     if (all4) el.stroke = colour(border[0].color)
+    // the corner's radius (a rounded rectangle's own default is a sixth of its short side)
+    if (el.shapeId === 'rounded-rect')
+      el.adjust = { adj: Math.round((radius / Math.min(rect.width, rect.height)) * 100000) }
     if (rec.shadow) el.shadow = { ...rec.shadow, color: colour(rec.shadow.color) }
     out.push(el)
   }

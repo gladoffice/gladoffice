@@ -362,6 +362,10 @@ describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.11)', () =
             shape('e', { animation: scroll('fixed-backdrop', { params: { span: 'section' } }) }),
             shape('f', { animation: fx({ effect: 'marquee', trigger: 'loop' }) }),
             shape('g', { animation: fx({ effect: 'hover-tilt', trigger: 'hover' }) }),
+            // a scrubbed motion path carries its path (a plane flying its course)
+            shape('h', {
+              animation: scroll('scroll-scrub', { params: { of: 'path' }, path: 'M0 0 L120 -40' }),
+            }),
           ],
           {
             animation: scroll('pin-scrub', { params: { length: 2 } }),
@@ -379,6 +383,8 @@ describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.11)', () =
       fx({ effect: 'hover-tilt' }),
       scroll('scroll-scrub', { params: { of: 'marquee' } }),
       scroll('scroll-scrub', { params: { of: 'sticky-stack' } }),
+      // only a motion path, played or scrubbed, has a path
+      scroll('scroll-scrub', { params: { of: 'fade' }, path: 'M0 0 L10 0' }),
       // a pin holds a group
       scroll('pin-scrub'),
       scroll('scroll-theme', { params: { color: 'red' } }),

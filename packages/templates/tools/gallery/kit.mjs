@@ -141,3 +141,48 @@ export function inSection(draft, plan, key, rect) {
   const from = plan.crop?.[key]?.[0] ?? 0
   return { ...rect, x: r1(rect.x), y: r1(rect.y - sec.y - from) }
 }
+
+/** the size of a rectangle whose box, turned by `deg`, is the axis-aligned box w × h */
+export function unturned(w, h, deg) {
+  const c = Math.abs(Math.cos((deg * Math.PI) / 180))
+  const s = Math.abs(Math.sin((deg * Math.PI) / 180))
+  const d = c * c - s * s
+  if (d < 0.2) return { width: w, height: h }
+  return { width: Math.max(1, (w * c - h * s) / d), height: Math.max(1, (h * c - w * s) / d) }
+}
+
+/**
+ * Wrap elements of a group that the site draws turned by `deg` (a card pinned askew, a
+ * stamp) into a group turned by as much. The extract measures turned elements by their
+ * axis-aligned boxes: each child goes back to its place in the unturned group and takes
+ * its own size again. `box` is the turned whole's axis-aligned box in the parent (else the
+ * children's union); `own` gives children a further turn of their own.
+ */
+export function tilt(group, ids, deg, props, { box, own = {} } = {}) {
+  const g = wrap(group, ids, props)
+  const x0 = g.x
+  const y0 = g.y
+  const outer = box ?? { x: g.x, y: g.y, width: g.width, height: g.height }
+  const size = unturned(outer.width, outer.height, deg)
+  const cx = outer.x + outer.width / 2
+  const cy = outer.y + outer.height / 2
+  const a = (-deg * Math.PI) / 180
+  g.x = r1(cx - size.width / 2)
+  g.y = r1(cy - size.height / 2)
+  g.width = r1(size.width)
+  g.height = r1(size.height)
+  g.rotation = deg
+  for (const k of g.children) {
+    const qx = x0 + k.x + k.width / 2 - cx
+    const qy = y0 + k.y + k.height / 2 - cy
+    const lx = qx * Math.cos(a) - qy * Math.sin(a) + size.width / 2
+    const ly = qx * Math.sin(a) + qy * Math.cos(a) + size.height / 2
+    const s = k.type === 'line' ? { width: k.width, height: k.height } : unturned(k.width, k.height, deg + (own[k.id] ?? 0))
+    k.x = r1(lx - s.width / 2)
+    k.y = r1(ly - s.height / 2)
+    k.width = r1(s.width)
+    k.height = r1(s.height)
+    if (own[k.id]) k.rotation = own[k.id]
+  }
+  return g
+}

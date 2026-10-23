@@ -203,4 +203,48 @@ describe('a scrubbed draw-on (docs/spec/motion.md, 9.21)', () => {
       delete (Element.prototype as { getTotalLength?: unknown }).getTotalLength
     }
   })
+
+  it('a scrubbed draw-on of a shape dashes by its length on the page, not in its own box', () => {
+    const made: { target: Element; keyframes: Keyframe[]; currentTime: number }[] = []
+    Object.assign(Element.prototype, {
+      animate(this: Element, keyframes: Keyframe[]) {
+        const a = { target: this, keyframes, currentTime: 0, cancel() {}, pause() {}, play() {} }
+        made.push(a)
+        return a
+      },
+      // the path's length in its own 0-100 box (a non-scaling stroke draws it on the page)
+      getTotalLength: () => 100,
+    })
+    try {
+      const route = {
+        id: 'route',
+        type: 'shape',
+        shapeId: 'rect',
+        path: 'M0 0 L100 0',
+        x: 0,
+        y: 1100,
+        width: 400,
+        height: 10,
+        rotation: 0,
+        opacity: 1,
+        fill: 'transparent',
+        stroke: '#000',
+        strokeWidth: 2,
+        animation: fx('scroll-scrub', { of: 'draw-on', from: 0, to: 1 }),
+      } as unknown as CanvasElement
+      const page = { ...createPage(), elements: [route] }
+      const frame = document.createElement('div')
+      frame.innerHTML =
+        '<div data-artboard-page style="height:4000px"><div data-el-id="route"><svg><path d="M0 0 L100 0"/></svg></div></div>'
+      document.body.appendChild(frame)
+      const timeline = buildTimeline(page, { width: 1440, height: 4000, seed: 's' })
+      artboardScroll(frame, artboardPlayer(frame, { auto: [], clicks: [] }), timeline, scrollMath)
+      const path = frame.querySelector('path')!
+      const stroke = made.find((m) => m.target === path)!
+      expect(stroke.keyframes[0]!.strokeDasharray).toBe('400 400')
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate
+      delete (Element.prototype as { getTotalLength?: unknown }).getTotalLength
+    }
+  })
 })

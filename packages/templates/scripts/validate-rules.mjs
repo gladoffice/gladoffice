@@ -858,7 +858,8 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'scroll-theme' &&
         !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(a.params?.color ?? '')) ||
       !Number.isInteger(a.order) ||
-      (a.effect === 'path'
+      // a motion path, or a scroll scrub that plays one (docs/spec/motion.md, 9.11)
+      (a.effect === 'path' || (a.effect === 'scroll-scrub' && a.params?.of === 'path')
         ? typeof a.path !== 'string' || !/^M[\d\s.,MLCZmlcz-]*$/.test(a.path)
         : a.path !== undefined) ||
       (a.byParagraph !== undefined && typeof a.byParagraph !== 'boolean')
