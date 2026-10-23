@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
-import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
+import { guideTool, opNamesArray, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { designGuideTopics, designOpCatalogBody } from './design-ops'
 import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
+import { fontGuide } from './validate'
 
 /**
  * The artboard agent's tools (docs/spec/agent-editors.md). `design_read`,
@@ -24,6 +25,8 @@ function tool(
 
 interface ArtboardTools {
   common: AgentToolCapability[]
+  /** with a picture library */
+  pictures: AgentToolCapability[]
   /** with the same picker data as the gallery Style filter */
   styles: AgentToolCapability[]
   slides: AgentToolCapability[]
@@ -32,6 +35,16 @@ interface ArtboardTools {
 }
 
 let cache: ArtboardTools | undefined
+let topics: GuideTopic[] | undefined
+
+/** The in-app `guide` topics: the op groups and the fonts. */
+export function artboardGuideTopics(): GuideTopic[] {
+  topics ??= [
+    ...designGuideTopics(),
+    { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
+  ]
+  return topics
+}
 
 /**
  * Tools for every design (`common`), for presentations (`slides`) and, with a template
@@ -49,7 +62,7 @@ export function artboardTools(): ArtboardTools {
     description: '0-based page index (default: every page)',
   }
   const common: AgentToolCapability[] = [
-    { tool: guideTool(designGuideTopics()), effect: 'read' },
+    { tool: guideTool(artboardGuideTopics()), effect: 'read' },
     {
       tool: tool(
         'design_read',
@@ -105,6 +118,55 @@ export function artboardTools(): ArtboardTools {
             mode: { enum: ['whole', 'accents'] },
             font: { type: 'string', description: 'a self-hosted font family' },
           },
+        },
+      ),
+      effect: 'edit',
+    },
+  ]
+  common.push({
+    tool: tool(
+      'measure_text',
+      'Size of a text before placing it: {width, height, lines} in px. Wraps at width, else one line per paragraph. text with style fields, or id of a text element.',
+      {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          id: { type: 'string' },
+          width: { type: 'number' },
+          fontFamily: { type: 'string' },
+          fontSize: { type: 'number' },
+          fontWeight: { type: 'number' },
+          lineHeight: { type: 'number' },
+          letterSpacing: { type: 'number', description: 'em' },
+        },
+      },
+    ),
+    effect: 'read',
+  })
+  const pictures: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'picture_search',
+        'Find pictures in the GladOffice picture library (pictures are never generated): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
+        {
+          type: 'object',
+          properties: {
+            query: { type: 'string' },
+            id: { type: 'string', description: 'an image element' },
+            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
+          },
+        },
+      ),
+      effect: 'read',
+    },
+    {
+      tool: tool(
+        'picture_replace',
+        'Put a library picture (a name from picture_search) into an image element, cropped to its frame. One undo step.',
+        {
+          type: 'object',
+          properties: { id: { type: 'string' }, name: { type: 'string' } },
+          required: ['id', 'name'],
         },
       ),
       effect: 'edit',
@@ -192,6 +254,6 @@ export function artboardTools(): ArtboardTools {
       effect: 'read',
     },
   ]
-  cache = { common, slides, templates, styles }
+  cache = { common, pictures, slides, templates, styles }
   return cache
 }

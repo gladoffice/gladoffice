@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: Apache-2.0
+// measure_text, the picture library tools and the fonts guide of the artboard agent
+// (docs/spec/agent-editors.md, Design and Slides).
+import { describe, expect, it, vi } from 'vitest'
+import type { Reply, ToolExecution } from '@gladoffice/platform'
+import type { PictureHit, PictureLibrary, TemplateLibrary } from '../components/config'
+import { editor } from '../store/editorStore.svelte'
+import type { ArtboardDocument, ImageElement } from '../types'
+import { createDocument, createImage, createText } from '../utils/factory'
+import { createArtboardAgentSurface } from './surface'
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+const hit = (name: string, subject: string): PictureHit => ({
+  name,
+  subject,
+  styles: ['flat-illustration'],
+  aspect: 1.5,
+  textSide: 'none',
+  thumb: true,
+})
+const pictures: PictureLibrary = {
+  choose: vi.fn(async () => []),
+  candidates: vi.fn(async () => [hit('frame.jpg', 'business/desk-office')]),
+  url: (name) => (name === 'coins.jpg' ? PNG : 'data:,missing'),
+  search: vi.fn(async (query: string) =>
+    ['coins.jpg', 'chart.jpg']
+      .filter((name) => query.includes('finance') || query === name)
+      .map((name) => hit(name, 'business/finance')),
+  ),
+}
+const library: TemplateLibrary = {
+  index: [],
+  loadCategory: async () => [],
+  load: async () => {
+    throw new Error('no templates')
+  },
+  pictures,
+}
+
+function design(): ArtboardDocument {
+  const doc = createDocument({ name: 'Poster', width: 1080, height: 1350 })
+  doc.pages[0]!.elements = [
+    Object.assign(createText({ text: 'Hello world', fontFamily: 'Inter', fontSize: 40 }), {
+      id: 'title',
+    }),
+    Object.assign(createImage({ src: '', x: 0, y: 400, width: 600, height: 400 }), {
+      id: 'photo',
+    }),
+  ]
+  return doc
+}
+
+function open(withPictures = true) {
+  editor.loadDoc(design())
+  const agent = createArtboardAgentSurface(withPictures ? { templates: library } : {})
+  const value = <T>(reply: Reply<T>): T => {
+    if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+    return reply.value
+  }
+  let n = 0
+  const call = async (name: string, input: Record<string, unknown>) =>
+    value(await agent.execute({ runId: 'r', call: { id: `c${++n}`, name, input } }))
+  return { agent, value, call }
+}
+const out = (result: ToolExecution) => JSON.parse(result.output) as Record<string, any>
+
+describe('artboard agent helpers for outside harnesses', () => {
+  it("measure_text measures a text's lines and height at a width", async () => {
+    const { agent, value, call } = open(false)
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const one = out(await call('measure_text', { text: 'Quarterly review', fontSize: 40 }))
+    expect(one.lines).toBe(1)
+    expect(one.height).toBeGreaterThan(40)
+    expect(one.width).toBeGreaterThan(100)
+    const wrapped = out(
+      await call('measure_text', { text: 'Quarterly review', fontSize: 40, width: one.width / 2 }),
+    )
+    expect(wrapped.lines).toBe(2)
+    expect(wrapped.height).toBeGreaterThan(one.height)
+    // an element's own style, with the text overridden
+    const own = out(await call('measure_text', { id: 'title', text: 'Hi' }))
+    expect(own).toMatchObject({ fontFamily: 'Inter', fontSize: 40, lines: 1 })
+    const bad = await call('measure_text', { text: 'x', letterSpacing: 4 })
+    expect(bad.isError).toBe(true)
+    expect(out(bad).error).toMatch(/letterSpacing must be a number from -1 to 2 \(em\)/)
+  })
+
+  it('picture_search finds library pictures by subject and for a frame', async () => {
+    const { agent, value, call } = open()
+    const context = value(await agent.inspect({}))
+    const names = context.manifest.tools.map((t) => t.name)
+    expect(names).toEqual(expect.arrayContaining(['picture_search', 'picture_replace']))
+    expect(context.manifest.systemPrompt).toMatch(/picture_search/)
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const found = out(await call('picture_search', { query: 'finance', id: 'photo' }))
+    expect(found.pictures.map((p: PictureHit) => p.name)).toEqual(['coins.jpg', 'chart.jpg'])
+    expect(pictures.search).toHaveBeenLastCalledWith('finance', {
+      n: 8,
+      exclude: [],
+      slot: { width: 600, height: 400 },
+    })
+    const framed = out(await call('picture_search', { id: 'photo', limit: 3 }))
+    expect(framed.pictures[0].name).toBe('frame.jpg')
+    expect((await call('picture_search', {})).isError).toBe(true)
+    // without a picture library the tools are not offered
+    const plain = open(false)
+    const tools = value(await plain.agent.inspect({})).manifest.tools.map((t) => t.name)
+    expect(tools).not.toContain('picture_search')
+  })
+
+  it('picture_replace puts a library picture into a frame', async () => {
+    const { agent, value, call } = open()
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const done = out(await call('picture_replace', { id: 'photo', name: 'coins.jpg' }))
+    expect(done).toMatchObject({ applied: true, picture: 'coins.jpg' })
+    const photo = editor.doc.pages[0]!.elements.find((e) => e.id === 'photo') as ImageElement
+    expect(photo.src).toMatch(/^data:image\/png;base64,/)
+    expect(photo).toMatchObject({ picture: 'coins.jpg', naturalAspect: 1.5, cropScale: 1 })
+    expect(photo.custom).toContain('picture')
+    const unknown = await call('picture_replace', { id: 'photo', name: 'nope.jpg' })
+    expect(unknown.isError).toBe(true)
+    expect((await call('picture_replace', { id: 'title', name: 'coins.jpg' })).isError).toBe(true)
+  })
+
+  it("the context names the document's fonts and guide fonts lists the families", async () => {
+    const { agent, value, call } = open(false)
+    const context = value(await agent.inspect({}))
+    expect(context.document).toMatch(
+      /Fonts in use: Inter \(other self-hosted families: guide fonts\)/,
+    )
+    expect(context.document).not.toMatch(/most used first/)
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const guide = await call('guide', { topic: 'fonts' })
+    expect(guide.output).toMatch(/^Chinese: .*Noto Sans SC/m)
+    expect(guide.output).toMatch(/^Latin, sans: .*Inter/m)
+  })
+})

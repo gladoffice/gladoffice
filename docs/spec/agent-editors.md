@@ -104,7 +104,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list (35 tools)       | 113.6 KB | 45.9 KB | 48 KiB     |
   | Docs                           | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                            | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides  | 27.4 KB  | 12.3 KB | 13,500     |
+  | Design, Website & App, Slides  | 27.4 KB  | 12.3 KB | 14,500     |
   | the same, styled, with a brief | —        | 14.9 KB | 15,500     |
   | Sheets                         | 14.2 KB  | 14.1 KB | 15,500     |
   | Code & Text                    | 2.8 KB   | 2.8 KB  | none       |
@@ -181,6 +181,17 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   published schema of `set` and `element` stays small (the field list is in
   `guide elements` in the app and `guide design elements` in the CLI); the fields are
   checked as the op runs.
+- **Units and ranges.** `guide elements` lists each field with its unit and range where
+  it has one (`letterSpacing (em, -1..2)`, `fontSize (px, 6..600)`, `lineHeight (× the
+font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the field, its
+  unit and its range: `set.letterSpacing: Too big: expected number to be <=2
+(letterSpacing: em, -1..2)`; a string where a number goes says so the same way
+  (`a refused field names its unit and range`).
+- **Your own ids.** `addElement`'s `element.id` names the new element (unique in the
+  document, else the op is refused); later ops of the same batch may target it, so a
+  batch that adds a card and styles it needs no second call. Each record of a batch
+  answers in op order, `created` being the new id (`addElement takes the caller's id and
+later ops of the batch use it`).
 - Ops beyond elements (one catalog for the dock, the bridge and the CLI; names and
   shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
   and slide targets). Each runs the editor's own edit, the code the UI command runs:
@@ -188,6 +199,20 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
     `groupElements {ids}`, `ungroupElement {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
     is refused: its group moves it).
+  - Layout helper: `arrange {ids, layout, box?, gap?, columns?, fit?}` places elements in
+    order in equal cells of a box: `row` (one row), `column` (one column) or `grid`
+    (`columns` per row, default the square root of the count rounded up). `box` (page
+    px, default the elements' bounding box), `gap` (px between cells, default 24). With
+    `fit: true` (the default) each element takes its cell's size (a group keeps its own
+    size: its children are not scaled); with `fit: false` each keeps its size and sits at
+    its cell's top left. Cards, timelines, logo rows and numbered lists need no
+    hand-computed coordinates. It places once (stored geometry); auto layout
+    (`auto-layout.md` on `feat/responsive-web`) is the live layout for websites
+    (`arrange places elements in a row, a column and a grid inside a box`).
+  - `renameDocument {name}`: the document's name, which is the tab's title and, for a
+    document never saved, the file name of its first save (`<name>.glad`, or the Save
+    As format's extension); a saved document keeps its file name until Save As
+    (`renameDocument renames the document and its first save`).
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
     shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
@@ -246,6 +271,28 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   `mapDocument`, and the canvas checks the shrinking boxes once.
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,
   `set_slide_notes {page, text}` writes speaker notes.
+- `measure_text {text | id, width?, fontFamily?, fontSize?, fontWeight?, lineHeight?,
+letterSpacing?}` (read): the size a text takes before it is placed, measured as Keeping
+  content measures (Pretext with the faces loaded; the estimate where there is no canvas):
+  `{ width, height, lines }`. Without `width` the text is one line per paragraph and
+  `width` is its natural width; with `id` the element's text and style are measured,
+  the other fields overriding them (`measure_text measures a text's lines and height at a
+width`).
+- **Library pictures** (with a template library that carries the picture library):
+  `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
+  match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles
+  (`watercolor`, `bauhaus`, …), `id` (an image element) ranks them for that frame as
+  Replace › Suggested does (its subject, the template's styles, its shape); each hit
+  has its `name`, `subject`, first styles and `aspect`. `picture_replace {id, name}`
+  (edit) puts a library picture into an image element as Replace › Suggested does (copied
+  into the document, `picture` recorded, centred crop), one undo step. Nothing is
+  generated; outside harnesses that cannot make pictures swap a template's topic-bound
+  art this way, and the system prompt says so (`picture_search finds library pictures by
+subject and for a frame`, `picture_replace puts a library picture into a frame`).
+- **Fonts.** The context names the fonts the document uses; `guide fonts` lists the
+  self-hosted families by script (Latin, Chinese, Japanese, Korean, others), most used
+  first, so the context stays short (`the context names the document's fonts and guide
+fonts lists the families`).
 - One run is one undo step: when the run ends and the history still ends with its
   steps, they are merged into one history entry. "Undo run" undoes it with the
   editor's own undo while it is the latest entry; otherwise `not-latest`.
@@ -286,7 +333,9 @@ The assembled manifest still satisfies
 (`packages/artboard/src/agent/surface-templates.test.ts`), measured as UTF-8 bytes
 including all template and slide tools. Measured 2026-10-20: the prompt is 2,764 bytes
 (previously 1,987), and the manifest is 13,460 bytes within the unchanged 13,500-byte
-limit. Prompt assertions are the acceptance for these instructions; no provider
+limit. 2026-10-23: `measure_text`, the `arrange` and `renameDocument` ops and the prompt's
+layout line bring it to 14,186 bytes; the limit is 14,500. The picture tools, offered only
+with a picture library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
 output or E2E is required.
 
 ## Design items and the AI

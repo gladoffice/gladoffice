@@ -40,6 +40,40 @@ export function fontFamilies(): string[] {
     .map(([name]) => name)
 }
 
+const SCRIPT_GROUPS: [string, string[]][] = [
+  ['Chinese', ['chinese-simplified', 'chinese-traditional']],
+  ['Japanese', ['japanese']],
+  ['Korean', ['korean']],
+  ['Arabic', ['arabic']],
+  ['Hebrew', ['hebrew']],
+  ['Thai', ['thai']],
+  ['Devanagari', ['devanagari']],
+  ['Cyrillic', ['cyrillic']],
+  ['Greek', ['greek']],
+]
+
+/**
+ * `guide fonts` (docs/spec/agent-editors.md, Fonts): the self-hosted families by the
+ * scripts they draw, Latin ones by category, most used first.
+ */
+export function fontGuide(): string {
+  const all = fontFamilies()
+  const meta = manifest.families as Record<string, { subsets: string[]; category?: string }>
+  const lines = [
+    'Self-hosted font families (fontFamily takes these names), most used first. Every family draws Latin; text in a script its family lacks draws in a fallback, so give such text a family of its script.',
+  ]
+  for (const [name, tags] of SCRIPT_GROUPS) {
+    const list = all.filter((f) => meta[f]!.subsets.some((t) => tags.includes(t)))
+    if (list.length) lines.push(`${name}: ${list.join(', ')}`)
+  }
+  const categories = [...new Set(all.map((f) => meta[f]!.category ?? 'other'))]
+  for (const category of categories)
+    lines.push(
+      `Latin, ${category}: ${all.filter((f) => (meta[f]!.category ?? 'other') === category).join(', ')}`,
+    )
+  return lines.join('\n')
+}
+
 export interface DesignVerdict {
   /** schema errors: the document is not valid */
   errors: string[]

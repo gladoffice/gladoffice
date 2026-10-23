@@ -266,12 +266,12 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
   - **Results are MCP content, never JSON inside JSON.** `live_tab_execute` answers the
     editor's `output` as its own text block (it is already JSON or prose and is not
     encoded again), each picture as an MCP image block (`{ type: 'image', data,
-    mimeType }`; compact JPEG by default, `pictures: "full"` for the editor's own:
+mimeType }`; compact JPEG by default, `pictures: "full"` for the editor's own:
     [agent-rpc.md](agent-rpc.md), Pictures for a bridge caller) and `isError` when the
     execution is one. `live_tab_inspect` answers the JSON of the tab's manifest and
     selection, then the document text as a text block of its own. Other tools answer one
     JSON text block (`MCP live results carry pictures as image blocks and editor output
-    as text`).
+as text`).
   - **A page that is (re)loading.** The page bridge creates the workspace control on the
     first `list_tools`; when that fails (the page is still loading its modules, or is
     reloading), it waits 500 ms and tries once more before it answers
@@ -279,7 +279,7 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
     page could not start its workspace control; it is probably still loading or
     reloading") and `live_connect` (and the reconnection before a `live_<tool>` call)
     connects once more after 1.5 s before it gives up (`live_connect retries once when
-    the page is still loading`).
+the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
   `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
   `live open <path>`, `live save <tab> <path> [--format f]` (`document_save`, or

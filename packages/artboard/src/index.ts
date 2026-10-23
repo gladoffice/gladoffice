@@ -17,6 +17,7 @@ export {
 // what the template library (packages/templates) builds on
 export type {
   PictureChoice,
+  PictureHit,
   PictureLibrary,
   PictureOptions,
   PictureSlot,

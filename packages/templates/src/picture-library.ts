@@ -6,6 +6,7 @@
 // the ranking over them. Loaded on first use, never with the catalogue index.
 import type {
   PictureChoice,
+  PictureHit,
   PictureLibrary,
   PictureOptions,
   PictureSlot,
@@ -127,6 +128,65 @@ async function prepare(slots: PictureSlot[], style: string, options: PictureOpti
   return { entries, rankSlots, rank }
 }
 
+/** every picture of the index (all shards, each once) */
+async function allPictures(): Promise<PictureEntry[]> {
+  const index = await head()
+  const out = new Map<string, PictureEntry>()
+  for (const list of await Promise.all(index.shards.map((name) => shard(name, index))))
+    for (const entry of list) if (!out.has(entry.name)) out.set(entry.name, entry)
+  return [...out.values()]
+}
+
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+/**
+ * How well a picture matches the query words: its name exactly, a word of its subject
+ * (`business/finance`), a word of one of its styles.
+ */
+export function pictureScore(entry: PictureEntry, query: string): number {
+  if (entry.name === query.trim()) return 100
+  const subject = new Set(words(entry.subject ?? ''))
+  const styles = new Set(entry.styles.flatMap(words))
+  let score = 0
+  for (const word of words(query)) {
+    if (subject.has(word)) score += 3
+    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) score += 2
+    if (styles.has(word)) score += 1
+  }
+  return score
+}
+
+/** Pictures matching `query`, best first; a slot's shape breaks ties (pure, for tests). */
+export function searchPictures(
+  entries: Iterable<PictureEntry>,
+  query: string,
+  options: { n: number; slot?: { width: number; height: number }; exclude?: string[] },
+): PictureHit[] {
+  const exclude = new Set(options.exclude ?? [])
+  const aspect = options.slot ? options.slot.width / Math.max(1, options.slot.height) : undefined
+  const off = (e: PictureEntry) => (aspect ? Math.abs(Math.log(e.aspect / aspect)) : 0)
+  return [...entries]
+    .filter((e) => !exclude.has(e.name))
+    .map((entry) => ({ entry, score: pictureScore(entry, query) }))
+    .filter((hit) => hit.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        off(a.entry) - off(b.entry) ||
+        a.entry.name.localeCompare(b.entry.name),
+    )
+    .slice(0, options.n)
+    .map(({ entry }) => ({
+      ...choice(entry),
+      ...(entry.subject ? { subject: entry.subject } : {}),
+      styles: entry.styles.slice(0, 3),
+    }))
+}
+
 /** The picture library over the browser index (`TemplateLibrary.pictures`). */
 export const pictureLibrary: PictureLibrary = {
   async choose(slots, style, options) {
@@ -142,4 +202,7 @@ export const pictureLibrary: PictureLibrary = {
     return rankPictures(rankSlots[0]!, entries.values(), rank).slice(0, options.n).map(choice)
   },
   url: (name, options) => pictureUrl(name, options),
+  async search(query, options) {
+    return searchPictures(await allPictures(), query, options)
+  },
 }
