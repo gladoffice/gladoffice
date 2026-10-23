@@ -257,6 +257,8 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Více o GladOffice',
   privacyLink: 'Soukromí',
+  offlineFiles: 'Offline soubory pro starší formáty a rozpoznávání textu: {size}',
+  removeOfflineFiles: 'Odstranit',
   installApp: 'Nainstalovat aplikaci',
   installTitle: 'Nainstalovat GladOffice',
   installIntro:

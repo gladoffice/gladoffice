@@ -238,6 +238,8 @@ export default {
   sourceCode: '源代码',
   aboutPageLink: '进一步了解GladOffice',
   privacyLink: '隐私',
+  offlineFiles: '旧版格式和文字识别所需的离线文件：{size}',
+  removeOfflineFiles: '删除',
   installApp: '安装应用',
   installTitle: '安装GladOffice',
   installIntro: '安装GladOffice后，即可从程序坞、开始菜单或主屏幕打开，在独立窗口中使用。',

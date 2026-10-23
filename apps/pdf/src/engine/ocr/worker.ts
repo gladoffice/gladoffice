@@ -24,7 +24,7 @@ export interface OcrAssets {
   corePath?: string;
   /** Directory (URL or path) holding `<lang>.traineddata.gz` for every language below. */
   langPath?: string;
-  /** Node only: skip the on-disk cache. */
+  /** tesseract.js's own cache of the language data: `none` skips it (Node's disk, a browser's IndexedDB). */
   cacheMethod?: string;
 }
 

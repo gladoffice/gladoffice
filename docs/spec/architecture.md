@@ -197,6 +197,54 @@ never stall in Converting`.
   responses are retried on the next conversion attempt. Acceptance
   (`packages/office-convert/tests/convert.test.ts`):
   `a transient HTTP failure does not prevent retrying office conversion`.
+  **Deploying the converter** (decided 2026-10-23; version 1 ships it, loaded only when
+  a doc, odt, rtf, ppt, odp, xls or ods file is opened or saved). It lives on the main
+  site, under `convert/`: the frame must be same-origin with the page (it shares the
+  page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
+  talks to it with `postMessage` to its own origin), and a module is about 22 files, so
+  the three take about 70 of the main site's 20,000. A separate `convert0` site, as the
+  fonts have, would need a cross-origin frame with its own isolation and buys nothing.
+  - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
+    `GLADOFFICE_CONVERT_DIR` (`apps/web/config/convert-files.ts`) reads the package
+    (`tools/lo-wasm/package.mjs`), joins each module's wasm parts, cuts the wasm and
+    `soffice.data` into pieces of 16 MiB, packs each with gzip and names it by the
+    content it unpacks to: `wasm.<n>.<hash>.gz`, `data.<n>.<hash>.gz` (about 6 MB each;
+    gzip never grows a 16 MiB piece past 20 MiB). `parts.json` lists them
+    (`{ "wasm": [...], "data": [...], "bytes": <packed total> }`). The package's own
+    wasm parts and `soffice.data` are not copied; its licence files, `SOURCE.txt`,
+    `patches/`, `soffice.js`, the data file's metadata and `convert.js` (whose entry
+    name matches its wasm) are, and the build installs this repository's
+    `tools/lo-wasm/runtime/runner.html` and `runner.js`, which read that layout. The
+    folders keep the package's names (`<module>.<hash>/`, the package version), and
+    `convert/manifest.json` lists them as the package does.
+  - **Why packed.** Cloudflare compresses `application/wasm` on the fly but not
+    `application/octet-stream` (the data file, 22 to 25 MB that gzip makes about 2 MB),
+    and the service worker keeps what it is served: packed pieces cost about 35 MB of
+    download and of offline storage per module instead of 127 MB stored. Packed files
+    are plain files to the host, like the OCR language files: Cloudflare does not
+    compress `.gz` files again.
+  - **The frame unpacks as the bytes arrive.** It fetches every piece of its module
+    at once, streams each through `DecompressionStream('gzip')` and joins them in
+    order; the data is ready before `soffice.js` loads (Emscripten's
+    `getPreloadedPackage` takes it at once), the wasm compiles when LibreOffice asks for
+    it. Progress is the share of `bytes` received so far, packed, as before. A host that
+    serves a `.gz` file with `Content-Encoding: gzip` (`vite preview` does) has the
+    browser unpack it; the frame then takes the bytes as they come.
+    Acceptance (`packages/office-convert/tests/runner.test.ts`): `the converter frame
+reports download progress as the bytes arrive`, `the converter frame joins its
+unpacked pieces in order, the data before LibreOffice starts`, `a piece that fails to
+download fails the job`, `a piece the browser already unpacked (Content-Encoding: gzip)
+is used as it is`; (`apps/web/tests/convert-files.test.ts`): `splits each module
+into packed pieces under 20 MiB that unpack to the package's wasm and data`, `keeps the
+package's folders, licences and convert script and installs the repository's frame`.
+  - `check-web-build` fails on any file over 25 MiB (Build and hosting, below) and on a
+    converter module whose `parts.json` names a missing piece or a piece over 20 MiB
+    (`tools/tests/check-web-build.test.mjs`: `a converter piece that is missing or over
+20 MiB fails the build check`).
+  - **Offline.** The service worker keeps the converter's files in `gladoffice-convert`
+    when they are first used and serves them offline (Service worker, below).
+  - **Attribution.** The About page names LibreOffice, its licence and where its source
+    is (site-pages.md, Content).
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
@@ -282,6 +330,42 @@ when the page finished loading before the call`). The desktop app registers none
   registers it as `sw.js?sites`, which keeps only the template, picture and font sites'
   files (mobile.md, Templates, pictures and fonts). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
+- **Heavy files on use: the converter and OCR** (decided 2026-10-23). The converter's
+  files (`convert/`, about 35 MB per module) and the OCR language files
+  (`pdf/tessdata/`, 26 MB for all 21) are never precached and never in the asset list:
+  the worker stores each one the first time a page uses it, in a cache that is not
+  versioned and so survives releases, `gladoffice-convert` and `gladoffice-ocr`, and
+  serves it from there offline too. A new release re-downloads nothing that did not
+  change:
+  - Files whose name carries their content's hash, the converter's packed pieces
+    (`convert/<module>/*.gz`) and the OCR files (`pdf/tessdata/<hash>/<lang>.traineddata.gz`,
+    the folder named by the hash of all of them), answer from the cache without a
+    request (cache first). The converter's other files (`manifest.json`, `runner.html`,
+    `runner.js`, `parts.json`, `soffice.js`, ...) come from the network first and from
+    the cache offline. As for build files, the host's fallback page never takes the
+    place of a missing file.
+  - The worker knows the converter folders and the OCR folder of its release; on
+    activation it deletes the cached files of any other (a new converter package or
+    new OCR data), and keeps the rest.
+  - tesseract.js keeps no copy of its own (`cacheMethod: 'none'`), so the language data
+    is stored once, packed.
+  - The About dialog shows how much these caches hold ("Offline files for older formats
+    and text recognition: 84 MB") with **Remove**, which deletes both caches; the next
+    use downloads again. The line is absent while both are empty. The browser's own
+    site settings also clear them.
+  - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
+    immutable` (`/convert/*.gz`, `/pdf/tessdata/*`), detaching the site-wide `no-cache`
+    first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
+    the values of every rule that matches a path.
+  - Acceptance (`apps/web/tests/service-worker-cache.test.ts`): `keeps the converter's
+pieces on first use and serves them offline without a request`, `serves the converter's
+other files from the network first and from the cache offline`, `keeps OCR language
+files across releases and drops another release's OCR folder and converter modules`,
+    `never caches the host's fallback page in place of a converter piece`;
+    (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter and OCR
+caches`; (`apps/web/tests/static-headers.test.ts`) `hashed converter pieces and OCR
+files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
+opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
   release still asks for its own hashed files; one it never loaded is gone from the
   server and not in any cache, so its feature (Present, an export, an editor) cannot

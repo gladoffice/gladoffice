@@ -254,6 +254,8 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'GladOffice 자세히 알아보기',
   privacyLink: '개인정보 보호',
+  offlineFiles: '이전 파일 형식과 텍스트 인식용 오프라인 파일: {size}',
+  removeOfflineFiles: '삭제',
   installApp: '앱 설치',
   installTitle: 'GladOffice 설치',
   installIntro:

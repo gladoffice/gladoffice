@@ -1541,6 +1541,15 @@ h2 {
 .about-install {
   margin-top: 18px;
 }
+.shell-dialog p.about-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
 .install-dialog {
   width: 460px;
 }

@@ -21,6 +21,14 @@ export const PRIVACY_UPDATED = '2026-10-17'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = 'https://github.com/gladoffice/gladoffice'
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
+/**
+ * The LibreOffice core commit the converter is built from (tools/lo-wasm/README.md, each
+ * module's SOURCE.txt): MPL-2.0 asks that its users can get the source.
+ */
+export const LIBREOFFICE_COMMIT = '6dd1d8df23886f8459ffbf08d662b1516b7f86a3'
+export const LIBREOFFICE_SOURCE = `https://git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT}`
+/** Our patches to LibreOffice and the scripts that build it. */
+export const CONVERTER_BUILD = `${GITHUB}/tree/main/tools/lo-wasm`
 export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -94,6 +102,15 @@ function renderPage(
           ]
             .map((item) => `<li>${item}</li>`)
             .join('')}</ul>`,
+          p(
+            text('converterText', {
+              libreoffice: link(
+                LIBREOFFICE_SOURCE,
+                `git.libreoffice.org/core/+/${LIBREOFFICE_COMMIT.slice(0, 12)}`,
+              ),
+              buildScripts: link(CONVERTER_BUILD, CONVERTER_BUILD.replace(/^https:\/\//, '')),
+            }),
+          ),
           h2('contactHeading'),
           p(text('contactText', { email })),
           p(text('privacyPointer', { privacy: link(here('privacy'), strings.navPrivacy) })),

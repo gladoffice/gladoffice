@@ -3,7 +3,10 @@
  * tesseract.js files served from our own origin. Imported lazily by the OCR
  * action so opening the editor never downloads the 4 MB recognition core.
  * Every target browser has WebAssembly SIMD, so one core build is shipped.
- * The language files keep fixed names under pdf/tessdata (see vite.gladoffice.ts).
+ * The language files keep fixed names in a folder named by their content
+ * (`pdf/tessdata/<hash>/`, vite.gladoffice.ts), which the service worker keeps once
+ * used; tesseract.js keeps no second copy of its own (docs/spec/architecture.md, Heavy
+ * files on use).
  */
 import workerPath from 'tesseract.js/dist/worker.min.js?url';
 import corePath from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url';
@@ -14,6 +17,7 @@ export function browserOcrAssets(): OcrAssets {
   return {
     workerPath: absolute(workerPath),
     corePath: absolute(corePath),
-    langPath: absolute('pdf/tessdata'),
+    langPath: absolute(import.meta.env.GLADOFFICE_TESSDATA || 'pdf/tessdata'),
+    cacheMethod: 'none',
   };
 }

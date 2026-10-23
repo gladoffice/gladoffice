@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  converterErrors,
   fontsInSiteErrors,
   hostLimitErrors,
   picturesInSiteErrors,
@@ -98,6 +99,30 @@ test("a site over the host's file limits fails the build check", () => {
   assert.match(
     hostLimitErrors('dist-tmpl', [{ path: 'big.webp', size: 25 * 1024 * 1024 + 1 }]).join(),
     /big\.webp is over 25 MiB/,
+  )
+})
+
+test('a converter piece that is missing or over 20 MiB fails the build check', () => {
+  const list = 'convert/writer.0123456789ab/parts.json'
+  const parts = {
+    [list]: { wasm: ['wasm.0.a.gz', 'wasm.1.b.gz'], data: ['data.0.c.gz'], bytes: 3 },
+  }
+  const files = (size) => [
+    { path: list, size: 100 },
+    { path: 'convert/writer.0123456789ab/wasm.0.a.gz', size: 20 * 1024 * 1024 },
+    { path: 'convert/writer.0123456789ab/wasm.1.b.gz', size },
+    { path: 'convert/writer.0123456789ab/data.0.c.gz', size: 10 },
+  ]
+  assert.deepEqual(converterErrors(files(10), parts), [])
+  assert.match(
+    converterErrors(files(20 * 1024 * 1024 + 1), parts).join(),
+    /wasm\.1\.b\.gz is over 20 MiB/,
+  )
+  assert.match(converterErrors(files(10).slice(0, 3), parts).join(), /missing piece data\.0\.c\.gz/)
+  // a frame with nothing to load is a broken module
+  assert.match(
+    converterErrors([], { [list]: { wasm: [], data: [], bytes: 0 } }).join(),
+    /no wasm or data/,
   )
 })
 

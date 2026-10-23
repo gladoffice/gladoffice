@@ -152,6 +152,10 @@ Further data trimming was not worthwhile; code splitting was rejected because th
 pinned Emscripten threaded loader fails on the first deferred call. Measurements
 and reproduction commands are in `tools/lo-wasm/README.md`. Without
 `GLADOFFICE_CONVERT_DIR` the build ships no converter and legacy formats say so.
+The build cuts the package into gzip-packed pieces of at most 20 MiB under `dist/convert/`
+(main site, Cloudflare Pages' 25 MiB file limit), and the service worker keeps the files
+a conversion used, and the OCR language data, across releases for offline use
+(docs/spec/architecture.md, Deploying the converter and Heavy files on use).
 Each module folder carries LibreOffice's licences,
 `SOURCE.txt` and `patches/` (MPL-2.0).
 

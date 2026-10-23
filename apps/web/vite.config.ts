@@ -31,12 +31,13 @@ import { allowPictureSite, writePictureSites } from './config/picture-site'
 import { stylepickData, writeStylepickData } from './config/stylepick-data'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
+import { converterFolders, writeConverterFiles } from './config/convert-files'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
-import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
+import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
@@ -604,6 +605,10 @@ function staticOutput(): Plugin {
           templatesUrl ?? ownTemplates,
           fontsUrl ?? ownFonts,
           imagesUrls,
+          {
+            converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
+            ocr: tessdataFolder(),
+          },
         ),
       )
       const sizes = files
@@ -667,17 +672,18 @@ function staticOutput(): Plugin {
         const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
         console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
       }
-      // The office-format converter (tools/lo-wasm/package.mjs output), when given: copied
-      // last, so it is not precached for offline use, not hashed into the build version
-      // and not measured (hundreds of MB, loaded only when a legacy file is opened).
+      // The office-format converter (tools/lo-wasm/package.mjs output), when given: written
+      // last, in packed pieces under the host's file limit (config/convert-files.ts), so
+      // it is not precached, not hashed into the build version and not measured (hundreds
+      // of MB, loaded only when a legacy file is opened; the worker keeps it once used).
       const convert = process.env.GLADOFFICE_CONVERT_DIR
       if (convert) {
-        if (!existsSync(resolve(convert, 'manifest.json')))
-          throw new Error(`GLADOFFICE_CONVERT_DIR has no manifest.json: ${convert}`)
-        cpSync(convert, resolve(outDir, 'convert'), {
-          recursive: true,
-          filter: (path) => !/[/\\]\.[^/\\]+$/.test(path),
-        })
+        const modules = writeConverterFiles(
+          convert,
+          resolve(outDir, 'convert'),
+          resolve(repoRoot, 'tools/lo-wasm/runtime'),
+        )
+        console.log(`Converter: ${modules.join(', ')}`)
       }
     },
   }
@@ -730,6 +736,8 @@ export default defineConfig(({ command }) => ({
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
+    // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
+    'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },

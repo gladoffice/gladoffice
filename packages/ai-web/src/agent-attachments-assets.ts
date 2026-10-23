@@ -15,6 +15,8 @@ export interface AttachmentOcrAssets {
   workerPath: string
   corePath: string
   langPath: string
+  /** `none`: the service worker keeps the language files, tesseract.js no copy of its own */
+  cacheMethod?: string
 }
 export interface AttachmentAssetUrls {
   pdfWorker: string
@@ -32,7 +34,9 @@ export function attachmentAssetUrls(base: string, pdfjsVersion: string): Attachm
     ocr: {
       workerPath: at(tesseractWorkerUrl),
       corePath: at(tesseractCoreUrl),
-      langPath: at('pdf/tessdata'),
+      // the build's content-named folder (apps/pdf/vite.gladoffice.ts)
+      langPath: at(import.meta.env.GLADOFFICE_TESSDATA || 'pdf/tessdata'),
+      cacheMethod: 'none',
     },
   }
 }

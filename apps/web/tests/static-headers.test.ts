@@ -48,6 +48,25 @@ describe('shipped static headers', () => {
     expect(headers['Cache-Control']).toContain('immutable')
     expect(headers['Vary']).toBe('Accept-Encoding')
   })
+  it('hashed converter pieces and OCR files are cached for a year', () => {
+    // docs/spec/architecture.md, Heavy files on use
+    const year = 'public, max-age=31536000, immutable'
+    for (const path of [
+      '/convert/writer.0123456789ab/wasm.0.aaaaaaaaaaaa.gz',
+      '/convert/calc.0123456789ab/data.1.bbbbbbbbbbbb.gz',
+      '/pdf/tessdata/abcdef012345/eng.traineddata.gz',
+      '/assets/x.js',
+    ])
+      expect(headersForPath(rules, path)['Cache-Control'], path).toBe(year)
+    // the converter's other files revalidate: the frame and its list change with a release
+    for (const path of ['/convert/manifest.json', '/convert/writer.0123456789ab/runner.js'])
+      expect(headersForPath(rules, path)['Cache-Control'], path).toBe('no-cache')
+    // Cloudflare Pages joins the values of every matching rule: each long-lived rule
+    // detaches the site-wide no-cache first
+    const source = readFileSync(resolve('public/_headers'), 'utf8')
+    for (const path of ['/assets/*', '/pdfjs/*', '/convert/*.gz', '/pdf/tessdata/*'])
+      expect(source).toContain(`${path}\n  ! Cache-Control\n  Cache-Control: ${year}\n`)
+  })
   it('revalidates the worker and serves attribution as readable plain text', () => {
     expect(headersForPath(rules, '/sw.js')['Cache-Control']).toBe('no-cache')
     expect(headersForPath(rules, '/licenses/NOTICE')['Content-Type']).toBe(

@@ -72,6 +72,15 @@ folder names the LibreOffice commit built and holds our changes to it.
 `convert/manifest.json` lists the modules; packaging one module again keeps the others in
 it and replaces only its own folder, so re-runs are safe.
 
+The web build does not serve this layout as it is: with `GLADOFFICE_CONVERT_DIR` it cuts
+each module's wasm and `soffice.data` into gzip-packed pieces of at most 20 MiB, named by
+their content, writes `parts.json` for them and installs `runtime/runner.html` and
+`runtime/runner.js` from this repository, which unpack and join the pieces
+(`apps/web/config/convert-files.ts`; docs/spec/architecture.md, Deploying the
+converter). A change to those two files therefore ships with the next web build, without
+packaging again; `convert.js` still comes from the package, since its entry name must
+match the wasm it was packaged with.
+
 ## Trim ICU
 
 `trim-icu.sh core|impress|calc` removes ICU data a converter does not use (display names,

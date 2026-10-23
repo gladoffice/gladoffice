@@ -260,6 +260,30 @@ export function hostLimitErrors(site, files) {
   return errors
 }
 
+/** The most a packed converter piece may hold (apps/web/config/convert-files.ts). */
+export const CONVERTER_PIECE_BYTES = 20 * 1024 * 1024
+
+/**
+ * Errors for the converter in `files` (every path and size of `dist`), whose module
+ * lists are `parts` (`convert/<module>/parts.json` path to its contents): each piece a
+ * list names must be there and hold at most 20 MiB (docs/spec/architecture.md, Deploying
+ * the converter).
+ */
+export function converterErrors(files, parts) {
+  const sizes = new Map(files.map((file) => [file.path, file.size]))
+  const errors = []
+  for (const [list, { wasm = [], data = [] }] of Object.entries(parts)) {
+    const folder = list.slice(0, list.lastIndexOf('/') + 1)
+    if (!wasm.length || !data.length) errors.push(`dist/${list} lists no wasm or data pieces`)
+    for (const piece of [...wasm, ...data]) {
+      const size = sizes.get(folder + piece)
+      if (size === undefined) errors.push(`dist/${list} names a missing piece ${piece}`)
+      else if (size > CONVERTER_PIECE_BYTES) errors.push(`dist/${folder}${piece} is over 20 MiB`)
+    }
+  }
+  return errors
+}
+
 /**
  * The host's limits for `dist` (`files`: every path and size). `ownSites` are its folders
  * that a deploy serves from a site of their own (`templates/`, `templates/img/`, `fonts/`
@@ -443,6 +467,16 @@ async function main() {
     !report.fontSite && 'fonts/',
   ].filter(Boolean)
   errors.push(...siteLimitErrors(distFiles, ownSites))
+  const converterLists = Object.fromEntries(
+    distFiles
+      .filter((file) => /^convert\/[^/]+\/parts\.json$/.test(file.path))
+      .map((file) => [file.path, JSON.parse(readFileSync(resolve(dist, file.path), 'utf8'))]),
+  )
+  errors.push(...converterErrors(distFiles, converterLists))
+  if (Object.keys(converterLists).length)
+    console.log(
+      `Converter: ${Object.keys(converterLists).length} modules, ${distFiles.filter((file) => file.path.startsWith('convert/')).length} files.`,
+    )
   // files per site, as a deploy would split them
   const counts = { dist: 0 }
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
