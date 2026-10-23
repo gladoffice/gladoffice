@@ -2414,4 +2414,6 @@ export default {
     'Nie udało się utworzyć obrazu z adnotacjami. Spróbuj ponownie.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Adnotacje na stronie {page}: oznaczenia {marks}, pinezki {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

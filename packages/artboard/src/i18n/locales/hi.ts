@@ -2382,4 +2382,6 @@ export default {
   'The annotated picture could not be made. Try again.':
     'निशान वाली तस्वीर नहीं बन सकी। फिर कोशिश करें।',
   'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

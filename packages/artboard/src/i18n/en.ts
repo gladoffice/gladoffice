@@ -2395,6 +2395,8 @@ export const en = {
     'The annotated picture could not be made. Try again.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotations on page {page}: marks {marks}, pins {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 }
 
 export type MessageKey = keyof typeof en

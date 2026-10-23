@@ -2400,4 +2400,6 @@ export default {
     'Не удалось создать изображение с пометками. Повторите попытку.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Пометки на странице {page}: выделений — {marks}, меток — {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

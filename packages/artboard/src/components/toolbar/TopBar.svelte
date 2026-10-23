@@ -142,8 +142,9 @@
       </button>
     {/if}
 
-    {#if annotate.available}
-      <!-- Annotate for AI (docs/spec/editors.md): only while an AI is reachable -->
+    {#if annotate.available && !editor.masterView}
+      <!-- Annotate for AI (docs/spec/editors.md): only while an AI is reachable, and not
+           in Slide Master view (an AI is sent the slides) -->
       <button
         type="button"
         title={t('Mark up this page for the AI')}

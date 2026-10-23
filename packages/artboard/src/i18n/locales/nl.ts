@@ -2412,4 +2412,6 @@ export default {
     'De afbeelding met annotaties kon niet worden gemaakt. Probeer het opnieuw.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotaties op pagina {page}: {marks} markeringen, {pins} spelden',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

@@ -2378,4 +2378,6 @@ export default {
     'Không thể tạo ảnh có chú thích. Hãy thử lại.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Chú thích trên trang {page}: {marks} dấu, {pins} ghim',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

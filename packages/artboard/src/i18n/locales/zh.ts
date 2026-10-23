@@ -2292,4 +2292,6 @@ export default {
   'The annotated picture could not be made. Try again.': '无法生成带标注的图片，请重试。',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '第{page}页的标注：{marks}处标记，{pins}个图钉',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

@@ -2374,4 +2374,6 @@ export default {
     '주석이 포함된 이미지를 만들지 못했습니다. 다시 시도하세요.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

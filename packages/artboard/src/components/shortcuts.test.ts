@@ -7,6 +7,7 @@ import { builtinLayouts } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { bindShortcuts } from './shortcuts'
 import { ui } from './uiState.svelte'
+import { annotate } from '../annotate/state.svelte'
 
 let unbind: (() => void) | undefined
 afterEach(() => {
@@ -65,6 +66,31 @@ describe('shortcuts', () => {
     keyOn(button, 'd', { ctrlKey: true })
     expect(ids()).toEqual(['keep'])
     expect(editor.dirty).toBe(false)
+  })
+
+  it('keys pressed while annotating leave the document alone', () => {
+    deck()
+    annotate.setApp(true)
+    annotate.open()
+    try {
+      for (const key of ['Delete', 'Backspace', 'ArrowLeft', 't', 'r']) keyOn(document.body, key)
+      for (const key of ['x', 'd', 'g', 'a']) keyOn(document.body, key, { ctrlKey: true })
+      expect(ids()).toEqual(['keep'])
+      expect(editor.doc.pages[0]!.elements[0]!.x).toBe(createText({ id: 'x' }).x)
+      expect(editor.dirty).toBe(false)
+      // zoom still works
+      const zoom = editor.zoom
+      expect(keyOn(document.body, '=', { ctrlKey: true })).toBe(true)
+      expect(editor.zoom).not.toBe(zoom)
+      // Esc leaves annotate mode; then Delete edits again
+      keyOn(document.body, 'Escape')
+      expect(annotate.active).toBe(false)
+      keyOn(document.body, 'Delete')
+      expect(ids()).toEqual([])
+    } finally {
+      annotate.reset()
+      annotate.setApp(false)
+    }
   })
 
   it('Tab on the page body moves the focus, not the selection', () => {

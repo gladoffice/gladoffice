@@ -2413,4 +2413,6 @@ export default {
     'Gambar beranotasi tidak dapat dihasilkan. Cuba lagi.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi pada halaman {page}: {marks} tanda, {pins} pin',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

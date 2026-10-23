@@ -9,7 +9,18 @@ import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import { drawMarks, type MarkContext } from './draw'
-import { annotationPayload, annotationText, MARK_COLORS, type AnnotationSet } from './payload'
+import {
+  annotationPayload,
+  annotationText,
+  fittedAnnotation,
+  MARK_COLORS,
+  MAX_ANNOTATION_TEXT,
+  MAX_COMMENT,
+  MAX_MARKS,
+  MAX_NOTE,
+  MAX_PINS,
+  type AnnotationSet,
+} from './payload'
 import { AnnotateState } from './state.svelte'
 import { ANNOTATIONS_READ } from './tool'
 
@@ -138,6 +149,63 @@ describe('annotation payload', () => {
     expect(bare.startsWith('Follow my annotations on this page.')).toBe(true)
   })
 
+  it('a highlight lists the topmost of equally covered elements first', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    doc.pages[0]!.id = 'page-1'
+    doc.pages[0]!.elements = Array.from({ length: 6 }, (_, i) =>
+      named(createShape({ x: 100, y: 100, width: 200, height: 100 }), `layer${i}`),
+    )
+    const payload = annotationPayload(
+      doc,
+      0,
+      set({ marks: [{ kind: 'rect', color: 'red', box: { x: 100, y: 100, width: 200, height: 100 } }] }),
+    )
+    expect(payload.marks[0]!.elements.map((e) => e.id)).toEqual([
+      'layer5',
+      'layer4',
+      'layer3',
+      'layer2',
+      'layer1',
+    ])
+  })
+
+  it('a full annotation set fits the launch limit', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    doc.pages[0]!.id = 'page-1'
+    doc.pages[0]!.elements = Array.from({ length: 5 }, (_, i) =>
+      named(
+        createText({ text: 'w'.repeat(120), x: 100, y: 100, width: 600, height: 400 }),
+        // imported ids and names can be long
+        `text-element-${i}-${'i'.repeat(100)}`,
+        { name: 'n'.repeat(200) },
+      ),
+    )
+    const points = Array.from({ length: 64 }, (_, i) => ({ x: 100.25 + i * 9, y: 100.75 + i * 6 }))
+    const full = set({
+      marks: Array.from({ length: MAX_MARKS }, (_, i) => ({
+        kind: 'pen' as const,
+        color: 'red' as const,
+        box: { x: 100.33, y: 100.33 + i, width: 576.77, height: 378.77 },
+        points,
+      })),
+      pins: Array.from({ length: MAX_PINS }, (_, i) => ({
+        x: 300.33 + i,
+        y: 300.33,
+        color: 'blue' as const,
+        note: 'é'.repeat(MAX_NOTE),
+      })),
+      comment: 'c'.repeat(MAX_COMMENT),
+    })
+    expect(annotationText(annotationPayload(doc, 0, full)).length).toBeGreaterThan(MAX_ANNOTATION_TEXT)
+    const fitted = fittedAnnotation(doc, 0, full)!
+    expect(fitted.text.length).toBeLessThanOrEqual(MAX_ANNOTATION_TEXT)
+    // the elements stay named by id
+    expect(fitted.payload.marks[0]!.elements[0]!.id).toMatch(/^text-element-/)
+    // a small set keeps its excerpts
+    const small = fittedAnnotation(doc, 0, set({ pins: [{ x: 300, y: 300, color: 'red', note: '' }] }))!
+    expect(small.payload.pins[0]!.elements[0]!.text).toBe('w'.repeat(120))
+  })
+
   it('annotated pictures draw the marks over the clean page', () => {
     const calls: string[] = []
     const ctx = new Proxy({} as Record<string, unknown>, {
@@ -235,6 +303,19 @@ describe('annotate state', () => {
     expect(state.faded).toBe(false)
     expect(state.set!.marks).toHaveLength(1)
     expect(state.set!.pins).toHaveLength(0)
+  })
+
+  it('a new set after Send drops the sent annotation', () => {
+    const state = new AnnotateState()
+    state.setOutside(['Codex'])
+    state.open()
+    state.addPin('page-1', { x: 5, y: 6 })
+    state.markSent({ pageIndex: 0, text: 'set A', images: [] })
+    expect(state.sent).not.toBeNull()
+    state.open()
+    state.addPin('page-2', { x: 1, y: 1 })
+    expect(state.set!.pageId).toBe('page-2')
+    expect(state.sent).toBeNull()
   })
 
   it("the AI's first change clears sent marks", async () => {

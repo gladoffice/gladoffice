@@ -2430,4 +2430,6 @@ export default {
     'Impossible de créer l’image annotée. Réessayez.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotations sur la page {page} : {marks} marques, {pins} épingles',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

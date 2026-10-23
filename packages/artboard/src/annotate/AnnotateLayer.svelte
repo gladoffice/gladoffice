@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { editor } from '../store/editorStore.svelte'
+  import { preview } from '../components/responsive/preview.svelte'
   import { annotate } from './state.svelte'
   import { boundsOf, MARK_COLORS, PIN_TEXT, type Mark, type Point } from './payload'
 
@@ -15,8 +16,10 @@
   let draft = $state<{ start: Point; points: Point[] } | null>(null)
 
   const pageId = $derived(editor.page.id)
+  /** a website's or app's preview width: marks belong to the page as drawn there */
+  const width = $derived(preview.active ? preview.width : undefined)
   const shown = $derived(
-    annotate.set?.pageId === pageId && (annotate.active || annotate.faded) ? annotate.set : null,
+    annotate.active || annotate.faded ? annotate.setOn(pageId, width) : null,
   )
   const sx = (x: number) => editor.pan.x + x * editor.zoom
   const sy = (y: number) => editor.pan.y + y * editor.zoom
@@ -44,7 +47,7 @@
     e.stopPropagation()
     const point = toPagePoint(e.clientX, e.clientY)
     if (annotate.tool === 'pin') {
-      annotate.addPin(pageId, point)
+      annotate.addPin(pageId, point, width)
       return
     }
     ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
@@ -65,7 +68,7 @@
     if (!mark) return
     // a click without a drag makes no highlight
     if (mark.kind !== 'pen' && Math.min(mark.box.width, mark.box.height) * editor.zoom < 4) return
-    annotate.addMark(pageId, mark)
+    annotate.addMark(pageId, mark, width)
   }
 </script>
 

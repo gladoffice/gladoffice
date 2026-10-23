@@ -2389,4 +2389,6 @@ export default {
     'Obrázek s poznámkami se nepodařilo vytvořit. Zkuste to znovu.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Poznámky na stránce {page}: značky {marks}, špendlíky {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

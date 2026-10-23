@@ -2343,4 +2343,6 @@ export default {
     'สร้างรูปภาพพร้อมเครื่องหมายและหมายเหตุไม่ได้ ลองอีกครั้ง',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'คำอธิบายประกอบในหน้า {page}: เครื่องหมาย {marks}, หมุด {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>

@@ -2324,4 +2324,6 @@ export default {
     'לא ניתן היה ליצור את התמונה עם הסימונים. נסה שוב.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
+  'Too many marks to send. Remove some and try again.':
+    'Too many marks to send. Remove some and try again.',
 } satisfies Record<MessageKey, string>
