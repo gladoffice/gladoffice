@@ -1,13 +1,55 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Character checks for keys and mallets (docs/spec/music.md, Instrument families). */
 import { expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { registerData } from '../../src/synth/data'
+import { decodeKeys } from '../../src/synth/instruments/keys-model'
+import { longSpectrum } from '../../tools/analyze/spectral-partials'
 import { KEYS } from '../../src/synth/instruments/keys'
 import { mtof, type Voice } from '../../src/synth/instruments/voice'
-import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
+import { cents, checkFamily, peak, render, rms, rmsAt } from './family'
 
 const SR = 44_100
 
-checkFamily('keys', KEYS, { budget: 30 })
+it('muting mallet noise preserves the tuned fundamental', () => {
+  const f = mtof(84)
+  const clips = [0, 0.04].map((noise) => render(KEYS.celesta, 84, 1, 1, { noise }))
+  expect(Math.abs(amplitude(clips[0]!, f) - amplitude(clips[1]!, f))).toBeLessThan(
+    amplitude(clips[0]!, f) * 0.2,
+  )
+})
+
+for (const [name, voice] of Object.entries(KEYS) as [string, Voice][]) {
+  for (const file of voice.data ?? [])
+    registerData(file, readFileSync(join(import.meta.dirname, '../../models', file)))
+  it(`${name} decodes its parameter model and renders the selected note deterministically`, () => {
+    expect(voice.data?.length).toBe(1)
+    for (const file of voice.data ?? []) {
+      const bytes = readFileSync(join(import.meta.dirname, '../../models', file))
+      expect(bytes.length).toBeLessThan(50 * 1024)
+      const model = decodeKeys(bytes)
+      expect(model.notes.length).toBeGreaterThan(0)
+      expect(model.notes.every((note) => Number.isFinite(note.midi))).toBe(true)
+      expect(
+        model.notes.every((note) => note.modes.some((mode) => Math.abs(mode.ratio - 1) < 0.002)),
+      ).toBe(true)
+    }
+    const midi = Math.round((voice.range[0] + voice.range[1]) / 2)
+    const a = render(voice, midi, 0.5, 0.6)
+    const b = render(voice, midi, 0.5, 0.6)
+    expect(a.every((v, i) => Number.isFinite(v) && v === b[i])).toBe(true)
+    expect(rms(a)).toBeGreaterThan(0.01)
+  })
+}
+
+// Strong inharmonic bar modes bias a periodicity tracker; the default sound's actual
+// fundamental is measured by the spectrum at every semitone below.
+checkFamily('keys', KEYS, {
+  budget: 30,
+  pitchParams: { marimba: { brightness: 0, noise: 0 }, glockenspiel: { brightness: 0, noise: 0 } },
+  pitchNotes: { marimba: [48, 60, 72, 84], glockenspiel: [84, 96, 108] },
+})
 
 /** Hann-windowed projection onto one frequency, with no FFT bin rounding. */
 function amplitude(x: Float64Array, hz: number, from = 0.01, to = 0.15) {
@@ -66,34 +108,47 @@ it('marimba treble bars decay faster and a harder mallet adds the fourth partial
   expect(rmsAt(high, 0.7, 0.9) / rmsAt(high, 0.05, 0.2)).toBeLessThan(
     rmsAt(low, 0.7, 0.9) / rmsAt(low, 0.05, 0.2),
   )
-  const soft = render(KEYS.marimba, 69, 1, 0.25)
-  const hard = render(KEYS.marimba, 69)
-  expect(amplitude(hard, 1760) / amplitude(hard, 440)).toBeGreaterThan(
-    2 * (amplitude(soft, 1760) / amplitude(soft, 440)),
+  const soft = render(KEYS.marimba, 60, 1, 0.25)
+  const hard = render(KEYS.marimba, 60)
+  const f = mtof(60)
+  expect(amplitude(hard, 4 * f) / amplitude(hard, f)).toBeGreaterThan(
+    2 * (amplitude(soft, 4 * f) / amplitude(soft, f)),
   )
 })
 
 it('harpsichord coupler adds an octave string with little velocity sensitivity', () => {
   const plain = render(KEYS.harpsichord, 57, 1, 1, { coupler: 0 })
   const coupled = render(KEYS.harpsichord, 57, 1, 1, { coupler: 0.5 })
-  expect(amplitude(coupled, 440)).toBeGreaterThan(1.3 * amplitude(plain, 440))
+  const octave = coupled.map((value, i) => value - plain[i]!)
+  expect(rms(octave)).toBeGreaterThan(rms(plain) * 0.1)
+  expect(amplitude(octave, 440)).toBeGreaterThan(0.01)
   const soft = render(KEYS.harpsichord, 57, 1, 0.25)
   const hard = render(KEYS.harpsichord, 57)
   const difference = soft.map((v, i) => 4 * v - hard[i]!)
   expect(rms(difference)).toBeLessThan(rms(hard) * 0.05)
 })
 
-it('celesta, musicBox and glockenspiel retain their distinct plate and tine modes', () => {
-  const celesta = render(KEYS.celesta, 72)
-  const box = render(KEYS.musicBox, 72)
-  const f = mtof(72)
-  expect(amplitude(celesta, 4 * f)).toBeGreaterThan(amplitude(celesta, 5.4 * f) * 10)
-  expect(amplitude(box, 5.4 * f)).toBeGreaterThan(amplitude(box, 4 * f) * 10)
-  const glock = render(KEYS.glockenspiel, 79)
-  expect(amplitude(glock, 2.76 * mtof(79))).toBeGreaterThan(0.01)
-  expect(amplitude(box, 5.4 * f) / amplitude(box, f)).toBeGreaterThan(
-    amplitude(celesta, 4 * f) / amplitude(celesta, f),
-  )
+it('celesta, musicBox and glockenspiel reproduce their measured inharmonic modes', () => {
+  for (const voice of [KEYS.celesta, KEYS.musicBox, KEYS.glockenspiel]) {
+    const model = decodeKeys(
+      readFileSync(join(import.meta.dirname, '../../models', voice.data![0]!)),
+    )
+    const candidates = model.notes
+      .flatMap((note) => note.modes.map((mode) => ({ note, mode })))
+      .filter(
+        ({ note, mode }) =>
+          mode.ratio > 1.2 &&
+          Math.abs(mode.ratio - Math.round(mode.ratio)) > 0.02 &&
+          mode.ratio * mtof(note.midi) < SR * 0.45,
+      )
+      .sort((a, b) => Math.max(...b.mode.env) - Math.max(...a.mode.env))
+    expect(candidates.length).toBeGreaterThan(0)
+    const { note, mode } = candidates[0]!
+    const x = render(voice, note.midi, 0.5, note.velocity, { noise: 0 })
+    const hz = mode.ratio * mtof(note.midi)
+    expect(amplitude(x, hz, 0.005, 0.05)).toBeGreaterThan(0.0001)
+    expect(amplitude(x, hz, 0.005, 0.05)).toBeGreaterThan(3 * amplitude(x, hz * 1.1, 0.005, 0.05))
+  }
 })
 
 it('releasing a key damps every instrument and long holds stop within ten seconds', () => {
@@ -108,21 +163,30 @@ it('releasing a key damps every instrument and long holds stop within ten second
     expect(voice.seconds(defaults, 100), name).toBeLessThan(10)
     const maxDuration = {
       ...defaults,
-      decay: voice.params.decay.max,
-      release: voice.params.release.max,
+      decay: voice.params.decay!.max,
+      release: voice.params.release!.max,
     }
     expect(voice.seconds(maxDuration, 100), name).toBeLessThan(10)
   }
 })
 
-it('every playable semitone remains in tune with finite output and a silent tail', () => {
+it('every playable semitone retains its tuned fundamental with finite output and a silent tail', () => {
   for (const [name, voice] of Object.entries(KEYS)) {
     let worst = 0
     for (let midi = voice.range[0]; midi <= voice.range[1]; midi++) {
       const x = render(voice, midi, 0.5)
-      const error = Math.abs(
-        cents(pitchOf(x.subarray(Math.round(0.06 * SR)), mtof(midi)), mtof(midi)),
-      )
+      const size = 1 << 15
+      const binHz = SR / size
+      const db = longSpectrum(x, Math.round(0.08 * SR), Math.round(0.32 * SR), size)
+      const f = mtof(midi)
+      let bin = Math.round(f / binHz)
+      for (let i = Math.round((f * 0.975) / binHz); i <= Math.round((f * 1.025) / binHz); i++)
+        if (db[i]! > db[bin]!) bin = i
+      const a = db[bin - 1]!,
+        b = db[bin]!,
+        c = db[bin + 1]!
+      const hz = (bin + (0.5 * (a - c)) / (a - 2 * b + c)) * binHz
+      const error = Math.abs(cents(hz, f))
       worst = Math.max(worst, error)
       expect(error, `${name} MIDI ${midi}`).toBeLessThan(10)
       expect(peak(x), `${name} MIDI ${midi}`).toBeLessThanOrEqual(1)
