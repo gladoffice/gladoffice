@@ -27,7 +27,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 interface MusicDoc {
   format: 'gladmusic'
   schema: 1 | 2 // 2 when the score uses anything of "Schema 2" below
-  meta: { title: string; composer?: string }
+  meta: { title: string; composer?: string; source?: ScoreSource } // source: schema 2
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
   sections: Section[] // in the order the score shows them
@@ -387,6 +387,27 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `importMidi(bytes, {title?})`             | `.mid`, `.midi`             |
 | `exportMidi(doc) → {bytes, report}`       | `.mid`                      |
 | `encodeAudio(rendered, 'mp3' or 'ogg')`   | `.mp3`, `.ogg` (Opus)       |
+
+### Classical and public-domain imports
+
+Owner policy (2026-10-24), binding on every agent and contributor:
+
+- **Notes come only from programmatic conversion** of a machine-readable score (the
+  MusicXML and MIDI importers here, or OMR of public-domain scans with automated
+  checks). No AI arranging, no AI writing from memory, no AI "corrections": an AI may
+  only run tools, check, and report differences. Importers apply documented mechanical
+  rules and report every deviation; they never invent or fix notes.
+- **Sources:** CC0 or public domain only: OpenScore, Mutopia entries marked Public
+  Domain, or OMR of public-domain scans such as IMSLP. Never CC-BY or CC-BY-SA, not
+  even with credit.
+- **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
+  `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
+  (`{kind, part?, measure?, what, explained?}`); `explained` is filled in only by a
+  person who has checked that deviation.
+- **A piece ships only with zero unexplained deviations.** OMR imports also need a
+  page-by-page comparison of our rendering against the scan.
+- Hand-written fixtures are for unit tests of single format features only, never
+  library content.
 
 ### MusicXML
 

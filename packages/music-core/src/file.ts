@@ -168,7 +168,28 @@ export const trackSchema = z.strictObject({
 export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.union([z.literal(1), z.literal(2)]),
-  meta: z.strictObject({ title: z.string().max(200), composer: z.string().max(200).optional() }),
+  meta: z.strictObject({
+    title: z.string().max(200),
+    composer: z.string().max(200).optional(),
+    source: z
+      .strictObject({
+        url: z.string().min(1).max(2000),
+        edition: z.string().max(400).optional(),
+        license: z.enum(['CC0', 'public-domain']),
+        deviations: z
+          .array(
+            z.strictObject({
+              kind: z.enum(['dropped', 'approximated']),
+              part: z.string().max(200).optional(),
+              measure: z.number().int().min(0).optional(),
+              what: z.string().max(400),
+              explained: z.string().max(1000).optional(),
+            }),
+          )
+          .max(100_000),
+      })
+      .optional(),
+  }),
   global: z.strictObject({
     bpm: finite,
     key: z.string().max(20),
@@ -271,6 +292,7 @@ const BAR_V2: (keyof Bar)[] = [
 
 /** The JSON path of the first schema 2 feature the score uses, or undefined. */
 export function schema2Path(doc: MusicDoc): string | undefined {
+  if (doc.meta.source) return 'meta.source'
   for (const [s, section] of doc.sections.entries())
     for (const [b, bar] of section.bars.entries()) {
       const at = `sections[${s}].bars[${b}]`
@@ -516,6 +538,24 @@ function canonical(doc: MusicDoc): MusicDoc {
     meta: {
       title: doc.meta.title,
       ...(doc.meta.composer !== undefined ? { composer: doc.meta.composer } : {}),
+      ...(doc.meta.source
+        ? {
+            source: {
+              url: doc.meta.source.url,
+              ...(doc.meta.source.edition !== undefined
+                ? { edition: doc.meta.source.edition }
+                : {}),
+              license: doc.meta.source.license,
+              deviations: doc.meta.source.deviations.map((d) => ({
+                kind: d.kind,
+                ...(d.part !== undefined ? { part: d.part } : {}),
+                ...(d.measure !== undefined ? { measure: d.measure } : {}),
+                what: d.what,
+                ...(d.explained !== undefined ? { explained: d.explained } : {}),
+              })),
+            },
+          }
+        : {}),
     },
     global: {
       bpm: doc.global.bpm,

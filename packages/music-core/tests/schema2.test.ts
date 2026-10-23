@@ -138,6 +138,12 @@ describe('music schema 2 file', () => {
 
   it('music file round-trips every schema 2 feature', () => {
     const doc = everything()
+    doc.meta.source = {
+      url: 'https://example.org/score.mxl',
+      edition: 'OpenScore',
+      license: 'CC0',
+      deviations: [{ kind: 'dropped', part: 'Piano', measure: 3, what: 'trill' }],
+    }
     const text = serializeText(doc)
     const parsed = parseMusicFile(text)
     expect(serializeText(parsed)).toBe(text)

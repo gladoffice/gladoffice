@@ -30,6 +30,58 @@
         "composer": {
           "type": "string",
           "maxLength": 200
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "edition": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "license": {
+              "type": "string",
+              "enum": ["CC0", "public-domain"]
+            },
+            "deviations": {
+              "maxItems": 100000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["dropped", "approximated"]
+                  },
+                  "part": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "measure": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "explained": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": ["kind", "what"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["url", "license", "deviations"],
+          "additionalProperties": false
         }
       },
       "required": ["title"],

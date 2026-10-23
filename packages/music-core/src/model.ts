@@ -168,10 +168,30 @@ export interface Global {
   key: string
   timeSig: [number, number]
 }
+/** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
+export interface Deviation {
+  kind: 'dropped' | 'approximated'
+  /** the source part (import) or track (export), by name or id */
+  part?: string
+  /** 1-based measure number as the source writes it */
+  measure?: number
+  /** what, in plain English, e.g. "trill", "ppp as pp" */
+  what: string
+  /** why this deviation is acceptable, once a person has checked it */
+  explained?: string
+}
+/** Where an imported piece comes from (docs/spec/music.md, Classical and public-domain imports). */
+export interface ScoreSource {
+  url: string
+  edition?: string
+  license: 'CC0' | 'public-domain'
+  /** the importer's report */
+  deviations: Deviation[]
+}
 export interface MusicDoc {
   format: 'gladmusic'
   schema: SchemaVersion
-  meta: { title: string; composer?: string }
+  meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number
   sections: Section[]
