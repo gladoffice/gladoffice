@@ -417,7 +417,96 @@ format expresses and reports the rest).
 
 ### MIDI
 
-To be written with the importer.
+`importMidi` reads SMF types 0 and 1 with PPQ timing, running status and variable-length
+quantities. Type 2 and SMPTE timing are refused with actionable errors. The converter
+only transforms source events; it never supplies or corrects musical notes. Synthetic
+fixtures exercise individual format features; the existing sample is read unchanged.
+The wire conventions follow the [Standard MIDI Files specification](https://midi.org/standard-midi-files).
+
+- Type 1 makes one notes track per source track and channel with notes; type 0 makes
+  one per channel. Track names take precedence over the GM program name. The first
+  program in force at a track's first note selects its preset; later changes are
+  reported as dropped. Shared-channel program and controller events also apply across
+  source tracks. GM programs and channels are zero-based in `gm.ts` (channel 9 is
+  percussion); on that channel `presetForProgram` takes a drum key. One small preset
+  table maps GM families and representative export programs, with epiano as fallback.
+- The first tempo is global; later tempos go on the containing bar. A tempo inside a
+  bar reports `tempo change mid-bar moved to the bar start`; the last change moved to
+  the same bar wins, with a report. Key changes use the same bar-start rule. Defaults
+  are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
+  shortening the preceding bar (`partial`), reporting a mid-bar change. A shortened
+  first bar with initial silence and notes before that change is a mechanically
+  identifiable pickup; silence alone never implies a pickup. Meter boundaries snap
+  to a 16th if necessary and report the move. Unsupported denominators are expressed
+  exactly with 2/4/8 when possible, otherwise rounded to the nearest eighth meter
+  and reported. Unsupported key signatures are dropped; tempos outside the model's
+  range are clamped and reported.
+- Per track, per quarter-note beat (relative to each bar), compare the sum of onset
+  distances to the 16th grid (12 score ticks) and the 16th-triplet grid (8 ticks).
+  Strictly smaller triplet error selects triplets; ties select straight time. Snap
+  starts and ends to their beat's selected grid, with ties rounded forward. A collapsed
+  duration becomes one grid step and is reported. Every changed endpoint is reported,
+  explicitly identifying onsets moved more than a 32nd (6 ticks). No pitch is changed.
+  Triplet beats use `{n: 3, m: 2, unit: 8}` when all internal note boundaries are
+  eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill
+  those groups too. Notes use the largest writable durations, tied when split across
+  groups or bar lines; rests fill every existing voice exactly.
+- Equal starts and ends become one chord (highest velocity wins if velocities differ,
+  with a report). Other overlaps use voices 1–4. A fifth overlap drops the shortest
+  complete interval; equal lengths drop the later interval. Sustain CC64 attaches to
+  the event (including a rest) whose start is nearest, earlier on ties, and reports a
+  move. Coincident pedal changes become `change` for up then down, otherwise the last
+  state wins and is reported. Other controllers, bend and aftertouch are reported once
+  per source track/category. Sysex and unrepresented meta events are skipped and
+  reported. Unclosed notes end at their source track's end and are reported; unmatched
+  offs are reported. Repeated same-key ons pair with offs in arrival order.
+- Channel 10 splits into Kick (35/36), Snare (38/40), Hat (42/44/46) auto tracks.
+  Each bar overrides its 16th-step pattern with rounded velocity/127; hits snap to
+  straight 16ths. Duplicate hits in a step keep the loudest and report the merge.
+  Other drum keys are dropped once per key. Drum note lengths and kit/open-hat
+  distinctions cannot be represented by these patterns and are reported.
+- Import produces one section `score`, form `["score"]`, no chord symbols, and title
+  from the option or the first source track name. `checkScore` verifies bar integrity.
+  Import reports include source track names and 1-based measures wherever applicable.
+  A file with no supported notes opens one silent notes track. Source names exceeding
+  80 characters and titles exceeding 200 characters are shortened with a report. The
+  existing score limits (32 tracks, 512 bars per section, 256 written events per
+  track/bar) are refused with a request to split the source, rather than losing notes.
+- Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
+  (including ramp steps and fermatas), meter and key events, then one track per score
+  track. Notes, velocities, repeated passages and expanded auto patterns come from
+  `arrange`; pedal marks are CC64 in expanded play order, with an implicit lift at the
+  end. Melodic tracks get distinct channels skipping 10; more than 15 are refused.
+  Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
+  Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
+  rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
+  parameters, mix/master settings and composer metadata are reported as lost; notation is represented by its
+  arranged performance. Unrepresentable keys report a drop. An incomplete final
+  measure is padded on import unless a meter event establishes its boundary. Export
+  emits a redundant meter event after each partial bar, including at the end, so
+  pickup and completing bars retain their explicit boundaries on re-import.
+
+Acceptance (in `packages/music-core/tests/midi.test.ts`):
+
+- `music MIDI maps every preset and GM family deterministically`
+- `music MIDI reads running status, sysex and type 0 channels`
+- `music MIDI splits type 1 tracks by source track and channel`
+- `music MIDI refuses type 2, SMPTE and malformed files clearly`
+- `music MIDI imports tempo, meter, key changes and explicit pickups`
+- `music MIDI quantizes early and late notes and reports moved endpoints`
+- `music MIDI detects triplets and closes every tuplet group`
+- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI imports drum hits as per-bar auto patterns`
+- `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI round-trips grid notes, tempo, meter and keys`
+- `music MIDI exports the unchanged morning-light file as a valid SMF`
+- `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
+- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI preserves partial triplet beats and completing bars`
+- `music MIDI handles silent files, collapsed notes and missing offs`
+- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI shares sustain across source tracks and exports the final lift`
+- `music MIDI allocates all fifteen melodic channels around percussion`
 
 ### Audio
 
@@ -595,6 +684,26 @@ Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the 
 SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
+
+- `music MIDI maps every preset and GM family deterministically`
+- `music MIDI reads running status, sysex and type 0 channels`
+- `music MIDI splits type 1 tracks by source track and channel`
+- `music MIDI refuses type 2, SMPTE and malformed files clearly`
+- `music MIDI imports tempo, meter, key changes and explicit pickups`
+- `music MIDI quantizes early and late notes and reports moved endpoints`
+- `music MIDI detects triplets and closes every tuplet group`
+- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI imports drum hits as per-bar auto patterns`
+- `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI round-trips grid notes, tempo, meter and keys`
+- `music MIDI exports the unchanged morning-light file as a valid SMF`
+- `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
+- `music MIDI reports format losses and refuses exhausted melodic channels`
+- `music MIDI preserves partial triplet beats and completing bars`
+- `music MIDI handles silent files, collapsed notes and missing offs`
+- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI shares sustain across source tracks and exports the final lift`
+- `music MIDI allocates all fifteen melodic channels around percussion`
 
 - `music file round-trips the sample score byte-identically`
 - `music file writes schema 1 unless a schema 2 feature is used`

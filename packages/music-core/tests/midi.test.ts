@@ -1,0 +1,667 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  arrange,
+  checkScore,
+  defaultMaster,
+  defaultMix,
+  defaultParams,
+  parseMusicFile,
+  sectionContexts,
+  serializeText,
+  voiceEvents,
+  voicesIn,
+  voiceTicks,
+  type Bar,
+  type MusicDoc,
+  type NoteEvent,
+} from '../src/index'
+import { importMidi, exportMidi } from '../src/interchange/midi'
+import { programForPreset, presetForProgram } from '../src/interchange/gm'
+
+type Wire = { at: number; data: number[] }
+const be = (n: number, length: number): number[] =>
+  Array.from({ length }, (_, i) => Math.floor(n / 256 ** (length - 1 - i)) % 256)
+function vlq(value: number): number[] {
+  const bytes = [value & 127]
+  while ((value = Math.floor(value / 128))) bytes.unshift((value & 127) | 128)
+  return bytes
+}
+const text = (s: string) => [...new TextEncoder().encode(s)]
+const meta = (kind: number, data: number[]) => [255, kind, ...vlq(data.length), ...data]
+const name = (s: string): Wire => ({ at: 0, data: meta(3, text(s)) })
+const tempo = (at: number, bpm: number): Wire => ({
+  at,
+  data: meta(0x51, be(Math.round(60_000_000 / bpm), 3)),
+})
+const meter = (at: number, n: number, d: number): Wire => ({
+  at,
+  data: meta(0x58, [n, Math.log2(d), 24, 8]),
+})
+const key = (at: number, sf: number, minor = 0): Wire => ({
+  at,
+  data: meta(0x59, [sf & 255, minor]),
+})
+const note = (start: number, end: number, pitch: number, channel = 0, vel = 100): Wire[] => [
+  { at: start, data: [0x90 | channel, pitch, vel] },
+  { at: end, data: [0x80 | channel, pitch, 0] },
+]
+function smf(tracks: Wire[][], format = 1, ppq = 480, end = 1920): Uint8Array {
+  const chunks = tracks.flatMap((events) => {
+    const sorted = [
+      ...events,
+      { at: Math.max(end, ...events.map((e) => e.at)), data: meta(47, []) },
+    ].sort((a, b) => a.at - b.at)
+    let previous = 0
+    const bytes = sorted.flatMap((e) => {
+      const out = [...vlq(e.at - previous), ...e.data]
+      previous = e.at
+      return out
+    })
+    return [...text('MTrk'), ...be(bytes.length, 4), ...bytes]
+  })
+  return Uint8Array.from([
+    ...text('MThd'),
+    0,
+    0,
+    0,
+    6,
+    ...be(format, 2),
+    ...be(tracks.length, 2),
+    ...be(ppq, 2),
+    ...chunks,
+  ])
+}
+/** Independent byte reader checks the exported wire, without calling the importer. */
+function readWire(bytes: Uint8Array) {
+  let offset = 0
+  const take = (n: number) => [...bytes.slice(offset, (offset += n))]
+  const uint = (n: number) => take(n).reduce((a, b) => a * 256 + b, 0)
+  const variable = () => {
+    let value = 0,
+      b: number
+    do {
+      b = uint(1)
+      value = value * 128 + (b & 127)
+    } while (b & 128)
+    return value
+  }
+  expect(take(4)).toEqual(text('MThd'))
+  expect(uint(4)).toBe(6)
+  const format = uint(2),
+    count = uint(2),
+    ppq = uint(2)
+  const tracks: { at: number; status: number; kind?: number; data: number[] }[][] = []
+  for (let i = 0; i < count; i++) {
+    expect(take(4)).toEqual(text('MTrk'))
+    const length = uint(4),
+      until = offset + length
+    let at = 0
+    const events = []
+    while (offset < until) {
+      at += variable()
+      const status = uint(1)
+      if (status === 255) {
+        const kind = uint(1)
+        events.push({ at, status, kind, data: take(variable()) })
+      } else {
+        expect(status).toBeGreaterThanOrEqual(0x80)
+        events.push({ at, status, data: take((status & 0xe0) === 0xc0 ? 1 : 2) })
+      }
+    }
+    expect(offset).toBe(until)
+    expect(events.at(-1)).toMatchObject({ status: 255, kind: 47 })
+    tracks.push(events)
+  }
+  expect(offset).toBe(bytes.length)
+  return { format, ppq, tracks }
+}
+const n = (
+  pitch: number | null,
+  base: NoteEvent['dur']['base'],
+  extra: Partial<NoteEvent> = {},
+): NoteEvent => ({ pitch, dur: { base }, ...extra })
+function score(bars: Bar[]): MusicDoc {
+  return {
+    format: 'gladmusic',
+    schema: 2,
+    meta: { title: 'Format feature test' },
+    global: { bpm: 120, key: 'C major', timeSig: [4, 4] },
+    seed: 1,
+    sections: [{ id: 'score', name: 'Score', bars }],
+    form: ['score'],
+    tracks: [
+      {
+        id: 'p',
+        name: 'Piano',
+        kind: 'notes',
+        instrument: { preset: 'epiano', params: defaultParams('epiano') },
+        mix: defaultMix(),
+      },
+    ],
+    master: defaultMaster(),
+  }
+}
+function full(doc: MusicDoc) {
+  expect(checkScore(doc).filter((i) => i.severity === 'error')).toEqual([])
+  for (const section of doc.sections) {
+    const contexts = sectionContexts(doc, section)
+    section.bars.forEach((b, i) => {
+      for (const events of Object.values(b.notes))
+        for (const voice of voicesIn(events))
+          expect(voiceTicks(voiceEvents(events, voice))).toBe(contexts[i]!.ticks)
+    })
+  }
+  expect(() => parseMusicFile(serializeText(doc))).not.toThrow()
+}
+const played = (doc: MusicDoc) =>
+  arrange(doc)
+    .tracks.flatMap((t) =>
+      t.events.flatMap((e) => e.pitches.map((pitch) => ({ start: e.start, dur: e.dur, pitch }))),
+    )
+    .sort((a, b) => a.start - b.start || a.pitch - b.pitch)
+
+describe('Standard MIDI File interchange', () => {
+  it('music MIDI maps every preset and GM family deterministically', () => {
+    const presets = [
+      'epiano',
+      'bell',
+      'organ',
+      'pluck',
+      'bass',
+      'stringPad',
+      'stringPad',
+      'squareLead',
+      'squareLead',
+      'squareLead',
+      'squareLead',
+      'pad',
+      'pad',
+      'pluck',
+      'bell',
+      'epiano',
+    ] as const
+    presets.forEach((preset, family) => {
+      for (let p = family * 8; p < family * 8 + 8; p++) expect(presetForProgram(p, 0)).toBe(preset)
+    })
+    for (const preset of new Set(presets)) {
+      expect(programForPreset(preset)).toBeGreaterThanOrEqual(0)
+      expect(programForPreset(preset)).toBeLessThan(128)
+      expect(presetForProgram(programForPreset(preset), 0)).toBe(preset)
+    }
+    for (const [preset, keys] of [
+      ['kick', [35, 36]],
+      ['snare', [38, 40]],
+      ['hat', [42, 44, 46]],
+    ] as const) {
+      expect(programForPreset(preset)).toBe(0)
+      keys.forEach((p) => expect(presetForProgram(p, 9)).toBe(preset))
+    }
+  })
+  it('music MIDI reads running status, sysex and type 0 channels', () => {
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            name('Wire features'),
+            { at: 0, data: [0xc0, 16] },
+            { at: 0, data: [0xf0, 3, 0x7d, 0, 0xf7] },
+            { at: 0, data: [0x90, 60, 127] },
+            { at: 240, data: [60, 0] },
+            ...note(480, 960, 64, 1, 64),
+          ],
+        ],
+        0,
+      ),
+    )
+    expect(doc.meta.title).toBe('Wire features')
+    expect(doc.tracks).toHaveLength(2)
+    expect(doc.tracks[0]!.instrument.preset).toBe('organ')
+    expect(doc.sections[0]!.bars[0]!.notes[doc.tracks[1]!.id]![1]!.vel).toBe(0.5)
+    expect(played(doc)).toEqual([
+      { start: 0, dur: 0.5, pitch: 60 },
+      { start: 1, dur: 1, pitch: 64 },
+    ])
+    expect(report.some((r) => /sysex/i.test(r.what))).toBe(true)
+    full(doc)
+  })
+  it('music MIDI splits type 1 tracks by source track and channel', () => {
+    const { doc, report } = importMidi(
+      smf([
+        [name('Conductor'), { at: 0, data: [0xc2, 24] }],
+        [name('Part'), ...note(0, 480, 60, 2), ...note(480, 960, 62, 3)],
+        [...note(960, 1440, 64, 2), { at: 1440, data: [0xc2, 16] }, ...note(1440, 1920, 65, 2)],
+      ]),
+      { title: 'Chosen title' },
+    )
+    expect(doc.meta.title).toBe('Chosen title')
+    expect(doc.tracks).toHaveLength(3)
+    expect(doc.tracks.map((t) => t.name)).toEqual(['Part', 'Part', 'Acoustic Guitar (nylon)'])
+    expect(doc.tracks[0]!.instrument.preset).toBe('pluck')
+    expect(report.some((r) => /program change/i.test(r.what))).toBe(true)
+    full(doc)
+  })
+  it('music MIDI refuses type 2, SMPTE and malformed files clearly', () => {
+    expect(() => importMidi(smf([[]], 2))).toThrow(/type 2.*type 0 or 1/i)
+    expect(() => importMidi(smf([[]], 0, 0xe728))).toThrow(/SMPTE.*PPQ/i)
+    expect(() => importMidi(new Uint8Array([1, 2]))).toThrow(/MIDI.*(header|truncated)/i)
+    expect(() => importMidi(smf([[...note(0, 480, 60)]]).slice(0, -1))).toThrow(/truncated/i)
+    expect(() => importMidi(smf([[{ at: 0, data: [60, 100] }]], 0))).toThrow(/running status/i)
+    expect(() => importMidi(smf([[{ at: 0, data: [0x90, 60, 200] }]], 0))).toThrow(/data byte/i)
+    expect(() => importMidi(smf([[]], 0, 0))).toThrow(/PPQ/i)
+  })
+  it('music MIDI imports tempo, meter, key changes and explicit pickups', () => {
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            meter(0, 4, 4),
+            tempo(0, 120),
+            key(0, -2),
+            ...note(240, 480, 60),
+            meter(480, 4, 4),
+            tempo(600, 90),
+            key(480, 1, 1),
+            ...note(480, 960, 62),
+            meter(2400, 3, 8),
+            ...note(2400, 2640, 64),
+          ],
+        ],
+        1,
+        480,
+        3120,
+      ),
+    )
+    expect(doc.global).toEqual({ bpm: 120, key: 'Bb major', timeSig: [4, 4] })
+    const bars = doc.sections[0]!.bars
+    expect(bars[0]!.partial).toBe(48)
+    expect(bars[1]!.tempo).toBeCloseTo(90, 3)
+    expect(bars[1]!.key).toBe('E minor')
+    expect(bars[2]!.timeSig).toEqual([3, 8])
+    expect(
+      report.some(
+        (r) => r.what === 'tempo change mid-bar moved to the bar start' && r.measure === 2,
+      ),
+    ).toBe(true)
+    full(doc)
+    expect(
+      importMidi(smf([[...note(240, 480, 60)]])).doc.sections[0]!.bars[0]!.partial,
+    ).toBeUndefined()
+    const unsupported = importMidi(smf([[meter(0, 4, 16), ...note(0, 240, 60)]], 0))
+    expect(unsupported.report.some((r) => /denominator 16/.test(r.what))).toBe(true)
+    full(unsupported.doc)
+  })
+  it('music MIDI quantizes early and late notes and reports moved endpoints', () => {
+    const { doc, report } = importMidi(
+      smf([[...note(3, 477, 60), ...note(491, 961, 62), ...note(1090, 1420, 64)]]),
+    )
+    expect(played(doc)).toEqual([
+      { start: 0, dur: 1, pitch: 60 },
+      { start: 1, dur: 1, pitch: 62 },
+      { start: 2.25, dur: 0.75, pitch: 64 },
+    ])
+    expect(report.some((r) => /onset.*moved/.test(r.what))).toBe(true)
+    expect(report.some((r) => /end.*moved/.test(r.what))).toBe(true)
+    full(doc)
+  })
+  it('music MIDI detects triplets and closes every tuplet group', () => {
+    const { doc } = importMidi(
+      smf([
+        [
+          ...note(0, 160, 60),
+          ...note(160, 320, 62),
+          ...note(320, 480, 64),
+          ...note(480, 560, 65),
+          ...note(560, 640, 67),
+          ...note(640, 720, 69),
+          ...note(720, 800, 71),
+          ...note(800, 880, 72),
+          ...note(880, 960, 74),
+          ...note(0, 1920, 48),
+        ],
+      ]),
+    )
+    const events = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!
+    expect(events.filter((e) => e.tuplet).map((e) => e.tuplet)).toContainEqual({
+      n: 3,
+      m: 2,
+      unit: 8,
+    })
+    expect(events.filter((e) => e.tuplet).map((e) => e.tuplet)).toContainEqual({
+      n: 3,
+      m: 2,
+      unit: 16,
+    })
+    expect(
+      played(doc)
+        .filter((e) => e.pitch !== 48)
+        .map((e) => Math.round(e.start * 480)),
+    ).toEqual([0, 160, 320, 480, 560, 640, 720, 800, 880])
+    expect(played(doc).find((e) => e.pitch === 48)).toEqual({ start: 0, dur: 4, pitch: 48 })
+    full(doc)
+  })
+  it('music MIDI combines chords, fills voices and drops the shortest fifth overlap', () => {
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            ...note(0, 2400, 60),
+            ...note(0, 2400, 64),
+            ...note(0, 960, 67),
+            ...note(120, 1440, 69),
+            ...note(240, 1920, 71),
+            ...note(360, 600, 72),
+          ],
+        ],
+        0,
+        480,
+        3840,
+      ),
+    )
+    expect(played(doc).map((e) => e.pitch)).toEqual([60, 64, 67, 69, 71])
+    expect(
+      doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!.some((e) => e.chord?.includes(64)),
+    ).toBe(true)
+    expect(report.some((r) => /four voices.*shortest/i.test(r.what))).toBe(true)
+    expect(played(doc).find((e) => e.pitch === 60)!.dur).toBe(5)
+    full(doc)
+    const large = importMidi(
+      smf([[...Array.from({ length: 20 }, (_, i) => note(0, 480, 50 + i)).flat()]], 0),
+    ).doc
+    expect(played(large).map((e) => e.pitch)).toEqual(Array.from({ length: 20 }, (_, i) => 50 + i))
+    full(large)
+  })
+  it('music MIDI imports drum hits as per-bar auto patterns', () => {
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            ...note(0, 120, 35, 9),
+            ...note(1920, 2040, 36, 9, 64),
+            ...note(480, 600, 38, 9),
+            ...note(960, 1080, 40, 9),
+            ...note(0, 120, 42, 9),
+            ...note(240, 360, 44, 9),
+            ...note(720, 840, 46, 9),
+            ...note(0, 120, 49, 9),
+            ...note(480, 600, 49, 9),
+          ],
+        ],
+        0,
+        480,
+        3840,
+      ),
+    )
+    expect(doc.tracks.map((t) => [t.kind, t.role, t.instrument.preset])).toEqual([
+      ['auto', 'drums', 'kick'],
+      ['auto', 'drums', 'snare'],
+      ['auto', 'drums', 'hat'],
+    ])
+    const kick = doc.tracks[0]!.id
+    expect(doc.sections[0]!.bars[1]!.patterns![kick]).toMatchObject({
+      role: 'drums',
+      steps: [0.5, ...Array(15).fill(0)],
+    })
+    expect(report.filter((r) => /drum note 49/.test(r.what))).toHaveLength(1)
+    expect(arrange(doc).tracks.map((t) => t.events.length)).toEqual([2, 2, 3])
+    full(doc)
+  })
+  it('music MIDI attaches pedal and reports dropped controllers once per track', () => {
+    const cc = (at: number, control: number, value: number): Wire => ({
+      at,
+      data: [0xb0, control, value],
+    })
+    const { doc, report } = importMidi(
+      smf([
+        [
+          name('Pedal feature'),
+          ...note(0, 480, 60),
+          ...note(480, 960, 62),
+          ...note(960, 1440, 64),
+          cc(0, 64, 127),
+          cc(1000, 64, 0),
+          cc(0, 1, 100),
+          cc(120, 7, 80),
+          { at: 0, data: [0xe0, 0, 64] },
+          { at: 120, data: [0xe0, 1, 64] },
+          { at: 0, data: [0xd0, 10] },
+          { at: 120, data: [0xa0, 60, 10] },
+        ],
+      ]),
+    )
+    const events = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!
+    expect(events[0]!.pedal).toBe('down')
+    expect(events[2]!.pedal).toBe('up')
+    expect(played(doc)[0]).toEqual({ start: 0, dur: 2, pitch: 60 })
+    for (const category of ['controllers', 'pitch bend', 'aftertouch'])
+      expect(report.filter((r) => r.kind === 'dropped' && r.what.includes(category))).toHaveLength(
+        1,
+      )
+    expect(report.some((r) => /pedal.*nearest event/i.test(r.what))).toBe(true)
+    full(doc)
+  })
+  it('music MIDI round-trips grid notes, tempo, meter and keys', () => {
+    const doc = score([
+      {
+        notes: {
+          p: [n(60, 2, { chord: [64, 67] }), n(72, 2, { tie: true }), n(48, 1, { voice: 2 })],
+        },
+      },
+      {
+        timeSig: [3, 4],
+        key: 'D minor',
+        tempo: 80,
+        notes: {
+          p: [
+            n(72, 4),
+            n(62, 8, { tuplet: { n: 3, m: 2, unit: 8 } }),
+            n(64, 8),
+            n(65, 8),
+            n(67, 4),
+          ],
+        },
+      },
+      { timeSig: [2, 4], tempo: 150, key: 'G major', notes: { p: [n(60, 2)] } },
+    ])
+    const exported = exportMidi(doc),
+      wire = readWire(exported.bytes)
+    expect([wire.format, wire.ppq, wire.tracks.length]).toEqual([1, 480, 2])
+    const imported = importMidi(exported.bytes).doc
+    expect(played(imported)).toEqual(played(doc))
+    expect(arrange(imported).bars.map((b) => [b.start, b.beats, b.timeSig, b.key])).toEqual(
+      arrange(doc).bars.map((b) => [b.start, b.beats, b.timeSig, b.key]),
+    )
+    expect(arrange(imported).tempo).toEqual(arrange(doc).tempo)
+    full(imported)
+  })
+  it('music MIDI exports the unchanged morning-light file as a valid SMF', () => {
+    const source = readFileSync(
+        new URL('../../../fixtures/music/morning-light.gladmusic', import.meta.url),
+      ),
+      doc = parseMusicFile(source)
+    const { bytes, report } = exportMidi(doc),
+      wire = readWire(bytes),
+      arr = arrange(doc)
+    expect(wire.tracks).toHaveLength(doc.tracks.length + 1)
+    arr.tracks.forEach(({ track, events }, i) => {
+      const ons = wire.tracks[i + 1]!.filter((e) => (e.status & 0xf0) === 0x90)
+      expect(ons).toHaveLength(events.reduce((sum, e) => sum + e.pitches.length, 0))
+      expect(wire.tracks[i + 1]!.filter((e) => (e.status & 0xf0) === 0x80)).toHaveLength(ons.length)
+      expect(ons.every((e) => e.data[1]! >= 1 && e.data[1]! <= 127)).toBe(true)
+      const channel = ons[0]!.status & 15
+      expect(channel === 9).toBe(track.role === 'drums')
+      if (channel === 9) expect(new Set(ons.map((e) => e.data[0])).size).toBe(1)
+    })
+    expect(report.some((r) => /chord symbols/.test(r.what))).toBe(true)
+    full(importMidi(bytes).doc)
+  })
+  it('music MIDI exports arranged repeats, expressions, pedal and stepped tempo', () => {
+    const doc = score([
+      {
+        repeatStart: true,
+        notes: {
+          p: [
+            n(60, 4, { dyn: 'p', pedal: 'down', art: ['staccato', 'fermata'] }),
+            n(62, 4, { art: ['accent'] }),
+            n(64, 4, { pedal: 'change' }),
+            n(65, 4, { pedal: 'up' }),
+          ],
+        },
+      },
+      { repeatEnd: 2, ramp: { bpm: 90, bars: 1 }, notes: { p: [n(67, 1)] } },
+    ])
+    const wire = readWire(exportMidi(doc).bytes),
+      arr = arrange(doc),
+      tempos = wire.tracks[0]!.filter((e) => e.kind === 0x51)
+    expect(tempos.map((e) => e.at)).toEqual(arr.tempo.map((t) => Math.round(t.beat * 480)))
+    tempos.forEach((e, i) =>
+      expect(e.data.reduce((a, b) => a * 256 + b, 0)).toBe(Math.round(arr.tempo[i]!.spb * 1e6)),
+    )
+    expect(
+      wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0x90).map((e) => [
+        e.at,
+        e.data[0],
+        e.data[1],
+      ]),
+    ).toEqual(
+      arr.tracks[0]!.events.map((e) => [
+        Math.round(e.start * 480),
+        e.pitches[0],
+        Math.max(1, Math.min(127, Math.round(e.vel * 127))),
+      ]),
+    )
+    expect(
+      wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0xb0).map((e) => [e.at, e.data]),
+    ).toEqual([
+      [0, [64, 127]],
+      [960, [64, 0]],
+      [960, [64, 127]],
+      [1440, [64, 0]],
+      [3840, [64, 127]],
+      [4800, [64, 0]],
+      [4800, [64, 127]],
+      [5280, [64, 0]],
+    ])
+  })
+  it('music MIDI reports format losses and refuses exhausted melodic channels', () => {
+    const doc = score([{ chords: [{ beat: 1, symbol: 'C' }], notes: { p: [n(60, 1)] } }])
+    doc.tracks[0]!.mix.pan = 0.5
+    const report = exportMidi(doc).report
+    expect(report.some((r) => /chord symbols/.test(r.what))).toBe(true)
+    expect(report.some((r) => /mix/.test(r.what))).toBe(true)
+    doc.tracks = Array.from({ length: 16 }, (_, i) => ({ ...doc.tracks[0]!, id: `p${i}` }))
+    expect(() => exportMidi(doc)).toThrow(/15 melodic tracks/i)
+  })
+  it('music MIDI preserves partial triplet beats and completing bars', () => {
+    const { doc } = importMidi(
+      smf(
+        [
+          [
+            meter(0, 4, 4),
+            ...note(0, 80, 60),
+            ...note(80, 160, 62),
+            ...note(160, 240, 64),
+            ...note(240, 320, 65),
+            ...note(320, 360, 67),
+            meter(360, 4, 4),
+            ...note(360, 2280, 69),
+          ],
+        ],
+        0,
+        480,
+        2280,
+      ),
+    )
+    expect(doc.sections[0]!.bars[0]!.partial).toBe(36)
+    expect(
+      played(doc)
+        .slice(0, 5)
+        .map((e) => e.start * 48),
+    ).toEqual([0, 8, 16, 24, 32])
+    full(doc)
+    const pickup = score([
+      { partial: 48, notes: { p: [n(60, 4)] } },
+      { partial: 144, notes: { p: [n(62, 2), n(64, 4)] } },
+    ])
+    const imported = importMidi(exportMidi(pickup).bytes).doc
+    expect(imported.sections[0]!.bars.map((b) => b.partial)).toEqual([48, 144])
+    expect(played(imported)).toEqual(played(pickup))
+    full(imported)
+  })
+
+  it('music MIDI handles silent files, collapsed notes and missing offs', () => {
+    const silent = importMidi(smf([[]], 0)).doc
+    expect(played(silent)).toEqual([])
+    full(silent)
+    const result = importMidi(
+      smf(
+        [[...note(0, 1, 60), { at: 240, data: [0x80, 72, 0] }, { at: 480, data: [0x90, 64, 100] }]],
+        0,
+      ),
+    )
+    expect(played(result.doc)).toEqual([
+      { start: 0, dur: 0.25, pitch: 60 },
+      { start: 1, dur: 3, pitch: 64 },
+    ])
+    expect(result.report.some((r) => /collapsed note duration/.test(r.what))).toBe(true)
+    expect(result.report.some((r) => /unmatched note off/.test(r.what))).toBe(true)
+    expect(result.report.some((r) => /has no off/.test(r.what))).toBe(true)
+    full(result.doc)
+  })
+
+  it('music MIDI retains the longer overlap and reports chord velocity merging', () => {
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            ...note(0, 960, 60),
+            ...note(0, 1920, 62, 0, 50),
+            ...note(0, 1920, 63, 0, 127),
+            ...note(120, 1920, 64),
+            ...note(240, 1920, 65),
+            ...note(360, 1920, 67),
+          ],
+        ],
+        0,
+      ),
+    )
+    expect(played(doc).map((e) => e.pitch)).toEqual([62, 63, 64, 65, 67])
+    expect(report.some((r) => /chord velocities differ/.test(r.what))).toBe(true)
+    expect(arrange(doc).tracks[0]!.events.find((e) => e.pitches[0] === 62)!.vel).toBe(1)
+    full(doc)
+  })
+
+  it('music MIDI shares sustain across source tracks and exports the final lift', () => {
+    const { doc } = importMidi(
+      smf([
+        [
+          { at: 0, data: [0xb0, 64, 127] },
+          { at: 960, data: [0xb0, 64, 0] },
+        ],
+        [...note(0, 480, 60), ...note(960, 1440, 62)],
+      ]),
+    )
+    expect(played(doc)[0]).toEqual({ start: 0, dur: 2, pitch: 60 })
+    full(doc)
+    const open = score([{ notes: { p: [n(60, 4, { pedal: 'down' }), n(null, 2), n(null, 4)] } }])
+    const wire = readWire(exportMidi(open).bytes)
+    expect(
+      wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0xb0).map((e) => [e.at, e.data]),
+    ).toEqual([
+      [0, [64, 127]],
+      [1920, [64, 0]],
+    ])
+    expect(wire.tracks[1]!.find((e) => (e.status & 0xf0) === 0x80)!.at).toBe(1920)
+  })
+
+  it('music MIDI allocates all fifteen melodic channels around percussion', () => {
+    const doc = score([{ notes: {} }])
+    const template = doc.tracks[0]!
+    doc.tracks = Array.from({ length: 15 }, (_, i) => ({ ...template, id: `p${i}` }))
+    const channels = readWire(exportMidi(doc).bytes)
+      .tracks.slice(1)
+      .map((t) => t.find((e) => (e.status & 0xf0) === 0xc0)!.status & 15)
+    expect(channels).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15])
+  })
+})
