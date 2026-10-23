@@ -647,7 +647,10 @@ describe('relaid templates: three-way merge per page', () => {
     expect(merged.motion).toEqual({ family: 'dye-cloth' })
     expect(merged.pages[0].transition).toEqual({ effect: 'ink-wipe', duration: 1200 })
     // Dot's layout, our motion on the same element
-    expect(merged.pages[0].elements[0]).toEqual({ ...theirs.pages[0].elements[0], animation: anim })
+    expect(merged.pages[0].elements[0]).toEqual({
+      ...(theirs.pages[0] as { elements: object[] }).elements[0],
+      animation: anim,
+    })
     expect(merged.pages[0].elements[1].link).toEqual({ page: 'p2' })
     // a change beyond motion is still a conflict
     const moved = page('p1', 55)
