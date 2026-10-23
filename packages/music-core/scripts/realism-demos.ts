@@ -4,8 +4,9 @@
  * instrument, in `<out>/<menu family>/`, `<preset>-real.mp3` (notes of the reference
  * recordings), `-ours.mp3` (our voice on the same notes and dynamics) and `-previous.mp3`
  * (the voice it replaces), each note at the same RMS, about 11 s; `-phrase.mp3` and
- * `-phrase-previous.mp3`, a short phrase; and `index.json` with each instrument's family,
- * author, reference and licence, and its before/after scores over the whole corpus.
+ * `-phrase-previous.mp3`, a short phrase; `<preset>.json` and `index.json` (all records)
+ * with each instrument's family, author, reference and licence, and its before/after
+ * scores over the whole corpus.
  *
  *   bun scripts/realism-demos.ts <config.json> <out-dir> [preset …]
  *
@@ -17,7 +18,7 @@
  * `<export>Seconds(hold)`. Without a corpus, the notes span the preset's range.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   DRUM_PRESETS,
@@ -191,14 +192,23 @@ function rangeNotes(preset: string): CorpusNote[] {
   return [note(at(0.15), 'mf'), note(at(0.5), 'mf'), note(at(0.85), 'mf'), note(at(0.5), 'ff')]
 }
 
+/** `index.json`: every `<family>/<preset>.json` record under `out`, by family and name. */
+function writeIndex(out: string) {
+  const records = readdirSync(out, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .flatMap((d) =>
+      readdirSync(join(out, d.name))
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => JSON.parse(readFileSync(join(out, d.name, f), 'utf8'))),
+    )
+    .sort((a, b) => a.family.localeCompare(b.family) || a.name.localeCompare(b.name))
+  writeFileSync(join(out, 'index.json'), JSON.stringify(records, null, 1) + '\n')
+}
+
 async function main(argv: string[]) {
   const [config, out, ...only] = argv
   if (!config || !out) throw new Error('usage: realism-demos.ts <config.json> <out-dir> [preset …]')
   const entries: Entry[] = JSON.parse(readFileSync(config, 'utf8'))
-  const indexPath = join(out, 'index.json')
-  let index: Record<string, unknown>[] = existsSync(indexPath)
-    ? JSON.parse(readFileSync(indexPath, 'utf8'))
-    : []
   for (const entry of entries) {
     if (only.length && !only.includes(entry.preset)) continue
     const preset = entry.preset as InstrumentPreset
@@ -245,8 +255,9 @@ async function main(argv: string[]) {
       files,
       scores,
     }
-    index = [...index.filter((r) => r.name !== entry.preset), record]
-    writeFileSync(indexPath, JSON.stringify(index, null, 1) + '\n')
+    // each entry has its own record file, so runs in parallel never lose each other's
+    writeFileSync(join(out, family, `${entry.preset}.json`), JSON.stringify(record, null, 1) + '\n')
+    writeIndex(out)
     const show = (d: { envelope: number; mfcc: number } | null | undefined) =>
       d ? `${d.envelope.toFixed(2)} dB / ${d.mfcc.toFixed(1)}` : '-'
     console.log(`${entry.preset}: before ${show(scores?.before)}, after ${show(scores?.after)}`)
