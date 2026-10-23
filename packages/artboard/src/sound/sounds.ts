@@ -8,6 +8,7 @@ import { SFX, isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-id
 import { fnv1a } from '../animation/random'
 import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
+import type { Step } from '../animation/timeline'
 
 export { SFX, isSfxId, type SfxId }
 
@@ -98,5 +99,19 @@ export function dataUrlBytes(src: string): Uint8Array {
   const bin = atob(b64)
   const out = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+/**
+ * When each step of a group the player plays starts, for the steps that sound: their
+ * delays summed as the player sums them (ms from the group's start), with the sound's key
+ */
+export function stepSounds(steps: Step[]): { at: number; key: string }[] {
+  const out: { at: number; key: string }[] = []
+  let at = 0
+  for (const s of steps) {
+    at += s.delay
+    if (s.sound) out.push({ at, key: s.sound })
+  }
   return out
 }

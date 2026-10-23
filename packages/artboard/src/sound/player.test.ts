@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { createSoundPlayer, type AudioLike } from './player'
-import { documentSounds, isEffectSound, soundKey } from './sounds'
+import { documentSounds, isEffectSound, soundKey, stepSounds } from './sounds'
 import { createDocument, createPage, createShape } from '../utils/factory'
 
 /** a Web Audio stand-in: what was started, from which buffer */
@@ -104,4 +104,13 @@ it('every sound has a label key that names it', async () => {
   const { SFX } = await import('@gladoffice/music-core/sfx-ids')
   const { SOUND_LABELS } = await import('./sounds')
   for (const s of SFX) expect(SOUND_LABELS[s.id]).toBe(`${s.label}|sound`)
+})
+
+it('the steps of a group sound as they start, their delays summed', () => {
+  const step = (delay: number, sound?: string) =>
+    ({ id: 'a', effect: 'fade', duration: 400, delay, ...(sound ? { sound } : {}) }) as never
+  expect(stepSounds([step(0, 'pop'), step(300), step(200, 'coin')])).toEqual([
+    { at: 0, key: 'pop' },
+    { at: 500, key: 'coin' },
+  ])
 })

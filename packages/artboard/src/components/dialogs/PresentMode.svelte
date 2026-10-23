@@ -17,12 +17,12 @@
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
-  import { buildTimeline, pageContext } from '../../animation/timeline'
+  import { buildTimeline, pageContext, type Step, type Timeline } from '../../animation/timeline'
   import { policyMotionLevel, reduceTimeline } from '../../animation/reduce'
   import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
   import { createSoundPlayer } from '../../sound/player'
-  import { documentSounds } from '../../sound/sounds'
+  import { documentSounds, stepSounds } from '../../sound/sounds'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -85,8 +85,23 @@
     sounds.muted = muted
     if (!muted) sounds.prepare(documentSounds(doc).values())
   }
-  /** the deck's sounds by key, as the player names them */
+  /** the deck's sounds by key, as the timeline names them */
   const soundByKey = $derived(documentSounds(doc))
+  /** the effect sounds waiting to start; a new page or the end of the show drops them */
+  let soundTimers: ReturnType<typeof setTimeout>[] = []
+  const quiet = () => {
+    for (const t of soundTimers) clearTimeout(t)
+    soundTimers = []
+  }
+  /** each sounding step of a group as it starts (without motion, none: nothing animates) */
+  const soundSteps = (steps: Step[] | undefined) => {
+    if (!steps || motion === 'off') return
+    for (const { at, key } of stepSounds(steps))
+      soundTimers.push(setTimeout(() => sounds.play(soundByKey.get(key)), at))
+  }
+  /** the click group the next forward plays */
+  let clickAt = 0
+  let shownTimeline: Timeline | null = null
   $effect(() => {
     untrack(() => sounds.prepare(documentSounds(editor.doc).values()))
     return () => sounds.close()
@@ -179,7 +194,10 @@
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
     if (ended) return exit()
-    if (player?.next()) return
+    if (player?.next()) {
+      soundSteps(shownTimeline?.clicks[clickAt++])
+      return
+    }
     // the end of a zoom's slide or section: back to the zoom's slide, shown finished
     const back = returns.at(-1)
     if (back && back.after === index) {
@@ -271,13 +289,12 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const p = artboardPlayer(
-        node,
-        reduceTimeline(buildTimeline(page, pageContext(doc, page)), motion),
-        livePieces,
-        (key) => sounds.play(soundByKey.get(key)),
-      )
+      const timeline = reduceTimeline(buildTimeline(page, pageContext(doc, page)), motion)
+      const p = artboardPlayer(node, timeline, livePieces)
       player = p
+      quiet()
+      shownTimeline = timeline
+      clickAt = 0
       // the page's own sound as it appears going forward (also without a transition)
       if (nav === 'forward') sounds.play(page.transitionSound)
       // Morph: the elements both slides have travel from the old slide's places
@@ -314,11 +331,13 @@
         tick()
       } else {
         p.reset()
+        soundSteps(timeline.auto)
         void p.playAuto().then(() => tick(Math.max(0, (wait ?? 0) - (Date.now() - appeared))))
       }
       return () => {
         stopped = true
         clearTimeout(timer)
+        quiet()
         p.finish()
       }
     })

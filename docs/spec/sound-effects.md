@@ -115,10 +115,12 @@ interface ElementAnimation {
   paragraph; an effect on a group once, not per child; a chart build once. Loops, hover and
   scroll steps never play one. With the motion level off (the document's No animation, or
   the viewer's Motion setting) effects do not animate and play no sound
-  (`reduceTimeline` drops them); the transition sound still plays.
-- The player (`artboardPlayer`) takes an optional `onSound(key)` hook and calls it when a
-  step that carries `sound` (a key: the id, or `file:` plus a hash of an imported sound's
-  bytes) starts; it is called once per run, also after a pause.
+  (the show and the exported deck schedule none then); the transition sound still plays.
+- The timeline gives the first step of an automatic or click effect its `sound` (a key: the
+  id, or `file:` plus a hash of an imported sound's bytes). The player is not changed (its
+  exported runtime has a 14 KB budget): the show and the exported deck schedule each
+  sounding step of the group they start, at its delays summed as the player sums them
+  (`stepSounds`), and drop what is pending when the page changes.
 - **Mute:** the show's toolbar has a Mute toggle (`aria-pressed`, a speaker icon) next to
   the show tools; the choice lasts for the session. Muted, nothing is played or rendered.
 - Audio: one `AudioContext`, made when the show first plays a sound (the show starts from a
@@ -171,7 +173,7 @@ Mapping (ECMA-376 Part 1, 19.5.73 `snd`, 19.5.94 `sndAc`, 19.5.81 `subTnLst`, 19
 - A deck's HTML export writes each sound it uses once to `sounds/<id>.wav` (an imported one
   to `sounds/file-<hash>.<ext>`, its type's extension), gives the runtime `SOUNDS` (key → path) and each slide its
   `data-sound`. The page plays a slide's sound when it appears going forward and an
-  effect's sound when its step starts (the player's hook), with `new Audio(path)`.
+  effect's sound when its step starts (the same schedule), with `new Audio(path)`.
 - **After a user gesture only:** nothing plays until the viewer has clicked, pressed a key
   or touched the page, so the first slide at load is silent and no browser blocks or warns.
 - Websites, apps and designs carry no sounds.
@@ -202,7 +204,7 @@ is recorded in TODO.md and not built.
 - `a glad file keeps transition and effect sounds and drops malformed ones`
 - `apply to all pages copies the transition sound`
 - `the timeline gives an effect's first step its sound and loops none`
-- `the player calls onSound once when a step with a sound starts`
+- `the steps of a group sound as they start, their delays summed`
 - `the sound menu lists none and every sound sorted by label` (component)
 - `the preview button plays the chosen sound and picking plays nothing` (component)
 - `the show plays the transition sound going forward, not back, and not when muted`

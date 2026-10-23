@@ -117,46 +117,6 @@ function run(make: typeof artboardPlayer) {
     expect(root.textContent).toBe('48 ha')
   })
 
-  it('the player calls onSound once when a step with a sound starts', () => {
-    vi.useFakeTimers()
-    const { root } = setup()
-    const heard: string[] = []
-    const timeline: Timeline = {
-      auto: [
-        step('a', 'fade', { sound: 'pop' }),
-        step('b', 'fade', { delay: 300, sound: 'coin' }),
-        // a By Paragraph build's later paragraph carries its sound but never plays it
-        step('b', 'fade', { paragraph: 1, more: true, sound: 'coin' }),
-      ],
-      clicks: [[step('c', 'fade', { delay: 200, sound: 'chime' })]],
-      loops: [{ ...step('d', 'pulse', { sound: 'boing' }), kind: 'loop' }],
-    }
-    const p = make(root, timeline, undefined, (key) => heard.push(key))
-    p.reset()
-    void p.playAuto()
-    expect(heard).toEqual(['pop'])
-    vi.advanceTimersByTime(150)
-    // paused before the second sound: it waits, and plays once on resuming
-    p.seek(p.time())
-    vi.advanceTimersByTime(500)
-    expect(heard).toEqual(['pop'])
-    p.resume()
-    vi.advanceTimersByTime(400)
-    expect(heard).toEqual(['pop', 'coin'])
-    p.next()
-    vi.advanceTimersByTime(199)
-    expect(heard).toEqual(['pop', 'coin'])
-    vi.advanceTimersByTime(5)
-    expect(heard).toEqual(['pop', 'coin', 'chime'])
-    vi.advanceTimersByTime(5000)
-    expect(heard).toEqual(['pop', 'coin', 'chime'])
-    // finished at once: nothing more plays
-    p.reset()
-    p.finish()
-    vi.advanceTimersByTime(1000)
-    expect(heard).toEqual(['pop', 'coin', 'chime'])
-  })
-
   it('reset hides every animated element and nothing else', () => {
     const { root, timeline, el } = setup()
     make(root, timeline).reset()

@@ -30,6 +30,8 @@ describe('buildTimeline', () => {
     const t = buildTimeline(page([text, click, loop, quiet]))
     const first = t.auto.find((s) => s.id === text.id && !s.more)!
     expect(first.sound).toBe('pop')
+    // its later paragraph does not sound again
+    expect(t.auto.find((s) => s.id === text.id && s.more)!.sound).toBeUndefined()
     expect(t.clicks[0]![0]!.sound).toMatch(/^file:[0-9a-z]+$/)
     expect(t.auto.find((s) => s.id === quiet.id)!.sound).toBeUndefined()
     expect(t.loops?.every((s) => s.sound === undefined)).toBe(true)

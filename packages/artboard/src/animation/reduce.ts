@@ -34,8 +34,6 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     // a shader background and an axis lens are motion too (9.14)
     delete out.gl
     delete out.lens
-    // without motion nothing animates, so no effect plays its sound (sound-effects.md)
-    if (level === 'off') delete out.sound
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       const exit = s.kind === 'exit'

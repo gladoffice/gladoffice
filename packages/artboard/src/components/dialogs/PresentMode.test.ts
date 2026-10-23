@@ -4,7 +4,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
@@ -76,10 +76,24 @@ describe('present mode', () => {
     void unmount(app)
   })
 
-  it('the show plays the transition sound going forward, not back, and not when muted', () => {
+  it('the show plays the transition sound going forward, not back, and not when muted', async () => {
     played.length = 0
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
-    doc.pages = [createPage(), { ...createPage(), transitionSound: 'coin' as const }, createPage()]
+    const pop = createShape({
+      animation: {
+        effect: 'fade',
+        duration: 100,
+        delay: 0,
+        trigger: 'click',
+        order: 1,
+        sound: 'pop',
+      },
+    })
+    doc.pages = [
+      createPage(),
+      { ...createPage(), transitionSound: 'coin' as const, elements: [pop] },
+      createPage(),
+    ]
     editor.loadDoc(doc)
     editor.setPageIndex(0)
     ui.presenting = true
@@ -93,12 +107,16 @@ describe('present mode', () => {
     }
     key('ArrowRight')
     expect(played).toEqual(['coin'])
+    // the click plays the effect, and its sound as it starts
+    key('ArrowRight')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(played).toEqual(['coin', 'pop'])
     key('ArrowRight')
     key('ArrowLeft')
-    expect(played).toEqual(['coin'])
+    expect(played).toEqual(['coin', 'pop'])
     key('ArrowLeft')
     key('ArrowRight')
-    expect(played).toEqual(['coin', 'coin'])
+    expect(played).toEqual(['coin', 'pop', 'coin'])
     const mute = document.querySelector<HTMLButtonElement>('[data-show-mute]')!
     expect(mute.getAttribute('aria-pressed')).toBe('false')
     mute.click()
@@ -106,7 +124,7 @@ describe('present mode', () => {
     expect(mute.getAttribute('aria-pressed')).toBe('true')
     key('ArrowLeft')
     key('ArrowRight')
-    expect(played).toEqual(['coin', 'coin'])
+    expect(played).toEqual(['coin', 'pop', 'coin'])
     // unmuted for the next show
     mute.click()
     flushSync()

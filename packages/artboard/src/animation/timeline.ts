@@ -729,6 +729,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       .filter((s) => s.kf?.some((f) => CLIPS.some((p) => f[p])))
       .map((s) => s.id),
   )
+  // an effect sounds once: never again on its later paragraphs, members or chart parts
+  for (const s of [...timeline.auto, ...timeline.clicks.flat()])
+    if (s.more || s.member || s.chartPart) delete s.sound
   const camera = [
     ...cameraSteps(page, ctx, groupEnd(timeline.auto), clipped),
     ...transitionSteps(page, ctx),

@@ -109,7 +109,17 @@ const DECK_RUNTIME = `
   var stage = document.querySelector('.artboard-stage');
   var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
-  var index = -1, player = null, long = false;
+  var index = -1, player = null, long = false, shown = null, clickAt = 0, soundTimers = [];
+  // each sounding step of a group as it starts (docs/spec/sound-effects.md); none without motion
+  function sounds(steps) {
+    if (!steps || MOTION === 'off' || typeof artboardSound !== 'function') return;
+    var at = 0;
+    steps.forEach(function (st) {
+      at += st.delay;
+      if (st.sound) soundTimers.push(setTimeout(artboardSound, at, st.sound));
+    });
+  }
+  function quiet() { soundTimers.forEach(clearTimeout); soundTimers = []; }
   function fit() {
     var s = slides[index], h = +s.getAttribute('data-height');
     // clientWidth leaves out a classic vertical scrollbar (long slides scroll)
@@ -137,7 +147,10 @@ const DECK_RUNTIME = `
     window.scrollTo(0, 0);
     // the slide left stops: its timers, loops and pieces end with it
     if (player) player.finish();
-    player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION), undefined, typeof artboardSound === 'function' ? artboardSound : undefined);
+    shown = reduceTimeline(TIMELINES[i], MOTION);
+    clickAt = 0;
+    quiet();
+    player = artboardPlayer(s, shown);
     if (how === 'back') {
       player.finish();
       // no transition going back (a slide shown again would replay the last one set)
@@ -147,6 +160,7 @@ const DECK_RUNTIME = `
       var sound = s.getAttribute('data-sound');
       if (sound && how === 'forward' && typeof artboardSound === 'function') artboardSound(sound);
       player.reset();
+      sounds(shown.auto);
       player.playAuto();
       var tr = s.getAttribute('data-transition');
       // reduced: a fade; off: none (docs/spec/motion.md, 9.27)
@@ -158,7 +172,10 @@ const DECK_RUNTIME = `
     bar.style.width = ((i + 1) / slides.length) * 100 + '%';
     if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
   }
-  function next() { if (player && player.next()) return; show(index + 1, 'forward'); }
+  function next() {
+    if (player && player.next()) return sounds(shown.clicks[clickAt++]);
+    show(index + 1, 'forward');
+  }
   function prev() { show(index - 1, 'back'); }
   addEventListener('keydown', function (e) {
     // keys on a focused player (space, arrows) work the player, not the slides

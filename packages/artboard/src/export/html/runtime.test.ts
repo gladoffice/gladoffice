@@ -152,7 +152,7 @@ describe('the exported deck', () => {
 })
 
 describe('the exported deck with sounds (docs/spec/sound-effects.md)', () => {
-  it("plays a slide's and an effect's sound only after a gesture", () => {
+  it("plays a slide's and an effect's sound only after a gesture", async () => {
     const html = deckHtml({
       ...HEAD,
       width: 800,
@@ -173,11 +173,15 @@ describe('the exported deck with sounds (docs/spec/sound-effects.md)', () => {
         return { play: () => (played.push(src), Promise.resolve()) }
       }
     })
+    const later = () => new Promise((r) => setTimeout(r, 30))
     // the first slide at load: no gesture yet, silent
+    await later()
     expect(played).toEqual([])
     key(window, 'ArrowRight')
+    await later()
     expect(played).toEqual(['sounds/coin.wav', 'sounds/pop.wav'])
     key(window, 'ArrowLeft')
+    await later()
     expect(played).toEqual(['sounds/coin.wav', 'sounds/pop.wav'])
   })
 })
