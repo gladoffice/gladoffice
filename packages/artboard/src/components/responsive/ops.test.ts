@@ -249,3 +249,39 @@ describe('mobile patterns', () => {
     ).toEqual({ cropX: 0.5, cropY: 0.25 })
   })
 })
+
+describe('relayout of an app and of scaled art', () => {
+  const column = (more: Partial<AutoLayout> = {}): AutoLayout => al({ direction: 'column', gap: 0, ...more })
+  it('an app is relaid out at its own base, never with its tablet overrides', () => {
+    const kid = (id: string, y: number) => box(id, 0, y, 390, 50, { layout: { width: 'fill' } })
+    const p: Page = {
+      id: 'p',
+      background: '#fff',
+      height: 844,
+      elements: [],
+      autoLayout: column(),
+      responsive: { tablet: { autoLayout: { direction: 'row' } } },
+    } as never
+    p.elements = [kid('a', 0), kid('b', 50)]
+    const laid = relayoutChanged(p, 390, measure, { kind: 'app', designHeight: 844 })
+    expect([find(laid, 'a').width, find(laid, 'b').width]).toEqual([390, 390])
+    expect([find(laid, 'a').y, find(laid, 'b').y]).toEqual([0, 50])
+  })
+
+  it('a scaled-art group set to Fill keeps its art at its new size', () => {
+    const art = group('art', [box('k', 0, 0, 300, 100)], {
+      width: 300,
+      height: 100,
+      scaleContent: true,
+      layout: { width: 'fill' },
+    })
+    const p = {
+      ...page([group('row', [art], { width: 600, height: 200, autoLayout: column() })]),
+    } as Page
+    const laid = relayoutChanged(p, 1440, measure)
+    const g = find(laid, 'art') as GroupElement
+    expect(g.width).toBe(600)
+    // the art is drawn at the group's new size: the child scaled with it
+    expect([find(laid, 'k').width, find(laid, 'k').height]).toEqual([600, 200])
+  })
+})

@@ -49,8 +49,14 @@ export const hideAt = (id: string, bp: Breakpoint, hidden: boolean) =>
 export const moveInLayout = (id: string, delta: number) =>
   commit((p) => reorder(p, id, delta, preview.bp))
 
+/** a website's or an app's group (an app converts without website breakpoints) */
 export const toggleAutoLayout = (id: string, on: boolean) =>
-  commit((p) => setAutoLayout(p, id, on, storedMeasure))
+  commit((p) =>
+    setAutoLayout(p, id, on, storedMeasure, {
+      kind: preview.kind === 'app' ? 'app' : 'site',
+      designWidth: editor.doc.width,
+    }),
+  )
 
 /** the one selected element sits in auto layout at the previewed width (arrow keys reorder) */
 export function selectedInAutoLayout(): string | null {
@@ -90,7 +96,9 @@ export function addAutoLayoutToSelection(): boolean {
 export function convertOpenPage(): boolean {
   const page = editor.page
   if (!page || page.autoLayout) return false
-  const { page: next, drift } = convertPage(page, editor.doc.width, storedMeasure)
+  const { page: next, drift } = convertPage(page, editor.doc.width, storedMeasure, {
+    kind: preview.kind === 'app' ? 'app' : 'site',
+  })
   if (drift > 2) return false
   return commit(() => next)
 }

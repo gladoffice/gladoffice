@@ -14,6 +14,8 @@ import type {
 import { effectiveElement, overrideAt, setOverride, type Width } from '../../layout/breakpoints'
 import { resolveLayout, type MeasureText } from '../../layout/resolve'
 import { convertGroup } from '../../layout/convert'
+import type { LayoutKind } from '../../layout/breakpoints'
+import { scaleInternals } from '../../utils/resize'
 
 /** the page itself (`null`) or one of its elements */
 export type TargetId = string | null
@@ -237,15 +239,29 @@ export function setAutoLayout(
   id: string,
   on: boolean,
   measure: MeasureText,
-  opts: { rtl?: boolean } = {},
+  opts: { rtl?: boolean; kind?: LayoutKind; designWidth?: number } = {},
 ): Page {
   return updateIn(page, id, (el) => {
     if (el.type !== 'group' || !!el.autoLayout === on) return el
-    if (on) return convertGroup(el, measure, opts)
+    // new wrappers never take an id already on the page (one left by an earlier conversion)
+    if (on) return convertGroup(el, measure, { ...opts, taken: pageIds(page) })
     const out = { ...el }
     delete out.autoLayout
     return out
   })
+}
+
+/** every element id on the page, and the page's */
+function pageIds(page: Page): Set<string> {
+  const out = new Set([page.id])
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      out.add(el.id)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  visit(page.elements)
+  return out
 }
 
 /** auto layout somewhere on the page (else a relayout has nothing to do) */
@@ -263,9 +279,20 @@ const r2 = (n: number) => Math.round(n * 100) / 100
  * The page with its stored geometry set to its layout at the document's width, changing
  * only the boxes that moved (auto-layout.md, Principles 1). The same page when none did.
  */
-export function relayoutChanged(page: Page, width: number, measure: MeasureText): Page {
+export function relayoutChanged(
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  opts: { kind?: LayoutKind; designHeight?: number } = {},
+): Page {
   if (!hasAutoLayout(page)) return page
-  const { boxes, height } = resolveLayout(page, width, measure, { designWidth: width })
+  // an app's stored design is its base (its phone): resolved as an app, never with a
+  // website's breakpoints, whose phone would take the app's tablet overrides
+  const { boxes, height } = resolveLayout(page, width, measure, {
+    designWidth: width,
+    ...(opts.kind ? { kind: opts.kind } : {}),
+    ...(opts.designHeight !== undefined ? { designHeight: opts.designHeight } : {}),
+  })
   const visit = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] => {
     let out: CanvasElement[] | null = null
     els.forEach((el, i) => {
@@ -275,6 +302,14 @@ export function relayoutChanged(page: Page, width: number, measure: MeasureText)
       const [x, y, w, h] = [r2(b.x - ox), r2(b.y - oy), r2(b.width), r2(b.height)]
       if (moved(el.x, x) || moved(el.y, y) || moved(el.width, w) || moved(el.height, h))
         next = { ...el, x, y, width: w, height: h }
+      // scaled art drawn at a new design size: its content scales with it (the stored
+      // group is the reference the art is drawn from at every other width)
+      if (el.type === 'group' && el.scaleContent && el.width && moved(el.width, w)) {
+        // a plain copy (stored data is JSON; it may be a reactive proxy)
+        const art = { ...el, children: JSON.parse(JSON.stringify(el.children)) } as GroupElement
+        scaleInternals(art, w / el.width)
+        next = { ...(next as GroupElement), children: art.children }
+      }
       if (el.type === 'group' && !el.scaleContent) {
         const kids = visit(el.children, b.x, b.y)
         if (kids !== el.children) next = { ...(next as GroupElement), children: kids }
