@@ -194,7 +194,8 @@ describe('gallery import tool', () => {
     ]
     const plan = { footer: 'foot', links: { top: 'home', about: 'home', work: 'work', foot: 'home' } }
     mapLinks(pages, plan)
-    const links = (i: number) => pages[i].elements[pages[i].elements.length - 1].children.map((c: { link?: unknown }) => c.link)
+    const links = (i: number) =>
+      (pages[i]!.elements.at(-1) as { children: { link?: unknown }[] }).children.map((c) => c.link)
     expect(links(0)).toEqual([
       { page: 'home' },
       { page: 'home', element: 'about' },
