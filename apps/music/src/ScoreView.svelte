@@ -286,8 +286,8 @@
                 <span
                   class="music-staff-name"
                   class:editing={staff.track === controller.track}
-                  style:left="{bar.x}px"
-                  style:top="{staff.top - 26}px"
+                  style:left="{bar.x + 10}px"
+                  style:top="{staff.top - 28}px"
                   >{track ? trackName(track, strings) : staff.track}</span
                 >
               {/each}
