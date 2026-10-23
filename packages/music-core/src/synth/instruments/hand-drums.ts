@@ -4,9 +4,34 @@ import type { Random } from '../prng'
 import { biquad, fadeIn, highpass1, release, type Params, type Voice } from './voice'
 
 const MEMBRANE = [1, 1.59, 2.14, 2.3, 2.65, 2.92]
-const SYAHI = [1, 2, 3, 4, 5]
 const PANEL = [1, 1.48, 2.42, 3.15]
 const T60 = Math.log(1000)
+
+/**
+ * Tabla modes, fitted to CC0 Freesound strokes on two tablas (mmiron's tabla bols, pack
+ * 8162; subodh3012's dha strokes): the dayan's upper modes sit on harmonics 2-6 of a
+ * frequency 12% below its first mode, which is the drum's tuning (Raman found the loaded
+ * syahi makes the overtones harmonic; the first mode is tuned sharp of that series). Ratios
+ * are to the first mode.
+ */
+const DAYAN = [1, 1.786, 2.679, 3.598, 4.554, 5.429]
+/**
+ * Per dayan stroke, each mode's level (dB re the strongest) and T60 (s): the recordings'
+ * medians, then moved by a bounded search on the realism score (tools/analyze/score.ts)
+ * within the spread of the recordings.
+ */
+const DAYAN_STROKES = {
+  na: { level: [-45, -35, 0, -13, -5.5, -15], t60: [0.7, 2.4, 0.3, 0.2, 0.12, 0.11] },
+  tun: { level: [0, -27.5, -23.5, -38.5, -35, -47], t60: [2.3, 1.4, 0.46, 0.29, 0.14, 0.12] },
+  dha: { level: [-1.5, -15.5, -3, -6, -10.5, -5], t60: [0.45, 0.8, 0.6, 0.5, 0.4, 0.26] },
+}
+/**
+ * The bayan sounds at 0.326 of the dayan's tuning in the dha recordings, with overtones near
+ * 1.85 and 2.9 times its pitch, which falls about 280 cents in the first 0.2 s as the
+ * heel's pressure on the head settles. Levels and T60s as for the dayan.
+ */
+const BAYAN_TO_DAYAN = 0.326
+const BAYAN = { ratio: [1, 1.85, 2.9], level: [-3, -13, -10], t60: [1.1, 0.7, 0.3] }
 
 /** A damped mode; pressure relaxes exponentially from a bent frequency to its tuning. */
 function addMode(
@@ -264,15 +289,17 @@ export const HAND_DRUMS = {
   /** Tabla: MIDI % 12 = 0–1 na, 2–3 tin, 4 ge, 5 ke (dry), 6–11 dha (both). */
   tabla: {
     group: 'percussion',
-    author: 'GPT 6.1 Sol xhigh',
+    author: 'Claude Opus 5.5',
+    source:
+      'Freesound CC0 recordings: tabla bols by mmiron (pack 8162), dha strokes by subodh3012, na by Ninad_P',
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 260, min: 160, max: 400, step: 1, unit: 'Hz' },
-      decay: { default: 1.4, min: 0.4, max: 3, step: 0.05, unit: 's' },
-      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.2, min: 0, max: 1, step: 0.01, unit: '' },
-      bend: { default: 420, min: -600, max: 600, step: 10, unit: 'cents' },
+      pitch: { default: 305, min: 160, max: 400, step: 1, unit: 'Hz' },
+      decay: { default: 2.8, min: 0.4, max: 3, step: 0.05, unit: 's' },
+      brightness: { default: 0.7, min: 0, max: 1, step: 0.01, unit: '' },
+      noise: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
+      bend: { default: 280, min: -600, max: 600, step: 10, unit: 'cents' },
       attack: { default: 0.0015, min: 0.001, max: 0.003, step: 0.0005, unit: 's' },
       release: { default: 0.04, min: 0.01, max: 0.15, step: 0.005, unit: 's' },
     },
@@ -283,40 +310,43 @@ export const HAND_DRUMS = {
       const both = stroke >= 6
       const dayan = stroke < 4 || both
       const dry = stroke === 5
-      const gain = both ? 0.6 : 1
-      // Syahi loading makes the dayan modes harmonic; heel pressure glides the bayan.
+      // the T60s were fitted at decay 2.3 s; the score preferred them 20% longer (the default)
+      const stretch = p.decay! / 2.3
+      // brightness and velocity lift the upper modes
+      const lift = ((0.5 + p.brightness!) * (0.6 + 0.4 * vel)) / (1.2 * 0.84)
+      // both drums at once share the headroom
+      const gain = both ? 0.17 : 0.27
       if (dayan) {
-        const na = stroke < 2 || both
-        addHead(
-          out,
-          sr,
-          p.pitch!,
-          p.decay! * (na ? 0.7 : 1),
-          0.85 * gain,
-          p.brightness! * (0.55 + 0.45 * vel),
-          SYAHI,
-          0,
-          na ? 0.38 : 1,
+        const { level, t60 } = DAYAN_STROKES[stroke < 2 ? 'na' : both ? 'dha' : 'tun']
+        DAYAN.forEach((ratio, k) =>
+          addMode(
+            out,
+            sr,
+            p.pitch! * ratio,
+            t60[k]! * stretch,
+            gain * 10 ** (level[k]! / 20) * lift ** (k / 2),
+          ),
         )
       }
       if (!dayan || both)
-        addHead(
-          out,
-          sr,
-          p.pitch! * 0.29,
-          p.decay! * (dry ? 0.075 : 1),
-          0.85 * gain,
-          p.brightness! * (dry ? 0.8 : 0.15),
-          SYAHI,
-          dry ? 0 : p.bend!,
+        BAYAN.ratio.forEach((ratio, k) =>
+          addMode(
+            out,
+            sr,
+            p.pitch! * BAYAN_TO_DAYAN * ratio,
+            BAYAN.t60[k]! * stretch * (dry ? 0.075 : 1),
+            (both ? 0.33 : 0.6) * 10 ** (BAYAN.level[k]! / 20) * lift ** (k / 2),
+            dry ? 0 : p.bend!,
+            0.08,
+          ),
         )
       addNoise(
         out,
         sr,
         rng,
-        p.noise! * (dry ? 0.8 : dayan ? 0.35 : 0.16) * (0.3 + 0.7 * vel),
-        p.decay! * (dry ? 0.035 : 0.08),
-        (dayan ? 2200 : 700) + 3000 * p.brightness!,
+        p.noise! * (dry ? 1.28 : dayan ? 0.42 : 0.26) * (0.3 + 0.7 * vel),
+        dry ? 0.05 : 0.11,
+        dry ? 500 + 600 * p.brightness! : (dayan ? 2200 : 700) + 3000 * p.brightness!,
       )
       return finish(out, sr, p)
     },

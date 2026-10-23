@@ -44,43 +44,72 @@ function soundboard(out: Float64Array, sr: number, body: number) {
   biquad(out, 'peak', 1800, 1.1, sr, 2 * body)
 }
 
-/** Band-limited bridge radiation blooms as the decaying string settles onto the jawari. */
-function jawari(out: Float64Array, f: number, sr: number, p: Params) {
-  const count = Math.min(48, Math.ceil((sr * 0.45) / f) - 1)
-  const size = 512
-  const table = new Float64Array(size + 1)
-  let weight = 0
-  for (let k = 2; k <= count; k++) weight += 1 / Math.sqrt(k)
-  for (let k = 2; k <= count; k++) {
-    const w = (2 * Math.PI * k) / size
+/**
+ * Sitar partials, fitted to nine plucks from a CC0 Freesound field recording (jonsept
+ * #418063) and one from another sitar (#42192): per half octave from 100 Hz, a harmonic's
+ * level 30 ms after the pluck (dB re the note's total) and its decay (dB/s). Both started
+ * as the medians over the measured partials and were then moved by a search on the
+ * realism score (tools/analyze/score.ts), levels by at most 8 dB and decays by at most a
+ * factor of two. The jawari bridge keeps the partials up to 2-3 kHz strong and long-lived
+ * (Burridge et al., Valette: the curved bridge feeds energy upwards each time the string
+ * grazes it); above that they fall steeply and die several times faster.
+ */
+const SITAR_LEVEL = [
+  6.7, -11, -29.2, -6.5, -3.9, 5.6, -11.3, -24, -21.4, -27.9, -36.5, -46.5, -54.1, -57.2, -60,
+]
+const SITAR_DECAY = [6.5, 7.2, 6.5, 9.5, 13.3, 13.2, 12.4, 12.2, 16.1, 14, 23, 29, 36, 35.5, 41]
+/** the defaults the tables were measured at */
+const SITAR_FIT = { brightness: 0.7, decay: 5.5, buzz: 0.65, pluckPosition: 0.12, vel: 0.6 }
+
+const halfOctaves = (table: readonly number[], hz: number) => {
+  const x = Math.max(0, Math.min(table.length - 1, 2 * Math.log2(hz / 100)))
+  const i = Math.min(table.length - 2, Math.floor(x))
+  return table[i]! + (x - i) * (table[i + 1]! - table[i]!)
+}
+
+/**
+ * The plucked string as decaying harmonics at the fitted levels. Brightness and velocity
+ * tilt them above 1 kHz, buzz (the jawari) raises or lowers everything above 1 kHz by up to
+ * 24 dB, pluck position combs them and decay stretches the fitted decay times.
+ */
+function sitarString(
+  out: Float64Array,
+  f: number,
+  sr: number,
+  p: Params,
+  vel: number,
+  rng: Random,
+) {
+  const top = Math.min(16000, sr * 0.45)
+  const comb = (k: number, at: number) => Math.abs(Math.sin(Math.PI * k * at)) + 0.05
+  for (let k = 1; k <= 64 && k * f < top; k++) {
+    const hz = k * f
+    const octaves = Math.max(0, Math.log2(hz / 1000))
+    const shelf = Math.min(1, octaves / 1.5)
+    const level =
+      halfOctaves(SITAR_LEVEL, hz) +
+      octaves * (10 * (p.brightness! - SITAR_FIT.brightness) + 6 * (vel - SITAR_FIT.vel)) +
+      24 * (p.buzz! - SITAR_FIT.buzz) * shelf +
+      20 * Math.log10(comb(k, p.pluckPosition!) / comb(k, SITAR_FIT.pluckPosition))
+    if (level < -65) continue
+    const rate = (halfOctaves(SITAR_DECAY, hz) * SITAR_FIT.decay) / p.decay!
+    const fall = 10 ** (-rate / 20 / sr)
+    const w = (2 * Math.PI * hz) / sr
     const cw = Math.cos(w)
     const sw = Math.sin(w)
-    const amp = (0.42 * p.buzz!) / (Math.sqrt(k) * weight)
-    let c = 1
-    let s = 0
-    for (let i = 0; i < size; i++) {
-      table[i] = table[i]! + amp * s
+    const phase = 2 * Math.PI * rng.next()
+    let c = Math.cos(phase)
+    let s = Math.sin(phase)
+    let a = 0.5 * 10 ** (level / 20)
+    // until it is 70 dB below the note
+    const end = Math.min(out.length, Math.ceil(((level + 70) / rate) * sr) + 1)
+    for (let i = 0; i < end; i++) {
+      out[i] = out[i]! + a * s
       const next = c * cw - s * sw
       s = s * cw + c * sw
       c = next
+      a *= fall
     }
-  }
-  table[size] = table[0]!
-  const step = (f * size) / sr
-  const rate = (Math.LN10 * 3) / p.decay!
-  const fall = Math.exp(-rate / sr)
-  const rise = Math.exp(-1 / (0.01 * p.decay! * sr))
-  let a = 1
-  let contact = 1
-  let phase = 0
-  for (let i = 0; i < out.length; i++) {
-    const index = Math.floor(phase)
-    const value = table[index]! + (phase - index) * (table[index + 1]! - table[index]!)
-    out[i] = out[i]! + a * (1 - contact) * value
-    phase += step
-    if (phase >= size) phase -= size
-    a *= fall
-    contact *= rise
   }
 }
 
@@ -110,7 +139,9 @@ const pipaHold = (p: Params, hold: number) => Math.min(hold, p.tremolo! > 0 ? 8 
 export const ASIA = {
   sitar: {
     group: 'plucked',
-    author: 'GPT 6.1 Sol xhigh',
+    author: 'Claude Opus 5.5',
+    source:
+      'Freesound CC0 recordings: "Raw Sitar Hits" by jonsept (#418063) and a sitar string by #42192',
     range: [48, 84],
     params: {
       brightness: { default: 0.7, min: 0, max: 1, step: 0.01, unit: '' },
@@ -124,11 +155,10 @@ export const ASIA = {
     seconds: (p, hold) => Math.min(hold, p.decay!) + p.release! + (p.sympathetic! * p.decay!) / 3,
     render({ f, hold, vel, p, sr, n, rng }) {
       const main = new Float64Array(n)
-      string(main, f, sr, p, vel, rng)
-      if (p.buzz! > 0) jawari(main, f, sr, p)
+      sitarString(main, f, sr, p, vel, rng)
       if (p.drone! > 0) {
         const drone = new Float64Array(n)
-        string(drone, f * 2, sr, p, vel, rng)
+        sitarString(drone, f * 2, sr, p, vel, rng)
         for (let i = 0; i < n; i++) main[i] = main[i]! + 0.15 * p.drone! * drone[i]!
       }
       const stop = Math.min(hold, p.decay!)

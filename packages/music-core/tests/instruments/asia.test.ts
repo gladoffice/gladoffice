@@ -51,3 +51,14 @@ it('asia parameters produce finite signals at both ends of their ranges', () => 
     }
   }
 })
+
+it('sitar partials below 2 kHz outlast those above 5 kHz', () => {
+  const x = render(ASIA.sitar, 60, 2, 1, { sympathetic: 0, drone: 0 })
+  const band = (kind: 'lowpass' | 'highpass', hz: number) => {
+    const y = x.slice()
+    biquad(y, kind, hz, Math.SQRT1_2, 44_100)
+    biquad(y, kind, hz, Math.SQRT1_2, 44_100)
+    return rmsAt(y, 0.8, 1) / rmsAt(y, 0.02, 0.1)
+  }
+  expect(band('lowpass', 2000)).toBeGreaterThan(3 * band('highpass', 5000))
+})

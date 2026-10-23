@@ -136,3 +136,14 @@ it('bowed controls stay finite and release fully at their range limits', () => {
     }
   }
 })
+
+it('erhu body resonance near 600 Hz stands above its 1 kHz dip', () => {
+  const x = render(BOWED.erhu, 62, 1, 1, { ...steadyPitch, noise: 0 })
+  const band = (hz: number) => {
+    const y = x.slice()
+    biquad(y, 'bandpass', hz, 4, SR)
+    return rmsAt(y, 0.3, 0.8)
+  }
+  // D4's second harmonic (587 Hz) against its third (880 Hz) and fourth (1175 Hz) sides of the dip
+  expect(band(587)).toBeGreaterThan(2 * band(1000))
+})

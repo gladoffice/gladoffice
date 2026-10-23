@@ -164,3 +164,16 @@ it.each(Object.entries(HAND_DRUMS))(
     }
   },
 )
+
+it('tabla na rings on its third mode, tin on its first, as the recordings do', () => {
+  const pitch = HAND_DRUMS.tabla.params.pitch!.default
+  const band = (x: Float64Array, hz: number) => {
+    const y = x.slice()
+    biquad(y, 'bandpass', hz, 12, SR)
+    return rmsAt(y, 0.01, 0.1)
+  }
+  const na = render(HAND_DRUMS.tabla, 60, 1, 1, { noise: 0 })
+  const tin = render(HAND_DRUMS.tabla, 62, 1, 1, { noise: 0 })
+  expect(band(na, pitch * 2.679)).toBeGreaterThan(3 * band(na, pitch))
+  expect(band(tin, pitch)).toBeGreaterThan(3 * band(tin, pitch * 2.679))
+})
