@@ -15,6 +15,16 @@ import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { exportPptx, importPptx, loadDataUrl, type LoadImage } from '../src/index'
 
+const WOOD = textureFill({
+  kind: 'wood',
+  seed: 1,
+  scale: 1,
+  contrast: 0.5,
+  blend: 'multiply',
+  opacity: 0.6,
+  base: '#a0703c',
+})
+
 const PNG_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 const svg =
@@ -87,7 +97,7 @@ describe('opacity in PowerPoint', () => {
 
   it("a shape's opacity reaches its picture fill, with the fill's own transparency", async () => {
     const shape = createShape({
-      fillImage: { ...textureFill('wood'), transparency: 0.4 },
+      fillImage: { ...WOOD, transparency: 0.4 },
       opacity: 0.5,
     })
     const { bytes } = await exportPptx(deck([shape]), { loadImage })
@@ -106,7 +116,7 @@ describe('opacity in PowerPoint', () => {
       deck([
         picture({ opacity: 0.4 }),
         picture({ x: 400, src: SVG_URL, opacity: 0.5, recolor: { kind: 'grayscale' } }),
-        createShape({ x: 800, fillImage: textureFill('wood'), opacity: 0.5 }),
+        createShape({ x: 800, fillImage: WOOD, opacity: 0.5 }),
       ]),
       { loadImage },
     )

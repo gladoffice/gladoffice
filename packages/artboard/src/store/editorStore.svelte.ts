@@ -49,6 +49,7 @@ import type {
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
 import type { PictureLibrary } from '../components/config'
+import { addRamp, removeRamp } from '../utils/ramp'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -274,6 +275,17 @@ class EditorStore {
     this.#mutate((d) => {
       d.name = name
     })
+  }
+
+  /** Make shades from this colour: the document gets its ramp (docs/spec/editors.md, Shades) */
+  addRamp(color: string, steps?: number) {
+    this.#mutate((d) => {
+      addRamp(d, color, steps)
+    })
+  }
+
+  removeRamp(base: string) {
+    this.#mutate((d) => removeRamp(d, base))
   }
 
   resizeDoc(width: number, height: number, scaleContent: boolean) {

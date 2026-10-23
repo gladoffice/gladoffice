@@ -15,6 +15,7 @@ import {
   STROKE_PARAMS,
   DESIGN_ITEMS,
   STYLE_ITEMS,
+  TEXTURE_KINDS,
   type ArtboardDocument,
   type CanvasElement,
   type ChartElement,
@@ -640,8 +641,30 @@ const validTile = (v: unknown): boolean => {
 }
 
 /** a background picture: an embedded image, stretched or tiled */
+/** a procedural texture's settings (docs/spec/editors.md, Shades and procedural textures) */
+function validTexture(v: unknown): boolean {
+  const t = v as Record<string, unknown> | null
+  const within = (x: unknown, lo: number, hi: number) => isFiniteNumber(x) && x >= lo && x <= hi
+  return (
+    !!t &&
+    (TEXTURE_KINDS as readonly unknown[]).includes(t.kind) &&
+    Number.isInteger(t.seed) &&
+    within(t.seed, 0, 9999) &&
+    within(t.scale, 0.25, 4) &&
+    within(t.contrast, 0, 1) &&
+    within(t.opacity, 0, 1) &&
+    (t.blend === 'normal' || t.blend === 'multiply' || t.blend === 'overlay') &&
+    typeof t.base === 'string' &&
+    (t.base === 'transparent' || isPlainColor(t.base)) &&
+    (t.colors === undefined ||
+      (Array.isArray(t.colors) && t.colors.length === 2 && t.colors.every(isPlainColor)))
+  )
+}
+
 function validBackgroundImage(v: unknown): boolean {
   const b = v as Record<string, unknown> | null
+  // a texture's settings that do not read are dropped; the picture stays
+  if (b && b.texture !== undefined && !validTexture(b.texture)) delete b.texture
   return (
     !!b &&
     typeof b.src === 'string' &&
@@ -811,6 +834,21 @@ function sanitizeExtras(doc: ArtboardDocument) {
           ['fill', 'stroke', 'strokeWidth', 'strokeStyle', 'shadow'].includes(key),
         ),
       )
+  }
+  if (raw.ramps !== undefined) {
+    const ramps = Array.isArray(raw.ramps)
+      ? (raw.ramps as Record<string, unknown>[]).filter(
+          (r) =>
+            !!r &&
+            isPlainColor(r.base) &&
+            Array.isArray(r.colors) &&
+            r.colors.length >= 5 &&
+            r.colors.length <= 9 &&
+            r.colors.every(isPlainColor),
+        )
+      : []
+    if (ramps.length) raw.ramps = ramps.slice(-8).map((r) => ({ base: r.base, colors: r.colors }))
+    else delete raw.ramps
   }
   if (raw.guides !== undefined) {
     const guides = Array.isArray(raw.guides)

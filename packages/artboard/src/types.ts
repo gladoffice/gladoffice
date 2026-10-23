@@ -42,6 +42,49 @@ export interface BackgroundImage {
   tile?: { width: number; height: number }
   /** 0 (opaque) to 1 */
   transparency?: number
+  /** a procedural texture: how `src` was made (docs/spec/editors.md, Shades and procedural textures) */
+  texture?: TextureSpec
+}
+
+export const TEXTURE_KINDS = [
+  'paper',
+  'fibre',
+  'concrete',
+  'linen',
+  'wood',
+  'metal',
+  'noise',
+  'terrazzo',
+  'halftone',
+  'riso',
+] as const
+export type TextureKind = (typeof TEXTURE_KINDS)[number]
+export type TextureBlend = 'normal' | 'multiply' | 'overlay'
+
+/** a procedural texture's settings; the same settings always make the same tile */
+export interface TextureSpec {
+  kind: TextureKind
+  /** integer 0–9999 */
+  seed: number
+  /** 0.25–4: the tile is 256 × scale × the design scale px */
+  scale: number
+  /** 0–1: how strongly the marks show */
+  contrast: number
+  /** the marks' colour and the ground's; absent: white to black, tinted by `base` */
+  colors?: [ink: string, ground: string]
+  blend: TextureBlend
+  /** 0–1: the texture over `base` */
+  opacity: number
+  /** the colour under the texture when it was made; 'transparent' gives a translucent tile */
+  base: string
+}
+
+/** a ramp of shades made from one colour (docs/spec/editors.md, Shades) */
+export interface ColorRamp {
+  /** the colour it was made from (one of `colors`) */
+  base: string
+  /** darkest first */
+  colors: string[]
 }
 
 /** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3) */
@@ -1422,6 +1465,8 @@ export interface ArtboardDocument {
   template?: string
   /** the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9) */
   motion?: DocMotion
+  /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
+  ramps?: ColorRamp[]
   createdAt: number
   updatedAt: number
 }
