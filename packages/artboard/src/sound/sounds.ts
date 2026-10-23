@@ -10,7 +10,7 @@ import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
 
-export { SFX, isSfxId, type SfxId }
+export { SFX, isSfxId, sfxInfo, type SfxId }
 
 /** each sound's label: an artboard dictionary key with the `|sound` context ("Push" is a transition too) */
 export const SOUND_LABELS: Record<SfxId, string> = {

@@ -59,7 +59,8 @@ const BELL: [number, number, number][] = [
   [0.5, 0.12, 1.1],
 ]
 
-const RECIPES: Record<SfxId, Recipe> = {
+/** the synthesized sounds (the recorded ones are files: assets/sfx) */
+const RECIPES: Partial<Record<SfxId, Recipe>> = {
   click(sr, rng, s) {
     const out = burst(sr, rng, s, 3200, 1.2, 0.004)
     return mix(
@@ -89,26 +90,28 @@ const RECIPES: Record<SfxId, Recipe> = {
 
   thud(sr, rng, s) {
     const n = Math.round(s * sr)
+    // the weight: a falling sub-bass body under a low thump of noise
     const out = tone(n, sr, (t) => 42 + 45 * Math.exp(-t / 0.05), hit(0.002, 0.12), [1, 0.25])
-    const body = shape(svf(noise(n, rng), sr, 'low', 220), sr, hit(0.001, 0.04))
-    return mix(out, body, sr, 0, 1.5)
-  },
-
-  hammer(sr, rng, s) {
-    const out = partials(s, sr, 640, [
-      [1, 1, 0.18],
-      [2.76, 0.6, 0.09],
-      [5.4, 0.35, 0.05],
-      [8.93, 0.2, 0.03],
-    ])
-    mix(out, shape(svf(noise(out.length, rng), sr, 'high', 1500), sr, decay(0.004)), sr, 0, 0.8)
-    return mix(
-      out,
-      tone(out.length, sr, () => 110, decay(0.03)),
+    for (let i = 0; i < n; i++) out[i] = out[i]! * 0.6
+    mix(out, shape(svf(noise(n, rng), sr, 'low', 220), sr, hit(0.001, 0.04)), sr, 0, 0.9)
+    // what small speakers play: a wooden knock from 150 to 600 Hz, its resonances falling
+    // a little as it dies, and a short transient on top
+    const knock = tone(
+      n,
       sr,
-      0,
-      0.6,
+      (t) => 150 + 40 * Math.exp(-t / 0.02),
+      hit(0.001, 0.07),
+      [1, 0.7, 0.5, 0.3],
     )
+    mix(out, knock, sr, 0, 0.9)
+    mix(out, burst(sr, rng, s, 320, 1.6, 0.035), sr, 0, 1.4)
+    mix(out, burst(sr, rng, s, 560, 2, 0.022), sr, 0, 0.9)
+    mix(out, burst(sr, rng, 0.03, 2400, 0.8, 0.003, 0.0002), sr, 0, 0.5)
+    // a little saturation: a lower crest, so the knock comes through, and overtones of the body
+    let peak = 0
+    for (const v of out) peak = Math.max(peak, Math.abs(v))
+    for (let i = 0; i < n; i++) out[i] = Math.tanh((2.5 * out[i]!) / peak)
+    return out
   },
 
   laser(sr, _rng, s) {
@@ -274,60 +277,6 @@ const RECIPES: Record<SfxId, Recipe> = {
     )
   },
 
-  camera(sr, rng, s) {
-    const out = buffer(s, sr)
-    const click = (f: number) => {
-      const length = 0.12
-      const n = Math.round(length * sr)
-      const c = burst(sr, rng, length, 2800, 1.5, 0.005)
-      mix(
-        c,
-        tone(n, sr, () => f, decay(0.014)),
-        sr,
-        0,
-        0.6,
-      )
-      return mix(
-        c,
-        tone(n, sr, () => 220, decay(0.02)),
-        sr,
-        0,
-        0.3,
-      )
-    }
-    mix(out, click(1250), sr, 0)
-    return mix(out, click(980), sr, 0.11, 0.85)
-  },
-
-  'cash-register'(sr, rng, s) {
-    const out = buffer(s, sr)
-    const n = Math.round(0.3 * sr)
-    const drawer = shape(svf(noise(n, rng), sr, 'low', 600), sr, hit(0.001, 0.05))
-    mix(
-      drawer,
-      tone(n, sr, () => 95, hit(0.002, 0.06)),
-      sr,
-      0,
-      0.5,
-    )
-    mix(drawer, burst(sr, rng, 0.3, 2500, 3, 0.02), sr, 0, 0.4)
-    mix(out, drawer, sr, 0, 0.8)
-    const ring: [number, number, number][] = [
-      [1, 1, 0.35],
-      [2, 0.25, 0.2],
-      [2.76, 0.35, 0.15],
-      [5.4, 0.1, 0.06],
-    ]
-    for (const [at, f, amp] of [
-      [0.1, 2093, 1],
-      [0.13, 2637, 0.8],
-      [0.3, 2093, 0.5],
-      [0.33, 2637, 0.4],
-    ] as const)
-      mix(out, partials(s - at, sr, f, ring), sr, at, amp * 0.4)
-    return out
-  },
-
   typewriter(sr, rng, s) {
     const out = buffer(s, sr)
     const key = () => {
@@ -391,25 +340,6 @@ const RECIPES: Record<SfxId, Recipe> = {
     return mix(out, crash, sr, at, 0.6)
   },
 
-  applause(sr, rng, s) {
-    const out = buffer(s, sr)
-    for (let k = 0; k < 18; k++) {
-      const rate = 3.2 + 1.8 * rng.next()
-      const fc = 900 + 1700 * rng.next()
-      const q = 1.2 + rng.next()
-      const gain = 0.5 + 0.5 * rng.next()
-      for (let t = 0.3 * rng.next(); t < s - 0.05; t += (1 / rate) * (0.9 + 0.2 * rng.next()))
-        mix(out, burst(sr, rng, 0.04, fc, q, 0.009), sr, t, gain * 0.5)
-    }
-    const bed = svf(noise(out.length, rng), sr, 'band', 1500, 0.6)
-    mix(out, bed, sr, 0, 0.08)
-    return shape(out, sr, (t) => {
-      const rise = Math.min(1, t / 0.5)
-      const fall = t < 1.9 ? 1 : Math.cos((Math.PI / 2) * Math.min(1, (t - 1.9) / (s - 1.9))) ** 2
-      return rise * rise * (3 - 2 * rise) * fall
-    })
-  },
-
   boing(sr, rng, s) {
     const n = Math.round(s * sr)
     const out = tone(
@@ -450,31 +380,13 @@ const RECIPES: Record<SfxId, Recipe> = {
     }
     return out
   },
-
-  'page-turn'(sr, rng, s) {
-    const n = Math.round(s * sr)
-    const flick = 0.42
-    const rustle = (t: number) => (t < flick ? (t / flick) ** 1.5 : Math.exp(-(t - flick) / 0.06))
-    // crackle: short grains at random times, scaled by the rustle
-    const grains = new Float64Array(n)
-    const k = Math.exp(-1 / (0.003 * sr))
-    let g = 0
-    for (let i = 0; i < n; i++) {
-      if (rng.next() < 250 / sr) g += rng.next() * rustle(i / sr)
-      grains[i] = g
-      g *= k
-    }
-    const white = noise(n, rng)
-    for (let i = 0; i < n; i++) white[i] = white[i]! * (grains[i]! + 0.1 * rustle(i / sr))
-    const out = svf(white, sr, 'high', 2000)
-    mix(out, burst(sr, rng, s - flick, 3200, 0.9, 0.035), sr, flick, 0.8)
-    return mix(out, burst(sr, rng, s - flick, 900, 1, 0.05), sr, flick, 0.4)
-  },
 }
 
 /** a sound's raw signal, `seconds` long at `sr` */
 export function recipe(id: SfxId, sr: number, rng: Random, seconds: number): Signal {
-  const out = RECIPES[id](sr, rng, seconds)
+  const make = RECIPES[id]
+  if (!make) throw new Error(`${id} is a recording, not a recipe`)
+  const out = make(sr, rng, seconds)
   const n = Math.max(1, Math.round(seconds * sr))
   if (out.length === n) return out
   const exact = new Float64Array(n)

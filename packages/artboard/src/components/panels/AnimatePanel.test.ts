@@ -295,9 +295,20 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   await fireEvent.change(menu)
   expect(editor.page.transitionSound).toBe('coin')
   expect(previewSound).not.toHaveBeenCalled()
+  // who made it: the recipe's author, or a recording's recordist and licence
+  const credit = () =>
+    document.querySelector('[data-sound-picker] [data-sound-credit]')?.textContent
+  expect(credit()).toBe('By Claude Opus 5.5')
+  menu.value = 'applause'
+  await fireEvent.change(menu)
+  expect(credit()).toBe('By AudioSea · CC0-1.0')
+  menu.value = 'coin'
+  await fireEvent.change(menu)
   await fireEvent.click(preview())
   expect(previewSound).toHaveBeenCalledWith('coin')
-  // one undo step, and None removes it
+  // one undo step each, and None removes it
+  editor.undo()
+  editor.undo()
   editor.undo()
   expect(editor.page.transitionSound).toBeUndefined()
   pane.unmount()

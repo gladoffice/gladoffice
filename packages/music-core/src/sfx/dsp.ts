@@ -324,3 +324,12 @@ export function finish(x: Signal, sr: number): Float32Array {
   for (let i = 0; i < x.length; i++) out[i] = x[i]! * gain
   return out
 }
+
+/**
+ * Loudness as small laptop speakers play it: nothing below about 200 Hz (a 4th-order
+ * high-pass), then `loudness`. A sound that is all sub-bass measures near silence here.
+ */
+export function laptopLoudness(x: ArrayLike<number>, sr: number): number {
+  const signal = Float64Array.from(x)
+  return loudness(svf(svf(signal, sr, 'high', 200), sr, 'high', 200), sr)
+}

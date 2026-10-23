@@ -5,11 +5,32 @@
  * with a `p:sndTgt`, each naming an embedded WAV by relationship. Written after the engine
  * has written the transition and the timing; read beside the engine's own reading.
  */
-import { sfxFromWav, sfxInfo, sfxWav } from '@gladoffice/music-core/sfx'
+import { preloadSfx, sfxFromWav, sfxInfo, sfxWav, type SfxId } from '@gladoffice/music-core/sfx'
 import { escapeXmlAttr, type OpenedPptx, type Slide } from '@gladoffice/pptx-engine'
-import type { EffectSound } from '@gladoffice/artboard/model'
+import {
+  effectsOf,
+  type ArtboardDocument,
+  type CanvasElement,
+  type EffectSound,
+} from '@gladoffice/artboard/model'
 import { partPath } from './part-path'
 import { toBase64 } from './media'
+
+/** load the recorded sounds the document plays (files, not recipes) before a sync write */
+export async function preloadSounds(doc: Pick<ArtboardDocument, 'pages'>): Promise<void> {
+  const ids: SfxId[] = []
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      for (const a of effectsOf(el)) if (typeof a.sound === 'string') ids.push(a.sound)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const p of doc.pages) {
+    if (typeof p.transitionSound === 'string') ids.push(p.transitionSound)
+    visit(p.elements)
+  }
+  await preloadSfx(ids)
+}
 
 const AUDIO_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/audio'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

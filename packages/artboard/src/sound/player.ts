@@ -35,7 +35,7 @@ type Sfx = typeof import('@gladoffice/music-core/sfx')
 
 export interface SoundPlayerOptions {
   context?: () => AudioLike
-  sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
+  sfx?: () => Promise<Pick<Sfx, 'renderSfx' | 'isRecorded' | 'sfxFileUrl' | 'fetchSfxFile'>>
   now?: () => number
 }
 
@@ -75,8 +75,16 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
       found = (async () => {
         try {
           if (typeof sound === 'string') {
-            const { renderSfx } = await loadSfx()
-            const samples = renderSfx(sound, ctx.sampleRate)
+            const sfx = await loadSfx()
+            if (sfx.isRecorded(sound)) {
+              // a recording: its Opus file, else the WAV where Opus does not decode
+              const decode = async (kind: 'ogg' | 'wav') => {
+                const bytes = await sfx.fetchSfxFile(sfx.sfxFileUrl(sound, kind)!)
+                return ctx.decodeAudioData(bytes.buffer.slice(0) as ArrayBuffer)
+              }
+              return await decode('ogg').catch(() => decode('wav'))
+            }
+            const samples = sfx.renderSfx(sound, ctx.sampleRate)
             const out = ctx.createBuffer(1, samples.length, ctx.sampleRate)
             out.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
             return out

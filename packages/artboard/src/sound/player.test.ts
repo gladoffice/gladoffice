@@ -37,18 +37,28 @@ describe('sound player', () => {
   it('renders a built-in sound at the context rate, decodes an imported one, and caches both', async () => {
     const { ctx, started, decoded } = fakeAudio()
     const renderSfx = vi.fn((_id: string, rate: number) => new Float32Array(rate / 10))
+    const files: string[] = []
     const player = createSoundPlayer({
       context: () => ctx,
-      sfx: async () => ({ renderSfx }) as never,
+      sfx: async () =>
+        ({
+          renderSfx,
+          isRecorded: (id: string) => id === 'hammer',
+          sfxFileUrl: (id: string, kind: string) => new URL(`https://x/${id}.${kind}`),
+          fetchSfxFile: async (url: URL) => (files.push(url.pathname), new Uint8Array(7)),
+        }) as never,
     })
+    player.play('hammer')
     player.play('coin')
     player.play('coin')
     player.play({ name: 'a.wav', src: 'data:audio/wav;base64,UklGRg==' })
     await settle()
     expect(renderSfx).toHaveBeenCalledTimes(1)
     expect(renderSfx).toHaveBeenCalledWith('coin', 8000)
-    expect(decoded).toEqual([4])
-    expect(started).toHaveLength(3)
+    // the recording is decoded from its Opus file
+    expect(files).toEqual(['/hammer.ogg'])
+    expect([...decoded].sort()).toEqual([4, 7])
+    expect(started).toHaveLength(4)
     expect(ctx.resume).toHaveBeenCalled()
   })
 
@@ -57,7 +67,7 @@ describe('sound player', () => {
     const renderSfx = vi.fn(() => new Float32Array(10))
     const player = createSoundPlayer({
       context: () => ctx,
-      sfx: async () => ({ renderSfx }) as never,
+      sfx: async () => ({ renderSfx, isRecorded: () => false }) as never,
     })
     player.muted = true
     player.prepare(['pop'])
@@ -75,7 +85,7 @@ describe('sound player', () => {
       now: () => now,
       sfx: async () => {
         now = 600
-        return { renderSfx: () => new Float32Array(10) } as never
+        return { renderSfx: () => new Float32Array(10), isRecorded: () => false } as never
       },
     })
     player.play('thud')

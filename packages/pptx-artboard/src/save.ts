@@ -76,6 +76,7 @@ import {
   readMediaTiming,
   retargetMediaTiming,
 } from './media-timing'
+import { preloadSounds } from './sounds'
 import { frameMarkers } from './frame'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -431,6 +432,7 @@ export async function savePptxOnto(
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
+  await preloadSounds(doc)
   const opened = await openPptx(base.bytes)
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
