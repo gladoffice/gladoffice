@@ -363,6 +363,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] **After launch: `.gladsound` sound-effect documents** (owner, 2026-10-24). Sound effects become declarative JSON "building blocks" (oscillators, noise, bell/partials, measured band envelopes, filters, envelopes, repeat-with-seeded-randomness, reverb), interpreted by music-core. No executable `.js` (opening someone's script would run arbitrary code). The 22 built-in recipes are rewritten in this form; users open, tweak and save them as their own sounds and use them in Slides. The music editor opens a `.gladsound` in a sound view (waveform, layer list, parameter sliders, play, export WAV), not on a staff. Later: an effects track in music that triggers sounds on beats.
 - [ ] **Ideas from huashu-design (MIT, https://github.com/alchaincyf/huashu-design; owner approved 2026-10-23).** Ideas only; any copied text or code gets a NOTICE line.
   1. **Appearance ledger** for template generation (Dot, Codex bursts): after each template, record category, background type, the three main colours, heading and body fonts, and the layout skeleton. Before a new template, read the latest entries of the same category and avoid repeating a recent combination. Also usable as a library-wide variety report.
   2. **"Template tic" warnings in the design critic** (yellow, not errors): all-caps eyebrow labels above headings, "A · B · C" middot chains, trailing arrows on buttons, a single recoloured word in a headline. Check the shell's own Home as well.
