@@ -59,7 +59,10 @@ export function onset(x: Float64Array): number {
   }
   if (!db.length) return 0
   const top = Math.max(...db)
-  const floor = [...db].sort((a, b) => a - b)[Math.floor(db.length * 0.1)]!
+  // digital silence (exact zeros between the notes of a run) is not the noise floor
+  const sounding = db.filter((v) => v > -250).sort((a, b) => a - b)
+  if (!sounding.length) return 0
+  const floor = sounding[Math.floor(sounding.length * 0.1)]!
   let k = db.findIndex((v) => v >= (top + floor) / 2)
   while (k > 0 && db[k - 1]! > floor + 3 && db[k - 1]! < db[k]!) k--
   return Math.max(0, (k - 1) * w)
