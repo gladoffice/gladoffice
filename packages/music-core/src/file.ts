@@ -142,7 +142,7 @@ const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, 'must be 1-40 letters, digi
 export const sectionSchema = z.strictObject({
   id,
   name: z.string().max(80),
-  bars: z.array(barSchema).min(1).max(512),
+  bars: z.array(barSchema).min(1).max(4096),
   patterns: overridesSchema.optional(),
 })
 
@@ -198,7 +198,7 @@ export const musicDocSchema = z.strictObject({
   seed: z.number().int().min(0).max(0xffffffff),
   sections: z.array(sectionSchema).min(1).max(64),
   form: z.array(z.string()).min(1).max(256),
-  tracks: z.array(trackSchema).min(1).max(32),
+  tracks: z.array(trackSchema).min(1).max(64),
   master: z.strictObject({
     reverb: z.strictObject({ decay: finite, preDelayMs: finite, damping: finite, wet: finite }),
     driveDb: finite,

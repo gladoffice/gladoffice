@@ -149,7 +149,7 @@
           },
           "bars": {
             "minItems": 1,
-            "maxItems": 512,
+            "maxItems": 4096,
             "type": "array",
             "items": {
               "type": "object",
@@ -794,7 +794,7 @@
     },
     "tracks": {
       "minItems": 1,
-      "maxItems": 32,
+      "maxItems": 64,
       "type": "array",
       "items": {
         "type": "object",
