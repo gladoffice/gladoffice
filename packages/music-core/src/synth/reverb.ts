@@ -54,6 +54,7 @@ function freshState(plan: ReverbPlan): ReverbState {
 /**
  * Run the network over `count` samples of the send bus from `from`, adding
  * `gain × scale ×` its output into the out arrays at the same index minus `outFrom`.
+ * The eight lines are unrolled into locals: this loop is most of a render's reverb time.
  */
 function run(
   plan: ReverbPlan,
@@ -68,66 +69,153 @@ function run(
   gain: number,
 ): void {
   const { lines, positions, filters, diffusers, diffusePositions, pre } = state
-  const { lengths, gains, damping } = plan
-  const lineCount = lengths.length
-  const mix = 2 / lineCount
-  const out = new Float64Array(lineCount)
+  const keep = 1 - plan.damping
   const k = gain * plan.scale
   const preL = pre[0]!
   const preR = pre[1]!
   const preLength = preL.length
   let prePosition = state.prePosition
+  const [dA, dB, dC, dD] = diffusers as [Float64Array, Float64Array, Float64Array, Float64Array]
+  let qA = diffusePositions[0]!
+  let qB = diffusePositions[1]!
+  let qC = diffusePositions[2]!
+  let qD = diffusePositions[3]!
+  const nA = dA.length
+  const nB = dB.length
+  const nC = dC.length
+  const nD = dD.length
+  const sendLength = Math.min(sendL.length, sendR.length)
+  const outLength = outL ? outL.length : 0
+  const l0 = lines[0]!
+  const n0 = l0.length
+  const g0 = plan.gains[0]!
+  let p0 = positions[0]!
+  let f0 = filters[0]!
+  const l1 = lines[1]!
+  const n1 = l1.length
+  const g1 = plan.gains[1]!
+  let p1 = positions[1]!
+  let f1 = filters[1]!
+  const l2 = lines[2]!
+  const n2 = l2.length
+  const g2 = plan.gains[2]!
+  let p2 = positions[2]!
+  let f2 = filters[2]!
+  const l3 = lines[3]!
+  const n3 = l3.length
+  const g3 = plan.gains[3]!
+  let p3 = positions[3]!
+  let f3 = filters[3]!
+  const l4 = lines[4]!
+  const n4 = l4.length
+  const g4 = plan.gains[4]!
+  let p4 = positions[4]!
+  let f4 = filters[4]!
+  const l5 = lines[5]!
+  const n5 = l5.length
+  const g5 = plan.gains[5]!
+  let p5 = positions[5]!
+  let f5 = filters[5]!
+  const l6 = lines[6]!
+  const n6 = l6.length
+  const g6 = plan.gains[6]!
+  let p6 = positions[6]!
+  let f6 = filters[6]!
+  const l7 = lines[7]!
+  const n7 = l7.length
+  const g7 = plan.gains[7]!
+  let p7 = positions[7]!
+  let f7 = filters[7]!
   for (let n = 0; n < count; n++) {
     const index = from + n
     // pre-delay
     let inL = preL[prePosition]!
     let inR = preR[prePosition]!
-    preL[prePosition] = index < sendL.length ? sendL[index]! : 0
-    preR[prePosition] = index < sendR.length ? sendR[index]! : 0
-    prePosition = prePosition + 1 === preLength ? 0 : prePosition + 1
+    const x = index < sendLength
+    preL[prePosition] = x ? sendL[index]! : 0
+    preR[prePosition] = x ? sendR[index]! : 0
+    if (++prePosition === preLength) prePosition = 0
     // input diffusion: two all-passes per channel
-    for (let d = 0; d < 2; d++) {
-      for (let c = 0; c < 2; c++) {
-        const which = c * 2 + d
-        const line = diffusers[which]!
-        const p = diffusePositions[which]!
-        const delayed = line[p]!
-        const x = c === 0 ? inL : inR
-        const v = x + DIFFUSION * delayed
-        line[p] = v
-        diffusePositions[which] = p + 1 === line.length ? 0 : p + 1
-        const y = delayed - DIFFUSION * v
-        if (c === 0) inL = y
-        else inR = y
-      }
-    }
+    let delayed = dA[qA]!
+    let v = inL + DIFFUSION * delayed
+    dA[qA] = v
+    if (++qA === nA) qA = 0
+    inL = delayed - DIFFUSION * v
+    delayed = dB[qB]!
+    v = inL + DIFFUSION * delayed
+    dB[qB] = v
+    if (++qB === nB) qB = 0
+    inL = delayed - DIFFUSION * v
+    delayed = dC[qC]!
+    v = inR + DIFFUSION * delayed
+    dC[qC] = v
+    if (++qC === nC) qC = 0
+    inR = delayed - DIFFUSION * v
+    delayed = dD[qD]!
+    v = inR + DIFFUSION * delayed
+    dD[qD] = v
+    if (++qD === nD) qD = 0
+    inR = delayed - DIFFUSION * v
     // read every line, damp it, mix (Householder), feed back with the input
-    let sum = 0
-    for (let i = 0; i < lineCount; i++) {
-      const v = lines[i]![positions[i]!]!
-      const f = filters[i]! + (1 - damping) * (v - filters[i]!)
-      filters[i] = f
-      out[i] = f * gains[i]!
-      sum += out[i]!
-    }
-    sum *= mix
-    let wetL = 0
-    let wetR = 0
-    for (let i = 0; i < lineCount; i++) {
-      const v = out[i]!
-      const line = lines[i]!
-      const p = positions[i]!
-      line[p] = v - sum + (i & 1 ? inR : inL)
-      positions[i] = p + 1 === line.length ? 0 : p + 1
-      if (i & 1) wetR += i & 2 ? -v : v
-      else wetL += i & 2 ? -v : v
-    }
+    f0 += keep * (l0[p0]! - f0)
+    const o0 = f0 * g0
+    f1 += keep * (l1[p1]! - f1)
+    const o1 = f1 * g1
+    f2 += keep * (l2[p2]! - f2)
+    const o2 = f2 * g2
+    f3 += keep * (l3[p3]! - f3)
+    const o3 = f3 * g3
+    f4 += keep * (l4[p4]! - f4)
+    const o4 = f4 * g4
+    f5 += keep * (l5[p5]! - f5)
+    const o5 = f5 * g5
+    f6 += keep * (l6[p6]! - f6)
+    const o6 = f6 * g6
+    f7 += keep * (l7[p7]! - f7)
+    const o7 = f7 * g7
+    const sum = (o0 + o1 + o2 + o3 + o4 + o5 + o6 + o7) * 0.25
+    l0[p0] = o0 - sum + inL
+    if (++p0 === n0) p0 = 0
+    l1[p1] = o1 - sum + inR
+    if (++p1 === n1) p1 = 0
+    l2[p2] = o2 - sum + inL
+    if (++p2 === n2) p2 = 0
+    l3[p3] = o3 - sum + inR
+    if (++p3 === n3) p3 = 0
+    l4[p4] = o4 - sum + inL
+    if (++p4 === n4) p4 = 0
+    l5[p5] = o5 - sum + inR
+    if (++p5 === n5) p5 = 0
+    l6[p6] = o6 - sum + inL
+    if (++p6 === n6) p6 = 0
+    l7[p7] = o7 - sum + inR
+    if (++p7 === n7) p7 = 0
     const o = index - outFrom
-    if (outL && outR && o >= 0 && o < outL.length) {
-      outL[o] = outL[o]! + k * wetL
-      outR[o] = outR[o]! + k * wetR
+    if (o >= 0 && o < outLength) {
+      outL![o] = outL![o]! + k * (o0 - o2 + o4 - o6)
+      outR![o] = outR![o]! + k * (o1 - o3 + o5 - o7)
     }
   }
+  positions[0] = p0
+  filters[0] = f0
+  positions[1] = p1
+  filters[1] = f1
+  positions[2] = p2
+  filters[2] = f2
+  positions[3] = p3
+  filters[3] = f3
+  positions[4] = p4
+  filters[4] = f4
+  positions[5] = p5
+  filters[5] = f5
+  positions[6] = p6
+  filters[6] = f6
+  positions[7] = p7
+  filters[7] = f7
+  diffusePositions[0] = qA
+  diffusePositions[1] = qB
+  diffusePositions[2] = qC
+  diffusePositions[3] = qD
   state.prePosition = prePosition
 }
 

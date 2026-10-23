@@ -164,7 +164,7 @@
     const hit = locate(event, index)
     if (!hit) return
     const { bar, x, y } = hit
-    if (y < bar.top - 12) {
+    if (y < chordTop(bar) + 22) {
       const beat = 1 + Math.floor(tickAt(bar, x) / ticksPerBeat)
       onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
       return
@@ -229,6 +229,10 @@
     }
   })
 
+  /** Chord symbols sit above the staff and above the bar's highest note. */
+  const chordTop = (bar: DrawnBar) =>
+    Math.max(2, Math.min(bar.top - 34, ...bar.events.map((e) => e.box.y - 24)))
+
   const beatX = (bar: DrawnBar, beat: number) =>
     xForTick(bar.events, (beat - 1) * ticksPerBeat, bar.x + bar.width)
 </script>
@@ -278,7 +282,7 @@
                 type="button"
                 class="music-chord"
                 style:left="{beatX(bar, chord.beat)}px"
-                style:top="{bar.top - 34}px"
+                style:top="{chordTop(bar)}px"
                 title={t('editChord')}
                 onclick={(event) =>
                   onChord(bar.section, bar.bar, chord.beat, { x: event.clientX, y: event.clientY })}

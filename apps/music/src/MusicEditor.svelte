@@ -484,7 +484,11 @@
         {/each}
       </select>
     {/if}
-    <span class="music-render-state" aria-live="polite"
+    <span
+      class="music-render-state"
+      aria-live="polite"
+      data-render-ms={player.lastRender?.ms}
+      data-render-full={player.lastRender?.full}
       >{player.rendering ? t('rendering') : player.lastRender ? t('ready') : ''}</span
     >
   </div>

@@ -11,10 +11,10 @@ import {
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
+export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code' | 'music'
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
-const pageKinds: Kind[] = ['code']
+const pageKinds: Kind[] = ['code', 'music']
 export const repoRoot = resolve(__dirname, '../..')
 
 /** Firefox exposes native clipboard reads through its testing preference. */
@@ -63,7 +63,7 @@ async function activeEditor(page: Page): Promise<EditorRoot> {
   return panel.locator('.editor-page')
 }
 
-async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
+export async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
   const frame = await activeEditor(page)
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name }).click()
@@ -90,8 +90,8 @@ export async function useTemplate(card: Locator, options: { timeout?: number } =
     .click(options)
 }
 
-export type IslandKind = Exclude<Kind, 'code'>
-export async function editor(page: Page, kind: 'code'): Promise<Locator>
+export type IslandKind = Exclude<Kind, 'code' | 'music'>
+export async function editor(page: Page, kind: 'code' | 'music'): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {

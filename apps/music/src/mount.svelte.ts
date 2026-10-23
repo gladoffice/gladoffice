@@ -115,14 +115,7 @@ export async function mountEditor(
     },
     async onOpenExample() {
       const example = await exampleScore()
-      // an untouched new score becomes the example; otherwise it opens in a new tab
-      if (!original && !edited) {
-        controller.replace(example.doc)
-        edited = false
-        context.onDirty(false)
-        context.onTitle((name = nameFor(example.doc.meta.title, 'Morning Light')))
-        return
-      }
+      // the example opens in its own tab, named and unedited
       if (context.openNew)
         context.openNew({
           id: crypto.randomUUID(),

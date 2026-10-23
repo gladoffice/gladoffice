@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Music (docs/spec/music.md): the sample score opens, plays, takes an edit and exports
+// WAV; the notation font comes from our own origin.
+import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
+
+// run from the repository root, as the other suites' fixtures are
+const sample = 'fixtures/music/morning-light.gladmusic'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+/** Requests that leave our own origin (the jsDelivr font host above all). */
+function thirdParty(page: Page, origin: string): string[] {
+  const seen: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (/^https?:$/.test(url.protocol) && url.origin !== origin) seen.push(request.url())
+  })
+  return seen
+}
+
+const ready = (music: Awaited<ReturnType<typeof editor>>) =>
+  expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
+
+test('music editor opens the sample, plays, edits a note and exports wav', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(240_000)
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-title')).toHaveText('晨光 Morning Light')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  await expect(music.locator('.music-chord').first()).toHaveText('D')
+  await ready(music)
+
+  // play: the cursor appears and the clock moves
+  await music.getByRole('button', { name: 'Play' }).click()
+  await expect(music.locator('.music-cursor')).toHaveCount(1, { timeout: 30_000 })
+  await expect(music.locator('.music-clock')).not.toHaveText(/^0:00 \//, { timeout: 30_000 })
+  await music.getByRole('button', { name: 'Stop' }).click()
+
+  // select A's first note (F#5) and move it a step up in D major: G5
+  const notes = music.locator('.music-system-svg').first().locator('.vf-stavenote')
+  const box = (await notes.nth(2).boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6)
+  await expect(music.locator('.music-status')).toContainText('A, bar 1, note 1: F#5, Quarter note')
+  await page.keyboard.press('ArrowUp')
+  await expect(music.locator('.music-status')).toContainText('G5, Quarter note')
+  await page.keyboard.press('6')
+  await expect(music.locator('.music-status')).toContainText('G5, Half note')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(music.locator('.music-status')).toContainText('G5, Quarter note')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await ready(music)
+
+  // export: a 16-bit stereo WAV as long as the piece
+  const download = page.waitForEvent('download')
+  await fileMenuItem(page, /^Export as WAV \(16-bit\)/)
+  const wav = await download
+  const path = testInfo.outputPath('song.wav')
+  await wav.saveAs(path)
+  expect(wav.suggestedFilename()).toBe('morning-light.wav')
+  const bytes = await readFile(path)
+  expect(bytes.subarray(0, 4).toString()).toBe('RIFF')
+  expect(bytes.readUInt16LE(22)).toBe(2)
+  expect(bytes.readUInt16LE(34)).toBe(16)
+  const seconds = bytes.readUInt32LE(40) / (44_100 * 4)
+  expect(Math.abs(seconds - 71.25)).toBeLessThan(0.625)
+})
+
+test('music editor makes no third-party requests', async ({ page, baseURL }) => {
+  const outside = thirdParty(page, new URL(baseURL!).origin)
+  const fonts: string[] = []
+  page.on('request', (request) => {
+    if (/bravura.*\.woff2/i.test(request.url())) fonts.push(request.url())
+  })
+  await page.getByRole('button', { name: 'New Song', exact: true }).click()
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  await ready(music)
+  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Stop' }).click()
+  expect(fonts.length).toBeGreaterThan(0)
+  expect(fonts.every((url) => url.startsWith(new URL(baseURL!).origin))).toBe(true)
+  expect(outside).toEqual([])
+})

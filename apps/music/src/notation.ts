@@ -82,8 +82,8 @@ export interface DrawnBar {
 }
 
 /** The stave's top in the system: room above for chord symbols and high notes. */
-export const STAVE_Y = 36
-export const SYSTEM_HEIGHT = 156
+export const STAVE_Y = 56
+export const SYSTEM_HEIGHT = 176
 const DURATIONS: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q', 8: '8', 16: '16' }
 
 function keyOf(midi: number, key: KeyInfo): string {

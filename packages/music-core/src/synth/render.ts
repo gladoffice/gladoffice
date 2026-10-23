@@ -73,22 +73,53 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   return specs
 }
 
-/** The segment's mono samples. Each event's randomness is seeded from its own content. */
-export function renderSegment(spec: SegmentSpec, seed: number, sr: number): Float32Array {
-  const out = new Float32Array(spec.length)
-  for (const event of spec.events) {
-    const rng = mulberry32(
-      hash32(`${spec.track.instrument.preset}:${event.offset}:${event.pitches.join(',')}`, seed),
-    )
-    const voice = renderVoice(
-      spec.track.instrument.preset,
+const DRUMS = new Set(['kick', 'snare', 'hat'])
+
+/** Rendered voices by content, so a repeated note or drum hit renders once. */
+const voices = new Map<string, Float32Array>()
+let voiceSamples = 0
+const VOICE_BUDGET = 12_000_000
+
+/**
+ * One event's samples. Its randomness is seeded from its own content (and a drum hit's
+ * place in the bar, for variety between the hits of a bar), never from render order.
+ */
+function voiceFor(
+  spec: SegmentSpec,
+  event: SegmentSpec['events'][number],
+  seed: number,
+  sr: number,
+): Float32Array {
+  const preset = spec.track.instrument.preset
+  const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${DRUMS.has(preset) ? `:${event.offset}` : ''}`
+  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}`
+  const cached = voices.get(key)
+  if (cached) return cached
+  const rendered = Float32Array.from(
+    renderVoice(
+      preset,
       spec.params,
       event.pitches,
       event.hold,
       event.vel,
       sr,
-      rng,
-    )
+      mulberry32(hash32(content, seed)),
+    ),
+  )
+  if (voiceSamples + rendered.length > VOICE_BUDGET) {
+    voices.clear()
+    voiceSamples = 0
+  }
+  voices.set(key, rendered)
+  voiceSamples += rendered.length
+  return rendered
+}
+
+/** The segment's mono samples. */
+export function renderSegment(spec: SegmentSpec, seed: number, sr: number): Float32Array {
+  const out = new Float32Array(spec.length)
+  for (const event of spec.events) {
+    const voice = voiceFor(spec, event, seed, sr)
     const n = Math.min(voice.length, out.length - event.offset)
     for (let i = 0; i < n; i++) out[event.offset + i] = out[event.offset + i]! + voice[i]!
   }

@@ -1053,6 +1053,14 @@ export async function mountInPage(
       onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       request: (command) => receiveMounted({ type: 'command', command }),
+      // a derived or example document opens in its own tab, as from an island
+      openNew: (file, options) =>
+        receiveMounted({
+          type: 'new-document',
+          kind: tab.kind,
+          file,
+          ...(options?.background ? { background: true } : {}),
+        }),
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
           ? Promise.resolve(false)
