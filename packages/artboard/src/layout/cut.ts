@@ -60,6 +60,8 @@ export interface RPage {
   stuck: string[]
   /** art running down most of the page (a picture strip along an edge): behind every section */
   art: Floater[]
+  /** section groups split into their bands: the id of each, and the band that stands for it */
+  replaced: Record<string, string>
 }
 
 /** overlaps up to this (page px) are not overlaps; containment is within it */
@@ -136,7 +138,8 @@ function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
 
 /** a text's lines at a width and size, estimated (average glyph widths, CJK square) */
 function lineWidths(el: Extract<CanvasElement, { type: 'text' }>, size: number): number[] {
-  const advance = (ch: string) => (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size)
+  const advance = (ch: string) =>
+    /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size
   return el.text.split('\n').map((par) => {
     let w = 0
     for (const ch of par) w += advance(ch) + (el.letterSpacing || 0)
@@ -150,7 +153,10 @@ export function estimateTextHeight(
   width: number,
   size = el.fontSize || 16,
 ): number {
-  const lines = lineWidths(el, size).reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, width - 8))), 0)
+  const lines = lineWidths(el, size).reduce(
+    (a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, width - 8))),
+    0,
+  )
   return lines * size * (el.lineHeight || 1.2)
 }
 
@@ -162,14 +168,22 @@ function inkBox(el: CanvasElement, box: RBox): RBox {
   if (el.type !== 'text' || tilted(el) || el.vertical) return box
   const size = el.fontSize || 16
   const widths = lineWidths(el, size)
-  const lines = widths.reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, el.width - 8))), 0)
+  const lines = widths.reduce(
+    (a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, el.width - 8))),
+    0,
+  )
   const widest = Math.max(0, ...widths)
   // one line narrower than its box: the box's ink is where its alignment puts it
   let x = box.x
   let wide = box.w
   if (lines === 1 && widest + 0.5 * size < box.w) {
     wide = widest + 0.5 * size
-    x = el.align === 'center' ? box.x + (box.w - wide) / 2 : el.align === 'right' ? box.x + box.w - wide : box.x
+    x =
+      el.align === 'center'
+        ? box.x + (box.w - wide) / 2
+        : el.align === 'right'
+          ? box.x + box.w - wide
+          : box.x
   }
   const h = Math.min(box.h, estimateTextHeight(el, el.width, size))
   const y =
@@ -202,6 +216,9 @@ const contains = (outer: RBox, inner: RBox) =>
   overlap(outer, inner) >= 0.9 * inner.w * inner.h
 
 const isText = (el: CanvasElement) => el.type === 'text'
+
+/** an item's element ids: a chart kept whole stands for all of its members */
+const idsOf = (i: Item): string[] => (i.fixed?.kind === 'canvas' ? i.fixed.ids : [i.el.id])
 
 /** content is what a reader needs: text, anything with a role, a group holding content */
 function isContent(el: CanvasElement): boolean {
@@ -244,7 +261,9 @@ function widestGap(
     if (end(b) >= reach) last = it
     reach = Math.max(reach, end(b))
   }
-  return best ? { size: best.size, before: sorted.slice(0, best.at), after: sorted.slice(best.at) } : null
+  return best
+    ? { size: best.size, before: sorted.slice(0, best.at), after: sorted.slice(best.at) }
+    : null
 }
 
 /** nested nodes of the same direction become one */
@@ -276,12 +295,18 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (items.every((i) => isText(i.el) && !tilted(i.el)))
     return flat(
       'rows',
-      [...items].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x).map((i) => single(i, opts, stuck)),
+      [...items]
+        .sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
+        .map((i) => single(i, opts, stuck)),
     )
   // layers of one picture (a picture and its frame or mask pieces, one box): one picture
-  const same = (a: RBox, b: RBox) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2
+  const same = (a: RBox, b: RBox) =>
+    Math.abs(a.x - b.x) <= 2 &&
+    Math.abs(a.y - b.y) <= 2 &&
+    Math.abs(a.w - b.w) <= 2 &&
+    Math.abs(a.h - b.h) <= 2
   if (items.every((i) => !isText(i.el) && same(i.box, items[0]!.box)))
-    return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
+    return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.flatMap(idsOf) }
   // nothing cuts: a shape or picture holding all the others is a box
   const host = items.find(
     (h) =>
@@ -291,7 +316,13 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   )
   if (host) {
     const rest = items.filter((o) => o !== host)
-    return { kind: 'box', id: host.el.id, box: host.box, inner: cut(rest, opts, stuck), floaters: [] }
+    return {
+      kind: 'box',
+      id: host.el.id,
+      box: host.box,
+      inner: cut(rest, opts, stuck),
+      floaters: [],
+    }
   }
   // text partly over art: cut where the overlap is shallow, rows first
   const sy = widestGap(items, 'y', true)
@@ -327,7 +358,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
     }
   }
   for (const it of items) readingTexts(it.el, stuck)
-  return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.map((i) => i.el.id) }
+  return { kind: 'canvas', box: union(items.map((i) => i.box)), ids: items.flatMap(idsOf) }
 }
 
 function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
@@ -372,10 +403,19 @@ function chartClusters(items: Item[], stuck: string[]): Item[] {
       (i) =>
         i !== plot &&
         !used.has(i) &&
-        overlap(zone, { x: i.box.x - TOL, y: i.box.y - TOL, w: i.box.w + 2 * TOL, h: i.box.h + 2 * TOL }) > 0 &&
+        overlap(zone, {
+          x: i.box.x - TOL,
+          y: i.box.y - TOL,
+          w: i.box.w + 2 * TOL,
+          h: i.box.h + 2 * TOL,
+        }) > 0 &&
         i.box.w * i.box.h <= plot.box.w * plot.box.h &&
         !(i.box.w >= 0.9 * plot.box.w + 96 && i.box.h >= plot.box.h) &&
-        !(i.el.type === 'text' && (i.el.text.length > 30 || ['title', 'heading', 'subtitle', 'body'].includes(i.el.role ?? ''))),
+        !(
+          i.el.type === 'text' &&
+          (i.el.text.length > 30 ||
+            ['title', 'heading', 'subtitle', 'body'].includes(i.el.role ?? ''))
+        ),
     )
     if (near.length < 2) continue
     const members = [plot, ...near]
@@ -407,7 +447,9 @@ function layoutItems(
   for (const d of deco) {
     // a rule or a hairline counts as touching what it crosses
     const fat = { x: d.box.x - TOL, y: d.box.y - TOL, w: d.box.w + 2 * TOL, h: d.box.h + 2 * TOL }
-    const hits = content.filter((c) => overlap(c.box, Math.min(d.box.w, d.box.h) > 2 * TOL ? d.box : fat) > 0)
+    const hits = content.filter(
+      (c) => overlap(c.box, Math.min(d.box.w, d.box.h) > 2 * TOL ? d.box : fat) > 0,
+    )
     // a card or a frame: everything it covers is inside it, so it is a box in the flow
     if (!hits.length || hits.every((c) => contains(d.box, c.box))) {
       flow.push(d)
@@ -426,17 +468,31 @@ function layoutItems(
   if (rides.size) {
     const hostOf = new Map<string, Floater[]>()
     for (const [host, list] of rides)
-      hostOf.set(host.el.id, list.map((d) => ({ id: d.el.id, box: d.box })))
+      hostOf.set(
+        host.el.id,
+        list.map((d) => ({ id: d.el.id, box: d.box })),
+      )
+    const placed = new Set<string>()
     const visit = (n: RNode) => {
       if (n.kind === 'leaf' || n.kind === 'box' || n.kind === 'group') {
         const f = hostOf.get(n.id)
-        if (f) n.floaters.push(...f)
+        if (f) {
+          n.floaters.push(...f)
+          placed.add(n.id)
+        }
       }
       if (n.kind === 'rows' || n.kind === 'cols') n.children.forEach(visit)
       if (n.kind === 'box' || n.kind === 'group') visit(n.inner)
-      if (n.kind === 'canvas') for (const id of n.ids) if (hostOf.has(id)) n.ids.push(...hostOf.get(id)!.map((f) => f.id))
+      if (n.kind === 'canvas')
+        for (const id of [...n.ids])
+          if (hostOf.has(id)) {
+            n.ids.push(...hostOf.get(id)!.map((f) => f.id))
+            placed.add(id)
+          }
     }
     visit(node)
+    // a rider whose host found no node of its own goes behind, never lost
+    for (const [id, f] of hostOf) if (!placed.has(id)) behind.push(...f)
   }
   return { node, floaters: behind }
 }
@@ -449,9 +505,14 @@ const isSection = (el: CanvasElement, W: number) =>
  * One container's children (coordinates relative to it) cut into flow: what a group gets
  * when auto layout is turned on for it alone (`convertGroup`).
  */
-export function cutChildren(children: CanvasElement[], opts: CutOptions = {}): { node: RNode; floaters: Floater[]; stuck: string[] } {
+export function cutChildren(
+  children: CanvasElement[],
+  opts: CutOptions = {},
+): { node: RNode; floaters: Floater[]; stuck: string[] } {
   const stuck: string[] = []
-  const items = children.filter((c) => !c.hidden).map((c) => ({ el: c, box: inkBox(c, boxOf(c, 0, 0)) }))
+  const items = children
+    .filter((c) => !c.hidden)
+    .map((c) => ({ el: c, box: inkBox(c, boxOf(c, 0, 0)) }))
   const { node, floaters } = layoutItems(items, opts, stuck)
   return { node, floaters, stuck }
 }
@@ -462,6 +523,7 @@ function sectionsOf(
   W: number,
   H: number,
   art: Floater[] = [],
+  replaced: Record<string, string> = {},
 ): { box: RBox; items: Item[]; id?: string }[] {
   // a section made of full-width bands (groups of their own) is those bands
   const bandIds = new Set<string>()
@@ -470,26 +532,28 @@ function sectionsOf(
     if (e.hidden) continue
     const parts =
       isSection(e, W) && e.type === 'group' && !tilted(e)
-        ? e.children.filter((c) => c.type === 'group' && !c.hidden && c.width >= 0.9 * W && c.height >= 200)
+        ? e.children.filter(
+            (c) => c.type === 'group' && !c.hidden && c.width >= 0.9 * W && c.height >= 200,
+          )
         : []
     if (parts.length < 2 || e.type !== 'group') {
       shown.push(e)
       continue
     }
     for (const c of parts) bandIds.add(c.id)
+    // a link to the split group now goes to its first band
+    replaced[e.id] = parts[0]!.id
     for (const c of e.children)
       if (!c.hidden) shown.push({ ...c, x: c.x + e.x, y: c.y + e.y } as CanvasElement)
   }
   const isBand = (e: CanvasElement) => isSection(e, W) || bandIds.has(e.id)
-  const groups = shown
-    .filter(isBand)
-    .map((g) => ({
-      id: g.id,
-      box: boxOf(g, 0, 0),
-      items: (g as Extract<CanvasElement, { type: 'group' }>).children
-        .filter((c) => !c.hidden)
-        .map((c) => ({ el: c, box: inkBox(c, boxOf(c, g.x, g.y)) })),
-    }))
+  const groups = shown.filter(isBand).map((g) => ({
+    id: g.id,
+    box: boxOf(g, 0, 0),
+    items: (g as Extract<CanvasElement, { type: 'group' }>).children
+      .filter((c) => !c.hidden)
+      .map((c) => ({ el: c, box: inkBox(c, boxOf(c, g.x, g.y)) })),
+  }))
   const loose: Item[] = []
   for (const el of shown) {
     if (isBand(el)) continue
@@ -565,7 +629,8 @@ export function responsiveLayout(
   const sections: RSection[] = []
   let prevBottom = 0
   const art: Floater[] = []
-  for (const s of sectionsOf(page, width, height, art)) {
+  const replaced: Record<string, string> = {}
+  for (const s of sectionsOf(page, width, height, art, replaced)) {
     const ground: string[] = []
     const rest: Item[] = []
     for (const it of s.items) {
@@ -583,7 +648,8 @@ export function responsiveLayout(
         : n.type === 'text' && n.role === 'nav' && n.link
           ? 1
           : 0
-    const navCount = navs.length + rest.filter((i) => i.el.type === 'group').reduce((a, i) => a + navIn(i.el), 0)
+    const navCount =
+      navs.length + rest.filter((i) => i.el.type === 'group').reduce((a, i) => a + navIn(i.el), 0)
     sections.push({
       ...(s.id ? { id: s.id } : {}),
       box: s.box,
@@ -595,5 +661,5 @@ export function responsiveLayout(
     })
     prevBottom = Math.max(prevBottom, bottom(s.box))
   }
-  return { width, height, sections, stuck, art }
+  return { width, height, sections, stuck, art, replaced }
 }

@@ -144,4 +144,12 @@ describe('convertPage', () => {
       expect(Math.abs(boxes.get(id)!.width - 120)).toBeLessThanOrEqual(1)
     }
   })
+
+  it('never drops an element, hidden ones included', () => {
+    const a = text(120, 100, 600, 40)
+    const ghost = text(120, 400, 600, 40, { hidden: true })
+    const c = convertPage(page([a, ghost]), 1440, measure)
+    expect(find(c.page.elements, ghost.id)).toMatchObject({ hidden: true, layout: { absolute: true } })
+    expect(find(c.page.elements, a.id)).toBeTruthy()
+  })
 })
