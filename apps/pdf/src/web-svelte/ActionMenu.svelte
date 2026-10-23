@@ -1,6 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   import type { IconNode } from 'lucide';
+  export function positionPopover(
+    panel: HTMLElement,
+    at: HTMLElement | { x: number; y: number },
+    offset = 2,
+  ) {
+    if (at instanceof HTMLElement) {
+      const rect = at.getBoundingClientRect();
+      at = {
+        x: getComputedStyle(at).direction === 'rtl' ? rect.right - panel.offsetWidth : rect.left,
+        y: rect.bottom + offset,
+      };
+    }
+    panel.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - panel.offsetWidth))}px`;
+    panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`;
+  }
+
   export type ActionMenuEntry =
     | {
         label: string;
@@ -15,24 +31,24 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
 
-  let { entries }: { entries: ActionMenuEntry[] } = $props();
+  let {
+    entries,
+    onOpenChange,
+    id,
+  }: { entries: ActionMenuEntry[]; onOpenChange?: (open: boolean) => void; id?: string } = $props();
   let menu: HTMLDivElement;
   let launcher: HTMLElement | null = null;
   const enabled = () => [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
 
   export function open(at: HTMLElement | { x: number; y: number }) {
-    launcher = document.activeElement as HTMLElement | null;
+    launcher = at instanceof HTMLElement ? at : (document.activeElement as HTMLElement | null);
     menu.showPopover();
-    if (at instanceof HTMLElement) {
-      const rect = at.getBoundingClientRect();
-      at = {
-        x: getComputedStyle(at).direction === 'rtl' ? rect.right - menu.offsetWidth : rect.left,
-        y: rect.bottom + 2,
-      };
-    }
-    menu.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - menu.offsetWidth))}px`;
-    menu.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - menu.offsetHeight))}px`;
+    positionPopover(menu, at);
     enabled()[0]?.focus();
+  }
+
+  export function close() {
+    menu.hidePopover();
   }
 
   function keyboard(event: KeyboardEvent) {
@@ -68,10 +84,12 @@
 </script>
 
 <div
+  {id}
   bind:this={menu}
   popover="auto"
   role="menu"
   onbeforetoggle={(event) => {
+    onOpenChange?.(event.newState === 'open');
     if (event.newState === 'closed') launcher?.focus();
   }}
   {@attach (element) => {

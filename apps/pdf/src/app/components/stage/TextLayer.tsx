@@ -9,7 +9,8 @@ import { useViewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewSto
 import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
 import { protectActions } from '@/app/protect/protectActions';
 import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
-import { PdfSelectionAiHost } from '../ai/PdfAgentEntryHost';
+import PdfSelectionAiHost from '../ai/PdfSelectionAiHost.svelte';
+import { SvelteFeature } from '../SvelteFeature';
 
 const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = {
   highlight: ANNOT.HIGHLIGHT,
@@ -157,7 +158,7 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
       }}
     >
       {tool === 'select' && (
-        <PdfSelectionAiHost pageIndex={pageIndex} rects={showRects} zoom={zoom} />
+        <SvelteFeature component={PdfSelectionAiHost} props={{ pageIndex, rects: showRects, zoom }} />
       )}
       {showRects.map((r, i) => (
         <div

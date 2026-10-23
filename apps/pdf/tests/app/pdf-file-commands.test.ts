@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
+import { act } from '@testing-library/react';
+import { flushSync } from 'svelte';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
 import '../engine/helpers/pdfium';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 import WelcomeScreen from '@/app/components/WelcomeScreen.svelte';
-import { SvelteFeature } from '@/app/components/SvelteFeature';
-import { FileMenu } from '@/app/components/ribbon/FileMenu';
+import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { useFileActions } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
@@ -23,10 +25,11 @@ import { getCjkRegion, setCjkRegion } from '@/engine/text/config';
 vi.mock('@/app/App', () => ({ App: () => null }));
 let handle: PdfEditorHandle | undefined;
 const cleanups: Array<() => void> = [];
-afterEach(() => {
+afterEach(async () => {
   for (const undo of cleanups.splice(0)) undo();
-  cleanup();
+  await cleanupSvelte();
   act(() => handle?.dispose());
+  flushSync();
   handle = undefined;
   vi.restoreAllMocks();
   localStorage.clear();
@@ -73,9 +76,11 @@ it('PDF New asks the shell for a new document without replacing the dirty source
   const source = useDocumentStore.getState();
   const history = useHistoryStore.getState().past;
   const before = (await handle!.save()).bytes;
-  const menu = render(<FileMenu />);
+  const menu = renderSvelte(Ribbon, {});
   fireEvent.click(menu.getByRole('button', { name: 'File' }));
+  flushSync();
   fireEvent.click(await menu.findByRole('menuitem', { name: /New blank PDF/ }));
+  flushSync();
   // The shell's own New route (as Home and Docs use): it names the tab and keeps it clean.
   await waitFor(() => expect(newRequests).toEqual(['pdf']));
   expect(openNew).not.toHaveBeenCalled();
@@ -90,6 +95,7 @@ it('PDF New refuses a disposed host', async () => {
   const { openNew, newRequests } = await open();
   const host = getPlatform();
   act(() => handle!.dispose());
+  flushSync();
   handle = undefined;
   expect(host.newDocument?.()).toBe(false);
   expect(await useFileActions().newBlank()).toBe(false);
@@ -109,6 +115,7 @@ it('PDF delivered New shortcuts use the same document creation action', async ()
   expect(event.defaultPrevented).toBe(true);
   await waitFor(() => expect(newRequests).toEqual(['pdf']));
   act(() => handle!.dispose());
+  flushSync();
   handle = undefined;
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, cancelable: true }));
   await Promise.resolve();
@@ -120,6 +127,7 @@ it('PDF generated-document capability refuses calls after its host is disposed',
   const host = getPlatform();
   const bytes = (await handle!.save()).bytes;
   act(() => handle!.dispose());
+  flushSync();
   handle = undefined;
   expect(host.openNew?.({ name: 'generated.pdf', bytes })).toBe(false);
   expect(openNew).not.toHaveBeenCalled();
@@ -134,6 +142,7 @@ it('PDF island CJK choices preserve source bytes and history across live languag
   const history = useHistoryStore.getState().past;
   const saved = await handle!.save();
   await act(() => handle!.setLang('zh-TW'));
+  flushSync();
   expect(getCjkRegion()).toBe('JP');
   preferences.set('SC');
   expect(getCjkRegion()).toBe('SC');
@@ -142,6 +151,7 @@ it('PDF island CJK choices preserve source bytes and history across live languag
   expect(useHistoryStore.getState().past).toBe(history);
   expect((await handle!.save()).bytes).toEqual(saved.bytes);
   act(() => handle!.dispose());
+  flushSync();
   handle = undefined;
   expect(preferences.set('TC')).toBe(false);
   expect(getCjkRegion()).toBe('SC');
@@ -150,13 +160,16 @@ it('PDF island CJK choices preserve source bytes and history across live languag
 it('PDF welcome actions ask the host to create and open documents', async () => {
   const { newRequests } = await open();
   act(() => useDocumentStore.getState().close());
+  flushSync();
   const onOpen = vi.fn();
   window.addEventListener('gladoffice-open-request', onOpen);
   cleanups.push(() => window.removeEventListener('gladoffice-open-request', onOpen));
-  const view = render(<SvelteFeature component={WelcomeScreen} props={{}} />);
+  const view = renderSvelte(WelcomeScreen, {});
   fireEvent.click(view.getByTestId('welcome-new'));
+  flushSync();
   expect(newRequests).toEqual(['pdf']);
   fireEvent.click(view.getByTestId('welcome-open'));
+  flushSync();
   expect(onOpen).toHaveBeenCalledTimes(1);
   expect(useDocumentStore.getState().doc).toBeNull();
 });

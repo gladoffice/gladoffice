@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from 'radix-ui';
 import { PageStage } from '@/app/components/stage/PageStage';
 import { CommentedPageStage } from '@/app/components/stage/CommentedPageStage';
-import { Ribbon } from '@/app/components/ribbon/Ribbon';
+import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
 import { SvelteFeature } from '@/app/components/SvelteFeature';
 import { flushSync } from 'svelte';
@@ -76,7 +76,7 @@ afterEach(() => {
 it('PDF facing controls keep second-page rectangle tools and navigation on their own page', async () => {
   const view = render(
     <Tooltip.Provider>
-      <Ribbon />
+      <SvelteFeature component={Ribbon} props={{}} />
       <PageStage />
     </Tooltip.Provider>,
   );

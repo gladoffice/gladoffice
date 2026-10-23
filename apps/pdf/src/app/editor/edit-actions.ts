@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+// SPDX-License-Identifier: Apache-2.0
 import { editorStore } from '@/app/editor/editorSession';
 import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
@@ -13,8 +13,8 @@ import { exportSelectedImage } from '@/app/document/exportActions';
 const INSERTED_IMAGE_RATIO = 0.4;
 
 /** Editor actions that are not part of Stirling's toolbar controller. */
-export function useEditActions() {
-  const alignLines = useCallback((align: 'left' | 'center' | 'right') => {
+export function editActions() {
+  const alignLines = (align: 'left' | 'center' | 'right') => {
     const doc = editorStore.document;
     if (!doc) return;
     const mode = align === 'center' ? 'center-h' : align;
@@ -28,9 +28,9 @@ export function useEditActions() {
         }
       }
     }
-  }, []);
+  };
 
-  const mergeRuns = useCallback(() => {
+  const mergeRuns = () => {
     const doc = editorStore.document;
     if (!doc) return;
     const ids = editorStore.selection.value.runIds;
@@ -39,9 +39,9 @@ export function useEditActions() {
     if (pageIndex === undefined) return;
     editorStore.dispatch(new MergeRunsCommand({ pageIndex, runIds: ids }));
     editorStore.selection.clear();
-  }, []);
+  };
 
-  const ungroupParagraph = useCallback(() => {
+  const ungroupParagraph = () => {
     const doc = editorStore.document;
     if (!doc) return;
     const id = editorStore.selection.value.runIds[0];
@@ -50,9 +50,9 @@ export function useEditActions() {
     if (!page) return;
     editorStore.dispatch(new UngroupParagraphCommand({ pageIndex: page.index, runId: id }));
     editorStore.selection.clear();
-  }, []);
+  };
 
-  const insertImage = useCallback(async () => {
+  const insertImage = async () => {
     const doc = editorStore.document;
     if (!doc) return;
     const file = await pickImageFile();
@@ -86,21 +86,20 @@ export function useEditActions() {
     });
     editorStore.dispatch(cmd);
     if (cmd.insertedImageId) editorStore.selection.selectImage(cmd.insertedImageId);
-  }, []);
+  };
 
-  const extractSelectedImage = useCallback(async () => {
+  const extractSelectedImage = async () => {
     await exportSelectedImage();
-  }, []);
+  };
 
-  const replaceSelectedImage = useCallback(
-    async (replace: (image: DecodedImage, jpegBytes?: Uint8Array) => void) => {
-      const file = await pickImageFile();
-      if (!file) return;
-      const { decoded, jpegBytes } = await decodeImageForEmbed(file);
-      replace(decoded, jpegBytes);
-    },
-    [],
-  );
+  const replaceSelectedImage = async (
+    replace: (image: DecodedImage, jpegBytes?: Uint8Array) => void,
+  ) => {
+    const file = await pickImageFile();
+    if (!file) return;
+    const { decoded, jpegBytes } = await decodeImageForEmbed(file);
+    replace(decoded, jpegBytes);
+  };
 
   return {
     alignLines,

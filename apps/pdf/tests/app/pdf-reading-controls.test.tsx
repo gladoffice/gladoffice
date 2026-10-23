@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
 import '../engine/helpers/pdfium';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from 'radix-ui';
-import { Ribbon } from '@/app/components/ribbon/Ribbon';
+import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { PageStage } from '@/app/components/stage/PageStage';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -43,11 +46,12 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
   const history = useHistoryStore.getState().past;
   const view = render(
     <Tooltip.Provider>
-      <Ribbon />
+      <SvelteFeature component={Ribbon} props={{}} />
       <PageStage />
     </Tooltip.Provider>,
   );
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.night') }));
+  flushSync();
   await waitFor(() =>
     expect(view.getByTestId('page-stage')).toHaveAttribute('data-pdf-night', 'true'),
   );
@@ -59,22 +63,24 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
 });
 
 it('PDF active-tab click collapses and restores the ribbon without losing its command state', async () => {
-  const view = render(
-    <Tooltip.Provider>
-      <Ribbon />
-    </Tooltip.Provider>,
-  );
+  const view = renderSvelte(Ribbon, {});
   const command = view.getByTestId('zoom-in');
   const home = view.getByRole('tab', { name: 'Home' });
   fireEvent.click(home);
+  flushSync();
   expect(view.queryByRole('tabpanel')).toBeNull();
   expect(command.isConnected).toBe(true);
   expect(loadViewPreferences().ribbonCollapsed).toBe(true);
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.expandRibbon') }));
+  flushSync();
   await waitFor(() => expect(view.getByRole('tabpanel')).toBeVisible());
   expect(view.getByTestId('zoom-in')).toBe(command);
   fireEvent.click(home);
+  flushSync();
   fireEvent.click(view.getByRole('tab', { name: 'Review' }));
+  flushSync();
   expect(view.getByRole('tabpanel')).toBeVisible();
   expect(view.getByText('Sticky note')).toBeVisible();
 });
+
+afterEach(cleanupSvelte);

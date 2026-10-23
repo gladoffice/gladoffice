@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { Tooltip } from 'radix-ui';
-import { FormsTab } from '@/app/components/ribbon/tabs/FormsTab';
+import FormsTab from '@/app/components/ribbon/tabs/FormsTab.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -19,19 +20,15 @@ beforeEach(async () => {
     .openBytes({ name: 'flat.pdf', bytes: await createBlankDocument() });
 });
 afterEach(() => {
-  cleanup();
   useDocumentStore.getState().close();
   useUiStore.setState({ toasts: [] });
   useFormStore.setState({ filling: false });
 });
 it('PDF Forms ribbon exposes fill navigation and completion on flat documents', async () => {
-  render(
-    <Tooltip.Provider>
-      <FormsTab />
-    </Tooltip.Provider>,
-  );
+  renderSvelte(FormsTab, {});
   expect(screen.getByTestId('forms-next')).toBeDisabled();
   fireEvent.click(screen.getByTestId('forms-finish'));
+  flushSync();
   await waitFor(() =>
     expect(
       useUiStore.getState().toasts.some((x) => x.message === 'All required fields are complete.'),
@@ -39,13 +36,10 @@ it('PDF Forms ribbon exposes fill navigation and completion on flat documents', 
   );
 });
 it('PDF Forms ribbon offers annotation-based check marks for flat documents', async () => {
-  render(
-    <Tooltip.Provider>
-      <FormsTab />
-    </Tooltip.Provider>,
-  );
+  renderSvelte(FormsTab, {});
   expect(screen.getByTestId('forms-check')).toBeEnabled();
   fireEvent.click(screen.getByTestId('forms-check'));
+  flushSync();
   await waitFor(() => expect(useViewStore.getState().tool).toBe('stamp'));
   expect(useAnnotationStore.getState().stamp).toMatchObject({
     kind: 'image',
@@ -53,3 +47,5 @@ it('PDF Forms ribbon offers annotation-based check marks for flat documents', as
     labelKey: 'forms.fill.check',
   });
 });
+
+afterEach(cleanupSvelte);

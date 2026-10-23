@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import '../engine/helpers/pdfium';
@@ -10,7 +12,7 @@ import { annotationActions } from '@/app/annotations/annotationActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { BUILTIN_STAMPS, useAnnotationStore } from '@/app/stores/annotationStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
-import { ReviewTab } from '@/app/components/ribbon/tabs/ReviewTab';
+import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 
 async function open() {
@@ -30,6 +32,7 @@ function place(view: ReturnType<typeof render>) {
     layer,
     new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 120, clientY: 120 }),
   );
+  flushSync();
 }
 
 it('flat marks use 24pt stamp placement with a captured current-permission guard', async () => {
@@ -73,28 +76,31 @@ it('PDF chosen mark labels follow a live language switch', async () => {
   await initI18n();
   await open();
   expect(await formActions.chooseStaticMark('check')).toBe(true);
-  const view = render(<ReviewTab />);
+  const view = renderSvelte(ReviewTab, {});
   const stamp = view.getByTestId('tool-stamp');
   expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
   await act(async () => {
     await changeLanguage('de');
   });
+  flushSync();
   expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
   expect(i18next.t('forms.fill.check')).not.toBe('Check mark');
   await act(async () => {
     await changeLanguage('en');
   });
+  flushSync();
 });
 
 it('PDF built-in stamp names follow a live language switch', async () => {
   await initI18n();
   await open();
-  const view = render(<ReviewTab />);
+  const view = renderSvelte(ReviewTab, {});
   await act(async () => {
     await changeLanguage('de');
   });
-  // Radix opens its menu on a primary-button pointer down
-  fireEvent.pointerDown(view.getByTestId('tool-stamp'), { button: 0, pointerType: 'mouse' });
+  flushSync();
+  fireEvent.click(view.getByTestId('tool-stamp'));
+  flushSync();
   for (const stamp of BUILTIN_STAMPS) {
     expect(stamp.labelKey).toBeTruthy();
     expect(await view.findByRole('menuitem', { name: i18next.t(stamp.labelKey!) })).toBeTruthy();
@@ -103,4 +109,7 @@ it('PDF built-in stamp names follow a live language switch', async () => {
   await act(async () => {
     await changeLanguage('en');
   });
+  flushSync();
 });
+
+afterEach(cleanupSvelte);

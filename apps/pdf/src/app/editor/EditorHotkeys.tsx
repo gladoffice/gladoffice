@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { editorStore, exitEditMode, isEditing, withTextFonts } from '@/app/editor/editorSession';
 import { useEditorKeyboardShortcuts } from '@/app/editor/hooks/useEditorKeyboardShortcuts';
 import { useEditorClipboard } from '@/app/editor/hooks/useEditorClipboard';
-import { useSelectionActions } from '@/app/editor/hooks/useSelectionActions';
-import { useEditActions } from '@/app/editor/hooks/useEditActions';
+import { selectionActions } from '@/app/editor/selection-actions';
+import { editActions } from '@/app/editor/edit-actions';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { readAllPages } from '@/engine/text/session';
 import { useFileActions } from '@/app/hooks/useFileActions';
@@ -12,8 +12,8 @@ import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
 /** Keyboard shortcuts and clipboard behaviour that only apply while editing. */
 export function EditorHotkeys() {
-  const sel = useSelectionActions(editorStore);
-  const actions = useEditActions();
+  const sel = selectionActions(editorStore);
+  const actions = editActions();
   const files = useFileActions();
 
   const hasSelection = useCallback(() => {

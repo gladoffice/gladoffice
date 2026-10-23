@@ -127,7 +127,13 @@ parents host converted children through `SvelteFeature`:
    B2b must move Password/Error dialogs to the native top layer too: their retained
    Radix overlays cannot cover an open native modal during this intermediate batch.
    Acceptance: `PDF modal closes on Escape, the close button and a backdrop click but not on its padding`,
-   `PDF modal focuses its first control and returns focus to the launcher on close`.
+   `PDF modal focuses its first control and returns focus to the launcher on close`,
+   `PDF insert dialog inserts blank pages and selected file pages with undo`,
+   `PDF compare dialog reports real page differences and switches previews`,
+   `PDF measure dialog calibrates points and saves an undoable measurement`,
+   `PDF batch dialog reorders files and exports processed PDFs`,
+   `PDF sign dialog loads an ID with Enter and certifies the document`,
+   `PDF password dialog retries an encrypted file and error dialog dismisses its message`.
 3. B3: side panels (the left panel and its five panels, the properties panels).
    Keep thumbnail render queues and bitmap release, page selection and reordering,
    bookmark scan cancellation, annotation/form edits and mobile properties focus.
@@ -136,6 +142,12 @@ parents host converted children through `SvelteFeature`:
    Acceptance: `PDF action menu moves through enabled items with arrow keys and runs the chosen one`,
    `PDF action menu closes on Escape and returns focus to its launcher`.
 4. B4: ribbon and toolbar (buttons, menus, File menu, font list, tabs, toolbar hooks).
+   Use native popovers for action menus and the font picker, sharing start-aligned,
+   viewport-clamped positioning and restoring trigger focus on close. Preserve
+   the contextual Edit tab, collapsed command state, selection actions and AI entry.
+   The temporary React ribbon entry only mounts the Svelte component until B6.
+   Acceptance: `PDF font picker closes on Escape before editor shortcuts and restores trigger focus`,
+   `PDF ribbon action menu keeps trigger state and keyboard dismissal`.
 5. B5: page stage and its overlays (text, annotation, form, link, find and draw
    layers, page view and stage, the text and image editing overlays, marquee).
 6. B6: root (App, hotkeys, the mount in `web/index.ts`); the stores become

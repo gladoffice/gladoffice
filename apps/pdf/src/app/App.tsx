@@ -1,6 +1,6 @@
 // Modified by GladOffice.
 import { Tooltip } from 'radix-ui';
-import { Ribbon } from './components/ribbon/Ribbon';
+import Ribbon from './components/ribbon/Ribbon.svelte';
 import LeftPanel from './components/panels/LeftPanel.svelte';
 import { CommentedPageStage } from './components/stage/CommentedPageStage';
 import XfaWarningHost from './components/dialogs/XfaWarningHost.svelte';
@@ -47,7 +47,7 @@ export function App() {
           if (useUiStore.getState().busy === 'textFonts') e.preventDefault();
         }}
       >
-        <Ribbon />
+        <SvelteFeature component={Ribbon} props={{}} />
         <div className="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="pdf-workspace">
           <div className="flex min-h-0 min-w-0 flex-1">
             {hasDoc && <SvelteFeature component={LeftPanel} props={{}} />}

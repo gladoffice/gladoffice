@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Tooltip } from 'radix-ui';
 import { TextLayer } from '@/app/components/stage/TextLayer';
-import { Ribbon } from '@/app/components/ribbon/Ribbon';
+import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -51,8 +52,11 @@ function dragSelection() {
     return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
   };
   fireEvent(layer, new MouseEvent('pointerdown', { bubbles: true, button: 0, ...point(6) }));
+  flushSync();
   fireEvent(layer, new MouseEvent('pointermove', { bubbles: true, button: 0, ...point(13) }));
+  flushSync();
   fireEvent(layer, new MouseEvent('pointerup', { bubbles: true, button: 0, ...point(13) }));
+  flushSync();
 }
 it('PDF native selection Ask AI preserves captured text after focus without sending', async () => {
   entry.setAvailable(true);
@@ -66,8 +70,10 @@ it('PDF native selection Ask AI preserves captured text after focus without send
   const ask = await screen.findByRole('button', { name: 'Ask AI' });
   expect(requestAgent).not.toHaveBeenCalled();
   fireEvent.pointerDown(ask, { button: 0 });
+  flushSync();
   screen.getByRole('textbox').focus();
   fireEvent.click(ask);
+  flushSync();
   expect(requestAgent).toHaveBeenCalledTimes(1);
   const request = requestAgent.mock.calls[0]![0];
   expect(request).toMatchObject({
@@ -87,10 +93,13 @@ it('PDF preset opening prepares nothing remotely and an explicit preset sends on
   dragSelection();
   const presets = await screen.findByText('Suggested prompts');
   fireEvent.click(presets);
+  flushSync();
   expect(requestAgent).not.toHaveBeenCalled();
   const rewrite = screen.getByRole('button', { name: 'Rewrite selection' });
   fireEvent.pointerDown(rewrite, { button: 0 });
+  flushSync();
   fireEvent.click(rewrite);
+  flushSync();
   expect(requestAgent).toHaveBeenCalledTimes(1);
   expect(requestAgent.mock.calls[0]![0]).toMatchObject({
     intent: 'send-preset',
@@ -103,27 +112,29 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
   dragSelection();
   expect(screen.queryByText('Ask AI')).toBeNull();
   act(() => entry.setAvailable(true));
+  flushSync();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
   act(() => useAnnotationStore.getState().setTextSelection(null));
+  flushSync();
   expect(screen.queryByText('Ask AI')).toBeNull();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
   act(() => entry.setAvailable(false));
+  flushSync();
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });
 it('PDF ribbon has one-click document presets and follows live language and access', async () => {
-  render(
-    <Tooltip.Provider>
-      <Ribbon />
-    </Tooltip.Provider>,
-  );
+  renderSvelte(Ribbon, {});
   expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
   act(() => entry.setAvailable(true));
+  flushSync();
   await screen.findByTestId('pdf-ai-ribbon');
   fireEvent.click(screen.getByText('Suggested prompts'));
+  flushSync();
   fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+  flushSync();
   expect(requestAgent).toHaveBeenCalledTimes(1);
   expect(requestAgent.mock.calls[0]![0]).toMatchObject({
     presetId: 'pdf.summarize',
@@ -131,10 +142,12 @@ it('PDF ribbon has one-click document presets and follows live language and acce
   });
   expect(requestAgent.mock.calls[0]![0]).not.toHaveProperty('selectionId');
   await act(() => changeLanguage('de'));
+  flushSync();
   await waitFor(() => expect(screen.getByTestId('pdf-ai-ribbon')).toHaveAttribute('lang', 'de'));
   expect(screen.getByTestId('pdf-ai-preset-pdf.summarize')).toBeInTheDocument();
   expect(requestAgent).toHaveBeenCalledTimes(1);
   act(() => entry.dispose());
+  flushSync();
   expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
 });
 
@@ -148,12 +161,17 @@ it('PDF cancelled native drags do not expose a captured AI action', async () => 
     layer,
     new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 144, clientY: 133 }),
   );
+  flushSync();
   fireEvent(
     layer,
     new MouseEvent('pointermove', { bubbles: true, button: 0, clientX: 205, clientY: 133 }),
   );
+  flushSync();
   fireEvent(layer, new MouseEvent('pointercancel', { bubbles: true, button: 0 }));
+  flushSync();
   expect(useAnnotationStore.getState().textSelection).toBeNull();
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });
+
+afterEach(cleanupSvelte);

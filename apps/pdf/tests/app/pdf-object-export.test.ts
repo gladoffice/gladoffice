@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, renderHook } from '@testing-library/react';
 import { fireEvent, screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import AttachmentsPanel from '@/app/components/panels/AttachmentsPanel.svelte';
-import { useEditActions } from '@/app/editor/hooks/useEditActions';
+import { editActions } from '@/app/editor/edit-actions';
 import { setPlatform, type Platform } from '@/platform';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import {
@@ -42,7 +41,6 @@ function setup() {
 }
 
 afterEach(async () => {
-  cleanup();
   for (const item of mounted.splice(0)) await unmount(item);
   document.body.replaceChildren();
   useDocumentStore.getState().close();
@@ -93,8 +91,8 @@ describe('PDF attachment and selected-image exports', () => {
 
   it('selected-image save rejects a real encrypted copy-denied document', async () => {
     await openObjects(PERMISSION.PRINT);
-    const { result } = renderHook(useEditActions);
-    await result.current.extractSelectedImage();
+    const actions = editActions();
+    await actions.extractSelectedImage();
     expect(saveAs).not.toHaveBeenCalled();
   });
 
@@ -122,8 +120,8 @@ describe('PDF attachment and selected-image exports', () => {
     const doc = await openObjects(PERMISSION.PRINT);
     expect(unlockOwner(doc, 'owner')).toBe(true);
     const history = editorStore.history.size();
-    const { result } = renderHook(useEditActions);
-    await result.current.extractSelectedImage();
+    const actions = editActions();
+    await actions.extractSelectedImage();
     expect(saveAs).toHaveBeenCalledOnce();
     const [name, png] = saveAs.mock.calls[0]!;
     expect(name).toBe('image-p1.png');
@@ -156,8 +154,8 @@ describe('PDF attachment and selected-image exports', () => {
         });
         return png;
       });
-      const { result } = renderHook(useEditActions);
-      const pending = result.current.extractSelectedImage();
+      const actions = editActions();
+      const pending = actions.extractSelectedImage();
       await started;
       if (change === 'close') useDocumentStore.getState().close();
       else if (change === 'revision') useDocumentStore.getState().bump();
@@ -210,8 +208,8 @@ describe('PDF attachment and selected-image exports', () => {
       if (kind === 'attachment')
         await exportAttachment(doc, listAttachments(doc)[0]!, useDocumentStore.getState().revision);
       else {
-        const { result } = renderHook(useEditActions);
-        await result.current.extractSelectedImage();
+        const actions = editActions();
+        await actions.extractSelectedImage();
       }
       expect(saveAs).not.toHaveBeenCalled();
     },

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { resetDeviceFonts } from '@gladoffice/fonts/device';
-import { FontFamilySelect } from '@/app/components/ribbon/FontFamilySelect';
+import FontFamilySelect from '@/app/components/ribbon/FontFamilySelect.svelte';
 import { initI18n } from '@/app/i18n';
 
 // The PDF editor's font control mounts the shared picker (docs/spec/fonts.md, Two
-// groups) through its Svelte bridge.
+// groups).
 
 function localFontAccess(query: () => Promise<unknown[]>) {
   const fn = vi.fn(query);
@@ -20,20 +22,17 @@ const listAllRow = () => document.querySelector<HTMLElement>('[data-font-list-al
 beforeAll(() => initI18n());
 beforeEach(() => resetDeviceFonts());
 afterEach(() => {
-  cleanup();
   delete (window as { queryLocalFonts?: unknown }).queryLocalFonts;
 });
 
 describe('the PDF editor font picker', () => {
   it('lists the GladOffice fonts and the document fonts in the shared picker, and picks one', async () => {
     const onChange = vi.fn();
-    render(
-      <FontFamilySelect
-        value="pdf:12:Helvetica"
-        documentFamilies={['Helvetica', 'Some Document Face']}
-        onChange={onChange}
-      />,
-    );
+    renderSvelte(FontFamilySelect, {
+      value: 'pdf:12:Helvetica',
+      documentFamilies: ['Helvetica', 'Some Document Face'],
+      onChange: onChange,
+    });
     expect(screen.getByTestId('font-family')).toHaveTextContent('Helvetica');
     open();
     await waitFor(() => expect(screen.getByTestId('font-picker')).toBeInTheDocument());
@@ -42,25 +41,36 @@ describe('the PDF editor font picker', () => {
     expect(groups()[0]).toBe('GladOffice fonts');
     // one search over every group: the document's own face is listed apart
     const search = screen.getByRole('combobox', { name: 'Font family' });
+    expect(search).toHaveFocus();
+    expect(screen.getByTestId('font-family')).toHaveAttribute('aria-expanded', 'true');
     fireEvent.input(search, { target: { value: 'Some Document' } });
+    flushSync();
     await waitFor(() => expect(groups()).toEqual(['In this document']));
     fireEvent.input(search, { target: { value: 'Inter' } });
+    flushSync();
     await waitFor(() =>
       expect(document.querySelector('[data-font-family="Inter"]')).not.toBeNull(),
     );
     fireEvent.click(document.querySelector('[data-font-family="Inter"]')!);
+    flushSync();
     expect(onChange).toHaveBeenCalledWith('Inter');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('font-family')).toHaveFocus();
+    expect(screen.getByTestId('font-family')).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('device font enumeration asks only from its own click and asks again after a denial', async () => {
     const denied = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
     const query = localFontAccess(() => Promise.reject(denied));
-    render(<FontFamilySelect value={null} onChange={() => {}} />);
+    renderSvelte(FontFamilySelect, { value: null, onChange: () => {} });
     open();
     await waitFor(() => expect(listAllRow()).not.toBeNull());
     expect(query).not.toHaveBeenCalled();
-    await act(async () => fireEvent.click(listAllRow()!));
+    fireEvent.click(listAllRow()!);
+    flushSync();
     expect(query).toHaveBeenCalledTimes(1);
+    // Let the denied browser prompt settle before the user's second click.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     // the denial is not remembered: the row stays and the next click asks again
     expect(listAllRow()).not.toBeNull();
     query.mockImplementation(async () => [
@@ -71,11 +81,34 @@ describe('the PDF editor font picker', () => {
         postscriptName: 'DeviceGrotesk',
       },
     ]);
-    await act(async () => fireEvent.click(listAllRow()!));
+    fireEvent.click(listAllRow()!);
+    flushSync();
     expect(query).toHaveBeenCalledTimes(2);
     await waitFor(() =>
       expect(document.querySelector('[data-font-family="Device Grotesk"]')).not.toBeNull(),
     );
     expect(listAllRow()).toBeNull();
   });
+});
+
+afterEach(cleanupSvelte);
+
+it('PDF font picker closes on Escape before editor shortcuts and restores trigger focus', () => {
+  renderSvelte(FontFamilySelect, { value: 'Helvetica', onChange: vi.fn() });
+  const trigger = screen.getByTestId('font-family');
+  trigger.focus();
+  open();
+  const outside = vi.fn();
+  document.body.addEventListener('keydown', outside);
+  try {
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Font family' }), { key: 'Escape' });
+    flushSync();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(outside).not.toHaveBeenCalled();
+  } finally {
+    document.body.removeEventListener('keydown', outside);
+  }
 });
