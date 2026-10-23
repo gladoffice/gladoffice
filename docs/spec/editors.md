@@ -3776,6 +3776,122 @@ phone-sized`.
   - `AI failures in Generate semantic code are told in the UI language, never the
 provider’s text`
 
+### Auto layout and breakpoints (websites)
+
+The editor side of [auto-layout.md](auto-layout.md), which defines the model, the layout
+engine and the export; this section only says what the editor shows and writes. Offered
+in documents of kind `site` and `app`. Code: `packages/artboard/src/components/responsive/`.
+
+- **Apps.** The switch offers **Small phone** (360 × 780), **Phone** (390 × 844), **Large
+  phone** (430 × 932) and **Tablet** (768 × 1024). The stored design is the phone: below
+  600 px edits write it, from 600 px they write the `tablet` override
+  (`breakpointAt(width, 'app')`, auto-layout.md › Apps); the canvas resolves with
+  `kind: 'app'` and the frame's height as `viewportHeight`. The Layout popover and
+  constraints work as for websites; its texts say "from 600 px" and **Reset to the phone
+  design**. Make page responsive is websites only.
+
+- **Width preview.** The top bar of a website has a switch **Desktop / Laptop / Tablet /
+  Phone** (the document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
+  preview's width (and height) in px; a button is pressed while the preview is its width. At the
+  document's width the canvas draws the stored geometry, as before. At any other width it
+  draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as
+  tall as the layout. A handle on the page's right edge (`role="slider"`, "Preview width")
+  drags the width between 320 and 1920 px; Left and Right step 10 px (Shift: 100), Home
+  and End go to 320 and 1920, a double-click or Enter returns to the document's width. A
+  second handle on the frame's bottom edge (`role="slider"`, "Preview height") sets the
+  viewport's height (320–2400 px; a double-click or Enter: no frame, the whole page). With
+  a height, the frame outlines one screen and dims the page below it; a preset sets both
+  and fits the frame in the canvas. The
+  preview width is the editor's view, not the document's: it is not saved, not undone and
+  goes back to the document's width when another document opens. The switch shows the
+  breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone).
+- **Selection at another width.** Outlines follow the resolved boxes; there are no resize
+  or rotate handles and a drag does not move anything (an element's place there is the
+  layout's). Geometry is changed with the Layout and Position fields, which write the
+  breakpoint's override (below). Text heights measured by the canvas at a preview width
+  feed the preview's layout and never the stored design.
+- **Menus.** A group collapsed into a menu at the preview width (`Resolved.menu`,
+  auto-layout.md › Nav) is drawn as a burger in its 44 px button, in the colour of its
+  first text. A click (or Enter) previews the open menu below it: its texts as a list on
+  the page's background; another click closes it. The open menu is the editor's view,
+  never saved. In the Layout popover at tablet or phone, **Collapse into a menu** (an
+  auto-layout group) writes `collapse` (off where nothing above collapses it removes it).
+- **Make page responsive.** With nothing selected, a website page without auto layout at
+  the desktop width shows **Make page responsive**: the converter (`convertPage`,
+  auto-layout.md › Converter) turns the page into auto layout, one undo step. A page it
+  cannot relay out within 2 px of its design stays as it is, and a message says so ("This
+  page could not be converted without moving its design.").
+- **Layout popover.** The context toolbar of a website has **Layout** (next to Position)
+  for one selected element. Its parts:
+  - **Auto layout** (a group): on/off. Turning it on converts the group with the converter
+    (`convertGroup(group, measure, { rtl })`, auto-layout.md › Converter); the stored
+    geometry is then relaid at the document's width, one undo step. Turning it off removes
+    `autoLayout` (the stored desktop boxes stay). On: **Direction** (row, column),
+    **Gap**, **Padding** (one value, or per side with the per-side toggle), **Wrap** (rows),
+    **Alignment**: a 3 × 3 grid (`role="radiogroup"`, arrows move, the main axis across
+    for a row and down for a column) setting `justify` and `align`, and **Space
+    between** and **Stretch** toggles (`justify: space-between`, `align: stretch`).
+  - **Sizing** (an element whose parent, group or page, has auto layout): **Width** and
+    **Height**, each Fixed, Fill or Hug (Hug for text and groups only), and Ratio for the
+    height of a picture, a shape or a group. **Ignore auto layout** makes it `absolute`.
+  - **Constraints** (an absolute element: the parent has no auto layout, or the element
+    is `absolute`): horizontal Left, Right, Left and right, Center, Scale; vertical Top,
+    Bottom, Top and bottom, Center, Scale.
+  - At tablet or phone also **Text** (font size and alignment of a text box) and **This
+    breakpoint**: **Hide on tablet/phone**, **Move earlier / Move later** among its
+    auto-layout siblings, and **Reset to desktop** (at phone: **Reset to tablet**), which
+    removes the element's whole override at this breakpoint.
+- **Fixed when scrolling** (any element, every width): Off, **Top**, **Bottom**, **In
+  place**, as Figma's "Fix position when scrolling", for top bars, tab bars and floating
+  buttons. They write `layout.pin` (`top`, `bottom`, `stay`;
+  auto-layout.md), for websites and apps alike. Like any `layout` field it is overridden per
+  breakpoint.
+- **Mobile patterns** (auto-layout.md › Mobile patterns), in the Layout popover at tablet
+  or phone, each an override of that breakpoint: **Swipe row** (a row: `autoLayout.swipe`),
+  **Accordion** (a column: `accordion`), **Crop ratio** of a picture (Original, 4:5, 1:1,
+  16:9: `layout.ratio`) and **Set focal point**: the next click on the picture sets its crop
+  pan (`cropX`, `cropY`, shared by every width) so that the point clicked stays in view in
+  any crop (`focalFromClick`), Esc cancels; **Line height** of a text (`lineHeight`); at
+  phone, **Sticky call to action** on an element with a link (the page's
+  `responsive.phone.ctaBar`). Picture first and quiet decoration are Move earlier and Hide.
+- **Editing at a breakpoint.** At a desktop width the panel writes the element's own
+  fields; after any document change the page is relaid at the document's width (only boxes
+  that moved change, in the same undo step as the change). At tablet or phone every
+  write goes through `setOverride(el, bp, patch)` (auto-layout fields as `autoLayout`,
+  sizing and constraints as `layout`, Position's X/Y/W/H as `x`/`y`/`width`/`height`,
+  `fontSize`, `align`, `hidden`, `order`), one undo step each; turning auto layout on or
+  off is desktop only ("Turn auto layout on or off at the design width."). A control whose value this breakpoint overrides shows a dot
+  (`data-overridden`, the brand tint) and a reset button ("Reset {name}") that removes just
+  that field. Other formatting (colours, fonts, effects) is shared by every width.
+- **Order.** Moving an element earlier or later at tablet or phone writes `order` for the
+  siblings whose place changed, and drops an `order` equal to what is inherited (the
+  array index, or tablet's for phone). At desktop it moves the element in its group's
+  list (layer order).
+- **Keys.** Shift+A adds auto layout to the selection: one group is converted; several
+  elements are grouped first, in the same undo step. With one element inside auto layout
+  selected, the arrow keys move it earlier (Left, Up) or later (Right, Down) instead of
+  nudging it.
+- **Bundles.** The Layout popover and the width switch load when first shown (dynamic
+  imports); nothing is added to the initial JavaScript.
+- **Acceptance** (`packages/artboard/src/components/responsive/ops.test.ts`): `a desktop
+  change writes the element's own fields`, `a tablet change writes only the changed fields
+  through setOverride`, `resetting a field removes just that override`, `resetting an
+  element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
+  hidden into its override`, `reordering at a breakpoint writes order for the moved
+  siblings only`, `reordering at desktop moves the element in its group`, `turning auto
+  layout on converts the group: its row stays a row at desktop`, `a stack of children
+  becomes a column`, `turning auto
+  layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
+  as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
+  written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
+  page's phone override`, `swipe, accordion and line height are written at a breakpoint
+  only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
+  `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
+  sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
+  only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+  a website at tablet and phone` (with the burger opening its menu), `an app offers its
+  phone sizes and a tablet`.
+
 ## Code & Text
 
 - **Editor choice (shell):** a format two editors open goes to the first editor of its

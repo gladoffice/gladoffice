@@ -66,9 +66,19 @@ import {
   type AlignOp,
   type ReorderOp,
 } from '../utils/arrange'
+import { relayoutChanged } from '../components/responsive/ops'
+import { storedMeasure } from '../components/responsive/measure'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
+/** the page at `index` relaid at the document's width, when it has auto layout */
+function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
+  const page = doc.pages[index]
+  if (!page) return doc
+  const laid = relayoutChanged(page, doc.width, storedMeasure)
+  return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
+}
+
 export const FIT_MARGIN = 56
 
 export type { AlignOp, ReorderOp }
@@ -212,7 +222,7 @@ class EditorStore {
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
-    const next = produce(this.doc, (draft) => {
+    let next = produce(this.doc, (draft) => {
       fn(draft)
       // glued connector ends follow the elements they join
       const page = draft.pages[this.pageIndex]
@@ -220,6 +230,9 @@ class EditorStore {
     })
     // a command that changed nothing makes no undo step and leaves the document saved
     if (next === this.doc) return
+    // auto layout: the stored geometry is the layout at the document's width, kept in the
+    // same step as the change (docs/spec/auto-layout.md, Principles 1)
+    next = relaidOut(next, this.pageIndex)
     if (!opts.noHistory && !opts.transient) this.#checkpoint()
     this.doc = opts.noHistory
       ? next
@@ -602,9 +615,7 @@ class EditorStore {
   applyDesign(items: DesignItems, options: DesignApplyOptions = {}): Promise<boolean> {
     const service = this.designService
     if (!service) return Promise.resolve(false)
-    return this.#restyle((doc) =>
-      redesignDocument(doc, service, items, options, this.designDeps),
-    )
+    return this.#restyle((doc) => redesignDocument(doc, service, items, options, this.designDeps))
   }
 
   /** Reset design: the selected elements lose `custom` and take the recorded items. */

@@ -50,6 +50,9 @@
   import MediaControls from './MediaControls.svelte'
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
+  import { preview } from '../responsive/preview.svelte'
+  import { writeLayout } from '../responsive/actions'
+  import { effectiveElement } from '../../layout/breakpoints'
 
   /**
    * Context-sensitive properties bar under the TopBar. Shows page controls with
@@ -61,6 +64,18 @@
   const first = $derived(els[0])
   const single = $derived(els.length === 1)
   const allOf = (type: string) => els.every((e) => e.type === type)
+  /** Position's fields at a preview width: the element there (its offsets as stored, its
+   * size as laid out), written to that breakpoint */
+  const shownBox = $derived.by(() => {
+    if (!first || !preview.active) return first
+    const eff = effectiveElement(first, preview.bp)
+    const box = preview.layout?.boxes.get(first.id)
+    return { x: eff.x, y: eff.y, width: box?.width ?? eff.width, height: box?.height ?? eff.height }
+  })
+  const setBox = (
+    id: string,
+    patch: { x?: number; y?: number; width?: number; height?: number },
+  ) => (preview.bp === 'desktop' ? editor.updateElements([id], patch) : writeLayout(id, patch))
 
   const ALIGN_BUTTONS: { op: AlignOp; label: string; icon: typeof Copy }[] = [
     { op: 'left', label: 'Align left', icon: AlignStartVertical },
@@ -88,6 +103,13 @@
 >
   {#if !first}
     <PageControls />
+    {#if preview.kind === 'site' && preview.bp === 'desktop' && !editor.page.autoLayout}
+      <div class="ml-auto">
+        {#await import('../responsive/PageLayoutButton.svelte') then { default: PageLayoutButton }}
+          <PageLayoutButton />
+        {/await}
+      </div>
+    {/if}
   {:else if els.some((e) => e.locked)}
     <!-- locked elements expose only the unlock affordance -->
     <span class="shrink-0 text-xs font-semibold text-ink-400">{t('Locked — unlock to edit')}</span>
@@ -196,6 +218,27 @@
         {/snippet}
       </Popover>
 
+      {#if single && preview.offered}
+        <!-- a website's auto layout, sizing and breakpoints (loaded when first opened) -->
+        <Popover align="end" width={272}>
+          {#snippet trigger(open)}
+            <button
+              type="button"
+              data-toolbar-layout
+              title={t('Auto layout, sizing and breakpoints')}
+              class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+            >
+              {t('Layout')}
+            </button>
+          {/snippet}
+          {#snippet children()}
+            {#await import('../responsive/LayoutPanel.svelte') then { default: LayoutPanel }}
+              <LayoutPanel el={first} />
+            {/await}
+          {/snippet}
+        </Popover>
+      {/if}
+
       <Popover align="end" width={264}>
         {#snippet trigger(open)}
           <button
@@ -255,29 +298,29 @@
               <div class="grid grid-cols-2 gap-1.5">
                 <NumberField
                   label="X"
-                  value={first.x}
+                  value={shownBox!.x}
                   width={56}
-                  onCommit={(v) => editor.updateElements([first.id], { x: v })}
+                  onCommit={(v) => setBox(first.id, { x: v })}
                 />
                 <NumberField
                   label="Y"
-                  value={first.y}
+                  value={shownBox!.y}
                   width={56}
-                  onCommit={(v) => editor.updateElements([first.id], { y: v })}
+                  onCommit={(v) => setBox(first.id, { y: v })}
                 />
                 <NumberField
                   label={t('W')}
-                  value={first.width}
+                  value={shownBox!.width}
                   min={1}
                   width={56}
-                  onCommit={(v) => editor.updateElements([first.id], { width: v })}
+                  onCommit={(v) => setBox(first.id, { width: v })}
                 />
                 <NumberField
                   label={t('H')}
-                  value={first.height}
+                  value={shownBox!.height}
                   min={1}
                   width={56}
-                  onCommit={(v) => editor.updateElements([first.id], { height: v })}
+                  onCommit={(v) => setBox(first.id, { height: v })}
                 />
                 <NumberField
                   label={t('Rotate')}
