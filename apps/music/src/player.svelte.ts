@@ -5,6 +5,7 @@
  * buffer; playing continues from the same place.
  */
 import { MusicRenderer, type MusicDoc } from '@gladoffice/music-core'
+import { wrapPosition } from './loop'
 import type { RenderReply, RenderRequest } from './render-worker'
 
 export interface LoopRange {
@@ -107,12 +108,7 @@ export class Player {
   /** Seconds into the score. */
   position(): number {
     if (!this.playing || !this.context) return this.offset
-    let at = this.offset + this.context.currentTime - this.startedAt
-    if (this.loop && at >= this.loop.end) {
-      const span = this.loop.end - this.loop.start
-      at = this.loop.start + ((at - this.loop.start) % span)
-    }
-    return at
+    return wrapPosition(this.offset + this.context.currentTime - this.startedAt, this.loop)
   }
 
   async play(from?: number): Promise<void> {
@@ -137,7 +133,9 @@ export class Player {
       source.loopStart = this.loop.start
       source.loopEnd = Math.min(this.loop.end, buffer.duration)
     }
-    const offset = Math.max(0, Math.min(at, buffer.duration))
+    // a start outside the loop starts the loop
+    const inside = !this.loop || (at >= this.loop.start && at < this.loop.end)
+    const offset = Math.max(0, Math.min(inside ? at : this.loop!.start, buffer.duration))
     source.onended = () => {
       if (this.source === source) {
         this.playing = false
@@ -160,9 +158,14 @@ export class Player {
     source?.disconnect()
   }
 
-  setLoop(range: LoopRange | null): void {
+  /**
+   * Loop a range, or stop looping. Playing on: a new loop starts at its start, unless
+   * `keepPosition` (the same loop after an edit), which carries on where it is.
+   */
+  setLoop(range: LoopRange | null, keepPosition = false): void {
+    const at = this.position()
     this.loop = range
-    if (this.playing) this.start(range ? range.start : this.position())
+    if (this.playing) this.start(keepPosition || !range ? at : range.start)
   }
 
   dispose(): void {

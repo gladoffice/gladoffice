@@ -147,3 +147,33 @@ describe('music notation', () => {
     expect(bars[0]!.staves[0]!.top).toBeGreaterThanOrEqual(STAVE_Y)
   })
 })
+
+describe('music playback cursor', () => {
+  it('at beat 1 of every bar the cursor is at the bar first note, in both views', async () => {
+    const { layoutFull } = await import('../src/full-score')
+    const { cursorX } = await import('../src/layout')
+    for (const systems of [layoutScore(doc(), 1100), layoutFull(doc(), 1100)]) {
+      let checked = 0
+      for (const system of systems) {
+        const { bars } = draw(system.spec)
+        for (const bar of bars) {
+          const notes = bar.staves.flatMap((s) => s.events.filter((e) => !e.rest))
+          // the first note of the bar on any staff, else (an empty bar) where notes start
+          const first = notes.filter((e) => e.start === 0).map((e) => e.x)
+          const expected = first.length ? Math.min(...first) : bar.notesX
+          expect(Math.abs(cursorX(bar, 0, 16) - expected)).toBeLessThanOrEqual(2)
+          // and it moves forward through the bar, never back
+          let previous = -Infinity
+          for (let tick = 0; tick < 16; tick++) {
+            const x = cursorX(bar, tick, 16)
+            expect(x).toBeGreaterThanOrEqual(previous)
+            previous = x
+          }
+          expect(cursorX(bar, 8, 16)).toBeLessThan(bar.x + bar.width)
+          checked++
+        }
+      }
+      expect(checked).toBe(27)
+    }
+  })
+})

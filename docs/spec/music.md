@@ -270,10 +270,28 @@ cached segments.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
   mute and solo; the master (reverb, drive, gain, limiter); song settings (title,
   composer, tempo, key, time signature).
-- **Transport**: play, stop, loop the selected bars, tempo; a playback cursor follows the
-  music. Playback renders in a module Worker (same origin, `worker-src 'self'`) and plays
-  through one `AudioBufferSourceNode`. After an edit the next render replaces the buffer;
-  playing continues from the same place.
+- **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
+  origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
+  edit the next render replaces the buffer; playing continues from the same place, in the
+  loop too.
+- **Selecting bars** (both views): a strip of bar numbers runs above each system. A click
+  on a bar number, or on a bar's empty area (away from every staff; in the full score
+  anywhere in the bar), selects that bar; Shift-click extends to a range; dragging along
+  the strip selects the bars it crosses. Escape clears. In the melody score, selected
+  notes count as their bars.
+- **Loop**: a toggle in the transport (tooltip: loop the selected bars, or the whole song
+  when no bar is selected). On, it loops the selected bars, or the whole song; a new bar
+  selection moves the loop; an edit keeps it playing where it is. The looped bars show a
+  tinted band and a bracket on the bar-number strip. In the melody score a bar plays
+  where the form first has it; in the full score bar n is the n-th bar played.
+  Tests (`apps/music/tests/loop.test.ts`): `selects bars in the full score: a click picks
+a bar, shift extends to a range`, `loops the selected bars of either view, the form
+written out in the full score`, `loops the whole song when no bars are selected`, `wraps
+playback inside the loop`.
+- **Playback cursor**: a line at the playing time. VexFlow lines the staves' notes up by
+  time, so every staff's note starts make the bar's time grid; a whole-bar rest is drawn
+  centred and is left out of it; beat 1 of a bar with no note is where the notes start.
+  Test: `at beat 1 of every bar the cursor is at the bar first note, in both views`.
 - **Check**: issues are listed under the score and their bars are marked.
 - **Theme and language**: chrome takes the tokens and `--kind-music*`; 21 languages, live.
 - **AI**: phase 1 has no AI control of its own; the shell's agent dock reaches the editor
@@ -281,9 +299,9 @@ cached segments.
 
 ### Full score
 
-A toggle on the toolbar switches the score between **Melody score** (the notes tracks and
-the chord symbols, editable; the default) and **Full score** (every track, read-only).
-The choice is remembered per document in this browser
+A toggle on the toolbar switches the score between **Full score** (every track,
+read-only; the default, owner 2026-10-23) and **Melody score** (the notes tracks and the
+chord symbols, editable). The choice is remembered per document in this browser
 (`localStorage['gladoffice-music-view:<file id>']`, wrapped so a blocked storage only
 loses the memory).
 
@@ -304,14 +322,24 @@ loses the memory).
     (C5), hi-hat above the top line (G5) with an x notehead; another drum-role preset
     sits on E5.
 - Systems break by the page width, as in the melody view, and never run past the page.
-- Read-only: a click selects the bar and explains itself. On an auto track: the notes
+- Read-only: a click selects the bar (see Selecting bars) and explains itself. On an auto track: the notes
   come from the chord symbols and the track's pattern, changed in the Tracks panel. On a
   notes track: switch to Melody score to edit. Keys do not edit.
 - Tests (`apps/music/tests/full-score.test.ts`): `music full score expands auto tracks
 into staves with the arranger's pitches`, `music full score merges drums onto one
 percussion staff`, `music full score respects silenced bars and ties held chords`,
-  `music full score fits every system in the page`; `music editor remembers the score
-view per document` (`apps/music/tests/mount.test.ts`).
+  `music full score fits every system in the page`; `music editor opens in the full score
+and remembers the view per document` (`apps/music/tests/mount.test.ts`).
+
+### New song
+
+New Song opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,
+4/4, chords C – G – Am – F twice, the default pad, arpeggio, bass and drum tracks
+playing, and an empty melody track, so Play makes music at once and only the melody is
+left to write (`apps/music/src/starter.ts`). While no notes track has a note, a banner
+says so and offers **Open the example song** (and, once the music library is on this
+branch, **Music library…**). Test: `starts a new song from a starter that plays: chords
+and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
 
 ### Agent surface
 

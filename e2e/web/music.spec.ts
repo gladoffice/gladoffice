@@ -47,8 +47,11 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
     expect(box.x + box.width).toBeLessThanOrEqual(page_.x + page_.width + 1)
   }
 
-  // the full score: every track on a staff, the drums on one percussion staff, read-only
-  await music.getByRole('button', { name: 'Full score' }).click()
+  // the full score (the default): every track on a staff, the drums on one percussion staff
+  await expect(music.getByRole('button', { name: 'Full score' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   const full = music.locator('.music-system-svg').first()
   for (const staff of ['melody', 'low', 'pad', 'arp', 'bass', 'drums'])
     await expect(full.locator(`[data-staff="${staff}"]`).first()).toBeAttached()
@@ -70,6 +73,27 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   })
   await page.mouse.click(bass.x, bass.y)
   await expect(music.locator('.music-hint')).toContainText('chord symbols')
+
+  // bars: a click on a bar number selects it, Shift-click a range; Loop loops them
+  const numbers = music.locator('.music-bar-number')
+  await numbers.nth(2).click()
+  await numbers.nth(4).click({ modifiers: ['Shift'] })
+  await expect(music.locator('.music-bar-selected')).toHaveCount(3)
+  await music.getByRole('button', { name: /^Loop/ }).click()
+  await expect(music.locator('.music-loop-band')).toHaveCount(3)
+  await expect(music.locator('.music-bar-number.looped')).toHaveCount(3)
+  // bars 3-5 play from 0:05 to 0:12.5 at 96 BPM; past the end the clock wraps back
+  await music.getByRole('button', { name: 'Play' }).click()
+  const seconds = async () => {
+    const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')
+    return Number(m) * 60 + Number(s)
+  }
+  await expect.poll(seconds, { timeout: 30_000 }).toBeGreaterThanOrEqual(11)
+  await expect.poll(seconds, { timeout: 30_000 }).toBeLessThanOrEqual(7)
+  await music.getByRole('button', { name: 'Stop' }).click()
+  await music.getByRole('button', { name: /^Loop/ }).click()
+  await expect(music.locator('.music-loop-band')).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await music.getByRole('button', { name: 'Melody score' }).click()
 
   // play: the cursor appears and the clock moves

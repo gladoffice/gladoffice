@@ -2,11 +2,22 @@
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
-  import { barBeats, parseKey, pitchName, timeline, type Duration } from '@gladoffice/music-core'
+  import { untrack } from 'svelte'
+  import { parseKey, pitchName, type Duration } from '@gladoffice/music-core'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import ScoreView from './ScoreView.svelte'
+  import { melodyIsEmpty } from './starter'
+  import {
+    barsAt,
+    barsOf,
+    displayBars,
+    loopRange,
+    selectBar,
+    type BarRange,
+    type BarSelection,
+  } from './loop'
   import type { Address, MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -234,24 +245,33 @@
     else if (key === ' ') togglePlay()
     else if (key === 'Escape') {
       controller.select(null)
+      barSelection = null
       menu = null
     } else handled = false
     if (handled) event.preventDefault()
   }
 
-  // the bars the selection covers, as a time range of their first time through the form
-  function selectionRange(): { start: number; end: number } | null {
-    if (!selected.length) return null
-    const bars = timeline(controller.doc)
-    const length = barBeats(controller.doc.global.timeSig)
-    const spb = 60 / controller.doc.global.bpm
-    const a = selected[0]!
-    const z = selected.at(-1)!
-    const from = bars.findIndex((b) => b.section.id === a.section && b.bar === a.bar)
-    if (from < 0) return null
-    let to = bars.findIndex((b, i) => i >= from && b.section.id === z.section && b.bar === z.bar)
-    if (to < 0) to = from
-    return { start: bars[from]!.start * spb, end: (bars[to]!.start + length) * spb }
+  /** bars clicked on the score (or its bar-number strip), in the shown view */
+  let barSelection = $state<BarSelection | null>(null)
+  /** the bars the loop covers in the shown view, while it is on */
+  let loopBars = $state<BarRange | null>(null)
+
+  /** The selected bars: bars clicked, else (melody score) the bars of the selected notes. */
+  function selectedBars(): BarRange | null {
+    const bars = barsOf(barSelection)
+    if (bars) return bars
+    if (!selected.length || view !== 'melody') return null
+    const list = displayBars(controller.doc, 'melody')
+    const index = (a: Address) => list.findIndex((b) => b.section === a.section && b.bar === a.bar)
+    return { from: index(selected[0]!), to: index(selected.at(-1)!) }
+  }
+
+  /** Loop the selected bars, or the whole song; `keepPosition` after an edit. */
+  function applyLoop(keepPosition = false): void {
+    const bars = selectedBars()
+    const count = displayBars(controller.doc, view).length
+    loopBars = bars ?? { from: 0, to: count - 1 }
+    player.setLoop(loopRange(controller.doc, view, bars), keepPosition)
   }
 
   function togglePlay(): void {
@@ -259,14 +279,30 @@
     else void player.play()
   }
   function toggleLoop(): void {
-    const range = looping ? null : selectionRange()
-    if (!looping && !range) {
-      message = t('selectToLoop')
+    if (looping) {
+      looping = false
+      loopBars = null
+      player.setLoop(null)
       return
     }
-    looping = !!range
-    player.setLoop(range)
+    looping = true
+    applyLoop()
   }
+
+  /** A click on a bar (Shift extends); the loop follows the selection while it is on. */
+  function selectBars(index: number, extend: boolean): void {
+    controller.select(null)
+    barSelection = selectBar(barSelection, index, extend)
+    if (looping) applyLoop()
+  }
+
+  // an edit can move the bars in time (tempo, bars added): the loop follows, playing on
+  $effect(() => {
+    void controller.revision
+    untrack(() => {
+      if (looping) applyLoop(true)
+    })
+  })
 
   /** The bar the toolbar's bar buttons act on: the selection's, else the last one. */
   function currentBar(): { section: string; bar: number } {
@@ -343,7 +379,10 @@
             menu = null
             message = ''
             hint = ''
+            barSelection = null
             onView(id)
+            // the loop keeps its time; its band moves to the new view's bars
+            if (looping && player.loop) loopBars = barsAt(controller.doc, id, player.loop)
           }}><span>{t(key)}</span></button
         >
       {/each}
@@ -368,7 +407,7 @@
         type="button"
         class="music-tool"
         aria-pressed={looping}
-        title={t('loopSelection')}
+        title={t('loopTooltip')}
         onclick={toggleLoop}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -502,6 +541,15 @@
     >
   </div>
 
+  {#if melodyIsEmpty(controller.doc)}
+    <div class="music-banner" role="status">
+      <span>{t('emptyMelody')}</span>
+      <button type="button" class="music-tool" onclick={() => void onOpenExample()}
+        >{t('openExample')}</button
+      >
+      <!-- TODO(music): "Music library…" here once feat/music-library's entry is on this branch -->
+    </div>
+  {/if}
   <div class="music-body">
     <ScoreView
       {controller}
@@ -512,6 +560,9 @@
       onFill={(address, pitch) => apply([{ op: 'set_note', ...address, track: track(), pitch }])}
       onFailure={(text) => (message = text)}
       {view}
+      bars={barsOf(barSelection)}
+      {loopBars}
+      onBar={selectBars}
       onReadOnly={(text) => {
         message = ''
         hint = text

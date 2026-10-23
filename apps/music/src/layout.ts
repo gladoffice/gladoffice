@@ -12,7 +12,7 @@ import {
   type MusicDoc,
   notesTracks,
 } from '@gladoffice/music-core'
-import type { BarSpec, StaffSpec, SystemSpec } from './notation'
+import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
 import { fromNote, type StaffEvent } from './staff-events'
 
 export const MARGIN = 16
@@ -156,6 +156,30 @@ export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
   )
   const staves = tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false }))
   return flowSystems(doc, bars, staves, width)
+}
+
+/**
+ * Where the playback cursor is at `tick` (16ths) into a drawn bar. VexFlow lines the
+ * staves' notes up by time, so every staff's note starts give the bar's time grid;
+ * a whole-bar rest is drawn centred and says nothing about time, so it is left out.
+ * Beat 1 of a bar with no other note is where the notes start; the bar line ends it.
+ */
+export function cursorX(bar: DrawnBar, tick: number, barTicks: number): number {
+  const at = new Map<number, number>()
+  for (const staff of bar.staves)
+    for (const e of staff.events) {
+      if (e.rest && e.ticks >= barTicks) continue
+      at.set(e.start, Math.min(at.get(e.start) ?? Infinity, e.x))
+    }
+  if (!at.has(0)) at.set(0, bar.notesX)
+  at.set(barTicks, bar.x + bar.width)
+  const grid = [...at.entries()].sort((a, b) => a[0] - b[0])
+  for (let i = 0; i < grid.length - 1; i++) {
+    const [t0, x0] = grid[i]!
+    const [t1, x1] = grid[i + 1]!
+    if (tick < t1) return x0 + ((Math.max(tick, t0) - t0) / (t1 - t0)) * (x1 - x0)
+  }
+  return bar.x + bar.width
 }
 
 /** Where a beat of a bar is: between the drawn events, by their starts. */

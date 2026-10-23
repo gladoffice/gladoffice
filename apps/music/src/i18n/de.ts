@@ -6,6 +6,8 @@ export default {
   untitledTitle: 'Unbenannter Song',
   notMusic: '„{name}“ konnte nicht als Partitur geöffnet werden: {reason}',
   openExample: 'Beispielsong öffnen',
+  emptyMelody:
+    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
   exportWav16: 'Als WAV (16-Bit) exportieren…',
   exportWav24: 'Als WAV (24-Bit) exportieren…',
   scoreLabel: 'Partitur von {title}',
@@ -25,9 +27,8 @@ export default {
   stop: 'Stopp',
   spaceKey: 'Leertaste',
   loop: 'Schleife',
-  loopSelection: 'Ausgewählte Takte in Schleife wiedergeben',
-  selectToLoop:
-    'Wählen Sie zuerst die Noten der Takte aus, die in Schleife wiedergegeben werden sollen.',
+  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
+  barN: 'Bar {n}',
   position: 'Position',
   tempo: 'Tempo',
   rendering: 'Wird gerendert…',

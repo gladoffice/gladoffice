@@ -4,7 +4,6 @@ import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
   encodeWav,
-  newScore,
   parseMusicFile,
   serialize,
   type MusicDoc,
@@ -18,6 +17,7 @@ import {
 } from '@gladoffice/platform'
 import MusicEditor from './MusicEditor.svelte'
 import { createMusicAgentSurface } from './agent/surface'
+import { starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
 import { loadStrings, translate } from './strings'
@@ -65,7 +65,7 @@ export async function mountEditor(
         { cause: error },
       )
     }
-  } else doc = newScore(translate(strings, 'untitledTitle'))
+  } else doc = starterScore(translate(strings, 'untitledTitle'))
   let name = original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
   const untitledId = crypto.randomUUID()
   let edited = false
@@ -97,11 +97,12 @@ export async function mountEditor(
 
   // the score view is remembered per document in this browser (docs/spec/music.md, Full score)
   const viewKey = `gladoffice-music-view:${original?.id ?? untitledId}`
-  let storedView: 'melody' | 'full' = 'melody'
+  // the full score unless this document was last edited in the melody score
+  let storedView: 'melody' | 'full' = 'full'
   try {
-    if (localStorage.getItem(viewKey) === 'full') storedView = 'full'
+    if (localStorage.getItem(viewKey) === 'melody') storedView = 'melody'
   } catch {
-    // storage blocked: the melody score
+    // storage blocked: the full score
   }
   const props = $state({
     view: storedView,

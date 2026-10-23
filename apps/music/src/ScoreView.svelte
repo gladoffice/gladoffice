@@ -1,10 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { barBeats, parseKey, staffPitch, timeline, type Issue } from '@gladoffice/music-core'
+  import {
+    barBeats,
+    barTicks,
+    parseKey,
+    staffPitch,
+    timeline,
+    type Issue,
+  } from '@gladoffice/music-core'
   import type { Address, MusicController } from './controller.svelte'
   import { layoutFull } from './full-score'
-  import { layoutScore, xForTick, type LaidSystem } from './layout'
+  import { cursorX, layoutScore, xForTick, type LaidSystem } from './layout'
+  import type { BarRange } from './loop'
   import type { DrawnBar, DrawnStaff } from './notation'
   import { trackName } from './names'
   import type { Player } from './player.svelte'
@@ -21,6 +29,9 @@
     onFailure,
     view,
     onReadOnly,
+    bars,
+    loopBars,
+    onBar,
   }: {
     controller: MusicController
     player: Player
@@ -35,6 +46,11 @@
     view: 'melody' | 'full'
     /** a click on the read-only full score: what to tell the user */
     onReadOnly: (message: string) => void
+    /** the selected bars and the looped ones, by place in the shown score */
+    bars: BarRange | null
+    loopBars: BarRange | null
+    /** a click on a bar (Shift: extend the selection) */
+    onBar: (index: number, extend: boolean) => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -50,12 +66,19 @@
         ? layoutFull(controller.doc, width)
         : layoutScore(controller.doc, width),
   )
-  /** the full score's selected bar: its system and place in the system */
-  let picked = $state<{ system: number; bar: number } | null>(null)
-  $effect(() => {
-    void view
-    picked = null
+  /** each system's first bar, by place in the score */
+  const offsets = $derived.by(() => {
+    let at = 0
+    return systems.map((s) => {
+      const first = at
+      at += s.bars.length
+      return first
+    })
   })
+  const inRange = (range: BarRange | null, index: number) =>
+    !!range && index >= range.from && index <= range.to
+  /** a drag along the bar-number strip selects the bars it crosses */
+  let dragging = false
   /** each system's drawn bars, once drawn */
   let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
   let drawnKeys: string[] = []
@@ -194,9 +217,11 @@
     const hit = locate(event, index)
     if (!hit) return
     const { bar, x, y } = hit
+    const place = offsets[index]! + drawn[index]!.indexOf(bar)
     if (view === 'full') {
+      // the full score selects bars, not notes
       const staff = staffAt(bar, y)
-      picked = { system: index, bar: drawn[index]!.indexOf(bar) }
+      onBar(place, event.shiftKey)
       host.focus()
       const track = controller.doc.tracks.find((t) => t.id === staff.track)
       onReadOnly(
@@ -212,6 +237,14 @@
       return
     }
     const staff = staffAt(bar, y)
+    // away from every staff (between or below them): the bar itself
+    const reach = (s: DrawnStaff) =>
+      Math.abs(y - (s.top + s.bottom) / 2) <= (s.bottom - s.top) / 2 + 30
+    if (!bar.staves.some(reach)) {
+      onBar(place, event.shiftKey)
+      host.focus()
+      return
+    }
     let found = staff.events[0]
     for (const e of staff.events) if (x >= e.x - 6) found = e
     if (!found) return
@@ -266,7 +299,7 @@
           const bottom = bar.staves.at(-1)!.bottom
           cursor = {
             system: s,
-            x: xForTick(first(bar).events, tickInBar, bar.x + bar.width),
+            x: cursorX(bar, tickInBar, barTicks(controller.doc.global.timeSig)),
             top: top - 14,
             height: bottom - top + 28,
           }
@@ -373,15 +406,45 @@
                 >
               {/if}
             {/each}
-            {#if picked && picked.system === index && picked.bar === b}
+            {@const place = offsets[index]! + b}
+            {#if inRange(loopBars, place)}
               <span
-                class="music-picked"
+                class="music-loop-band"
                 style:left="{bar.x}px"
                 style:top="{first(bar).top - 6}px"
                 style:width="{bar.width}px"
                 style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
               ></span>
             {/if}
+            {#if inRange(bars, place)}
+              <span
+                class="music-bar-selected"
+                style:left="{bar.x}px"
+                style:top="{first(bar).top - 6}px"
+                style:width="{bar.width}px"
+                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+              ></span>
+            {/if}
+            <button
+              type="button"
+              class="music-bar-number"
+              class:selected={inRange(bars, place)}
+              class:looped={inRange(loopBars, place)}
+              style:left="{bar.x}px"
+              style:width="{bar.width}px"
+              aria-label={t('barN', { n: place + 1 })}
+              aria-pressed={inRange(bars, place)}
+              onpointerdown={(event) => {
+                if (event.button !== 0) return
+                event.preventDefault()
+                dragging = true
+                onBar(place, event.shiftKey)
+                host.focus()
+              }}
+              onpointerenter={(event) => {
+                if (dragging && event.buttons & 1) onBar(place, true)
+              }}>{place + 1}</button
+            >
             {@const staff = view === 'melody' ? editing(bar) : undefined}
             {#each staff?.events ?? [] as e (e.note)}
               {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
@@ -413,3 +476,5 @@
     {/if}
   </div>
 </div>
+
+<svelte:window onpointerup={() => (dragging = false)} />

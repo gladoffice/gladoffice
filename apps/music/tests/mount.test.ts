@@ -57,6 +57,40 @@ describe('music editor', () => {
     ).rejects.toThrow(/could not be opened as a music score: schema: unsupported schema version 9/)
   })
 
+  it('starts a new song from a starter that plays: chords and accompaniment, no melody', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context())
+    const doc = parseMusicFile((await handle.save()).bytes)
+    expect(doc.global).toMatchObject({ key: 'C major', timeSig: [4, 4] })
+    const bars = doc.sections.flatMap((s) => s.bars)
+    expect(bars).toHaveLength(8)
+    expect(bars.map((b) => b.chords?.map((c) => c.symbol).join(' '))).toEqual([
+      'C',
+      'G',
+      'Am',
+      'F',
+      'C',
+      'G',
+      'Am',
+      'F',
+    ])
+    expect(doc.tracks.map((t) => t.id)).toEqual([
+      'melody',
+      'pad',
+      'arp',
+      'bass',
+      'kick',
+      'snare',
+      'hat',
+    ])
+    // the melody is empty: every bar a rest
+    expect(bars.every((b) => (b.notes.melody ?? []).every((e) => e.pitch === null))).toBe(true)
+    // and the editor says so, with the example song a click away
+    expect(host.querySelector('.music-banner')?.textContent).toContain(en.emptyMelody)
+    expect(host.querySelector('.music-banner button')?.textContent?.trim()).toBe(en.openExample)
+    handle.dispose()
+  })
+
   it('starts a new song, names it from its title and exports WAV', async () => {
     const ctx = context()
     const host = document.body.appendChild(document.createElement('div'))
@@ -65,7 +99,7 @@ describe('music editor', () => {
     expect(await handle.undo!()).toBe(false)
     const saved = await handle.save()
     const doc = parseMusicFile(saved.bytes)
-    expect(doc.sections[0]!.bars).toHaveLength(4)
+    expect(doc.sections[0]!.bars).toHaveLength(8)
     expect(handle.exportFormats!().map((f) => f.id)).toEqual(['wav'])
     const wav = await handle.exportAs!('wav')
     expect(wav.name).toBe(`${en.untitledTitle}.wav`)
@@ -76,7 +110,7 @@ describe('music editor', () => {
 })
 
 describe('music score view', () => {
-  it('music editor remembers the score view per document', async () => {
+  it('music editor opens in the full score and remembers the view per document', async () => {
     localStorage.clear()
     const open = async (id: string) => {
       const host = document.body.appendChild(document.createElement('div'))
@@ -87,18 +121,19 @@ describe('music score view', () => {
         )!
       return { handle, button }
     }
+    // no stored choice: the full score
     const first = await open('song-1')
-    expect(first.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
-    first.button(en.viewFull).click()
-    flushSync()
     expect(first.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
+    first.button(en.viewMelody).click()
+    flushSync()
+    expect(first.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
     first.handle.dispose()
-    // the same document opens in the full score again; another one in the melody score
+    // the same document opens in the melody score again; another one in the full score
     const again = await open('song-1')
-    expect(again.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
+    expect(again.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
     again.handle.dispose()
     const other = await open('song-2')
-    expect(other.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
+    expect(other.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
     other.handle.dispose()
   })
 })
