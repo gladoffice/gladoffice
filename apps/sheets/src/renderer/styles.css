@@ -2579,7 +2579,6 @@ textarea:focus {
   border-radius: 0;
   background: var(--surface-subtle);
   color: var(--text-muted);
-  cursor: default;
   appearance: none;
 }
 
@@ -6069,5 +6068,16 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   border-radius: 6px;
   background: var(--surface-subtle);
   color: var(--text);
+  cursor: pointer;
+}
+
+/* Univer's menu items (its Radix dropdown and context menus) set univer-cursor-default;
+   every menu item shows the pointer (docs/spec/shell.md, Pointer cursor). */
+.univer-cursor-default:is(
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-sub-trigger'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item']
+  ):not([data-disabled]) {
   cursor: pointer;
 }
