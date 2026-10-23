@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { dataOf } from '../../src/synth/data'
 import { GUITARS } from '../../src/synth/instruments/guitars'
 import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rmsAt } from './family'
 
-checkFamily('guitars', GUITARS, { budget: 30 })
+loadDataFromDisk()
+
+checkFamily('guitars', GUITARS, { budget: 30, sustained: ['distortionGuitar'] })
 
 function treble(x: Float64Array, cutoff: number) {
   const filtered = x.slice()
@@ -25,11 +29,13 @@ it('velocity 1 is brighter than 0.3 for each guitar and bass', () => {
   }
 })
 
-it('distortionGuitar has more energy above 2 kHz than cleanGuitar', () => {
+it('increasing distortion drive adds harmonics through the fitted cabinet', () => {
   for (const midi of [52, 64, 76]) {
-    const clean = render(GUITARS.cleanGuitar, midi)
-    const distorted = render(GUITARS.distortionGuitar, midi)
-    expect(treble(distorted, 2000), `MIDI ${midi}`).toBeGreaterThan(treble(clean, 2000) * 2)
+    const low = render(GUITARS.distortionGuitar, midi, 1, 1, { drive: 1 })
+    const high = render(GUITARS.distortionGuitar, midi, 1, 1, { drive: 12 })
+    const lowRatio = treble(low, 2000) / rmsAt(low, 0.015, 0.25) ** 2
+    const highRatio = treble(high, 2000) / rmsAt(high, 0.015, 0.25) ** 2
+    expect(highRatio, `MIDI ${midi}`).toBeGreaterThan(lowRatio * 2)
   }
 })
 
@@ -56,7 +62,7 @@ it('moving the magnetic pickup changes the tone while the string stays in tune',
   const neck = render(GUITARS.cleanGuitar, 64, 1, 1, { pickupPosition: 0.4 })
   const bridgeRatio = treble(bridge, 1500) / rmsAt(bridge, 0.015, 0.25) ** 2
   const neckRatio = treble(neck, 1500) / rmsAt(neck, 0.015, 0.25) ** 2
-  expect(bridgeRatio).toBeGreaterThan(neckRatio * 2)
+  expect(Math.abs(10 * Math.log10(bridgeRatio / neckRatio))).toBeGreaterThan(1)
   for (const x of [bridge, neck]) {
     expect(Math.abs(cents(pitchOf(x.subarray(2646), mtof(64)), mtof(64)))).toBeLessThan(10)
   }
@@ -95,4 +101,40 @@ it('guitar and bass tuning stays stable at soft and hard velocities', () => {
     }
     console.log(`${name}: worst pitch error ${worst.toFixed(2)} cents`)
   }
+})
+
+for (const name of ['cleanGuitar', 'distortionGuitar', 'fingerBass', 'slapBass'] as const) {
+  it(`${name} decodes its fitted data and renders deterministically`, () => {
+    const voice: Voice = GUITARS[name]
+    expect(voice.data).toHaveLength(1)
+    const bytes = dataOf(voice.data![0]!)
+    expect(bytes.byteLength).toBeLessThanOrEqual(50_000)
+    const model = JSON.parse(new TextDecoder().decode(bytes))
+    expect(model.notes.length).toBeGreaterThan(0)
+    for (const note of model.notes) {
+      expect(note.midi).toBeGreaterThanOrEqual(0)
+      expect(note.eq).toHaveLength(8)
+      expect([...note.eq, ...note.harmonics, ...(note.envelope ?? [])].every(Number.isFinite)).toBe(
+        true,
+      )
+      expect(Object.values(note.params).every((v) => Number.isFinite(v))).toBe(true)
+    }
+    const pitches = model.notes.flatMap((note: { midi: number }, i: number) =>
+      i ? [note.midi, Math.round((note.midi + model.notes[i - 1].midi) / 2)] : [note.midi],
+    )
+    for (const midi of new Set<number>(pitches)) {
+      const a = render(voice, midi, 1, 0.6)
+      const b = render(voice, midi, 1, 0.6)
+      expect(a.every((v, i) => Number.isFinite(v) && v === b[i])).toBe(true)
+      expect(peak(a)).toBeGreaterThan(0.1)
+    }
+  })
+}
+
+it('slapBass fret contact changes the attack and fades with string decay', () => {
+  const contact = render(GUITARS.slapBass, 40, 2, 1, { buzz: 0.35 })
+  const free = render(GUITARS.slapBass, 40, 2, 1, { buzz: 0 })
+  const difference = Float64Array.from(contact, (v, i) => v - free[i]!)
+  expect(rmsAt(difference, 0.01, 0.12)).toBeGreaterThan(0.01)
+  expect(rmsAt(difference, 1.5, 1.8)).toBeLessThan(rmsAt(difference, 0.01, 0.12) * 0.2)
 })

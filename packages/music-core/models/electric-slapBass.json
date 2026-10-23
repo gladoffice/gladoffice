@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "brightness": 0.9,
+    "decay": 3.5,
+    "release": 0.1,
+    "pluckPosition": 0.12,
+    "pickupPosition": 0.18,
+    "cutoff": 6000,
+    "buzz": 0.16
+  },
+  "notes": [
+    {
+      "midi": 60,
+      "params": {
+        "brightness": 0.98,
+        "decay": 3.5,
+        "release": 0.1,
+        "pluckPosition": 0.12,
+        "pickupPosition": 0.18,
+        "cutoff": 6000,
+        "buzz": 0.16,
+        "clearance": 0.22,
+        "impactSeconds": 0.018
+      },
+      "eq": [0, 0, 0, 0, 6, 6, 3, 0],
+      "harmonics": []
+    }
+  ]
+}
