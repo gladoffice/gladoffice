@@ -117,7 +117,7 @@ export function splitRects(el, idOf = (i) => `${el.id}-${i + 1}`) {
   }
   rects.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)
   return rects.map((r, i) => {
-    const { path, ...rest } = el
+    const { path: _path, ...rest } = el
     return {
       ...rest,
       id: idOf(i),

@@ -628,7 +628,7 @@ function collectPage() {
     height: document.documentElement.scrollHeight,
     background: cs(document.body).backgroundColor,
     bodyImage: cs(document.body).backgroundImage.slice(0, 200),
-    sections: sections.map(({ el, ...s }) => s),
+    sections: sections.map(({ el: _el, ...s }) => s),
     records,
     svgs,
     report,

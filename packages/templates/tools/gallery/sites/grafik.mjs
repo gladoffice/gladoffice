@@ -3,7 +3,6 @@
 // (docs/spec/template-semantics.md, Imported website templates; README.md, The plan file).
 import { animate, everywhere, get, inSection, wrap } from '../kit.mjs'
 
-const RED = '#da291c'
 const WALL = '#edeff1'
 
 export default {
