@@ -36,6 +36,8 @@ export interface Voice {
   author: string
   /** the recordings a data-driven voice was fitted to, with their provenance */
   source?: string
+  /** data files (in `models/`) the voice needs, loaded on demand before it renders */
+  data?: string[]
   /** playable MIDI range */
   range: [number, number]
   params: Record<string, ParamSpec>
