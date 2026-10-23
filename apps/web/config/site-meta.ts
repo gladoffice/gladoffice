@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Machine-readable site metadata (docs/spec/architecture.md, Site metadata): the
+ * home page's JSON-LD, `sitemap.xml` and the `.glad` JSON Schema, all made at build time
+ * from the code they describe. `llms.txt` and `agents.md` are plain files in `public/`.
+ */
+import type { Plugin } from 'vite'
+// relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
+import { LANGS } from '../../../packages/i18n/src/index'
+import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/export/glad-schema'
+import { sitePagePath } from '../src/site-links'
+import { hreflang, SITE_PAGES, siteLangs } from './site-pages'
+
+/** the published schema files: the current one and the one pinned to its version */
+export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
+
+/** what the home page says about the app to search engines (schema.org) */
+export function siteJsonLd(siteUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'GladOffice',
+    url: siteUrl,
+    description:
+      'Free office suite directly in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires JavaScript and a current web browser.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isAccessibleForFree: true,
+    license: `${siteUrl}licenses/LICENSE`,
+    inLanguage: LANGS.map(hreflang),
+    image: `${siteUrl}og-image.png`,
+    featureList: [
+      'Word documents: docx, doc, odt, rtf',
+      'Spreadsheets: xlsx, xls, csv, ods',
+      'Presentations: pptx, ppt, odp',
+      'PDF viewing, editing and conversion to Word, PowerPoint and Excel',
+      'Designs, websites and mobile app mockups (.glad)',
+      'Code and Markdown',
+      'Over 7,600 templates',
+      'Interface in 21 languages',
+      'No account and no tracking; files stay on your device',
+      'Works offline once installed',
+      'Optional AI with your own Anthropic, OpenAI, Gemini or OpenAI-compatible key',
+    ],
+  }
+}
+
+/** the JSON-LD as a script element; `<` is escaped so no text can close the element */
+export function jsonLdScript(siteUrl: string): string {
+  const json = JSON.stringify(siteJsonLd(siteUrl), null, 2).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json">\n${json}\n</script>`
+}
+
+const xmlEscape = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** the app and every About and Privacy page, each page with its language alternates */
+export function sitemapXml(siteUrl: string, langs = siteLangs()): string {
+  const url = (loc: string, alternates = '') =>
+    `  <url>\n    <loc>${xmlEscape(siteUrl + loc)}</loc>\n${alternates}  </url>\n`
+  const entries = [url('')]
+  for (const page of SITE_PAGES) {
+    const alternates = [
+      ...langs.map((lang) => [hreflang(lang), sitePagePath(page, lang, langs)] as const),
+      ['x-default', page] as const,
+    ]
+      .map(
+        ([code, path]) =>
+          `    <xhtml:link rel="alternate" hreflang="${code}" href="${xmlEscape(siteUrl + path)}"/>\n`,
+      )
+      .join('')
+    for (const lang of langs) entries.push(url(sitePagePath(page, lang, langs), alternates))
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join('')}</urlset>
+`
+}
+
+/** the generated files: output path → text */
+export function siteMetaFiles(siteUrl: string): Record<string, string> {
+  return {
+    'sitemap.xml': sitemapXml(siteUrl),
+    ...Object.fromEntries(
+      GLAD_SCHEMA_FILES.map((file) => [
+        file,
+        `${JSON.stringify(gladSchema(siteUrl + file), null, 2)}\n`,
+      ]),
+    ),
+  }
+}
+
+/** Adds the JSON-LD to the home page, emits the files, and serves them in dev. */
+export function siteMeta(options: { siteUrl: string }): Plugin {
+  return {
+    name: 'gladoffice-site-meta',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, context) {
+        if (!/(^|\/)index\.html$/.test(context.path)) return html
+        return html.replace('</head>', `${jsonLdScript(options.siteUrl)}\n</head>`)
+      },
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        const text = siteMetaFiles(options.siteUrl)[pathname.slice(1)]
+        if (text === undefined) return next()
+        response.setHeader(
+          'Content-Type',
+          pathname.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'application/schema+json',
+        )
+        response.end(text)
+      })
+    },
+    generateBundle() {
+      for (const [fileName, source] of Object.entries(siteMetaFiles(options.siteUrl)))
+        this.emitFile({ type: 'asset', fileName, source })
+    },
+  }
+}

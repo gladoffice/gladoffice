@@ -17,6 +17,9 @@ packages/*/src/vendor/
 
 # LLM prompt text: prettier rewrites *_* markers and list indentation, changing what the model reads.
 
+# The agent guide: its .glad examples keep one element per line, short for the agents that read them.
+apps/web/public/agents.md
+
 # In-page extractor fragments: concatenated into one function body, kept verbatim.
 packages/html2docx/src/browser/
 

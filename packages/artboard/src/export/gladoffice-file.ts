@@ -42,6 +42,13 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import {
+  GLAD_DOC_KINDS,
+  GLAD_ELEMENT_TYPES,
+  GLAD_MEDIA_KINDS,
+  GLAD_MEDIA_SRC,
+  GLAD_SCHEMA_VERSION,
+} from './glad-schema'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -56,19 +63,12 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 /** Serialize a document for saving: an unchanged document gives the same text (edits stamp
  * `updatedAt`, saving does not). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: 3 }, null, 0)
+  return JSON.stringify({ ...doc, schema: GLAD_SCHEMA_VERSION }, null, 0)
 }
 
-const ELEMENT_TYPES = new Set([
-  'text',
-  'image',
-  'shape',
-  'line',
-  'group',
-  'table',
-  'chart',
-  'media',
-])
+// the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
+const ELEMENT_TYPES = new Set<string>(GLAD_ELEMENT_TYPES)
+const MEDIA_KINDS = new Set<unknown>(GLAD_MEDIA_KINDS)
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -101,9 +101,9 @@ function isValidElement(el: unknown): boolean {
   }
   if (e.type === 'media')
     return (
-      (e.kind === 'video' || e.kind === 'audio') &&
+      MEDIA_KINDS.has(e.kind) &&
       typeof e.src === 'string' &&
-      MEDIA_SRC.test(e.src) &&
+      GLAD_MEDIA_SRC.test(e.src) &&
       typeof e.mimeType === 'string'
     )
   if (e.type === 'chart') {
@@ -119,9 +119,6 @@ function isValidElement(el: unknown): boolean {
   }
   return true
 }
-
-/** media plays from the document itself: a data URL of audio or video, or a blob URL */
-const MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
 
 /** Keep a media element's options in shape; a poster must be a picture data URL. */
 function sanitizeMedia(el: MediaElement) {
@@ -212,7 +209,7 @@ function sanitizeChart(el: ChartElement) {
 }
 
 const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 'heading2'])
-const KINDS = new Set(['deck', 'site', 'app', 'design'])
+const KINDS = new Set<string>(GLAD_DOC_KINDS)
 const EFFECTS = new Set([
   'fade',
   'fly-left',
@@ -1252,7 +1249,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail()
   const d = raw as Record<string, unknown>
 
-  if (d.schema !== 3) fail()
+  if (d.schema !== GLAD_SCHEMA_VERSION) fail()
   if (typeof d.name !== 'string') fail()
   if (!isFiniteNumber(d.width) || d.width <= 0) fail()
   if (!isFiniteNumber(d.height) || d.height <= 0) fail()

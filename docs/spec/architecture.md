@@ -592,6 +592,54 @@ template files without pictures when a picture site serves them`) and
 the picture site`, `a picture's name gives its picture site`).
 - **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
+- **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
+  search engines and AI agents. Each names GladOffice only and links nothing but our own
+  site (the JSON-LD's `@context` is `https://schema.org`):
+  - **`llms.txt`** (`apps/web/public/llms.txt`, the llms.txt convention): the name, a
+    one-paragraph summary, then links to About and Privacy in each page language, the
+    formats each editor opens and writes (as `apps/web/src/file-kind.ts` lists them),
+    `agents.md`, the `.glad` schema, how in-app AI works with the user's own key, the
+    command line and MCP server (coming: the npm package is not published yet), and the
+    licences. Served as `text/plain; charset=utf-8`.
+  - **`agents.md`** (`apps/web/public/agents.md`, `text/markdown; charset=utf-8`): a
+    guide for an AI that writes a `.glad` file for a user to open: the document, page and
+    element fields the file reader takes, the defaults it fills, rich text, links,
+    animations, GladOffice fonts (the families of the font site's `manifest.json`),
+    pictures (data URLs or an empty frame; never a remote address), a complete example
+    per kind (design, deck, site, app), the shortest file that opens, and how the user
+    opens it. For Word, Excel and PowerPoint it says to write standard Office files.
+  - **The `.glad` JSON Schema** (`schema/glad.json`, and `schema/glad-3.json` pinned to
+    the format's version; `application/schema+json`), JSON Schema 2020-12, generated at
+    build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
+    tables `parseGladOfficeFile` uses. It constrains exactly what decides whether a file
+    opens (the reader's gate) and nothing more: the reader resets or drops a malformed
+    optional value instead of refusing the file, so the schema never rejects a file
+    GladOffice opens.
+  - **JSON-LD** in the home page's head (`index.html` only; the app has one address for
+    every language): a `WebApplication` with name, url, description,
+    `applicationCategory: BusinessApplication`, `operatingSystem: "Any (web browser)"`, a
+    free offer, `isAccessibleForFree`, the licence, `inLanguage` (the 21 interface
+    languages, from `LANGS`), `featureList` and the social image. A `<script
+type="application/ld+json">` is data the browser never runs, so the CSP's `script-src`
+    is untouched.
+  - **`sitemap.xml`**, generated at build time: the app and every About and Privacy page
+    of every page language, each page with its `hreflang` alternates and `x-default`.
+    `robots.txt` names it.
+  - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
+    and the dev server serves them at the same paths. No `window.gladoffice` page API yet
+    (it needs a security review first).
+  - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
+describes the app`, `the JSON-LD names no site but schema.org and our own`, `the
+sitemap lists the app and every About and Privacy page with its alternates`,
+    `robots.txt names the sitemap`, `serves llms.txt, agents.md and the schema with their
+types`, `llms.txt has a title, a summary and links only to pages the site has`, `the
+published schema files are the schema, each with its own address`, `the schema accepts
+real templates as .glad files, as the reader does` (about 50 templates from across the
+    library), `the schema rejects broken files, as the reader does`, `the schema and the
+reader agree on damaged templates` (seeded single-value damage), `every agents.md
+example opens, and each full example passes the validator`, `the shortest agents.md
+file opens with the defaults it names`, `agents.md names only fonts, shapes, effects
+and transitions GladOffice has`.
 
 - **The `gladoffice` npm package** (`packages/cli`) is one esbuild bundle with the
   workspace engines inside it; its `dependencies` list only what the bundle leaves

@@ -32,6 +32,7 @@ import { stylepickData, writeStylepickData } from './config/stylepick-data'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
+import { siteMeta } from './config/site-meta'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
@@ -697,6 +698,10 @@ export default defineConfig(({ command }) => ({
     // About and Privacy (docs/spec/site-pages.md)
     sitePages({
       version: buildVersion(),
+      siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
+    }),
+    // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
+    siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
     }),
     staticOutput(),
