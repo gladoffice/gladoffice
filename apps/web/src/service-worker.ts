@@ -37,6 +37,8 @@ export function registerServiceWorker(
         scope: './',
       })
       .then((registration) => {
+        // a blocked registration (automation, some privacy modes) resolves to nothing
+        if (!registration) return
         const offerUpdate = () => {
           if (!updateWaiting(registration, navigator.serviceWorker.controller)) return
           onUpdate(() => {
