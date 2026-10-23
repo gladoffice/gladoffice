@@ -126,6 +126,17 @@ export default {
   ],
   styles: ['art-deco'],
   looks: ['dark-ground', 'frame-layout'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'equipage-t4': 'name',
+    'equipage-t9': 'name',
+    'equipage-t14': 'name',
+    'equipage-t19': 'name',
+    'equipage-t24': 'name',
+    'equipage-t29': 'name',
+    'escales-x9': 'heading',
+    'escales-x15': 'heading',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

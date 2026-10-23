@@ -27,6 +27,11 @@ export default {
   ],
   styles: ['fui-hud', 'space'],
   looks: ['dark-ground', 'full-bleed'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'sky-t1-r3': 'brand',
+    'doctrine-t3': 'quote',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

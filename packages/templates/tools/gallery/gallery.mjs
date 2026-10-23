@@ -1343,6 +1343,15 @@ async function build(s) {
   if (unused.length) console.warn(`  ! replacements that matched nothing: ${unused.join(' | ')}`)
   // the hand finish: the plan's own edits, so a rebuild repeats them
   if (plan.finish) await plan.finish(t, { draft, plan, find: (id) => findElement(t, id) })
+  // roles the plan names (display type the inference would call body or UI text)
+  const named = new Map(Object.entries(plan.roles ?? {}))
+  const assign = (els) => {
+    for (const el of els) {
+      if (named.has(el.id)) el.role = named.get(el.id)
+      if (el.type === 'group') assign(el.children)
+    }
+  }
+  for (const page of t.pages) assign(page.elements)
   // the palette: every colour used, in order of first use (AUTHORING.md rule 4)
   const seen = new Set(plan.palette ?? [])
   JSON.stringify(t.pages, (k, v) => {

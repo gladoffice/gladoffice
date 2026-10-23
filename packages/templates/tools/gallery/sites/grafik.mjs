@@ -32,6 +32,10 @@ export default {
   ],
   styles: ['swiss'],
   looks: ['modular-grid', 'oversized-type'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'wand-x33': 'heading',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

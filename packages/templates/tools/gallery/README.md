@@ -66,6 +66,7 @@ node tools/gallery/gallery.mjs compare <site> --out <dir>    # contact sheet: th
 | `crop`                                | section key → `[from, to]` in its own pixels (a negative `from` leaves room for the header)           |
 | `drop`                                | element ids, or `{ section, id, cls, data, type, svg }` regular expressions on the draft               |
 | `replace`                             | the content cleaning: `{ from, to }`, a string or a RegExp (spec, Content cleaning)                    |
+| `roles`                               | element id → role, on every page that has it: display type the role inference would take for body or UI text (AUTHORING.md, Web type scale) |
 | `notes`                               | planned effects, font gaps, what is not carried (spec, Identity)                                       |
 | `compare`                             | `{ at, page, y, label }`: the site's scroll depth and the place in our page that shows the same        |
 | `finish(t, { draft, plan })`          | the hand edits as code: pictures, motion, groups, roles; helpers in `kit.mjs`                         |

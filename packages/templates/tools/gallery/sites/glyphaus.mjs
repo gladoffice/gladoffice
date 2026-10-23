@@ -89,6 +89,28 @@ export default {
   ],
   styles: ['swiss'],
   looks: ['typographic', 'oversized-type'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'falter-t45': 'heading',
+    'kolosse-wf1': 'heading',
+    'kolosse-wf2': 'heading',
+    'kolosse-wf3': 'heading',
+    'kolosse-wf4': 'heading',
+    'kolosse-wf5': 'heading',
+    'kolosse-wf6': 'heading',
+    'falter-wf1': 'heading',
+    'falter-wf2': 'heading',
+    'falter-wf3': 'heading',
+    'falter-wf4': 'heading',
+    'falter-wf5': 'heading',
+    'falter-wf6': 'heading',
+    'betrieb-wf1': 'heading',
+    'betrieb-wf2': 'heading',
+    'betrieb-wf3': 'heading',
+    'betrieb-wf4': 'heading',
+    'betrieb-wf5': 'heading',
+    'betrieb-wf6': 'heading',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

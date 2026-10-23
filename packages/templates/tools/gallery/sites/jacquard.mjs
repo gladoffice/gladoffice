@@ -32,6 +32,14 @@ export default {
   ],
   styles: ['prof-craftsperson'],
   looks: ['textile', 'editorial-layout'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'commissions-t3': 'stat',
+    'commissions-t7': 'stat',
+    'commissions-t11': 'stat',
+    'commissions-t15': 'stat',
+    'commissions-t19': 'stat',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

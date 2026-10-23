@@ -38,6 +38,19 @@ export default {
   tags: ['website', 'museum', 'pigment', 'colour', 'history', 'collection', 'archive', 'art history', 'dark', 'editorial', 'serif'],
   styles: ['prof-museum', 'quiet-luxury'],
   looks: ['dark-ground', 'oversized-type'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'room-ultramarine-t3': 'subtitle',
+    'room-vermilion-t3': 'subtitle',
+    'room-tyrian-t3': 'subtitle',
+    'room-orpiment-t3': 'subtitle',
+    'room-prussian-t3': 'subtitle',
+    'room-ultramarine-t19': 'subtitle',
+    'room-vermilion-t19': 'subtitle',
+    'room-tyrian-t19': 'subtitle',
+    'room-orpiment-t19': 'subtitle',
+    'room-prussian-t19': 'subtitle',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

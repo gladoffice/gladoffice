@@ -62,6 +62,10 @@ export default {
   ],
   styles: ['wabi-sabi', 'japandi'],
   looks: ['negative-space', 'material-study'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'why-t5': 'stat',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {

@@ -26,6 +26,10 @@ export default {
   ],
   styles: ['photo-longexposure'],
   looks: ['dark-ground', 'full-bleed'],
+  // display type the role inference takes for body or UI text (AUTHORING.md, Web type scale)
+  roles: {
+    'varsel-x13': 'stat',
+  },
   // by Codex gpt-6.1-sol (xhigh), 2026-10-23
   i18n: {
     zh: {
