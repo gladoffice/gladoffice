@@ -12,6 +12,7 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
+  import { preview } from '../responsive/preview.svelte'
   import { startShow } from '../actions'
   import { toast } from '../overlays.svelte'
   import { saveMyTemplate, templateFromDeck } from '../panels/myTemplates.svelte'
@@ -95,6 +96,12 @@
 
   <!-- right cluster -->
   <div class="ml-auto flex shrink-0 items-center gap-2">
+    {#if preview.offered}
+      <!-- a website's preview width (loaded when first shown) -->
+      {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}
+        <WidthSwitch />
+      {/await}
+    {/if}
     <button
       type="button"
       onclick={() => (ui.dialog = 'commands')}

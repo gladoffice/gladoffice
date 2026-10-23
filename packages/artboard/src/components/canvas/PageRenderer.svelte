@@ -5,6 +5,8 @@
   import BackgroundImageLayer from './BackgroundImageLayer.svelte'
   import ElementNode from './ElementNode.svelte'
   import { providePageNumber } from './pageNumber'
+  import { resolvedPage } from '../../layout/render'
+  import type { Resolved } from '../../layout/resolve'
 
   /**
    * Pure document renderer. Used identically by the live canvas, page thumbnails, the
@@ -16,6 +18,9 @@
     height,
     class: className,
     number,
+    boxes,
+    designWidth,
+    layoutKind,
   }: {
     page: Page
     width: number
@@ -23,7 +28,17 @@
     class?: string
     /** the page's number, for slide number fields */
     number?: number
+    /**
+     * resolved boxes at a preview width (`resolveLayout`, docs/spec/auto-layout.md); `width`
+     * and `height` are then the preview's
+     */
+    boxes?: Map<string, Resolved>
+    /** the design's width, for fluid display type at a preview width */
+    designWidth?: number
+    /** an app screen's breakpoints (docs/spec/auto-layout.md, Apps) */
+    layoutKind?: 'site' | 'app'
   } = $props()
+  const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page)
   providePageNumber(() => number)
 </script>
 
@@ -39,7 +54,7 @@
   style:overflow="hidden"
 >
   {#if page.backgroundImage}<BackgroundImageLayer image={page.backgroundImage} />{/if}
-  {#each page.elements as el (el.id)}
+  {#each shown.elements as el (el.id)}
     <ElementNode {el} />
   {/each}
 </div>

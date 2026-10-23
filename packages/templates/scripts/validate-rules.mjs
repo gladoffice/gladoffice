@@ -580,6 +580,16 @@ function checkCustom(errors, custom, where, cat) {
     errors.push(`${where}: custom must be a list of property names`)
 }
 
+/** a collection's items, directly or through role-less layout groups */
+function itemsOf(children) {
+  let n = 0
+  for (const c of children) {
+    if (c?.role === 'item') n++
+    else if (c?.type === 'group' && !c.role && (c.autoLayout || c.scaleContent)) n += itemsOf(c.children ?? [])
+  }
+  return n
+}
+
 function checkRole(errors, el, where) {
   if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
     errors.push(`${where}: unknown role "${el.role}"`)
@@ -594,7 +604,8 @@ function checkRole(errors, el, where) {
   if (
     el.role === 'collection' &&
     el.type === 'group' &&
-    !((el.children ?? []).filter((c) => c?.role === 'item').length >= 2)
+    // items may sit in an auto layout's role-less row or column groups (docs/spec/auto-layout.md)
+    !(itemsOf(el.children ?? []) >= 2)
   )
     errors.push(`${where}: a collection needs at least 2 children with role "item"`)
 }
@@ -768,9 +779,67 @@ function checkPictureFill(errors, picture, where) {
     errors.push(`${where}: picture tile needs finite width and height in [1,50000]`)
 }
 
+/** auto layout, sizing and breakpoints (docs/spec/auto-layout.md, Template validator) */
+const AL_ENUMS = {
+  direction: ['row', 'column'],
+  align: ['start', 'center', 'end', 'stretch'],
+  justify: ['start', 'center', 'end', 'space-between'],
+}
+const SIZINGS = ['fixed', 'fill', 'hug']
+const H_CON = ['left', 'right', 'left-right', 'center', 'scale']
+const V_CON = ['top', 'bottom', 'top-bottom', 'center', 'scale']
+const OVERRIDE_KEYS = ['hidden', 'order', 'x', 'y', 'width', 'height', 'layout', 'autoLayout', 'fontSize', 'align', 'collapse', 'lineHeight', 'accordion', 'ctaBar']
+
+function autoLayoutProblems(al, partial) {
+  const out = []
+  if (typeof al !== 'object' || al === null) return ['autoLayout must be an object']
+  for (const [k, list] of Object.entries(AL_ENUMS))
+    if ((al[k] !== undefined || !partial) && !list.includes(al[k])) out.push(`autoLayout.${k} must be one of ${list.join(', ')}`)
+  for (const k of ['gap', 'lineGap'])
+    if ((al[k] !== undefined || (!partial && k === 'gap')) && !(typeof al[k] === 'number' && al[k] >= 0)) out.push(`autoLayout.${k} must be a number ≥ 0`)
+  const pad = al.padding
+  if ((pad !== undefined || !partial) && !(pad && ['t', 'r', 'b', 'l'].every((k) => typeof pad[k] === 'number' && pad[k] >= 0)))
+    out.push('autoLayout.padding must be { t, r, b, l } numbers ≥ 0')
+  return out
+}
+
+function layoutProblems(l) {
+  const out = []
+  if (typeof l !== 'object' || l === null) return ['layout must be an object']
+  if (l.width !== undefined && !SIZINGS.includes(l.width)) out.push(`layout.width must be one of ${SIZINGS.join(', ')}`)
+  if (l.height !== undefined && ![...SIZINGS, 'ratio'].includes(l.height)) out.push('layout.height must be fixed, fill, hug or ratio')
+  if (l.grow !== undefined && !(typeof l.grow === 'number' && l.grow > 0)) out.push('layout.grow must be a number > 0')
+  if (l.pin !== undefined && !['top', 'bottom', 'stay'].includes(l.pin)) out.push('layout.pin must be top, bottom or stay')
+  if (l.constraints !== undefined && !(H_CON.includes(l.constraints?.h) && V_CON.includes(l.constraints?.v)))
+    out.push('layout.constraints must be { h, v } from the constraint lists')
+  return out
+}
+
+function checkLayoutFields(errors, el, where, cat, isPage = false) {
+  if (el.autoLayout !== undefined) {
+    if (!isPage && el.type !== 'group') errors.push(`${where}: autoLayout only on groups and pages`)
+    for (const p of autoLayoutProblems(el.autoLayout, false)) errors.push(`${where}: ${p}`)
+  }
+  if (el.scaleContent !== undefined && (el.scaleContent !== true || el.type !== 'group' || el.autoLayout))
+    errors.push(`${where}: scaleContent is true, on a group without autoLayout`)
+  // a page's `layout` is its slide layout's name, not a child's sizing
+  if (!isPage && el.layout !== undefined) for (const p of layoutProblems(el.layout)) errors.push(`${where}: ${p}`)
+  if (el.responsive !== undefined) {
+    if (cat.kind !== 'site' && cat.kind !== 'app') errors.push(`${where}: responsive overrides only on websites and apps`)
+    for (const [bp, o] of Object.entries(el.responsive ?? {})) {
+      if (bp !== 'tablet' && bp !== 'phone') errors.push(`${where}: responsive.${bp}: only tablet and phone`)
+      for (const k of Object.keys(o ?? {}))
+        if (!OVERRIDE_KEYS.includes(k)) errors.push(`${where}: responsive.${bp}.${k} is not an override`)
+      if (o?.autoLayout) for (const p of autoLayoutProblems(o.autoLayout, true)) errors.push(`${where}: responsive.${bp}.${p}`)
+      if (o?.layout) for (const p of layoutProblems(o.layout)) errors.push(`${where}: responsive.${bp}.${p}`)
+    }
+  }
+}
+
 function checkElement(errors, el, W, H, path, cat) {
   const where = `${path}#${el.id ?? '?'}`
   checkStyle(errors, el, where)
+  checkLayoutFields(errors, el, where, cat)
   if (!el.id) errors.push(`element missing id at ${where}`)
   checkRole(errors, el, where)
   checkStyleFields(errors, el, where, cat)
@@ -1418,9 +1487,11 @@ export function validatePages(
   // a template's kind follows its category, a saved document says its own
   const kind = t.kind ?? KIND_OF_CATEGORY[t.category] ?? (t.category ? 'design' : undefined)
   const kindRoles = PAGE_ROLES_BY_KIND[kind]
+  catWithUsage.kind = kind
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
     if (!p.id) errors.push(`page ${i} missing id`)
+    checkLayoutFields(errors, p, `page ${i}`, catWithUsage, true)
     if (
       p.height !== undefined &&
       !(typeof p.height === 'number' && p.height >= 300 && p.height <= 20000)
@@ -1466,7 +1537,9 @@ export function validatePages(
     checkFill(errors, p.background, `page ${i} background`)
     if (p.backgroundImage !== undefined)
       checkPictureFill(errors, p.backgroundImage, `page ${i} background`)
-    if (!Array.isArray(p.elements) || p.elements.length < minElements)
+    // an auto-layout page counts what its section groups hold
+    const count = (els) => els.reduce((a, e) => a + (e?.type === 'group' && e.autoLayout ? count(e.children ?? []) : 1), 0)
+    if (!Array.isArray(p.elements) || (p.autoLayout ? count(p.elements) : p.elements.length) < minElements)
       errors.push(
         minElements > 0
           ? `page ${i}: needs at least ${minElements} elements`

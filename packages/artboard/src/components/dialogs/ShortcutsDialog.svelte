@@ -75,9 +75,19 @@
           ['Shift+F5', 'From current slide'],
         ],
   }
+  /** a website adds auto layout's keys (docs/spec/editors.md, Auto layout and breakpoints) */
+  const AUTO_LAYOUT: Group = {
+    title: 'Auto layout',
+    rows: [
+      ['Shift+A', 'Add auto layout'],
+      ['← ↑ → ↓', 'Move earlier or later in auto layout'],
+    ],
+  }
   const groups = $derived(
     resolveKind(editor.doc) !== 'deck'
-      ? SHORTCUT_GROUPS
+      ? resolveKind(editor.doc) === 'site'
+        ? [...SHORTCUT_GROUPS, AUTO_LAYOUT]
+        : SHORTCUT_GROUPS
       : [
           ...SHORTCUT_GROUPS.map((g) =>
             g.title === 'Edit' && !IS_MAC

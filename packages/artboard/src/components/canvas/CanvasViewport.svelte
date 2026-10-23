@@ -32,6 +32,7 @@
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
+  import { preview } from '../responsive/preview.svelte'
   import {
     IMAGE_DRAG_MIME,
     fillImageFromFile,
@@ -77,7 +78,11 @@
       const s = editor.textSelection
       return s && s.id === editor.editingTextId ? s : null
     },
-    onTextHeight: (id, height) => editor.updateElements([id], { height }, { noHistory: true }),
+    // at a preview width the measured height is the preview's, never the stored design's
+    onTextHeight: (id, height) =>
+      preview.active
+        ? preview.noteHeight(id, height)
+        : editor.updateElements([id], { height }, { noHistory: true }),
     onTextFit: (id, fit) =>
       editor.updateElements(
         [id],
@@ -153,8 +158,38 @@
   // fit whenever another document, size or page height comes up
   $effect(() => {
     void [editor.doc.id, editor.doc.width, editor.doc.height, currentHeight]
-    untrack(() => editor.fit())
+    // a preview width keeps its own fit (the stored height is the desktop's)
+    untrack(() => !preview.active && editor.fit())
   })
+
+  // another document opens at its own width; a preview width keeps the page centred
+  const docId = $derived(editor.doc.id)
+  $effect(() => {
+    void docId
+    untrack(() => preview.reset())
+  })
+  $effect(() => {
+    const w = preview.width
+    const fit = preview.fitTick
+    untrack(() => {
+      const vw = editor.viewportSize.width
+      if (!vw) return
+      if (fit !== lastFit) {
+        lastFit = fit
+        const h = preview.height
+        if (!preview.active && !h) return editor.fit()
+        // the frame fits: its width, and its viewport's height when it has one
+        const vh = editor.viewportSize.height - FIT_MARGIN * 2
+        const z = Math.min(1, (vw - FIT_MARGIN * 2) / w, h ? vh / h : Infinity)
+        editor.setViewport(z, { x: 0, y: FIT_MARGIN })
+      }
+      editor.pan = { x: (vw - w * editor.zoom) / 2, y: editor.pan.y }
+    })
+  })
+  let lastFit = 0
+  const shownWidth = $derived(preview.active ? preview.width : editor.doc.width)
+  const shownHeight = $derived(preview.layout?.height ?? currentHeight)
+  const shownPage = $derived(preview.layout?.page ?? page)
 
   // ───────────────────────── zoom / pan
 
@@ -565,7 +600,8 @@
       if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
     }
     pickCell(e, id)
-    if (!el.locked && editor.editingTextId !== id) beginMove(e, id)
+    // at a preview width an element's place is the layout's: it is selected, not moved
+    if (!el.locked && editor.editingTextId !== id && !preview.active) beginMove(e, id)
   }
 
   const onDoubleClick = (e: MouseEvent) => {
@@ -735,7 +771,7 @@
 
   const hoverPlace = $derived(
     hoverId && !panning && !marquee && !editor.editingTextId && !editor.selection.includes(hoverId)
-      ? pagePlacement(page, hoverId)
+      ? pagePlacement(shownPage, hoverId)
       : null,
   )
   const dropPlace = $derived(dropTargetId ? pagePlacement(page, dropTargetId) : null)
@@ -779,11 +815,32 @@
     <div class="artboard-page-shell">
       <PageRenderer
         {page}
-        width={editor.doc.width}
-        height={currentHeight}
+        width={shownWidth}
+        height={shownHeight}
+        boxes={preview.layout?.boxes}
+        designWidth={editor.doc.width}
+        layoutKind={preview.kind ?? undefined}
         number={editor.pageIndex + 1}
       />
     </div>
+    {#if preview.layout}
+      <!-- collapsed menus at the preview width, and the one previewed open -->
+      {#await import('../responsive/MenuButtons.svelte') then { default: MenuButtons }}
+        <MenuButtons />
+      {/await}
+    {/if}
+    {#if preview.focalPick}
+      <!-- Set focal point: the next click on the picture -->
+      {#await import('../responsive/FocalPicker.svelte') then { default: FocalPicker }}
+        <FocalPicker />
+      {/await}
+    {/if}
+    {#if preview.height}
+      <!-- the preview viewport: what one screen shows before scrolling -->
+      {#await import('../responsive/ViewportFrame.svelte') then { default: ViewportFrame }}
+        <ViewportFrame width={shownWidth} pageHeight={shownHeight} />
+      {/await}
+    {/if}
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
     <CommentBadges />
@@ -847,6 +904,11 @@
   {/if}
 
   <SelectionLayer {toPagePoint} />
+  {#if preview.offered}
+    {#await import('../responsive/PreviewHandle.svelte') then { default: PreviewHandle }}
+      <PreviewHandle height={shownHeight} />
+    {/await}
+  {/if}
   <CropOverlay />
   <PointsOverlay />
   <PlaceholderUpload />

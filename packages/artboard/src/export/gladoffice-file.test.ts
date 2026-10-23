@@ -808,3 +808,60 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0].animation).toBeUndefined()
   })
 })
+
+describe('.glad auto layout (docs/spec/auto-layout.md)', () => {
+  const autoLayout = {
+    direction: 'row',
+    gap: 24,
+    padding: { t: 8, r: 8, b: 8, l: 8 },
+    align: 'start',
+    justify: 'space-between',
+  }
+  const withGroup = (group: Record<string, unknown>) => {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements.push({
+      id: 'g',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      children: [{ ...createShape({}), id: 's', layout: { width: 'fill', grow: 2 } }],
+      ...group,
+    })
+    return raw
+  }
+
+  it('auto layout survives a save and load', () => {
+    const raw = withGroup({ autoLayout, responsive: { phone: { autoLayout: { direction: 'column' }, collapse: true } } })
+    raw.pages[0].autoLayout = { ...autoLayout, direction: 'column' }
+    const doc = parseGladOfficeFile(JSON.stringify(raw))
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    const g = back.pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown> & { children: { layout?: unknown }[] }
+    expect(g.autoLayout).toEqual(autoLayout)
+    expect(g.responsive).toEqual({ phone: { autoLayout: { direction: 'column' }, collapse: true } })
+    expect(g.children[0]!.layout).toEqual({ width: 'fill', grow: 2 })
+    expect(back.pages[0].autoLayout?.direction).toBe('column')
+  })
+
+  it('invalid auto layout is dropped and the group stays absolute', () => {
+    const raw = withGroup({ autoLayout: { ...autoLayout, gap: -1 } })
+    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown>
+    expect(g.autoLayout).toBeUndefined()
+    expect([g.width, g.height]).toEqual([600, 100])
+  })
+
+  it('unknown override keys are dropped', () => {
+    const raw = withGroup({
+      autoLayout,
+      layout: { width: 'stretchy', grow: 1 },
+      responsive: { phone: { hidden: true, colour: 'red', fontSize: -3 }, desktop: { hidden: true } },
+    })
+    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown>
+    expect(g.responsive).toEqual({ phone: { hidden: true } })
+    expect(g.layout).toEqual({ grow: 1 })
+  })
+})

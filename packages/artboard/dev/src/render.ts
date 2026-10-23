@@ -13,7 +13,10 @@ import { livePieces } from '../../src/animation/pieces'
 import { buildTimeline, groupEnd, pageContext } from '../../src/animation/timeline'
 import { exportHtmlFiles, htmlPageFiles, resolveKind } from '../../src/export/html/bundle'
 import { presentedExport } from '../../src/export/html/present'
-import type { ArtboardDocument } from '../../src/types'
+import type { ArtboardDocument, TextElement } from '../../src/types'
+import { convertPage } from '../../src/layout/convert'
+import { estimateTextHeight } from '../../src/layout/cut'
+import { resolveLayout } from '../../src/layout/resolve'
 
 /** what a page plays (tools/motion-frames.mjs): its automatic run and each click's */
 type PlayInfo = { auto: number; clicks: number[]; loops: number; camera: boolean }
@@ -22,6 +25,29 @@ type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detai
 
 declare global {
   interface Window {
+    /** the template's pages converted to auto layout (docs/spec/auto-layout.md, Converter) */
+    __convertSite: (
+      t: Template,
+      opts?: { rtl?: boolean; kind?: 'site' | 'app' },
+    ) => Promise<{
+      doc: Template
+      report: {
+        page: string
+        drift: number
+        worst?: string
+        stuck: number
+        wrappers: number
+        moved: [string, number, number][]
+        stuckIds: string[]
+      }[]
+    }>
+    /** resolved boxes of a converted page at a width, page px */
+    __resolveBoxes: (
+      t: Template,
+      pageIndex: number,
+      width: number,
+      opts?: { rtl?: boolean },
+    ) => Promise<Record<string, [number, number, number, number]>>
     __renderPage: (
       t: Template,
       pageIndex: number,
@@ -31,7 +57,10 @@ declare global {
     __playPage: (t: Template, pageIndex: number) => Promise<PlayInfo>
     __seek: (ms: number) => void
     __click: () => boolean
-    __exportHtml: (t: Template) => Promise<{ kind: string; pages: string[] }>
+    __exportHtml: (
+      t: Template,
+      opts?: { responsive?: boolean },
+    ) => Promise<{ kind: string; pages: string[] }>
   }
 }
 
@@ -263,11 +292,101 @@ window.__seek = (ms) => player?.seek(ms)
 window.__click = () => player?.next() ?? false
 
 /** the HTML export as self-contained pages (a deck is one page that plays every slide) */
-window.__exportHtml = async (t) => {
+window.__exportHtml = async (t, opts = {}) => {
   const doc = t as unknown as ArtboardDocument
   const kind = resolveKind(doc)
-  const files = await exportHtmlFiles(doc, kind)
+  const files = await exportHtmlFiles(doc, kind, { responsive: opts.responsive })
   const names = [...new Set(htmlPageFiles(doc, kind))]
   const shown = presentedExport(files, names)
-  return { kind, pages: names.map((n) => shown.page(n) ?? '') }
+  // the pages first: they make the tokens of the big files
+  const html = names.map((n) => shown.page(n) ?? '')
+  // big files are tokens the Present frame makes blob URLs of: here, data URLs, so a page
+  // works on its own in another browser tab
+  const big = new Map<string, string>()
+  for (const [token, blob] of shown.files ?? [])
+    big.set(
+      token,
+      await new Promise<string>((ok) => {
+        const r = new FileReader()
+        r.onload = () => ok(String(r.result))
+        r.readAsDataURL(blob)
+      }),
+    )
+  const fill = (html: string) => {
+    for (const [token, url] of big) html = html.split(token).join(url)
+    return html
+  }
+  return { kind, pages: html.map(fill) }
+}
+
+/** a text's height at a width, measured on the page rendered by __renderPage */
+function domMeasure(el: TextElement, width: number): number {
+  const n = document.querySelector<HTMLElement>(
+    `#artboard-page [data-el-id="${CSS.escape(el.id)}"]`,
+  )
+  if (!n) return estimateTextHeight(el, width)
+  const { width: w, height: h } = n.style
+  n.style.width = `${width}px`
+  n.style.height = 'auto'
+  const out = n.getBoundingClientRect().height
+  n.style.width = w
+  n.style.height = h
+  return out
+}
+
+window.__convertSite = async (t, opts = {}) => {
+  const doc = structuredClone(t)
+  const report = []
+  const replacedOf: Record<string, string>[] = []
+  for (let i = 0; i < t.pages.length; i++) {
+    // the original page, rendered with its fonts, is what texts are measured on
+    await window.__renderPage(t, i)
+    const c = convertPage(
+      { ...t.pages[i], height: t.pages[i].height ?? t.height } as never,
+      t.width,
+      domMeasure,
+      { ...opts, landing: i === 0 },
+    )
+    doc.pages[i] = c.page as never
+    replacedOf[i] = c.replaced
+    report.push({
+      page: t.pages[i].id,
+      drift: Math.round(c.drift),
+      worst: c.worst,
+      stuck: c.stuck.length,
+      wrappers: c.wrappers.length,
+      moved: c.moved.slice(0, 4),
+      stuckIds: c.stuck.slice(0, 4),
+    })
+  }
+  // links to a split section group follow its first band, on every page
+  const gone = new Map<string, Record<string, string>>()
+  doc.pages.forEach((p, i) => gone.set(p.id, replacedOf[i] ?? {}))
+  const relink = (els: Template['pages'][number]['elements']) => {
+    for (const e of els as {
+      link?: { page?: string; element?: string }
+      children?: unknown[]
+      type: string
+    }[]) {
+      const l = e.link
+      if (l?.page && l.element) {
+        const to = gone.get(l.page)?.[l.element]
+        if (to) l.element = to
+      }
+      if (e.type === 'group') relink(e.children as never)
+    }
+  }
+  for (const p of doc.pages) relink(p.elements)
+  return { doc, report }
+}
+
+window.__resolveBoxes = async (t, pageIndex, width, opts = {}) => {
+  await window.__renderPage(t, pageIndex)
+  const { boxes } = resolveLayout(t.pages[pageIndex] as never, width, domMeasure, {
+    designWidth: t.width,
+    rtl: opts.rtl,
+  })
+  const out: Record<string, [number, number, number, number]> = {}
+  for (const [id, b] of boxes) if (!b.hidden) out[id] = [b.x, b.y, b.width, b.height]
+  return out
 }

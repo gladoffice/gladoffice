@@ -21,6 +21,8 @@ import { buildReadme } from './readme'
 import { renderPageMarkup } from './render'
 import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
+import { responsiveMarkup } from './responsive/emit'
+import { FLOW_CSS, flowMarkup } from './flow'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 
 export { resolveKind }
@@ -99,6 +101,10 @@ export function buildHtmlFiles(
   uiLang = 'en',
   /** the pause toggle's label in the document's language (docs/spec/motion.md, 9.7) */
   pause = 'Pause',
+  /** a website laid out by CSS (docs/spec/responsive-web.md); its menu button's label */
+  responsive?: { menu: string },
+  /** "Exact layout": the fixed export even for pages with auto layout (docs/spec/auto-layout.md) */
+  exact = false,
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -169,16 +175,39 @@ export function buildHtmlFiles(
         fileFor,
       ),
     )
+    const flow = kind === 'site' && responsive
+    const css: string[] = doc.pages.map(() => '')
     doc.pages.forEach((p, i) => {
+      // auto layout exports as flexbox; other pages, behind the flag, through the prototype
+      if (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) {
+        const t = timelines[i]!
+        const f = flowMarkup(p, doc.width, markups[i]!, {
+          rtl: language.dir === 'rtl',
+          menu: responsive?.menu,
+          app: kind === 'app',
+          motion: {
+            pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
+            sticks: (t.scrub ?? []).filter((s) => s.stick).map((s) => ({ id: s.id, from: s.stick![0] })),
+          },
+        })
+        markups[i] = f.markup
+        css[i] = FLOW_CSS + f.css
+      } else if (flow)
+        markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
+          rtl: language.dir === 'rtl',
+          menu: responsive.menu,
+        }).markup
       files.set(
         pageFiles[i],
         pageHtml({
           title: title(i),
           ...language,
           fonts: withFonts,
-          css: '',
+          css: css[i]!,
           background:
-            kind === 'site' && isPlainColor(p.background) ? fillToCss(p.background) : undefined,
+            (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) && isPlainColor(p.background)
+              ? fillToCss(p.background)
+              : undefined,
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
@@ -189,6 +218,7 @@ export function buildHtmlFiles(
           pause,
           // the document's motion policy (docs/spec/motion.md, 9.27)
           ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
+          ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) ? { responsive: true } : {}),
         }),
       )
     })
@@ -264,6 +294,10 @@ export interface HtmlExportOptions {
   onMissingFonts?: (families: string[]) => void
   /** the interface language (a BCP 47 tag), when the text cannot tell its own */
   uiLang?: string
+  /** websites laid out by CSS (docs/spec/responsive-web.md; a prototype, off by default) */
+  responsive?: boolean
+  /** "Exact layout": pages with auto layout export fixed too (docs/spec/auto-layout.md) */
+  exact?: boolean
 }
 
 /**
@@ -274,7 +308,7 @@ export interface HtmlExportOptions {
 export async function exportHtmlFiles(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  { onMissingFonts, uiLang }: HtmlExportOptions = {},
+  { onMissingFonts, uiLang, responsive, exact }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
@@ -284,7 +318,8 @@ export async function exportHtmlFiles(
   const loops = ready.pages.some((p) => buildTimeline(p, pageContext(ready, p)).loops?.length)
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = loops ? await textIn(lang, 'Pause') : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause)
+  const flow = responsive && kind === 'site' ? { menu: await textIn(lang, 'Menu') } : undefined
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact)
 }
 
 /**

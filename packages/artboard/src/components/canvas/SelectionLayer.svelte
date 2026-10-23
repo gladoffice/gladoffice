@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { preview } from '../responsive/preview.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { CanvasElement, TableElement } from '../../types'
@@ -98,7 +99,9 @@
     editor.croppingId || editor.pointsId
       ? []
       : editor.selection
-          .map((id) => ({ id, p: pagePlacement(editor.page, id) }))
+          // hidden at the preview width: nothing to outline
+          .filter((id) => !preview.layout?.boxes.get(id)?.hidden)
+          .map((id) => ({ id, p: pagePlacement(preview.layout?.page ?? editor.page, id) }))
           .filter((x): x is { id: string; p: Placement } => !!x.p),
   )
   const single = $derived(placements.length === 1 ? placements[0] : null)
@@ -444,7 +447,8 @@
   {:else}
     {@const locked = singleEl.locked}
     <div class="artboard-selection-frame" style={frame(single.p, single.p.rotation)}>
-      {#if !locked}
+      <!-- at a preview width the layout places it: an outline, no handles -->
+      {#if !locked && !preview.active}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
         {#each adjustHandles as h (h.name)}
@@ -491,7 +495,7 @@
       {#if locked}<div class="artboard-lock-hint">🔒</div>{/if}
     </div>
   {/if}
-  {#if singleEl.type === 'line' && singleEl.connector && !single.p.nested && !singleEl.locked}
+  {#if singleEl.type === 'line' && singleEl.connector && !single.p.nested && !singleEl.locked && !preview.active}
     {@const ends = connectorEnds(singleEl)}
     {#each [['start', ends.start] as const, ['end', ends.end] as const] as [which, at] (which)}
       <div
@@ -523,6 +527,6 @@
     class="artboard-selection-frame multi"
     style={frame(unionRects(placements.map(({ p }) => aabbOf(p))), 0)}
   >
-    {@render handles(['nw', 'ne', 'se', 'sw'], beginMultiResize)}
+    {#if !preview.active}{@render handles(['nw', 'ne', 'se', 'sw'], beginMultiResize)}{/if}
   </div>
 {/if}

@@ -102,7 +102,14 @@
     {:else if el.type === 'media'}
       <MediaBody {el} />
     {:else}
-      <div style:position="relative" style:width="100%" style:height="100%">
+      <!-- a scaleContent group at another width: its design, scaled (docs/spec/auto-layout.md) -->
+      <div
+        style:position="relative"
+        style:width={el.drawScale ? `${el.width / el.drawScale}px` : '100%'}
+        style:height={el.drawScale ? `${el.height / el.drawScale}px` : '100%'}
+        style:transform={el.drawScale ? `scale(${el.drawScale})` : undefined}
+        style:transform-origin={el.drawScale ? '0 0' : undefined}
+      >
         {#each el.children as child (child.id)}
           <ElementNode el={child} />
         {/each}

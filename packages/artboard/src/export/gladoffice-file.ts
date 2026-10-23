@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import { sanitizeLayout } from '../layout/sanitize'
 import {
   CHART_MARKERS,
   CHART_STYLE_RANGES,
@@ -681,6 +682,8 @@ function sanitizeFilters(el: ImageElement) {
  */
 function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
+  // auto layout and breakpoints (docs/spec/auto-layout.md)
+  sanitizeLayout(e, el.type === 'group' ? 'group' : 'element')
   if (!isFiniteNumber(e.rotation)) e.rotation = 0
   if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
   if (el.type === 'line') {
@@ -1229,6 +1232,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
     else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
     if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
+    sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
 }

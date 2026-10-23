@@ -18,6 +18,8 @@ import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { SCROLL_SOURCE, scrollNeeded, type Pin } from '../../animation/scroll'
+import { RESPONSIVE_CSS } from './responsive/emit'
+import { FLOW_SCROLL_SOURCE, flowScrollNeeded } from '../../animation/flow-scroll'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 
@@ -73,6 +75,7 @@ ${fonts}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 img{display:block}
+a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}
 ${exportAnimationCss(transitions)}
 ${css}
 </style>
@@ -354,11 +357,14 @@ const PAGE_RUNTIME = `
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width');
   var mode = frame.getAttribute('data-mode');
+  // a responsive page is laid out by CSS: nothing is scaled, positions are measured live
+  var R = frame.hasAttribute('data-responsive'), measured = false;
   var hooks = null, check = null, sc = null, k = 1, top = 0, queued = 0;
   // a point of the page below the scroll module's pins (docs/spec/motion.md, 9.11), as
   // scrolled to \`v\` when given: what follows a pinned section moves with it (9.24)
   function at(y, v) { return sc ? sc.at(y, v) : y; }
   function fit() {
+    if (R) { measured = false; if (hooks) hooks.fit(1); if (check) check(); return; }
     // the scale is CSS (scaleCss); the runtime only reads it back
     k = frame.getBoundingClientRect().width / W || 1;
     if (sc) sc.fit(k);
@@ -371,7 +377,7 @@ const PAGE_RUNTIME = `
   // what follows a pin moves with it, so a link goes where the pins place it (9.24)
   var Y = {};
   // pins, sticking, scrubbing, values and page colours, when the page has them
-  if (typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
+  if (!R && typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
     var y0 = inner.getBoundingClientRect().top;
     Array.prototype.forEach.call(inner.querySelectorAll('[id^="s-"]'), function (n) { Y[n.id] = n.getBoundingClientRect().top - y0; });
     sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
@@ -382,7 +388,9 @@ const PAGE_RUNTIME = `
     else n.scrollIntoView({ behavior: b });
   }
   // scroll parallax and hover (motion hooks), measured whenever the page is fitted
-  hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T);
+  hooks = artboardHooks(frame, artboardPlayer(inner, { auto: [], clicks: [] }), R ? Object.assign({}, T, { scroll: [] }) : T);
+  // a page laid out by CSS: its scroll motion from live positions, transforms and opacity only
+  if (R && typeof artboardFlowScroll === 'function') artboardFlowScroll(inner, artboardPlayer(inner, { auto: [], clicks: [] }), T);
   // a compare the viewer drags, when the page has one (docs/spec/motion.md, 9.13)
   if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();
@@ -421,8 +429,20 @@ const PAGE_RUNTIME = `
         p.reset();
         return { it: it, p: p, done: false };
       });
+      // a responsive page's items are where CSS put them (docs/spec/responsive-web.md, Motion)
+      var measure = function () {
+        measured = true;
+        items.forEach(function (x) {
+          var n = inner.querySelector('[data-el-id="' + x.it.steps[0].id + '"]');
+          var b = n && n.getBoundingClientRect();
+          x.top = b ? b.top + scrollY : 0;
+          x.bottom = b ? b.bottom + scrollY : 0;
+        });
+      };
+      if (R) addEventListener('load', function () { measured = false; if (check) check(); });
       check = function () {
         queued = 0;
+        if (R && !measured) measure();
         var y = scrollY, vh = innerHeight, now = performance.now(), v = (y - top) / k;
         // at the end of the page everything left is in view: what is low in it can never
         // pass 85 % of the viewport
@@ -430,9 +450,9 @@ const PAGE_RUNTIME = `
         items.forEach(function (x) {
           if (x.done) return;
           // scrolled past before its turn: there at once
-          if (top + at(x.it.bottom, v) * k < y) { x.done = true; x.p.finish(); hooks.top(); return; }
+          if ((R ? x.bottom : top + at(x.it.bottom, v) * k) < y) { x.done = true; x.p.finish(); hooks.top(); return; }
           // on load the whole first viewport plays (6.1); then from 85 % of it
-          if (!end && top + at(x.it.top, v) * k > y + vh * line) return;
+          if (!end && (R ? x.top : top + at(x.it.top, v) * k) > y + vh * line) return;
           x.done = true;
           var s = started[x.it.section];
           if (s === undefined) s = started[x.it.section] = now;
@@ -522,14 +542,26 @@ export function pageHtml(
     arrivals?: string[]
     /** the document's motion policy (docs/spec/motion.md, 9.27); absent: the system's */
     policy?: MotionPolicy
+    /** a website laid out by CSS (docs/spec/responsive-web.md): markup from `responsiveMarkup` */
+    responsive?: boolean
   },
 ): string {
   // a page that never moves carries only what its final state needs (9.26)
   const never = opts.policy === 'never'
+  // a page laid out by CSS keeps its scroll motion, driven from live positions (flow-scroll.ts)
   const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
-  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always') + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
+  const frame = opts.responsive
+    ? `<div class="artboard-frame" data-mode="${opts.mode}" data-responsive>`
+    : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}">`
+  // an app laid out by CSS reaches under the device's bars; its own bars keep clear (safe areas)
+  const cover = (html: string) =>
+    opts.responsive && opts.mode === 'app' ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"') : html
+  const css = opts.responsive
+    ? RESPONSIVE_CSS
+    : PAGE_CSS[opts.mode] + scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always')
+  return cover(`${head({ ...opts, css: css + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
-<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}">
+${frame}
 <div class="artboard-scale">${opts.markup}</div>
 </div>
 <script>
@@ -538,7 +570,7 @@ var REVEAL = ${json(never ? [] : (opts.reveal ?? []))};
 var PAUSE = ${json(opts.pause ?? null)};
 ${motionRuntime(opts.policy)}
 ${piecesRuntime([timeline])}
-${scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
+${opts.responsive ? (flowScrollNeeded(timeline) ? FLOW_SCROLL_SOURCE : '') : scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
 ${dragNeeded(timeline) ? DRAG_SOURCE : ''}
 ${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
 ${trailNeeded(timeline) ? TRAIL_SOURCE : ''}
@@ -550,7 +582,7 @@ ${MEDIA_RUNTIME}
 </script>
 </body>
 </html>
-`
+`)
 }
 
 // ───────────────────────────────────────────── app overview
