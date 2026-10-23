@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Hand drums (docs/spec/music.md, Instrument families). */
 import type { Random } from '../prng'
+import { bandModel, bandTable, modeList, renderBands } from './bands'
 import { biquad, fadeIn, highpass1, release, type Params, type Voice } from './voice'
 
-const MEMBRANE = [1, 1.59, 2.14, 2.3, 2.65, 2.92]
 const PANEL = [1, 1.48, 2.42, 3.15]
 const T60 = Math.log(1000)
 
@@ -80,7 +80,7 @@ function addHead(
   t60: number,
   level: number,
   brightness: number,
-  ratios = MEMBRANE,
+  ratios: number[],
   bend = 0,
   fundamental = 1,
 ) {
@@ -231,45 +231,68 @@ export const HAND_DRUMS = {
   congas: {
     group: 'percussion',
     author: 'GPT 6.1 Sol xhigh',
+    source:
+      'FreePats World Percussion (2020-09-05), Versilian Studios conga recordings (CC0); slap modeled from open/muted strokes',
+    data: ['modes-congas.json'],
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 180, min: 100, max: 330, step: 1, unit: 'Hz' },
+      pitch: { default: 164, min: 100, max: 330, step: 1, unit: 'Hz' },
       decay: { default: 1.1, min: 0.3, max: 3, step: 0.05, unit: 's' },
       brightness: { default: 0.55, min: 0, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.3, min: 0, max: 1, step: 0.01, unit: '' },
+      noise: { default: 0.15, min: 0, max: 1, step: 0.01, unit: '' },
       body: { default: 0.4, min: 0, max: 1, step: 0.01, unit: '' },
       attack: { default: 0.0015, min: 0.001, max: 0.003, step: 0.0005, unit: 's' },
       release: { default: 0.035, min: 0.01, max: 0.15, step: 0.005, unit: 's' },
     },
     seconds: (p) => p.decay! + p.release!,
     render({ midi, vel, p, sr, n, rng }) {
-      const out = new Float64Array(n)
-      const stroke = Math.floor((midi % 12) / 4)
-      const slap = stroke === 1
-      const muted = stroke === 2
-      const t60 = p.decay! * (muted ? 0.16 : slap ? 0.5 : 1)
-      // A circular head and a lower shell resonance; the palm damps a muted stroke.
-      addHead(
-        out,
-        sr,
-        p.pitch! * (slap ? 1.24 : 1),
-        t60,
-        0.8 * (slap ? 1 - 0.5 * p.noise! : 1),
-        p.brightness! * (slap ? 2 : 0.65) * (0.6 + 0.4 * vel),
+      // The open head rings around 164 Hz, the coupled cavity around 80 Hz.
+      // Both are measured, rather than the unloaded circular-membrane ratios.
+      // FreePats has no labeled slap: that stroke uses a damped head and a
+      // stronger short high-frequency hand transient; it is not a recording fit.
+      const model = bandModel('modes-congas.json')
+      const stroke = (['open', 'slap', 'muted'] as const)[Math.floor((midi % 12) / 4)]!
+      const blend: [string, number][] = [[stroke, 1]]
+      const ratio = p.pitch! / 164
+      // The measured drum has little energy above 10 kHz. Half-rate synthesis
+      // keeps the noise filters cheap; compensate their doubled band power.
+      const rate = sr > 32_000 ? sr / 2 : sr
+      const noise = 20 * Math.log10(Math.max(0.00001, p.noise! / 0.3)) + 10 * Math.log10(rate / sr)
+      const colour = 6 * (p.brightness! - 0.55)
+      const table = bandTable(model, blend, vel).map((row, b) =>
+        row.map((db) => db + noise + colour * Math.log2(model.bands[b]! / 1000)),
       )
-      addMode(out, sr, p.pitch! * 0.52, t60 * 0.55, p.body! * (muted ? 0.05 : 0.17))
-      addNoise(
-        out,
-        sr,
+      const modes = modeList(model, blend, vel, [ratio]).map((mode) => {
+        const m = [...mode]
+        if (m[1]! < p.pitch! * 0.7) m[3] = m[3]! + 20 * Math.log10(Math.max(0.00001, p.body! / 0.4))
+        else m[3] = m[3]! + colour * Math.max(0, Math.log2(m[1]! / p.pitch!))
+        return m
+      })
+      const tuned = { ...model, bands: model.bands.map((hz) => hz * ratio) }
+      // A muted palm stroke is quieter than an open tone at the same velocity;
+      // retain its measured decay rather than speeding up the entire recording.
+      const level = stroke === 'muted' ? 0.48 : 0.9
+      const signal = renderBands(
+        tuned,
+        table,
+        modes,
+        p.decay! / 1.1,
+        rate,
+        Math.ceil((n * rate) / sr),
         rng,
-        p.noise! * (slap ? 0.65 : 0.24) * (0.4 + 0.6 * vel),
-        t60 * (slap ? 0.3 : 0.12),
-        1500 + 4500 * p.brightness!,
+        level,
       )
+      const out = new Float64Array(n)
+      for (let i = 0; i < n; i++) {
+        const at = (i * rate) / sr
+        const j = Math.floor(at)
+        out[i] = signal[j]! * (1 - (at - j)) + (signal[j + 1] ?? 0) * (at - j)
+      }
       return finish(out, sr, p)
     },
   },
+
   /** Bongos: MIDI % 12 = 0–5 hembra (low), 6–11 macho (high). */
   bongos: {
     group: 'percussion',

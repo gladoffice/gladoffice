@@ -1,47 +1,112 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Sitar, koto, guzheng and pipa (docs/spec/music.md, Instrument families). */
+import { dataOf } from '../data'
+import { excitation, pluck, stringLoop, type PluckedModel } from './commuted'
 import type { Random } from '../prng'
-import { biquad, fadeIn, highpass1, pluckedString, release, type Params, type Voice } from './voice'
+import { fadeIn, highpass1, release, type Params, type Voice, type VoiceInput } from './voice'
 
-/** A pick's displacement spectrum, with its position's comb and a firmer high-velocity attack. */
-function excitation(f: number, sr: number, p: Params, vel: number, rng: Random) {
-  const size = Math.max(4, Math.floor(sr / f))
-  const out = new Float64Array(size)
-  const position = p.pluckPosition!
-  const power = 2.5 - p.brightness! * (0.6 + 0.3 * vel)
-  const count = Math.min(Math.floor(size / 2), Math.ceil((sr * 0.45) / f) - 1)
-  for (let harmonic = 1; harmonic <= count; harmonic++) {
-    const amp =
-      Math.sin(Math.PI * harmonic * position) / (Math.sin(Math.PI * position) * harmonic ** power)
-    const angle = (2 * Math.PI * harmonic) / size
-    const cw = Math.cos(angle)
-    const sw = Math.sin(angle)
-    const phase = harmonic === 1 ? 0 : (rng.next() - 0.5) * p.brightness!
-    let c = Math.cos(phase)
-    let s = Math.sin(phase)
-    for (let i = 0; i < size; i++) {
-      out[i] = out[i]! + amp * s
-      const next = c * cw - s * sw
-      s = s * cw + c * sw
-      c = next
+interface AcousticModel extends PluckedModel {
+  bodyBands: number[]
+}
+
+const models: Partial<Record<'koto' | 'guzheng' | 'pipa', AcousticModel>> = {}
+// One response per instrument; a different note or timbre replaces the previous one.
+const responses: Partial<
+  Record<'koto' | 'guzheng' | 'pipa', { key: string; samples: Float64Array }>
+> = {}
+function acousticModel(name: 'koto' | 'guzheng' | 'pipa') {
+  return (models[name] ??= JSON.parse(
+    new TextDecoder().decode(dataOf(`body-${name}.json`)),
+  ) as AcousticModel)
+}
+
+/**
+ * A procedural bridge/pick response commuted in front of the string. The parameter
+ * tables are acoustic estimates (sources and assumptions in tools/analyze/asia.ts),
+ * not recording fits. Body resonances keep their frequencies when the note changes.
+ */
+function acousticPluck(v: VoiceInput, name: 'koto' | 'guzheng' | 'pipa') {
+  const { f, midi, sr, n, p, vel, rng, hold } = v
+  const model = acousticModel(name)
+  const key = [midi, vel, sr, p.body, p.brightness].join('/')
+  if (responses[name]?.key !== key) {
+    const shaped = {
+      ...model,
+      bands: model.bands.map((rows) =>
+        rows.map((row) => row.map((db, b) => db + 2 * p.body! * model.bodyBands[b]!)),
+      ),
+      detail: model.detail.map((db) => 2 * p.body! * db),
+    }
+    responses[name] = {
+      key,
+      samples: excitation(shaped, midi, vel, sr, Math.round(0.045 * sr), 8 * (p.brightness! - 0.6)),
     }
   }
+  const ex = responses[name]!.samples
+  const stop = name === 'pipa' ? pipaHold(p, hold) : Math.min(hold, p.decay!)
+  const wheel = name === 'pipa' && p.tremolo! > 0
+  const drive = new Float64Array(wheel ? n : ex.length + Math.ceil(sr / f))
+  // The two wavefronts leaving the pick travel different distances to the bridge.
+  const strike = (start: number, gain: number, position: number) => {
+    const delay = (sr * position) / f
+    const whole = Math.floor(delay)
+    const frac = delay - whole
+    for (let i = 0; i < ex.length && start + i < drive.length; i++) {
+      const reflected =
+        (i >= whole ? (1 - frac) * ex[i - whole]! : 0) + (i > whole ? frac * ex[i - whole - 1]! : 0)
+      drive[start + i] = drive[start + i]! + gain * (ex[i]! - reflected)
+    }
+    // Include the last reflected samples so each excitation has zero total area.
+    for (let i = ex.length; i < ex.length + whole + 1 && start + i < drive.length; i++) {
+      const reflected = (ex[i - whole] ?? 0) * (1 - frac) + (ex[i - whole - 1] ?? 0) * frac
+      drive[start + i] = drive[start + i]! - gain * reflected
+    }
+  }
+  strike(0, 1, p.pluckPosition!)
+  if (wheel) {
+    const interval = sr / p.tremoloRate!
+    for (let stroke = 1; stroke * interval < stop * sr; stroke++) {
+      // Five fingers have different contact points, strengths and timing. All
+      // variation comes from this event, and the same string keeps vibrating.
+      const start = Math.round((stroke + 0.035 * (rng.next() - 0.5)) * interval)
+      const gain = p.tremolo! * (0.8 + 0.3 * rng.next())
+      const position = p.pluckPosition! * (0.92 + 0.16 * rng.next())
+      strike(start, gain, position)
+    }
+  }
+  const upper = model.loop.findIndex((row) => row[0]! >= midi)
+  const i = upper < 0 ? model.loop.length - 2 : Math.max(0, upper - 1)
+  const lo = model.loop[i]!
+  const hi = model.loop[i + 1]!
+  const mix = Math.max(0, Math.min(1, (midi - lo[0]!) / (hi[0]! - lo[0]!)))
+  const value = (k: number) => lo[k]! + mix * (hi[k]! - lo[k]!)
+  const defaults = { koto: 2.6, guzheng: 4.4, pipa: 1.3 }
+  const t60 = (value(1) * p.decay!) / defaults[name]
+  const a = value(2)
+  const b = -a + (value(3) + a) * (1.4 - 0.8 * p.brightness!)
+  const out = new Float64Array(n)
+  const loop = stringLoop(f, sr, t60, a, b)
+  pluck(out, loop, drive, Math.round(stop * sr), stringLoop(f, sr, 0.08, a, b).g)
+  if (name === 'guzheng' && p.detune! > 0) {
+    const second = new Float64Array(n)
+    const hz = f * 2 ** (p.detune! / 1200)
+    pluck(
+      second,
+      stringLoop(hz, sr, t60 * 0.72, a, b),
+      drive,
+      Math.round(stop * sr),
+      stringLoop(hz, sr, 0.08, a, b).g,
+    )
+    for (let j = 0; j < n; j++) out[j] = out[j]! + 0.17 * second[j]!
+  }
+  highpass1(out, 20, sr)
+  fadeIn(out, sr, 0.0005)
   let peak = 0
-  for (const value of out) peak = Math.max(peak, Math.abs(value))
-  for (let i = 0; i < size; i++) out[i] = (out[i]! * 0.55) / peak
+  for (const sample of out) peak = Math.max(peak, Math.abs(sample))
+  const gain = peak > 0 ? 0.75 / peak : 0
+  for (let j = 0; j < n; j++) out[j] = out[j]! * gain
+  release(out, sr, stop, p.release!)
   return out
-}
-
-/** The loss filter darkens the upper modes without choking the highest playable string. */
-function string(out: Float64Array, f: number, sr: number, p: Params, vel: number, rng: Random) {
-  const loss = 0.06 * (1 - 0.9 * p.brightness!) * Math.min(1, 260 / f)
-  pluckedString(out, f, sr, excitation(f, sr, p, vel, rng), p.decay!, loss)
-}
-
-/** Two broad wooden soundboard resonances, rather than another independently pitched oscillator. */
-function soundboard(out: Float64Array, sr: number, body: number) {
-  biquad(out, 'peak', 620, 0.8, sr, 3 * body)
-  biquad(out, 'peak', 1800, 1.1, sr, 2 * body)
 }
 
 /**
@@ -175,6 +240,8 @@ export const ASIA = {
   koto: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
+    source: 'published acoustics: Ando (1986); Coaldrake (2012)',
+    data: ['body-koto.json'],
     range: [43, 91],
     params: {
       brightness: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
@@ -184,20 +251,13 @@ export const ASIA = {
       body: { default: 0.45, min: 0, max: 1, step: 0.01, unit: '' },
     },
     seconds: (p, hold) => Math.min(hold, p.decay!) + p.release!,
-    render({ f, hold, vel, p, sr, n, rng }) {
-      // A picked silk/poly string radiates through a broad wooden soundboard.
-      const out = new Float64Array(n)
-      string(out, f, sr, p, vel, rng)
-      soundboard(out, sr, p.body!)
-      highpass1(out, 20, sr)
-      fadeIn(out, sr, 0.002)
-      release(out, sr, Math.min(hold, p.decay!), p.release!)
-      return out
-    },
+    render: (input) => acousticPluck(input, 'koto'),
   },
   guzheng: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
+    source: 'published acoustics: Zhang et al. (2019); Yang and Tsai (2013)',
+    data: ['body-guzheng.json'],
     range: [38, 91],
     params: {
       brightness: { default: 0.85, min: 0, max: 1, step: 0.01, unit: '' },
@@ -208,28 +268,13 @@ export const ASIA = {
       detune: { default: 3, min: 0, max: 8, step: 0.1, unit: 'cents' },
     },
     seconds: (p, hold) => Math.min(hold, p.decay!) + p.release!,
-    render({ f, hold, vel, p, sr, n, rng }) {
-      // Two nearby waveguide polarizations give the metal-nylon string a shimmering attack.
-      const out = new Float64Array(n)
-      const shimmer = new Float64Array(n)
-      string(out, f, sr, p, vel, rng)
-      string(shimmer, f * 2 ** (p.detune! / 1200), sr, p, vel, rng)
-      const fall = Math.exp((-3 * Math.LN10) / (sr * p.decay!))
-      let a = 0.2
-      for (let i = 0; i < n; i++) {
-        out[i] = out[i]! + a * shimmer[i]!
-        a *= fall
-      }
-      soundboard(out, sr, p.body!)
-      highpass1(out, 20, sr)
-      fadeIn(out, sr, 0.002)
-      release(out, sr, Math.min(hold, p.decay!), p.release!)
-      return out
-    },
+    render: (input) => acousticPluck(input, 'guzheng'),
   },
   pipa: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
+    source: 'published acoustics: Chen and Huang (2011)',
+    data: ['body-pipa.json'],
     range: [45, 89],
     params: {
       brightness: { default: 0.95, min: 0, max: 1, step: 0.01, unit: '' },
@@ -241,27 +286,6 @@ export const ASIA = {
       tremoloRate: { default: 14, min: 5, max: 24, step: 0.5, unit: 'Hz' },
     },
     seconds: (p, hold) => pipaHold(p, hold) + p.release!,
-    render({ f, hold, vel, p, sr, n, rng }) {
-      // A short fingernail pluck; lunzhi adds repeated copies of its decaying waveguide response.
-      const pluck = new Float64Array(n)
-      string(pluck, f, sr, p, vel, rng)
-      soundboard(pluck, sr, p.body!)
-      highpass1(pluck, 20, sr)
-      fadeIn(pluck, sr, 0.002)
-      const out = pluck.slice()
-      const stop = pipaHold(p, hold)
-      if (p.tremolo! > 0) {
-        const interval = sr / p.tremoloRate!
-        const gain = p.tremolo! * (1 - Math.exp((-3 * Math.LN10) / (p.decay! * p.tremoloRate!)))
-        for (let stroke = 1; stroke * interval < stop * sr; stroke++) {
-          const start = Math.round(stroke * interval)
-          for (let i = start; i < n; i++) out[i] = out[i]! + gain * pluck[i - start]!
-        }
-      }
-      highpass1(out, 20, sr)
-      fadeIn(out, sr, 0.002)
-      release(out, sr, stop, p.release!)
-      return out
-    },
+    render: (input) => acousticPluck(input, 'pipa'),
   },
 } satisfies Record<string, Voice>

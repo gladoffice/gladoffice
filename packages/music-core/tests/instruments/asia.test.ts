@@ -1,9 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Objective checks for the Asian plucked strings and their playing techniques. */
 import { expect, it } from 'vitest'
+import { dataOf } from '../../src/synth/data'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { ASIA } from '../../src/synth/instruments/asia'
+import type { PluckedModel } from '../../src/synth/instruments/commuted'
 import { biquad, type Voice } from '../../src/synth/instruments/voice'
-import { checkFamily, peak, render, rmsAt } from './family'
+import { cents, checkFamily, peak, pitchOf, render, rmsAt } from './family'
+
+loadDataFromDisk()
+
+it.each(['koto', 'guzheng', 'pipa'] as const)(
+  '%s decodes its acoustic model and renders deterministically',
+  (name) => {
+    const voice: Voice = ASIA[name]
+    const file = `body-${name}.json`
+    expect(voice.data).toEqual([file])
+    const bytes = dataOf(file)
+    expect(bytes.length).toBeLessThan(50_000)
+    const model = JSON.parse(new TextDecoder().decode(bytes)) as PluckedModel
+    expect(model.anchors.length).toBeGreaterThanOrEqual(3)
+    expect(model.bands.flat(2).every(Number.isFinite)).toBe(true)
+    expect(model.detail.every(Number.isFinite)).toBe(true)
+    expect(model.loop.every((row) => row.length === 4 && row.every(Number.isFinite))).toBe(true)
+    const first = render(voice, 64, 1, 0.6)
+    expect(first).toEqual(render(voice, 64, 1, 0.6))
+    expect(rmsAt(first, 0.03, 0.2)).toBeGreaterThan(0.01)
+  },
+)
+
+it('Asian plucks change their body colour without moving the string pitch', () => {
+  for (const name of ['koto', 'guzheng', 'pipa'] as const) {
+    const dry = render(ASIA[name], 64, 1, 1, { body: 0 })
+    const resonant = render(ASIA[name], 64, 1, 1, { body: 1 })
+    expect(resonant).not.toEqual(dry)
+    expect(Math.abs(cents(pitchOf(resonant.subarray(2646), 329.628), 329.628))).toBeLessThan(10)
+  }
+})
+
+it('pipa wheel strokes vary with the event seed and remain repeatable', () => {
+  const params = { tremolo: 1, tremoloRate: 14 }
+  const first = render(ASIA.pipa, 67, 1.5, 0.6, params, 17)
+  expect(first).toEqual(render(ASIA.pipa, 67, 1.5, 0.6, params, 17))
+  expect(first).not.toEqual(render(ASIA.pipa, 67, 1.5, 0.6, params, 18))
+  expect(rmsAt(first, 1, 1.3)).toBeGreaterThan(0.01)
+})
 
 checkFamily('asia', ASIA, { budget: 35 })
 

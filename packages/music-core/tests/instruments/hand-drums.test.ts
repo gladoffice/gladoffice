@@ -1,10 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { dataOf } from '../../src/synth/data'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { HAND_DRUMS } from '../../src/synth/instruments/hand-drums'
+import type { BandModel } from '../../src/synth/instruments/bands'
 import { biquad, type Voice } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
 
 const SR = 44_100
+
+loadDataFromDisk()
+
+it('congas decode their measured modes and render deterministically', () => {
+  const voice: Voice = HAND_DRUMS.congas
+  expect(voice.data).toEqual(['modes-congas.json'])
+  const bytes = dataOf('modes-congas.json')
+  expect(bytes.length).toBeLessThan(50_000)
+  const model = JSON.parse(new TextDecoder().decode(bytes)) as BandModel
+  for (const midi of [60, 64, 69]) {
+    const stroke = ['open', 'slap', 'muted'][Math.floor((midi % 12) / 4)]!
+    expect(model.modes![stroke]![0]!.length).toBeGreaterThanOrEqual(2)
+    expect(model.modes![stroke]!.flat(2).every(Number.isFinite)).toBe(true)
+    expect(model.variants[stroke]!.flat(2).every(Number.isFinite)).toBe(true)
+    const first = render(voice, midi)
+    expect(first).toEqual(render(voice, midi))
+    expect(rmsAt(first, 0.01, 0.1)).toBeGreaterThan(0.02)
+  }
+})
+
+it('congas open strokes ring at the measured head modes', () => {
+  const x = render(HAND_DRUMS.congas, 60, 1, 1, { noise: 0, body: 0 })
+  const band = (hz: number) => {
+    const y = x.slice()
+    biquad(y, 'bandpass', hz, 18, SR)
+    return rmsAt(y, 0.03, 0.2)
+  }
+  const pitch = HAND_DRUMS.congas.params.pitch.default
+  expect(band(pitch)).toBeGreaterThan(3 * band(pitch * 1.25))
+})
 
 checkFamily('hand-drums', HAND_DRUMS, { budget: 20 })
 
