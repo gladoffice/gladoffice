@@ -2270,6 +2270,9 @@
 .gladoffice-artboard .disabled\:cursor-default:disabled {
     cursor: default;
   }
+.gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed;
+  }
 .gladoffice-artboard .disabled\:text-ink-300:disabled {
     color: var(--color-ink-300);
   }

@@ -13,7 +13,12 @@ import {
   type CriticOptions,
 } from './critic'
 
-function doc(kind: DocKind, elements: CanvasElement[], size: [number, number] = [1920, 1080], background = '#ffffff') {
+function doc(
+  kind: DocKind,
+  elements: CanvasElement[],
+  size: [number, number] = [1920, 1080],
+  background = '#ffffff',
+) {
   const d = createDocument({ width: size[0], height: size[1] })
   d.kind = kind
   d.pages[0]!.background = background
@@ -42,8 +47,21 @@ function png(width: number, height: number): string {
 
 describe('design critic', () => {
   it('overflow flags a fixed box its text outgrows and passes one it fits', () => {
-    const long = text({ id: 'long', text: 'A sentence that is far too long for this small fixed box', width: 300, height: 50, autoHeight: false })
-    const fits = text({ id: 'fits', text: 'Short', y: 400, width: 300, height: 60, autoHeight: false })
+    const long = text({
+      id: 'long',
+      text: 'A sentence that is far too long for this small fixed box',
+      width: 300,
+      height: 50,
+      autoHeight: false,
+    })
+    const fits = text({
+      id: 'fits',
+      text: 'Short',
+      y: 400,
+      width: 300,
+      height: 60,
+      autoHeight: false,
+    })
     const grows = text({ id: 'grows', text: long.text, y: 600, width: 300, height: 50 })
     const issues = only(critique(doc('deck', [long, fits, grows])), 'overflow')
     expect(issues.map((i) => i.ids[0])).toEqual(['long'])
@@ -53,7 +71,14 @@ describe('design critic', () => {
 
   it('off-page flags text past the page edge and passes a bleeding picture', () => {
     const out = text({ id: 'out', text: 'Quarterly results', x: 1750, y: 100, width: 400 })
-    const bleed = createImage({ id: 'bleed', src: png(4000, 4000), x: -200, y: 500, width: 600, height: 400 })
+    const bleed = createImage({
+      id: 'bleed',
+      src: png(4000, 4000),
+      x: -200,
+      y: 500,
+      width: 600,
+      height: 400,
+    })
     const issues = only(critique(doc('deck', [bleed, out])), 'off-page')
     expect(issues.map((i) => i.ids)).toEqual([['out']])
   })
@@ -61,7 +86,14 @@ describe('design critic', () => {
   it('overlap flags text over text and passes text on its own card', () => {
     const a = text({ id: 'a', text: 'First heading', x: 100, y: 100, width: 600 })
     const b = text({ id: 'b', text: 'Second line', x: 120, y: 110, width: 600 })
-    const card = createShape({ id: 'card', x: 80, y: 500, width: 700, height: 200, fill: '#eef2ff' })
+    const card = createShape({
+      id: 'card',
+      x: 80,
+      y: 500,
+      width: 700,
+      height: 200,
+      fill: '#eef2ff',
+    })
     const label = text({ id: 'label', text: 'On its card', x: 100, y: 520, width: 600 })
     const issues = only(critique(doc('deck', [a, b, card, label])), 'overlap')
     expect(issues).toHaveLength(1)
@@ -70,15 +102,39 @@ describe('design critic', () => {
   })
 
   it('text-on-picture flags busy pixels without a scrim and passes a scrimmed picture', () => {
-    const photo = createImage({ id: 'photo', src: png(3000, 2000), x: 0, y: 0, width: 1920, height: 1080 })
-    const title = text({ id: 'title', text: 'Over the photo', color: '#ffffff', x: 200, y: 200, width: 800 })
+    const photo = createImage({
+      id: 'photo',
+      src: png(3000, 2000),
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    })
+    const title = text({
+      id: 'title',
+      text: 'Over the photo',
+      color: '#ffffff',
+      x: 200,
+      y: 200,
+      width: 800,
+    })
     const busy = critique(doc('deck', [photo, title]), {
       ground: () => ({ lo: 0.02, hi: 0.9, std: 0.3 }),
     })
-    expect(only(busy, 'text-on-picture').map((i) => [i.ids, i.severity])).toEqual([[['title', 'photo'], 'warn']])
+    expect(only(busy, 'text-on-picture').map((i) => [i.ids, i.severity])).toEqual([
+      [['title', 'photo'], 'warn'],
+    ])
     // without pixels (the CLI) it is not measured
     expect(only(critique(doc('deck', [photo, title])), 'text-on-picture')[0]!.severity).toBe('info')
-    const scrim = createShape({ id: 'scrim', x: 0, y: 0, width: 1920, height: 1080, fill: '#000000', opacity: 0.6 })
+    const scrim = createShape({
+      id: 'scrim',
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+      fill: '#000000',
+      opacity: 0.6,
+    })
     const calm = critique(doc('deck', [photo, scrim, title]), {
       ground: () => ({ lo: 0.02, hi: 0.05, std: 0.01 }),
     })
@@ -89,17 +145,42 @@ describe('design critic', () => {
   })
 
   it('contrast flags grey on grey and passes AA-large headings against the real ground', () => {
-    const grey = text({ id: 'grey', text: 'Hard to read', color: '#999999', fontSize: 16, width: 400 })
+    const grey = text({
+      id: 'grey',
+      text: 'Hard to read',
+      color: '#999999',
+      fontSize: 16,
+      width: 400,
+    })
     const issues = critique(doc('site', [grey], [1440, 900], '#aaaaaa'))
     expect(only(issues, 'contrast').map((i) => [i.ids[0], i.severity])).toEqual([['grey', 'error']])
     // #8a8a8a on white is about 3.4:1: enough for a 48 px heading, not for 16 px text
-    const heading = text({ id: 'heading', text: 'Big heading', color: '#8a8a8a', fontSize: 48, width: 600 })
-    const small = text({ id: 'small', text: 'Small body text', color: '#8a8a8a', fontSize: 16, y: 300, width: 600 })
+    const heading = text({
+      id: 'heading',
+      text: 'Big heading',
+      color: '#8a8a8a',
+      fontSize: 48,
+      width: 600,
+    })
+    const small = text({
+      id: 'small',
+      text: 'Small body text',
+      color: '#8a8a8a',
+      fontSize: 16,
+      y: 300,
+      width: 600,
+    })
     const site = critique(doc('site', [heading, small], [1440, 900]))
     expect(only(site, 'contrast').map((i) => [i.ids[0], i.severity])).toEqual([['small', 'warn']])
     // white text on a dark card over a white page
     const card = createShape({ id: 'card', x: 50, y: 50, width: 800, height: 300, fill: '#1d2939' })
-    const onCard = text({ id: 'on', text: 'White on navy', color: '#ffffff', fontSize: 16, width: 400 })
+    const onCard = text({
+      id: 'on',
+      text: 'White on navy',
+      color: '#ffffff',
+      fontSize: 16,
+      width: 400,
+    })
     expect(only(critique(doc('site', [card, onCard], [1440, 900])), 'contrast')).toEqual([])
   })
 
@@ -112,7 +193,19 @@ describe('design critic', () => {
       ['tiny', 'error'],
       ['smallish', 'warn'],
     ])
-    const web = only(critique(doc('site', [text({ id: 'w13', text: 'Body', fontSize: 13 }), text({ id: 'w15', text: 'Body', fontSize: 15, y: 300 })], [1440, 900])), 'small-text')
+    const web = only(
+      critique(
+        doc(
+          'site',
+          [
+            text({ id: 'w13', text: 'Body', fontSize: 13 }),
+            text({ id: 'w15', text: 'Body', fontSize: 15, y: 300 }),
+          ],
+          [1440, 900],
+        ),
+      ),
+      'small-text',
+    )
     expect(web.map((i) => i.ids[0])).toEqual(['w13'])
   })
 
@@ -166,13 +259,37 @@ describe('design critic', () => {
     const crowded: CanvasElement[] = []
     for (let r = 0; r < 4; r++)
       for (let q = 0; q < 3; q++)
-        crowded.push(createShape({ id: `s${r}${q}`, x: 40 + q * 290, y: 40 + r * 250, width: 270, height: 230 }))
+        crowded.push(
+          createShape({
+            id: `s${r}${q}`,
+            x: 40 + q * 290,
+            y: 40 + r * 250,
+            width: 270,
+            height: 230,
+          }),
+        )
     const issues = only(critique(doc('deck', crowded)), 'empty-area')
     expect(issues).toHaveLength(1)
     expect(issues[0]!.box[0]).toBeGreaterThan(800)
     const calm = [
-      text({ id: 'title', text: 'Annual review', fontSize: 96, x: 460, y: 380, width: 1000, align: 'center' }),
-      text({ id: 'sub', text: 'October 2026', fontSize: 40, x: 660, y: 520, width: 600, align: 'center' }),
+      text({
+        id: 'title',
+        text: 'Annual review',
+        fontSize: 96,
+        x: 460,
+        y: 380,
+        width: 1000,
+        align: 'center',
+      }),
+      text({
+        id: 'sub',
+        text: 'October 2026',
+        fontSize: 40,
+        x: 660,
+        y: 520,
+        width: 600,
+        align: 'center',
+      }),
       createShape({ id: 'rule', x: 860, y: 600, width: 200, height: 6 }),
     ]
     expect(only(critique(doc('deck', calm)), 'empty-area')).toEqual([])
@@ -184,8 +301,20 @@ describe('design critic', () => {
     )
     expect(only(critique(doc('deck', fonts)), 'fonts')).toHaveLength(1)
     expect(only(critique(doc('deck', fonts.slice(0, 2))), 'fonts')).toEqual([])
-    const hues = ['#e11d48', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef', '#78350f']
-    const shapes = hues.map((fill, i) => createShape({ id: `h${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }))
+    const hues = [
+      '#e11d48',
+      '#f97316',
+      '#eab308',
+      '#22c55e',
+      '#06b6d4',
+      '#3b82f6',
+      '#8b5cf6',
+      '#d946ef',
+      '#78350f',
+    ]
+    const shapes = hues.map((fill, i) =>
+      createShape({ id: `h${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }),
+    )
     expect(only(critique(doc('deck', shapes)), 'colors')[0]!.severity).toBe('warn')
     // three hues and the white page are four families
     expect(only(critique(doc('deck', shapes.slice(0, 3))), 'colors')).toEqual([])
@@ -193,9 +322,17 @@ describe('design critic', () => {
 
   it('stretched and upscaled read the picture header', () => {
     expect(pictureHeaderSize(png(640, 480))).toEqual({ width: 640, height: 480 })
-    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0x01, 0xe0, 0x02, 0x80, 3, 0, 0, 0, 0])
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0x01, 0xe0, 0x02, 0x80, 3, 0, 0, 0, 0,
+    ])
     expect(headerSize(jpeg)).toEqual({ width: 640, height: 480 })
-    const stretched = createImage({ id: 'st', src: png(1000, 1000), width: 800, height: 400, stretch: { l: 0, t: 0, r: 0, b: 0 } })
+    const stretched = createImage({
+      id: 'st',
+      src: png(1000, 1000),
+      width: 800,
+      height: 400,
+      stretch: { l: 0, t: 0, r: 0, b: 0 },
+    })
     const small = createImage({ id: 'up', src: png(100, 100), x: 1000, width: 400, height: 400 })
     const fine = createImage({ id: 'ok', src: png(2000, 2000), y: 600, width: 400, height: 400 })
     const issues = critique(doc('deck', [stretched, small, fine]))

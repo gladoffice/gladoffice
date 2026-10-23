@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import { effectsOf } from '../animation/effects'
 import { listedSteps } from '../animation/timeline'
+import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
 import type {
   ArtboardDocument,
@@ -85,7 +86,7 @@ export interface ElementSummary {
   shape?: string
   src?: string
   link?: unknown
-  animations?: ElementAnimation[]
+  animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
   shadow?: Shadow
   glow?: unknown
   softEdge?: number
@@ -106,6 +107,7 @@ export interface PageSummary {
   background: Fill
   backgroundPicture?: string
   transition?: Page['transition']
+  transitionSound?: ReturnType<typeof soundSummary>
   advanceAfter?: number
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
@@ -147,7 +149,14 @@ function summarize(el: CanvasElement): ElementSummary {
     ...(el.locked ? { locked: true } : {}),
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
-    ...(effectsOf(el).length ? { animations: effectsOf(el) } : {}),
+    // a sound shows as its id, an imported one by its name (never its bytes)
+    ...(effectsOf(el).length
+      ? {
+          animations: effectsOf(el).map((a) =>
+            a.sound ? { ...a, sound: soundSummary(a.sound) } : a,
+          ),
+        }
+      : {}),
   }
   const fx = el as Partial<Record<'shadow' | 'glow' | 'softEdge' | 'reflection', never>>
   for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
@@ -236,6 +245,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       background: p.background,
       ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),
       ...(p.transition ? { transition: p.transition } : {}),
+      ...(p.transitionSound ? { transitionSound: soundSummary(p.transitionSound) } : {}),
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
       ...animationSteps(p),
       fields: pf,

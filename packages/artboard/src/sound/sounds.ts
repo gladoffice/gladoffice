@@ -11,6 +11,32 @@ import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from
 
 export { SFX, isSfxId, type SfxId }
 
+/** each sound's label: an artboard dictionary key with the `|sound` context ("Push" is a transition too) */
+export const SOUND_LABELS: Record<SfxId, string> = {
+  applause: 'Applause|sound',
+  arrow: 'Arrow|sound',
+  breeze: 'Breeze|sound',
+  camera: 'Camera|sound',
+  'cash-register': 'Cash register|sound',
+  chime: 'Chime|sound',
+  click: 'Click|sound',
+  coin: 'Coin|sound',
+  'drum-roll': 'Drum roll|sound',
+  hammer: 'Hammer|sound',
+  laser: 'Laser|sound',
+  push: 'Push|sound',
+  typewriter: 'Typewriter|sound',
+  whoosh: 'Whoosh|sound',
+  wind: 'Wind|sound',
+  pop: 'Pop|sound',
+  'page-turn': 'Page turn|sound',
+  sparkle: 'Sparkle|sound',
+  success: 'Success|sound',
+  boing: 'Boing|sound',
+  'record-scratch': 'Record scratch|sound',
+  thud: 'Thud|sound',
+}
+
 /** an imported sound's bytes: a base64 data URL of audio */
 export const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i
 

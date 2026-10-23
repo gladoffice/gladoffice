@@ -391,6 +391,23 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'slide ops set and clear transition and effect sounds',
+    [
+      { op: 'setTransition', page: 0, effect: 'none', sound: 'applause' },
+      { op: 'setTransition', page: 1, effect: 'fade', sound: 'coin', all: true },
+      { op: 'setTransition', page: 2, effect: 'fade', sound: null },
+      { op: 'addAnimation', id: 'a', effect: 'fade', sound: 'pop' },
+      { op: 'setAnimation', id: 'a', index: 0, sound: 'thud' },
+      { op: 'addAnimation', id: 'b', effect: 'zoom', sound: 'laser' },
+      { op: 'setAnimation', id: 'b', index: 1, sound: null },
+    ],
+    () => {
+      expect(doc().pages.map((p) => p.transitionSound)).toEqual(['coin', 'coin', undefined])
+      expect(el('a').animation?.sound).toBe('thud')
+      expect(effectsOf(el('b')).map((a) => a.sound)).toEqual([undefined, undefined])
+    },
+  ],
+  [
     'setSlideLayout',
     [{ op: 'setSlideLayout', page: 1, layout: 'Title and Content' }],
     () => {

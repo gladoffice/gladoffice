@@ -23,7 +23,9 @@ vi.mock('../export/rasterize', () => ({
     return { width: Math.round(width * opts.scale!), height: Math.round(height * opts.scale!) }
   },
 }))
-const ruled = vi.hoisted(() => [] as { width: number; height: number; grid?: boolean; marks?: unknown[] }[])
+const ruled = vi.hoisted(
+  () => [] as { width: number; height: number; grid?: boolean; marks?: unknown[] }[],
+)
 vi.mock('@gladoffice/platform/agent-render', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform/agent-render')>()),
   canvasImage: async (canvas: { width: number }) => ({
@@ -151,7 +153,9 @@ describe('artboard render', () => {
       counts: Record<string, number>
     }
     expect(out.valid).toBe(true)
-    expect(out.issues.map((i) => i.check)).toEqual(expect.arrayContaining(['small-text', 'misaligned']))
+    expect(out.issues.map((i) => i.check)).toEqual(
+      expect.arrayContaining(['small-text', 'misaligned']),
+    )
     expect(out.issues[0]!.n).toBe(1)
     expect(plain.images).toBeUndefined()
     // only the grounds behind the text were drawn, small, one a page
