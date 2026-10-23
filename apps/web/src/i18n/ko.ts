@@ -253,4 +253,40 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'GladOffice 자세히 알아보기',
   privacyLink: '개인정보 보호',
+  installApp: '앱 설치',
+  installTitle: 'GladOffice 설치',
+  installIntro:
+    'GladOffice를 설치하면 Dock, 시작 메뉴 또는 홈 화면에서 독립된 창으로 열 수 있습니다.',
+  installNow: '설치',
+  installYourBrowser: '사용 중인 브라우저',
+  installOtherBrowsers: '다른 브라우저',
+  installOffline:
+    '한 번 방문하고 나면 설치한 앱은 오프라인에서도 열립니다. AI를 사용하거나 아직 열어 본 적 없는 템플릿이나 이미지를 열려면 인터넷 연결이 필요합니다.',
+  installHint:
+    '이 기기에 GladOffice를 설치하세요. 독립된 창에서 열리고 오프라인에서도 사용할 수 있습니다.',
+  installHintAction: '설치 방법',
+  installHintDismiss: '이 도움말 숨기기',
+  installLoadFailed: '설치 안내를 불러오지 못했습니다: {error}',
+  guideTitle_chrome: '컴퓨터의 Chrome',
+  guideSteps_chrome:
+    '주소 표시줄 끝의 설치 아이콘을 클릭하거나 ⋮ 메뉴 › 전송, 저장 및 공유 › 페이지를 앱으로 설치…를 선택하세요.',
+  guideTitle_edge: '컴퓨터의 Edge',
+  guideSteps_edge: '… 메뉴 › 앱 › 이 사이트를 앱으로 설치를 선택하세요.',
+  guideTitle_chromium: 'Opera, Brave 및 기타 Chromium 브라우저',
+  guideSteps_chromium:
+    '주소 표시줄의 설치 아이콘을 클릭하거나 브라우저 메뉴에서 설치를 찾아보세요.',
+  guideTitle_safariMac: 'Mac의 Safari',
+  guideSteps_safariMac: 'macOS 14 Sonoma 이상에서는 파일 › Dock에 추가를 선택하세요.',
+  guideTitle_ios: 'iPhone 및 iPad',
+  guideSteps_ios: '공유 버튼을 누른 다음 홈 화면에 추가를 선택하세요.',
+  guideTitle_android: 'Android',
+  guideSteps_android: '브라우저 메뉴(⋮) › 앱 설치 또는 홈 화면에 추가를 선택하세요.',
+  guideTitle_firefoxAndroid: 'Android용 Firefox',
+  guideSteps_firefoxAndroid: '메뉴(⋮) › 설치 또는 홈 화면에 추가를 선택하세요.',
+  guideTitle_firefoxWindows: 'Windows의 Firefox',
+  guideSteps_firefoxWindows:
+    'Firefox 143 이상에서는 주소 표시줄 끝의 작업 표시줄에 추가 아이콘을 클릭하세요.',
+  guideTitle_firefox: 'Mac 또는 Linux의 Firefox',
+  guideSteps_firefox:
+    '이 환경에서는 Firefox로 웹 앱을 설치할 수 없습니다. GladOffice를 설치하려면 Chrome, Edge 또는 Safari에서 여세요.',
 } satisfies ShellStrings

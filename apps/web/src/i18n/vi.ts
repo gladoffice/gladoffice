@@ -254,4 +254,40 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Tìm hiểu thêm về GladOffice',
   privacyLink: 'Quyền riêng tư',
+  installApp: 'Cài đặt ứng dụng',
+  installTitle: 'Cài đặt GladOffice',
+  installIntro:
+    'Cài đặt GladOffice để mở trong cửa sổ riêng từ Dock, menu Bắt đầu hoặc Màn hình chính.',
+  installNow: 'Cài đặt',
+  installYourBrowser: 'Trình duyệt của bạn',
+  installOtherBrowsers: 'Các trình duyệt khác',
+  installOffline:
+    'Sau lần truy cập đầu tiên, ứng dụng đã cài đặt vẫn mở được khi không có kết nối mạng. AI, các mẫu hoặc hình ảnh bạn chưa từng mở vẫn cần kết nối mạng.',
+  installHint:
+    'Cài đặt GladOffice trên thiết bị này để mở trong cửa sổ riêng và làm việc ngoại tuyến.',
+  installHintAction: 'Cách cài đặt',
+  installHintDismiss: 'Ẩn mẹo này',
+  installLoadFailed: 'Không tải được hướng dẫn cài đặt: {error}',
+  guideTitle_chrome: 'Chrome trên máy tính',
+  guideSteps_chrome:
+    'Nhấp vào biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc mở menu ⋮ › Truyền, lưu và chia sẻ › Cài đặt trang dưới dạng ứng dụng…',
+  guideTitle_edge: 'Edge trên máy tính',
+  guideSteps_edge: 'Mở menu … › Ứng dụng › Cài đặt trang web này dưới dạng ứng dụng.',
+  guideTitle_chromium: 'Opera, Brave và các trình duyệt Chromium khác',
+  guideSteps_chromium:
+    'Nhấp vào biểu tượng cài đặt trên thanh địa chỉ, hoặc tìm mục Cài đặt trong menu trình duyệt.',
+  guideTitle_safariMac: 'Safari trên máy Mac',
+  guideSteps_safariMac: 'Trên macOS 14 Sonoma trở lên, chọn Tệp › Thêm vào Dock.',
+  guideTitle_ios: 'iPhone và iPad',
+  guideSteps_ios: 'Chạm vào nút Chia sẻ, rồi chọn Thêm vào Màn hình chính.',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'Mở menu trình duyệt (⋮) › Cài đặt ứng dụng hoặc Thêm vào màn hình chính.',
+  guideTitle_firefoxAndroid: 'Firefox cho Android',
+  guideSteps_firefoxAndroid: 'Mở menu (⋮) › Cài đặt hoặc Thêm vào màn hình chính.',
+  guideTitle_firefoxWindows: 'Firefox trên Windows',
+  guideSteps_firefoxWindows:
+    'Trong Firefox 143 trở lên, nhấp vào biểu tượng Thêm vào thanh tác vụ ở cuối thanh địa chỉ.',
+  guideTitle_firefox: 'Firefox trên máy Mac hoặc Linux',
+  guideSteps_firefox:
+    'Firefox không thể cài đặt ứng dụng web trên hệ thống này. Để cài đặt GladOffice, hãy mở trong Chrome, Edge hoặc Safari.',
 } satisfies ShellStrings

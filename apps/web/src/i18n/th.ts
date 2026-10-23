@@ -250,4 +250,37 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'ข้อมูลเพิ่มเติมเกี่ยวกับ GladOffice',
   privacyLink: 'ความเป็นส่วนตัว',
+  installApp: 'ติดตั้งแอป',
+  installTitle: 'ติดตั้ง GladOffice',
+  installIntro: 'ติดตั้ง GladOffice เพื่อเปิดจาก Dock เมนูเริ่ม หรือหน้าจอโฮมในหน้าต่างแยก',
+  installNow: 'ติดตั้ง',
+  installYourBrowser: 'เบราว์เซอร์ของคุณ',
+  installOtherBrowsers: 'เบราว์เซอร์อื่นๆ',
+  installOffline:
+    'หลังจากเข้าชมครั้งแรก คุณจะเปิดแอปที่ติดตั้งไว้ได้แม้ไม่ได้เชื่อมต่ออินเทอร์เน็ต แต่ AI รวมถึงเทมเพลตหรือรูปภาพที่ยังไม่เคยเปิด ยังต้องใช้อินเทอร์เน็ต',
+  installHint: 'ติดตั้ง GladOffice บนอุปกรณ์นี้ เพื่อเปิดในหน้าต่างแยกและใช้งานแบบออฟไลน์',
+  installHintAction: 'วิธีติดตั้ง',
+  installHintDismiss: 'ซ่อนเคล็ดลับนี้',
+  installLoadFailed: 'โหลดคู่มือการติดตั้งไม่ได้: {error}',
+  guideTitle_chrome: 'Chrome บนคอมพิวเตอร์',
+  guideSteps_chrome:
+    'คลิกไอคอนติดตั้งที่ท้ายแถบที่อยู่ หรือเปิดเมนู ⋮ › แคสต์ บันทึก และแชร์ › ติดตั้งหน้าเป็นแอป…',
+  guideTitle_edge: 'Edge บนคอมพิวเตอร์',
+  guideSteps_edge: 'เปิดเมนู … › แอป › ติดตั้งไซต์นี้เป็นแอป',
+  guideTitle_chromium: 'Opera, Brave และเบราว์เซอร์ Chromium อื่นๆ',
+  guideSteps_chromium: 'คลิกไอคอนติดตั้งในแถบที่อยู่ หรือมองหา ติดตั้ง ในเมนูเบราว์เซอร์',
+  guideTitle_safariMac: 'Safari บน Mac',
+  guideSteps_safariMac: 'บน macOS 14 Sonoma หรือใหม่กว่า ให้เลือก ไฟล์ › เพิ่มไปยัง Dock',
+  guideTitle_ios: 'iPhone และ iPad',
+  guideSteps_ios: 'แตะปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'เปิดเมนูเบราว์เซอร์ (⋮) › ติดตั้งแอป หรือ เพิ่มลงในหน้าจอหลัก',
+  guideTitle_firefoxAndroid: 'Firefox สำหรับ Android',
+  guideSteps_firefoxAndroid: 'เปิดเมนู (⋮) › ติดตั้ง หรือ เพิ่มไปยังหน้าจอหลัก',
+  guideTitle_firefoxWindows: 'Firefox บน Windows',
+  guideSteps_firefoxWindows:
+    'ใน Firefox 143 หรือใหม่กว่า ให้คลิกไอคอน เพิ่มไปยังแถบงาน ที่ท้ายแถบที่อยู่',
+  guideTitle_firefox: 'Firefox บน Mac หรือ Linux',
+  guideSteps_firefox:
+    'Firefox ไม่สามารถติดตั้งเว็บแอปบนระบบนี้ได้ หากต้องการติดตั้ง GladOffice ให้เปิดใน Chrome, Edge หรือ Safari',
 } satisfies ShellStrings

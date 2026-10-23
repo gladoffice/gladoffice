@@ -256,4 +256,39 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Maklumat lanjut tentang GladOffice',
   privacyLink: 'Privasi',
+  installApp: 'Pasang apl',
+  installTitle: 'Pasang GladOffice',
+  installIntro:
+    'Pasang GladOffice untuk membukanya daripada Dock, menu Mula atau Skrin Utama dalam tetingkap tersendiri.',
+  installNow: 'Pasang',
+  installYourBrowser: 'Pelayar anda',
+  installOtherBrowsers: 'Pelayar lain',
+  installOffline:
+    'Selepas lawatan pertama, apl yang dipasang juga boleh dibuka tanpa sambungan internet. AI serta templat atau gambar yang belum pernah anda buka masih memerlukan sambungan internet.',
+  installHint:
+    'Pasang GladOffice pada peranti ini: dibuka dalam tetingkap tersendiri dan berfungsi di luar talian.',
+  installHintAction: 'Cara memasang',
+  installHintDismiss: 'Sembunyikan petua ini',
+  installLoadFailed: 'Panduan pemasangan tidak dapat dimuatkan: {error}',
+  guideTitle_chrome: 'Chrome pada komputer',
+  guideSteps_chrome:
+    'Klik ikon pasang di hujung bar alamat, atau buka menu ⋮ › Hantar, simpan dan kongsi › Pasang halaman sebagai apl…',
+  guideTitle_edge: 'Edge pada komputer',
+  guideSteps_edge: 'Buka menu … › Apl › Pasang laman ini sebagai apl.',
+  guideTitle_chromium: 'Opera, Brave dan pelayar Chromium lain',
+  guideSteps_chromium: 'Klik ikon pasang dalam bar alamat, atau cari Pasang dalam menu pelayar.',
+  guideTitle_safariMac: 'Safari pada Mac',
+  guideSteps_safariMac: 'Pada macOS 14 Sonoma atau lebih baharu, pilih Fail › Tambah ke Dock.',
+  guideTitle_ios: 'iPhone dan iPad',
+  guideSteps_ios: 'Ketik butang Kongsi, kemudian Tambah ke Skrin Utama.',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'Buka menu pelayar (⋮) › Pasang apl, atau Tambah pada skrin utama.',
+  guideTitle_firefoxAndroid: 'Firefox untuk Android',
+  guideSteps_firefoxAndroid: 'Buka menu (⋮) › Pasang, atau Tambah ke skrin utama.',
+  guideTitle_firefoxWindows: 'Firefox pada Windows',
+  guideSteps_firefoxWindows:
+    'Dalam Firefox 143 atau lebih baharu, klik ikon Tambah ke bar tugas di hujung bar alamat.',
+  guideTitle_firefox: 'Firefox pada Mac atau Linux',
+  guideSteps_firefox:
+    'Firefox tidak dapat memasang apl web pada sistem ini. Untuk memasang GladOffice, buka dalam Chrome, Edge atau Safari.',
 } satisfies ShellStrings

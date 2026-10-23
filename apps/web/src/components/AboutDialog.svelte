@@ -7,6 +7,7 @@
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { sitePagePath } from '../site-links'
+  import { install, installEntryShown } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
@@ -60,4 +61,14 @@
       >
     </li>
   </ul>
+  {#if installEntryShown()}
+    <button
+      id="about-install"
+      class="quiet-button about-install"
+      onclick={() => {
+        dialog?.close()
+        install.open = true
+      }}>{@html icon('install')}{t('installApp')}</button
+    >
+  {/if}
 </dialog>

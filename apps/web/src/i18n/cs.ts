@@ -256,4 +256,41 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Více o GladOffice',
   privacyLink: 'Soukromí',
+  installApp: 'Nainstalovat aplikaci',
+  installTitle: 'Nainstalovat GladOffice',
+  installIntro:
+    'Nainstalujte si GladOffice a otevírejte ho z Docku, nabídky Start nebo plochy v samostatném okně.',
+  installNow: 'Nainstalovat',
+  installYourBrowser: 'Váš prohlížeč',
+  installOtherBrowsers: 'Další prohlížeče',
+  installOffline:
+    'Po první návštěvě se nainstalovaná aplikace otevře i bez připojení. Pro AI a dosud neotevřené šablony či obrázky je připojení stále potřeba.',
+  installHint:
+    'Nainstalujte si GladOffice na toto zařízení: otevře se v samostatném okně a funguje i offline.',
+  installHintAction: 'Jak nainstalovat',
+  installHintDismiss: 'Skrýt tento tip',
+  installLoadFailed: 'Návod k instalaci se nepodařilo načíst: {error}',
+  guideTitle_chrome: 'Chrome na počítači',
+  guideSteps_chrome:
+    'Klikněte na ikonu instalace na konci adresního řádku nebo otevřete nabídku ⋮ › Odeslat, uložit a sdílet › Nainstalovat stránku jako aplikaci…',
+  guideTitle_edge: 'Edge na počítači',
+  guideSteps_edge: 'Otevřete nabídku … › Aplikace › Nainstalovat tento web jako aplikaci.',
+  guideTitle_chromium: 'Opera, Brave a další prohlížeče založené na jádru Chromium',
+  guideSteps_chromium:
+    'Klikněte na ikonu instalace v adresním řádku nebo v nabídce prohlížeče vyhledejte možnost Instalovat.',
+  guideTitle_safariMac: 'Safari na počítači Mac',
+  guideSteps_safariMac: 'V systému macOS 14 Sonoma nebo novějším vyberte Soubor › Přidat do Docku.',
+  guideTitle_ios: 'iPhone a iPad',
+  guideSteps_ios: 'Klepněte na tlačítko Sdílet a pak na Přidat na plochu.',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'Otevřete nabídku prohlížeče (⋮) › Nainstalovat aplikaci nebo Přidat na plochu.',
+  guideTitle_firefoxAndroid: 'Firefox pro Android',
+  guideSteps_firefoxAndroid: 'Otevřete nabídku (⋮) › Instalovat nebo Přidat na plochu.',
+  guideTitle_firefoxWindows: 'Firefox v systému Windows',
+  guideSteps_firefoxWindows:
+    'V prohlížeči Firefox 143 nebo novějším klikněte na ikonu „Přidat panel na systémový hlavní panel“ na konci adresního řádku.',
+  guideTitle_firefox: 'Firefox na počítači Mac nebo v systému Linux',
+  guideSteps_firefox:
+    'Firefox zde webové aplikace instalovat neumí. Chcete-li nainstalovat GladOffice, otevřete ho v prohlížeči Chrome, Edge nebo Safari.',
 } satisfies ShellStrings

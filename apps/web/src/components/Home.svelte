@@ -29,6 +29,7 @@
     openFiles,
   } from '../lib/workspace.svelte'
   import DesignSizes from './DesignSizes.svelte'
+  import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
@@ -268,6 +269,22 @@
     >
     <span class="drop-hint-action quiet-button">{t('browseFiles')}</span>
   </button>
+  {#if installHintShown()}
+    <div class="install-hint" id="install-hint">
+      {@html icon('install')}
+      <span class="install-hint-text">{t('installHint')}</span>
+      <button class="quiet-button" id="install-hint-open" onclick={() => (install.open = true)}
+        >{t('installHintAction')}</button
+      >
+      <button
+        class="icon-button"
+        id="install-hint-dismiss"
+        aria-label={t('installHintDismiss')}
+        title={t('installHintDismiss')}
+        onclick={dismissInstallHint}>{@html icon('close')}</button
+      >
+    </div>
+  {/if}
   <footer class="home-footer">
     <a
       id="home-about-link"

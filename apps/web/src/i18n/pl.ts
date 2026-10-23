@@ -255,4 +255,41 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Więcej o GladOffice',
   privacyLink: 'Prywatność',
+  installApp: 'Zainstaluj aplikację',
+  installTitle: 'Zainstaluj GladOffice',
+  installIntro:
+    'Zainstaluj GladOffice, aby otwierać aplikację z Docka, menu Start lub ekranu głównego w osobnym oknie.',
+  installNow: 'Zainstaluj',
+  installYourBrowser: 'Twoja przeglądarka',
+  installOtherBrowsers: 'Inne przeglądarki',
+  installOffline:
+    'Po pierwszej wizycie zainstalowana aplikacja otwiera się też bez internetu. AI oraz nieotwierane wcześniej szablony i obrazy nadal wymagają połączenia.',
+  installHint:
+    'Zainstaluj GladOffice na tym urządzeniu: aplikacja otwiera się w osobnym oknie i działa offline.',
+  installHintAction: 'Jak zainstalować',
+  installHintDismiss: 'Ukryj tę wskazówkę',
+  installLoadFailed: 'Nie udało się wczytać instrukcji instalacji: {error}',
+  guideTitle_chrome: 'Chrome na komputerze',
+  guideSteps_chrome:
+    'Kliknij ikonę instalacji na końcu paska adresu lub otwórz menu ⋮ › Przesyłaj, zapisuj i udostępniaj › Zainstaluj stronę jako aplikację…',
+  guideTitle_edge: 'Edge na komputerze',
+  guideSteps_edge: 'Otwórz menu … › Aplikacje › Zainstaluj tę witrynę jako aplikację.',
+  guideTitle_chromium: 'Opera, Brave i inne przeglądarki oparte na Chromium',
+  guideSteps_chromium:
+    'Kliknij ikonę instalacji na pasku adresu lub znajdź opcję Zainstaluj w menu przeglądarki.',
+  guideTitle_safariMac: 'Safari na komputerze Mac',
+  guideSteps_safariMac: 'W systemie macOS 14 Sonoma lub nowszym wybierz Plik › Dodaj do Docka.',
+  guideTitle_ios: 'iPhone i iPad',
+  guideSteps_ios: 'Stuknij przycisk Udostępnij, a następnie Do ekranu głównego.',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'Otwórz menu przeglądarki (⋮) › Zainstaluj aplikację lub Dodaj do ekranu głównego.',
+  guideTitle_firefoxAndroid: 'Firefox dla systemu Android',
+  guideSteps_firefoxAndroid: 'Otwórz menu (⋮) › Zainstaluj lub Dodaj do ekranu głównego.',
+  guideTitle_firefoxWindows: 'Firefox w systemie Windows',
+  guideSteps_firefoxWindows:
+    'W przeglądarce Firefox 143 lub nowszej kliknij ikonę „Dodaj kartę do paska zadań” na końcu paska adresu.',
+  guideTitle_firefox: 'Firefox na komputerze Mac lub w systemie Linux',
+  guideSteps_firefox:
+    'Firefox nie może tu instalować aplikacji internetowych. Aby zainstalować GladOffice, otwórz je w Chrome, Edge lub Safari.',
 } satisfies ShellStrings

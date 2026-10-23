@@ -250,6 +250,41 @@ export const en = {
   sourceCode: 'Source code',
   aboutPageLink: 'More about GladOffice',
   privacyLink: 'Privacy',
+  installApp: 'Install app',
+  installTitle: 'Install GladOffice',
+  installIntro:
+    'Install GladOffice to open it from your Dock, Start menu or Home Screen, in its own window.',
+  installNow: 'Install',
+  installYourBrowser: 'Your browser',
+  installOtherBrowsers: 'Other browsers',
+  installOffline:
+    'After your first visit the installed app also opens without a connection. AI, and templates or pictures you have never opened, still need one.',
+  installHint: 'Install GladOffice on this device: it opens in its own window and works offline.',
+  installHintAction: 'How to install',
+  installHintDismiss: 'Hide this tip',
+  installLoadFailed: 'The install guide could not load: {error}',
+  guideTitle_chrome: 'Chrome on a computer',
+  guideSteps_chrome:
+    'Click the install icon at the end of the address bar, or open the ⋮ menu › Cast, save and share › Install page as app…',
+  guideTitle_edge: 'Edge on a computer',
+  guideSteps_edge: 'Open the … menu › Apps › Install this site as an app.',
+  guideTitle_chromium: 'Opera, Brave and other Chromium browsers',
+  guideSteps_chromium:
+    'Click the install icon in the address bar, or look for Install in the browser menu.',
+  guideTitle_safariMac: 'Safari on a Mac',
+  guideSteps_safariMac: 'On macOS 14 Sonoma or later, choose File › Add to Dock.',
+  guideTitle_ios: 'iPhone and iPad',
+  guideSteps_ios: 'Tap the Share button, then Add to Home Screen.',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'Open the browser menu (⋮) › Install app, or Add to Home screen.',
+  guideTitle_firefoxAndroid: 'Firefox for Android',
+  guideSteps_firefoxAndroid: 'Open the menu (⋮) › Install, or Add to Home screen.',
+  guideTitle_firefoxWindows: 'Firefox on Windows',
+  guideSteps_firefoxWindows:
+    'In Firefox 143 or later, click the Add to taskbar icon at the end of the address bar.',
+  guideTitle_firefox: 'Firefox on a Mac or Linux',
+  guideSteps_firefox:
+    'Firefox cannot install web apps here. To install GladOffice, open it in Chrome, Edge or Safari.',
 }
 
 export type ShellKey = keyof typeof en

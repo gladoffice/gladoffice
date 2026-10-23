@@ -1529,6 +1529,79 @@ h2 {
 .about-links a {
   color: var(--accent);
 }
+.about-install {
+  margin-top: 18px;
+}
+.install-dialog {
+  width: 460px;
+}
+.install-guide {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+.install-guide h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shell-dialog .install-guide p {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+.shell-dialog p.install-offline {
+  margin: 14px 0 10px;
+}
+.install-others summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--accent);
+}
+.install-others dl {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.install-others dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.install-others dd {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+}
+.install-hint {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  padding-block: 8px;
+  padding-inline: 16px 8px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.install-hint > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-tertiary);
+}
+.install-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.install-hint > .icon,
+.install-hint > button {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .install-hint > .icon {
+    display: none;
+  }
+}
 .template-search .search-field input {
   width: 200px;
 }
