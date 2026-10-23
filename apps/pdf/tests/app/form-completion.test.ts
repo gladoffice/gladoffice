@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/dom';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import '../engine/helpers/pdfium';
@@ -9,14 +12,14 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { allFields, createField, FIELD, FIELD_FLAG } from '@/engine/pdfium/forms';
 import { formActions, formFieldFocus, useFormStore } from '@/app/forms/formActions';
-import { FormLayer } from '@/app/components/stage/FormLayer';
+import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
 import { setFormScriptRunner } from '@/engine/forms/scriptRunner';
 import { useHistoryStore } from '@/app/stores/historyStore';
-import { undoDocumentOp } from '@/app/document/runDocumentOp';
+import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { staticFormMark } from '@/app/forms/static-form-marks';
@@ -25,8 +28,8 @@ beforeAll(async () => {
   const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
   setFormScriptRunner(async (request) => evaluateFormScript(quickjs, request));
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   useUiStore.setState({ errorDialog: null, busy: null });
   vi.restoreAllMocks();
@@ -68,7 +71,7 @@ it('Finish awaits a blur validation and rejects the script-rejected draft withou
     .getState()
     .openBytes({ name: 'scripts.pdf', bytes: formScriptPdf(SAMPLE_FIELDS, ['total', 'double']) });
   formActions.setScriptsEnabled(true);
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
   const age = allFields(useDocumentStore.getState().doc!).find(
     ({ field }) => field.name === 'age',
   )!;
@@ -76,10 +79,8 @@ it('Finish awaits a blur validation and rejects the script-rejected draft withou
   fireEvent.focus(input);
   fireEvent.input(input, { target: { value: '150' } });
   fireEvent.blur(input);
-  let result!: Awaited<ReturnType<typeof formActions.finishFilling>>;
-  await act(async () => {
-    result = await formActions.finishFilling();
-  });
+  const result = await formActions.finishFilling();
+  flushSync();
   expect(result.status).toBe('rejected');
   expect(useHistoryStore.getState().past).toHaveLength(0);
   expect(useDocumentStore.getState().dirty).toBe(false);
@@ -89,13 +90,12 @@ it('Finish awaits a blur validation and rejects the script-rejected draft withou
 it('Finish commits the active text draft before reporting complete', async () => {
   await open();
   await formActions.setValue(1, 0, 'Done');
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
   const input = view.getByTestId('fill-0-0');
   fireEvent.focus(input);
   fireEvent.input(input, { target: { value: 'Ada' } });
-  await act(async () => {
-    expect((await formActions.finishFilling()).status).toBe('complete');
-  });
+  expect((await formActions.finishFilling()).status).toBe('complete');
+  flushSync();
   expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ada');
 });
 
@@ -137,23 +137,25 @@ it('flat-form stamps use ordinary annotation history for exact undo', async () =
 
 it('PDF Previous and Next field wrap through document order and focus a virtualized target with progress', async () => {
   await open();
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={true} />);
-  await act(async () => {
-    expect(await formActions.nextField()).toBe(true);
-  });
+  const props = createComponentProps({ pageIndex: 0, zoom: 1, revision: 0, design: true });
+  const view = renderSvelte(FormLayer, props);
+  expect(await formActions.nextField()).toBe(true);
+  flushSync();
   expect(view.getByTestId('fill-0-0')).toHaveFocus();
   expect(formActions.fillProgress()).toEqual({ current: 1, total: 2 });
-  await act(async () => {
-    expect(await formActions.nextField()).toBe(true);
-  });
+  expect(await formActions.nextField()).toBe(true);
+  flushSync();
   expect(useViewStore.getState().scrollTarget?.page).toBe(1);
-  view.rerender(<FormLayer pageIndex={1} zoom={1} revision={0} design={true} />);
+  flushSync(() => {
+    props.pageIndex = 1;
+  });
   expect(view.getByTestId('fill-1-0')).toHaveFocus();
   expect(formActions.fillProgress()).toEqual({ current: 2, total: 2 });
-  await act(async () => {
-    expect(await formActions.nextField()).toBe(true);
+  expect(await formActions.nextField()).toBe(true);
+  flushSync();
+  flushSync(() => {
+    props.pageIndex = 0;
   });
-  view.rerender(<FormLayer pageIndex={0} zoom={1} revision={0} design={true} />);
   expect(view.getByTestId('fill-0-0')).toHaveFocus();
 });
 
@@ -254,7 +256,7 @@ it('PDF field commits made while another is saving apply in order instead of bei
 
 it('PDF a second edit of the same field during its save is committed, not wiped', async () => {
   await open();
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
   const input = view.getByTestId('fill-0-0') as HTMLInputElement;
   fireEvent.focus(input);
   fireEvent.input(input, { target: { value: 'Ad' } });
@@ -262,15 +264,14 @@ it('PDF a second edit of the same field during its save is committed, not wiped'
   fireEvent.focus(input);
   fireEvent.input(input, { target: { value: 'Ada Lovelace' } });
   fireEvent.blur(input);
-  await act(async () => {
-    expect((await formActions.finishFilling()).status).toBe('missing');
-  });
+  expect((await formActions.finishFilling()).status).toBe('missing');
+  flushSync();
   expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ada Lovelace');
 });
 
 it('PDF an older field commit preserves a newer focused draft until it is saved', async () => {
   await open();
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
   const input = view.getByTestId('fill-0-0') as HTMLInputElement;
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -281,13 +282,14 @@ it('PDF an older field commit preserves a newer focused draft until it is saved'
     await gate;
     return originalOpen(bytes, password);
   });
-  act(() => input.focus());
+  flushSync(() => input.focus());
   fireEvent.input(input, { target: { value: 'Ad' } });
-  act(() => input.blur());
-  act(() => input.focus());
+  flushSync(() => input.blur());
+  flushSync(() => input.focus());
   fireEvent.input(input, { target: { value: 'Ada Lovelace' } });
   input.setSelectionRange(4, 8);
-  await act(async () => release());
+  release();
+  flushSync();
   await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(1));
   const current = view.getByTestId('fill-0-0') as HTMLInputElement;
   expect(current.value).toBe('Ada Lovelace');
@@ -295,7 +297,7 @@ it('PDF an older field commit preserves a newer focused draft until it is saved'
   expect(current).toHaveFocus();
   expect([current.selectionStart, current.selectionEnd]).toEqual([4, 8]);
   expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ad');
-  act(() => input.blur());
+  flushSync(() => input.blur());
   await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(2));
   const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
   expect(allFields(saved)[0]!.field.value).toBe('Ada Lovelace');
@@ -304,17 +306,20 @@ it('PDF an older field commit preserves a newer focused draft until it is saved'
 
 it('PDF clean form controls follow undo and reset drafts when a new source opens', async () => {
   await open();
-  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
   const input = view.getByTestId('fill-0-0') as HTMLInputElement;
-  act(() => input.focus());
+  flushSync(() => input.focus());
   fireEvent.input(input, { target: { value: 'Ada' } });
-  act(() => input.blur());
-  await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(1));
-  await act(async () => {
-    expect(await undoDocumentOp()).toBe(true);
+  flushSync(() => input.blur());
+  await waitFor(() => {
+    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(blocked()).toBe(false);
   });
+  expect(await undoDocumentOp()).toBe(true);
+  flushSync();
   expect((view.getByTestId('fill-0-0') as HTMLInputElement).value).toBe('');
   fireEvent.input(view.getByTestId('fill-0-0'), { target: { value: 'Unsaved source draft' } });
-  await act(async () => open());
+  await open();
+  flushSync();
   expect((view.getByTestId('fill-0-0') as HTMLInputElement).value).toBe('');
 });

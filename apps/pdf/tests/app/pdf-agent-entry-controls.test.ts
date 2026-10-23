@@ -3,8 +3,8 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { TextLayer } from '@/app/components/stage/TextLayer';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -35,8 +35,8 @@ beforeEach(async () => {
   });
   requestAgent.mockReset();
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   entry.dispose();
   surface.dispose();
   useDocumentStore.getState().close();
@@ -60,12 +60,9 @@ function dragSelection() {
 }
 it('PDF native selection Ask AI preserves captured text after focus without sending', async () => {
   entry.setAvailable(true);
-  render(
-    <>
-      <TextLayer pageIndex={0} zoom={1} />
-      <input aria-label="Composer fixture" />
-    </>,
-  );
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
+  const composer = document.body.appendChild(document.createElement('input'));
+  composer.setAttribute('aria-label', 'Composer fixture');
   dragSelection();
   const ask = await screen.findByRole('button', { name: 'Ask AI' });
   expect(requestAgent).not.toHaveBeenCalled();
@@ -89,7 +86,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
 });
 it('PDF preset opening prepares nothing remotely and an explicit preset sends once', async () => {
   entry.setAvailable(true);
-  render(<TextLayer pageIndex={0} zoom={1} />);
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
   dragSelection();
   const presets = await screen.findByText('Suggested prompts');
   fireEvent.click(presets);
@@ -108,19 +105,19 @@ it('PDF preset opening prepares nothing remotely and an explicit preset sends on
   });
 });
 it('PDF selection controls hide on clear, source replacement, revoke and disposal', async () => {
-  render(<TextLayer pageIndex={0} zoom={1} />);
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
   dragSelection();
   expect(screen.queryByText('Ask AI')).toBeNull();
-  act(() => entry.setAvailable(true));
+  flushSync(() => entry.setAvailable(true));
   flushSync();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
-  act(() => useAnnotationStore.getState().setTextSelection(null));
+  flushSync(() => useAnnotationStore.getState().setTextSelection(null));
   flushSync();
   expect(screen.queryByText('Ask AI')).toBeNull();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
-  act(() => entry.setAvailable(false));
+  flushSync(() => entry.setAvailable(false));
   flushSync();
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
@@ -128,7 +125,7 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
 it('PDF ribbon has one-click document presets and follows live language and access', async () => {
   renderSvelte(Ribbon, {});
   expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
-  act(() => entry.setAvailable(true));
+  flushSync(() => entry.setAvailable(true));
   flushSync();
   await screen.findByTestId('pdf-ai-ribbon');
   fireEvent.click(screen.getByText('Suggested prompts'));
@@ -141,19 +138,19 @@ it('PDF ribbon has one-click document presets and follows live language and acce
     intent: 'send-preset',
   });
   expect(requestAgent.mock.calls[0]![0]).not.toHaveProperty('selectionId');
-  await act(() => changeLanguage('de'));
+  await changeLanguage('de');
   flushSync();
   await waitFor(() => expect(screen.getByTestId('pdf-ai-ribbon')).toHaveAttribute('lang', 'de'));
   expect(screen.getByTestId('pdf-ai-preset-pdf.summarize')).toBeInTheDocument();
   expect(requestAgent).toHaveBeenCalledTimes(1);
-  act(() => entry.dispose());
+  flushSync(() => entry.dispose());
   flushSync();
   expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
 });
 
 it('PDF cancelled native drags do not expose a captured AI action', async () => {
   entry.setAvailable(true);
-  render(<TextLayer pageIndex={0} zoom={1} />);
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
   const layer = screen.getByTestId('text-layer-0');
@@ -173,5 +170,3 @@ it('PDF cancelled native drags do not expose a captured AI action', async () => 
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });
-
-afterEach(cleanupSvelte);

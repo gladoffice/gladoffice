@@ -2,11 +2,11 @@
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { fireEvent } from '@testing-library/dom';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { ANNOT } from '@/engine/pdfium/annots';
-import { DrawLayer } from '@/app/components/stage/DrawLayer';
+import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import { formActions } from '@/app/forms/formActions';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -20,12 +20,12 @@ async function open() {
     .getState()
     .openBytes({ name: 'stamp.pdf', bytes: await makeFixture('blank') });
 }
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
 });
-function place(view: ReturnType<typeof render>) {
+function place(view: ReturnType<typeof renderSvelte>) {
   const layer = view.getByTestId('draw-layer-0');
   Object.defineProperty(layer, 'setPointerCapture', { configurable: true, value: vi.fn() });
   fireEvent(
@@ -40,7 +40,7 @@ it('flat marks use 24pt stamp placement with a captured current-permission guard
   expect(await formActions.chooseStaticMark('check')).toBe(true);
   expect(useAnnotationStore.getState().stamp.width).toBe(24);
   const create = vi.spyOn(annotationActions, 'create').mockResolvedValue(true);
-  const view = render(<DrawLayer pageIndex={0} zoom={1} />);
+  const view = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   place(view);
   expect(create).toHaveBeenCalledOnce();
   const [, spec, , guard] = create.mock.calls[0]!;
@@ -59,7 +59,7 @@ it('stamp placement refuses a revoked document and a captured guard cannot targe
   await open();
   await formActions.chooseStaticMark('cross');
   const create = vi.spyOn(annotationActions, 'create').mockResolvedValue(true);
-  const view = render(<DrawLayer pageIndex={0} zoom={1} />);
+  const view = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   place(view);
   const guard = create.mock.calls[0]![3]!;
   await open();
@@ -79,15 +79,11 @@ it('PDF chosen mark labels follow a live language switch', async () => {
   const view = renderSvelte(ReviewTab, {});
   const stamp = view.getByTestId('tool-stamp');
   expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
-  await act(async () => {
-    await changeLanguage('de');
-  });
+  await changeLanguage('de');
   flushSync();
   expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
   expect(i18next.t('forms.fill.check')).not.toBe('Check mark');
-  await act(async () => {
-    await changeLanguage('en');
-  });
+  await changeLanguage('en');
   flushSync();
 });
 
@@ -95,9 +91,7 @@ it('PDF built-in stamp names follow a live language switch', async () => {
   await initI18n();
   await open();
   const view = renderSvelte(ReviewTab, {});
-  await act(async () => {
-    await changeLanguage('de');
-  });
+  await changeLanguage('de');
   flushSync();
   fireEvent.click(view.getByTestId('tool-stamp'));
   flushSync();
@@ -106,10 +100,6 @@ it('PDF built-in stamp names follow a live language switch', async () => {
     expect(await view.findByRole('menuitem', { name: i18next.t(stamp.labelKey!) })).toBeTruthy();
   }
   expect(i18next.t(BUILTIN_STAMPS[0]!.labelKey!)).not.toBe('Approved');
-  await act(async () => {
-    await changeLanguage('en');
-  });
+  await changeLanguage('en');
   flushSync();
 });
-
-afterEach(cleanupSvelte);

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import type { AgentHostPort, AgentLaunchRequest } from '@gladoffice/platform';
-import { TextLayer } from '@/app/components/stage/TextLayer';
+import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import { installPdfAgentEntry, getPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -48,7 +50,7 @@ let session: AgentSession | undefined;
 let model: AgentPanelModel | undefined;
 let launcher: AgentPanelLauncher | undefined;
 afterEach(async () => {
-  cleanup();
+  await cleanupSvelte();
   await launcher?.dispose();
   model?.dispose();
   await session?.dispose();
@@ -124,12 +126,9 @@ async function setup(tool: string, input: Record<string, unknown>) {
   });
   entry!.setAvailable(true);
   await waitFor(() => expect(getPdfAgentEntry().available).toBe(true));
-  render(
-    <>
-      <TextLayer pageIndex={0} zoom={1} />
-      <input aria-label="Shared composer fixture" />
-    </>,
-  );
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
+  const composer = document.body.appendChild(document.createElement('input'));
+  composer.setAttribute('aria-label', 'Shared composer fixture');
   const layer = screen.getByTestId('text-layer-0');
   Object.defineProperty(layer, 'setPointerCapture', { configurable: true, value: vi.fn() });
   const doc = useDocumentStore.getState().doc!;
@@ -147,7 +146,8 @@ it('mounted PDF Ask AI composes its captured native scope in the real shared mod
   const { fetch, launches, onOpen } = await setup('pdf_read_selection', {});
   expect(fetch).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }));
-  const results = await act(() => Promise.all(launches));
+  const results = await Promise.all(launches);
+  flushSync();
   expect(results).toMatchObject([{ ok: true, value: { kind: 'composed' } }]);
   expect(onOpen).toHaveBeenCalledOnce();
   expect(screen.getByRole('textbox')).toHaveFocus();
@@ -172,9 +172,11 @@ it.each([
     });
     const before = useDocumentStore.getState().file!.bytes.slice();
     fireEvent.click(screen.getByText('Suggested prompts'));
+    flushSync();
     expect(fetch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId(`pdf-ai-preset-${presetId}`));
-    const results = await act(() => Promise.all(launches));
+    const results = await Promise.all(launches);
+    flushSync();
     expect(results).toMatchObject([
       { ok: true, value: { kind: 'sent', run: { accepted: true, outcome: 'finished' } } },
     ]);
@@ -198,10 +200,12 @@ it.each([
     if (mutated) {
       const sent = results[0]!;
       if (!sent.ok || sent.value.kind !== 'sent') throw new Error('Missing completed preset run');
-      await act(() => forgetConfiguration());
-      act(() => entry!.setAvailable(false));
+      await forgetConfiguration();
+      flushSync();
+      flushSync(() => entry!.setAvailable(false));
       expect(getPdfAgentEntry().available).toBe(false);
-      await act(() => model!.undo(sent.value.kind === 'sent' ? sent.value.run.runId : ''));
+      await model!.undo(sent.value.kind === 'sent' ? sent.value.run.runId : '');
+      flushSync();
       expect(model!.snapshot.notice).toBe('undone');
       const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
       try {

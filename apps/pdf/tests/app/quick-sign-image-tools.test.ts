@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
-import { createElement } from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
@@ -9,7 +7,7 @@ import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, changeLanguage, i18next } from '@/app/i18n';
 import QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelte';
-import { FormLayer } from '@/app/components/stage/FormLayer';
+import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -111,7 +109,6 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component);
-  cleanup();
   document.body.replaceChildren();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
@@ -137,26 +134,36 @@ describe('QuickSign image and field integration', () => {
   it('an empty writable signature widget launches its captured visual target', async () => {
     const target = await openField();
     const onSignField = vi.fn();
-    const view = render(
-      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false, onSignField }),
-    );
+    const props = createComponentProps({
+      pageIndex: 0,
+      zoom: 1,
+      revision: 0,
+      design: false,
+      onSignField,
+    });
+    mounted.push(mount(FormLayer, { target: document.body, props }));
+    flushSync();
     click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
     expect(onSignField).toHaveBeenCalledOnce();
     expect(onSignField.mock.calls[0]![0].document).toBe(target.document);
     expect(onSignField.mock.calls[0]![0].field).toEqual(target.field);
     updateField(target.document, 0, 0, { flags: FIELD_FLAG.READONLY });
-    view.rerender(
-      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 1, design: false, onSignField }),
-    );
+    flushSync(() => {
+      props.revision = 1;
+    });
     expect(screen.queryByRole('button', { name: 'Add visual signature: Approval' })).toBeNull();
   });
 
   it('a rendered signature launcher rejects a changed field before its next render', async () => {
     const target = await openField();
     const onSignField = vi.fn();
-    render(
-      createElement(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false, onSignField }),
+    mounted.push(
+      mount(FormLayer, {
+        target: document.body,
+        props: { pageIndex: 0, zoom: 1, revision: 0, design: false, onSignField },
+      }),
     );
+    flushSync();
     updateField(target.document, 0, 0, {
       rect: { ...target.field.rect, right: target.field.rect.right + 50 },
     });

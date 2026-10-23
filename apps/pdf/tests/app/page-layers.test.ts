@@ -1,0 +1,257 @@
+// SPDX-License-Identifier: Apache-2.0
+import '../engine/helpers/pdfium';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { fireEvent, waitFor } from '@testing-library/dom';
+import { flushSync } from 'svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import LinkLayer from '@/app/components/stage/LinkLayer.svelte';
+import FindLayer from '@/app/components/stage/FindLayer.svelte';
+import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
+import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
+import FormLayer from '@/app/components/stage/FormLayer.svelte';
+import { makeFixture } from '../engine/helpers/fixtures';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { addLink } from '@/engine/pdfium/links';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { rectToDevice } from '@/engine/pdfium/coords';
+import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
+import { createField, FIELD, FIELD_FLAG, allFields } from '@/engine/pdfium/forms';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { useHistoryStore } from '@/app/stores/historyStore';
+import { annotationActions } from '@/app/annotations/annotationActions';
+import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { setPlatform, type Platform } from '@/platform';
+import { initI18n, changeLanguage } from '@/app/i18n';
+
+beforeEach(async () => {
+  await initI18n();
+  await changeLanguage('en');
+  useViewStore.getState().setTool('hand');
+});
+afterEach(async () => {
+  await cleanupSvelte();
+  useDocumentStore.getState().close();
+  vi.restoreAllMocks();
+});
+async function open(bytes: Uint8Array) {
+  await useDocumentStore.getState().openBytes({ name: 'layers.pdf', bytes });
+}
+function pointer(element: HTMLElement, type: string, x: number, y: number) {
+  element.setPointerCapture = vi.fn();
+  flushSync(() =>
+    fireEvent(
+      element,
+      new MouseEvent(type, {
+        bubbles: true,
+        button: 0,
+        clientX: x,
+        clientY: y,
+      }),
+    ),
+  );
+}
+async function committed(count: number) {
+  await waitFor(() => {
+    expect(useHistoryStore.getState().past).toHaveLength(count);
+    expect(blocked()).toBe(false);
+  });
+  flushSync();
+}
+
+it('PDF page links preserve zoomed hit boxes and navigate their targets', async () => {
+  const doc = await PdfDocument.open(await makeFixture('two-pages'));
+  const rect = { left: 10, bottom: 20, right: 100, top: 50 };
+  addLink(doc, 0, rect, { pageIndex: 1 });
+  addLink(doc, 0, rect, { uri: 'https://example.com/' });
+  await open(doc.save());
+  doc.dispose();
+  const openExternal = vi.fn(async () => {});
+  setPlatform({ openExternal } as unknown as Platform);
+  const props = createComponentProps({ pageIndex: 0, zoom: 2, revision: 0 });
+  const view = renderSvelte(LinkLayer, props);
+  const internal = view.getByTestId('link-0-0');
+  const box = rectToDevice(useDocumentStore.getState().doc!, 0, rect, 2);
+  expect(internal).toHaveStyle({
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+  });
+  expect(internal).toHaveAttribute('title', 'Page 2');
+  fireEvent.click(internal);
+  expect(useViewStore.getState().scrollTarget?.page).toBe(1);
+  fireEvent.click(view.getByTestId('link-0-1'));
+  expect(openExternal).toHaveBeenCalledExactlyOnceWith('https://example.com/');
+  flushSync(() => {
+    props.revision = -1;
+  });
+  expect(view.queryByTestId('link-0-0')).toBeNull();
+});
+
+it('PDF find highlights follow the current hit and page zoom', async () => {
+  await open(await makeFixture('text'));
+  const doc = useDocumentStore.getState().doc!;
+  const hits = searchPage(doc, 0, 'o');
+  useAnnotationStore.getState().setFindHits(hits, 0);
+  const props = createComponentProps({ pageIndex: 0, zoom: 1 });
+  const view = renderSvelte(FindLayer, props);
+  const boxes = () => view.container.querySelectorAll<HTMLElement>('.rounded-sm');
+  expect(boxes()).toHaveLength(hits.length);
+  expect(boxes()[0]!.style.outline).toBe('1px solid #ea580c');
+  flushSync(() => {
+    useAnnotationStore.getState().setFindCurrent(1);
+    props.zoom = 2;
+  });
+  const box = rectToDevice(doc, 0, hits[1]!.rects[0]!, 2);
+  expect(boxes()[0]!.style.outline).toBe('');
+  expect(boxes()[1]).toHaveStyle({
+    left: `${box.left - 1}px`,
+    width: `${box.width + 2}px`,
+    outline: '1px solid #ea580c',
+  });
+  flushSync(() => {
+    props.pageIndex = 1;
+  });
+  expect(boxes()).toHaveLength(0);
+});
+
+it('PDF annotations move, resize and edit with undo through page hit boxes', async () => {
+  await open(await makeFixture('blank'));
+  await annotationActions.create(0, {
+    subtype: ANNOT.FREETEXT,
+    rect: { left: 20, bottom: 700, right: 120, top: 740 },
+    contents: 'Original',
+    fontSize: 12,
+  });
+  const view = renderSvelte(AnnotLayer, { pageIndex: 0, zoom: 2, revision: 0 });
+  const item = () => view.getByTestId('annot-0-0');
+  const before = readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect;
+  pointer(item(), 'pointerdown', 40, 204);
+  pointer(item(), 'pointermove', 60, 224);
+  expect(item()).toHaveStyle({ left: '60px', top: '224px' });
+  pointer(item(), 'pointerup', 60, 224);
+  await committed(2);
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect.left).toBe(before.left + 10);
+  const handle = item().querySelector<HTMLElement>('[data-handle="se"]')!;
+  pointer(handle, 'pointerdown', 260, 304);
+  pointer(handle, 'pointermove', 280, 324);
+  pointer(handle, 'pointerup', 280, 324);
+  await committed(3);
+  expect(item()).toHaveStyle({ width: '220px', height: '100px' });
+  flushSync(() => fireEvent.dblClick(item()));
+  const editor = view.getByTestId('freetext-editor');
+  expect(editor).toHaveFocus();
+  expect(editor).toHaveValue('Original');
+  fireEvent.input(editor, { target: { value: 'Edited' } });
+  fireEvent.blur(editor);
+  await committed(4);
+  expect(item()).toHaveAttribute('title', 'Edited');
+  expect(await undoDocumentOp()).toBe(true);
+  flushSync();
+  expect(item()).toHaveAttribute('title', 'Original');
+  flushSync(() => fireEvent.dblClick(item()));
+  fireEvent.input(view.getByTestId('freetext-editor'), { target: { value: 'Discard' } });
+  flushSync(() => fireEvent.keyDown(view.getByTestId('freetext-editor'), { key: 'Escape' }));
+  expect(view.queryByTestId('freetext-editor')).toBeNull();
+  expect(item()).toHaveAttribute('title', 'Original');
+});
+
+it('PDF drawing previews commit shapes and ink and finish polygons from the keyboard', async () => {
+  await open(await makeFixture('blank'));
+  useViewStore.getState().setTool('rect');
+  const view = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 2 });
+  const layer = view.getByTestId('draw-layer-0');
+  pointer(layer, 'pointerdown', 20, 20);
+  pointer(layer, 'pointermove', 100, 60);
+  expect(layer.querySelector('rect')).toHaveAttribute('width', '80');
+  pointer(layer, 'pointerup', 100, 60);
+  await committed(1);
+  expect(layer.querySelector('rect')).toBeNull();
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.rect).toEqual({
+    left: 10,
+    right: 50,
+    top: 832,
+    bottom: 812,
+  });
+  flushSync(() => useViewStore.getState().setTool('ink'));
+  pointer(layer, 'pointerdown', 20, 20);
+  pointer(layer, 'pointermove', 30, 40);
+  expect(layer.querySelector('polyline')).toHaveAttribute('points', '20,20 30,40');
+  pointer(layer, 'pointerup', 30, 40);
+  await committed(2);
+  flushSync(() => useViewStore.getState().setTool('polygon'));
+  for (const [x, y] of [
+    [20, 20],
+    [60, 20],
+    [60, 80],
+  ])
+    pointer(layer, 'pointerdown', x!, y!);
+  flushSync(() => fireEvent.keyDown(layer, { key: 'Enter' }));
+  await committed(3);
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0).map((a) => a.subtype)).toEqual([
+    ANNOT.SQUARE,
+    ANNOT.INK,
+    ANNOT.POLYGON,
+  ]);
+  pointer(layer, 'pointerdown', 10, 10);
+  pointer(layer, 'pointermove', 20, 20);
+  flushSync(() => fireEvent.keyDown(layer, { key: 'Escape' }));
+  expect(layer.querySelector('polyline')).toBeNull();
+  expect(await undoDocumentOp()).toBe(true);
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(2);
+});
+
+it('PDF form choices and text drafts retain their values through field refreshes', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  for (const [index, type, value, flags] of [
+    [0, FIELD.TEXTFIELD, 'Draft', FIELD_FLAG.MULTILINE],
+    [1, FIELD.COMBOBOX, 'Beta', 0],
+    [2, FIELD.LISTBOX, 'Alpha', FIELD_FLAG.MULTISELECT],
+  ] as const)
+    createField(doc, 0, {
+      type,
+      name: `field${index}`,
+      value,
+      flags,
+      options: ['Alpha', 'Beta', 'Gamma'],
+      rect: { left: 10, bottom: 600 - index * 100, right: 200, top: 680 - index * 100 },
+    });
+  await open(doc.save());
+  doc.dispose();
+  const props = createComponentProps({ pageIndex: 0, zoom: 1, revision: 0, design: false });
+  const view = renderSvelte(FormLayer, props);
+  const text = view.getByTestId('fill-0-0');
+  expect(text).toHaveValue('Draft');
+  const combo = view.getByTestId('fill-0-1');
+  expect(combo).toHaveValue('Beta');
+  const list = view.getByTestId('fill-0-2') as HTMLSelectElement;
+  expect(Array.from(list.selectedOptions, (o) => o.value)).toEqual(['Alpha']);
+  fireEvent.input(text, { target: { value: 'New draft' } });
+  fireEvent.change(combo, { target: { value: 'Gamma' } });
+  await committed(1);
+  expect(text).toHaveValue('New draft');
+  expect(combo).toHaveValue('Gamma');
+  fireEvent.blur(text);
+  await committed(2);
+  const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  expect(allFields(saved).map(({ field }) => field.value)).toEqual(['New draft', 'Gamma', 'Alpha']);
+  saved.dispose();
+  flushSync(() => {
+    props.design = true;
+  });
+  const field = view.getByTestId('field-0-0');
+  pointer(field, 'pointerdown', 10, 162);
+  pointer(field, 'pointermove', 30, 182);
+  pointer(field, 'pointerup', 30, 182);
+  await committed(3);
+  expect(field).toHaveStyle({ left: '30px', top: '182px' });
+  const handle = field.querySelector<HTMLElement>('span[style*="se-resize"]')!;
+  pointer(handle, 'pointerdown', 220, 262);
+  pointer(handle, 'pointermove', 240, 282);
+  pointer(handle, 'pointerup', 240, 282);
+  await committed(4);
+  expect(field).toHaveStyle({ width: '210px', height: '100px' });
+});
