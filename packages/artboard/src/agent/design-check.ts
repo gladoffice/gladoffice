@@ -32,6 +32,7 @@ const MAX_GROUNDS = 16
 /** the long side of a ground picture */
 const GROUND_LONG_SIDE = 640
 
+
 /** Pretext, laying out lines as the canvas draws them; undefined where there is no canvas. */
 export async function pretextLayouter(): Promise<TextLayouter | undefined> {
   try {
@@ -40,22 +41,14 @@ export async function pretextLayouter(): Promise<TextLayouter | undefined> {
     const layouter: TextLayouter = {
       layout(runs, maxWidth) {
         const prepared = prepareRichInline(
-          runs.map((r) => ({
-            text: r.text,
-            font: r.font,
-            ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}),
-          })),
+          runs.map((r) => ({ text: r.text, font: r.font, ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}) })),
           { whiteSpace: 'pre-wrap' },
         )
         const lines: string[] = []
         let width = 0
         walkRichInlineLineRanges(prepared, maxWidth, (range) => {
           width = Math.max(width, range.width)
-          lines.push(
-            materializeRichInlineLineRange(prepared, range)
-              .fragments.map((f) => f.text)
-              .join(''),
-          )
+          lines.push(materializeRichInlineLineRange(prepared, range).fragments.map((f) => f.text).join(''))
         })
         return { lines: lines.length ? lines : [''], width }
       },
@@ -159,10 +152,7 @@ function pagesInput(input: Record<string, unknown>, count: number): number[] {
     throw new AgentSurfaceError('invalid', 'pages must list 0-based page indexes.')
   const outside = (pages as number[]).find((p) => p < 0 || p >= count)
   if (outside !== undefined)
-    throw new AgentSurfaceError(
-      'invalid',
-      `Page ${outside} does not exist; pages run from 0 to ${count - 1}.`,
-    )
+    throw new AgentSurfaceError('invalid', `Page ${outside} does not exist; pages run from 0 to ${count - 1}.`)
   return [...new Set(pages as number[])]
 }
 
@@ -209,14 +199,8 @@ export async function designCheck(
     ...verdict,
     counts,
     issues: listed,
-    ...(issues.length > listed.length
-      ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` }
-      : {}),
-    ...(drawnPages.length
-      ? {
-          overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px`,
-        }
-      : {}),
+    ...(issues.length > listed.length ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` } : {}),
+    ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
     ...(estimate ? { estimate: true } : {}),
   }
   const problems = counts.error + counts.warn

@@ -49,9 +49,7 @@ export async function drawPage(
     number: index + 1,
     fonts: (opts.fonts as ReturnType<typeof pictureFonts> | undefined) ?? pictureFonts(),
   })
-  return rulers
-    ? ruledCanvas(canvas, doc.width, height, { grid: opts.grid, marks: opts.marks })
-    : canvas
+  return rulers ? ruledCanvas(canvas, doc.width, height, { grid: opts.grid, marks: opts.marks }) : canvas
 }
 
 export async function renderArtboard(

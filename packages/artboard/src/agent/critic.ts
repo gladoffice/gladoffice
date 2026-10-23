@@ -112,16 +112,8 @@ function parse(input: unknown): { rgb: Rgb; a: number } | undefined {
     return v.rgb.some(Number.isNaN) || Number.isNaN(v.a) ? undefined : v
   }
   const m = /^rgba?\(([^)]+)\)$/.exec(c)
-  if (!m)
-    return c === 'white'
-      ? { rgb: [255, 255, 255], a: 1 }
-      : c === 'black'
-        ? { rgb: [0, 0, 0], a: 1 }
-        : undefined
-  const p = m[1]!
-    .split(/[\s,/]+/)
-    .filter(Boolean)
-    .map(parseFloat)
+  if (!m) return c === 'white' ? { rgb: [255, 255, 255], a: 1 } : c === 'black' ? { rgb: [0, 0, 0], a: 1 } : undefined
+  const p = m[1]!.split(/[\s,/]+/).filter(Boolean).map(parseFloat)
   if (p.length < 3 || p.some(Number.isNaN)) return undefined
   return { rgb: [p[0]!, p[1]!, p[2]!], a: p[3] ?? 1 }
 }
@@ -147,8 +139,7 @@ const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, 
 /** a fill's colour (a gradient's stops averaged) and its alpha */
 function fillColor(fill: Fill | undefined): { rgb: Rgb; a: number } | undefined {
   if (!fill) return undefined
-  if (typeof fill === 'string')
-    return fill === 'transparent' || fill === 'none' ? undefined : parse(fill)
+  if (typeof fill === 'string') return fill === 'transparent' || fill === 'none' ? undefined : parse(fill)
   const stops = fill.stops.map((s) => parse(s.color)).filter((s) => !!s)
   if (!stops.length) return undefined
   const n = stops.length
@@ -176,15 +167,7 @@ interface Item {
 
 function flatten(page: Page): Item[] {
   const out: Item[] = []
-  const walk = (
-    els: CanvasElement[],
-    dx: number,
-    dy: number,
-    parent: string,
-    auto: boolean,
-    opacity: number,
-    chrome: boolean,
-  ) => {
+  const walk = (els: CanvasElement[], dx: number, dy: number, parent: string, auto: boolean, opacity: number, chrome: boolean) => {
     for (const el of els) {
       if (!el || el.hidden) continue
       const box: Box = [el.x + dx, el.y + dy, el.width, el.height]
@@ -216,7 +199,7 @@ function union(boxes: Box[]): Box {
 }
 const r1 = (n: number) => Math.round(n * 10) / 10
 const roundBox = (b: Box): Box => [r1(b[0]), r1(b[1]), r1(b[2]), r1(b[3])]
-const rotated = (el: CanvasElement) => Math.abs((((el.rotation ?? 0) % 360) + 360) % 360) > 0.5
+const rotated = (el: CanvasElement) => Math.abs(((el.rotation ?? 0) % 360 + 360) % 360) > 0.5
 
 /** decoration that is the page's ground or texture, never content */
 const GROUND_DECO = new Set(['ground', 'texture', 'ornament', 'drawing'])
@@ -225,9 +208,7 @@ const GROUND_DECO = new Set(['ground', 'texture', 'ornament', 'drawing'])
 
 const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef]/
 /** may not start a line (closing punctuation, small kana, prolonged sound mark) */
-export const NO_LINE_START = new Set([
-  ...'、。，．,.)]}）］｝〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥',
-])
+export const NO_LINE_START = new Set([...'、。，．,.)]}）］｝〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥'])
 /** may not end a line (opening punctuation) */
 export const NO_LINE_END = new Set([...'([{（［｛〔〈《「『【〘〖〝‘“｟«'])
 
@@ -272,17 +253,7 @@ interface TextInfo {
 const LAYOUT_WIDE = 100_000
 
 /** the text's paragraphs laid out at its box (with its cached shrink step) */
-function layoutText(
-  el: TextElement,
-  L: TextLayouter,
-): {
-  height: number
-  paras: Para[]
-  sizes: number[]
-  colors: string[]
-  families: string[]
-  bold: boolean
-} {
+function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: Para[]; sizes: number[]; colors: string[]; families: string[]; bold: boolean } {
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
@@ -303,12 +274,7 @@ function layoutText(
           families.push(s.fontFamily)
           if (s.fontWeight >= 600) bold = true
         }
-        return {
-          text: transform(r.text, s.textTransform),
-          font: cssFont(s),
-          size: s.fontSize,
-          letterSpacing: s.letterSpacing * s.fontSize,
-        }
+        return { text: transform(r.text, s.textTransform), font: cssFont(s), size: s.fontSize, letterSpacing: s.letterSpacing * s.fontSize }
       })
     const size = Math.max(f.fontSize, ...runs.map((r) => r.size))
     const indent = ((list ? 1 : 0) + (p.level ?? 0)) * 1.4 * f.fontSize
@@ -324,14 +290,7 @@ function layoutText(
     height += lines.length * lineHeight + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0)
   }
   if (!sizes.length) sizes.push(f.fontSize)
-  return {
-    height,
-    paras,
-    sizes,
-    colors: colors.length ? colors : [f.color],
-    families: families.length ? families : [f.fontFamily],
-    bold,
-  }
+  return { height, paras, sizes, colors: colors.length ? colors : [f.color], families: families.length ? families : [f.fontFamily], bold }
 }
 
 function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
@@ -389,8 +348,7 @@ export function pictureHeaderSize(src: string): { width: number; height: number 
 export function headerSize(b: Uint8Array): { width: number; height: number } | undefined {
   const u16 = (i: number) => (b[i]! << 8) | b[i + 1]!
   const u16le = (i: number) => b[i]! | (b[i + 1]! << 8)
-  const u32 = (i: number) =>
-    ((b[i]! << 24) | (b[i + 1]! << 16) | (b[i + 2]! << 8) | b[i + 3]!) >>> 0
+  const u32 = (i: number) => ((b[i]! << 24) | (b[i + 1]! << 16) | (b[i + 2]! << 8) | b[i + 3]!) >>> 0
   if (b[0] === 0x89 && b[1] === 0x50) return { width: u32(16), height: u32(20) }
   if (b[0] === 0x47 && b[1] === 0x49) return { width: u16le(6), height: u16le(8) }
   if (b[0] === 0x52 && b[8] === 0x57 && b[9] === 0x45) {
@@ -444,22 +402,7 @@ interface Ctx {
   out: Draft[]
 }
 
-const SMALL_ROLES = new Set([
-  'caption',
-  'footer',
-  'date',
-  'page-number',
-  'label',
-  'nav',
-  'attribution',
-  'contact',
-  'time',
-  'location',
-  'eyebrow',
-  'stat-label',
-  'role-title',
-  'brand',
-])
+const SMALL_ROLES = new Set(['caption', 'footer', 'date', 'page-number', 'label', 'nav', 'attribution', 'contact', 'time', 'location', 'eyebrow', 'stat-label', 'role-title', 'brand'])
 
 /** the smallest comfortable size in page px for a text of this role */
 function minimumSize(c: Ctx, role: string | undefined): number {
@@ -484,10 +427,7 @@ function push(c: Ctx, d: Omit<Draft, 'page'>): void {
   c.out.push({
     ...d,
     ...(guess
-      ? {
-          severity: d.severity === 'error' ? 'warn' : d.severity,
-          message: `${d.message} (estimated)`,
-        }
+      ? { severity: d.severity === 'error' ? 'warn' : d.severity, message: `${d.message} (estimated)` }
       : {}),
     page: c.index,
     box: roundBox(d.box),
@@ -533,10 +473,7 @@ function checkOverflow(c: Ctx, t: TextInfo): void {
     const font = p.runs[0]?.font
     if (!font) continue
     for (const word of longest) {
-      const wide = L.layout(
-        [{ text: word, font, letterSpacing: p.runs[0]!.letterSpacing }],
-        LAYOUT_WIDE,
-      ).width
+      const wide = L.layout([{ text: word, font, letterSpacing: p.runs[0]!.letterSpacing }], LAYOUT_WIDE).width
       if (wide > p.room + 1) {
         push(c, {
           check: 'overflow',
@@ -606,9 +543,7 @@ function checkCovered(c: Ctx, t: TextInfo): boolean {
 
 function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
   // a hidden text is reported once, as hidden
-  const ts = c.texts.filter(
-    (t) => !hidden.has(t) && !rotated(t.el) && t.item.opacity >= 0.5 && area(t.ink) > 0,
-  )
+  const ts = c.texts.filter((t) => !hidden.has(t) && !rotated(t.el) && t.item.opacity >= 0.5 && area(t.ink) > 0)
   const glyphs = new Map(ts.map((t) => [t, glyphBox(t)]))
   for (let i = 0; i < ts.length; i++)
     for (let j = i + 1; j < ts.length; j++) {
@@ -656,9 +591,7 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     // a shape that is not a rectangle fills its box only near the middle
     const [x, y, w, h] = it.box
     const inner: Box =
-      el.type === 'shape' && !RECT_SHAPES.test(el.shapeId)
-        ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
-        : it.box
+      el.type === 'shape' && !RECT_SHAPES.test(el.shapeId) ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7] : it.box
     if (!covered(inner)) continue
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
@@ -672,30 +605,15 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     } else continue
     if (picture) {
       const a = it.opacity
-      g = {
-        lo: mix(g.lo, [0, 0, 0], a),
-        hi: mix(g.hi, [255, 255, 255], a),
-        picture: it,
-        through: a,
-      }
+      g = { lo: mix(g.lo, [0, 0, 0], a), hi: mix(g.hi, [255, 255, 255], a), picture: it, through: a }
       continue
     }
     if (!paint) continue
     const a = paint.a * it.opacity
-    g = {
-      lo: mix(g.lo, paint.rgb, a),
-      hi: mix(g.hi, paint.rgb, a),
-      picture: a > 0.97 ? undefined : g.picture,
-      through: g.through * (1 - a),
-    }
+    g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: a > 0.97 ? undefined : g.picture, through: g.through * (1 - a) }
   }
   const own = parse(t.el.backgroundColor)
-  if (own && own.a > 0.5)
-    g = {
-      lo: mix(g.lo, own.rgb, own.a),
-      hi: mix(g.hi, own.rgb, own.a),
-      through: g.through * (1 - own.a),
-    }
+  if (own && own.a > 0.5) g = { lo: mix(g.lo, own.rgb, own.a), hi: mix(g.hi, own.rgb, own.a), through: g.through * (1 - own.a) }
   return g
 }
 
@@ -779,9 +697,7 @@ function lonely(line: string): boolean {
   const s = line.trim()
   if (!s) return false
   if (CJK_RE.test(s)) {
-    const core = [...s].filter(
-      (ch) => !NO_LINE_START.has(ch) && !NO_LINE_END.has(ch) && !/\s|\p{P}/u.test(ch),
-    )
+    const core = [...s].filter((ch) => !NO_LINE_START.has(ch) && !NO_LINE_END.has(ch) && !/\s|\p{P}/u.test(ch))
     return core.length === 1
   }
   return !/\s/.test(s) && s.length <= 14
@@ -813,9 +729,7 @@ function checkOrphans(c: Ctx, t: TextInfo, bodySize: number): void {
       ids: [t.el.id],
       box: [t.ink[0], t.ink[1] + t.ink[3] - p.lineHeight, t.ink[2], p.lineHeight],
       message: `"${last}" stands alone on the last line`,
-      fix: widen
-        ? `widen the box by ${widen} px, or shorten the text`
-        : 'shorten the text, or break the line earlier by hand',
+      fix: widen ? `widen the box by ${widen} px, or shorten the text` : 'shorten the text, or break the line earlier by hand',
     })
     return
   }
@@ -837,13 +751,8 @@ function checkKinsoku(c: Ctx, t: TextInfo): void {
         severity: 'warn',
         ids: [t.el.id],
         box: t.ink,
-        message: startBad
-          ? `line ${i + 1} starts with "${first}"`
-          : `line ${i + 1} ends with "${last}"`,
-        fix:
-          i === 0 && startBad
-            ? 'remove the manual line break before the punctuation'
-            : 'move the line break (keep punctuation with its character), or adjust the box width',
+        message: startBad ? `line ${i + 1} starts with "${first}"` : `line ${i + 1} ends with "${last}"`,
+        fix: i === 0 && startBad ? 'remove the manual line break before the punctuation' : 'move the line break (keep punctuation with its character), or adjust the box width',
       })
       return
     }
@@ -864,13 +773,7 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
   const groups = new Map<string, Item[]>()
   for (const it of c.items) {
     const el = it.el
-    if (
-      it.auto ||
-      it.chrome ||
-      rotated(el) ||
-      (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))
-    )
-      continue
+    if (it.auto || it.chrome || rotated(el) || (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))) continue
     if (it.box[2] >= 0.9 * c.W || it.box[3] >= 0.9 * c.H) continue
     if (el.type === 'text' ? !textOf.get(it) : Math.max(it.box[2], it.box[3]) < small) continue
     const list = groups.get(it.parent) ?? []
@@ -943,9 +846,7 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
               const bigLeft = ta.maxSize > tb.maxSize
               const optical =
                 (bigLeft ? 0.12 * (ta.maxSize - tb.maxSize) + 1.5 : 0) +
-                (ta.el.fontFamily !== tb.el.fontFamily
-                  ? 0.04 * Math.max(ta.maxSize, tb.maxSize)
-                  : 0)
+                (ta.el.fontFamily !== tb.el.fontFamily ? 0.04 * Math.max(ta.maxSize, tb.maxSize) : 0)
               if (d <= optical) continue
             }
             near = true
@@ -965,22 +866,14 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
         )[0]!.v
         const on = members.filter((m) => Math.abs(m.v - target) < lo)
         const off = members.filter((m) => Math.abs(m.v - target) >= lo)
-        const key2 =
-          off
-            .map((m) => m.item.el.id)
-            .sort()
-            .join('|') + axis
+        const key2 = off.map((m) => m.item.el.id).sort().join('|') + axis
         if (seen.has(key2)) continue
         seen.add(key2)
         const u = union(members.map((m) => m.item.box))
         const v0 = Math.min(...values) - 4
         const span = Math.max(...values) - Math.min(...values) + 8
         const what = key.split(':')[1]!.replace('text-top', 'text top')
-        const name = (ms: Anchor[]) =>
-          ms
-            .slice(0, 4)
-            .map((m) => m.item.el.id)
-            .join(', ') + (ms.length > 4 ? ', …' : '')
+        const name = (ms: Anchor[]) => ms.slice(0, 4).map((m) => m.item.el.id).join(', ') + (ms.length > 4 ? ', …' : '')
         const offsets = [...new Set(off.map((m) => r1(m.v)))]
         found.push({
           size: Math.min(...members.map((m) => area(m.item.box))),
@@ -1029,9 +922,7 @@ function checkGaps(c: Ctx): void {
         if (used.has(seed)) continue
         const centre = (it: Item) => it.box[cross] + it.box[cross + 2] / 2
         const line = list.filter(
-          (it) =>
-            similar(seed, it) &&
-            Math.abs(centre(it) - centre(seed)) <= Math.max(4, 0.1 * seed.box[cross + 2]),
+          (it) => similar(seed, it) && Math.abs(centre(it) - centre(seed)) <= Math.max(4, 0.1 * seed.box[cross + 2]),
         )
         if (line.length < 3) continue
         for (const it of line) used.add(it)
@@ -1047,9 +938,7 @@ function checkGaps(c: Ctx): void {
               a.box[cross] < o.box[cross] + o.box[cross + 2],
           )
         if (line.slice(1).some((it, i) => between(line[i]!, it))) continue
-        const gaps = line
-          .slice(1)
-          .map((it, i) => it.box[main] - (line[i]!.box[main] + line[i]!.box[main + 2]))
+        const gaps = line.slice(1).map((it, i) => it.box[main] - (line[i]!.box[main] + line[i]!.box[main + 2]))
         if (gaps.some((g) => g < -1 || g > (axis === 'x' ? c.W : c.H) / 2)) continue
         // a chart's bars or a pattern, not a row of cards
         if (line.length > 8) continue
@@ -1084,8 +973,7 @@ function largestEmpty(grid: boolean[][]): { x: number; y: number; w: number; h: 
         const height = heights[top]!
         const left = stack.length ? stack.at(-1)! + 1 : 0
         const width = i - left
-        if (width * height > best.w * best.h)
-          best = { x: left, y: row - height + 1, w: width, h: height }
+        if (width * height > best.w * best.h) best = { x: left, y: row - height + 1, w: width, h: height }
       }
       stack.push(i)
     }
@@ -1110,10 +998,7 @@ function checkEmpty(c: Ctx, textOf: Map<Item, TextInfo>): void {
     content.push({ box: it.box, ground: el.type === 'shape' })
   }
   // a tall web page or screen is judged a screen at a time
-  const band =
-    (c.kind === 'site' || c.kind === 'app') && c.H > 1.6 * Math.max(c.doc.height, 1)
-      ? c.doc.height
-      : c.H
+  const band = (c.kind === 'site' || c.kind === 'app') && c.H > 1.6 * Math.max(c.doc.height, 1) ? c.doc.height : c.H
   for (let top = 0; top < c.H - 1; top += band) {
     const h = Math.min(band, c.H - top)
     if (h < 0.5 * band) break
@@ -1129,17 +1014,8 @@ function checkEmpty(c: Ctx, textOf: Map<Item, TextInfo>): void {
       if (cut[2] <= 0 || cut[3] <= 0) continue
       if (ground && area(cut) >= 0.6 * c.W * h) continue
       count++
-      for (
-        let r = Math.floor((cut[1] - top) / ch);
-        r < Math.min(rows, Math.ceil((cut[1] + cut[3] - top) / ch));
-        r++
-      )
-        for (
-          let q = Math.floor(cut[0] / cw);
-          q < Math.min(cols, Math.ceil((cut[0] + cut[2]) / cw));
-          q++
-        )
-          grid[r]![q] = true
+      for (let r = Math.floor((cut[1] - top) / ch); r < Math.min(rows, Math.ceil((cut[1] + cut[3] - top) / ch)); r++)
+        for (let q = Math.floor(cut[0] / cw); q < Math.min(cols, Math.ceil((cut[0] + cut[2]) / cw)); q++) grid[r]![q] = true
     }
     if (count < 3) continue
     const e = largestEmpty(grid)
@@ -1310,13 +1186,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
   }
   const rank: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
   return merged(out)
-    .sort(
-      (a, b) =>
-        rank[a.severity] - rank[b.severity] ||
-        a.page - b.page ||
-        a.box[1] - b.box[1] ||
-        a.box[0] - b.box[0],
-    )
+    .sort((a, b) => rank[a.severity] - rank[b.severity] || a.page - b.page || a.box[1] - b.box[1] || a.box[0] - b.box[0])
     .map((d, i) => ({ n: i + 1, ...d }))
 }
 
@@ -1343,8 +1213,7 @@ function merged(drafts: Draft[]): Draft[] {
     } else first.ids.push(...d.ids.filter((id) => !first.ids.includes(id)))
   }
   for (const d of groups.values())
-    if (d.ids.length > 1)
-      d.message = `${d.message}; ${d.ids.length} texts: ${d.ids.slice(0, 8).join(', ')}${d.ids.length > 8 ? ', …' : ''}`
+    if (d.ids.length > 1) d.message = `${d.message}; ${d.ids.length} texts: ${d.ids.slice(0, 8).join(', ')}${d.ids.length > 8 ? ', …' : ''}`
   return out
 }
 
@@ -1355,16 +1224,8 @@ export function picturePages(doc: ArtboardDocument, pages: number[]): number[] {
     if (!page) return false
     if (page.backgroundImage?.src) return true
     const items = flatten(page)
-    const pictures = items.filter(
-      (it) =>
-        (it.el.type === 'image' && it.el.src && !it.el.generated) ||
-        (it.el.type === 'shape' && it.el.fillImage?.src),
-    )
-    return items.some(
-      (t) =>
-        t.el.type === 'text' &&
-        pictures.some((p) => p.order < t.order && area(intersect(p.box, t.box)) > 0),
-    )
+    const pictures = items.filter((it) => (it.el.type === 'image' && it.el.src && !it.el.generated) || (it.el.type === 'shape' && it.el.fillImage?.src))
+    return items.some((t) => t.el.type === 'text' && pictures.some((p) => p.order < t.order && area(intersect(p.box, t.box)) > 0))
   })
 }
 
@@ -1377,36 +1238,16 @@ export function textBars(
   at: { x: number; y: number },
   layouter: TextLayouter,
 ): { box: Box; color: string }[] {
-  const t = textInfo(
-    {
-      el,
-      box: [at.x, at.y, el.width, el.height],
-      parent: '',
-      auto: false,
-      order: 0,
-      opacity: 1,
-      chrome: false,
-    },
-    layouter,
-  )
+  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false }, layouter)
   if (!t) return []
   const bars: { box: Box; color: string }[] = []
   let y = t.ink[1]
   for (const p of t.paras) {
     for (const [i, line] of p.lines.entries()) {
-      const share =
-        i < p.lines.length - 1
-          ? 1
-          : Math.min(1, line.trim().length / Math.max(1, (p.lines[0] ?? line).trim().length))
+      const share = i < p.lines.length - 1 ? 1 : Math.min(1, line.trim().length / Math.max(1, (p.lines[0] ?? line).trim().length))
       const w = Math.max(4, (p.lines.length > 1 ? p.room : p.width) * share)
-      const x =
-        el.align === 'center'
-          ? t.ink[0] + (t.ink[2] - w) / 2
-          : el.align === 'right'
-            ? t.ink[0] + t.ink[2] - w
-            : t.ink[0]
-      if (line.trim())
-        bars.push({ box: [x, y + p.lineHeight * 0.25, w, p.lineHeight * 0.5], color: el.color })
+      const x = el.align === 'center' ? t.ink[0] + (t.ink[2] - w) / 2 : el.align === 'right' ? t.ink[0] + t.ink[2] - w : t.ink[0]
+      if (line.trim()) bars.push({ box: [x, y + p.lineHeight * 0.25, w, p.lineHeight * 0.5], color: el.color })
       y += p.lineHeight
     }
   }
@@ -1415,8 +1256,7 @@ export function textBars(
 
 // ───────────────────────────── the estimate layouter (no canvas: the CLI)
 
-const PIECES =
-  /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+\s*|\s+/g
+const PIECES = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+\s*|\s+/g
 const ARABIC = /[؀-ۿ]/
 
 /**
@@ -1433,14 +1273,12 @@ export const estimateLayouter: TextLayouter = {
     for (const r of runs) {
       const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
       const advance = (ch: string) =>
-        (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size +
-        r.letterSpacing
+        (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
       for (const piece of r.text.match(PIECES) ?? []) {
         let width = 0
         for (const ch of piece) width += advance(ch)
         const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')
-        const glued =
-          NO_LINE_START.has([...piece][0]!) || (line && NO_LINE_END.has([...line].at(-1)!))
+        const glued = NO_LINE_START.has([...piece][0]!) || (line && NO_LINE_END.has([...line].at(-1)!))
         if (x > 0 && x + ink > maxWidth + 0.01 && !glued) {
           lines.push(line)
           widest = Math.max(widest, x)
@@ -1472,7 +1310,7 @@ export const DESIGN_CHECK_INPUT = {
 
 /** `guide check`: what each check means and how to fix it */
 export const CRITIC_GUIDE = [
-  "design_check: the validator verdict (errors, warnings) plus the critic's issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).",
+  'design_check: the validator verdict (errors, warnings) plus the critic\'s issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).',
   'overflow: fixed-height text taller than its box, a no-wrap line wider than its box (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
   'off-page: text past the page edge (error). Move it inside.',
   'overlap: text over text (error from 20 % of the smaller). Text on a shape, card or ground is fine.',
