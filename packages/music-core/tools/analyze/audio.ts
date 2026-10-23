@@ -44,19 +44,24 @@ export function writeWav(path: string, x: Float64Array | Float32Array, bits: 16 
 }
 
 /**
- * The first sample whose 5 ms RMS rises above `db` relative to the loudest 5 ms, minus
- * 5 ms (0 if the file starts loud).
+ * Where the note starts, minus 5 ms: the first 5 ms frame halfway (in dB) between the
+ * recording's noise floor and its loudest frame, then back to where the rise began
+ * (within 3 dB of the floor). Quiet recordings whose hiss sits only 15-30 dB below the
+ * note need the floor: a fixed threshold below the peak fires on the hiss.
  */
-export function onset(x: Float64Array, db = -30): number {
+export function onset(x: Float64Array): number {
   const w = Math.round(0.005 * SR)
-  const rms: number[] = []
+  const db: number[] = []
   for (let i = 0; i + w <= x.length; i += w) {
     let s = 0
     for (let j = i; j < i + w; j++) s += x[j]! * x[j]!
-    rms.push(Math.sqrt(s / w))
+    db.push(10 * Math.log10(s / w + 1e-30))
   }
-  const top = Math.max(...rms)
-  const k = rms.findIndex((r) => r >= top * 10 ** (db / 20))
+  if (!db.length) return 0
+  const top = Math.max(...db)
+  const floor = [...db].sort((a, b) => a - b)[Math.floor(db.length * 0.1)]!
+  let k = db.findIndex((v) => v >= (top + floor) / 2)
+  while (k > 0 && db[k - 1]! > floor + 3 && db[k - 1]! < db[k]!) k--
   return Math.max(0, (k - 1) * w)
 }
 
