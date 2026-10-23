@@ -22,12 +22,12 @@ for (const [path, load] of Object.entries(loaders)) {
   byId.set(id, load)
 }
 
-// Every shipped asset as a bundled URL (eager: only URL strings, no image bytes)
-const urls = import.meta.glob('../assets/img/*.{webp,svg,png,jpg}', {
+// Every shipped asset's bundled URL, loaded only for the pictures a template uses: an
+// eager glob made the first load import every one of the thousands of pictures
+const urls = import.meta.glob<string>('../assets/img/*.{webp,svg,png,jpg}', {
   query: '?url',
   import: 'default',
-  eager: true,
-}) as Record<string, string>
+})
 
 const byName = new Map(Object.entries(urls).map(([path, url]) => [path.split('/').pop()!, url]))
 
@@ -35,8 +35,13 @@ const byName = new Map(Object.entries(urls).map(([path, url]) => [path.split('/'
 export async function loadBundled(id: string): Promise<Template> {
   const load = byId.get(id)
   if (!load) throw new Error(`Unknown template: ${id}`)
-  const mod = await load()
-  return resolveAssetRefs(mod.default, (name) => byName.get(name))
+  const template = (await load()).default
+  const names = new Set<string>()
+  resolveAssetRefs(template, (name) => void names.add(name))
+  const found = new Map(
+    await Promise.all([...names].map(async (name) => [name, await byName.get(name)?.()] as const)),
+  )
+  return resolveAssetRefs(template, (name) => found.get(name))
 }
 
 // Translation shards (scripts/build-translations.mjs writes them; code-split per shard)

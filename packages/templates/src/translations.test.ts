@@ -998,7 +998,8 @@ describe('shipped translations', () => {
   )
 
   it('shipped translations are listed in the catalogue', () => {
-    for (const [lang, id] of shipped) expect(byId.get(id)?.tr, id).toContain(lang)
+    // one assertion for the whole list: one per translation took seconds
+    expect(shipped.filter(([lang, id]) => !byId.get(id)?.tr?.includes(lang))).toEqual([])
   })
 
   it.skipIf(!shipped.length).each(shipped.length ? shipped : [['', '']])(
