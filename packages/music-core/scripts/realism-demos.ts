@@ -9,6 +9,7 @@
  * scores over the whole corpus.
  *
  *   bun scripts/realism-demos.ts <config.json> <out-dir> [preset …]
+ *   bun scripts/realism-demos.ts --index <out-dir>   (rebuild index.json only)
  *
  * The config lists `{ preset, instrument?, reference?, previous? }`: `instrument` names a
  * reference corpus (tools/analyze/audio.ts), `reference` its `{ source, licence, url }`,
@@ -201,11 +202,13 @@ function writeIndex(out: string) {
         .filter((f) => f.endsWith('.json'))
         .map((f) => JSON.parse(readFileSync(join(out, d.name, f), 'utf8'))),
     )
+    .filter((r) => typeof r?.name === 'string' && typeof r?.family === 'string')
     .sort((a, b) => a.family.localeCompare(b.family) || a.name.localeCompare(b.name))
   writeFileSync(join(out, 'index.json'), JSON.stringify(records, null, 1) + '\n')
 }
 
 async function main(argv: string[]) {
+  if (argv[0] === '--index' && argv[1]) return writeIndex(argv[1])
   const [config, out, ...only] = argv
   if (!config || !out) throw new Error('usage: realism-demos.ts <config.json> <out-dir> [preset …]')
   const entries: Entry[] = JSON.parse(readFileSync(config, 'utf8'))
