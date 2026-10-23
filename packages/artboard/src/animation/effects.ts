@@ -118,6 +118,9 @@ export function transitionToAll(doc: ArtboardDocument, from: Page): void {
     else delete p.transition
     if (from.advanceAfter !== undefined) p.advanceAfter = from.advanceAfter
     else delete p.advanceAfter
+    // its sound too (docs/spec/sound-effects.md, Model)
+    if (from.transitionSound !== undefined) p.transitionSound = from.transitionSound
+    else delete p.transitionSound
   }
 }
 

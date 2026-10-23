@@ -16,6 +16,25 @@ const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
 const page = (elements: CanvasElement[]) => ({ ...createPage(), elements })
 
 describe('buildTimeline', () => {
+  it("the timeline gives an effect's first step its sound and loops none", () => {
+    const wav = { name: 'old.wav', src: 'data:audio/wav;base64,UklGRg==' }
+    const text = createText({
+      text: 'one\ntwo',
+      animation: anim({ sound: 'pop', byParagraph: true }),
+    })
+    const click = createShape({ animation: anim({ trigger: 'click', order: 1, sound: wav }) })
+    const loop = createShape({
+      animation: anim({ effect: 'pulse', trigger: 'loop', sound: 'boing' }),
+    })
+    const quiet = createShape({ animation: anim() })
+    const t = buildTimeline(page([text, click, loop, quiet]))
+    const first = t.auto.find((s) => s.id === text.id && !s.more)!
+    expect(first.sound).toBe('pop')
+    expect(t.clicks[0]![0]!.sound).toMatch(/^file:[0-9a-z]+$/)
+    expect(t.auto.find((s) => s.id === quiet.id)!.sound).toBeUndefined()
+    expect(t.loops?.every((s) => s.sound === undefined)).toBe(true)
+  })
+
   it('returns empty groups for a page without animations', () => {
     expect(buildTimeline(page([createText(), createShape()]))).toEqual({ auto: [], clicks: [] })
   })

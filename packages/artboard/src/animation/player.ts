@@ -41,6 +41,8 @@ export function artboardPlayer(
   root: HTMLElement,
   timeline: Timeline,
   pieces?: (host: PiecesHost) => Pieces,
+  /** called with a step's sound key as the step starts, once per run (docs/spec/sound-effects.md) */
+  onSound?: (key: string) => void,
 ): Player {
   const HIDDEN = 'artboard-anim-hidden'
   let clickIndex = 0
@@ -55,6 +57,8 @@ export function artboardPlayer(
     anims: Animation[][]
     /** the step's generated pieces on the page */
     bits?: HTMLElement[]
+    /** its sound has played (or its start has passed) */
+    heard?: 1
   }
   let runs: Run[] = []
   /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
@@ -395,6 +399,20 @@ export function artboardPlayer(
   function mount(run: Run) {
     const s = run.s
     const local = time() - run.at
+    // its sound, once, as it starts: its first part only, never a loop's; a start more than
+    // 100 ms ago (a seek past it) stays silent
+    if (s.sound && onSound && !run.heard && !s.more && !s.member && !s.chartPart) {
+      if (s.kind === 'loop' || local >= 100) run.heard = 1
+      else if (pausedAt === null) {
+        const key = s.sound
+        const ring = function () {
+          run.heard = 1
+          onSound(key)
+        }
+        if (local >= 0) ring()
+        else timers.push(setTimeout(ring, -local))
+      }
+    }
     if (s.kind === 'media') {
       if (pausedAt !== null || local > 0) return
       for (const el of run.nodes) {

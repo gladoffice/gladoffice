@@ -11,6 +11,7 @@
 
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 
 export type Fill = string | GradientFill
 
@@ -359,6 +360,20 @@ export interface ElementAnimation {
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
+  /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
+  sound?: EffectSound
+}
+
+/**
+ * A sound an effect or a page's transition plays (docs/spec/sound-effects.md): a built-in
+ * sound's id (`@gladoffice/music-core/sfx`), or one an opened file brought, kept as it came
+ */
+export type EffectSound = SfxId | ImportedSound
+
+/** a sound from an opened file: its file name and its bytes as a `data:audio/…;base64,` URL */
+export interface ImportedSound {
+  name: string
+  src: string
 }
 
 /** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
@@ -1371,6 +1386,11 @@ export interface Page {
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
   transition?: PageTransition
+  /**
+   * the sound played when the page appears in the show, with or without a transition
+   * (PowerPoint's transition sound; docs/spec/sound-effects.md)
+   */
+  transitionSound?: EffectSound
   /** what the user set on the page by hand ('transition'), which a style leaves; never in
    * templates (docs/spec/template-semantics.md, Visual styles) */
   custom?: string[]

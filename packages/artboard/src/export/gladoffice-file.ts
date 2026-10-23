@@ -44,6 +44,7 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
   GLAD_ELEMENT_TYPES,
@@ -445,8 +446,16 @@ const TRANSITIONS = new Set([
   'film-burn',
 ])
 
+/** an effect's malformed sound is dropped, the effect kept (docs/spec/sound-effects.md, Model) */
+function dropBadSound(v: unknown) {
+  const a = v as Record<string, unknown> | null
+  if (typeof a === 'object' && a !== null && a.sound !== undefined && !isEffectSound(a.sound))
+    delete a.sound
+}
+
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
+  dropBadSound(v)
   const a = v as Record<string, unknown> | null
   return (
     typeof a === 'object' &&
@@ -1261,6 +1270,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (!(p.comments as unknown[]).length) delete p.comments
       }
     }
+    if (p.transitionSound !== undefined && !isEffectSound(p.transitionSound))
+      delete p.transitionSound
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&

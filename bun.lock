@@ -309,6 +309,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/music-core": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
@@ -614,6 +615,7 @@
       "dependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/music-core": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/pptx-render": "*",
         "fast-xml-parser": "^5.3.4",

@@ -15,30 +15,30 @@ AI use; the label is an English key of the artboard dictionary; the file name is
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name).
 
-| `id`             | Label          | File name        | Length | What it is                                                    |
-| ---------------- | -------------- | ---------------- | ------ | ------------------------------------------------------------- |
-| `applause`       | Applause       | `applause.wav`   | 3.2 s  | a crowd's claps (hundreds of seeded noise bursts), swelling   |
-| `arrow`          | Arrow          | `arrow.wav`      | 0.6 s  | a short rising whoosh, then a wooden thunk                    |
-| `breeze`         | Breeze         | `breeze.wav`     | 2.0 s  | soft filtered noise that rises and falls                      |
-| `camera`         | Camera         | `camera.wav`     | 0.45 s | a shutter: two mechanical clicks                              |
-| `cash-register`  | Cash register  | `cashreg.wav`    | 1.4 s  | a drawer's clunk and a bright two-bell ring                   |
-| `chime`          | Chime          | `chime.wav`      | 2.0 s  | three bell tones, falling                                     |
-| `click`          | Click          | `click.wav`      | 0.08 s | a dry tick                                                    |
-| `coin`           | Coin           | `coin.wav`       | 0.6 s  | the two-note square-wave pickup                               |
-| `drum-roll`      | Drum roll      | `drumroll.wav`   | 3.0 s  | a snare roll that grows, ending on a cymbal crash             |
-| `hammer`         | Hammer         | `hammer.wav`     | 0.5 s  | a metallic strike with a ring                                 |
-| `laser`          | Laser          | `laser.wav`      | 0.5 s  | a falling zap                                                 |
-| `push`           | Push           | `push.wav`       | 0.6 s  | a low swish with a soft bump                                  |
-| `typewriter`     | Typewriter     | `typewriter.wav` | 1.6 s  | keys at an uneven pace, then the carriage bell                |
-| `whoosh`         | Whoosh         | `whoosh.wav`     | 0.8 s  | a band of noise sweeping up and down                          |
-| `wind`           | Wind           | `wind.wav`       | 2.4 s  | low gusting noise                                             |
-| `pop`            | Pop            | `pop.wav`        | 0.15 s | a bubble pop: a fast falling sine                             |
-| `page-turn`      | Page turn      | `pageturn.wav`   | 0.7 s  | paper rustle with a flick                                     |
-| `sparkle`        | Sparkle        | `sparkle.wav`    | 1.2 s  | high bell partials in a quick random run                      |
-| `success`        | Success        | `success.wav`    | 1.0 s  | a bright major arpeggio                                       |
-| `boing`          | Boing          | `boing.wav`      | 0.9 s  | a spring: a wobbling falling tone                             |
-| `record-scratch` | Record scratch | `scratch.wav`    | 0.7 s  | a vinyl scratch back and forth                                |
-| `thud`           | Thud           | `thud.wav`       | 0.5 s  | a heavy low impact                                            |
+| `id`             | Label          | File name        | Length | What it is                                                  |
+| ---------------- | -------------- | ---------------- | ------ | ----------------------------------------------------------- |
+| `applause`       | Applause       | `applause.wav`   | 3.2 s  | a crowd's claps (hundreds of seeded noise bursts), swelling |
+| `arrow`          | Arrow          | `arrow.wav`      | 0.6 s  | a short rising whoosh, then a wooden thunk                  |
+| `breeze`         | Breeze         | `breeze.wav`     | 2.0 s  | soft filtered noise that rises and falls                    |
+| `camera`         | Camera         | `camera.wav`     | 0.45 s | a shutter: two mechanical clicks                            |
+| `cash-register`  | Cash register  | `cashreg.wav`    | 1.4 s  | a drawer's clunk and a bright two-bell ring                 |
+| `chime`          | Chime          | `chime.wav`      | 2.0 s  | three bell tones, falling                                   |
+| `click`          | Click          | `click.wav`      | 0.08 s | a dry tick                                                  |
+| `coin`           | Coin           | `coin.wav`       | 0.6 s  | the two-note square-wave pickup                             |
+| `drum-roll`      | Drum roll      | `drumroll.wav`   | 3.0 s  | a snare roll that grows, ending on a cymbal crash           |
+| `hammer`         | Hammer         | `hammer.wav`     | 0.5 s  | a metallic strike with a ring                               |
+| `laser`          | Laser          | `laser.wav`      | 0.5 s  | a falling zap                                               |
+| `push`           | Push           | `push.wav`       | 0.6 s  | a low swish with a soft bump                                |
+| `typewriter`     | Typewriter     | `typewriter.wav` | 1.6 s  | keys at an uneven pace, then the carriage bell              |
+| `whoosh`         | Whoosh         | `whoosh.wav`     | 0.8 s  | a band of noise sweeping up and down                        |
+| `wind`           | Wind           | `wind.wav`       | 2.4 s  | low gusting noise                                           |
+| `pop`            | Pop            | `pop.wav`        | 0.15 s | a bubble pop: a fast falling sine                           |
+| `page-turn`      | Page turn      | `pageturn.wav`   | 0.7 s  | paper rustle with a flick                                   |
+| `sparkle`        | Sparkle        | `sparkle.wav`    | 1.2 s  | high bell partials in a quick random run                    |
+| `success`        | Success        | `success.wav`    | 1.0 s  | a bright major arpeggio                                     |
+| `boing`          | Boing          | `boing.wav`      | 0.9 s  | a spring: a wobbling falling tone                           |
+| `record-scratch` | Record scratch | `scratch.wav`    | 0.7 s  | a vinyl scratch back and forth                              |
+| `thud`           | Thud           | `thud.wav`       | 0.5 s  | a heavy low impact                                          |
 
 Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and loud), a
 "tap" (the same as Click) and a "ding" (the same as Chime).
@@ -111,7 +111,9 @@ interface ElementAnimation {
 - An effect's sound plays when its step starts: its delay counted, in the automatic
   sequence or in its click group. A By Paragraph build plays it once, at its first
   paragraph; an effect on a group once, not per child; a chart build once. Loops, hover and
-  scroll steps never play one.
+  scroll steps never play one. With the motion level off (the document's No animation, or
+  the viewer's Motion setting) effects do not animate and play no sound
+  (`reduceTimeline` drops them); the transition sound still plays.
 - The player (`artboardPlayer`) takes an optional `onSound(key)` hook and calls it when a
   step that carries `sound` (a key: the id, or `file:` plus a hash of an imported sound's
   bytes) starts; it is called once per run, also after a pause.
@@ -146,6 +148,7 @@ Mapping (ECMA-376 Part 1, 19.5.73 `snd`, 19.5.94 `sndAc`, 19.5.81 `subTnLst`, 19
 
   (`5` is the effect's cTn id; ids stay unique in the slide's timing tree). An effect that
   becomes several PowerPoint effects (By Paragraph, a chart build) carries it on the first.
+
 - **Media:** the WAV is a part `ppt/media/soundN.wav` (`N` after the highest media number),
   `<Default Extension="wav" ContentType="audio/wav"/>`, and a slide relationship of type
   `…/officeDocument/2006/relationships/audio`. Bytes equal to a media part already in the

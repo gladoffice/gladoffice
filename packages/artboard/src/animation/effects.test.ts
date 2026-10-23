@@ -3,7 +3,8 @@
 import { expect, it } from 'vitest'
 import { createMedia } from '../media/media'
 import type { ElementAnimation } from '../types'
-import { effectsOf, playsWithSlide, setPlaysWithSlide } from './effects'
+import { createDocument, createPage } from '../utils/factory'
+import { effectsOf, playsWithSlide, setPlaysWithSlide, transitionToAll } from './effects'
 
 const fade: ElementAnimation = {
   effect: 'fade',
@@ -28,4 +29,18 @@ it('Start automatically sees a Play with the page whatever effect comes first', 
   setPlaysWithSlide(clip, false, 0)
   expect(playsWithSlide(clip)).toBe(false)
   expect(effectsOf(clip).map((a) => a.effect)).toEqual(['fade'])
+})
+
+it('apply to all pages copies the transition sound', () => {
+  const doc = createDocument({ name: 'Deck', width: 800, height: 450 })
+  doc.pages.push(createPage(), { ...createPage(), transitionSound: 'thud' })
+  const first = doc.pages[0]!
+  first.transition = { effect: 'fade', duration: 600 }
+  first.transitionSound = { name: 'old.wav', src: 'data:audio/wav;base64,UklGRg==' }
+  transitionToAll(doc, first)
+  for (const p of doc.pages) expect(p.transitionSound).toEqual(first.transitionSound)
+  // a page without one clears the others'
+  delete first.transitionSound
+  transitionToAll(doc, first)
+  for (const p of doc.pages) expect(p.transitionSound).toBeUndefined()
 })
