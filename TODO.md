@@ -350,6 +350,17 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
+  - `render` 的截图以 base64 写在 JSON 文本里（`packages/cli/src/mcp/live.ts` 把结果整个 `JSON.stringify` 成一个 text 块），每次 15–50 万字符，超过 MCP 客户端单次结果上限，AI 要自己落盘解码才能看图。改为 MCP 图片内容块（`type: "image"`），默认 JPEG/WebP、尺寸更小。
+  - `write_content` 遇到模板槽位不够时悄悄把内容塞进演讲者备注（时间线节点、卡片、多个数字共 18 段），返回只有 `"moved":18`。应按角色补元素或补页；放不下时在结果里逐条列出。中文内容写进只有拉丁字形的字体（Big Shoulders、Public Sans）也不换字体，要等 `design_check` 报错才知道；写入时应按文字的书写系统换成能覆盖的字体（`packages/fonts` 已有按书写系统回退）。
+  - 模板「content」版式的正文框固定在 y=850，长内容写进去后标题和正文之间空一大块；`write_content` 不重新排版。
+  - 没有排版辅助：卡片、时间线、编号列表都要手算坐标，渲染后才知道折行和溢出。考虑一个按行/网格排一组元素的操作，和一个量文字尺寸的查询。
+  - 批量 `addElement` 返回的新 id 只能按顺序对应（schema 允许自带 `id`，但 guide 没提示）；返回记录里带上文字摘要或在 guide 里建议自带 id。
+  - `letterSpacing` 的单位（em，-1 到 2）guide 里没写，按 px 传会被拒，报错只有 `Invalid input`。字段清单应带单位和范围。
+  - 页面刷新时 `live_connect` 得到笼统的 `control-unavailable`（`apps/web/src/page-bridge.ts` 的 `listTools`，加载控制模块失败）；应说明原因（页面在加载）或自动重试一次。
+  - 设计文档没有改名操作（未保存的标签名是模板自带的文档名），只能靠 `live_document_save` 写文件改名。
+  - `design_read` 和 `live_tab_inspect` 的结果是 JSON 里再套 JSON 字符串，`tab_inspect` 还带 40 个字体名，占 token 又难读。
+  - 模板配图和主题绑定（如电影放映机），换题材后不搭，外部 AI 又不能生成图片；考虑让模板标出可换的装饰图或给通用插图。
 - [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [x] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。（2026-10-22 已译：Codex `gpt-6.1-sol` xhigh 译成 19 种语言，繁中脚本生成；`node tools/i18n-untranslated.mjs --check` 为 0）
