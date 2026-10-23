@@ -348,6 +348,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
+- [ ] **网站与 App 自动布局：手工补做清单**（2026-10-23，`feat/responsive-web`）：1,698 个网站和 App 模板已用 `node tools/to-auto-layout.mjs --write --max-drift 16` 迁到自动布局（网站 1,036 个中 769 个，App 662 个中 598 个），桌面与设计相差不超过 16 px。其余 331 个原样保留，HTML 导出仍是固定版式（CSS 缩放），清单和原因见 `packages/templates/reports/auto-layout-hand-pass.md`（大多是 2026-10-22 新做的 Claude 网站：文字压在倾斜卡片或图上、或桌面位移超过 16 px）。规格见 `docs/spec/auto-layout.md`。
+- [ ] **翻译**（2026-10-23，`feat/responsive-web`）：HTML 导出对话框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 里 `Exact layout`（紧跟 `Transparent background`，勾选后自动布局页面也按固定版式导出），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [x] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。（2026-10-22 已译：Codex `gpt-6.1-sol` xhigh 译成 19 种语言，繁中脚本生成；`node tools/i18n-untranslated.mjs --check` 为 0）
