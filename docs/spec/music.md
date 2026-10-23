@@ -460,6 +460,23 @@ from a fitted hammer spectrum times one shared soundboard response) measured 3.9
 18.1 and was not kept. Render cost (best of five, a loaded machine): about 20 ms per
 note-second in the middle, 30 in the low bass, 6 in the treble.
 
+**Bowed strings** (`violin`, `viola`, `cello`, `doubleBass`, `fiddle`, `stringSection`;
+bowed; by Claude Opus 5.5 from the Iowa arco notes: violin (Josue Jean-Francois,
+pre-2012), viola (Charletta Taylor, 1996), cello (2012, a 1923 Charles Quenoil cello) and
+double bass (Wurlitzer upright, 2001), all anechoic): held models of every corpus note,
+37, 29, 43 and 43 KB. Parameters: `brightness` 0.5, `release` 0.4 s, `vibrato` (violin
+12, viola 11, cello 10, bass 8 cents), `vibratoRate` 5.5 Hz, `vibratoDelay` 0.2 s; the
+recordings carry little vibrato, so it is the player's, on top of the analysed bow
+attack, sustain and release, and the notes sit in equal temperament (Iowa's old takes
+are often 25-50 cents off). `fiddle` is the violin model with `brightness` 0.85 and 4
+cents of vibrato; `stringSection` is six players of the double bass, cello, viola or
+violin model by range (`players` 6, `spread` 6 cents, `timing` 0.025 s). Scores (dB /
+MFCC, the previous preset first; viola and double bass against the previous violin and
+cello): violin 5.20 / 22.7 → 3.16 / 11.7, viola 11.29 / 57.7 → 4.29 / 15.2, cello
+6.55 / 25.8 → 3.11 / 11.7, double bass 7.72 / 30.8 → 4.01 / 14.4, fiddle (against the
+violin recordings) 6.51 / 30.1 → 4.50 / 18.0. Without vibrato the
+violin scores 3.10 / 11.5: the vibrato costs 0.05 dB.
+
 ### Incremental rendering
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments
