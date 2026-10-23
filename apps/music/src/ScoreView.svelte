@@ -1,20 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import {
-    TICKS_PER_QUARTER,
-    TICKS_PER_WHOLE,
-    barBeats,
-    barTicks,
-    parseKey,
-    staffPitch,
-    timeline,
-    type Issue,
-  } from '@gladoffice/music-core'
+  import { TICKS_PER_WHOLE, staffPitch, arrange, type Issue } from '@gladoffice/music-core'
   import type { Address, MusicController } from './controller.svelte'
   import { layoutFull } from './full-score'
-  import { cursorX, layoutScore, xForTick, type LaidSystem } from './layout'
-  import type { BarRange } from './loop'
+  import { cursorX, layoutScore, type LaidSystem } from './layout'
+  import { playbackAt, type BarRange } from './loop'
   import type { DrawnBar, DrawnStaff } from './notation'
   import { trackName } from './names'
   import type { Player } from './player.svelte'
@@ -152,12 +143,11 @@
     return () => cancelAnimationFrame(frame)
   })
 
-  const keyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
-  const ticksPerBeat = $derived(TICKS_PER_WHOLE / controller.doc.global.timeSig[1])
-
   const selectedSet = $derived.by(() => {
     void controller.revision
-    return new Set(controller.selected().map((a) => `${a.section}:${a.bar}:${a.note}`))
+    return new Set(
+      controller.selected().map((a) => `${a.section}:${a.bar}:${a.voice ?? 1}:${a.note}`),
+    )
   })
   const issuesByBar = $derived.by(() => {
     const map = new Map<string, Issue[]>()
@@ -180,7 +170,7 @@
   const first = (bar: DrawnBar) => bar.staves[0]!
 
   function tickAt(bar: DrawnBar, x: number): number {
-    const events = first(bar).events
+    const events = first(bar).events.filter((e) => e.voice === 1 && e.ticks > 0)
     for (let i = events.length - 1; i >= 0; i--) {
       const e = events[i]!
       if (x >= e.x - 4) {
@@ -194,13 +184,13 @@
     return 0
   }
 
-  function pitchAt(staff: DrawnStaff, y: number): number {
+  function pitchAt(staff: DrawnStaff, y: number, bar: DrawnBar): number {
     const half = (staff.bottom - staff.top) / 8
     const steps = Math.round((y - staff.top) / half)
     // the top line: F5 on the treble clef, A3 on the bass clef
     const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
     const letter = ((diatonic % 7) + 7) % 7
-    return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), keyInfo)))
+    return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), bar.key)))
   }
 
   function locate(event: MouseEvent, index: number) {
@@ -234,7 +224,7 @@
       return
     }
     if (y < chordTop(bar) + 22) {
-      const beat = 1 + Math.floor(tickAt(bar, x) / ticksPerBeat)
+      const beat = 1 + Math.floor(tickAt(bar, x) / (TICKS_PER_WHOLE / bar.timeSig[1]))
       onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
       return
     }
@@ -247,8 +237,9 @@
       host.focus()
       return
     }
-    let found = staff.events[0]
-    for (const e of staff.events) if (x >= e.x - 6) found = e
+    const candidates = staff.events.filter((e) => e.voice === 1)
+    let found = candidates[0]
+    for (const e of candidates) if (x >= e.x - 6) found = e
     if (!found) return
     const address = { section: bar.section, bar: bar.bar, note: found.note }
     host.focus()
@@ -257,7 +248,7 @@
     if (staff.track !== controller.track) controller.track = staff.track
     if (found.rest && !event.shiftKey) {
       controller.select(address)
-      onFill(address, pitchAt(staff, y))
+      onFill(address, pitchAt(staff, y, bar))
     } else controller.select(address, extend)
   }
 
@@ -270,7 +261,7 @@
 
   // the playback cursor follows the music
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
-  const expanded = $derived(timeline(controller.doc))
+  const arrangement = $derived(arrange(controller.doc))
   $effect(() => {
     if (!player.playing) {
       cursor = null
@@ -278,10 +269,9 @@
     }
     let frame = 0
     const tick = () => {
-      const beats = player.position() / (60 / controller.doc.global.bpm)
-      const length = barBeats(controller.doc.global.timeSig)
-      const index = Math.floor(beats / length)
-      const at = expanded[index]
+      const position = playbackAt(arrangement, player.position())
+      const index = position?.index ?? -1
+      const at = position?.bar
       cursor = null
       // the full score writes the timeline out: its n-th bar is the timeline's n-th
       let offset = 0
@@ -296,12 +286,12 @@
               : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
           offset += count
           if (!bar) return
-          const tickInBar = ((beats - at.start) / length) * (length * TICKS_PER_QUARTER)
+          const tickInBar = position!.tick
           const top = first(bar).top
           const bottom = bar.staves.at(-1)!.bottom
           cursor = {
             system: s,
-            x: cursorX(bar, tickInBar, barTicks(controller.doc.global.timeSig)),
+            x: cursorX(bar, tickInBar, bar.ticks),
             top: top - 14,
             height: bottom - top + 28,
           }
@@ -327,7 +317,7 @@
     Math.max(2, Math.min(first(bar).top - 34, ...first(bar).events.map((e) => e.box.y - 24)))
 
   const beatX = (bar: DrawnBar, beat: number) =>
-    xForTick(first(bar).events, (beat - 1) * ticksPerBeat, bar.x + bar.width)
+    cursorX(bar, (beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
   /** the staff of the track being edited */
   const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
 </script>
@@ -371,7 +361,11 @@
               {/each}
             {/if}
             {#if laid?.sectionStart}
-              <span class="music-section-name" style:left="{bar.x}px">{laid.sectionName}</span>
+              <span class="music-section-name" style:left="{bar.x}px"
+                >{laid.sectionName}{laid.repeatPass && laid.repeatPass > 1
+                  ? ` ${t('repeatPass', { n: laid.repeatPass })}`
+                  : ''}</span
+              >
             {/if}
             {#if issuesByBar.has(`${bar.section}:${bar.bar}`)}
               <span
@@ -448,8 +442,8 @@
               }}>{place + 1}</button
             >
             {@const staff = view === 'melody' ? editing(bar) : undefined}
-            {#each staff?.events ?? [] as e (e.note)}
-              {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
+            {#each staff?.events ?? [] as e (`${e.voice}:${e.note}`)}
+              {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
                 <span
                   class="music-selected"
                   style:left="{e.box.x - 3}px"

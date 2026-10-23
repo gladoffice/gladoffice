@@ -67,14 +67,18 @@ describe('music agent surface', () => {
       'guide',
     ])
     expect(context.document).toContain('Tempo 96 BPM, D major, 4/4; form: intro a b a2')
-    const [read, guide] = await run('read', [
+    const [read, guide, expression] = await run('read', [
       { name: 'music_read', input: { section: 'a' } },
       { name: 'guide', input: { topic: 'notes' } },
+      { name: 'guide', input: { topic: 'expression' } },
     ])
     expect(read!.output).toContain('bar 1 | chords D@1')
     expect(read!.output).toContain('melody: F#5/4 E5/8 D5/8 A4/4 D5/4')
     expect(read!.output).not.toContain('Section b ')
     expect(guide!.output).toContain('set_note')
+    expect(guide!.output).toContain('add_tuplet')
+    expect(guide!.output).toContain('insert_grace')
+    expect(expression!.output).toContain('set_expression')
     handle.dispose()
   })
 

@@ -533,6 +533,20 @@ To be written with the menus.
   and centred. The score
   is document content: black on white paper in both themes. Systems render one per
   animation frame, and an edit re-renders only the systems it touched.
+- **Schema 2 notation**: both views draw 32nds, 64ths, double dots, chords on one
+  stem with accidentals per pitch, bracketed numbered tuplets and grace groups before
+  their main note (a slash for acciaccaturas). Voices share a stave and formatter;
+  voices 1 and 3 stem up and 2 and 4 down when there is more than one voice. Grace
+  notes take no cursor time; tuplets use their sounding ticks. Selection addresses
+  each voice separately, with note indices inside the voice.
+- **Bar context**: each bar uses its section's effective key, time signature and tick
+  length. Changes show cancelling key naturals and the new time signature; a pickup
+  reserves proportionally less rhythmic space and does not introduce a time signature.
+  Tempo marks use quarter-note BPM; ramps show rit. or accel. with a dashed line,
+  continued over system breaks. Dynamics sit below, articulations and fermatas above;
+  hairpins end at the next mark in any voice of that track, as in Schema 2, and continue
+  across systems. Pedal marks use Ped. and * at the event's onset (change shows both).
+  The melody view draws repeat barlines, volta brackets, segno, coda and jump texts.
 - **Bravura** is `bravura.woff2` from `@vexflow-fonts/bravura` (SIL OFL 1.1), bundled as a
   hashed asset of our own origin and loaded only when the music editor opens. VexFlow's
   `Font.HOST_URL` (jsDelivr by default) is pointed at our origin before any render, and
@@ -541,8 +555,9 @@ To be written with the menus.
   ↑/↓ move the selection a step in the key; with Ctrl/⌘ an octave, with Shift a
   semitone. Number keys set the duration with **MuseScore's real defaults: 3 = 16th,
   4 = eighth, 5 = quarter, 6 = half, 7 = whole** (owner, 2026-10-23, through try-0a: the
-  brief's list was one off). 1 (64th) and 2 (32nd) are not in phase 1 and show a hint.
-  `.` toggles the dot, `0` and Delete make a rest, N inserts a copy of the selected note
+  brief's list was one off). 1 = 64th and 2 = 32nd.
+  `.` toggles one dot (including on 16ths and 32nds); a 64th refuses the dot and asks
+  for a longer value. Imported double dots remain visible. `0` and Delete make a rest, N inserts a copy of the selected note
   after it and selects it. Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
 - **Insert**: clicking a rest on the staff turns it into a note at the clicked pitch
   (the key signature's accidental applies); N steps on.
@@ -571,7 +586,9 @@ To be written with the menus.
 a bar, shift extends to a range`, `loops the selected bars of either view, the form
 written out in the full score`, `loops the whole song when no bars are selected`, `wraps
 playback inside the loop`.
-- **Playback cursor**: a line at the playing time. VexFlow lines the staves' notes up by
+- **Playback cursor**: a line at the playing time. Seconds map through `beatAt` and
+  each expanded bar's `start` and `beats`; loop endpoints map back through `secondsAt`,
+  including tempo ramps, fermatas, pickups and meter changes. VexFlow lines the staves' notes up by
   time, so every staff's note starts make the bar's time grid; a whole-bar rest is drawn
   centred and is left out of it; beat 1 of a bar with no note is where the notes start.
   Test: `at beat 1 of every bar the cursor is at the bar first note, in both views`.
@@ -589,7 +606,9 @@ chord symbols, editable). The choice is remembered per document in this browser
 loses the memory).
 
 - Bars follow the form, repeats expanded (the arranger's timeline), so a section played
-  twice is written twice; section names mark each pass.
+  twice is written twice; section names mark each pass. Repeat and navigation signs
+  are omitted; a small pass label identifies a repeated passage. Notes tracks retain
+  their written voices and expression; auto tracks split at each actual bar boundary.
 - One staff per track, in track order, labelled with the track's name:
   - notes tracks as written;
   - pad, arpeggio and bass tracks from the arranger's events (`arrange()`), so the
@@ -629,9 +648,12 @@ and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
 `music`:
 
-- `music_read {section?}`: the score as compact JSON (meta, global, form, tracks with
-  their settings, each section's bars with chords and notes as `pitch-name/duration`)
-  plus the check issues.
+- `music_read {section?}`: the score as compact text (meta, global, form, tracks with
+  their settings, each section's bar changes, chords and notes) plus the check issues.
+  Notes use `C4/8 t3:2`, `C4+E4+G4/4`, `v2`, `(D5)/8 acciaccatura`, duration dots
+  (`4..`), ties and named expression marks. Pitch spelling follows the bar's key.
+  The prompt describes 32/64, double dots, voices and the new op groups; the catalog
+  remains the single source for op fields.
 - `music_apply {ops}`: one batch of `applyMusicOps`, one undo step.
 - `guide {topic}`: the op groups' fields and rules.
 - Run undo undoes a run's batches while they are still the latest changes, and answers
@@ -704,6 +726,24 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI retains the longer overlap and reports chord velocity merging`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
+- `music notation draws short notes, rests and double dots`
+- `music notation draws a bracketed triplet numbered 3`
+- `music notation draws grace groups before the main note`
+- `music notation leaves a dangling grace to the check warning`
+- `music notation draws a chord on one stem with per-key accidentals`
+- `music notation aligns voices with opposite stems across staves`
+- `music notation draws key and time changes and sizes bars by length`
+- `music notation draws a narrower pickup without a new time signature`
+- `music notation draws voltas and repeat barlines only in the melody score`
+- `music notation draws dynamics, hairpins, articulations and pedal marks`
+- `music notation continues hairpins and tempo ramps across systems`
+- `music full score keeps schema 2 notation in expanded bars`
+- `music full score splits auto tracks at changing bar lengths`
+- `music cursor and loop follow a tempo change and a 3/4 bar`
+- `maps loop bands back through a tempo ramp and a pickup`
+- `keeps the sounding length of a centred 3/4 measure rest`
+- `music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys`
+- `music surface reads schema 2 notes, voices and bar changes`
 
 - `music file round-trips the sample score byte-identically`
 - `music file writes schema 1 unless a schema 2 feature is used`
