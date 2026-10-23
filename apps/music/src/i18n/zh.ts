@@ -249,6 +249,7 @@ export default {
   param_vibratoDepth: '颤音深度',
   param_vibratoRate: '颤音速度',
   param_voices: '声部数',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: '明亮度',
   param_breath: '气息声',

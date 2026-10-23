@@ -251,6 +251,7 @@ export default {
   param_vibratoDepth: 'Profondità del vibrato',
   param_vibratoRate: 'Velocità del vibrato',
   param_voices: 'Voci',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Brillantezza',
   param_breath: 'Soffio',

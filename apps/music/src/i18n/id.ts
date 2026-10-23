@@ -251,6 +251,7 @@ export default {
   param_vibratoDepth: 'Kedalaman vibrato',
   param_vibratoRate: 'Kecepatan vibrato',
   param_voices: 'Suara',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Kecerahan',
   param_breath: 'Suara napas',

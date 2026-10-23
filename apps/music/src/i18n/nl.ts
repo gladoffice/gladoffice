@@ -252,6 +252,7 @@ export default {
   param_vibratoDepth: 'Vibratodiepte',
   param_vibratoRate: 'Vibratosnelheid',
   param_voices: 'Stemmen',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Helderheid',
   param_breath: 'Blaasruis',

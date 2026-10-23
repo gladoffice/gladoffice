@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
+import { decodeModel } from '../../src/synth/spectral/format'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { FLUTES } from '../../src/synth/instruments/flutes'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rmsAt } from './family'
+
+loadDataFromDisk()
 
 const SR = 44_100
 const steady = { vibratoDepth: 0 }
@@ -138,3 +143,51 @@ it('flutes retain headroom at parameter limits across their range', () => {
     }
   }
 })
+
+it('flute decodes its fitted data and renders deterministically', () => {
+  expect(FLUTES.flute.data).toEqual(['flute.bin', 'flute-straight.bin'])
+  let size = 0
+  for (const file of FLUTES.flute.data) {
+    const bytes = readFileSync(new URL(`../../models/${file}`, import.meta.url))
+    size += bytes.byteLength
+    const model = decodeModel(bytes)
+    expect(model.kind).toBe('sustained')
+    expect(model.notes.length).toBeGreaterThan(10)
+    expect(new Set(model.notes.map((note) => note.velocity)).size).toBe(3)
+  }
+  expect(size).toBeLessThanOrEqual(50 * 1024)
+  for (const embouchure of [0, 0.5, 1]) {
+    for (const midi of [60, 72, 84, 96]) {
+      const a = render(FLUTES.flute, midi, 0.8, 0.6, { embouchure })
+      const b = render(FLUTES.flute, midi, 0.8, 0.6, { embouchure })
+      expect(a.every((value, i) => value === b[i])).toBe(true)
+      expect(a.every(Number.isFinite)).toBe(true)
+    }
+  }
+})
+
+it('flute embouchure selects the two measured tone colours', () => {
+  const focused = render(FLUTES.flute, 89, 1, 0.6, { ...steady, breath: 0, embouchure: 0 })
+  const projecting = render(FLUTES.flute, 89, 1, 0.6, { ...steady, breath: 0, embouchure: 1 })
+  expect(powerAt(projecting, 2 * mtof(89))).toBeGreaterThan(10 * powerAt(focused, 2 * mtof(89)))
+  const middle = render(FLUTES.flute, 89, 1, 0.6, { ...steady, breath: 0, embouchure: 0.5 })
+  expect(powerAt(middle, 2 * mtof(89))).toBeGreaterThan(powerAt(focused, 2 * mtof(89)))
+  expect(powerAt(middle, 2 * mtof(89))).toBeLessThan(powerAt(projecting, 2 * mtof(89)))
+})
+
+it.each(['dizi', 'shakuhachi', 'quena', 'ney'] as const)(
+  '%s keeps its acoustic voicing deterministic under pitch and breath changes',
+  (name) => {
+    const voice = FLUTES[name]
+    expect(voice.source).toMatch(/^published acoustics:/)
+    for (const midi of voice.range) {
+      const parameters = { breath: 0.4, vibratoDepth: 25 }
+      const a = render(voice, midi, 0.7, 0.6, parameters, 31)
+      const b = render(voice, midi, 0.7, 0.6, parameters, 31)
+      const otherBreath = render(voice, midi, 0.7, 0.6, parameters, 32)
+      expect(a.every((value, i) => value === b[i])).toBe(true)
+      expect(a.every(Number.isFinite)).toBe(true)
+      expect(a.some((value, i) => value !== otherBreath[i])).toBe(true)
+    }
+  },
+)

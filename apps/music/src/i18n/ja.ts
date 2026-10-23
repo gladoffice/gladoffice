@@ -251,6 +251,7 @@ export default {
   param_vibratoDepth: 'ビブラートの深さ',
   param_vibratoRate: 'ビブラートの速さ',
   param_voices: 'ボイス数',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: '明るさ',
   param_breath: 'ブレス',

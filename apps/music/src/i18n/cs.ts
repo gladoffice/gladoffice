@@ -251,6 +251,7 @@ export default {
   param_vibratoDepth: 'Hloubka vibrata',
   param_vibratoRate: 'Rychlost vibrata',
   param_voices: 'Hlasy',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'Jas',
   param_breath: 'Dechový šum',

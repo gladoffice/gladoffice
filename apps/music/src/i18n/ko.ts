@@ -250,6 +250,7 @@ export default {
   param_vibratoDepth: '비브라토 깊이',
   param_vibratoRate: '비브라토 속도',
   param_voices: '보이스 수',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: '밝기',
   param_breath: '브레스',

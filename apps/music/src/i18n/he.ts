@@ -250,6 +250,7 @@ export default {
   param_vibratoDepth: 'עומק ויברטו',
   param_vibratoRate: 'מהירות ויברטו',
   param_voices: 'קולות',
+  param_embouchure: 'Embouchure',
   param_stretch: 'Stretch tuning',
   param_brightness: 'בהירות',
   param_breath: 'נשיפה',
