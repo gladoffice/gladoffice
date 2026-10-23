@@ -256,8 +256,8 @@ export function importMidi(bytes: Uint8Array, options: { title?: string } = {}):
     if (ticks < full)
       add(next!.event, 'approximated', 'time signature change mid-bar shortened the preceding bar')
     start += ticks
-    if (bars.length > 512)
-      throw new Error('MIDI exceeds 512 measures in one section; split the file before importing.')
+    if (bars.length > 4096)
+      throw new Error('MIDI exceeds 4096 measures in one section; split the file before importing.')
   }
   doc.sections[0]!.bars = bars.map((b) => b.bar)
   const setMeta = (
@@ -417,9 +417,9 @@ export function importMidi(bytes: Uint8Array, options: { title?: string } = {}):
       bars[i]!.bar.notes[track.id] = notes
     })
   }
-  if (doc.tracks.length > 32)
+  if (doc.tracks.length > 64)
     throw new Error(
-      'MIDI exceeds the score format limit of 32 tracks; split the file before importing.',
+      'MIDI exceeds the score format limit of 64 tracks; split the file before importing.',
     )
   for (const item of pending) report.push({ ...item.note, measure: midiBarAt(bars, item.at) + 1 })
   const broken = checkScore(doc).find(

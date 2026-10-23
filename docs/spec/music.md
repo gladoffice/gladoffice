@@ -470,7 +470,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Import reports include source track names and 1-based measures wherever applicable.
   A file with no supported notes opens one silent notes track. Source names exceeding
   80 characters and titles exceeding 200 characters are shortened with a report. The
-  existing score limits (32 tracks, 512 bars per section, 256 written events per
+  existing score limits (64 tracks, 4096 bars per section, 256 written events per
   track/bar) are refused with a request to split the source, rather than losing notes.
 - Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
   (including ramp steps and fermatas), meter and key events, then one track per score
