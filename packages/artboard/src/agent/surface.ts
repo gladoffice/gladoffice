@@ -38,12 +38,16 @@ import {
   parseContent,
   roleQuestions,
   slideRoles,
+  UNPLACED_HINT,
+  unplacedReport,
   writeContent,
+  type WriteResult,
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
 import { applyDesignOpsInPlace, describeDesign, newErrors } from './design-ops'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
+import { fitScriptFonts } from './script-fonts'
 import { locate } from './op-common'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
 import {
@@ -166,6 +170,21 @@ const TEMPLATE_PROMPT = [
 const DECK_PROMPT =
   'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections.'
 
+/** pages written without a template: nothing moved, fonts fitted to their scripts */
+function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
+  return {
+    pages: deck.pages,
+    moved: 0,
+    placed: 0,
+    added: 0,
+    fit: [],
+    chosen: [],
+    unplaced: [],
+    split: 0,
+    fonts: fitScriptFonts(deck.pages),
+  }
+}
+
 /** a fetched picture as the data URL a document keeps */
 async function dataUrl(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -235,7 +254,7 @@ export function createArtboardAgentSurface(
       (c) => (!category || c === category) && (!kind || docKindFor(c) === kind),
     )
   /** Keeping content with measured text, or null when Slide Master view opened meanwhile. */
-  const fitted = (run: (measurer?: LineMeasurer) => KeepResult) =>
+  const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
   const install = (next: ArtboardDocument) => {
@@ -749,6 +768,9 @@ export function createArtboardAgentSurface(
               moved: result.moved,
               added: result.added,
               placed: result.placed,
+              ...(result.unplaced.length
+                ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT }
+                : {}),
             },
             `Applied the template ${template.name}`,
           )
@@ -813,13 +835,7 @@ export function createArtboardAgentSurface(
             ? await fitted((measurer) =>
                 writeContent(content, roles, size, template, measurer, kind),
               )
-            : {
-                ...contentDeck(content, roles, size, kind),
-                moved: 0,
-                placed: 0,
-                added: 0,
-                fit: [] as string[],
-              }
+            : plainPages(contentDeck(content, roles, size, kind))
           if (!result)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           const before = store.doc
@@ -870,6 +886,11 @@ export function createArtboardAgentSurface(
               moved: result.moved,
               added: result.added,
               placed: result.placed,
+              ...(result.split ? { split: result.split } : {}),
+              ...(result.fonts.length ? { fonts: result.fonts } : {}),
+              ...(result.unplaced.length
+                ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT }
+                : {}),
             },
             `Wrote ${n} ${kind === 'deck' ? 'slides' : 'pages'}`,
           )

@@ -12,6 +12,7 @@ import { createContext, disposeContext } from '../src/mcp/run'
 import { liveTiming } from '../src/mcp/live'
 import { createMcpServer } from '../src/mcp/server'
 import { run } from './helpers'
+import type { Reply } from '@gladoffice/bridge-protocol'
 import { DOCX_BYTES, FAKE_TOOLS, startFakeApp, type FakeApp } from './live-helpers'
 
 let app: FakeApp | undefined
@@ -275,7 +276,7 @@ describe('MCP live tools', () => {
     try {
       await client.callTool({ name: 'live_connect', arguments: {} })
       const output = JSON.stringify({ pages: [{ index: 0 }] })
-      app.answer = ({ tool }) =>
+      app.answer = ({ tool }): Reply =>
         tool === 'tab_execute'
           ? {
               ok: true,

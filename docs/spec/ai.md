@@ -299,6 +299,40 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
   pages that have none (a template's header and footer bands stay filled). Without a template (no library) these pages are the document: sizes
   scale with the page width (the slide sizes at 1920 px, never below 40 % of them) and a
   website's page grows to hold its content.
+- **Writing it out** (`write_content`, in the app, the bridge and the CLI; added
+  2026-10-23 after an outside agent's deck lost 18 entries to the notes):
+  - **More entries than slots: more pages.** When a page's stats, items or people do not
+    all find a slot on the template page it took (the entries left over would go to the
+    notes or a spill page), the page is split: the first keeps every other field and as
+    many entries as found slots, each continuation page repeats the eyebrow and title,
+    keeps the page role and takes the next entries, as many again. The template page
+    choice already prefers a page that holds every entry; splitting comes after it. A
+    page none of whose entries found a slot is not split (no template page of that kind
+    holds them), and the document stays within 60 pages.
+  - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
+    entry per page with the page index, where the text went (`notes`, or the index of the
+    page added for it outside a deck) and the texts (each cut to 80 characters), plus a
+    `hint` naming the remedies (fewer or shorter entries, another template, or
+    `design_apply` to add elements). `moved` stays the count.
+  - **Fonts follow the script.** A written text whose family does not draw its script (a
+    Latin-only display face for Chinese) takes the family the template translations take
+    for that language (`mapFont` in `packages/templates/scripts/translations-core.mjs`:
+    the family's own pairing, else one of its category, Chinese, Japanese and Korean by
+    their characters), and for another script its script fallback
+    ([fonts.md](fonts.md), Script fallback). Rich-text runs are checked the same way.
+    The result counts the boxes as `fonts` (`{ from, to, count }`).
+  - **Reflow.** A text that needs more height than its slot gives it grows upward into
+    the free space above it, down to the element above it in its column (keeping a gap
+    of 0.6 of its font size, inside its panel, never above 4 % of the page), before it
+    shrinks; a text that fits stays where the template put it. So a long body in a slot
+    pinned low on the page (a body at y = 850 of 1,080) starts under its title instead
+    of shrinking far below it. Auto layout (`auto-layout.md`, on
+    `feat/responsive-web`) will later keep stacks for websites; this rule only places the
+    written text once.
+  - Acceptance: `write_content splits a page whose entries outnumber the template's
+slots`, `write_content lists the text that found no slot`, `write_content gives
+Chinese text a font that draws it`, `write_content grows a long body upward under its
+title` (`packages/artboard/src/agent/content.test.ts`).
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):
   - `template_search {query, category?, kind?, limit?}`: the catalogue search the
     gallery uses (multilingual, every UI language), narrowed to a category or a kind
@@ -310,8 +344,9 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     content and a template of its kind (a presentation template on a deck, a design
     template on a design, a website template on a website, an app template on an app)
     keeps its content (Keeping content, every page, one undo step) and reports the
-    template page each page took, how many items moved to the notes, how many pages
-    were added for text with no slot, and how many objects kept their size. An empty
+    template page each page took, how many items moved to the notes (and, as `unplaced`,
+    which texts, as `write_content` lists them), how many pages were added for text with no
+    slot, and how many objects kept their size. An empty
     document, or `sampleContent: true`, takes the template whole (its pages, size and
     kind, as the Templates panel's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works

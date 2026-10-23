@@ -69,9 +69,9 @@ export async function loadTextFonts(pages: Pick<Page, 'elements'>[]): Promise<vo
  * then `run` again with Pretext (without it where there is no canvas; the canvas's own
  * shrink fits the text). `run` answers null when the change no longer applies.
  */
-export async function keepFitted(
-  run: (measurer?: LineMeasurer) => KeepResult | null,
-): Promise<KeepResult | null> {
+export async function keepFitted<R extends KeepResult>(
+  run: (measurer?: LineMeasurer) => R | null,
+): Promise<R | null> {
   const draft = run()
   if (!draft) return null
   await loadTextFonts(draft.pages)
