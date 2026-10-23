@@ -370,6 +370,42 @@ response is cut 1.5 × the decay after it ends, below −90 dB), then runs the m
 the changed span only. A change of tempo, length or reverb rebuilds the mix from the
 cached segments.
 
+## Interchange
+
+Other formats come in through File › Import and go out through File › Export, besides
+the `.gladmusic` file. Importers and exporters live in `packages/music-core/src/interchange/`
+(DOM-free, so the CLI and batch scripts use them too); compressed audio in
+`apps/music/src/audio-encode.ts`. Every importer and exporter returns a **report**
+(`InterchangeNote[]`: `{kind: 'dropped' | 'approximated', part?, measure?, what}`) of
+everything it could not carry over exactly, by part and measure, so a converted piece
+shows where it deviates. Exporters write auto tracks out as notes (the arranger's events).
+
+| Function                                  | Formats                     |
+| ----------------------------------------- | --------------------------- |
+| `importMusicXml(text or bytes, {title?})` | `.musicxml`, `.xml`, `.mxl` |
+| `exportMusicXml(doc) → {text, report}`    | `.musicxml`                 |
+| `importMidi(bytes, {title?})`             | `.mid`, `.midi`             |
+| `exportMidi(doc) → {bytes, report}`       | `.mid`                      |
+| `encodeAudio(rendered, 'mp3' or 'ogg')`   | `.mp3`, `.ogg` (Opus)       |
+
+### MusicXML
+
+To be written with the importer (owner rule, 2026-10-23: classical pieces must be
+faithful to the score note for note, so the import is lossless for everything the
+format expresses and reports the rest).
+
+### MIDI
+
+To be written with the importer.
+
+### Audio
+
+To be written with the encoder.
+
+### Editor wiring
+
+To be written with the menus.
+
 ## Editor
 
 `apps/music`, mounted in the page by `mountEditor(container, context) → EditorHandle`

@@ -42,3 +42,6 @@ export {
 export { SAMPLE_RATE, renderScore, type RenderOptions, type StereoBuffer } from './synth/render'
 export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
+export { importMusicXml, exportMusicXml } from './interchange/musicxml'
+export { importMidi, exportMidi } from './interchange/midi'
+export type { ImportResult, InterchangeNote } from './interchange/report'
