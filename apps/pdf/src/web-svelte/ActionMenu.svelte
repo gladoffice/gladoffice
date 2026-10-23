@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
 
   let {
@@ -36,19 +37,31 @@
     onOpenChange,
     id,
   }: { entries: ActionMenuEntry[]; onOpenChange?: (open: boolean) => void; id?: string } = $props();
-  let menu: HTMLDivElement;
+  let menu = $state<HTMLDivElement>();
+  let at = $state.raw<HTMLElement | { x: number; y: number } | null>(null);
   let launcher: HTMLElement | null = null;
-  const enabled = () => [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+  const enabled = (root = menu!) => [
+    ...root.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+  ];
 
-  export function open(at: HTMLElement | { x: number; y: number }) {
-    launcher = at instanceof HTMLElement ? at : (document.activeElement as HTMLElement | null);
-    menu.showPopover();
-    positionPopover(menu, at);
-    enabled()[0]?.focus();
+  /** Radix-like: the menu exists only while it is open. */
+  export function open(target: HTMLElement | { x: number; y: number }) {
+    launcher =
+      target instanceof HTMLElement ? target : (document.activeElement as HTMLElement | null);
+    at = target;
   }
 
   export function close() {
-    menu.hidePopover();
+    menu?.hidePopover();
+  }
+
+  function show(element: HTMLDivElement) {
+    element.showPopover();
+    positionPopover(element, untrack(() => at)!);
+    enabled(element)[0]?.focus();
+    onOpenChange?.(true);
+    element.addEventListener('keydown', keyboard);
+    return () => element.removeEventListener('keydown', keyboard);
   }
 
   function keyboard(event: KeyboardEvent) {
@@ -73,7 +86,7 @@
         break;
       case 'Escape':
       case 'Tab':
-        menu.hidePopover();
+        menu!.hidePopover();
         break;
       default:
         return;
@@ -83,44 +96,47 @@
   }
 </script>
 
-<div
-  {id}
-  bind:this={menu}
-  popover="auto"
-  role="menu"
-  onbeforetoggle={(event) => {
-    onOpenChange?.(event.newState === 'open');
-    if (event.newState === 'closed') launcher?.focus();
-  }}
-  {@attach (element) => {
-    element.addEventListener('keydown', keyboard);
-    return () => element.removeEventListener('keydown', keyboard);
-  }}
-  class="fixed inset-auto z-50 m-0 h-auto w-auto min-w-[200px] max-w-[100vw] max-h-[100vh] overflow-auto rounded-md border border-slate-200 bg-white p-1 text-inherit shadow-xl"
->
-  {#each entries as entry}
-    {#if entry === 'separator'}
-      <div role="separator" class="my-1 h-px bg-slate-200"></div>
-    {:else}
-      <button
-        type="button"
-        role="menuitem"
-        tabindex="-1"
-        disabled={entry.disabled}
-        aria-disabled={entry.disabled || undefined}
-        data-testid={entry.testId}
-        onpointermove={(event) => {
-          if (!entry.disabled) event.currentTarget.focus();
-        }}
-        onclick={() => {
-          menu.hidePopover();
-          entry.onSelect();
-        }}
-        class="flex w-full cursor-default select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
-      >
-        {#if entry.icon}<Icon icon={entry.icon} size={16} />{/if}
-        {entry.label}
-      </button>
-    {/if}
-  {/each}
-</div>
+{#if at}
+  {#key at}
+    <div
+      {id}
+      bind:this={menu}
+      popover="auto"
+      role="menu"
+      onbeforetoggle={(event) => {
+        if (event.newState !== 'closed') return;
+        at = null;
+        onOpenChange?.(false);
+        launcher?.focus();
+      }}
+      {@attach show}
+      class="fixed inset-auto z-50 m-0 h-auto w-auto min-w-[200px] max-w-[100vw] max-h-[100vh] overflow-auto rounded-md border border-slate-200 bg-white p-1 text-inherit shadow-xl"
+    >
+      {#each entries as entry}
+        {#if entry === 'separator'}
+          <div role="separator" class="my-1 h-px bg-slate-200"></div>
+        {:else}
+          <button
+            type="button"
+            role="menuitem"
+            tabindex="-1"
+            disabled={entry.disabled}
+            aria-disabled={entry.disabled || undefined}
+            data-testid={entry.testId}
+            onpointermove={(event) => {
+              if (!entry.disabled) event.currentTarget.focus();
+            }}
+            onclick={() => {
+              menu!.hidePopover();
+              entry.onSelect();
+            }}
+            class="flex w-full cursor-default select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
+          >
+            {#if entry.icon}<Icon icon={entry.icon} size={16} />{/if}
+            {entry.label}
+          </button>
+        {/if}
+      {/each}
+    </div>
+  {/key}
+{/if}

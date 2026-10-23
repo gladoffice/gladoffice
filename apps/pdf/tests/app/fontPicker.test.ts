@@ -16,7 +16,7 @@ function localFontAccess(query: () => Promise<unknown[]>) {
   return fn;
 }
 
-const open = () => fireEvent.click(screen.getByTestId('font-family'));
+const open = () => flushSync(() => fireEvent.click(screen.getByTestId('font-family')));
 const listAllRow = () => document.querySelector<HTMLElement>('[data-font-list-all]');
 
 beforeAll(() => initI18n());

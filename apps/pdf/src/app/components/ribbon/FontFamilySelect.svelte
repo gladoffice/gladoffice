@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { flushSync } from 'svelte';
   import { ChevronDown } from 'lucide';
   import { format, isLang, type Params } from '@gladoffice/i18n';
   import { closeOnEscape } from '@gladoffice/ui/popover-dismiss';
@@ -36,7 +35,7 @@
   const id = $props.id();
   let open = $state(false);
   let trigger: HTMLButtonElement;
-  let panel: HTMLDivElement;
+  let panel = $state<HTMLDivElement>();
   const current = $derived(!mixed && value ? familyOf(value) : '');
   const language = $derived(lang());
   const translate = (source: string, params?: Params) =>
@@ -54,43 +53,45 @@
   aria-expanded={open}
   onclick={(event) => {
     event.preventDefault();
-    if (open) panel.hidePopover();
-    else {
-      panel.showPopover();
-      flushSync();
-      positionPopover(panel, trigger, 4);
-      panel.querySelector<HTMLElement>('input')?.focus();
-    }
+    // Like Radix, the picker exists only while it is open.
+    if (open) panel?.hidePopover();
+    else open = true;
   }}
   class="flex h-6 w-[150px] items-center justify-between rounded border border-slate-300 bg-white px-2 text-[12px] text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
 >
   <span class="truncate">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
   <Icon icon={ChevronDown} size={12} />
 </button>
-<div
-  {id}
-  bind:this={panel}
-  popover="auto"
-  role="dialog"
-  aria-label={t('edit.font.family')}
-  data-testid="font-picker"
-  onbeforetoggle={(event) => {
-    open = event.newState === 'open';
-    if (!open) trigger.focus();
-  }}
-  {@attach (element) => closeOnEscape(element, () => panel.hidePopover())}
-  class="fixed inset-auto m-0 p-0 z-50 w-[280px] overflow-hidden rounded-md border border-slate-200 bg-white shadow-xl"
->
-  {#if open}
+{#if open}
+  <div
+    {id}
+    bind:this={panel}
+    popover="auto"
+    role="dialog"
+    aria-label={t('edit.font.family')}
+    data-testid="font-picker"
+    onbeforetoggle={(event) => {
+      if (event.newState !== 'closed') return;
+      open = false;
+      trigger.focus();
+    }}
+    {@attach (element) => {
+      element.showPopover();
+      positionPopover(element, trigger, 4);
+      element.querySelector<HTMLElement>('input')?.focus();
+      return closeOnEscape(element, () => element.hidePopover());
+    }}
+    class="fixed inset-auto m-0 p-0 z-50 w-[280px] overflow-hidden rounded-md border border-slate-200 bg-white shadow-xl"
+  >
     <FontPicker
       value={current}
       {documentFamilies}
       t={translate}
       lang={isLang(language) ? language : 'en'}
       onPick={(family) => {
-        panel.hidePopover();
+        panel?.hidePopover();
         onChange(family);
       }}
     />
-  {/if}
-</div>
+  </div>
+{/if}

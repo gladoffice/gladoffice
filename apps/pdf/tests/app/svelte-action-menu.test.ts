@@ -37,8 +37,7 @@ function setup() {
     },
   });
   mounted.push(component);
-  flushSync();
-  component.open(launcher);
+  flushSync(() => component.open(launcher));
   return { component, launcher, chosen, disabled, ui: within(target) };
 }
 
@@ -76,7 +75,7 @@ it('PDF action menu closes on Escape and returns focus to its launcher', () => {
     expect(launcher).toHaveFocus();
     expect(outsideKey).not.toHaveBeenCalled();
     expect(chosen).not.toHaveBeenCalled();
-    component.open({ x: 10, y: 20 });
+    flushSync(() => component.open({ x: 10, y: 20 }));
     fireEvent.keyDown(ui.getByRole('menuitem', { name: 'First' }), { key: 'Tab' });
     expect(ui.queryByRole('menu')).toBeNull();
     expect(launcher).toHaveFocus();
