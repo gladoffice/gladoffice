@@ -8,7 +8,7 @@ import { estimateTextHeight, responsiveLayout, type RNode } from '../../artboard
 import { convertPage } from '../../artboard/src/layout/convert'
 import type { Page } from '../../artboard/src/types'
 
-const DIR = join(import.meta.dir, '..', 'templates')
+const DIR = process.env.TEMPLATES_DIR ?? join(import.meta.dir, '..', 'templates')
 const RTL = /[\u0590-\u08ff]/
 
 interface Row {

@@ -298,7 +298,8 @@ function rows(ctx: Ctx, node: Extract<RNode, { kind: 'rows' }>): GroupElement {
     // a text's top is its ink's (a box drawn taller than its lines hugs them)
     // a text's lines start at its ink; anything else where it was built (a turned card at its own box)
     const top = c.kind === 'leaf' && c.text ? c.box.y : el.y
-    const width = Math.min(real.w, box.w)
+    // a text keeps its designed width (its container caps it where it is narrower)
+    const width = el.type === 'text' ? real.w : Math.min(real.w, box.w)
     // the inset from the stack's start edge: the left, or the right on an rtl page
     const from = ctx.rtl ? box.x + box.w - real.x - real.w : real.x - box.x
     const inset = centred ? 0 : r1(Math.max(0, Math.min(from, box.w - width)))
@@ -375,6 +376,19 @@ function swipeable(kids: CanvasElement[]): boolean {
   return Math.max(...ws) <= 1.3 * Math.min(...ws) && Math.max(...hs) <= 1.3 * Math.min(...hs)
 }
 
+/** the real horizontal extent of the texts in a node (not in scaled art) */
+function textSpan(ctx: Ctx, n: RNode): { x0: number; x1: number } | null {
+  let out: { x0: number; x1: number } | null = null
+  const add = (b: RBox) => (out = out ? { x0: Math.min(out.x0, b.x), x1: Math.max(out.x1, b.x + b.w) } : { x0: b.x, x1: b.x + b.w })
+  const visit = (m: RNode) => {
+    if (m.kind === 'leaf' && m.text) add(realBox(ctx, m.id, m.box))
+    if (m.kind === 'rows' || m.kind === 'cols') m.children.forEach(visit)
+    if (m.kind === 'box' || m.kind === 'group') visit(m.inner)
+  }
+  visit(n)
+  return out
+}
+
 /** the linked nav texts in a node, at any depth */
 function navLinks(ctx: Ctx, n: RNode): number {
   const of = (el: CanvasElement | undefined): number =>
@@ -420,6 +434,14 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
     if (el && !(c.kind === 'leaf' && c.text)) {
       x0 = Math.min(x0, el.x)
       x1 = Math.max(x1, el.x + el.width)
+      // a column of texts reaches their real boxes as far as its neighbours leave room
+      const rs = ctx.app ? null : textSpan(ctx, c)
+      if (rs) {
+        const lo = ext[i - 1] ? ext[i - 1]!.x1 + 8 : -Infinity
+        const hi = order[i + 1] ? order[i + 1]!.box.x - 8 : Infinity
+        x0 = Math.min(x0, Math.max(rs.x0, lo))
+        x1 = Math.max(x1, Math.min(rs.x1, hi))
+      }
     }
     if (c.kind === 'leaf' && c.text) {
       const real = realBox(ctx, c.id, c.box)
