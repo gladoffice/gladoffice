@@ -1,10 +1,41 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { FOLK } from '../../src/synth/instruments/folk'
+import { dataOf } from '../../src/synth/data'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import type { PluckedModel } from '../../src/synth/instruments/commuted'
+import type { Voice } from '../../src/synth/instruments/voice'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rmsAt } from './family'
 
+loadDataFromDisk()
 checkFamily('folk', FOLK, { budget: 30 })
+
+for (const [name, voice] of Object.entries(FOLK) as [string, Voice][]) {
+  it(`${name} decodes its body model and renders deterministically`, () => {
+    expect(voice.data).toEqual([`body-${name}.json`])
+    const bytes = dataOf(voice.data![0]!)
+    expect(bytes.length).toBeLessThan(50_000)
+    const model: PluckedModel = JSON.parse(new TextDecoder().decode(bytes))
+    expect(model.anchors.length).toBeGreaterThan(1)
+    expect(model.bands.length).toBe(model.anchors.length)
+    expect(
+      model.bands.every(
+        (a) => a.length === 3 && a.every((d) => d.length === 26 && d.every(Number.isFinite)),
+      ),
+    ).toBe(true)
+    expect(model.detail.every(Number.isFinite)).toBe(true)
+    expect(model.loop.every((r) => r.length === 4 && r.every(Number.isFinite))).toBe(true)
+    expect(model.loop.every((r) => r[1]! > 0)).toBe(true)
+    expect(model.loop.every((r) => r[2]! + r[3]! >= 0)).toBe(true)
+    for (const midi of model.anchors) {
+      const a = render(voice, midi, 0.4, 0.6)
+      const b = render(voice, midi, 0.4, 0.6)
+      expect(a.every((v, i) => Number.isFinite(v) && v === b[i])).toBe(true)
+      expect(peak(a)).toBeGreaterThan(0.1)
+    }
+  })
+}
 
 it('mandolin tremolo re-attacks the note within 0.15 seconds', () => {
   const single = render(FOLK.mandolin, 67, 1)
@@ -29,6 +60,13 @@ it('banjo decays faster than harp', () => {
   const banjo = tailRatio(render(FOLK.banjo, 60, 2))
   const harp = tailRatio(render(FOLK.harp, 60, 2))
   expect(banjo).toBeLessThan(harp * 0.4)
+})
+
+it('banjo upper strings keep decaying during a long hold', () => {
+  for (const midi of [59, 61, 63, 67]) {
+    const x = render(FOLK.banjo, midi, 4)
+    expect(rmsAt(x, 2, 3), `MIDI ${midi}`).toBeLessThan(0.05 * rmsAt(x, 0.05, 0.2))
+  }
 })
 
 it('harp bass strings ring longer than its treble strings', () => {
