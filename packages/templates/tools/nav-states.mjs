@@ -9,9 +9,11 @@
  *   node tools/nav-states.mjs [<slug>…] [--write]
  * Without slugs: every website. Without --write: counts only.
  */
+import './lib/ts-imports.mjs'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pageBoxes, topbarLinks } from '../scripts/validate-rules.mjs'
+import { familyOf } from '../../artboard/src/animation/families.ts'
 
 const ROOT = new URL('../templates/', import.meta.url).pathname
 
@@ -189,9 +191,21 @@ function accent(style, candidates, bg, text) {
   })
 }
 
+let categories
+/** a style's stylepick taxonomy category, for templates whose motion names no family */
+const styleCategory = (id) => {
+  categories ??= new Map(
+    JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', '..', 'stylepick', 'data', 'styles.json'), 'utf8'),
+    ).map((st) => [st.id, st.category]),
+  )
+  return categories.get(id)
+}
+
 /** the styles a template's family picks from, and the one for this template */
 export function navStyleFor(t) {
-  const pair = FAMILY_STYLES[t.motion?.family] ?? DEFAULT_STYLES
+  const family = t.motion?.family ?? familyOf(t, styleCategory).family
+  const pair = FAMILY_STYLES[family] ?? DEFAULT_STYLES
   return pair[fnv1a(t.id) % pair.length]
 }
 
