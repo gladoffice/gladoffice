@@ -84,12 +84,12 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   await expect(music.locator('.music-bar-number.looped')).toHaveCount(3)
   // bars 3-5 play from 0:05 to 0:12.5 at 96 BPM; past the end the clock wraps back
   await music.getByRole('button', { name: 'Play' }).click()
-  const seconds = async () => {
+  const clockSeconds = async () => {
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')
     return Number(m) * 60 + Number(s)
   }
-  await expect.poll(seconds, { timeout: 30_000 }).toBeGreaterThanOrEqual(11)
-  await expect.poll(seconds, { timeout: 30_000 }).toBeLessThanOrEqual(7)
+  await expect.poll(clockSeconds, { timeout: 30_000 }).toBeGreaterThanOrEqual(11)
+  await expect.poll(clockSeconds, { timeout: 30_000 }).toBeLessThanOrEqual(7)
   await music.getByRole('button', { name: 'Stop' }).click()
   await music.getByRole('button', { name: /^Loop/ }).click()
   await expect(music.locator('.music-loop-band')).toHaveCount(0)
@@ -108,6 +108,7 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
     .locator('.music-system-svg')
     .first()
     .locator('[data-track="melody"] .vf-notehead')
+  await notes.nth(2).scrollIntoViewIfNeeded()
   const box = (await notes.nth(2).boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(music.locator('.music-status')).toContainText('A, bar 1, note 1: F#5, Quarter note')
