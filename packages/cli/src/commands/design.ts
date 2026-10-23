@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
@@ -20,6 +20,9 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '../../../artboard/src/agent/templates'
+import { critiqueDesign, estimateLayouter } from '../../../artboard/src/agent/critic'
+import { overlayPng } from '../formats/design-overlay'
+import { outputDirectory } from '../formats/render'
 import { assertAllowed, resolveInput, resolveOutput, writeOutput } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
@@ -34,9 +37,15 @@ export const designCommand: CommandDef = {
   summary:
     'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
-    { name: 'page', value: 'n', description: 'read: only this 0-based page' },
+    { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
+    {
+      name: 'overlay',
+      value: 'dir',
+      description:
+        'check: write <stem>-check-p<page>.png for up to 4 pages with findings: a schematic of the page with rulers and every finding boxed and numbered',
+    },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and list what would change without writing' },
     {
@@ -84,7 +93,7 @@ export const designCommand: CommandDef = {
       case 'apply':
         return apply(file, args, ctx)
       case 'check':
-        return check(file, ctx)
+        return check(file, args, ctx)
       case 'create':
         return create(args, ctx)
       case 'search':
@@ -115,21 +124,25 @@ function load(
   return { path, doc: parseDesign(readFileSync(path, 'utf8'), path) }
 }
 
+/** `--page`: a 0-based page of the document, or undefined */
+function pageFlag(args: ParsedArgs, doc: ArtboardDocument): number | undefined {
+  const rawPage = flagString(args, 'page')
+  if (rawPage === undefined) return undefined
+  const only = Number(rawPage)
+  if (!Number.isInteger(only) || only < 0 || only >= doc.pages.length) {
+    throw new CliError(
+      EXIT.usage,
+      `--page out of range (0-${doc.pages.length - 1})`,
+      { valid_range: [0, doc.pages.length - 1] },
+      { reason: 'out_of_range' },
+    )
+  }
+  return only
+}
+
 function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
   const { path, doc } = load(file, ctx)
-  const rawPage = flagString(args, 'page')
-  let only: number | undefined
-  if (rawPage !== undefined) {
-    only = Number(rawPage)
-    if (!Number.isInteger(only) || only < 0 || only >= doc.pages.length) {
-      throw new CliError(
-        EXIT.usage,
-        `--page out of range (0-${doc.pages.length - 1})`,
-        { valid_range: [0, doc.pages.length - 1] },
-        { reason: 'out_of_range' },
-      )
-    }
-  }
+  const only = pageFlag(args, doc)
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
   // the outline is the human output; --json carries the same as detail
@@ -218,7 +231,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
   }
 }
 
-function check(file: string | undefined, ctx: CommandContext): CommandResult {
+function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
@@ -230,8 +243,46 @@ function check(file: string | undefined, ctx: CommandContext): CommandResult {
       DESIGN_CHECKS,
     )
   }
-  return checkResult(path, checkDesign(doc), DESIGN_CHECKS)
+  const only = pageFlag(args, doc)
+  // the critic (docs/spec/agent-editors.md, Design critic), measured with the estimate
+  const issues = critiqueDesign(doc, {
+    layouter: estimateLayouter,
+    estimate: true,
+    ...(only === undefined ? {} : { pages: [only] }),
+  })
+  const drafts = [
+    ...checkDesign(doc),
+    ...issues.map((i) => ({
+      code: i.check,
+      level: i.severity === 'warn' ? ('warning' as const) : i.severity,
+      path: `page ${i.page}`,
+      message: i.message,
+      mark: i.n,
+      ids: i.ids,
+      box: i.box,
+      fix: i.fix,
+    })),
+  ]
+  const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  const dir = flagString(args, 'overlay')
+  if (dir !== undefined) {
+    const out = outputDirectory(dir, ctx)
+    mkdirSync(out, { recursive: true })
+    const stem = basename(path).replace(/\.[^.]+$/, '')
+    const pages = [...new Set(issues.map((i) => i.page))].sort((a, b) => a - b).slice(0, 4)
+    const files = pages.map((page) => {
+      const target = join(out, `${stem}-check-p${page}.png`)
+      writeFileSync(target, overlayPng(doc, page, issues))
+      return { page, path: target }
+    })
+    result.detail = { ...result.detail, files }
+    result.outputPath = out
+  }
+  return result
 }
+
+const CRITIC_NOTE =
+  'Layout findings measure text with per-script estimates (the app measures with the real fonts and the pixels behind text); mark numbers the --overlay boxes, box is [x, y, w, h] in page px.'
 
 function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
   const template = flagString(args, 'template')

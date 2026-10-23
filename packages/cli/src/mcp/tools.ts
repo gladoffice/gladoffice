@@ -28,6 +28,8 @@ export interface ParamSpec {
   typed?: TypedKey
   description?: string
   required?: boolean
+  /** a boolean flag passed unless the call sets it to false */
+  defaultOn?: true
 }
 
 export interface PositionalSpec {
@@ -58,6 +60,7 @@ export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option'
   required: boolean
   choices?: readonly string[]
   typed?: TypedKey
+  defaultOn?: true
 }
 
 export interface ResolvedTool extends ToolSpec {
@@ -395,12 +398,14 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page of a PDF (rasterized with PDFium), written to a directory and returned as images. Other formats cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.',
+      'One PNG per page of a PDF (rasterized with PDFium), written to a directory and returned as images, with rulers in PDF points. Other formats cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
       'scale',
+      { key: 'rulers', kind: 'boolean', defaultOn: true, description: 'rulers in points (default true)' },
+      { key: 'ruler_grid', option: 'ruler-grid', kind: 'boolean', description: 'a faint grid on the rulers' },
       'grid',
       'cols',
       'tile',
@@ -443,9 +448,11 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'check',
     readOnly: true,
+    images: true,
     description:
-      'Validate a .glad design with the validator the template library uses in CI: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), estimated text overflow and off-page elements are warnings.',
+      'Check a .glad design: the validator the template library uses in CI (errors, warnings) and layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures), each with page px, ids and a fix (guide design check). Run it before calling a page done. overlay writes a schematic of each page with the issues boxed and numbered and returns it.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
+    options: ['page', { key: 'overlay', description: 'directory for the overlay PNGs' }],
   },
   {
     name: 'design_create',
@@ -611,6 +618,7 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       required: spec.required ?? false,
       ...(spec.choices ? { choices: spec.choices } : {}),
       ...(spec.typed ? { typed: spec.typed } : {}),
+      ...(spec.defaultOn ? { defaultOn: true as const } : {}),
     }
   })
   return { ...tool, params }
@@ -723,6 +731,10 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
   const inline: InlineFile[] = []
   for (const p of tool.params) {
     const v = args[p.key]
+    if (p.kind === 'boolean' && p.defaultOn && v === undefined) {
+      argv.push(`--${p.option}`)
+      continue
+    }
     if (v === undefined || v === null) continue
     if (p.kind === 'boolean') {
       if (v === true) argv.push(`--${p.option}`)

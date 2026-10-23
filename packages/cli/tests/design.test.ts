@@ -359,6 +359,32 @@ describe('gladoffice design', () => {
     expect((await run(['design', 'check', legacy, '--json'])).code).toBe(0)
   })
 
+  it('design check lists critic findings and writes an overlay', async () => {
+    const dir = tempDir()
+    const file = await blank(dir, '1920x1080')
+    const added = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'a', x: 100, y: 100, width: 300, height: 100 } },
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'b', x: 102, y: 260, width: 300, height: 100 } },
+      { op: 'addElement', page: 0, element: { type: 'text', id: 'out', text: 'Quarterly results', x: 1750, y: 600, width: 400, fontSize: 40 } },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const overlay = join(dir, 'overlay')
+    const r = await run(['design', 'check', file, '--overlay', overlay, '--json'])
+    const detail = r.json().detail
+    const offPage = detail.issues.find((i: { code: string }) => i.code === 'off-page')
+    // measured with estimates: at most a warning, marked as such
+    expect(offPage).toMatchObject({ level: 'warning', path: 'page 0', ids: ['out'] })
+    expect(offPage.message).toMatch(/estimated/)
+    expect(offPage.box).toHaveLength(4)
+    expect(offPage.fix).toBeTruthy()
+    expect(detail.issues.some((i: { code: string }) => i.code === 'misaligned')).toBe(true)
+    expect(detail.files).toEqual([{ page: 0, path: join(overlay, 'poster-check-p0.png') }])
+    expect(Array.from(readFileSync(detail.files[0].path).slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
+    // a page without findings has no overlay
+    const one = await run(['design', 'check', file, '--page', '0', '--json'])
+    expect(one.json().detail.files).toBeUndefined()
+  })
+
   it('checks a design with the template validator', async () => {
     const dir = tempDir()
     const file = await blank(dir)
@@ -424,7 +450,8 @@ describe('gladoffice design', () => {
     expect(text).not.toContain('"asset:')
     expect(text).toContain('data:image/')
     const check = (await run(['design', 'check', out, '--json'])).json().detail
-    expect(check.counts.error).toBe(0)
+    // the validator passes it; layout findings are the critic's
+    expect(check.issues.filter((i: { code: string; level: string }) => i.code === 'schema')).toEqual([])
 
     const typo = await run([
       'design',
