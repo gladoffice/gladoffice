@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'ترومبيت',
   preset_brassSection: 'مجموعة النحاسيات',
   preset_frenchHorn: 'هورن فرنسي',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'مزمار القربة',
   preset_sawLead: 'ليد سنّ المنشار',
   preset_supersaw: 'سوبر ساو',

@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'Trompet',
   preset_brassSection: 'Ansambel tiup logam',
   preset_frenchHorn: 'Horn Prancis',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Bagpipe',
   preset_sawLead: 'Lead gelombang gigi gergaji',
   preset_supersaw: 'Supersaw',

@@ -191,6 +191,8 @@ export default {
   preset_trumpet: 'Trompette',
   preset_brassSection: 'Ensemble de cuivres',
   preset_frenchHorn: 'Cor d’harmonie',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Cornemuse',
   preset_sawLead: 'Solo en dents de scie',
   preset_supersaw: 'Supersaw',

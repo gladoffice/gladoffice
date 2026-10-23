@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'Труба',
   preset_brassSection: 'Секция медных духовых',
   preset_frenchHorn: 'Валторна',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Волынка',
   preset_sawLead: 'Лид (пила)',
   preset_supersaw: 'Суперпила',

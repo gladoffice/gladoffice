@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'Trąbka',
   preset_brassSection: 'Sekcja dęta blaszana',
   preset_frenchHorn: 'Waltornia',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Dudy',
   preset_sawLead: 'Lead piłokształtny',
   preset_supersaw: 'Supersaw',

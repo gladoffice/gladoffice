@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'ทรัมเป็ต',
   preset_brassSection: 'กลุ่มเครื่องลมทองเหลือง',
   preset_frenchHorn: 'เฟรนช์ฮอร์น',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'ปี่สก็อต',
   preset_sawLead: 'ลีดซอว์',
   preset_supersaw: 'ซูเปอร์ซอว์',

@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'Trubka',
   preset_brassSection: 'Žesťová sekce',
   preset_frenchHorn: 'Lesní roh',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Dudy',
   preset_sawLead: 'Pilový lead',
   preset_supersaw: 'Supersaw',

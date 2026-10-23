@@ -189,6 +189,8 @@ export default {
   preset_trumpet: '트럼펫',
   preset_brassSection: '브라스 섹션',
   preset_frenchHorn: '호른',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: '백파이프',
   preset_sawLead: '소우 리드',
   preset_supersaw: '슈퍼소우',

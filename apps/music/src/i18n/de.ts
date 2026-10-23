@@ -192,6 +192,8 @@ export default {
   preset_trumpet: 'Trompete',
   preset_brassSection: 'Blechbläsergruppe',
   preset_frenchHorn: 'Waldhorn',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Dudelsack',
   preset_sawLead: 'Sägezahn-Lead',
   preset_supersaw: 'Supersaw',

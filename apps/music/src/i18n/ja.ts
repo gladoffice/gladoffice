@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'トランペット',
   preset_brassSection: 'ブラスセクション',
   preset_frenchHorn: 'ホルン',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'バグパイプ',
   preset_sawLead: 'ソウリード',
   preset_supersaw: 'スーパーソウ',

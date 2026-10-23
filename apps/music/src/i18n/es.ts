@@ -191,6 +191,8 @@ export default {
   preset_trumpet: 'Trompeta',
   preset_brassSection: 'Sección de metales',
   preset_frenchHorn: 'Trompa',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Gaita',
   preset_sawLead: 'Lead de sierra',
   preset_supersaw: 'Supersaw',

@@ -190,6 +190,8 @@ export const en = {
   preset_trumpet: 'Trumpet',
   preset_brassSection: 'Brass section',
   preset_frenchHorn: 'French horn',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Bagpipe',
   preset_sawLead: 'Saw lead',
   preset_supersaw: 'Supersaw',

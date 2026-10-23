@@ -188,6 +188,8 @@ export default {
   preset_trumpet: '小号',
   preset_brassSection: '铜管组',
   preset_frenchHorn: '圆号',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: '风笛',
   preset_sawLead: '锯齿波主音',
   preset_supersaw: '超级锯齿波',

@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'Trompet',
   preset_brassSection: 'Seksyen bras',
   preset_frenchHorn: 'Hon Perancis',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Bagpipe',
   preset_sawLead: 'Lead saw',
   preset_supersaw: 'Supersaw',

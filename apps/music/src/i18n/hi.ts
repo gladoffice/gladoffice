@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'ट्रम्पेट',
   preset_brassSection: 'ब्रास समूह',
   preset_frenchHorn: 'फ़्रेंच हॉर्न',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'बैगपाइप',
   preset_sawLead: 'सॉ लीड',
   preset_supersaw: 'सुपरसॉ',

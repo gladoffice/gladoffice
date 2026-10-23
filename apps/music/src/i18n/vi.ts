@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'Kèn trumpet',
   preset_brassSection: 'Dàn kèn đồng',
   preset_frenchHorn: 'Kèn cor',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Kèn túi',
   preset_sawLead: 'Lead răng cưa',
   preset_supersaw: 'Supersaw',

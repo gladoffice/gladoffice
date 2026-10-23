@@ -191,6 +191,8 @@ export default {
   preset_trumpet: 'Trompet',
   preset_brassSection: 'Kopersectie',
   preset_frenchHorn: 'Hoorn',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Doedelzak',
   preset_sawLead: 'Zaagtandlead',
   preset_supersaw: 'Supersaw',

@@ -189,6 +189,8 @@ export default {
   preset_trumpet: 'חצוצרה',
   preset_brassSection: 'חטיבת כלי נשיפה ממתכת',
   preset_frenchHorn: 'קרן יער',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'חמת חלילים',
   preset_sawLead: 'ליד שן מסור',
   preset_supersaw: 'סופר סו',

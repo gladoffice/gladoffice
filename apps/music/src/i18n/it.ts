@@ -190,6 +190,8 @@ export default {
   preset_trumpet: 'Tromba',
   preset_brassSection: 'Sezione di ottoni',
   preset_frenchHorn: 'Corno',
+  preset_trombone: 'Trombone',
+  preset_tuba: 'Tuba',
   preset_bagpipe: 'Cornamusa',
   preset_sawLead: 'Lead a dente di sega',
   preset_supersaw: 'Supersaw',
