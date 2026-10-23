@@ -6,7 +6,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { getPlatform } from '@/platform';
 
-  import { watch } from '@/web-svelte/reactive';
+  import { t, watch } from '@/web-svelte/reactive';
   const documentState = watch(documentStore);
 
   /** Clickable hot-spots for the page's link annotations (viewer mode). */
@@ -38,7 +38,7 @@
 {#each links as l (l.index)}
   <a
     href={l.uri ?? '#'}
-    title={l.uri ?? (l.pageIndex !== undefined ? `Page ${l.pageIndex + 1}` : undefined)}
+    title={l.uri ?? (l.pageIndex !== undefined ? t('view.pageLabel', { page: l.pageIndex + 1 }) : undefined)}
     data-testid={`link-${pageIndex}-${l.index}`}
     class="absolute block cursor-pointer rounded-sm hover:bg-blue-500/10"
     style:left={`${l.device.left}px`}

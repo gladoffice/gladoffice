@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { lang, watch } from '@/web-svelte/reactive';
+  import { lang, t, watch } from '@/web-svelte/reactive';
   import CommentMargin from '@/web-svelte/CommentMargin.svelte';
   import DecorationSelection from '@/web-svelte/DecorationSelection.svelte';
   import type { DecorationSelectionProps } from '@/web-svelte/decoration-selection';
@@ -159,7 +159,7 @@
     bind:this={canvas}
     data-page={info.index}
     class="absolute inset-0 block h-full w-full"
-    aria-label={`Page ${info.index + 1}`}
+    aria-label={t('view.pageLabel', { page: info.index + 1 })}
   ></canvas>
   {#if active && !rendered}
     <div class="absolute inset-0 animate-pulse bg-slate-100" aria-hidden="true"></div>

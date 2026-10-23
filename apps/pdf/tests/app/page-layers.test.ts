@@ -81,6 +81,11 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
     height: `${box.height}px`,
   });
   expect(internal).toHaveAttribute('title', 'Page 2');
+  await changeLanguage('de');
+  flushSync();
+  expect(internal).toHaveAttribute('title', 'Seite 2');
+  await changeLanguage('en');
+  flushSync();
   fireEvent.click(internal);
   expect(viewStore.getState().scrollTarget?.page).toBe(1);
   fireEvent.click(view.getByTestId('link-0-1'));

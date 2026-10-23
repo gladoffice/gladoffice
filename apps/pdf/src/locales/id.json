@@ -897,6 +897,7 @@
     "expandRibbon": "Perluas pita",
     "facingPages": "Halaman berhadapan",
     "headingOutline": "Judul",
-    "subheadings": "Subjudul"
+    "subheadings": "Subjudul",
+    "pageLabel": "Halaman {{page}}"
   }
 }

@@ -897,6 +897,7 @@
     "expandRibbon": "रिबन विस्तृत करें",
     "facingPages": "आमने-सामने के पृष्ठ",
     "headingOutline": "शीर्षक",
-    "subheadings": "उपशीर्षक"
+    "subheadings": "उपशीर्षक",
+    "pageLabel": "पृष्ठ {{page}}"
   }
 }

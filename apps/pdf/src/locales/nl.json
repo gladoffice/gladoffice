@@ -897,6 +897,7 @@
     "expandRibbon": "Lint uitvouwen",
     "facingPages": "Pagina’s naast elkaar",
     "headingOutline": "Koppen",
-    "subheadings": "Subkoppen"
+    "subheadings": "Subkoppen",
+    "pageLabel": "Pagina {{page}}"
   }
 }

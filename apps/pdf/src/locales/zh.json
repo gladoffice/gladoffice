@@ -897,6 +897,7 @@
     "expandRibbon": "展开功能区",
     "facingPages": "对页",
     "headingOutline": "标题",
-    "subheadings": "子标题"
+    "subheadings": "子标题",
+    "pageLabel": "第{{page}}页"
   }
 }

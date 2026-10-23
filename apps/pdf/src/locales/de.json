@@ -897,6 +897,7 @@
     "expandRibbon": "Menüband erweitern",
     "facingPages": "Gegenüberliegende Seiten",
     "headingOutline": "Überschriften",
-    "subheadings": "Unterüberschriften"
+    "subheadings": "Unterüberschriften",
+    "pageLabel": "Seite {{page}}"
   }
 }

@@ -897,6 +897,7 @@
     "expandRibbon": "Expandir a faixa de opções",
     "facingPages": "Páginas opostas",
     "headingOutline": "Títulos",
-    "subheadings": "Subtítulos"
+    "subheadings": "Subtítulos",
+    "pageLabel": "Página {{page}}"
   }
 }

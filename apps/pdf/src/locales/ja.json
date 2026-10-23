@@ -897,6 +897,7 @@
     "expandRibbon": "リボンを展開",
     "facingPages": "見開き",
     "headingOutline": "見出し",
-    "subheadings": "小見出し"
+    "subheadings": "小見出し",
+    "pageLabel": "{{page}}ページ"
   }
 }
