@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Sound effects for slides (docs/spec/sound-effects.md): 22 sounds made by recipes,
+ * rendered on demand, cached per id and rate, and written as WAV files that say which
+ * sound they are. No DOM, no Web Audio: the editor plays what this renders.
+ */
+import { hash32, mulberry32 } from '../synth/prng'
+import { encodeWav, wavInfo } from '../wav'
+import { CEILING, TARGET_LUFS, finish, loudness } from './dsp'
+import { SFX_FILE_RATE, isSfxId, sfxInfo, type SfxId } from './ids'
+import { recipe } from './recipes'
+
+export { SFX, SFX_FILE_RATE, SFX_IDS, isSfxId, sfxInfo, type SfxId } from './ids'
+export { loudness }
+export const SFX_TARGET_LUFS = TARGET_LUFS
+export const SFX_CEILING = CEILING
+
+const cache = new Map<string, Float32Array>()
+
+/**
+ * The sound `id` as mono samples at `sampleRate`, the same every time. The result is
+ * cached and shared: callers must not change it (`cache: false` renders a fresh copy).
+ */
+export function renderSfx(
+  id: SfxId,
+  sampleRate = 44_100,
+  options: { cache?: boolean } = {},
+): Float32Array {
+  const key = `${id}@${sampleRate}`
+  const kept = options.cache === false ? undefined : cache.get(key)
+  if (kept) return kept
+  const rng = mulberry32(hash32(`sfx:${id}`))
+  const out = finish(recipe(id, sampleRate, rng, sfxInfo(id).seconds), sampleRate)
+  if (options.cache !== false) cache.set(key, out)
+  return out
+}
+
+const SOFTWARE = 'GladOffice'
+const MARK = 'gladoffice-sfx:'
+
+/** the sound as the WAV file written into documents: 16-bit mono at SFX_FILE_RATE, marked */
+export function sfxWav(id: SfxId): Uint8Array {
+  return encodeWav([renderSfx(id, SFX_FILE_RATE)], SFX_FILE_RATE, 16, {
+    ISFT: SOFTWARE,
+    ICMT: MARK + id,
+  })
+}
+
+/** the GladOffice sound a WAV file says it is (sfxWav's mark), or null */
+export function sfxFromWav(bytes: Uint8Array): SfxId | null {
+  const info = wavInfo(bytes)
+  if (info.ISFT !== SOFTWARE || !info.ICMT?.startsWith(MARK)) return null
+  const id = info.ICMT.slice(MARK.length)
+  return isSfxId(id) ? id : null
+}
