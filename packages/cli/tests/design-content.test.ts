@@ -95,7 +95,10 @@ describe('design template tools', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail).toMatchObject({
       template: DECK_A,
-      slides: 4,
+      // the template's stats slide has one stat: the second gets a slide of its own
+      slides: 5,
+      split: 1,
+      moved: 0,
       roles: ['title', 'content', 'stats', 'closing'],
     })
     const written = texts(file)

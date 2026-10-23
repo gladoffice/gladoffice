@@ -54,6 +54,11 @@ export interface PageBridgeOptions {
   ask(name: string, signal: AbortSignal): Promise<boolean>
   /** The names of the welcomed clients, once each, in the order they were welcomed. */
   onClients(names: string[]): void
+  /**
+   * Where the allowed client names outlive a reload of this tab (the shell's
+   * `sessionStorage`); without it they last one page load. Declines are never kept.
+   */
+  allowedNames?: { load(): string[]; save(names: string[]): void }
 }
 
 export interface PageBridge {
@@ -94,8 +99,13 @@ const fail = (code: 'forbidden' | 'invalid', text: string): Reply => ({
 export function createPageBridge(options: PageBridgeOptions): PageBridge {
   const { transport } = options
   const sessions = new Map<string, Session>()
-  /** The user's answers of this page load, by client name. */
-  const answers = new Map<string, boolean>()
+  /** The user's answers, by client name: the allowed ones of this tab, the declines of this page load. */
+  const answers = new Map<string, boolean>(
+    (options.allowedNames?.load() ?? []).map((name) => [name, true] as const),
+  )
+  /** Keep the allowed names for the next load of this tab. */
+  const remember = () =>
+    options.allowedNames?.save([...answers].filter(([, allowed]) => allowed).map(([n]) => n))
   /** Open or queued prompts by client name; one is shown at a time. */
   const prompts = new Map<string, Prompt>()
   let queue: Promise<unknown> = Promise.resolve()
@@ -129,6 +139,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
         }
         if (stop.signal.aborted) return undefined
         answers.set(name, allowed)
+        if (allowed) remember()
         return allowed
       })
       const created: Prompt = { answer, waiters: 0, stop }
@@ -284,6 +295,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
         end(session)
       }
       answers.clear()
+      remember()
     },
     close() {
       for (const session of [...sessions.values()]) end(session)

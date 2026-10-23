@@ -24,6 +24,7 @@ import {
   type LibraryRecord,
 } from '../scripts/picture-records.mjs'
 import { buildLibrary } from '../scripts/build-library.mjs'
+import type { PictureEntry } from './picture-rank'
 
 const fixture = (name: string) => {
   const png = PNG.sync.read(readFileSync(join(__dirname, 'fixtures', 'library', name)))
@@ -324,12 +325,12 @@ describe('the browser index', () => {
 })
 
 describe('searching the library', () => {
-  const entry = (name: string, subject: string, styles: string[], aspect = 1.5) => ({
+  const entry = (name: string, subject: string, styles: string[], aspect = 1.5): PictureEntry => ({
     name,
     subject,
     styles,
     aspect,
-    textSide: 'none',
+    textSide: 'none' as PictureEntry['textSide'],
     cutout: false,
     flags: [],
     thumb: true,

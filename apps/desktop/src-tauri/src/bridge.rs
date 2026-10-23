@@ -795,13 +795,20 @@ mod tests {
             [json!({ "v": 1, "type": "bye", "reason": "page-closed" })]
         );
         assert!(probe.take().is_empty());
-        // the socket of a client that said hello closes: the page hears bye closed
+        // the client says hello again: it reaches the reloaded page, which welcomes a
+        // name the user allowed in this window without asking (the page keeps it)
         send(
             &mut router,
             "s1",
             json!({ "v": 1, "type": "hello", "client": { "name": "A", "version": "1" } }),
         );
-        router.take_outbox();
+        assert_eq!(
+            page_mail(&mut router),
+            [
+                json!({ "v": 1, "type": "hello", "client": { "name": "A", "version": "1" }, "session": "s1" })
+            ]
+        );
+        // the socket of a client that said hello closes: the page hears bye closed
         assert!(router.client_closed("s1"));
         assert_eq!(
             page_mail(&mut router),

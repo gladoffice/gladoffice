@@ -9,6 +9,27 @@ import { askBridgeApproval } from './dialogs.svelte'
 /** The clients connected now, for the header's "Outside AI connected" indicator. */
 export const pageBridge = $state<{ clients: string[] }>({ clients: [] })
 
+/** The tab's allowed outside AI names, kept across reloads of this tab only. */
+const ALLOWED_KEY = 'gladoffice-bridge-allowed'
+const allowedNames = {
+  load(): string[] {
+    try {
+      const names: unknown = JSON.parse(sessionStorage.getItem(ALLOWED_KEY) ?? '[]')
+      return Array.isArray(names) ? names.filter((n): n is string => typeof n === 'string') : []
+    } catch {
+      return []
+    }
+  },
+  save(names: string[]): void {
+    try {
+      if (names.length) sessionStorage.setItem(ALLOWED_KEY, JSON.stringify(names))
+      else sessionStorage.removeItem(ALLOWED_KEY)
+    } catch {
+      // storage unavailable: the approvals last this page load
+    }
+  },
+}
+
 /** Running bridges (the window's, and the desktop app's own) and their clients. */
 const bridges = new Map<PageBridge, string[]>()
 const publish = () => (pageBridge.clients = [...new Set([...bridges.values()].flat())])
@@ -34,6 +55,7 @@ export async function startPageBridge(transport: BridgeTransport): Promise<PageB
     createControl: () =>
       import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
     ask: askBridgeApproval,
+    allowedNames,
     onClients(names) {
       bridges.set(bridge, names)
       publish()

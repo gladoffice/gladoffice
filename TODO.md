@@ -353,7 +353,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 待做
 
-- [ ] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
+- [x] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
   - `render` 的截图以 base64 写在 JSON 文本里（`packages/cli/src/mcp/live.ts` 把结果整个 `JSON.stringify` 成一个 text 块），每次 15–50 万字符，超过 MCP 客户端单次结果上限，AI 要自己落盘解码才能看图。改为 MCP 图片内容块（`type: "image"`），默认 JPEG/WebP、尺寸更小。
   - `write_content` 遇到模板槽位不够时悄悄把内容塞进演讲者备注（时间线节点、卡片、多个数字共 18 段），返回只有 `"moved":18`。应按角色补元素或补页；放不下时在结果里逐条列出。中文内容写进只有拉丁字形的字体（Big Shoulders、Public Sans）也不换字体，要等 `design_check` 报错才知道；写入时应按文字的书写系统换成能覆盖的字体（`packages/fonts` 已有按书写系统回退）。
   - 模板「content」版式的正文框固定在 y=850，长内容写进去后标题和正文之间空一大块；`write_content` 不重新排版。
@@ -364,6 +364,18 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - 设计文档没有改名操作（未保存的标签名是模板自带的文档名），只能靠 `live_document_save` 写文件改名。
   - `design_read` 和 `live_tab_inspect` 的结果是 JSON 里再套 JSON 字符串，`tab_inspect` 还带 40 个字体名，占 token 又难读。
   - 模板配图和主题绑定（如电影放映机），换题材后不搭，外部 AI 又不能生成图片；考虑让模板标出可换的装饰图或给通用插图。
+  - 【已修，2026-10-23，分支 `fix/live-mcp-1023`，未合并】逐条：
+    1. 截图：`tab_execute` 对桥接调用方默认把图片重画成 JPEG（质量 0.8，长边 ≤1280），`pictures: "full"` 取原图；`live_tab_execute` 把图片作为 MCP 图片块（`type: "image"`）返回，`output` 单独一个文本块。CLI 自己的 PDF `render` 本来就是图片块，未改（72 dpi 的普通页面长边已在 1280 以内）。
+    2. `write_content`：统计/条目/人物多于模板页槽位时自动拆成多页（续页重复标题）；仍放不下的在结果里以 `unplaced`（页、去向 notes 或新页、文字摘录）加 `hint` 列出，`apply_template` 和 CLI `design write` 同样；文字所用字体画不出其书写系统时写入时换字体（中日韩按模板翻译用的 `mapFont`，其他按脚本回退），结果里 `fonts` 计数。
+    3. 重排：放不下的文字先向上长到上方元素下面（保留 0.6 字号间距），再缩小；放得下的不动。没有依赖 `feat/responsive-web`。
+    4. 新增 `arrange` 操作（行/列/网格、间距、框）和 `measure_text` 工具（Pretext 测宽高行数）。
+    5. `addElement` 自带 id 已支持，guide 和系统提示里写明，同批后续操作可直接引用。
+    6. guide 的字段表带单位和范围（如 `letterSpacing (em, -1..2)`），校验错误也带字段、单位、范围。
+    7. 页面加载中：页面侧 500 ms 后重建一次控制模块；CLI 说明原因（页面还在加载或刷新）并在 1.5 s 后重连一次。
+    8. 新增 `renameDocument` 操作（标签名；从未保存过的文档首次保存的文件名）。
+    9. 结果不再 JSON 套 JSON；上下文只列文档用到的字体，全部字体按书写系统放进 `guide fonts`。
+    10. 新增 `picture_search`（按主题、风格词或图片框找图库图片）和 `picture_replace`（换入图库图片，一步撤销），系统提示里说明；不生成图片。
+    - 未做：没有用真实浏览器跑一遍 live 往返（单元和集成测试覆盖）；artboard 工具清单预算从 13,500 提到 14,500 字节。
 - [ ] **外部 AI 做幻灯片：和直接生成 pptx 对比后的建议**（2026-10-23，接上一条；同一份 10 页中文演示又用 `create_pptx` 直接生成、LibreOffice 转 PDF 对比过。上一条已在修的不重复）：
   - 操作层级：
     - 组件级操作，例如 `addBlock {kind: timeline | cards | steps | stats | compare, items, region}`，按文档主题生成一组可编辑元素，一次调用一块。这次时间线、卡片、编号步骤、误区对照都要几十个 `addElement`；它比 `arrange` 更省事，影响最大。
@@ -385,9 +397,10 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - AI 编辑提示：每批操作执行期间在画布上盖半透明遮罩“AI 正在编辑… [停止]”，锁住画布编辑（避免与用户同时改），翻页、滚动、缩略图照常；改动的元素短暂高亮；结束后给“撤销这次 AI 修改”（接现有 `live_tab_undo_run`）。锁跟着一批操作，不跟整个 run（外部 AI 的 run 中间会停下来渲染、思考）。新界面文字走翻译流程。
   - 其他：一页出 2–3 个版本让用户挑；按用户选区或页面批注修改；图表引用表格数据并随之更新；按演讲者备注估算每页时长、给排练提示。
   - 导出：PowerPoint 没有的效果（多数动效、字宽、可变轴）导出时优雅降级，并在导出提示里逐项列出；pptx 导出和 `create_pptx` 嵌入用到的字体（至少中文子集），否则对方电脑上换字体走样。
-  - `create_pptx` 路径的发现：`slides_audit` 漏报溢出（第 9 页“事实”第二行掉出卡片，审计 0 个问题，估算的行高低于 Noto Sans CJK 的实际行高）；deck spec 没有演讲者备注字段；LibreOffice 渲染时中英文之间多出空格（“AI  是什么”“1  亿”），待查是生成的文字属性所致还是 LibreOffice 的东亚间距，PowerPoint 里是否一样。
+  - `create_pptx` 路径的发现：`slides_audit` 漏报溢出（第 9 页“事实”第二行掉出卡片，审计 0 个问题，估算的行高低于 Noto Sans CJK 的实际行高）；deck spec 没有演讲者备注字段；LibreOffice 渲染时中英文之间多出空格（“AI 是什么”“1 亿”），待查是生成的文字属性所致还是 LibreOffice 的东亚间距，PowerPoint 里是否一样。
   - 不改：连接要用户在页面上批准，这是安全边界；实时编辑需要页面开着，不需要协作时用 `.glad` 文件和命令行。
-- [ ] **刷新后自动恢复外部 AI 连接**（你的决定，2026-10-23）：同一个浏览器会话里（同一标签页，`sessionStorage`），已允许过的客户端名在页面刷新后自动恢复，不再弹批准框；连接中的 AI 照常显示在顶栏“Outside AI connected: <name>”。顶栏的 Disconnect 清掉记住的允许，关闭标签页即失效；拒绝不跨刷新记住（仍按现在每次加载询问）。改规格 `docs/spec/browser-bridge.md`「Approval」（现为“once per client name per page load”）和测试 `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello`；页面侧在 `apps/web/src/page-bridge.ts`，与第一条修复里“刷新时自动重试一次”同一处，等那个修复合并后再做。已知取舍：按客户端名记住，本机另一个程序用同一名字连接时不再询问（只在顶栏显示）。
+- [x] **刷新后自动恢复外部 AI 连接**（你的决定，2026-10-23）：同一个浏览器会话里（同一标签页，`sessionStorage`），已允许过的客户端名在页面刷新后自动恢复，不再弹批准框；连接中的 AI 照常显示在顶栏“Outside AI connected: <name>”。顶栏的 Disconnect 清掉记住的允许，关闭标签页即失效；拒绝不跨刷新记住（仍按现在每次加载询问）。改规格 `docs/spec/browser-bridge.md`「Approval」（现为“once per client name per page load”）和测试 `a_closed_or_reloaded_page_ends_the_sessions_that_said_hello`；页面侧在 `apps/web/src/page-bridge.ts`，与第一条修复里“刷新时自动重试一次”同一处，等那个修复合并后再做。已知取舍：按客户端名记住，本机另一个程序用同一名字连接时不再询问（只在顶栏显示）。
+  - 【已做，2026-10-23，`fix/live-mcp-1023`】允许过的名字存在标签页的 `sessionStorage`（`gladoffice-bridge-allowed`），刷新后再连不弹框；Disconnect 清空；拒绝不跨刷新。规格「Approval」和桌面端路由测试已更新，新测试 `a reload restores an allowed name without asking and disconnect forgets it`。
 - [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [x] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。（2026-10-22 已译：Codex `gpt-6.1-sol` xhigh 译成 19 种语言，繁中脚本生成；`node tools/i18n-untranslated.mjs --check` 为 0）

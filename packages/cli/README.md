@@ -240,6 +240,15 @@ Over MCP, `live_pages` lists the apps and tabs without asking the user and
 editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
 `live_document_save_as` and `live_document_export` write the file to `path` (its
 extension must match the delivered file) and mark the tab saved in its own format.
+`live_tab_execute` answers the editor's output as text and its pictures as MCP image
+blocks (compact JPEG, long side 1,280 px; `pictures: "full"` for the editor's own), and
+`live_tab_inspect` the tab's tools apart from its document text. A page that is still
+loading is tried once more. In a design (Design, Website & App, Slides) the tab's tools
+include `measure_text` (a text's size before placing it), the `arrange` op (a row,
+column or grid in a box), `renameDocument`, `picture_search` and `picture_replace` (the
+GladOffice picture library; nothing is generated) and `guide fonts`; `write_content`
+splits pages whose lists outnumber the template's slots and lists what found no slot as
+`unplaced`. A tab the user allowed reconnects after a reload without asking again.
 
 `gladoffice mcp install` also registers the native messaging host
 `com.gladoffice.bridge` for every Chrome, Chromium, Edge, Brave and Firefox found
