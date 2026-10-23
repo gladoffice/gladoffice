@@ -507,6 +507,7 @@
   "apps/sheets/src/renderer/i18n/dialogs|dlgSubtotalTitle": ["pt", "id"],
   "apps/sheets/src/renderer/i18n/dialogs|dlgSymbolTitle": ["de", "pl", "cs"],
   "apps/sheets/src/renderer/i18n/dialogs|dlgZoomTitle": ["fr", "de", "es", "pt", "it", "id"],
+  "apps/web/src/i18n|guideTitle_android": "*",
   "apps/web/src/i18n|home": ["it"],
   "apps/web/src/i18n|importAnimations": ["fr"],
   "apps/web/src/i18n|importDetails": ["de", "nl"],

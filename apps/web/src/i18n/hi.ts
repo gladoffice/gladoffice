@@ -252,4 +252,41 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'GladOffice के बारे में और जानें',
   privacyLink: 'गोपनीयता',
+  installApp: 'ऐप इंस्टॉल करें',
+  installTitle: 'GladOffice इंस्टॉल करें',
+  installIntro:
+    'GladOffice इंस्टॉल करें और इसे Dock, प्रारंभ मेनू या होम स्क्रीन से अलग विंडो में खोलें।',
+  installNow: 'इंस्टॉल करें',
+  installYourBrowser: 'आपका ब्राउज़र',
+  installOtherBrowsers: 'अन्य ब्राउज़र',
+  installOffline:
+    'पहली बार साइट खोलने के बाद, इंस्टॉल किया गया ऐप बिना इंटरनेट के भी खुलता है। AI और पहले कभी न खोले गए टेम्प्लेट या चित्रों के लिए इंटरनेट ज़रूरी है।',
+  installHint:
+    'इस डिवाइस पर GladOffice इंस्टॉल करें: यह अलग विंडो में खुलता है और ऑफ़लाइन काम करता है।',
+  installHintAction: 'इंस्टॉल कैसे करें',
+  installHintDismiss: 'यह सुझाव छिपाएँ',
+  installLoadFailed: 'इंस्टॉल करने की गाइड लोड नहीं हो सकी: {error}',
+  guideTitle_chrome: 'कंप्यूटर पर Chrome',
+  guideSteps_chrome:
+    'पता बार के अंत में इंस्टॉल आइकॉन पर क्लिक करें या ⋮ मेन्यू › कास्ट, सेव, और शेयर करें › पेज को ऐप्लिकेशन के तौर पर इंस्टॉल करें… चुनें।',
+  guideTitle_edge: 'कंप्यूटर पर Edge',
+  guideSteps_edge: '… मेन्यू › ऐप्स › इस साइट को ऐप के रूप में इंस्टॉल करें चुनें।',
+  guideTitle_chromium: 'Opera, Brave और अन्य Chromium ब्राउज़र',
+  guideSteps_chromium:
+    'पता बार में इंस्टॉल आइकॉन पर क्लिक करें या ब्राउज़र मेन्यू में “इंस्टॉल करें” विकल्प ढूँढें।',
+  guideTitle_safariMac: 'Mac पर Safari',
+  guideSteps_safariMac: 'macOS 14 Sonoma या बाद के संस्करण में, फ़ाइल › Dock में जोड़ें चुनें।',
+  guideTitle_ios: 'iPhone और iPad',
+  guideSteps_ios: '“शेयर करें” बटन पर टैप करें, फिर “होम स्क्रीन पर जोड़ें” चुनें।',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'ब्राउज़र मेन्यू (⋮) › ऐप्लिकेशन इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।',
+  guideTitle_firefoxAndroid: 'Android के लिए Firefox',
+  guideSteps_firefoxAndroid: 'मेन्यू (⋮) › इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।',
+  guideTitle_firefoxWindows: 'Windows पर Firefox',
+  guideSteps_firefoxWindows:
+    'Firefox 143 या बाद के संस्करण में, पता बार के अंत में “टास्कबार में जोड़ें” आइकॉन पर क्लिक करें।',
+  guideTitle_firefox: 'Mac या Linux पर Firefox',
+  guideSteps_firefox:
+    'यहाँ Firefox से वेब ऐप इंस्टॉल नहीं किए जा सकते। GladOffice इंस्टॉल करने के लिए इसे Chrome, Edge या Safari में खोलें।',
 } satisfies ShellStrings

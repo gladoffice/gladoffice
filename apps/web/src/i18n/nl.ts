@@ -256,4 +256,40 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Meer over GladOffice',
   privacyLink: 'Privacy',
+  installApp: 'App installeren',
+  installTitle: 'GladOffice installeren',
+  installIntro:
+    'Installeer GladOffice om de app vanuit het Dock, het menu Start of het beginscherm in een eigen venster te openen.',
+  installNow: 'Installeren',
+  installYourBrowser: 'Je browser',
+  installOtherBrowsers: 'Andere browsers',
+  installOffline:
+    'Na je eerste bezoek opent de geïnstalleerde app ook zonder internetverbinding. Voor AI en sjablonen of afbeeldingen die je nog nooit hebt geopend, is nog wel een verbinding nodig.',
+  installHint:
+    'Installeer GladOffice op dit apparaat: de app opent in een eigen venster en werkt offline.',
+  installHintAction: 'Zo installeer je de app',
+  installHintDismiss: 'Deze tip verbergen',
+  installLoadFailed: 'De installatiegids kon niet worden geladen: {error}',
+  guideTitle_chrome: 'Chrome op een computer',
+  guideSteps_chrome:
+    'Klik op het installatiepictogram aan het einde van de adresbalk, of open het menu ⋮ › Casten, opslaan en delen › Pagina installeren als app…',
+  guideTitle_edge: 'Edge op een computer',
+  guideSteps_edge: 'Open het menu … › Apps › Deze site installeren als een app.',
+  guideTitle_chromium: 'Opera, Brave en andere Chromium-browsers',
+  guideSteps_chromium:
+    'Klik op het installatiepictogram in de adresbalk, of zoek Installeren in het browsermenu.',
+  guideTitle_safariMac: 'Safari op een Mac',
+  guideSteps_safariMac: 'Kies in macOS 14 Sonoma of nieuwer Archief › Voeg toe aan Dock.',
+  guideTitle_ios: 'iPhone en iPad',
+  guideSteps_ios: 'Tik op de knop Deel en daarna op Zet op beginscherm.',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'Open het browsermenu (⋮) › App installeren, of Toevoegen aan startscherm.',
+  guideTitle_firefoxAndroid: 'Firefox voor Android',
+  guideSteps_firefoxAndroid: 'Open het menu (⋮) › Installeren, of Toevoegen aan startscherm.',
+  guideTitle_firefoxWindows: 'Firefox op Windows',
+  guideSteps_firefoxWindows:
+    'Klik in Firefox 143 of nieuwer op het pictogram Tabblad aan taakbalk toevoegen aan het einde van de adresbalk.',
+  guideTitle_firefox: 'Firefox op een Mac of Linux',
+  guideSteps_firefox:
+    'Firefox kan hier geen webapps installeren. Open GladOffice in Chrome, Edge of Safari om de app te installeren.',
 } satisfies ShellStrings

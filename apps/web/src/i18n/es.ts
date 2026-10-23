@@ -257,4 +257,41 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Más sobre GladOffice',
   privacyLink: 'Privacidad',
+  installApp: 'Instalar aplicación',
+  installTitle: 'Instalar GladOffice',
+  installIntro:
+    'Instala GladOffice para abrirlo desde el Dock, el menú Inicio o la pantalla de inicio, en su propia ventana.',
+  installNow: 'Instalar',
+  installYourBrowser: 'Tu navegador',
+  installOtherBrowsers: 'Otros navegadores',
+  installOffline:
+    'Tras la primera visita, la aplicación instalada también se abre sin conexión. La IA y las plantillas o imágenes que nunca hayas abierto siguen necesitando conexión.',
+  installHint:
+    'Instala GladOffice en este dispositivo: se abre en su propia ventana y funciona sin conexión.',
+  installHintAction: 'Cómo instalar',
+  installHintDismiss: 'Ocultar este consejo',
+  installLoadFailed: 'No se ha podido cargar la guía de instalación: {error}',
+  guideTitle_chrome: 'Chrome en un ordenador',
+  guideSteps_chrome:
+    'Haz clic en el icono de instalación al final de la barra de direcciones o abre el menú ⋮ › Enviar, guardar y compartir › Instalar página como aplicación…',
+  guideTitle_edge: 'Edge en un ordenador',
+  guideSteps_edge: 'Abre el menú … › Aplicaciones › Instalar este sitio como una aplicación.',
+  guideTitle_chromium: 'Opera, Brave y otros navegadores basados en Chromium',
+  guideSteps_chromium:
+    'Haz clic en el icono de instalación de la barra de direcciones o busca «Instalar» en el menú del navegador.',
+  guideTitle_safariMac: 'Safari en un Mac',
+  guideSteps_safariMac: 'En macOS 14 Sonoma o posterior, selecciona Archivo › Añadir al Dock.',
+  guideTitle_ios: 'iPhone y iPad',
+  guideSteps_ios: 'Toca el botón Compartir y luego Añadir a pantalla de inicio.',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'Abre el menú del navegador (⋮) › Instalar aplicación o Añadir a pantalla de inicio.',
+  guideTitle_firefoxAndroid: 'Firefox para Android',
+  guideSteps_firefoxAndroid: 'Abre el menú (⋮) › Instalar o Añadir a pantalla de inicio.',
+  guideTitle_firefoxWindows: 'Firefox en Windows',
+  guideSteps_firefoxWindows:
+    'En Firefox 143 o posterior, haz clic en el icono «Añadir a la barra de tareas» al final de la barra de direcciones.',
+  guideTitle_firefox: 'Firefox en un Mac o en Linux',
+  guideSteps_firefox:
+    'Firefox no permite instalar aplicaciones web aquí. Para instalar GladOffice, ábrelo en Chrome, Edge o Safari.',
 } satisfies ShellStrings

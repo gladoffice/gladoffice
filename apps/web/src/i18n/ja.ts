@@ -256,4 +256,42 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'GladOfficeについて詳しく見る',
   privacyLink: 'プライバシー',
+  installApp: 'アプリをインストール',
+  installTitle: 'GladOfficeをインストール',
+  installIntro:
+    'GladOfficeをインストールすると、Dock、スタートメニュー、ホーム画面から専用のウィンドウで開けます。',
+  installNow: 'インストール',
+  installYourBrowser: 'お使いのブラウザー',
+  installOtherBrowsers: 'その他のブラウザー',
+  installOffline:
+    '一度アクセスすると、インストールしたアプリはオフラインでも開けます。AIや、まだ開いたことのないテンプレートや画像にはインターネット接続が必要です。',
+  installHint:
+    'このデバイスにGladOfficeをインストールすれば、専用のウィンドウでオフラインでも使えます。',
+  installHintAction: 'インストール方法',
+  installHintDismiss: 'このヒントを非表示',
+  installLoadFailed: 'インストールガイドを読み込めませんでした：{error}',
+  guideTitle_chrome: 'パソコンのChrome',
+  guideSteps_chrome:
+    'アドレスバーの右端にあるインストールアイコンをクリックするか、⋮メニュー › 「キャスト、保存、共有」 › 「ページをアプリとしてインストール…」を選びます。',
+  guideTitle_edge: 'パソコンのEdge',
+  guideSteps_edge: '…メニュー › 「アプリ」 › 「このサイトをアプリとしてインストール」を選びます。',
+  guideTitle_chromium: 'Opera、BraveなどのChromiumブラウザー',
+  guideSteps_chromium:
+    'アドレスバーのインストールアイコンをクリックするか、ブラウザーのメニューで「インストール」を探します。',
+  guideTitle_safariMac: 'MacのSafari',
+  guideSteps_safariMac: 'macOS 14 Sonoma以降では、「ファイル」 › 「Dockに追加」を選びます。',
+  guideTitle_ios: 'iPhoneとiPad',
+  guideSteps_ios: '「共有」ボタンをタップし、「ホーム画面に追加」を選びます。',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'ブラウザーのメニュー（⋮） › 「アプリをインストール」、または「ホーム画面に追加」を選びます。',
+  guideTitle_firefoxAndroid: 'Android版Firefox',
+  guideSteps_firefoxAndroid:
+    'メニュー（⋮） › 「インストール」、または「ホーム画面に追加」を選びます。',
+  guideTitle_firefoxWindows: 'WindowsのFirefox',
+  guideSteps_firefoxWindows:
+    'Firefox 143以降では、アドレスバーの右端にある「タスクバーに追加」アイコンをクリックします。',
+  guideTitle_firefox: 'MacまたはLinuxのFirefox',
+  guideSteps_firefox:
+    'この環境ではFirefoxでウェブアプリをインストールできません。GladOfficeをインストールするには、Chrome、Edge、Safariのいずれかで開いてください。',
 } satisfies ShellStrings

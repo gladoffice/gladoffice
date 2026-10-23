@@ -255,4 +255,41 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Подробнее о GladOffice',
   privacyLink: 'Конфиденциальность',
+  installApp: 'Установить приложение',
+  installTitle: 'Установить GladOffice',
+  installIntro:
+    'Установите GladOffice, чтобы открывать его в отдельном окне из панели Dock, меню «Пуск» или с экрана «Домой».',
+  installNow: 'Установить',
+  installYourBrowser: 'Ваш браузер',
+  installOtherBrowsers: 'Другие браузеры',
+  installOffline:
+    'После первого посещения установленное приложение открывается и без интернета. Для ИИ, а также шаблонов и изображений, которые вы ещё не открывали, подключение по-прежнему нужно.',
+  installHint:
+    'Установите GladOffice на это устройство: приложение открывается в отдельном окне и работает без интернета.',
+  installHintAction: 'Как установить',
+  installHintDismiss: 'Скрыть подсказку',
+  installLoadFailed: 'Не удалось загрузить руководство по установке: {error}',
+  guideTitle_chrome: 'Chrome на компьютере',
+  guideSteps_chrome:
+    'Нажмите значок установки в конце адресной строки или откройте меню ⋮ › Транслировать, сохранить, поделиться › Установить страницу как приложение…',
+  guideTitle_edge: 'Edge на компьютере',
+  guideSteps_edge: 'Откройте меню … › Приложения › Установить этот сайт в качестве приложения.',
+  guideTitle_chromium: 'Opera, Brave и другие браузеры на основе Chromium',
+  guideSteps_chromium:
+    'Нажмите значок установки в адресной строке или найдите пункт «Установить» в меню браузера.',
+  guideTitle_safariMac: 'Safari на Mac',
+  guideSteps_safariMac: 'В macOS 14 Sonoma или новее выберите Файл › Добавить в Dock.',
+  guideTitle_ios: 'iPhone и iPad',
+  guideSteps_ios: 'Нажмите кнопку «Поделиться», затем выберите «На экран „Домой“».',
+  guideTitle_android: 'Android',
+  guideSteps_android:
+    'Откройте меню браузера (⋮) › Установить приложение или Добавить на главный экран.',
+  guideTitle_firefoxAndroid: 'Firefox для Android',
+  guideSteps_firefoxAndroid: 'Откройте меню (⋮) › Установить или Добавить на домашний экран.',
+  guideTitle_firefoxWindows: 'Firefox в Windows',
+  guideSteps_firefoxWindows:
+    'В Firefox 143 или новее нажмите значок «Добавить вкладку на панель задач» в конце адресной строки.',
+  guideTitle_firefox: 'Firefox на Mac или в Linux',
+  guideSteps_firefox:
+    'Firefox здесь не поддерживает установку веб-приложений. Чтобы установить GladOffice, откройте его в Chrome, Edge или Safari.',
 } satisfies ShellStrings

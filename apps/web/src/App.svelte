@@ -25,6 +25,7 @@
   import CommandPalette from './components/CommandPalette.svelte'
   import { ui } from './lib/ui.svelte'
   import { notify } from './lib/notices.svelte'
+  import { install } from './lib/install.svelte'
   import type { Component } from 'svelte'
 
   // The dock and the AI client load only once a provider is configured, and stay.
@@ -39,6 +40,18 @@
         notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
       )
       .finally(() => (dockLoading = false))
+  })
+
+  // The install guide loads the first time it is asked for (docs/spec/shell.md, Install).
+  let InstallDialog = $state<Component>()
+  $effect(() => {
+    if (!install.open || InstallDialog) return
+    import('./components/InstallDialog.svelte')
+      .then((module) => (InstallDialog = module.default))
+      .catch((error) => {
+        install.open = false
+        notify(() => t('installLoadFailed', { error: messageForError(error) }), true)
+      })
   })
 
   $effect(() => {
@@ -116,6 +129,7 @@
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
 <AboutDialog bind:open={ui.aboutOpen} />
+{#if InstallDialog}<InstallDialog />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>

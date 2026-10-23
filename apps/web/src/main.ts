@@ -11,6 +11,7 @@ import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import { ui } from './lib/ui.svelte'
+import { watchInstall } from './lib/install.svelte'
 import {
   ai,
   confirmReload,
@@ -32,6 +33,8 @@ import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import { sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 
+// before anything awaits: Chromium offers its install prompt once, early
+watchInstall()
 const startupRoute = readHashRoute(location.hash)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)

@@ -621,6 +621,55 @@ GladOffice only; attribution stays in NOTICE. Acceptance: `About GladOffice show
 (`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
 language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
+## Install
+
+Version 1 ships no desktop or mobile app: readers install the web app (the PWA manifest,
+docs/spec/architecture.md). The shell shows how, without ever blocking the page.
+
+- **Entries.** "Install app" in the About dialog and in the command palette, and a
+  one-time hint on Home (a quiet line above the footer, never a modal). All three open
+  the **Install GladOffice** guide, a shell dialog whose code loads only when first
+  opened. None of them exists when GladOffice already runs installed
+  (`display-mode: standalone`, `window-controls-overlay`, `minimal-ui` or `fullscreen`,
+  or `navigator.standalone` on iOS) or inside the desktop or mobile app
+  (`platform.app`). Installing (`appinstalled`) hides them at once.
+- **The hint** has a close button; closing it stores `dismissed` in
+  `localStorage['gladoffice-install-hint']` (read and written in try/catch: without
+  storage it shows again next visit). It never shows where the browser cannot install
+  (desktop Firefox outside Windows) unless the browser offered its install prompt.
+- **Install button.** Where the browser fires `beforeinstallprompt` (Chrome, Edge, Opera,
+  Brave, Samsung Internet), the shell keeps the event from the start and the guide shows
+  an Install button that calls `prompt()`; an accepted prompt closes the guide. Without
+  the event the guide shows steps only.
+- **Steps.** The guide detects the browser and system from `navigator.userAgentData`
+  where available, else the user agent (iPadOS reports a Mac with a touch screen), and
+  shows the matching steps first; an "Other browsers" disclosure lists the rest:
+  - Chrome on a computer: the install icon at the end of the address bar, or ⋮ › Cast,
+    save and share › Install page as app…;
+  - Edge on a computer: … › Apps › Install this site as an app;
+  - Opera, Brave and other Chromium browsers: the install icon in the address bar or
+    Install in the browser menu;
+  - Safari on a Mac (macOS 14 Sonoma or later): File › Add to Dock;
+  - iPhone and iPad (every iOS browser): Share › Add to Home Screen;
+  - Android (Chrome, Edge, Samsung Internet): ⋮ › Install app (or Add to Home screen);
+  - Firefox for Android: ⋮ › Install (or Add to Home screen);
+  - Firefox on Windows: the "Add to taskbar" icon in the address bar (Taskbar Tabs,
+    Firefox 143 and later);
+  - Firefox on a Mac or Linux: cannot install web apps; the guide says so plainly and
+    suggests Chrome, Edge or Safari.
+- **Offline.** The guide says the installed app opens without a connection after the
+  first visit: the service worker precaches the shell and the shell prefetches the
+  editors while idle (docs/spec/architecture.md, Service worker); AI and templates or
+  pictures never opened still need a connection.
+- Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
+hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
+  `each browser and system gets its own steps first`, `an installed app or the desktop
+app shows no install entry`, `the hint hides once dismissed and where installing is
+impossible`, `the dismissal survives storage that throws`. Acceptance
+  (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install app opens the
+guide with the reader's steps first`, `the Home install hint opens the guide and stays
+dismissed after a reload`.
+
 ## Focus
 
 An editor frame never takes focus from the shell on its own. Inside its frame an
@@ -634,8 +683,8 @@ open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: new document of each kind, open file (any, or a PDF), About GladOffice, save and
-save as (while an editor tab is active), Home, switch tab, theme, language, AI
+unused. It offers: new document of each kind, open file (any, or a PDF), About GladOffice, Install
+app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each
 editor's own menus.

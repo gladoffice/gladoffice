@@ -108,6 +108,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 正在做
 
+- [x] 「安装到电脑」指南（2026-10-23，`feat/install-guide`，未合并）：第一版只有网页，读者装 PWA。关于对话框和命令面板里有「Install app」，首页底部有一条可关掉的提示（关掉记在 `localStorage['gladoffice-install-hint']`）；已安装（standalone 等）或桌面/手机 App 里都不显示。Chromium 有 `beforeinstallprompt` 时显示「安装」按钮，否则按浏览器和系统（`userAgentData`，否则 UA；iPad 当 iOS）先给对应步骤，其余放在「Other browsers」里；桌面 Firefox（Windows 以外）直说装不了。指南对话框懒加载。规格 `docs/spec/shell.md` → Install；单测 `apps/web/tests/install.test.ts`，E2E `e2e/web/install-guide.spec.ts`（Chromium 已过）。新文字由 Codex `gpt-6.1-sol` xhigh 译成 19 种语言。截图：`../install-guide-review/`。
+
 - [x] 网站顶栏链接状态（2026-10-22，`fix/nav-states`，未合并）：原因在模板和编排器，不在导出——模板自己画了一条定宽的"当前页"线（贴在文字框左边，不跟字居中），编排器又给每个导航链接加了 `hover-underline`，于是当前页出现两条线。新增 `navState`（规格 `docs/spec/motion.md` 9.30）：悬停与当前页用同一种装置，画在文字本身上，任何语言都居中；10 种样式（pill、invert、capsule、dot、bar、bracket、slash、swash、weight、color）；悬停只用 CSS，导出时按需附带（不进动效运行时预算）。825 个网站全部改完（`packages/templates/tools/nav-states.mjs`，删掉 1,350 个旧标记），校验器强制新规则；`AUTHORING.md` 记了规则和顶栏版式的多样性。前后对比：`../nav-states-review/`。
 
 - [x] 模板分站的风格选择器缩略图加载失败（2026-10-20，`codex/picker-thumbs`）：双站点、仅模板站均复现；图片缺少 `crossorigin`，`no-cors` 请求被 Chromium 的 CORP 同站策略拦截，Service Worker 返回响应也受检查。卡片、放大图和引导图统一使用匿名 CORS；新增真实图片宽度验收。artboard 890 条单测、类型与 lint 检查通过；两种生产构建通过，双站点 Chromium 9 条通过，仅模板站 7 条通过、1 条图片站专用用例跳过；Firefox/WebKit 已排队。
@@ -322,6 +324,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-23，`feat/install-guide`）：`install-guide` 只针对 Chromium（其他浏览器自动跳过），Chromium 已过；收尾时在 Firefox 和 WebKit 上确认关于对话框与首页仍正常（`site-pages`、`shell-basics`、`narrow`）。
 - 待跑（2026-10-22，`fix/hover-lift`，三个浏览器都没跑，新用例也还没写；规格 `docs/spec/motion.md` 9.31）：悬停的稳定命中区。建议新用例（`web-present` 或 `motion`）：导出一个大卡片带 `hover-lift` 的网站，指针停在卡片底边内 3 px 处，等 500 ms 内多帧读卡片的 `transform`，应一直是抬起状态、不来回跳；指针移出原位方框后落回；卡片是链接时点在抬起后露出的底边条上仍能跳转；`hover-tilt` 同样不抖。
 - 待跑（2026-10-22，`feat/template-lang-picker`，三个浏览器都还没跑，按要求没跑 E2E 也没构建）：模板预览的语言下拉框：`shell` 里的新用例「the preview's language list redraws the template and opens it in that language」，以及同文件里模板预览相关的老用例（`a template link opens its preview…`、`a template card opens its preview…`、`Use this template in a card's preview opens the design`）；`template-translations`（打开模板仍按界面语言）。另跑 `bun run build:web` 和 `node tools/check-web-build.mjs`（改动都在已懒加载的模板预览里，初始 JS 应不变）。
 - 待跑（2026-10-22，`feat/motion-batch3-scroll`）：`motion-scroll`（新：网站放映里的滚动驱动、钉住、吸顶叠放、页内链接，减少动态效果）和 `motion-batch1` 在最后一版上 Chromium 已过（7/7），Firefox 和 WebKit 没跑；`web-present`、`motion`、`motion-b1b` 在页内链接改为点击时平滑滚动之前 Chromium 已过，之后三个浏览器都要重跑（`web-present` 需要带模板的完整构建）；`check-web-build` 在改动前跑过（75.2 KiB Brotli 初始 JS），最后一版要重跑。

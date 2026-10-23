@@ -247,4 +247,39 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'المزيد عن GladOffice',
   privacyLink: 'الخصوصية',
+  installApp: 'تثبيت التطبيق',
+  installTitle: 'تثبيت GladOffice',
+  installIntro:
+    'ثبّت GladOffice لفتحه في نافذة مستقلة من شريط الأيقونات أو قائمة البدء أو الشاشة الرئيسية.',
+  installNow: 'تثبيت',
+  installYourBrowser: 'متصفحك',
+  installOtherBrowsers: 'متصفحات أخرى',
+  installOffline:
+    'بعد زيارتك الأولى، يفتح التطبيق المثبّت دون اتصال أيضًا. تحتاج إلى اتصال بالإنترنت لاستخدام الذكاء الاصطناعي أو فتح قوالب أو صور لم تفتحها من قبل.',
+  installHint: 'ثبّت GladOffice على هذا الجهاز لفتحه في نافذة مستقلة واستخدامه دون اتصال.',
+  installHintAction: 'طريقة التثبيت',
+  installHintDismiss: 'إخفاء هذا التلميح',
+  installLoadFailed: 'تعذّر تحميل دليل التثبيت: {error}',
+  guideTitle_chrome: 'Chrome على الكمبيوتر',
+  guideSteps_chrome:
+    'انقر على رمز التثبيت في نهاية شريط العناوين، أو افتح القائمة ⋮ › بثّ وحفظ ومشاركة › تثبيت الصفحة كتطبيق…',
+  guideTitle_edge: 'Edge على الكمبيوتر',
+  guideSteps_edge: 'افتح القائمة … › التطبيقات › تثبيت هذا الموقع كتطبيق.',
+  guideTitle_chromium: 'Opera وBrave ومتصفحات Chromium الأخرى',
+  guideSteps_chromium:
+    'انقر على رمز التثبيت في شريط العناوين، أو ابحث عن «تثبيت» في قائمة المتصفح.',
+  guideTitle_safariMac: 'Safari على Mac',
+  guideSteps_safariMac: 'في macOS 14 Sonoma أو أحدث، اختر ملف › الإضافة إلى شريط الأيقونات.',
+  guideTitle_ios: 'iPhone وiPad',
+  guideSteps_ios: 'اضغط على زر «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'افتح قائمة المتصفح (⋮) › تثبيت التطبيق، أو إضافة إلى الشاشة الرئيسية.',
+  guideTitle_firefoxAndroid: 'Firefox لنظام Android',
+  guideSteps_firefoxAndroid: 'افتح القائمة (⋮) › تثبيت، أو إضافة إلى الشاشة الرئيسية.',
+  guideTitle_firefoxWindows: 'Firefox على Windows',
+  guideSteps_firefoxWindows:
+    'في Firefox 143 أو أحدث، انقر على رمز «إضافة إلى شريط المهام» في نهاية شريط العناوين.',
+  guideTitle_firefox: 'Firefox على Mac أو Linux',
+  guideSteps_firefox:
+    'لا يستطيع Firefox تثبيت تطبيقات الويب على هذا النظام. لتثبيت GladOffice، افتحه في Chrome أو Edge أو Safari.',
 } satisfies ShellStrings

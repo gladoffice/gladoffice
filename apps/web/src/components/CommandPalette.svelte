@@ -17,6 +17,7 @@
   } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { ui } from '../lib/ui.svelte'
+  import { install, installEntryShown } from '../lib/install.svelte'
   import { icon } from '../icons'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
@@ -60,6 +61,9 @@
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
       { id: 'about', label: t('aboutGladOffice'), run: () => (ui.aboutOpen = true) },
+      ...(installEntryShown()
+        ? [{ id: 'install', label: t('installApp'), run: () => (install.open = true) }]
+        : []),
       ...(tab && (ai.available || agentDock.open)
         ? [
             {

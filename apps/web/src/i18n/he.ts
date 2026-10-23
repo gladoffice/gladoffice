@@ -246,4 +246,38 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'עוד על GladOffice',
   privacyLink: 'פרטיות',
+  installApp: 'התקנת אפליקציה',
+  installTitle: 'התקנת GladOffice',
+  installIntro:
+    'התקינו את GladOffice כדי לפתוח אותו מה-Dock, מתפריט ״התחל״ או ממסך הבית, בחלון משלו.',
+  installNow: 'התקנה',
+  installYourBrowser: 'הדפדפן שלך',
+  installOtherBrowsers: 'דפדפנים אחרים',
+  installOffline:
+    'אחרי הביקור הראשון, האפליקציה המותקנת נפתחת גם ללא חיבור לאינטרנט. AI ותבניות או תמונות שמעולם לא פתחתם עדיין דורשים חיבור.',
+  installHint: 'התקינו את GladOffice במכשיר הזה: הוא נפתח בחלון משלו ופועל גם בלי אינטרנט.',
+  installHintAction: 'איך מתקינים',
+  installHintDismiss: 'הסתרת הטיפ הזה',
+  installLoadFailed: 'לא ניתן לטעון את מדריך ההתקנה: {error}',
+  guideTitle_chrome: 'Chrome במחשב',
+  guideSteps_chrome:
+    'לחצו על סמל ההתקנה בקצה סרגל הכתובות, או פתחו את התפריט ⋮ › הפעלת Cast, שמירה ושיתוף › התקנת הדף כאפליקציה…',
+  guideTitle_edge: 'Edge במחשב',
+  guideSteps_edge: 'פתחו את התפריט … › יישומים › התקן אתר זה כיישום.',
+  guideTitle_chromium: 'Opera, Brave ודפדפנים אחרים מבוססי Chromium',
+  guideSteps_chromium: 'לחצו על סמל ההתקנה בסרגל הכתובות, או חפשו ״התקנה״ בתפריט הדפדפן.',
+  guideTitle_safariMac: 'Safari ב-Mac',
+  guideSteps_safariMac: 'ב-macOS 14 Sonoma ואילך, בחרו קובץ › הוספה ל-Dock.',
+  guideTitle_ios: 'iPhone ו-iPad',
+  guideSteps_ios: 'הקישו על כפתור ״שיתוף״ ואז על ״הוספה למסך הבית״.',
+  guideTitle_android: 'Android',
+  guideSteps_android: 'פתחו את תפריט הדפדפן (⋮) › התקנת אפליקציה או הוספה למסך הבית.',
+  guideTitle_firefoxAndroid: 'Firefox עבור Android',
+  guideSteps_firefoxAndroid: 'פתחו את התפריט (⋮) › התקנה או הוספה למסך הבית.',
+  guideTitle_firefoxWindows: 'Firefox ב-Windows',
+  guideSteps_firefoxWindows:
+    'ב-Firefox 143 ואילך, לחצו על הסמל ״הוספת לשונית לשורת המשימות״ בקצה סרגל הכתובות.',
+  guideTitle_firefox: 'Firefox ב-Mac או ב-Linux',
+  guideSteps_firefox:
+    'Firefox לא יכול להתקין כאן אפליקציות אינטרנט. כדי להתקין את GladOffice, פתחו אותו ב-Chrome, ב-Edge או ב-Safari.',
 } satisfies ShellStrings
