@@ -96467,7 +96467,7 @@ Pinned revision: 77738f3ed9b15f627196cc5bbd7f6406814ba2fb
 Bundled artifact: apps/music/src/glint.wasm, derived from bindings/wasm/glint.wasm.
 Modified by GladOffice: specialize the format argument to MP3, remove unused exports
 and optimize with binaryen 123.0.0. The reproducible preparation tool is
-apps/music/src/prepare-mp3.mjs. GladOffice supplies its own MIT WebAssembly host glue.
+apps/music/scripts/prepare-mp3.mjs. GladOffice supplies its own MIT WebAssembly host glue.
 The upstream build uses Emscripten, with only glint and its standard C/C++ runtime;
 no LAME, Shine, GPL or LGPL encoder is linked.
 

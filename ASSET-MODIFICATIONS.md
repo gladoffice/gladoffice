@@ -393,3 +393,9 @@ It applies to debug builds only (docs/spec/mobile.md, Local runs).
 asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-256 is in
 `tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
 Reserved Font Name is kept as it is.
+
+`apps/music/src/glint.wasm` is `bindings/wasm/glint.wasm` from
+<https://github.com/CrispStrobe/glint> at revision `77738f3ed9b15f627196cc5bbd7f6406814ba2fb`
+(MIT), rebuilt with binaryen 123.0.0 by `apps/music/scripts/prepare-mp3.mjs`: the encode
+function's format argument is fixed to MP3, the AAC and Opus paths and the decoder exports
+are removed, and the module is optimized. The licence is in `THIRD-PARTY-NOTICES.txt`.
