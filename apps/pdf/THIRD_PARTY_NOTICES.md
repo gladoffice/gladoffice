@@ -1,6 +1,6 @@
 # Third-party notices
 
-The PDF editor (imported from gladoffice-pdf, MIT) bundles or derives from the following
+The PDF editor (MIT) bundles or derives from the following
 open-source software. The web build's complete, generated inventory is
 `dist/licenses/THIRD-PARTY-NOTICES.txt` (see `tools/gen-web-notices.mjs`).
 

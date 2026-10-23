@@ -10,12 +10,11 @@ graph at build time.
 Bundled fonts and their licenses are documented in
 apps/docs/src/renderer/fonts/README.md.
 
-PDF editor (gladoffice-pdf)
+PDF editor
 
-apps/pdf is gladoffice-pdf by Tom Chen, Apache-2.0 licensed (apps/pdf/LICENSE), imported
-with its history. Its in-place text editing core is derived from Stirling PDF
-(MIT). Its bundled fonts, OCR data and libraries are listed in
-apps/pdf/THIRD_PARTY_NOTICES.md.
+apps/pdf is by the author of GladOffice and is Apache-2.0 licensed (apps/pdf/LICENSE).
+Its in-place text editing core is derived from Stirling PDF (MIT). Its bundled
+fonts, OCR data and libraries are listed in apps/pdf/THIRD_PARTY_NOTICES.md.
 
 Office Open XML schemas
 
@@ -25,17 +24,12 @@ distributed in the python-docx repository (ref/xsd), with one marked local
 amendment (see tools/ooxml-validate/README.md). They are used only by tests
 and development tooling and are not shipped in the application.
 
-artboard
+Design editor and template library
 
 packages/artboard (the design editor and its template gallery components) and
-packages/templates (the template library, validator and search index) come
-from artboard (https://github.com/artboard/artboard), imported with
-its history. artboard is by the same author as GladOffice and is licensed
-under the Apache-2.0 License:
-
-  Copyright (c) 2026 Artboard contributors
-
-  Licensed under the Apache License, Version 2.0 (LICENSE-APACHE at the root of the GladOffice repository).
+packages/templates (the template library, validator and search index) are by
+the author of GladOffice and are Apache-2.0 licensed, like the rest of the new
+GladOffice code (LICENSE-APACHE).
 
 Microsoft PowerPoint built-in table style XML
 
