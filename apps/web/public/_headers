@@ -22,6 +22,15 @@
 /licenses/*
   Content-Type: text/plain; charset=utf-8
 
+# Site metadata for search engines and AI agents (docs/spec/architecture.md, Site metadata)
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/agents.md
+  Content-Type: text/markdown; charset=utf-8
+/schema/*
+  Content-Type: application/schema+json
+  Access-Control-Allow-Origin: *
+
 # Present for websites and apps: the sandboxed frame runs the exported pages' scripts and
 # loads nothing (docs/spec/editors.md, Website & App design > Present). Its own policy
 # replaces the site's ("!" detaches the one above on Cloudflare Pages); the hash is its

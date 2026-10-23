@@ -47,7 +47,7 @@ const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const link = (href: string, text: string) => `<a href="${escape(href)}">${escape(text)}</a>`
 // hreflang: the region-neutral code, except the two Chinese scripts
-const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
+export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
 function renderPage(
   page: SitePage,

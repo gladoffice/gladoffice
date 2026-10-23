@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The JSON Schema of a `.glad` file (docs/spec/architecture.md, Site metadata), made from
+ * the tables `parseGladOfficeFile` checks a file against: a file the schema accepts
+ * opens, one it rejects does not. Only what decides that is a constraint here. Every
+ * other field is optional, and the reader resets or drops a malformed optional value
+ * instead of refusing the file, so the schema leaves such values alone: it never
+ * rejects a file GladOffice opens.
+ */
+import { CHART_TYPES } from '../chart/data'
+
+/** the `schema` a `.glad` file carries */
+export const GLAD_SCHEMA_VERSION = 3
+export const GLAD_ELEMENT_TYPES = [
+  'text',
+  'image',
+  'shape',
+  'line',
+  'group',
+  'table',
+  'chart',
+  'media',
+] as const
+export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design'] as const
+export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
+/** media plays from the document itself: a data URL of audio or video, or a blob URL */
+export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
+
+/**
+ * A JSON Schema `pattern` (ECMA-262, no flags) that matches what `re` matches: for a
+ * case-insensitive expression each letter outside a class becomes `[xX]`, and `a-z`
+ * inside a class `a-zA-Z`. Enough for the simple expressions above.
+ */
+export function flaglessPattern(re: RegExp): string {
+  if (/[^iu]/.test(re.flags)) throw new Error(`unsupported flags ${re.flags}`)
+  const source = re.source
+  if (!re.flags.includes('i')) return source
+  let out = ''
+  let inClass = false
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i]!
+    if (c === '\\') {
+      if (/[a-zA-Z]/.test(source[i + 1] ?? '')) throw new Error('unsupported escape')
+      out += c + source[++i]
+    } else if (inClass) {
+      if (c === ']') inClass = false
+      if (source.startsWith('a-z', i)) {
+        out += 'a-zA-Z'
+        i += 2
+      } else if (/[a-zA-Z]/.test(c)) out += c.toLowerCase() + c.toUpperCase()
+      else out += c
+    } else if (c === '[') {
+      inClass = true
+      out += c
+    } else if (/[a-zA-Z]/.test(c)) out += `[${c.toLowerCase()}${c.toUpperCase()}]`
+    else out += c
+  }
+  return out
+}
+
+/** a number the reader takes: JSON reads 1e999 as Infinity, which it refuses */
+const finite = { type: 'number', minimum: -Number.MAX_VALUE, maximum: Number.MAX_VALUE }
+const positive = { type: 'number', exclusiveMinimum: 0, maximum: Number.MAX_VALUE }
+const element = { $ref: '#/$defs/element' }
+const when = (type: string, then: Record<string, unknown>) => ({
+  if: { properties: { type: { const: type } } },
+  then,
+})
+
+/** the schema, with `id` as its `$id` (the address it is published at) */
+export function gladSchema(id?: string): Record<string, unknown> {
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    ...(id ? { $id: id } : {}),
+    title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
+    description:
+      'A design, presentation, website or app made in GladOffice. This schema checks what decides whether GladOffice opens the file; every other field is optional, and a malformed optional value is reset to its default or dropped when the file opens.',
+    type: 'object',
+    required: ['schema', 'name', 'width', 'height', 'pages'],
+    properties: {
+      schema: { const: GLAD_SCHEMA_VERSION },
+      name: { type: 'string' },
+      width: positive,
+      height: positive,
+      kind: {
+        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, the others in Design. Another value is dropped.`,
+        examples: [...GLAD_DOC_KINDS],
+      },
+      pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
+    },
+    $defs: {
+      page: {
+        type: 'object',
+        required: ['id', 'background', 'elements'],
+        properties: {
+          id: { type: 'string' },
+          background: {
+            description:
+              'a colour, or a gradient {type, angle, stops}; another value becomes white',
+            type: ['string', 'object', 'array'],
+          },
+          elements: { type: 'array', items: element },
+        },
+      },
+      element: {
+        type: 'object',
+        required: ['type', 'x', 'y', 'width', 'height'],
+        properties: {
+          type: { enum: [...GLAD_ELEMENT_TYPES] },
+          x: finite,
+          y: finite,
+          width: finite,
+          height: finite,
+        },
+        allOf: [
+          when('group', {
+            required: ['children'],
+            properties: { children: { type: 'array', items: element } },
+          }),
+          when('table', {
+            required: ['columns', 'rows'],
+            properties: {
+              columns: { type: 'array', minItems: 1, items: positive },
+              rows: {
+                type: 'array',
+                minItems: 1,
+                items: { type: 'object', required: ['height'], properties: { height: finite } },
+              },
+            },
+          }),
+          when('media', {
+            required: ['kind', 'src', 'mimeType'],
+            properties: {
+              kind: { enum: [...GLAD_MEDIA_KINDS] },
+              src: { type: 'string', pattern: flaglessPattern(GLAD_MEDIA_SRC) },
+              mimeType: { type: 'string' },
+            },
+          }),
+          when('chart', {
+            required: ['chart'],
+            properties: {
+              chart: {
+                type: 'object',
+                required: ['type', 'categories', 'series'],
+                properties: {
+                  type: { enum: [...CHART_TYPES] },
+                  categories: { type: 'array' },
+                  series: { type: 'array', minItems: 1 },
+                },
+              },
+            },
+          }),
+        ],
+      },
+    },
+  }
+}

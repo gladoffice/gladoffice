@@ -1,0 +1,41 @@
+# GladOffice
+
+> GladOffice (https://gladoffice.com) is a free, open-source office suite that runs in the browser: documents, spreadsheets, presentations, PDF, designs, websites and mobile app mockups, and code or Markdown. There is no account and no tracking; files are opened and saved on the user's own device, and the installed app works offline. AI features are optional and use the user's own provider key.
+
+Key facts:
+
+- Free, with no sign-up. Files never go to a GladOffice server; the site is a static web app (a PWA that can be installed and opened from the operating system's file manager).
+- Over 7,600 templates (presentations, websites, mobile apps, posters, social posts, documents and more).
+- The interface is in 21 languages: English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese, Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch, Polish, Czech, Malay and Hebrew. It switches live, with no reload.
+- Licence: open source, Apache-2.0 (GladOffice's own code is Apache-2.0; code from other projects keeps its Apache-2.0 licence). The source repository is not public yet.
+
+## Pages
+
+- [About](https://gladoffice.com/about): what GladOffice is, its version, source and licences
+- [Privacy](https://gladoffice.com/privacy): what is and is not collected (no analytics, no tracking, no accounts, no cookies sent to a server)
+- [About (Simplified Chinese)](https://gladoffice.com/zh/about), [Privacy (Simplified Chinese)](https://gladoffice.com/zh/privacy)
+- [About (Traditional Chinese)](https://gladoffice.com/zh-TW/about), [Privacy (Traditional Chinese)](https://gladoffice.com/zh-TW/privacy)
+- [The app](https://gladoffice.com/): one address for every interface language
+
+## Formats
+
+- Docs (word processing): opens .docx, .doc, .odt, .docm, .dotx, .dotm and .rtf; saves Word files; exports PDF, HTML and PNG.
+- Sheets (spreadsheets): opens .xlsx, .xls, .csv, .ods, .xlsm, .xltx, .xltm, .xlsb and .tsv; saves .xlsx (and .xls, .ods, .csv with Save As); exports PDF and CSV.
+- Slides (presentations): opens .pptx, .ppt, .pptm, .ppsx, .potx and .odp; saves PowerPoint files, and a new deck as .glad; exports PDF, PNG, MP4 video and HTML.
+- PDF: opens and edits PDF files; converts to DOCX, PPTX, XLSX, PNG and text.
+- Design, Website & App (`.glad`): posters, social posts, logos, websites and mobile app screens; exports PNG, JPG, PDF, SVG, HTML, animated GIF and video.
+- Code & Text: Markdown, plain text, HTML, JSON, CSS, JavaScript, TypeScript, YAML, XML and other text files; Markdown exports to DOCX.
+
+## For AI agents
+
+- [agents.md](https://gladoffice.com/agents.md): how to write a `.glad` file (a design, presentation, website or app) for a user to open in GladOffice, with examples
+- [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of what GladOffice accepts when it opens a `.glad` file, generated from the app's own file reader; [version 3, pinned](https://gladoffice.com/schema/glad-3.json)
+- Word, Excel and PowerPoint: write standard .docx, .xlsx or .pptx files; GladOffice opens them as they are.
+- In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user sends a message. AI edits go through the same undoable operations as the user's own edits.
+- Command line and MCP server (coming): the `gladoffice` npm package will read, create and edit Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serve the same commands as a Model Context Protocol server for coding agents. It is not published yet.
+
+## Optional
+
+- [Licence](https://gladoffice.com/licenses/LICENSE)
+- [Third-party notices](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt)
+- [Sitemap](https://gladoffice.com/sitemap.xml)
