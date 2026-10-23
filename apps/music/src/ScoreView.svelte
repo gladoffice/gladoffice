@@ -1,0 +1,317 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { barBeats, parseKey, staffPitch, timeline, type Issue } from '@gladoffice/music-core'
+  import type { Address, MusicController } from './controller.svelte'
+  import { layoutScore, xForTick, type LaidSystem } from './layout'
+  import type { DrawnBar } from './notation'
+  import type { Player } from './player.svelte'
+  import { translate, type MusicKey, type MusicStrings } from './strings'
+  import type { Params } from '@gladoffice/i18n'
+
+  let {
+    controller,
+    player,
+    strings,
+    onChord,
+    onBarMenu,
+    onFill,
+    onFailure,
+  }: {
+    controller: MusicController
+    player: Player
+    strings: MusicStrings
+    /** the chord editor for a bar's beat, opened at a point in the page */
+    onChord: (section: string, bar: number, beat: number, at: { x: number; y: number }) => void
+    onBarMenu: (section: string, bar: number, at: { x: number; y: number }) => void
+    /** a rest clicked on the staff becomes this pitch */
+    onFill: (address: Address, pitch: number) => void
+    onFailure: (message: string) => void
+  } = $props()
+
+  const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+
+  let width = $state(0)
+  let host: HTMLDivElement
+  const systems = $derived<LaidSystem[]>(
+    width > 0 ? layoutScore(controller.doc, controller.track, width) : [],
+  )
+  /** each system's drawn bars, once drawn */
+  let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
+  let drawnKeys: string[] = []
+  const targets: HTMLDivElement[] = $state([])
+  let notation: typeof import('./notation') | undefined
+  let ready = $state(false)
+
+  $effect(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      width = host.clientWidth || 960
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      // whole pixels, so a sub-pixel change does not lay the score out again
+      width = Math.floor(entry!.contentRect.width)
+    })
+    observer.observe(host)
+    return () => observer.disconnect()
+  })
+
+  $effect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const loaded = await import('./notation')
+        await loaded.loadNotationFont()
+        if (cancelled) return
+        notation = loaded
+        ready = true
+      } catch (error) {
+        onFailure(t('scoreUnavailable'))
+        console.warn(error)
+      }
+    })()
+    return () => (cancelled = true)
+  })
+
+  // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
+  $effect(() => {
+    const list = systems
+    if (!ready) return
+    let frame = 0
+    let index = 0
+    untrack(() => {
+      drawnKeys.length = list.length
+      if (drawn.length !== list.length) drawn = list.map((_, i) => drawn[i])
+    })
+    const next = () => {
+      untrack(() => {
+        while (index < list.length && drawnKeys[index] === list[index]!.key && drawn[index]) index++
+        if (index >= list.length) return
+        const i = index++
+        const target = targets[i]
+        if (!target || !notation) return
+        try {
+          const bars = notation.drawSystem(target, list[i]!.spec)
+          drawnKeys[i] = list[i]!.key
+          const copy = [...drawn]
+          copy[i] = bars
+          drawn = copy
+        } catch (error) {
+          console.warn(error)
+          drawnKeys[i] = ''
+        }
+        frame = requestAnimationFrame(next)
+      })
+    }
+    frame = requestAnimationFrame(next)
+    return () => cancelAnimationFrame(frame)
+  })
+
+  const keyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
+  const ticksPerBeat = $derived(16 / controller.doc.global.timeSig[1])
+
+  const selectedSet = $derived.by(() => {
+    void controller.revision
+    return new Set(controller.selected().map((a) => `${a.section}:${a.bar}:${a.note}`))
+  })
+  const issuesByBar = $derived.by(() => {
+    const map = new Map<string, Issue[]>()
+    for (const issue of controller.issues)
+      if (issue.section && issue.bar) {
+        const id = `${issue.section}:${issue.bar}`
+        map.set(id, [...(map.get(id) ?? []), issue])
+      }
+    return map
+  })
+
+  function tickAt(bar: DrawnBar, x: number): number {
+    const events = bar.events
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i]!
+      if (x >= e.x - 4) {
+        const nextX = events[i + 1]?.x ?? bar.x + bar.width
+        return Math.min(
+          e.start + e.ticks - 1,
+          e.start + Math.floor(((x - e.x) / Math.max(1, nextX - e.x)) * e.ticks),
+        )
+      }
+    }
+    return 0
+  }
+
+  function pitchAt(bar: DrawnBar, y: number, clef: 'treble' | 'bass'): number {
+    const half = (bar.bottom - bar.top) / 8
+    const steps = Math.round((y - bar.top) / half)
+    // the top line: F5 on the treble clef, A3 on the bass clef
+    const diatonic = (clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
+    const letter = ((diatonic % 7) + 7) % 7
+    return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), keyInfo)))
+  }
+
+  function locate(event: MouseEvent, index: number) {
+    const bars = drawn[index]
+    const target = targets[index]
+    if (!bars || !target) return null
+    const rect = target.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    const bar = bars.find((b) => x >= b.x && x < b.x + b.width)
+    return bar ? { bar, x, y } : null
+  }
+
+  function pointerDown(event: PointerEvent, index: number) {
+    if (event.button !== 0) return
+    const hit = locate(event, index)
+    if (!hit) return
+    const { bar, x, y } = hit
+    if (y < bar.top - 12) {
+      const beat = 1 + Math.floor(tickAt(bar, x) / ticksPerBeat)
+      onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
+      return
+    }
+    let found = bar.events[0]
+    for (const e of bar.events) if (x >= e.x - 6) found = e
+    if (!found) return
+    const address = { section: bar.section, bar: bar.bar, note: found.note }
+    host.focus()
+    if (found.rest && !event.shiftKey) {
+      controller.select(address)
+      onFill(address, pitchAt(bar, y, systems[index]!.spec.clef))
+    } else controller.select(address, event.shiftKey)
+  }
+
+  function contextMenu(event: MouseEvent, index: number) {
+    const hit = locate(event, index)
+    if (!hit) return
+    event.preventDefault()
+    onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
+  }
+
+  // the playback cursor follows the music
+  let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
+  const expanded = $derived(timeline(controller.doc))
+  $effect(() => {
+    if (!player.playing) {
+      cursor = null
+      return
+    }
+    let frame = 0
+    const tick = () => {
+      const beats = player.position() / (60 / controller.doc.global.bpm)
+      const length = barBeats(controller.doc.global.timeSig)
+      const at = expanded[Math.floor(beats / length)]
+      cursor = null
+      if (at)
+        drawn.forEach((bars, s) => {
+          const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
+          if (!bar) return
+          const tickInBar = ((beats - at.start) / length) * (length * 4)
+          cursor = {
+            system: s,
+            x: xForTick(bar.events, tickInBar, bar.x + bar.width),
+            top: bar.top - 14,
+            height: bar.bottom - bar.top + 28,
+          }
+        })
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  })
+
+  /** Scroll the cursor's system into view while playing. */
+  let shownSystem = -1
+  $effect(() => {
+    const s = cursor?.system ?? -1
+    if (s >= 0 && s !== shownSystem) {
+      shownSystem = s
+      targets[s]?.parentElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  })
+
+  const beatX = (bar: DrawnBar, beat: number) =>
+    xForTick(bar.events, (beat - 1) * ticksPerBeat, bar.x + bar.width)
+</script>
+
+<div
+  class="music-score"
+  bind:this={host}
+  tabindex="-1"
+  role="application"
+  aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
+>
+  <div class="music-paper">
+    <h1 class="music-title">{controller.doc.meta.title}</h1>
+    {#if controller.doc.meta.composer}
+      <p class="music-composer">{controller.doc.meta.composer}</p>
+    {/if}
+    {#each systems as system, index (index)}
+      <div class="music-system" data-system={index}>
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+          class="music-system-svg"
+          bind:this={targets[index]}
+          onpointerdown={(event) => pointerDown(event, index)}
+          oncontextmenu={(event) => contextMenu(event, index)}
+        ></div>
+        {#if drawn[index]}
+          {#each drawn[index] as bar, b (b)}
+            {@const laid = system.bars[b]}
+            {#if laid?.sectionStart}
+              <span class="music-section-name" style:left="{bar.x}px">{laid.sectionName}</span>
+            {/if}
+            {#if issuesByBar.has(`${bar.section}:${bar.bar}`)}
+              <span
+                class="music-issue"
+                style:left="{bar.x}px"
+                style:top="{bar.top - 6}px"
+                style:width="{bar.width}px"
+                style:height="{bar.bottom - bar.top + 12}px"
+                title={issuesByBar
+                  .get(`${bar.section}:${bar.bar}`)!
+                  .map((i) => i.message)
+                  .join('\n')}
+              ></span>
+            {/if}
+            {#each laid?.chords ?? [] as chord (chord.beat)}
+              <button
+                type="button"
+                class="music-chord"
+                style:left="{beatX(bar, chord.beat)}px"
+                style:top="{bar.top - 34}px"
+                title={t('editChord')}
+                onclick={(event) =>
+                  onChord(bar.section, bar.bar, chord.beat, { x: event.clientX, y: event.clientY })}
+                >{chord.symbol}</button
+              >
+            {/each}
+            {#each bar.events as e (e.note)}
+              {#if selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
+                <span
+                  class="music-selected"
+                  style:left="{e.box.x - 3}px"
+                  style:top="{Math.min(e.box.y, bar.top) - 3}px"
+                  style:width="{e.box.w + 6}px"
+                  style:height="{Math.max(e.box.y + e.box.h, bar.bottom) -
+                    Math.min(e.box.y, bar.top) +
+                    6}px"
+                ></span>
+              {/if}
+            {/each}
+          {/each}
+        {/if}
+        {#if cursor?.system === index}
+          <span
+            class="music-cursor"
+            style:left="{cursor.x}px"
+            style:top="{cursor.top}px"
+            style:height="{cursor.height}px"
+          ></span>
+        {/if}
+      </div>
+    {/each}
+    {#if !ready}
+      <p class="music-loading">{t('loadingScore')}</p>
+    {/if}
+  </div>
+</div>

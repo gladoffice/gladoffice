@@ -14,7 +14,7 @@ export type {
   ToolExecution,
   ExecutedToolCall,
 } from '@gladoffice/agent-core'
-export type AgentDomain = 'docs' | 'sheets' | 'artboard' | 'text' | 'pdf'
+export type AgentDomain = 'docs' | 'sheets' | 'artboard' | 'text' | 'pdf' | 'music'
 export type AgentErrorCode =
   'invalid' | 'unsupported' | 'forbidden' | 'stale' | 'busy' | 'timeout' | 'disposed'
 export type Reply<T> = { ok: true; value: T } | { ok: false; code: AgentErrorCode; message: string }

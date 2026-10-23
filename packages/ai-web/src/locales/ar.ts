@@ -70,6 +70,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'التصاميم والمواقع والتطبيقات',
   editor_code: 'الكود والنص',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'رفض OpenRouter المفتاح المستخدم لاتخاذ القرارات عبر Jev. تحقّق من المفتاح في إعدادات الذكاء الاصطناعي.',
   rememberDesktop: 'تذكّر مفاتيحي في سلسلة مفاتيح النظام',

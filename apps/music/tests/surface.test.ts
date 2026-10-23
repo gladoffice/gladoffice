@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type {
+  AgentSurface,
+  EditorContext,
+  EditorHandle,
+  OfficeFile,
+  Reply,
+  ToolExecution,
+} from '@gladoffice/platform'
+import { parseMusicFile } from '@gladoffice/music-core'
+import { mountEditor } from '../src/index'
+import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
+
+const sampleBytes = new TextEncoder().encode(sample)
+const file = (): OfficeFile => ({
+  id: 'm1',
+  name: 'morning-light.gladmusic',
+  bytes: sampleBytes,
+  mimeType: 'application/vnd.gladoffice.music+json',
+  lastModified: 1,
+})
+
+afterEach(() => document.body.replaceChildren())
+
+async function open(sessionId: string | null = 'music-mount-1') {
+  const context: EditorContext = {
+    file: file(),
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    ...(sessionId ? { agentSessionId: sessionId } : {}),
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  }
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle: EditorHandle = await mountEditor(host, context)
+  const agent = handle.agent as AgentSurface
+  const value = <T>(reply: Reply<T>): T => {
+    if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+    return reply.value
+  }
+  async function run(runId: string, calls: { name: string; input: Record<string, unknown> }[]) {
+    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    const results: ToolExecution[] = []
+    for (const [i, call] of calls.entries())
+      results.push(value(await agent.execute({ runId, call: { id: `call${i}`, ...call } })))
+    value(await agent.endRun({ runId }))
+    return results
+  }
+  const undoRun = async (runId: string) => value(await agent.undoRun({ runId }))
+  const score = async () => parseMusicFile((await handle.save()).bytes)
+  return { handle, context, agent, value, run, undoRun, score }
+}
+
+const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
+  doc.sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody![0]!.pitch
+
+describe('music agent surface', () => {
+  it('reads the score and lists its tools', async () => {
+    const { agent, value, run, handle } = await open()
+    const context = value(await agent.inspect({}))
+    expect(context.manifest.domain).toBe('music')
+    expect(context.manifest.tools.map((t) => t.name)).toEqual([
+      'music_read',
+      'music_apply',
+      'guide',
+    ])
+    expect(context.document).toContain('Tempo 96 BPM, D major, 4/4; form: intro a b a2')
+    const [read, guide] = await run('read', [
+      { name: 'music_read', input: { section: 'a' } },
+      { name: 'guide', input: { topic: 'notes' } },
+    ])
+    expect(read!.output).toContain('bar 1 | chords D@1')
+    expect(read!.output).toContain('melody: F#5/4 E5/8 D5/8 A4/4 D5/4')
+    expect(read!.output).not.toContain('Section b ')
+    expect(guide!.output).toContain('set_note')
+    handle.dispose()
+  })
+
+  it('music surface applies ops as one undoable step', async () => {
+    const { run, handle, score, context } = await open()
+    const [result] = await run('edit', [
+      {
+        name: 'music_apply',
+        input: {
+          ops: [
+            { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'G5' },
+            { op: 'set_chord', section: 'a', bar: 1, symbol: 'Em7' },
+          ],
+        },
+      },
+    ])
+    expect(result!.mutated).toBe(true)
+    expect(context.onDirty).toHaveBeenCalledWith(true)
+    expect(firstNote(await score())).toBe(79)
+    // the editor's own undo reverts the whole batch in one step
+    expect(await handle.undo!()).toBe(true)
+    const after = await score()
+    expect(firstNote(after)).toBe(78)
+    expect(after.sections[1]!.bars[0]!.chords).toEqual([{ beat: 1, symbol: 'D' }])
+    handle.dispose()
+  })
+
+  it('music surface rejects a bad batch without changing the score', async () => {
+    const { run, handle, score, undoRun } = await open()
+    const [result] = await run('bad', [
+      {
+        name: 'music_apply',
+        input: {
+          ops: [
+            { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 60 },
+            { op: 'set_chord', section: 'a', bar: 1, symbol: 'Zz' },
+          ],
+        },
+      },
+    ])
+    expect(result!.isError).toBe(true)
+    expect(result!.output).toContain('"index":1')
+    expect(firstNote(await score())).toBe(78)
+    expect(await undoRun('bad')).toBe('gone')
+    handle.dispose()
+  })
+
+  it('music surface undoes a run only while it is the latest change', async () => {
+    const { run, handle, score, undoRun } = await open()
+    const edit = (pitch: number) => ({
+      name: 'music_apply',
+      input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch }] },
+    })
+    await run('one', [edit(80), edit(81)])
+    expect(firstNote(await score())).toBe(81)
+    expect(await undoRun('one')).toBe('undone')
+    expect(firstNote(await score())).toBe(78)
+    await run('two', [edit(83)])
+    // a later change by the user: the run is no longer the latest
+    await run('user', [edit(84)])
+    expect(await undoRun('two')).toBe('not-latest')
+    expect(firstNote(await score())).toBe(84)
+    handle.dispose()
+  })
+
+  it('has no agent surface without a mount session', async () => {
+    const { handle } = await open(null)
+    expect(handle.agent).toBeUndefined()
+    handle.dispose()
+  })
+})

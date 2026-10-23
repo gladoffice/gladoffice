@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The music editor's state (docs/spec/music.md, Editor): the score, its history and the
+ * selection. Every change goes through `applyMusicOps`; one batch is one history step.
+ */
+import {
+  applyMusicOps,
+  barEvents,
+  checkScore,
+  notesTracks,
+  type Issue,
+  type MusicDoc,
+  type NoteEvent,
+} from '@gladoffice/music-core'
+import type { OpFailure } from '@gladoffice/platform/op-catalog'
+
+/** One event of a notes track: section id, 1-based bar and note. */
+export interface Address {
+  section: string
+  bar: number
+  note: number
+}
+export interface Selection {
+  anchor: Address
+  focus: Address
+}
+
+interface Step {
+  id: number
+  before: MusicDoc
+  after: MusicDoc
+}
+
+export const sameAddress = (a: Address, b: Address) =>
+  a.section === b.section && a.bar === b.bar && a.note === b.note
+
+export class MusicController {
+  doc = $state.raw<MusicDoc>(undefined as unknown as MusicDoc)
+  selection = $state.raw<Selection | null>(null)
+  /** the notes track the staff shows */
+  track = $state('')
+  issues = $derived.by<Issue[]>(() => checkScore(this.doc))
+  /** bumps on every change, for the views that depend on the score */
+  revision = $state(0)
+  private undoStack: Step[] = []
+  private redoStack: Step[] = []
+  private nextStep = 1
+  canUndo = $state(false)
+  canRedo = $state(false)
+  onChange: (doc: MusicDoc) => void = () => {}
+
+  constructor(doc: MusicDoc) {
+    this.doc = doc
+    this.track = notesTracks(doc)[0]?.id ?? ''
+  }
+
+  /** Apply a batch as one history step: the step id, or the failure. */
+  apply(ops: unknown[]): { step: number; summary: string[] } | { failure: OpFailure } {
+    const result = applyMusicOps(this.doc, ops)
+    if ('failure' in result) return result
+    const step: Step = { id: this.nextStep++, before: this.doc, after: result.doc }
+    this.undoStack.push(step)
+    if (this.undoStack.length > 200) this.undoStack.shift()
+    this.redoStack = []
+    this.set(result.doc)
+    return { step: step.id, summary: result.summary }
+  }
+
+  /** The ids of the history steps, latest last. */
+  latestSteps(count: number): number[] {
+    return this.undoStack.slice(-count).map((s) => s.id)
+  }
+
+  undo(): boolean {
+    const step = this.undoStack.pop()
+    if (!step) return false
+    this.redoStack.push(step)
+    this.set(step.before)
+    return true
+  }
+
+  redo(): boolean {
+    const step = this.redoStack.pop()
+    if (!step) return false
+    this.undoStack.push(step)
+    this.set(step.after)
+    return true
+  }
+
+  /** Replace the whole score (opening the example), clearing the history. */
+  replace(doc: MusicDoc): void {
+    this.undoStack = []
+    this.redoStack = []
+    this.selection = null
+    this.track = notesTracks(doc)[0]?.id ?? ''
+    this.set(doc)
+  }
+
+  private set(doc: MusicDoc): void {
+    this.doc = doc
+    this.canUndo = this.undoStack.length > 0
+    this.canRedo = this.redoStack.length > 0
+    if (!doc.tracks.some((t) => t.id === this.track && t.kind === 'notes'))
+      this.track = notesTracks(doc)[0]?.id ?? ''
+    this.selection = this.selection && this.clamp(this.selection)
+    this.revision++
+    this.onChange(doc)
+  }
+
+  /** Every event of the shown track, in score order. */
+  addresses(): Address[] {
+    const out: Address[] = []
+    for (const section of this.doc.sections)
+      section.bars.forEach((bar, b) => {
+        barEvents(this.doc, bar, this.track).forEach((_, n) =>
+          out.push({ section: section.id, bar: b + 1, note: n + 1 }),
+        )
+      })
+    return out
+  }
+
+  event(address: Address): NoteEvent | undefined {
+    const bar = this.doc.sections.find((s) => s.id === address.section)?.bars[address.bar - 1]
+    return bar ? barEvents(this.doc, bar, this.track)[address.note - 1] : undefined
+  }
+
+  /** The selected events, in score order. */
+  selected(): Address[] {
+    if (!this.selection) return []
+    const all = this.addresses()
+    const a = all.findIndex((x) => sameAddress(x, this.selection!.anchor))
+    const f = all.findIndex((x) => sameAddress(x, this.selection!.focus))
+    if (a < 0 || f < 0) return []
+    return all.slice(Math.min(a, f), Math.max(a, f) + 1)
+  }
+
+  select(address: Address | null, extend = false): void {
+    if (!address) this.selection = null
+    else if (extend && this.selection)
+      this.selection = { anchor: this.selection.anchor, focus: address }
+    else this.selection = { anchor: address, focus: address }
+  }
+
+  /** Move the selection to the previous or next event. */
+  step(by: -1 | 1): void {
+    const all = this.addresses()
+    const at = this.selection ? all.findIndex((x) => sameAddress(x, this.selection!.focus)) : -1
+    const next = all[Math.max(0, Math.min(all.length - 1, at < 0 ? 0 : at + by))]
+    if (next) this.select(next)
+  }
+
+  /** A selection still inside the score after an edit: clipped to the bar's events. */
+  private clamp(selection: Selection): Selection | null {
+    const fix = (address: Address): Address | null => {
+      const section = this.doc.sections.find((s) => s.id === address.section)
+      if (!section) return null
+      const bar = Math.min(address.bar, section.bars.length)
+      const events = barEvents(this.doc, section.bars[bar - 1]!, this.track)
+      return { section: address.section, bar, note: Math.min(address.note, events.length) }
+    }
+    const anchor = fix(selection.anchor)
+    const focus = fix(selection.focus)
+    return anchor && focus ? { anchor, focus } : null
+  }
+}

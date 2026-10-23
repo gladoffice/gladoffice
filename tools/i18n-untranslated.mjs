@@ -84,6 +84,7 @@ export const SETS = [
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   { en: 'apps/code/src/strings.ts', dir: 'apps/code/src/i18n' },
+  { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/pdf/src/locales/en.json', dir: 'apps/pdf/src/locales' },
   { en: 'apps/sheets/src/chrome/strings.ts', dir: 'apps/sheets/src/chrome/i18n' },
   { en: 'apps/sheets/src/renderer/i18n/ai/en.ts', dir: 'apps/sheets/src/renderer/i18n/ai' },

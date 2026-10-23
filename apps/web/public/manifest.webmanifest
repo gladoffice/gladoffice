@@ -62,7 +62,8 @@
         "application/vnd.ms-word.template.macroEnabled.12": [".dotm"],
         "application/msword": [".doc"],
         "application/vnd.oasis.opendocument.text": [".odt"],
-        "application/rtf": [".rtf"]
+        "application/rtf": [".rtf"],
+        "application/vnd.gladoffice.music+json": [".gladmusic"]
       },
       "launch_type": "multiple-clients"
     }

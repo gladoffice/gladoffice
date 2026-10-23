@@ -71,6 +71,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: '디자인, 웹사이트, 앱',
   editor_code: '코드 및 텍스트',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'OpenRouter가 Jev 판단용 키를 거부했습니다. AI 설정에서 키를 확인하세요.',
   rememberDesktop: '시스템 키체인에 내 키 기억하기',

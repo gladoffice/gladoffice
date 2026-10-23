@@ -25,6 +25,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** zh dictionaries; each one's zh-TW sibling is generated (and listed in .gitignore) */
 export const SOURCES = [
   'apps/code/src/i18n/zh.ts',
+  'apps/music/src/i18n/zh.ts',
   'apps/pdf/src/locales/zh.json',
   'apps/sheets/src/chrome/i18n/zh.ts',
   'apps/sheets/src/renderer/i18n/ai/zh.ts',

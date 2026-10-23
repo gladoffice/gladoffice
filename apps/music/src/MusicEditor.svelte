@@ -1,0 +1,557 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
+  import {
+    barBeats,
+    notesTracks,
+    parseKey,
+    pitchName,
+    timeline,
+    type Duration,
+  } from '@gladoffice/music-core'
+  import type { OpFailure } from '@gladoffice/platform/op-catalog'
+  import ChordEditor from './ChordEditor.svelte'
+  import Panel from './Panel.svelte'
+  import ScoreView from './ScoreView.svelte'
+  import type { Address, MusicController } from './controller.svelte'
+  import { trackName } from './names'
+  import type { Player } from './player.svelte'
+  import { translate, type MusicKey, type MusicStrings } from './strings'
+
+  let {
+    controller,
+    player,
+    strings,
+    lang,
+    onOpen,
+    onSave,
+    onSaveAs,
+    onExportWav,
+    onOpenExample,
+  }: {
+    controller: MusicController
+    player: Player
+    strings: MusicStrings
+    lang: string
+    onOpen: () => void
+    onSave: () => void
+    onSaveAs: () => void
+    onExportWav: (bits: 16 | 24) => Promise<void>
+    onOpenExample: () => Promise<void>
+  } = $props()
+
+  const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+  const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
+  let message = $state('')
+  let chord = $state<{
+    section: string
+    bar: number
+    beat: number
+    at: { x: number; y: number }
+  } | null>(null)
+  let menu = $state<{ section: string; bar: number; at: { x: number; y: number } } | null>(null)
+  let looping = $state(false)
+
+  /** What a refused edit says, in the user's language. */
+  function explain(failure: OpFailure): string {
+    const error = failure.error
+    const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
+    if (symbol !== undefined) return t('unknownChord', { symbol })
+    if (/crosses the bar line/.test(error)) return t('crossesBarLine')
+    if (/at least one bar/.test(error)) return t('lastBar')
+    if (/at least one section/.test(error)) return t('lastSection')
+    if (/form would be empty/.test(error)) return t('formEmpty')
+    if (/MIDI 0-127/.test(error)) return t('pitchOutOfRange')
+    if (/dot is allowed/.test(error)) return t('noDottedSixteenth')
+    return t('editRefused')
+  }
+
+  function apply(ops: unknown[]): boolean {
+    const result = controller.apply(ops)
+    if ('failure' in result) {
+      message = explain(result.failure)
+      return false
+    }
+    message = ''
+    return true
+  }
+
+  const selected = $derived.by(() => {
+    void controller.revision
+    return controller.selected()
+  })
+  const first = $derived(selected[0])
+
+  function describe(address: Address): string {
+    const event = controller.event(address)
+    const section = controller.doc.sections.find((s) => s.id === address.section)
+    if (!event || !section) return ''
+    const key = parseKey(controller.doc.global.key) ?? parseKey('C major')!
+    return t('selectionInfo', {
+      section: section.name,
+      bar: address.bar,
+      note: address.note,
+      pitch: event.pitch === null ? t('rest') : pitchName(event.pitch, key),
+      duration: t(durationKey(event.dur)),
+    })
+  }
+  function durationKey(d: Duration): MusicKey {
+    const plain = (
+      { 1: 'durWhole', 2: 'durHalf', 4: 'durQuarter', 8: 'durEighth', 16: 'dur16th' } as const
+    )[d.base]
+    return d.dots ? (`${plain}Dotted` as MusicKey) : plain
+  }
+
+  const track = () => controller.track
+  /** set_note on every selected event (or only the first) */
+  function eachSelected(build: (a: Address) => Record<string, unknown>, onlyFirst = false): void {
+    const list = onlyFirst ? selected.slice(0, 1) : selected
+    if (!list.length) return
+    apply(list.map((a) => ({ ...a, track: track(), ...build(a) })))
+  }
+
+  function transpose(event: KeyboardEvent, up: boolean): void {
+    if (!selected.length) return
+    const sign = up ? 1 : -1
+    const by =
+      event.ctrlKey || event.metaKey
+        ? { semitones: 12 * sign }
+        : event.shiftKey
+          ? { semitones: sign }
+          : { steps: sign }
+    // one transpose op per section of the selection
+    const ops: Record<string, unknown>[] = []
+    for (const section of new Set(selected.map((a) => a.section))) {
+      const inSection = selected.filter((a) => a.section === section)
+      const a = inSection[0]!
+      const z = inSection.at(-1)!
+      ops.push({
+        op: 'transpose',
+        section,
+        bar: a.bar,
+        note: a.note,
+        toBar: z.bar,
+        toNote: z.note,
+        track: track(),
+        ...by,
+      })
+    }
+    apply(ops)
+  }
+
+  function setDuration(base: Duration['base']): void {
+    eachSelected(() => ({ op: 'set_note', dur: { base } }), true)
+  }
+  function toggleDot(): void {
+    const a = first
+    const event = a && controller.event(a)
+    if (!a || !event) return
+    if (event.dur.base === 16) {
+      message = t('noDottedSixteenth')
+      return
+    }
+    eachSelected(
+      () => ({
+        op: 'set_note',
+        dur: event.dur.dots ? { base: event.dur.base } : { base: event.dur.base, dots: 1 },
+      }),
+      true,
+    )
+  }
+  function rest(): void {
+    eachSelected(() => ({ op: 'delete_note' }))
+  }
+
+  /** N: a copy of the selected note after it, selected. */
+  function stepInput(): void {
+    const a = first
+    const event = a && controller.event(a)
+    if (!a || !event) return
+    const section = controller.doc.sections.find((s) => s.id === a.section)!
+    const count = controller
+      .addresses()
+      .filter((x) => x.section === a.section && x.bar === a.bar).length
+    const pitch = event.pitch ?? 72
+    if (a.note < count) {
+      if (
+        apply([
+          {
+            op: 'insert_note',
+            section: a.section,
+            bar: a.bar,
+            note: a.note + 1,
+            track: track(),
+            pitch,
+            dur: event.dur,
+          },
+        ])
+      )
+        controller.select({ ...a, note: a.note + 1 })
+      return
+    }
+    const ops: unknown[] = []
+    if (a.bar === section.bars.length) ops.push({ op: 'add_bar', section: a.section })
+    ops.push({
+      op: 'set_note',
+      section: a.section,
+      bar: a.bar + 1,
+      note: 1,
+      track: track(),
+      pitch,
+      dur: event.dur,
+    })
+    if (apply(ops)) controller.select({ section: a.section, bar: a.bar + 1, note: 1 })
+  }
+
+  const DURATION_KEYS: Record<string, Duration['base']> = {
+    '3': 16,
+    '4': 8,
+    '5': 4,
+    '6': 2,
+    '7': 1,
+  }
+
+  function keydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement
+    if (target.closest('input, select, textarea, [contenteditable], .music-panel, .music-popover'))
+      return
+    const mod = event.ctrlKey || event.metaKey
+    const key = event.key
+    let handled = true
+    if (mod && key.toLowerCase() === 'z') {
+      if (event.shiftKey) controller.redo()
+      else controller.undo()
+    } else if (mod && key.toLowerCase() === 'y') controller.redo()
+    else if (mod) handled = false
+    else if (key === 'ArrowUp' || key === 'ArrowDown') transpose(event, key === 'ArrowUp')
+    else if (key === 'ArrowLeft' || key === 'ArrowRight')
+      controller.step(key === 'ArrowLeft' ? -1 : 1)
+    else if (key in DURATION_KEYS) setDuration(DURATION_KEYS[key]!)
+    else if (key === '1' || key === '2') message = t('shortDurationsLater')
+    else if (key === '.') toggleDot()
+    else if (key === '0' || key === 'Delete' || key === 'Backspace') rest()
+    else if (key === 'n' || key === 'N') stepInput()
+    else if (key === ' ') togglePlay()
+    else if (key === 'Escape') {
+      controller.select(null)
+      menu = null
+    } else handled = false
+    if (handled) event.preventDefault()
+  }
+
+  // the bars the selection covers, as a time range of their first time through the form
+  function selectionRange(): { start: number; end: number } | null {
+    if (!selected.length) return null
+    const bars = timeline(controller.doc)
+    const length = barBeats(controller.doc.global.timeSig)
+    const spb = 60 / controller.doc.global.bpm
+    const a = selected[0]!
+    const z = selected.at(-1)!
+    const from = bars.findIndex((b) => b.section.id === a.section && b.bar === a.bar)
+    if (from < 0) return null
+    let to = bars.findIndex((b, i) => i >= from && b.section.id === z.section && b.bar === z.bar)
+    if (to < 0) to = from
+    return { start: bars[from]!.start * spb, end: (bars[to]!.start + length) * spb }
+  }
+
+  function togglePlay(): void {
+    if (player.playing) player.stop()
+    else void player.play()
+  }
+  function toggleLoop(): void {
+    const range = looping ? null : selectionRange()
+    if (!looping && !range) {
+      message = t('selectToLoop')
+      return
+    }
+    looping = !!range
+    player.setLoop(range)
+  }
+
+  /** The bar the toolbar's bar buttons act on: the selection's, else the last one. */
+  function currentBar(): { section: string; bar: number } {
+    if (first) return { section: first.section, bar: first.bar }
+    const last = controller.doc.sections.at(-1)!
+    return { section: last.id, bar: last.bars.length }
+  }
+
+  const clock = (seconds: number) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+  let now = $state(0)
+  $effect(() => {
+    if (!player.playing) {
+      now = player.position()
+      return
+    }
+    const timer = setInterval(() => (now = player.position()), 250)
+    return () => clearInterval(timer)
+  })
+
+  const notes = $derived(notesTracks(controller.doc))
+  const issueText = $derived(controller.issues.map((i) => i.message).join('\n'))
+  const chordSymbol = (section: string, bar: number, beat: number) =>
+    controller.doc.sections
+      .find((s) => s.id === section)
+      ?.bars[bar - 1]?.chords?.find((c) => c.beat === beat)?.symbol ?? ''
+
+  // a press outside the context menu closes it
+  $effect(() => {
+    if (!menu) return
+    const close = (event: Event) => {
+      if (!(event.target as Element).closest('.music-menu')) menu = null
+    }
+    window.addEventListener('pointerdown', close, true)
+    return () => window.removeEventListener('pointerdown', close, true)
+  })
+
+  const durations: { base: Duration['base']; key: MusicKey; digit: string }[] = [
+    { base: 16, key: 'dur16th', digit: '3' },
+    { base: 8, key: 'durEighth', digit: '4' },
+    { base: 4, key: 'durQuarter', digit: '5' },
+    { base: 2, key: 'durHalf', digit: '6' },
+    { base: 1, key: 'durWhole', digit: '7' },
+  ]
+  const selectedDuration = $derived.by(() => {
+    void controller.revision
+    return first ? controller.event(first)?.dur : undefined
+  })
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="gladoffice-music" onkeydown={keydown}>
+  <div class="music-toolbar">
+    <FileMenu
+      {lang}
+      {onOpen}
+      {onSave}
+      {onSaveAs}
+      extraItems={[
+        { label: t('exportWav16'), separatorBefore: true, onSelect: () => void onExportWav(16) },
+        { label: t('exportWav24'), onSelect: () => void onExportWav(24) },
+        { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
+      ]}
+    />
+    <div class="music-group" role="group" aria-label={t('transport')}>
+      <button
+        type="button"
+        class="music-tool music-play"
+        aria-pressed={player.playing}
+        title={`${player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
+        onclick={togglePlay}
+      >
+        {#if player.playing}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" /></svg
+          >
+        {:else}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
+        {/if}
+        <span>{player.playing ? t('stop') : t('play')}</span>
+      </button>
+      <button
+        type="button"
+        class="music-tool"
+        aria-pressed={looping}
+        title={t('loopSelection')}
+        onclick={toggleLoop}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M3 9V7a3 3 0 0 1 3-3h7m0 0-2-2m2 2-2 2M13 7v2a3 3 0 0 1-3 3H3m0 0 2 2m-2-2 2-2"
+          /></svg
+        >
+        <span class="music-tool-label">{t('loop')}</span>
+      </button>
+      <span class="music-clock" aria-label={t('position')}
+        >{clock(now)} / {clock(player.duration)}</span
+      >
+      <label class="music-tempo">
+        <span>{t('tempo')}</span>
+        <input
+          type="number"
+          min="20"
+          max="300"
+          value={controller.doc.global.bpm}
+          onchange={(event) =>
+            apply([
+              { op: 'set_global', bpm: Number((event.currentTarget as HTMLInputElement).value) },
+            ])}
+        />
+      </label>
+    </div>
+    <div class="music-group" role="group" aria-label={t('edit')}>
+      <button
+        type="button"
+        class="music-tool"
+        title={`${t('undo')} (${shortcut('⌘Z')})`}
+        disabled={!controller.canUndo}
+        onclick={() => controller.undo()}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M4 6h6a3 3 0 0 1 0 6H7M4 6l2.5-2.5M4 6l2.5 2.5" /></svg
+        >
+      </button>
+      <button
+        type="button"
+        class="music-tool"
+        title={`${t('redo')} (${shortcut('⇧⌘Z')})`}
+        disabled={!controller.canRedo}
+        onclick={() => controller.redo()}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M12 6H6a3 3 0 0 0 0 6h3m3-6L9.5 3.5M12 6 9.5 8.5" /></svg
+        >
+      </button>
+    </div>
+    <div class="music-group" role="group" aria-label={t('duration')}>
+      {#each durations as d (d.base)}
+        <button
+          type="button"
+          class="music-tool music-duration"
+          aria-pressed={selectedDuration?.base === d.base}
+          title={`${t(d.key)} (${d.digit})`}
+          disabled={!first}
+          onclick={() => setDuration(d.base)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <ellipse cx="6" cy="12" rx="3" ry="2.2" class:filled={d.base >= 4} />
+            {#if d.base > 1}<path d="M9 12V2" />{/if}
+            {#if d.base >= 8}<path d="M9 2c2 1 3 2.5 3 4" />{/if}
+            {#if d.base >= 16}<path d="M9 5c2 1 3 2.5 3 4" />{/if}
+          </svg>
+        </button>
+      {/each}
+      <button
+        type="button"
+        class="music-tool"
+        aria-pressed={!!selectedDuration?.dots}
+        title={`${t('dot')} (.)`}
+        disabled={!first}
+        onclick={toggleDot}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><circle cx="8" cy="8" r="2" class="filled" /></svg
+        >
+      </button>
+      <button
+        type="button"
+        class="music-tool"
+        title={`${t('makeRest')} (0)`}
+        disabled={!first}
+        onclick={rest}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l4 4-3 3 4 4c-2-1-4 0-3 2" /></svg>
+      </button>
+      <button
+        type="button"
+        class="music-tool"
+        title={`${t('insertNote')} (N)`}
+        disabled={!first}
+        onclick={stepInput}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+      </button>
+    </div>
+    <div class="music-group" role="group" aria-label={t('bars')}>
+      <button
+        type="button"
+        class="music-tool"
+        title={t('addBarAfter')}
+        onclick={() => {
+          const b = currentBar()
+          apply([{ op: 'add_bar', section: b.section, at: b.bar + 1 }])
+        }}><span class="music-tool-label">{t('addBar')}</span></button
+      >
+      <button
+        type="button"
+        class="music-tool"
+        title={t('duplicateBar')}
+        onclick={() => apply([{ op: 'duplicate_bar', ...currentBar() }])}
+        ><span class="music-tool-label">{t('duplicate')}</span></button
+      >
+      <button
+        type="button"
+        class="music-tool"
+        title={t('deleteBar')}
+        onclick={() => apply([{ op: 'delete_bar', ...currentBar() }])}
+        ><span class="music-tool-label">{t('delete')}</span></button
+      >
+    </div>
+    {#if notes.length > 1}
+      <select class="music-select" aria-label={t('staffTrack')} bind:value={controller.track}>
+        {#each notes as tr (tr.id)}
+          <option value={tr.id}>{trackName(tr, strings)}</option>
+        {/each}
+      </select>
+    {/if}
+    <span class="music-render-state" aria-live="polite"
+      >{player.rendering ? t('rendering') : player.lastRender ? t('ready') : ''}</span
+    >
+  </div>
+
+  <div class="music-body">
+    <ScoreView
+      {controller}
+      {player}
+      {strings}
+      onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
+      onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
+      onFill={(address, pitch) => apply([{ op: 'set_note', ...address, track: track(), pitch }])}
+      onFailure={(text) => (message = text)}
+    />
+    <Panel {controller} {strings} {apply} />
+  </div>
+
+  <div class="music-status">
+    <span>{first ? describe(first) : t('hintSelect')}</span>
+    {#if message}<span class="music-message" role="status">{message}</span>{/if}
+    <span class="music-status-end">
+      {#if controller.issues.length}
+        <span class="music-issues" title={issueText}
+          >{t('issueCount', { count: controller.issues.length })}</span
+        >
+      {/if}
+      <span
+        >{t(controller.doc.global.key.endsWith('minor') ? 'keyMinor' : 'keyMajor', {
+          tonic: controller.doc.global.key.split(' ')[0] ?? '',
+        })}</span
+      >
+      <span>{controller.doc.global.timeSig.join('/')}</span>
+    </span>
+  </div>
+
+  {#if chord}
+    {@const c = chord}
+    <ChordEditor
+      {strings}
+      keyName={controller.doc.global.key}
+      bar={c.bar}
+      beat={c.beat}
+      current={chordSymbol(c.section, c.bar, c.beat)}
+      at={c.at}
+      onSet={(symbol) => {
+        const result = controller.apply([
+          { op: 'set_chord', section: c.section, bar: c.bar, beat: c.beat, symbol },
+        ])
+        return 'failure' in result ? explain(result.failure) : null
+      }}
+      onClose={() => (chord = null)}
+    />
+  {/if}
+
+  {#if menu}
+    {@const m = menu}
+    <div class="music-menu" role="menu" style:left="{m.at.x}px" style:top="{m.at.y}px">
+      {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })]] as const as [key, run] (key)}
+        <button
+          type="button"
+          role="menuitem"
+          onclick={() => {
+            menu = null
+            run()
+          }}>{t(key)}</button
+        >
+      {/each}
+    </div>
+  {/if}
+</div>

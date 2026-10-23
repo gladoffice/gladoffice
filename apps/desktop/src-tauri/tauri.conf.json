@@ -185,6 +185,12 @@
         "name": "Plain text",
         "mimeType": "text/plain",
         "role": "Editor"
+      },
+      {
+        "ext": ["gladmusic"],
+        "name": "GladOffice music score",
+        "mimeType": "application/vnd.gladoffice.music+json",
+        "role": "Editor"
       }
     ],
     "linux": {

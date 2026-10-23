@@ -279,7 +279,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
 
 const INSTRUCTIONS_KEY = 'gladoffice.ai.instructions.v1'
 /** The editors that take their own instructions: `EditorKind` of `@gladoffice/platform`. */
-export const INSTRUCTION_EDITORS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
+export const INSTRUCTION_EDITORS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'] as const
 export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
 /** The longest instructions one editor keeps. */
 export const MAX_INSTRUCTIONS = 4000

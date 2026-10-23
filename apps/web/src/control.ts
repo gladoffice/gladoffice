@@ -72,7 +72,7 @@ export interface ControlTemplate {
   pages: number
 }
 /** Home's create cards (docs/spec/shell.md, Create). */
-export const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code'] as const
+export const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code', 'music'] as const
 export type NewKind = (typeof NEW_KINDS)[number]
 export interface SaveOutcome {
   saved: boolean

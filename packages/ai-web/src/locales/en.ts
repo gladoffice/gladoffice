@@ -69,6 +69,7 @@ export const en = {
   editor_pdf: 'PDF',
   editor_design: 'Designs, websites and apps',
   editor_code: 'Code and text',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
   // The desktop app: keys in the system keychain, requests sent by the app (no CORS),

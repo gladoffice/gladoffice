@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -53,6 +53,7 @@ describe('kind colours', () => {
       '#65af06',
       '#d33922',
       '#24292f',
+      '#c2185b',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })

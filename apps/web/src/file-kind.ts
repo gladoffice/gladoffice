@@ -6,7 +6,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 
-export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
+export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'] as const
 
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
@@ -80,6 +80,8 @@ export const editors: Record<
       'log',
     ],
   },
+  // scores with notation and a synthesizer (docs/spec/music.md)
+  music: { extensions: ['gladmusic'], typical: 1 },
 }
 
 /**
@@ -124,9 +126,10 @@ export const homeCategories: {
     exports: ['DOCX', 'PPTX', 'XLSX', 'PNG', 'TXT'],
   },
   { id: 'code', kind: 'code', formats: cardFormats('code'), exports: ['DOCX'] },
+  { id: 'music', kind: 'music', formats: cardFormats('music'), exports: ['WAV'] },
 ]
 
-/** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD */
+/** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD, GLADMUSIC */
 export const dropFormats = editorKinds.map((kind) => editors[kind].extensions[0].toUpperCase())
 
 /** an editor's typical formats, then the format its new files save as, each once */
@@ -181,6 +184,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/pdf': 'pdf',
     'application/vnd.gladoffice+json': 'design',
     'application/vnd.gladoffice+json': 'design',
+    'application/vnd.gladoffice.music+json': 'music',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

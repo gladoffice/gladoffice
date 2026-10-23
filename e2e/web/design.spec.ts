@@ -431,7 +431,7 @@ test('mixed Chinese and Arabic or Thai text draws in the fallback fonts', async 
   expect(await independentlyReadPdfText(bytes)).toContain('请给我一份米饭')
 })
 
-test('home lists the seven categories in order', async ({ page }) => {
+test('home lists the eight categories in order', async ({ page }) => {
   await expect(page.locator('.create-card .card-title')).toHaveText([
     'Document',
     'Spreadsheet',
@@ -440,6 +440,7 @@ test('home lists the seven categories in order', async ({ page }) => {
     'Website & App',
     'PDF',
     'Code & Text',
+    'Music',
   ])
 })
 

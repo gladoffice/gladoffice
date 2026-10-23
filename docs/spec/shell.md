@@ -50,6 +50,7 @@ In right-to-left languages the order mirrors.
   | Website & App | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
   | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
+  | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -146,10 +147,10 @@ window` (`e2e/web/layout.spec.ts`).
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
 - **Create.** One compact card per category (icon, name, one-line description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text; seven across on a desktop.
+  PDF, Code & Text, Music ([music.md](music.md)); eight across on a desktop.
   - A tag on each card's bottom edge names the typical file types it opens:
     `.docx .doc .odt`, `.xlsx .xls .csv`, `.pptx .ppt .glad` (a new deck saves as
-    `.glad`), `.pdf`, `.glad` (Design and Website & App), `.md .txt .html`. The tag comes from
+    `.glad`), `.pdf`, `.glad` (Design and Website & App), `.md .txt .html`, `.gladmusic`. The tag comes from
     the list of formats each editor opens (`editors` in `apps/web/src/file-kind.ts`): its
     first few, then the format a new file saves as. A format moved to the front of that
     list appears on the card. Acceptance: `each card names the typical formats its editor
@@ -158,7 +159,7 @@ opens, and what a new file saves as`.
     ("Also exports: PDF · HTML · PNG"), apart from the open-format tag: Document PDF ·
     HTML · PNG; Spreadsheet PDF · ODS; Presentation PDF · PNG · MP4 · HTML; Design PNG ·
     JPG · PDF · SVG; Web & App HTML · PNG · PDF; PDF DOCX · PPTX · XLSX · PNG · TXT; Code
-    & Text DOCX. At most five, true to the editor's export menus and Save As formats,
+    & Text DOCX; Music WAV. At most five, true to the editor's export menus and Save As formats,
     never one the tag already names (`exports` on `homeCategories` in
     `apps/web/src/file-kind.ts`). The label is translated; the format names are not.
     Acceptance: `each card names a few other formats its editor writes, apart from the
@@ -789,7 +790,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 
 ## Acceptance (test names)
 
-- `home lists the seven categories in order`
+- `home lists the eight categories in order`
 - `every editor has a File menu on <platform>`, Linux and macOS: a new document of each
   kind, and an opened PDF, shows the File menu (`e2e/web/file-menu.spec.ts`)
 - `the language menu opens on hover and on tap`

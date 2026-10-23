@@ -469,7 +469,7 @@ h2 {
 }
 .create-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 22px 12px;
   /* room for the template counts on the cards' top edge */
   padding-top: 9px;
@@ -496,6 +496,11 @@ h2 {
   --file-color: var(--kind-code-accent);
   --file-tile: var(--kind-code);
   --file-on: var(--kind-code-on-accent);
+}
+.music {
+  --file-color: var(--kind-music-accent);
+  --file-tile: var(--kind-music);
+  --file-on: var(--kind-music-on-accent);
 }
 .pdf {
   --file-color: var(--gladoffice-pdf);

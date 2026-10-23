@@ -71,6 +71,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'ดีไซน์ เว็บไซต์ และแอป',
   editor_code: 'โค้ดและข้อความ',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'OpenRouter ปฏิเสธคีย์สำหรับการตัดสินใจของ Jev โปรดตรวจสอบคีย์ในการตั้งค่า AI',
   rememberDesktop: 'จดจำคีย์ของฉันในพวงกุญแจของระบบ',

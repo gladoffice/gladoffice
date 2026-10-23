@@ -165,6 +165,10 @@ html {
   --kind-code-accent: #24292f;
   --kind-code-accent-hover: #000000;
   --kind-code-on-accent: #ffffff;
+  --kind-music: #c2185b;
+  --kind-music-accent: #ad1457;
+  --kind-music-accent-hover: #880e4f;
+  --kind-music-on-accent: #ffffff;
   /* Design's tile: amber, a white palette and four coloured dots (owner, 2026-10-20) */
   --kind-design-tile-bg: #f4b400;
   --kind-design-tile-fill: #ffffff;
@@ -259,6 +263,9 @@ html {
   --kind-code-accent: #d0d7de;
   --kind-code-accent-hover: #e6edf3;
   --kind-code-on-accent: #18191d;
+  --kind-music-accent: #f06292;
+  --kind-music-accent-hover: #f48fb1;
+  --kind-music-on-accent: #18191d;
 
   color-scheme: dark;
 }
@@ -336,6 +343,9 @@ html {
     --kind-code-accent: #d0d7de;
     --kind-code-accent-hover: #e6edf3;
     --kind-code-on-accent: #18191d;
+    --kind-music-accent: #f06292;
+    --kind-music-accent-hover: #f48fb1;
+    --kind-music-on-accent: #18191d;
 
     color-scheme: dark;
   }

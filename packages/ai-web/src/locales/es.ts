@@ -72,6 +72,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'Diseños, sitios web y apps',
   editor_code: 'Código y texto',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'OpenRouter rechazó la clave para las decisiones de Jev. Revisa la clave en los ajustes de IA.',
   rememberDesktop: 'Recordar mis claves en el llavero del sistema',

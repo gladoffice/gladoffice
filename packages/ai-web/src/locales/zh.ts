@@ -69,6 +69,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: '设计、网站和应用',
   editor_code: '代码与文本',
+  editor_music: 'Music',
   error_decisionsKeyRejected: 'OpenRouter拒绝了用于Jev决策的密钥。请在AI设置中检查密钥。',
   rememberDesktop: '在系统钥匙串中记住我的密钥',
   rememberNoteDesktop:

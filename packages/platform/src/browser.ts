@@ -31,6 +31,8 @@ const mimeTypes: Record<string, string> = {
   gif: 'image/gif',
   svg: 'image/svg+xml',
   webp: 'image/webp',
+  gladmusic: 'application/vnd.gladoffice.music+json',
+  wav: 'audio/wav',
 }
 export function mimeTypeForName(name: string): string {
   return mimeTypes[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'

@@ -100,6 +100,7 @@ const editorSources: Record<string, string> = {
   pdf: '/apps/pdf/src/web/index.ts',
   design: '/packages/artboard/src/island.ts',
   code: '/apps/code/src/index.ts',
+  music: '/apps/music/src/index.ts',
 }
 const workerModuleGraph: Record<string, string[]> = {}
 const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))

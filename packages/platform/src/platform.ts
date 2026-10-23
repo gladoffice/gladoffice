@@ -80,7 +80,7 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
 }
 
 /** Formats written as text that only their own editor reads: never plain text to rename. */
-const textFormats = new Set(['rtf', 'glad', 'gladoffice'])
+const textFormats = new Set(['rtf', 'glad', 'gladoffice', 'gladmusic'])
 /** Other spellings of a format's extension, accepted where the format's own is required. */
 const spellings: Record<string, string[]> = {
   jpg: ['jpeg'],

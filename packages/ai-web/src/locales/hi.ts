@@ -70,6 +70,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'डिज़ाइन, वेबसाइट और ऐप',
   editor_code: 'कोड और टेक्स्ट',
+  editor_music: 'Music',
   error_decisionsKeyRejected:
     'OpenRouter ने Jev से निर्णय लेने के लिए कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी जाँचें।',
   rememberDesktop: 'अपनी कुंजियाँ सिस्टम कीचेन में याद रखें',

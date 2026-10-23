@@ -418,7 +418,7 @@ async function main() {
     console.log(
       `stylepick engine chunk ${size.file}: ${(size.raw / 1024).toFixed(0)} KB, ${(size.gzip / 1024).toFixed(1)} KB gzip, ${(size.brotli / 1024).toFixed(1)} KB Brotli (loaded on demand).`,
     )
-  for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code']) {
+  for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music']) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
     if (!report.firstOpen?.[kind]?.some((file) => file.endsWith('.js')))

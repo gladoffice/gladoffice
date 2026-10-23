@@ -116,7 +116,7 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the seven categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the eight categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
@@ -125,6 +125,7 @@ describe('Home categories', () => {
       'web',
       'pdf',
       'code',
+      'music',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
@@ -140,6 +141,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       code: '.md .txt .html',
+      music: '.gladmusic',
     })
     // a format on a card is one the app opens: from that card's editor, or a design
     for (const { kind, formats } of homeCategories)
@@ -155,6 +157,7 @@ describe('Home categories', () => {
       web: 'HTML · PNG · PDF',
       pdf: 'DOCX · PPTX · XLSX · PNG · TXT',
       code: 'DOCX',
+      music: 'WAV',
     })
     for (const { exports, formats } of homeCategories) {
       expect(exports.length).toBeGreaterThan(0)
@@ -165,7 +168,7 @@ describe('Home categories', () => {
   })
 
   it('the drop zone names one format for each editor', () => {
-    expect(dropFormats).toEqual(['DOCX', 'XLSX', 'PPTX', 'PDF', 'GLAD', 'MD'])
+    expect(dropFormats).toEqual(['DOCX', 'XLSX', 'PPTX', 'PDF', 'GLAD', 'MD', 'GLADMUSIC'])
   })
 })
 
