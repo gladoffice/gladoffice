@@ -2300,6 +2300,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignoruje to ustawienie. Błyski występują rzadziej niż trzy razy na sekundę, a zapętlone animacje nadal mają przycisk wstrzymania.',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'Rysowanie · Esc, aby zakończyć',
+  'Select tool (put the pen down)': 'Narzędzie zaznaczania (odłóż pióro)',
 } satisfies Record<MessageKey, string>

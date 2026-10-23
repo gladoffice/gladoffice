@@ -2295,6 +2295,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Mengabaikan pengaturan tersebut. Kilatan tetap kurang dari tiga kali per detik, dan perulangan tetap memiliki tombol jeda.',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'Menggambar · Esc untuk berhenti',
+  'Select tool (put the pen down)': 'Alat pilih (letakkan pena)',
 } satisfies Record<MessageKey, string>

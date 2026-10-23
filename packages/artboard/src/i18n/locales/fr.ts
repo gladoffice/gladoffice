@@ -2316,6 +2316,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Ignore ce réglage. Les flashs restent limités à moins de trois par seconde et les animations en boucle conservent leur bouton de pause.',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'Dessin en cours · Échap pour arrêter',
+  'Select tool (put the pen down)': 'Outil de sélection (poser le stylo)',
 } satisfies Record<MessageKey, string>

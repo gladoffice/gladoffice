@@ -2269,6 +2269,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'उस सेटिंग को अनदेखा करता है। प्रति सेकंड तीन से कम फ़्लैश होते हैं और लूप में विराम बटन बना रहता है।',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'ड्रॉ मोड · रोकने के लिए Esc',
+  'Select tool (put the pen down)': 'चयन टूल (पेन रख दें)',
 } satisfies Record<MessageKey, string>

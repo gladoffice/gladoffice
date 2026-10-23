@@ -2264,6 +2264,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Bỏ qua cài đặt đó. Tần suất nhấp nháy vẫn dưới 3 lần mỗi giây và các chuyển động lặp lại vẫn có nút tạm dừng.',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'Đang vẽ · Esc để dừng',
+  'Select tool (put the pen down)': 'Công cụ chọn (đặt bút xuống)',
 } satisfies Record<MessageKey, string>

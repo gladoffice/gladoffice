@@ -2181,6 +2181,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     '忽略该设置。每秒闪烁仍少于3次，循环动画仍有暂停按钮。',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': '绘图中 · 按Esc停止',
+  'Select tool (put the pen down)': '选择工具（放下笔）',
 } satisfies Record<MessageKey, string>

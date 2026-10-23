@@ -2299,6 +2299,6 @@ export default {
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'Mengabaikan tetapan tersebut. Kilatan berlaku kurang daripada tiga kali sesaat, dan animasi berulang masih mempunyai butang jeda.',
   // the Draw tab and the select tool — English placeholders, to translate
-  'Drawing · Esc to stop': 'Drawing · Esc to stop',
-  'Select tool (put the pen down)': 'Select tool (put the pen down)',
+  'Drawing · Esc to stop': 'Sedang melukis · Esc untuk berhenti',
+  'Select tool (put the pen down)': 'Alat pemilihan (letakkan pen)',
 } satisfies Record<MessageKey, string>
