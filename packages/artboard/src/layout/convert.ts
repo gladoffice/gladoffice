@@ -263,7 +263,9 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
         height: node.box.h,
         children: kids,
         autoLayout: auto({ padding: inset(node.box, node.inner.box, inner) }),
-        layout: { width: 'fixed', height: 'hug' },
+        // a card keeps its designed size on the desktop (a hover lift is sized for it)
+        layout: { width: 'fixed', height: 'hug', minHeight: r1(node.box.h) },
+        responsive: { ...p.el.responsive, phone: { ...p.el.responsive?.phone, layout: { ...p.el.responsive?.phone?.layout, minHeight: 0 } } },
       } as GroupElement
     }
   }
@@ -431,12 +433,13 @@ function colsOf(ctx: Ctx, node: Extract<RNode, { kind: 'cols' }>): GroupElement 
         x0 = mid - half
         x1 = mid + half
       } else if (align === 'right') {
-        // a right-aligned text keeps its right edge
+        // a right-aligned text keeps its right edge; its box reaches left as far as there is room
         if (real.x + real.w <= hi) x1 = real.x + real.w
         x0 = Math.min(x0, Math.max(real.x, lo))
       } else {
+        // a left-aligned text keeps its left edge; its box reaches right as far as there is room
         if (real.x < x0 && real.x >= lo) x0 = real.x
-        if (real.x + real.w > x1 && real.x + real.w <= hi) x1 = real.x + real.w
+        x1 = Math.max(x1, Math.min(real.x + real.w, hi))
       }
     }
     ext.push({ c, x0, x1 })
@@ -784,6 +787,12 @@ export function convertPage(
   const chrome = opts.kind === 'app' ? statusBar(page, width) : new Set<string>()
   const flowPage = chrome.size ? withoutIds(page, chrome) : page
   const cut = responsiveLayout(flowPage, width, height, { rtl: opts.rtl })
+  // the top bar reaches the top of the screen, over the band the status bar was drawn in
+  const s0 = cut.sections[0]
+  if (chrome.size && s0 && s0.box.y > 0) {
+    s0.box = { ...s0.box, y: 0, h: s0.box.h + s0.box.y }
+    s0.gap = 0
+  }
   const ctx: Ctx = {
     W: width,
     els: placedById(page),

@@ -580,6 +580,16 @@ function checkCustom(errors, custom, where, cat) {
     errors.push(`${where}: custom must be a list of property names`)
 }
 
+/** a collection's items, directly or through role-less layout groups */
+function itemsOf(children) {
+  let n = 0
+  for (const c of children) {
+    if (c?.role === 'item') n++
+    else if (c?.type === 'group' && !c.role && (c.autoLayout || c.scaleContent)) n += itemsOf(c.children ?? [])
+  }
+  return n
+}
+
 function checkRole(errors, el, where) {
   if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
     errors.push(`${where}: unknown role "${el.role}"`)
@@ -594,7 +604,8 @@ function checkRole(errors, el, where) {
   if (
     el.role === 'collection' &&
     el.type === 'group' &&
-    !((el.children ?? []).filter((c) => c?.role === 'item').length >= 2)
+    // items may sit in an auto layout's role-less row or column groups (docs/spec/auto-layout.md)
+    !(itemsOf(el.children ?? []) >= 2)
   )
     errors.push(`${where}: a collection needs at least 2 children with role "item"`)
 }
@@ -814,7 +825,7 @@ function checkLayoutFields(errors, el, where, cat, isPage = false) {
   // a page's `layout` is its slide layout's name, not a child's sizing
   if (!isPage && el.layout !== undefined) for (const p of layoutProblems(el.layout)) errors.push(`${where}: ${p}`)
   if (el.responsive !== undefined) {
-    if (cat.kind !== 'site') errors.push(`${where}: responsive overrides only on websites`)
+    if (cat.kind !== 'site' && cat.kind !== 'app') errors.push(`${where}: responsive overrides only on websites and apps`)
     for (const [bp, o] of Object.entries(el.responsive ?? {})) {
       if (bp !== 'tablet' && bp !== 'phone') errors.push(`${where}: responsive.${bp}: only tablet and phone`)
       for (const k of Object.keys(o ?? {}))
@@ -1507,7 +1518,9 @@ export function validatePages(
     checkFill(errors, p.background, `page ${i} background`)
     if (p.backgroundImage !== undefined)
       checkPictureFill(errors, p.backgroundImage, `page ${i} background`)
-    if (!Array.isArray(p.elements) || p.elements.length < minElements)
+    // an auto-layout page counts what its section groups hold
+    const count = (els) => els.reduce((a, e) => a + (e?.type === 'group' && e.autoLayout ? count(e.children ?? []) : 1), 0)
+    if (!Array.isArray(p.elements) || (p.autoLayout ? count(p.elements) : p.elements.length) < minElements)
       errors.push(
         minElements > 0
           ? `page ${i}: needs at least ${minElements} elements`
