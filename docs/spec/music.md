@@ -400,11 +400,67 @@ To be written with the importer.
 
 ### Audio
 
-To be written with the encoder.
+- MP3 uses the MIT-licensed glint WebAssembly encoder: CBR 192 kbit/s, stereo,
+  44.1 kHz, dynamically imported only for MP3. Unused codecs and decoder exports
+  are removed with `prepare-mp3.mjs` (binaryen 123.0.0, development only). The pinned
+  upstream artifact and
+  license are recorded in `THIRD-PARTY-NOTICES.txt`.
+  [glint LICENSE](https://github.com/CrispStrobe/glint/blob/main/LICENSE) was checked;
+  [Shine COPYING](https://github.com/toots/shine/blob/master/COPYING) and
+  [lamejs LICENSE](https://github.com/zhuker/lamejs/blob/master/LICENSE) are LGPL and
+  excluded. No GPL or LGPL encoder is bundled.
+- Ogg Opus checks WebCodecs `AudioEncoder.isConfigSupported` for `opus`, stereo,
+  48 kHz and 160 kbit/s. A 64-tap windowed-sinc polyphase filter resamples the
+  synthesizer's 44.1 kHz output. The MIT Ogg muxer follows RFC 3533 and RFC 7845:
+  OpusHead with encoder pre-skip from decoder metadata, OpusTags, 48 kHz granules,
+  continued packets, zero laces after multiples of 255, page CRC and EOS trimming.
+- Both compressed encoders run in a same-origin module Worker, terminated after
+  success or failure. PCM is cloned, so export never detaches playback samples.
+  Without Worker, compressed export is disabled. MP3 requires WebAssembly;
+  Ogg requires the supported native Opus configuration. Unavailable formats are
+  disabled with a reason in the File menu tooltip. WAV is always the fallback.
+- [AudioEncoder browser data](https://github.com/mdn/browser-compat-data/blob/main/api/AudioEncoder.json)
+  lists Chromium 94+, Firefox 130+ and Safari 26+ (checked 2026-10-24). Native
+  codec availability still varies; runtime configuration checks decide whether Ogg
+  is enabled. MP3 uses the same WASM path in all three browsers.
+  No encoder is fetched from a third-party origin.
+- Sizes measured with esbuild TypeScript minification (`es2022`) and Brotli quality
+  11, per isolated module; these are not a production build's shared-chunk totals:
+
+  | Added audio module                    | Brotli bytes |
+  | ------------------------------------- | -----------: |
+  | Capability check and Worker client    |          370 |
+  | Worker entry                          |          199 |
+  | 64-tap resampler                      |          392 |
+  | Ogg muxer                             |          657 |
+  | Native Opus adapter                   |          967 |
+  | MP3 WASM host                         |          552 |
+  | MP3 WASM artifact (178,594 bytes raw) |       72,085 |
+
+  The MP3 payload is about 71 KiB Brotli, loaded only on MP3 export. A real stereo
+  MP3 file was decoded with the installed ffmpeg; real Opus packets remuxed through
+  the Ogg writer decode to exactly the expected 9,600 stereo samples. ffmpeg is
+  only a local verification tool, never a dependency. Browser WebCodecs itself is
+  covered by a mocked adapter test; web builds and browser E2E are outside this job.
 
 ### Editor wiring
 
-To be written with the menus.
+- File keeps Open the example song and adds Import… plus an Export group:
+  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)….
+  `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
+  `exportAs` captures bytes, and the menu writes through `context.exportFile`.
+- Import uses `platform.files.open` with MusicXML, XML, MXL, MID and MIDI filters,
+  without recording the source in recents. `context.openNew` receives a new unsaved
+  `.gladmusic` file; without it, the converted score replaces the current score.
+  Direct MusicXML/MXL/MIDI opens also convert on mount. Conversions use a fresh
+  file id and the source basename with `.gladmusic`, so saving cannot overwrite
+  the source's platform handle. Generic `.xml` stays Code & Text in the shell.
+- Nonempty import or notation-export reports open a dismissible platform dialog:
+  kind — part, measure: what, at most 50 entries plus the omitted count. Failures
+  explain that the user can try another file or export format.
+- Shell, Home, PWA and desktop register musicxml, mxl, mid and midi as music.
+  MIME mappings include notation formats and MP3/Ogg. MusicXML is protected from
+  extension-only renaming by the platform's text-format rules.
 
 ## Editor
 
@@ -575,6 +631,19 @@ SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
 
+- `music audio exports only supported compressed formats`
+- `music ogg writes CRC, packet lacing, continued pages and EOS granules`
+- `music opus resampling preserves stereo pitch and rejects images`
+- `music opus uses encoder pre-skip and trims the final granule`
+- `music mp3 encodes stereo audio into decodable CBR frames`
+- `music compressed export runs in a worker without detaching playback`
+- `music imports notation into a new gladmusic tab and shows its report`
+- `music direct imports save gladmusic under the source basename with a fresh id`
+- `music export menu writes every format through the shell`
+- `music import cancellation and failure preserve the current score`
+- `music kinds route notation files and keep generic XML as text`
+- `music MIME types are available to file dialogs and MusicXML cannot be renamed as text`
+- `desktop music associations register each notation MIME type`
 - `music file round-trips the sample score byte-identically`
 - `music file writes schema 1 unless a schema 2 feature is used`
 - `music parse refuses a schema 2 field in a schema 1 file`

@@ -33,6 +33,12 @@ const mimeTypes: Record<string, string> = {
   webp: 'image/webp',
   gladmusic: 'application/vnd.gladoffice.music+json',
   wav: 'audio/wav',
+  musicxml: 'application/vnd.recordare.musicxml+xml',
+  mxl: 'application/vnd.recordare.musicxml',
+  mid: 'audio/midi',
+  midi: 'audio/midi',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
 }
 export function mimeTypeForName(name: string): string {
   return mimeTypes[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'

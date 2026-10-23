@@ -63,7 +63,10 @@
         "application/msword": [".doc"],
         "application/vnd.oasis.opendocument.text": [".odt"],
         "application/rtf": [".rtf"],
-        "application/vnd.gladoffice.music+json": [".gladmusic"]
+        "application/vnd.gladoffice.music+json": [".gladmusic"],
+        "application/vnd.recordare.musicxml+xml": [".musicxml"],
+        "application/vnd.recordare.musicxml": [".mxl"],
+        "audio/midi": [".mid", ".midi"]
       },
       "launch_type": "multiple-clients"
     }

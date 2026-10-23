@@ -1,15 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Compressed audio export: MP3 and Ogg Opus (docs/spec/music.md, Interchange › Audio). */
+/** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
+import { supportsOpus } from './opus-encode'
 
 export type AudioFormat = 'mp3' | 'ogg'
 
-/** The compressed formats this browser can export. */
 export async function audioExportFormats(): Promise<AudioFormat[]> {
-  return []
+  if (typeof Worker === 'undefined') return []
+  const formats: AudioFormat[] = typeof WebAssembly === 'undefined' ? [] : ['mp3']
+  if (await supportsOpus()) formats.push('ogg')
+  return formats
 }
 
-/** A rendered score encoded as MP3 or Ogg Opus. */
-export async function encodeAudio(_buffer: StereoBuffer, format: AudioFormat): Promise<Uint8Array> {
-  throw new Error(`${format} export is not implemented yet`)
+export async function encodeAudio(buffer: StereoBuffer, format: AudioFormat): Promise<Uint8Array> {
+  if (typeof Worker === 'undefined')
+    throw new Error('This browser cannot run the audio encoder. Choose WAV export instead.')
+  const worker = new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' })
+  try {
+    return await new Promise<Uint8Array>((resolve, reject) => {
+      worker.onmessage = (event: MessageEvent<{ bytes?: Uint8Array; error?: string }>) => {
+        if (event.data.error) reject(new Error(event.data.error))
+        else resolve(event.data.bytes!)
+      }
+      worker.onerror = (event) =>
+        reject(new Error(event.message || 'The audio encoder failed. Choose WAV instead.'))
+      worker.onmessageerror = () =>
+        reject(new Error('Could not read the encoded audio. Choose WAV instead.'))
+      worker.postMessage({ buffer, format })
+    })
+  } finally {
+    worker.terminate()
+  }
 }

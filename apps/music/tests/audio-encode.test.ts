@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { audioExportFormats, encodeAudio } from '../src/audio-encode'
+import { encodeOpus } from '../src/opus-encode'
+
+const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampleRate: 44100 }
+afterEach(() => vi.unstubAllGlobals())
+
+it('music audio exports only supported compressed formats', async () => {
+  vi.stubGlobal('Worker', class {})
+  vi.stubGlobal('AudioEncoder', undefined)
+  expect(await audioExportFormats()).toEqual(['mp3'])
+  const supported = vi.fn(async () => ({ supported: true }))
+  vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
+  vi.stubGlobal('AudioData', class {})
+  expect(await audioExportFormats()).toEqual(['mp3', 'ogg'])
+  expect(supported).toHaveBeenCalledWith(
+    expect.objectContaining({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 }),
+  )
+  supported.mockResolvedValue({ supported: false })
+  expect(await audioExportFormats()).toEqual(['mp3'])
+  supported.mockRejectedValue(new Error('unsupported'))
+  expect(await audioExportFormats()).toEqual(['mp3'])
+  vi.stubGlobal('Worker', undefined)
+  expect(await audioExportFormats()).toEqual([])
+})
+
+it('music compressed export runs in a worker without detaching playback', async () => {
+  const workers: FakeWorker[] = []
+  class FakeWorker {
+    onmessage: ((event: { data: { bytes: Uint8Array } }) => void) | null = null
+    onerror: ((event: { message: string }) => void) | null = null
+    terminate = vi.fn()
+    constructor() {
+      workers.push(this)
+    }
+    postMessage = vi.fn(() =>
+      queueMicrotask(() => this.onmessage?.({ data: { bytes: new Uint8Array([1, 2]) } })),
+    )
+  }
+  vi.stubGlobal('Worker', FakeWorker)
+  expect(await encodeAudio(pcm, 'mp3')).toEqual(new Uint8Array([1, 2]))
+  expect(workers[0]!.postMessage).toHaveBeenCalledWith({ buffer: pcm, format: 'mp3' })
+  expect(pcm.left.byteLength).toBe(4000)
+  expect(workers[0]!.terminate).toHaveBeenCalledOnce()
+})
+
+it('music opus uses encoder pre-skip and trims the final granule', async () => {
+  let options: { output: (chunk: unknown, meta: unknown) => void }
+  let frames = 0
+  const closed = vi.fn()
+  vi.stubGlobal(
+    'AudioData',
+    class {
+      constructor(public init: { numberOfFrames: number; sampleRate: number; timestamp: number }) {
+        expect(init.sampleRate).toBe(48000)
+        frames += init.numberOfFrames
+      }
+      close = closed
+    },
+  )
+  vi.stubGlobal(
+    'AudioEncoder',
+    class {
+      state = 'configured'
+      static async isConfigSupported() {
+        return { supported: true }
+      }
+      constructor(init: typeof options) {
+        options = init
+      }
+      configure = vi.fn()
+      encode = vi.fn()
+      async flush() {
+        if (!frames) return
+        const head = new Uint8Array(19)
+        head.set(new TextEncoder().encode('OpusHead'))
+        new DataView(head.buffer).setUint16(10, 312, true)
+        options.output(
+          {
+            byteLength: 2,
+            timestamp: -6500,
+            duration: 20000,
+            copyTo: (target: Uint8Array) => target.set([0xf8, 0]),
+          },
+          { decoderConfig: { description: head } },
+        )
+        options.output(
+          {
+            byteLength: 2,
+            timestamp: 13500,
+            duration: 20000,
+            copyTo: (target: Uint8Array) => target.set([0xf8, 0]),
+          },
+          {},
+        )
+        frames = 0
+      }
+      close = vi.fn()
+    },
+  )
+  const bytes = await encodeOpus(pcm)
+  const first = new DataView(bytes.buffer)
+  expect(first.getUint16(38, true)).toBe(312)
+  let last = 0
+  for (let at = 0; at < bytes.length;) {
+    last = at
+    const n = bytes[at + 26]!
+    at += 27 + n + bytes.subarray(at + 27, at + 27 + n).reduce((a, b) => a + b, 0)
+  }
+  expect(new DataView(bytes.buffer).getBigUint64(last + 6, true)).toBe(1400n)
+  expect(closed).toHaveBeenCalled()
+})

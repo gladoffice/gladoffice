@@ -4,6 +4,12 @@ import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
   encodeWav,
+  importMusicXml,
+  importMidi,
+  exportMusicXml,
+  exportMidi,
+  type InterchangeNote,
+  type ImportResult,
   parseMusicFile,
   serialize,
   type MusicDoc,
@@ -16,6 +22,7 @@ import {
   type SaveFormat,
 } from '@gladoffice/platform'
 import MusicEditor from './MusicEditor.svelte'
+import { audioExportFormats, encodeAudio } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
 import { starterScore } from './starter'
 import { MusicController } from './controller.svelte'
@@ -26,7 +33,22 @@ import './music.css'
 const SAVE_FORMATS: SaveFormat[] = [
   { id: MUSIC_EXTENSION, extensions: [MUSIC_EXTENSION], mimeType: MUSIC_MIME },
 ]
-const EXPORT_FORMATS: SaveFormat[] = [{ id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' }]
+const EXPORT_FORMATS: SaveFormat[] = [
+  { id: 'musicxml', extensions: ['musicxml'], mimeType: 'application/vnd.recordare.musicxml+xml' },
+  { id: 'mid', extensions: ['mid'], mimeType: 'audio/midi' },
+  { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+  { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
+  { id: 'ogg', extensions: ['ogg'], mimeType: 'audio/ogg' },
+]
+const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi']
+const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
+
+async function importScore(file: OfficeFile): Promise<ImportResult> {
+  const options = { title: sourceBase(file.name) }
+  return /\.midi?$/i.test(file.name)
+    ? importMidi(file.bytes, options)
+    : importMusicXml(file.bytes, options)
+}
 
 /** A file name from a score's title, for a score not yet saved. */
 function nameFor(title: string, fallback: string): string {
@@ -51,31 +73,47 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  const strings = await loadStrings(context.lang)
+  const [strings, audioFormats] = await Promise.all([
+    loadStrings(context.lang),
+    audioExportFormats(),
+  ])
+  const exportFormats = EXPORT_FORMATS.filter(
+    (format) => (format.id !== 'mp3' && format.id !== 'ogg') || audioFormats.includes(format.id),
+  )
+  let initialReport: InterchangeNote[] = []
+  let importedName: string | undefined
+  let deriveName = !original
   let doc: MusicDoc
   if (original) {
     try {
-      doc = parseMusicFile(original.bytes)
+      if (/\.(musicxml|mxl|midi?)$/i.test(original.name)) {
+        const result = await importScore(original)
+        doc = result.doc
+        initialReport = result.report
+        importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
+        original = undefined
+      } else doc = parseMusicFile(original.bytes)
     } catch (error) {
       throw new Error(
         translate(strings, 'notMusic', {
-          name: original.name,
+          name: context.file!.name,
           reason: error instanceof Error ? error.message : String(error),
         }),
         { cause: error },
       )
     }
   } else doc = starterScore(translate(strings, 'untitledTitle'))
-  let name = original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
-  const untitledId = crypto.randomUUID()
-  let edited = false
+  let name =
+    importedName ?? original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
+  let untitledId: string = crypto.randomUUID()
+  let edited = !!importedName
   const controller = new MusicController(doc)
   const player = new Player()
 
   controller.onChange = (next) => {
     edited = true
     context.onDirty(true)
-    if (!original) {
+    if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
       if (derived !== name) context.onTitle((name = derived))
     }
@@ -83,14 +121,53 @@ export async function mountEditor(
   }
   player.render(doc, 0)
 
-  const baseName = () => name.replace(/\.gladmusic$/i, '')
-  async function wav(bits: 16 | 24): Promise<OfficeFile> {
-    const { left, right, sampleRate } = await player.current()
+  async function showReport(report: InterchangeNote[]): Promise<void> {
+    if (!report.length) return
+    const current = props.strings
+    const lines = report.slice(0, 50).map((note) =>
+      translate(current, 'reportLine', {
+        kind: translate(current, note.kind === 'dropped' ? 'reportDropped' : 'reportApproximated'),
+        location: [
+          note.part,
+          note.measure === undefined
+            ? undefined
+            : translate(current, 'reportMeasure', { n: note.measure }),
+        ]
+          .filter(Boolean)
+          .join(', '),
+        what: note.what,
+      }),
+    )
+    if (report.length > 50) lines.push(translate(current, 'reportMore', { n: report.length - 50 }))
+    await context.platform.dialogs.alert(
+      `${translate(current, 'interchangeReport')}\n\n${lines.join('\n')}`,
+    )
+  }
+
+  async function exportAs(format: string, bits: 16 | 24 = 16): Promise<OfficeFile> {
+    const descriptor = exportFormats.find((entry) => entry.id === format)
+    if (!descriptor) throw new Error(`Unsupported export format ${format}`)
+    let bytes: Uint8Array
+    if (format === 'musicxml') {
+      const result = exportMusicXml($state.snapshot(controller.doc))
+      bytes = new TextEncoder().encode(result.text)
+      await showReport(result.report)
+    } else if (format === 'mid') {
+      const result = exportMidi($state.snapshot(controller.doc))
+      bytes = result.bytes
+      await showReport(result.report)
+    } else {
+      const buffer = await player.current()
+      bytes =
+        format === 'wav'
+          ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
+          : await encodeAudio(buffer, format as 'mp3' | 'ogg')
+    }
     return {
       id: crypto.randomUUID(),
-      name: `${baseName()}.wav`,
-      bytes: encodeWav([left, right], sampleRate, bits),
-      mimeType: 'audio/wav',
+      name: `${sourceBase(name)}.${format}`,
+      bytes,
+      mimeType: descriptor.mimeType,
       lastModified: Date.now(),
     }
   }
@@ -121,13 +198,49 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
-    async onExportWav(bits: 16 | 24) {
+    audioFormats,
+    async onImport() {
+      let source: OfficeFile | undefined
       try {
-        await context.exportFile(await wav(bits))
+        ;[source] = await context.platform.files.open({ accept: IMPORT_TYPES, record: false })
+        if (!source) return
+        const result = await importScore(source)
+        const file: OfficeFile = {
+          id: crypto.randomUUID(),
+          name: `${sourceBase(source.name)}.${MUSIC_EXTENSION}`,
+          bytes: serialize(result.doc),
+          mimeType: MUSIC_MIME,
+          lastModified: Date.now(),
+        }
+        if (context.openNew) context.openNew(file)
+        else {
+          original = undefined
+          deriveName = false
+          untitledId = file.id
+          name = file.name
+          controller.replace(result.doc)
+          context.onTitle(name)
+        }
+        await showReport(result.report)
       } catch (error) {
         if (!isPlatformCancellation(error))
           await context.platform.dialogs.alert(
-            error instanceof Error ? error.message : String(error),
+            translate(props.strings, 'importFailed', {
+              name: source?.name ?? '',
+              reason: error instanceof Error ? error.message : String(error),
+            }),
+          )
+      }
+    },
+    async onExport(format: string, bits?: 16 | 24) {
+      try {
+        await context.exportFile(await exportAs(format, bits))
+      } catch (error) {
+        if (!isPlatformCancellation(error))
+          await context.platform.dialogs.alert(
+            translate(props.strings, 'exportFailed', {
+              reason: error instanceof Error ? error.message : String(error),
+            }),
           )
       }
     },
@@ -147,6 +260,11 @@ export async function mountEditor(
   })
   const app = mount(MusicEditor, { target: container, props })
   context.onTitle(name)
+  if (importedName) context.onDirty(true)
+  if (initialReport.length) {
+    flushSync()
+    void showReport(initialReport)
+  }
 
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
@@ -170,15 +288,13 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
+      deriveName = false
       // a change made while the shell wrote the file is not in it
       edited =
         new TextDecoder().decode(serialize(controller.doc)) !== new TextDecoder().decode(file.bytes)
     },
-    exportFormats: () => EXPORT_FORMATS,
-    async exportAs(format: string): Promise<OfficeFile> {
-      if (format !== 'wav') throw new Error(`Unknown export format ${format}`)
-      return wav(16)
-    },
+    exportFormats: () => exportFormats,
+    exportAs: (format: string) => exportAs(format),
     focus: () => container.querySelector<HTMLElement>('.music-score')?.focus(),
     undo: () => controller.undo(),
     redo: () => controller.redo(),
