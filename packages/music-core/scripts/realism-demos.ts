@@ -239,7 +239,7 @@ async function main(argv: string[]) {
       files[kind] = file(kind).replace(/\.wav$/, '.mp3')
     }
     for (const [kind, list] of Object.entries(clips)) write(kind, sequence(list))
-    const tonic = notes[1]!.midi
+    const tonic = notes[Math.min(1, notes.length - 1)]!.midi
     write('phrase', phrase(ours, tonic, 0.6))
     if (previous) write('phrase-previous', phrase(previous, tonic, 0.6))
     const scores = corpus

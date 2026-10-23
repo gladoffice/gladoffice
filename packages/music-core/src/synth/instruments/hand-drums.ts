@@ -127,6 +127,105 @@ function finish(out: Float64Array, sr: number, p: Params) {
   return out
 }
 
+/** A fitted mode: frequency ratio to the drum's pitch, level (dB re the strongest), T60 (s). */
+type Mode = readonly [ratio: number, db: number, t60: number]
+
+/**
+ * Fitted modes whose amplitudes add up to `level`; `lift` raises the upper ones (index k by
+ * lift^(k/2)) without raising the total, `stretch` scales the decays.
+ */
+function addModes(
+  out: Float64Array,
+  sr: number,
+  pitch: number,
+  modes: readonly Mode[],
+  level: number,
+  lift: number,
+  stretch: number,
+) {
+  const amplitudes = modes.map(([, db], k) => 10 ** (db / 20) * lift ** (k / 2))
+  const total = amplitudes.reduce((sum, a) => sum + a, 0)
+  modes.forEach(([ratio, , t60], k) =>
+    addMode(out, sr, pitch * ratio, t60 * stretch, (level * amplitudes[k]!) / total),
+  )
+}
+
+/**
+ * Djembe strokes fitted to CC0/public-domain Wikimedia Commons recordings (Michi Henning,
+ * "Djembe accompaniment"; Freddythehat, "Djembe"): the mean spectrum of each stroke's first
+ * 90 ms, its eight strongest peaks as ratios to the tone's head mode, and each peak's T60.
+ * The goblet's Helmholtz resonance (0.24) carries the bass; the slap moves the energy to
+ * the higher head modes (1.59, 2.35, 2.97).
+ */
+const DJEMBE: Record<'bass' | 'tone' | 'slap', readonly Mode[]> = {
+  bass: [
+    [0.24, 0, 0.9],
+    [0.795, -24, 0.32],
+    [1, -17, 0.23],
+    [1.24, -23, 0.38],
+    [2.04, -28, 0.23],
+    [2.52, -29, 0.32],
+    [3.73, -34, 0.41],
+  ],
+  tone: [
+    [0.24, -9, 0.63],
+    [0.41, -12, 0.23],
+    [1, 0, 0.2],
+    [1.59, -10, 0.4],
+    [2.35, -18, 0.34],
+    [2.52, -17, 0.23],
+    [2.97, -21, 0.46],
+    [3.59, -20, 0.59],
+  ],
+  slap: [
+    [0.24, -12, 0.93],
+    [0.41, -15, 0.22],
+    [1.035, -6, 0.33],
+    [1.59, 0, 0.36],
+    [2.04, -12, 0.27],
+    [2.35, -6, 0.35],
+    [2.97, -8, 0.44],
+    [3.59, -12, 0.65],
+  ],
+}
+
+/**
+ * Bongo strokes fitted to a CC0 Wikimedia Commons recording (MarleneAyni, "Bongo sound",
+ * from Freesound): ratios to the hembra's main mode, as for the djembe.
+ */
+const BONGOS: Record<'hembra' | 'macho', readonly Mode[]> = {
+  hembra: [
+    [0.81, -4, 0.11],
+    [1, 0, 0.14],
+    [1.59, -14, 0.35],
+    [1.97, -25, 0.1],
+    [2.21, -29, 0.36],
+    [2.53, -25, 0.34],
+    [3.4, -34, 0.25],
+    [4.24, -34, 0.16],
+  ],
+  macho: [
+    [1.68, -11, 0.08],
+    [1.97, -9, 0.08],
+    [2.5, 0, 0.2],
+    [3.71, -13, 0.11],
+    [4.24, -17, 0.2],
+    [4.84, -16, 0.12],
+  ],
+}
+
+/**
+ * The cajón's bass stroke fitted to a CC0 Wikimedia Commons recording (Santiago Sánchez
+ * Cifuentes, bulerías with palmas and cajón): the box's air and front-panel modes.
+ */
+const CAJON_BASS: readonly Mode[] = [
+  [1, 0, 0.51],
+  [2.59, -21, 0.11],
+  [11.6, -28, 0.11],
+  [12.4, -28, 0.12],
+  [13.3, -29, 0.11],
+]
+
 export const HAND_DRUMS = {
   /** Congas: MIDI % 12 = 0–3 open tone, 4–7 slap, 8–11 muted. */
   congas: {
@@ -174,15 +273,16 @@ export const HAND_DRUMS = {
   /** Bongos: MIDI % 12 = 0–5 hembra (low), 6–11 macho (high). */
   bongos: {
     group: 'percussion',
-    author: 'GPT 6.1 Sol xhigh',
+    author: 'Claude Opus 5.5',
+    source: 'Wikimedia Commons CC0 recording: "Bongo sound" by MarleneAyni',
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 330, min: 200, max: 550, step: 1, unit: 'Hz' },
+      pitch: { default: 345, min: 200, max: 550, step: 1, unit: 'Hz' },
       decay: { default: 0.7, min: 0.2, max: 2, step: 0.05, unit: 's' },
-      brightness: { default: 0.65, min: 0, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.2, min: 0, max: 1, step: 0.01, unit: '' },
-      body: { default: 0.3, min: 0, max: 1, step: 0.01, unit: '' },
+      brightness: { default: 0.4, min: 0, max: 1, step: 0.01, unit: '' },
+      noise: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
+      body: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
       attack: { default: 0.001, min: 0.001, max: 0.003, step: 0.0005, unit: 's' },
       release: { default: 0.025, min: 0.01, max: 0.1, step: 0.005, unit: 's' },
     },
@@ -190,55 +290,61 @@ export const HAND_DRUMS = {
     render({ midi, vel, p, sr, n, rng }) {
       const out = new Float64Array(n)
       const high = midi % 12 >= 6
-      const f = p.pitch! * (high ? 1 : 0.68)
-      const t60 = p.decay! * (high ? 0.78 : 1)
-      // Two small circular heads, with a short fingertip transient on the tighter macho.
-      addHead(out, sr, f, t60, 0.85, p.brightness! * (0.6 + 0.4 * vel))
-      addMode(out, sr, f * 0.61, t60 * 0.45, p.body! * 0.15)
-      addNoise(out, sr, rng, p.noise! * (0.2 + 0.25 * vel), t60 * 0.12, f * (5 + p.brightness! * 5))
+      const modes = BONGOS[high ? 'macho' : 'hembra']
+      // the score preferred the fitted decays 0.58 times as long, at the default decay of 0.7 s;
+      // brightness and velocity lift the upper modes
+      const lift = ((0.6 + p.brightness!) * (0.6 + 0.4 * vel)) / 0.84
+      addModes(out, sr, p.pitch!, modes, 0.62, lift, p.decay! / 1.2)
+      // the shell under the heads
+      addMode(out, sr, p.pitch! * 0.61, 0.1 * (p.decay! / 1.2), p.body! * 0.15)
+      addNoise(
+        out,
+        sr,
+        rng,
+        p.noise! * (0.23 + 0.3 * vel),
+        0.04,
+        p.pitch! * (high ? 7 : 5) * (0.5 + p.brightness!),
+      )
       return finish(out, sr, p)
     },
   },
   /** Djembe: MIDI % 12 = 0–3 bass, 4–7 tone, 8–11 slap. */
   djembe: {
     group: 'percussion',
-    author: 'GPT 6.1 Sol xhigh',
+    author: 'Claude Opus 5.5',
+    source:
+      'Wikimedia Commons recordings: "Djembe accompaniment" by Michi Henning (CC0), "Djembe" by Freddythehat (public domain)',
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 170, min: 100, max: 280, step: 1, unit: 'Hz' },
+      pitch: { default: 312, min: 180, max: 450, step: 1, unit: 'Hz' },
       decay: { default: 1.3, min: 0.3, max: 3, step: 0.05, unit: 's' },
       brightness: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.4, min: 0, max: 1, step: 0.01, unit: '' },
-      body: { default: 0.65, min: 0, max: 1, step: 0.01, unit: '' },
+      noise: { default: 0.8, min: 0, max: 1, step: 0.01, unit: '' },
+      body: { default: 0.4, min: 0, max: 1, step: 0.01, unit: '' },
       attack: { default: 0.002, min: 0.001, max: 0.003, step: 0.0005, unit: 's' },
       release: { default: 0.04, min: 0.01, max: 0.15, step: 0.005, unit: 's' },
     },
     seconds: (p) => p.decay! + p.release!,
     render({ midi, vel, p, sr, n, rng }) {
       const out = new Float64Array(n)
-      const stroke = Math.floor((midi % 12) / 4)
-      const bass = stroke === 0
-      const slap = stroke === 2
-      const f = p.pitch! * (bass ? 0.47 : slap ? 1.55 : 1)
-      const t60 = p.decay! * (bass ? 1 : slap ? 0.3 : 0.7)
-      // A goblet's low air resonance under a head excited at the centre or rim.
-      addHead(
-        out,
-        sr,
-        f,
-        t60,
-        0.76 * (slap ? 1 - 0.5 * p.noise! : 1),
-        p.brightness! * (bass ? 0.12 : slap ? 2 : 0.8) * (0.6 + 0.4 * vel),
-      )
-      addMode(out, sr, p.pitch! * 0.43, t60 * 0.7, p.body! * (bass ? 0.22 : slap ? 0.025 : 0.1))
+      const stroke = (['bass', 'tone', 'slap'] as const)[Math.floor((midi % 12) / 4)]!
+      // body scales the goblet's air resonance, the first mode of every stroke
+      const air = 20 * Math.log10(Math.max(0.001, p.body! / 0.4))
+      const modes = DJEMBE[stroke].map(([r, db, t60], k): Mode => [r, k === 0 ? db + air : db, t60])
+      const lift = ((0.4 + p.brightness!) * (0.6 + 0.4 * vel)) / 0.84
+      // the fitted decays belong to decay 1.3 s
+      addModes(out, sr, p.pitch!, modes, 0.75, lift, p.decay! / 1.3)
+      const hand = { bass: [0.08, 0.04, 1500], tone: [0.3, 0.04, 3000], slap: [0.65, 0.06, 4500] }[
+        stroke
+      ]
       addNoise(
         out,
         sr,
         rng,
-        p.noise! * (bass ? 0.08 : slap ? 0.65 : 0.3) * (0.3 + 0.7 * vel),
-        t60 * (slap ? 0.45 : 0.15),
-        1800 + 5000 * p.brightness!,
+        1.25 * p.noise! * hand[0]! * (0.3 + 0.7 * vel),
+        hand[1]!,
+        hand[2]! * (0.5 + p.brightness!),
       )
       return finish(out, sr, p)
     },
@@ -246,13 +352,15 @@ export const HAND_DRUMS = {
   /** Cajon: MIDI % 12 = 0–5 bass, 6–11 slap with snare wires. */
   cajon: {
     group: 'percussion',
-    author: 'GPT 6.1 Sol xhigh',
+    author: 'Claude Opus 5.5',
+    source:
+      'Wikimedia Commons CC0 recording: bulerías with palmas and cajón by Santiago Sánchez Cifuentes (bass stroke only)',
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 90, min: 55, max: 160, step: 1, unit: 'Hz' },
+      pitch: { default: 129, min: 55, max: 200, step: 1, unit: 'Hz' },
       decay: { default: 0.9, min: 0.25, max: 2, step: 0.05, unit: 's' },
-      brightness: { default: 0.55, min: 0, max: 1, step: 0.01, unit: '' },
+      brightness: { default: 0.8, min: 0, max: 1, step: 0.01, unit: '' },
       buzz: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
       body: { default: 0.65, min: 0, max: 1, step: 0.01, unit: '' },
       attack: { default: 0.0015, min: 0.001, max: 0.003, step: 0.0005, unit: 's' },
@@ -262,27 +370,33 @@ export const HAND_DRUMS = {
     render({ midi, vel, p, sr, n, rng }) {
       const out = new Float64Array(n)
       const slap = midi % 12 >= 6
-      const t60 = p.decay! * (slap ? 0.42 : 1)
-      // Rectangular front-panel modes, a box resonance and a noisy snare-wire tail.
+      const lift = ((0.4 + p.brightness!) * (0.6 + 0.4 * vel)) / 0.84
+      if (!slap) {
+        // the fitted bass stroke; its decays belong to decay 0.9 s
+        addModes(out, sr, p.pitch!, CAJON_BASS, 0.75, lift, p.decay! / 0.9)
+        addNoise(out, sr, rng, p.buzz! * 0.6 * (0.3 + 0.7 * vel), 0.25, 2500)
+        return finish(out, sr, p)
+      }
+      // no recorded slap without palmas: the front-panel modes near the edge and the wires
+      const t60 = p.decay! * 0.42
       addHead(
         out,
         sr,
-        p.pitch! * (slap ? 2.6 : 1),
+        p.pitch! * 1.81,
         t60,
-        slap ? 0.57 * (1 - 0.5 * p.buzz!) : 0.73,
+        0.57 * (1 - 0.5 * p.buzz!),
         p.brightness! * (0.6 + 0.4 * vel),
         PANEL,
       )
-      addMode(out, sr, p.pitch! * 0.73, p.decay! * 0.65, p.body! * (slap ? 0.07 : 0.22))
-      if (slap)
-        addNoise(
-          out,
-          sr,
-          rng,
-          p.buzz! * (0.3 + 0.4 * vel),
-          p.decay! * 0.55,
-          2000 + 4500 * p.brightness!,
-        )
+      addMode(out, sr, p.pitch! * 0.51, p.decay! * 0.65, p.body! * 0.07)
+      addNoise(
+        out,
+        sr,
+        rng,
+        p.buzz! * (0.3 + 0.4 * vel),
+        p.decay! * 0.55,
+        2000 + 4500 * p.brightness!,
+      )
       return finish(out, sr, p)
     },
   },
