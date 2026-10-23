@@ -213,6 +213,9 @@ export default {
     everywhere(t, 'top-t4', (el) => (el.link = { page: 'horaires', element: 'equipage' }))
     everywhere(t, 'top-t6', (el) => (el.link = { page: 'escales', element: 'journal' }))
     everywhere(t, 'top-t2', (el) => (el.link = { page: 'home', element: 'ligne' }))
+    // the brand's two words are the brand, the clock a label (neither is a nav link)
+    for (const id of ['top-t1', 'top-t1-r2']) everywhere(t, id, (el) => (el.role = 'brand'))
+    everywhere(t, 'top-t7', (el) => (el.role = 'label'))
 
     // ── the poster
     const hero = get(home, 'hero')

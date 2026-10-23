@@ -433,8 +433,9 @@ A website template is a small site: **3–4 pages that scroll** and link to each
 ### Nav states
 
 **One device for hover and the active page, centred on the word, never two lines.** Every topbar
-link (`role: nav` text linking to a page, in the top 220 px) carries a `navState`; the link to the
-page it is on has `"active": true`, the others none. Draw no marker of your own (no line or box
+link (`role: nav` text linking to a page or a section of one, in the top 220 px) carries a
+`navState`; the first link to the page it is on (not to its footer) has `"active": true`, the
+others none. Draw no marker of your own (no line or box
 under or behind the active link), give no link `underline` or `hover-underline`, and keep the
 active link's weight and colour the same as the others': the state draws the difference, on the
 word's own runs, so it stays centred in every language (`docs/spec/motion.md`, 9.30;

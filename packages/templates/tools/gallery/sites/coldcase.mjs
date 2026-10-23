@@ -285,7 +285,11 @@ export default {
       const time = entry.children.find((c) => c.type === 'text' && c.fontFamily === 'Stardos Stencil')
       if (time) animate(time, 'scale-in', { duration: 450, delay: 60, order: 40 + i, easing: 'overshoot', params: { from: 1.25 } })
       // the grease-pencil circles round the three contradictions
-      for (const c of entry.children) if (c.type === 'shape' && c.path) animate(c, 'draw-on', { duration: 1100, delay: 350, order: 40 + i, params: { fill: 0 } })
+      for (const c of entry.children)
+        if (c.type === 'shape' && c.path) {
+          c.strokeStyle = 'solid'
+          animate(c, 'draw-on', { duration: 1100, delay: 350, order: 40 + i, params: { fill: 0 } })
+        }
     })
 
     // ---- what Quist kept: four memo pages, each pinned askew with tape
@@ -297,7 +301,13 @@ export default {
       const tape = members.find((id) => /-p\d+$/.test(id))
       const own = tape ? { [tape]: 1.5 } : {}
       const g = tilt(memos, members, angle(metaOf.get(p.id)), { id: `notes-memo${i + 1}`, role: 'item' }, { box: { x: p.x, y: p.y, width: p.width, height: p.height }, own })
-      g.children.find((c) => c.id === p.id).shadow = { x: 0, y: 8, blur: 20, color: 'rgba(60, 40, 10, 0.28)' }
+      const paper = g.children.find((c) => c.id === p.id)
+      paper.shadow = { x: 0, y: 8, blur: 20, color: 'rgba(60, 40, 10, 0.28)' }
+      // the bond's grain at half strength, as the site lays it over each page
+      const grain = picture('coldcase-grain.webp', { id: `${p.id}-grain`, x: paper.x, y: paper.y, width: paper.width, height: paper.height }, { opacity: 0.5, rotation: paper.rotation ?? 0 })
+      delete grain.role
+      grain.deco = 'texture'
+      g.children.splice(g.children.indexOf(paper) + 1, 0, grain)
       animate(g, 'rise', { duration: 650, order: 60 + i, easing: 'settle', params: { distance: 16 } })
     })
 

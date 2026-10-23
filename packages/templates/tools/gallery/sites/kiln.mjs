@@ -13,6 +13,9 @@ const CAPTIONS = [
   { id: 'wheel-s5', ids: ['wheel-t12', 'wheel-t12-r2', 'wheel-t13'], at: 0.8 },
   { id: 'wheel-coda', ids: ['wheel-t14', 'wheel-t15', 'wheel-b1-bottom', 'wheel-t16', 'wheel-t17'], at: 0.925 },
 ]
+// the captions' place: moved up 393 px, above the hero (the site has them where the hero
+// was, which it covers)
+const CAPTION_DY = -393
 const FRAMES = [
   [0.12, 0.27],
   [0.29, 0.44],
@@ -109,11 +112,11 @@ export default {
   ],
 
   notes: [
-    'motion: home/wheel → pin-scrub, 4.6 viewports (the site’s 560vh track): the pot frames home/wheel-pot1..5 cross-fade in the site’s morph segments (0.12–0.27, 0.29–0.44, 0.46–0.61, 0.63–0.79, 0.81–0.90) and cover the hero and the cue, each caption wheel-s1..s5 and wheel-coda rises in at its window on a backing cut from its frame that hides the caption before, the rail ticks wheel-tick1..5 light in turn and the rpm reads 25 → 2 (scroll-value).',
+    'motion: home/wheel → pin-scrub, 4.6 viewports (the site’s 560vh track): the hero home/wheel-hero fades as the pin starts (scroll-fade), the pot frames home/wheel-pot1..5 cross-fade in the site’s morph segments (0.12–0.27, 0.29–0.44, 0.46–0.61, 0.63–0.79, 0.81–0.90) and cover the cue, each caption wheel-s1..s5 and wheel-coda rises in at its window on a backing cut from its frame that hides the caption before, the rail ticks wheel-tick1..5 light in turn and the rpm reads 25 → 2 (scroll-value).',
     'pictures: kiln-pot-0..5 are the site’s three.js lathe (six profiles blended by progress, throwing rings, wobble, matcap clay, slip-marked wheel head) ported to raw WebGL at p = 0, 0.27, 0.44, 0.61, 0.79 and 1, the wheel at rest; the in-between morph is a cross-fade.',
     'not carried: the wheel spinning and the pot leaning with the pointer, the throwing-ring shimmer, the cue line’s 2.4 s drop loop and the cue hiding at 2 % (it goes under the second frame), the header turning dark over the firing band, the firing chart’s crosshair tooltip.',
     'motion: site-head → fixed-backdrop with the site’s scrolled backing (rgba(227,225,219,.88)) always on.',
-    'static: exports and thumbnails show the end of the throw (the finished pot, the coda caption, every rail tick lit).',
+    'static: exports and thumbnails show the end of the throw (the finished pot, the coda caption, every rail tick lit) under the hero, which is not faded at rest; the captions sit above the hero’s place (the site has them where the hero was).',
     'content: the glaze recipes name generic materials (potash feldspar, iron-rich slip clay, kaolin) instead of the trade names; the shop in Asheville, the street and the e-mail are invented.',
   ],
 
@@ -151,12 +154,13 @@ export default {
     wheel.children = wheel.children.filter((c) => c !== hero)
     // each caption on a backing cut from the frame it settles on (the same pixels), which
     // hides the caption before it
-    const BOX = { x: 56, y: 400, width: 560, height: 400 }
+    // (above the hero's place, not below it as on the site, so both read at rest)
+    const BOX = { x: 56, y: 7, width: 560, height: 400 }
     const caps = CAPTIONS.map(({ id, ids }, i) => {
       const g = wrap(wheel, ids, { id })
       for (const c of g.children) {
         c.x += g.x - BOX.x
-        c.y += g.y - BOX.y
+        c.y += g.y - BOX.y + CAPTION_DY
       }
       Object.assign(g, BOX)
       const ground = picture(`kiln-pot-${Math.min(i + 1, 5)}.webp`, { id: `${id}-ground`, x: 0, y: 0, width: BOX.width, height: BOX.height }, {
@@ -192,7 +196,9 @@ export default {
     Object.assign(rpm, { align: 'right', x: rpm.x - 20, width: 40 })
     const unit = gauge.children.find((c) => c.id === 'wheel-t23-r2')
     unit.x = rpm.x + rpm.width + 4
-    wheel.children = [frames[0], cue, hero, ...frames.slice(1), gauge, ...caps, ...wheel.children]
+    // the hero over the throw: it fades as the pin starts (the site covers it with the
+    // frames), so a still shows the finished pot under the headline
+    wheel.children = [frames[0], cue, ...frames.slice(1), gauge, ...caps, hero, ...wheel.children]
 
     animate(wheel, 'pin-scrub', { trigger: 'scroll', duration: 1000, order: 1, params: { length: 4.6 } })
     const scrub = (el, of, from, to, order, extra = {}) =>
@@ -200,6 +206,7 @@ export default {
     FRAMES.forEach(([a, b], i) => scrub(frames[i + 1], 'fade', a, b, 2 + i))
     CAPTIONS.forEach(({ at }, i) => scrub(caps[i], 'rise', at, at + 0.03, 8 + i, { 'of.distance': 16 }))
     lit.forEach((g, i) => scrub(gauge.children.find((c) => c.id === g.id), 'fade', CAPTIONS[i].at, CAPTIONS[i].at + 0.02, 14 + i))
+    animate(hero, 'scroll-fade', { trigger: 'scroll', duration: 1000, order: 7, params: { opacity: 0, scale: 1, y: -40, over: 0.5 } })
     animate(rpm, 'scroll-value', { trigger: 'scroll', duration: 1000, order: 19, params: { from: 25 } })
     // the load: the canvas fades up, the hero rises in three steps
     animate(frames[0], 'fade', { duration: 1200, delay: 200, order: 20, easing: 'settle' })
@@ -212,7 +219,12 @@ export default {
     // ---- philosophy
     const why = get(home, 'why')
     reveal(get(home, 'why-t1'), 30)
-    reveal(wrap(why, ['why-t2', 'why-t2-r2'], { id: 'why-title' }), 31)
+    // the title as one text with its accent (two boxes met with no space in our metrics)
+    const whyTitle = setText(get(home, 'why-t2'), 'The kiln has opinions')
+    whyTitle.width = 720
+    accent(whyTitle, 'opinions', { italic: true, color: '#77351d' })
+    remove(home, 'why-t2-r2')
+    reveal(wrap(why, ['why-t2'], { id: 'why-title' }), 31)
     reveal(get(home, 'why-t3'), 32)
     reveal(get(home, 'why-t4'), 33)
     accent(get(home, 'why-t3'), 'Doe', { color: '#77351d' })

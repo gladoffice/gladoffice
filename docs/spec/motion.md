@@ -4914,12 +4914,19 @@ style chosen from the family (two per family, picked by the template id, so neig
 families differ; `AUTHORING.md`, Websites). The accent is the removed marker's colour when it
 reads on the bar, else a palette colour that does, else the text colour.
 
+A topbar that links to sections (`link.element`; the imported TheGallery sites link most nav
+items to a section of a page) has several links to one page. Each is a topbar link and takes
+a nav state. On a page, the active one is the first, left to right, that leads to the page
+itself and not to its footer section (a footer that every page repeats, such as kiln's
+Visit); a page whose links all lead elsewhere has none (2026-10-23).
+
 Acceptance (`text/nav-state.test.ts`, `export/html/html.test.ts`): `a nav state draws its
 active device centred on the runs and none at rest`, `a filled nav state takes a readable
 text colour`, `the nav-state rules are exported only when a page uses them`, `a nav link
 with a nav state takes no hover underline` (`animation/choreograph.test.ts`); templates:
 `validate` rejects a website topbar link without a nav state or with a nav state and an
-underline.
+underline (`src/nav-state-validate.test.ts`: `every topbar link to a page or a section takes
+a nav state`, `the active link is the first to its own page, not to its footer`).
 
 ### 9.31 Hovers that stay under the pointer (2026-10-22)
 

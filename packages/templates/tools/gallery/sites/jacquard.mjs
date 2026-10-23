@@ -105,28 +105,10 @@ export default {
     everywhere(t, 'site-head-t3', (el) => (el.link = { page: 'home', element: 'cloth' }))
     everywhere(t, 'site-head-t5', (el) => (el.link = { page: 'draft', element: 'punched' }))
     everywhere(t, 'site-head-t1', (el) => (el.link = { page: 'home' }))
-    // the current page's nav item keeps the madder running stitch under it
-    const current = { home: 'site-head-t2', draft: 'site-head-t4', commissions: 'site-head-t6' }
-    everywhere(t, 'site-head', (g, page) => {
-      const item = g.children.find((c) => c.id === current[page.id])
-      item.color = '#33261a'
-      g.children.push({
-        id: 'site-head-current',
-        deco: 'divider',
-        type: 'line',
-        x: item.x,
-        y: item.y + item.height + 1,
-        width: item.width * 0.82,
-        height: 2,
-        rotation: 0,
-        opacity: 1,
-        stroke: '#a63d2f',
-        strokeWidth: 2,
-        strokeStyle: 'dashed',
-        startCap: 'none',
-        endCap: 'none',
-      })
-    })
+    for (const id of ['site-head-t1', 'site-head-t1-r2', 'site-head-t1-r3']) everywhere(t, id, (el) => (el.role = 'brand'))
+    // the nav items in one colour (the site's current item, The Loom, was extracted dark);
+    // the current page is the nav state's (AUTHORING.md, Nav states)
+    for (const n of [2, 3, 4, 5, 6]) everywhere(t, `site-head-t${n}`, (el) => (el.color = '#5f5340'))
 
     // the hero: the headline's words rise like heddles, then the copy and the loom
     const hero = get(home, 'loom-sec')

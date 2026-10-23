@@ -424,11 +424,13 @@ function collectPage() {
     )
     const bg = st.backgroundColor
     const hasBg = bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)
-    // a gradient sized to nothing (an underline that grows on hover) draws nothing
-    const image =
-      st.backgroundImage !== 'none' && !/^0(px|%)?(\s|,|$)/.test(st.backgroundSize) ? st.backgroundImage : undefined
+    // a gradient sized to nothing (an underline that grows on hover) draws nothing; its box
+    // is still recorded, empty, so the ids after it stay those of earlier extracts
+    const sized = !/^0(px|%)?(\s|,|$)/.test(st.backgroundSize)
+    const image = st.backgroundImage !== 'none' && sized ? st.backgroundImage : undefined
     const shadow = st.boxShadow !== 'none' ? shadowOf(st.boxShadow) : undefined
-    if (!hasBg && !image && !borders.length && !shadow) return
+    const empty = !hasBg && !image && !borders.length && !shadow
+    if (empty && (st.backgroundImage === 'none' || sized)) return
     const r = el.getBoundingClientRect()
     if (r.width < 0.5 || r.height < 0.5 || hidden(el)) return
     const opacity = opacityOf(el)
@@ -448,6 +450,7 @@ function collectPage() {
       transform: st.transform !== 'none' ? st.transform : undefined,
       opacity,
       pseudo: el.dataset.gxPseudo,
+      empty,
     })
   }
 
@@ -582,7 +585,10 @@ function collectPage() {
             fill: tag === 'line' ? undefined : paintOf(c, 'fill'),
             stroke: paintOf(c, 'stroke'),
             strokeWidth: parseFloat(st.strokeWidth),
-            dash: st.strokeDasharray !== 'none',
+            // a dash as long as the path is a drawing-on, finished: the stroke is solid
+            dash:
+              st.strokeDasharray !== 'none' &&
+              !(parseFloat(st.strokeDasharray) >= (c.getTotalLength?.() ?? Infinity) * 0.98),
             cap: st.strokeLinecap,
             join: st.strokeLinejoin,
             opacity: opacityOf(c),
@@ -1181,8 +1187,10 @@ function toDraft(s, raw) {
     } else if (rec.kind === 'svgtext') {
       elements.push({ section: rec.section, el: svgText(rec, next(rec.section, 'x'), notes), meta: { cls: rec.cls, data: rec.data } })
     } else if (rec.kind === 'box') {
-      for (const el of boxElements(rec, next(rec.section, rec.pseudo ? 'p' : 'b')))
-        elements.push({ section: rec.section, el, meta: { tag: rec.tag, cls: rec.cls, image: rec.image, transform: rec.transform } })
+      const id = next(rec.section, rec.pseudo ? 'p' : 'b')
+      if (!rec.empty)
+        for (const el of boxElements(rec, id))
+          elements.push({ section: rec.section, el, meta: { tag: rec.tag, cls: rec.cls, image: rec.image, transform: rec.transform } })
     }
   }
   flush()
