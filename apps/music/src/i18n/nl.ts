@@ -111,6 +111,7 @@ export default {
   sectionName: 'Sectienaam',
   barCount: 'Maten: {count}',
   deleteSection: 'Sectie verwijderen',
+  duplicateSection: 'Sectie dupliceren',
   newSection: 'Nieuwe sectie',
   addSection: 'Toevoegen',
   form: 'Afspeelvolgorde',

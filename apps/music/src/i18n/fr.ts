@@ -111,6 +111,7 @@ export default {
   sectionName: 'Nom de la section',
   barCount: 'Mesures : {count}',
   deleteSection: 'Supprimer la section',
+  duplicateSection: 'Dupliquer la section',
   newSection: 'Nouvelle section',
   addSection: 'Ajouter',
   form: 'Ordre de lecture',

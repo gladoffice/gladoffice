@@ -3949,23 +3949,23 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
 - **Bundles.** The Layout popover and the width switch load when first shown (dynamic
   imports); nothing is added to the initial JavaScript.
 - **Acceptance** (`packages/artboard/src/components/responsive/ops.test.ts`): `a desktop
-  change writes the element's own fields`, `a tablet change writes only the changed fields
-  through setOverride`, `resetting a field removes just that override`, `resetting an
-  element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
-  hidden into its override`, `reordering at a breakpoint writes order for the moved
-  siblings only`, `reordering at desktop moves the element in its group`, `turning auto
-  layout on converts the group: its row stays a row at desktop`, `a stack of children
-  becomes a column`, `turning auto
-  layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
-  as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
-  written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
-  page's phone override`, `swipe, accordion and line height are written at a breakpoint
-  only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
+change writes the element's own fields`, `a tablet change writes only the changed fields
+through setOverride`, `resetting a field removes just that override`, `resetting an
+element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
+hidden into its override`, `reordering at a breakpoint writes order for the moved
+siblings only`, `reordering at desktop moves the element in its group`, `turning auto
+layout on converts the group: its row stays a row at desktop`, `a stack of children
+becomes a column`, `turning auto
+layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
+as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
+written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
+page's phone override`, `swipe, accordion and line height are written at a breakpoint
+only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
   `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
-  sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
-  only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
-  a website at tablet and phone` (with the burger opening its menu), `an app offers its
-  phone sizes and a tablet`.
+sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
+only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+a website at tablet and phone` (with the burger opening its menu), `an app offers its
+phone sizes and a tablet`.
 
 ## Code & Text
 
@@ -4132,3 +4132,8 @@ fallback`, `diagrams stay code with a warning when no browser is found`.
   - Unit (`apps/code/tests/mount.test.ts`): `an edit typed while a save is written is
 kept by the next save`, `a save that matches the text leaves the file unedited`,
     `an untitled file keeps one id across captures`.
+
+## Music (`.gladmusic`)
+
+The music editor (phase 1: notation, chords, a synthesizer, WAV export and AI editing
+through the same undoable operations) is specified in [music.md](music.md).

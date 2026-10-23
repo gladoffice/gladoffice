@@ -350,6 +350,12 @@
           <button
             type="button"
             class="music-tool"
+            title={t('duplicateSection')}
+            onclick={() => apply([{ op: 'duplicate_section', section: section.id }])}>⧉</button
+          >
+          <button
+            type="button"
+            class="music-tool"
             title={t('deleteSection')}
             disabled={doc.sections.length < 2}
             onclick={() => apply([{ op: 'delete_section', section: section.id }])}>×</button

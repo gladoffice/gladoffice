@@ -110,6 +110,7 @@ export default {
   sectionName: 'Název části',
   barCount: 'Počet taktů: {count}',
   deleteSection: 'Odstranit část',
+  duplicateSection: 'Duplikovat sekci',
   newSection: 'Nová část',
   addSection: 'Přidat',
   form: 'Pořadí přehrávání',

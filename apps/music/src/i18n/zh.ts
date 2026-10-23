@@ -108,6 +108,7 @@ export default {
   sectionName: '乐段名称',
   barCount: '小节数：{count}',
   deleteSection: '删除乐段',
+  duplicateSection: '复制乐段',
   newSection: '新建乐段',
   addSection: '添加',
   form: '播放顺序',

@@ -111,6 +111,7 @@ export default {
   sectionName: 'Nombre de la sección',
   barCount: 'Compases: {count}',
   deleteSection: 'Eliminar la sección',
+  duplicateSection: 'Duplicar sección',
   newSection: 'Nueva sección',
   addSection: 'Añadir',
   form: 'Orden de reproducción',

@@ -109,6 +109,7 @@ export default {
   sectionName: '구간 이름',
   barCount: '마디 수: {count}',
   deleteSection: '구간 삭제',
+  duplicateSection: '섹션 복제',
   newSection: '새 구간',
   addSection: '추가',
   form: '재생 순서',

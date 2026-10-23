@@ -159,6 +159,14 @@ const OP_SCHEMAS = {
   delete_section: z
     .strictObject({ op: z.literal('delete_section'), section: sectionRef })
     .describe('Delete a section and its places in the form'),
+  duplicate_section: z
+    .strictObject({
+      op: z.literal('duplicate_section'),
+      section: sectionRef,
+      name: z.string().min(1).max(80).optional().describe("the copy's name (default: the same)"),
+      inForm: z.boolean().optional().describe('append the copy to the form (default true)'),
+    })
+    .describe('Copy a section right after itself, with a new id'),
   set_form: z
     .strictObject({ op: z.literal('set_form'), form: z.array(sectionRef).min(1).max(256) })
     .describe('The play order: section ids, repeats allowed'),
@@ -254,6 +262,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'add_section',
       'rename_section',
       'delete_section',
+      'duplicate_section',
       'set_form',
     ],
   },
@@ -683,6 +692,17 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       const section = findSection(doc, op.section)
       section.name = op.name
       return `section ${section.id} renamed "${op.name}"`
+    }
+    case 'duplicate_section': {
+      const section = findSection(doc, op.section)
+      const id = uniqueId(
+        section.id,
+        doc.sections.map((s) => s.id),
+      )
+      const copy = { ...clone(section), id, name: op.name ?? section.name }
+      doc.sections.splice(doc.sections.indexOf(section) + 1, 0, copy)
+      if (op.inForm !== false) doc.form.push(id)
+      return `section "${section.name}" duplicated as ${id}`
     }
     case 'delete_section': {
       const section = findSection(doc, op.section)

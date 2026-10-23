@@ -110,6 +110,7 @@ export default {
   sectionName: 'Nama bagian',
   barCount: 'Birama: {count}',
   deleteSection: 'Hapus bagian',
+  duplicateSection: 'Duplikat bagian',
   newSection: 'Bagian baru',
   addSection: 'Tambah',
   form: 'Urutan putar',

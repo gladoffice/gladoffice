@@ -109,6 +109,7 @@ export default {
   sectionName: 'Nama bahagian',
   barCount: 'Bar: {count}',
   deleteSection: 'Padam bahagian',
+  duplicateSection: 'Gandakan bahagian',
   newSection: 'Bahagian baharu',
   addSection: 'Tambah',
   form: 'Urutan main',

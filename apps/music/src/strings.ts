@@ -110,6 +110,7 @@ export const en = {
   sectionName: 'Section name',
   barCount: 'Bars: {count}',
   deleteSection: 'Delete the section',
+  duplicateSection: 'Duplicate the section',
   newSection: 'New section',
   addSection: 'Add',
   form: 'Play order',

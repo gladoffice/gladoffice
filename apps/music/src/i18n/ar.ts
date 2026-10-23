@@ -109,6 +109,7 @@ export default {
   sectionName: 'اسم المقطع',
   barCount: 'الموازير: {count}',
   deleteSection: 'حذف المقطع',
+  duplicateSection: 'تكرار المقطع',
   newSection: 'مقطع جديد',
   addSection: 'إضافة',
   form: 'ترتيب التشغيل',

@@ -109,6 +109,7 @@ export default {
   sectionName: 'Tên đoạn',
   barCount: 'Số ô nhịp: {count}',
   deleteSection: 'Xóa đoạn',
+  duplicateSection: 'Nhân đôi đoạn nhạc',
   newSection: 'Đoạn mới',
   addSection: 'Thêm',
   form: 'Thứ tự phát',

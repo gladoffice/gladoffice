@@ -10,6 +10,8 @@
 | `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
 | `apps/pdf`                 | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
+| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
+| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
 | `packages/artboard`        | artboard editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                            | Apache-2.0              |
@@ -354,7 +356,7 @@ when the page finished loading before the call`). The desktop app registers none
     use downloads again. The line is absent while both are empty. The browser's own
     site settings also clear them.
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
-    immutable` (`/convert/*.gz`, `/pdf/tessdata/*`), detaching the site-wide `no-cache`
+immutable` (`/convert/*.gz`, `/pdf/tessdata/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
     the values of every rule that matches a path.
   - Acceptance (`apps/web/tests/service-worker-cache.test.ts`): `keeps the converter's

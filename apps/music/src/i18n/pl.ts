@@ -109,6 +109,7 @@ export default {
   sectionName: 'Nazwa sekcji',
   barCount: 'Takty: {count}',
   deleteSection: 'Usuń sekcję',
+  duplicateSection: 'Powiel sekcję',
   newSection: 'Nowa sekcja',
   addSection: 'Dodaj',
   form: 'Kolejność odtwarzania',

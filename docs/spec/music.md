@@ -140,13 +140,13 @@ Addresses: `section` is a section id, `bar` and `note` are 1-based. `track` defa
 first notes track. A pitch is a MIDI number or a note name (`"F#5"`); a duration is
 `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`.
 
-| Group     | Ops                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------- |
-| notes     | `set_note`, `insert_note`, `delete_note`, `transpose`                                                   |
-| harmony   | `set_chord` (validated with tonal; `null` removes)                                                      |
-| structure | `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `set_form` |
-| sound     | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                              |
-| song      | `set_global` (bpm, key, time signature), `set_meta`                                                     |
+| Group     | Ops                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| notes     | `set_note`, `insert_note`, `delete_note`, `transpose`                                                                        |
+| harmony   | `set_chord` (validated with tonal; `null` removes)                                                                           |
+| structure | `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
+| sound     | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                   |
+| song      | `set_global` (bpm, key, time signature), `set_meta`                                                                          |
 
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental

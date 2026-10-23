@@ -130,6 +130,11 @@ describe('music ops', () => {
       { op: 'set_meta', title: 'New' },
     ])
     expect(doc.sections[0]!.bars).toHaveLength(3)
+    const copied = ok(doc, [{ op: 'duplicate_section', section: 'a', name: 'A again' }])
+    const copy = copied.sections[copied.sections.findIndex((s) => s.id === 'a') + 1]!
+    expect(copy).toMatchObject({ id: 'a-2', name: 'A again' })
+    expect(copy.bars).toEqual(copied.sections.find((s) => s.id === 'a')!.bars)
+    expect(copied.form.at(-1)).toBe('a-2')
     expect(doc.sections.at(-1)!.id).toBe('bridge')
     expect(doc.tracks[0]!.instrument).toEqual({
       preset: 'bell',

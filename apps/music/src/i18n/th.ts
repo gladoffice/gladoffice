@@ -109,6 +109,7 @@ export default {
   sectionName: 'ชื่อท่อน',
   barCount: 'ห้องเพลง: {count}',
   deleteSection: 'ลบท่อนเพลง',
+  duplicateSection: 'ทำสำเนาท่อนเพลง',
   newSection: 'ท่อนใหม่',
   addSection: 'เพิ่ม',
   form: 'ลำดับการเล่น',

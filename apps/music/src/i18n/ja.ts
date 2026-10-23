@@ -110,6 +110,7 @@ export default {
   sectionName: 'セクション名',
   barCount: '小節数：{count}',
   deleteSection: 'セクションを削除',
+  duplicateSection: 'セクションを複製',
   newSection: '新しいセクション',
   addSection: '追加',
   form: '演奏順序',

@@ -106,12 +106,14 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
   it('the file picker includes Design projects and all registered editors', () => {
-    expect(editorKinds).toEqual(['docs', 'sheets', 'slides', 'pdf', 'design', 'code'])
+    expect(editorKinds).toEqual(['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.glad')
     expect(fileKind('poster.glad')).toBe('design')
+    expect(fileKind('song.gladmusic')).toBe('music')
+    expect(fileKind('song', 'application/vnd.gladoffice.music+json')).toBe('music')
   })
 })
 

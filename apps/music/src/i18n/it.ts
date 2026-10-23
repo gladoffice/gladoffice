@@ -110,6 +110,7 @@ export default {
   sectionName: 'Nome della sezione',
   barCount: 'Battute: {count}',
   deleteSection: 'Elimina la sezione',
+  duplicateSection: 'Duplica sezione',
   newSection: 'Nuova sezione',
   addSection: 'Aggiungi',
   form: 'Ordine di riproduzione',

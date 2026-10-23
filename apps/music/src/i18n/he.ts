@@ -109,6 +109,7 @@ export default {
   sectionName: 'שם הקטע',
   barCount: 'תיבות: {count}',
   deleteSection: 'מחיקת הקטע',
+  duplicateSection: 'שכפול הקטע',
   newSection: 'קטע חדש',
   addSection: 'הוספה',
   form: 'סדר נגינה',

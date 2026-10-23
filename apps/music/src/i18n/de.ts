@@ -112,6 +112,7 @@ export default {
   sectionName: 'Abschnittsname',
   barCount: 'Takte: {count}',
   deleteSection: 'Abschnitt löschen',
+  duplicateSection: 'Abschnitt duplizieren',
   newSection: 'Neuer Abschnitt',
   addSection: 'Hinzufügen',
   form: 'Wiedergabereihenfolge',

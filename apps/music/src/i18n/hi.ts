@@ -110,6 +110,7 @@ export default {
   sectionName: 'खंड का नाम',
   barCount: 'बार: {count}',
   deleteSection: 'खंड हटाएँ',
+  duplicateSection: 'खंड की प्रतिलिपि बनाएँ',
   newSection: 'नया खंड',
   addSection: 'जोड़ें',
   form: 'बजाने का क्रम',

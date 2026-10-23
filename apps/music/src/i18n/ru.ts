@@ -110,6 +110,7 @@ export default {
   sectionName: 'Название раздела',
   barCount: 'Такты: {count}',
   deleteSection: 'Удалить раздел',
+  duplicateSection: 'Дублировать часть',
   newSection: 'Новый раздел',
   addSection: 'Добавить',
   form: 'Порядок воспроизведения',
