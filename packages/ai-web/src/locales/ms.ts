@@ -72,7 +72,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'Reka bentuk, tapak web dan apl',
   editor_code: 'Kod dan teks',
-  editor_music: 'Music',
+  editor_music: 'Muzik',
   error_decisionsKeyRejected:
     'OpenRouter menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
   rememberDesktop: 'Ingat kunci saya dalam keychain sistem',

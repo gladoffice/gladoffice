@@ -54,6 +54,16 @@ test('editor code in the initial shell fails the build check', () => {
   assert.deepEqual(checkModuleGraph(report(['/repo/packages/ui/src/tokens.css'])), [])
 })
 
+test('check-web-build keeps music out of the initial shell bundle', () => {
+  for (const id of [
+    '/repo/apps/music/src/index.ts',
+    '/repo/packages/music-core/src/synth/render.ts',
+    '/repo/node_modules/vexflow/build/esm/src/stave.js',
+    '/repo/node_modules/@tonaljs/chord/dist/index.mjs',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+})
+
 test('Sheets first open stays within its Brotli budget', () => {
   const sheets = (brotli) => ({
     ...report([]),

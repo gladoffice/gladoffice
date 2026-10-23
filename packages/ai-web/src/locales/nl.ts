@@ -71,7 +71,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'Ontwerpen, websites en apps',
   editor_code: 'Code en tekst',
-  editor_music: 'Music',
+  editor_music: 'Muziek',
   error_decisionsKeyRejected:
     'OpenRouter heeft de sleutel voor Jev-beslissingen geweigerd. Controleer de sleutel in de AI-instellingen.',
   rememberDesktop: 'Mijn sleutels onthouden in de sleutelhanger van het systeem',

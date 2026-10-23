@@ -69,7 +69,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'עיצובים, אתרים ואפליקציות',
   editor_code: 'קוד וטקסט',
-  editor_music: 'Music',
+  editor_music: 'מוזיקה',
   error_decisionsKeyRejected:
     'OpenRouter דחה את המפתח לקבלת החלטות עם Jev. יש לבדוק את המפתח בהגדרות ה-AI.',
   rememberDesktop: 'לזכור את המפתחות שלי במחזיק המפתחות של המערכת',

@@ -11,7 +11,7 @@ const banned =
 // editor code: the apps, the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
-  /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/(?:docs-core|artboard|fonts|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs)\//
+  /apps\/(?:docs|sheets|pdf|code|music)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024

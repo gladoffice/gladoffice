@@ -72,7 +72,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'Návrhy, weby a aplikace',
   editor_code: 'Kód a text',
-  editor_music: 'Music',
+  editor_music: 'Hudba',
   error_decisionsKeyRejected:
     'OpenRouter odmítl klíč pro rozhodování pomocí Jev. Zkontrolujte klíč v nastavení AI.',
   rememberDesktop: 'Zapamatovat klíče v systémové klíčence',

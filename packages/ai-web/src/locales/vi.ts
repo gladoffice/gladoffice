@@ -72,7 +72,7 @@ export default {
   editor_pdf: 'PDF',
   editor_design: 'Thiết kế, trang web và ứng dụng',
   editor_code: 'Mã và văn bản',
-  editor_music: 'Music',
+  editor_music: 'Âm nhạc',
   error_decisionsKeyRejected:
     'OpenRouter đã từ chối khóa dùng cho quyết định của Jev. Hãy kiểm tra khóa trong cài đặt AI.',
   rememberDesktop: 'Ghi nhớ khóa của tôi trong chuỗi khóa hệ thống',
