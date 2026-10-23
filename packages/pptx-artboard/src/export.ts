@@ -104,7 +104,7 @@ import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation } from './show-props'
-import { preloadSounds, writeEffectSounds, writeTransitionSound } from './sounds'
+import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -1521,7 +1521,6 @@ export async function exportPptx(
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   const source: PptxSource = { pages: {} }
-  await preloadSounds(doc)
   const opened = await openPptx(await createBlankPptx())
   // the blank deck is 16:9; size it before adding anything
   setSlideSize(opened, emu(doc.width), emu(doc.height))

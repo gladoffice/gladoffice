@@ -15,30 +15,28 @@ AI use; the label's artboard dictionary key is the label with the `|sound` conte
 (`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
-templates have `author` and pieces `meta.composer`): a synthesized sound's is the recipe's
-writer, "Claude Opus 5.5"; a recorded one's (owner, 2026-10-23: five recipes did not sound
-like the real thing) is its recordist, with the source page and licence (CC0 or public
-domain only, never CC-BY).
+templates have `author` and pieces `meta.composer`): the recipe's writer, "Claude Opus 5.5".
+Every sound is synthesized; five are analysed from reference recordings (Analysed recipes).
 
 | `id`             | Label          | File name        | Length | What it is                                                                                    |
 | ---------------- | -------------- | ---------------- | ------ | --------------------------------------------------------------------------------------------- |
-| `applause`       | Applause       | `applause.wav`   | 3.2 s  | recorded: a small crowd in a medium room (AudioSea, CC0)                                      |
+| `applause`       | Applause       | `applause.wav`   | 3.2 s  | a small crowd in a medium room: random claps with a measured clap spectrum over a room bed    |
 | `arrow`          | Arrow          | `arrow.wav`      | 0.6 s  | a short rising whoosh, then a wooden thunk                                                    |
 | `breeze`         | Breeze         | `breeze.wav`     | 2.0 s  | soft filtered noise that rises and falls                                                      |
-| `camera`         | Camera         | `camera.wav`     | 0.6 s  | recorded: a film SLR's shutter, mirror up and down (cabled_mess, CC0)                         |
-| `cash-register`  | Cash register  | `cashreg.wav`    | 1.7 s  | recorded: an antique register's key and bell, "ka-ching" (kyles, CC0)                         |
+| `camera`         | Camera         | `camera.wav`     | 0.6 s  | a film SLR's shutter, mirror up and down: 20-odd fitted clicks                                |
+| `cash-register`  | Cash register  | `cashreg.wav`    | 1.7 s  | an antique register's keys and mechanism, then its bell ("ka-ching")                          |
 | `chime`          | Chime          | `chime.wav`      | 2.0 s  | three bell tones, falling                                                                     |
 | `click`          | Click          | `click.wav`      | 0.08 s | a dry tick                                                                                    |
 | `coin`           | Coin           | `coin.wav`       | 0.6 s  | the two-note square-wave pickup                                                               |
 | `drum-roll`      | Drum roll      | `drumroll.wav`   | 3.0 s  | a snare roll that grows, ending on a cymbal crash                                             |
-| `hammer`         | Hammer         | `hammer.wav`     | 0.64 s | recorded: two hammer blows on a nail in wood (Julien_Matthey, CC0)                            |
+| `hammer`         | Hammer         | `hammer.wav`     | 0.64 s | two hammer blows on a nail in wood                                                            |
 | `laser`          | Laser          | `laser.wav`      | 0.5 s  | a falling zap                                                                                 |
 | `push`           | Push           | `push.wav`       | 0.6 s  | a low swish with a soft bump                                                                  |
 | `typewriter`     | Typewriter     | `typewriter.wav` | 1.6 s  | keys at an uneven pace, then the carriage bell                                                |
 | `whoosh`         | Whoosh         | `whoosh.wav`     | 0.8 s  | a band of noise sweeping up and down                                                          |
 | `wind`           | Wind           | `wind.wav`       | 2.4 s  | low gusting noise                                                                             |
 | `pop`            | Pop            | `pop.wav`        | 0.15 s | a bubble pop: a fast falling sine                                                             |
-| `page-turn`      | Page turn      | `pageturn.wav`   | 1.07 s | recorded: a paper page turned (davidbain, CC0)                                                |
+| `page-turn`      | Page turn      | `pageturn.wav`   | 1.07 s | a paper page turned: a measured band-envelope texture                                         |
 | `sparkle`        | Sparkle        | `sparkle.wav`    | 1.2 s  | high bell partials in a quick random run                                                      |
 | `success`        | Success        | `success.wav`    | 1.0 s  | a bright major arpeggio                                                                       |
 | `boing`          | Boing          | `boing.wav`      | 0.9 s  | a spring: a wobbling falling tone                                                             |
@@ -51,9 +49,9 @@ Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and 
 ### How they are made
 
 - `packages/music-core/src/sfx/ids.ts` is the list above (ids, labels, file names,
-  lengths, authors, a recording's source and licence) with no signal code, so the editor
-  can import it cheaply. `src/sfx/recipes.ts` holds one recipe per synthesized sound (17),
-  built from the synthesizer's primitives (sine and FM oscillators,
+  lengths, authors) with no signal code, so the editor
+  can import it cheaply. `src/sfx/recipes.ts` holds one recipe per sound, the 17 hand-made
+  ones built from the synthesizer's primitives (sine and FM oscillators,
   PolyBLEP pulses, seeded noise, one-pole and state-variable filters, exponential
   envelopes). `@gladoffice/music-core/sfx` exports `renderSfx(id, sampleRate)` (mono
   `Float32Array`), `sfxWav(id)` and `sfxFromWav(bytes)`; the editor imports it lazily.
@@ -76,34 +74,57 @@ Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and 
   `ISFT` "GladOffice" and `ICMT` `gladoffice-sfx:<id>`, so an imported file can be told
   to be GladOffice's sound `<id>` (`sfxFromWav`).
 
-### Recorded sounds
+### Analysed recipes
 
-Applause, Camera, Cash register, Hammer and Page turn are recordings (their recipes are
-removed). Each source is CC0 1.0, checked on its own Freesound page; `ASSET-MODIFICATIONS.md`
-records the cuts and fades.
+Owner, 2026-10-23: five hand-made recipes (Applause, Camera, Cash register, Hammer, Page
+turn) did not sound like the real thing. They were briefly replaced by CC0 recordings, then
+(the same day, owner's decision) by recipes analysed from those recordings, so that no
+recorded audio ships. The recordings are **reference recordings used for tuning** only:
+not in the repository, not in the product.
 
-| `id`            | Recordist      | Source                                                     | Licence |
-| --------------- | -------------- | ---------------------------------------------------------- | ------- |
-| `applause`      | AudioSea       | https://freesound.org/people/AudioSea/sounds/583130/       | CC0 1.0 |
-| `camera`        | cabled_mess    | https://freesound.org/people/cabled_mess/sounds/338220/    | CC0 1.0 |
-| `cash-register` | kyles          | https://freesound.org/people/kyles/sounds/452572/          | CC0 1.0 |
-| `hammer`        | Julien_Matthey | https://freesound.org/people/Julien_Matthey/sounds/118341/ | CC0 1.0 |
-| `page-turn`     | davidbain      | https://freesound.org/people/davidbain/sounds/136778/      | CC0 1.0 |
+| `id`            | Reference (recordist, CC0 1.0 on its Freesound page)                       | Cut           |
+| --------------- | -------------------------------------------------------------------------- | ------------- |
+| `applause`      | AudioSea, https://freesound.org/people/AudioSea/sounds/583130/             | 0.05-3.25 s   |
+| `camera`        | cabled_mess, https://freesound.org/people/cabled_mess/sounds/338220/       | 0-0.6 s       |
+| `cash-register` | kyles, https://freesound.org/people/kyles/sounds/452572/                   | 32.25-33.95 s |
+| `hammer`        | Julien_Matthey, https://freesound.org/people/Julien_Matthey/sounds/118341/ | 0.85-1.49 s   |
+| `page-turn`     | davidbain, https://freesound.org/people/davidbain/sounds/136778/           | 0.55-1.62 s   |
 
-- `packages/music-core/scripts/sfx-recordings.ts` makes them from the sources: mono
-  22,050 Hz, cut, DC blocker, fades, the same −16 LUFS / −1 dBFS levelling, the marked WAV
-  (documents) and an Ogg Opus copy at 48 kb/s (the app; 4–20 KB each, under 40 KB).
-- They live in `packages/music-core/assets/sfx/` and are referenced with
-  `new URL(file, import.meta.url)`, so the bundler emits them as files of our own origin,
-  never inside a JS chunk; they are fetched only when played or written (`fetchSfxFile`;
-  Node reads them from disk).
-- `renderSfx` refuses them. `preloadSfx(ids)` loads their WAVs; the PowerPoint export and
-  save and the HTML export call it first, then `sfxWav(id)` returns the file as it is (the
-  writers stay synchronous).
-- The editor plays a recording from its Opus file, and from its WAV where the browser cannot
-  decode Opus.
-- A recording's id, labels and file name are the same as before, so `.glad`, PowerPoint and
-  HTML files keep working; only the audio changed.
+- **Method, reproducible:** `scripts/sfx-recordings.ts <sources> <out>` cuts and levels the
+  downloaded sources (each sound's high-quality Freesound preview; kept on the owner's
+  machine in `samples/sfx-refs/`) into reference WAVs; `scripts/sfx-models/build_models.py
+<refs>` (Python with numpy) measures them and writes `src/sfx/models.ts`; `score.ts`
+  measures how close a render is.
+- **Models** (`src/sfx/modelled.ts`), all noise and sines from the sound's seeded PRNG:
+  - _events_ (camera, hammer, cash register): the onsets where the 1 ms level jumps; for
+    each half-octave band one decay (from a grid) and a level per onset, fitted to the
+    band's envelope by non-negative least squares; bands 45 dB under the loudest dropped.
+    The cash register's bell is measured partials (1720.6 and 1738.8 Hz, 4323.5 and
+    4353.1 Hz, 7611 and 7629.8 Hz, each with its level, attack and decay), the mechanism
+    fitted with the bell notched out.
+  - _crowd_ (applause): clap events, Poisson at 40 a second, each the reference's mean
+    spectrum in half-octave bands shifted at random by up to half an octave, 10 ms decay,
+    following the reference's level per 100 ms, over a bed of the same spectrum with an
+    80 ms room tail.
+  - _texture_ (page turn): noise in half-octave bands whose levels follow the reference's
+    per 10 ms.
+- `models.ts` holds measurements only (levels in dB, times in ms), about 23 KB of source in all.
+- **Score** (`score.ts`, the instrument tools' measure): after equal RMS, the
+  loudness-weighted mean over frames of the RMS difference of the log-mel spectra
+  (`envelope`, dB) and of the MFCC 1-12 distance (`mfcc`), frames floored 60 dB under the
+  reference's peak; `texture` adds the RMS difference of the two mean log-mel spectra (dB),
+  the timbre without the timing. Lower is closer.
+
+Scores at the end of tuning (envelope dB / mfcc / texture dB; the hand-made recipes before
+them for comparison; independent white noise scores about 10-27 / 30-77 / 7-25):
+
+| `id`            | Analysed recipe     | Hand-made recipe before |
+| --------------- | ------------------- | ----------------------- |
+| `applause`      | 5.92 / 24.54 / 2.24 | 6.5 / 31.6 / 4.1        |
+| `camera`        | 4.79 / 18.42 / 2.47 | 29.6 / 60.8 / 24.9      |
+| `cash-register` | 6.68 / 30.20 / 4.79 | 18.8 / 84.9 / 14.9      |
+| `hammer`        | 4.68 / 22.91 / 3.09 | 29.1 / 76.5 / 27.1      |
+| `page-turn`     | 6.04 / 20.23 / 4.61 | 16.7 / 63.4 / 12.9      |
 
 ## Model
 
@@ -142,8 +163,8 @@ interface ElementAnimation {
   sound).
 - Picking a sound never plays it: **sounds never play while editing**, except the ▶ button.
   Canvas previews (picking an effect, Preview, Preview page) are silent.
-- Under the row a small line names who made the chosen sound ("By Claude Opus 5.5", or
-  the recordist and licence: "By AudioSea · CC0-1.0"); the dropdown's tooltip says the same.
+- Under the row a small line names who made the chosen sound ("By Claude Opus 5.5"); the
+  dropdown's tooltip says the same.
 - Buttons and the dropdown show the pointer cursor; colours come from the theme tokens.
   Every string is a key of the artboard dictionary.
 
@@ -166,8 +187,7 @@ interface ElementAnimation {
 - **Mute:** the show's toolbar has a Mute toggle (`aria-pressed`, a speaker icon) next to
   the show tools; the choice lasts for the session. Muted, nothing is played or rendered.
 - Audio: one `AudioContext`, made when the show first plays a sound (the show starts from a
-  click, so it may play); synthesized sounds are rendered at its rate, recorded ones decoded
-  from their files, and cached as `AudioBuffer`s; the
+  click, so it may play); sounds are rendered at its rate and cached as `AudioBuffer`s; the
   sounds a deck uses are rendered when the show starts. Imported sounds are decoded with
   `decodeAudioData`. Sounds overlap; nothing stops a sound early.
 - Presenter view plays no motion and no sounds (TODO.md).
@@ -243,8 +263,7 @@ is recorded in TODO.md and not built.
 - `sfx every sound is short and lasts its listed length`
 - `sfx every sound peaks under -1 dBFS, is normalised to the common loudness, has no DC
 offset and fades in and out without a click`
-- `every sound has an author; a recording its source and a CC0 or public domain licence`
-- `the recorded sounds are small marked files: mono 22.05 kHz WAV and Ogg Opus under 40 KB`
+- `every sound has an author`
 - `the thud is clearly audible on laptop speakers and still heavy`
 - `sfx wav files say which GladOffice sound they are`
 - `a glad file keeps transition and effect sounds and drops malformed ones`

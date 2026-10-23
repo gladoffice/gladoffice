@@ -29,13 +29,12 @@
       a.label.localeCompare(b.label, lang),
     )
   })
-  /** who made the chosen sound, and a recording's licence (docs/spec/sound-effects.md) */
-  const credit = $derived.by(() => {
-    if (typeof value !== 'string' || !isSfxId(value)) return ''
-    const info = sfxInfo(value)
-    const by = t('By {author}', { author: info.author })
-    return info.recorded ? `${by} · ${info.recorded.licence}` : by
-  })
+  /** who made the chosen sound (docs/spec/sound-effects.md) */
+  const credit = $derived(
+    typeof value === 'string' && isSfxId(value)
+      ? t('By {author}', { author: sfxInfo(value).author })
+      : '',
+  )
   const selected = $derived(value === undefined ? '' : typeof value === 'string' ? value : IMPORTED)
 </script>
 

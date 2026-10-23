@@ -24,10 +24,9 @@ import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, flowMarkup } from './flow'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
-import { preloadSfx, sfxWav } from '@gladoffice/music-core/sfx'
+import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import type { EffectSound } from '../../types'
-import type { SfxId } from '../../sound/sounds'
 
 export { resolveKind }
 
@@ -347,11 +346,6 @@ export async function exportHtmlFiles(
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = loops ? await textIn(lang, 'Pause') : undefined
   const flow = responsive && kind === 'site' ? { menu: await textIn(lang, 'Menu') } : undefined
-  // the recorded sounds a deck plays are files, loaded before the sync build writes them
-  if (kind === 'deck')
-    await preloadSfx(
-      [...documentSounds(ready).values()].filter((s): s is SfxId => typeof s === 'string'),
-    )
   return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact)
 }
 

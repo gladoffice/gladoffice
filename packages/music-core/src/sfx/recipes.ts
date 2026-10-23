@@ -7,6 +7,8 @@
  */
 import type { Random } from '../synth/prng'
 import type { SfxId } from './ids'
+import { renderModel } from './modelled'
+import { MODELS } from './models'
 import {
   buffer,
   decay,
@@ -59,8 +61,14 @@ const BELL: [number, number, number][] = [
   [0.5, 0.12, 1.1],
 ]
 
-/** the synthesized sounds (the recorded ones are files: assets/sfx) */
-const RECIPES: Partial<Record<SfxId, Recipe>> = {
+/** the analysed ones: models measured from reference recordings (modelled.ts) */
+const RECIPES: Record<SfxId, Recipe> = {
+  applause: (sr, rng) => renderModel(MODELS.applause!, sr, rng),
+  camera: (sr, rng) => renderModel(MODELS.camera!, sr, rng),
+  'cash-register': (sr, rng) => renderModel(MODELS['cash-register']!, sr, rng),
+  hammer: (sr, rng) => renderModel(MODELS.hammer!, sr, rng),
+  'page-turn': (sr, rng) => renderModel(MODELS['page-turn']!, sr, rng),
+
   click(sr, rng, s) {
     const out = burst(sr, rng, s, 3200, 1.2, 0.004)
     return mix(
@@ -384,9 +392,7 @@ const RECIPES: Partial<Record<SfxId, Recipe>> = {
 
 /** a sound's raw signal, `seconds` long at `sr` */
 export function recipe(id: SfxId, sr: number, rng: Random, seconds: number): Signal {
-  const make = RECIPES[id]
-  if (!make) throw new Error(`${id} is a recording, not a recipe`)
-  const out = make(sr, rng, seconds)
+  const out = RECIPES[id](sr, rng, seconds)
   const n = Math.max(1, Math.round(seconds * sr))
   if (out.length === n) return out
   const exact = new Float64Array(n)

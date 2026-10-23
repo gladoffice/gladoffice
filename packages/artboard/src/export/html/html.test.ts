@@ -754,21 +754,3 @@ describe('sounds in the HTML export (docs/spec/sound-effects.md)', () => {
     expect([...site.keys()].some((k) => k.startsWith('sounds/'))).toBe(false)
   })
 })
-
-describe('recorded sounds in the HTML export', () => {
-  it('a recorded sound is loaded before the deck is written', async () => {
-    const { readFileSync } = await import('node:fs')
-    const { sfxFileUrl } = await import('@gladoffice/music-core/sfx')
-    // under jsdom the bundler names the file /@fs/<path> on its dev server: read it from disk
-    const disk = (url: URL | string) =>
-      readFileSync(decodeURIComponent(new URL(url).pathname.replace(/^\/@fs/, '')))
-    const real = globalThis.fetch
-    globalThis.fetch = (async (url: URL) => new Response(disk(url))) as typeof fetch
-    const d = { ...doc(), kind: 'deck' as const }
-    d.pages[1]!.transitionSound = 'camera'
-    const files = await exportHtmlFiles(d).finally(() => (globalThis.fetch = real))
-    expect(files.get('sounds/camera.wav')).toEqual(
-      new Uint8Array(disk(sfxFileUrl('camera', 'wav')!)),
-    )
-  })
-})

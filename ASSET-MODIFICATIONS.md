@@ -393,21 +393,3 @@ It applies to debug builds only (docs/spec/mobile.md, Local runs).
 asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-256 is in
 `tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
 Reserved Font Name is kept as it is.
-
-## Slide sound effect recordings (packages/music-core/assets/sfx)
-
-Five of the 22 slide sounds (docs/spec/sound-effects.md, Recorded sounds) are recordings
-from Freesound, each licensed CC0 1.0 (checked on its own page, 2026-10-23). The source
-was each sound's high-quality Ogg preview. `packages/music-core/scripts/sfx-recordings.ts`
-made the files: decoded to mono 22,050 Hz, cut (seconds below), a 20 Hz DC blocker,
-raised-cosine fades in and out, levelled to -16 LUFS (BS.1770 K-weighting, loudest 400 ms)
-with the peak at most -1 dBFS, then written as 16-bit WAV with a `LIST/INFO` mark
-(`ICMT gladoffice-sfx:<id>`) and as Ogg Opus at 48 kb/s.
-
-| File            | Source (recordist, CC0 1.0)                                                                                                                       | Cut                     | Fades (in/out ms) |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ----------------- |
-| `applause`      | "Medium Crowd Applause 01.wav" by AudioSea, https://freesound.org/people/AudioSea/sounds/583130/                                                  | 0.05-3.25 s             | 60 / 1200         |
-| `camera`        | "Camera shutter analogue film SLR 1/4 01" by cabled_mess, https://freesound.org/people/cabled_mess/sounds/338220/                                 | 0-0.6 s                 | 2 / 60            |
-| `cash-register` | "cash register old antique open close drawer with bell ring various combinations.wav" by kyles, https://freesound.org/people/kyles/sounds/452572/ | 32.25-33.95 s           | 5 / 250           |
-| `hammer`        | "JM_TOOLS_Hammer 01 - Nail in Wood - In a Room.wav" by Julien_Matthey, https://freesound.org/people/Julien_Matthey/sounds/118341/                 | 0.85-1.49 s (two blows) | 2 / 60            |
-| `page-turn`     | "Page Turn" by davidbain, https://freesound.org/people/davidbain/sounds/136778/                                                                   | 0.55-1.62 s             | 30 / 120          |
