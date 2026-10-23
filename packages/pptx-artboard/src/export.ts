@@ -25,6 +25,7 @@ import {
   type BackgroundImage,
   type Effects,
   type CanvasElement,
+  type EffectSound,
   type ElementAnimation,
   type ElementLink,
   type Fill,
@@ -103,6 +104,7 @@ import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation } from './show-props'
+import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -813,7 +815,7 @@ function timing(
   animated: Animated[],
   note: (effect: string) => void,
   size: { width: number; height: number },
-): SlideAnimation[] {
+): { anims: SlideAnimation[]; sounds: (EffectSound | undefined)[] } {
   // what PowerPoint has: effects with a preset that play with the slide or on a click
   // (loops, hover and scroll steps are left out, and listed in the notice)
   const played = animated.filter(({ animation: a }) => {
@@ -830,6 +832,8 @@ function timing(
         a.index - b.index,
     )
   const out: SlideAnimation[] = []
+  /** the sound of each effect written, by its place in `out` (its first part only) */
+  const sounds = new Map<SlideAnimation, EffectSound>()
   /** the later paragraphs of By Paragraph builds, written after their group */
   const pending: SlideAnimation[] = []
   let group: string | null = null
@@ -883,11 +887,15 @@ function timing(
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
-      out.push(...chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0))
+      const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
+      if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
+      out.push(...build)
       continue
     }
     const [head, ...rest] = paragraphs ?? []
-    out.push(head === undefined ? effect : { ...effect, paragraph: head })
+    const lead = head === undefined ? effect : { ...effect, paragraph: head }
+    if (animation.sound !== undefined) sounds.set(lead, animation.sound)
+    out.push(lead)
     for (const paragraph of rest)
       pending.push({
         ...effect,
@@ -897,7 +905,7 @@ function timing(
       })
   }
   out.push(...pending)
-  return out
+  return { anims: out, sounds: out.map((a) => sounds.get(a)) }
 }
 
 /** PowerPoint's three transition speeds, nearest to the duration */
@@ -1405,20 +1413,20 @@ export function writeTiming(
   const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
     targets.has(m.spid),
   )
-  setSlideAnimations(
-    slide,
-    timing(
-      animated,
-      (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
-      {
-        width: opened.deck.size.cx / EMU_PER_PX,
-        height: opened.deck.size.cy / EMU_PER_PX,
-      },
-    ),
+  const { anims, sounds } = timing(
+    animated,
+    (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    {
+      width: opened.deck.size.cx / EMU_PER_PX,
+      height: opened.deck.size.cy / EMU_PER_PX,
+    },
   )
+  setSlideAnimations(slide, anims)
   // The engine can rebuild unfamiliar timing roots; clip loops still belong to
   // their surviving shapes even when that rebuild replaces the original tree.
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
+  // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
+  writeEffectSounds(opened, slide, sounds)
 }
 
 /** PowerPoint's move for each side a page comes from */
@@ -1451,6 +1459,7 @@ export function writeTransition(
   index: number,
   transition: Page['transition'],
   note: (effect: string) => void = () => undefined,
+  sound?: EffectSound,
 ): void {
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
@@ -1501,6 +1510,8 @@ export function writeTransition(
       /<p:transition\b(?![^>]*\bspd=)/,
       `<p:transition spd="${speed(transition.duration)}"`,
     )
+  // the page's sound, also without a transition (docs/spec/sound-effects.md)
+  writeTransitionSound(opened, live, sound)
 }
 
 export async function exportPptx(
@@ -1535,9 +1546,13 @@ export async function exportPptx(
       ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
     ]
     if (animated.length) writeTiming(opened, index, animated, notice)
-    if (page.transition)
-      writeTransition(opened, index, page.transition, (effect) =>
-        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    if (page.transition || page.transitionSound)
+      writeTransition(
+        opened,
+        index,
+        page.transition,
+        (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
+        page.transitionSound,
       )
     if (page.advanceAfter !== undefined)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
