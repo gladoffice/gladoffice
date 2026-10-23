@@ -2046,8 +2046,16 @@
 .gladoffice-artboard .placeholder\:text-ink-400::placeholder {
     color: var(--color-ink-400);
   }
+.gladoffice-artboard .first\:rounded-l-md:first-child {
+    border-top-left-radius: var(--radius-md);
+    border-bottom-left-radius: var(--radius-md);
+  }
 .gladoffice-artboard .last\:mb-0:last-child {
     margin-bottom: 0px;
+  }
+.gladoffice-artboard .last\:rounded-r-md:last-child {
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
   }
 .gladoffice-artboard .focus-within\:border-brand-400:focus-within {
     border-color: var(--color-brand-400);
@@ -2264,6 +2272,9 @@
   }
 .gladoffice-artboard .disabled\:opacity-60:disabled {
     opacity: 60%;
+  }
+.gladoffice-artboard .disabled\:opacity-70:disabled {
+    opacity: 70%;
   }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {

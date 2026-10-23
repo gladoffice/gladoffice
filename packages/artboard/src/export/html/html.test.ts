@@ -17,6 +17,7 @@ import { buildHtmlFiles, exportHtml, exportHtmlFiles } from './bundle'
 import { arriving } from './present'
 import { styleRange } from '../../text/runs'
 import { createMedia } from '../../media/media'
+import { textureFill } from '../../textures/procedural'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
 
@@ -349,6 +350,48 @@ describe('buildHtmlFiles', () => {
     d.kind = 'design'
     const files = buildHtmlFiles(d)
     expect(['index.html', 'page-2.html', 'page-3.html'].every((f) => files.has(f))).toBe(true)
+  })
+
+  it('a texture exports to HTML as a CSS-tiled background with no script', () => {
+    const spec = {
+      kind: 'linen',
+      seed: 4,
+      scale: 0.5,
+      contrast: 0.5,
+      blend: 'multiply',
+      opacity: 0.6,
+      base: '#d9c7a3',
+    } as const
+    for (const kind of ['design', 'site'] as const) {
+      const d = createDocument({ width: 800, height: 600 })
+      d.kind = kind
+      d.pages[0].backgroundImage = textureFill({ ...spec, kind: 'paper' })
+      d.pages[0].elements = [
+        createShape({ id: 'frame', width: 400, height: 300, fillImage: textureFill(spec) }),
+        createShape({ id: 'dot', shapeId: 'circle', fillImage: textureFill(spec) }),
+      ]
+      const html = String(buildHtmlFiles(d).get('index.html'))
+      // the textures add no script: the page's scripts are those of the same page without them
+      const scripts = (h: string) => h.match(/<script[\s\S]*?<\/script>/gi) ?? []
+      const plain = structuredClone(d)
+      delete plain.pages[0].backgroundImage
+      for (const el of plain.pages[0].elements) if (el.type === 'shape') delete el.fillImage
+      expect(scripts(html), kind).toEqual(scripts(String(buildHtmlFiles(plain).get('index.html'))))
+      expect(html).not.toMatch(/<script[^>]*src=/i)
+      // the page and the frame: CSS tiles of the PNG at the tile's size
+      expect(html).toMatch(/data-bg-image="tile"[^>]*background-image: ?url\(&quot;data:image\/png/)
+      const box = document.createElement('div')
+      box.innerHTML = html.slice(html.indexOf('<body'))
+      const tiles = box.querySelector<HTMLElement>('[data-el-id="frame"] [data-fill-tile]')!
+      expect(tiles.style.backgroundImage).toContain('data:image/png;base64,')
+      expect(tiles.style.backgroundSize).toBe('128px 128px')
+      expect(tiles.style.backgroundRepeat).toBe('repeat')
+      expect(
+        box.querySelector('[data-el-id="frame"] path[data-shape-d]')!.getAttribute('fill'),
+      ).toBe('none')
+      // another outline keeps its SVG pattern of the same tile
+      expect(box.querySelector('[data-el-id="dot"] pattern image')).not.toBeNull()
+    }
   })
 
   it('tokens.css and README describe colors, fonts and pages', () => {

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '../../i18n'
   import { fillToCss } from '../../utils/fills'
-  import type { Fill, PatternFill } from '../../types'
+  import type { BackgroundImage, Fill, PatternFill } from '../../types'
   import Popover from '../ui/Popover.svelte'
   import ColorPicker from './ColorPicker.svelte'
 
@@ -13,6 +13,8 @@
     label = 'Color',
     pattern = null,
     onPattern,
+    texture = null,
+    onTexture,
   }: {
     value: Fill
     onChange: (fill: Fill) => void
@@ -22,6 +24,9 @@
     /** a shape's pattern fill (ColorPicker) */
     pattern?: PatternFill | null
     onPattern?: (pattern: PatternFill | null) => void
+    /** a procedural texture fill (ColorPicker) */
+    texture?: BackgroundImage | null
+    onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
   } = $props()
 </script>
 
@@ -38,6 +43,6 @@
     ></button>
   {/snippet}
   {#snippet children()}
-    <ColorPicker {value} {onChange} {allowGradient} {pattern} {onPattern} />
+    <ColorPicker {value} {onChange} {allowGradient} {pattern} {onPattern} {texture} {onTexture} />
   {/snippet}
 </Popover>

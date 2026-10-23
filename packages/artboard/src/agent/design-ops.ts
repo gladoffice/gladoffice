@@ -35,6 +35,7 @@ import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
+import { addRamp } from '../utils/ramp'
 import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
@@ -660,6 +661,15 @@ const OP_SCHEMAS = {
   renameDocument: z
     .object({ op: z.literal('renameDocument'), name: z.string().trim().min(1).max(200) })
     .describe("Rename the document: its tab title and a never-saved document's file name"),
+  makeRamp: z
+    .object({
+      op: z.literal('makeRamp'),
+      color,
+      steps: z.number().int().min(5).max(9).optional().describe('default 7'),
+    })
+    .describe(
+      "Shades of a colour (cool darks, warm lights) added to the document's palette; the record's colors, darkest first, are the steps",
+    ),
   ...ARRANGE_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
@@ -697,8 +707,8 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'format',
-    summary: 'effects, picture fill and links',
-    ops: ['setEffects', 'setImageFill', 'setLink'],
+    summary: 'effects, picture fill, links and shades',
+    ops: ['setEffects', 'setImageFill', 'setLink', 'makeRamp'],
   },
   {
     name: 'tables',
@@ -945,6 +955,8 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       doc.name = op.name
       return { op: op.op }
     }
+    case 'makeRamp':
+      return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord

@@ -7,7 +7,11 @@
   import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
   import { fillToCss, gradientVariation, isGradient, VARIATION_DIRECTIONS } from '../../utils/fills'
   import { clamp } from '../../utils/geometry'
-  import type { Fill, GradientFill, PatternFill } from '../../types'
+  import type { BackgroundImage, Fill, GradientFill, PatternFill } from '../../types'
+  import { loadTextures, textureBase, textureSpec } from '../../textures'
+  import { designScale } from '../actions'
+  import Segmented from '../ui/Segmented.svelte'
+  import TexturePicker from './TexturePicker.svelte'
   import { PATTERNS, patternName } from '../../utils/patternNames'
   import { patternPath } from '../../utils/patterns'
   import Icon from '../ui/Icon.svelte'
@@ -28,6 +32,8 @@
     allowGradient,
     pattern = null,
     onPattern,
+    texture = null,
+    onTexture,
   }: {
     value: Fill
     onChange: (fill: Fill) => void
@@ -35,18 +41,36 @@
     /** a shape's pattern fill; with `onPattern` the picker offers PowerPoint's patterns */
     pattern?: PatternFill | null
     onPattern?: (pattern: PatternFill | null) => void
+    /** a procedural texture fill; with `onTexture` the picker offers the Texture tab */
+    texture?: BackgroundImage | null
+    onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
   } = $props()
 
   const gradient = $derived(isGradient(value) ? value : null)
   const solidColor = $derived(
     gradient ? (gradient.stops[0]?.color ?? '#5b6cf4') : (value as string),
   )
-  let tab = $state<'solid' | 'gradient' | 'pattern'>(
-    untrack(() => (pattern ? 'pattern' : isGradient(value) ? 'gradient' : 'solid')),
+  let tab = $state<'solid' | 'gradient' | 'pattern' | 'texture'>(
+    untrack(() =>
+      texture?.texture ? 'texture' : pattern ? 'pattern' : isGradient(value) ? 'gradient' : 'solid',
+    ),
   )
-  const TABS = $derived(
-    onPattern ? (['solid', 'gradient', 'pattern'] as const) : (['solid', 'gradient'] as const),
-  )
+  const TABS = $derived([
+    'solid' as const,
+    'gradient' as const,
+    ...(onPattern ? (['pattern'] as const) : []),
+    ...(onTexture ? (['texture'] as const) : []),
+  ])
+  /** the Texture tab: a texture made at once, paper grain over the fill */
+  const switchToTexture = async () => {
+    tab = 'texture'
+    if (texture?.texture) return
+    const gen = await loadTextures()
+    onTexture?.(gen.textureFill(textureSpec('paper', textureBase(value)), designScale()))
+  }
+  /** Make shades from this colour: how many steps */
+  let rampSteps = $state(7)
+  const ramps = $derived(editor.doc.ramps ?? [])
   /** the pattern colour the picker edits: its foreground or its background */
   let side = $state<'fg' | 'bg'>('fg')
   const switchToPattern = () => {
@@ -171,7 +195,10 @@
             ? 'bg-surface text-ink-900 shadow-sm'
             : 'text-ink-500'}"
           onclick={() => {
-            if (mode === 'gradient') switchToGradient()
+            // another kind of fill replaces the texture
+            if (mode !== 'texture' && texture?.texture) onTexture?.(null)
+            if (mode === 'texture') void switchToTexture()
+            else if (mode === 'gradient') switchToGradient()
             else if (mode === 'pattern') switchToPattern()
             else {
               tab = 'solid'
@@ -185,7 +212,9 @@
     </div>
   {/if}
 
-  {#if tab === 'pattern' && pattern}
+  {#if tab === 'texture' && onTexture}
+    <TexturePicker image={texture} base={textureBase(value)} onChange={onTexture} />
+  {:else if tab === 'pattern' && pattern}
     <!-- PowerPoint's Pattern fill: its 48 patterns, then the foreground or background -->
     <div class="grid grid-cols-8 gap-1.5" data-patterns>
       {#each PATTERNS as preset (preset)}
@@ -255,6 +284,26 @@
           <Icon icon={Pipette} size={13} />
         </button>
       {/if}
+    </div>
+    <!-- Shades: a ramp of this colour for the document (docs/spec/editors.md, Shades) -->
+    <div class="mt-2 flex items-center gap-1.5">
+      <button
+        type="button"
+        data-make-shades
+        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        onclick={() => editor.addRamp(solidColor, rampSteps)}
+      >
+        {t('Make shades from this color')}
+      </button>
+      <Segmented
+        options={['5', '7', '9'].map((n) => ({
+          value: n,
+          label: n,
+          title: t('{n} shades', { n }),
+        }))}
+        value={String(rampSteps)}
+        onChange={(n) => (rampSteps = Number(n))}
+      />
     </div>
   {:else}
     <!-- gradient preview + stops -->
@@ -367,40 +416,63 @@
     </div>
   {/if}
 
-  {#if themeGrid.length}
-    <!-- PowerPoint's Theme Colors: each column a theme colour over its five variations -->
-    <div class={SECTION}>{t('Theme colors')}</div>
-    <div class="grid grid-cols-10 gap-x-1" data-theme-colors>
-      {#each themeGrid as column (column.slot)}
-        <div class="flex flex-col gap-px">
-          {#each column.colors as c, i (i)}
-            <button
-              type="button"
-              data-theme-color="{column.slot}-{i}"
-              title={i === 0
-                ? slotName(column.slot)
-                : shadeName(column.slot, column.shades[i - 1]!)}
-              aria-label={i === 0
-                ? slotName(column.slot)
-                : shadeName(column.slot, column.shades[i - 1]!)}
-              class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i ===
-              0
-                ? 'mb-1 rounded-sm'
-                : ''}"
-              style:background={c}
-              onclick={() => pick(c)}
-            ></button>
-          {/each}
-        </div>
-      {/each}
-    </div>
-  {/if}
+  <!-- the swatches pick a colour fill; the Texture tab has colours of its own -->
+  {#if tab !== 'texture'}
+    {#if themeGrid.length}
+      <!-- PowerPoint's Theme Colors: each column a theme colour over its five variations -->
+      <div class={SECTION}>{t('Theme colors')}</div>
+      <div class="grid grid-cols-10 gap-x-1" data-theme-colors>
+        {#each themeGrid as column (column.slot)}
+          <div class="flex flex-col gap-px">
+            {#each column.colors as c, i (i)}
+              <button
+                type="button"
+                data-theme-color="{column.slot}-{i}"
+                title={i === 0
+                  ? slotName(column.slot)
+                  : shadeName(column.slot, column.shades[i - 1]!)}
+                aria-label={i === 0
+                  ? slotName(column.slot)
+                  : shadeName(column.slot, column.shades[i - 1]!)}
+                class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i ===
+                0
+                  ? 'mb-1 rounded-sm'
+                  : ''}"
+                style:background={c}
+                onclick={() => pick(c)}
+              ></button>
+            {/each}
+          </div>
+        {/each}
+      </div>
+    {/if}
 
-  {#if docColors.length > 0}
-    <div class={SECTION}>{t('Document colors')}</div>
-    {@render swatches(docColors)}
-  {/if}
+    {#if ramps.length > 0}
+      <div class={SECTION}>{t('Shades')}</div>
+      <div class="flex flex-col gap-1" data-ramps>
+        {#each ramps as ramp (ramp.base)}
+          <div class="flex gap-px" data-ramp={ramp.base}>
+            {#each ramp.colors as c, i (i)}
+              <button
+                type="button"
+                title={c}
+                aria-label={c}
+                class="h-5 flex-1 border border-ink-200/70 transition-transform first:rounded-l-md last:rounded-r-md hover:scale-110"
+                style:background={c}
+                onclick={() => pick(c)}
+              ></button>
+            {/each}
+          </div>
+        {/each}
+      </div>
+    {/if}
 
-  <div class={SECTION}>{t('Default')}</div>
-  {@render swatches(DEFAULT_SWATCHES)}
+    {#if docColors.length > 0}
+      <div class={SECTION}>{t('Document colors')}</div>
+      {@render swatches(docColors)}
+    {/if}
+
+    <div class={SECTION}>{t('Default')}</div>
+    {@render swatches(DEFAULT_SWATCHES)}
+  {/if}
 </div>

@@ -101,7 +101,7 @@ describe('Design panel', () => {
     const { panel } = await open(both())
     const view = await panel()
     const items = [...view.querySelectorAll<HTMLElement>('[data-design-item]')]
-    expect(items.map((i) => i.dataset.designItem)).toEqual([...DESIGN_ITEMS, 'layout'])
+    expect(items.map((i) => i.dataset.designItem)).toEqual([...DESIGN_ITEMS, 'shades', 'layout'])
     // nothing chosen: the template's own
     expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('As designed')
     await editor.applyDesign({ fonts: 'fonts-b' })

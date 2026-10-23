@@ -1437,14 +1437,6 @@ export const en = {
   up: 'up',
   // ── picture and texture fill
   'Picture or texture fill': 'Picture or texture fill',
-  Texture: 'Texture',
-  Canvas: 'Canvas',
-  Denim: 'Denim',
-  Sand: 'Sand',
-  Marble: 'Marble',
-  Granite: 'Granite',
-  Cork: 'Cork',
-  Wood: 'Wood',
   // ── shape styles
   'Shape styles': 'Shape styles',
   'Colored outline': 'Colored outline',
@@ -2363,6 +2355,28 @@ export const en = {
     'Lay out this page with auto layout so it adapts to tablet and phone',
   'This page could not be converted without moving its design.':
     'This page could not be converted without moving its design.',
+  // ── shades and procedural textures
+  texture: 'texture',
+  Tint: 'Tint',
+  'Two colors': 'Two colors',
+  Ground: 'Ground',
+  Blend: 'Blend',
+  Multiply: 'Multiply',
+  Overlay: 'Overlay',
+  'Remove texture': 'Remove texture',
+  'Make shades from this color': 'Make shades from this color',
+  '{n} shades': '{n} shades',
+  Shades: 'Shades',
+  'Remove shades': 'Remove shades',
+  'Make shades from the selection': 'Make shades from the selection',
+  'Paper grain': 'Paper grain',
+  'Fibrous paper': 'Fibrous paper',
+  Concrete: 'Concrete',
+  Linen: 'Linen',
+  'Wood grain': 'Wood grain',
+  'Brushed metal': 'Brushed metal',
+  Terrazzo: 'Terrazzo',
+  'Riso grain': 'Riso grain',
 }
 
 export type MessageKey = keyof typeof en
