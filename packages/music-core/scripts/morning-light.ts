@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Writes fixtures/music/morning-light.gladmusic, "晨光 / Morning Light", converted from the
+ * Writes fixtures/music/morning-light.gladmusic, "Morning Light" (Chinese title Chenguang), converted from the
  * reference render's source (try/music/compose.py, docs/spec/music.md, Sample score).
  * Run: bun packages/music-core/scripts/morning-light.ts
  */

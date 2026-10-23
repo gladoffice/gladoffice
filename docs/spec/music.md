@@ -84,9 +84,8 @@ Decisions taken while building (change them if you disagree):
   notes only. Every duration is then a whole number of 16ths (a "tick"), so whatever a
   shorter note leaves behind is always expressible as rests. Time signatures have 2, 4 or
   8 as the lower number; a bar is `upper × 16 / lower` ticks.
-- **Reverb `damping`** replaces the brief's `size`: the impulse response is seeded noise
-  with an exponential decay, so "size" has no separate meaning; `damping` (0-1) darkens the
-  tail. `decay` is the RT60 in seconds and also the impulse length.
+- **Reverb `damping`** replaces the brief's `size`: `decay` (RT60, seconds) already sets
+  how large the room sounds; `damping` (0-1) darkens the tail.
 - **`driveDb`** joins the master: the gain into the `tanh` soft clip (the reference drives
   it at 1.2, +1.6 dB). Nothing normalizes a render.
 - **`seed`** is a top-level field so a file renders the same everywhere.
@@ -206,16 +205,18 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 
 - Oscillators use rotation recurrences and envelopes multiply per sample, so the sample
   renders in well under the budget; drums use `pitch`-independent voices.
-- Every random value (a pad layer's phase, snare and hat noise, the reverb's impulse)
-  comes from a PRNG (`mulberry32`) seeded from the document seed and the event's own
-  content, never from render order. A bar renders the same wherever it sits, so a
+- Every random value (a pad layer's phase, snare and hat noise) comes from a PRNG
+  (`mulberry32`) seeded from the document seed and the event's own content (and a drum
+  hit's place in its bar), never from render order; equal events render once. A bar renders the same wherever it sits, so a
   render of part of the piece equals the same slice of a full render.
 - Mixing: constant-power pan, `gainDb`, a reverb send per track. Mute and solo as in a
   desk: with any track soloed only soloed tracks play.
-- Reverb: FFT convolution (overlap-add, both channels in one complex FFT) with a seeded
-  noise impulse per channel, `exp` decay to −60 dB at `decay` seconds, `preDelayMs` of
-  silence, energy-normalized, `damping` as a lowpass that closes along the tail. A
-  convolution is linear and finite, which is what makes partial renders exact.
+- Reverb: a feedback delay network (eight lines, Householder mix, two input all-passes
+  per channel, a lowpass per line for `damping`, `preDelayMs` before it), each line's
+  feedback giving −60 dB at `decay` seconds, scaled so its impulse response has unit
+  energy as the reference's noise impulse had. It is linear and deterministic; a partial
+  render runs it from the start, so it equals the slice of a full render. (An FFT
+  convolution with a seeded noise impulse was tried first and took 5 s for the sample.)
 - Master: `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing,
   so partial renders match full ones.
 - A render lasts until the last event's release ends plus the impulse length.
@@ -227,8 +228,9 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments
 per track × bar, keyed by their content (instrument, events relative to the bar, tempo,
 seed). An update renders only new segments, applies the difference to the dry mix and
-convolves only the changed part of the reverb send (the reverb is linear), then runs the
-master over the whole. A change of tempo, length or reverb rebuilds the mix from the
+adds the reverb of the changed part of the send (the reverb is linear; the difference's
+response is cut 1.5 × the decay after it ends, below −90 dB), then runs the master over
+the changed span only. A change of tempo, length or reverb rebuilds the mix from the
 cached segments.
 
 ## Editor
@@ -296,8 +298,34 @@ colours (decided by the agent, change if you disagree: a magenta, base `#C2185B`
 
 Targets: first full render of the sample under 3 s in the Worker, a one-bar edit under
 300 ms before playback can start, no main-thread task over 50 ms while rendering, the lazy
-bundle about 100 KiB Brotli without the font. Measurements are recorded below as they are
-taken.
+bundle about 100 KiB Brotli without the font.
+
+Measured 2026-10-23 on this machine (a shared laptop CPU that was scaling between 0.4 and
+1.5 GHz; load average about 2.5 for these numbers, 10-20 earlier in the day), in
+Chromium on the production preview (a Playwright script: open the sample, edit three bars,
+play):
+
+| What                                                      | Measured                                                                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| First full render of the sample (71.2 s of audio), Worker | 690-760 ms (3.7 s under load 15, before the voice cache)                                                 |
+| Opening the file until playback can start                 | 1.6-1.7 s                                                                                                |
+| One-bar edit: key press until the new audio is ready      | 190-300 ms, the 60 ms debounce included (Worker 56-197 ms)                                               |
+| Main-thread tasks over 50 ms                              | none while editing or playing; three while opening (66-113 ms: loading the chunks and the first systems) |
+| Same render in Node (`bun scripts/bench.ts`), under load  | full render 1.4-9 s, one-bar edit 250-660 ms                                                             |
+
+Bundle (Brotli, `dist/gladoffice-build.json`): the editor with music-core and tonal
+39.5 KiB; VexFlow (`vexflow/core`, the notation chunk, loaded by `import()` after the
+editor) 76.9 KiB; the render Worker 11.9 KiB; CSS 1.8 KiB; together 130.1 KiB for music
+alone. zod (18.2 KiB) is shared with Code & Text, and the Svelte runtime and platform
+chunks with every in-page editor. Bravura is 241 KiB (WOFF2, not compressed further).
+The initial shell JavaScript went from 81,719 to 81,936 bytes Brotli (+217 bytes: the
+Music card's four strings, its tile glyph and the kind's registration; no music code).
+
+What made it fast enough: segments cached per track × bar; repeated notes and drum hits
+rendered once (a voice cache keyed by content); wavetable lookups instead of `Math.sin`
+per sample; an unrolled feedback-delay-network reverb instead of the first FFT
+convolution (5 s for the sample); after an edit, only the changed span's reverb
+difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
 
 ## Out of scope for phase 1
 
