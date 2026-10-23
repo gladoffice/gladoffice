@@ -68,6 +68,23 @@ export function onset(x: Float64Array): number {
   return Math.max(0, (k - 1) * w)
 }
 
+/** Seconds until the 50 ms RMS stays below `db` of its peak: how long the note sounds. */
+export function soundingSeconds(x: Float64Array, db = -40): number {
+  const w = Math.round(0.05 * SR)
+  const rms: number[] = []
+  for (let i = 0; i + w <= x.length; i += w) {
+    let s = 0
+    for (let j = i; j < i + w; j++) s += x[j]! * x[j]!
+    rms.push(Math.sqrt(s / w))
+  }
+  const top = Math.max(...rms)
+  let last = 0
+  rms.forEach((r, i) => {
+    if (r >= top * 10 ** (db / 20)) last = i
+  })
+  return ((last + 1) * w) / SR
+}
+
 export function corpusIndex(instrument: string): CorpusNote[] {
   return JSON.parse(readFileSync(join(CORPUS, instrument, 'index.json'), 'utf8'))
 }
