@@ -7,7 +7,7 @@ export default {
   notMusic: 'Не удалось открыть «{name}» как партитуру: {reason}',
   openExample: 'Открыть пример композиции',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'В этой композиции ещё нет мелодии. Переключитесь в режим «Ноты мелодии» и щёлкните по паузе на нотном стане, чтобы написать мелодию.',
   exportWav16: 'Экспорт в WAV (16 бит)…',
   exportWav24: 'Экспорт в WAV (24 бита)…',
   scoreLabel: 'Партитура: {title}',
@@ -26,8 +26,9 @@ export default {
   stop: 'Остановить',
   spaceKey: 'Пробел',
   loop: 'Зациклить',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Циклически воспроизводить выбранные такты или всю композицию, если ни один такт не выбран',
+  barN: 'Такт {n}',
   position: 'Позиция',
   tempo: 'Темп',
   rendering: 'Рендеринг…',

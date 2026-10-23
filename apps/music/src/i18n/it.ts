@@ -7,7 +7,7 @@ export default {
   notMusic: 'Impossibile aprire “{name}” come spartito musicale: {reason}',
   openExample: 'Apri il brano di esempio',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Questo brano non ha ancora una melodia. Passa a «Partitura della melodia» e fai clic su una pausa nel pentagramma per scrivere una melodia.',
   exportWav16: 'Esporta come WAV (16 bit)…',
   exportWav24: 'Esporta come WAV (24 bit)…',
   scoreLabel: 'Spartito di {title}',
@@ -26,8 +26,9 @@ export default {
   stop: 'Stop',
   spaceKey: 'Barra spaziatrice',
   loop: 'Loop',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Riproduci in loop le battute selezionate o l’intero brano se non è selezionata alcuna battuta',
+  barN: 'Battuta {n}',
   position: 'Posizione',
   tempo: 'Tempo',
   rendering: 'Rendering…',

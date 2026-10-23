@@ -7,7 +7,7 @@ export default {
   notMusic: '“{name}” kan niet als partituur worden geopend: {reason}',
   openExample: 'Voorbeeldnummer openen',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Dit nummer heeft nog geen melodie. Schakel over naar ‘Melodiepartituur’ en klik op een rust op de notenbalk om een melodie te schrijven.',
   exportWav16: 'Exporteren als WAV (16-bit)…',
   exportWav24: 'Exporteren als WAV (24-bit)…',
   scoreLabel: 'Partituur van {title}',
@@ -27,8 +27,9 @@ export default {
   stop: 'Stoppen',
   spaceKey: 'Spatiebalk',
   loop: 'Herhalen',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'De geselecteerde maten herhalen, of het hele nummer als er geen maat is geselecteerd',
+  barN: 'Maat {n}',
   position: 'Positie',
   tempo: 'Tempo',
   rendering: 'Renderen…',

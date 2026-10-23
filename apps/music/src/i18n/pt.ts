@@ -7,7 +7,7 @@ export default {
   notMusic: 'Não foi possível abrir “{name}” como partitura: {reason}',
   openExample: 'Abrir a música de exemplo',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Esta música ainda não tem melodia. Alterne para “Partitura da melodia” e clique em uma pausa na pauta para escrever a melodia.',
   exportWav16: 'Exportar como WAV (16 bits)…',
   exportWav24: 'Exportar como WAV (24 bits)…',
   scoreLabel: 'Partitura de {title}',
@@ -27,8 +27,9 @@ export default {
   stop: 'Parar',
   spaceKey: 'Espaço',
   loop: 'Repetir',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Repetir continuamente os compassos selecionados ou a música inteira quando nenhum compasso estiver selecionado',
+  barN: 'Compasso {n}',
   position: 'Posição',
   tempo: 'Andamento',
   rendering: 'Renderizando…',

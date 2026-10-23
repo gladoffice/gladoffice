@@ -7,7 +7,7 @@ export default {
   notMusic: '“{name}” tidak dapat dibuka sebagai partitur: {reason}',
   openExample: 'Buka lagu contoh',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Lagu ini belum memiliki melodi. Beralih ke “Partitur melodi” dan klik tanda istirahat pada paranada untuk menulis melodi.',
   exportWav16: 'Ekspor sebagai WAV (16-bit)…',
   exportWav24: 'Ekspor sebagai WAV (24-bit)…',
   scoreLabel: 'Partitur {title}',
@@ -26,8 +26,9 @@ export default {
   stop: 'Hentikan',
   spaceKey: 'Spasi',
   loop: 'Putar berulang',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Putar berulang birama yang dipilih, atau seluruh lagu jika tidak ada birama yang dipilih',
+  barN: 'Birama {n}',
   position: 'Posisi',
   tempo: 'Tempo',
   rendering: 'Merender…',

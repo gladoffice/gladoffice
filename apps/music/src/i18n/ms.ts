@@ -7,7 +7,7 @@ export default {
   notMusic: '“{name}” tidak dapat dibuka sebagai skor muzik: {reason}',
   openExample: 'Buka lagu contoh',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Lagu ini belum mempunyai melodi. Tukar kepada “Skor melodi” dan klik tanda rehat pada baluk untuk menulis melodi.',
   exportWav16: 'Eksport sebagai WAV (16-bit)…',
   exportWav24: 'Eksport sebagai WAV (24-bit)…',
   scoreLabel: 'Skor {title}',
@@ -26,7 +26,7 @@ export default {
   stop: 'Henti',
   spaceKey: 'Bar Ruang',
   loop: 'Ulang',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
+  loopTooltip: 'Mainkan bar yang dipilih secara berulang, atau seluruh lagu jika tiada bar dipilih',
   barN: 'Bar {n}',
   position: 'Kedudukan',
   tempo: 'Tempo',

@@ -7,7 +7,7 @@ export default {
   notMusic: 'Impossible d’ouvrir « {name} » comme partition : {reason}',
   openExample: 'Ouvrir le morceau d’exemple',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Ce morceau n’a pas encore de mélodie. Passez à « Partition de la mélodie » et cliquez sur un silence sur la portée pour en écrire une.',
   exportWav16: 'Exporter en WAV (16 bits)…',
   exportWav24: 'Exporter en WAV (24 bits)…',
   scoreLabel: 'Partition de {title}',
@@ -27,8 +27,9 @@ export default {
   stop: 'Arrêter',
   spaceKey: 'Espace',
   loop: 'Boucle',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Lire en boucle les mesures sélectionnées, ou tout le morceau si aucune mesure n’est sélectionnée',
+  barN: 'Mesure {n}',
   position: 'Position',
   tempo: 'Tempo',
   rendering: 'Rendu en cours…',

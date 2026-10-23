@@ -7,7 +7,7 @@ export default {
   notMusic: 'Nie udało się otworzyć „{name}” jako partytury: {reason}',
   openExample: 'Otwórz przykładowy utwór',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'Ten utwór nie ma jeszcze melodii. Przełącz widok na „Zapis melodii” i kliknij pauzę na pięciolinii, aby napisać melodię.',
   exportWav16: 'Eksportuj jako WAV (16-bitowy)…',
   exportWav24: 'Eksportuj jako WAV (24-bitowy)…',
   scoreLabel: 'Partytura: {title}',
@@ -26,8 +26,9 @@ export default {
   stop: 'Zatrzymaj',
   spaceKey: 'Spacja',
   loop: 'Pętla',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    'Odtwarzaj w pętli zaznaczone takty lub cały utwór, jeśli żaden takt nie jest zaznaczony',
+  barN: 'Takt {n}',
   position: 'Pozycja',
   tempo: 'Tempo',
   rendering: 'Renderowanie…',

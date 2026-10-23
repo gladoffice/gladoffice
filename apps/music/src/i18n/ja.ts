@@ -7,7 +7,7 @@ export default {
   notMusic: '「{name}」を楽譜として開けませんでした：{reason}',
   openExample: 'サンプル曲を開く',
   emptyMelody:
-    'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
+    'この曲にはまだメロディーがありません。「メロディー譜」に切り替え、五線譜上の休符をクリックしてメロディーを入力してください。',
   exportWav16: 'WAV（16ビット）で書き出し…',
   exportWav24: 'WAV（24ビット）で書き出し…',
   scoreLabel: '{title}の楽譜',
@@ -25,8 +25,9 @@ export default {
   stop: '停止',
   spaceKey: 'Space',
   loop: 'ループ',
-  loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
-  barN: 'Bar {n}',
+  loopTooltip:
+    '選択した小節をループ再生します。小節が選択されていない場合は曲全体をループ再生します',
+  barN: '第{n}小節',
   position: '再生位置',
   tempo: 'テンポ',
   rendering: 'レンダリング中…',
