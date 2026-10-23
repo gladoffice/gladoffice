@@ -62,6 +62,8 @@ export interface RPage {
   art: Floater[]
   /** section groups split into their bands: the id of each, and the band that stands for it */
   replaced: Record<string, string>
+  /** the same split groups and all their bands, in order */
+  split: Record<string, string[]>
 }
 
 /** overlaps up to this (page px) are not overlaps; containment is within it */
@@ -524,6 +526,7 @@ function sectionsOf(
   H: number,
   art: Floater[] = [],
   replaced: Record<string, string> = {},
+  split: Record<string, string[]> = {},
 ): { box: RBox; items: Item[]; id?: string }[] {
   // a section made of full-width bands (groups of their own) is those bands
   const bandIds = new Set<string>()
@@ -543,6 +546,7 @@ function sectionsOf(
     for (const c of parts) bandIds.add(c.id)
     // a link to the split group now goes to its first band
     replaced[e.id] = parts[0]!.id
+    split[e.id] = parts.map((c) => c.id)
     for (const c of e.children)
       if (!c.hidden) shown.push({ ...c, x: c.x + e.x, y: c.y + e.y } as CanvasElement)
   }
@@ -630,7 +634,8 @@ export function responsiveLayout(
   let prevBottom = 0
   const art: Floater[] = []
   const replaced: Record<string, string> = {}
-  for (const s of sectionsOf(page, width, height, art, replaced)) {
+  const split: Record<string, string[]> = {}
+  for (const s of sectionsOf(page, width, height, art, replaced, split)) {
     const ground: string[] = []
     const rest: Item[] = []
     for (const it of s.items) {
@@ -661,5 +666,5 @@ export function responsiveLayout(
     })
     prevBottom = Math.max(prevBottom, bottom(s.box))
   }
-  return { width, height, sections, stuck, art, replaced }
+  return { width, height, sections, stuck, art, replaced, split }
 }

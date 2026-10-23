@@ -1089,7 +1089,28 @@ export function convertPage(
     wrappers: [],
   }
   ctx.sections = cut.sections
-  const sections = cut.sections.map((s) => section(ctx, s, page))
+  let sections = cut.sections.map((s) => section(ctx, s, page))
+  // a section made of bands keeps its own group (its id, role, motion and link targets)
+  // around its band sections
+  for (const [parent, parts] of Object.entries(cut.split)) {
+    const own = ctx.els.get(parent)
+    const idx = sections.map((g, i) => (parts.includes(g.id) ? i : -1)).filter((i) => i >= 0)
+    if (!own || own.el.type !== 'group' || !idx.length) continue
+    const kids = idx.map((i) => sections[i]!)
+    const top = Math.min(...kids.map((k) => k.y))
+    const bottomY = Math.max(...kids.map((k) => k.y + k.height))
+    const outer: GroupElement = {
+      ...(own.el as GroupElement),
+      x: 0,
+      y: top,
+      width,
+      height: bottomY - top,
+      children: kids,
+      autoLayout: auto({}),
+      layout: { width: 'fill', height: 'hug' },
+    }
+    sections = [...sections.slice(0, idx[0]!), outer, ...sections.slice(idx[idx.length - 1]! + 1)]
+  }
   if (chrome.size && sections[0]) {
     // the chrome rides on the top bar, placed as designed
     const top = sections[0]
