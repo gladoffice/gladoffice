@@ -81,7 +81,7 @@ export const editors: Record<
     ],
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
-  music: { extensions: ['gladmusic'], typical: 1 },
+  music: { extensions: ['gladmusic', 'musicxml', 'mid', 'mxl', 'midi'], typical: 3 },
 }
 
 /**
@@ -126,7 +126,12 @@ export const homeCategories: {
     exports: ['DOCX', 'PPTX', 'XLSX', 'PNG', 'TXT'],
   },
   { id: 'code', kind: 'code', formats: cardFormats('code'), exports: ['DOCX'] },
-  { id: 'music', kind: 'music', formats: cardFormats('music'), exports: ['WAV'] },
+  {
+    id: 'music',
+    kind: 'music',
+    formats: cardFormats('music'),
+    exports: ['WAV', 'MP3', 'Ogg Opus'],
+  },
 ]
 
 /** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD, GLADMUSIC */
@@ -185,6 +190,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.gladoffice+json': 'design',
     'application/vnd.gladoffice+json': 'design',
     'application/vnd.gladoffice.music+json': 'music',
+    'application/vnd.recordare.musicxml+xml': 'music',
+    'application/vnd.recordare.musicxml': 'music',
+    'audio/midi': 'music',
+    'audio/x-midi': 'music',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

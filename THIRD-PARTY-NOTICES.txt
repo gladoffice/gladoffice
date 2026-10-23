@@ -96459,3 +96459,34 @@ Ported files: `lzcomp/{ahuff,bitio,lzcomp,liblzcomp}.c` → `lzcomp.ts`;
 `util/stream.c` → `ctf.ts`. Compression, hdmx/VDMX reconstruction and the
 size-limited copy window are not ported (unused by the decoder path).
 
+
+glint — MP3 encoder (MIT)
+=========================
+Source: https://github.com/CrispStrobe/glint
+Pinned revision: 77738f3ed9b15f627196cc5bbd7f6406814ba2fb
+Bundled artifact: apps/music/src/glint.wasm, derived from bindings/wasm/glint.wasm.
+Modified by GladOffice: specialize the format argument to MP3, remove unused exports
+and optimize with binaryen 123.0.0. The reproducible preparation tool is
+apps/music/src/prepare-mp3.mjs. GladOffice supplies its own MIT WebAssembly host glue.
+The upstream build uses Emscripten, with only glint and its standard C/C++ runtime;
+no LAME, Shine, GPL or LGPL encoder is linked.
+
+MIT License
+
+Copyright (c) 2026 glint contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { parseMusicFile, serialize } from '@gladoffice/music-core'
+import { starterScore } from '../src/starter'
+import { mountEditor } from '../src/mount.svelte'
+import { en } from '../src/strings'
+
+const converters = vi.hoisted(() => ({
+  importMusicXml: vi.fn(),
+  importMidi: vi.fn(),
+  exportMusicXml: vi.fn(),
+  exportMidi: vi.fn(),
+}))
+vi.mock('@gladoffice/music-core', async (original) => ({
+  ...(await original<typeof import('@gladoffice/music-core')>()),
+  ...converters,
+}))
+const audio = vi.hoisted(() => ({
+  audioExportFormats: vi.fn(async () => ['mp3', 'ogg']),
+  encodeAudio: vi.fn(async () => new Uint8Array([42])),
+}))
+vi.mock('../src/audio-encode', () => audio)
+const handles: EditorHandle[] = []
+afterEach(() => {
+  handles.splice(0).forEach((handle) => handle.dispose())
+  document.body.replaceChildren()
+  vi.clearAllMocks()
+})
+const file = (name: string): OfficeFile => ({
+  id: 'source',
+  name,
+  bytes: new Uint8Array([1, 2, 3]),
+  mimeType: '',
+  lastModified: 1,
+})
+function score() {
+  const doc = starterScore('Imported')
+  doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 1)
+  return doc
+}
+async function editor(input?: OfficeFile, newTab = true) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const context: EditorContext = {
+    file: input ?? { ...file('song.gladmusic'), bytes: serialize(score()) },
+    lang: 'en',
+    platform: {
+      files: { open: vi.fn(async () => []) },
+      dialogs: { alert: vi.fn(async () => {}) },
+    } as unknown as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    ...(newTab ? { openNew: vi.fn() } : {}),
+  }
+  const handle = await mountEditor(host, context)
+  handles.push(handle)
+  flushSync()
+  async function click(label: string) {
+    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    const button = [...host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')].find(
+      (button) => button.textContent?.trim() === label,
+    )
+    expect(button, label).toBeDefined()
+    button!.click()
+    flushSync()
+  }
+  return { host, context, handle, click }
+}
+
+it('music imports notation into a new gladmusic tab and shows its report', async () => {
+  const report = Array.from({ length: 53 }, (_, i) => ({
+    kind: 'dropped' as const,
+    part: 'Piano',
+    measure: i + 1,
+    what: 'trill',
+  }))
+  converters.importMusicXml.mockResolvedValue({ doc: score(), report })
+  const app = await editor()
+  vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Sonata.mxl')])
+  await app.click('Import…')
+  await vi.waitFor(() => expect(app.context.openNew).toHaveBeenCalledOnce())
+  expect(app.context.platform.files.open).toHaveBeenCalledWith({
+    accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi'],
+    record: false,
+  })
+  expect(converters.importMusicXml).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), {
+    title: 'Sonata',
+  })
+  const output = vi.mocked(app.context.openNew!).mock.calls[0]![0]
+  expect(output.name).toBe('Sonata.gladmusic')
+  expect(output.id).not.toBe('source')
+  expect(parseMusicFile(output.bytes).meta.title).toBe('Imported')
+  await vi.waitFor(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
+  const text = vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]![0]
+  expect(text).toContain('Dropped — Piano, measure 1: trill')
+  expect(text).toContain('and 3 more')
+  expect(text).not.toContain('measure 51:')
+})
+
+it.each(['musicxml', 'mxl', 'mid', 'midi'])(
+  'music direct imports save gladmusic under the source basename with a fresh id',
+  async (extension) => {
+    converters.importMusicXml.mockResolvedValue({ doc: score(), report: [] })
+    converters.importMidi.mockReturnValue({ doc: score(), report: [] })
+    const { context, handle } = await editor(file(`Piece.${extension}`))
+    const saved = await handle.save()
+    expect(saved.name).toBe('Piece.gladmusic')
+    expect(saved.id).not.toBe('source')
+    expect(saved.mimeType).toBe('application/vnd.gladoffice.music+json')
+    expect(parseMusicFile(saved.bytes).meta.title).toBe('Imported')
+    expect(context.onDirty).toHaveBeenCalledWith(true)
+  },
+)
+
+it('music export menu writes every format through the shell', async () => {
+  converters.exportMusicXml.mockReturnValue({ text: '<score-partwise/>', report: [] })
+  converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
+  const app = await editor()
+  expect(app.handle.exportFormats!().map((f) => f.id)).toEqual([
+    'musicxml',
+    'mid',
+    'wav',
+    'mp3',
+    'ogg',
+  ])
+  for (const [label, ext, mime] of [
+    ['MusicXML…', 'musicxml', 'application/vnd.recordare.musicxml+xml'],
+    ['MIDI…', 'mid', 'audio/midi'],
+    ['WAV (16-bit)…', 'wav', 'audio/wav'],
+    ['WAV (24-bit)…', 'wav', 'audio/wav'],
+    ['MP3…', 'mp3', 'audio/mpeg'],
+    ['Ogg (Opus)…', 'ogg', 'audio/ogg'],
+  ]) {
+    vi.mocked(app.context.exportFile).mockClear()
+    await app.click(label!)
+    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce(), {
+      timeout: 15000,
+    })
+    const output = vi.mocked(app.context.exportFile).mock.calls[0]![0]
+    expect(output).toMatchObject({ name: `song.${ext}`, mimeType: mime })
+    if (ext === 'wav')
+      expect(new DataView(output.bytes.buffer).getUint16(34, true)).toBe(
+        label!.includes('24') ? 24 : 16,
+      )
+    if (ext === 'musicxml') expect(new TextDecoder().decode(output.bytes)).toBe('<score-partwise/>')
+  }
+  for (const format of ['musicxml', 'mid', 'mp3', 'ogg'])
+    expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
+})
+
+it('music import cancellation and failure preserve the current score', async () => {
+  const app = await editor()
+  const before = await app.handle.save()
+  await app.click('Import…')
+  await vi.waitFor(() => expect(app.context.platform.files.open).toHaveBeenCalledOnce())
+  expect(app.context.openNew).not.toHaveBeenCalled()
+  vi.mocked(app.context.platform.files.open).mockResolvedValue([file('broken.mid')])
+  converters.importMidi.mockImplementation(() => {
+    throw new Error('Invalid MIDI header')
+  })
+  await app.click('Import…')
+  await vi.waitFor(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
+  expect(vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]![0]).toContain('Try another')
+  expect((await app.handle.save()).bytes).toEqual(before.bytes)
+})
+
+it('replaces the score when the host cannot open a new tab and displays export reports', async () => {
+  converters.importMidi.mockReturnValue({ doc: score(), report: [] })
+  converters.exportMidi.mockReturnValue({
+    bytes: new Uint8Array([1]),
+    report: [{ kind: 'approximated', what: 'velocity' }],
+  })
+  const app = await editor(undefined, false)
+  vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Replacement.mid')])
+  await app.click('Import…')
+  await vi.waitFor(() => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement.gladmusic'))
+  expect((await app.handle.save()).id).not.toBe('source')
+  await app.handle.exportAs!('mid')
+  expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
+    expect.stringContaining('velocity'),
+  )
+})
+
+it('disables unavailable audio formats with a reason and keeps the example song', async () => {
+  audio.audioExportFormats.mockResolvedValueOnce([])
+  const app = await editor()
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  const buttons = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')]
+  const ogg = buttons.find((button) => button.textContent?.trim() === 'Ogg (Opus)…')!
+  expect(ogg.disabled).toBe(true)
+  expect(ogg.closest('[title]')?.getAttribute('title')).toContain('WAV')
+  expect(buttons.find((button) => button.textContent?.trim() === en.openExample)).toBeDefined()
+})

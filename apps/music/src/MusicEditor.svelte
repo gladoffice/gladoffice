@@ -30,7 +30,9 @@
     onOpen,
     onSave,
     onSaveAs,
-    onExportWav,
+    onExport,
+    onImport,
+    audioFormats,
     onOpenExample,
     view,
     onView,
@@ -42,7 +44,9 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
-    onExportWav: (bits: 16 | 24) => Promise<void>
+    onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    onImport: () => Promise<void>
+    audioFormats: ('mp3' | 'ogg')[]
     onOpenExample: () => Promise<void>
     /** the score view: the melody score (editable) or the full score (read-only) */
     view: 'melody' | 'full'
@@ -375,17 +379,40 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="gladoffice-music" onkeydown={keydown}>
   <div class="music-toolbar">
-    <FileMenu
-      {lang}
-      {onOpen}
-      {onSave}
-      {onSaveAs}
-      extraItems={[
-        { label: t('exportWav16'), separatorBefore: true, onSelect: () => void onExportWav(16) },
-        { label: t('exportWav24'), onSelect: () => void onExportWav(24) },
-        { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
-      ]}
-    />
+    <div
+      title={[
+        !audioFormats.includes('mp3') ? t('mp3Unavailable') : '',
+        !audioFormats.includes('ogg') ? t('opusUnavailable') : '',
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined}
+    >
+      <FileMenu
+        {lang}
+        {onOpen}
+        {onSave}
+        {onSaveAs}
+        extraItems={[
+          { label: t('importScore'), separatorBefore: true, onSelect: () => void onImport() },
+          { label: t('exportGroup'), separatorBefore: true, disabled: true, onSelect: () => {} },
+          { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
+          { label: t('exportMidi'), onSelect: () => void onExport('mid') },
+          { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
+          { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
+          {
+            label: t('exportMp3'),
+            disabled: !audioFormats.includes('mp3'),
+            onSelect: () => void onExport('mp3'),
+          },
+          {
+            label: t('exportOgg'),
+            disabled: !audioFormats.includes('ogg'),
+            onSelect: () => void onExport('ogg'),
+          },
+          { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
+        ]}
+      />
+    </div>
     <div class="music-group music-views" role="group" aria-label={t('scoreView')}>
       {#each [['melody', 'viewMelody'], ['full', 'viewFull']] as const as [id, key] (id)}
         <button

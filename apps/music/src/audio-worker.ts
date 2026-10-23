@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { StereoBuffer } from '@gladoffice/music-core'
+import type { AudioFormat } from './audio-encode'
+import { encodeOpus } from './opus-encode'
+
+addEventListener(
+  'message',
+  async (event: MessageEvent<{ buffer: StereoBuffer; format: AudioFormat }>) => {
+    try {
+      const { buffer, format } = event.data
+      const bytes =
+        format === 'mp3'
+          ? await (await import('./mp3-encode')).encodeMp3(buffer)
+          : await encodeOpus(buffer)
+      postMessage({ bytes }, { transfer: [bytes.buffer] })
+    } catch (error) {
+      postMessage({ error: error instanceof Error ? error.message : String(error) })
+    }
+  },
+)

@@ -143,7 +143,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       code: '.md .txt .html',
-      music: '.gladmusic',
+      music: '.gladmusic .musicxml .mid',
     })
     // a format on a card is one the app opens: from that card's editor, or a design
     for (const { kind, formats } of homeCategories)
@@ -159,7 +159,7 @@ describe('Home categories', () => {
       web: 'HTML · PNG · PDF',
       pdf: 'DOCX · PPTX · XLSX · PNG · TXT',
       code: 'DOCX',
-      music: 'WAV',
+      music: 'WAV · MP3 · Ogg Opus',
     })
     for (const { exports, formats } of homeCategories) {
       expect(exports.length).toBeGreaterThan(0)
@@ -276,4 +276,14 @@ it('doc, odt and rtf open in Docs', () => {
   expect(accept['application/msword']).toEqual(['.doc'])
   expect(accept['application/vnd.oasis.opendocument.text']).toEqual(['.odt'])
   expect(accept['application/rtf']).toEqual(['.rtf'])
+})
+
+it('music kinds route notation files and keep generic XML as text', () => {
+  for (const extension of ['musicxml', 'mxl', 'mid', 'midi']) {
+    expect(fileKind(`piece.${extension.toUpperCase()}`)).toBe('music')
+    expect(supportedExtensions).toContain(`.${extension}`)
+  }
+  expect(fileKind('score.xml', 'application/xml')).toBe('code')
+  expect(fileKind('score', 'application/vnd.recordare.musicxml+xml')).toBe('music')
+  expect(fileKind('score', 'audio/midi')).toBe('music')
 })

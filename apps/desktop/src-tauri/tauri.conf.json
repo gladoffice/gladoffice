@@ -191,6 +191,24 @@
         "name": "GladOffice music score",
         "mimeType": "application/vnd.gladoffice.music+json",
         "role": "Editor"
+      },
+      {
+        "ext": ["musicxml"],
+        "name": "MusicXML score",
+        "mimeType": "application/vnd.recordare.musicxml+xml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["mxl"],
+        "name": "Compressed MusicXML score",
+        "mimeType": "application/vnd.recordare.musicxml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["mid", "midi"],
+        "name": "MIDI sequence",
+        "mimeType": "audio/midi",
+        "role": "Editor"
       }
     ],
     "linux": {

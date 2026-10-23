@@ -807,3 +807,30 @@ describe('copyOfficeFile', () => {
     expect(structuredClone(copy)).toEqual(file)
   })
 })
+
+it('music MIME types are available to file dialogs and MusicXML cannot be renamed as text', async () => {
+  expect(pickerTypes(['.musicxml', '.mxl', '.mid', '.midi', '.mp3', '.ogg'])).toEqual([
+    {
+      description: 'Files',
+      accept: {
+        'application/vnd.recordare.musicxml+xml': ['.musicxml'],
+        'application/vnd.recordare.musicxml': ['.mxl'],
+        'audio/midi': ['.mid', '.midi'],
+        'audio/mpeg': ['.mp3'],
+        'audio/ogg': ['.ogg'],
+      },
+    },
+  ])
+  const { handle, writer } = mockHandle('renamed.txt')
+  const platform = createPlatform({
+    storage: new MemoryStorage(),
+    pickers: () => ({ showSaveFilePicker: async () => handle }),
+  })
+  await expect(
+    platform.files.save(
+      file({ name: 'score.musicxml', bytes: new TextEncoder().encode('<score-partwise/>') }),
+      { saveAs: true },
+    ),
+  ).rejects.toThrow(/\.musicxml/)
+  expect(writer.write).not.toHaveBeenCalled()
+})
