@@ -185,6 +185,8 @@ export default {
     'Fail zip berisi fail HTML, gambar, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
   Quality: 'Kualiti',
   'Transparent background': 'Latar belakang lut sinar',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Halaman semasa',
   'All ({count})': 'Semua ({count})',
   'Exporting…': 'Mengeksport…',

@@ -185,6 +185,8 @@ export default {
     'HTML फ़ाइलों, तस्वीरों, डिज़ाइन टोकन और README वाली एक zip — index.html खोलें, या इसे किसी डेवलपर या AI एजेंट को सौंप दें ताकि वह इसके आधार पर बना सके।',
   Quality: 'गुणवत्ता',
   'Transparent background': 'पारदर्शी बैकग्राउंड',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'वर्तमान पेज',
   'All ({count})': 'सभी ({count})',
   'Exporting…': 'निर्यात हो रहा है…',

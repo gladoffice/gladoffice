@@ -70,6 +70,14 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     }
   })
 
+  it('exact layout keeps the fixed export for pages with auto layout', () => {
+    const doc = site([group('row', [createShape({ id: 'a' })], { autoLayout: al() })])
+    const fixed = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, true).get('index.html') as string
+    expect(fixed).not.toContain('al-page')
+    expect(fixed).toContain('data-width="1440"')
+    expect(page(doc)).toContain('al-page')
+  })
+
   it('pages without auto layout keep the fixed export', () => {
     const html = page(site([createShape({ id: 'a' })], false))
     expect(html).not.toContain('al-page')

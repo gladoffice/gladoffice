@@ -184,6 +184,8 @@ export default {
     'קובץ zip עם קובצי HTML, תמונות, אסימוני עיצוב (design tokens) וקובץ README — פתח את index.html, או העבר אותו למפתח או לסוכן AI כדי לבנות על בסיסו.',
   Quality: 'איכות',
   'Transparent background': 'רקע שקוף',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'העמוד הנוכחי',
   'All ({count})': 'הכול ({count})',
   'Exporting…': 'מייצא…',

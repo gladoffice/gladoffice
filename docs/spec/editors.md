@@ -3676,8 +3676,10 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
   Mobile App templates or Resize.
 - **Export:**
-  - Pixel-accurate HTML (absolute layout, scaled pages) as a zip, from File › Export
-    design › HTML (one file per page for a website, one app for an app).
+  - HTML as a zip, from File › Export design › HTML (one file per page for a website, one
+    app for an app). Pages with auto layout export responsive (flexbox and media queries,
+    docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
+    export pixel-accurate (absolute layout, CSS-scaled).
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
     never shows at its designed size and then jumps: the body is an inline-size container

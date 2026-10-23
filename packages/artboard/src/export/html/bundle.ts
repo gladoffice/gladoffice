@@ -103,6 +103,8 @@ export function buildHtmlFiles(
   pause = 'Pause',
   /** a website laid out by CSS (docs/spec/responsive-web.md); its menu button's label */
   responsive?: { menu: string },
+  /** "Exact layout": the fixed export even for pages with auto layout (docs/spec/auto-layout.md) */
+  exact = false,
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -177,7 +179,7 @@ export function buildHtmlFiles(
     const css: string[] = doc.pages.map(() => '')
     doc.pages.forEach((p, i) => {
       // auto layout exports as flexbox; other pages, behind the flag, through the prototype
-      if ((kind === 'site' || kind === 'app') && p.autoLayout) {
+      if (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) {
         const t = timelines[i]!
         const f = flowMarkup(p, doc.width, markups[i]!, {
           rtl: language.dir === 'rtl',
@@ -203,7 +205,7 @@ export function buildHtmlFiles(
           fonts: withFonts,
           css: css[i]!,
           background:
-            (kind === 'site' || (kind === 'app' && p.autoLayout)) && isPlainColor(p.background)
+            (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) && isPlainColor(p.background)
               ? fillToCss(p.background)
               : undefined,
           mode: kind,
@@ -216,7 +218,7 @@ export function buildHtmlFiles(
           pause,
           // the document's motion policy (docs/spec/motion.md, 9.27)
           ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
-          ...(flow || ((kind === 'site' || kind === 'app') && p.autoLayout) ? { responsive: true } : {}),
+          ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) ? { responsive: true } : {}),
         }),
       )
     })
@@ -294,6 +296,8 @@ export interface HtmlExportOptions {
   uiLang?: string
   /** websites laid out by CSS (docs/spec/responsive-web.md; a prototype, off by default) */
   responsive?: boolean
+  /** "Exact layout": pages with auto layout export fixed too (docs/spec/auto-layout.md) */
+  exact?: boolean
 }
 
 /**
@@ -304,7 +308,7 @@ export interface HtmlExportOptions {
 export async function exportHtmlFiles(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  { onMissingFonts, uiLang, responsive }: HtmlExportOptions = {},
+  { onMissingFonts, uiLang, responsive, exact }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
@@ -315,7 +319,7 @@ export async function exportHtmlFiles(
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = loops ? await textIn(lang, 'Pause') : undefined
   const flow = responsive && kind === 'site' ? { menu: await textIn(lang, 'Menu') } : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow)
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact)
 }
 
 /**

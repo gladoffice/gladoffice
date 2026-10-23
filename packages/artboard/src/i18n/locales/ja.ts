@@ -186,6 +186,8 @@ export default {
     'HTMLファイル、画像、デザイントークン、READMEを収めたzipです。index.htmlを開いて確認するか、開発者やAIエージェントに渡して制作を進められます。',
   Quality: '品質',
   'Transparent background': '背景を透明にする',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': '現在のページ',
   'All ({count})': 'すべて（{count}）',
   'Exporting…': 'エクスポート中…',

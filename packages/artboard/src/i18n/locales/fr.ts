@@ -186,6 +186,8 @@ export default {
     'Une archive ZIP avec les fichiers HTML, les images, les variables de design et un README — ouvrez index.html ou confiez-la à un développeur ou à un agent IA pour poursuivre le développement.',
   Quality: 'Qualité',
   'Transparent background': 'Arrière-plan transparent',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Page actuelle',
   'All ({count})': 'Toutes ({count})',
   'Exporting…': 'Export en cours…',

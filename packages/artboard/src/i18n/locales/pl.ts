@@ -187,6 +187,8 @@ export default {
     'Archiwum zip z plikami HTML, obrazami, tokenami projektowymi i plikiem README — otwórz index.html lub przekaż je programiście albo agentowi AI jako podstawę do pracy.',
   Quality: 'Jakość',
   'Transparent background': 'Przezroczyste tło',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Bieżąca strona',
   'All ({count})': 'Wszystkie ({count})',
   'Exporting…': 'Eksportowanie…',

@@ -186,6 +186,8 @@ export default {
     'Archiv ZIP se soubory HTML, obrázky, návrhovými tokeny a souborem README — otevřete index.html nebo jej předejte vývojáři či AI agentovi, aby podle něj web vytvořil.',
   Quality: 'Kvalita',
   'Transparent background': 'Průhledné pozadí',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Aktuální stránka',
   'All ({count})': 'Vše ({count})',
   'Exporting…': 'Exportuje se…',

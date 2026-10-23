@@ -186,6 +186,8 @@ export default {
     'Eine ZIP-Datei mit HTML-Dateien, Bildern, Design-Tokens und einer README — öffnen Sie index.html oder geben Sie die Datei als Grundlage an einen Entwickler oder KI-Agenten weiter.',
   Quality: 'Qualität',
   'Transparent background': 'Transparenter Hintergrund',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Aktuelle Seite',
   'All ({count})': 'Alle ({count})',
   'Exporting…': 'Wird exportiert…',

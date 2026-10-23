@@ -187,6 +187,8 @@ export default {
     'Um zip com arquivos HTML, imagens, tokens de design e um README — abra o index.html ou entregue a um desenvolvedor ou agente de IA para construir a partir dele.',
   Quality: 'Qualidade',
   'Transparent background': 'Fundo transparente',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Página atual',
   'All ({count})': 'Todas ({count})',
   'Exporting…': 'Exportando…',

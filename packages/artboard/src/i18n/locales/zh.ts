@@ -183,6 +183,8 @@ export default {
     '包含HTML文件、图片、设计令牌和README的zip压缩包。打开index.html即可查看，也可以交给开发者或AI智能体继续开发。',
   Quality: '质量',
   'Transparent background': '透明背景',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': '当前页',
   'All ({count})': '全部（{count}）',
   'Exporting…': '导出中…',

@@ -64,6 +64,8 @@
   let scale = $state<Scale>('2')
   let range = $state<Range>('current')
   let transparent = $state(false)
+  /** HTML: the fixed export even where pages have auto layout (docs/spec/auto-layout.md) */
+  let exactLayout = $state(false)
   let exporting = $state(false)
   let progress = $state<string | null>(null)
   /** why the last export failed, shown in the dialog until the next try */
@@ -255,7 +257,7 @@
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
         saved = await save(
-          await exportHtml(doc, kind, { onMissingFonts, uiLang: htmlLang(locale.current) }),
+          await exportHtml(doc, kind, { onMissingFonts, uiLang: htmlLang(locale.current), exact: exactLayout }),
           `${name}-html.zip`,
         )
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
@@ -530,6 +532,21 @@
         onChange={(s) => (scale = s)}
       />
     </div>
+  {/if}
+
+  {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
+    <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
+      <span class={LABEL}>{t('Exact layout')}</span>
+      <input type="checkbox" class="sr-only" bind:checked={exactLayout} data-testid="export-exact-layout" />
+      <span
+        aria-hidden="true"
+        class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {exactLayout
+          ? 'border-brand-600 bg-brand-600 text-on-brand'
+          : 'border-ink-300 bg-surface text-transparent'}"
+      >
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
   {/if}
 
   {#if format === 'png'}

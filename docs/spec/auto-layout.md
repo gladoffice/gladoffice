@@ -370,8 +370,11 @@ keeps a converted page's design boxes`.
 
 ## CSS export (`export/html/flow.ts`)
 
-For a website whose pages have `autoLayout`, the HTML export emits flow markup; other pages
-keep the fixed export. No script lays out or scales anything.
+A website or app page with `autoLayout` exports as flow markup by default (owner,
+2026-10-23); a page without it keeps the fixed export (CSS-scaled). The HTML export
+dialog's **Exact layout** option (`HtmlExportOptions.exact`, shown when a page has auto
+layout) exports every page fixed. No script lays out or scales anything. Acceptance
+(`flow.test.ts`): `exact layout keeps the fixed export for pages with auto layout`.
 
 - Each element keeps its rendered node (the same renderer); its desktop styles are inline,
   the root is `.al-page`, a group's flex container is its inner `div.al-in`:

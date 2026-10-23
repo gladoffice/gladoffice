@@ -185,6 +185,8 @@ export default {
     'Tệp zip gồm các tệp HTML, hình ảnh, biến thiết kế và README — mở index.html hoặc đưa cho lập trình viên hay tác tử AI để xây dựng tiếp.',
   Quality: 'Chất lượng',
   'Transparent background': 'Nền trong suốt',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Trang hiện tại',
   'All ({count})': 'Tất cả ({count})',
   'Exporting…': 'Đang xuất…',

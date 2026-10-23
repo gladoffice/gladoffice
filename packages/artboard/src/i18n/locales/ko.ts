@@ -185,6 +185,8 @@ export default {
     'HTML 파일, 그림, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
   Quality: '품질',
   'Transparent background': '투명 배경',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': '현재 페이지',
   'All ({count})': '모두({count})',
   'Exporting…': '내보내는 중…',

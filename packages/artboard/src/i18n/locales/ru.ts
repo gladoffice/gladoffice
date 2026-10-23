@@ -186,6 +186,8 @@ export default {
     'ZIP-архив с файлами HTML, изображениями, дизайн-токенами и README — откройте index.html или передайте разработчику либо ИИ-агенту для сборки.',
   Quality: 'Качество',
   'Transparent background': 'Прозрачный фон',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Текущая страница',
   'All ({count})': 'Все ({count})',
   'Exporting…': 'Экспорт…',

@@ -185,6 +185,8 @@ export default {
     'ملف مضغوط (zip) يضم ملفات HTML وصورًا وقيم التصميم وملف README — افتح index.html، أو سلّمه إلى مطوّر أو وكيل ذكاء اصطناعي ليبني عليه.',
   Quality: 'الجودة',
   'Transparent background': 'خلفية شفافة',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'الصفحة الحالية',
   'All ({count})': 'الكل ({count})',
   'Exporting…': 'جارٍ التصدير…',

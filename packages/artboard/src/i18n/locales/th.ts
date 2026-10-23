@@ -184,6 +184,8 @@ export default {
     'ไฟล์ zip ที่มีไฟล์ HTML รูปภาพ design token และ README — เปิด index.html หรือส่งต่อให้นักพัฒนาหรือ AI เอเจนต์เพื่อสร้างต่อได้',
   Quality: 'คุณภาพ',
   'Transparent background': 'พื้นหลังโปร่งใส',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'หน้าปัจจุบัน',
   'All ({count})': 'ทั้งหมด ({count})',
   'Exporting…': 'กำลังส่งออก…',

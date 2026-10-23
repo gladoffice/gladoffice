@@ -185,6 +185,8 @@ export default {
     'File zip berisi file HTML, gambar, token desain, dan README — buka index.html, atau serahkan ke developer atau agen AI sebagai bahan pembuatan.',
   Quality: 'Kualitas',
   'Transparent background': 'Latar belakang transparan',
+  // TODO(translate): English placeholder
+  'Exact layout': 'Exact layout',
   'Current page': 'Halaman saat ini',
   'All ({count})': 'Semua ({count})',
   'Exporting…': 'Mengekspor…',

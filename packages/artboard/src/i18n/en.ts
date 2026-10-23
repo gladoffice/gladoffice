@@ -369,6 +369,7 @@ export const en = {
     'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
   Quality: 'Quality',
   'Transparent background': 'Transparent background',
+  'Exact layout': 'Exact layout',
   'Current page': 'Current page',
   'All ({count})': 'All ({count})',
   'Exporting…': 'Exporting…',
