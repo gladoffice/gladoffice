@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'שיר ללא שם',
   notMusic: 'לא ניתן לפתוח את “{name}” כפרטיטורה: {reason}',
   openExample: 'פתיחת השיר לדוגמה',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'ספריית מוזיקה…',
   exportWav16: 'ייצוא כ־WAV (16 סיביות)…',
   exportWav24: 'ייצוא כ־WAV (24 סיביות)…',
   scoreLabel: 'הפרטיטורה של {title}',

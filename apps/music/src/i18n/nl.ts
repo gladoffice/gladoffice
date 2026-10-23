@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'Naamloos nummer',
   notMusic: '“{name}” kan niet als partituur worden geopend: {reason}',
   openExample: 'Voorbeeldnummer openen',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'Muziekbibliotheek…',
   exportWav16: 'Exporteren als WAV (16-bit)…',
   exportWav24: 'Exporteren als WAV (24-bit)…',
   scoreLabel: 'Partituur van {title}',

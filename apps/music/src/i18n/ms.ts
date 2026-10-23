@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'Lagu tanpa tajuk',
   notMusic: '“{name}” tidak dapat dibuka sebagai skor muzik: {reason}',
   openExample: 'Buka lagu contoh',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'Pustaka muzik…',
   exportWav16: 'Eksport sebagai WAV (16-bit)…',
   exportWav24: 'Eksport sebagai WAV (24-bit)…',
   scoreLabel: 'Skor {title}',

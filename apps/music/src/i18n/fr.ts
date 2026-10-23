@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'Morceau sans titre',
   notMusic: 'Impossible d’ouvrir « {name} » comme partition : {reason}',
   openExample: 'Ouvrir le morceau d’exemple',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'Bibliothèque musicale…',
   exportWav16: 'Exporter en WAV (16 bits)…',
   exportWav24: 'Exporter en WAV (24 bits)…',
   scoreLabel: 'Partition de {title}',

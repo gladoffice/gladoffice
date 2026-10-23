@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'Nepojmenovaná skladba',
   notMusic: 'Soubor „{name}“ se nepodařilo otevřít jako notový zápis: {reason}',
   openExample: 'Otevřít ukázkovou skladbu',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'Hudební knihovna…',
   exportWav16: 'Exportovat jako WAV (16 bitů)…',
   exportWav24: 'Exportovat jako WAV (24 bitů)…',
   scoreLabel: 'Notový zápis: {title}',

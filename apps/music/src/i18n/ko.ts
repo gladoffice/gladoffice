@@ -6,7 +6,7 @@ export default {
   untitledTitle: '제목 없는 곡',
   notMusic: '“{name}” 파일을 악보로 열 수 없습니다: {reason}',
   openExample: '예제 곡 열기',
-  musicLibrary: 'Music library…',
+  musicLibrary: '음악 라이브러리…',
   exportWav16: 'WAV(16비트)로 내보내기…',
   exportWav24: 'WAV(24비트)로 내보내기…',
   scoreLabel: '{title} 악보',

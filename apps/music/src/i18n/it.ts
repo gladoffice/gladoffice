@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'Brano senza titolo',
   notMusic: 'Impossibile aprire “{name}” come spartito musicale: {reason}',
   openExample: 'Apri il brano di esempio',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'Libreria musicale…',
   exportWav16: 'Esporta come WAV (16 bit)…',
   exportWav24: 'Esporta come WAV (24 bit)…',
   scoreLabel: 'Spartito di {title}',

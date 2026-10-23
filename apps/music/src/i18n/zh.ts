@@ -6,7 +6,7 @@ export default {
   untitledTitle: '无标题乐曲',
   notMusic: '无法将“{name}”作为乐谱打开：{reason}',
   openExample: '打开示例乐曲',
-  musicLibrary: 'Music library…',
+  musicLibrary: '音乐库…',
   exportWav16: '导出为WAV（16位）…',
   exportWav24: '导出为WAV（24位）…',
   scoreLabel: '{title}的乐谱',

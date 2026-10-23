@@ -6,7 +6,7 @@ export default {
   untitledTitle: 'เพลงไม่มีชื่อ',
   notMusic: 'ไม่สามารถเปิด “{name}” เป็นโน้ตเพลงได้: {reason}',
   openExample: 'เปิดเพลงตัวอย่าง',
-  musicLibrary: 'Music library…',
+  musicLibrary: 'คลังเพลง…',
   exportWav16: 'ส่งออกเป็น WAV (16 บิต)…',
   exportWav24: 'ส่งออกเป็น WAV (24 บิต)…',
   scoreLabel: 'โน้ตเพลงของ {title}',

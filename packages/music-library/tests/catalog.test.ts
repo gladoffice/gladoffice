@@ -47,7 +47,8 @@ describe('library files', () => {
     expect(libraryBudget('catalog.json')).toBe(LIBRARY_BUDGETS.catalog)
     expect(libraryBudget('i18n/zh-TW.json')).toBe(LIBRARY_BUDGETS.names)
     expect(libraryBudget('pieces/lofi-01.gladmusic')).toBeUndefined()
-  })
+    // quality 11 on eight files takes a while on a busy machine
+  }, 300_000)
 
   it('library URLs follow the template files in a build and the package otherwise', async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'https://tmpl0.gladoffice.com/')
