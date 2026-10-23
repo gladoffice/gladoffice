@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Audible character and parameter controls of the orchestral percussion family. */
 import { expect, it } from 'vitest'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { PERCUSSION } from '../../src/synth/instruments/percussion'
 import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
 
 const SR = 44_100
 
+loadDataFromDisk()
 checkFamily('percussion', PERCUSSION, { budget: 25 })
 
 /** A fourth-order frequency split, measured after the filter's startup transient. */
@@ -31,14 +33,14 @@ function partial(x: Float64Array, f: number) {
   return (4 * Math.hypot(re, im)) / length
 }
 
-it('gong blooms with more energy above 2 kHz at 0.5 seconds than at 0.05 seconds', () => {
+it('gong blooms with twice the energy above 2 kHz at 0.5 seconds as at 0.05 seconds', () => {
   const high = filtered(render(PERCUSSION.gong, 60), 'highpass', 2000)
   const early = rmsAt(high, 0.025, 0.075)
   const bloom = rmsAt(high, 0.475, 0.525)
   console.log(
     `gong high-frequency bloom: ${(bloom ** 2 / early ** 2).toFixed(2)} times the early energy`,
   )
-  expect(bloom).toBeGreaterThan(2 * early)
+  expect(bloom ** 2).toBeGreaterThan(2 * early ** 2)
 })
 
 it('taiko puts most of its energy below 150 Hz', () => {

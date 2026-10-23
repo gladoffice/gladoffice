@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Drum-kit extras and small percussion (docs/spec/music.md, Instrument families). */
 import type { Random } from '../prng'
-import { biquad, fadeIn, highpass1, release, type Voice } from './voice'
+import {
+  bandModel,
+  bandTable,
+  modeList,
+  renderBands,
+  sizeBlend,
+  tableSeconds,
+  type BandModel,
+} from './bands'
+import { biquad, fadeIn, highpass1, release, type Params, type Voice } from './voice'
 
 const TAU = 2 * Math.PI
 const T60 = Math.log(1000)
@@ -138,6 +147,121 @@ function square(
   }
 }
 
+const CRASH = 'bands-crash.json'
+const RIDE = 'bands-ride.json'
+const HIHAT = 'bands-hihat.json'
+const RIDE_STROKE: [string, number][] = [['21ride.stick.normal', 1]]
+const CRASH_SIZES = [13, 17, 18, 20]
+
+const crashBlend = (p: Params) =>
+  sizeBlend(
+    CRASH_SIZES.map((size) => `${size}crash.stick.normal`),
+    CRASH_SIZES,
+    p.size!,
+  )
+
+/** The stroke's length at full velocity, its time axis scaled by `decay`. */
+const bandSeconds = (file: string, blend: [string, number][], decay: number) =>
+  tableSeconds(bandModel(file), bandTable(bandModel(file), blend, 1), decay) + 0.01
+
+/**
+ * `brightness` 0.5 is the recording; each step of 0.5 (or of `lean`) tilts by 3 dB per
+ * octave from 1 kHz.
+ */
+function tilt(model: BandModel, table: number[][], p: Params, lean = 0) {
+  const slope = (p.brightness! - 0.5) * 6 + 3 * lean
+  return table.map((row, b) => {
+    const db = slope * Math.log2(model.bands[b]! / 1000)
+    return row.map((v) => v + db)
+  })
+}
+
+function cymbal(
+  file: string,
+  blend: [string, number][],
+  vel: number,
+  p: Params,
+  sr: number,
+  n: number,
+  rng: Random,
+) {
+  const model = bandModel(file)
+  const table = tilt(model, bandTable(model, blend, vel), p)
+  return finish(renderBands(model, table, [], p.decay!, sr, n, rng, 1), sr, p.level!)
+}
+
+const TOMS = 'bands-toms.json'
+const KICK = 'bands-kick.json'
+const SNARE = 'bands-snare.json'
+/**
+ * The measured toms by the MIDI pitch their lowest head mode settles to (at mf, or the one
+ * strength recorded), low to high.
+ */
+function tomPitches(model: BandModel): [string, number][] {
+  return Object.entries(model.modes ?? {})
+    .map(([name, modes]): [string, number] => [
+      name,
+      69 + 12 * Math.log2(modes[Math.min(1, modes.length - 1)]![0]![1]! / 440),
+    ])
+    .sort((a, b) => a[1] - b[1])
+}
+const SNARES = [
+  'premier-tight1',
+  'premier-tight2',
+  'premier-loose',
+  'fractanimal1',
+  'fractanimal2',
+  'kevoy',
+]
+
+const kickBlend = (p: Params): [string, number][] => [[`sonor${p.head!}`, 1]]
+const snareBlend = (p: Params): [string, number][] => [[SNARES[p.snare! - 1] ?? SNARES[0]!, 1]]
+
+/**
+ * A measured drum: the band noise and head modes of `blend` at `vel`. Snares and toms were
+ * recorded at one strength only: their timbre leans brighter or darker by 3 dB per octave
+ * above 1 kHz from mf to ff or pp (an estimate, not a measurement).
+ */
+function drum(
+  file: string,
+  blend: [string, number][],
+  vel: number,
+  p: Params,
+  sr: number,
+  n: number,
+  rng: Random,
+  ratios: number[] = [],
+) {
+  const model = bandModel(file)
+  const lean = model.variants[blend[0]![0]]!.length === 1 ? (vel - 0.6) / 0.4 : 0
+  const table = tilt(model, bandTable(model, blend, vel), p, lean)
+  const modes = modeList(model, blend, vel, ratios)
+  return finish(renderBands(model, table, modes, p.decay!, sr, n, rng, 1), sr, p.level!)
+}
+
+type HiHatStroke = 'closed' | 'foot' | 'open'
+
+const hiHatStroke = (midi: number): HiHatStroke =>
+  midi % 12 === 8 ? 'foot' : midi % 12 === 10 ? 'open' : 'closed'
+
+/**
+ * An open hi-hat (only the closed stick stroke and the foot were recorded): the measured
+ * stroke whose plates are not held together, so after 10 ms it decays six times slower.
+ */
+function open(model: BandModel, table: number[][]) {
+  const at = (row: number[], t: number) => {
+    const k = Math.max(0, model.times.findIndex((time) => time >= t) - 1)
+    const [t0, t1] = [model.times[k]!, model.times[k + 1] ?? model.times[k]!]
+    return t1 === t0 ? row[k]! : row[k]! + ((row[k + 1]! - row[k]!) * (t - t0)) / (t1 - t0)
+  }
+  for (const [b, row] of table.entries()) {
+    const measured = row.slice()
+    model.times.forEach((t, k) => {
+      if (t > 0.01) table[b]![k] = at(measured, 0.01 + (t - 0.01) / 6)
+    })
+  }
+}
+
 export const KIT = {
   clap: {
     group: 'percussion',
@@ -212,108 +336,138 @@ export const KIT = {
   },
   toms: {
     group: 'percussion',
-    author: 'GPT 6 Astra high',
+    author: 'Claude Opus 5.5',
+    source:
+      'Freesound CC0: Gretsch Catalina Maple 8", 12", 14" floor (bigjoedrummer), Pearl MLX 16" floor (stuntstudio), floor tom (kiddinla), high and low tom (johnnydekk)',
+    data: [TOMS],
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 110, min: 55, max: 260, step: 1, unit: 'Hz' },
-      bend: { default: 0.25, min: 0, max: 0.8, step: 0.01, unit: '' },
-      decay: { default: 0.75, min: 0.2, max: 2, step: 0.01, unit: 's' },
-      body: { default: 0.22, min: 0, max: 0.6, step: 0.01, unit: '' },
-      noise: { default: 0.15, min: 0, max: 0.5, step: 0.01, unit: '' },
-      attack: { default: 0.002, min: 0.001, max: 0.01, step: 0.001, unit: 's' },
+      tune: { default: 0, min: -12, max: 12, step: 1, unit: '' },
+      decay: { default: 1, min: 0.3, max: 2, step: 0.05, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
       level: { default: 0.8, min: 0.1, max: 1, step: 0.01, unit: '' },
     },
-    seconds: (p) => p.decay! + 0.01,
+    // the longest tom decides; render() picks the toms by the note
+    seconds: (p) =>
+      Math.max(
+        ...Object.keys(bandModel(TOMS).variants).map((name) =>
+          bandSeconds(TOMS, [[name, 1]], p.decay!),
+        ),
+      ),
+    render({ midi, p, sr, n, rng, vel }) {
+      // The measured tom nearest the note's pitch, its head modes retuned to the note.
+      const pitch = midi + p.tune!
+      const [name, at] = tomPitches(bandModel(TOMS)).reduce((best, tom) =>
+        Math.abs(tom[1] - pitch) < Math.abs(best[1] - pitch) ? tom : best,
+      )
+      const blend: [string, number][] = [[name, 1]]
+      const ratios = [2 ** ((pitch - at) / 12)]
+      return drum(TOMS, blend, vel, p, sr, n, rng, ratios)
+    },
+  },
+  kickDrum: {
+    group: 'percussion',
+    author: 'Claude Opus 5.5',
+    source: 'Freesound CC0: Sonor kick drum, three heads, six pressures (gerudobombshell)',
+    data: [KICK],
+    range: [0, 127],
+    drum: true,
+    params: {
+      head: { default: 2, min: 1, max: 3, step: 1, unit: '' },
+      decay: { default: 1, min: 0.3, max: 2, step: 0.05, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
+      level: { default: 0.9, min: 0.1, max: 1, step: 0.01, unit: '' },
+    },
+    seconds: (p) => bandSeconds(KICK, kickBlend(p), p.decay!),
     render({ p, sr, n, rng, vel }) {
-      // A relaxing membrane fundamental, its 1.59 mode, and a brief stick tap.
-      const tapSource = noise(Math.min(n, Math.ceil(p.attack! * 32 * sr)), rng)
-      biquad(tapSource, 'bandpass', p.pitch! * 24, 0.7, sr)
-      const out = new Float64Array(n)
-      const loss = Math.exp(-T60 / (p.decay! * sr))
-      const bendLoss = Math.exp(-1 / (p.decay! * 0.06 * sr))
-      const tapLoss = Math.exp(-T60 / (p.attack! * 8 * sr))
-      let a = 1
-      let bend = p.bend!
-      let tap = p.noise! * vel
-      let phase = 0
-      for (let i = 0; i < n; i++) {
-        out[i] =
-          a * Math.sin(phase) +
-          p.body! * a * a * Math.sin(phase * 1.59) +
-          (i < tapSource.length ? tapSource[i]! * tap : 0)
-        phase += (TAU * p.pitch! * (1 + bend)) / sr
-        a *= loss
-        bend *= bendLoss
-        tap = tap > 1e-12 ? tap * tapLoss : 0
-      }
-      fadeIn(out, sr, p.attack!)
-      return finish(out, sr, p.level!)
+      return drum(KICK, kickBlend(p), vel, p, sr, n, rng)
+    },
+  },
+  snareDrum: {
+    group: 'percussion',
+    author: 'Claude Opus 5.5',
+    source:
+      'Freesound CC0: Premier Artist Maple tight and loose (bigjoedrummer), acoustic snares (johnnydekk, KEVOY)',
+    data: [SNARE],
+    range: [0, 127],
+    drum: true,
+    params: {
+      snare: { default: 1, min: 1, max: 6, step: 1, unit: '' },
+      decay: { default: 1, min: 0.3, max: 2, step: 0.05, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
+      level: { default: 0.85, min: 0.1, max: 1, step: 0.01, unit: '' },
+    },
+    seconds: (p) => bandSeconds(SNARE, snareBlend(p), p.decay!),
+    render({ p, sr, n, rng, vel }) {
+      return drum(SNARE, snareBlend(p), vel, p, sr, n, rng)
     },
   },
   crash: {
     group: 'percussion',
-    author: 'GPT 6 Astra high',
+    author: 'Claude Opus 5.5',
+    source: 'University of Iowa MIS, Cymbals: 13", 17", 18" and 20" crash, stick',
+    data: [CRASH],
     range: [0, 127],
     drum: true,
     params: {
-      tone: { default: 210, min: 120, max: 400, step: 1, unit: 'Hz' },
-      decay: { default: 2, min: 0.5, max: 5, step: 0.1, unit: 's' },
-      attack: { default: 0.012, min: 0.002, max: 0.05, step: 0.001, unit: 's' },
-      brightness: { default: 0.65, min: 0, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.8, min: 0, max: 1, step: 0.01, unit: '' },
-      harmonics: { default: 6, min: 3, max: 8, step: 1, unit: '' },
+      size: { default: 18, min: 13, max: 20, step: 1, unit: '' },
+      decay: { default: 1, min: 0.3, max: 1.3, step: 0.05, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
       level: { default: 0.8, min: 0.1, max: 1.2, step: 0.01, unit: '' },
     },
-    seconds: (p) => p.attack! + p.decay! + 0.01,
+    seconds: (p) => bandSeconds(CRASH, crashBlend(p), p.decay!),
     render({ p, sr, n, rng, vel }) {
-      // A cluster of inharmonic plate modes under a swelling broadband wash.
-      const out = new Float64Array(n)
-      const ratios = [1, 1.342, 1.823, 2.436, 3.172, 4.197, 4.891, 5.613]
-      for (let k = 0; k < Math.round(p.harmonics!); k++)
-        mode(out, sr, p.tone! * 6 * ratios[k]!, 0.22 / Math.sqrt(k + 1), p.decay! / (1 + k * 0.2))
-      highpass1(out, p.tone! * 5, sr)
-      const wash = noise(n, rng)
-      highpass1(wash, 1500 + 5000 * p.brightness! * vel, sr)
-      grain(wash, sr, p.attack!, p.decay!)
-      fadeIn(out, sr, p.attack!)
-      for (let i = 0; i < n; i++) out[i] = out[i]! + wash[i]! * p.noise!
-      return finish(out, sr, p.level!)
+      // Measured band levels over time between the two nearest cymbal sizes.
+      return cymbal(CRASH, crashBlend(p), vel, p, sr, n, rng)
     },
   },
   ride: {
     group: 'percussion',
-    author: 'GPT 6 Astra high',
+    author: 'Claude Opus 5.5',
+    source: 'University of Iowa MIS, Cymbals: 21" ride, stick',
+    data: [RIDE],
     range: [0, 127],
     drum: true,
     params: {
-      tone: { default: 1800, min: 800, max: 3200, step: 10, unit: 'Hz' },
-      decay: { default: 1.5, min: 0.4, max: 4, step: 0.1, unit: 's' },
-      body: { default: 0.65, min: 0.2, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.22, min: 0, max: 0.6, step: 0.01, unit: '' },
-      stroke: { default: 0.3, min: 0, max: 1, step: 0.01, unit: '' },
+      decay: { default: 1, min: 0.3, max: 1.3, step: 0.05, unit: '' },
       brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
-      level: { default: 0.65, min: 0.1, max: 1.2, step: 0.01, unit: '' },
+      level: { default: 0.75, min: 0.1, max: 1.2, step: 0.01, unit: '' },
     },
-    seconds: (p) => p.decay! + 0.01,
+    seconds: (p) => bandSeconds(RIDE, RIDE_STROKE, p.decay!),
     render({ p, sr, n, rng, vel }) {
-      // A bell ping with progressively shorter upper modes over quiet shimmer.
-      const out = new Float64Array(n)
-      const ratios = [1, 1.483, 2.117, 2.71]
-      for (let k = 0; k < ratios.length; k++)
-        mode(out, sr, p.tone! * ratios[k]!, p.body! / (k + 1), p.decay! / (1 + k * 0.25))
-      const shimmer = noise(n, rng)
-      highpass1(shimmer, p.tone! * (1 + p.brightness! * 2), sr)
-      const loss = Math.exp(-T60 / (p.decay! * sr))
-      const tickLoss = Math.exp(-T60 / (0.006 * sr))
-      let a = p.noise!
-      let tick = p.stroke! * vel
-      for (let i = 0; i < n; i++) {
-        out[i] = out[i]! + shimmer[i]! * (a + tick)
-        a *= loss
-        tick = tick > 1e-12 ? tick * tickLoss : 0
-      }
-      return finish(out, sr, p.level!)
+      return cymbal(RIDE, RIDE_STROKE, vel, p, sr, n, rng)
+    },
+  },
+  hiHat: {
+    group: 'percussion',
+    author: 'Claude Opus 5.5',
+    source: 'University of Iowa MIS, Cymbals: hi-hat, stick and foot close',
+    data: [HIHAT],
+    range: [0, 127],
+    drum: true,
+    params: {
+      decay: { default: 1, min: 0.3, max: 1.3, step: 0.05, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
+      level: { default: 0.75, min: 0.1, max: 1.2, step: 0.01, unit: '' },
+    },
+    // the open stroke lasts longest; render() picks the stroke by the note
+    seconds: (p) => Math.min(9, 6 * bandSeconds(HIHAT, [['hihat.normal', 1]], p.decay!)),
+    render({ midi, p, sr, n, rng, vel }) {
+      // F♯ closed, G♯ the foot, A♯ open (as General MIDI 42, 44, 46); other notes closed.
+      const stroke = hiHatStroke(midi)
+      const model = bandModel(HIHAT)
+      const table = bandTable(
+        model,
+        [[stroke === 'foot' ? 'hihat.footclose' : 'hihat.normal', 1]],
+        vel,
+      )
+      if (stroke === 'open') open(model, table)
+      return finish(
+        renderBands(model, tilt(model, table, p), [], p.decay!, sr, n, rng, 1),
+        sr,
+        p.level!,
+      )
     },
   },
   cowbell: {

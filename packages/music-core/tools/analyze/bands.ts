@@ -1,0 +1,305 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Measures cymbals, gongs and other dense metal for noise-band synthesis
+ * (src/synth/instruments/bands.ts, docs/spec/music.md, Realism): every corpus note goes
+ * through the synthesizer's own third-octave bandpass filters and each band's power is
+ * averaged around the times of a logarithmic grid. A variant is the recording's name
+ * before its dynamic (`18crash.stick.normal`, `hihat.footclose`). Building rumble below
+ * `--highpass` Hz is removed first, and each note is measured from its attack (the first
+ * millisecond above 200 Hz within 20 dB of the loudest). With `--modes`, that many
+ * prominent spectral peaks below `--max-hz` (a drum head's modes) are found in each
+ * variant's loudest stroke and followed in all its strokes: frequency at the stroke and
+ * settled, level and decay; the band table is then fitted around them.
+ *
+ *   bun tools/analyze/bands.ts <instrument> <model name> [--highpass 40] [--modes 0]
+ *     [--max-hz 1500] [--prominence 6]
+ *
+ * writes `models/bands-<model name>.json` (a BandModel).
+ */
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  bandpass,
+  renderBands,
+  tableSeconds,
+  type BandModel,
+  type Mode,
+} from '../../src/synth/instruments/bands'
+import { mulberry32 } from '../../src/synth/prng'
+import { biquad } from '../../src/synth/instruments/voice'
+import { SR, corpusAudio, corpusIndex } from './audio'
+import { fft, hann } from './dsp'
+
+const MODELS = join(import.meta.dirname, '../../models')
+const BANDS = Array.from({ length: 27 }, (_, k) => Math.round(40 * 2 ** (k / 3)))
+/** two sections of this Q pass a third of an octave between the −3 dB points */
+const Q = 2.78
+const TIMES = [0, 0.002, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 7.5]
+const DYNAMICS = ['pp', 'mf', 'ff'] as const
+const FLOOR = -90
+/** Corrections of a table by measuring its own render (leakage between bands). */
+const PASSES = 4
+
+/** Each band's power for the synthesizer's uniform noise in [−1, 1). */
+const NOISE = BANDS.map((f) => {
+  const rng = mulberry32(7)
+  const x = Float64Array.from({ length: 4 * SR }, () => 2 * rng.next() - 1)
+  bandpass(x, f, Q, SR)
+  let s = 0
+  for (let i = SR; i < x.length; i++) s += x[i]! * x[i]!
+  return s / (x.length - SR)
+})
+
+/** Removes everything below `hz` (fourth order) from a copy of `x`. */
+function highpass(x: Float64Array, hz: number) {
+  const y = x.slice()
+  biquad(y, 'highpass', hz, Math.SQRT1_2, SR)
+  biquad(y, 'highpass', hz, Math.SQRT1_2, SR)
+  return y
+}
+
+/** The sample where the stroke starts: 1 ms above 200 Hz within 20 dB of the loudest. */
+function attack(x: Float64Array) {
+  const y = highpass(x, 200)
+  const w = Math.round(0.001 * SR)
+  const power: number[] = []
+  for (let i = 0; i + w <= y.length; i += w) {
+    let s = 0
+    for (let j = i; j < i + w; j++) s += y[j]! * y[j]!
+    power.push(s)
+  }
+  const top = Math.max(...power)
+  return Math.max(0, (power.findIndex((p) => p >= top / 100) - 1) * w)
+}
+
+interface Measured {
+  /** `[band][time]` dB of power per unit noise power, the loudest point at 0 */
+  table: number[][]
+  /** the loudest point before levelling, dB */
+  top: number
+  /** the recording from its attack, rumble removed */
+  x: Float64Array
+}
+
+/** The recording's band levels over time. */
+export function measure(recording: Float64Array, hz: number): Measured {
+  const clean = hz > 0 ? highpass(recording, hz) : recording
+  const x = clean.subarray(attack(clean))
+  const table = BANDS.map((f, b) => {
+    const y = x.slice()
+    bandpass(y, f, Q, SR)
+    const noise = NOISE[b]!
+    return TIMES.map((t) => {
+      const half = Math.max(0.001, 0.3 * t)
+      const from = Math.max(0, Math.round((t - half) * SR))
+      const to = Math.min(y.length, Math.round((t + half) * SR))
+      if (to <= from) return -Infinity
+      let s = 0
+      for (let i = from; i < to; i++) s += y[i]! * y[i]!
+      return 10 * Math.log10(s / (to - from) / noise + 1e-30)
+    })
+  })
+  const top = Math.max(...table.flat())
+  return { table: table.map((row) => row.map((v) => Math.max(FLOOR, Math.round(v - top)))), top, x }
+}
+
+const FRAME = 4096
+const HOP = 256
+
+/** Magnitude spectra (dB of a sine's amplitude) of Hann frames centred every HOP from 0. */
+function frames(x: Float64Array, seconds: number) {
+  const w = hann(FRAME)
+  const out: Float64Array[] = []
+  for (let c = 0; c < Math.min(x.length, seconds * SR); c += HOP) {
+    const re = new Float64Array(FRAME)
+    const im = new Float64Array(FRAME)
+    for (let i = 0; i < FRAME; i++) re[i] = (x[c - FRAME / 2 + i] ?? 0) * w[i]!
+    fft(re, im)
+    // a sine of amplitude A peaks at A·FRAME/4 under a Hann window
+    out.push(
+      Float64Array.from(
+        { length: FRAME / 2 },
+        (_, k) => 20 * Math.log10((4 * Math.hypot(re[k]!, im[k]!)) / FRAME + 1e-12),
+      ),
+    )
+  }
+  return out
+}
+
+/** The peak near bin `bin` (within `half` bins): fractional bin and dB, by a parabola. */
+function peakNear(db: Float64Array, bin: number, half: number) {
+  let best = Math.max(1, Math.round(bin - half))
+  for (let k = best; k <= Math.min(db.length - 2, Math.round(bin + half)); k++)
+    if (db[k]! > db[best]!) best = k
+  const [a, b, c] = [db[best - 1]!, db[best]!, db[best + 1]!]
+  const d = a - 2 * b + c
+  const shift = d < 0 ? Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / d)) : 0
+  return { bin: best + shift, db: b - 0.25 * (a - c) * shift }
+}
+
+/**
+ * The `count` loudest spectral peaks below `maxHz` over 20-250 ms that stand at least
+ * `prominence` dB above the spectrum's median around them (a sixth of an octave, at least
+ * eight bins either side).
+ */
+function findModes(x: Float64Array, count: number, maxHz: number, prominence: number): number[] {
+  const spectra = frames(x, 0.25).slice(Math.round((0.02 * SR) / HOP))
+  const mean = Float64Array.from(spectra[0]!, (_, k) => {
+    let s = 0
+    for (const f of spectra) s += 10 ** (f[k]! / 10)
+    return 10 * Math.log10(s / spectra.length)
+  })
+  const hz = (bin: number) => (bin * SR) / FRAME
+  const found: { f: number; db: number }[] = []
+  for (let k = 2; hz(k) < maxHz; k++) {
+    if (mean[k]! < mean[k - 1]! || mean[k]! < mean[k + 1]!) continue
+    const lo = Math.max(1, Math.min(k - 8, Math.round(k * 2 ** (-1 / 6))))
+    const hi = Math.max(k + 9, Math.round(k * 2 ** (1 / 6)) + 1)
+    const around = [...mean.slice(lo, hi)].sort((a, b) => a - b)
+    if (mean[k]! - around[around.length >> 1]! < prominence) continue
+    const p = peakNear(mean, k, 1)
+    found.push({ f: hz(p.bin), db: p.db })
+  }
+  found.sort((a, b) => b.db - a.db)
+  const kept: number[] = []
+  for (const m of found)
+    if (kept.length < count && kept.every((f) => Math.abs(Math.log2(m.f / f)) > 1 / 12))
+      kept.push(m.f)
+  return kept.sort((a, b) => a - b)
+}
+
+/**
+ * One mode near `f` in `x`: as in BandModel.modes, its level in the table's dB; null if
+ * it cannot be followed for 30 ms. A drum's pitch only falls after the stroke.
+ */
+function trackMode(x: Float64Array, f: number, top: number): Mode | null {
+  const spectra = frames(x, 2)
+  const times = spectra.map((_, i) => (i * HOP) / SR)
+  const bin = (f * FRAME) / SR
+  const track = spectra.map((s) => {
+    const p = peakNear(s, bin * 1.03, Math.max(1, bin * 0.08))
+    return { f: (p.bin * SR) / FRAME, db: p.db }
+  })
+  const loudest = Math.max(...track.map((t) => t.db))
+  let end = track.findIndex((t, i) => times[i]! > 0.03 && t.db < loudest - 40)
+  if (end < 0) end = track.length
+  const fitted = track
+    .slice(0, end)
+    .map((t, i) => ({ t: times[i]!, ...t }))
+    .filter((p) => p.t >= 0.03)
+  if (fitted.length < 4) return null
+  const n = fitted.length
+  const st = fitted.reduce((s, p) => s + p.t, 0)
+  const sd = fitted.reduce((s, p) => s + p.db, 0)
+  const stt = fitted.reduce((s, p) => s + p.t * p.t, 0)
+  const std = fitted.reduce((s, p) => s + p.t * p.db, 0)
+  const slope = (n * std - st * sd) / (n * stt - st * st)
+  const t60 = Math.min(30, Math.max(0.02, -60 / Math.min(-1e-3, slope)))
+  const db0 = Math.min(loudest + 6, (sd - slope * st) / n)
+  const median = (list: number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? f
+  const early = track.filter((_, i) => times[i]! >= 0.005 && times[i]! <= 0.03).map((t) => t.f)
+  const late = fitted.slice(fitted.length >> 1).map((p) => p.f)
+  const settled = median(late.length ? late : early)
+  const start = Math.max(settled, median(early))
+  // the time constant of the drop that fits the tracked frequency best
+  let glide = 0.05
+  let best = Infinity
+  for (const tau of [0.01, 0.02, 0.04, 0.08, 0.16]) {
+    let err = 0
+    for (const p of fitted) err += (p.f - (settled + (start - settled) * Math.exp(-p.t / tau))) ** 2
+    if (err < best) [best, glide] = [err, tau]
+  }
+  return [round(start, 1), round(settled, 1), glide, Math.round(db0 - top), round(t60, 3)]
+}
+
+const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits
+
+/**
+ * The table whose render (with `modes`) measures as `target`: band filters overlap, so a
+ * quiet band also hears its loud neighbours and the modes; each pass moves the table by
+ * what its render missed.
+ */
+function fit(target: number[][], modes: Mode[]): number[][] {
+  const model: BandModel = { bands: BANDS, q: Q, times: TIMES, variants: {} }
+  let table = target.map((row) => row.slice())
+  for (let pass = 0; pass < PASSES; pass++) {
+    const seconds = Math.max(0.5, tableSeconds(model, table, 1))
+    const render = renderBands(
+      model,
+      table,
+      modes,
+      1,
+      SR,
+      Math.round(seconds * SR),
+      mulberry32(1),
+      0.5,
+    )
+    const got = measure(render, 0).table
+    table = table.map((row, b) =>
+      row.map((v, k) => Math.max(FLOOR, Math.min(20, v + target[b]![k]! - got[b]![k]!))),
+    )
+  }
+  return table.map((row) => row.map(Math.round))
+}
+
+function main(argv: string[]) {
+  const [instrument, name] = argv
+  if (!instrument || !name)
+    throw new Error('usage: bands.ts <instrument> <model name> [--highpass 40] [--modes 0] …')
+  const option = (flag: string, fallback: number) => {
+    const at = argv.indexOf(flag)
+    return at < 0 ? fallback : Number(argv[at + 1])
+  }
+  const hz = option('--highpass', 40)
+  const count = option('--modes', 0)
+  const maxHz = option('--max-hz', 1500)
+  const prominence = option('--prominence', 6)
+  const variants: Record<string, number[][][]> = {}
+  const modes: Record<string, number[][][]> = {}
+  const notes = corpusIndex(instrument)
+  const keys = [...new Set(notes.map((n) => n.source.split(`.${n.dynamic}`)[0]!))]
+  for (const key of keys) {
+    const mine = notes.filter((n) => n.source.startsWith(`${key}.`))
+    // a missing dynamic takes the nearest one measured
+    // one table for a variant recorded at one strength; else a missing dynamic takes mf
+    const recorded = DYNAMICS.filter((d) => mine.some((n) => n.dynamic === d))
+    const measured = (recorded.length === 1 ? recorded : DYNAMICS).map((dynamic) => {
+      const note =
+        mine.find((n) => n.dynamic === dynamic) ?? mine.find((n) => n.dynamic === 'mf') ?? mine[0]!
+      return measure(corpusAudio(instrument, note), hz)
+    })
+    // the modes are found in the loudest stroke and followed in the others
+    const frequencies = count ? findModes(measured.at(-1)!.x, count, maxHz, prominence) : []
+    const tracked = measured.map((m) => frequencies.map((f) => trackMode(m.x, f, m.top)))
+    // a mode is kept if every dynamic follows it, and once if two follow the same peak
+    const kept = frequencies.flatMap((_, i) => {
+      const all = tracked.map((list) => list[i])
+      if (all.some((mode) => !mode)) return []
+      const settled = all.at(-1)![1]!
+      const twin = frequencies.slice(0, i).some((__, j) => {
+        const other = tracked.at(-1)![j]
+        return other && tracked.every((list) => list[j]) && Math.abs(other[1]! / settled - 1) < 0.02
+      })
+      return twin ? [] : [i]
+    })
+    modes[key] = tracked.map((list) => kept.map((i) => list[i]!))
+    variants[key] = measured.map((m, d) => fit(m.table, modes[key]![d]!))
+    console.log(
+      `${key}: modes at ${modes[key]!.at(-1)!
+        .map((m) => m[1]!.toFixed(0))
+        .join(', ')} Hz`,
+    )
+  }
+  const model: BandModel = {
+    bands: BANDS,
+    q: Q,
+    times: TIMES,
+    variants,
+    ...(count ? { modes } : {}),
+  }
+  const path = join(MODELS, `bands-${name}.json`)
+  writeFileSync(path, JSON.stringify(model) + '\n')
+  console.log(`${path}: ${keys.join(', ')}`)
+}
+
+if (process.argv[1]?.endsWith('bands.ts')) main(process.argv.slice(2))

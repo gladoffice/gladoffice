@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Taiko, timpani, gong and steelpan (docs/spec/music.md, Instrument families). */
 import type { Random } from '../prng'
-import { biquad, decay, fadeIn, highpass1, lowpass1, release, type Voice } from './voice'
+import { bandModel, bandTable, renderBands, sizeBlend, tableSeconds } from './bands'
+import { decay, fadeIn, highpass1, lowpass1, release, type Voice } from './voice'
 
 /** A damped membrane or metal mode, using a two-sample resonator recurrence. */
 function mode(
@@ -35,32 +36,6 @@ function mode(
   }
 }
 
-/** Modes share their squared exponential rise; it reaches unity at machine precision. */
-function bloom(n: number, sr: number, seconds: number) {
-  const out = new Float64Array(Math.min(n, Math.ceil(36 * seconds * sr)))
-  const rate = Math.exp(-1 / (seconds * sr))
-  let up = 1
-  for (let i = 0; i < out.length; i++) {
-    out[i] = (1 - up) ** 2
-    up *= rate
-  }
-  return out
-}
-
-/** A seeded comb resonator supplies many metal modes at once, with a fixed T60. */
-function metal(out: Float64Array, f: number, sr: number, t60: number, rng: Random) {
-  const line = new Float64Array(Math.round(sr / f))
-  for (let i = 0; i < line.length; i++) line[i] = 2 * rng.next() - 1
-  const loss = Math.exp((-Math.log(1000) * line.length) / (t60 * sr))
-  let pos = 0
-  for (let i = 0; i < out.length; i++) {
-    const value = line[pos]!
-    out[i] = out[i]! + value
-    line[pos] = value * loss
-    if (++pos === line.length) pos = 0
-  }
-}
-
 /** A filtered, short noise burst models the stick or mallet contacting the surface. */
 function strike(
   out: Float64Array,
@@ -80,6 +55,21 @@ function strike(
 function gain(out: Float64Array, level: number) {
   for (let i = 0; i < out.length; i++) out[i] = out[i]! * level
 }
+
+const GONG = 'bands-gong.json'
+/** The measured gongs by diameter (inches): the 20" one is a wind gong, the rest tam-tams. */
+const GONGS: [number, string][] = [
+  [20, '20windgong'],
+  [22, '22tamtam'],
+  [28, '28tamtam'],
+  [40, '40tamtam'],
+]
+const gongBlend = (size: number) =>
+  sizeBlend(
+    GONGS.map(([, name]) => name),
+    GONGS.map(([inches]) => inches),
+    size,
+  )
 
 export const PERCUSSION = {
   taiko: {
@@ -159,43 +149,34 @@ export const PERCUSSION = {
   },
   gong: {
     group: 'percussion',
-    author: 'GPT 6 Astra xhigh',
+    author: 'Claude Opus 5.5',
+    source: 'University of Iowa MIS, Gongs/Tamtams: 20" wind gong, 22", 28" and 40" tam-tams',
+    data: [GONG],
     range: [0, 127],
     drum: true,
     params: {
-      pitch: { default: 85, min: 50, max: 150, step: 1, unit: 'Hz' },
-      decay: { default: 8, min: 3, max: 8.5, step: 0.1, unit: 's' },
-      attack: { default: 0.4, min: 0.15, max: 1, step: 0.01, unit: 's' },
-      brightness: { default: 0.65, min: 0.1, max: 1, step: 0.01, unit: '' },
-      noise: { default: 0.12, min: 0, max: 0.4, step: 0.01, unit: '' },
+      size: { default: 28, min: 20, max: 40, step: 1, unit: '' },
+      decay: { default: 1, min: 0.3, max: 1.15, step: 0.05, unit: '' },
       level: { default: 0.85, min: 0.2, max: 1, step: 0.01, unit: '' },
-      release: { default: 0.4, min: 0.1, max: 0.5, step: 0.01, unit: 's' },
     },
-    seconds: (p) => p.decay! + p.release!,
+    seconds: (p) =>
+      tableSeconds(bandModel(GONG), bandTable(bandModel(GONG), gongBlend(p.size!), 1), p.decay!) +
+      0.01,
     render({ p, vel, sr, n, rng }) {
-      const out = new Float64Array(n)
-      // Low plate modes and four inharmonically spaced combs bloom into a dense metal shimmer.
-      const mallet = bloom(n, sr, p.attack! / 40)
-      const shimmer = bloom(n, sr, p.attack!)
-      const ring = new Float64Array(n)
-      const brightness = (p.brightness! * (1 + vel)) / 2
-      let weight = p.noise! + brightness
-      for (const ratio of [1, 1.43, 1.98, 2.62, 3.77, 4.91]) {
-        const amplitude = 1 / ratio
-        mode(out, p.pitch! * ratio, sr, amplitude, p.decay!, mallet)
-        weight += amplitude
-      }
-      const spacings = [3.17, 4.73, 6.89, 8.37]
-      for (const ratio of spacings) metal(ring, p.pitch! * ratio, sr, p.decay!, rng)
-      biquad(ring, 'highpass', p.pitch! * 24, Math.SQRT1_2, sr)
-      lowpass1(ring, p.pitch! * (40 + 80 * p.brightness!), sr)
-      for (let i = 0; i < n; i++)
-        out[i] = out[i]! + (ring[i]! * brightness * (shimmer[i] ?? 1)) / spacings.length
-      strike(out, sr, rng, p.noise! * vel, p.pitch! * 4, p.attack!)
-      gain(out, p.level! / weight)
+      // Measured band levels over time (the tam-tam's bloom into its high shimmer).
+      const model = bandModel(GONG)
+      const out = renderBands(
+        model,
+        bandTable(model, gongBlend(p.size!), vel),
+        [],
+        p.decay!,
+        sr,
+        n,
+        rng,
+        p.level!,
+      )
       highpass1(out, 20, sr)
-      fadeIn(out, sr, 0.003)
-      release(out, sr, p.decay!, p.release!)
+      release(out, sr, n / sr - 0.01, 0.009)
       return out
     },
   },
