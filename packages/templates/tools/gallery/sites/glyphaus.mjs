@@ -305,10 +305,11 @@ export default {
       animate(rows[0], 'axis-morph', { trigger: 'loop', duration: 6900, params: { from: wave } })
     }
 
-    // the Kolosse waterfall in the site's designed still (its reduced-motion cascade): wght
-    // 880 → 160 and wdth 128 → 72 down the six rows
-    const kw = [880, 736, 592, 448, 304, 160]
-    const kd = [128, 117, 106, 94, 83, 72]
+    // the Kolosse waterfall at one moment of the site's wave (its axes() at t = 2 s: heavy
+    // and condensed on top, thin in the middle); the reduced-motion cascade, wght 880 and
+    // wdth 128 at the top, runs past the page in the hosted Anybody
+    const kw = [802, 526, 233, 121, 267, 571]
+    const kd = [87, 72, 66, 72, 88, 108]
     kw.forEach((w, i) => {
       const row = get(home, `kolosse-wf${i + 1}`)
       row.fontWeight = w
