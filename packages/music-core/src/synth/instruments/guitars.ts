@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Guitars and electric basses (docs/spec/music.md, Instrument families). */
-import measured from '../../../models/body-guitar.json'
 import { dataOf } from '../data'
 import type { ParamSpec } from '../../model'
 import { commutedNote, type PluckOptions, type PluckedModel } from './commuted'
@@ -15,7 +14,10 @@ import {
   type VoiceInput,
 } from './voice'
 
-const GUITAR: PluckedModel = measured
+/** The measured classical guitar, decoded once from its data file. */
+let guitar: PluckedModel | undefined
+const measuredGuitar = (): PluckedModel =>
+  (guitar ??= JSON.parse(new TextDecoder().decode(dataOf('body-guitar.json'))) as PluckedModel)
 
 /** The acoustic guitars' parameters: the measured instrument at the defaults. */
 const ACOUSTIC_PARAMS: Record<string, ParamSpec> = {
@@ -31,7 +33,7 @@ function acoustic(
   string: Pick<PluckOptions, 'tilt' | 'treble'> & { decay: number },
 ) {
   const { p } = input
-  return commutedNote(input, GUITAR, {
+  return commutedNote(input, measuredGuitar(), {
     decay: p.decay! * string.decay,
     brightness: 2 * p.brightness! - 1,
     position: p.pluckPosition!,
@@ -334,6 +336,7 @@ export const GUITARS = {
     group: 'plucked',
     author: 'Claude Opus 5.5',
     source: 'University of Iowa MIS, Guitar (Raimundo 118 classical guitar, nylon strings)',
+    data: ['body-guitar.json'],
     range: [40, 88],
     params: ACOUSTIC_PARAMS,
     seconds: acousticSeconds,
@@ -344,6 +347,7 @@ export const GUITARS = {
     author: 'Claude Opus 5.5',
     source:
       'University of Iowa MIS, Guitar (Raimundo 118 classical guitar), with steel strings: brighter and longer',
+    data: ['body-guitar.json'],
     range: [40, 88],
     params: ACOUSTIC_PARAMS,
     seconds: acousticSeconds,
