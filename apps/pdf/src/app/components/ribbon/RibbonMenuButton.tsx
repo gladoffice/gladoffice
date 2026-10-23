@@ -63,7 +63,7 @@ export function RibbonMenuButton({
                 onSelect={entry.onSelect}
                 data-testid={entry.testId}
                 className={clsx(
-                  'flex cursor-default select-none items-center gap-2.5 rounded px-2.5 py-1.5 text-[13px] outline-none',
+                  'flex select-none items-center gap-2.5 rounded px-2.5 py-1.5 text-[13px] outline-none',
                   'data-[disabled]:text-slate-400 data-[highlighted]:bg-blue-600 data-[highlighted]:text-white',
                 )}
               >

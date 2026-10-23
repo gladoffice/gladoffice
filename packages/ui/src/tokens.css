@@ -18,6 +18,34 @@ html {
   text-autospace: no-autospace;
 }
 
+/* Every button and dropdown shows the pointer on hover; disabled ones show not-allowed
+   (docs/spec/shell.md, Pointer cursor). Zero specificity in the first cascade layer, so
+   any component cursor wins: resize and drag handles, canvas tools, the grid. */
+@layer gladoffice-base {
+  :where(
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    select:not(:disabled),
+    summary,
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='color'],
+    input[type='file'],
+    label:has(> input[type='checkbox'], > input[type='radio'])
+  ) {
+    cursor: pointer;
+  }
+  :where(button:disabled, [aria-disabled='true'], select:disabled, label:has(> input:disabled)) {
+    cursor: not-allowed;
+  }
+}
+
 :root {
   /* Sizes, shared by the shell and every Svelte editor; theme-independent.
      Modified by GladOffice. */

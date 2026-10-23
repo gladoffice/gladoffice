@@ -146,7 +146,7 @@ function MenuItem({
     <ContextMenu.Item
       disabled={disabled}
       onSelect={onSelect}
-      className="flex cursor-default select-none items-center rounded px-2.5 py-1.5 text-[13px] outline-none data-[disabled]:text-slate-400 data-[highlighted]:bg-blue-600 data-[highlighted]:text-white"
+      className="flex select-none items-center rounded px-2.5 py-1.5 text-[13px] outline-none data-[disabled]:text-slate-400 data-[highlighted]:bg-blue-600 data-[highlighted]:text-white"
     >
       {label}
     </ContextMenu.Item>

@@ -75,6 +75,17 @@ themes`; `a website or app shows the Website & App tile and a deck the Slides on
 its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptance
   (`e2e/web/kind-colours.spec.ts`): `each kind's tab tile and File button take its colour`.
 
+- **Pointer cursor** (owner decision 2026-10-23). Every button and dropdown, in the shell
+  and in every editor, shows the pointer on hover (buttons, `role="button"`, selects,
+  `summary`, menu items, options, tabs, switches, checkboxes, radios and their labels);
+  disabled ones show not-allowed. One zero-specificity rule in the first cascade layer
+  of `packages/ui/src/tokens.css` does it, so the exceptions keep their own cursor:
+  resize handles and splitters, drag handles (`grab`, `move`), canvas and text tools,
+  spreadsheet cells, and placeholder controls that do nothing yet. Libraries that set
+  their own cursor get a targeted override in their app's stylesheet (Univer's menu
+  items in `apps/sheets/src/renderer/styles.css`). Test:
+  `every button and dropdown shows the pointer` (`packages/ui/tests/pointer-cursor.test.ts`).
+
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
   tab. Arrow keys move between tabs.
