@@ -14,6 +14,7 @@ import { KEYS } from './keys'
 import { KIT } from './kit'
 import { PERCUSSION } from './percussion'
 import { REEDS } from './reeds'
+import { SPECTRAL } from './spectral'
 import { SYNTHS } from './synths'
 import type { Voice } from './voice'
 import { WINDS } from './winds'
@@ -35,6 +36,7 @@ export const FAMILIES = {
   kit: KIT,
   handDrums: HAND_DRUMS,
   percussion: PERCUSSION,
+  spectral: SPECTRAL,
 }
 
 export const VOICES = {
@@ -52,6 +54,7 @@ export const VOICES = {
   ...KIT,
   ...HAND_DRUMS,
   ...PERCUSSION,
+  ...SPECTRAL,
 }
 
 export const voiceOf = (preset: string): Voice | undefined =>
