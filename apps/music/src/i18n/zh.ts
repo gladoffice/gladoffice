@@ -50,7 +50,6 @@ export default {
   delete: '删除',
   deleteBar: '删除小节',
   editChord: '编辑和弦',
-  staffTrack: '五线谱显示的音轨',
   hintSelect: '单击音符可选中；单击五线谱上的休止符可在该处输入音符。',
   selectionInfo: '{section}，第{bar}小节，第{note}个音符：{pitch}，{duration}',
   issueCount: '问题：{count}',

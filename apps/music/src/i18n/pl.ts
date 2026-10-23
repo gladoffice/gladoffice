@@ -50,7 +50,6 @@ export default {
   delete: 'Usuń',
   deleteBar: 'Usuń takt',
   editChord: 'Edytuj akord',
-  staffTrack: 'Ścieżka na pięciolinii',
   hintSelect: 'Kliknij nutę, aby ją zaznaczyć; kliknij pauzę na pięciolinii, aby wstawić tam nutę.',
   selectionInfo: '{section}, takt {bar}, nuta {note}: {pitch}, {duration}',
   issueCount: 'Problemy: {count}',

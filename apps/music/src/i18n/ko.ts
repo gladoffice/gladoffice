@@ -50,7 +50,6 @@ export default {
   delete: '삭제',
   deleteBar: '마디 삭제',
   editChord: '코드 편집',
-  staffTrack: '보표에 표시할 트랙',
   hintSelect: '음표를 클릭하면 선택됩니다. 보표의 쉼표를 클릭하면 그 자리에 음표를 입력합니다.',
   selectionInfo: '{section}, {bar}번째 마디, {note}번째 음표: {pitch}, {duration}',
   issueCount: '문제: {count}개',

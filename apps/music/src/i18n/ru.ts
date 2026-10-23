@@ -50,7 +50,6 @@ export default {
   delete: 'Удалить',
   deleteBar: 'Удалить такт',
   editChord: 'Изменить аккорд',
-  staffTrack: 'Дорожка на нотном стане',
   hintSelect:
     'Щёлкните ноту, чтобы выбрать её; щёлкните паузу на нотном стане, чтобы вставить ноту на её место.',
   selectionInfo: '{section}, такт {bar}, нота {note}: {pitch}, {duration}',

@@ -50,7 +50,6 @@ export default {
   delete: 'حذف',
   deleteBar: 'حذف المازورة',
   editChord: 'تحرير التآلف',
-  staffTrack: 'المسار على المدرج',
   hintSelect: 'انقر على نوتة لتحديدها؛ وانقر على سكتة في المدرج لكتابة نوتة مكانها.',
   selectionInfo: '{section}، المازورة {bar}، النوتة {note}: {pitch}، {duration}',
   issueCount: 'المشكلات: {count}',

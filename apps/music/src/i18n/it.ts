@@ -50,7 +50,6 @@ export default {
   delete: 'Elimina',
   deleteBar: 'Elimina la battuta',
   editChord: "Modifica l'accordo",
-  staffTrack: 'Traccia sul pentagramma',
   hintSelect:
     'Fai clic su una nota per selezionarla; fai clic su una pausa sul pentagramma per inserire una nota al suo posto.',
   selectionInfo: '{section}, battuta {bar}, nota {note}: {pitch}, {duration}',

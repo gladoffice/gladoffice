@@ -50,7 +50,6 @@ export default {
   delete: 'Hapus',
   deleteBar: 'Hapus birama',
   editChord: 'Edit akor',
-  staffTrack: 'Trek pada paranada',
   hintSelect:
     'Klik not untuk memilihnya; klik tanda istirahat pada paranada untuk menulis not di sana.',
   selectionInfo: '{section}, birama {bar}, not {note}: {pitch}, {duration}',

@@ -50,7 +50,6 @@ export default {
   delete: 'Xóa',
   deleteBar: 'Xóa ô nhịp',
   editChord: 'Chỉnh sửa hợp âm',
-  staffTrack: 'Rãnh trên khuông nhạc',
   hintSelect: 'Nhấp vào nốt để chọn; nhấp vào dấu lặng trên khuông nhạc để thêm nốt tại đó.',
   selectionInfo: '{section}, ô nhịp {bar}, nốt {note}: {pitch}, {duration}',
   issueCount: 'Vấn đề: {count}',

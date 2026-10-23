@@ -50,7 +50,6 @@ export default {
   delete: 'Padam',
   deleteBar: 'Padam bar',
   editChord: 'Sunting kord',
-  staffTrack: 'Trek pada baluk',
   hintSelect: 'Klik not untuk memilihnya; klik tanda rehat pada baluk untuk menulis not di situ.',
   selectionInfo: '{section}, bar {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',

@@ -50,7 +50,6 @@ export default {
   delete: 'מחיקה',
   deleteBar: 'מחיקת התיבה',
   editChord: 'עריכת האקורד',
-  staffTrack: 'ערוץ בחמשה',
   hintSelect: 'לחצו על תו כדי לבחור בו; לחצו על הפסקה בחמשה כדי לכתוב שם תו.',
   selectionInfo: '{section}, תיבה {bar}, תו {note}: {pitch}, {duration}',
   issueCount: 'בעיות: {count}',

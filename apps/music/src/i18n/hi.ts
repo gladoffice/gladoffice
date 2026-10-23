@@ -50,7 +50,6 @@ export default {
   delete: 'हटाएँ',
   deleteBar: 'बार हटाएँ',
   editChord: 'कॉर्ड संपादित करें',
-  staffTrack: 'स्टाफ़ पर ट्रैक',
   hintSelect:
     'नोट चुनने के लिए उस पर क्लिक करें; स्टाफ़ पर किसी विराम की जगह नोट लिखने के लिए उस पर क्लिक करें।',
   selectionInfo: '{section}, बार {bar}, नोट {note}: {pitch}, {duration}',

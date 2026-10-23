@@ -50,7 +50,6 @@ export default {
   delete: '削除',
   deleteBar: '小節を削除',
   editChord: 'コードを編集',
-  staffTrack: '五線に表示するトラック',
   hintSelect:
     '音符をクリックして選択します。五線上の休符をクリックすると、そこに音符を入力できます。',
   selectionInfo: '{section}、第{bar}小節、{note}番目の音符：{pitch}、{duration}',

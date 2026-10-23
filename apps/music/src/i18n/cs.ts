@@ -50,7 +50,6 @@ export default {
   delete: 'Odstranit',
   deleteBar: 'Odstranit takt',
   editChord: 'Upravit akord',
-  staffTrack: 'Stopa v notové osnově',
   hintSelect:
     'Kliknutím na notu ji vyberete; kliknutím na pomlku v notové osnově místo ní zapíšete notu.',
   selectionInfo: '{section}, takt {bar}, nota {note}: {pitch}, {duration}',

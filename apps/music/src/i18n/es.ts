@@ -51,7 +51,6 @@ export default {
   delete: 'Eliminar',
   deleteBar: 'Eliminar el compás',
   editChord: 'Editar el acorde',
-  staffTrack: 'Pista en el pentagrama',
   hintSelect:
     'Haz clic en una nota para seleccionarla; haz clic en un silencio del pentagrama para escribir una nota en su lugar.',
   selectionInfo: '{section}, compás {bar}, nota {note}: {pitch}, {duration}',

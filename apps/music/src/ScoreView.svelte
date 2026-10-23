@@ -4,7 +4,8 @@
   import { barBeats, parseKey, staffPitch, timeline, type Issue } from '@gladoffice/music-core'
   import type { Address, MusicController } from './controller.svelte'
   import { layoutScore, xForTick, type LaidSystem } from './layout'
-  import type { DrawnBar } from './notation'
+  import type { DrawnBar, DrawnStaff } from './notation'
+  import { trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
@@ -33,9 +34,9 @@
 
   let width = $state(0)
   let host: HTMLDivElement
-  const systems = $derived<LaidSystem[]>(
-    width > 0 ? layoutScore(controller.doc, controller.track, width) : [],
-  )
+  /** the page: systems are laid out in its content box, so none runs past its edge */
+  let paper: HTMLDivElement
+  const systems = $derived<LaidSystem[]>(width > 0 ? layoutScore(controller.doc, width) : [])
   /** each system's drawn bars, once drawn */
   let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
   let drawnKeys: string[] = []
@@ -45,14 +46,14 @@
 
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') {
-      width = host.clientWidth || 960
+      width = paper.clientWidth || 960
       return
     }
     const observer = new ResizeObserver(([entry]) => {
       // whole pixels, so a sub-pixel change does not lay the score out again
       width = Math.floor(entry!.contentRect.width)
     })
-    observer.observe(host)
+    observer.observe(paper)
     return () => observer.disconnect()
   })
 
@@ -124,8 +125,18 @@
     return map
   })
 
+  /** The staff a y falls on: the nearest one. */
+  function staffAt(bar: DrawnBar, y: number): DrawnStaff {
+    let best = bar.staves[0]!
+    for (const staff of bar.staves)
+      if (Math.abs(y - (staff.top + staff.bottom) / 2) < Math.abs(y - (best.top + best.bottom) / 2))
+        best = staff
+    return best
+  }
+  const first = (bar: DrawnBar) => bar.staves[0]!
+
   function tickAt(bar: DrawnBar, x: number): number {
-    const events = bar.events
+    const events = first(bar).events
     for (let i = events.length - 1; i >= 0; i--) {
       const e = events[i]!
       if (x >= e.x - 4) {
@@ -139,11 +150,11 @@
     return 0
   }
 
-  function pitchAt(bar: DrawnBar, y: number, clef: 'treble' | 'bass'): number {
-    const half = (bar.bottom - bar.top) / 8
-    const steps = Math.round((y - bar.top) / half)
+  function pitchAt(staff: DrawnStaff, y: number): number {
+    const half = (staff.bottom - staff.top) / 8
+    const steps = Math.round((y - staff.top) / half)
     // the top line: F5 on the treble clef, A3 on the bass clef
-    const diatonic = (clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
+    const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
     const letter = ((diatonic % 7) + 7) % 7
     return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), keyInfo)))
   }
@@ -169,15 +180,19 @@
       onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
       return
     }
-    let found = bar.events[0]
-    for (const e of bar.events) if (x >= e.x - 6) found = e
+    const staff = staffAt(bar, y)
+    let found = staff.events[0]
+    for (const e of staff.events) if (x >= e.x - 6) found = e
     if (!found) return
     const address = { section: bar.section, bar: bar.bar, note: found.note }
     host.focus()
+    // a click on another staff edits that track; a range stays on one track
+    const extend = event.shiftKey && staff.track === controller.track
+    if (staff.track !== controller.track) controller.track = staff.track
     if (found.rest && !event.shiftKey) {
       controller.select(address)
-      onFill(address, pitchAt(bar, y, systems[index]!.spec.clef))
-    } else controller.select(address, event.shiftKey)
+      onFill(address, pitchAt(staff, y))
+    } else controller.select(address, extend)
   }
 
   function contextMenu(event: MouseEvent, index: number) {
@@ -206,11 +221,13 @@
           const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
           if (!bar) return
           const tickInBar = ((beats - at.start) / length) * (length * 4)
+          const top = first(bar).top
+          const bottom = bar.staves.at(-1)!.bottom
           cursor = {
             system: s,
-            x: xForTick(bar.events, tickInBar, bar.x + bar.width),
-            top: bar.top - 14,
-            height: bar.bottom - bar.top + 28,
+            x: xForTick(first(bar).events, tickInBar, bar.x + bar.width),
+            top: top - 14,
+            height: bottom - top + 28,
           }
         })
       frame = requestAnimationFrame(tick)
@@ -231,10 +248,12 @@
 
   /** Chord symbols sit above the staff and above the bar's highest note. */
   const chordTop = (bar: DrawnBar) =>
-    Math.max(2, Math.min(bar.top - 34, ...bar.events.map((e) => e.box.y - 24)))
+    Math.max(2, Math.min(first(bar).top - 34, ...first(bar).events.map((e) => e.box.y - 24)))
 
   const beatX = (bar: DrawnBar, beat: number) =>
-    xForTick(bar.events, (beat - 1) * ticksPerBeat, bar.x + bar.width)
+    xForTick(first(bar).events, (beat - 1) * ticksPerBeat, bar.x + bar.width)
+  /** the staff of the track being edited */
+  const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
 </script>
 
 <div
@@ -244,7 +263,7 @@
   role="application"
   aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
 >
-  <div class="music-paper">
+  <div class="music-paper" bind:this={paper}>
     <h1 class="music-title">{controller.doc.meta.title}</h1>
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
@@ -261,6 +280,18 @@
         {#if drawn[index]}
           {#each drawn[index] as bar, b (b)}
             {@const laid = system.bars[b]}
+            {#if b === 0 && bar.staves.length > 1}
+              {#each bar.staves as staff (staff.track)}
+                {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
+                <span
+                  class="music-staff-name"
+                  class:editing={staff.track === controller.track}
+                  style:left="{bar.x}px"
+                  style:top="{staff.top - 26}px"
+                  >{track ? trackName(track, strings) : staff.track}</span
+                >
+              {/each}
+            {/if}
             {#if laid?.sectionStart}
               <span class="music-section-name" style:left="{bar.x}px">{laid.sectionName}</span>
             {/if}
@@ -268,9 +299,9 @@
               <span
                 class="music-issue"
                 style:left="{bar.x}px"
-                style:top="{bar.top - 6}px"
+                style:top="{first(bar).top - 6}px"
                 style:width="{bar.width}px"
-                style:height="{bar.bottom - bar.top + 12}px"
+                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
                 title={issuesByBar
                   .get(`${bar.section}:${bar.bar}`)!
                   .map((i) => i.message)
@@ -289,15 +320,16 @@
                 >{chord.symbol}</button
               >
             {/each}
-            {#each bar.events as e (e.note)}
-              {#if selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
+            {@const staff = editing(bar)}
+            {#each staff?.events ?? [] as e (e.note)}
+              {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
                 <span
                   class="music-selected"
                   style:left="{e.box.x - 3}px"
-                  style:top="{Math.min(e.box.y, bar.top) - 3}px"
+                  style:top="{Math.min(e.box.y, staff.top) - 3}px"
                   style:width="{e.box.w + 6}px"
-                  style:height="{Math.max(e.box.y + e.box.h, bar.bottom) -
-                    Math.min(e.box.y, bar.top) +
+                  style:height="{Math.max(e.box.y + e.box.h, staff.bottom) -
+                    Math.min(e.box.y, staff.top) +
                     6}px"
                 ></span>
               {/if}

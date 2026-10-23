@@ -51,7 +51,6 @@ export const en = {
   delete: 'Delete',
   deleteBar: 'Delete the bar',
   editChord: 'Edit the chord',
-  staffTrack: 'Track on the staff',
   hintSelect: 'Click a note to select it; click a rest on the staff to write a note there.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
   issueCount: 'Issues: {count}',

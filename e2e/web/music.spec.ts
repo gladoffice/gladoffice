@@ -37,6 +37,16 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   await expect(music.locator('.music-chord').first()).toHaveText('D')
   await ready(music)
 
+  // every notes track has a staff, and no system runs past the page's edge
+  const first = music.locator('.music-system-svg').first()
+  await expect(first.locator('[data-track="melody"]').first()).toBeVisible()
+  await expect(first.locator('[data-track="low"]').first()).toBeAttached()
+  const page_ = (await music.locator('.music-paper').boundingBox())!
+  for (const svg of await music.locator('.music-system-svg svg').all()) {
+    const box = (await svg.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(page_.x + page_.width + 1)
+  }
+
   // play: the cursor appears and the clock moves
   await music.getByRole('button', { name: 'Play' }).click()
   await expect(music.locator('.music-cursor')).toHaveCount(1, { timeout: 30_000 })
@@ -44,8 +54,11 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   await music.getByRole('button', { name: 'Stop' }).click()
 
   // select A's first note (F#5) and move it a step up in D major: G5
-  // the intro's two whole rests come first
-  const notes = music.locator('.music-system-svg').first().locator('.vf-notehead')
+  // the intro's two whole rests come first on the melody staff
+  const notes = music
+    .locator('.music-system-svg')
+    .first()
+    .locator('[data-track="melody"] .vf-notehead')
   const box = (await notes.nth(2).boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(music.locator('.music-status')).toContainText('A, bar 1, note 1: F#5, Quarter note')

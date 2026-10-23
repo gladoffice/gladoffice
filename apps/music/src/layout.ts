@@ -10,6 +10,7 @@ import {
   parseKey,
   type ChordSlot,
   type MusicDoc,
+  notesTracks,
   type NoteEvent,
 } from '@gladoffice/music-core'
 import type { BarSpec, SystemSpec } from './notation'
@@ -28,7 +29,8 @@ export interface LaidBar {
   /** the section's first bar */
   sectionStart: boolean
   bar: number
-  events: NoteEvent[]
+  /** the bar's events on each staff, in the order of the system's staves */
+  events: NoteEvent[][]
   chords: ChordSlot[]
 }
 
@@ -39,13 +41,16 @@ export interface LaidSystem {
   key: string
 }
 
-function natural(events: NoteEvent[]): number {
-  return (
-    28 + events.reduce((sum, e) => sum + (SPACE[e.dur.base] ?? 30) * (e.dur.dots ? 1.15 : 1), 0)
+function natural(events: NoteEvent[][]): number {
+  return Math.max(
+    ...events.map(
+      (staff) =>
+        28 + staff.reduce((sum, e) => sum + (SPACE[e.dur.base] ?? 30) * (e.dur.dots ? 1.15 : 1), 0),
+    ),
   )
 }
 
-/** The shown track's clef: bass when most of its notes are below middle C. */
+/** A track's clef: bass when most of its notes are below middle C. */
 export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
   let low = 0
   let all = 0
@@ -59,9 +64,14 @@ export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
   return all > 0 && low / all > 0.5 ? 'bass' : 'treble'
 }
 
-export function layoutScore(doc: MusicDoc, track: string, width: number): LaidSystem[] {
+/**
+ * The score in systems `width` pixels wide (the page's content box): one staff per notes
+ * track, in track order. No system is wider than `width`.
+ */
+export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
   const key = parseKey(doc.global.key) ?? parseKey('C major')!
-  const clef = clefFor(doc, track)
+  const tracks = notesTracks(doc)
+  const clefs = tracks.map((t) => clefFor(doc, t.id))
   const ticks = barTicks(doc.global.timeSig)
   const bars: LaidBar[] = doc.sections.flatMap((section) =>
     section.bars.map((bar, i) => ({
@@ -69,32 +79,33 @@ export function layoutScore(doc: MusicDoc, track: string, width: number): LaidSy
       sectionName: section.name,
       sectionStart: i === 0,
       bar: i + 1,
-      events: barEvents(doc, bar, track),
+      events: tracks.map((t) => barEvents(doc, bar, t.id)),
       chords: bar.chords ?? [],
     })),
   )
-  const usable = Math.max(240, width - 2 * MARGIN)
+  const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
+  // the clef, key signature and (on the first system) time signature before the notes
   const head = CLEF_KEY + Math.abs(key.alteration) * ACCIDENTAL
+  const headOf = (system: number) => head + (system === 0 ? TIME : 0)
   const systems: LaidBar[][] = []
   let row: LaidBar[] = []
   let used = 0
   for (const bar of bars) {
-    const need = natural(bar.events) + (row.length ? 0 : head + (systems.length ? 0 : TIME))
+    const need = natural(bar.events) + (row.length ? 0 : headOf(systems.length))
     if (row.length && used + need > usable) {
       systems.push(row)
       row = []
       used = 0
     }
-    used += row.length ? need : natural(bar.events) + head + (systems.length ? 0 : TIME)
+    used += natural(bar.events) + (row.length ? 0 : headOf(systems.length))
     row.push(bar)
   }
   if (row.length) systems.push(row)
-  let tieIn = false
+  const tieIn = tracks.map(() => false)
   return systems.map((row, s) => {
-    const first = s === 0
-    const widths = row.map((b, i) => natural(b.events) + (i ? 0 : head + (first ? TIME : 0)))
+    const widths = row.map((b, i) => natural(b.events) + (i ? 0 : headOf(s)))
     const total = widths.reduce((a, b) => a + b, 0)
-    // justify every system but a short last one
+    // justify every system but a short last one; never wider than the page
     const last = s === systems.length - 1
     const scale = last && total < usable * 0.7 ? 1 : usable / total
     let x = MARGIN
@@ -109,27 +120,21 @@ export function layoutScore(doc: MusicDoc, track: string, width: number): LaidSy
         x,
         width: w,
         clefAndKey: i === 0,
-        time: first && i === 0,
+        time: s === 0 && i === 0,
         end: !next ? 'final' : next.sectionStart ? 'double' : 'single',
       }
       x += w
       return spec
     })
     const spec: SystemSpec = {
-      width: Math.ceil(x + MARGIN),
+      width: Math.min(Math.floor(width), Math.ceil(x + MARGIN)),
       bars: specs,
       key,
       timeSig: doc.global.timeSig,
-      clef,
-      tieIn,
+      staves: tracks.map((t, k) => ({ track: t.id, clef: clefs[k]!, tieIn: tieIn[k]! })),
     }
-    const lastEvent = row.at(-1)!.events.at(-1)
-    tieIn = !!lastEvent?.tie
-    return {
-      spec,
-      bars: row,
-      key: JSON.stringify([spec, ticks, key.signature]),
-    }
+    row.at(-1)!.events.forEach((events, k) => (tieIn[k] = !!events.at(-1)?.tie))
+    return { spec, bars: row, key: JSON.stringify([spec, ticks, key.signature]) }
   })
 }
 

@@ -241,7 +241,13 @@ cached segments.
 `applyMusicOps`; the editor's history holds the documents before and after each batch.
 
 - **Score**: VexFlow 5 from `vexflow/core` only, with the Bravura font, one system per row
-  of bars; section names above their first bar, chord symbols above the beats. The score
+  of bars, laid out in the page's content box so no system runs past its edge. Every notes
+  track has its own staff in each system (its clef chosen from its notes, its name at the
+  start of each system, the beats of all staves lined up); clicking a staff edits that
+  track. Auto tracks (pad, arpeggio, bass, drums) come from the chord symbols and are not
+  on the staff in phase 1. Section names above their first bar, chord symbols above the
+  beats. A bar that is one rest shows a whole-measure rest, hanging from the fourth line
+  and centred. The score
   is document content: black on white paper in both themes. Systems render one per
   animation frame, and an edit re-renders only the systems it touched.
 - **Bravura** is `bravura.woff2` from `@vexflow-fonts/bravura` (SIL OFL 1.1), bundled as a

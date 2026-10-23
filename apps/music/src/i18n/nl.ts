@@ -51,7 +51,6 @@ export default {
   delete: 'Verwijderen',
   deleteBar: 'Maat verwijderen',
   editChord: 'Akkoord bewerken',
-  staffTrack: 'Spoor op de notenbalk',
   hintSelect:
     'Klik op een noot om die te selecteren; klik op een rust op de notenbalk om daar een noot in te voeren.',
   selectionInfo: '{section}, maat {bar}, noot {note}: {pitch}, {duration}',

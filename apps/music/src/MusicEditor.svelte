@@ -2,20 +2,12 @@
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
-  import {
-    barBeats,
-    notesTracks,
-    parseKey,
-    pitchName,
-    timeline,
-    type Duration,
-  } from '@gladoffice/music-core'
+  import { barBeats, parseKey, pitchName, timeline, type Duration } from '@gladoffice/music-core'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import ScoreView from './ScoreView.svelte'
   import type { Address, MusicController } from './controller.svelte'
-  import { trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
 
@@ -288,7 +280,6 @@
     return () => clearInterval(timer)
   })
 
-  const notes = $derived(notesTracks(controller.doc))
   const issueText = $derived(controller.issues.map((i) => i.message).join('\n'))
   const chordSymbol = (section: string, bar: number, beat: number) =>
     controller.doc.sections
@@ -477,13 +468,6 @@
         ><span class="music-tool-label">{t('delete')}</span></button
       >
     </div>
-    {#if notes.length > 1}
-      <select class="music-select" aria-label={t('staffTrack')} bind:value={controller.track}>
-        {#each notes as tr (tr.id)}
-          <option value={tr.id}>{trackName(tr, strings)}</option>
-        {/each}
-      </select>
-    {/if}
     <span
       class="music-render-state"
       aria-live="polite"

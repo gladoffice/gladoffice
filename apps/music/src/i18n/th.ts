@@ -50,7 +50,6 @@ export default {
   delete: 'ลบ',
   deleteBar: 'ลบห้องเพลง',
   editChord: 'แก้ไขคอร์ด',
-  staffTrack: 'แทร็กบนบรรทัดห้าเส้น',
   hintSelect: 'คลิกโน้ตเพื่อเลือก คลิกตัวหยุดบนบรรทัดห้าเส้นเพื่อใส่โน้ตที่ตำแหน่งนั้น',
   selectionInfo: '{section}, ห้องเพลงที่ {bar}, โน้ตตัวที่ {note}: {pitch}, {duration}',
   issueCount: 'ปัญหา: {count}',

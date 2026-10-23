@@ -52,7 +52,6 @@ export default {
   delete: 'Löschen',
   deleteBar: 'Takt löschen',
   editChord: 'Akkord bearbeiten',
-  staffTrack: 'Spur im Notensystem',
   hintSelect:
     'Klicken Sie auf eine Note, um sie auszuwählen, oder auf eine Pause im Notensystem, um dort eine Note einzugeben.',
   selectionInfo: '{section}, Takt {bar}, Note {note}: {pitch}, {duration}',

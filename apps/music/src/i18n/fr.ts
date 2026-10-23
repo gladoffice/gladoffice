@@ -51,7 +51,6 @@ export default {
   delete: 'Supprimer',
   deleteBar: 'Supprimer la mesure',
   editChord: 'Modifier l’accord',
-  staffTrack: 'Piste affichée sur la portée',
   hintSelect:
     'Cliquez sur une note pour la sélectionner ; cliquez sur un silence de la portée pour y écrire une note.',
   selectionInfo: '{section}, mesure {bar}, note {note} : {pitch}, {duration}',

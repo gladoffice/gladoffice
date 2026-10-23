@@ -51,7 +51,6 @@ export default {
   delete: 'Excluir',
   deleteBar: 'Excluir o compasso',
   editChord: 'Editar o acorde',
-  staffTrack: 'Faixa na pauta',
   hintSelect:
     'Clique em uma nota para selecioná-la; clique em uma pausa na pauta para inserir uma nota nessa posição.',
   selectionInfo: '{section}, compasso {bar}, nota {note}: {pitch}, {duration}',

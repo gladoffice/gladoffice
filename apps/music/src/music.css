@@ -200,6 +200,17 @@
   line-height: 16px;
   pointer-events: none;
 }
+.music-staff-name {
+  position: absolute;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.music-staff-name.editing {
+  font-weight: 700;
+}
 .music-chord {
   position: absolute;
   padding: 0 3px;
