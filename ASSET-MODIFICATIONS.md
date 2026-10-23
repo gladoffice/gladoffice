@@ -37,6 +37,7 @@ the project's own mark, provided by the owner.
 
 - Docs, Sheets, Slides and HTML: Lucide `file-text`, `sheet`, `presentation` and `code-xml` (ISC), vendored in `apps/web/src/vendor/lucide/` with their license, which ships in `licenses/`.
 - Design and Website & App: Lucide `palette` and `app-window` (ISC), vendored the same way.
+- Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
 
@@ -384,3 +385,11 @@ with Dot's prompt and generator). Licence CC0-1.0.
 `org.rustls:rustls-platform-verifier` 0.2.0 (MIT OR Apache-2.0), copied unchanged, with a
 comment and one `domain-config` added that allows plain HTTP to `127.0.0.1` and `localhost`.
 It applies to debug builds only (docs/spec/mobile.md, Local runs).
+
+## Music notation font
+
+`node_modules/@vexflow-fonts/bravura/bravura.woff2` (Bravura 1.392, Steinberg, SIL OFL
+1.1, @vexflow-fonts/bravura 1.0.2) is copied unchanged into the web build as a hashed
+asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-256 is in
+`tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
+Reserved Font Name is kept as it is.

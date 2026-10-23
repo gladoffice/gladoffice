@@ -166,3 +166,16 @@ The design editor's Phosphor icons (packages/artboard/src/icons) are the SVG fil
 editor wraps each icon's paths in its own fill and marks the duotone layer
 (`opacity="0.2"`) with `data-accent` when it reads them. The full licence is in the
 bundle's licenses/THIRD-PARTY-NOTICES.txt.
+
+Music editor: VexFlow, Bravura and tonal
+
+The music editor (apps/music) draws notation with VexFlow 5.0.0
+(https://github.com/vexflow/vexflow, MIT, Copyright (c) 2010 Mohit Muthanna Cheppudira
+and the VexFlow authors), imported from its `vexflow/core` entry, which bundles no
+fonts. Its music font is Bravura 1.392 (https://github.com/steinbergmedia/bravura),
+Copyright (c) 2019-2021 Steinberg Media Technologies GmbH, under SIL OFL 1.1 with the
+Reserved Font Name "Bravura", taken unmodified from @vexflow-fonts/bravura 1.0.2 and
+served from GladOffice's own origin, never from VexFlow's default font host. Music
+theory (chord symbols, keys, note names) comes from tonal's @tonaljs/chord, key and
+note packages (https://github.com/tonaljs/tonal, MIT, Copyright (c) 2015 danigb). The
+full licences are in the bundle's licenses/THIRD-PARTY-NOTICES.txt.
