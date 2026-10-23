@@ -318,8 +318,8 @@ Bundle (Brotli, `dist/gladoffice-build.json`): the editor with music-core and to
 editor) 76.9 KiB; the render Worker 11.9 KiB; CSS 1.8 KiB; together 130.1 KiB for music
 alone. zod (18.2 KiB) is shared with Code & Text, and the Svelte runtime and platform
 chunks with every in-page editor. Bravura is 241 KiB (WOFF2, not compressed further).
-The initial shell JavaScript went from 81,719 to 81,936 bytes Brotli (+217 bytes: the
-Music card's four strings, its tile glyph and the kind's registration; no music code).
+The initial shell JavaScript went from 81,719 to 81,975 bytes Brotli (+256 bytes: the
+Music card's four strings, its tile glyph, the kind's registration and the control tool's wording; no music code).
 
 What made it fast enough: segments cached per track × bar; repeated notes and drum hits
 rendered once (a voice cache keyed by content); wavetable lookups instead of `Math.sin`
