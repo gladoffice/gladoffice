@@ -122,6 +122,7 @@ function stringVoice(
 ): Voice {
   return {
     group: 'bowed',
+    author: 'GPT 6.1 Sol xhigh',
     range,
     params: {
       attack: { default: defaults.attack, min: 0.008, max: 0.3, step: 0.001, unit: 's' },

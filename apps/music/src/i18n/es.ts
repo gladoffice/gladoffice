@@ -130,6 +130,8 @@ export default {
   track_snare: 'Caja',
   track_hat: 'Charles',
   // instruments
+  presetAuthor: 'By {author}',
+  presetSource: 'from {source}',
   group_keys: 'Keys and mallets',
   group_plucked: 'Plucked strings',
   group_bowed: 'Bowed strings',

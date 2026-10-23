@@ -331,10 +331,20 @@ const CORE_GROUPS: Record<keyof typeof CORE_PRESETS, PresetGroup> = {
   snare: 'percussion',
   hat: 'percussion',
 }
+const familyVoice = (preset: InstrumentPreset): Voice | undefined =>
+  (VOICES as Record<string, Voice>)[preset]
 export const presetGroup = (preset: InstrumentPreset): PresetGroup =>
   preset in CORE_GROUPS
     ? CORE_GROUPS[preset as keyof typeof CORE_PRESETS]
-    : (VOICES as Record<string, Voice>)[preset]!.group
+    : familyVoice(preset)!.group
+/** The music editor's agent wrote the original presets. */
+const CORE_AUTHOR = 'Claude Opus 5.5'
+/** Who wrote the preset: a person, or the model and effort that did. */
+export const presetAuthor = (preset: InstrumentPreset): string =>
+  familyVoice(preset)?.author ?? CORE_AUTHOR
+/** The recordings a data-driven preset was fitted to, if any. */
+export const presetSource = (preset: InstrumentPreset): string | undefined =>
+  familyVoice(preset)?.source
 /** Every preset by family, in menu order; families without presets are left out. */
 export const PRESET_GROUPS = PRESET_GROUP_NAMES.map((group) => ({
   group,

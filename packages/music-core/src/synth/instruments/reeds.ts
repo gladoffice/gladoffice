@@ -88,6 +88,7 @@ function freeReeds({ f, hold, vel, p, sr, n }: VoiceInput): Float64Array {
 export const REEDS = {
   accordion: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [41, 93],
     params: {
       attack: { default: 0.015, min: 0.003, max: 0.2, step: 0.001, unit: 's' },
@@ -103,6 +104,7 @@ export const REEDS = {
   },
   bandoneon: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [36, 91],
     params: {
       attack: { default: 0.02, min: 0.003, max: 0.2, step: 0.001, unit: 's' },
@@ -118,6 +120,7 @@ export const REEDS = {
   },
   bagpipe: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [67, 81],
     params: {
       brightness: { default: 0.85, min: 0, max: 1, step: 0.01, unit: '' },

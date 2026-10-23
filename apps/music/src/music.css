@@ -312,6 +312,11 @@
   background: var(--accent);
   color: var(--music-on-accent);
 }
+.music-preset-credit {
+  margin: 0 0 var(--space-1);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
 .music-field {
   display: grid;
   grid-template-columns: 96px 1fr 64px;

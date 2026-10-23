@@ -106,6 +106,7 @@ export const HAND_DRUMS = {
   /** Congas: MIDI % 12 = 0–3 open tone, 4–7 slap, 8–11 muted. */
   congas: {
     group: 'percussion',
+    author: 'GPT 6.1 Sol xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -148,6 +149,7 @@ export const HAND_DRUMS = {
   /** Bongos: MIDI % 12 = 0–5 hembra (low), 6–11 macho (high). */
   bongos: {
     group: 'percussion',
+    author: 'GPT 6.1 Sol xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -175,6 +177,7 @@ export const HAND_DRUMS = {
   /** Djembe: MIDI % 12 = 0–3 bass, 4–7 tone, 8–11 slap. */
   djembe: {
     group: 'percussion',
+    author: 'GPT 6.1 Sol xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -218,6 +221,7 @@ export const HAND_DRUMS = {
   /** Cajon: MIDI % 12 = 0–5 bass, 6–11 slap with snare wires. */
   cajon: {
     group: 'percussion',
+    author: 'GPT 6.1 Sol xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -260,6 +264,7 @@ export const HAND_DRUMS = {
   /** Tabla: MIDI % 12 = 0–1 na, 2–3 tin, 4 ge, 5 ke (dry), 6–11 dha (both). */
   tabla: {
     group: 'percussion',
+    author: 'GPT 6.1 Sol xhigh',
     range: [0, 127],
     drum: true,
     params: {

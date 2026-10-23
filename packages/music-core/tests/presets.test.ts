@@ -11,6 +11,7 @@ import {
   gladmusicJsonSchema,
   paramSpecs,
   parseMusicFile,
+  presetAuthor,
   serializeText,
   type InstrumentPreset,
 } from '../src'
@@ -62,6 +63,11 @@ describe('music presets', () => {
         preset,
       ).toBe(true)
     }
+  })
+
+  it('every preset has an author', () => {
+    for (const preset of PRESET_NAMES) expect(presetAuthor(preset).trim(), preset).not.toBe('')
+    expect(presetAuthor('epiano')).toBe('Claude Opus 5.5')
   })
 
   it('the schema file lists every preset', () => {

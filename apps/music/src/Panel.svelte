@@ -6,6 +6,8 @@
     MIX_RANGES,
     PRESET_GROUPS,
     REVERB_RANGES,
+    presetAuthor,
+    presetSource,
     effectiveParams,
     paramSpecs,
     type DrumPattern,
@@ -119,6 +121,12 @@
               {/each}
             </select>
           </label>
+          <p class="music-preset-credit">
+            {t('presetAuthor', {
+              author: presetAuthor(track.instrument.preset),
+            })}{#if presetSource(track.instrument.preset)}
+              · {t('presetSource', { source: presetSource(track.instrument.preset)! })}{/if}
+          </p>
           {#each [['gainDb', 'gain', MIX_RANGES.gainDb, 0.5], ['pan', 'pan', MIX_RANGES.pan, 0.05], ['reverbSend', 'reverbSend', MIX_RANGES.reverbSend, 0.05]] as const as [field, key, range, step] (field)}
             <label class="music-field">
               <span>{t(key)}</span>

@@ -84,6 +84,7 @@ function gain(out: Float64Array, level: number) {
 export const PERCUSSION = {
   taiko: {
     group: 'percussion',
+    author: 'GPT 6 Astra xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -124,6 +125,7 @@ export const PERCUSSION = {
   },
   timpani: {
     group: 'percussion',
+    author: 'GPT 6 Astra xhigh',
     range: [40, 60],
     params: {
       attack: { default: 0.004, min: 0.001, max: 0.02, step: 0.001, unit: 's' },
@@ -157,6 +159,7 @@ export const PERCUSSION = {
   },
   gong: {
     group: 'percussion',
+    author: 'GPT 6 Astra xhigh',
     range: [0, 127],
     drum: true,
     params: {
@@ -198,6 +201,7 @@ export const PERCUSSION = {
   },
   steelpan: {
     group: 'percussion',
+    author: 'GPT 6 Astra xhigh',
     range: [60, 89],
     params: {
       attack: { default: 0.003, min: 0.001, max: 0.02, step: 0.001, unit: 's' },

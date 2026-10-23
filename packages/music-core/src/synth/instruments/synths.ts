@@ -49,6 +49,7 @@ function filterEnvelope(
 export const SYNTHS = {
   sawLead: {
     group: 'synth',
+    author: 'GPT 6 Astra high',
     range: [36, 96],
     params: {
       cutoff: { default: 2600, min: 200, max: 10000, step: 10, unit: 'Hz' },
@@ -79,6 +80,7 @@ export const SYNTHS = {
   },
   supersaw: {
     group: 'synth',
+    author: 'GPT 6 Astra high',
     range: [36, 96],
     params: {
       voices: { default: 7, min: 1, max: 7, step: 1, unit: '' },
@@ -112,6 +114,7 @@ export const SYNTHS = {
   },
   sub808: {
     group: 'synth',
+    author: 'GPT 6 Astra high',
     range: [24, 60],
     params: {
       glide: { default: 12, min: 0, max: 24, step: 1, unit: '' },
@@ -146,6 +149,7 @@ export const SYNTHS = {
   },
   fmBass: {
     group: 'synth',
+    author: 'GPT 6 Astra high',
     range: [24, 60],
     params: {
       ratio: { default: 2, min: 1, max: 6, step: 1, unit: '' },
@@ -177,6 +181,7 @@ export const SYNTHS = {
   },
   choir: {
     group: 'synth',
+    author: 'GPT 6 Astra high',
     range: [48, 84],
     params: {
       attack: { default: 0.22, min: 0.02, max: 1.5, step: 0.01, unit: 's' },

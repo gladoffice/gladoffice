@@ -141,6 +141,7 @@ function square(
 export const KIT = {
   clap: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -163,6 +164,7 @@ export const KIT = {
   },
   shaker: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -183,6 +185,7 @@ export const KIT = {
   },
   tambourine: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -209,6 +212,7 @@ export const KIT = {
   },
   toms: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -249,6 +253,7 @@ export const KIT = {
   },
   crash: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -278,6 +283,7 @@ export const KIT = {
   },
   ride: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -312,6 +318,7 @@ export const KIT = {
   },
   cowbell: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -334,6 +341,7 @@ export const KIT = {
   },
   woodblock: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {
@@ -358,6 +366,7 @@ export const KIT = {
   },
   triangle: {
     group: 'percussion',
+    author: 'GPT 6 Astra high',
     range: [0, 127],
     drum: true,
     params: {

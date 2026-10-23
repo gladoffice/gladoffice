@@ -157,6 +157,7 @@ function electric(input: VoiceInput, style: Style): Float64Array {
 export const GUITARS = {
   cleanGuitar: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [40, 88],
     params: {
       brightness: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
@@ -172,6 +173,7 @@ export const GUITARS = {
   },
   distortionGuitar: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [40, 88],
     params: {
       brightness: { default: 0.75, min: 0, max: 1, step: 0.01, unit: '' },
@@ -187,6 +189,7 @@ export const GUITARS = {
   },
   fingerBass: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [28, 60],
     params: {
       brightness: { default: 0.3, min: 0, max: 1, step: 0.01, unit: '' },
@@ -202,6 +205,7 @@ export const GUITARS = {
   },
   slapBass: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [28, 64],
     params: {
       brightness: { default: 0.9, min: 0, max: 1, step: 0.01, unit: '' },

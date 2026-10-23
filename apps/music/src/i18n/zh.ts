@@ -127,6 +127,8 @@ export default {
   track_snare: '军鼓',
   track_hat: '踩镲',
   // instruments
+  presetAuthor: 'By {author}',
+  presetSource: 'from {source}',
   group_keys: 'Keys and mallets',
   group_plucked: 'Plucked strings',
   group_bowed: 'Bowed strings',

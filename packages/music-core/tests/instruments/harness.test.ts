@@ -6,6 +6,7 @@ import { cents, checkFamily, pitchOf } from './family'
 /** Reference voices the harness must accept: a held sine-plus-harmonics and a struck one. */
 const tone = (struck: boolean): Voice => ({
   group: 'synth',
+  author: 'Claude Opus 5.5',
   range: [24, 108],
   params: { release: { default: 0.1, min: 0.01, max: 2, step: 0.01, unit: 's' } },
   seconds: (p, hold) => (struck ? Math.min(hold, 3) : hold) + p.release!,

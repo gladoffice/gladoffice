@@ -69,6 +69,7 @@ function finish(out: Float64Array, { p, sr, hold }: VoiceInput): Float64Array {
 export const WORLD = {
   oud: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [40, 76],
     params: {
       brightness: { default: 0.45, min: 0.1, max: 0.9, step: 0.01, unit: '' },
@@ -90,6 +91,7 @@ export const WORLD = {
   },
   kora: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [41, 77],
     params: {
       brightness: { default: 0.78, min: 0.1, max: 0.98, step: 0.01, unit: '' },
@@ -109,6 +111,7 @@ export const WORLD = {
   },
   charango: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [64, 88],
     params: {
       brightness: { default: 0.94, min: 0.3, max: 0.99, step: 0.01, unit: '' },

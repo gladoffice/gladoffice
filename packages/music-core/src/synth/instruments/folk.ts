@@ -100,6 +100,7 @@ function mandolin(v: VoiceInput) {
 export const FOLK = {
   harp: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [24, 103],
     params: {
       brightness: { default: 0.2, min: 0, max: 1, step: 0.01, unit: '' },
@@ -115,6 +116,7 @@ export const FOLK = {
   },
   banjo: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [48, 84],
     params: {
       brightness: { default: 0.85, min: 0, max: 1, step: 0.01, unit: '' },
@@ -130,6 +132,7 @@ export const FOLK = {
   },
   mandolin: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [55, 91],
     params: {
       brightness: { default: 0.75, min: 0.05, max: 0.95, step: 0.01, unit: '' },
@@ -145,6 +148,7 @@ export const FOLK = {
   },
   ukulele: {
     group: 'plucked',
+    author: 'GPT 6 Astra high',
     range: [60, 81],
     params: {
       brightness: { default: 0.3, min: 0, max: 1, step: 0.01, unit: '' },

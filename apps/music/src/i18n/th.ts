@@ -128,6 +128,8 @@ export default {
   track_snare: 'สแนร์',
   track_hat: 'ไฮแฮต',
   // instruments
+  presetAuthor: 'By {author}',
+  presetSource: 'from {source}',
   group_keys: 'Keys and mallets',
   group_plucked: 'Plucked strings',
   group_bowed: 'Bowed strings',

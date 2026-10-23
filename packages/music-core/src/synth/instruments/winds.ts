@@ -72,6 +72,7 @@ function finish(out: Float64Array, v: VoiceInput, gain: number, breathFrequency:
 export const WINDS = {
   clarinet: {
     group: 'winds',
+    author: 'GPT 6.1 Sol xhigh',
     range: [50, 94],
     params: {
       attack: { default: 0.045, min: 0.005, max: 0.3, step: 0.005, unit: 's' },
@@ -103,6 +104,7 @@ export const WINDS = {
   },
   saxophone: {
     group: 'winds',
+    author: 'GPT 6.1 Sol xhigh',
     range: [44, 81],
     params: {
       attack: { default: 0.035, min: 0.005, max: 0.3, step: 0.005, unit: 's' },
@@ -132,6 +134,7 @@ export const WINDS = {
   },
   harmonica: {
     group: 'winds',
+    author: 'GPT 6.1 Sol xhigh',
     range: [60, 96],
     params: {
       attack: { default: 0.018, min: 0.003, max: 0.2, step: 0.001, unit: 's' },

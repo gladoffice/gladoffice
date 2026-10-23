@@ -128,6 +128,8 @@ export default {
   track_snare: '스네어',
   track_hat: '하이햇',
   // instruments
+  presetAuthor: 'By {author}',
+  presetSource: 'from {source}',
   group_keys: 'Keys and mallets',
   group_plucked: 'Plucked strings',
   group_bowed: 'Bowed strings',

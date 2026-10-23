@@ -110,6 +110,7 @@ const pipaHold = (p: Params, hold: number) => Math.min(hold, p.tremolo! > 0 ? 8 
 export const ASIA = {
   sitar: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [48, 84],
     params: {
       brightness: { default: 0.7, min: 0, max: 1, step: 0.01, unit: '' },
@@ -143,6 +144,7 @@ export const ASIA = {
   },
   koto: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [43, 91],
     params: {
       brightness: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
@@ -165,6 +167,7 @@ export const ASIA = {
   },
   guzheng: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [38, 91],
     params: {
       brightness: { default: 0.85, min: 0, max: 1, step: 0.01, unit: '' },
@@ -196,6 +199,7 @@ export const ASIA = {
   },
   pipa: {
     group: 'plucked',
+    author: 'GPT 6.1 Sol xhigh',
     range: [45, 89],
     params: {
       brightness: { default: 0.95, min: 0, max: 1, step: 0.01, unit: '' },

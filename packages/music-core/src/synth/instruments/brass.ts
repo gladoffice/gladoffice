@@ -82,6 +82,7 @@ function finish(out: Float64Array, input: VoiceInput, cutoff: number) {
 export const BRASS = {
   trumpet: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [54, 86],
     params: {
       attack: { default: 0.09, min: 0.005, max: 0.3, step: 0.005, unit: 's' },
@@ -103,6 +104,7 @@ export const BRASS = {
   },
   brassSection: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [40, 84],
     params: {
       attack: { default: 0.16, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
@@ -129,6 +131,7 @@ export const BRASS = {
   },
   frenchHorn: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [34, 77],
     params: {
       attack: { default: 0.14, min: 0.02, max: 0.5, step: 0.01, unit: 's' },

@@ -32,6 +32,10 @@ export interface VoiceInput {
 export interface Voice {
   /** where the editor's preset menu lists it */
   group: PresetGroup
+  /** who wrote the voice: a person or the model and effort (e.g. "GPT 6 Astra xhigh") */
+  author: string
+  /** the recordings a data-driven voice was fitted to, with their provenance */
+  source?: string
   /** playable MIDI range */
   range: [number, number]
   params: Record<string, ParamSpec>

@@ -57,6 +57,7 @@ function quill(f: number, sr: number, position: number, level: number) {
 export const KEYS = {
   harpsichord: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [29, 89],
     params: {
       brightness: { default: 0.8, min: 0, max: 1, step: 0.01, unit: '' },
@@ -89,6 +90,7 @@ export const KEYS = {
   },
   celesta: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [60, 108],
     params: {
       attack: { default: 0.008, min: 0.002, max: 0.03, step: 0.001, unit: 's' },
@@ -119,6 +121,7 @@ export const KEYS = {
   },
   musicBox: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [60, 108],
     params: {
       attack: { default: 0.001, min: 0.001, max: 0.01, step: 0.001, unit: 's' },
@@ -144,6 +147,7 @@ export const KEYS = {
   },
   vibraphone: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [53, 89],
     params: {
       attack: { default: 0.008, min: 0.001, max: 0.03, step: 0.001, unit: 's' },
@@ -179,6 +183,7 @@ export const KEYS = {
   },
   marimba: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [45, 96],
     params: {
       attack: { default: 0.006, min: 0.002, max: 0.03, step: 0.001, unit: 's' },
@@ -204,6 +209,7 @@ export const KEYS = {
   },
   xylophone: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [65, 108],
     params: {
       attack: { default: 0.001, min: 0.001, max: 0.01, step: 0.001, unit: 's' },
@@ -229,6 +235,7 @@ export const KEYS = {
   },
   glockenspiel: {
     group: 'keys',
+    author: 'GPT 6 Astra xhigh',
     range: [79, 108],
     params: {
       attack: { default: 0.001, min: 0.001, max: 0.01, step: 0.001, unit: 's' },

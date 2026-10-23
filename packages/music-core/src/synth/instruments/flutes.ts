@@ -86,6 +86,7 @@ function airColumn(v: VoiceInput, harmonics: number[], vibratoDelay: number, chi
 export const FLUTES = {
   flute: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [60, 96],
     params: {
       attack: { default: 0.045, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -106,6 +107,7 @@ export const FLUTES = {
   },
   dizi: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [67, 96],
     params: {
       attack: { default: 0.02, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -140,6 +142,7 @@ export const FLUTES = {
   },
   shakuhachi: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [55, 84],
     params: {
       attack: { default: 0.14, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -159,6 +162,7 @@ export const FLUTES = {
   },
   quena: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [55, 88],
     params: {
       attack: { default: 0.055, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
@@ -179,6 +183,7 @@ export const FLUTES = {
   },
   ney: {
     group: 'winds',
+    author: 'GPT 6 Astra xhigh',
     range: [55, 84],
     params: {
       attack: { default: 0.1, min: 0.005, max: 0.5, step: 0.005, unit: 's' },
