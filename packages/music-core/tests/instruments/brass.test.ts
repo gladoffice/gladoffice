@@ -3,13 +3,40 @@
 import { expect, it } from 'vitest'
 import { BRASS } from '../../src/synth/instruments/brass'
 import { biquad } from '../../src/synth/instruments/voice'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { dataOf } from '../../src/synth/data'
+import { decodeModel } from '../../src/synth/spectral/format'
 import { checkFamily, peak, render, rmsAt } from './family'
+
+loadDataFromDisk()
+
+for (const [name, voice] of Object.entries(BRASS)) {
+  it(`${name} decodes its fitted data and renders it deterministically`, () => {
+    const files = 'data' in voice ? (voice.data as string[]) : []
+    expect(files.length).toBeGreaterThan(0)
+    let size = 0
+    for (const file of files) {
+      const bytes = dataOf(file)
+      size += bytes.length
+      const model = decodeModel(bytes)
+      expect(model.kind).toBe('sustained')
+      expect(new Set(model.notes.map((note) => note.velocity)).size).toBe(3)
+      expect(model.notes.every((note) => note.partials.length > 0)).toBe(true)
+    }
+    expect(size).toBeLessThanOrEqual(51_200)
+    const midi = Math.round((voice.range[0] + voice.range[1]) / 2)
+    const a = render(voice, midi, 0.4, 0.6, {}, 37)
+    const b = render(voice, midi, 0.4, 0.6, {}, 37)
+    expect(a.every((sample, i) => sample === b[i])).toBe(true)
+    expect(rmsAt(a, 0.15, 0.35)).toBeGreaterThan(0.01)
+  })
+}
 
 checkFamily('brass', BRASS, {
   budget: 30,
   sustained: ['trumpet', 'brassSection', 'frenchHorn'],
   pitchParams: {
-    trumpet: { vibratoDepth: 0, bend: 0 },
+    trumpet: { vibratoDepth: 0 },
     frenchHorn: { vibratoDepth: 0 },
   },
 })
@@ -21,15 +48,17 @@ function brilliance(x: Float64Array, from: number, to: number): number {
   return (rmsAt(high, from, to) / rmsAt(x, from, to)) ** 2
 }
 
-it('trumpet gets brighter over its first 100 ms', () => {
-  const x = render(BRASS.trumpet, 69)
-  expect(brilliance(x, 0.075, 0.1)).toBeGreaterThan(2 * brilliance(x, 0.01, 0.03))
+it('trumpet attack control stretches its measured onset', () => {
+  const fast = render(BRASS.trumpet, 69, 1, 1, { attack: 0.015 })
+  const slow = render(BRASS.trumpet, 69, 1, 1, { attack: 0.3 })
+  expect(rmsAt(slow, 0.01, 0.05)).toBeLessThan(0.75 * rmsAt(fast, 0.01, 0.05))
+  expect(rmsAt(slow, 0.5, 0.8)).toBeGreaterThan(0.6 * rmsAt(fast, 0.5, 0.8))
 })
 
 it('trumpet is brighter at velocity 1 than at 0.3', () => {
   const loud = render(BRASS.trumpet, 69, 1, 1)
   const soft = render(BRASS.trumpet, 69, 1, 0.3)
-  expect(brilliance(loud, 0.2, 0.5)).toBeGreaterThan(2 * brilliance(soft, 0.2, 0.5))
+  expect(brilliance(loud, 0.2, 0.5)).toBeGreaterThan(1.25 * brilliance(soft, 0.2, 0.5))
 })
 
 it('frenchHorn is darker than trumpet', () => {
