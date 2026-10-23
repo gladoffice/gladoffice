@@ -3,7 +3,7 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { captureImageToolsSession, type ImageToolEdit } from '@/app/editor/image-tools-session';
 import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { readImageObjectPixels, type ImagePixels } from '@/engine/text/util/imagePixels';
 import { NestedImageReplacement } from '@/engine/text/commands/NestedImageReplacement';
@@ -165,7 +165,7 @@ function dispose(session: EditSession) {
 }
 
 export async function readPdfImages(indices: number[], assertCurrent: () => void): Promise<string> {
-  const source = useDocumentStore.getState();
+  const source = documentStore.getState();
   const bytes = await currentDocumentBytes();
   assertCurrent();
   if (!bytes) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
@@ -213,7 +213,7 @@ export function executePdfImage(
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<boolean> {
   const { assertCurrent } = guard;
-  const captured = useDocumentStore.getState();
+  const captured = documentStore.getState();
   return runBytesOp(
     'editImage',
     async (bytes) => {

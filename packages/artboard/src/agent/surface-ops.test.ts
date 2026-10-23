@@ -208,6 +208,14 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'makeRamp',
+    [{ op: 'makeRamp', color: '#c8323c', steps: 5 }],
+    () =>
+      expect(editor.doc.ramps).toEqual([
+        { base: '#c8323c', colors: expect.arrayContaining(['#c8323c']) },
+      ]),
+  ],
+  [
     'updateElement locked',
     [{ op: 'updateElement', id: 'a', set: { locked: true } }],
     () => expect(el('a').locked).toBe(true),

@@ -3,9 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n } from '@/app/i18n';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { formActions, pageFields } from '@/app/forms/formActions';
 import { saveDocument } from '@/app/document/saveDocument';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -47,16 +47,16 @@ describe('field tooltips on signed documents', () => {
   });
 
   it('formActions.update refuses a tooltip change on a signed PDF and keeps the signature', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'signed.pdf', bytes: signed });
-    useUiStore.setState({ errorDialog: null });
-    const doc = useDocumentStore.getState().doc!;
-    const [field] = pageFields(doc, 0, useDocumentStore.getState().pageRevisions[0] ?? 0);
+    await documentStore.getState().openBytes({ name: 'signed.pdf', bytes: signed });
+    uiStore.setState({ errorDialog: null });
+    const doc = documentStore.getState().doc!;
+    const [field] = pageFields(doc, 0, documentStore.getState().pageRevisions[0] ?? 0);
     expect(field).toBeDefined();
     expect(await formActions.update(0, field!.index, { alternateName: 'Changed' })).toBe(false);
-    expect(useUiStore.getState().errorDialog?.message).toBe(en.forms.tooltipSigned);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    const bytes = useDocumentStore.getState().file!.bytes;
+    expect(uiStore.getState().errorDialog?.message).toBe(en.forms.tooltipSigned);
+    expect(historyStore.getState().past).toHaveLength(0);
+    expect(documentStore.getState().dirty).toBe(false);
+    const bytes = documentStore.getState().file!.bytes;
     expect(bytes).toEqual(signed);
     const reopened = await PdfDocument.open(bytes);
     try {

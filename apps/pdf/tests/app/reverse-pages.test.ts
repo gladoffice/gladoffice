@@ -4,9 +4,9 @@ import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { pageActions } from '@/app/document/pageActions';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { attachToCurrentDocument, editorStore } from '@/app/editor/editorSession';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -32,70 +32,70 @@ async function source(): Promise<Uint8Array> {
 }
 
 afterEach(() => {
-  useViewStore.getState().setTool('hand');
-  useDocumentStore.getState().close();
+  viewStore.getState().setTool('hand');
+  documentStore.getState().close();
 });
 
 describe('PDF Reverse', () => {
   it('PDF Reverse reverses every page once while retaining bookmark and link targets', async () => {
     const bytes = await source();
-    await useDocumentStore.getState().openBytes({ name: 'pages.pdf', bytes });
+    await documentStore.getState().openBytes({ name: 'pages.pdf', bytes });
     const before = (await RawPdf.parse(bytes))!.pageNumbers();
-    useViewStore.getState().setSelectedPages([1]);
+    viewStore.getState().setSelectedPages([1]);
     expect(await pageActions.reverse()).toBe(true);
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     expect((await RawPdf.parse(state.file!.bytes))!.pageNumbers()).toEqual([...before].reverse());
     expect(state.pages.map((page) => page.width)).toEqual([200, 400, 595]);
     expect(readBookmarks(state.doc!)[0]).toMatchObject({ title: 'First page', pageIndex: 2 });
     expect(readLinks(state.doc!, 0)[0]?.pageIndex).toBe(2);
-    expect(useViewStore.getState().selectedPages).toEqual([]);
-    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(viewStore.getState().selectedPages).toEqual([]);
+    expect(historyStore.getState().past).toHaveLength(1);
   });
 
   it('PDF Reverse undo restores the original order and flushed text edits', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'edited.pdf', bytes: await source() });
+    await documentStore.getState().openBytes({ name: 'edited.pdf', bytes: await source() });
     await attachToCurrentDocument();
     const run = readPage(editorStore, 0).runs[0]!;
     editorStore.dispatch(
       new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: 'Edited before reverse' }),
     );
     expect(await pageActions.reverse()).toBe(true);
-    expect(extractDocumentText(useDocumentStore.getState().doc!)).toEqual([
+    expect(extractDocumentText(documentStore.getState().doc!)).toEqual([
       '',
       '',
       'Edited before reverse',
     ]);
     expect(await undoDocumentOp()).toBe(true);
-    expect(extractDocumentText(useDocumentStore.getState().doc!)).toEqual([
+    expect(extractDocumentText(documentStore.getState().doc!)).toEqual([
       'Edited before reverse',
       '',
       '',
     ]);
-    expect(useDocumentStore.getState().pages.map((page) => page.width)).toEqual([595, 400, 200]);
+    expect(documentStore.getState().pages.map((page) => page.width)).toEqual([595, 400, 200]);
     expect(await redoDocumentOp()).toBe(true);
-    expect(extractDocumentText(useDocumentStore.getState().doc!)[2]).toBe('Edited before reverse');
+    expect(extractDocumentText(documentStore.getState().doc!)[2]).toBe('Edited before reverse');
   });
 
   it('PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform', async () => {
     const bytes = await encryptFixture(await source(), 'reader', 'owner');
-    await useDocumentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
-    const before = useDocumentStore.getState().doc;
-    useViewStore.getState().setSelectedPages([2]);
+    await documentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
+    const before = documentStore.getState().doc;
+    viewStore.getState().setSelectedPages([2]);
     expect(await pageActions.reverse()).toBe(false);
-    expect(useDocumentStore.getState().doc).toBe(before);
-    expect(useDocumentStore.getState().file!.bytes).toBe(bytes);
+    expect(documentStore.getState().doc).toBe(before);
+    expect(documentStore.getState().file!.bytes).toBe(bytes);
     expect(isEncrypted(before!)).toBe(true);
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    expect(useHistoryStore.getState().past).toEqual([]);
-    expect(useViewStore.getState().selectedPages).toEqual([2]);
+    expect(documentStore.getState().dirty).toBe(false);
+    expect(historyStore.getState().past).toEqual([]);
+    expect(viewStore.getState().selectedPages).toEqual([2]);
   });
 
   it('PDF Reverse leaves a one-page document and empty history unchanged', async () => {
     const bytes = await makeFixture('blank');
-    await useDocumentStore.getState().openBytes({ name: 'single.pdf', bytes });
+    await documentStore.getState().openBytes({ name: 'single.pdf', bytes });
     expect(await pageActions.reverse()).toBe(true);
-    expect(useDocumentStore.getState().file!.bytes).toBe(bytes);
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    expect(useHistoryStore.getState().past).toEqual([]);
+    expect(documentStore.getState().file!.bytes).toBe(bytes);
+    expect(documentStore.getState().dirty).toBe(false);
+    expect(historyStore.getState().past).toEqual([]);
   });
 });

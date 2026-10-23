@@ -32,6 +32,21 @@ describe('gladoffice render', () => {
     expect(zero.json().message).toContain('1 or more')
   })
 
+  it('render adds rulers to the PNGs on request', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'report.pdf'))
+    const shots = join(dir, 'shots')
+    const r = await run(['render', pdf, '--out', shots, '--rulers', '--ruler-grid', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { files, rulers } = r.json().detail
+    expect(rulers).toMatchObject({ unit: 'pt', grid: true })
+    // the page (612×792 pt at 1 px a point) plus the bands
+    expect(files[0]).toMatchObject({ width: 612 + rulers.left, height: 792 + rulers.top })
+    const plain = await run(['render', pdf, '--out', join(dir, 'plain'), '--json'])
+    expect(plain.json().detail.rulers).toBeUndefined()
+    expect(plain.json().detail.files[0]).toMatchObject({ width: 612, height: 792 })
+  })
+
   it('builds a contact sheet of every page', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])

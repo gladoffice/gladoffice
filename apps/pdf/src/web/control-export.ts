@@ -12,9 +12,9 @@ import {
 } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
 import { convertActions, type Deliver } from '@/app/convert/convertActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { viewStore } from '@/app/stores/viewStore';
 
 /** Convert › To Images' default resolution. */
 const IMAGE_DPI = 150;
@@ -34,7 +34,7 @@ export async function exportPdfAs(format: string, options?: AgentCallOptions): P
   if (!PDF_EXPORT_FORMATS.some((entry) => entry.id === format))
     throw new AgentSurfaceError('unsupported', `A PDF does not export as ${format}.`);
   // the actions refuse to start under another operation's busy overlay
-  if (useUiStore.getState().busy)
+  if (uiStore.getState().busy)
     throw new AgentSurfaceError('busy', 'The PDF editor is busy with another operation.');
   let file: OfficeFile | undefined;
   const deliver: Deliver = async (name, bytes) => {
@@ -52,10 +52,10 @@ export async function exportPdfAs(format: string, options?: AgentCallOptions): P
   if (format === 'docx' || format === 'xlsx' || format === 'pptx')
     await convertActions.toOffice(format, { deliver, onProgress });
   else if (format === 'images' || format === 'png') {
-    const count = useDocumentStore.getState().pages.length;
+    const count = documentStore.getState().pages.length;
     const pages =
       format === 'png'
-        ? [Math.min(useViewStore.getState().currentPage, count - 1)]
+        ? [Math.min(viewStore.getState().currentPage, count - 1)]
         : Array.from({ length: count }, (_, index) => index);
     await convertActions.toImages({ format: 'png', dpi: IMAGE_DPI, pages, deliver, onProgress });
   } else await convertActions.toText(undefined, deliver);

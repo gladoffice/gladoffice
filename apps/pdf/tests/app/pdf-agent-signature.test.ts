@@ -4,8 +4,8 @@ import '../engine/helpers/pdfium';
 import type { AgentHostPort } from '@gladoffice/platform';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import * as signaturePlacement from '@/app/forms/signature-placement';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD, readFields } from '@/engine/pdfium/forms';
 import { call, openAgent, send, textPdf } from './helpers/agent-ops';
@@ -22,7 +22,7 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.clearAllMocks();
 });
 const picture = (bytes = new Uint8Array(16)) =>
@@ -62,13 +62,13 @@ it('PDF agent places an attached signature picture as a stamp in proportion', as
   expect(placed).toMatchObject({ ok: true, value: { mutated: true } });
   expect(both).toMatchObject({ ok: false, code: 'invalid' });
   expect(missing).toMatchObject({ ok: false, code: 'invalid' });
-  const [stamp] = readAnnotations(useDocumentStore.getState().doc!, 1);
+  const [stamp] = readAnnotations(documentStore.getState().doc!, 1);
   expect(stamp!.subtype).toBe(ANNOT.STAMP);
   // A 2:1 picture fills the 200 x 100 rectangle exactly.
   expect(stamp!.rect.right - stamp!.rect.left).toBeCloseTo(200, 0);
   expect(stamp!.rect.top - stamp!.rect.bottom).toBeCloseTo(100, 0);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
-  expect(readAnnotations(useDocumentStore.getState().doc!, 1)).toHaveLength(0);
+  expect(readAnnotations(documentStore.getState().doc!, 1)).toHaveLength(0);
 });
 
 it('PDF agent places a signature picture in an empty signature field', async () => {
@@ -82,7 +82,7 @@ it('PDF agent places a signature picture in an empty signature field', async () 
       name: 'Approver',
     }),
   ]);
-  const [field] = readFields(useDocumentStore.getState().doc!, 0);
+  const [field] = readFields(documentStore.getState().doc!, 0);
   expect(field).toMatchObject({ type: FIELD.SIGNATURE, name: 'Approver' });
   const [wrong, placed] = await send(
     agent,
@@ -101,7 +101,7 @@ it('PDF agent places a signature picture in an empty signature field', async () 
   expect(wrong).toMatchObject({ ok: false, code: 'invalid' });
   expect(placed).toMatchObject({ ok: true, value: { mutated: true } });
   expect(place).toHaveBeenCalledTimes(1);
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['field', 'sign']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['field', 'sign']);
   expect(await agent.undoRun({ runId: 'sign' })).toEqual({ ok: true, value: 'undone' });
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['field']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['field']);
 });

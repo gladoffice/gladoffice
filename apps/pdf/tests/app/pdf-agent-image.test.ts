@@ -7,14 +7,14 @@ import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 const pixels = new Uint8Array(64).fill(255);
@@ -48,14 +48,14 @@ async function setup(nested = false, singular = false) {
   }
   image.store.clearDocument();
   image.pdf.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'image.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'image.pdf', bytes });
   surface = createPdfAgentSurface();
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
 }
 const execute = (name: string, input: Record<string, unknown>) =>
   surface!.execute({ runId: 'run', call: { id: name, name, input } });
 async function savedImage() {
-  const session = await openForEditing(useDocumentStore.getState().file!.bytes);
+  const session = await openForEditing(documentStore.getState().file!.bytes);
   try {
     readPage(session.store, 0);
     const image = session.doc.page(0).images[0]!;
@@ -107,7 +107,7 @@ it.each(
 
 it('PDF agent nested form image tools validate native support before advertising an editable target', async () => {
   await setup(true);
-  const before = useDocumentStore.getState().file;
+  const before = documentStore.getState().file;
   const listing = await execute('pdf_images_list', { pages: [1] });
   expect(listing).toMatchObject({ ok: true });
   if (listing.ok)
@@ -117,8 +117,8 @@ it('PDF agent nested form image tools validate native support before advertising
   expect(await execute('pdf_image_opacity', { page: 1, imageIndex: 0, value: 50 })).toMatchObject({
     ok: true,
   });
-  expect(useDocumentStore.getState().file).not.toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(1);
+  expect(documentStore.getState().file).not.toBe(before);
+  expect(historyStore.getState().past).toHaveLength(1);
 });
 
 it('PDF image staging cannot commit after the captured source changes', async () => {
@@ -130,7 +130,7 @@ it('PDF image staging cannot commit after the captured source changes', async ()
     const doc = await open(...args);
     if (!called) {
       called = true;
-      await useDocumentStore.getState().openBytes({ name: 'replacement.pdf', bytes: replacement });
+      await documentStore.getState().openBytes({ name: 'replacement.pdf', bytes: replacement });
     }
     return doc;
   });
@@ -138,15 +138,15 @@ it('PDF image staging cannot commit after the captured source changes', async ()
     ok: false,
     code: 'stale',
   });
-  expect(useDocumentStore.getState().file!.bytes).toEqual(replacement);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().file!.bytes).toEqual(replacement);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF nested image singular transforms fail without a source or history change', async () => {
   await setup(true, true);
-  const before = useDocumentStore.getState().file;
+  const before = documentStore.getState().file;
   const result = await execute('pdf_image_opacity', { page: 1, imageIndex: 0, value: 50 });
   expect(result).toMatchObject({ ok: false, code: 'unsupported' });
-  expect(useDocumentStore.getState().file).toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().file).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
 });

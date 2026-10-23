@@ -634,6 +634,37 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|{name}: {width} × {height} px": [
+    "ko",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/artboard/src/i18n/locales|{width} px": [
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/artboard/src/i18n/locales|1 style": ["fr"],
   "packages/artboard/src/i18n/locales|1 template": ["id"],
   "packages/artboard/src/i18n/locales|3-D": ["ja", "ru", "hi", "vi", "id", "ms"],
@@ -676,6 +707,7 @@
   "packages/artboard/src/i18n/locales|Deep fry": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Denim": ["fr", "de", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Design": ["fr", "de", "pt", "it"],
+  "packages/artboard/src/i18n/locales|Desktop": ["de", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Devanagari": ["de", "es", "it", "nl", "vi", "id", "ms"],
   "packages/artboard/src/i18n/locales|Diagonal": ["de", "es", "pt", "id"],
   "packages/artboard/src/i18n/locales|Direction": ["fr"],
@@ -686,6 +718,7 @@
   "packages/artboard/src/i18n/locales|Edit data": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Edit…": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Effect": ["nl"],
+  "packages/artboard/src/i18n/locales|Ellipse": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Email": ["it", "vi", "id"],
   "packages/artboard/src/i18n/locales|Era": ["id"],
   "packages/artboard/src/i18n/locales|Fangsong": [
@@ -744,6 +777,7 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Laptop": ["de", "nl", "pl", "id"],
   "packages/artboard/src/i18n/locales|Latin": ["fr", "id", "ms"],
   "packages/artboard/src/i18n/locales|Layout": ["de", "pt", "it"],
   "packages/artboard/src/i18n/locales|Layout…": ["de", "pt", "it"],
@@ -761,6 +795,7 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Linen": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Link": ["de", "pt", "nl"],
   "packages/artboard/src/i18n/locales|Logo": ["fr", "de", "it", "nl", "pl", "cs", "vi", "id", "ms"],
   "packages/artboard/src/i18n/locales|Matte": ["id", "ms"],
@@ -771,6 +806,7 @@
   "packages/artboard/src/i18n/locales|Mobile App": ["de"],
   "packages/artboard/src/i18n/locales|Mono": ["id"],
   "packages/artboard/src/i18n/locales|Monochrome": ["fr"],
+  "packages/artboard/src/i18n/locales|Multiply": ["id"],
   "packages/artboard/src/i18n/locales|Newsletter": ["de", "it", "pl"],
   "packages/artboard/src/i18n/locales|Normal": ["fr", "de", "es", "pt", "id"],
   "packages/artboard/src/i18n/locales|Ocean": ["pl"],
@@ -790,6 +826,7 @@
   ],
   "packages/artboard/src/i18n/locales|Orange": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Orientation": ["fr"],
+  "packages/artboard/src/i18n/locales|Original": ["fr", "de", "es", "pt"],
   "packages/artboard/src/i18n/locales|Page {n}": ["fr"],
   "packages/artboard/src/i18n/locales|Page {n} / {total}": ["fr"],
   "packages/artboard/src/i18n/locales|pages": ["fr"],
@@ -865,11 +902,14 @@
   "packages/artboard/src/i18n/locales|Styles": ["fr"],
   "packages/artboard/src/i18n/locales|Subscript": ["nl"],
   "packages/artboard/src/i18n/locales|Superscript": ["nl"],
+  "packages/artboard/src/i18n/locales|Tablet": ["de", "pt", "it", "nl", "pl", "cs", "id", "ms"],
   "packages/artboard/src/i18n/locales|template": ["id"],
   "packages/artboard/src/i18n/locales|Terracotta": ["it", "nl"],
+  "packages/artboard/src/i18n/locales|Terrazzo": ["fr", "de", "it", "nl"],
   "packages/artboard/src/i18n/locales|Text": ["de", "cs"],
   "packages/artboard/src/i18n/locales|Text 1": ["de", "cs"],
   "packages/artboard/src/i18n/locales|Text 2": ["de", "cs"],
+  "packages/artboard/src/i18n/locales|texture": ["fr", "it"],
   "packages/artboard/src/i18n/locales|Texture": ["fr", "it"],
   "packages/artboard/src/i18n/locales|Thai": ["de", "id", "ms"],
   "packages/artboard/src/i18n/locales|Ticket": ["de", "nl"],
@@ -1225,5 +1265,6 @@
     "id",
     "ms"
   ],
-  "packages/docs-core/src/i18n/ribbon|ribbonZoomDialog": ["fr", "de", "es", "pt", "it", "id"]
+  "packages/docs-core/src/i18n/ribbon|ribbonZoomDialog": ["fr", "de", "es", "pt", "it", "id"],
+  "packages/artboard/src/i18n/locales|Overlay": ["id"]
 }

@@ -91,7 +91,11 @@ describe('mcp tool table', () => {
       '2',
       '--scale',
       '1.5',
+      // rulers are on by default for an AI (docs/spec/agent-editors.md, Render, Rulers)
+      '--rulers',
     ])
+    const plain = buildArgv(tools.get('render')!, { file: 'd.pdf', out: 'shots', rulers: false })
+    expect(plain.argv).toEqual(['render', 'd.pdf', '--out', 'shots'])
 
     const guide = buildArgv(tools.get('guide')!, { domain: 'slides' })
     expect(guide.argv).toEqual(['guide', 'slides'])

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Read-only object exports bind delivery to one permitted, current PDF source. */
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { editorStore } from '@/app/editor/editorSession';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { listAttachments, readAttachment, type Attachment } from '@/engine/pdfium/attachments';
@@ -15,11 +15,11 @@ import { readDocument } from './runDocumentOp';
  * live copy permission before delivery. `revision` pins the one a panel rendered.
  */
 export function captureCopySource(expected?: PdfDocument, revision?: number) {
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   const doc = expected ?? state.doc;
   if (!doc || (revision !== undefined && state.revision !== revision)) return null;
   const isCurrent = () => {
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     return (
       current.doc === doc &&
       current.sourceGeneration === state.sourceGeneration &&

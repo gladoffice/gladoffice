@@ -6,9 +6,9 @@
  */
 import { t } from 'i18next';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore, type Snapshot } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore, type Snapshot } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import {
   currentDocumentBytes,
   editorStore,
@@ -26,7 +26,7 @@ let running = false;
  * out instead, by `currentDocumentBytes`.
  */
 export function blocked(): boolean {
-  const busy = useUiStore.getState().busy;
+  const busy = uiStore.getState().busy;
   return running || (!!busy && busy !== 'textFonts');
 }
 
@@ -80,10 +80,10 @@ export interface DocumentOpOptions extends DocumentOpGuard {
 }
 
 function captureDocumentOp(guard: DocumentOpGuard): () => void {
-  const { doc, sourceGeneration, revision, pageRevisions } = useDocumentStore.getState();
+  const { doc, sourceGeneration, revision, pageRevisions } = documentStore.getState();
   return () => {
     guard.assertCurrent?.();
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     if (
       !doc ||
       doc.isDisposed ||
@@ -97,11 +97,11 @@ function captureDocumentOp(guard: DocumentOpGuard): () => void {
 }
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
-  useUiStore.getState().setBusy(label);
+  uiStore.getState().setBusy(label);
   try {
     return await fn();
   } finally {
-    useUiStore.getState().setBusy(null);
+    uiStore.getState().setBusy(null);
   }
 }
 
@@ -117,7 +117,7 @@ function acknowledgeCommit(
   // Store subscribers run synchronously and can open/close a source during publication.
   // Check before each observable step so the old commit never dirties a new source.
   const assertAdopted = () => {
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     if (
       current.doc !== document ||
       current.sourceGeneration !== sourceGeneration ||
@@ -127,9 +127,9 @@ function acknowledgeCommit(
   };
   try {
     assertAdopted();
-    useHistoryStore.getState().push(label, before, options.run, beforePassword);
+    historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
-    useDocumentStore.getState().setDirty(true);
+    documentStore.getState().setDirty(true);
     assertAdopted();
     options.onCommitted?.({ document, before, after });
   } catch {
@@ -157,7 +157,7 @@ async function commitOp(
     return await withBusy(label, async () => {
       // edits typed before the operation land first: they are not a change during it
       if (!(await settleTextEdits())) return false;
-      const st = useDocumentStore.getState();
+      const st = documentStore.getState();
       if (!st.doc || !st.file) return false;
       const assertCurrent = captureDocumentOp(guard);
       assertCurrent();
@@ -167,7 +167,7 @@ async function commitOp(
       const after = await produce(before, assertCurrent, st.password);
       assertCurrent();
       if (after === before) return true;
-      const committed = await useDocumentStore
+      const committed = await documentStore
         .getState()
         .replaceBytes(after, password, assertCurrent, (document) => {
           acknowledgeCommit(
@@ -180,7 +180,7 @@ async function commitOp(
             st.sourceGeneration,
           );
         });
-      const current = useDocumentStore.getState();
+      const current = documentStore.getState();
       return (
         !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
       );
@@ -188,7 +188,7 @@ async function commitOp(
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
     if (!(e instanceof DocumentOpCancelled))
-      useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
+      uiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
     running = false;
@@ -238,11 +238,11 @@ async function restoreSnapshot(
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
 ): Promise<boolean> {
-  if (running || useUiStore.getState().busy) return false;
+  if (running || uiStore.getState().busy) return false;
   running = true;
   try {
     const stack = () => {
-      const history = useHistoryStore.getState();
+      const history = historyStore.getState();
       return direction === 'undo' ? history.past : history.future;
     };
     const tail = stack().slice(-steps);
@@ -251,26 +251,26 @@ async function restoreSnapshot(
     if (!current) return false;
     // each entry holds the password that opens its bytes: a protect, a password change or
     // removing security changes it, so the restored bytes open with their own
-    const currentPassword = useDocumentStore.getState().password;
+    const currentPassword = documentStore.getState().password;
     const unchanged = () => {
       const now = stack();
       if (tail.some((entry, index) => now[now.length - steps + index] !== entry))
         throw new DocumentOpCancelled();
     };
-    const installed = await useDocumentStore
+    const installed = await documentStore
       .getState()
       .replaceBytes(tail[0]!.bytes, tail[0]!.password ?? null, unchanged, () => {
         let bytes = current;
         let password = currentPassword;
         for (let step = 0; step < steps; step++) {
-          const store = useHistoryStore.getState();
+          const store = historyStore.getState();
           const popped = (
             direction === 'undo' ? store.popUndo(bytes, password) : store.popRedo(bytes, password)
           )!;
           bytes = popped.bytes;
           password = popped.password;
         }
-        useDocumentStore.getState().setDirty(true);
+        documentStore.getState().setDirty(true);
       });
     return installed !== null;
   } catch (error) {
@@ -296,7 +296,7 @@ export function redoDocumentOp(): Promise<boolean> {
 
 /** Edit mode consumes its current command stack before the older document entries. */
 export async function undoEditorOp(): Promise<boolean> {
-  if (running || useUiStore.getState().busy) return false;
+  if (running || uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canUndo) {
     editorStore.undo();
     return true;
@@ -305,7 +305,7 @@ export async function undoEditorOp(): Promise<boolean> {
 }
 
 export async function redoEditorOp(): Promise<boolean> {
-  if (running || useUiStore.getState().busy) return false;
+  if (running || uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canRedo) {
     editorStore.redo();
     return true;
@@ -323,11 +323,11 @@ export async function readDocument<T>(
   return withBusy(label, async () => {
     // edits typed before the read land first: the read includes them
     if (!(await settleTextEdits())) return null;
-    const st = useDocumentStore.getState();
+    const st = documentStore.getState();
     const doc = st.doc;
     if (!doc || doc.isDisposed || st.loading) return null;
     const isCurrent = () => {
-      const current = useDocumentStore.getState();
+      const current = documentStore.getState();
       return (
         current.doc === doc &&
         current.sourceGeneration === st.sourceGeneration &&

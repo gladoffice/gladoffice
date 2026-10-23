@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import {
   capturePdfTextSelection,
@@ -14,10 +14,10 @@ import type { AgentHostPort } from '@gladoffice/platform';
 let surface: ReturnType<typeof createPdfAgentSurface> | undefined;
 afterEach(() => {
   surface?.dispose();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
 });
 it('PDF presets and selection capture make no provider or host request until an explicit action', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('text') });
   surface = createPdfAgentSurface();
@@ -25,7 +25,7 @@ it('PDF presets and selection capture make no provider or host request until an 
   const host = { requestAgent } as unknown as AgentHostPort;
   expect(PDF_AGENT_PRESETS).toHaveLength(9);
   expect(resolvePdfAgentPreset('pdf.redact')?.requiresSelection).toBe(true);
-  const capture = capturePdfTextSelection(surface, useDocumentStore.getState().doc!, {
+  const capture = capturePdfTextSelection(surface, documentStore.getState().doc!, {
     pageIndex: 0,
     start: 6,
     count: 8,
@@ -50,7 +50,7 @@ it('PDF presets and selection capture make no provider or host request until an 
     presetId: 'pdf.redact',
     intent: 'compose',
   });
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
   expect(
     requestPdfAgentAction({
       host,
@@ -63,12 +63,12 @@ it('PDF presets and selection capture make no provider or host request until an 
   expect(requestAgent).toHaveBeenCalledTimes(1);
 });
 it('PDF selection capture rejects the old displayed document after a source swap', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'first.pdf', bytes: await makeFixture('text') });
   surface = createPdfAgentSurface();
-  const displayed = useDocumentStore.getState().doc!;
-  await useDocumentStore
+  const displayed = documentStore.getState().doc!;
+  await documentStore
     .getState()
     .openBytes({ name: 'second.pdf', bytes: await makeFixture('text') });
   expect(

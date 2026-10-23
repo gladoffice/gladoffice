@@ -4,8 +4,6 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { BackgroundImage, ShapeElement } from '../../types'
   import { t } from '../../i18n'
-  import { TEXTURES, textureFill, type TextureId } from '../../utils/textures'
-  import { designScale } from '../actions'
   import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -18,17 +16,6 @@
 
   const image = $derived(els[0]?.fillImage)
   let input = $state<HTMLInputElement>()
-
-  const TEXTURE_NAMES: Record<TextureId, string> = {
-    canvas: 'Canvas',
-    denim: 'Denim',
-    paper: 'Paper',
-    sand: 'Sand',
-    marble: 'Marble',
-    granite: 'Granite',
-    cork: 'Cork',
-    wood: 'Wood',
-  }
 
   const setImage = (next: BackgroundImage | undefined, transient = false) =>
     editor.updateElements(
@@ -106,22 +93,6 @@
           e.currentTarget.value = ''
         }}
       />
-      <span class="font-semibold text-ink-500">{t('Texture')}</span>
-      <div class="grid grid-cols-4 gap-1.5">
-        {#each TEXTURES as id (id)}
-          {@const fill = textureFill(id)}
-          <button
-            type="button"
-            data-texture={id}
-            title={t(TEXTURE_NAMES[id])}
-            aria-label={t(TEXTURE_NAMES[id])}
-            class="h-9 rounded-md border border-ink-200 transition-transform hover:scale-105"
-            style:background-image="url({fill.src})"
-            style:background-size="48px"
-            onclick={() => setImage(textureFill(id, designScale()))}
-          ></button>
-        {/each}
-      </div>
       {#if image}
         <Segmented
           options={[

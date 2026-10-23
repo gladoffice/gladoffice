@@ -3,8 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { formActions } from '@/app/forms/formActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -14,11 +14,11 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 const rect = (bottom: number) => ({ left: 300, bottom, right: 450, top: bottom + 24 });
-const fields = (page = 0) => readFields(useDocumentStore.getState().doc!, page);
+const fields = (page = 0) => readFields(documentStore.getState().doc!, page);
 
 async function withField(value = 'Filled') {
   const doc = await PdfDocument.open(await textPdf());
@@ -53,7 +53,7 @@ it('PDF agent creates form fields through the form commands and undoes the run',
   ]);
   expect(replies.map((reply) => reply.ok && reply.value.mutated)).toEqual([true, true, true, true]);
   expect(create).toHaveBeenCalledTimes(3);
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(Array(4).fill('run'));
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(Array(4).fill('run'));
   const [text, dropdown, checkbox] = await saved((doc) => readFields(doc, 0));
   expect(text).toMatchObject({ name: 'Name', type: FIELD.TEXTFIELD, required: true, maxLen: 40 });
   expect(text!.flags & FIELD_FLAG.MULTILINE).toBeTruthy();
@@ -78,7 +78,7 @@ it('PDF agent refuses field arguments that do not suit the field type', async ()
     call('pdf_field_create', { page: 1, type: 'button', rect: rect(600) }),
   ]);
   expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(5).fill('invalid'));
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF agent edits, deletes, resets and flattens fields through the form commands', async () => {

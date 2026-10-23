@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentErrorCode, AgentLaunchRequest, Reply } from '@gladoffice/platform'
+import type {
+  AgentErrorCode,
+  AgentLaunchAnnotation,
+  AgentLaunchRequest,
+  Reply,
+} from '@gladoffice/platform'
 import type { AgentSession, AgentSessionRunResult } from './agent-session'
 import { agentPanelBusy, type AgentPanelModel, type AgentPanelPreset } from './agent-panel'
 
@@ -28,6 +33,33 @@ export interface AgentPanelLauncherOptions {
   resolvePreset(id: string): AgentPanelLaunchPreset | undefined
   /** Synchronous view/focus request. It must not submit a provider request. */
   onOpen(): void
+}
+/** Bounds of an annotated page (docs/spec/ai.md, Annotate for AI); the shell checks the same. */
+const ANNOTATION_TEXT_MAX = 96_000
+const ANNOTATION_DISPLAY_MAX = 4096
+const IMAGE_BASE64_MAX = 4 * 1024 * 1024
+function validAnnotation(value: unknown): value is AgentLaunchAnnotation {
+  const annotation = value as AgentLaunchAnnotation
+  return (
+    !!annotation &&
+    typeof annotation === 'object' &&
+    typeof annotation.text === 'string' &&
+    !!annotation.text.trim() &&
+    annotation.text.length <= ANNOTATION_TEXT_MAX &&
+    typeof annotation.display === 'string' &&
+    !!annotation.display.trim() &&
+    annotation.display.length <= ANNOTATION_DISPLAY_MAX &&
+    Array.isArray(annotation.images) &&
+    annotation.images.length > 0 &&
+    annotation.images.length <= 2 &&
+    annotation.images.every(
+      (image) =>
+        !!image &&
+        (image.mime === 'image/png' || image.mime === 'image/jpeg') &&
+        typeof image.base64 === 'string' &&
+        image.base64.length <= IMAGE_BASE64_MAX,
+    )
+  )
 }
 const fail = (code: AgentErrorCode, message: string): Reply<AgentPanelLaunchOutcome> => ({
   ok: false,
@@ -68,6 +100,8 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       // A launch carries a trusted preset or a typed instruction, never both.
       (input.instruction !== undefined && input.presetId !== undefined) ||
       (input.intent === 'send' && input.instruction === undefined) ||
+      (input.annotation !== undefined &&
+        (input.intent !== 'send' || !validAnnotation(input.annotation))) ||
       (input.intent === 'send-preset' && input.presetId === undefined)
     )
       return Promise.resolve(fail('invalid', 'The editor action is invalid.'))
@@ -79,6 +113,15 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       ...(input.selectionId !== undefined ? { selectionId: input.selectionId } : {}),
       ...(input.presetId !== undefined ? { presetId: input.presetId } : {}),
       ...(input.instruction !== undefined ? { instruction: input.instruction.trim() } : {}),
+      ...(input.annotation !== undefined
+        ? {
+            annotation: {
+              text: input.annotation.text,
+              display: input.annotation.display,
+              images: input.annotation.images.map(({ base64, mime }) => ({ base64, mime })),
+            },
+          }
+        : {}),
     }
     const composer = options.model.snapshot
     const sameComposer = () => {
@@ -125,7 +168,9 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
         // Trusted prompt first, then the editor-inspected selection as a value.
         if (preset?.selectionText)
           preset.prompt = preset.prompt.replaceAll('{text}', context.selection?.summary ?? '')
-        if (context.selection?.id !== request.selectionId)
+        // an annotated page names its own elements: the live selection plays no part
+        const ignoresSelection = !!request.annotation && request.selectionId === undefined
+        if (!ignoresSelection && context.selection?.id !== request.selectionId)
           return fail('stale', 'The captured editor selection changed.')
         if (blocked()) return fail('busy', 'Wait for the current editor action to finish.')
         if (request.intent === 'compose' && !sameComposer())
@@ -157,9 +202,25 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
             ? { ok: true, value: { kind: 'composed' } }
             : fail('busy', 'The composer is busy.')
         }
+        const annotation = request.annotation
         const run = await options.model.sendPreset({
-          text: request.intent === 'send' ? request.instruction! : preset!.prompt,
+          // an annotated page: the comment and the marks as data, its pictures inline
+          text: annotation
+            ? annotation.text
+            : request.intent === 'send'
+              ? request.instruction!
+              : preset!.prompt,
           ...(request.selectionId ? { selectionId: request.selectionId } : {}),
+          ...(annotation
+            ? {
+                displayText: annotation.display,
+                attachments: annotation.images.map((image, index) => ({
+                  id: `${request.requestId}:annotation:${index}`,
+                  name: `${index ? 'page' : 'annotated-page'}.${image.mime === 'image/jpeg' ? 'jpg' : 'png'}`,
+                  image,
+                })),
+              }
+            : {}),
         })
         return run?.accepted
           ? { ok: true, value: { kind: 'sent', run } }

@@ -8,6 +8,7 @@
 import { MAX_TOOL_IMAGE_BASE64, type AgentImage } from '@gladoffice/agent-core'
 import type { AgentToolCapability } from './agent'
 import { AgentSurfaceError } from './agent-surface'
+import { markIssues, rulerBands, withRulers, type IssueMark } from './rulers'
 
 export const RENDER_TOOL = 'render'
 /** The default long side in pixels: the largest Anthropic keeps without downscaling. */
@@ -68,6 +69,48 @@ export function renderScale(input: Record<string, unknown>): number {
 export function renderRatio(width: number, height: number, scale: number): number {
   const long = Math.max(1, width, height)
   return Math.min((RENDER_LONG_SIDE * scale) / long, MAX_ENLARGE)
+}
+
+/**
+ * `renderRatio` for a picture that gets rulers: the page is drawn smaller by the ruler
+ * bands, so the picture keeps the long side the ratio aims at.
+ */
+export function ruledRatio(width: number, height: number, scale: number): number {
+  const ratio = renderRatio(width, height, scale)
+  const bands = rulerBands(width, height)
+  const long = Math.max(1, width, height)
+  const band = width >= height ? bands.left : bands.top
+  return Math.min(ratio, Math.max(0.05, (long * ratio - band) / long))
+}
+
+export const RULERS_SCHEMA = {
+  rulers: { type: 'boolean', description: 'page-unit rulers, default true' },
+  grid: { type: 'boolean' },
+} as const
+
+/**
+ * The page drawn on `canvas` (edge to edge) with coordinate rulers in page units and,
+ * optionally, a faint grid and numbered finding boxes (docs/spec/agent-editors.md, Render,
+ * Rulers; Design critic, Overlay).
+ */
+export function ruledCanvas(
+  canvas: HTMLCanvasElement,
+  pageWidth: number,
+  pageHeight: number,
+  opts: { grid?: boolean; marks?: readonly IssueMark[] } = {},
+): HTMLCanvasElement {
+  const context = canvas.getContext('2d')
+  if (!context) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
+  const page = context.getImageData(0, 0, canvas.width, canvas.height)
+  const ruled = withRulers(page, { pageWidth, pageHeight, grid: opts.grid })
+  if (opts.marks?.length) markIssues(ruled, opts.marks)
+  const out = canvas.ownerDocument.createElement('canvas')
+  out.width = ruled.width
+  out.height = ruled.height
+  const target = out.getContext('2d')
+  if (!target) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
+  target.putImageData(new ImageData(ruled.data as Uint8ClampedArray<ArrayBuffer>, ruled.width, ruled.height), 0, 0)
+  return out
 }
 
 /** One-based or zero-based page list from `pages`, else `fallback`; bounded and in range. */

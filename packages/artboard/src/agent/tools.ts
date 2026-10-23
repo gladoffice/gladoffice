@@ -6,6 +6,7 @@ import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
+import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 
 /**
@@ -42,6 +43,7 @@ export function artboardGuideTopics(): GuideTopic[] {
   topics ??= [
     ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
+    { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
   ]
   return topics
 }
@@ -74,8 +76,8 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_check',
-        'Validate the open design with the template validator: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), text overflow and off-page elements are warnings.',
-        { type: 'object', properties: {} },
+        'Validator errors and warnings, and layout and type issues of the open design, each with page px, ids and a fix (guide check).',
+        DESIGN_CHECK_INPUT,
       ),
       effect: 'read',
     },

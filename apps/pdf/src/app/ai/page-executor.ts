@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentErrorCode, AgentToolDef } from '@gladoffice/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { pageActions } from '@/app/document/pageActions';
 import { DocumentOpRefused, type DocumentOpGuard } from '@/app/document/runDocumentOp';
@@ -56,7 +56,7 @@ export interface PdfAgentPermissions {
 }
 
 export function pdfPermissions(): PdfAgentPermissions {
-  const { doc, loading } = useDocumentStore.getState();
+  const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading)
     return { modify: false, copy: false, annotate: false, fillForms: false };
   if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
@@ -68,7 +68,7 @@ export async function readPdfPages(indices: number[], assertCurrent: () => void)
   assertCurrent();
   const bytes = await currentDocumentBytes();
   assertCurrent();
-  const { doc } = useDocumentStore.getState();
+  const { doc } = documentStore.getState();
   if (!bytes || !doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
   let remaining = 24000;
   const pages = indices.map((index) => {
@@ -109,7 +109,7 @@ export async function preparePdfOutput(
   signal: AbortSignal,
 ): Promise<{ name: string; bytes: Uint8Array }> {
   assertCurrent();
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   const bytes = await currentDocumentBytes();
   assertCurrent();
   if (!bytes) throw new PdfAgentFailure('stale', 'The PDF is unavailable');

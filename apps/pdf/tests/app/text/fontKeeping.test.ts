@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../engine/helpers/pdfium';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -37,12 +37,12 @@ async function open(path: string) {
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
   });
   const bytes = new Uint8Array(readFileSync(path));
-  await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();
   readPage(editorStore, 0);
   return bytes;
 }
-afterEach(() => useDocumentStore.getState().close());
+afterEach(() => documentStore.getState().close());
 
 const run = (startsWith: string) =>
   editorStore.document!.page(0).runs.find((r) => r.text.startsWith(startsWith))!;
@@ -161,7 +161,7 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
         .runs.filter((r) => /\p{L}{3,}/u.test(r.text) && !/[ﬀ-ﬄ]/u.test(r.text))
         .slice(0, 12)
         .map((r) => r.text);
-      useDocumentStore.getState().close();
+      documentStore.getState().close();
       const failures: string[] = [];
       for (const text of runs) {
         const word = [...text.matchAll(/\p{L}{3,}/gu)].sort(
@@ -178,7 +178,7 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
             failures.push(
               `${JSON.stringify(text.slice(0, 30))} +${JSON.stringify(typed)}: ${JSON.stringify(bad)}`,
             );
-          useDocumentStore.getState().close();
+          documentStore.getState().close();
         }
       }
       expect(failures).toEqual([]);

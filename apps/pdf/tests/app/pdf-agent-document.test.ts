@@ -6,15 +6,15 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { formActions } from '@/app/forms/formActions';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 
@@ -41,14 +41,14 @@ async function setup() {
   });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'forms-notes.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'forms-notes.pdf', bytes });
   surface = createPdfAgentSurface();
   expect(await surface.beginRun({ runId: 'run', attachmentIds: [] })).toMatchObject({ ok: true });
 }
 const execute = (name: string, input: Record<string, unknown>) =>
   surface!.execute({ runId: 'run', call: { id: name, name, input } });
 const field = (name: string) =>
-  readFields(useDocumentStore.getState().doc!, 0).find((item) => item.name === name)!;
+  readFields(documentStore.getState().doc!, 0).find((item) => item.name === name)!;
 
 it('PDF agent fills real fields through manual validation and saves exact values', async () => {
   await setup();
@@ -63,7 +63,7 @@ it('PDF agent fills real fields through manual validation and saves exact values
     }),
   ).toMatchObject({ ok: true, value: { mutated: true } });
   expect(action).toHaveBeenCalledTimes(1);
-  const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     expect(readFields(saved, 0).find((item) => item.name === 'Name')!.value).toBe('Ada');
   } finally {
@@ -88,7 +88,7 @@ it('PDF agent does not expose or fill password fields', async () => {
       value: 'changed',
     }),
   ).toMatchObject({ ok: false, code: 'forbidden' });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF agent adds and replies to notes as one undoable run', async () => {
@@ -107,7 +107,7 @@ it('PDF agent adds and replies to notes as one undoable run', async () => {
     await execute('pdf_notes_reply', { page: 1, name: 'missing', contents: 'Nowhere' }),
   ).toMatchObject({ ok: false, code: 'invalid' });
   const notes = () =>
-    readAnnotations(useDocumentStore.getState().doc!, 0)
+    readAnnotations(documentStore.getState().doc!, 0)
       .filter((note) => note.subtype !== ANNOT.WIDGET)
       .map((note) => note.contents);
   expect(notes()).toEqual(expect.arrayContaining(['Original note', 'AI note', 'AI reply']));

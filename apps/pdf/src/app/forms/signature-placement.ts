@@ -7,7 +7,7 @@ import {
   placeVisualSignature,
   type SignatureFieldTarget,
 } from '@/engine/pdfium/visual-signatures';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import {
   DocumentOpCancelled,
   runDocumentOp,
@@ -23,7 +23,7 @@ export function captureVisualSignatureTarget(
   pageIndex: number,
   index: number,
 ): VisualSignatureTarget | null {
-  const document = useDocumentStore.getState().doc;
+  const document = documentStore.getState().doc;
   if (!document) return null;
   const field = captureSignatureField(document, pageIndex, index);
   return field ? { document, field } : null;
@@ -38,7 +38,7 @@ export async function placeCapturedVisualSignature(
 ): Promise<boolean> {
   const isCurrent = () =>
     canApply() &&
-    useDocumentStore.getState().doc === target.document &&
+    documentStore.getState().doc === target.document &&
     !target.document.isDisposed &&
     signatureFieldMatches(target.document, target.field);
   if (!isCurrent()) return false;

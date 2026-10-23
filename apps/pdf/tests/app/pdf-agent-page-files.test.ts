@@ -4,8 +4,8 @@ import '../engine/helpers/pdfium';
 import type { AgentHostPort, OfficeFile } from '@gladoffice/platform';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { pageActions } from '@/app/document/pageActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { getPageBoxes } from '@/engine/pdfium/pages';
 import { encryptDocument } from '@/engine/pdfium/security';
@@ -17,7 +17,7 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 const texts = (doc: PdfDocument) =>
@@ -59,7 +59,7 @@ it('PDF agent inserts pages of an attached PDF through the insert command', asyn
   expect(readAttachment.mock.calls[0]![0]).toMatchObject({ runId: 'run', accept: ['pdf'] });
   expect(await saved(texts)).toEqual(['Page one', otherTexts[2], otherTexts[0], 'Page two']);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
-  expect(useDocumentStore.getState().pages).toHaveLength(2);
+  expect(documentStore.getState().pages).toHaveLength(2);
 
   const [merged] = await send(
     agent,
@@ -97,7 +97,7 @@ it('PDF agent refuses attachments that are not readable PDFs without a change', 
     { attachmentIds: ['a'] },
   );
   expect(picture).toMatchObject({ ok: false, code: 'invalid' });
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(historyStore.getState().past).toHaveLength(0);
   agent.dispose();
   agent = await openAgent(await textPdf());
   expect(await toolNames(agent)).not.toContain('pdf_pages_insert_file');
@@ -106,7 +106,7 @@ it('PDF agent refuses attachments that are not readable PDFs without a change', 
 it('PDF agent extracts and splits pages into background tabs and leaves the source unchanged', async () => {
   const opened: OfficeFile[] = [];
   agent = await openAgent(await numberedPages(5), { openOutput: (file) => opened.push(file) });
-  const before = useDocumentStore.getState().file!.bytes;
+  const before = documentStore.getState().file!.bytes;
   const [extract, split, ranges, overlapping] = await send(agent, 'run', [
     call('pdf_pages_extract', { pages: [4, 2] }),
     call('pdf_pages_split', { every: 2 }),
@@ -124,8 +124,8 @@ it('PDF agent extracts and splits pages into background tabs and leaves the sour
     undefined,
   ]);
   expect(overlapping).toMatchObject({ ok: false, code: 'invalid' });
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
   expect(opened.map((file) => file.name)).toEqual([
     'source-pages.pdf',
     'source-1-2.pdf',

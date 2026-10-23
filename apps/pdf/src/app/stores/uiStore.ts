@@ -1,5 +1,5 @@
 // Modified by GladOffice.
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import type { OpenedFile } from '@/platform/types';
 
 export interface Toast {
@@ -79,7 +79,7 @@ export interface UiState {
 
 let toastId = 0;
 
-export const useUiStore = create<UiState>((set, get) => ({
+export const uiStore = createStore<UiState>((set, get) => ({
   passwordPrompt: null,
   dialog: null,
   errorDialog: null,

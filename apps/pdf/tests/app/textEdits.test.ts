@@ -7,8 +7,8 @@ import {
   enterEditMode,
   withTextFonts,
 } from '@/app/editor/editorSession';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { setCjkFontSource, setFallbackFontSource } from '@/engine/text/config';
@@ -28,13 +28,13 @@ beforeEach(async () => {
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
   });
   setCjkFontSource({ url: 'https://fonts.test/cjk.ttf' });
-  await useDocumentStore.getState().openBytes({ name: 'test.pdf', bytes: original });
+  await documentStore.getState().openBytes({ name: 'test.pdf', bytes: original });
   await enterEditMode();
   readPage(editorStore, 0);
-  useUiStore.getState().clearError();
+  uiStore.getState().clearError();
 });
 afterEach(() => {
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.unstubAllGlobals();
 });
 
@@ -66,7 +66,7 @@ describe('edits waiting for a font', () => {
     const bytes = await saving;
     const reopened = await PdfDocument.open(bytes!);
     expect(extractPageText(reopened, 0)).toContain('中文测试');
-    expect(useUiStore.getState().busy).toBeNull();
+    expect(uiStore.getState().busy).toBeNull();
     reopened.dispose();
   });
 
@@ -76,9 +76,9 @@ describe('edits waiting for a font', () => {
     withTextFonts('中文', edit);
     expect(await currentDocumentBytes()).toBeNull();
     expect(edit).not.toHaveBeenCalled();
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    expect(useUiStore.getState().errorDialog).not.toBeNull();
-    expect(useUiStore.getState().busy).toBeNull();
+    expect(documentStore.getState().dirty).toBe(false);
+    expect(uiStore.getState().errorDialog).not.toBeNull();
+    expect(uiStore.getState().busy).toBeNull();
   });
 
   it('discards the pending edit when the document is closed', async () => {
@@ -94,7 +94,7 @@ describe('edits waiting for a font', () => {
     withTextFonts('中文', edit);
     const saving = currentDocumentBytes();
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-    useDocumentStore.getState().close();
+    documentStore.getState().close();
     finish(new Response(cjk.slice().buffer));
     expect(await saving).toBeNull();
     expect(edit).not.toHaveBeenCalled();
@@ -117,7 +117,7 @@ describe('edits waiting for a font', () => {
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
     finish(new Response(cjk.slice().buffer));
     expect(await rotating).toBe(true);
-    const st = useDocumentStore.getState();
+    const st = documentStore.getState();
     expect(st.pages[0]!.rotation).toBe(1);
     const reopened = await PdfDocument.open(st.file!.bytes);
     try {
@@ -162,7 +162,7 @@ describe('edits waiting for a font', () => {
     const edit = vi.fn();
     withTextFonts('Grape', edit, 'Gap', 'Inter');
     expect(edit).toHaveBeenCalledTimes(1);
-    expect(useUiStore.getState().busy).toBeNull();
+    expect(uiStore.getState().busy).toBeNull();
     await vi.waitFor(() => expect(familyFontFor('Inter', 'Grape')).not.toBeNull(), {
       timeout: 20_000,
     });
@@ -171,7 +171,7 @@ describe('edits waiting for a font', () => {
     const later = vi.fn();
     withTextFonts('Grape', later, 'Gap', 'Roboto');
     expect(later).not.toHaveBeenCalled();
-    expect(useUiStore.getState().busy).toBe('textFonts');
+    expect(uiStore.getState().busy).toBe('textFonts');
     await vi.waitFor(() => expect(later).toHaveBeenCalledTimes(1), { timeout: 20_000 });
     expect(familyFontFor('Roboto', 'Grape')).not.toBeNull();
   }, 30_000);

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addSignatureField } from '@/engine/sign';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import {
   captureVisualSignatureTarget,
@@ -20,22 +20,22 @@ async function open() {
     { left: 100, bottom: 100, right: 300, top: 180 },
     'Approval',
   );
-  await useDocumentStore.getState().openBytes({ name: 'signature.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'signature.pdf', bytes });
   return captureVisualSignatureTarget(0, 0)!;
 }
-afterEach(() => useDocumentStore.getState().close());
+afterEach(() => documentStore.getState().close());
 
 describe('captured signature placement', () => {
   it('visual field placement uses one document undo step and redo preserves the field association', async () => {
     const target = await open();
     expect(await placeCapturedVisualSignature(target, image)).toBe(true);
-    expect(useHistoryStore.getState().past).toHaveLength(1);
-    expect(useDocumentStore.getState().dirty).toBe(true);
+    expect(historyStore.getState().past).toHaveLength(1);
+    expect(documentStore.getState().dirty).toBe(true);
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
     expect(await undoDocumentOp()).toBe(true);
     expect(captureVisualSignatureTarget(0, 0)).not.toBeNull();
     expect(
-      readAnnotations(useDocumentStore.getState().doc!, 0).filter((a) => a.subtype === ANNOT.STAMP),
+      readAnnotations(documentStore.getState().doc!, 0).filter((a) => a.subtype === ANNOT.STAMP),
     ).toHaveLength(0);
     expect(await redoDocumentOp()).toBe(true);
     expect(captureVisualSignatureTarget(0, 0)).toBeNull();
@@ -43,13 +43,13 @@ describe('captured signature placement', () => {
 
   it('pending visual field placement rejects a replaced document without changing its history', async () => {
     const target = await open();
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'other.pdf', bytes: await makeFixture('blank') });
     expect(await placeCapturedVisualSignature(target, image)).toBe(false);
-    expect(useDocumentStore.getState().file!.name).toBe('other.pdf');
-    expect(useDocumentStore.getState().dirty).toBe(false);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
+    expect(documentStore.getState().file!.name).toBe('other.pdf');
+    expect(documentStore.getState().dirty).toBe(false);
+    expect(historyStore.getState().past).toHaveLength(0);
   });
 
   it('visual field placement rechecks disposal during the asynchronous document snapshot', async () => {
@@ -58,8 +58,8 @@ describe('captured signature placement', () => {
     const pending = placeCapturedVisualSignature(target, image, () => alive);
     alive = false;
     expect(await pending).toBe(false);
-    expect(useDocumentStore.getState().doc).toBe(target.document);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().doc).toBe(target.document);
+    expect(historyStore.getState().past).toHaveLength(0);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 });

@@ -54,6 +54,11 @@ declare global {
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
     __measure: () => MeasureItem[]
+    /** the in-app design_check on a template (docs/spec/agent-editors.md, Design critic) */
+    __critique: (
+      t: Template,
+      opts?: { pages?: number[]; overlay?: boolean },
+    ) => Promise<{ output: string; images: { base64: string; mime: string }[] }>
     __playPage: (t: Template, pageIndex: number) => Promise<PlayInfo>
     __seek: (ms: number) => void
     __click: () => boolean
@@ -62,6 +67,16 @@ declare global {
       opts?: { responsive?: boolean },
     ) => Promise<{ kind: string; pages: string[] }>
   }
+}
+
+window.__critique = async (t, opts = {}) => {
+  const { designCheck } = await import('../../src/agent/design-check')
+  const { docKindFor } = await import('../../src/utils/pages')
+  const doc = { ...t, kind: (t as { kind?: string }).kind ?? docKindFor(t.category) } as unknown as ArtboardDocument
+  const { critiqueInApp } = await import('../../src/agent/design-check')
+  const { issues } = await critiqueInApp(doc, opts.pages ?? doc.pages.map((_, i) => i))
+  const images = opts.overlay ? ((await designCheck(doc, opts)).images ?? []) : []
+  return { output: JSON.stringify({ issues }), images }
 }
 
 const root = document.getElementById('root')!

@@ -12,8 +12,8 @@ import {
   EditorAttachmentSuperseded,
 } from '@/engine/text/session';
 import type { PageSnapshot } from '@/engine/text/types';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { isSigned, saveDocument } from '@/app/document/saveDocument';
 import {
   ensureFamilyFont,
@@ -25,8 +25,8 @@ import {
   FallbackFontError,
   warmFamilyFont,
 } from '@/engine/fonts/fallback';
-import { useUiStore } from '@/app/stores/uiStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { historyStore } from '@/app/stores/historyStore';
 import i18next from 'i18next';
 
 export const editorStore = new EditorStore();
@@ -70,7 +70,7 @@ export function withTextFonts(
     edit();
     return;
   }
-  const ui = useUiStore.getState();
+  const ui = uiStore.getState();
   if (!pendingTextEdits) ui.setBusy('textFonts');
   const work = (async () => {
     if (pendingTextEdits) await pendingTextEdits;
@@ -101,7 +101,7 @@ export function withTextFonts(
   const tracked = work.finally(() => {
     if (pendingTextEdits === tracked) {
       pendingTextEdits = null;
-      if (useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+      if (uiStore.getState().busy === 'textFonts') ui.setBusy(null);
     }
   });
   pendingTextEdits = tracked;
@@ -109,25 +109,25 @@ export function withTextFonts(
 
 /** True when the editor is attached to the document currently open in the viewer. */
 export function isEditorAttached(): boolean {
-  const doc = useDocumentStore.getState().doc;
+  const doc = documentStore.getState().doc;
   const editorDoc = editorStore.document;
   return !!doc && !!editorDoc && editorDoc.hostDocument === doc;
 }
 
 export function isEditing(): boolean {
-  const tool = useViewStore.getState().tool;
+  const tool = viewStore.getState().tool;
   return (tool === 'edit' || tool === 'addText') && isEditorAttached();
 }
 
 /** Attach the editor to the open document (running the load-time repairs first). */
 export async function attachToCurrentDocument(): Promise<void> {
-  const st = useDocumentStore.getState();
+  const st = documentStore.getState();
   if (!st.doc || !st.file) return;
   if (attaching && attachingDocument === st.doc && attachingGeneration === st.sourceGeneration)
     return await attaching;
   let expected = st.doc;
   const isCurrent = () => {
-    const now = useDocumentStore.getState();
+    const now = documentStore.getState();
     return (
       now.doc === expected &&
       now.sourceGeneration === st.sourceGeneration &&
@@ -150,7 +150,7 @@ export async function attachToCurrentDocument(): Promise<void> {
     if (!isCurrent()) return;
     lastPages = [];
     try {
-      await attachEditor(expected, prepared, editorStore, useDocumentStore.getState().dirty);
+      await attachEditor(expected, prepared, editorStore, documentStore.getState().dirty);
     } catch (error) {
       if (error instanceof EditorAttachmentSuperseded || !isCurrent()) return;
       throw error;
@@ -179,13 +179,13 @@ export function detachEditor(): void {
 export async function enterEditMode(): Promise<void> {
   await attachToCurrentDocument();
   if (!isEditorAttached()) return;
-  useViewStore.getState().setTool('edit');
-  useViewStore.getState().setTab('edit');
+  viewStore.getState().setTool('edit');
+  viewStore.getState().setTab('edit');
 }
 
 export function exitEditMode(): void {
   editorStore.selection.clear();
-  const view = useViewStore.getState();
+  const view = viewStore.getState();
   view.setTool('hand');
   if (view.tab === 'edit') view.setTab('home');
 }
@@ -213,9 +213,9 @@ export async function settleTextEdits(): Promise<boolean> {
 }
 
 export async function currentDocumentBytes(): Promise<Uint8Array | null> {
-  const expectedDocument = useDocumentStore.getState().doc;
+  const expectedDocument = documentStore.getState().doc;
   if (!(await settleTextEdits())) return null;
-  const st = useDocumentStore.getState();
+  const st = documentStore.getState();
   if (st.doc !== expectedDocument) return null;
   if (!st.doc || !st.file) return null;
   if (isEditorAttached() && editorStore.document) {
@@ -232,7 +232,7 @@ export async function currentDocumentBytes(): Promise<Uint8Array | null> {
 // Page snapshots whose revision moved need a fresh bitmap; the editor's dirty
 // bit is the document's dirty bit while it is attached.
 editorStore.subscribe((state) => {
-  const docStore = useDocumentStore.getState();
+  const docStore = documentStore.getState();
   if (!isEditorAttached()) return;
   const prev = lastPages;
   lastPages = state.pages;
@@ -240,18 +240,18 @@ editorStore.subscribe((state) => {
     const before = prev.find((p) => p.pageIndex === page.pageIndex);
     if (before && before.revision !== page.revision) {
       docStore.markPageChanged(page.pageIndex);
-      if (!editorStore.history.canRedo) useHistoryStore.getState().clearFuture();
+      if (!editorStore.history.canRedo) historyStore.getState().clearFuture();
     }
   }
   if (docStore.dirty !== state.dirty) docStore.setDirty(state.dirty);
 });
 
 // The viewer replaced or closed its document: whatever the editor held is gone.
-useDocumentStore.subscribe((state, previous) => {
+documentStore.subscribe((state, previous) => {
   const editorDoc = editorStore.document;
   if (state.doc !== previous.doc && editorDoc && editorDoc.hostDocument !== state.doc) {
     detachEditor();
-    const view = useViewStore.getState();
+    const view = viewStore.getState();
     if (state.doc && (view.tool === 'edit' || view.tool === 'addText')) {
       // Same file re-opened from saved bytes: keep the user in edit mode.
       void attachToCurrentDocument();

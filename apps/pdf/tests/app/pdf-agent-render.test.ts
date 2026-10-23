@@ -6,8 +6,8 @@ import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addDisplayedText } from '../engine/helpers/page-tools';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 
 const bitmaps = vi.hoisted(() => [] as { width: number; height: number; ink: number }[]);
@@ -25,7 +25,7 @@ let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   bitmaps.length = 0;
 });
 
@@ -34,7 +34,7 @@ async function render(input: Record<string, unknown>) {
   addDisplayedText(fixture, 1, 'Page two', 40, 100);
   const bytes = fixture.save();
   fixture.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
   surface = createPdfAgentSurface();
   const context = await surface.inspect({});
   expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toContain('render');
@@ -54,11 +54,11 @@ it('PDF render draws the listed pages with PDFium at the default size', async ()
   // the page's text is drawn
   expect(page!.ink).toBeGreaterThan(0);
   expect(reply.ok && reply.value.mutated).toBeFalsy();
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 
 it('PDF render defaults to the page in view and refuses pages outside the document', async () => {
-  useViewStore.setState({ currentPage: 1 });
+  viewStore.setState({ currentPage: 1 });
   const reply = await render({ scale: 0.5 });
   expect(reply).toMatchObject({ ok: true, value: { summary: 'Rendered page 2' } });
   expect(Math.max(bitmaps[0]!.width, bitmaps[0]!.height)).toBe(784);
@@ -71,5 +71,5 @@ it('PDF render defaults to the page in view and refuses pages outside the docume
     code: 'invalid',
     message: 'Page 3 does not exist; pages run from 1 to 2.',
   });
-  useViewStore.setState({ currentPage: 0 });
+  viewStore.setState({ currentPage: 0 });
 });

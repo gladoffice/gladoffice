@@ -24,8 +24,7 @@ labels reuse the reviewed 21-language shared loader. Selection edits also requir
 modify permission, form filling requires fill permission, and every launch needs
 copy permission. The real surface/host remain the final authority at dispatch.
 
-A Svelte control is mounted by PDF-local React hosts in the existing TextLayer and
-Ribbon. Language updates apply labels and preset rows atomically and discard late
+The Svelte TextLayer and Ribbon mount AI controls directly. Language updates apply labels and preset rows atomically and discard late
 locale loads. Theme styles use shared tokens. The shared production visual dock
 is an external ownership dependency; mounted producer tests do not claim its final
 acceptance.

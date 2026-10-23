@@ -104,6 +104,14 @@ window.addEventListener('blur', () => {
   setTimeout(resumeCapture, 0)
 })
 window.addEventListener('gladoffice-edit-finished', () => setTimeout(resumeCapture, 0))
+/** The bridge's client names from the shell: short strings, at most a few. */
+function outsideNames(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value
+        .filter((name): name is string => typeof name === 'string' && name.length <= 64)
+        .slice(0, 8)
+    : []
+}
 function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
@@ -135,6 +143,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentHost = createAgentHostClient({ sessionId, send })
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai)
+  let outsideAi = outsideNames(message.outsideAi)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (
       files?.receive(data) ||
@@ -210,7 +219,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }),
       )
     } else if (data.type === 'ai') agentEndpoint.setAi(data.available)
-    else if (data.type === 'print') requestPrint()
+    else if (data.type === 'outside-ai') {
+      outsideAi = outsideNames(data.names)
+      handle?.setOutsideAi?.(outsideAi)
+    } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       focusGuard.handOver(() => handle?.focus?.())
     } else if (data.type === 'dispose') {
@@ -266,6 +278,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
     setTheme(currentTheme)
     agentEndpoint.ready()
+    if (outsideAi.length) handle?.setOutsideAi?.(outsideAi)
     handle?.setTheme?.(currentTheme)
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),

@@ -6,15 +6,15 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { rotatePages } from '@/engine/pdfium/pages';
 import { pageActions } from '@/app/document/pageActions';
 import { DocumentOpCancelled, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 
 afterEach(() => {
   vi.restoreAllMocks();
-  useDocumentStore.getState().close();
-  useUiStore.getState().setBusy(null);
-  useUiStore.getState().closeDialog();
+  documentStore.getState().close();
+  uiStore.getState().setBusy(null);
+  uiStore.getState().closeDialog();
 });
 
 function deferred() {
@@ -32,10 +32,10 @@ for (const mode of ['document', 'bytes'] as const) {
       async (reason) => {
         const bytes = await makeFixture('two-pages');
         const other = await makeFixture('text');
-        await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
+        await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
         expect(await pageActions.rotate([0], 1)).toBe(true);
-        const before = useDocumentStore.getState();
-        const history = [...useHistoryStore.getState().past];
+        const before = documentStore.getState();
+        const history = [...historyStore.getState().past];
         const ready = deferred();
         const resume = deferred();
         const abort = new AbortController();
@@ -84,17 +84,17 @@ for (const mode of ['document', 'bytes'] as const) {
         if (reason === 'cancel') abort.abort();
         if (reason === 'permission') allowed = false;
         if (reason === 'document')
-          await useDocumentStore.getState().openBytes({ name: 'replacement.pdf', bytes: other });
-        const expected = useDocumentStore.getState();
+          await documentStore.getState().openBytes({ name: 'replacement.pdf', bytes: other });
+        const expected = documentStore.getState();
         resume.resolve();
         expect(await operation).toBe(false);
-        const after = useDocumentStore.getState();
+        const after = documentStore.getState();
         expect(after.doc).toBe(expected.doc);
         expect(after.file).toBe(expected.file);
         expect(after.file!.bytes).toEqual(reason === 'document' ? other : before.file!.bytes);
         expect(after.dirty).toBe(expected.dirty);
-        expect(useHistoryStore.getState().past).toEqual(reason === 'document' ? [] : history);
-        expect(useUiStore.getState().dialog).toBeNull();
+        expect(historyStore.getState().past).toEqual(reason === 'document' ? [] : history);
+        expect(uiStore.getState().dialog).toBeNull();
         if (candidate) expect(candidate.isDisposed).toBe(true);
       },
     );

@@ -8,8 +8,8 @@ import {
   resolvePdfAgentPreset,
 } from '@/app/ai/presets';
 import { pdfPermissions } from '@/app/ai/page-executor';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore, type TextSelection } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore, type TextSelection } from '@/app/stores/annotationStore';
 
 export interface PdfPreparedAgentAction {
   readonly document: PdfDocument;
@@ -63,7 +63,7 @@ function publish(next: PdfAgentEntrySnapshot) {
   for (const listener of listeners) listener();
 }
 const revision = () => {
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   return JSON.stringify([state.revision, state.pageRevisions]);
 };
 const sameSelection = (a: TextSelection | null, b: TextSelection) =>
@@ -98,7 +98,7 @@ export function installPdfAgentEntry(options: {
     access.available &&
     pdfPermissions().copy;
   function valid(prepared: PdfPreparedAgentAction) {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     return (
       live() &&
       state.doc === prepared.document &&
@@ -113,7 +113,7 @@ export function installPdfAgentEntry(options: {
   }
   function makePrepared(selectionId?: string): Reply<PdfPreparedAgentAction> {
     if (!live()) return failure('forbidden', 'The PDF agent entry is unavailable');
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     if (!state.doc || state.loading || state.doc.isDisposed)
       return failure('stale', 'The PDF source changed');
     const prepared: PdfPreparedAgentAction = Object.freeze({
@@ -129,7 +129,7 @@ export function installPdfAgentEntry(options: {
     return { ok: true, value: prepared };
   }
   function prepare(): Reply<PdfPreparedAgentAction> {
-    if (useAnnotationStore.getState().textSelection && !selection)
+    if (annotationStore.getState().textSelection && !selection)
       return failure('stale', 'Capture the current PDF selection before launching');
     if (selection && !valid(selection.prepared))
       return failure('stale', 'The PDF selection changed');
@@ -164,7 +164,7 @@ export function installPdfAgentEntry(options: {
     if (
       selection &&
       (!valid(selection.prepared) ||
-        !sameSelection(useAnnotationStore.getState().textSelection, selection.native))
+        !sameSelection(annotationStore.getState().textSelection, selection.native))
     )
       selection = null;
     const permissions = pdfPermissions();
@@ -192,8 +192,8 @@ export function installPdfAgentEntry(options: {
     },
   };
   active = controller;
-  const stopDocument = useDocumentStore.subscribe(sync);
-  const stopSelection = useAnnotationStore.subscribe((state, previous) => {
+  const stopDocument = documentStore.subscribe(sync);
+  const stopSelection = annotationStore.subscribe((state, previous) => {
     // Clearing on focus preserves a capture; a new native selection supersedes it.
     if (state.textSelection && state.textSelection !== previous.textSelection) selectionEpoch++;
     sync();

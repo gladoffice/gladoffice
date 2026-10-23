@@ -3,15 +3,13 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 const svelteRoot = dirname(createRequire(import.meta.url).resolve('svelte/package.json'));
 
 export default defineConfig({
-  // component tests run the same React Compiler output as the app
-  plugins: [svelte(), react({ babel: { plugins: ['babel-plugin-react-compiler'] } })],
+  plugins: [svelte()],
   resolve: {
     alias: [
       { find: /^svelte$/, replacement: join(svelteRoot, 'src/index-client.js') },
@@ -39,7 +37,7 @@ export default defineConfig({
         test: {
           name: 'app',
           environment: 'jsdom',
-          include: ['tests/app/**/*.test.{ts,tsx}'],
+          include: ['tests/app/**/*.test.ts'],
           setupFiles: ['tests/app/setup.ts'],
         },
       },

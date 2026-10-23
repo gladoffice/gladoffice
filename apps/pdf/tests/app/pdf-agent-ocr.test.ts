@@ -5,8 +5,8 @@ import '../engine/helpers/pdfium';
 import { addDisplayedText } from '../engine/helpers/page-tools';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { convertActions } from '@/app/convert/convertActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { extractPageText } from '@/engine/pdfium/text';
 import type { OcrOptions } from '@/engine/ocr';
@@ -55,7 +55,7 @@ afterEach(() => {
   agent?.dispose();
   agent = undefined;
   ocr.pageStarted = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 const scanned = () => createBlankDocument(3, { width: 300, height: 400 });
@@ -93,7 +93,7 @@ it('PDF agent recognizes scanned pages, reports each page and undoes them with t
   expect(await saved(pageText(0))).toContain('Scanned page 1');
   expect((await saved(pageText(1))).trim()).toBe('');
   expect(await saved(pageText(2))).toContain('Scanned page 3');
-  expect(useHistoryStore.getState().past.at(-1)).toMatchObject({ label: 'ocr', run: 'run' });
+  expect(historyStore.getState().past.at(-1)).toMatchObject({ label: 'ocr', run: 'run' });
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect((await saved(pageText(0))).trim()).toBe('');
 });
@@ -105,7 +105,7 @@ it('PDF agent OCR leaves pages with text alone and checks its languages', async 
       [1, 'A text layer'],
     ]),
   );
-  const past = useHistoryStore.getState().past.length;
+  const past = historyStore.getState().past.length;
   await agent.beginRun({ runId: 'run', attachmentIds: [] });
   const skipped = await agent.execute({ runId: 'run', call: call('pdf_ocr') });
   const unknown = await agent.execute({
@@ -118,13 +118,13 @@ it('PDF agent OCR leaves pages with text alone and checks its languages', async 
     value: { output: 'Nothing changed: the 2 listed page(s) already have text.' },
   });
   expect(skipped.ok && skipped.value.mutated).toBeFalsy();
-  expect(useHistoryStore.getState().past).toHaveLength(past);
+  expect(historyStore.getState().past).toHaveLength(past);
   expect(unknown).toMatchObject({ ok: false, code: 'invalid' });
 });
 
 it('PDF agent OCR stops between pages when the run is stopped', async () => {
   agent = await openAgent(await scanned());
-  const before = useDocumentStore.getState().file!.bytes;
+  const before = documentStore.getState().file!.bytes;
   await agent.beginRun({ runId: 'run', attachmentIds: [] });
   let stopping: Promise<unknown> | undefined;
   ocr.pageStarted = (page) => {
@@ -133,6 +133,6 @@ it('PDF agent OCR stops between pages when the run is stopped', async () => {
   const reply = await agent.execute({ runId: 'run', call: call('pdf_ocr') });
   await stopping;
   expect(reply).toMatchObject({ ok: false, code: 'stale' });
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
+  expect(documentStore.getState().file!.bytes).toBe(before);
   expect(await saved((doc) => extractPageText(doc, 0).trim())).toBe('');
 });

@@ -1978,6 +1978,37 @@ puts the pen down` (`panels/DrawPanel.test.ts`), `the canvas cursor is the defau
 once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   (`shortcuts.test.ts`).
 
+### Annotate for AI (Design, Website & App, Slides)
+
+Marks for an AI drawn over the page ([ai.md](ai.md#annotate-for-ai-design-website--app-slides)
+has the rules and the payload).
+
+- **Entry:** "Annotate for AI" in the top bar (a pen-on-page icon; the label shows from
+  `lg` up), only while an AI is reachable. It toggles annotate mode; Esc, the bar's Done or
+  the button again leave it. Leaving keeps unsent marks for the next time (hidden
+  meanwhile); sent marks stay visible, faded.
+- **While annotating** the canvas shows a bar at its top centre: the chip text
+  "Annotating · Esc to finish", the tools (Marker, Rectangle, Ellipse, Pin; one is armed,
+  Marker first), the three colours (radio buttons named Red, Blue, Green), Clear, Done,
+  and below them the comment field, one note field per pin ("Note for pin {n}", with a
+  remove button) and Send. The canvas does not select or edit while annotating: a drag
+  draws the armed mark, a click with Pin places the next numbered pin and focuses its
+  note. The cursor is a crosshair over the page; buttons show the pointer. On a phone the
+  bar wraps under the top edge and stays within the canvas.
+- **Keyboard:** every control is reachable with Tab. Pin activated from the keyboard (not
+  a click) places a pin at the centre of the selected elements, or of the page, and
+  focuses its note. Esc in a field or on the canvas leaves annotate mode.
+- **Send** names its target: "Send to AI" for the in-app AI (it opens the dock with the
+  message), "Send to {name}" for an outside AI (the bridge's client names). With both,
+  the in-app AI is the target and the outside AI can still read the sent set. Send is
+  disabled until there is a mark or a pin. After an outside Send a toast says "Sent. Ask
+  {name} to check your annotations."
+- Marks are drawn in screen space over the page and follow zoom and pan; they are not in
+  the slide rail, thumbnails, the show, print or any export.
+- **Acceptance:** `the annotate bar arms tools, places pins with notes and leaves with
+Esc`, `the annotate button shows only while an AI is reachable`
+  (`annotate/AnnotateBar.test.ts`).
+
 ### Font width and variable axes (Design, Website & App, Slides)
 
 Variable fonts draw more than a weight: a family hosted with a width axis draws any
@@ -2122,9 +2153,10 @@ off` (E2E).
   (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
   inside the shape's outline instead of `fill`.
 - **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
-  eight built-in textures (canvas, denim, paper, sand, marble, granite, cork, wood),
-  Stretch or Tile, Transparency, Remove. The textures are small PNGs drawn by
-  `utils/textures.ts` (seeded noise, encoded locally; no third-party assets or requests).
+  Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
+  tab (Shades and procedural textures, below); the eight fixed textures this menu had
+  (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
+  use them keep their pictures.
 - **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
   tiled from its top left at the tile size; the SVG export the same.
 - **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
@@ -2132,9 +2164,103 @@ off` (E2E).
   `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
 - A shape has one fill at a time: choosing a solid colour or a gradient removes a
   picture or pattern fill.
-- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
-small local PNGs`, `a picture fill draws as a pattern in the SVG export`, `a solid or
+- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `a picture fill draws as a pattern in the SVG export`, `a solid or
 gradient fill replaces a picture or pattern fill`.
+
+### Shades and procedural textures (Design, Website & App, Slides)
+
+**Shades** (palette ramps; the idea from uilianks/pxl `shades`, MIT, see NOTICE).
+
+- **Maths** (`utils/ramp.ts`, `makeRamp(color, steps)`): 5 to 9 steps (default 7) worked
+  out in OKLCH, so the steps are perceptually even. The colour itself is one step, exactly
+  (the middle one; with an even count the one just below the middle). Darker steps run
+  down to L 0.3 × the colour's L but not below 0.16 (a colour darker than L 0.2: half its
+  L), lighter steps up to L 0.97 (a colour lighter than 0.95: 80 % of the way to white),
+  in equal OKLCH lightness steps on each side. The hue turns towards cool (OKLCH hue 264,
+  blue) in the shadows and towards warm (hue 85, yellow) in the lights, up to 24° at the
+  ends, the shorter way round and never past the target. Saturation, the chroma against
+  the most sRGB holds at that lightness and hue, rises in the darks (×1.25 at the darkest,
+  at most 1) and falls in the lights (×0.35 at the lightest); a grey stays a grey. A step
+  is clamped to sRGB by lowering its chroma at the same L and hue (a binary search), then
+  written as `#rrggbb`, darkest first.
+- **Model:** `ArtboardDocument.ramps?: ColorRamp[]` (`{ base, colors }`, at most 8; a new
+  ramp of the same base replaces the old one, the oldest goes first). Elements use the
+  steps as plain colours; nothing links an element to a ramp. Kept by the `.glad` file;
+  PowerPoint gets the colours the elements use.
+- **Colour picker:** under the solid colour, **Make shades from this colour** with a step
+  count (5, 7, 9) adds the ramp of the picked colour to the document (one undo step);
+  **Shades** lists the document's ramps, one row each, and a step picks that colour.
+- **Design panel:** a **Shades** section after the items, before Layout: the document's ramps (a step
+  colours the selection: a shape's fill, a text's colour, a line's colour), each with a
+  remove button, and **Make shades from the selection** (the selected element's colour;
+  disabled with nothing coloured selected).
+- **AI:** `makeRamp {color, steps?}` (design catalog, group `format`) adds the ramp and
+  answers with its colours in the record (`colors`), darkest first.
+
+**Procedural textures** (the idea from uilianks/loom, MIT, see NOTICE: fields on a torus,
+so every tile is seamless by construction).
+
+- **Kinds** (10, `textures/index.ts` `TEXTURE_KINDS`): `paper` (paper grain), `fibre`
+  (fibrous paper), `concrete`, `linen` (linen and canvas weave), `wood` (wood grain),
+  `metal` (brushed metal), `noise` (film grain), `terrazzo`, `halftone` (dots on a
+  45° screen), `riso` (risograph grain).
+- **Model:** a texture is a tiled picture fill that remembers how it was made:
+  `BackgroundImage.texture?: TextureSpec` = `{ kind, seed (integer 0–9999), scale
+(0.25–4), contrast (0–1), colors?: [ink, ground], blend: 'normal' | 'multiply' |
+'overlay', opacity (0–1), base }`. `src` is the finished tile (a PNG data URL), `mode`
+  is `tile` and `tile` is 256 × scale × the design scale px, so every renderer, export and
+  importer that knows picture fills draws a texture with no texture code of its own. It
+  sits on a shape (`ShapeElement.fillImage`, frames and sections included) or a page
+  (`Page.backgroundImage`).
+- **Generator** (`textures/procedural.ts`, its own lazy chunk; also synchronous for Node,
+  `textureTile(spec, size = 256)`): periodic value noise (lattice indices taken modulo the
+  period, an integer number of cells across the tile), fractal sums of it with doubling
+  periods, periodic cells (jittered points on a wrapped grid, the nearest of the 3 × 3
+  neighbours), ridged noise and wrapped strokes; every field is a function of the tile
+  coordinates on a torus, so the left column continues the right one and the top row the
+  bottom one. A field gives each pixel a mark strength m in 0–1; contrast scales it
+  (m × 2 × contrast, clamped). The colour of a mark is mix(ground, ink, m) (absent
+  `colors`: white to black, "tinted", so the blend tints it with `base`). The result is
+  mix(base, blend(base, mark), opacity), with blend normal (the mark), multiply or
+  overlay (the W3C formulas). `base` is the shape's solid fill or the page's colour when
+  the texture is made (white for a gradient); `transparent` gives a translucent tile, the
+  blend ignored: tinted marks are black at alpha m × opacity, two colours are the mark
+  colour at alpha opacity. m is quantised to 16 levels and the tile is a
+  4-bit indexed PNG (`tRNS` when translucent) at level 9, small and compressible
+  (under 48 KB at 256 px for every kind). The same spec gives the same bytes; tiles are
+  cached by spec.
+- **Drawing:** as any tiled picture fill: an SVG pattern in the shape's outline, the page's
+  CSS background; PNG, PDF, thumbnails and the video export draw the same markup.
+- **PowerPoint:** `<a:blipFill>` with `<a:tile>` at the tile's scale (Picture and texture
+  fill); `texture` is not written, so a texture comes back as a tiled picture of the
+  same size and pixels.
+- **HTML export:** a page's texture is its CSS `background-image` (the PNG data URL) with
+  `background-repeat: repeat` and `background-size` the tile size; a rectangle with a
+  texture (no shadow) is a CSS-tiled `<div data-fill-tile>` in its box (its SVG keeps only
+  the outline); other outlines keep the SVG pattern. No script is added.
+- **The fill picker's Texture tab** (shape fill and page background; `pickers/
+TexturePicker.svelte`): the ten kinds as live thumbnails drawn with the current
+  settings, then **Colours** (Tint, from the fill, or Two colours with Ink and Ground and
+  the colour picker for the one chosen), **Blend** (Normal, Multiply, Overlay), sliders
+  for **Scale**, **Contrast** and **Opacity**, **Shuffle** (a new seed) and **Remove
+  texture**. Opening the tab makes paper grain with the defaults (seed 1, scale 1, contrast
+  0.5, tinted, multiply, opacity 0.6); choosing another kind keeps the other settings;
+  Two colours switches to normal at opacity 1, with the ground the fill and the ink its
+  darkest shade, and Tint back to multiply at 0.6. A slider drag is one undo step. On a
+  page the texture is the background picture; another fill tab removes the texture.
+- **Stylepick's ground textures** (`deco: 'texture'`, stylepick.md 5.8.7) stay the small
+  SVG tiles in a colour role; their marks are drawn again one tile away on every side,
+  so they are seamless too.
+- **Acceptance** (`utils/ramp.test.ts`, `textures/procedural.test.ts`,
+  `pptx-artboard/tests/fills.test.ts`, `export/html/html.test.ts`): `a ramp's lightness
+rises step by step`, `a ramp keeps the colour itself as its middle step`, `shadows turn
+cool and lights warm`, `ramp steps stay in the sRGB gamut`, `the darks are more saturated
+than the lights`, `every texture tiles seamlessly left to right and top to bottom`,
+  `a texture is the same for the same seed and differs for another`, `a texture tile is a
+small indexed PNG`, `a translucent base gives a translucent tile`, `a texture fill
+round-trips through PowerPoint as a tiled picture at its scale`, `a texture exports to
+HTML as a CSS-tiled background with no script`, `makeRamp adds a ramp and answers with
+its colours`.
 
 ### Pattern fill, group fill and bevel (Slides P3)
 

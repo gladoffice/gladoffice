@@ -179,3 +179,15 @@ served from GladOffice's own origin, never from VexFlow's default font host. Mus
 theory (chord symbols, keys, note names) comes from tonal's @tonaljs/chord, key and
 note packages (https://github.com/tonaljs/tonal, MIT, Copyright (c) 2015 danigb). The
 full licences are in the bundle's licenses/THIRD-PARTY-NOTICES.txt.
+
+pxl and loom
+
+The design editor's Shades (packages/artboard/src/utils/ramp.ts) follow the idea of
+`shades()` in pxl (https://github.com/uilianks/pxl, MIT, by uilianks; pxl is itself a
+fork of https://github.com/crsolver/claude-pxl): a hue-shifted ramp made from one
+colour, with cooler, more saturated shadows and warmer, paler lights. Its procedural
+textures (packages/artboard/src/textures/procedural.ts) follow the approach of loom
+(https://github.com/uilianks/loom, MIT, by uilianks): materials built from periodic
+fields (value noise, cells, ridged noise, strokes) that are seamless by construction.
+Both were written for GladOffice in TypeScript (OKLCH for the ramps; 4-bit indexed PNG
+tiles for the textures); no source file of either project is included.

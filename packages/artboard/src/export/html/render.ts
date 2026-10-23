@@ -61,6 +61,36 @@ export function renderPageMarkup(
     node.classList.add('artboard-el', `artboard-${el.type}`)
     node.setAttribute('data-name', layerName(el))
   }
+  // a tiled rectangle (a texture on a frame or section): its tiles are the box's CSS
+  // background, which keeps their size when a flow page resizes the box; the SVG keeps the
+  // outline (docs/spec/editors.md, Shades and procedural textures)
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    const image = el?.type === 'shape' ? el.fillImage : undefined
+    const path = node.querySelector('path[data-shape-d]')
+    if (
+      el?.type !== 'shape' ||
+      el.shapeId !== 'rect' ||
+      el.shadow ||
+      el.flipH ||
+      el.flipV ||
+      image?.mode !== 'tile' ||
+      !image.tile ||
+      !path?.getAttribute('fill')?.endsWith('-picture)')
+    )
+      continue
+    const tiles = inert.createElement('div')
+    tiles.setAttribute('data-fill-tile', '')
+    tiles.setAttribute(
+      'style',
+      `position:absolute;inset:0;pointer-events:none;background-image:url(${JSON.stringify(image.src)});` +
+        `background-size:${image.tile.width}px ${image.tile.height}px;background-repeat:repeat` +
+        (image.transparency ? `;opacity:${1 - image.transparency}` : ''),
+    )
+    path.setAttribute('fill', 'none')
+    path.closest('svg')?.querySelector(`pattern[id$="-picture"]`)?.closest('defs')?.remove()
+    path.closest('svg')?.before(tiles)
+  }
   // a clip plays where the page is opened: the browser's own player, not the editor's
   // poster and play button (whose handler stays in the editor)
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {

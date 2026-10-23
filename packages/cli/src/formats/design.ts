@@ -134,6 +134,7 @@ export const DESIGN_CHECKS = [
   'fonts are GladOffice fonts (in a saved design, another family is a warning) and cover the text scripts',
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
+  'layout critic: overflow, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures (guide design check)',
 ]
 
 // ── creating ───────────────────────────────────────────────────────────
@@ -291,6 +292,6 @@ export function designGuideText(group?: string): string {
     ...renderGroups(typed, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning).',
+    '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
   ].join('\n')
 }

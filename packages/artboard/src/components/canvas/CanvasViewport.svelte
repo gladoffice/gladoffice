@@ -32,6 +32,7 @@
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
+  import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
   import { preview } from '../responsive/preview.svelte'
   import {
     IMAGE_DRAG_MIME,
@@ -912,6 +913,7 @@
   <CropOverlay />
   <PointsOverlay />
   <PlaceholderUpload />
+  <AnnotateLayer {toPagePoint} />
 
   {#if inking}
     <svg class="artboard-ink-preview" data-ink-preview aria-hidden="true">

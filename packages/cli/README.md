@@ -61,7 +61,8 @@ gladoffice design create --blank 1080x1080 --name Launch --kind design --out lau
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}; a legacy .gladoffice file reads the same
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
-gladoffice design check launch.glad --json                   # the template validator CI runs
+gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
+gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
@@ -73,6 +74,7 @@ gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, inse
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages only
+gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force
@@ -116,7 +118,9 @@ copy of the document (atomic):
 `page` is a 0-based index or a page id. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
 validator the template library runs in CI (a font that is not a GladOffice font,
-such as a device font, text overflow and off-page elements are warnings). Template ids resolve inside
+such as a device font, text overflow and off-page elements are warnings), then the
+layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
+pictures; `gladoffice guide design check`), its text measured with estimates. Template ids resolve inside
 a checkout of the GladOffice repository; the npm package does not carry the
 library (about 80 MB), so pass a template `.json` path elsewhere.
 

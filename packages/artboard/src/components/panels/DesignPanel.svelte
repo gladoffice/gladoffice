@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Undo2 } from 'lucide'
+  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Undo2, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
   import { DESIGN_ITEMS, type DesignItem } from '../../types'
@@ -12,6 +12,8 @@
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import { restoreDesign } from './templates'
+  import { setShapeFill } from '../../utils/fills'
+  import { styleWhole } from '../../text/runs'
 
   /**
    * The Design panel (docs/spec/editors.md, Design panel): one design item at a time.
@@ -110,6 +112,31 @@
           'This document was not made from a template, so there is no original design to go back to.',
         ),
   )
+
+  // ── Shades (docs/spec/editors.md, Shades and procedural textures)
+  const ramps = $derived(editor.doc.ramps ?? [])
+  /** the selection's colour: a shape's solid fill, a text's colour, a line's colour */
+  const selectionColour = $derived.by(() => {
+    for (const el of editor.selectedElements) {
+      const c =
+        el.type === 'shape'
+          ? el.fill
+          : el.type === 'text'
+            ? el.color
+            : el.type === 'line'
+              ? el.stroke
+              : null
+      if (typeof c === 'string' && !/^(transparent|none)$/i.test(c)) return c
+    }
+    return null
+  })
+  /** a shade colours the selection: a shape's fill, a text's colour, a line's colour */
+  const colourSelection = (c: string) =>
+    editor.updateElements(editor.selection, (el) => {
+      if (el.type === 'shape') setShapeFill(el, c)
+      else if (el.type === 'text') styleWhole(el, { color: c })
+      else if (el.type === 'line') el.stroke = c
+    })
 </script>
 
 <div class="flex flex-col gap-3 px-3 pb-4" data-design-panel>
@@ -198,6 +225,48 @@
         {/if}
       </li>
     {/each}
+    <li class="border-b border-ink-100 py-2" data-design-item="shades">
+      <span class="block text-xs font-semibold text-ink-800">{t('Shades')}</span>
+      {#each ramps as ramp (ramp.base)}
+        <div class="mt-1.5 flex items-center gap-1" data-ramp={ramp.base}>
+          <div class="flex min-w-0 flex-1 gap-px">
+            {#each ramp.colors as c, i (i)}
+              <button
+                type="button"
+                title={c}
+                aria-label={c}
+                disabled={!editor.selection.length}
+                class="h-6 min-w-0 flex-1 border border-ink-200/70 first:rounded-l-md last:rounded-r-md disabled:opacity-70"
+                style:background={c}
+                onclick={() => colourSelection(c)}
+              ></button>
+            {/each}
+          </div>
+          <button
+            type="button"
+            title={t('Remove shades')}
+            aria-label={t('Remove shades')}
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-ink-50 hover:text-ink-700"
+            onclick={() => editor.removeRamp(ramp.base)}
+          >
+            <Icon icon={X} size={12} />
+          </button>
+        </div>
+      {/each}
+      <button
+        type="button"
+        data-make-shades
+        class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-50"
+        disabled={!selectionColour}
+        onclick={() => selectionColour && editor.addRamp(selectionColour)}
+      >
+        {#if selectionColour}<span
+            class="h-3 w-3 shrink-0 rounded-sm border border-ink-200"
+            style:background={selectionColour}
+          ></span>{/if}
+        {t('Make shades from the selection')}
+      </button>
+    </li>
     <li class="py-2" data-design-item="layout">
       <span class="block text-xs font-semibold text-ink-800">{t('Layout')}</span>
       <span class="mb-2 block text-[11px] text-ink-500"

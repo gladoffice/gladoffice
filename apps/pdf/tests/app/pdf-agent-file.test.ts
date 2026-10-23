@@ -4,8 +4,8 @@ import '../engine/helpers/pdfium';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { readBookmarks } from '@/engine/pdfium/bookmarks';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
@@ -14,7 +14,7 @@ let agent: PdfAgentSurface | undefined;
 afterEach(() => {
   agent?.dispose();
   agent = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 
@@ -73,7 +73,7 @@ it('PDF agent removes metadata and compresses through the Protect and Compress c
   expect(compressed).toMatchObject({ ok: true });
   expect(invalid).toMatchObject({ ok: false, code: 'invalid' });
   expect(await saved((doc) => readMetadata(doc).title)).toBe('');
-  expect(useHistoryStore.getState().past.at(-1)!.run).toBe('compress');
+  expect(historyStore.getState().past.at(-1)!.run).toBe('compress');
   expect(await agent.undoRun({ runId: 'compress' })).toEqual({ ok: true, value: 'undone' });
   expect(await saved((doc) => readMetadata(doc).title)).toBe('Secret');
   // a long compression reports each page, which keeps the tool call alive

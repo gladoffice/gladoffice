@@ -417,10 +417,31 @@ its own file.
 | Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
 
+**Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
+previews "with coordinate rulers that an AI agent can read"): a band along the top and
+the left with ticks and labels in page units (artboard px, PDF points), majors every
+1, 2 or 5 × 10ⁿ units at least 70 picture px apart with minor ticks between, and an
+optional faint grid on the majors. The page is drawn smaller by the band, so the
+picture keeps its size limits (a bridge caller still gets compact JPEGs). The drawing
+is one pure RGBA routine with a 5×7 digit font (`@gladoffice/platform/rulers`), shared
+by the app (canvas pixels) and the CLI (pngjs).
+
+- Design, Website & App and Slides: `render {rulers?, grid?}`, rulers on by default,
+  grid off.
+- The MCP `render` (PDF): `rulers` on by default (`rulers: false` turns them off),
+  `ruler_grid` off; the CLI `render --rulers [--ruler-grid]` is off by default, as people read its
+  PNGs too. `detail.rulers` gives the unit and the band sizes.
+- Docs, Sheets, PDF in the app and Code & Text draw no rulers yet.
+
 Pages outside the document, more than four pages, a malformed range or a scale out of
 range are refused with `invalid` and a short message; a hidden Code preview or a grid
 that is not on screen answer `unsupported`. Rendering never changes the document.
 
+- `rulers label page units at nice steps and fit the picture limits`,
+  `rulers draw a band with ticks and digits and an optional grid`
+  (`packages/platform/tests/rulers.test.ts`), `render draws rulers by default and
+leaves them out on request` (artboard), `render adds rulers to the PNGs on request`
+  (`packages/cli/tests/render.test.ts`)
 - `render pictures default to a 1568 px long side, scaled by the scale input`
 - `render pages are bounded, in range and numbered as the editor numbers them`
 - `render is a read tool with the shared scale input`
@@ -444,6 +465,141 @@ that is not on screen answer `unsupported`. Rendering never changes the document
   `render shows the AI a range laid out as printed`,
   `render shows the AI Docs pages from the page preview`,
   `render shows the AI a Markdown preview`
+
+## Design critic (`design_check`)
+
+`design_check` is the AI's art critic: besides the validator verdict (errors and
+warnings, unchanged, the same as `gladoffice design check` and `design apply`) it
+returns layout and typography findings, each with page coordinates, element ids and a
+short fix. The idea follows pxl's `lint` (github.com/uilianks/pxl, MIT): findings with
+coordinates and an overlay picture, run before a page is called done. The findings
+never block an edit: `valid` and the refusals of `design_apply` follow the validator
+only. The checks are pure (`packages/artboard/src/agent/critic.ts`) and take a text
+layouter: in the app Pretext with the faces loaded (as `measure_text` and
+`write_content` measure), in the CLI the per-script estimate.
+
+- **Input.** In the app `{pages?, overlay?}`: `pages` 0-based (default every page),
+  `overlay: true` returns pictures. The MCP tool and the CLI take the file, `page`
+  (one page) and `overlay` (a directory for the PNGs, returned as images by MCP;
+  `--overlay <dir>`).
+- **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
+  fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
+  60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
+  as its usual check issues (`warn` is `warning`).
+- **Checks** (`check` code: what, severity):
+  - `overflow`: a fixed-height text taller than its box (shrinking boxes at the
+    smallest shrink step), a line that does not wrap wider than its box (error); a
+    word wider than its box, so it breaks inside the word (warn).
+  - `off-page`: text ink past the page edge (error). Shapes and pictures may bleed.
+  - `overlap`: the glyphs of two texts overlapping (their lines without the leading
+    above the first and below the last; error from a fifth of the smaller, else warn),
+    and text hidden under an opaque shape or picture drawn above it (half its glyphs or
+    more; error, reported once). Text over a shape, a card or a ground is by design and
+    never reported.
+  - `text-on-picture`: text over a picture with no scrim between: warn when the
+    picture is busy behind it (luminance spread) or parts of it fail the contrast
+    ratio (measured as for `contrast`); info "not measured" where no pixels are
+    available (the CLI). A text shadow, outline or own background counts as a scrim.
+  - `contrast`: WCAG AA against the ground actually behind the text: in the app the
+    page drawn with its text transparent (so auto layout keeps its places) at a long
+    side of 640 px, the 10th and 90th luminance percentiles under the text (16 pages
+    a call, those with text on pictures first); elsewhere the page background and
+    every fill covering the text composited in paint order (a shape that is not a
+    rectangle only by the middle 70 % of its box; pictures as anything from black to
+    white under the scrims above them). 4.5 for body text, 3 for large text (24 px,
+    or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
+    error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
+    opacity (watermarks) is skipped. The same finding on several texts of a page (one
+    colour on one ground; `small-text`: one size) is one finding naming them all.
+  - `small-text`: below the kind's minimum, scaled by the page (warn; under 75 % of
+    it error): slides 24 px at 1920 wide (12 pt; 20 px for captions, footers, dates
+    and page numbers), web 14 px (12 px for captions, labels, nav and footers), phone
+    12 px (11 px), a design 12 px × the design scale (the short side / 1080).
+  - `orphan`: a paragraph of two or more lines whose last line is one word or one
+    CJK character with its punctuation (warn for titles, headings, subtitles and text
+    half again the page's body size, info otherwise). CJK text is info and CJK titles,
+    headings and subtitles are skipped: the renderer draws them balanced or pretty (CJK
+    line breaking, below), where Chromium leaves no lone character; PowerPoint exports
+    may. The fix names the widening that pulls it up when one does.
+  - `kinsoku`: in CJK text, a line that starts with closing punctuation or a small
+    kana (`、。，）」』】ー…`) or ends with opening punctuation (`（「『【`) (warn).
+    Browsers and Pretext already keep these rules on soft wraps, so in the app it
+    mostly finds manual line breaks.
+  - `misaligned`: edges or centres of related elements of one parent that do not
+    overlap (stacked within a quarter of the page or screen height, or side by side
+    within a quarter of its width for tops and bottoms) more than 1.5 and at most
+    4 px apart (× the design scale) (warn). Near misses form one would-be line: one
+    finding names the line most of them sit on and the elements off it, six a page at
+    most, the largest elements first. Text lines up with text by its aligned edge (its
+    inset left edge for left-aligned text), tops only with text of the same size and
+    family; boxes with boxes (glyph side bearings make text against a box optical).
+    Larger type up to 0.12 px a px of size difference + 1.5 px left of smaller type,
+    and another family up to 4 % of the size, is optical alignment. Auto-layout groups, status bars, decoration (`ground`,
+    `texture`, `ornament`, `drawing`), rotated, page-sized and small elements (under
+    6 % of the short side: icons, bullets) are left out.
+  - `uneven-gaps`: three to eight similar siblings (same type, sizes within 12 %) in
+    a row or a column, with nothing else between them, whose gaps differ by more than
+    4 px and 15 % of the mean (warn); the fix gives the median gap. More than eight are
+    a chart's bars or a pattern.
+  - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
+    band of a tall web page) while the rest is at least 45 % covered (info; warn
+    from 45 %). Pictures and non-ground shapes count as content.
+  - `fonts`: more than 3 font families on a page (warn). `colors`: more than 4 colour
+    families on a page, text, fills and strokes (info; more than 5 warn): the
+    neutrals are one family, other colours one per 30° of hue, so tints and shades of
+    a hue count once.
+  - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
+    `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
+    error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
+    the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
+    skipped.
+- **Overlay.** In the app each listed page with findings (at most 4) is drawn as
+  `render` draws it, with rulers, and every finding boxed and numbered in its
+  severity's colour (error red, warn orange, info blue), returned as tool-result
+  images. The CLI cannot draw a design: its overlay is a schematic of the page (the
+  background, pictures grey, shapes in their fill, text as bars in its colour) with
+  the same rulers, boxes and numbers.
+- **Guidance.** The system prompt says to run `design_check` before calling a page
+  done and to fix its errors and warnings; `guide check` (CLI `gladoffice guide
+  design check`) explains each check and its fix.
+
+Acceptance (`packages/artboard/src/agent/critic.test.ts`, a positive and a negative
+fixture per check):
+
+- `overflow flags a fixed box its text outgrows and passes one it fits`
+- `off-page flags text past the page edge and passes a bleeding picture`
+- `overlap flags text over text and passes text on its own card`
+- `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
+- `contrast flags grey on grey and passes AA-large headings against the real ground`
+- `small-text uses the kind's minimum`
+- `orphan flags a single word or CJK character on the last line`
+- `kinsoku flags closing punctuation at a line start and opening at a line end`
+- `misaligned flags edges 1 to 4 px apart and passes exact or distant ones`
+- `uneven-gaps flags a row of cards with uneven gaps and passes even ones`
+- `empty-area flags a crowded half beside an empty half and passes a calm title page`
+- `fonts and colors flag a page with too many of each`
+- `stretched and upscaled read the picture header`
+- `findings are numbered by severity with page boxes and fixes`
+- `design_check returns findings and an overlay picture`
+  (`packages/artboard/src/agent/render.test.ts`)
+- CLI: `design check lists critic findings and writes an overlay`
+  (`packages/cli/tests/design.test.ts`)
+- Tuning: `node packages/templates/tools/critique.mjs <slug…> | --sample N [--overlay dir]`
+  runs the in-app check on templates in a browser (the artboard dev harness's
+  `__critique`) and prints the counts per check and the noisiest templates. On 50
+  templates (2026-10-23): 158 findings (27 errors, 98 warnings, 33 infos), 12 templates
+  clean; the ones looked at were real (TODO.md lists the ten noisiest).
+
+### CJK line breaking
+
+Text boxes draw CJK text with `line-break: strict` (no small kana or iteration mark at
+a line start) and `text-wrap: pretty` (no single character on the last line where
+the browser supports it, Chromium; others ignore it); titles, subtitles and headings
+in CJK use `text-wrap: balance`. Neither changes a box's line count in Chromium, so
+the measured heights stay. `word-break: auto-phrase` needs `lang="ja"` on the text,
+which boxes do not carry: not used. Exports that do not draw with the browser
+(PowerPoint) keep their own line breaking (`CJK text draws with strict line breaks
+and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`).
 
 ## Acceptance
 
