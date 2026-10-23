@@ -25,4 +25,21 @@ describe('resolvedPage', () => {
     expect([a.x, a.y, a.width, a.fontSize]).toEqual([0, 0, 300, 32])
     expect([b.y, b.width, b.height, b.drawScale]).toEqual([40, 300, 150, 0.5])
   })
+
+  it('scales a run’s own size with the breakpoint’s size, leaving the stored text', () => {
+    const paragraphs = [{ runs: [{ text: 'Big', fontSize: 60 }] }]
+    const t = setOverride(el('t', { type: 'text', text: 'Big', fontSize: 40, paragraphs }), 'phone', { fontSize: 20 })
+    const page = {
+      id: 'p',
+      background: '#fff',
+      height: 900,
+      elements: [t],
+      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+    } as Page
+    const { boxes } = resolveLayout(page, 390, () => 40, { designWidth: 1440 })
+    const shown = resolvedPage(page, boxes, 390).elements[0] as Extract<CanvasElement, { type: 'text' }>
+    expect(shown.fontSize).toBe(20)
+    expect(shown.paragraphs?.[0]?.runs[0]?.fontSize).toBe(30)
+    expect(paragraphs[0]!.runs[0]!.fontSize).toBe(60)
+  })
 })

@@ -5,6 +5,7 @@
 import type { CanvasElement, Page } from '../types'
 import { breakpointAt, effectiveElement, fontSizeAt, softText, type LayoutKind } from './breakpoints'
 import type { Resolved } from './resolve'
+import { scaleRunSizes } from '../text/runs'
 
 /**
  * The page with every element moved to its resolved box (relative to its group, as
@@ -28,6 +29,9 @@ export function resolvedPage(
       const out = { ...eff, x: b.x - ox, y: b.y - oy, width: b.width, height: b.height } as CanvasElement
       if (out.type === 'text') {
         out.fontSize = fontSizeAt(el, width, designWidth, kind)
+        // runs with their own size scale with the box's size, as the export's `--fu` does
+        if (el.type === 'text' && el.fontSize && out.fontSize !== el.fontSize)
+          scaleRunSizes(out, out.fontSize / el.fontSize, 1)
         if (bp !== 'desktop') out.text = softText(el)
       }
       if (out.type === 'group' && el.type === 'group') {
