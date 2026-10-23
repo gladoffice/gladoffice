@@ -10,6 +10,12 @@ export default {
   exportWav24: 'WAV (24-बिट) के रूप में निर्यात करें…',
   scoreLabel: '{title} की स्वरलिपि',
   loadingScore: 'स्वरलिपि लोड हो रही है…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'स्वरलिपि दिखाई नहीं जा सकी। प्लेबैक और संपादन अब भी काम करते हैं।',
   // transport
   transport: 'प्लेबैक',

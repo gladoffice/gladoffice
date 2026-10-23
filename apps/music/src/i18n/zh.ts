@@ -10,6 +10,12 @@ export default {
   exportWav24: '导出为WAV（24位）…',
   scoreLabel: '{title}的乐谱',
   loadingScore: '正在加载乐谱…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: '无法显示乐谱。仍可播放和编辑。',
   // transport
   transport: '播放',

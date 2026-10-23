@@ -21,6 +21,8 @@
     onSaveAs,
     onExportWav,
     onOpenExample,
+    view,
+    onView,
   }: {
     controller: MusicController
     player: Player
@@ -31,7 +33,11 @@
     onSaveAs: () => void
     onExportWav: (bits: 16 | 24) => Promise<void>
     onOpenExample: () => Promise<void>
+    /** the score view: the melody score (editable) or the full score (read-only) */
+    view: 'melody' | 'full'
+    onView: (view: 'melody' | 'full') => void
   } = $props()
+  let hint = $state('')
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
@@ -216,6 +222,7 @@
       else controller.undo()
     } else if (mod && key.toLowerCase() === 'y') controller.redo()
     else if (mod) handled = false
+    else if (view === 'full' && key !== ' ' && key !== 'Escape') handled = false
     else if (key === 'ArrowUp' || key === 'ArrowDown') transpose(event, key === 'ArrowUp')
     else if (key === 'ArrowLeft' || key === 'ArrowRight')
       controller.step(key === 'ArrowLeft' ? -1 : 1)
@@ -323,6 +330,24 @@
         { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
       ]}
     />
+    <div class="music-group music-views" role="group" aria-label={t('scoreView')}>
+      {#each [['melody', 'viewMelody'], ['full', 'viewFull']] as const as [id, key] (id)}
+        <button
+          type="button"
+          class="music-tool"
+          aria-pressed={view === id}
+          onclick={() => {
+            if (view === id) return
+            controller.select(null)
+            chord = null
+            menu = null
+            message = ''
+            hint = ''
+            onView(id)
+          }}><span>{t(key)}</span></button
+        >
+      {/each}
+    </div>
     <div class="music-group" role="group" aria-label={t('transport')}>
       <button
         type="button"
@@ -486,13 +511,19 @@
       onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
       onFill={(address, pitch) => apply([{ op: 'set_note', ...address, track: track(), pitch }])}
       onFailure={(text) => (message = text)}
+      {view}
+      onReadOnly={(text) => {
+        message = ''
+        hint = text
+      }}
     />
     <Panel {controller} {strings} {apply} />
   </div>
 
   <div class="music-status">
-    <span>{first ? describe(first) : t('hintSelect')}</span>
-    {#if message}<span class="music-message" role="status">{message}</span>{/if}
+    <span>{view === 'full' ? t('fullReadOnly') : first ? describe(first) : t('hintSelect')}</span>
+    {#if message}<span class="music-message" role="status">{message}</span>
+    {:else if hint}<span class="music-hint" role="status">{hint}</span>{/if}
     <span class="music-status-end">
       {#if controller.issues.length}
         <span class="music-issues" title={issueText}

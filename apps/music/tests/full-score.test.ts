@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: Apache-2.0
+// The full score (docs/spec/music.md, Full score): every track on a staff, the
+// accompaniment from the arranger, the drums on one percussion staff.
+import { describe, expect, it } from 'vitest'
+import { applyMusicOps, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
+import { fullScore, layoutFull } from '../src/full-score'
+import { MARGIN } from '../src/layout'
+import type { StaffEvent } from '../src/staff-events'
+
+const doc = () => parseMusicFile(sample)
+/** a bar as [pitches or "r", 16ths] pairs */
+const bar = (events: StaffEvent[]) =>
+  events.map((e) => [
+    e.perc ? e.perc.join('+') : (e.pitches ?? 'r'),
+    (16 / e.dur.base) * (e.dur.dots ? 1.5 : 1),
+    ...(e.tie ? ['~'] : []),
+  ])
+const staff = (score: ReturnType<typeof fullScore>, id: string) =>
+  score.staves.find((s) => s.id === id)!
+
+// the timeline: Intro is bars 0-1, A 2-9, B 10-17, A' 18-26
+const A1 = 2
+const B1 = 10
+const A2 = 18
+
+describe('music full score', () => {
+  it("music full score expands auto tracks into staves with the arranger's pitches", () => {
+    const score = fullScore(doc())
+    expect(score.bars).toHaveLength(27)
+    expect(score.staves.map((s) => [s.id, s.clef])).toEqual([
+      ['melody', 'treble'],
+      ['low', 'treble'],
+      ['pad', 'treble'],
+      ['arp', 'treble'],
+      ['bass', 'bass'],
+      ['drums', 'percussion'],
+    ])
+    // notes tracks as written
+    expect(bar(staff(score, 'melody').bars[A1]!)).toEqual([
+      [[78], 4],
+      [[76], 2],
+      [[74], 2],
+      [[69], 4],
+      [[74], 4],
+    ])
+    // the pad holds the D chord, voiced from A3
+    expect(bar(staff(score, 'pad').bars[A1]!)).toEqual([[[57, 62, 66], 16]])
+    // the arpeggio: root, then the chord an octave up, in eighths
+    expect(bar(staff(score, 'arp').bars[A1]!).map(([p]) => p)).toEqual([
+      [62],
+      [69],
+      [74],
+      [78],
+      [74],
+      [69],
+      [74],
+      [78],
+    ])
+    // the bass rhythm, a fifth on beat 4
+    expect(bar(staff(score, 'bass').bars[A1]!)).toEqual([
+      [[38], 6],
+      [[38], 2],
+      [[38], 4],
+      [[45], 4],
+    ])
+    // two chords in a bar: G for two beats then A
+    expect(bar(staff(score, 'bass').bars[A2 + 6]!)).toEqual([
+      [[43], 6],
+      [[43], 2],
+      [[45], 6],
+      [[45], 2],
+    ])
+  })
+
+  it('music full score merges drums onto one percussion staff', () => {
+    const score = fullScore(doc())
+    expect(score.staves.filter((s) => s.kind === 'drums')).toHaveLength(1)
+    expect(score.staves.some((s) => ['kick', 'snare', 'hat'].includes(s.id))).toBe(false)
+    expect(bar(staff(score, 'drums').bars[A1]!)).toEqual([
+      ['f/4+g/5/x2', 2],
+      ['g/5/x2', 2],
+      ['c/5+g/5/x2', 2],
+      ['g/5/x2', 2],
+      ['f/4+g/5/x2', 2],
+      ['g/5/x2', 2],
+      ['c/5+g/5/x2', 2],
+      ['g/5/x2', 2],
+    ])
+    // B is busier: an extra kick on the "and" of beat 3
+    expect(bar(staff(score, 'drums').bars[B1]!)[5]).toEqual(['f/4+g/5/x2', 2])
+  })
+
+  it('music full score respects silenced bars and ties held chords', () => {
+    const score = fullScore(doc())
+    // the intro has no bass and no drums: whole-bar rests
+    for (const id of ['bass', 'drums']) expect(bar(staff(score, id).bars[0]!)).toEqual([['r', 16]])
+    // the ending: one kick, then nothing
+    expect(bar(staff(score, 'drums').bars[A2 + 7]!)).toEqual([
+      ['f/4', 4],
+      ['r', 12],
+    ])
+    expect(bar(staff(score, 'drums').bars[A2 + 8]!)).toEqual([['r', 16]])
+    // the last D is held for two bars: a whole chord tied to the next
+    expect(bar(staff(score, 'pad').bars[A2 + 7]!)).toEqual([[[57, 62, 66], 16, '~']])
+    expect(bar(staff(score, 'pad').bars[A2 + 8]!)).toEqual([[[57, 62, 66], 16]])
+    // a silenced section stays silent
+    const silenced = applyMusicOps(doc(), [
+      { op: 'set_track_pattern', track: 'pad', section: 'b', pattern: null },
+    ]) as { doc: MusicDoc }
+    expect(bar(fullScore(silenced.doc).staves.find((s) => s.id === 'pad')!.bars[B1]!)).toEqual([
+      ['r', 16],
+    ])
+  })
+
+  it('music full score follows the form, repeats written out', () => {
+    const repeated = applyMusicOps(doc(), [{ op: 'set_form', form: ['intro', 'a', 'a'] }]) as {
+      doc: MusicDoc
+    }
+    const score = fullScore(repeated.doc)
+    expect(score.bars).toHaveLength(18)
+    expect(score.bars[10]).toMatchObject({ section: { id: 'a' }, bar: 1, pass: 1 })
+  })
+
+  it('music full score fits every system in the page', () => {
+    for (const width of [1100, 900, 640]) {
+      const systems = layoutFull(doc(), width)
+      expect(systems.reduce((n, s) => n + s.bars.length, 0)).toBe(27)
+      for (const s of systems) {
+        expect(s.spec.width).toBeLessThanOrEqual(width)
+        const last = s.spec.bars.at(-1)!
+        expect(last.x + last.width).toBeLessThanOrEqual(width - MARGIN + 0.5)
+        expect(s.spec.staves.map((st) => st.track)).toEqual([
+          'melody',
+          'low',
+          'pad',
+          'arp',
+          'bass',
+          'drums',
+        ])
+      }
+    }
+  })
+})

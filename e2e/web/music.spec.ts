@@ -47,6 +47,22 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
     expect(box.x + box.width).toBeLessThanOrEqual(page_.x + page_.width + 1)
   }
 
+  // the full score: every track on a staff, the drums on one percussion staff, read-only
+  await music.getByRole('button', { name: 'Full score' }).click()
+  const full = music.locator('.music-system-svg').first()
+  for (const staff of ['melody', 'low', 'pad', 'arp', 'bass', 'drums'])
+    await expect(full.locator(`[data-staff="${staff}"]`).first()).toBeAttached()
+  await expect(full.locator('[data-staff="kick"]')).toHaveCount(0)
+  const fullPage = (await music.locator('.music-paper').boundingBox())!
+  for (const svg of await music.locator('.music-system-svg svg').all()) {
+    const box = (await svg.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(fullPage.x + fullPage.width + 1)
+  }
+  const bass = (await full.locator('[data-staff="bass"] .vf-notehead').first().boundingBox())!
+  await page.mouse.click(bass.x + bass.width / 2, bass.y + bass.height / 2)
+  await expect(music.locator('.music-hint')).toContainText('chord symbols')
+  await music.getByRole('button', { name: 'Melody score' }).click()
+
   // play: the cursor appears and the clock moves
   await music.getByRole('button', { name: 'Play' }).click()
   await expect(music.locator('.music-cursor')).toHaveCount(1, { timeout: 30_000 })

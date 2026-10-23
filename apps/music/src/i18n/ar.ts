@@ -10,6 +10,12 @@ export default {
   exportWav24: 'تصدير بصيغة WAV ‏(24 بت)…',
   scoreLabel: 'مدونة {title}',
   loadingScore: 'جارٍ تحميل المدونة…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'تعذر رسم المدونة. لا يزال التشغيل والتحرير متاحين.',
   // transport
   transport: 'التشغيل',

@@ -6,6 +6,7 @@ import { parseKey, parseMusicFile, type NoteEvent } from '@gladoffice/music-core
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { layoutScore, MARGIN } from '../src/layout'
 import { drawSystem, STAVE_Y, staveNotes, type SystemSpec } from '../src/notation'
+import { fromNote } from '../src/staff-events'
 
 beforeAll(() => {
   const metrics = (text: string) => ({
@@ -46,7 +47,7 @@ function system(events: NoteEvent[]): SystemSpec {
       {
         section: 'a',
         bar: 1,
-        events: [events],
+        events: [events.map(fromNote)],
         x: 16,
         width: 360,
         clefAndKey: true,
@@ -88,18 +89,23 @@ describe('music notation', () => {
   })
 
   it('draws a bar of rest as a whole-measure rest hanging from the fourth line, centred', () => {
-    const [rest] = staveNotes([n(null, 1)], 'treble', key, 16)
+    const [rest] = staveNotes([n(null, 1)].map(fromNote), 'treble', key, 16)
     expect(rest!.getDuration()).toBe('w')
     expect(rest!.isRest()).toBe(true)
     // VexFlow counts lines from the bottom: line 4 is the fourth line from the bottom
     expect(rest!.getKeyProps()[0]!.line).toBe(4)
     expect(rest!.getXShift()).toBe(0)
-    const [bass] = staveNotes([n(null, 1)], 'bass', key, 16)
+    const [bass] = staveNotes([n(null, 1)].map(fromNote), 'bass', key, 16)
     expect(bass!.getKeyProps()[0]!.line).toBe(4)
     // a whole-bar rest in 3/4 is a whole rest too, and a half rest stays on the middle line
-    const [threeFour] = staveNotes([{ pitch: null, dur: { base: 2, dots: 1 } }], 'treble', key, 12)
+    const [threeFour] = staveNotes(
+      [fromNote({ pitch: null, dur: { base: 2, dots: 1 } })],
+      'treble',
+      key,
+      12,
+    )
     expect(threeFour!.getDuration()).toBe('w')
-    const [, half] = staveNotes([n(72, 2), n(null, 2)], 'treble', key, 16)
+    const [, half] = staveNotes([n(72, 2), n(null, 2)].map(fromNote), 'treble', key, 16)
     expect(half!.getKeyProps()[0]!.line).toBe(3)
     const { bars } = draw(system([n(null, 1)]))
     const box = bars[0]!.staves[0]!.events[0]!.box

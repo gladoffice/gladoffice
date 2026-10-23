@@ -95,7 +95,24 @@ export async function mountEditor(
     }
   }
 
+  // the score view is remembered per document in this browser (docs/spec/music.md, Full score)
+  const viewKey = `gladoffice-music-view:${original?.id ?? untitledId}`
+  let storedView: 'melody' | 'full' = 'melody'
+  try {
+    if (localStorage.getItem(viewKey) === 'full') storedView = 'full'
+  } catch {
+    // storage blocked: the melody score
+  }
   const props = $state({
+    view: storedView,
+    onView(view: 'melody' | 'full') {
+      props.view = view
+      try {
+        localStorage.setItem(viewKey, view)
+      } catch {
+        // storage blocked: the choice lasts while the tab is open
+      }
+    },
     controller,
     player,
     strings,

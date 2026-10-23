@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import { barBeats, parseKey, staffPitch, timeline, type Issue } from '@gladoffice/music-core'
   import type { Address, MusicController } from './controller.svelte'
+  import { layoutFull } from './full-score'
   import { layoutScore, xForTick, type LaidSystem } from './layout'
   import type { DrawnBar, DrawnStaff } from './notation'
   import { trackName } from './names'
@@ -18,6 +19,8 @@
     onBarMenu,
     onFill,
     onFailure,
+    view,
+    onReadOnly,
   }: {
     controller: MusicController
     player: Player
@@ -28,6 +31,10 @@
     /** a rest clicked on the staff becomes this pitch */
     onFill: (address: Address, pitch: number) => void
     onFailure: (message: string) => void
+    /** the melody score (editable) or the full score (every track, read-only) */
+    view: 'melody' | 'full'
+    /** a click on the read-only full score: what to tell the user */
+    onReadOnly: (message: string) => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -36,7 +43,19 @@
   let host: HTMLDivElement
   /** the page: systems are laid out in its content box, so none runs past its edge */
   let paper: HTMLDivElement
-  const systems = $derived<LaidSystem[]>(width > 0 ? layoutScore(controller.doc, width) : [])
+  const systems = $derived<LaidSystem[]>(
+    width <= 0
+      ? []
+      : view === 'full'
+        ? layoutFull(controller.doc, width)
+        : layoutScore(controller.doc, width),
+  )
+  /** the full score's selected bar: its system and place in the system */
+  let picked = $state<{ system: number; bar: number } | null>(null)
+  $effect(() => {
+    void view
+    picked = null
+  })
   /** each system's drawn bars, once drawn */
   let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
   let drawnKeys: string[] = []
@@ -175,6 +194,18 @@
     const hit = locate(event, index)
     if (!hit) return
     const { bar, x, y } = hit
+    if (view === 'full') {
+      const staff = staffAt(bar, y)
+      picked = { system: index, bar: drawn[index]!.indexOf(bar) }
+      host.focus()
+      const track = controller.doc.tracks.find((t) => t.id === staff.track)
+      onReadOnly(
+        track?.kind === 'notes'
+          ? t('fullReadOnly')
+          : t('fullAutoHint', { track: track ? trackName(track, strings) : t('role_drums') }),
+      )
+      return
+    }
     if (y < chordTop(bar) + 22) {
       const beat = 1 + Math.floor(tickAt(bar, x) / ticksPerBeat)
       onChord(bar.section, bar.bar, beat, { x: event.clientX, y: event.clientY })
@@ -197,7 +228,7 @@
 
   function contextMenu(event: MouseEvent, index: number) {
     const hit = locate(event, index)
-    if (!hit) return
+    if (!hit || view === 'full') return
     event.preventDefault()
     onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
   }
@@ -214,11 +245,21 @@
     const tick = () => {
       const beats = player.position() / (60 / controller.doc.global.bpm)
       const length = barBeats(controller.doc.global.timeSig)
-      const at = expanded[Math.floor(beats / length)]
+      const index = Math.floor(beats / length)
+      const at = expanded[index]
       cursor = null
+      // the full score writes the timeline out: its n-th bar is the timeline's n-th
+      let offset = 0
       if (at)
         drawn.forEach((bars, s) => {
-          const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
+          const count = systems[s]?.bars.length ?? 0
+          const bar =
+            view === 'full'
+              ? index >= offset && index < offset + count
+                ? bars?.[index - offset]
+                : undefined
+              : bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
+          offset += count
           if (!bar) return
           const tickInBar = ((beats - at.start) / length) * (length * 4)
           const top = first(bar).top
@@ -281,15 +322,17 @@
           {#each drawn[index] as bar, b (b)}
             {@const laid = system.bars[b]}
             {#if b === 0 && bar.staves.length > 1}
-              {#each bar.staves as staff (staff.track)}
+              {#each bar.staves as staff, k (staff.staff)}
                 {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
-                <span
-                  class="music-staff-name"
-                  class:editing={staff.track === controller.track}
-                  style:left="{bar.x + 10}px"
-                  style:top="{staff.top - 28}px"
-                  >{track ? trackName(track, strings) : staff.track}</span
-                >
+                {#if system.spec.staves[k]?.label !== false}
+                  <span
+                    class="music-staff-name"
+                    class:editing={view === 'melody' && staff.track === controller.track}
+                    style:left="{bar.x + 10}px"
+                    style:top="{staff.top - 28}px"
+                    >{track ? trackName(track, strings) : t('role_drums')}</span
+                  >
+                {/if}
               {/each}
             {/if}
             {#if laid?.sectionStart}
@@ -309,18 +352,37 @@
               ></span>
             {/if}
             {#each laid?.chords ?? [] as chord (chord.beat)}
-              <button
-                type="button"
-                class="music-chord"
-                style:left="{beatX(bar, chord.beat)}px"
-                style:top="{chordTop(bar)}px"
-                title={t('editChord')}
-                onclick={(event) =>
-                  onChord(bar.section, bar.bar, chord.beat, { x: event.clientX, y: event.clientY })}
-                >{chord.symbol}</button
-              >
+              {#if view === 'full'}
+                <span
+                  class="music-chord"
+                  style:left="{beatX(bar, chord.beat)}px"
+                  style:top="{chordTop(bar)}px">{chord.symbol}</span
+                >
+              {:else}
+                <button
+                  type="button"
+                  class="music-chord"
+                  style:left="{beatX(bar, chord.beat)}px"
+                  style:top="{chordTop(bar)}px"
+                  title={t('editChord')}
+                  onclick={(event) =>
+                    onChord(bar.section, bar.bar, chord.beat, {
+                      x: event.clientX,
+                      y: event.clientY,
+                    })}>{chord.symbol}</button
+                >
+              {/if}
             {/each}
-            {@const staff = editing(bar)}
+            {#if picked && picked.system === index && picked.bar === b}
+              <span
+                class="music-picked"
+                style:left="{bar.x}px"
+                style:top="{first(bar).top - 6}px"
+                style:width="{bar.width}px"
+                style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+              ></span>
+            {/if}
+            {@const staff = view === 'melody' ? editing(bar) : undefined}
             {#each staff?.events ?? [] as e (e.note)}
               {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.note}`)}
                 <span

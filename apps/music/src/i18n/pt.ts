@@ -10,6 +10,12 @@ export default {
   exportWav24: 'Exportar como WAV (24 bits)…',
   scoreLabel: 'Partitura de {title}',
   loadingScore: 'Carregando a partitura…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable:
     'Não foi possível exibir a partitura. A reprodução e a edição continuam funcionando.',
   // transport

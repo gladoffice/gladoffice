@@ -11,9 +11,9 @@ import {
   type ChordSlot,
   type MusicDoc,
   notesTracks,
-  type NoteEvent,
 } from '@gladoffice/music-core'
-import type { BarSpec, SystemSpec } from './notation'
+import type { BarSpec, StaffSpec, SystemSpec } from './notation'
+import { fromNote, type StaffEvent } from './staff-events'
 
 export const MARGIN = 16
 const CLEF_KEY = 44
@@ -23,16 +23,18 @@ const TIME = 28
 /** Room an event needs, by its length. */
 const SPACE: Record<number, number> = { 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
 
-export interface LaidBar {
+export interface FlowBar {
   section: string
   sectionName: string
   /** the section's first bar */
   sectionStart: boolean
   bar: number
-  /** the bar's events on each staff, in the order of the system's staves */
-  events: NoteEvent[][]
+  /** the bar's events on each staff, in the order of the staves */
+  events: StaffEvent[][]
   chords: ChordSlot[]
 }
+/** a bar as laid out */
+export type LaidBar = FlowBar
 
 export interface LaidSystem {
   spec: SystemSpec
@@ -41,11 +43,19 @@ export interface LaidSystem {
   key: string
 }
 
-function natural(events: NoteEvent[][]): number {
+function natural(events: StaffEvent[][]): number {
   return Math.max(
     ...events.map(
       (staff) =>
-        28 + staff.reduce((sum, e) => sum + (SPACE[e.dur.base] ?? 30) * (e.dur.dots ? 1.15 : 1), 0),
+        28 +
+        staff.reduce(
+          (sum, e) =>
+            sum +
+            (SPACE[e.dur.base] ?? 30) * (e.dur.dots ? 1.15 : 1) +
+            // a chord's accidentals and seconds take a little more room
+            (e.pitches && e.pitches.length > 1 ? 6 : 0),
+          0,
+        ),
     ),
   )
 }
@@ -65,30 +75,23 @@ export function clefFor(doc: MusicDoc, track: string): 'treble' | 'bass' {
 }
 
 /**
- * The score in systems `width` pixels wide (the page's content box): one staff per notes
- * track, in track order. No system is wider than `width`.
+ * Bars flowed into systems `width` pixels wide (the page's content box), justified; no
+ * system is wider than `width`. Each staff's ties into the next system are carried.
  */
-export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
+export function flowSystems(
+  doc: MusicDoc,
+  bars: FlowBar[],
+  staves: StaffSpec[],
+  width: number,
+): LaidSystem[] {
   const key = parseKey(doc.global.key) ?? parseKey('C major')!
-  const tracks = notesTracks(doc)
-  const clefs = tracks.map((t) => clefFor(doc, t.id))
   const ticks = barTicks(doc.global.timeSig)
-  const bars: LaidBar[] = doc.sections.flatMap((section) =>
-    section.bars.map((bar, i) => ({
-      section: section.id,
-      sectionName: section.name,
-      sectionStart: i === 0,
-      bar: i + 1,
-      events: tracks.map((t) => barEvents(doc, bar, t.id)),
-      chords: bar.chords ?? [],
-    })),
-  )
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
   // the clef, key signature and (on the first system) time signature before the notes
   const head = CLEF_KEY + Math.abs(key.alteration) * ACCIDENTAL
   const headOf = (system: number) => head + (system === 0 ? TIME : 0)
-  const systems: LaidBar[][] = []
-  let row: LaidBar[] = []
+  const systems: FlowBar[][] = []
+  let row: FlowBar[] = []
   let used = 0
   for (const bar of bars) {
     const need = natural(bar.events) + (row.length ? 0 : headOf(systems.length))
@@ -101,7 +104,7 @@ export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
     row.push(bar)
   }
   if (row.length) systems.push(row)
-  const tieIn = tracks.map(() => false)
+  const tieIn = staves.map(() => false)
   return systems.map((row, s) => {
     const widths = row.map((b, i) => natural(b.events) + (i ? 0 : headOf(s)))
     const total = widths.reduce((a, b) => a + b, 0)
@@ -131,11 +134,28 @@ export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
       bars: specs,
       key,
       timeSig: doc.global.timeSig,
-      staves: tracks.map((t, k) => ({ track: t.id, clef: clefs[k]!, tieIn: tieIn[k]! })),
+      staves: staves.map((staff, k) => ({ ...staff, tieIn: tieIn[k]! })),
     }
     row.at(-1)!.events.forEach((events, k) => (tieIn[k] = !!events.at(-1)?.tie))
     return { spec, bars: row, key: JSON.stringify([spec, ticks, key.signature]) }
   })
+}
+
+/** The melody score: one staff per notes track, in track order, as written. */
+export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
+  const tracks = notesTracks(doc)
+  const bars: FlowBar[] = doc.sections.flatMap((section) =>
+    section.bars.map((bar, i) => ({
+      section: section.id,
+      sectionName: section.name,
+      sectionStart: i === 0,
+      bar: i + 1,
+      events: tracks.map((t) => barEvents(doc, bar, t.id).map(fromNote)),
+      chords: bar.chords ?? [],
+    })),
+  )
+  const staves = tracks.map((t) => ({ track: t.id, clef: clefFor(doc, t.id), tieIn: false }))
+  return flowSystems(doc, bars, staves, width)
 }
 
 /** Where a beat of a bar is: between the drawn events, by their starts. */
@@ -154,5 +174,5 @@ export function xForTick(
   return end
 }
 
-export const eventStart = (events: NoteEvent[], index: number) =>
+export const eventStart = (events: StaffEvent[], index: number) =>
   events.slice(0, index).reduce((sum, e) => sum + durationTicks(e.dur), 0)

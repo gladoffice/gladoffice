@@ -10,6 +10,12 @@ export default {
   exportWav24: 'WAV（24ビット）で書き出し…',
   scoreLabel: '{title}の楽譜',
   loadingScore: '楽譜を読み込み中…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: '楽譜を表示できませんでした。再生と編集は引き続き利用できます。',
   // transport
   transport: '再生',

@@ -10,6 +10,12 @@ export default {
   exportWav24: 'ייצוא כ־WAV (24 סיביות)…',
   scoreLabel: 'הפרטיטורה של {title}',
   loadingScore: 'טוען את הפרטיטורה…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'לא ניתן להציג את הפרטיטורה. עדיין אפשר לנגן ולערוך.',
   // transport
   transport: 'השמעה',

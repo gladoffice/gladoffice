@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
@@ -71,5 +72,33 @@ describe('music editor', () => {
     expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')
     expect(wav.bytes.length).toBeGreaterThan(44_100 * 4 * 8)
     handle.dispose()
+  })
+})
+
+describe('music score view', () => {
+  it('music editor remembers the score view per document', async () => {
+    localStorage.clear()
+    const open = async (id: string) => {
+      const host = document.body.appendChild(document.createElement('div'))
+      const handle = await mountEditor(host, context({ ...musicFile(sampleBytes), id }))
+      const button = (name: string) =>
+        [...host.querySelectorAll<HTMLButtonElement>('.music-views button')].find(
+          (b) => b.textContent?.trim() === name,
+        )!
+      return { handle, button }
+    }
+    const first = await open('song-1')
+    expect(first.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
+    first.button(en.viewFull).click()
+    flushSync()
+    expect(first.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
+    first.handle.dispose()
+    // the same document opens in the full score again; another one in the melody score
+    const again = await open('song-1')
+    expect(again.button(en.viewFull).getAttribute('aria-pressed')).toBe('true')
+    again.handle.dispose()
+    const other = await open('song-2')
+    expect(other.button(en.viewMelody).getAttribute('aria-pressed')).toBe('true')
+    other.handle.dispose()
   })
 })

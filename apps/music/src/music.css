@@ -231,6 +231,13 @@
   background: var(--music-select);
   pointer-events: none;
 }
+.music-picked {
+  position: absolute;
+  border: 1px solid var(--music-select-edge);
+  border-radius: 3px;
+  background: var(--music-select);
+  pointer-events: none;
+}
 .music-issue {
   position: absolute;
   border: 1px dashed var(--music-issue);
@@ -435,6 +442,9 @@
 }
 .music-message {
   color: var(--danger);
+}
+.music-hint {
+  color: var(--text);
 }
 .music-status-end {
   display: inline-flex;

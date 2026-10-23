@@ -11,6 +11,12 @@ export const en = {
   exportWav24: 'Export as WAV (24-bit)…',
   scoreLabel: 'Score of {title}',
   loadingScore: 'Loading the score…',
+  scoreView: 'Score view',
+  viewMelody: 'Melody score',
+  viewFull: 'Full score',
+  fullReadOnly: 'The full score is read-only. Switch to Melody score to edit notes.',
+  fullAutoHint:
+    '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'The score could not be drawn. Playback and editing still work.',
   // transport
   transport: 'Playback',

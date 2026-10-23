@@ -279,6 +279,40 @@ cached segments.
 - **AI**: phase 1 has no AI control of its own; the shell's agent dock reaches the editor
   through its agent surface. `setAi` is kept for the controls phase 2 adds.
 
+### Full score
+
+A toggle on the toolbar switches the score between **Melody score** (the notes tracks and
+the chord symbols, editable; the default) and **Full score** (every track, read-only).
+The choice is remembered per document in this browser
+(`localStorage['gladoffice-music-view:<file id>']`, wrapped so a blocked storage only
+loses the memory).
+
+- Bars follow the form, repeats expanded (the arranger's timeline), so a section played
+  twice is written twice; section names mark each pass.
+- One staff per track, in track order, labelled with the track's name:
+  - notes tracks as written;
+  - pad, arpeggio and bass tracks from the arranger's events (`arrange()`), so the
+    accompaniment shows as real notes, section and bar pattern overrides and silenced
+    bars included. Simultaneous notes are one chord; a note lasts until the next one
+    starts, the bar line splits it with a tie, and lengths that are not one note value
+    are written as tied notes. A staff whose notes go both well below and well above
+    middle C (lowest under G3 and highest over E4, spanning more than two octaves) is a
+    grand staff, split at middle C; otherwise the clef follows the range (bass clef when
+    most notes are below middle C);
+  - the drum tracks merge onto one percussion staff, labelled Drums, with a percussion
+    clef and no key signature: kick on the bottom space (F4), snare on the third space
+    (C5), hi-hat above the top line (G5) with an x notehead; another drum-role preset
+    sits on E5.
+- Systems break by the page width, as in the melody view, and never run past the page.
+- Read-only: a click selects the bar and explains itself. On an auto track: the notes
+  come from the chord symbols and the track's pattern, changed in the Tracks panel. On a
+  notes track: switch to Melody score to edit. Keys do not edit.
+- Tests (`apps/music/tests/full-score.test.ts`): `music full score expands auto tracks
+into staves with the arranger's pitches`, `music full score merges drums onto one
+percussion staff`, `music full score respects silenced bars and ties held chords`,
+  `music full score fits every system in the page`; `music editor remembers the score
+view per document` (`apps/music/tests/mount.test.ts`).
+
 ### Agent surface
 
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
