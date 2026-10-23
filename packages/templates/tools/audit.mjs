@@ -19,9 +19,27 @@ const strict = args.includes('--strict')
 const { families } = JSON.parse(
   readFileSync(join(TEMPLATES_ROOT, '..', 'fonts', 'hosted', 'manifest.json'), 'utf8'),
 )
-// self-hosted families: their weights and scripts; no italics are hosted
+// self-hosted families: their weights, the weight ranges of their variable faces, scripts
+const facesOf = (slug) => {
+  try {
+    const file = join(TEMPLATES_ROOT, '..', 'fonts', 'hosted', slug, 'faces.json')
+    return JSON.parse(readFileSync(file, 'utf8')).faces ?? []
+  } catch {
+    return []
+  }
+}
 const fonts = new Map(
-  Object.entries(families).map(([f, m]) => [f, { w: m.weights, s: new Set(m.subsets), i: false }]),
+  Object.entries(families).map(([f, m]) => [
+    f,
+    {
+      w: m.weights,
+      r: facesOf(m.slug)
+        .map((face) => face.weight)
+        .filter((w) => Array.isArray(w) && w[0] < w[1]),
+      s: new Set(m.subsets),
+      i: false,
+    },
+  ]),
 )
 
 const dir = join(TEMPLATES_ROOT, 'templates')

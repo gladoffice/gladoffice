@@ -39,6 +39,12 @@ export function topbarLinks(
   page: { elements?: unknown[] },
   boxes?: Map<Record<string, any>, Box>,
 ): Record<string, any>[]
+export function activeTopbarLink(
+  t: { pages: { elements?: unknown[] }[] },
+  page: { id?: string; elements?: unknown[] },
+  links: Record<string, any>[],
+  boxes?: Map<Record<string, any>, Box>,
+): Record<string, any> | undefined
 export function navStateProblems(t: Record<string, unknown>): string[]
 export const LIFT_MAX: number
 export const TILT_MAX: number
