@@ -111,6 +111,11 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 正在做
 
+- [ ] 幻灯片音效（2026-10-23，分支 `feat/slide-sfx`，基于 `feat/music-editor`，未合并）：规格 `docs/spec/sound-effects.md`。`packages/music-core/src/sfx/` 用配方合成 22 个音效（PowerPoint 常用内置 15 个、4 个现代界面音、3 个配幽默动效），无音频文件，确定性渲染、去直流、首尾淡入淡出、统一响度（BS.1770 K 加权最响 400 ms 窗口 −16 LUFS，峰值 ≤ −1 dBFS）；写进文件的是 22,050 Hz 16 位单声道 WAV，带 `LIST/INFO` 标记以便导入时认回。模型：`Page.transitionSound`、`ElementAnimation.sound`（内置 id 或导入的 `{name, src}`）；`.glad` 保存，坏值丢掉。动画面板：页面切换和每个效果（随页面或单击开始的）有「Sound」下拉框和 ▶ 试听，选择时不发声。放映：页面向前出现时播放切换音效，效果开始时播放效果音效，工具栏有静音开关（本次会话内有效）；运动级别为关时效果不发声。PPTX：切换 `p:sndAc`、效果 `p:subTnLst` 音频节点，内嵌 WAV，导入保留字节和名称，xmllint 通过，没改引擎包。HTML 导出（只限演示文稿）：`sounds/` 下写用到的音效，用户第一次点击或按键后才播放。AI：`setTransition`、`addAnimation`、`setAnimation` 带 `sound`。
+  - 待翻译：26 条新界面文字（`Sound`、`Play sound`、`{name} (from the file)`、`Mute sounds` 和 22 个 `…|sound` 音效名）现为英文占位，Codex 额度重置后再译；译完前 `i18n/context.test.ts` 不过（带 `|context` 的键不允许保留英文占位）。
+  - 视频导出没有音轨（WebCodecs/Mediabunny 只写视频），所以视频里没有音效；要加得先做音轨混音和 AAC/Opus 封装，未做。
+  - 演讲者视图不放动画，也不放音效（只有全屏放映和阅读视图有）。
+  - E2E `e2e/web/slide-sounds.spec.ts` 已写，还没跑（Chromium）。
 - [ ] 音乐编辑器第一阶段（2026-10-23，分支 `feat/music-editor`，未合并，等你试用）：新编辑器类型 `music`，文件 `.gladmusic`（`application/vnd.gladoffice.music+json`）。规格 `docs/spec/music.md`。`packages/music-core`（无 DOM：乐谱模型、严格解析与 JSON Schema、唯一的修改入口 `applyMusicOps`、检查、编排、纯 TypeScript 合成器与带种子的随机数、WAV 16/24 位）和 `apps/music`（Svelte 5：VexFlow 5 只从 `vexflow/core` 引入，Bravura 字体从自己的站点加载；点选、Shift 选范围、↑↓ 调内音阶、Ctrl/⌘ 八度、Shift 半音，数字键按 MuseScore 实际映射 3–7；和弦编辑带调内和弦建议；轨道、主输出、歌曲面板；Worker 渲染按 轨道×小节 缓存，播放用 `AudioBufferSourceNode`，循环选中小节；WAV 导出；AI 工具 `music_read`/`music_apply`/`guide`，每次 apply 一步撤销）。示例曲《晨光》在 `fixtures/music/morning-light.gladmusic`，文件菜单「Open the example song」也能打开。新文字由 Codex `gpt-6.1-sol` xhigh 译成 19 种语言。
   - 待你决定：音乐的类别颜色（我选了洋红 `#C2185B`，见 `docs/spec/shell.md`）；首页卡片现在 8 个一排。
   - 已知不足：自动伴奏的段落/小节覆盖只能用 AI（`set_track_pattern`）改，界面只改轨道默认的鼓点、琶音速度和音区；第一阶段没有自己的 AI 按钮（用外壳的 AI 面板）。
@@ -336,6 +341,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 平时每次改动只跑 Chromium（本机最快）或不跑；改动涉及的用例记在这里，收尾时一次跑完再清空。
 
+- 待跑（2026-10-23，`feat/slide-sfx`，三个浏览器都没跑）：`slide-sounds`（新）；另确认 `animate-panel`（多了 Sound 行）和 `slides-show`（工具栏多了静音按钮）。
 - 待跑（2026-10-23，`feat/music-editor`，Chromium 已过）：`music`（新）；首页现在 8 张卡片，`design` 的「home lists the eight categories in order」和 `layout` 的卡片一行用例在 Firefox 和 WebKit 上也要确认。
 - 待跑（2026-10-23，`feat/ramps-textures`，Chromium 已过）：`textures`（新：幻灯片背景纹理、形状色阶和纹理，导出 PNG、PPTX、HTML）；另在 Firefox 和 WebKit 上确认 `slides-shapes`（填充弹窗多了 Texture 页）和 `design-panel`（多了 Shades 一节）。
 - 待跑（2026-10-23，`feat/install-guide`）：`install-guide` 只针对 Chromium（其他浏览器自动跳过），Chromium 已过；收尾时在 Firefox 和 WebKit 上确认关于对话框与首页仍正常（`site-pages`、`shell-basics`、`narrow`）。

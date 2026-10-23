@@ -11,7 +11,8 @@ nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export 
 
 22 sounds: the useful ones of PowerPoint's built-in list, a few modern interface sounds and
 three for the humour motion families (docs/spec/motion.md, 3.12). `id` is what files and the
-AI use; the label is an English key of the artboard dictionary; the file name is the name
+AI use; the label's artboard dictionary key is the label with the `|sound` context
+(`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name).
 
@@ -94,7 +95,8 @@ interface ElementAnimation {
   with None (the default), then the 22 sounds sorted by their label in the UI language, and,
   when the page has an imported sound, that sound as "{name} (from the file)"; next to it a
   ▶ button that plays the chosen sound once (disabled for None). The row shows whether or
-  not the page has a transition. Picking is one undo step.
+  not the page has a transition, in presentations (the document category of the Animate
+  panel) and wherever a sound is already set. Picking is one undo step.
 - **Effect parameters:** the same row for the edited effect, after Duration and Delay, for
   effects that start with the page or on a click (loops, hover and scroll effects have no
   sound).
@@ -212,5 +214,5 @@ is recorded in TODO.md and not built.
 - `an imported sound keeps its bytes and name through import, save and export`
 - `a deck with sounds passes the OOXML schema check`
 - `the deck HTML export carries the sounds it uses and plays them only after a gesture`
-- E2E, Chromium (not yet run): `the sound menu previews a sound and the show has a mute
-toggle` (`e2e/web/slide-sounds.spec.ts`)
+- E2E, Chromium (written, not yet run): `the sound menu previews a sound and the show has a
+mute toggle` (`e2e/web/slide-sounds.spec.ts`)
