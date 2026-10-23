@@ -11,7 +11,7 @@ import type {
   LayoutChild,
   Page,
 } from '../types'
-import { cutChildren, responsiveLayout, type RBox, type RNode, type RSection } from './cut'
+import { cutChildren, responsiveLayout, tilted, type RBox, type RNode, type RSection } from './cut'
 import { APP, BREAKPOINTS, isRunning, minFontSize, setOverride, type LayoutKind } from './breakpoints'
 import { accordionPairs, heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
 
@@ -170,7 +170,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       if (!el) return null
       let leafArt: CanvasElement | undefined
       // a turned element keeps its turn inside a box of its turned bounds, scaled as one
-      if ((el.rotation || 0) % 360 && !node.floaters.length)
+      if (tilted(el) && !node.floaters.length)
         return wrapper(ctx, node.box, [el], { scaleContent: true, layout: { width: 'fixed', height: 'ratio' } })
       const leaf = leading(ctx, typeOverrides(
         ctx,
@@ -192,7 +192,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       if (!node.floaters.length) return leafArt ?? leaf
       // a host and what rides on it: an auto-layout text host, a picture host scales as one
       // a turned host: its turned bounds, as the cut placed it
-      const host = el.rotation ? node.box : realBox(ctx, node.id, node.box)
+      const host = tilted(el) ? node.box : realBox(ctx, node.id, node.box)
       const riders = node.floaters
         .map((f) => at(ctx, f.id))
         .filter((e): e is CanvasElement => !!e)
@@ -225,7 +225,7 @@ function build(ctx: Ctx, node: RNode): CanvasElement | null {
       const inner = build(ctx, node.inner)
       // a turned card is its own box, turned: the box is its unturned size, not its bounds;
       // a layer behind part of the content: the box is the union, the layer placed in it
-      const own = node.behind ? node.box : bg.rotation ? realBox(ctx, node.id, node.box) : node.box
+      const own = node.behind ? node.box : tilted(bg) ? realBox(ctx, node.id, node.box) : node.box
       const pad = inset(own, node.inner.box, inner)
       const kids = [
         withLayout(bg, { absolute: true, constraints: node.behind ? { h: 'scale', v: 'scale' } : { h: 'left-right', v: 'top-bottom' } }),

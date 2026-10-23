@@ -92,6 +92,15 @@ interface Item {
 const right = (b: RBox) => b.x + b.w
 const bottom = (b: RBox) => b.y + b.h
 
+/**
+ * Turned enough to matter for layout: a tilt of 3° or less (a card set slightly askew) is
+ * laid out as if straight and keeps its tilt as it is drawn.
+ */
+export function tilted(el: CanvasElement): boolean {
+  const r = ((((el.rotation || 0) % 360) + 540) % 360) - 180
+  return Math.abs(r) > 3
+}
+
 /** the axis-aligned box of an element at offset (dx, dy), rotated by its own rotation */
 /**
  * A shape drawn by its own path (`path`, in its 0 0 100 100 box) covers only the path's
@@ -118,7 +127,7 @@ function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
   const drawn = pathBox(el, x, y)
   if (drawn) return drawn
   const r = (((el.rotation || 0) % 180) + 180) % 180
-  if (!r) return { x, y, w: el.width, h: el.height }
+  if (!r || !tilted(el)) return { x, y, w: el.width, h: el.height }
   const a = (r * Math.PI) / 180
   const w = Math.abs(el.width * Math.cos(a)) + Math.abs(el.height * Math.sin(a))
   const h = Math.abs(el.width * Math.sin(a)) + Math.abs(el.height * Math.cos(a))
@@ -150,7 +159,7 @@ export function estimateTextHeight(
  * does not overlap the next one.
  */
 function inkBox(el: CanvasElement, box: RBox): RBox {
-  if (el.type !== 'text' || el.rotation || el.vertical) return box
+  if (el.type !== 'text' || tilted(el) || el.vertical) return box
   const size = el.fontSize || 16
   const widths = lineWidths(el, size)
   const lines = widths.reduce((a, w) => a + Math.max(1, Math.ceil(w / Math.max(1, el.width - 8))), 0)
@@ -264,7 +273,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
     return flat('cols', [cut(a, opts, stuck), cut(b, opts, stuck)])
   }
   // texts whose boxes overlap (boxes drawn taller than their lines) stack in reading order
-  if (items.every((i) => isText(i.el) && !i.el.rotation))
+  if (items.every((i) => isText(i.el) && !tilted(i.el)))
     return flat(
       'rows',
       [...items].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x).map((i) => single(i, opts, stuck)),
@@ -299,7 +308,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (items.some((i) => readingTexts(i.el, []).length)) {
     const layers = items
       // turned pieces stay with their text (a sticker and its label): no layers of them
-      .filter((i) => !isText(i.el) && !i.fixed && i.el.type !== 'group' && !((i.el.rotation || 0) % 360))
+      .filter((i) => !isText(i.el) && !i.fixed && i.el.type !== 'group' && !tilted(i.el))
       .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)
       .slice(0, 3)
     for (let k = 1; k <= layers.length; k++) {
@@ -327,7 +336,7 @@ function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
   if (el.type === 'group' && el.children.length) {
     // a drawing (a chart, a diagram, an icon drawn from parts) stays one picture
     const drawing = el.children.filter((c) => c.deco === 'drawing' || c.type === 'line').length
-    if ((el.rotation || 0) % 360 || drawing >= Math.max(2, el.children.length / 2)) {
+    if (tilted(el) || drawing >= Math.max(2, el.children.length / 2)) {
       readingTexts(el, stuck)
       return { kind: 'canvas', box: it.box, ids: [el.id] }
     }
@@ -460,7 +469,7 @@ function sectionsOf(
   for (const e of page.elements) {
     if (e.hidden) continue
     const parts =
-      isSection(e, W) && e.type === 'group' && !e.rotation
+      isSection(e, W) && e.type === 'group' && !tilted(e)
         ? e.children.filter((c) => c.type === 'group' && !c.hidden && c.width >= 0.9 * W && c.height >= 200)
         : []
     if (parts.length < 2 || e.type !== 'group') {
