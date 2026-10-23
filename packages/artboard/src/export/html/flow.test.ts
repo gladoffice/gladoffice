@@ -19,18 +19,38 @@ function site(elements: CanvasElement[], auto = true): ArtboardDocument {
   const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
   doc.kind = 'site'
   doc.pages[0]!.elements = elements
-  if (auto) doc.pages[0]!.autoLayout = al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } })
+  if (auto)
+    doc.pages[0]!.autoLayout = al({
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+    })
   return doc
 }
 
 const group = (id: string, children: CanvasElement[], more: object = {}): CanvasElement =>
-  ({ id, type: 'group', x: 0, y: 0, width: 1440, height: 200, rotation: 0, opacity: 1, children, ...more }) as never
+  ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 200,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...more,
+  }) as never
 
 const page = (doc: ArtboardDocument) => buildHtmlFiles(doc, 'site').get('index.html') as string
 
 describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   it('an auto-layout group exports as flex', () => {
-    const html = page(site([group('row', [createShape({ id: 'a' }), createShape({ id: 'b' })], { autoLayout: al() })]))
+    const html = page(
+      site([
+        group('row', [createShape({ id: 'a' }), createShape({ id: 'b' })], { autoLayout: al() }),
+      ]),
+    )
     expect(html).toContain('display:flex;flex-direction:row;column-gap:calc(24 * var(--s, 1px))')
     expect(html).toContain('al-in')
     expect(html).not.toContain('artboard-scale" style="transform')
@@ -43,36 +63,63 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   })
 
   it('breakpoint overrides become media rules', () => {
-    const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
-      autoLayout: { direction: 'column' },
-    })
+    const row = setOverride(
+      group('row', [createShape({ id: 'a' })], { autoLayout: al() }),
+      'phone',
+      {
+        autoLayout: { direction: 'column' },
+      },
+    )
     const html = page(site([row]))
-    expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
+    expect(html).toMatch(
+      /@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/,
+    )
   })
 
   it('a collapsed nav exports a details menu', () => {
-    const link = (id: string) => ({ ...createText({ id, text: id, role: 'nav' }), link: { page: doc.pages[0]!.id } })
+    const link = (id: string) => ({
+      ...createText({ id, text: id, role: 'nav' }),
+      link: { page: doc.pages[0]!.id },
+    })
     const doc = site([])
-    const nav = setOverride(group('nav', [link('Home'), link('About')], { autoLayout: al() }), 'tablet', { collapse: true })
+    const nav = setOverride(
+      group('nav', [link('Home'), link('About')], { autoLayout: al() }),
+      'tablet',
+      { collapse: true },
+    )
     doc.pages[0]!.elements = [nav]
     const html = page(doc)
     expect(html).toContain('<details class="al-menu"')
-    expect(html).toMatch(/@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+    expect(html).toMatch(
+      /@media \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/,
+    )
   })
 
-  it('links never take the browser\'s underline or colour', () => {
+  it("links never take the browser's underline or colour", () => {
     const doc = site([])
-    const t = { ...createText({ id: 'go', text: 'Go', role: 'nav' }), link: { page: doc.pages[0]!.id } }
+    const t = {
+      ...createText({ id: 'go', text: 'Go', role: 'nav' }),
+      link: { page: doc.pages[0]!.id },
+    }
     doc.pages[0]!.elements = [group('row', [t], { autoLayout: al() })]
-    for (const html of [page(doc), page({ ...doc, pages: [{ ...doc.pages[0]!, autoLayout: undefined }] })]) {
-      expect(html).toContain('a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}')
-      expect(html).toMatch(/<a [^>]*class="[^"]*artboard-el[^"]*"[^>]*data-el-id="go"|<a [^>]*data-el-id="go"[^>]*class="[^"]*artboard-el/)
+    for (const html of [
+      page(doc),
+      page({ ...doc, pages: [{ ...doc.pages[0]!, autoLayout: undefined }] }),
+    ]) {
+      expect(html).toContain(
+        'a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}',
+      )
+      expect(html).toMatch(
+        /<a [^>]*class="[^"]*artboard-el[^"]*"[^>]*data-el-id="go"|<a [^>]*data-el-id="go"[^>]*class="[^"]*artboard-el/,
+      )
     }
   })
 
   it('exact layout keeps the fixed export for pages with auto layout', () => {
     const doc = site([group('row', [createShape({ id: 'a' })], { autoLayout: al() })])
-    const fixed = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, true).get('index.html') as string
+    const fixed = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, true).get(
+      'index.html',
+    ) as string
     expect(fixed).not.toContain('al-page')
     expect(fixed).toContain('data-width="1440"')
     expect(page(doc)).toContain('al-page')

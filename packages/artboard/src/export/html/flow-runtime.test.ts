@@ -7,7 +7,8 @@ import type { ArtboardDocument, CanvasElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
 
-const LAYOUT = /^(width|height|left|top|right|bottom|inset|margin|padding|min-|max-|flex|grid|order|display|position)/
+const LAYOUT =
+  /^(width|height|left|top|right|bottom|inset|margin|padding|min-|max-|flex|grid|order|display|position)/
 
 function site(kind: 'site' | 'app'): ArtboardDocument {
   const doc = createDocument({ name: 'Flow', width: kind === 'app' ? 390 : 1440, height: 900 })
@@ -25,11 +26,23 @@ function site(kind: 'site' | 'app'): ArtboardDocument {
     height: 300,
     rotation: 0,
     opacity: 1,
-    autoLayout: { direction: 'row', gap: 24, padding: { t: 40, r: 40, b: 40, l: 40 }, align: 'start', justify: 'start' },
+    autoLayout: {
+      direction: 'row',
+      gap: 24,
+      padding: { t: 40, r: 40, b: 40, l: 40 },
+      align: 'start',
+      justify: 'start',
+    },
     children: [text, { ...createShape({ id: 's' }), layout: { width: 'fill' } }],
   } as CanvasElement
   doc.pages[0]!.elements = [row]
-  doc.pages[0]!.autoLayout = { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' }
+  doc.pages[0]!.autoLayout = {
+    direction: 'column',
+    gap: 0,
+    padding: { t: 0, r: 0, b: 0, l: 0 },
+    align: 'start',
+    justify: 'start',
+  }
   return doc
 }
 
@@ -51,7 +64,9 @@ describe('flow export runtime (docs/spec/auto-layout.md, Pure CSS layout)', () =
   for (const kind of ['site', 'app'] as const)
     it(`the ${kind} runtime never writes sizes or positions`, { timeout: 30_000 }, async () => {
       const files = buildHtmlFiles(site(kind), kind)
-      const html = files.get(kind === 'app' ? 'screen-1-page-1.html' : 'index.html') ?? [...files.values()].find((v) => typeof v === 'string' && v.includes('al-page'))
+      const html =
+        files.get(kind === 'app' ? 'screen-1-page-1.html' : 'index.html') ??
+        [...files.values()].find((v) => typeof v === 'string' && v.includes('al-page'))
       expect(typeof html).toBe('string')
       const errors: string[] = []
       const JSDOM = await jsdom()

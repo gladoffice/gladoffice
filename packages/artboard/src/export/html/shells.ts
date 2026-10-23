@@ -89,6 +89,8 @@ export interface DeckSlide {
   height: number
   /** CSS animation value of the page transition */
   transition?: string
+  /** the key (in `sounds`) of the sound the slide plays as it appears */
+  sound?: string
 }
 
 const DECK_CSS = `
@@ -135,12 +137,15 @@ const DECK_RUNTIME = `
     window.scrollTo(0, 0);
     // the slide left stops: its timers, loops and pieces end with it
     if (player) player.finish();
-    player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION));
+    player = artboardPlayer(s, reduceTimeline(TIMELINES[i], MOTION), undefined, typeof artboardSound === 'function' ? artboardSound : undefined);
     if (how === 'back') {
       player.finish();
       // no transition going back (a slide shown again would replay the last one set)
       s.style.animation = '';
     } else {
+      // the slide's own sound, as it appears going forward (docs/spec/sound-effects.md)
+      var sound = s.getAttribute('data-sound');
+      if (sound && how === 'forward' && typeof artboardSound === 'function') artboardSound(sound);
       player.reset();
       player.playAuto();
       var tr = s.getAttribute('data-transition');
@@ -238,6 +243,28 @@ function piecesRuntime(timelines: Timeline[]): string {
   return `${gl}${lens}var motionPieces = function (host) { return (${PIECES_SOURCE})(host, ${maskSource(need.masks, MATERIAL_SOURCE)}, ${SEGMENT_SOURCE}, ${need.gl ? 'motionShader' : 'null'}, ${need.lens ? 'motionLens' : 'null'}); };`
 }
 
+/**
+ * Transition and effect sounds (docs/spec/sound-effects.md, HTML export): `artboardSound(key)`
+ * plays SOUNDS[key] with an Audio element, but only once the viewer has clicked, pressed a
+ * key or touched the page, so the first slide at load is silent and no browser blocks it.
+ */
+const SOUND_RUNTIME = `
+var artboardSound = (function () {
+  var armed = false;
+  function arm() { armed = true; }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
+    addEventListener(e, arm, { capture: true, passive: true });
+  });
+  return function (key) {
+    if (!armed || !SOUNDS[key]) return;
+    try {
+      var played = new Audio(SOUNDS[key]).play();
+      if (played && played.catch) played.catch(function () {});
+    } catch (e) {}
+  };
+})();
+`
+
 /** each exported clip plays at the volume set in the editor */
 const MEDIA_RUNTIME = `
 [].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
@@ -254,8 +281,11 @@ export function deckHtml(
     pause?: string
     /** the document's motion policy (docs/spec/motion.md, 9.27); absent: the system's */
     policy?: MotionPolicy
+    /** the sounds the slides and their effects play: key → file (docs/spec/sound-effects.md) */
+    sounds?: Record<string, string>
   },
 ): string {
+  const sounded = !!opts.sounds && Object.keys(opts.sounds).length > 0
   // a deck that never moves carries only what its final states need (9.26)
   const timelines =
     opts.policy === 'never' ? opts.timelines.map((t) => reduceTimeline(t, 'off')) : opts.timelines
@@ -265,7 +295,7 @@ export function deckHtml(
       (s, i) =>
         `<section class="artboard-slide" data-index="${i}" data-height="${s.height}"${
           s.transition ? ` data-transition="${escapeHtml(s.transition)}"` : ''
-        }>${s.markup}</section>`,
+        }${sounded && s.sound ? ` data-sound="${escapeHtml(s.sound)}"` : ''}>${s.markup}</section>`,
     )
     .join('\n')
   return `${head(
@@ -279,6 +309,7 @@ ${sections}
 <div class="artboard-progress"><i></i></div>
 <script>
 var TIMELINES = ${json(timelines)};
+${sounded ? `var SOUNDS = ${json(opts.sounds)};\n${SOUND_RUNTIME}` : ''}
 ${motionRuntime(opts.policy)}
 ${piecesRuntime(timelines)}
 ${DECK_RUNTIME}
@@ -555,10 +586,13 @@ export function pageHtml(
     : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}">`
   // an app laid out by CSS reaches under the device's bars; its own bars keep clear (safe areas)
   const cover = (html: string) =>
-    opts.responsive && opts.mode === 'app' ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"') : html
+    opts.responsive && opts.mode === 'app'
+      ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"')
+      : html
   const css = opts.responsive
     ? RESPONSIVE_CSS
-    : PAGE_CSS[opts.mode] + scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always')
+    : PAGE_CSS[opts.mode] +
+      scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always')
   return cover(`${head({ ...opts, css: css + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css })}
 <body>
 ${frame}

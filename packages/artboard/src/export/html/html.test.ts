@@ -719,3 +719,38 @@ describe('app transitions in the HTML export (docs/spec/motion.md, 9.12)', () =>
     )
   })
 })
+
+describe('sounds in the HTML export (docs/spec/sound-effects.md)', () => {
+  it('the deck HTML export carries the sounds it uses and plays them only after a gesture', () => {
+    const wav = { name: 'Bell 1.wav', src: `data:audio/wav;base64,${btoa('RIFFxxxxWAVE')}` }
+    const d = { ...doc(), kind: 'deck' as const }
+    d.pages[0]!.transitionSound = 'coin'
+    d.pages[1]!.elements = [
+      createShape({
+        animation: {
+          effect: 'fade',
+          duration: 400,
+          delay: 0,
+          trigger: 'auto',
+          order: 0,
+          sound: wav,
+        },
+      }),
+    ]
+    d.pages[2]!.transitionSound = 'coin'
+    const files = buildHtmlFiles(d)
+    const coin = files.get('sounds/coin.wav') as Uint8Array
+    expect(String.fromCharCode(...coin.subarray(0, 4))).toBe('RIFF')
+    const own = [...files.keys()].filter((k) => k.startsWith('sounds/file-'))
+    expect(own).toHaveLength(1)
+    expect(new TextDecoder().decode(files.get(own[0]!) as Uint8Array)).toBe('RIFFxxxxWAVE')
+    expect([...files.keys()].filter((k) => k.startsWith('sounds/'))).toHaveLength(2)
+    const html = files.get('index.html') as string
+    expect(html).toContain('data-sound="coin"')
+    expect(html).toContain('"coin":"sounds/coin.wav"')
+    expect(html).toContain('pointerdown')
+    // a website carries none
+    const site = buildHtmlFiles({ ...d, kind: 'site' })
+    expect([...site.keys()].some((k) => k.startsWith('sounds/'))).toBe(false)
+  })
+})

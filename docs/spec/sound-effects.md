@@ -167,7 +167,7 @@ Mapping (ECMA-376 Part 1, 19.5.73 `snd`, 19.5.94 `sndAc`, 19.5.81 `subTnLst`, 19
 ## HTML export
 
 - A deck's HTML export writes each sound it uses once to `sounds/<id>.wav` (an imported one
-  to `sounds/file-<hash>.wav`), gives the runtime `SOUNDS` (key → path) and each slide its
+  to `sounds/file-<hash>.<ext>`, its type's extension), gives the runtime `SOUNDS` (key → path) and each slide its
   `data-sound`. The page plays a slide's sound when it appears going forward and an
   effect's sound when its step starts (the player's hook), with `new Audio(path)`.
 - **After a user gesture only:** nothing plays until the viewer has clicked, pressed a key

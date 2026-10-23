@@ -74,7 +74,12 @@ const PX = /(-?\d*\.?\d+)px\b/g
 /** the flex container of an auto layout */
 function containerDecls(al: AutoLayout): Decls {
   const a = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' }
-  const j = { start: 'flex-start', center: 'center', end: 'flex-end', 'space-between': 'space-between' }
+  const j = {
+    start: 'flex-start',
+    center: 'center',
+    end: 'flex-end',
+    'space-between': 'space-between',
+  }
   return {
     display: 'flex',
     'flex-direction': al.direction,
@@ -124,7 +129,8 @@ function childDecls(
       d.width = px(el.width)
       d['max-width'] = '100%'
       // a text in a row too narrow for it gives way down to its longest word
-      if (row && el.type === 'text') Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
+      if (row && el.type === 'text')
+        Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
     } else d.width = 'auto'
     // text paints over the art it was set on (an overlap kept as a negative margin)
     if (el.type === 'text') d['z-index'] = '1'
@@ -144,9 +150,21 @@ function childDecls(
     d.margin = m ? `${sp(m.t)} ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : '0px'
     if (order !== undefined) d.order = String(order)
     // an app's bars stay at the viewport's edge, clear of the device's own (safe areas)
-    if (l.pin === 'top') Object.assign(d, { position: 'sticky', top: '0px', 'z-index': '10', 'padding-top': 'env(safe-area-inset-top, 0px)' })
+    if (l.pin === 'top')
+      Object.assign(d, {
+        position: 'sticky',
+        top: '0px',
+        'z-index': '10',
+        'padding-top': 'env(safe-area-inset-top, 0px)',
+      })
     if (l.pin === 'bottom')
-      Object.assign(d, { position: 'sticky', bottom: '0px', 'margin-top': 'auto', 'z-index': '10', 'padding-bottom': 'env(safe-area-inset-bottom, 0px)' })
+      Object.assign(d, {
+        position: 'sticky',
+        bottom: '0px',
+        'margin-top': 'auto',
+        'z-index': '10',
+        'padding-bottom': 'env(safe-area-inset-bottom, 0px)',
+      })
     return d
   }
   // by constraints, from the stored offsets in the parent's design box
@@ -216,7 +234,10 @@ function strip(n: HTMLElement): HTMLElement {
   return n
 }
 
-const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
+const style = (d: Decls) =>
+  Object.entries(d)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')
 
 function diff(a: Decls, b: Decls): Decls {
   const out: Decls = {}
@@ -268,7 +289,10 @@ export function flowMarkup(
   const BPS: Width[] = ['desktop', 'tablet', 'phone']
   const rules: Rule[] = []
   const inner = (n: HTMLElement) =>
-    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id')) as HTMLElement | undefined
+    Array.from(n.children).find(
+      (c) =>
+        c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id'),
+    ) as HTMLElement | undefined
   let menus = 0
 
   // the page: the root container
@@ -282,23 +306,35 @@ export function flowMarkup(
     overflow: 'clip',
     '--s': i || opts.app ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
     // an app is a screen at least as tall as the viewport, a phone-wide column on a desktop
-    ...(opts.app ? { 'min-height': '100dvh', 'max-width': i ? 'none' : `${APP.maxWidth}px`, margin: '0 auto' } : {}),
+    ...(opts.app
+      ? { 'min-height': '100dvh', 'max-width': i ? 'none' : `${APP.maxWidth}px`, margin: '0 auto' }
+      : {}),
   })) as unknown as [Decls, Decls, Decls]
   const bg = root.style.background
   root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
   // the menu's and the call-to-action bar's ground: the page's colour, else white
-  const solid = isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
+  const solid =
+    isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
   root.style.setProperty('--menu-bg', solid ? (page.background as string) : '#ffffff')
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
-  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
+  const visit = (
+    els: CanvasElement[],
+    parent: (bp: Width) => AutoLayout | null,
+    design: { w: number; h: number },
+    scaled: boolean,
+  ) => {
     for (const el of els) {
       const n = nodes.get(el.id)
       if (!n) continue
       const sel = `[data-el-id="${el.id.replace(/["\\]/g, '\\$&')}"]`
       const eff = BPS.map((bp) => effectiveElement(el, bp))
-      const kept = { transform: n.style.transform, opacity: n.style.opacity, filter: n.style.filter }
+      const kept = {
+        transform: n.style.transform,
+        opacity: n.style.opacity,
+        filter: n.style.filter,
+      }
       // design chrome (a drawn status bar) is never exported: the device draws its own
       if (el.chrome) {
         n.setAttribute('style', 'display:none')
@@ -308,10 +344,17 @@ export function flowMarkup(
         const decls = BPS.map((bp, i) => {
           const o = overrideAt(el.responsive, bp)
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
-          const d = childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : o.order, parent(bp), design)
+          const d = childDecls(
+            eff[i]!,
+            hidden,
+            bp === 'desktop' ? undefined : o.order,
+            parent(bp),
+            design,
+          )
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
-          if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          if (!hidden && el.type === 'group' && el.autoLayout)
+            Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
           return d
         }) as [Decls, Decls, Decls]
         n.setAttribute('style', style(decls[0]))
@@ -325,7 +368,10 @@ export function flowMarkup(
         }
       // text: sizes in units of the breakpoint's size; desktop display type is fluid
       if (el.type === 'text' && !scaled) {
-        for (const t of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]'))]) {
+        for (const t of [
+          n,
+          ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]')),
+        ]) {
           const fs = t.style.fontSize
           if (fs.endsWith('px')) t.style.fontSize = `calc(${parseFloat(fs)} * var(--fu, 1px))`
         }
@@ -333,7 +379,9 @@ export function flowMarkup(
         const fu = eff.map((e, i) => {
           if (i === 0)
             return size > 22 && !opts.app
-              ? { '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)` }
+              ? {
+                  '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)`,
+                }
               : { '--fu': '1px' }
           const k = e.type === 'text' ? e.fontSize / size : 1
           return { '--fu': `${Math.round(k * 1e4) / 1e4}px` }
@@ -346,9 +394,21 @@ export function flowMarkup(
         const soft = softBreaks(el)
         if (soft.length) markSoftBreaks(n, el.text, soft)
         const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
-        rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
+        rules.push({
+          sel: `${sel} [style*="text-align"]`,
+          decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [
+            Decls,
+            Decls,
+            Decls,
+          ],
+        })
         const lh = eff.map((e) => (e.type === 'text' ? e.lineHeight : 0))
-        rules.push({ sel: `${sel} [style*="line-height"]`, decls: lh.map((v, i) => (i && v !== el.lineHeight ? { 'line-height': String(v) } : {})) as [Decls, Decls, Decls] })
+        rules.push({
+          sel: `${sel} [style*="line-height"]`,
+          decls: lh.map((v, i) =>
+            i && v !== el.lineHeight ? { 'line-height': String(v) } : {},
+          ) as [Decls, Decls, Decls],
+        })
       }
       if (el.type !== 'group') continue
       const box = inner(n)
@@ -366,7 +426,10 @@ export function flowMarkup(
           svg.setAttribute('height', '100%')
         }
         for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
-          s.setAttribute('style', s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`))
+          s.setAttribute(
+            'style',
+            s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`),
+          )
         continue
       }
       if (scaled) continue
@@ -391,11 +454,17 @@ export function flowMarkup(
         box.classList.add('al-in')
         rules.push({ sel: `${sel}>.al-in`, decls: cd })
         // a group drawn as a menu button where it collapses (docs/spec/auto-layout.md, Nav)
-        const collapse = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse)
+        const collapse = BPS.map(
+          (bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse,
+        )
         if (collapse.some(Boolean)) {
-          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]')).filter((a) => !a.closest('.al-menu'))
+          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]')).filter(
+            (a) => !a.closest('.al-menu'),
+          )
           if (links.length) {
-            const firstText = (els: CanvasElement[]): Extract<CanvasElement, { type: 'text' }> | undefined => {
+            const firstText = (
+              els: CanvasElement[],
+            ): Extract<CanvasElement, { type: 'text' }> | undefined => {
               for (const c of els) {
                 if (c.type === 'text') return c
                 const t = c.type === 'group' ? firstText(c.children) : undefined
@@ -405,8 +474,12 @@ export function flowMarkup(
             const first = firstText(g.children)
             const d = doc.createElement('details')
             d.className = 'al-menu'
-            d.style.setProperty('--menu-fg', first && isPlainColor(first.color) ? first.color : '#111')
-            if (first?.fontFamily) d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
+            d.style.setProperty(
+              '--menu-fg',
+              first && isPlainColor(first.color) ? first.color : '#111',
+            )
+            if (first?.fontFamily)
+              d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
             const s = doc.createElement('summary')
             s.setAttribute('aria-label', opts.menu ?? 'Menu')
             s.appendChild(doc.createElement('i'))
@@ -415,7 +488,9 @@ export function flowMarkup(
               const b = doc.createElement('a')
               b.href = a.getAttribute('href')!
               // a link on a button's shape: the button's label
-              const label = (a.textContent ?? '').trim() || (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
+              const label =
+                (a.textContent ?? '').trim() ||
+                (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
               if (!label) continue
               b.textContent = label
               nav.appendChild(b)
@@ -423,18 +498,48 @@ export function flowMarkup(
             d.append(s, nav)
             n.appendChild(d)
             menus++
-            rules.push({ sel: `${sel}>.al-in`, decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
-            rules.push({ sel: `${sel}>.al-menu`, decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
-            rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
+            rules.push({
+              sel: `${sel}>.al-in`,
+              decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls],
+            })
+            rules.push({
+              sel: `${sel}>.al-menu`,
+              decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls],
+            })
+            rules.push({
+              sel,
+              decls: collapse.map((c) =>
+                c
+                  ? {
+                      display: 'flex',
+                      'justify-content': 'flex-end',
+                      'align-items': 'center',
+                      overflow: 'visible',
+                      'min-height': '44px',
+                    }
+                  : {},
+              ) as [Decls, Decls, Decls],
+            })
           }
         }
-        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false)
+        visit(
+          g.children,
+          (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!,
+          { w: g.width, h: g.height },
+          false,
+        )
         // a swipe row's children: a share of the row each, snapping
-        const swipe = BPS.map((_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe)
+        const swipe = BPS.map(
+          (_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe,
+        )
         if (swipe.some(Boolean))
           rules.push({
             sel: `${sel}>.al-in>[data-el-id]`,
-            decls: swipe.map((on) => (on ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' } : {})) as [Decls, Decls, Decls],
+            decls: swipe.map((on) =>
+              on
+                ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' }
+                : {},
+            ) as [Decls, Decls, Decls],
           })
         // an accordion: each heading and what follows it as <details>, the stack hidden there
         const acc = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).accordion)
@@ -444,10 +549,18 @@ export function flowMarkup(
           list.className = 'al-acc'
           // a card's ground colours its question (its text was set on it)
           const groundOf = (head: CanvasElement): string | undefined => {
-            const card = g.children.find((c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`)) as GroupElement | undefined
+            const card = g.children.find(
+              (c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`),
+            ) as GroupElement | undefined
             const find = (els: CanvasElement[]): string | undefined => {
               for (const c of els) {
-                if (c.layout?.absolute && c.type === 'shape' && isPlainColor(c.fill) && c.fill !== 'transparent') return c.fill
+                if (
+                  c.layout?.absolute &&
+                  c.type === 'shape' &&
+                  isPlainColor(c.fill) &&
+                  c.fill !== 'transparent'
+                )
+                  return c.fill
                 const f = c.type === 'group' ? find(c.children) : undefined
                 if (f) return f
               }
@@ -457,7 +570,11 @@ export function flowMarkup(
           for (const p of pairs) {
             const d = doc.createElement('details')
             const ground = groundOf(p.head)
-            if (ground) d.setAttribute('style', `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`)
+            if (ground)
+              d.setAttribute(
+                'style',
+                `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
+              )
             const sm = doc.createElement('summary')
             const head = nodes.get(p.head.id)?.cloneNode(true) as HTMLElement | undefined
             if (head) sm.appendChild(strip(head))
@@ -469,8 +586,14 @@ export function flowMarkup(
             list.appendChild(d)
           }
           n.appendChild(list)
-          rules.push({ sel: `${sel}>.al-in`, decls: acc.map((a) => (a ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
-          rules.push({ sel: `${sel}>.al-acc`, decls: acc.map((a) => (a ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+          rules.push({
+            sel: `${sel}>.al-in`,
+            decls: acc.map((a) => (a ? { display: 'none' } : {})) as [Decls, Decls, Decls],
+          })
+          rules.push({
+            sel: `${sel}>.al-acc`,
+            decls: acc.map((a) => (a ? { display: 'block' } : {})) as [Decls, Decls, Decls],
+          })
         }
       } else if (box) {
         // an absolute group: its children by their constraints
@@ -479,7 +602,12 @@ export function flowMarkup(
       }
     }
   }
-  visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
+  visit(
+    page.elements,
+    (bp) => pages[BPS.indexOf(bp)]!.autoLayout!,
+    { w: designWidth, h: page.height ?? 0 },
+    false,
+  )
 
   // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
@@ -496,7 +624,8 @@ export function flowMarkup(
   // scroll motion's structure (docs/spec/auto-layout.md, Scroll motion): each top-level
   // section says where it was designed; a pinned section sticks in a wrapper as tall as its
   // scroll; a sticking element is sticky from where it was designed to stick
-  for (const el of page.elements) nodes.get(el.id)?.setAttribute('data-al-y', String(Math.round(el.y)))
+  for (const el of page.elements)
+    nodes.get(el.id)?.setAttribute('data-al-y', String(Math.round(el.y)))
   const abs = new Map<string, number>()
   const walk = (els: CanvasElement[], dy: number) => {
     for (const e of els) {
@@ -514,7 +643,10 @@ export function flowMarkup(
     wrap.setAttribute('data-al-y', String(Math.round(abs.get(p.id) ?? 0)))
     // the scroll length is content after the section (a sticky element moves only within its
     // container's content box, never into its padding)
-    wrap.setAttribute('style', `align-self:stretch;flex:none;--pin:calc(${Math.round(p.d)}px + ${Math.round(p.dv * 100)}vh)`)
+    wrap.setAttribute(
+      'style',
+      `align-self:stretch;flex:none;--pin:calc(${Math.round(p.d)}px + ${Math.round(p.dv * 100)}vh)`,
+    )
     n.parentElement.insertBefore(wrap, n)
     wrap.appendChild(n)
     n.classList.add('al-pinned')
@@ -549,6 +681,8 @@ export function flowMarkup(
   })
   void menus
   // around an app on a desktop window: a quiet backdrop
-  const around = opts.app ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}` : ''
+  const around = opts.app
+    ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}`
+    : ''
   return { markup: tpl.innerHTML, css: blocks.filter(Boolean).join('\n') + around }
 }
