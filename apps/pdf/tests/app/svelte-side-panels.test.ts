@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: Apache-2.0
+import '../engine/helpers/pdfium';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { fireEvent, waitFor, within } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
+import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
+import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
+import { initI18n, changeLanguage } from '@/app/i18n';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { useUiStore } from '@/app/stores/uiStore';
+import { useFormStore } from '@/app/forms/formActions';
+import { undoDocumentOp } from '@/app/document/runDocumentOp';
+import { createBlankDocument } from '@/engine/pdfium/create';
+import { createAnnotation, readAnnotations, ANNOT } from '@/engine/pdfium/annots';
+import { createField, readFields, FIELD } from '@/engine/pdfium/forms';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
+
+const mounted: ReturnType<typeof mount>[] = [];
+beforeEach(async () => {
+  await initI18n();
+  await changeLanguage('en');
+  useViewStore.setState({
+    leftPanel: 'pages',
+    tool: 'hand',
+    tab: 'home',
+    selectedPages: [],
+    currentPage: 0,
+  });
+  useAnnotationStore.setState({ selected: null });
+  useFormStore.setState({ selected: null });
+  useUiStore.setState({ busy: null });
+  // These tests exercise page operations; thumbnails remain outside the viewport.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(async () => {
+  for (const item of mounted.splice(0)) await unmount(item);
+  document.body.replaceChildren();
+  useDocumentStore.getState().close();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+function setup(component: typeof LeftPanel = LeftPanel) {
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted.push(mount(component, { target }));
+  flushSync();
+  return within(target);
+}
+async function open(pages = 1) {
+  await useDocumentStore
+    .getState()
+    .openBytes({ name: 'panels.pdf', bytes: await createBlankDocument(pages) });
+}
+
+it('PDF page panel applies context actions to the selection and reorders dragged pages', async () => {
+  await open(4);
+  const ui = setup();
+  fireEvent.click(ui.getByTestId('thumb-0'));
+  fireEvent.click(ui.getByTestId('thumb-1'), { ctrlKey: true });
+  fireEvent.click(ui.getByTestId('thumb-2'), { shiftKey: true });
+  fireEvent.click(ui.getByTestId('thumb-0'), { metaKey: true });
+  flushSync();
+  expect(useViewStore.getState().selectedPages).toEqual([1, 2]);
+  expect(ui.getByTestId('thumb-2')).toHaveAttribute('data-selected', 'true');
+  fireEvent.contextMenu(ui.getByTestId('thumb-1'), { clientX: 100, clientY: 200 });
+  flushSync();
+  fireEvent.click(ui.getByRole('menuitem', { name: 'Rotate right 90°' }));
+  await waitFor(() =>
+    expect(useDocumentStore.getState().pages.map((p) => p.rotation)).toEqual([0, 1, 1, 0]),
+  );
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  const data = new Map<string, string>();
+  const dataTransfer = {
+    types: ['application/x-gladoffice-pdf-pages'],
+    setData: (type: string, value: string) => data.set(type, value),
+    getData: (type: string) => data.get(type) ?? '',
+    effectAllowed: '',
+    dropEffect: '',
+  };
+  fireEvent.dragStart(ui.getByTestId('thumb-1').parentElement!, { dataTransfer });
+  const last = ui.getByTestId('thumb-3').parentElement!;
+  fireEvent(
+    last,
+    Object.assign(new MouseEvent('dragover', { bubbles: true, cancelable: true, clientY: 10 }), {
+      dataTransfer,
+    }),
+  );
+  flushSync();
+  expect(last).toHaveClass('after:bg-blue-600');
+  fireEvent(
+    last,
+    Object.assign(new MouseEvent('drop', { bubbles: true, cancelable: true, clientY: 10 }), {
+      dataTransfer,
+    }),
+  );
+  await waitFor(() =>
+    expect(useDocumentStore.getState().pages.map((p) => p.rotation)).toEqual([0, 0, 1, 1]),
+  );
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  expect(await undoDocumentOp()).toBe(true);
+  flushSync();
+  expect(useDocumentStore.getState().pages.map((p) => p.rotation)).toEqual([0, 1, 1, 0]);
+  fireEvent.click(ui.getByTestId('panel-pages'));
+  flushSync();
+  expect(ui.queryByTestId('pages-panel')).toBeNull();
+  fireEvent.click(ui.getByTestId('panel-pages'));
+  flushSync();
+  expect(ui.getByTestId('thumb-0')).toHaveAttribute('aria-current', 'page');
+});
+
+it('PDF comment and annotation properties edit real annotations and retain undo', async () => {
+  await open();
+  const doc = useDocumentStore.getState().doc!;
+  createAnnotation(doc, 0, {
+    subtype: ANNOT.SQUARE,
+    name: 'note',
+    contents: 'Original note',
+    rect: { left: 20, bottom: 20, right: 80, top: 80 },
+  });
+  useDocumentStore.getState().bump();
+  const ui = setup();
+  fireEvent.click(ui.getByTestId('panel-comments'));
+  flushSync();
+  fireEvent.click(ui.getByText('Original note'));
+  const properties = setup(PropertiesPanel);
+  const contents = properties.getByTestId('prop-contents');
+  expect(contents).toHaveValue('Original note');
+  fireEvent.input(contents, { target: { value: 'Revised note' } });
+  fireEvent.blur(contents);
+  await waitFor(() => expect(ui.getByText('Revised note')).toBeInTheDocument());
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  expect(await undoDocumentOp()).toBe(true);
+  await waitFor(() => expect(ui.getByText('Original note')).toBeInTheDocument());
+  fireEvent.doubleClick(ui.getByText('Original note'));
+  flushSync();
+  expect(ui.getByTestId('comment-editor')).toHaveFocus();
+  fireEvent.input(ui.getByTestId('comment-editor'), { target: { value: 'Edited in comments' } });
+  fireEvent.blur(ui.getByTestId('comment-editor'));
+  await waitFor(() => expect(ui.getByText('Edited in comments')).toBeInTheDocument());
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  fireEvent.click(ui.getByRole('button', { name: 'Reply' }));
+  flushSync();
+  expect(ui.getByTestId('reply-input')).toHaveFocus();
+  fireEvent.input(ui.getByTestId('reply-input'), { target: { value: 'A reply' } });
+  fireEvent.keyDown(ui.getByTestId('reply-input'), { key: 'Enter' });
+  await waitFor(() => expect(ui.getByText('A reply')).toBeInTheDocument());
+  expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(2);
+});
+
+it('PDF field properties edit names and flags and show the restored value after undo', async () => {
+  await open();
+  createField(useDocumentStore.getState().doc!, 0, {
+    type: FIELD.TEXTFIELD,
+    name: 'City',
+    value: 'Paris',
+    rect: { left: 20, bottom: 20, right: 180, top: 50 },
+  });
+  useDocumentStore.getState().bump();
+  const field = readFields(useDocumentStore.getState().doc!, 0)[0]!;
+  useViewStore.setState({ tab: 'forms' });
+  useFormStore.getState().select({ pageIndex: 0, index: field.index, name: field.name });
+  const ui = setup(PropertiesPanel);
+  expect(ui.getByDisplayValue('Paris')).toBeInTheDocument();
+  fireEvent.input(ui.getByTestId('field-name'), { target: { value: 'Town' } });
+  fireEvent.blur(ui.getByTestId('field-name'));
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  expect(ui.getByTestId('field-name')).toHaveValue('Town');
+  fireEvent.click(ui.getByRole('checkbox', { name: 'Required' }));
+  await waitFor(() =>
+    expect(readFields(useDocumentStore.getState().doc!, 0)[0]!.required).toBe(true),
+  );
+  await waitFor(() => expect(useUiStore.getState().busy).toBeNull());
+  expect(await undoDocumentOp()).toBe(true);
+  await waitFor(() => expect(ui.getByRole('checkbox', { name: 'Required' })).not.toBeChecked());
+});
+
+it('PDF signatures panel verifies a real signed file and drops it when another document opens', async () => {
+  const { id } = await createSelfSignedId({ name: 'Panel Signer', password: 'test', days: 30 });
+  const bytes = await signDocument(await createBlankDocument(), { id, pageIndex: 0 });
+  await useDocumentStore.getState().openBytes({ name: 'signed.pdf', bytes });
+  const ui = setup();
+  fireEvent.click(ui.getByTestId('panel-signatures'));
+  flushSync();
+  await waitFor(
+    () => expect(ui.getByTestId('signature-0')).toHaveAttribute('data-status', 'untrusted'),
+    { timeout: 10000 },
+  );
+  expect(ui.getByText('Panel Signer')).toBeInTheDocument();
+  await open();
+  await waitFor(() => expect(ui.queryByTestId('signature-0')).toBeNull());
+  await waitFor(() =>
+    expect(ui.getByText('This document has no digital signatures.')).toBeInTheDocument(),
+  );
+});

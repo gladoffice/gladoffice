@@ -1,7 +1,7 @@
 // Modified by GladOffice.
 import { Tooltip } from 'radix-ui';
 import { Ribbon } from './components/ribbon/Ribbon';
-import { LeftPanel } from './components/panels/LeftPanel';
+import LeftPanel from './components/panels/LeftPanel.svelte';
 import { CommentedPageStage } from './components/stage/CommentedPageStage';
 import XfaWarningHost from './components/dialogs/XfaWarningHost.svelte';
 import StatusBar from './components/StatusBar.svelte';
@@ -19,7 +19,7 @@ import { SvelteFeature } from './components/SvelteFeature';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useViewStore } from './stores/viewStore';
-import { PropertiesPanel } from './components/panels/PropertiesPanel';
+import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
 import { EditorHotkeys } from './editor/EditorHotkeys';
 
 export function App() {
@@ -50,7 +50,7 @@ export function App() {
         <Ribbon />
         <div className="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="pdf-workspace">
           <div className="flex min-h-0 min-w-0 flex-1">
-            {hasDoc && <LeftPanel />}
+            {hasDoc && <SvelteFeature component={LeftPanel} props={{}} />}
             <main className="relative flex min-w-0 flex-1 flex-col">
               {hasDoc && <SvelteFeature component={FindBar} props={{}} />}
               <div className="relative min-h-0 flex-1">
@@ -62,7 +62,7 @@ export function App() {
               </div>
             </main>
           </div>
-          {showProps && <PropertiesPanel />}
+          {showProps && <SvelteFeature component={PropertiesPanel} props={{}} />}
         </div>
         {editing && <EditorHotkeys />}
         <SvelteFeature component={StatusBar} props={{}} />

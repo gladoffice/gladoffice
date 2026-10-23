@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
 import { initI18n } from '@/app/i18n';
 import { useDocumentStore } from '@/app/stores/documentStore';
-import { PagesPanel } from '@/app/components/panels/PagesPanel';
+import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
 
 const queue = vi.hoisted(() => ({
   enqueueRender: vi.fn((_key: string, _priority: number, run: () => unknown) =>
@@ -55,8 +56,17 @@ beforeAll(() => {
     },
   );
 });
-afterEach(() => {
-  cleanup();
+const mounted: ReturnType<typeof mount>[] = [];
+function setup() {
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted.push(mount(PagesPanel, { target }));
+  flushSync();
+}
+
+afterEach(async () => {
+  for (const item of mounted.splice(0)) await unmount(item);
+  document.body.replaceChildren();
   observers.length = 0;
   queue.enqueueRender.mockClear();
   queue.cancelRender.mockClear();
@@ -71,26 +81,29 @@ it('PDF thumbnail releases its render when it leaves the viewport and renders ag
     ],
     pageRevisions: [1, 1],
   });
-  render(<PagesPanel />);
+  setup();
   const canvas = screen.getByTestId('thumb-0').querySelector('canvas')!;
   // The margin is measured from the scrolling panel, not the window.
   const options = observers.find((o) => o.node === canvas)?.options;
   expect(options?.root === screen.getByTestId('pages-panel')).toBe(true);
   expect(options?.rootMargin).toBe('300px 0px');
 
-  await act(async () => report(canvas, true));
+  flushSync(() => report(canvas, true));
+  await Promise.resolve();
   expect(queue.enqueueRender).toHaveBeenCalledTimes(1);
   expect(canvas.width).toBe(120);
   expect(canvas.height).toBe(170);
 
   // Far away: the pending job is dropped and the bitmap released; the box keeps its size.
-  await act(async () => report(canvas, false));
+  flushSync(() => report(canvas, false));
+  await Promise.resolve();
   expect(queue.cancelRender).toHaveBeenCalledWith('thumb:0:1');
   expect(canvas.width).toBe(0);
   expect(canvas.height).toBe(0);
   expect(canvas.style.aspectRatio).toBe('595 / 842');
 
-  await act(async () => report(canvas, true));
+  flushSync(() => report(canvas, true));
+  await Promise.resolve();
   expect(queue.enqueueRender).toHaveBeenCalledTimes(2);
   expect(canvas.width).toBe(120);
 });

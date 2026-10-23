@@ -31,6 +31,8 @@ import { gladofficePlatform } from './platform';
 import { exportPdfAs, PDF_EXPORT_FORMATS } from './control-export';
 import { configureFonts } from './fonts';
 import { fontCache } from './font-cache';
+import { installScreenTips } from '@gladoffice/ui/screentip';
+import '@gladoffice/ui/screentip.css';
 import '@gladoffice/ui/tokens.css';
 import '@/app/styles.css';
 import './theme.css';
@@ -75,6 +77,7 @@ export async function mountEditor(
   const releaseCjkPreferences = installCjkPreferences(cjkPreferences);
   await initI18n(lang);
 
+  const releaseScreenTips = installScreenTips();
   const root = createRoot(container);
   root.render(createElement(App));
   if (context.file) {
@@ -388,6 +391,7 @@ export async function mountEditor(
       stopDocument();
       stopEditor();
       root.unmount();
+      releaseScreenTips();
       releaseCjkPreferences();
       if (getPlatform() === platform) {
         useDocumentStore.getState().close();

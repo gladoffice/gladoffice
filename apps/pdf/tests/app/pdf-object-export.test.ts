@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { cleanup, renderHook } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { AttachmentsPanel } from '@/app/components/panels/AttachmentsPanel';
+import AttachmentsPanel from '@/app/components/panels/AttachmentsPanel.svelte';
 import { useEditActions } from '@/app/editor/hooks/useEditActions';
 import { setPlatform, type Platform } from '@/platform';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -21,14 +23,28 @@ import { unzlibSync } from 'fflate';
 import * as pngEncoder from '@/engine/text/util/externalImageEdit';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/web-svelte/reactive', async (original) => ({
+  ...(await original<typeof import('@/web-svelte/reactive')>()),
+  t: (key: string) => key,
+}));
 const saveAs = vi.fn<Platform['saveAs']>();
 beforeEach(() => {
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn() });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
-afterEach(() => {
+const mounted: ReturnType<typeof mount>[] = [];
+function setup() {
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted.push(mount(AttachmentsPanel, { target }));
+  flushSync();
+}
+
+afterEach(async () => {
   cleanup();
+  for (const item of mounted.splice(0)) await unmount(item);
+  document.body.replaceChildren();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
 });
@@ -68,8 +84,9 @@ async function openObjects(permissions?: number) {
 describe('PDF attachment and selected-image exports', () => {
   it('attachment save rejects a real encrypted copy-denied document', async () => {
     await openObjects(PERMISSION.PRINT);
-    render(<AttachmentsPanel />);
+    setup();
     fireEvent.click(screen.getByTitle('panels.attachmentSave'));
+    flushSync();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(saveAs).not.toHaveBeenCalled();
   });
@@ -89,8 +106,9 @@ describe('PDF attachment and selected-image exports', () => {
       const bytes = await currentDocumentBytes();
       const history = editorStore.history.size();
       const dirty = useDocumentStore.getState().dirty;
-      render(<AttachmentsPanel />);
+      setup();
       fireEvent.click(screen.getByTitle('panels.attachmentSave'));
+      flushSync();
       await vi.waitFor(() => expect(saveAs).toHaveBeenCalledOnce());
       expect(saveAs.mock.calls[0]![0]).toBe('report.txt');
       expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toBe('original attachment');

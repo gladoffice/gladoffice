@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, within } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
-import { BookmarksPanel } from '@/app/components/panels/BookmarksPanel';
+import BookmarksPanel from '@/app/components/panels/BookmarksPanel.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
@@ -10,12 +11,21 @@ import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { initI18n, changeLanguage } from '@/app/i18n';
-import { SvelteFeature } from '@/app/components/SvelteFeature';
 import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
 import en from '@/locales/en.json';
 
-afterEach(() => {
-  cleanup();
+const mounted: ReturnType<typeof mount>[] = [];
+function setup() {
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted.push(mount(BookmarksPanel, { target }));
+  flushSync();
+  return { ...within(target), container: target };
+}
+
+afterEach(async () => {
+  for (const item of mounted.splice(0)) await unmount(item);
+  document.body.replaceChildren();
   useDocumentStore.getState().close();
 });
 it('PDF narrow bookmark toolbar retains every action without changing the outline', async () => {
@@ -34,21 +44,24 @@ it('PDF narrow bookmark toolbar retains every action without changing the outlin
     },
   ]);
   const before = doc.save();
-  const view = render(<BookmarksPanel />);
+  const view = setup();
   const add = view.getByRole('button', { name: 'Add bookmark for the current page' });
   const toolbar = add.parentElement!;
   expect(toolbar).toHaveClass('flex-wrap', 'sm:flex-nowrap');
   expect(toolbar.querySelectorAll('button')).toHaveLength(6);
   fireEvent.click(view.getByTestId('bookmark-0.0'));
+  flushSync();
   for (const button of toolbar.querySelectorAll('button')) {
     expect(button).toBeEnabled();
     button.focus();
     expect(button).toHaveFocus();
   }
   fireEvent.click(view.getByRole('button', { name: 'Rename' }));
+  flushSync();
   const title = view.getByDisplayValue('Child bookmark');
   expect(title).toHaveFocus();
   fireEvent.keyDown(title, { key: 'Escape' });
+  flushSync();
   expect(view.getByText('Child bookmark')).toBeInTheDocument();
   expect(useDocumentStore.getState().dirty).toBe(false);
   expect(doc.save()).toEqual(before);
@@ -61,9 +74,10 @@ it('PDF bookmark fallback navigates to heading geometry without changing documen
     .openBytes({ name: 'headings.pdf', bytes: await headingFixture() });
   const before = useDocumentStore.getState().doc!.save();
   const history = useHistoryStore.getState();
-  const view = render(<BookmarksPanel />);
+  const view = setup();
   await waitFor(() => expect(view.getByTestId('heading-outline')).toBeTruthy());
   fireEvent.click(view.getByRole('button', { name: 'Section 2' }));
+  flushSync();
   expect(useViewStore.getState().scrollTarget).toMatchObject({
     page: 1,
     fraction: expect.any(Number),
@@ -78,15 +92,16 @@ it('PDF embedded bookmarks win and stale heading scans cannot replace a new outl
   await initI18n();
   await changeLanguage('en');
   await useDocumentStore.getState().openBytes({ name: 'old.pdf', bytes: await headingFixture() });
-  const view = render(<BookmarksPanel />);
+  const view = setup();
   const bytes = await createBlankDocument(1);
-  await act(async () => {
+  {
     await useDocumentStore.getState().openBytes({ name: 'new.pdf', bytes });
     writeBookmarks(useDocumentStore.getState().doc!, [
       { title: 'Authored bookmark', pageIndex: 0, children: [] },
     ]);
     useDocumentStore.getState().bump();
-  });
+  }
+  flushSync();
   await waitFor(() => expect(view.getByText('Authored bookmark')).toBeTruthy());
   expect(view.queryByTestId('heading-outline')).toBeNull();
   expect(view.queryByText('Chapter 1')).toBeNull();
@@ -103,9 +118,13 @@ it('PDF heading outline toggles have their own name and indent on the logical st
       children: [{ title: 'Detail', pageIndex: 0, fraction: 0.3, children: [] }],
     },
   ];
-  const view = render(
-    <SvelteFeature component={HeadingOutline} props={{ lang: 'en', nodes, onNavigate: vi.fn() }} />,
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted.push(
+    mount(HeadingOutline, { target, props: { lang: 'en', nodes, onNavigate: vi.fn() } }),
   );
+  flushSync();
+  const view = { ...within(target), container: target };
   expect(view.getAllByRole('button', { name: 'Introduction' })).toHaveLength(1);
   expect(view.getByRole('button', { name: en.view.subheadings })).toHaveAttribute(
     'aria-expanded',
