@@ -156,8 +156,11 @@ function placeInner(outer: RBox, cut: RBox, inner: CanvasElement): CanvasElement
   const r = outer.x + outer.w - inner.x - inner.width
   const t = cut.y - outer.y
   if (l >= 0 && r >= 0 && t >= 0) return withLayout(inner, { width: 'fill' })
+  // it keeps its designed width even where the container is narrower (a label wider than
+  // its pill), so its words never break apart
   return withLayout(inner, {
     width: 'fixed',
+    minWidth: r1(inner.width),
     margin: { t: r1(Math.min(0, t)), r: 0, b: 0, l: r1(Math.min(0, l)) },
   })
 }
