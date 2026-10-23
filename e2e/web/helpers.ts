@@ -188,7 +188,9 @@ export async function dropFile(
     },
     { name, bytes: [...bytes], mimeType },
   )
-  await page.dispatchEvent('body', 'drop', { dataTransfer: data })
+  // Opening the file is setup, not the behaviour under test: keep it clear of the short
+  // action timeouts some specs set (Firefox answers the drop late on a busy machine).
+  await page.dispatchEvent('body', 'drop', { dataTransfer: data }, { timeout: 30_000 })
   await data.dispose()
 }
 

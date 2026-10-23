@@ -232,7 +232,9 @@ test('a page-anchored top-and-bottom card over the body keeps its page Y and the
   const scale = async () => (await paper.boundingBox())!.width / ((11906 / 1440) * 96)
   await expect
     .poll(async () => {
-      const [p, b] = [(await paper.boundingBox())!, (await box.boundingBox())!]
+      // the card has no box until the paginated page lays it out
+      const [p, b] = [await paper.boundingBox(), await box.boundingBox()]
+      if (!p || !b) return Infinity
       return Math.abs((b.y - p.y) / (await scale()) - 600)
     })
     .toBeLessThan(4)
