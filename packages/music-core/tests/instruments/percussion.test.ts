@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Audible character and parameter controls of the orchestral percussion family. */
 import { expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { dataOf } from '../../src/synth/data'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { PERCUSSION } from '../../src/synth/instruments/percussion'
+import { bandModel } from '../../src/synth/instruments/bands'
+import { percussionModel } from '../../src/synth/instruments/percussion-modal'
 import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
 
@@ -10,6 +14,54 @@ const SR = 44_100
 
 loadDataFromDisk()
 checkFamily('percussion', PERCUSSION, { budget: 25 })
+
+for (const name of ['taiko', 'timpani', 'steelpan'] as const) {
+  it(`${name} data decodes and renders deterministically`, () => {
+    const voice: Voice = PERCUSSION[name]
+    expect(voice.author).toBe('GPT 6.1 Sol xhigh')
+    expect(voice.source).toBeTruthy()
+    expect(voice.data?.length).toBe(1)
+    for (const file of voice.data!) {
+      const bytes = dataOf(file)
+      expect(bytes.length).toBeLessThanOrEqual(50_000)
+      expect(
+        Buffer.from(bytes).equals(readFileSync(new URL(`../../models/${file}`, import.meta.url))),
+      ).toBe(true)
+      if (name === 'taiko') {
+        const model = bandModel(file)
+        expect(model.variants.taiko![0]!.length).toBe(model.bands.length)
+        expect(model.modes!.taiko![0]!.length).toBeGreaterThan(0)
+        continue
+      }
+      const model = percussionModel(file)
+      expect(model.notes.length).toBeGreaterThan(0)
+      expect(model.notes[0]!.modes.length).toBeGreaterThan(0)
+      for (const note of model.notes) {
+        expect(
+          note.modes.every(
+            (mode) => mode.length === model.times.length + 1 && mode.every(Number.isFinite),
+          ),
+        ).toBe(true)
+        expect(
+          note.noise.every(
+            (row) => row.length === model.noiseTimes.length && row.every(Number.isFinite),
+          ),
+        ).toBe(true)
+      }
+    }
+    const a = render(voice, name === 'timpani' ? 49 : 72, 1.5, 0.6)
+    const b = render(voice, name === 'timpani' ? 49 : 72, 1.5, 0.6)
+    expect(a.every((v, i) => v === b[i])).toBe(true)
+  })
+}
+
+it('timpani strike position changes the centre thud into a pitched edge stroke', () => {
+  const f = mtof(49)
+  const centre = render(PERCUSSION.timpani, 49, 2, 0.6, { strike: 0 })
+  const edge = render(PERCUSSION.timpani, 49, 2, 0.6)
+  const colour = (x: Float64Array) => partial(x, f) / partial(x, f * 2.1083)
+  expect(colour(edge)).toBeGreaterThan(1.2 * colour(centre))
+})
 
 /** A fourth-order frequency split, measured after the filter's startup transient. */
 function filtered(x: Float64Array, kind: 'lowpass' | 'highpass', cutoff: number) {
@@ -43,22 +95,24 @@ it('gong blooms with twice the energy above 2 kHz at 0.5 seconds as at 0.05 seco
   expect(bloom ** 2).toBeGreaterThan(2 * early ** 2)
 })
 
-it('taiko puts most of its energy below 150 Hz', () => {
-  const x = render(PERCUSSION.taiko, 60)
-  const low = filtered(x, 'lowpass', 150)
-  const fraction = (rms(low) / rms(x)) ** 2
-  console.log(`taiko energy below 150 Hz: ${(100 * fraction).toFixed(1)}%`)
-  expect(fraction).toBeGreaterThan(0.8)
+it('taiko pitch control moves its measured head modes without changing the stroke duration', () => {
+  const low = render(PERCUSSION.taiko, 60, 1, 1, { pitch: 50 })
+  const high = render(PERCUSSION.taiko, 60, 1, 1, { pitch: 80 })
+  expect(low.length).toBe(high.length)
+  const ratio = (x: Float64Array) => rms(filtered(x, 'lowpass', 70)) / rms(x)
+  expect(ratio(low)).toBeGreaterThan(1.3 * ratio(high))
+  expect(rmsAt(low, 0.5, 0.7)).toBeLessThan(rmsAt(low, 0.03, 0.15) * 0.3)
 })
 
-it('timpani has a principal tone above its softer half-integer membrane modes', () => {
+it('timpani has its five tuned membrane modes', () => {
   const f = mtof(50)
   const x = render(PERCUSSION.timpani, 50)
   const principal = partial(x, f)
-  for (const ratio of [1.5, 2.5]) {
+  for (const ratio of [1.5, 1.98, 2.44, 2.94]) {
     const mode = partial(x, ratio * f)
-    expect(mode).toBeGreaterThan(0.02 * principal)
-    expect(mode).toBeLessThan(0.18 * principal)
+    expect(mode, `mode ${ratio}`).toBeGreaterThan(0.004 * principal)
+    expect(mode, `mode ${ratio}`).toBeLessThan(principal)
+    expect(partial(x, ratio * f * 1.08), `off mode ${ratio}`).toBeLessThan(mode * 0.4)
   }
 })
 
