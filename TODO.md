@@ -356,6 +356,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 待做
 
 - [x] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
+- [ ] **Translation** (2026-10-23, `feat/text-height-handles`): 2 new UI strings in `packages/artboard/src/i18n/en.ts`, English placeholders in the 19 locales (marked with a comment); translator per AGENTS.md, zh-TW generated: `Drawing · Esc to stop` (the canvas chip while a pen is armed; keep "Esc" as the key name), `Select tool (put the pen down)` (the shortcuts dialog's row for V).
+- [ ] **外部 AI 经 live MCP 编辑设计的问题**（2026-10-23，Claude Code 通过 `gladoffice` MCP 的 `live_*` 工具在用户开着的幻灯片里把一个模板改成 10 页中文演示时记下；按影响排序）：
   - `render` 的截图以 base64 写在 JSON 文本里（`packages/cli/src/mcp/live.ts` 把结果整个 `JSON.stringify` 成一个 text 块），每次 15–50 万字符，超过 MCP 客户端单次结果上限，AI 要自己落盘解码才能看图。改为 MCP 图片内容块（`type: "image"`），默认 JPEG/WebP、尺寸更小。
   - `write_content` 遇到模板槽位不够时悄悄把内容塞进演讲者备注（时间线节点、卡片、多个数字共 18 段），返回只有 `"moved":18`。应按角色补元素或补页；放不下时在结果里逐条列出。中文内容写进只有拉丁字形的字体（Big Shoulders、Public Sans）也不换字体，要等 `design_check` 报错才知道；写入时应按文字的书写系统换成能覆盖的字体（`packages/fonts` 已有按书写系统回退）。
   - 模板「content」版式的正文框固定在 y=850，长内容写进去后标题和正文之间空一大块；`write_content` 不重新排版。

@@ -16,6 +16,7 @@ import { overlays } from './components/overlays.svelte'
 import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
 import { exportPdf } from './export/pdf'
+import { createChart } from './chart/data'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -328,6 +329,24 @@ describe('mountEditor', () => {
       new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }),
     )
     expect(ctx.request).toHaveBeenCalledWith('save')
+    handle.dispose()
+  })
+
+  it('double-clicking a chart opens Edit data', async () => {
+    const handle = await mountEditor(container(), context({ blank: { width: 1920, height: 1080 } }))
+    const chart = { ...createChart({ type: 'column' }), id: 'sales' }
+    editor.addElements([chart])
+    editor.clearSelection()
+    flushSync()
+    expect(document.querySelector('[data-chart-data]')).toBeNull()
+    const node = document.querySelector('.artboard-viewport [data-el-id="sales"]')!
+    node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    expect(editor.selection).toEqual(['sales'])
+    expect(ui.chartData).toBe('sales')
+    expect(document.querySelector('[aria-modal="true"] [data-chart-data]')).not.toBeNull()
+    // the labelled toolbar button opens the same dialog
+    expect(document.querySelector('[data-chart-edit-data]')?.textContent?.trim()).toBe('Edit data')
     handle.dispose()
   })
 

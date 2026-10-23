@@ -2228,4 +2228,7 @@ export default {
   'Always animate': 'เล่นแอนิเมชันเสมอ',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     'ไม่ยึดตามการตั้งค่านั้น การกะพริบยังคงน้อยกว่า 3 ครั้งต่อวินาที และแอนิเมชันวนซ้ำยังมีปุ่มหยุดชั่วคราว',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

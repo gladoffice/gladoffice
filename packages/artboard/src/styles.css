@@ -286,6 +286,9 @@
 .gladoffice-artboard .start-1 {
     inset-inline-start: calc(var(--spacing) * 1);
   }
+.gladoffice-artboard .start-1\/2 {
+    inset-inline-start: calc(1/2 * 100%);
+  }
 .gladoffice-artboard .end-1 {
     inset-inline-end: calc(var(--spacing) * 1);
   }
@@ -1498,6 +1501,12 @@
 .gladoffice-artboard .py-12 {
     padding-block: calc(var(--spacing) * 12);
   }
+.gladoffice-artboard .ps-3 {
+    padding-inline-start: calc(var(--spacing) * 3);
+  }
+.gladoffice-artboard .pe-1 {
+    padding-inline-end: var(--spacing);
+  }
 .gladoffice-artboard .pt-0\.5 {
     padding-top: calc(var(--spacing) * 0.5);
   }
@@ -2373,6 +2382,10 @@
     .gladoffice-artboard .xl\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+.gladoffice-artboard .rtl\:translate-x-1\/2:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    --tw-translate-x: calc(1 / 2 * 100%);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 .gladoffice-artboard .rtl\:-scale-x-100:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
     --tw-scale-x: calc(100% * -1);

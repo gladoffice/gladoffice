@@ -64,6 +64,8 @@ class UiState {
   drawShape = $state<string | null>(null)
   /** Draw tab: the pen or highlighter drawing on the canvas, or the eraser */
   pen = $state<Pen | 'eraser' | null>(null)
+  /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
+  chartData = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
   /** the resizable panes' sizes (each Splitter reads and keeps its own per document kind) */
@@ -95,6 +97,13 @@ class UiState {
     this.painter = null
     this.drawShape = null
     this.pen = null
+    this.chartData = null
+  }
+
+  /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */
+  putToolsDown() {
+    this.pen = null
+    this.drawShape = null
   }
 
   togglePages() {

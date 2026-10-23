@@ -2259,4 +2259,7 @@ export default {
   'Always animate': '항상 애니메이션 재생',
   'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
     '해당 설정을 무시합니다. 깜박임은 초당 3회 미만으로 유지되며 반복 애니메이션에는 일시 중지 버튼이 계속 표시됩니다.',
+  // the Draw tab and the select tool — English placeholders, to translate
+  'Drawing · Esc to stop': 'Drawing · Esc to stop',
+  'Select tool (put the pen down)': 'Select tool (put the pen down)',
 } satisfies Record<MessageKey, string>

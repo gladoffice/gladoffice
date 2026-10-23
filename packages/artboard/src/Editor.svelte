@@ -35,6 +35,7 @@
   import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
   import FindBar from './components/find/FindBar.svelte'
+  import PenChip from './components/canvas/PenChip.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -129,6 +130,7 @@
           {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
             />{:else}<CanvasViewport />{/if}
           {#if ui.find}<FindBar />{/if}
+          {#if ui.pen}<PenChip />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}

@@ -27,3 +27,34 @@ it('pen colours are named, not read out as hex codes', async () => {
   expect(names).toContain('Dark red')
   expect(names.filter((n) => !n || n.startsWith('#'))).toEqual([])
 })
+
+it('leaving the Draw panel puts the pen down', async () => {
+  editor.loadDoc(createDocument({ width: 1920, height: 1080 }))
+  const panel = render(DrawPanel)
+  flushSync()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pen="0"]')!)
+  expect(ui.pen).not.toBeNull()
+  ui.drawShape = 'rect'
+  panel.unmount()
+  flushSync()
+  expect(ui.pen).toBeNull()
+  expect(ui.drawShape).toBeNull()
+})
+
+it('Esc in the Draw panel puts the pen down', async () => {
+  editor.loadDoc(createDocument({ width: 1920, height: 1080 }))
+  render(DrawPanel)
+  flushSync()
+  const pen = document.querySelector<HTMLButtonElement>('[data-pen="1"]')!
+  await fireEvent.click(pen)
+  expect(ui.pen).not.toBeNull()
+  // a key on the panel's controls never reaches the window
+  let reached = false
+  const seen = () => (reached = true)
+  window.addEventListener('keydown', seen)
+  await fireEvent.keyDown(pen, { key: 'Escape' })
+  window.removeEventListener('keydown', seen)
+  expect(ui.pen).toBeNull()
+  expect(reached).toBe(false)
+  expect(pen.getAttribute('aria-pressed')).toBe('false')
+})

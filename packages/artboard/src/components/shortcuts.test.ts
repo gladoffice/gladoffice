@@ -140,6 +140,21 @@ describe('shortcuts', () => {
     expect(ui.presenting).toBe(false)
   })
 
+  it('V puts an armed tool down', () => {
+    deck()
+    ui.pen = 'eraser'
+    ui.drawShape = 'rect'
+    expect(keyOn(document.body, 'v')).toBe(true)
+    expect(ui.pen).toBeNull()
+    expect(ui.drawShape).toBeNull()
+    // with nothing armed, V types into the selected text box as before (jsdom has no
+    // execCommand)
+    document.execCommand = () => true
+    expect(editor.editingTextId).toBeNull()
+    keyOn(document.body, 'v')
+    expect(editor.editingTextId).toBe('keep')
+  })
+
   it('F5 leaves a design alone', () => {
     deck()
     editor.mapDocument((d) => {

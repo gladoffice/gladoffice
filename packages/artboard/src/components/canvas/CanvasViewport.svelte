@@ -22,6 +22,7 @@
   import { ui } from '../uiState.svelte'
   import { shapeSize } from '../actions'
   import { clickedBox, drawnBox } from './drawShape'
+  import { viewportCursor } from './cursor'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
   import CropOverlay from './CropOverlay.svelte'
   import PointsOverlay from './PointsOverlay.svelte'
@@ -584,6 +585,10 @@
       // an equation edits its formula
       editor.select([el.id])
       ui.dialog = 'equation'
+    } else if (el.type === 'chart') {
+      // PowerPoint: a double-click opens the chart's data
+      editor.select([el.id])
+      ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
     else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
@@ -742,15 +747,13 @@
   role="application"
   tabindex="-1"
   class="artboard-viewport"
-  style:cursor={panning
-    ? 'grabbing'
-    : spaceDown
-      ? 'grab'
-      : ui.painter
-        ? 'copy'
-        : ui.drawShape || ui.pen
-          ? 'crosshair'
-          : undefined}
+  style:cursor={viewportCursor({
+    panning,
+    spaceDown,
+    painter: ui.painter,
+    drawShape: ui.drawShape,
+    pen: ui.pen,
+  })}
   onpointerdown={onPointerDown}
   oncontextmenu={onContextMenu}
   ondblclick={onDoubleClick}

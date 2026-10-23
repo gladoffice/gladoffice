@@ -29,6 +29,14 @@
   $effect(() => {
     if (ui.pen === null || ui.pen === 'eraser') active = null
   })
+  // leaving the panel (another panel, or closing it) puts the pen down too
+  $effect(() => () => ui.putToolsDown())
+  /** Esc with the keyboard in the panel: the pen goes down here, the selection stays */
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || (!ui.pen && !ui.drawShape)) return
+    e.stopPropagation()
+    ui.putToolsDown()
+  }
 
   const inkOnSlide = $derived(
     (editor.page?.elements ?? []).filter((e) => e.type === 'shape' && e.ink).map((e) => e.id),
@@ -36,7 +44,9 @@
   const current = $derived(active === null ? null : pens[active]!)
 </script>
 
-<div class="flex flex-col gap-3 px-3 pb-4" data-draw-panel>
+<!-- Esc from the controls inside puts the pen down -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="flex flex-col gap-3 px-3 pb-4" data-draw-panel onkeydown={onKeyDown}>
   <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{t('Pens')}</div>
   <div class="flex flex-wrap gap-2">
     {#each pens as pen, i (i)}
