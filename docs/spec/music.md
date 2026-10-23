@@ -377,8 +377,12 @@ loudness-weighted log-mel distance (dB) and MFCC distance to the recording over 
   inside the lowpass's smear extrapolated from the slope after it, points past the
   recording continued from its last two seconds); beating as the strongest 0.3-12 Hz
   modulation of the level around that envelope (rate, ± dB, phase);
-- held instruments (`--kind sustained`): vibrato rate and depth, the grid point the note
-  holds at, and the release on its own grid (0-1000 ms);
+- held instruments (`--kind sustained`): the partials locked to exact harmonics (B 0, a
+  peak more than 30 cents off its harmonic is noise), the series fitted on the loudest
+  1.5 s (a slow bow swell or a previous note's tail can open a recording), vibrato rate
+  and depth, the grid point the note holds at, and the release on its own grid
+  (0-1000 ms); the attack is where the level first rises 10 dB within 5 ms, or for a
+  swell first comes within 25 dB of its peak;
 - the noise residual: the recording minus the demodulated partials, as 20 band levels
   (100 Hz-16 kHz, log-spaced at least 250 Hz apart) from a 512-point Hann STFT, the
   median of the second half (room, hiss) subtracted;
@@ -405,7 +409,15 @@ random-phase spectrum at the band levels (phases from a xorshift seeded by the e
 `rng`), two frames per inverse FFT, √Hann windows. Releasing the key follows the release
 grid of a held instrument, or damps a decaying one (T60 = `release`, longer in the bass
 and above MIDI 88, shorter for high partials); `decay` stretches the envelope after 60 ms;
-a sustained model adds its vibrato. Partials and bands below the floors are not rendered.
+a held instrument adds a player's vibrato (`vibrato` cents at `vibratoRate`, fading in
+after `vibratoDelay`, its depth breathing slowly; the analysed vibrato when the preset has
+no such parameter), one frequency update per 64 samples; its partials are exact harmonics, so one rotation
+and the Chebyshev recurrence sin((k+1)ψ) = 2 cos ψ sin(kψ) − sin((k−1)ψ) make them all
+(a third of the cost). Partials and bands below the floors are not rendered.
+`sectionVoice` plays a section from several models (by the note's range): a third of its
+`players` rendered, each detuned within ±`spread` cents, entering up to `timing` late,
+with its own vibrato, noise and phases, the rest copies of those through slowly swinging
+8-30 ms delays.
 
 **Loading.** Data files (spectral models, body responses) live in
 `packages/music-core/models/`, are hashed static assets fetched on demand and never sit
@@ -426,8 +438,8 @@ which writes `models/<preset>.bin` and prints each note's partial count and the 
 `<preset>: spectralVoice('<preset>', { group, author, source, range, params })` to
 `SPECTRAL`, then `bun tools/analyze/score.ts <preset> <instrument> --label after` and
 compare with the preset it replaces. Held instruments (bowed, winds) take
-`--kind sustained`: the note holds at its analysed sustain level with its measured
-vibrato (`vibrato` parameter, a depth scale) and ends with the recorded release.
+`--kind sustained`: the note holds at its analysed sustain level, with the preset's
+vibrato on top, and ends with the recorded release.
 
 **Piano** (`piano`, keys, MIDI 21-108; `brightness` 0.5, `decay` 1, `release` 0.3 s,
 `stretch` 0; by Claude Opus 5.5 from the Iowa Steinway & Sons model B): all 87 corpus

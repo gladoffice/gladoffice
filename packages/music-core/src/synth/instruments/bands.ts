@@ -251,3 +251,39 @@ export function renderBands(
   for (let i = 0; i < n; i++) out[i] = out[i]! * scale
   return out
 }
+
+/** Seconds a stroke of `blend` in data file `file` lasts at full velocity, time axis × `decay`. */
+export const strokeSeconds = (file: string, blend: [string, number][], decay: number) =>
+  tableSeconds(bandModel(file), bandTable(bandModel(file), blend, 1), decay) + 0.01
+
+/** `table` tilted by `slope` dB per octave from 1 kHz. */
+export function tilt(model: BandModel, table: number[][], slope: number) {
+  return table.map((row, b) => {
+    const db = slope * Math.log2(model.bands[b]! / 1000)
+    return row.map((v) => v + db)
+  })
+}
+
+/**
+ * A measured stroke: the band noise and modes of `blend` in data file `file` at `vel`,
+ * peak 1. `brightness` 0.5 is the recording, each 0.5 more or less tilts by 3 dB per octave
+ * from 1 kHz; a variant recorded at one strength only leans the same way from mf to ff or
+ * pp (an estimate, not a measurement). `ratios` retune each variant's modes (bands.ts
+ * `modeList`), `decay` stretches the time axis.
+ */
+export function stroke(
+  file: string,
+  blend: [string, number][],
+  vel: number,
+  brightness: number,
+  decay: number,
+  sr: number,
+  n: number,
+  rng: Random,
+  ratios: number[] = [],
+): Float64Array {
+  const model = bandModel(file)
+  const lean = model.variants[blend[0]![0]]!.length === 1 ? (vel - 0.6) / 0.4 : 0
+  const table = tilt(model, bandTable(model, blend, vel), (brightness - 0.5) * 6 + 3 * lean)
+  return renderBands(model, table, modeList(model, blend, vel, ratios), decay, sr, n, rng, 1)
+}

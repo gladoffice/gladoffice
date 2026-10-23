@@ -88,22 +88,10 @@ it('triangle rings longer than woodblock', () => {
   expect(rmsAt(woodblock, 0.5, 0.7)).toBeLessThan(0.001)
 })
 
-it('clap spread separates the individual hand contacts', () => {
-  const x = render(KIT.clap, 60, 1, 1, { spread: 0.02 })
-  expect(rmsAt(x, 0.02, 0.024)).toBeGreaterThan(3 * rmsAt(x, 0.014, 0.018))
-  expect(rmsAt(x, 0.04, 0.044)).toBeGreaterThan(3 * rmsAt(x, 0.034, 0.038))
-})
-
-it('shaker grains swell before they fall', () => {
-  const x = render(KIT.shaker, 60, 1, 1, { attack: 0.08 })
-  expect(rmsAt(x, 0.06, 0.08)).toBeGreaterThan(3 * rmsAt(x, 0.005, 0.02))
-  expect(rmsAt(x, 0.06, 0.08)).toBeGreaterThan(3 * rmsAt(x, 0.16, 0.18))
-})
-
-it('tambourine stroke adds audible jingle contacts', () => {
-  const two = render(KIT.tambourine, 60, 1, 1, { stroke: 2, spread: 0.04 })
-  const five = render(KIT.tambourine, 60, 1, 1, { stroke: 5, spread: 0.04 })
-  expect(rmsAt(five, 0.12, 0.124)).toBeGreaterThan(1.3 * rmsAt(two, 0.12, 0.124))
+it('a larger woodblock sounds lower', () => {
+  expect(above(render(KIT.woodblock, 60, 1, 1, { size: 10 }), 1500)).toBeLessThan(
+    above(render(KIT.woodblock, 60, 1, 1, { size: 5.5 }), 1500),
+  )
 })
 
 it('every kit strike finishes independently of the score note length', () => {

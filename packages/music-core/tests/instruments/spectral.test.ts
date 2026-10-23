@@ -12,8 +12,21 @@ const SR = 44_100
 loadDataFromDisk()
 // A piano's stiff strings stretch its partials, so a periodicity pitch tracker reads the
 // low bass sharp and jumps an octave on some top notes, as it does on the recordings: the
-// shared check runs where it is meaningful and the test below measures the partials.
-checkFamily('spectral', SPECTRAL, { budget: 40, pitchNotes: { piano: [36, 48, 65, 96] } })
+// shared check runs where it is meaningful and the tests below measure the partials.
+checkFamily('spectral', SPECTRAL, {
+  budget: 40,
+  sustained: ['violin', 'viola', 'cello', 'doubleBass', 'fiddle', 'stringSection'],
+  // as a pitch tracker would on the recordings: the top violin notes' few partials drown in
+  // their bow noise, and the cello's and bass's lowest fundamentals are weak
+  pitchNotes: {
+    piano: [36, 48, 65, 96],
+    violin: [55, 67, 80, 96],
+    fiddle: [55, 67, 80, 96],
+    cello: [41, 50, 58, 81],
+    doubleBass: [33, 40, 48, 67],
+    stringSection: [33, 50, 65, 96],
+  },
+})
 
 /** Power-weighted mean frequency (Hz) of a Hann-windowed stretch, by direct DFT on a grid. */
 function centroid(x: Float64Array, from = 0.02, to = 0.3) {
@@ -84,4 +97,62 @@ it('piano stretch keeps the recorded piano’s tuning', () => {
   const stretched = render(SPECTRAL.piano, 105, 1, 1, { stretch: 1 })
   const at = (x: Float64Array) => pitchOf(x.subarray(Math.round(0.06 * SR)), mtof(105))
   expect(cents(at(stretched), at(plain))).toBeGreaterThan(15)
+})
+
+it('bowed strings hold while bowed and stop when the bow leaves', () => {
+  for (const name of ['violin', 'viola', 'cello', 'doubleBass'] as const) {
+    const voice = SPECTRAL[name]
+    const mid = Math.round((voice.range[0] + voice.range[1]) / 2)
+    const long = render(voice, mid, 3)
+    expect(rmsAt(long, 2.4, 2.8), name).toBeGreaterThan(0.5 * rmsAt(long, 0.5, 0.9))
+    const short = render(voice, mid, 0.5)
+    expect(rmsAt(short, 0.95, 1.05), name).toBeLessThan(0.1 * rmsAt(short, 0.2, 0.4))
+  }
+})
+
+it('string vibrato is a parameter on top of the recordings', () => {
+  const plain = render(SPECTRAL.violin, 69, 2, 0.6, { vibrato: 0 })
+  const wide = render(SPECTRAL.violin, 69, 2, 0.6, { vibrato: 40 })
+  const pitches = (x: Float64Array) =>
+    Array.from({ length: 12 }, (_, i) => {
+      const from = Math.round((0.8 + i * 0.08) * SR)
+      return cents(pitchOf(x.subarray(from, from + 6000), mtof(69)), mtof(69))
+    })
+  const spread = (list: number[]) => Math.max(...list) - Math.min(...list)
+  expect(spread(pitches(plain))).toBeLessThan(5)
+  expect(spread(pitches(wide))).toBeGreaterThan(30)
+})
+
+it('a string section is several players of the part that holds the note', () => {
+  const solo = render(SPECTRAL.violin, 76, 1.5, 0.6, { vibrato: 0 })
+  const section = render(SPECTRAL.stringSection, 76, 1.5, 0.6, { vibrato: 0 })
+  // detuned players beat against each other: the level fluctuates more than one player's
+  const wobble = (x: Float64Array) => {
+    const levels = Array.from({ length: 40 }, (_, i) => rmsAt(x, 0.4 + i * 0.02, 0.42 + i * 0.02))
+    const mean = levels.reduce((s, v) => s + v, 0) / levels.length
+    return Math.sqrt(levels.reduce((s, v) => s + (v - mean) ** 2, 0) / levels.length) / mean
+  }
+  expect(wobble(section)).toBeGreaterThan(wobble(solo))
+  expect(SPECTRAL.stringSection.data).toEqual([
+    'doubleBass.bin',
+    'cello.bin',
+    'viola.bin',
+    'violin.bin',
+  ])
+})
+
+it('bowed strings are in tune by their partials across the range', () => {
+  for (const name of ['violin', 'viola', 'cello', 'doubleBass'] as const) {
+    const [low, high] = SPECTRAL[name].range
+    for (let midi = low; midi <= high; midi += 7) {
+      const x = render(SPECTRAL[name], midi, 2, 1, { vibrato: 0 })
+      const size = 1 << 17
+      const db = longSpectrum(x, Math.round(0.4 * SR), SR, size)
+      const { peaks } = fitPartials(db, SR / size, mtof(midi), 18_000, 3)
+      const first = peaks.find((p) => p.k <= 2)!
+      expect(Math.abs(cents(first.hz / first.k, mtof(midi))), `${name} MIDI ${midi}`).toBeLessThan(
+        3,
+      )
+    }
+  }
 })

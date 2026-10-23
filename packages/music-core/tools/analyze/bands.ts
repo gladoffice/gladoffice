@@ -4,7 +4,8 @@
  * (src/synth/instruments/bands.ts, docs/spec/music.md, Realism): every corpus note goes
  * through the synthesizer's own third-octave bandpass filters and each band's power is
  * averaged around the times of a logarithmic grid. A variant is the recording's name
- * before its dynamic (`18crash.stick.normal`, `hihat.footclose`). Building rumble below
+ * before its dynamic (`18crash.stick.normal`, `hihat.footclose`); several strokes of one
+ * variant at one dynamic (`cowbell.mf.1`, `cowbell.mf.2`) are averaged. Building rumble below
  * `--highpass` Hz is removed first, and each note is measured from its attack (the first
  * millisecond above 200 Hz within 20 dB of the loudest). With `--modes`, that many
  * prominent spectral peaks below `--max-hz` (a drum head's modes) are found in each
@@ -101,6 +102,16 @@ export function measure(recording: Float64Array, hz: number): Measured {
   })
   const top = Math.max(...table.flat())
   return { table: table.map((row) => row.map((v) => Math.max(FLOOR, Math.round(v - top)))), top, x }
+}
+
+/** The mean (dB) of several strokes' measurements, with the loudest stroke's signal. */
+function average(list: Measured[]): Measured {
+  const loudest = list.reduce((a, b) => (b.top > a.top ? b : a))
+  if (list.length === 1) return loudest
+  const table = loudest.table.map((row, b) =>
+    row.map((_, k) => Math.round(list.reduce((s, m) => s + m.table[b]![k]!, 0) / list.length)),
+  )
+  return { table, top: list.reduce((s, m) => s + m.top, 0) / list.length, x: loudest.x }
 }
 
 const FRAME = 4096
@@ -263,10 +274,14 @@ function main(argv: string[]) {
     // a missing dynamic takes the nearest one measured
     // one table for a variant recorded at one strength; else a missing dynamic takes mf
     const recorded = DYNAMICS.filter((d) => mine.some((n) => n.dynamic === d))
+    // several strokes of one variant and dynamic are averaged (in dB); the loudest one
+    // carries the modes
     const measured = (recorded.length === 1 ? recorded : DYNAMICS).map((dynamic) => {
-      const note =
-        mine.find((n) => n.dynamic === dynamic) ?? mine.find((n) => n.dynamic === 'mf') ?? mine[0]!
-      return measure(corpusAudio(instrument, note), hz)
+      const exact = mine.filter((n) => n.dynamic === dynamic)
+      const strokes = exact.length ? exact : mine.filter((n) => n.dynamic === 'mf')
+      return average(
+        (strokes.length ? strokes : mine).map((n) => measure(corpusAudio(instrument, n), hz)),
+      )
     })
     // the modes are found in the loudest stroke and followed in the others
     const frequencies = count ? findModes(measured.at(-1)!.x, count, maxHz, prominence) : []

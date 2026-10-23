@@ -52,6 +52,8 @@ const BANDS = bandCentres()
 const MAX_HZ = 18_000
 /** Hz: the widest lowpass a partial's demodulation uses. */
 const MAX_BANDWIDTH = 150
+/** cents: how far a held note's peak may lie from its harmonic and still count as one */
+const HARMONIC_CENTS = 30
 
 export interface AnalyseOptions {
   kind: 'decaying' | 'sustained'
@@ -59,9 +61,9 @@ export interface AnalyseOptions {
 }
 
 /**
- * The first sample of the attack: the 1 ms level first rises by 10 dB within 5 ms to within
- * 25 dB of its peak (a hiss floor close to a quiet note does not count), then back to where
- * that rise began.
+ * The first sample of the attack: where the 1 ms level first rises by 10 dB within 5 ms to
+ * within 25 dB of its peak (a hiss floor close to a quiet note does not count), or for a
+ * swell first comes within 25 dB of it, then back to where that rise began.
  */
 export function attackStart(x: Float64Array): number {
   const w = Math.round(SR / 1000)
@@ -72,9 +74,12 @@ export function attackStart(x: Float64Array): number {
     db.push(10 * Math.log10(s / w + 1e-20))
   }
   const top = Math.max(...db)
-  let t = db.findIndex((v, i) => i >= 5 && v > top - 25 && v - db[i - 5]! > 10)
-  if (t < 0) t = db.findIndex((v) => v > top - 25)
-  for (let back = 0; back < 5 && t > 0 && db[t - 1]! < db[t]! - 1; back++) t--
+  // a struck or plucked note rises fast; a bowed or blown one may swell for a while, and
+  // then its first stretch within 25 dB of the peak starts it
+  const near = db.findIndex((v) => v > top - 25)
+  const rise = db.findIndex((v, i) => i >= 5 && v > top - 25 && v - db[i - 5]! > 10)
+  let t = rise >= 0 && rise <= near + 50 ? rise : near
+  for (let back = 0; back < 50 && t > 0 && db[t - 1]! < db[t]! - 0.5; back++) t--
   return Math.max(0, t * w)
 }
 
@@ -85,6 +90,22 @@ function highpass(x: Float64Array, hz: number): Float64Array {
   y.reverse()
   biquad(y, 'highpass', hz, Math.SQRT1_2, SR)
   return y.reverse()
+}
+
+/** Where the window of `length` samples from `start` on holds the most energy. */
+function loudestStretch(x: Float64Array, start: number, length: number): number {
+  const hop = Math.round(0.05 * SR)
+  let best = start
+  let bestEnergy = -1
+  for (let at = start; at + length <= x.length; at += hop) {
+    let e = 0
+    for (let i = at; i < at + length; i += 4) e += x[i]! * x[i]!
+    if (e > bestEnergy) {
+      bestEnergy = e
+      best = at
+    }
+  }
+  return best
 }
 
 const powerMean = (db: Float64Array, from: number, to: number) => {
@@ -124,14 +145,24 @@ export function analyseNote(
   const gainDb = 20 * Math.log10(TARGET_RMS / Math.sqrt(sum / Math.max(1, half - start) + 1e-30))
   const sustained = options.kind === 'sustained'
 
-  // partials from the long spectrum after the attack
-  const from = start + Math.round(0.01 * SR)
-  const length = Math.min(x.length - from, Math.round((sustained ? 2 : 1.5) * SR))
+  // partials from the long spectrum after the attack, or for a held note from its loudest
+  // stretch (a slow bow swell or a previous note's tail can open the recording)
+  const length = Math.min(x.length - start, Math.round(1.5 * SR))
+  const from = sustained
+    ? loudestStretch(x, start, length)
+    : Math.min(start + Math.round(0.01 * SR), x.length - length)
   let size = 1 << 16
   while (size < 2 * length && size < 1 << 18) size <<= 1
   const spectrum = longSpectrum(x, from, length, size)
   const nominal = mtof(midi)
-  const { f0, b, peaks } = fitPartials(spectrum, SR / size, nominal, MAX_HZ)
+  const fit = fitPartials(spectrum, SR / size, nominal, MAX_HZ)
+  const { f0 } = fit
+  // a bowed or blown note's partials are locked to exact harmonics: B is 0, and a peak far
+  // from its harmonic is noise, not a partial
+  const b = sustained ? 0 : fit.b
+  const peaks = sustained
+    ? fit.peaks.filter((p) => Math.abs(1200 * Math.log2(p.hz / (p.k * f0))) <= HARMONIC_CENTS)
+    : fit.peaks
 
   // vibrato: the pitch track of the strongest partial below 2 kHz
   let phase: Float64Array | undefined
@@ -214,7 +245,7 @@ export function analyseNote(
     const strong = beat.amplitude >= 0.5
     return {
       k,
-      cents: 1200 * Math.log2(hz / (k * f0 * Math.sqrt(1 + b * k * k))),
+      cents: sustained ? 0 : 1200 * Math.log2(hz / (k * f0 * Math.sqrt(1 + b * k * k))),
       env,
       release,
       beatHz: strong ? beat.hz : 0,
