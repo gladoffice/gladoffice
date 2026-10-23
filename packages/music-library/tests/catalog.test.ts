@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The served files (docs/spec/music-library.md, Served files).
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { brotliCompressSync, constants } from 'node:zlib'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { parseMusicFile } from '@gladoffice/music-core'
+import type { LibraryCatalog } from '../src/catalog'
+import { LIBRARY_BUDGETS, libraryBudget } from '../src/budgets'
+import { LibraryFiles, musicLibraryUrl } from '../src/files'
+
+const root = join(import.meta.dirname, '..', 'library')
+const at = (path: string) => join(root, path)
+const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryCatalog
+
+afterEach(() => vi.unstubAllEnvs())
+
+describe('library files', () => {
+  it('the catalogue lists every piece file and nothing else', () => {
+    const files = readdirSync(at('pieces')).sort()
+    expect(files).toEqual(catalog.pieces.map((piece) => `${piece.id}.gladmusic`).sort())
+    expect(new Set(catalog.pieces.map((piece) => piece.id)).size).toBe(catalog.pieces.length)
+    expect(new Set(catalog.pieces.map((piece) => piece.name.toLowerCase())).size).toBe(
+      catalog.pieces.length,
+    )
+    const styles = new Set(catalog.styles.map((style) => style.id))
+    for (const piece of catalog.pieces.filter((_, i) => i % 50 === 0)) {
+      const path = at(`pieces/${piece.id}.gladmusic`)
+      expect(statSync(path).size).toBe(piece.bytes)
+      const doc = parseMusicFile(readFileSync(path))
+      expect(doc.meta).toEqual({ title: piece.name, composer: catalog.authors[piece.author] })
+      expect(styles.has(piece.style)).toBe(true)
+    }
+    for (const lang of catalog.nameLangs)
+      expect(existsSync(at(`i18n/${lang}.json`)), lang).toBe(true)
+  })
+
+  it('library files stay within their Brotli budgets', () => {
+    const files = ['catalog.json', 'search.json', ...catalog.nameLangs.map((l) => `i18n/${l}.json`)]
+    for (const path of files) {
+      const size = brotliCompressSync(readFileSync(at(path)), {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+      }).length
+      expect(size, path).toBeLessThan(libraryBudget(path)!)
+    }
+    expect(libraryBudget('catalog.json')).toBe(LIBRARY_BUDGETS.catalog)
+    expect(libraryBudget('i18n/zh-TW.json')).toBe(LIBRARY_BUDGETS.names)
+    expect(libraryBudget('pieces/lofi-01.gladmusic')).toBeUndefined()
+  })
+
+  it('library URLs follow the template files in a build and the package otherwise', async () => {
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'https://tmpl0.gladoffice.com/')
+    expect(musicLibraryUrl('catalog.json')).toBe('https://tmpl0.gladoffice.com/music/catalog.json')
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'templates/')
+    expect(musicLibraryUrl('pieces/a.gladmusic')).toBe(
+      new URL('templates/music/pieces/a.gladmusic', document.baseURI).href,
+    )
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', '')
+    expect(musicLibraryUrl('catalog.json')).toMatch(
+      /\/packages\/music-library\/library\/catalog\.json$/,
+    )
+    // a failed fetch is tried again; a good one is kept
+    let calls = 0
+    const files = new LibraryFiles(async (url) => {
+      calls++
+      if (calls === 1) return new Response('', { status: 503 })
+      expect(url).toMatch(/catalog\.json$/)
+      return new Response('{"pieces":[]}')
+    })
+    await expect(files.catalog()).rejects.toThrow(/503/)
+    expect(await files.catalog()).toEqual({ pieces: [] })
+    await files.catalog()
+    expect(calls).toBe(2)
+    expect(await files.names('de', ['fr'])).toBeNull()
+  })
+})

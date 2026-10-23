@@ -38,6 +38,10 @@ packages/templates/src/search/
 packages/templates/src/layout/
 packages/templates/src/shelf.json
 packages/templates/src/featured.json
+
+# The music library's pieces and index, as the import tool writes them.
+packages/music-library/library/
+packages/music-library/translations/
 packages/templates/translations/
 # Style catalogue data, prompt fragments, stimulus records and profile snapshots: authored or
 # generated, kept as the stylepick tools write them (fragments are prompt text).

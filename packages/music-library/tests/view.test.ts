@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The library view (docs/spec/music-library.md, Library view).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { parseMusicFile } from '@gladoffice/music-core'
+import MusicLibrary from '../src/MusicLibrary.svelte'
+import type { LibraryCatalog } from '../src/catalog'
+import { LibraryFiles } from '../src/files'
+import { FakePlayer } from './fake-player.svelte'
+
+/** the package's own files, as the view would fetch them */
+const root = join(import.meta.dirname, '..', 'library')
+const files = () =>
+  new LibraryFiles(
+    async (url) =>
+      new Response(readFileSync(join(root, decodeURIComponent(url.split('/library/')[1]!)))),
+  )
+const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
+const total = catalog.pieces.length.toLocaleString('en')
+
+afterEach(cleanup)
+
+async function mount(onOpen = vi.fn()) {
+  const player = new FakePlayer()
+  const view = render(MusicLibrary, {
+    props: { lang: 'en', files: files(), player, onOpen, onClose: vi.fn() },
+  })
+  await waitFor(() => expect(view.container.ownerDocument.querySelector('.ml-rows')).toBeTruthy())
+  return { ...view, player, onOpen }
+}
+const rows = () => [...document.querySelectorAll<HTMLElement>('.ml-rows > li')]
+const count = () => document.querySelector('.ml-count')!.textContent
+const button = (name: string | RegExp) =>
+  [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+    typeof name === 'string'
+      ? b.textContent?.trim().startsWith(name)
+      : name.test(b.textContent ?? ''),
+  )!
+
+describe('library view', () => {
+  it('the library lists pieces with style, moods, length, BPM and author', async () => {
+    await mount()
+    const first = catalog.pieces[0]!
+    expect(count()).toBe(`${total} of ${total} pieces`)
+    // rows come 60 at a time
+    expect(rows().length).toBe(60)
+    const row = rows()[0]!
+    expect(row.querySelector('.ml-name-text')!.textContent).toBe(first.name)
+    expect(row.querySelector('.ml-col-style')!.textContent).toBe('Ambient')
+    expect([...row.querySelectorAll('.ml-tag')].map((t) => t.textContent?.toLowerCase())).toEqual(
+      first.moods.slice(0, 3),
+    )
+    const minutes = `${Math.floor(Math.round(first.seconds) / 60)}:${String(Math.round(first.seconds) % 60).padStart(2, '0')}`
+    expect(row.textContent).toContain(minutes)
+    expect(row.textContent).toContain(String(first.bpm))
+    expect(row.querySelector('.ml-col-author')!.textContent).toBe(catalog.authors[first.author])
+    expect(!!row.querySelector('.ml-loop')).toBe(first.loop)
+    await fireEvent.click(button('Show more'))
+    expect(rows().length).toBe(120)
+  })
+
+  it('a search narrows the list and a chip filters it', async () => {
+    await mount()
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    await fireEvent.input(search, { target: { value: 'Korean' } })
+    const korean = catalog.pieces.filter((p) =>
+      ['korean-traditional', 'k-pop', 'east-asian'].includes(p.style),
+    )
+    await waitFor(() => expect(rows().length).toBeGreaterThanOrEqual(Math.min(60, korean.length)))
+    for (const row of rows().slice(0, 20))
+      expect(['Korean traditional', 'K-pop', 'East Asian']).toContain(
+        row.querySelector('.ml-col-style')!.textContent,
+      )
+    await fireEvent.input(search, { target: { value: '' } })
+    await fireEvent.click(button('Loops'))
+    const loops = catalog.pieces.filter((p) => p.loop).length
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${loops.toLocaleString('en')} of`)))
+    expect(rows().every((row) => row.querySelector('.ml-loop'))).toBe(true)
+    // a listed facet: Mood opens its chips with counts; choosing one is a removable chip
+    await fireEvent.click(button(/^Mood/))
+    await fireEvent.click(button(/^Warm \d/))
+    const warmLoops = catalog.pieces.filter((p) => p.loop && p.moods.includes('warm')).length
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${warmLoops} of`)))
+    const remove = document.querySelector<HTMLButtonElement>('[aria-label="Remove filter: Warm"]')!
+    await fireEvent.click(remove)
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${loops.toLocaleString('en')} of`)))
+    await fireEvent.click(button('Clear filters'))
+    await waitFor(() =>
+      expect(count()).toMatch(new RegExp(`^${catalog.pieces.length.toLocaleString('en')} of`)),
+    )
+  })
+
+  it('a style on the left limits the list', async () => {
+    await mount()
+    const nav = document.querySelector('nav')!
+    const celtic = [...nav.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Celtic (Irish and Scottish)'),
+    )!
+    await fireEvent.click(celtic)
+    await waitFor(() =>
+      expect(rows().length).toBe(catalog.pieces.filter((p) => p.style === 'celtic').length),
+    )
+    expect(celtic.getAttribute('aria-pressed')).toBe('true')
+    // a region holds its styles
+    const europe = [...nav.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Europe'),
+    )!
+    await fireEvent.click(europe)
+    const european = new Set(catalog.styles.filter((s) => s.region === 'europe').map((s) => s.id))
+    await waitFor(() =>
+      expect(count()).toMatch(
+        new RegExp(`^${catalog.pieces.filter((p) => european.has(p.style)).length} of`),
+      ),
+    )
+  })
+
+  it('▶ previews a row and another row switches the preview', async () => {
+    const { player } = await mount()
+    const [first, second] = rows()
+    await fireEvent.click(first!.querySelector('.ml-play')!)
+    expect(player.calls).toEqual([catalog.pieces[0]!.id])
+    await waitFor(() =>
+      expect(first!.querySelector('.ml-play')!.getAttribute('aria-label')).toBe(
+        `Stop ${catalog.pieces[0]!.name}`,
+      ),
+    )
+    expect(parseMusicFile(player.loaded[0]!).meta.title).toBe(catalog.pieces[0]!.name)
+    await fireEvent.click(second!.querySelector('.ml-play')!)
+    expect(player.calls).toEqual([catalog.pieces[0]!.id, catalog.pieces[1]!.id])
+    await waitFor(() =>
+      expect(first!.querySelector('.ml-play')!.getAttribute('aria-label')).toBe(
+        `Play ${catalog.pieces[0]!.name}`,
+      ),
+    )
+  })
+
+  it('Open hands a copy of the piece to the host', async () => {
+    const { onOpen } = await mount()
+    const piece = catalog.pieces[3]!
+    await fireEvent.click(rows()[3]!.querySelector('.ml-open')!)
+    await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(1))
+    const given = onOpen.mock.calls[0]![0] as { id: string; name: string; text: string }
+    expect(given.id).toBe(piece.id)
+    expect(given.name).toBe(piece.name)
+    expect(parseMusicFile(given.text).meta.composer).toBe(catalog.authors[piece.author])
+  })
+})

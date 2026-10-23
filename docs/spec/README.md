@@ -16,6 +16,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock          |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                         |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor    |
+| [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view   |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations          |
 | [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites            |
