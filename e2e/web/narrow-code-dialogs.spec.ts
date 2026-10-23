@@ -66,7 +66,9 @@ test('Code phone Go to Line moves the caret and closes', async ({ page }) => {
 test('Code phone Markdown export produces Word and print content', async ({ page }, info) => {
   const code = await openCode(page)
   await clickReachable(code.locator('.gladoffice-file-menu-trigger'))
-  const next = page.waitForEvent('download')
+  // the first export loads the Markdown-to-Word engine (4-5 s on an idle machine), so
+  // the download waits longer than the phone controls' 5 s action timeout
+  const next = page.waitForEvent('download', { timeout: 60_000 })
   await clickReachable(code.getByRole('menuitem', { name: /^Export as Word/ }))
   const download = await next
   const path = info.outputPath('phone.docx')
