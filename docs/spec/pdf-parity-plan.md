@@ -150,6 +150,27 @@ parents host converted children through `SvelteFeature`:
    `PDF ribbon action menu keeps trigger state and keyboard dismissal`.
 5. B5: page stage and its overlays (text, annotation, form, link, find and draw
    layers, page view and stage, the text and image editing overlays, marquee).
+   B5a converts the six page layers, retaining temporary React wrappers for
+   `PageView`. Form drafts keep their field identity, async commit ordering and
+   focus registration; selection and stamp guards still reject stale documents.
+   Acceptance: `PDF page links preserve zoomed hit boxes and navigate their targets`,
+   `PDF find highlights follow the current hit and page zoom`,
+   `PDF annotations move, resize and edit with undo through page hit boxes`,
+   `PDF drawing previews commit shapes and ink and finish polygons from the keyboard`,
+   `PDF form choices and text drafts retain their values through field refreshes`.
+   B5b preserves text caret painting, IME commits, repaint masks, wrap timing,
+   spellcheck and drag gestures. Image pointer capture replaces `react-rnd`,
+   keeping four corner handles, parent bounds and the separate minimum hit area.
+   Temporary React entries host the Svelte edit overlay and marquee until the
+   page stage is converted; clipboard listeners expose a plain cleanup function.
+   Acceptance: `PDF text overlay commits IME once and restores real PDF text through undo and redo`,
+   `PDF text overlay preserves caret focus and live spellcheck while blocking native formatting and history`,
+   `PDF text overlay keeps its typing mask until the painted page catches up`,
+   `PDF marquee selects intersecting text and an empty gesture preserves the selection`,
+   `PDF annotation outline explains uneditable text at rotated bounds and switches language live`,
+   `PDF image cancellation releases capture and restores the uncommitted preview`,
+   `PDF text overlay remeasures its width when document fonts finish loading`,
+   `PDF text overlay follows the document spellcheck language on a live UI switch`.
 6. B6: root (App, hotkeys, the mount in `web/index.ts`); the stores become
    `zustand/vanilla`; `SvelteFeature`, `react`, `react-dom`, `radix-ui`,
    `lucide-react`, `react-i18next` and `react-rnd` leave `apps/pdf`.

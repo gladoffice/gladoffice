@@ -1,7 +1,7 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { editorStore, exitEditMode, isEditing, withTextFonts } from '@/app/editor/editorSession';
 import { useEditorKeyboardShortcuts } from '@/app/editor/hooks/useEditorKeyboardShortcuts';
-import { useEditorClipboard } from '@/app/editor/hooks/useEditorClipboard';
+import { listenEditorClipboard } from '@/app/editor/editor-clipboard';
 import { selectionActions } from '@/app/editor/selection-actions';
 import { editActions } from '@/app/editor/edit-actions';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
@@ -75,12 +75,16 @@ export function EditorHotkeys() {
     onMergeSelection: actions.mergeRuns,
   });
 
-  useEditorClipboard({
-    hasSelection,
-    getSelectedText,
-    deleteSelection: sel.deleteSelection,
-    insertPastedText,
-  });
+  useEffect(
+    () =>
+      listenEditorClipboard({
+        hasSelection,
+        getSelectedText,
+        deleteSelection: () => selectionActions(editorStore).deleteSelection(),
+        insertPastedText,
+      }),
+    [hasSelection, getSelectedText, insertPastedText],
+  );
 
   return null;
 }
