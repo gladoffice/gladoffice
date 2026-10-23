@@ -393,3 +393,26 @@ It applies to debug builds only (docs/spec/mobile.md, Local runs).
 asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-256 is in
 `tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
 Reserved Font Name is kept as it is.
+
+## Instrument models fitted to recordings
+
+GladOffice ships no recorded audio. The data files in `packages/music-core/models/` are
+parameters measured from reference recordings (partial and noise envelopes, body
+responses, band energies) by the tools in `packages/music-core/tools/analyze/`
+(docs/spec/music.md, Realism). The recordings themselves stay outside the repository.
+Only these sources are used:
+
+- **University of Iowa Electronic Music Studios, Musical Instrument Samples (MIS)**,
+  https://theremin.music.uiowa.edu/MIS.html: "Since 1997, these recordings have been
+  freely available on this website and may be downloaded and used for any projects,
+  without restrictions."
+- **CC0 or public domain** recordings, each checked on its own page (Freesound items whose
+  page reads "Creative Commons 0", http://creativecommons.org/publicdomain/zero/1.0/).
+  No CC-BY, share-alike, non-commercial or no-derivatives material is used.
+
+| Data file          | Fitted to                                                            |
+| ------------------ | -------------------------------------------------------------------- |
+| `piano.bin`        | Iowa MIS piano: Steinway & Sons model B, 87 notes (pp, mf, ff)       |
+| `body-guitar.json` | Iowa MIS guitar: Raimundo 118 classical guitar, nylon strings (2011) |
+
+Each data-driven preset names its source in its `source` field, shown in the editor.
