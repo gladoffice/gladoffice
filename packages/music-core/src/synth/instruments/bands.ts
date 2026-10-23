@@ -30,6 +30,38 @@ export interface BandModel {
   modes?: Record<string, number[][][]>
 }
 
+/** The kernel's exact exports, without adding browser DOM types to music-core. */
+interface KernelMemory {
+  readonly buffer: ArrayBuffer
+  grow(pages: number): number
+}
+interface KernelExports {
+  memory: KernelMemory
+  render(n: number, out: number, gains: number, ...coefficients: number[]): void
+  modes(n: number, out: number, coefficients: number, ...levels: number[]): void
+}
+declare const WebAssembly: {
+  Module: new (bytes: Uint8Array) => unknown
+  Instance: new (module: unknown) => { exports: KernelExports }
+}
+
+/**
+ * Four double-precision bands or modes per pass, as two SIMD pairs. This is executable
+ * synthesis code, not audio or model data. Its readable WAT source and regeneration
+ * command are in tools/analyze/bands.ts (--kernel-wat).
+ * One scratch memory is reused by synchronous renders; every returned stroke owns its
+ * buffer. Filter/oscillator state is local to each kernel call and starts at zero.
+ */
+const KERNEL_CODE =
+  'AGFzbQEAAAABHQJgD39/f3x8fHx8fHx8fHx8fABgB39/f3x8fHwAAwMCAAEFAwEAAQcbAwZtZW1vcnkCAAZyZW5kZXIAAAVtb2RlcwABCp8GAuwDAgR/G3sgA/0UIAT9IgEhFiAF/RQgBv0iASEXIAf9FCAI/SIBIRggCf0UIAr9IgEhIiAL/RQgDP0iASEjIA39FCAO/SIBISQDQCAC/QAEACEgICAgH/3xAUQAAAAAAABAQP0U/fMBISEgAv0ABBAhLCAsICv98QFEAAAAAAAAQED9FP3zASEtIA9BIGohECAQIABLBEAgACEQCyAPIREDQCARQQN0IRIgEisDAP0UIRMgFiATIBX98QH98gEgFyAZ/fIB/fEBIBggGv3yAf3xASEdIBYgHSAa/fEB/fIBIBcgG/3yAf3xASAYIBz98gH98QEhHiAZIRogHSEZIBshHCAeIRsgHiAfICEgESAPa0EBarj9FP3yAf3wAf3yASEdICIgEyAV/fEB/fIBICMgJf3yAf3xASAkICb98gH98QEhKSAiICkgJv3xAf3yASAjICf98gH98QEgJCAo/fIB/fEBISogJSEmICkhJSAnISggKiEnICogKyAtIBEgD2tBAWq4/RT98gH98AH98gEhKSAUIRUgEyEUIAEgEmohEiASIBIrAwAgHf0hAKAgHf0hAaAgKf0hAKAgKf0hAaA5AwAgEUEBaiERIBEgEEkNAAsgICEfICwhKyACQSBqIQIgECEPIA8gAEkNAAsLrgICBH8MeyAD/RQgBP0iASELIAX9FCAG/SIBIREDQCAC/QAEACENIAL9AAQQIRMgAv0ABCAhDiAC/QAEMCEUIAL9AARAIQ8gAv0ABFAhFSALIA/98gEhCyAMIA/98gEhDCARIBX98gEhESASIBX98gEhEiAHQSBqIQggCCAASwRAIAAhCAsgByEJA0AgASAJQQN0aiEKIAogCisDACAM/SEAoCAM/SEBoCAS/SEAoCAS/SEBoDkDACALIA398gEgDCAO/fIB/fEBIRAgDCAN/fIBIAsgDv3yAf3wASEMIBAhCyARIBP98gEgEiAU/fIB/fEBIRYgEiAT/fIBIBEgFP3yAf3wASESIBYhESAJQQFqIQkgCSAISQ0ACyACQeAAaiECIAghByAHIABJDQALCw=='
+const {
+  memory: MEMORY,
+  render: RENDER,
+  modes: MODES,
+} = new WebAssembly.Instance(
+  new WebAssembly.Module(Uint8Array.from(atob(KERNEL_CODE), (c) => c.charCodeAt(0))),
+).exports
+
 const parsed = new WeakMap<Uint8Array, BandModel>()
 
 /** The band model in data file `file` (models/), parsed once per loaded copy. */
@@ -136,37 +168,52 @@ export function modeList(
 }
 
 /**
- * Adds decaying sines, their time axis times `stretch`; the frequency moves once per
- * block, the phase by rotation.
+ * Prepares four decaying sines per pass. The time axis is stretched, frequency changes once
+ * per block, and the complex rotation carries the amplitude and decay together.
  */
-function renderModes(out: Float64Array, modes: Mode[], stretch: number, sr: number) {
-  for (const [start, end, glide, db, t60] of modes) {
-    if (start! >= sr * 0.45) continue
-    const loss = Math.exp(-Math.log(1000) / (t60! * stretch * sr))
-    const settle = Math.exp(-BLOCK / (Math.max(1e-4, glide!) * stretch * sr))
-    let a = 10 ** (db! / 20)
-    let offset = start! - end!
-    let re = 1
-    let im = 0
-    for (let from = 0; from < out.length && a > 1e-6; from += BLOCK) {
-      const w = (2 * Math.PI * (end! + offset)) / sr
-      const c = Math.cos(w) * loss
-      const s = Math.sin(w) * loss
-      const to = Math.min(out.length, from + BLOCK)
-      for (let i = from; i < to; i++) {
-        out[i] = out[i]! + a * im
-        const next = re * c - im * s
-        im = im * c + re * s
-        re = next
+function prepareModes(modes: Mode[], stretch: number, sr: number, n: number): ModeBatch[] {
+  const batches: ModeBatch[] = []
+  const active = modes.filter(([start, , , db]) => start! < sr * 0.45 && 10 ** (db! / 20) > 1e-6)
+  if (!active.length) return batches
+  for (let mode = 0; mode < active.length; mode += 4) {
+    const coeff = new Float64Array(Math.ceil(n / BLOCK) * 12)
+    const levels = [0, 0, 0, 0]
+    let samples = 0
+    for (let side = 0; side < 4 && mode + side < active.length; side++) {
+      const [start, end, glide, db, t60] = active[mode + side]!
+      const loss = Math.exp(-Math.log(1000) / (t60! * stretch * sr))
+      const settle = Math.exp(-BLOCK / (Math.max(1e-4, glide!) * stretch * sr))
+      const a = 10 ** (db! / 20)
+      levels[side] = a
+      const count = Math.min(
+        Math.ceil(n / BLOCK),
+        Math.ceil(Math.log(1e-6 / a) / Math.log(loss) / BLOCK),
+      )
+      samples = Math.max(samples, Math.min(n, count * BLOCK))
+      let offset = start! - end!
+      let frequency = NaN
+      let c = 0
+      let s = 0
+      for (let block = 0; block < count; block++) {
+        const w = (2 * Math.PI * (end! + offset)) / sr
+        if (w !== frequency) {
+          frequency = w
+          c = Math.cos(w) * loss
+          s = Math.sin(w) * loss
+        }
+        coeff[block * 12 + side] = c
+        coeff[block * 12 + side + 4] = s
+        coeff[block * 12 + side + 8] = 1
+        offset = end! + offset === end! ? 0 : offset * settle
       }
-      // the rotation carries the decay; renormalize once per block against drift
-      const norm = Math.hypot(re, im)
-      a *= norm
-      re /= norm
-      im /= norm
-      offset *= settle
     }
+    batches.push({
+      samples,
+      levels,
+      coefficients: coeff.subarray(0, Math.ceil(samples / BLOCK) * 12),
+    })
   }
+  return batches
 }
 
 /** Seconds until every band of `table` is `FLOOR_DB` below the loudest, times `stretch`. */
@@ -176,6 +223,124 @@ export function tableSeconds(model: BandModel, table: number[][], stretch: numbe
     for (let k = 0; k < row.length; k++) if (row[k]! > FLOOR_DB) last = Math.max(last, k)
   }
   return model.times[Math.min(model.times.length - 1, last + 1)]! * stretch
+}
+
+interface BandBatch {
+  samples: number
+  coefficients: number[]
+  gains: Float64Array
+}
+interface ModeBatch {
+  samples: number
+  levels: number[]
+  coefficients: Float64Array
+}
+interface PreparedStroke {
+  model: BandModel
+  table: number[][]
+  modes: Mode[]
+  stretch: number
+  sr: number
+  n: number
+  bands: BandBatch[]
+  rotations: ModeBatch[]
+}
+
+// Retain one stroke's coefficients, never its audio. A different stroke replaces the
+// entry and releases the previous arrays; a score cannot accumulate cached instruments.
+let prepared: PreparedStroke | undefined
+
+function sameRows(a: number[][], b: number[][]) {
+  return (
+    a.length === b.length &&
+    a.every((row, i) => row.length === b[i]!.length && row.every((value, k) => value === b[i]![k]))
+  )
+}
+
+function prepareStroke(
+  model: BandModel,
+  table: number[][],
+  modes: Mode[],
+  stretch: number,
+  sr: number,
+  n: number,
+) {
+  if (
+    prepared &&
+    prepared.model === model &&
+    prepared.stretch === stretch &&
+    prepared.sr === sr &&
+    prepared.n === n &&
+    sameRows(prepared.table, table) &&
+    sameRows(prepared.modes, modes)
+  )
+    return prepared
+  const batches: BandBatch[] = []
+  const times = model.times.map((t) => t * stretch)
+  const last = times.length - 1
+  const floor = Math.max(...table.map((row) => Math.max(...row))) + FLOOR_DB
+  const active = table
+    .map((row, b) => ({ row, f: model.bands[b]! }))
+    .filter(({ row, f }) => f < sr * 0.45 && Math.max(...row) >= floor)
+  for (let band = 0; band < active.length; band += 4) {
+    const gains = new Float64Array(Math.ceil(n / BLOCK) * 4)
+    const coeff = Array<number>(12).fill(0)
+    let samples = 0
+    for (let side = 0; side < 4 && band + side < active.length; side++) {
+      const { row, f } = active[band + side]!
+      const w = (2 * Math.PI * f) / sr
+      const alpha = Math.sin(w) / (2 * model.q)
+      coeff[6 * Math.floor(side / 2) + (side % 2)] = alpha / (1 + alpha)
+      coeff[6 * Math.floor(side / 2) + (side % 2) + 2] = (-2 * Math.cos(w)) / (1 + alpha)
+      coeff[6 * Math.floor(side / 2) + (side % 2) + 4] = (1 - alpha) / (1 + alpha)
+      // after the last grid point above the floor the band only falls (or the slope goes on)
+      let audible = last
+      while (audible > 0 && row[audible]! < floor) audible--
+      const ends = audible < last ? times[audible + 1]! : Infinity
+      let k = 0
+      let gain = 0
+      let count = 0
+      // A dB-linear segment is a geometric gain sequence: one power per segment,
+      // then multiplication at block rate. Restart at each measured breakpoint.
+      let segment = -1
+      let slope = 0
+      let ratio = 1
+      let amplitude = 0
+      for (let start = 0; start < n; start += BLOCK) {
+        const t = (start + BLOCK) / sr
+        while (k + 1 < last && times[k + 1]! < t) k++
+        if (k !== segment) {
+          segment = k
+          slope = (row[k + 1]! - row[k]!) / (times[k + 1]! - times[k]!)
+          ratio = 10 ** ((slope * BLOCK) / (sr * 20))
+          amplitude = 10 ** ((row[k]! + slope * (t - times[k]!)) / 20)
+        } else amplitude *= ratio
+        const db = t <= times[0]! ? row[0]! : row[k]! + slope * (t - times[k]!)
+        const next = db < floor ? 0 : amplitude
+        if (next === 0 && gain === 0 && (t > ends || (t > times[last]! && slope <= 0))) break
+        gains[4 * count++ + side] = next
+        gain = next
+      }
+      samples = Math.max(samples, Math.min(n, count * BLOCK))
+    }
+    if (samples)
+      batches.push({
+        samples,
+        coefficients: coeff,
+        gains: gains.subarray(0, Math.ceil(samples / BLOCK) * 4),
+      })
+  }
+  prepared = {
+    model,
+    table: table.map((row) => row.slice()),
+    modes: modes.map((mode) => mode.slice()),
+    stretch,
+    sr,
+    n,
+    bands: batches,
+    rotations: prepareModes(modes, stretch, sr, n),
+  }
+  return prepared
 }
 
 /**
@@ -193,63 +358,30 @@ export function renderBands(
   rng: Random,
   level: number,
 ): Float64Array {
-  const source = new Float64Array(n)
+  const blocks = Math.ceil(n / BLOCK)
+  const bytes = (2 * n + (modes.length ? 12 : 4) * blocks) * 8
+  if (bytes > MEMORY.buffer.byteLength)
+    MEMORY.grow(Math.ceil((bytes - MEMORY.buffer.byteLength) / 65536))
+  const source = new Float64Array(MEMORY.buffer, 0, n)
   for (let i = 0; i < n; i++) source[i] = 2 * rng.next() - 1
-  const out = new Float64Array(n)
-  const times = model.times.map((t) => t * stretch)
-  const last = times.length - 1
-  const floor = Math.max(...table.map((row) => Math.max(...row))) + FLOOR_DB
-  table.forEach((row, b) => {
-    const f = model.bands[b]!
-    if (f >= sr * 0.45 || Math.max(...row) < floor) return
-    // the two bandpass sections of `bandpass`, inline
-    const w = (2 * Math.PI * f) / sr
-    const alpha = Math.sin(w) / (2 * model.q)
-    const b0 = alpha / (1 + alpha)
-    const a1 = (-2 * Math.cos(w)) / (1 + alpha)
-    const a2 = (1 - alpha) / (1 + alpha)
-    let x1 = 0
-    let x2 = 0
-    let y1 = 0
-    let y2 = 0
-    let z1 = 0
-    let z2 = 0
-    // after the last grid point above the floor the band only falls (or the slope goes on)
-    let audible = last
-    while (audible > 0 && row[audible]! < floor) audible--
-    const ends = audible < last ? times[audible + 1]! : Infinity
-    let k = 0
-    let gain = 0
-    for (let start = 0; start < n; start += BLOCK) {
-      const t = (start + BLOCK) / sr
-      while (k + 1 < last && times[k + 1]! < t) k++
-      const slope = (row[k + 1]! - row[k]!) / (times[k + 1]! - times[k]!)
-      const db = t <= times[0]! ? row[0]! : row[k]! + slope * (t - times[k]!)
-      const next = db < floor ? 0 : 10 ** (db / 20)
-      if (next === 0 && gain === 0 && (t > ends || (t > times[last]! && slope <= 0))) break
-      const end = Math.min(n, start + BLOCK)
-      const step = (next - gain) / BLOCK
-      for (let i = start; i < end; i++) {
-        const x = source[i]!
-        const y = b0 * (x - x2) - a1 * y1 - a2 * y2
-        const z = b0 * (y - y2) - a1 * z1 - a2 * z2
-        x2 = x1
-        x1 = x
-        y2 = y1
-        y1 = y
-        z2 = z1
-        z1 = z
-        out[i] = out[i]! + z * (gain + step * (i - start + 1))
-      }
-      gain = next
-    }
-  })
-  renderModes(out, modes, stretch, sr)
+  const out = new Float64Array(MEMORY.buffer, n * 8, n)
+  out.fill(0)
+  const plan = prepareStroke(model, table, modes, stretch, sr, n)
+  const coefficients = new Float64Array(MEMORY.buffer, 2 * n * 8, (modes.length ? 12 : 4) * blocks)
+  for (const batch of plan.bands) {
+    coefficients.set(batch.gains)
+    RENDER(batch.samples, n * 8, 2 * n * 8, ...batch.coefficients)
+  }
+  for (const batch of plan.rotations) {
+    coefficients.set(batch.coefficients)
+    MODES(batch.samples, n * 8, 2 * n * 8, ...batch.levels)
+  }
   let peak = 0
   for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]!))
   const scale = peak > 0 ? level / peak : 0
-  for (let i = 0; i < n; i++) out[i] = out[i]! * scale
-  return out
+  const result = new Float64Array(n)
+  for (let i = 0; i < n; i++) result[i] = out[i]! * scale
+  return result
 }
 
 /** Seconds a stroke of `blend` in data file `file` lasts at full velocity, time axis × `decay`. */
