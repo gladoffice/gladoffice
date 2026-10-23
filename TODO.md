@@ -108,6 +108,8 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 
 ## 正在做
 
+- [ ] 导入 Dot 的包 B 配图（2026-10-23，分支 `feat/dot-images-b`，未合并）：十个结果包按顺序解开，829 张图（B-I0001–B-I0829）和任务一一对上，每张都有实际发送的提示词。Dot 标 accepted 510 张、needs-human 319 张。这 319 张里，170 张只是尺寸不符：图像工具的方图只能出 1254×1254，另有 2 张 16:9 出的是 1672×941（尺寸不符共 246 张，其中不少还带别的小问题）。其余的问题是：留白比 12%／5% 略少（80）、细节和提示词有出入（24）、元素碰到画面或裁切边（17）、抠图底色有轻微斑驳（14）、留字区略小（12）、其他（2）。我看了约 30 张大图和 149 张缩略图，结论是 318 张能用，1 张必须重画：B-I0316 要的是斯堪的纳维亚极简插画，交来的是照片。另有 4 张可以考虑重画：B-I0393、B-I0410、B-I0553、B-I0654。这 829 张图全部属于 Dot 自己要做的 192 个模板（任务包里 `pictureMethod: image-package-B`），没有一张属于已合并的 Claude 模板，所以没有替换占位图，也没有放进仓库图库：Dot 做模板时会自己用 `import.mjs` 登记并抠图，提前放进 `assets/` 会让他的交付在导入时撞上同名文件和清单键（`import-delivery` 会报冲突）。图暂存在 `b-plan/dot/staging/images-B-20261023/`，逐张判定在 `verdict.json`；返工清单在 `b-plan/dot/out/images-B-redo-20261023/`（`redo.json`、`HANDOFF.zh.md`、风格样图）。后续：Dot 的包 B 模板交付导入时，核对他用的就是这些图；返工图回来后，用 `b-plan/tools/swap_dot_images.py` 换进去。
+
 - [x] 网站顶栏链接状态（2026-10-22，`fix/nav-states`，未合并）：原因在模板和编排器，不在导出——模板自己画了一条定宽的"当前页"线（贴在文字框左边，不跟字居中），编排器又给每个导航链接加了 `hover-underline`，于是当前页出现两条线。新增 `navState`（规格 `docs/spec/motion.md` 9.30）：悬停与当前页用同一种装置，画在文字本身上，任何语言都居中；10 种样式（pill、invert、capsule、dot、bar、bracket、slash、swash、weight、color）；悬停只用 CSS，导出时按需附带（不进动效运行时预算）。825 个网站全部改完（`packages/templates/tools/nav-states.mjs`，删掉 1,350 个旧标记），校验器强制新规则；`AUTHORING.md` 记了规则和顶栏版式的多样性。前后对比：`../nav-states-review/`。
 
 - [x] 模板分站的风格选择器缩略图加载失败（2026-10-20，`codex/picker-thumbs`）：双站点、仅模板站均复现；图片缺少 `crossorigin`，`no-cors` 请求被 Chromium 的 CORP 同站策略拦截，Service Worker 返回响应也受检查。卡片、放大图和引导图统一使用匿名 CORS；新增真实图片宽度验收。artboard 890 条单测、类型与 lint 检查通过；两种生产构建通过，双站点 Chromium 9 条通过，仅模板站 7 条通过、1 条图片站专用用例跳过；Firefox/WebKit 已排队。
