@@ -775,7 +775,10 @@
                   "timpani",
                   "gong",
                   "steelpan",
-                  "piano"
+                  "piano",
+                  "viola",
+                  "doubleBass",
+                  "stringSection"
                 ]
               },
               "params": {
