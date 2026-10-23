@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-import '../engine/helpers/pdfium';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
-import { CommentedPageStage } from '@/app/components/stage/CommentedPageStage';
+import '../engine/helpers/pdfium';
+import { fireEvent, waitFor } from '@testing-library/dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { useDecorationSelectionStore } from '@/app/stores/decorationSelectionStore';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
+import * as decorations from '@/engine/pdfium/decoration-groups';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { readAnnotations, createAnnotation } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -76,8 +78,8 @@ beforeEach(async () => {
     }),
   ).toBe(true);
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -85,15 +87,14 @@ afterEach(() => {
 });
 
 it('PDF mounted decoration groups select across pages and remove through one undoable operation', async () => {
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   const page = view.getByTestId('page-0');
   const member = page.querySelector<HTMLElement>('[data-testid="decoration-member"]')!;
   expect(member).not.toBeNull();
   const id = member.dataset.decorationId;
-  act(() => {
+  flushSync(() => {
     fireEvent.pointerDown(member, { button: 0 });
     fireEvent.click(member);
-    flushSync();
   });
   expect(view.getByTestId('page-stage').className).not.toContain('cursor-grabbing');
   expect(useDecorationSelectionStore.getState().selectedId).toBe(id);
@@ -101,11 +102,10 @@ it('PDF mounted decoration groups select across pages and remove through one und
     view.container.querySelectorAll('[data-testid="decoration-member"][aria-pressed="true"]'),
   ).toHaveLength(2);
   const before = useHistoryStore.getState().past.length;
-  act(() => {
+  flushSync(() => {
     fireEvent.click(
       [...page.querySelectorAll('button')].find((button) => button.textContent === 'Remove')!,
     );
-    flushSync();
   });
   await waitFor(() =>
     expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(0),
@@ -114,46 +114,59 @@ it('PDF mounted decoration groups select across pages and remove through one und
   expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.contents).toBe(
     'Keep this comment',
   );
-  expect(useDecorationSelectionStore.getState().selectedId).toBeNull();
-  await act(async () => {
-    await undoDocumentOp();
-  });
+  await waitFor(() => expect(useDecorationSelectionStore.getState().selectedId).toBeNull());
+  await undoDocumentOp();
+  flushSync();
   expect(readDecorationGroups(useDocumentStore.getState().doc!)[0]!.id).toBe(id);
   expect(view.container.querySelectorAll('[data-testid="decoration-member"]')).toHaveLength(2);
 });
 
 it('PDF decoration hit targets yield to text selection and reject live permission revocation', async () => {
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-testid="decoration-member"]')).not.toBeNull();
-  act(() => {
+  flushSync(() => {
     useViewStore.getState().setTool('select');
   });
   expect(view.container.querySelector('[data-testid="decoration-member"]')).toBeNull();
-  act(() => {
+  flushSync(() => {
     useViewStore.getState().setTool('hand');
   });
   const member = view.getByTestId('page-0').querySelector('[data-testid="decoration-member"]')!;
-  act(() => {
+  flushSync(() => {
     fireEvent.click(member);
-    flushSync();
   });
   const before = useHistoryStore.getState().past.length;
   const permissions = security.readPermissions(useDocumentStore.getState().doc!);
   vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
   vi.spyOn(security, 'readPermissions').mockReturnValue({ ...permissions, modify: false });
-  act(() => {
+  flushSync(() => {
     fireEvent.click(
       [...view.getByTestId('page-0').querySelectorAll('button')].find(
         (button) => button.textContent === 'Remove',
       )!,
     );
-    flushSync();
   });
-  await act(async () => {
-    await Promise.resolve();
-    flushSync();
-  });
+  await Promise.resolve();
+  flushSync();
+  flushSync();
   expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(1);
   expect(useHistoryStore.getState().past).toHaveLength(before);
   expect(useDecorationSelectionStore.getState().selectedId).not.toBeNull();
+});
+
+it('PDF decoration native reads ignore unrelated store updates and follow page revisions', () => {
+  const read = vi.spyOn(decorations, 'readPageDecorationRegions');
+  const view = renderSvelte(CommentedPageStage, {});
+  const member = view
+    .getByTestId('page-0')
+    .querySelector<HTMLElement>('[data-testid="decoration-member"]')!;
+  const calls = read.mock.calls.length;
+  flushSync(() => fireEvent.click(member));
+  expect(member).toHaveAttribute('aria-pressed', 'true');
+  flushSync(() => useViewStore.setState({ night: true }));
+  flushSync(() => useDocumentStore.getState().setDirty(true));
+  expect(read.mock.calls.length).toBe(calls);
+  flushSync(() => useDocumentStore.getState().bump(0));
+  expect(read.mock.calls.length).toBe(calls + 1);
+  expect(member).toHaveAttribute('aria-pressed', 'true');
 });

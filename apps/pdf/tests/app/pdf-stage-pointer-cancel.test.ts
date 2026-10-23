@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
-import { act, cleanup, render } from '@testing-library/react';
+
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { PageStage } from '@/app/components/stage/PageStage';
+import PageStage from '@/app/components/stage/PageStage.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore, type Tool } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -56,8 +58,8 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   useUiStore.setState({ dialog: null });
   vi.restoreAllMocks();
@@ -67,7 +69,7 @@ afterEach(() => {
 
 function openStage(tool: Tool) {
   useViewStore.getState().setTool(tool);
-  const view = render(<PageStage />);
+  const view = renderSvelte(PageStage, {});
   const stage = view.getByTestId('page-stage');
   const canvas = view.getByTestId('page-0').querySelector('canvas')!;
   vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(24, 24, 600, 800));
@@ -96,7 +98,7 @@ function pointer(
   });
   expect(event.pointerType).toBe('touch');
   expect(event.pointerId).toBe(7);
-  act(() => target.dispatchEvent(event));
+  flushSync(() => target.dispatchEvent(event));
 }
 
 it.each(['link', 'sign', 'redact-area'] as const)(

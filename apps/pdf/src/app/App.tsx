@@ -2,7 +2,7 @@
 import { Tooltip } from 'radix-ui';
 import Ribbon from './components/ribbon/Ribbon.svelte';
 import LeftPanel from './components/panels/LeftPanel.svelte';
-import { CommentedPageStage } from './components/stage/CommentedPageStage';
+import CommentedPageStage from './components/stage/CommentedPageStage.svelte';
 import XfaWarningHost from './components/dialogs/XfaWarningHost.svelte';
 import StatusBar from './components/StatusBar.svelte';
 import WelcomeScreen from './components/WelcomeScreen.svelte';
@@ -55,7 +55,7 @@ export function App() {
               {hasDoc && <SvelteFeature component={FindBar} props={{}} />}
               <div className="relative min-h-0 flex-1">
                 {hasDoc ? (
-                  <CommentedPageStage />
+                  <SvelteFeature component={CommentedPageStage} props={{}} />
                 ) : (
                   <SvelteFeature component={WelcomeScreen} props={{}} />
                 )}

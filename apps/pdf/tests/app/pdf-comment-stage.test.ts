@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import '../engine/helpers/pdfium';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
-import { CommentedPageStage } from '@/app/components/stage/CommentedPageStage';
+import '../engine/helpers/pdfium';
+import { fireEvent, waitFor } from '@testing-library/dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -84,8 +85,8 @@ beforeEach(async () => {
   doc.dispose();
   await useDocumentStore.getState().openBytes({ name: 'comments.pdf', bytes });
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -93,27 +94,24 @@ afterEach(() => {
 });
 
 it('PDF mounted page comments preserve drafts through real stage layout and document replacement', async () => {
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   const first = view.container.querySelector('[data-thread-id="0:note-0"]')!;
-  act(() => {
+  flushSync(() => {
     fireEvent.click([...first.querySelectorAll('button')].find((b) => b.textContent === 'Reply')!);
-    flushSync();
   });
   const editor = first.querySelector('textarea')!;
-  act(() => {
+  flushSync(() => {
     fireEvent.input(editor, { target: { value: 'Keep this mounted draft' } });
-    flushSync();
   });
   editor.focus();
   editor.setSelectionRange(2, 9);
-  act(() => {
+  flushSync(() => {
     useViewStore.setState({ facing: true, zoom: 0.75 });
   });
-  await act(async () => {
-    await pageActions.rotate([0], 1);
-    await changeLanguage('fr');
-  });
-  act(() => {
+  await pageActions.rotate([0], 1);
+  await changeLanguage('fr');
+  flushSync();
+  flushSync(() => {
     useAnnotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
   });
   expect(view.container.querySelector('[data-thread-id="0:note-0"] textarea')).toBe(editor);
@@ -128,7 +126,7 @@ it('PDF mounted page comments preserve drafts through real stage layout and docu
     'true',
   );
   expect(first.textContent).toContain(i18next.t('common.cancel'));
-  act(() => {
+  flushSync(() => {
     const stage = view.getByTestId('page-stage');
     stage.scrollTop = 10000;
     fireEvent.scroll(stage);
@@ -137,19 +135,17 @@ it('PDF mounted page comments preserve drafts through real stage layout and docu
 });
 
 it('PDF mounted page comments save through the current annotation pipeline and reject revoked permission', async () => {
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   const first = view.container.querySelector('[data-thread-id="0:note-0"]')!;
   const click = (label: string) =>
-    act(() => {
+    flushSync(() => {
       fireEvent.click([...first.querySelectorAll('button')].find((b) => b.textContent === label)!);
-      flushSync();
     });
   click('Reply');
-  act(() => {
+  flushSync(() => {
     fireEvent.input(first.querySelector('textarea')!, {
       target: { value: 'Saved through mounted margin' },
     });
-    flushSync();
   });
   click('Reply');
   await waitFor(() =>
@@ -162,9 +158,8 @@ it('PDF mounted page comments save through the current annotation pipeline and r
   await waitFor(() => expect(first.querySelector('textarea')).toBeNull());
   expect(useHistoryStore.getState().past).toHaveLength(1);
   click('Reply');
-  act(() => {
+  flushSync(() => {
     fireEvent.input(first.querySelector('textarea')!, { target: { value: 'Must remain a draft' } });
-    flushSync();
   });
   const prior = security.readPermissions(useDocumentStore.getState().doc!);
   vi.spyOn(security, 'readPermissions').mockReturnValue({ ...prior, annotate: false });
@@ -182,8 +177,8 @@ it('PDF mounted page comments save through the current annotation pipeline and r
 
 it('PDF mounted margins reserve outward spread slots without dirtying document bytes', async () => {
   const before = await currentDocumentBytes();
-  const view = render(<CommentedPageStage />);
-  act(() => {
+  const view = renderSvelte(CommentedPageStage, {});
+  flushSync(() => {
     useViewStore.setState({ facing: true });
   });
   const first = view.getByTestId('page-0').parentElement!;
@@ -208,13 +203,12 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
   const bytes = doc.save();
   doc.dispose();
   await useDocumentStore.getState().openBytes({ name: 'imported.pdf', bytes });
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   const anonymous = view.container.querySelector('[data-thread-id="0:@0"]')!;
-  act(() => {
+  flushSync(() => {
     fireEvent.click(
       [...anonymous.querySelectorAll('button')].find((button) => button.textContent === 'Reply')!,
     );
-    flushSync();
   });
   await waitFor(() =>
     expect(readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.name).not.toBe(''),
@@ -223,17 +217,15 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
   expect(useHistoryStore.getState().past).toHaveLength(1);
   const name = readAnnotations(useDocumentStore.getState().doc!, 0)[0]!.name;
   const card = view.container.querySelector(`[data-thread-id="0:${name}"]`)!;
-  act(() => {
+  flushSync(() => {
     fireEvent.input(view.getByTestId('margin-editor'), {
       target: { value: 'A real imported reply' },
     });
-    flushSync();
   });
-  act(() => {
+  flushSync(() => {
     fireEvent.click(
       [...card.querySelectorAll('button')].find((button) => button.textContent === 'Reply')!,
     );
-    flushSync();
   });
   await waitFor(() =>
     expect(
@@ -243,20 +235,17 @@ it('PDF mounted imported comments gain persistent identity before a real reply a
     ).toBe('A real imported reply'),
   );
   await waitFor(() => expect(card.querySelector('textarea')).toBeNull());
-  act(() => {
+  flushSync(() => {
     fireEvent.click(
       [...card.querySelectorAll('button')].find((button) => button.textContent === 'Reply')!,
     );
-    flushSync();
   });
-  act(() => {
+  flushSync(() => {
     fireEvent.input(view.getByTestId('margin-editor'), { target: { value: 'Old source draft' } });
-    flushSync();
   });
   const saved = useDocumentStore.getState().file!.bytes;
-  await act(async () => {
-    await useDocumentStore.getState().openBytes({ name: 'new-session.pdf', bytes: saved });
-  });
+  await useDocumentStore.getState().openBytes({ name: 'new-session.pdf', bytes: saved });
+  flushSync();
   expect(view.queryByTestId('margin-editor')).toBeNull();
   expect(view.container.textContent).not.toContain('Old source draft');
 });
@@ -272,8 +261,8 @@ it('PDF mounted signature fields open QuickSign with the exact captured document
   );
   await useDocumentStore.getState().openBytes({ name: 'signature.pdf', bytes });
   const document = useDocumentStore.getState().doc;
-  const view = render(<CommentedPageStage />);
-  act(() => {
+  const view = renderSvelte(CommentedPageStage, {});
+  flushSync(() => {
     fireEvent.click(view.getByTestId('fill-0-0'));
   });
   const dialog = useUiStore.getState().dialog;
@@ -298,16 +287,16 @@ it('PDF comment margins read every page without keeping its pages loaded', async
   doc.dispose();
   await useDocumentStore.getState().openBytes({ name: 'long.pdf', bytes });
   const opened = useDocumentStore.getState().doc!;
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-thread-id="45:late-note"]')).not.toBeNull();
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
 });
 
 it('PDF comment margins keep their layout when an unrelated selection changes', () => {
-  render(<CommentedPageStage />);
+  renderSvelte(CommentedPageStage, {});
   const layoutRows = vi.mocked(spread.layoutRows);
   const calls = layoutRows.mock.calls.length;
-  act(() => {
+  flushSync(() => {
     useAnnotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
   });
   expect(layoutRows.mock.calls.length).toBe(calls);
@@ -328,7 +317,7 @@ it('PDF comment anchors on every page release offscreen pages and preserve visib
   await useDocumentStore.getState().openBytes({ name: 'all-pages-commented.pdf', bytes });
   const opened = useDocumentStore.getState().doc!;
   opened.page(0);
-  const view = render(<CommentedPageStage />);
+  const view = renderSvelte(CommentedPageStage, {});
   expect(view.container.querySelector('[data-thread-id="0:page-note-0"]')?.textContent).toContain(
     'Comment on page 1',
   );
@@ -337,6 +326,6 @@ it('PDF comment anchors on every page release offscreen pages and preserve visib
   );
   expect(opened.loadedPageIndices()).toContain(0);
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
-  act(() => useViewStore.setState({ zoom: 0.75 }));
+  flushSync(() => useViewStore.setState({ zoom: 0.75 }));
   expect(opened.loadedPageIndices().length).toBeLessThan(10);
 });

@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
-import { SvelteFeature } from '@/app/components/SvelteFeature';
 import '../engine/helpers/pdfium';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Tooltip } from 'radix-ui';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
-import { PageStage } from '@/app/components/stage/PageStage';
+import PageStage from '@/app/components/stage/PageStage.svelte';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
@@ -29,8 +27,8 @@ beforeEach(async () => {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
   useViewStore.setState({ tab: 'home', tool: 'hand', night: false, ribbonCollapsed: false });
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanupSvelte();
   useDocumentStore.getState().close();
   localStorage.clear();
   vi.unstubAllGlobals();
@@ -44,12 +42,9 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
   const bytes = doc.save();
   const pixels = renderPage(doc, 0, { scale: 0.2 }).data;
   const history = useHistoryStore.getState().past;
-  const view = render(
-    <Tooltip.Provider>
-      <SvelteFeature component={Ribbon} props={{}} />
-      <PageStage />
-    </Tooltip.Provider>,
-  );
+  renderSvelte(Ribbon, {});
+  renderSvelte(PageStage, {});
+  const view = within(document.body);
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.night') }));
   flushSync();
   await waitFor(() =>
@@ -82,5 +77,3 @@ it('PDF active-tab click collapses and restores the ribbon without losing its co
   expect(view.getByRole('tabpanel')).toBeVisible();
   expect(view.getByText('Sticky note')).toBeVisible();
 });
-
-afterEach(cleanupSvelte);

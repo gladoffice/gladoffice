@@ -171,7 +171,17 @@ parents host converted children through `SvelteFeature`:
    `PDF image cancellation releases capture and restores the uncommitted preview`,
    `PDF text overlay remeasures its width when document fonts finish loading`,
    `PDF text overlay follows the document spellcheck language on a live UI switch`.
-6. B6: root (App, hotkeys, the mount in `web/index.ts`); the stores become
+6. B6a converts `PageView`, `PageStage` and `CommentedPageStage`, removes the
+   temporary layer and editor-overlay React entries, and mounts the stage from
+   the React App through `SvelteFeature`. Preserve bitmap queue priorities,
+   120 ms zoom debounce, repaint counters, virtualization, facing-page geometry,
+   reading-position restore, pointer cancellation and comment/decorations guards.
+   Native decoration reads retain their document, page index, revision, active,
+   editing and tool dependencies; unrelated store updates do not repeat them.
+   Existing stage, comment, decoration and reading-control tests mount Svelte.
+   Acceptance: `PDF stage wheel zoom keeps the old bitmap until repaint and releases offscreen canvases`,
+   `PDF decoration native reads ignore unrelated store updates and follow page revisions`.
+7. B6b: root (App, hotkeys, the mount in `web/index.ts`); the stores become
    `zustand/vanilla`; `SvelteFeature`, `react`, `react-dom`, `radix-ui`,
    `lucide-react`, `react-i18next` and `react-rnd` leave `apps/pdf`.
 
