@@ -1673,6 +1673,9 @@
     --tw-tracking: var(--tracking-wider);
     letter-spacing: var(--tracking-wider);
   }
+.gladoffice-artboard .text-wrap {
+    text-wrap: wrap;
+  }
 .gladoffice-artboard .whitespace-nowrap {
     white-space: nowrap;
   }
