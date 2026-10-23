@@ -58,8 +58,17 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
     const box = (await svg.boundingBox())!
     expect(box.x + box.width).toBeLessThanOrEqual(fullPage.x + fullPage.width + 1)
   }
-  const bass = (await full.locator('[data-staff="bass"] .vf-notehead').first().boundingBox())!
-  await page.mouse.click(bass.x + bass.width / 2, bass.y + bass.height / 2)
+  // a notehead's glyph baseline is where it sits on the staff; its text box is much taller
+  const bassNote = full.locator('[data-staff="bass"] .vf-notehead text').nth(2)
+  await bassNote.scrollIntoViewIfNeeded()
+  const bass = await bassNote.evaluate((text) => {
+    const svg = (text as SVGTextElement).ownerSVGElement!.getBoundingClientRect()
+    return {
+      x: svg.x + Number(text.getAttribute('x')) + 4,
+      y: svg.y + Number(text.getAttribute('y')),
+    }
+  })
+  await page.mouse.click(bass.x, bass.y)
   await expect(music.locator('.music-hint')).toContainText('chord symbols')
   await music.getByRole('button', { name: 'Melody score' }).click()
 
