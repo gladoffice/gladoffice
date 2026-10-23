@@ -660,6 +660,7 @@
   "packages/artboard/src/i18n/locales|Edit data": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Edit…": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Effect": ["nl"],
+  "packages/artboard/src/i18n/locales|Ellipse": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Email": ["it", "vi", "id"],
   "packages/artboard/src/i18n/locales|Era": ["id"],
   "packages/artboard/src/i18n/locales|Fangsong": [

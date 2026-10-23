@@ -2319,4 +2319,22 @@ export default {
   'Brushed metal': 'معدن مصقول بالفرشاة',
   Terrazzo: 'تيرازو',
   'Riso grain': 'حبيبات Riso',
+  // ── annotate for AI
+  'Annotate for AI': 'إضافة توضيحات للذكاء الاصطناعي',
+  'Mark up this page for the AI': 'أضف علامات على هذه الصفحة للذكاء الاصطناعي',
+  'Annotating · Esc to finish': 'إضافة توضيحات · Esc للإنهاء',
+  Marker: 'قلم تمييز',
+  Ellipse: 'شكل بيضاوي',
+  'Markup colour': 'لون العلامات',
+  'Note for pin {n}': 'ملاحظة الدبوس {n}',
+  'Remove pin {n}': 'إزالة الدبوس {n}',
+  'Comment for the AI (optional)': 'تعليق للذكاء الاصطناعي (اختياري)',
+  'Comment for the AI': 'تعليق للذكاء الاصطناعي',
+  'Send to {name}': 'إرسال إلى {name}',
+  'Send to AI': 'إرسال إلى الذكاء الاصطناعي',
+  'Sent. Ask {name} to check your annotations.': 'تم الإرسال. اطلب من {name} مراجعة توضيحاتك.',
+  'The annotated picture could not be made. Try again.':
+    'تعذّر إنشاء الصورة مع التوضيحات. حاول مرة أخرى.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'توضيحات الصفحة {page} — العلامات: {marks}، الدبابيس: {pins}',
 } satisfies Record<MessageKey, string>

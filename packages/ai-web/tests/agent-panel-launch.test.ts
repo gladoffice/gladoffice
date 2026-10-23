@@ -286,3 +286,60 @@ it('selection-text presets substitute the captured selection after inspection', 
   ).toMatchObject({ ok: false, code: 'invalid' })
   expect(fetch).not.toHaveBeenCalled()
 })
+it('an annotation launch reaches the dock as text with inline pictures', async () => {
+  const { launcher, fetch, model, source } = await setup()
+  model.setDraft('Keep')
+  // the editor has a live selection: an annotation does not depend on it
+  vi.mocked(source.surface.inspect).mockImplementationOnce(async () => ({
+    ok: true as const,
+    value: {
+      manifest: { domain: 'artboard' as const, tools: [], systemPrompt: 'Edit.' },
+      document: 'doc',
+      selection: { id: 'live', summary: 'Page 0 (no element selected)' },
+    },
+  }))
+  const annotation = {
+    text: 'Make it pop\n\nAnnotations the user drew on page 0 …',
+    display: 'Make it pop',
+    images: [
+      { base64: 'QUFB', mime: 'image/png' as const },
+      { base64: 'QkJC', mime: 'image/jpeg' as const },
+    ],
+  }
+  const sent = await launcher.launch(
+    request({
+      intent: 'send',
+      instruction: 'Make it pop',
+      presetId: undefined,
+      selectionId: undefined,
+      annotation,
+    }),
+  )
+  expect(sent).toMatchObject({ ok: true, value: { kind: 'sent', run: { accepted: true } } })
+  expect(fetch).toHaveBeenCalledOnce()
+  const body = String(fetch.mock.calls[0]![1].body)
+  expect(body).toContain('Annotations the user drew on page 0')
+  expect(body).toContain('QUFB')
+  expect(body).toContain('QkJC')
+  expect(model.snapshot.draft).toBe('Keep')
+  // an annotation only rides on a send, within its bounds
+  for (const bad of [
+    { intent: 'compose' as const },
+    { annotation: { ...annotation, images: [...annotation.images, annotation.images[0]!] } },
+    { annotation: { ...annotation, text: 'x'.repeat(96_001) } },
+    { annotation: { ...annotation, images: [{ base64: 'QUFB', mime: 'image/gif' }] } },
+  ]) {
+    const result = await launcher.launch(
+      request({
+        intent: 'send',
+        instruction: 'Make it pop',
+        presetId: undefined,
+        selectionId: undefined,
+        annotation,
+        ...(bad as Partial<AgentLaunchRequest>),
+      }),
+    )
+    expect(result.ok).toBe(false)
+  }
+  expect(fetch).toHaveBeenCalledOnce()
+})

@@ -277,6 +277,9 @@
 .gladoffice-artboard .inset-x-0 {
     inset-inline: 0px;
   }
+.gladoffice-artboard .inset-x-2 {
+    inset-inline: calc(var(--spacing) * 2);
+  }
 .gladoffice-artboard .inset-x-4 {
     inset-inline: calc(var(--spacing) * 4);
   }
@@ -315,6 +318,9 @@
   }
 .gladoffice-artboard .top-1\/2 {
     top: calc(1 / 2 * 100%);
+  }
+.gladoffice-artboard .top-2 {
+    top: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .top-3 {
     top: calc(var(--spacing) * 3);
@@ -802,6 +808,9 @@
 .gladoffice-artboard .max-w-60 {
     max-width: calc(var(--spacing) * 60);
   }
+.gladoffice-artboard .max-w-\[44rem\] {
+    max-width: 44rem;
+  }
 .gladoffice-artboard .max-w-\[420px\] {
     max-width: 420px;
   }
@@ -911,6 +920,9 @@
   }
 .gladoffice-artboard .resize-none {
     resize: none;
+  }
+.gladoffice-artboard .resize-y {
+    resize: vertical;
   }
 .gladoffice-artboard .snap-x {
     scroll-snap-type: x var(--tw-scroll-snap-strictness);
@@ -3165,4 +3177,32 @@
   .gladoffice-artboard .template-preview-stage {
     flex: none;
   }
+}
+
+/* Annotate for AI (docs/spec/editors.md): marks over the page, never in the document */
+.gladoffice-artboard .artboard-annotate-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.gladoffice-artboard .artboard-annotate-layer[data-active] {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.gladoffice-artboard .artboard-annotate-layer[data-faded] {
+  opacity: 0.45;
+}
+
+.gladoffice-artboard .artboard-annotate-pin-number {
+  font: 700 12px/1 var(--font-sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
 }

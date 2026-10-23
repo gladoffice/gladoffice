@@ -2355,4 +2355,23 @@ export default {
   'Brushed metal': '헤어라인 금속',
   Terrazzo: '테라조',
   'Riso grain': '리소 인쇄 입자',
+  // ── annotate for AI
+  'Annotate for AI': 'AI용 주석 달기',
+  'Mark up this page for the AI': 'AI가 참고할 주석을 이 페이지에 추가하세요',
+  'Annotating · Esc to finish': '주석 작성 중 · Esc로 완료',
+  Marker: '형광펜',
+  Ellipse: '타원',
+  'Markup colour': '주석 색상',
+  'Note for pin {n}': '{n}번 핀 메모',
+  'Remove pin {n}': '{n}번 핀 삭제',
+  'Comment for the AI (optional)': 'AI에 전달할 메모 (선택 사항)',
+  'Comment for the AI': 'AI에 전달할 메모',
+  'Send to {name}': '{name}에 보내기',
+  'Send to AI': 'AI에 보내기',
+  'Sent. Ask {name} to check your annotations.':
+    '전송했습니다. {name}에 주석을 확인해 달라고 요청하세요.',
+  'The annotated picture could not be made. Try again.':
+    '주석이 포함된 이미지를 만들지 못했습니다. 다시 시도하세요.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
 } satisfies Record<MessageKey, string>

@@ -2364,4 +2364,22 @@ export default {
   'Brushed metal': 'ब्रश की हुई धातु',
   Terrazzo: 'टेराज़ो',
   'Riso grain': 'दानेदार रिसो छपाई',
+  // ── annotate for AI
+  'Annotate for AI': 'AI के लिए निशान बनाएँ',
+  'Mark up this page for the AI': 'AI के लिए इस पेज पर निशान बनाएँ',
+  'Annotating · Esc to finish': 'निशान बना रहे हैं · पूरा करने के लिए Esc',
+  Marker: 'मार्कर',
+  Ellipse: 'दीर्घवृत्त',
+  'Markup colour': 'निशान का रंग',
+  'Note for pin {n}': 'पिन {n} के लिए नोट',
+  'Remove pin {n}': 'पिन {n} हटाएँ',
+  'Comment for the AI (optional)': 'AI के लिए टिप्पणी (वैकल्पिक)',
+  'Comment for the AI': 'AI के लिए टिप्पणी',
+  'Send to {name}': '{name} को भेजें',
+  'Send to AI': 'AI को भेजें',
+  'Sent. Ask {name} to check your annotations.':
+    'भेज दिया गया। {name} से अपने निशान और नोट देखने को कहें।',
+  'The annotated picture could not be made. Try again.':
+    'निशान वाली तस्वीर नहीं बन सकी। फिर कोशिश करें।',
+  'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
 } satisfies Record<MessageKey, string>

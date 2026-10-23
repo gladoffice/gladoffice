@@ -2396,4 +2396,22 @@ export default {
   'Brushed metal': 'Szczotkowany metal',
   Terrazzo: 'Lastryko',
   'Riso grain': 'Ziarno risograficzne',
+  // ── annotate for AI
+  'Annotate for AI': 'Dodaj adnotacje dla AI',
+  'Mark up this page for the AI': 'Nanieś oznaczenia na stronę dla AI',
+  'Annotating · Esc to finish': 'Dodawanie adnotacji · Esc, aby zakończyć',
+  Marker: 'Zakreślacz',
+  Ellipse: 'Elipsa',
+  'Markup colour': 'Kolor oznaczeń',
+  'Note for pin {n}': 'Notatka do pinezki {n}',
+  'Remove pin {n}': 'Usuń pinezkę {n}',
+  'Comment for the AI (optional)': 'Komentarz dla AI (opcjonalny)',
+  'Comment for the AI': 'Komentarz dla AI',
+  'Send to {name}': 'Wyślij do {name}',
+  'Send to AI': 'Wyślij do AI',
+  'Sent. Ask {name} to check your annotations.': 'Wysłano. Poproś {name} o sprawdzenie adnotacji.',
+  'The annotated picture could not be made. Try again.':
+    'Nie udało się utworzyć obrazu z adnotacjami. Spróbuj ponownie.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Adnotacje na stronie {page}: oznaczenia {marks}, pinezki {pins}',
 } satisfies Record<MessageKey, string>

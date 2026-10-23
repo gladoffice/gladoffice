@@ -2391,4 +2391,22 @@ export default {
   'Brushed metal': 'Logam disikat',
   Terrazzo: 'Teraso',
   'Riso grain': 'Butiran riso',
+  // ── annotate for AI
+  'Annotate for AI': 'Beri anotasi untuk AI',
+  'Mark up this page for the AI': 'Beri tanda pada halaman ini untuk AI',
+  'Annotating · Esc to finish': 'Memberi anotasi · Esc untuk selesai',
+  Marker: 'Penyorot',
+  Ellipse: 'Elips',
+  'Markup colour': 'Warna anotasi',
+  'Note for pin {n}': 'Catatan untuk pin {n}',
+  'Remove pin {n}': 'Hapus pin {n}',
+  'Comment for the AI (optional)': 'Komentar untuk AI (opsional)',
+  'Comment for the AI': 'Komentar untuk AI',
+  'Send to {name}': 'Kirim ke {name}',
+  'Send to AI': 'Kirim ke AI',
+  'Sent. Ask {name} to check your annotations.': 'Terkirim. Minta {name} memeriksa anotasi Anda.',
+  'The annotated picture could not be made. Try again.':
+    'Gambar beranotasi tidak dapat dibuat. Coba lagi.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Anotasi di halaman {page}: {marks} tanda, {pins} pin',
 } satisfies Record<MessageKey, string>

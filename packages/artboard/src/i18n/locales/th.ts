@@ -2324,4 +2324,23 @@ export default {
   'Brushed metal': 'โลหะขัดลาย',
   Terrazzo: 'หินขัด',
   'Riso grain': 'เกรนริโซ',
+  // ── annotate for AI
+  'Annotate for AI': 'ทำเครื่องหมายให้ AI',
+  'Mark up this page for the AI': 'ทำเครื่องหมายบนหน้านี้ให้ AI',
+  'Annotating · Esc to finish': 'กำลังทำเครื่องหมาย · กด Esc เพื่อเสร็จสิ้น',
+  Marker: 'ปากกาไฮไลต์',
+  Ellipse: 'วงรี',
+  'Markup colour': 'สีเครื่องหมาย',
+  'Note for pin {n}': 'หมายเหตุสำหรับหมุด {n}',
+  'Remove pin {n}': 'ลบหมุด {n}',
+  'Comment for the AI (optional)': 'ความเห็นสำหรับ AI (ไม่บังคับ)',
+  'Comment for the AI': 'ความเห็นสำหรับ AI',
+  'Send to {name}': 'ส่งไปยัง {name}',
+  'Send to AI': 'ส่งไปยัง AI',
+  'Sent. Ask {name} to check your annotations.':
+    'ส่งแล้ว บอกให้ {name} ตรวจดูเครื่องหมายและหมายเหตุของคุณ',
+  'The annotated picture could not be made. Try again.':
+    'สร้างรูปภาพพร้อมเครื่องหมายและหมายเหตุไม่ได้ ลองอีกครั้ง',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'คำอธิบายประกอบในหน้า {page}: เครื่องหมาย {marks}, หมุด {pins}',
 } satisfies Record<MessageKey, string>

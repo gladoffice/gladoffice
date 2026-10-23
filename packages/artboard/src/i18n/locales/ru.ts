@@ -2381,4 +2381,23 @@ export default {
   'Brushed metal': 'Шлифованный металл',
   Terrazzo: 'Терраццо',
   'Riso grain': 'Зернистость ризографии',
+  // ── annotate for AI
+  'Annotate for AI': 'Добавить пометки для ИИ',
+  'Mark up this page for the AI': 'Сделать пометки на этой странице для ИИ',
+  'Annotating · Esc to finish': 'Добавление пометок · Esc для завершения',
+  Marker: 'Маркер',
+  Ellipse: 'Эллипс',
+  'Markup colour': 'Цвет пометок',
+  'Note for pin {n}': 'Заметка к метке {n}',
+  'Remove pin {n}': 'Удалить метку {n}',
+  'Comment for the AI (optional)': 'Комментарий для ИИ (необязательно)',
+  'Comment for the AI': 'Комментарий для ИИ',
+  'Send to {name}': 'Отправить в {name}',
+  'Send to AI': 'Отправить ИИ',
+  'Sent. Ask {name} to check your annotations.':
+    'Отправлено. Попросите {name} проверить ваши пометки.',
+  'The annotated picture could not be made. Try again.':
+    'Не удалось создать изображение с пометками. Повторите попытку.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Пометки на странице {page}: выделений — {marks}, меток — {pins}',
 } satisfies Record<MessageKey, string>

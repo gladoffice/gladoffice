@@ -2359,4 +2359,23 @@ export default {
   'Brushed metal': 'Kim loại xước',
   Terrazzo: 'Đá mài',
   'Riso grain': 'Hạt in Riso',
+  // ── annotate for AI
+  'Annotate for AI': 'Chú thích cho AI',
+  'Mark up this page for the AI': 'Đánh dấu trang này cho AI',
+  'Annotating · Esc to finish': 'Đang chú thích · Esc để hoàn tất',
+  Marker: 'Bút đánh dấu',
+  Ellipse: 'Hình elip',
+  'Markup colour': 'Màu đánh dấu',
+  'Note for pin {n}': 'Ghi chú cho ghim {n}',
+  'Remove pin {n}': 'Xóa ghim {n}',
+  'Comment for the AI (optional)': 'Lời nhắn cho AI (tùy chọn)',
+  'Comment for the AI': 'Lời nhắn cho AI',
+  'Send to {name}': 'Gửi cho {name}',
+  'Send to AI': 'Gửi cho AI',
+  'Sent. Ask {name} to check your annotations.':
+    'Đã gửi. Hãy yêu cầu {name} xem các chú thích của bạn.',
+  'The annotated picture could not be made. Try again.':
+    'Không thể tạo ảnh có chú thích. Hãy thử lại.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Chú thích trên trang {page}: {marks} dấu, {pins} ghim',
 } satisfies Record<MessageKey, string>

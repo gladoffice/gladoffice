@@ -2370,4 +2370,23 @@ export default {
   'Brushed metal': 'Kartáčovaný kov',
   Terrazzo: 'Teraco',
   'Riso grain': 'Risografická zrnitost',
+  // ── annotate for AI
+  'Annotate for AI': 'Přidat poznámky pro AI',
+  'Mark up this page for the AI': 'Označit místa na této stránce pro AI',
+  'Annotating · Esc to finish': 'Přidávání poznámek · Esc pro dokončení',
+  Marker: 'Zvýrazňovač',
+  Ellipse: 'Elipsa',
+  'Markup colour': 'Barva značek',
+  'Note for pin {n}': 'Poznámka ke špendlíku {n}',
+  'Remove pin {n}': 'Odebrat špendlík {n}',
+  'Comment for the AI (optional)': 'Komentář pro AI (nepovinný)',
+  'Comment for the AI': 'Komentář pro AI',
+  'Send to {name}': 'Odeslat do {name}',
+  'Send to AI': 'Odeslat AI',
+  'Sent. Ask {name} to check your annotations.':
+    'Odesláno. Požádejte aplikaci {name}, aby si prohlédla vaše poznámky.',
+  'The annotated picture could not be made. Try again.':
+    'Obrázek s poznámkami se nepodařilo vytvořit. Zkuste to znovu.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Poznámky na stránce {page}: značky {marks}, špendlíky {pins}',
 } satisfies Record<MessageKey, string>

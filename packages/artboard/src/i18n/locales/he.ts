@@ -2306,4 +2306,22 @@ export default {
   'Brushed metal': 'מתכת מוברשת',
   Terrazzo: 'טראצו',
   'Riso grain': 'גרעיניות ריזו',
+  // ── annotate for AI
+  'Annotate for AI': 'סימון ל-AI',
+  'Mark up this page for the AI': 'סמן את העמוד הזה עבור ה-AI',
+  'Annotating · Esc to finish': 'סימון · Esc לסיום',
+  Marker: 'עט סימון',
+  Ellipse: 'אליפסה',
+  'Markup colour': 'צבע הסימון',
+  'Note for pin {n}': 'הערה לסיכה {n}',
+  'Remove pin {n}': 'הסרת סיכה {n}',
+  'Comment for the AI (optional)': 'הערה ל-AI (לא חובה)',
+  'Comment for the AI': 'הערה ל-AI',
+  'Send to {name}': 'שליחה אל {name}',
+  'Send to AI': 'שליחה ל-AI',
+  'Sent. Ask {name} to check your annotations.': 'נשלח. בקש מ-{name} לבדוק את הסימונים שלך.',
+  'The annotated picture could not be made. Try again.':
+    'לא ניתן היה ליצור את התמונה עם הסימונים. נסה שוב.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
 } satisfies Record<MessageKey, string>

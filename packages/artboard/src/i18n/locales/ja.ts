@@ -2357,4 +2357,23 @@ export default {
   'Brushed metal': 'ヘアライン仕上げの金属',
   Terrazzo: 'テラゾー',
   'Riso grain': 'リソグラフの粒状感',
+  // ── annotate for AI
+  'Annotate for AI': 'AI向けに注釈を追加',
+  'Mark up this page for the AI': 'AI向けにこのページに注釈を追加',
+  'Annotating · Esc to finish': '注釈を追加中・Escで終了',
+  Marker: '蛍光ペン',
+  Ellipse: '楕円',
+  'Markup colour': '注釈の色',
+  'Note for pin {n}': 'ピン{n}のメモ',
+  'Remove pin {n}': 'ピン{n}を削除',
+  'Comment for the AI (optional)': 'AIへのコメント（任意）',
+  'Comment for the AI': 'AIへのコメント',
+  'Send to {name}': '{name}に送信',
+  'Send to AI': 'AIに送信',
+  'Sent. Ask {name} to check your annotations.':
+    '送信しました。{name}に注釈の確認を依頼してください。',
+  'The annotated picture could not be made. Try again.':
+    '注釈付き画像を作成できませんでした。もう一度お試しください。',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    '{page}ページの注釈：マーク{marks}個、ピン{pins}個',
 } satisfies Record<MessageKey, string>

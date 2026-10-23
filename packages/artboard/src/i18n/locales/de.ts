@@ -2406,4 +2406,23 @@ export default {
   'Brushed metal': 'Gebürstetes Metall',
   Terrazzo: 'Terrazzo',
   'Riso grain': 'Riso-Körnung',
+  // ── annotate for AI
+  'Annotate for AI': 'Für KI markieren',
+  'Mark up this page for the AI': 'Diese Seite für die KI markieren',
+  'Annotating · Esc to finish': 'Markieren · Esc zum Beenden',
+  Marker: 'Textmarker',
+  Ellipse: 'Ellipse',
+  'Markup colour': 'Markierungsfarbe',
+  'Note for pin {n}': 'Notiz zu Pin {n}',
+  'Remove pin {n}': 'Pin {n} entfernen',
+  'Comment for the AI (optional)': 'Kommentar für die KI (optional)',
+  'Comment for the AI': 'Kommentar für die KI',
+  'Send to {name}': 'An {name} senden',
+  'Send to AI': 'An die KI senden',
+  'Sent. Ask {name} to check your annotations.':
+    'Gesendet. Bitten Sie {name}, Ihre Anmerkungen zu prüfen.',
+  'The annotated picture could not be made. Try again.':
+    'Das Bild mit Anmerkungen konnte nicht erstellt werden. Versuchen Sie es erneut.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Anmerkungen auf Seite {page}: {marks} Markierungen, {pins} Pins',
 } satisfies Record<MessageKey, string>

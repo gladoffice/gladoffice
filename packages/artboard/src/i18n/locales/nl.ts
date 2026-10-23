@@ -2393,4 +2393,23 @@ export default {
   'Brushed metal': 'Geborsteld metaal',
   Terrazzo: 'Terrazzo',
   'Riso grain': 'Risokorrel',
+  // ── annotate for AI
+  'Annotate for AI': 'Annoteren voor AI',
+  'Mark up this page for the AI': 'Voorzie deze pagina van annotaties voor AI',
+  'Annotating · Esc to finish': 'Annoteren · Esc om af te ronden',
+  Marker: 'Markeerstift',
+  Ellipse: 'Ovaal',
+  'Markup colour': 'Markeringskleur',
+  'Note for pin {n}': 'Notitie bij speld {n}',
+  'Remove pin {n}': 'Speld {n} verwijderen',
+  'Comment for the AI (optional)': 'Opmerking voor AI (optioneel)',
+  'Comment for the AI': 'Opmerking voor AI',
+  'Send to {name}': 'Naar {name} verzenden',
+  'Send to AI': 'Naar AI verzenden',
+  'Sent. Ask {name} to check your annotations.':
+    'Verzonden. Vraag {name} om je annotaties te bekijken.',
+  'The annotated picture could not be made. Try again.':
+    'De afbeelding met annotaties kon niet worden gemaakt. Probeer het opnieuw.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Annotaties op pagina {page}: {marks} markeringen, {pins} spelden',
 } satisfies Record<MessageKey, string>

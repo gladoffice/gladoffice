@@ -2275,4 +2275,21 @@ export default {
   'Brushed metal': '拉丝金属',
   Terrazzo: '水磨石',
   'Riso grain': '孔版印刷颗粒',
+  // ── annotate for AI
+  'Annotate for AI': '为AI标注',
+  'Mark up this page for the AI': '在此页面上添加标注供AI参考',
+  'Annotating · Esc to finish': '正在标注·按Esc完成',
+  Marker: '荧光笔',
+  Ellipse: '椭圆',
+  'Markup colour': '标注颜色',
+  'Note for pin {n}': '图钉{n}的备注',
+  'Remove pin {n}': '移除图钉{n}',
+  'Comment for the AI (optional)': '给AI的说明（可选）',
+  'Comment for the AI': '给AI的说明',
+  'Send to {name}': '发送给{name}',
+  'Send to AI': '发送给AI',
+  'Sent. Ask {name} to check your annotations.': '已发送。请让{name}查看你的标注。',
+  'The annotated picture could not be made. Try again.': '无法生成带标注的图片，请重试。',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    '第{page}页的标注：{marks}处标记，{pins}个图钉',
 } satisfies Record<MessageKey, string>

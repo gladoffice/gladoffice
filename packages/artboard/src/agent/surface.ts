@@ -51,6 +51,13 @@ import { fitScriptFonts } from './script-fonts'
 import { locate } from './op-common'
 import { designCheck } from './design-check'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
+import { annotate as annotations, type AnnotateState } from '../annotate/state.svelte'
+import {
+  ANNOTATIONS_READ,
+  ANNOTATIONS_TOOL,
+  annotationsWaiting,
+  readAnnotations,
+} from '../annotate/tool'
 import {
   CHOICE_HITS,
   ROLE_HITS,
@@ -95,6 +102,8 @@ export interface ArtboardSurfaceOptions {
   templates?: TemplateLibrary
   /** replaced in tests */
   decide?: Decider
+  /** the user's annotations for the AI (docs/spec/ai.md, Annotate for AI); replaced in tests */
+  annotate?: AnnotateState
 }
 
 /**
@@ -223,6 +232,7 @@ export function createArtboardAgentSurface(
   const store = options.store ?? editor
   const library = options.templates
   const decider = options.decide ?? userDecider
+  const marks = options.annotate ?? annotations
   const runs = new Map<string, RunSteps>()
 
   const deck = () => store.documentNow.kind === 'deck'
@@ -271,6 +281,8 @@ export function createArtboardAgentSurface(
     const past = store.past
     const previous = runs.get(runId)
     if (!change()) return false
+    // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
+    marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
     const live = new Set([...store.past, ...store.future, store.doc])
     for (const [id, entry] of runs) if (id !== runId && !live.has(entry.first)) runs.delete(id)
@@ -380,6 +392,7 @@ export function createArtboardAgentSurface(
           ? ['Slide Master view is open: editing is unavailable until it closes.']
           : []),
         `Fonts in use: ${usedFonts(doc).join(', ') || 'none'} (other self-hosted families: guide fonts).`,
+        ...(marks.sent ? [annotationsWaiting(marks.sent)] : []),
       ]
       const whole = json(describe())
       const body =
@@ -392,6 +405,7 @@ export function createArtboardAgentSurface(
       [
         ...common,
         ARTBOARD_RENDER,
+        ...(marks.sent ? [ANNOTATIONS_TOOL] : []),
         ...(library ? templates : []),
         ...(pictureLibrary?.search ? pictures : []),
         ...(deck() ? slides : []),
@@ -424,6 +438,10 @@ export function createArtboardAgentSurface(
             store.masterView?.pageIndex ?? store.pageIndex,
             input,
           )
+        case ANNOTATIONS_READ:
+          if (!marks.sent)
+            return rejected({ error: 'There are no annotations to read.' }, 'No annotations')
+          return readAnnotations(marks.sent)
         case 'style_prompt': {
           const service = store.stylePicker
           if (!service)
