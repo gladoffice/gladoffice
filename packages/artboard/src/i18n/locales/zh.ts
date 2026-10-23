@@ -2294,4 +2294,6 @@ export default {
     '第{page}页的标注：{marks}处标记，{pins}个图钉',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
 } satisfies Record<MessageKey, string>

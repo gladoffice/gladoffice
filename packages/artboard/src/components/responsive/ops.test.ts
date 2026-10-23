@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
 import type { MeasureText } from '../../layout/resolve'
 import { pagePlacement } from '../../utils/transform'
+import { effectiveElement, overrideAt } from '../../layout/breakpoints'
 import {
   ctaBarOf,
   focalFromClick,
@@ -16,6 +17,7 @@ import {
   resetField,
   setAutoLayout,
   setHiddenAt,
+  switchValue,
   writeAt,
 } from './ops'
 
@@ -283,5 +285,22 @@ describe('relayout of an app and of scaled art', () => {
     expect(g.width).toBe(600)
     // the art is drawn at the group's new size: the child scaled with it
     expect([find(laid, 'k').width, find(laid, 'k').height]).toEqual([600, 200])
+  })
+})
+
+describe('switches turned off below desktop', () => {
+  it('off at phone turns off what tablet turned on', () => {
+    let p = writeAt(row(), 'g', 'tablet', { autoLayout: { swipe: switchValue(true, 'tablet') } })
+    p = writeAt(p, 'g', 'phone', { autoLayout: { swipe: switchValue(false, 'phone') } })
+    p = writeAt(p, 'g', 'tablet', { accordion: switchValue(true, 'tablet') })
+    p = writeAt(p, 'g', 'phone', { accordion: switchValue(false, 'phone') })
+    p = writeAt(p, 'a', 'desktop', { layout: { absolute: switchValue(true, 'desktop') } })
+    p = writeAt(p, 'a', 'phone', { layout: { absolute: switchValue(false, 'phone') } })
+    const g = find(p, 'g')
+    expect(effectiveElement(g, 'phone')).toMatchObject({ autoLayout: { swipe: false } })
+    expect(overrideAt(g.responsive, 'phone').accordion).toBe(false)
+    expect(effectiveElement(find(p, 'a'), 'phone').layout?.absolute).toBe(false)
+    // off at desktop is no field at all
+    expect(find(writeAt(p, 'a', 'desktop', { layout: { absolute: switchValue(false, 'desktop') } }), 'a').layout?.absolute).toBeUndefined()
   })
 })

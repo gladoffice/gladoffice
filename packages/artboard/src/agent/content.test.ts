@@ -125,6 +125,22 @@ describe('content first', () => {
     expect(result.unplaced).toEqual([])
   })
 
+  it('write_content splits entries that share a value', () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    const six = Array.from({ length: 6 }, (_, i) => ({ value: '10%', label: `kpi ${i + 1}` }))
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Numbers' },
+      { role: 'stats', title: 'Traction', stats: six },
+    ]
+    const result = writeContent(pages, slideRoles(pages), SIZE, template, halfEmMeasurer)
+    expect(result.split).toBe(1)
+    expect(result.pages).toHaveLength(3)
+    expect(textsOf(result.pages[2]!).map((t) => t.text)).toEqual(
+      expect.arrayContaining(['Traction', 'kpi 4', 'kpi 6']),
+    )
+    expect(result.moved).toBe(0)
+  })
+
   it('write_content lists the text that found no slot', () => {
     const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
     // a closing page has no slot for a quote and its attribution

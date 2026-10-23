@@ -5,11 +5,12 @@
  * loaded; the estimate where there is no canvas).
  */
 import type { ToolExecution } from '@gladoffice/platform'
-import { estimateMeasurer, textHeight } from '../keep/fit'
+import { estimateMeasurer, textLayout } from '../keep/fit'
 import { loadTextFonts, pretextMeasurer } from '../keep/measure'
 import { setPlainText } from '../text/runs'
 import type { ArtboardDocument, TextElement } from '../types'
 import { createText } from '../utils/factory'
+import { t } from '../i18n'
 import { locate } from './op-common'
 import { fontFamilies } from './validate'
 
@@ -63,26 +64,14 @@ export async function measureText(
   await loadTextFonts([{ elements: [el] }]).catch(() => undefined)
   const measurer = await pretextMeasurer().catch(() => undefined)
   const m = measurer ?? estimateMeasurer
-  const heightAt = (width: number) => {
+  const layoutAt = (width: number) => {
     el.width = width
-    return textHeight(el, m)
+    return textLayout(el, m)
   }
   let width = asked as number | undefined
-  if (width === undefined) {
-    // the narrowest width that keeps every paragraph on its one line
-    const target = heightAt(WIDE)
-    let lo = 1
-    let hi = WIDE
-    while (hi - lo > 0.5) {
-      const mid = (lo + hi) / 2
-      if (heightAt(mid) <= target + 0.5) hi = mid
-      else lo = mid
-    }
-    width = Math.ceil(hi)
-  }
-  const height = heightAt(width)
-  const insets = (el.insets?.t ?? 0) + (el.insets?.b ?? 0)
-  const lines = Math.max(1, Math.round((height - insets) / (el.fontSize * el.lineHeight)))
+  // the natural width: the widest paragraph unwrapped, as the measurer lays it out
+  if (width === undefined) width = Math.max(1, Math.ceil(layoutAt(WIDE).width))
+  const { height, lines } = layoutAt(width)
   return {
     output: JSON.stringify({
       width,
@@ -92,6 +81,6 @@ export async function measureText(
       fontSize: el.fontSize,
       ...(measurer ? {} : { estimate: true }),
     }),
-    summary: 'Measured text',
+    summary: t('Measured text'),
   }
 }

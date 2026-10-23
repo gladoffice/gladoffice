@@ -2427,4 +2427,6 @@ export default {
     'Anmerkungen auf Seite {page}: {marks} Markierungen, {pins} Pins',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
 } satisfies Record<MessageKey, string>

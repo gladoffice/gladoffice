@@ -2376,4 +2376,6 @@ export default {
     '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
 } satisfies Record<MessageKey, string>

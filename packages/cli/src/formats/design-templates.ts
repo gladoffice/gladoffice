@@ -156,15 +156,17 @@ export function applyTemplateTo(
     )
   const spill = resolveKind(doc) !== 'deck'
   const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
-  return { doc: { ...doc, pages: result.pages }, detail: report(result) }
+  return { doc: { ...doc, pages: result.pages }, detail: keepReport(result) }
 }
 
-const report = (result: KeepResult) => ({
+/** what keeping content did, with the text that found no slot (as `design write` reports it) */
+export const keepReport = (result: KeepResult) => ({
   keptContent: true,
   chosen: result.chosen,
   moved: result.moved,
   added: result.added,
   placed: result.placed,
+  ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
 })
 
 /**

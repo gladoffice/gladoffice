@@ -87,6 +87,35 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(out(bad).error).toMatch(/letterSpacing must be a number from -1 to 2 \(em\)/)
   })
 
+  it("measure_text's natural width is the text's own advance, not the narrowest box", async () => {
+    const { agent, value, call } = open(false)
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    // one glyph, one unbreakable word: neither wraps, so line count cannot find their width
+    const glyph = out(await call('measure_text', { text: 'A', fontSize: 40 }))
+    expect(glyph.width).toBeGreaterThanOrEqual(20)
+    const word = out(await call('measure_text', { text: 'Hello', fontSize: 40 }))
+    expect(word.width).toBeGreaterThan(glyph.width * 3)
+    expect(word.lines).toBe(1)
+  })
+
+  it('measure_text counts lines, not paragraph spacing or a larger run', async () => {
+    const { agent, value, call } = open(false)
+    const title = editor.doc.pages[0]!.elements.find((e) => e.id === 'title')!
+    editor.updateElements([title.id], (el) => {
+      if (el.type !== 'text') return
+      el.paragraphs = [{ runs: [{ text: 'Hello' }], spaceBefore: 40, spaceAfter: 40 }]
+    })
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const spaced = out(await call('measure_text', { id: 'title', width: 300 }))
+    expect(spaced.lines).toBe(1)
+    expect(spaced.height).toBeGreaterThanOrEqual(130)
+    editor.updateElements([title.id], (el) => {
+      if (el.type !== 'text') return
+      el.paragraphs = [{ runs: [{ text: 'Big', fontSize: 120 }] }]
+    })
+    expect(out(await call('measure_text', { id: 'title', width: 600 })).lines).toBe(1)
+  })
+
   it('picture_search finds library pictures by subject and for a frame', async () => {
     const { agent, value, call } = open()
     const context = value(await agent.inspect({}))
@@ -122,6 +151,35 @@ describe('artboard agent helpers for outside harnesses', () => {
     const unknown = await call('picture_replace', { id: 'photo', name: 'nope.jpg' })
     expect(unknown.isError).toBe(true)
     expect((await call('picture_replace', { id: 'title', name: 'coins.jpg' })).isError).toBe(true)
+  })
+
+  it('picture_replace stopped while the picture loads changes nothing', async () => {
+    const { agent, value } = open()
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    let release!: () => void
+    const held = new Promise<void>((done) => (release = done))
+    const real = globalThis.fetch
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      await held
+      return real(url, init)
+    })
+    try {
+      const before = editor.doc
+      const pending = agent.execute({
+        runId: 'r',
+        call: { id: 'c1', name: 'picture_replace', input: { id: 'photo', name: 'coins.jpg' } },
+      })
+      await new Promise((r) => setTimeout(r, 0))
+      const ended = agent.endRun({ runId: 'r' })
+      release()
+      const result = value(await pending)
+      await ended
+      expect(result.isError).toBe(true)
+      expect(out(result).applied).not.toBe(true)
+      expect(editor.doc).toBe(before)
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it("the context names the document's fonts and guide fonts lists the families", async () => {

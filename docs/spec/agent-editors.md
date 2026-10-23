@@ -275,9 +275,13 @@ later ops of the batch use it`).
 letterSpacing?}` (read): the size a text takes before it is placed, measured as Keeping
   content measures (Pretext with the faces loaded; the estimate where there is no canvas):
   `{ width, height, lines }`. Without `width` the text is one line per paragraph and
-  `width` is its natural width; with `id` the element's text and style are measured,
-  the other fields overriding them (`measure_text measures a text's lines and height at a
-width`).
+  `width` is its natural width (the widest paragraph's own advance, so one glyph or one
+  unbreakable word gets its real width); `lines` counts each paragraph's lines, and
+  paragraph spacing or a larger run adds height, not lines. With `id` the element's text
+  and style are measured, the other fields overriding them (`measure_text measures a
+  text's lines and height at a width`, `measure_text's natural width is the text's own
+  advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
+  larger run`).
 - **Library pictures** (with a template library that carries the picture library):
   `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
   match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles

@@ -399,9 +399,19 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   block per page. Every element's declarations are computed at desktop, tablet and phone
   from the effective model (its own overrides and its parent's), and each block holds what
   differs from the width above it (`[data-el-id="…"]{…!important}`), so the browser's
-  cascade is the model's.
+  cascade is the model's. Rules that only add (a collapsed menu, an accordion, a swipe
+  row's children, a breakpoint's alignment or line height) have no desktop set to differ
+  from: the tablet's go in a block of the tablet's own range
+  (`@media (min-width:640px) and (max-width:1023.98px)`) and the phone block states the
+  phone's, so a phone can turn off what the tablet turned on. Where any sibling has an
+  `order` at a breakpoint, every sibling exports its order there (its index when it has
+  none), as the engine sorts them. An element hidden on desktop and shown at a breakpoint
+  is in the markup, hidden on desktop by its CSS. Element ids in selectors are CSS-escaped
+  (every character but a letter, a digit, `-` and `_`), so no id can end the `<style>`
+  block.
 - **QA rules** (QA run on feat/responsive-qa, 2026-10-23): on a phone every link is at least
-  44 px tall (`a.artboard-el`, `[data-href]`); a designed `minHeight` shrinks with the desktop
+  44 px tall (`:where(a.artboard-el, [data-href])`, weaker than any element's own rule, so a
+  link hidden on a phone stays hidden); a designed `minHeight` shrinks with the desktop
   range's spacing (no empty bands at 1024); a fixed-width text in a row may shrink to its
   longest word before the row overflows (`flex: 0 1 auto; min-width: min-content`); text
   paints above the art it was set on (`z-index: 1`).

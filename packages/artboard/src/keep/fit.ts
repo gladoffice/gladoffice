@@ -19,6 +19,8 @@ export interface FontRun {
 export interface LineMeasurer {
   /** the lines one paragraph takes at this width */
   lines(runs: FontRun[], maxWidth: number): number
+  /** the widest line of one paragraph that is not wrapped (its own line breaks only), px */
+  width?(runs: FontRun[]): number
 }
 
 /** a list's marker column and each level's indent, em (text/dom.ts, canvas/bridge.ts) */
@@ -39,10 +41,24 @@ function transform(text: string, how: ResolvedRunStyle['textTransform']): string
 
 /** The height of the box's text as it draws (at its cached scale, with its insets). */
 export function textHeight(el: TextElement, m: LineMeasurer): number {
+  return textLayout(el, m).height
+}
+
+/**
+ * The text's height at its width, its line count (each paragraph's own lines, not the
+ * height divided by a line) and its natural width: the widest paragraph unwrapped, with
+ * its indent and the insets (0 when the measurer cannot tell).
+ */
+export function textLayout(
+  el: TextElement,
+  m: LineMeasurer,
+): { height: number; lines: number; width: number } {
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
   let height = ins.t + ins.b
+  let count = 0
+  let natural = 0
   for (const p of textParagraphs(f)) {
     const runs = p.runs
       .filter((r) => r.text)
@@ -58,19 +74,17 @@ export function textHeight(el: TextElement, m: LineMeasurer): number {
     const size = Math.max(f.fontSize, ...runs.map((r) => r.size))
     const indent = ((list ? 1 : 0) + (p.level ?? 0)) * INDENT_EM * f.fontSize
     const width = Math.max(1, el.width - ins.l - ins.r - indent)
-    const lines =
-      !runs.length || el.wrap === false
-        ? 1
-        : Math.max(
-            1,
-            m.lines(
-              runs.map((r) => ({ text: r.text, font: r.font, letterSpacing: r.spacing * r.size })),
-              width,
-            ),
-          )
+    const fontRuns = runs.map((r) => ({
+      text: r.text,
+      font: r.font,
+      letterSpacing: r.spacing * r.size,
+    }))
+    const lines = !runs.length || el.wrap === false ? 1 : Math.max(1, m.lines(fontRuns, width))
+    if (runs.length && m.width) natural = Math.max(natural, m.width(fontRuns) + indent)
+    count += lines
     height += lines * size * f.lineHeight + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0)
   }
-  return height
+  return { height, lines: count, width: natural && natural + ins.l + ins.r }
 }
 
 /**
@@ -123,6 +137,21 @@ const ARABIC = /[\u0600-\u06ff]/
  * no canvas to measure with: the CLI (docs/spec/ai.md, Outside agents).
  */
 export const estimateMeasurer: LineMeasurer = {
+  width(runs) {
+    let widest = 0
+    let x = 0
+    for (const r of runs) {
+      const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+      for (const ch of r.text) {
+        if (ch === '\n') {
+          widest = Math.max(widest, x)
+          x = 0
+        } else
+          x += (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
+      }
+    }
+    return Math.max(widest, x)
+  },
   lines(runs, maxWidth) {
     let lines = 1
     let x = 0

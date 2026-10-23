@@ -125,6 +125,14 @@ export function writeAt(page: Page, id: TargetId, bp: Width, patch: LayoutOverri
   return id === null ? write(page) : updateIn(page, id, write)
 }
 
+/**
+ * A switch's value to write at a width: on is `true`; off is `false` below desktop, so it
+ * turns off what the breakpoint would inherit (removing the field, Reset, inherits it), and
+ * nothing at desktop, the element's own field.
+ */
+export const switchValue = (on: boolean, bp: Width): boolean | undefined =>
+  on ? true : bp === 'desktop' ? undefined : false
+
 /** a field path of an override: `width`, `hidden`, `layout.width`, `autoLayout.gap` … */
 export type FieldPath = string
 
