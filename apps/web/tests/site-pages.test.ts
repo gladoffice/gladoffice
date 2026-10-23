@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/site-pages.md: the static About and Privacy pages the build writes.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { LANGS, type Lang } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import {
   CLOUDFLARE_PRIVACY,
   CONTACT,
+  CONVERTER_BUILD,
   GITHUB,
+  LIBREOFFICE_COMMIT,
+  LIBREOFFICE_SOURCE,
   PRIVACY_UPDATED,
   SITE_PAGES,
   siteLangs,
@@ -82,8 +87,14 @@ describe('site pages', () => {
     }
   })
 
-  it("pages link to no other site except Cloudflare's privacy policy, GitHub and the contact address", () => {
-    const allowed = new Set([CLOUDFLARE_PRIVACY, GITHUB, `mailto:${CONTACT}`])
+  it("pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address", () => {
+    const allowed = new Set([
+      CLOUDFLARE_PRIVACY,
+      GITHUB,
+      CONVERTER_BUILD,
+      LIBREOFFICE_SOURCE,
+      `mailto:${CONTACT}`,
+    ])
     for (const [file, html] of Object.entries(files)) {
       const depth = file.split('/').length - 1
       const base = new URL(file, 'https://gladoffice.com/')
@@ -108,6 +119,20 @@ describe('site pages', () => {
     expect(files['about.html']).toContain('href="licenses/THIRD-PARTY-NOTICES.txt"')
     expect(files['zh/about.html']).toContain('href="../licenses/THIRD-PARTY-NOTICES.txt"')
     expect(files['zh/about.html']).toContain('href="../"')
+  })
+
+  it('the About page names LibreOffice, its licence and the commit it is built from', () => {
+    // docs/spec/site-pages.md, Content; the commit the converter's build scripts name
+    const readme = readFileSync(resolve(__dirname, '../../../tools/lo-wasm/README.md'), 'utf8')
+    expect(readme).toContain(LIBREOFFICE_COMMIT.slice(0, 9))
+    for (const file of ['about.html', 'zh/about.html', 'zh-TW/about.html']) {
+      const html = files[file]!
+      expect(html, file).toContain('LibreOffice')
+      expect(html, file).toContain('Mozilla Public License 2.0')
+      expect(html, file).toContain(`href="${LIBREOFFICE_SOURCE}"`)
+      expect(html, file).toContain(`href="${CONVERTER_BUILD}"`)
+    }
+    expect(files['privacy.html']).not.toContain('LibreOffice')
   })
 
   it('pages need no script and name no upstream project', () => {

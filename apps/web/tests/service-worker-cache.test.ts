@@ -22,6 +22,12 @@ class MemoryCache {
   async addAll(urls: string[]) {
     for (const url of urls) this.entries.set(url, new Response(`shell ${url}`))
   }
+  async keys() {
+    return [...this.entries.keys()].map((url) => new Request(url))
+  }
+  async delete(request: Request | string) {
+    return this.entries.delete(typeof request === 'string' ? request : request.url)
+  }
 }
 
 /** a worker of `version` with `caches` already holding what earlier releases stored */
@@ -33,6 +39,7 @@ function worker(
   fonts = '',
   pictures: string[] = [],
   script = 'sw.js',
+  onUse = { converter: [] as string[], ocr: '' },
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -65,7 +72,7 @@ function worker(
     skipWaiting: vi.fn(),
   }
   runInNewContext(
-    serviceWorkerSource(version, ['index.html'], assets, templates, fonts, pictures),
+    serviceWorkerSource(version, ['index.html'], assets, templates, fonts, pictures, onUse),
     {
       self,
       caches,
@@ -326,5 +333,99 @@ describe('service worker across a release', () => {
     expect(stored.filter((url) => url.includes('/assets/'))).toEqual([])
     // an HTML file itself is still HTML
     expect(await next.get('index.html')).toBe('<!doctype html>')
+  })
+  describe('heavy files on use (docs/spec/architecture.md, Heavy files on use)', () => {
+    const writer = 'convert/writer.0123456789ab/'
+    const ocr = 'pdf/tessdata/abcdef012345/'
+    const release = (
+      version: string,
+      stores: Map<string, MemoryCache>,
+      onUse = { converter: [writer], ocr },
+    ) =>
+      worker(version, ['assets/sheets-NEW2.js'], stores, 'templates/', 'fonts/', [], 'sw.js', onUse)
+
+    it("keeps the converter's pieces on first use and serves them offline without a request", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      expect(stores.has('gladoffice-convert')).toBe(false)
+      const piece = `${SCOPE}${writer}wasm.0.aaaaaaaaaaaa.gz`
+      expect(await next.get(piece)).toBe(`network ${piece}`)
+      expect(stores.get('gladoffice-convert')?.entries.has(piece)).toBe(true)
+      expect(stores.get('gladoffice-assets-v2')?.entries.has(piece)).toBeFalsy()
+      next.network.mockClear()
+      expect(await next.get(piece)).toBe(`network ${piece}`)
+      expect(next.network).not.toHaveBeenCalled()
+      // a new release keeps it, offline too
+      const later = release('v3', stores)
+      await later.activate()
+      later.network.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await later.get(piece)).toBe(`network ${piece}`)
+    })
+
+    it("serves the converter's other files from the network first and from the cache offline", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      for (const path of [
+        'convert/manifest.json',
+        `${writer}runner.html`,
+        `${writer}runner.js`,
+        `${writer}parts.json`,
+      ])
+        expect(await next.get(path)).toBe(`network ${SCOPE}${path}`)
+      next.network.mockClear()
+      await next.get(`${writer}runner.js`)
+      expect(next.network).toHaveBeenCalledTimes(1)
+      next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await next.get('convert/manifest.json')).toBe(`network ${SCOPE}convert/manifest.json`)
+      expect(await next.get(`${writer}parts.json`)).toBe(`network ${SCOPE}${writer}parts.json`)
+      // a file never fetched is not there offline
+      await expect(next.get(`${writer}soffice.js`)).rejects.toThrow('Failed to fetch')
+    })
+
+    it("keeps OCR language files across releases and drops another release's OCR folder and converter modules", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      const eng = `${SCOPE}${ocr}eng.traineddata.gz`
+      expect(await next.get(`${ocr}eng.traineddata.gz`)).toBe(`network ${eng}`)
+      await next.get(`${writer}wasm.0.aaaaaaaaaaaa.gz`)
+      await next.get('convert/manifest.json')
+      expect(stores.get('gladoffice-ocr')?.entries.has(eng)).toBe(true)
+      next.network.mockClear()
+      expect(await next.get(`${ocr}eng.traineddata.gz`)).toBe(`network ${eng}`)
+      expect(next.network).not.toHaveBeenCalled()
+      // the same files in a new release stay
+      await release('v3', stores).activate()
+      expect(stores.get('gladoffice-ocr')?.entries.has(eng)).toBe(true)
+      expect(stores.get('gladoffice-convert')?.entries.size).toBe(2)
+      // a new converter package and new OCR data: the old files go, the module list stays
+      await release('v4', stores, {
+        converter: ['convert/writer.ba9876543210/'],
+        ocr: 'pdf/tessdata/fedcba987654/',
+      }).activate()
+      expect(stores.get('gladoffice-ocr')?.entries.size).toBe(0)
+      expect([...stores.get('gladoffice-convert')!.entries.keys()]).toEqual([
+        `${SCOPE}convert/manifest.json`,
+      ])
+    })
+
+    it("never caches the host's fallback page in place of a converter piece", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      next.network.mockImplementation(async () =>
+        Object.defineProperty(
+          new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }),
+          'type',
+          { value: 'basic' },
+        ),
+      )
+      expect((await next.respond(`${writer}wasm.0.aaaaaaaaaaaa.gz`))?.status).toBe(404)
+      expect((await next.respond(`${ocr}eng.traineddata.gz`))?.status).toBe(404)
+      expect(stores.get('gladoffice-convert')?.entries.size ?? 0).toBe(0)
+      expect(stores.get('gladoffice-ocr')?.entries.size ?? 0).toBe(0)
+    })
   })
 })

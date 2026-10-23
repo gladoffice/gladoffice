@@ -7,7 +7,8 @@
 // Jobs reach that worker on the message port LibreOffice opens to this page once its
 // scripts run (Module.uno_main): a port keeps what is posted until the other end
 // listens, where a BroadcastChannel lost a job sent just as LibreOffice came up. The
-// wasm comes in parts (Pages serves files up to 25 MiB), joined here before compiling.
+// wasm and the data file come in gzip pieces (Pages serves files up to 25 MiB; the web
+// build writes them, apps/web/config/convert-files.ts), unpacked and joined here.
 'use strict'
 ;(() => {
   const parent = window.parent
@@ -58,6 +59,38 @@
     }
   }
 
+  // Every piece is fetched at once, unpacked as it streams in, and the pieces of one file
+  // joined in order. `received` counts packed bytes as they arrive.
+  const download = (names, received) =>
+    Promise.all(
+      names.map(async (name) => {
+        const response = await fetch(name)
+        if (!response.ok) throw new Error(`${name}: ${response.status}`)
+        const counted = response.body.pipeThrough(
+          new TransformStream({
+            transform(chunk, controller) {
+              received(chunk.byteLength)
+              controller.enqueue(chunk)
+            },
+          }),
+        )
+        // a host that sends the file as `Content-Encoding: gzip` (vite preview, sirv) has
+        // the browser unpack it already
+        const unpacked = /gzip/i.test(response.headers.get('content-encoding') || '')
+          ? counted
+          : counted.pipeThrough(new DecompressionStream('gzip'))
+        return new Uint8Array(await new Response(unpacked).arrayBuffer())
+      }),
+    ).then((pieces) => {
+      const whole = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.byteLength, 0))
+      let at = 0
+      for (const piece of pieces) {
+        whole.set(piece, at)
+        at += piece.byteLength
+      }
+      return whole
+    })
+
   const startLibreOffice = async () => {
     const id = current.id
     let parts
@@ -68,47 +101,45 @@
     }
     const input = current.bytes
     current.bytes = null
+    // progress as the bytes arrive, not per finished piece: the parent gives up on a job
+    // that stays quiet, and a slow download that keeps moving is not stalled
+    let received = 0
+    let reported = 0
+    const count = (bytes) => {
+      received += bytes
+      if (Date.now() - reported < 250) return
+      reported = Date.now()
+      // (more than `bytes` arrive when the browser unpacked them)
+      const fraction = parts.bytes ? Math.min(1, received / parts.bytes) : undefined
+      post({ type: 'progress', id, phase: 'download', fraction })
+    }
+    post({ type: 'progress', id, phase: 'download', fraction: 0 })
+    const wasm = download(parts.wasm, count)
+    // reported once, by whichever waits for it first
+    wasm.catch(() => {})
+    let data
+    try {
+      // Emscripten asks for the data file at once (getPreloadedPackage) once soffice.js
+      // runs, so it is whole before the script loads; the wasm may still be arriving
+      data = await download(parts.data, count)
+    } catch (error) {
+      return finish(id, error)
+    }
     window.Module = {
       uno_scripts: ['./convert.js'],
       preRun: [() => FS.writeFile(`/tmp/in-${id}`, input)],
       print: watch,
       printErr: watch,
+      getPreloadedPackage() {
+        const bytes = data.buffer
+        data = null
+        return bytes
+      },
       instantiateWasm(imports, receive) {
-        // progress as the bytes arrive, not per finished part: the parent gives up on a
-        // job that stays quiet, and a slow download that keeps moving is not stalled
-        let received = 0
-        let reported = 0
-        const report = () => {
-          if (Date.now() - reported < 250) return
-          reported = Date.now()
-          const fraction = parts.bytes ? received / parts.bytes : undefined
-          post({ type: 'progress', id, phase: 'download', fraction })
-        }
-        post({ type: 'progress', id, phase: 'download', fraction: 0 })
-        Promise.all(
-          parts.wasm.map(async (name) => {
-            const response = await fetch(name)
-            if (!response.ok) throw new Error(`${name}: ${response.status}`)
-            const reader = response.body.getReader()
-            const chunks = []
-            for (;;) {
-              const { done, value } = await reader.read()
-              if (done) return chunks
-              chunks.push(value)
-              received += value.byteLength
-              report()
-            }
-          }),
-        )
-          .then((files) => {
-            const whole = new Uint8Array(received)
-            let at = 0
-            for (const chunk of files.flat()) {
-              whole.set(chunk, at)
-              at += chunk.byteLength
-            }
+        wasm
+          .then((bytes) => {
             post({ type: 'progress', id, phase: 'start' })
-            return WebAssembly.instantiate(whole, imports)
+            return WebAssembly.instantiate(bytes, imports)
           })
           .then((result) => receive(result.instance, result.module))
           .catch((error) => finish(id, error))

@@ -27,6 +27,8 @@ export default {
   licenseLink: '许可证',
   thirdPartyNotices: '第三方声明',
   noticeLink: '声明',
+  converterText:
+    '旧版Office文件和OpenDocument文件（doc、xls、ppt、odt、ods、odp和rtf）使用编译为WebAssembly的LibreOffice打开和保存。LibreOffice采用Mozilla Public License 2.0许可证。其源代码：{libreoffice}。我们对LibreOffice的修改和构建脚本：{buildScripts}。',
   contactHeading: '联系',
   contactText: '欢迎将问题和建议发送至{email}。',
   privacyPointer: 'GladOffice如何处理你的数据：{privacy}。',

@@ -25,8 +25,10 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   script) and, on Privacy, the date it was last changed (`PRIVACY_UPDATED`, a constant
   in the source, never the build date), formatted for the page language.
 - **Links.** Inside the site, links are relative. The only links to other sites are
-  Cloudflare's privacy policy, the GitHub repository and `mailto:contact@gladoffice.com`.
-  The pages name GladOffice only; attribution stays in `licenses/NOTICE`.
+  Cloudflare's privacy policy, the GitHub repository (and its `tools/lo-wasm` folder),
+  the LibreOffice source we built from and `mailto:contact@gladoffice.com`.
+  The pages name GladOffice and, for the converter, LibreOffice (its licence asks for
+  it, owner decision 2026-10-23); other attribution stays in `licenses/NOTICE`.
 
 ## Languages
 
@@ -52,6 +54,17 @@ Two plain pages beside the app (owner decisions, 2026-10-15): **About**
   other projects keep their own licences) with links to `licenses/LICENSE`,
   `licenses/THIRD-PARTY-NOTICES.txt` and `licenses/NOTICE`, the contact address and a link
   to Privacy.
+  - **LibreOffice** (owner decision 2026-10-23), after the licence paragraph: "Older
+    Office and OpenDocument files (doc, xls, ppt, odt, ods, odp and rtf) are opened and
+    saved with LibreOffice, built for WebAssembly, which is licensed under the Mozilla
+    Public License 2.0. Its source code: {libreoffice}. Our changes to it and the scripts
+    that build it: {buildScripts}." `{libreoffice}` links the LibreOffice core commit the
+    converter is built from (`https://git.libreoffice.org/core/+/<commit>`,
+    `LIBREOFFICE_COMMIT` in `apps/web/config/site-pages.ts`, the commit in
+    `tools/lo-wasm/README.md` and in each module's `SOURCE.txt`), `{buildScripts}` the
+    repository's `tools/lo-wasm` folder on GitHub (the patches are in it). Each converter
+    folder also carries LibreOffice's `LICENSE`, `NOTICE`, `CREDITS.fodt`, `SOURCE.txt`
+    and `patches/`.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources); documents; AI; external content in documents; server logs (the
@@ -66,7 +79,8 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `every page language has every English key with the same placeholders`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
-- `pages link to no other site except Cloudflare's privacy policy, GitHub and the contact address`
+- `pages link to no other site except Cloudflare's privacy policy, GitHub, the LibreOffice source and the contact address`
+- `the About page names LibreOffice, its licence and the commit it is built from`
 - `pages need no script and name no upstream project`
 - `the privacy page ends with its date in the page language`
 - `the app links a page in the interface language or else in English`

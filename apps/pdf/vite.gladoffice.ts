@@ -5,6 +5,7 @@
  * only, its `@/` import alias, browser stand-ins for the Node-only corners of
  * the pdf2docx engine, and the OCR language files at a fixed static path.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,20 @@ const packages = resolve(appRoot, '../../packages').replaceAll('\\', '/');
 const tessdata = `${appRoot}/assets/tessdata`;
 /** Where OCR language data is served; see src/engine/ocr/browserAssets.ts. */
 export const TESSDATA_PATH = 'pdf/tessdata';
+const tessdataFiles = () =>
+  readdirSync(tessdata)
+    .filter((file) => file.endsWith('.traineddata.gz'))
+    .sort();
+/**
+ * The folder the build serves the language files from, `pdf/tessdata/<hash>/`, named by
+ * their content: the service worker keeps them across releases and a host may cache them
+ * for a year (docs/spec/architecture.md, Heavy files on use).
+ */
+export function tessdataFolder(): string {
+  const hash = createHash('sha256');
+  for (const name of tessdataFiles()) hash.update(name).update(readFileSync(`${tessdata}/${name}`));
+  return `${TESSDATA_PATH}/${hash.digest('hex').slice(0, 12)}/`;
+}
 
 const posix = (path: string) => path.replaceAll('\\', '/');
 // The web config is bundled as CommonJS, where this ESM-only plugin arrives wrapped once more.
@@ -60,9 +75,9 @@ function ocrLanguageFiles(): Plugin {
     name: 'gladoffice-pdf-tessdata',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const match = new RegExp(`^/${TESSDATA_PATH}/([a-z_]+\\.traineddata\\.gz)$`).exec(
-          request.url ?? '',
-        );
+        const match = new RegExp(
+          `^/${TESSDATA_PATH}/(?:[0-9a-f]{12}/)?([a-z_]+\\.traineddata\\.gz)$`,
+        ).exec(request.url ?? '');
         if (!match) return next();
         try {
           const bytes = readFileSync(`${tessdata}/${match[1]}`);
@@ -74,10 +89,11 @@ function ocrLanguageFiles(): Plugin {
       });
     },
     generateBundle() {
-      for (const name of readdirSync(tessdata).filter((file) => file.endsWith('.traineddata.gz'))) {
+      const folder = tessdataFolder();
+      for (const name of tessdataFiles()) {
         this.emitFile({
           type: 'asset',
-          fileName: `${TESSDATA_PATH}/${name}`,
+          fileName: `${folder}${name}`,
           source: readFileSync(`${tessdata}/${name}`),
         });
       }

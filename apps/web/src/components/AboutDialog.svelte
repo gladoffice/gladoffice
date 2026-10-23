@@ -8,12 +8,21 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { sitePagePath } from '../site-links'
   import { install, installEntryShown } from '../lib/install.svelte'
+  import { offlineFilesSize, removeOfflineFiles } from '../lib/offline-files'
+  import { formatBytes } from '../file-kind'
+  import { htmlLang } from '@gladoffice/i18n'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
   let dialog = $state<HTMLDialogElement>()
 
+  // what the converter and OCR caches hold (docs/spec/shell.md, Offline files)
+  let offlineBytes = $state(0)
+
   $effect(() => {
     if (open && dialog && !dialog.open) dialog.showModal()
+  })
+  $effect(() => {
+    if (open) void offlineFilesSize().then((bytes) => (offlineBytes = bytes))
   })
 </script>
 
@@ -61,6 +70,19 @@
       >
     </li>
   </ul>
+  {#if offlineBytes > 0}
+    <p class="about-offline" id="about-offline">
+      <span>{t('offlineFiles', { size: formatBytes(offlineBytes, htmlLang(currentLang())) })}</span>
+      <button
+        id="about-offline-remove"
+        class="quiet-button"
+        onclick={async () => {
+          await removeOfflineFiles()
+          offlineBytes = await offlineFilesSize()
+        }}>{t('removeOfflineFiles')}</button
+      >
+    </p>
+  {/if}
   {#if installEntryShown()}
     <button
       id="about-install"

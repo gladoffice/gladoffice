@@ -621,6 +621,13 @@ GladOffice only; attribution stays in NOTICE. Acceptance: `About GladOffice show
 (`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
 language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
+**Offline files.** When the converter or OCR caches hold anything (architecture.md, Heavy
+files on use), the About dialog shows "Offline files for older formats and text
+recognition: {size}" and a **Remove** button that deletes both caches
+(`apps/web/src/lib/offline-files.ts`); the size is what the cached responses hold.
+GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter and OCR caches`
+(`apps/web/tests/offline-files.test.ts`).
+
 ## Install
 
 Version 1 ships no desktop or mobile app: readers install the web app (the PWA manifest,

@@ -254,6 +254,8 @@ export default {
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
   aboutPageLink: 'Tìm hiểu thêm về GladOffice',
   privacyLink: 'Quyền riêng tư',
+  offlineFiles: 'Tệp ngoại tuyến cho định dạng cũ và nhận dạng văn bản: {size}',
+  removeOfflineFiles: 'Xóa',
   installApp: 'Cài đặt ứng dụng',
   installTitle: 'Cài đặt GladOffice',
   installIntro:

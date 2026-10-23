@@ -4,7 +4,9 @@
  * worker), generated from the exact build graph. `templates` is where the build serves
  * template files: the template site, or `templates/` under the worker's scope; `fonts`
  * likewise for the font files (the font site, or `fonts/`); `pictures` the picture
- * sites, when the template pictures are not with the template files.
+ * sites, when the template pictures are not with the template files. `onUse` names the
+ * heavy files kept on first use (Heavy files on use): the converter's module folders
+ * (`convert/<module>.<hash>/`) and the OCR language folder (`pdf/tessdata/<hash>/`).
  */
 export function serviceWorkerSource(
   version: string,
@@ -13,6 +15,7 @@ export function serviceWorkerSource(
   templates = '',
   fonts = '',
   pictures: string[] = [],
+  onUse: { converter: string[]; ocr: string } = { converter: [], ocr: '' },
 ): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
@@ -26,6 +29,10 @@ const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
 const TEMPLATE_CACHE = 'gladoffice-templates';
 // Not versioned either: a font used once draws again offline across releases.
 const FONT_CACHE = 'gladoffice-fonts';
+// Not versioned: the converter and the OCR language data, stored on first use
+// (docs/spec/architecture.md, Heavy files on use); the About dialog measures and removes them.
+const CONVERT_CACHE = 'gladoffice-convert';
+const OCR_CACHE = 'gladoffice-ocr';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
@@ -34,6 +41,12 @@ const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templ
 const PICTURES = ${JSON.stringify(pictures)}.map(site => new URL(site, SCOPE).href);
 // the font site, or the build's own fonts/ folder
 const FONTS = ${JSON.stringify(fonts)} && new URL(${JSON.stringify(fonts)}, SCOPE).href;
+// the converter (convert/) and this release's modules in it; the OCR language files
+// (pdf/tessdata/) and this release's folder of them
+const CONVERT = new URL('convert/', SCOPE).href;
+const CONVERTER = ${JSON.stringify(onUse.converter)}.map(folder => new URL(folder, SCOPE).href);
+const OCR = new URL('pdf/tessdata/', SCOPE).href;
+const OCR_FOLDER = ${JSON.stringify(onUse.ocr)} && new URL(${JSON.stringify(onUse.ocr)}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
 // the build's content-hashed or versioned folders: a file there never changes
@@ -65,13 +78,16 @@ async function warnCacheUnavailable() {
 // from the network first, and from the cache offline. Only successful CORS or
 // same-origin responses are kept, never opaque ones.
 // A fresh request by URL carries none of the page's headers, so it never needs a
-// CORS preflight, which a static host does not answer.
+// CORS preflight, which a static host does not answer. On our own origin the host's
+// fallback page never takes the place of a missing file.
 function fromFileSite(event, name, strategy) {
   const request = event.request.url;
   const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
   const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
   let stored = Promise.resolve();
-  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
+  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(answer => {
+    const url = new URL(request);
+    const response = url.origin === SCOPE.origin ? withoutFallbackPage(url, answer) : answer;
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
@@ -100,7 +116,20 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   const versions = [...new Set(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name)).map(name => name.replace(/^gladoffice-(?:shell|assets)-/, '')))];
   const previous = versions.filter(version => version !== VERSION).at(-1);
   await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith(VERSION) && (!previous || !name.endsWith(previous))).map(name => caches.delete(name)));
+  // The converter modules and OCR data of another release are gone from the server;
+  // whatever this release still uses stays.
+  if (!SITES_ONLY) {
+    await prune(names, CONVERT_CACHE, url => !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
+    await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
+  }
 })()));
+async function prune(names, name, keep) {
+  if (!names.includes(name)) return;
+  try {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) if (!keep(request.url)) await cache.delete(request);
+  } catch { /* an old entry left behind costs space, never correctness */ }
+}
 self.addEventListener('message', event => {
   if (event.data?.type === 'APPLY_UPDATE') self.skipWaiting();
 });
@@ -119,6 +148,17 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (SITES_ONLY || request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
+  // The converter and the OCR language data, kept once used: a packed converter piece
+  // and an OCR file are named by their content, so a kept one answers without a request;
+  // the converter's other files come from the network first, and from the cache offline.
+  if (url.href.startsWith(CONVERT)) {
+    fromFileSite(event, CONVERT_CACHE, url.pathname.endsWith('.gz') ? 'cache-first' : 'network-first');
+    return;
+  }
+  if (url.href.startsWith(OCR)) {
+    fromFileSite(event, OCR_CACHE, 'cache-first');
+    return;
+  }
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
     // Serve the shell version installed with this worker immediately. Mixing a
     // fresh network HTML file with an older asset allowlist breaks offline use.

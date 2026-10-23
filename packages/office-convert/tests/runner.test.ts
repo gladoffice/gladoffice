@@ -3,6 +3,7 @@
 // sandbox with a fake parent, network and LibreOffice.
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { gzipSync } from 'node:zlib'
 import { expect, it, vi } from 'vitest'
 
 const script = readFileSync(
@@ -11,34 +12,52 @@ const script = readFileSync(
 )
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-it('the converter frame reports download progress as the bytes arrive', async () => {
+/** the browser's stream classes, which a fresh context lacks */
+const streams = { TransformStream, DecompressionStream, Response }
+const pack = (bytes: number[]) => new Uint8Array(gzipSync(Uint8Array.from(bytes)))
+
+/**
+ * A converter frame whose network answers `files` (packed pieces, each a stream the test
+ * feeds) and whose soffice.js, once loaded, asks for the data file and then the wasm.
+ */
+function frameWith(
+  parts: object,
+  files: Record<string, Uint8Array | 404>,
+  headers: Record<string, string> = {},
+) {
   const origin = 'https://gladoffice.com'
   const parent = { postMessage: vi.fn() }
-  const streams: Record<string, ReadableStreamDefaultController<Uint8Array>> = {}
-  const part = (name: string) =>
-    new Response(new ReadableStream<Uint8Array>({ start: (c) => void (streams[name] = c) }))
+  const controllers: Record<string, ReadableStreamDefaultController<Uint8Array>> = {}
   const listeners: Array<(event: unknown) => void> = []
+  const loaded = vi.fn()
   const started = vi.fn()
+  const compiled = vi.fn(async (_bytes: Uint8Array) => ({ instance: {}, module: {} }))
   const sandbox: Record<string, unknown> = {
+    ...streams,
     location: { origin, pathname: '/convert/writer/runner.html' },
-    BroadcastChannel: class {
-      postMessage() {}
-    },
     addEventListener: (_type: string, listener: (event: unknown) => void) =>
       listeners.push(listener),
-    fetch: async (name: string) =>
-      name === 'parts.json'
-        ? new Response(JSON.stringify({ wasm: ['a.wasm', 'b.wasm'], bytes: 8 }))
-        : part(name),
-    WebAssembly: { instantiate: async () => ({ instance: {}, module: {} }) },
-    // loading soffice.js hands the wasm download to the runner, as Emscripten does
+    fetch: async (name: string) => {
+      if (name === 'parts.json') return new Response(JSON.stringify(parts))
+      if (files[name] === 404) return new Response('', { status: 404 })
+      return new Response(
+        new ReadableStream<Uint8Array>({ start: (c) => void (controllers[name] = c) }),
+        { headers },
+      )
+    },
+    WebAssembly: { instantiate: compiled },
+    // loading soffice.js: Emscripten takes the data file, then hands the wasm download over
     document: {
       createElement: () => ({}),
       head: {
-        append: () =>
-          (
-            sandbox.Module as { instantiateWasm(imports: object, receive: () => void): void }
-          ).instantiateWasm({}, started),
+        append: () => {
+          const module = sandbox.Module as {
+            getPreloadedPackage(name: string, size: number): ArrayBuffer
+            instantiateWasm(imports: object, receive: () => void): void
+          }
+          loaded(new Uint8Array(module.getPreloadedPackage('soffice.data', 0)))
+          module.instantiateWasm({}, started)
+        },
       },
     },
   }
@@ -46,27 +65,105 @@ it('the converter frame reports download progress as the bytes arrive', async ()
   runInNewContext(script, sandbox)
   const job = { type: 'job', id: 'j1', to: 'docx', filter: 'MS Word 2007 XML', bytes: [1] }
   listeners.forEach((listener) => listener({ origin, source: parent, data: job }))
-  await vi.waitFor(() => expect(Object.keys(streams)).toEqual(['a.wasm', 'b.wasm']))
+  /** sends a piece's bytes, `from` up to `to`, and ends it when `to` is its end */
+  const feed = (name: string, from = 0, to?: number) => {
+    const bytes = files[name] as Uint8Array
+    controllers[name]!.enqueue(bytes.slice(from, to))
+    if (to === undefined || to >= bytes.length) controllers[name]!.close()
+  }
+  const messages = () => parent.postMessage.mock.calls.map(([message]) => message)
+  return { controllers, feed, messages, loaded, started, compiled, parent, origin }
+}
+
+it('the converter frame reports download progress as the bytes arrive', async () => {
+  const files = { 'wasm.0.a.gz': pack([1, 2, 3]), 'data.0.b.gz': pack([9]) }
+  const bytes = files['wasm.0.a.gz'].length + files['data.0.b.gz'].length
+  const frame = frameWith({ wasm: ['wasm.0.a.gz'], data: ['data.0.b.gz'], bytes }, files)
+  await vi.waitFor(() =>
+    expect(Object.keys(frame.controllers).sort()).toEqual(['data.0.b.gz', 'wasm.0.a.gz']),
+  )
   const download = () =>
-    parent.postMessage.mock.calls
-      .map(([message]) => message)
+    frame
+      .messages()
       .filter((message) => message.phase === 'download')
       .map((message) => message.fraction)
-
-  // two of eight bytes, and no part has finished yet
-  streams['a.wasm']!.enqueue(new Uint8Array([1, 2]))
-  await vi.waitFor(() => expect(download()).toContain(0.25))
-  streams['a.wasm']!.enqueue(new Uint8Array([3, 4]))
-  streams['a.wasm']!.close()
-  streams['b.wasm']!.enqueue(new Uint8Array([5, 6, 7, 8]))
-  streams['b.wasm']!.close()
-  await vi.waitFor(() => expect(started).toHaveBeenCalled())
+  // the first ten packed bytes, and no piece has finished yet
+  frame.feed('wasm.0.a.gz', 0, 10)
+  await vi.waitFor(() => expect(download()).toContain(10 / bytes))
+  frame.feed('wasm.0.a.gz', 10)
+  frame.feed('data.0.b.gz')
+  await vi.waitFor(() => expect(frame.started).toHaveBeenCalled())
   await settle()
-  expect(parent.postMessage).toHaveBeenCalledWith(
+  expect(frame.parent.postMessage).toHaveBeenCalledWith(
     { type: 'progress', id: 'j1', phase: 'start' },
-    origin,
+    frame.origin,
     [],
   )
+})
+
+it('the converter frame joins its unpacked pieces in order, the data before LibreOffice starts', async () => {
+  const files = {
+    'wasm.0.a.gz': pack([1, 2]),
+    'wasm.1.b.gz': pack([3, 4, 5]),
+    'data.0.c.gz': pack([6]),
+    'data.1.d.gz': pack([7, 8]),
+  }
+  const frame = frameWith(
+    {
+      wasm: ['wasm.0.a.gz', 'wasm.1.b.gz'],
+      data: ['data.0.c.gz', 'data.1.d.gz'],
+      bytes: Object.values(files).reduce((sum, piece) => sum + piece.length, 0),
+    },
+    files,
+  )
+  await vi.waitFor(() => expect(Object.keys(frame.controllers)).toHaveLength(4))
+  // the later pieces arrive first; the data file is whole before soffice.js loads
+  frame.feed('data.1.d.gz')
+  frame.feed('wasm.1.b.gz')
+  await settle()
+  expect(frame.loaded).not.toHaveBeenCalled()
+  frame.feed('data.0.c.gz')
+  await vi.waitFor(() => expect(frame.loaded).toHaveBeenCalledWith(new Uint8Array([6, 7, 8])))
+  // LibreOffice waits for the wasm, which compiles once whole
+  await settle()
+  expect(frame.compiled).not.toHaveBeenCalled()
+  frame.feed('wasm.0.a.gz')
+  await vi.waitFor(() => expect(frame.started).toHaveBeenCalled())
+  // (a Uint8Array of the frame's realm)
+  expect(Array.from(frame.compiled.mock.calls[0]![0])).toEqual([1, 2, 3, 4, 5])
+})
+
+it('a piece the browser already unpacked (Content-Encoding: gzip) is used as it is', async () => {
+  const files = { 'wasm.0.a.gz': new Uint8Array([1, 2]), 'data.0.b.gz': new Uint8Array([3]) }
+  const frame = frameWith({ wasm: ['wasm.0.a.gz'], data: ['data.0.b.gz'], bytes: 2 }, files, {
+    'Content-Encoding': 'gzip',
+  })
+  await vi.waitFor(() => expect(Object.keys(frame.controllers)).toHaveLength(2))
+  frame.feed('data.0.b.gz')
+  frame.feed('wasm.0.a.gz')
+  await vi.waitFor(() => expect(frame.started).toHaveBeenCalled())
+  expect(frame.loaded).toHaveBeenCalledWith(new Uint8Array([3]))
+  expect(Array.from(frame.compiled.mock.calls[0]![0])).toEqual([1, 2])
+  // more bytes than the packed total never report past the whole
+  expect(
+    frame
+      .messages()
+      .filter((message) => message.phase === 'download')
+      .every((message) => message.fraction <= 1),
+  ).toBe(true)
+})
+
+it('a piece that fails to download fails the job', async () => {
+  const files = { 'wasm.0.a.gz': pack([1]), 'data.0.b.gz': 404 as const }
+  const frame = frameWith({ wasm: ['wasm.0.a.gz'], data: ['data.0.b.gz'], bytes: 30 }, files)
+  await vi.waitFor(() =>
+    expect(frame.messages()).toContainEqual({
+      type: 'error',
+      id: 'j1',
+      message: 'Error: data.0.b.gz: 404',
+    }),
+  )
+  expect(frame.loaded).not.toHaveBeenCalled()
 })
 
 it('a job sent while LibreOffice starts reaches it on its message port', async () => {
@@ -81,7 +178,8 @@ it('a job sent while LibreOffice starts reaches it on its message port', async (
     location: { origin, pathname: '/convert/calc/runner.html' },
     addEventListener: (_type: string, listener: (event: unknown) => void) =>
       listeners.push(listener),
-    fetch: async () => new Response(JSON.stringify({ wasm: [], bytes: 0 })),
+    ...streams,
+    fetch: async () => new Response(JSON.stringify({ wasm: [], data: [], bytes: 0 })),
     WebAssembly: { instantiate: async () => ({ instance: {}, module: {} }) },
     FS: {
       writeFile: (path: string, bytes: Uint8Array) => void (files[path] = bytes),

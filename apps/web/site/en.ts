@@ -29,6 +29,8 @@ export const en = {
   licenseLink: 'Licence',
   thirdPartyNotices: 'Third-party notices',
   noticeLink: 'Notice',
+  converterText:
+    'Older Office and OpenDocument files (doc, xls, ppt, odt, ods, odp and rtf) are opened and saved with LibreOffice, built for WebAssembly, which is licensed under the Mozilla Public License 2.0. Its source code: {libreoffice}. Our changes to it and the scripts that build it: {buildScripts}.',
   contactHeading: 'Contact',
   contactText: 'Questions and suggestions are welcome at {email}.',
   privacyPointer: 'How GladOffice handles your data: {privacy}.',
