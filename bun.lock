@@ -540,9 +540,12 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
         "@tonaljs/chord": "6.2.1",
         "@tonaljs/key": "4.11.4",
         "@tonaljs/note": "4.12.3",
+        "fast-xml-parser": "^5.3.4",
+        "fflate": "^0.8.3",
         "zod": "^4.3.6",
       },
       "devDependencies": {
