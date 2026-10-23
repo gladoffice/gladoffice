@@ -1,5 +1,183 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Bowed strings (docs/spec/music.md, Instrument families). */
-import type { Voice } from './voice'
+import { biquad, fadeIn, highpass1, release, type Voice, type VoiceInput } from './voice'
 
-export const BOWED = {} satisfies Record<string, Voice>
+type Resonance = readonly [frequency: number, strength: number, width: number]
+type BowDefaults = {
+  attack: number
+  release: number
+  brightness: number
+  noise: number
+  vibratoDepth: number
+  vibratoRate: number
+  vibratoDelay: number
+}
+
+/** Fixed body modes identify the instrument; bow pressure controls their excitation. */
+const violinBody: readonly Resonance[] = [
+  [280, 1.8, 2.5],
+  [450, 1.1, 3],
+  [1000, 1, 2.5],
+  [2750, 2.8, 3],
+]
+const celloBody = violinBody.map(
+  ([frequency, strength, width]) => [frequency / 2, strength, width] as const,
+)
+const erhuBody: readonly Resonance[] = [
+  [350, 0.5, 2],
+  [1250, 8, 4],
+]
+
+/**
+ * A bowed saw spectrum through body modes, with a separate filtered bow scrape; `glide`
+ * cents slide up into the note over 80 ms.
+ */
+function bowed(input: VoiceInput, modes: readonly Resonance[], brightness: number, glide: number) {
+  const { f, hold, vel, p, sr, n, rng } = input
+  const out = new Float64Array(n)
+  const scratch = new Float64Array(n)
+  const highest = f * 2 ** (p.vibratoDepth! / 1200)
+  // Leave room for vibrato sidebands and taper towards Nyquist.
+  const count = Math.min(96, Math.ceil((sr / 2 - 2 * p.vibratoRate!) / highest) - 1)
+  const amplitudes = new Float64Array(count)
+  const pressure = brightness * (0.55 + 0.45 * vel)
+  const slope = 1.8 - pressure
+  let energy = 0
+  for (let k = 1; k <= count; k++) {
+    const hz = k * f
+    let body = 1
+    for (const [center, strength, width] of modes) {
+      const distance = ((hz - center) * width) / center
+      body += strength / (1 + distance * distance)
+    }
+    const amplitude = (body * (1 - ((k * highest) / (sr / 2)) ** 2)) / k ** slope
+    amplitudes[k - 1] = amplitude
+    energy += amplitude * amplitude
+  }
+  // Normalize the harmonic energy, preserving bow dynamics for the caller to scale.
+  const gain = 0.29 / Math.sqrt(energy / 2)
+  const tableSize = 2048
+  const table = new Float64Array(tableSize + 1)
+  for (let i = 0; i < tableSize; i++) {
+    const phase = (2 * Math.PI * i) / tableSize
+    const twiceCos = 2 * Math.cos(phase)
+    let previous = 0
+    let current = Math.sin(phase)
+    let sum = 0
+    for (let k = 0; k < count; k++) {
+      sum += amplitudes[k]! * current
+      const next = twiceCos * current - previous
+      previous = current
+      current = next
+    }
+    table[i] = sum * gain
+  }
+  table[tableSize] = table[0]!
+  const attackSamples = (p.attack! * sr) / (0.75 + 0.25 * vel)
+  const scratchDecay = Math.exp(-1 / (p.attack! * sr * 0.7))
+  const increment = f / sr
+  const vibratoIncrement = (2 * Math.PI * p.vibratoRate!) / sr
+  const delaySamples = p.vibratoDelay! * sr
+  const pitchStep = (i: number) => {
+    const vibratoEnvelope = Math.max(0, Math.min(1, (i - delaySamples) / attackSamples))
+    const slide = Math.max(0, 1 - i / (0.08 * sr)) ** 3
+    const pitch = p.vibratoDepth! * vibratoEnvelope * Math.sin(i * vibratoIncrement) - glide * slide
+    return increment * 2 ** (pitch / 1200)
+  }
+  let phase = 0
+  let scrape = 1
+  let step = pitchStep(0)
+  const noiseGain = p.noise! * (0.4 + 0.6 * vel)
+  // Interpolate pitch controls every 32 samples, far faster than the bow or vibrato.
+  for (let start = 0; start < n; start += 32) {
+    const end = Math.min(n, start + 32)
+    const nextStep = pitchStep(end)
+    const stepDelta = (nextStep - step) / (end - start)
+    for (let i = start; i < end; i++) {
+      const x = phase * tableSize
+      const at = Math.floor(x)
+      const a = table[at]!
+      out[i] = (a + (x - at) * (table[at + 1]! - a)) * Math.min(1, i / attackSamples)
+      scratch[i] = (2 * rng.next() - 1) * noiseGain * (0.1 + scrape)
+      scrape *= scratchDecay
+      phase += step
+      if (phase >= 1) phase -= 1
+      step += stepDelta
+    }
+    step = nextStep
+  }
+  biquad(scratch, 'bandpass', modes[modes.length - 1]![0], Math.SQRT1_2, sr)
+  for (let i = 0; i < n; i++) out[i] = out[i]! + scratch[i]!
+  highpass1(out, 20, sr)
+  fadeIn(out, sr, 0.002)
+  release(out, sr, hold, p.release!)
+  return out
+}
+
+function stringVoice(
+  range: [number, number],
+  modes: readonly Resonance[],
+  defaults: BowDefaults,
+  glide = 0,
+): Voice {
+  return {
+    group: 'bowed',
+    range,
+    params: {
+      attack: { default: defaults.attack, min: 0.008, max: 0.3, step: 0.001, unit: 's' },
+      release: { default: defaults.release, min: 0.04, max: 0.8, step: 0.01, unit: 's' },
+      brightness: { default: defaults.brightness, min: 0, max: 1, step: 0.01, unit: '' },
+      glide: { default: glide, min: 0, max: 100, step: 1, unit: 'cents' },
+      noise: { default: defaults.noise, min: 0, max: 0.2, step: 0.001, unit: '' },
+      vibratoDepth: { default: defaults.vibratoDepth, min: 0, max: 100, step: 1, unit: 'cents' },
+      vibratoRate: { default: defaults.vibratoRate, min: 3, max: 8, step: 0.1, unit: 'Hz' },
+      vibratoDelay: { default: defaults.vibratoDelay, min: 0, max: 0.8, step: 0.01, unit: 's' },
+    },
+    seconds: (p, hold) => hold + p.release!,
+    render: (input) => bowed(input, modes, input.p.brightness!, input.p.glide!),
+  }
+}
+
+export const BOWED = {
+  violin: stringVoice([55, 103], violinBody, {
+    attack: 0.07,
+    release: 0.18,
+    brightness: 0.58,
+    noise: 0.045,
+    vibratoDepth: 15,
+    vibratoRate: 5.5,
+    vibratoDelay: 0.22,
+  }),
+  cello: stringVoice([36, 76], celloBody, {
+    attack: 0.11,
+    release: 0.24,
+    brightness: 0.25,
+    noise: 0.04,
+    vibratoDepth: 13,
+    vibratoRate: 4.8,
+    vibratoDelay: 0.26,
+  }),
+  erhu: stringVoice(
+    [55, 91],
+    erhuBody,
+    {
+      attack: 0.045,
+      release: 0.16,
+      brightness: 0.72,
+      noise: 0.055,
+      vibratoDepth: 35,
+      vibratoRate: 5.8,
+      vibratoDelay: 0.14,
+    },
+    35,
+  ),
+  fiddle: stringVoice([55, 96], violinBody, {
+    attack: 0.018,
+    release: 0.12,
+    brightness: 0.95,
+    noise: 0.095,
+    vibratoDepth: 5,
+    vibratoRate: 5,
+    vibratoDelay: 0.3,
+  }),
+} satisfies Record<string, Voice>
