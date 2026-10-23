@@ -2,8 +2,8 @@
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
-// (app-window) and lucide-static 1.41.0 (languages, palette); only these are
-// vendored, not the package. moon derives
+// (app-window, arrow-left-right, arrow-up-right) and lucide-static 1.41.0
+// (languages, palette); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
 export type IconNode = [tag: string, attrs: Record<string, string>][]
@@ -13,6 +13,18 @@ export const AppWindow: IconNode = [
   ['path', { d: 'M10 4v4' }],
   ['path', { d: 'M2 8h20' }],
   ['path', { d: 'M6 4v4' }],
+]
+
+export const ArrowLeftRight: IconNode = [
+  ['path', { d: 'M8 3 4 7l4 4' }],
+  ['path', { d: 'M4 7h16' }],
+  ['path', { d: 'm16 21 4-4-4-4' }],
+  ['path', { d: 'M20 17H4' }],
+]
+
+export const ArrowUpRight: IconNode = [
+  ['path', { d: 'M7 7h10v10' }],
+  ['path', { d: 'M7 17 17 7' }],
 ]
 
 export const FileText: IconNode = [

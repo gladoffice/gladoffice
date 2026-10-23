@@ -25,6 +25,19 @@ async function problems(page: Page): Promise<string[]> {
       if (el.scrollWidth > el.clientWidth + 1)
         found.push(`cut off: "${el.textContent?.trim()}" (${el.scrollWidth} > ${el.clientWidth})`)
     }
+    // the format bubbles hang below their card, clear of every other card and the
+    // template strip (docs/spec/shell.md, Format bubbles)
+    const others = [...document.querySelectorAll<HTMLElement>('.create-card, .templates-section')]
+    for (const bubble of document.querySelectorAll<HTMLElement>('.card-formats')) {
+      const own = bubble.closest('.create-slot')!.querySelector('.create-card')
+      const a = bubble.getBoundingClientRect()
+      for (const other of others) {
+        if (other === own) continue
+        const b = other.getBoundingClientRect()
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+          found.push(`a format bubble overlaps ${other.className}: ${bubble.title}`)
+      }
+    }
     for (const el of document.querySelectorAll<HTMLElement>('header button, header a')) {
       const box = el.getBoundingClientRect()
       if (box.width && (box.left < -1 || box.right > window.innerWidth + 1))
