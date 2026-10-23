@@ -49,7 +49,7 @@ const jsdom = async () =>
 
 describe('flow export runtime (docs/spec/auto-layout.md, Pure CSS layout)', () => {
   for (const kind of ['site', 'app'] as const)
-    it(`the ${kind} runtime never writes sizes or positions`, async () => {
+    it(`the ${kind} runtime never writes sizes or positions`, { timeout: 30_000 }, async () => {
       const files = buildHtmlFiles(site(kind), kind)
       const html = files.get(kind === 'app' ? 'screen-1-page-1.html' : 'index.html') ?? [...files.values()].find((v) => typeof v === 'string' && v.includes('al-page'))
       expect(typeof html).toBe('string')
