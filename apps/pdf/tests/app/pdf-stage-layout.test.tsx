@@ -6,7 +6,9 @@ import { Tooltip } from 'radix-ui';
 import { PageStage } from '@/app/components/stage/PageStage';
 import { CommentedPageStage } from '@/app/components/stage/CommentedPageStage';
 import { Ribbon } from '@/app/components/ribbon/Ribbon';
-import { StatusBar } from '@/app/components/StatusBar';
+import StatusBar from '@/app/components/StatusBar.svelte';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
+import { flushSync } from 'svelte';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -258,7 +260,7 @@ it('PDF unchanged page-input blur preserves fractional scroll while changes and 
   const view = render(
     <>
       <CommentedPageStage />
-      <StatusBar />
+      <SvelteFeature component={StatusBar} props={{}} />
     </>,
   );
   const stage = view.getByTestId('page-stage');
@@ -267,16 +269,19 @@ it('PDF unchanged page-input blur preserves fractional scroll while changes and 
   input.focus();
   stage.scrollTop = 1300;
   fireEvent.scroll(stage);
+  flushSync();
   expect(input).toHaveValue('3');
   fireEvent.blur(input);
   expect(stage.scrollTop).toBe(1300);
-  fireEvent.change(input, { target: { value: '1' } });
+  fireEvent.input(input, { target: { value: '1' } });
   fireEvent.blur(input);
+  flushSync();
   expect(useViewStore.getState().currentPage).toBe(0);
   expect(stage.scrollTop).toBe(0);
   act(() => useViewStore.getState().goToPage(2));
   stage.scrollTop = 1300;
   fireEvent.scroll(stage);
+  flushSync();
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(stage.scrollTop).toBe(1216);
 });

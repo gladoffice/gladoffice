@@ -1,20 +1,21 @@
 // Modified by GladOffice.
 import { Tooltip } from 'radix-ui';
-import { useTranslation } from 'react-i18next';
 import { Ribbon } from './components/ribbon/Ribbon';
 import { LeftPanel } from './components/panels/LeftPanel';
 import { CommentedPageStage } from './components/stage/CommentedPageStage';
-import { XfaWarningHost } from './components/dialogs/XfaWarningHost';
-import { StatusBar } from './components/StatusBar';
-import { WelcomeScreen } from './components/WelcomeScreen';
+import XfaWarningHost from './components/dialogs/XfaWarningHost.svelte';
+import StatusBar from './components/StatusBar.svelte';
+import WelcomeScreen from './components/WelcomeScreen.svelte';
 import { PasswordDialog } from './components/dialogs/PasswordDialog';
 import { ErrorDialog } from './components/dialogs/ErrorDialog';
 import { Dialogs } from './components/dialogs/Dialogs';
-import { FindBar } from './components/FindBar';
+import FindBar from './components/FindBar.svelte';
 import { useUiStore } from './stores/uiStore';
 import { useAnnotationStore } from './stores/annotationStore';
 import { useFormStore } from './forms/formActions';
-import { Toasts } from './components/Toasts';
+import Toasts from './components/Toasts.svelte';
+import Busy from './components/Busy.svelte';
+import { SvelteFeature } from './components/SvelteFeature';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useViewStore } from './stores/viewStore';
@@ -22,13 +23,9 @@ import { PropertiesPanel } from './components/panels/PropertiesPanel';
 import { EditorHotkeys } from './editor/EditorHotkeys';
 
 export function App() {
-  const { t } = useTranslation();
   const hasDoc = useDocumentStore((s) => s.doc !== null);
   const tool = useViewStore((s) => s.tool);
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
-  const busy = useUiStore((s) => s.busy);
-  const busyDetail = useUiStore((s) => s.busyDetail);
-  const busyCancel = useUiStore((s) => s.busyCancel);
   const annotSelected = useAnnotationStore((s) => s.selected !== null);
   const fieldSelected = useFormStore((s) => s.selected !== null);
   const tab = useViewStore((s) => s.tab);
@@ -55,49 +52,26 @@ export function App() {
           <div className="flex min-h-0 min-w-0 flex-1">
             {hasDoc && <LeftPanel />}
             <main className="relative flex min-w-0 flex-1 flex-col">
-              {hasDoc && <FindBar />}
+              {hasDoc && <SvelteFeature component={FindBar} props={{}} />}
               <div className="relative min-h-0 flex-1">
-                {hasDoc ? <CommentedPageStage /> : <WelcomeScreen />}
+                {hasDoc ? (
+                  <CommentedPageStage />
+                ) : (
+                  <SvelteFeature component={WelcomeScreen} props={{}} />
+                )}
               </div>
             </main>
           </div>
           {showProps && <PropertiesPanel />}
         </div>
         {editing && <EditorHotkeys />}
-        <StatusBar />
+        <SvelteFeature component={StatusBar} props={{}} />
         <PasswordDialog />
         <ErrorDialog />
         <Dialogs />
-        <XfaWarningHost />
-        {busy && (
-          <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40"
-            data-testid="busy"
-          >
-            <div className="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-              <span>
-                {busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
-                {busyDetail && (
-                  <span className="block text-[12px] text-slate-500" data-testid="busy-detail">
-                    {busyDetail}
-                  </span>
-                )}
-                {busyCancel && (
-                  <button
-                    type="button"
-                    onClick={busyCancel}
-                    className="mt-2 rounded border border-slate-300 px-3 py-1 text-sm"
-                    data-testid="busy-cancel"
-                  >
-                    {t('common.cancel')}
-                  </button>
-                )}
-              </span>
-            </div>
-          </div>
-        )}
-        <Toasts />
+        <SvelteFeature component={XfaWarningHost} props={{}} />
+        <SvelteFeature component={Busy} props={{}} />
+        <SvelteFeature component={Toasts} props={{}} />
       </div>
     </Tooltip.Provider>
   );

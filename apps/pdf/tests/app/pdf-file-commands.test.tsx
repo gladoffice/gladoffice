@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
+import WelcomeScreen from '@/app/components/WelcomeScreen.svelte';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
 import { FileMenu } from '@/app/components/ribbon/FileMenu';
 import { useFileActions } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -143,4 +145,18 @@ it('PDF island CJK choices preserve source bytes and history across live languag
   handle = undefined;
   expect(preferences.set('TC')).toBe(false);
   expect(getCjkRegion()).toBe('SC');
+});
+
+it('PDF welcome actions ask the host to create and open documents', async () => {
+  const { newRequests } = await open();
+  act(() => useDocumentStore.getState().close());
+  const onOpen = vi.fn();
+  window.addEventListener('gladoffice-open-request', onOpen);
+  cleanups.push(() => window.removeEventListener('gladoffice-open-request', onOpen));
+  const view = render(<SvelteFeature component={WelcomeScreen} props={{}} />);
+  fireEvent.click(view.getByTestId('welcome-new'));
+  expect(newRequests).toEqual(['pdf']);
+  fireEvent.click(view.getByTestId('welcome-open'));
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(useDocumentStore.getState().doc).toBeNull();
 });

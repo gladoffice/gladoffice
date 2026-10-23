@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { flushSync } from 'svelte';
-import { XfaWarningHost } from '@/app/components/dialogs/XfaWarningHost';
+import { flushSync, mount, unmount } from 'svelte';
+import XfaWarningHost from '@/app/components/dialogs/XfaWarningHost.svelte';
 import { installXfaWarningSession, useXfaWarningStore } from '@/app/forms/xfa-session';
 import type { XfaWarningSnapshot } from '@/app/forms/xfa-warning';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -12,43 +12,24 @@ import { xfaFixture } from '../engine/helpers/xfa';
 
 const sessions: ReturnType<typeof installXfaWarningSession>[] = [];
 const documents: PdfDocument[] = [];
-const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
-const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
-
+let component: ReturnType<typeof mount>;
 beforeEach(async () => {
   await initI18n('en');
-  // jsdom lacks the native modal top layer. Mount the real Svelte dialog, only
-  // supplying the browser's modal methods rather than replacing the bridge.
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = true;
-      },
-    },
-    close: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = false;
-      },
-    },
-  });
 });
-afterEach(() => {
-  cleanup();
-  flushSync();
+afterEach(async () => {
+  await unmount(component);
   for (const session of sessions.splice(0)) session.dispose();
   for (const doc of documents.splice(0)) if (!doc.isDisposed) doc.dispose();
-  for (const [name, descriptor] of [
-    ['showModal', originalShowModal],
-    ['close', originalClose],
-  ] as const) {
-    if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, name, descriptor);
-    else Reflect.deleteProperty(HTMLDialogElement.prototype, name);
-  }
   vi.restoreAllMocks();
   document.body.replaceChildren();
 });
+
+function render() {
+  const target = document.createElement('div');
+  document.body.append(target);
+  component = mount(XfaWarningHost, { target });
+  flushSync();
+}
 
 async function install() {
   const doc = await PdfDocument.open(xfaFixture('foreground', true));
@@ -74,7 +55,7 @@ function button(key: string) {
 }
 function beginSave(session: ReturnType<typeof installXfaWarningSession>) {
   let promise!: Promise<boolean>;
-  act(() => {
+  flushSync(() => {
     promise = session.beforeSave('user');
   });
   return promise;
@@ -82,7 +63,7 @@ function beginSave(session: ReturnType<typeof installXfaWarningSession>) {
 
 it('mounted XFA host accepts the current save request and removes its modal', async () => {
   const { session } = await install();
-  render(<XfaWarningHost />);
+  render();
   const result = beginSave(session);
   expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.saveTitle') })).toBeVisible();
   expect(button('common.cancel')).toHaveFocus();
@@ -94,24 +75,23 @@ it('mounted XFA host accepts the current save request and removes its modal', as
 
 it('mounted XFA host cannot apply an old response to a newly installed session', async () => {
   const old = await install();
-  render(<XfaWarningHost />);
+  render();
   const oldResult = beginSave(old.session);
   const stale = useXfaWarningStore.getState();
-  let next!: Awaited<ReturnType<typeof install>>;
-  await act(async () => {
-    next = await install();
-  });
+  const next = await install();
+  flushSync();
   await expect(oldResult).resolves.toBe(false);
   const nextResult = beginSave(next.session);
   const settled = vi.fn();
   void nextResult.then(settled);
   const current = useXfaWarningStore.getState();
   expect(current.state).not.toBe(stale.state);
-  await act(async () => {
+  flushSync(() => {
     stale.respond(stale.state!, true);
     current.respond(stale.state!, true);
     old.session.dispose();
   });
+  await Promise.resolve();
   expect(settled).not.toHaveBeenCalled();
   expect(useXfaWarningStore.getState().state).toBe(current.state);
   expect(screen.getByRole('dialog')).toBeVisible();
@@ -122,17 +102,17 @@ it('mounted XFA host cannot apply an old response to a newly installed session',
 
 it('mounted XFA host rejects an old token after the same session starts a newer save', async () => {
   const { session, change } = await install();
-  render(<XfaWarningHost />);
+  render();
   const oldResult = beginSave(session);
   const stale = useXfaWarningStore.getState();
-  act(() => {
+  flushSync(() => {
     change({ revision: 1 });
     session.sync();
   });
   await expect(oldResult).resolves.toBe(false);
   const result = beginSave(session);
   const current = useXfaWarningStore.getState().state;
-  act(() => stale.respond(stale.state!, true));
+  flushSync(() => stale.respond(stale.state!, true));
   expect(useXfaWarningStore.getState().state).toBe(current);
   expect(screen.getByRole('dialog')).toBeVisible();
   fireEvent.click(button('common.cancel'));
@@ -147,16 +127,16 @@ it.each(['button', 'escape', 'unmount', 'session-close'] as const)(
     launcher.textContent = 'Save launcher';
     document.body.append(launcher);
     launcher.focus();
-    const view = render(<XfaWarningHost />);
+    render();
     const result = beginSave(session);
     if (method === 'button') fireEvent.click(button('common.cancel'));
     if (method === 'escape')
       fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     if (method === 'unmount') {
-      view.unmount();
+      await unmount(component);
       flushSync();
     }
-    if (method === 'session-close') act(() => session.dispose());
+    if (method === 'session-close') flushSync(() => session.dispose());
     await expect(result).resolves.toBe(false);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(useXfaWarningStore.getState().state).toBeNull();
@@ -166,8 +146,8 @@ it.each(['button', 'escape', 'unmount', 'session-close'] as const)(
 
 it('mounted XFA open notice closes without authorizing a later user save', async () => {
   const { session } = await install();
-  render(<XfaWarningHost />);
-  act(() => session.sync());
+  render();
+  flushSync(() => session.sync());
   expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.title') })).toBeVisible();
   expect(screen.queryByRole('button', { name: i18next.t('forms.xfa.continueSave') })).toBeNull();
   fireEvent.click(button('common.close'));

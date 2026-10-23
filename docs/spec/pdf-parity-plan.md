@@ -88,6 +88,47 @@ suite build already loads the Svelte plugin; PDF's own `vitest.config.ts` curren
 loads only React, and its `typecheck` script is only `tsc`. P00 must supply real
 Svelte compilation and checking before any new component is considered tested.
 
+### React to Svelte rewrite
+
+Before launch the whole PDF UI moves from React to Svelte 5 with the same
+behaviour: features, keyboard handling, focus, aria, i18n, theme, undo, save paths
+(signed incremental saves included), AI tools and OCR. The editor still runs in the
+shell's editor frame; engine code, workers, the document model and
+`saveDocument.ts` keep their logic, only the UI layer and its glue change.
+
+Shared pieces: `web-svelte/reactive.ts` reads the stores (`watch(store).current`)
+and the UI language (`t`, `lang`) reactively; `web-svelte/Icon.svelte` draws
+`lucide` icons; ribbon and sidebar tips use the shared ScreenTips
+(`@gladoffice/ui/screentip`). Radix gives way to native elements: `<dialog>` for
+modals, top-layer popovers for the busy overlay and toasts so they stay above an
+open modal, and small Svelte menus for the ribbon dropdowns, the page context menu
+and the font list. A converted component keeps its path with a `.svelte` extension.
+
+Batches, leaves first, each landing green on its own. Until the root batch, React
+parents host converted children through `SvelteFeature`:
+
+1. B1: shared pieces; toasts, busy overlay, welcome screen, status bar, find bar,
+   and the XFA warning host. Busy and toast popovers reset the browser's default
+   box styles; toast gaps pass clicks through. Page input follows the current
+   page without navigating on unchanged blur. Find retains its 150 ms debounce
+   on query, options and document revision, plus focus and keyboard navigation.
+   Acceptance: `PDF unchanged page-input blur preserves fractional scroll while changes and Enter navigate`,
+   `PDF Find wraps narrow controls and preserves keyboard search navigation`,
+   `PDF Find searches real text again after query, option and document changes`,
+   `PDF busy progress stays above dialogs and cancels the operation`,
+   `PDF welcome actions ask the host to create and open documents`,
+   `PDF error and success toasts and the danger button keep light text in both themes`,
+   `mounted XFA host accepts the current save request and removes its modal`.
+2. B2: dialogs (modal chrome, form controls, the dialog host, every dialog,
+   password and error dialogs).
+3. B3: side panels (the left panel and its five panels, the properties panels).
+4. B4: ribbon and toolbar (buttons, menus, File menu, font list, tabs, toolbar hooks).
+5. B5: page stage and its overlays (text, annotation, form, link, find and draw
+   layers, page view and stage, the text and image editing overlays, marquee).
+6. B6: root (App, hotkeys, the mount in `web/index.ts`); the stores become
+   `zustand/vanilla`; `SvelteFeature`, `react`, `react-dom`, `radix-ui`,
+   `lucide-react`, `react-i18next` and `react-rnd` leave `apps/pdf`.
+
 All new chrome uses shared theme tokens; page content, signature pixels and
 separator strokes retain document colors in both themes. New strings require a
 delegated Sol 6.1 high translator with the English source, i18n glossary and
