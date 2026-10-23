@@ -364,6 +364,29 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
   - 设计文档没有改名操作（未保存的标签名是模板自带的文档名），只能靠 `live_document_save` 写文件改名。
   - `design_read` 和 `live_tab_inspect` 的结果是 JSON 里再套 JSON 字符串，`tab_inspect` 还带 40 个字体名，占 token 又难读。
   - 模板配图和主题绑定（如电影放映机），换题材后不搭，外部 AI 又不能生成图片；考虑让模板标出可换的装饰图或给通用插图。
+- [ ] **外部 AI 做幻灯片：和直接生成 pptx 对比后的建议**（2026-10-23，接上一条；同一份 10 页中文演示又用 `create_pptx` 直接生成、LibreOffice 转 PDF 对比过。上一条已在修的不重复）：
+  - 操作层级：
+    - 组件级操作，例如 `addBlock {kind: timeline | cards | steps | stats | compare, items, region}`，按文档主题生成一组可编辑元素，一次调用一块。这次时间线、卡片、编号步骤、误区对照都要几十个 `addElement`；它比 `arrange` 更省事，影响最大。
+    - 本机 ops 文件：`live_tab_execute`（和文件版 `*_apply`）可以读 MCP 服务器本机上的输入文件。AI 在自己这边用脚本算排版（配合 `measure_text`），把结果文件交上来，不用把几百行 JSON 抄进参数；产出仍是普通操作，照常校验、一步撤销，没有新的安全面。
+    - 页面内沙箱脚本（应用内对话栏没有本机可用）：放在无网络的 Web Worker 里跑、加超时，只开放与操作相同的 API；前提是先定下稳定的脚本 API（与「AI 控制」一节里“以后再议：沙箱化运行脚本”合并考虑）。
+  - 模板与主题：
+    - 每种页面角色提供多套版式（3、4、5 条等），`write_content` 按条目数挑，不往一种版式里硬塞。
+    - 套模板时把它实际用的颜色和字体写进主题（这次模板的主题仍是默认的 “Office”，与实际的红、藏青无关），新元素默认用主题色和主题字体，加的新页自然协调，`restyle_design` 也能整体生效。
+    - 按题材从图库自动配图（`write_content`、`apply_template` 时），替换和题材绑定的装饰图。
+  - 模板选择（所有类型，不只幻灯片）：
+    - `templates_search` / `template_search` 结果带结构信息：每种页面角色几页、每页容量（时间线节点上限、几张卡片）、配色、字体覆盖哪些书写系统、配图是否与题材绑定；附缩略图（图片块），让 AI 看得到。
+    - 按内容大纲打适配分（页数、条目数、语言），帮用户挑放得下的模板。
+  - 排版质量：
+    - 中文避头尾和均衡断行：这次出现单独一个「吗”」「入」掉到下一行。
+    - `design_check` 加排版检查：大块空白、元素重叠、行尾孤字。
+  - 工作区与演示：
+    - 工作区级 AI 对话（主页或任意页面）：问需求、推荐模板、新建并打开，再交给该标签页的对话接着编辑。现在应用内对话栏按标签页（`dockWorkspace(tabId)`）；外部 AI 已能在任何页面新建和打开。
+    - 演示控制工具：开始、下一步、上一步、跳到某页、结束，让 AI 检查动画和切换（`render` 只出静态图）或代为翻页；全屏要用户点一下（浏览器要求用户手势）。
+  - AI 编辑提示：每批操作执行期间在画布上盖半透明遮罩“AI 正在编辑… [停止]”，锁住画布编辑（避免与用户同时改），翻页、滚动、缩略图照常；改动的元素短暂高亮；结束后给“撤销这次 AI 修改”（接现有 `live_tab_undo_run`）。锁跟着一批操作，不跟整个 run（外部 AI 的 run 中间会停下来渲染、思考）。新界面文字走翻译流程。
+  - 其他：一页出 2–3 个版本让用户挑；按用户选区或页面批注修改；图表引用表格数据并随之更新；按演讲者备注估算每页时长、给排练提示。
+  - 导出：PowerPoint 没有的效果（多数动效、字宽、可变轴）导出时优雅降级，并在导出提示里逐项列出；pptx 导出和 `create_pptx` 嵌入用到的字体（至少中文子集），否则对方电脑上换字体走样。
+  - `create_pptx` 路径的发现：`slides_audit` 漏报溢出（第 9 页“事实”第二行掉出卡片，审计 0 个问题，估算的行高低于 Noto Sans CJK 的实际行高）；deck spec 没有演讲者备注字段；LibreOffice 渲染时中英文之间多出空格（“AI  是什么”“1  亿”），待查是生成的文字属性所致还是 LibreOffice 的东亚间距，PowerPoint 里是否一样。
+  - 不改：连接要用户在页面上批准，这是安全边界；实时编辑需要页面开着，不需要协作时用 `.glad` 文件和命令行。
 - [ ] **翻译**（2026-10-22，`feat/resizable-thumbs`）：幻灯片缩略图栏的拖动手柄新增 1 条界面文字（无障碍标签），`packages/artboard/src/i18n/en.ts` 里 `Resize slide thumbnails`（紧跟 `Resize speaker notes`），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [ ] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。
 - [x] **翻译**（2026-10-22，`feat/template-lang-picker`）：模板预览语言下拉框新增 1 条界面文字，`packages/artboard/src/i18n/en.ts` 末尾 `{language} (original)`（下拉框里模板原文那一项，如「French (original)」），其他 19 种语言暂为英文占位（各 locale 文件里标了注释），等译者（Codex `gpt-6.1-sol` xhigh）；繁体由简体生成。（2026-10-22 已译：Codex `gpt-6.1-sol` xhigh 译成 19 种语言，繁中脚本生成；`node tools/i18n-untranslated.mjs --check` 为 0）
