@@ -7,6 +7,7 @@ export const en = {
   untitledTitle: 'Untitled song',
   notMusic: '“{name}” could not be opened as a music score: {reason}',
   openExample: 'Open the example song',
+  musicLibrary: 'Music library…',
   exportWav16: 'Export as WAV (16-bit)…',
   exportWav24: 'Export as WAV (24-bit)…',
   scoreLabel: 'Score of {title}',

@@ -24,7 +24,9 @@ import {
   siteLimitErrors,
   templateDataErrors,
   templateDataSizes,
+  musicLibraryErrors,
 } from '../check-web-build.mjs'
+import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
@@ -154,6 +156,43 @@ test('template content in a chunk fails the build check', () => {
       assert.match(checkModuleGraph(build).join(), /has template content/, id)
     }
   }
+})
+
+test('music library content in a chunk fails the build check', () => {
+  for (const templateSite of ['https://tmpl0.gladoffice.com/', null]) {
+    const build = { ...report([]), templateSite }
+    for (const id of [
+      'packages/music-library/library/catalog.json',
+      '/repo/packages/music-library/library/pieces/lofi-01.gladmusic?raw',
+      'C:\\repo\\packages\\music-library\\translations\\fr.json',
+    ]) {
+      build.modules = { ...report([]).modules, 'assets/library.js': [id] }
+      assert.match(checkModuleGraph(build).join(), /has music library content/, id)
+    }
+    // the library's code is no content
+    build.modules = {
+      ...report([]).modules,
+      'assets/library.js': ['/repo/packages/music-library/src/MusicLibrary.svelte'],
+    }
+    assert.deepEqual(checkModuleGraph(build), [])
+  }
+})
+
+test('a build without the music library files fails the build check', () => {
+  const files = [
+    { path: 'catalog.json', size: 9, brotli: 1000 },
+    { path: 'search.json', size: 9, brotli: 1000 },
+    { path: 'pieces/a.gladmusic', size: 9 },
+    { path: 'pieces/b.gladmusic', size: 9 },
+  ]
+  assert.deepEqual(musicLibraryErrors(files, ['a', 'b']), [])
+  assert.match(musicLibraryErrors([], null).join(), /Missing the music library/)
+  assert.match(musicLibraryErrors(files, ['a', 'b', 'c']).join(), /misses 1 piece files, such as c/)
+  const over = [...files, { path: 'i18n/fr.json', size: 9, brotli: LIBRARY_BUDGETS.names + 1 }]
+  assert.match(
+    musicLibraryErrors(over, ['a', 'b']).join(),
+    /music\/i18n\/fr\.json is .* over its budget/,
+  )
 })
 
 test('a local build counts its templates, pictures and fonts folders as their own sites', () => {

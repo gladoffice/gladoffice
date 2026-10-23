@@ -16,7 +16,7 @@ import { gzipSync } from 'node:zlib'
 import type { MusicDoc } from '@gladoffice/music-core'
 import type { LibraryPiece } from '../src/catalog'
 import { pieceFile } from '../src/catalog'
-import { LIBRARY_BUDGETS } from '../src/budgets'
+import { LIBRARY_BUDGETS } from './budgets.mjs'
 import {
   authorName,
   fingerprint,

@@ -29,6 +29,7 @@
     openFiles,
   } from '../lib/workspace.svelte'
   import DesignSizes from './DesignSizes.svelte'
+  import { openMusicLibrary } from '../lib/music-library.svelte'
   import { dismissInstallHint, install, installHintShown } from '../lib/install.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
@@ -129,7 +130,7 @@
         {@const { id, kind, formats, exports } = category}
         <div
           class="create-slot"
-          class:has-sizes={id === 'design'}
+          class:has-sizes={id === 'design' || id === 'music'}
           class:menu-open={id === 'design' && sizesOpen}
         >
           <button
@@ -147,6 +148,30 @@
                 class="card-templates">{t('templateCount', { n: number.format(counts[id]) })}</span
               >{/if}</button
           >
+          {#if id === 'music'}
+            <!-- the library of ready-made pieces (docs/spec/music-library.md, Shell) -->
+            <button
+              class="design-size-button music-library-button"
+              aria-label={t('musicLibrary')}
+              title={t('musicLibrary')}
+              onclick={openMusicLibrary}
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                ><path d="M4 6h10M4 11h10M4 16h6" /><path d="M19 15.5V5l-3 1" /><circle
+                  cx="17"
+                  cy="16"
+                  r="2"
+                /></svg
+              ></button
+            >
+          {/if}
           {#if id === 'design'}
             <DesignSizes
               bind:open={sizesOpen}

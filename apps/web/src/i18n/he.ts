@@ -41,6 +41,8 @@ export default {
   action_music: 'שיר חדש',
   description_music: 'פרטיטורות לנגינה, עם אקורדים וכלי נגינה',
   untitled_music: 'שיר ללא שם',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'מסמך ללא שם',
   untitled_sheets: 'גיליון ללא שם',
   untitled_slides: 'מצגת ללא שם',

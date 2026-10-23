@@ -6,6 +6,7 @@ export default {
   untitledTitle: '無題の曲',
   notMusic: '「{name}」を楽譜として開けませんでした：{reason}',
   openExample: 'サンプル曲を開く',
+  musicLibrary: 'Music library…',
   exportWav16: 'WAV（16ビット）で書き出し…',
   exportWav24: 'WAV（24ビット）で書き出し…',
   scoreLabel: '{title}の楽譜',

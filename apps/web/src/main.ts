@@ -11,6 +11,7 @@ import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import { ui } from './lib/ui.svelte'
+import { followMusicLibraryRoute } from './lib/music-library.svelte'
 import { watchInstall } from './lib/install.svelte'
 import {
   ai,
@@ -40,6 +41,8 @@ const startupRoute = readHashRoute(location.hash)
 const startupLink = templateRoute(startupRoute)
 // the motion showcase's address opens its documents once the session is back (motion.md, 9.15)
 const startupShowcase = showcaseRoute(startupRoute)
+// the music library's address opens Home with the library over it (music-library.md, Shell)
+const startupMusicLibrary = startupRoute === 'music-library'
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -111,7 +114,10 @@ void import('@gladoffice/ai-web/settings')
     /* AI stays hidden if its settings cannot load. */
   })
 if (startupLink) ui.templateLink = startupLink
-void restoreSession(startupLink || startupShowcase ? 'home' : startupRoute).then(() => {
+if (startupMusicLibrary) followMusicLibraryRoute(startupRoute)
+void restoreSession(
+  startupLink || startupShowcase || startupMusicLibrary ? 'home' : startupRoute,
+).then(() => {
   if (startupShowcase)
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })

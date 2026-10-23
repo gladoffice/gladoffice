@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'Bài hát chưa đặt tên',
   notMusic: 'Không thể mở “{name}” dưới dạng bản nhạc: {reason}',
   openExample: 'Mở bài hát mẫu',
+  musicLibrary: 'Music library…',
   exportWav16: 'Xuất dưới dạng WAV (16-bit)…',
   exportWav24: 'Xuất dưới dạng WAV (24-bit)…',
   scoreLabel: 'Bản nhạc của {title}',

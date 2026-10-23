@@ -41,6 +41,8 @@ export default {
   action_music: '新建乐曲',
   description_music: '可播放的乐谱，支持和弦与乐器',
   untitled_music: '无标题乐曲',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: '未命名文档',
   untitled_sheets: '未命名表格',
   untitled_slides: '未命名幻灯片',

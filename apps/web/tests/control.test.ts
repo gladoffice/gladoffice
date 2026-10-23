@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control over a fake host (docs/spec/agent-rpc.md, Workspace control).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { LibraryFiles, queryLibrary } from '@gladoffice/music-library'
 
 // the redraw needs a canvas: the compaction itself is tested in @gladoffice/platform
 vi.mock('@gladoffice/platform/agent-render', () => ({
@@ -20,8 +23,15 @@ import {
   createControlSkill,
   createWorkspaceControl,
   type ControlTabInfo,
+  type Json,
   type WorkspaceControlHost,
 } from '../src/control'
+
+const library = join(import.meta.dirname, '../../../packages/music-library/library')
+const libraryFiles = new LibraryFiles(
+  async (url) =>
+    new Response(readFileSync(join(library, decodeURIComponent(url.split('/library/')[1]!)))),
+)
 
 const file = (name: string, text = name): OfficeFile => ({
   id: `id-${name}`,
@@ -127,6 +137,20 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       },
     ]),
     templates: vi.fn(async () => []),
+    // the real library over the package's own files
+    musicLibrary: vi.fn(async (request: Parameters<WorkspaceControlHost['musicLibrary']>[0]) => {
+      const found = await queryLibrary(libraryFiles, 'en', request)
+      return { total: found.total, pieces: found.pieces as unknown as Json[] }
+    }),
+    openMusicPiece: vi.fn(async (id: string, _activate: boolean) => {
+      if (!(await libraryFiles.catalog()).pieces.some((piece) => piece.id === id))
+        throw new ControlError(
+          'invalid',
+          'There is no piece with this id; see music_library_search.',
+        )
+      tabs.push(info('song', { kind: 'music', title: 'Song.gladmusic', named: false }))
+      return 'song'
+    }),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
     capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
     openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
@@ -154,6 +178,73 @@ const value = <T>(reply: Reply<T>): T => {
 }
 
 describe('workspace control', () => {
+  it('music_library_search finds pieces by words and facets', async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    type Found = {
+      total: number
+      pieces: { id: string; style: string; loop: boolean; places: string[]; bpm: number }[]
+    }
+    const irish = value(
+      await dock.call('music_library_search', { query: 'Irish', limit: 5 }),
+    ) as Found
+    expect(irish.total).toBeGreaterThanOrEqual(20)
+    expect(irish.pieces).toHaveLength(5)
+    expect(irish.pieces[0]!.places).toContain('Ireland')
+    const loops = value(
+      await dock.call('music_library_search', {
+        style: ['world'],
+        tempo: ['fast'],
+        loop: true,
+        limit: 50,
+      }),
+    ) as Found
+    expect(loops.total).toBeGreaterThan(0)
+    for (const piece of loops.pieces) {
+      expect(piece.loop).toBe(true)
+      expect(piece.bpm).toBeGreaterThanOrEqual(120)
+    }
+    expect(host.musicLibrary).toHaveBeenLastCalledWith({
+      style: ['world'],
+      tempo: ['fast'],
+      loop: true,
+      limit: 50,
+    })
+    // inputs are checked against the schema
+    expect(await dock.call('music_library_search', { tempo: ['quick'] })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(await dock.call('music_library_search', { mood: 'warm' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+  })
+
+  it('music_library_open opens a copy in a new music tab', async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const first = (await libraryFiles.catalog()).pieces[0]!
+    expect(value(await dock.call('music_library_open', { id: first.id }))).toEqual({
+      tabId: 'song',
+      kind: 'music',
+      title: 'Song.gladmusic',
+    })
+    // the dock's documents open behind its tab; a bridge caller may show them
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, false)
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    await bridge.call('music_library_open', { id: first.id })
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true)
+    expect(await dock.call('music_library_open', { id: 'no-such-piece' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(await dock.call('music_library_open', { id: first.id, activate: true })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+  })
+
   it('control lists one versioned catalog and leaves bridge-only parts out of the dock', async () => {
     const { host } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })

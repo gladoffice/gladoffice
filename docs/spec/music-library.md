@@ -106,7 +106,7 @@ turns a library file into a URL.
   load with the first non-empty search (the names file also when the interface language
   has one, for the list); a piece loads when it is previewed or opened.
 - Budgets (Brotli quality 11, each file alone, `LIBRARY_BUDGETS` in
-  `src/budgets.ts`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
+  `scripts/budgets.mjs`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
   `i18n/<lang>.json` below 128 KiB. Sized for about 2,000 pieces; never raised to fit
   growth.
 - `check-web-build` fails when a chunk of either build holds library content (anything
@@ -252,9 +252,12 @@ Build (`tools/tests/check-web-build.test.mjs`, `apps/web/tests/template-site.tes
 - `a build without the music library files fails the build check`
 - `writes the music library beside the template files in either build mode`
 
-Shell and agent (`apps/web/tests/routes.test.ts`, `apps/web/tests/control.test.ts`):
+Shell and agent (`apps/web/tests/routes.test.ts`, `apps/web/tests/components/music-library.test.ts`,
+`apps/web/tests/control.test.ts`):
 
 - `the music library has its own address`
+- `opening the library adds its address, and closing it returns to where it was opened`
+- `Open makes a new music tab from a copy, in place of the library in the history`
 - `music_library_search finds pieces by words and facets`
 - `music_library_open opens a copy in a new music tab`
 

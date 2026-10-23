@@ -41,6 +41,8 @@ export const en = {
   action_music: 'New Song',
   description_music: 'Scores to play, with chords and instruments',
   untitled_music: 'Untitled song',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Untitled document',
   untitled_sheets: 'Untitled spreadsheet',
   untitled_slides: 'Untitled presentation',

@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'बिना शीर्षक का गीत',
   notMusic: '“{name}” को स्वरलिपि के रूप में नहीं खोला जा सका: {reason}',
   openExample: 'उदाहरण गीत खोलें',
+  musicLibrary: 'Music library…',
   exportWav16: 'WAV (16-बिट) के रूप में निर्यात करें…',
   exportWav24: 'WAV (24-बिट) के रूप में निर्यात करें…',
   scoreLabel: '{title} की स्वरलिपि',

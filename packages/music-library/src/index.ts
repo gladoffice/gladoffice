@@ -4,6 +4,5 @@
 export * from './catalog'
 export * from './facets'
 export * from './search'
-export { LIBRARY_BUDGETS, libraryBudget } from './budgets'
 export { LibraryFiles, musicLibraryBase, musicLibraryUrl, type Fetcher } from './files'
 export { queryLibrary, type LibraryQuery, type LibraryResult } from './query'

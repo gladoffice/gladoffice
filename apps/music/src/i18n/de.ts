@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'Unbenannter Song',
   notMusic: '„{name}“ konnte nicht als Partitur geöffnet werden: {reason}',
   openExample: 'Beispielsong öffnen',
+  musicLibrary: 'Music library…',
   exportWav16: 'Als WAV (16-Bit) exportieren…',
   exportWav24: 'Als WAV (24-Bit) exportieren…',
   scoreLabel: 'Partitur von {title}',

@@ -41,6 +41,8 @@ export default {
   action_music: 'Bài hát mới',
   description_music: 'Bản nhạc có hợp âm và nhạc cụ để phát',
   untitled_music: 'Bài hát chưa đặt tên',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Tài liệu chưa đặt tên',
   untitled_sheets: 'Bảng tính chưa đặt tên',
   untitled_slides: 'Bản trình bày chưa đặt tên',

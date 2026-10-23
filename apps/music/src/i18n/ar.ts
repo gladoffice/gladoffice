@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'أغنية بلا عنوان',
   notMusic: 'تعذر فتح «{name}» كمدونة موسيقية: {reason}',
   openExample: 'فتح الأغنية النموذجية',
+  musicLibrary: 'Music library…',
   exportWav16: 'تصدير بصيغة WAV ‏(16 بت)…',
   exportWav24: 'تصدير بصيغة WAV ‏(24 بت)…',
   scoreLabel: 'مدونة {title}',

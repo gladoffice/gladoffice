@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'Композиция без названия',
   notMusic: 'Не удалось открыть «{name}» как партитуру: {reason}',
   openExample: 'Открыть пример композиции',
+  musicLibrary: 'Music library…',
   exportWav16: 'Экспорт в WAV (16 бит)…',
   exportWav24: 'Экспорт в WAV (24 бита)…',
   scoreLabel: 'Партитура: {title}',

@@ -21,6 +21,7 @@
     onSaveAs,
     onExportWav,
     onOpenExample,
+    onMusicLibrary,
   }: {
     controller: MusicController
     player: Player
@@ -31,6 +32,7 @@
     onSaveAs: () => void
     onExportWav: (bits: 16 | 24) => Promise<void>
     onOpenExample: () => Promise<void>
+    onMusicLibrary?: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -321,6 +323,7 @@
         { label: t('exportWav16'), separatorBefore: true, onSelect: () => void onExportWav(16) },
         { label: t('exportWav24'), onSelect: () => void onExportWav(24) },
         { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
+        ...(onMusicLibrary ? [{ label: t('musicLibrary'), onSelect: onMusicLibrary }] : []),
       ]}
     />
     <div class="music-group" role="group" aria-label={t('transport')}>

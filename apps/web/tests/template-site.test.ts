@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { writeMusicLibrary } from '../config/music-library'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowTemplateImages,
@@ -13,6 +14,34 @@ import {
 } from '../config/template-site'
 
 describe('template site build', () => {
+  it('writes the music library beside the template files in either build mode', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-music-library-'))
+    const library = join(root, 'library')
+    mkdirSync(join(library, 'pieces'), { recursive: true })
+    mkdirSync(join(library, 'i18n'))
+    writeFileSync(join(library, 'catalog.json'), '{}')
+    writeFileSync(join(library, 'search.json'), '{}')
+    writeFileSync(join(library, 'i18n', 'fr.json'), '{}')
+    writeFileSync(join(library, 'pieces', 'lofi-01.gladmusic'), '{}')
+    // the template site (dist-tmpl/music/) and a build's own folder (dist/templates/music/)
+    for (const out of [
+      join(root, 'dist-tmpl', 'music'),
+      join(root, 'dist', 'templates', 'music'),
+    ]) {
+      mkdirSync(out, { recursive: true })
+      writeFileSync(join(out, 'stale.json'), '{}')
+      expect(writeMusicLibrary(library, out)).toBe(4)
+      expect(readdirSync(out, { recursive: true }).map(String).sort()).toEqual([
+        'catalog.json',
+        'i18n',
+        'i18n/fr.json',
+        'pieces',
+        'pieces/lofi-01.gladmusic',
+        'search.json',
+      ])
+    }
+  })
+
   it('ends the template site address with one slash', () => {
     expect(templateSiteBase('https://tmpl0.gladoffice.com')).toBe('https://tmpl0.gladoffice.com/')
     expect(templateSiteBase('https://tmpl0.gladoffice.com//')).toBe('https://tmpl0.gladoffice.com/')

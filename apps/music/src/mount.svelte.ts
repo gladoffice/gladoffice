@@ -103,6 +103,8 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
+    // the shell's music library (docs/spec/music-library.md, Shell)
+    onMusicLibrary: () => context.request?.('music-library'),
     async onExportWav(bits: 16 | 24) {
       try {
         await context.exportFile(await wav(bits))

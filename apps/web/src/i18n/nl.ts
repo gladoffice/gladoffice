@@ -41,6 +41,8 @@ export default {
   action_music: 'Nieuw nummer',
   description_music: 'Speelbare partituren met akkoorden en instrumenten',
   untitled_music: 'Naamloos nummer',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Naamloos document',
   untitled_sheets: 'Naamloze spreadsheet',
   untitled_slides: 'Naamloze presentatie',

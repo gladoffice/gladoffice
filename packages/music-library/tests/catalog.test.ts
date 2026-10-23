@@ -7,7 +7,7 @@ import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseMusicFile } from '@gladoffice/music-core'
 import type { LibraryCatalog } from '../src/catalog'
-import { LIBRARY_BUDGETS, libraryBudget } from '../src/budgets'
+import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
 
 const root = join(import.meta.dirname, '..', 'library')

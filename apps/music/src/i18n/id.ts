@@ -6,6 +6,7 @@ export default {
   untitledTitle: 'Lagu tanpa judul',
   notMusic: '“{name}” tidak dapat dibuka sebagai partitur: {reason}',
   openExample: 'Buka lagu contoh',
+  musicLibrary: 'Music library…',
   exportWav16: 'Ekspor sebagai WAV (16-bit)…',
   exportWav24: 'Ekspor sebagai WAV (24-bit)…',
   scoreLabel: 'Partitur {title}',

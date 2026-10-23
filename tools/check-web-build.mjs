@@ -5,13 +5,16 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompress, constants, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.mjs'
+import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
+
+export { musicLibraryErrors }
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
 // editor code: the apps, the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
-  /apps\/(?:docs|sheets|pdf|code|music)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
+  /apps\/(?:docs|sheets|pdf|code|music)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
@@ -25,6 +28,10 @@ const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content: every build serves it as files (docs/spec/architecture.md, Templates)
 const templateContent =
   /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/|library\/))/
+
+// music library content: every build serves it as files beside the templates
+// (docs/spec/music-library.md, Served files)
+const musicLibraryContent = /packages\/music-library\/(?:library|translations)\//
 
 // hosted font files other than the catalogue: every build serves them as files
 // (docs/spec/architecture.md, Fonts site)
@@ -370,6 +377,8 @@ export function checkModuleGraph(report) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
       if (templateContent.test(id.replaceAll('\\', '/')))
         errors.push(`${chunk} has template content ${id}; templates are served as files`)
+      if (musicLibraryContent.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has music library content ${id}; the library is served as files`)
       if (hostedFontFile.test(id.replaceAll('\\', '/')))
         errors.push(`${chunk} has font file ${id}; fonts are served as files`)
     }
@@ -587,6 +596,39 @@ async function main() {
         '\n',
       )}\nAll templates: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
   )
+  const musicFolder = resolve(templateRoot, 'music')
+  const musicCatalog = resolve(musicFolder, 'catalog.json')
+  const musicPieces = existsSync(musicCatalog)
+    ? JSON.parse(readFileSync(musicCatalog, 'utf8')).pieces.map((piece) => piece.id)
+    : null
+  const musicFiles = existsSync(musicFolder)
+    ? await Promise.all(
+        siteFiles(musicFolder).map(async ({ path, size }) => ({
+          path,
+          size,
+          brotli:
+            libraryBudget(path) === undefined
+              ? undefined
+              : (
+                  await brotli11(readFileSync(resolve(musicFolder, path)), {
+                    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+                  })
+                ).length,
+        })),
+      )
+    : []
+  errors.push(...musicLibraryErrors(musicFiles, musicPieces))
+  if (musicPieces) {
+    const pieceBytes = musicFiles
+      .filter((file) => file.path.startsWith('pieces/'))
+      .reduce((total, file) => total + file.size, 0)
+    console.log(
+      `music library: ${musicPieces.length} pieces, ${(pieceBytes / 1024 / 1024).toFixed(1)} MiB; ${musicFiles
+        .filter((file) => file.brotli !== undefined)
+        .map((file) => `${file.path} ${(file.brotli / 1024).toFixed(1)} KiB`)
+        .join(', ')} Brotli.`,
+    )
+  }
   if (!worker.includes("'gladoffice-templates'"))
     errors.push('Service worker has no template cache')
   if (!worker.includes("'gladoffice-fonts'")) errors.push('Service worker has no font cache')

@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The music library over the shell (docs/spec/music-library.md, Shell).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+const created = vi.hoisted(() => ({ tabs: [] as { id: string; saveAsFirst?: boolean }[] }))
+vi.mock('../../src/lib/workspace.svelte', () => ({
+  createTab: vi.fn((kind: string, file: { name: string; bytes: Uint8Array }) => {
+    const tab = { id: `tab-${created.tabs.length}`, kind, file }
+    created.tabs.push(tab)
+    return tab
+  }),
+  activate: vi.fn((id: string) => history.pushState(null, '', `#/${id}`)),
+}))
+
+import {
+  followMusicLibraryRoute,
+  musicLibrary,
+  musicLibraryClosed,
+  openLibraryPiece,
+  openMusicLibrary,
+} from '../../src/lib/music-library.svelte'
+
+beforeEach(() => {
+  history.replaceState(null, '', '#/doc-1')
+  musicLibrary.open = false
+  created.tabs = []
+})
+afterEach(() => vi.restoreAllMocks())
+
+it('opening the library adds its address, and closing it returns to where it was opened', () => {
+  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  openMusicLibrary()
+  expect(musicLibrary.open).toBe(true)
+  expect(location.hash).toBe('#/music-library')
+  openMusicLibrary()
+  musicLibraryClosed()
+  expect(musicLibrary.open).toBe(false)
+  expect(back).toHaveBeenCalledTimes(1)
+  // opened by its address (a link or a reload): closing leaves Home's address
+  history.replaceState(null, '', '#/music-library')
+  expect(followMusicLibraryRoute('music-library')).toBe(true)
+  musicLibraryClosed()
+  expect(back).toHaveBeenCalledTimes(1)
+  expect(location.hash).toBe('#/home')
+  // Back to another address closes it
+  musicLibrary.open = true
+  expect(followMusicLibraryRoute('doc-1')).toBe(false)
+  expect(musicLibrary.open).toBe(false)
+})
+
+it('Open makes a new music tab from a copy, in place of the library in the history', async () => {
+  openMusicLibrary()
+  const length = history.length
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{"format":"gladmusic"}' })
+  expect(musicLibrary.open).toBe(false)
+  expect(created.tabs).toHaveLength(1)
+  const tab = created.tabs[0] as unknown as {
+    saveAsFirst: boolean
+    file: { name: string; id: string; bytes: Uint8Array }
+  }
+  expect(tab.file.name).toBe('Copper Courtyard.gladmusic')
+  expect(new TextDecoder().decode(tab.file.bytes)).toBe('{"format":"gladmusic"}')
+  expect(tab.saveAsFirst).toBe(true)
+  // [..., #/doc-1, #/tab-0]: the library's entry became the address it was opened over
+  expect(location.hash).toBe('#/tab-0')
+  expect(history.length).toBe(length + 1)
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
+  expect((created.tabs[1] as unknown as { file: { id: string } }).file.id).not.toBe(tab.file.id)
+})

@@ -41,6 +41,8 @@ export default {
   action_music: 'Lagu Baharu',
   description_music: 'Skor untuk dimainkan, dengan kord dan alat muzik',
   untitled_music: 'Lagu tanpa tajuk',
+  musicLibrary: 'Music library',
+  musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Dokumen tanpa tajuk',
   untitled_sheets: 'Hamparan tanpa tajuk',
   untitled_slides: 'Persembahan tanpa tajuk',
