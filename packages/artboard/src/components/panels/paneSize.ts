@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+// The sizes of the editor's resizable panes (docs/spec/editors.md, Resizable panes): the
+// slide rail, the side panel and the speaker notes. Each is clamped and kept per document
+// kind in localStorage.
+
+export interface PaneSize {
+  /** the localStorage key's middle part: `artboard:<name>:<kind>` */
+  name: string
+  min: number
+  max: number
+  default: number
+  /** one arrow-key step */
+  step: number
+}
+
+/** the slide rail's width */
+export const RAIL: PaneSize = { name: 'rail-width', min: 120, max: 480, default: 196, step: 16 }
+/** the side panel's width (Templates, Design, Elements, Text…) */
+export const SIDE_PANEL: PaneSize = {
+  name: 'panel-width',
+  min: 260,
+  max: 560,
+  default: 300,
+  step: 16,
+}
+/** the speaker notes' height, header included */
+export const NOTES: PaneSize = { name: 'notes-height', min: 64, max: 400, default: 112, step: 16 }
+
+/** the rail's padding, the slide number and its gap: the thumbnail gets the rest */
+export const RAIL_CHROME = 48
+
+const key = (pane: PaneSize, kind: string) => `artboard:${pane.name}:${kind}`
+
+/** a whole size between the bounds; anything that is not a number is the default */
+export function clampSize(pane: PaneSize, size: number): number {
+  if (!Number.isFinite(size)) return pane.default
+  return Math.round(Math.min(pane.max, Math.max(pane.min, size)))
+}
+
+/** the size last chosen for this pane and kind of document, or the default */
+export function readSize(pane: PaneSize, kind: string): number {
+  try {
+    const stored = localStorage.getItem(key(pane, kind))
+    return stored === null ? pane.default : clampSize(pane, Number(stored))
+  } catch {
+    return pane.default
+  }
+}
+
+export function writeSize(pane: PaneSize, kind: string, size: number): void {
+  try {
+    localStorage.setItem(key(pane, kind), String(clampSize(pane, size)))
+  } catch {
+    /* private mode or blocked storage: the size lasts for this visit */
+  }
+}

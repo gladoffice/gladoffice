@@ -103,6 +103,86 @@ describe('slides layout', () => {
     expect(design.host.querySelector('[data-rail-resize]')).toBeNull()
   })
 
+  it('the notes handle resizes by drag, arrow keys, Home and End, and a double-click resets it', async () => {
+    localStorage.removeItem('artboard:notes-height:deck')
+    const { host } = await open(deck)
+    const pane = host.querySelector<HTMLElement>('[data-notes-pane]')!
+    const handle = host.querySelector<HTMLElement>('[data-notes-resize]')!
+    expect(handle.getAttribute('role')).toBe('separator')
+    expect(handle.getAttribute('aria-orientation')).toBe('horizontal')
+    expect(handle.getAttribute('aria-label')).toBe('Resize speaker notes')
+    expect(handle.tabIndex).toBe(0)
+    expect([handle.getAttribute('aria-valuemin'), handle.getAttribute('aria-valuemax')]).toEqual([
+      '64',
+      '400',
+    ])
+    // the grip line shows where to drag
+    expect(handle.querySelector('span[aria-hidden="true"]')).not.toBeNull()
+    expect(pane.style.height).toBe('112px')
+    const key = (k: string) => {
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+      flushSync()
+    }
+    key('ArrowUp')
+    expect(pane.style.height).toBe('128px')
+    expect(handle.getAttribute('aria-valuenow')).toBe('128')
+    key('ArrowDown')
+    key('ArrowDown')
+    expect(pane.style.height).toBe('96px')
+    key('End')
+    expect(pane.style.height).toBe('400px')
+    key('Home')
+    expect(pane.style.height).toBe('64px')
+    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('64')
+    handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    expect(pane.style.height).toBe('112px')
+    // dragging up grows the notes; the height is kept when the drag ends
+    const pointer = (type: string, clientY: number) => {
+      handle.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientY }),
+      )
+      flushSync()
+    }
+    pointer('pointerdown', 500)
+    pointer('pointermove', 440)
+    expect(pane.style.height).toBe('172px')
+    pointer('pointerup', 440)
+    expect(localStorage.getItem('artboard:notes-height:deck')).toBe('172')
+    // the next deck opens at the kept height
+    dispose?.()
+    document.body.replaceChildren()
+    const again = await open(deck)
+    expect(again.host.querySelector<HTMLElement>('[data-notes-pane]')!.style.height).toBe('172px')
+  })
+
+  it('the side panel resizes on its inner edge and keeps its width per kind', async () => {
+    localStorage.removeItem('artboard:panel-width:design')
+    const { host } = await open({ width: 1080, height: 1080 })
+    editor.activePanel = 'elements'
+    flushSync()
+    const panel = host.querySelector<HTMLElement>('[data-side-panel]')!
+    const handle = host.querySelector<HTMLElement>('[data-panel-resize]')!
+    expect(handle.getAttribute('aria-orientation')).toBe('vertical')
+    expect(handle.getAttribute('aria-label')).toBe('Resize side panel')
+    expect(panel.style.width).toBe('300px')
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    flushSync()
+    expect(panel.style.width).toBe('316px')
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    flushSync()
+    expect(panel.style.width).toBe('560px')
+    expect(localStorage.getItem('artboard:panel-width:design')).toBe('560')
+    // a deck has its own width, and both a panel handle and a rail handle
+    dispose?.()
+    document.body.replaceChildren()
+    const slides = await open(deck)
+    editor.activePanel = 'text'
+    flushSync()
+    expect(slides.host.querySelector<HTMLElement>('[data-side-panel]')!.style.width).toBe('300px')
+    expect(slides.host.querySelector('[data-rail-resize]')).not.toBeNull()
+  })
+
   it('the rail adds slides and moves through them with the arrow keys', async () => {
     const { host } = await open(deck)
     const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!

@@ -250,6 +250,7 @@ export default {
   'Resize speaker notes': 'スピーカーノートのサイズを変更',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'スライドのサムネイルのサイズを変更',
+  'Resize side panel': 'サイドパネルのサイズを変更',
   'Show notes': 'ノートを表示',
   'Hide notes': 'ノートを隠す',
   'Presenter view': '発表者ツール',

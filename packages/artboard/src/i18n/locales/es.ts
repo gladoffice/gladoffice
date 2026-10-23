@@ -252,6 +252,7 @@ export default {
   'Resize speaker notes': 'Cambiar el tamaño de las notas del orador',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Cambiar el tamaño de las miniaturas de diapositivas',
+  'Resize side panel': 'Cambiar el tamaño del panel lateral',
   'Show notes': 'Mostrar notas',
   'Hide notes': 'Ocultar notas',
   'Presenter view': 'Vista del moderador',

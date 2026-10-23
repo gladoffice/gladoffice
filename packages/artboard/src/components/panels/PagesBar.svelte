@@ -22,7 +22,7 @@
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
   import { ui } from '../uiState.svelte'
-  import { RAIL_CHROME } from './railWidth'
+  import { RAIL_CHROME } from './paneSize'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas

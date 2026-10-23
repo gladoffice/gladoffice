@@ -167,6 +167,7 @@ export default {
   untitled_web: 'Laman web tanpa tajuk',
   templates: 'Templat',
   templateCount: '{n} templat',
+  alsoExports: 'Format eksport lain: {formats}',
   templateGallery: 'Semua templat',
   close: 'Tutup',
   importStripLabel: 'Tentang fail PowerPoint ini',

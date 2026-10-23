@@ -171,6 +171,7 @@ export default {
   untitled_web: 'Unbenannte Website',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',
+  alsoExports: 'Exportiert auch: {formats}',
   templateGallery: 'Alle Vorlagen',
   close: 'Schließen',
   importStripLabel: 'Über diese PowerPoint-Datei',

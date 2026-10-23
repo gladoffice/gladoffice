@@ -168,6 +168,7 @@ export default {
   untitled_web: 'Web bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',
+  alsoExports: 'Další formáty exportu: {formats}',
   templateGallery: 'Všechny šablony',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',

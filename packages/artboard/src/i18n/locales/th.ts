@@ -248,6 +248,7 @@ export default {
   'Resize speaker notes': 'ปรับขนาดบันทึกย่อของผู้บรรยาย',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'ปรับขนาดรูปขนาดย่อของสไลด์',
+  'Resize side panel': 'ปรับขนาดแผงด้านข้าง',
   'Show notes': 'แสดงบันทึกย่อ',
   'Hide notes': 'ซ่อนบันทึกย่อ',
   'Presenter view': 'มุมมองผู้นำเสนอ',

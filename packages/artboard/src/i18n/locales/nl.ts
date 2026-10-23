@@ -252,6 +252,7 @@ export default {
   'Resize speaker notes': 'Grootte van sprekersnotities aanpassen',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Grootte van diaminiaturen aanpassen',
+  'Resize side panel': 'Grootte van het zijpaneel aanpassen',
   'Show notes': 'Notities tonen',
   'Hide notes': 'Notities verbergen',
   'Presenter view': 'Presentatorweergave',

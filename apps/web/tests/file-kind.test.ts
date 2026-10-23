@@ -146,6 +146,24 @@ describe('Home categories', () => {
       for (const format of formats) expect([kind, 'design']).toContain(fileKind(`file${format}`))
   })
 
+  it('each card names a few other formats its editor writes, apart from the ones it opens', () => {
+    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.exports.join(' · ')]))).toEqual({
+      docs: 'PDF · HTML · PNG',
+      sheets: 'PDF · ODS',
+      slides: 'PDF · PNG · MP4 · HTML',
+      design: 'PNG · JPG · PDF · SVG',
+      web: 'HTML · PNG · PDF',
+      pdf: 'DOCX · PPTX · XLSX · PNG · TXT',
+      code: 'DOCX',
+    })
+    for (const { exports, formats } of homeCategories) {
+      expect(exports.length).toBeGreaterThan(0)
+      expect(exports.length).toBeLessThanOrEqual(5)
+      // never one the open-format tag already names
+      for (const format of exports) expect(formats).not.toContain(`.${format.toLowerCase()}`)
+    }
+  })
+
   it('the drop zone names one format for each editor', () => {
     expect(dropFormats).toEqual(['DOCX', 'XLSX', 'PPTX', 'PDF', 'GLAD', 'MD'])
   })

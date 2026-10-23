@@ -159,7 +159,10 @@
   {:else if names.length === 0}
     <div class={EMPTY}>{t('No icons found')}</div>
   {:else}
-    <div class="grid grid-cols-6 gap-0.5 px-3 pt-2" data-icon-set={choice.library}>
+    <div
+      class="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-0.5 px-3 pt-2"
+      data-icon-set={choice.library}
+    >
       {#each names as name (name)}
         <button
           type="button"

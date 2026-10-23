@@ -251,6 +251,7 @@ export default {
   'Resize speaker notes': 'Изменить размер заметок докладчика',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Изменить размер миниатюр слайдов',
+  'Resize side panel': 'Изменить размер боковой панели',
   'Show notes': 'Показать заметки',
   'Hide notes': 'Скрыть заметки',
   'Presenter view': 'Режим докладчика',

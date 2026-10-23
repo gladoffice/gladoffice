@@ -249,6 +249,7 @@ export default {
   'Resize speaker notes': '발표자 노트 크기 조절',
   // English placeholder, to be translated
   'Resize slide thumbnails': '슬라이드 축소판 크기 조절',
+  'Resize side panel': '사이드 패널 크기 조절',
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',

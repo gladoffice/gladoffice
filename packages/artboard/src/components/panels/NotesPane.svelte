@@ -4,45 +4,35 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
+  import { ui } from '../uiState.svelte'
+  import { NOTES } from './paneSize'
+  import Splitter from './Splitter.svelte'
 
   /**
    * Speaker notes of the current slide, under the canvas (decks). Typing is one undo
-   * step per visit to the field; the pane collapses to its header and can be resized.
+   * step per visit to the field; the pane collapses to its header and is resized by the
+   * splitter on its top edge (its height is kept per document kind).
    */
+  let { kind }: { kind: string } = $props()
   let open = $state(true)
-  let height = $state(112)
-
-  const startResize = (event: PointerEvent) => {
-    const startY = event.clientY
-    const startHeight = height
-    const target = event.currentTarget as HTMLElement
-    target.setPointerCapture(event.pointerId)
-    const move = (e: PointerEvent) => {
-      height = Math.min(window.innerHeight * 0.5, Math.max(64, startHeight + startY - e.clientY))
-    }
-    const up = () => {
-      target.removeEventListener('pointermove', move)
-      target.removeEventListener('pointerup', up)
-    }
-    target.addEventListener('pointermove', move)
-    target.addEventListener('pointerup', up)
-  }
 </script>
 
 <section
+  data-notes-pane
   class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
-  style:height={open ? `${height}px` : undefined}
+  style:height={open ? `${ui.notesHeight}px` : undefined}
   aria-label={t('Speaker notes')}
 >
   {#if open}
-    <!-- drag to resize; the notes keep their own scroll -->
-    <div
-      role="separator"
-      aria-orientation="horizontal"
-      aria-label={t('Resize speaker notes')}
-      class="absolute inset-x-0 -top-1 h-2 cursor-row-resize"
-      onpointerdown={startResize}
-    ></div>
+    <!-- the notes keep their own scroll -->
+    <Splitter
+      pane={NOTES}
+      {kind}
+      axis="y"
+      label={t('Resize speaker notes')}
+      bind:value={ui.notesHeight}
+      data-notes-resize
+    />
   {/if}
   <div class="flex h-7 shrink-0 items-center justify-between px-3">
     <span class="text-[11px] font-semibold text-ink-400">{t('Speaker notes')}</span>

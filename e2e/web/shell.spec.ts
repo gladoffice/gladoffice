@@ -17,6 +17,8 @@ test('each create card names its file types, and the template editors count thei
   await expect(card('slides').locator('.card-formats')).toHaveText('.pptx .ppt .glad')
   await expect(card('code').locator('.card-formats')).toHaveText('.md .txt .html')
   await expect(page.locator('.create-card .card-formats')).toHaveCount(7)
+  await expect(card('docs').locator('.card-exports')).toHaveText('Also exports: PDF · HTML · PNG')
+  await expect(page.locator('.create-card .card-exports')).toHaveCount(7)
   for (const id of ['slides', 'design', 'web'])
     await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
   await expect(page.locator('.create-card .card-templates')).toHaveCount(3)

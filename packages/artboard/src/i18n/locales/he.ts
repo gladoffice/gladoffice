@@ -248,6 +248,7 @@ export default {
   'Resize speaker notes': 'שינוי גודל הערות הדובר',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'שינוי גודל התמונות הממוזערות של השקופיות',
+  'Resize side panel': 'שינוי גודל החלונית הצדדית',
   'Show notes': 'הצגת הערות',
   'Hide notes': 'הסתרת הערות',
   'Presenter view': 'תצוגת מציג',

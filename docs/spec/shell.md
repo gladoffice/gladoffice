@@ -143,6 +143,15 @@ window` (`e2e/web/layout.spec.ts`).
     first few, then the format a new file saves as. A format moved to the front of that
     list appears on the card. Acceptance: `each card names the typical formats its editor
 opens, and what a new file saves as`.
+  - A quiet line under the description names a few other formats the editor writes
+    ("Also exports: PDF · HTML · PNG"), apart from the open-format tag: Document PDF ·
+    HTML · PNG; Spreadsheet PDF · ODS; Presentation PDF · PNG · MP4 · HTML; Design PNG ·
+    JPG · PDF · SVG; Web & App HTML · PNG · PDF; PDF DOCX · PPTX · XLSX · PNG · TXT; Code
+    & Text DOCX. At most five, true to the editor's export menus and Save As formats,
+    never one the tag already names (`exports` on `homeCategories` in
+    `apps/web/src/file-kind.ts`). The label is translated; the format names are not.
+    Acceptance: `each card names a few other formats its editor writes, apart from the
+ones it opens` (`apps/web/tests/file-kind.test.ts`).
   - A tag on the top edge of Presentation, Design and Website & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
     The counts appear once the template catalogue has loaded, after the first paint.

@@ -28,7 +28,9 @@
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
-  import RailResize from './components/panels/RailResize.svelte'
+  import Splitter from './components/panels/Splitter.svelte'
+  import { t } from './i18n'
+  import { RAIL } from './components/panels/paneSize'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
   import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
@@ -113,8 +115,14 @@
     <TopBar />
     <ContextToolbar />
     <div class="relative flex min-h-0 flex-1">
-      {#if !narrow.current}<PanelRail />{/if}
-      {#if deck && !narrow.current}<PagesBar vertical /><RailResize {kind} />{/if}
+      {#if !narrow.current}<PanelRail {kind} />{/if}
+      {#if deck && !narrow.current}<PagesBar vertical /><Splitter
+          pane={RAIL}
+          {kind}
+          label={t('Resize slide thumbnails')}
+          bind:value={ui.railWidth}
+          data-rail-resize
+        />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
         <div class="relative min-h-0 flex-1">
@@ -124,7 +132,7 @@
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
-          {#if !editor.masterView}<NotesPane />{/if}
+          {#if !editor.masterView}<NotesPane {kind} />{/if}
         {:else if !ui.pagesCollapsed}<PagesBar />{/if}
         <StatusBar />
       </div>

@@ -93,19 +93,37 @@ export const homeCategories: {
   blank?: DesignBlank
   /** the typical file types it opens, on the card's tag */
   formats: string[]
+  /** other formats its editor writes (export menus, Save As), on the card's own line */
+  exports: string[]
 }[] = [
-  { id: 'docs', kind: 'docs', formats: cardFormats('docs') },
-  { id: 'sheets', kind: 'sheets', formats: cardFormats('sheets') },
-  { id: 'slides', kind: 'slides', formats: cardFormats('slides') },
-  { id: 'design', kind: 'design', formats: cardFormats('design') },
+  { id: 'docs', kind: 'docs', formats: cardFormats('docs'), exports: ['PDF', 'HTML', 'PNG'] },
+  { id: 'sheets', kind: 'sheets', formats: cardFormats('sheets'), exports: ['PDF', 'ODS'] },
+  {
+    id: 'slides',
+    kind: 'slides',
+    formats: cardFormats('slides'),
+    exports: ['PDF', 'PNG', 'MP4', 'HTML'],
+  },
+  {
+    id: 'design',
+    kind: 'design',
+    formats: cardFormats('design'),
+    exports: ['PNG', 'JPG', 'PDF', 'SVG'],
+  },
   {
     id: 'web',
     kind: 'design',
     blank: { kind: 'site', width: 1440, height: 1024 },
     formats: cardFormats('design'),
+    exports: ['HTML', 'PNG', 'PDF'],
   },
-  { id: 'pdf', kind: 'pdf', formats: cardFormats('pdf') },
-  { id: 'code', kind: 'code', formats: cardFormats('code') },
+  {
+    id: 'pdf',
+    kind: 'pdf',
+    formats: cardFormats('pdf'),
+    exports: ['DOCX', 'PPTX', 'XLSX', 'PNG', 'TXT'],
+  },
+  { id: 'code', kind: 'code', formats: cardFormats('code'), exports: ['DOCX'] },
 ]
 
 /** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD */

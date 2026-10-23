@@ -250,6 +250,7 @@ export default {
   'Resize speaker notes': 'Změnit velikost poznámek řečníka',
   // English placeholder, to be translated
   'Resize slide thumbnails': 'Změnit velikost miniatur snímků',
+  'Resize side panel': 'Změnit velikost postranního panelu',
   'Show notes': 'Zobrazit poznámky',
   'Hide notes': 'Skrýt poznámky',
   'Presenter view': 'Zobrazení předvádějícího',

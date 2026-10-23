@@ -3,10 +3,14 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
+  import { ui } from '../uiState.svelte'
   import PanelContent from './PanelContent.svelte'
+  import { SIDE_PANEL } from './paneSize'
+  import Splitter from './Splitter.svelte'
   import { shownTabs } from './tabs'
 
-  /** Left edge: icon rail + the active panel drawer next to it. */
+  /** Left edge: icon rail + the active panel drawer next to it, resizable on its inner edge. */
+  let { kind }: { kind: string } = $props()
 </script>
 
 <div class="flex h-full min-h-0 shrink-0">
@@ -39,8 +43,19 @@
   </div>
 
   {#if editor.activePanel}
-    <div class="flex w-[300px] min-h-0 flex-col border-r border-ink-100 bg-surface">
+    <div
+      data-side-panel
+      style:width={`${ui.panelWidth}px`}
+      class="flex min-h-0 flex-col border-e border-ink-100 bg-surface"
+    >
       <PanelContent id={editor.activePanel} />
     </div>
+    <Splitter
+      pane={SIDE_PANEL}
+      {kind}
+      label={t('Resize side panel')}
+      bind:value={ui.panelWidth}
+      data-panel-resize
+    />
   {/if}
 </div>

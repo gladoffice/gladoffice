@@ -22,6 +22,7 @@
     "format": "node tools/format-changed.mjs --write",
     "format:check": "node tools/format-changed.mjs --check",
     "check:theme-colors": "node tools/check-theme-colors.mjs",
+    "check:artboard-css": "node packages/artboard/tools/build-css.mjs --check",
     "check:english-comments": "node tools/check-english-comments.mjs",
     "stylepick:vocabulary": "bun packages/stylepick/tools/vocabulary.ts",
     "check:skill-version": "node tools/check-skill-version.mjs",

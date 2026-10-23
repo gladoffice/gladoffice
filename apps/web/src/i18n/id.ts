@@ -166,6 +166,7 @@ export default {
   untitled_web: 'Situs web tanpa judul',
   templates: 'Template',
   templateCount: '{n} template',
+  alsoExports: 'Format ekspor lain: {formats}',
   templateGallery: 'Semua template',
   close: 'Tutup',
   importStripLabel: 'Tentang file PowerPoint ini',
