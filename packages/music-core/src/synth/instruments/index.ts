@@ -12,6 +12,7 @@ import { GUITARS } from './guitars'
 import { HAND_DRUMS } from './hand-drums'
 import { KEYS } from './keys'
 import { KIT } from './kit'
+import { LOW_BRASS } from './low-brass'
 import { PERCUSSION } from './percussion'
 import { REEDS } from './reeds'
 import { SPECTRAL } from './spectral'
@@ -31,6 +32,7 @@ export const FAMILIES = {
   flutes: FLUTES,
   winds: WINDS,
   brass: BRASS,
+  lowBrass: LOW_BRASS,
   reeds: REEDS,
   synths: SYNTHS,
   kit: KIT,
@@ -49,6 +51,7 @@ export const VOICES = {
   ...FLUTES,
   ...WINDS,
   ...BRASS,
+  ...LOW_BRASS,
   ...REEDS,
   ...SYNTHS,
   ...KIT,
