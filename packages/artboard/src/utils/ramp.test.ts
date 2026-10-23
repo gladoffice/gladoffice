@@ -78,4 +78,17 @@ describe('Shades', () => {
     expect(result.records[0]!.colors).toEqual(makeRamp('#3b82f6', 7))
     expect(result.doc.ramps).toEqual([{ base: '#3b82f6', colors: makeRamp('#3b82f6', 7) }])
   })
+
+  it('a named colour or fractional rgb() gives a ramp of that colour in #rrggbb', () => {
+    const red = makeRamp('red', 7)
+    expect(red[3]).toBe('#ff0000')
+    expect(red).toEqual(makeRamp('#ff0000', 7))
+    const frac = makeRamp('rgb(127.5,0,0)', 7)
+    for (const c of frac) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+    expect(frac[3]).toBe('#800000')
+  })
+
+  it('a colour it cannot read is refused, not taken for black', () => {
+    expect(() => makeRamp('notacolour', 7)).toThrow()
+  })
 })

@@ -394,6 +394,34 @@ describe('buildHtmlFiles', () => {
     }
   })
 
+  it("a texture on a freeform outline keeps its SVG pattern, not the box's CSS tiles", () => {
+    const spec = {
+      kind: 'linen',
+      seed: 4,
+      scale: 0.5,
+      contrast: 0.5,
+      blend: 'multiply',
+      opacity: 0.6,
+      base: '#d9c7a3',
+    } as const
+    const d = createDocument({ width: 800, height: 600 })
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({
+        id: 'tri',
+        width: 400,
+        height: 300,
+        path: 'M 50 0 L 100 100 L 0 100 Z',
+        fillImage: textureFill(spec),
+      }),
+    ]
+    const html = String(buildHtmlFiles(d).get('index.html'))
+    const box = document.createElement('div')
+    box.innerHTML = html.slice(html.indexOf('<body'))
+    expect(box.querySelector('[data-el-id="tri"] [data-fill-tile]')).toBeNull()
+    expect(box.querySelector('[data-el-id="tri"] pattern image')).not.toBeNull()
+  })
+
   it('tokens.css and README describe colors, fonts and pages', () => {
     const d = deck()
     d.pages[0].background = '#123456'

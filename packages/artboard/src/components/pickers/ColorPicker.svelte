@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { Pipette, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -66,8 +66,12 @@
     tab = 'texture'
     if (texture?.texture) return
     const gen = await loadTextures()
+    // the user may have left the tab (or the picker) while the chunk loaded
+    if (!alive || tab !== 'texture' || texture?.texture) return
     onTexture?.(gen.textureFill(textureSpec('paper', textureBase(value)), designScale()))
   }
+  let alive = true
+  onDestroy(() => (alive = false))
   /** Make shades from this colour: how many steps */
   let rampSteps = $state(7)
   const ramps = $derived(editor.doc.ramps ?? [])
@@ -290,7 +294,8 @@
       <button
         type="button"
         data-make-shades
-        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        disabled={!parseColor(solidColor)}
+        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-40"
         onclick={() => editor.addRamp(solidColor, rampSteps)}
       >
         {t('Make shades from this color')}

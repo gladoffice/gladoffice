@@ -71,6 +71,8 @@ export function renderPageMarkup(
     if (
       el?.type !== 'shape' ||
       el.shapeId !== 'rect' ||
+      // a freeform or preset outline of its own is not the box: it keeps its SVG pattern
+      el.path ||
       el.shadow ||
       el.flipH ||
       el.flipV ||

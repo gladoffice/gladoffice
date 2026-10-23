@@ -3,6 +3,7 @@
 import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
 import { allRuns } from '../text/runs'
+import { CSS_COLORS } from './css-colors'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -90,9 +91,13 @@ export interface Rgba {
   a: number
 }
 
-/** Parse #rgb, #rgba, #rrggbb, #rrggbbaa, rgb() and rgba(). Null for anything else. */
+/**
+ * Parse #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba() (numbers or percentages) and the
+ * CSS colour names. Null for anything else, `transparent` included.
+ */
 export function parseColor(input: string): Rgba | null {
-  const c = input.trim().toLowerCase()
+  let c = input.trim().toLowerCase()
+  if (Object.hasOwn(CSS_COLORS, c)) c = `#${CSS_COLORS[c]}`
   if (c.startsWith('#')) {
     let h = c.slice(1)
     if (h.length === 3 || h.length === 4) h = [...h].map((ch) => ch + ch).join('')
@@ -103,10 +108,11 @@ export function parseColor(input: string): Rgba | null {
   }
   const m = c.match(/^rgba?\(([^)]+)\)$/)
   if (!m) return null
+  // a percentage is of 255 for a channel and of 1 for the alpha
   const parts = m[1]
     .split(/[\s,/]+/)
     .filter(Boolean)
-    .map(parseFloat)
+    .map((p, i) => (p.endsWith('%') ? (parseFloat(p) / 100) * (i < 3 ? 255 : 1) : parseFloat(p)))
   if (parts.length < 3 || parts.some((p) => Number.isNaN(p))) return null
   return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 }
 }

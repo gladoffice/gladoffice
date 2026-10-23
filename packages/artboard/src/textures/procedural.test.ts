@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { TEXTURE_KINDS, type TextureSpec } from '../types'
-import { LEVELS, textureFill, textureLevels, texturePng } from './procedural'
+import {
+  LEVELS,
+  textureField,
+  textureFill,
+  textureLevels,
+  texturePalette,
+  texturePng,
+} from './procedural'
 
 const SIZE = 128
 const spec = (kind: TextureSpec['kind'], extra: Partial<TextureSpec> = {}): TextureSpec => ({
@@ -81,5 +88,26 @@ describe('procedural textures', () => {
     expect(fill).toMatchObject({ mode: 'tile', tile: { width: 256, height: 256 } })
     expect(fill.src).toMatch(/^data:image\/png;base64,/)
     expect(fill.texture).toMatchObject({ kind: 'wood', seed: 7, scale: 0.5 })
+  })
+
+  it("a colour's alpha carries into the tile", () => {
+    const two = (ink: string, base = '#ffffff') =>
+      texturePalette(spec('noise', { colors: [ink, '#ffffff'], blend: 'normal', opacity: 1, base }))
+    expect([...two('#ff000000')]).not.toEqual([...two('#ff0000')])
+    // a fully transparent base is no base: like 'transparent', the tile is translucent
+    const clear = texturePalette(spec('noise', { base: '#ff000000' }))
+    expect(Math.min(...[...clear].filter((_, i) => i % 4 === 3))).toBeLessThan(255)
+    expect([...clear]).toEqual([...texturePalette(spec('noise', { base: 'transparent' }))])
+  })
+
+  it('a named base colour tints the tile', () => {
+    expect([...texturePalette(spec('noise', { base: 'red' }))]).toEqual([
+      ...texturePalette(spec('noise', { base: '#ff0000' })),
+    ])
+  })
+
+  it('a texture keeps its field when only the palette or contrast changes', () => {
+    expect(textureField('terrazzo', 7, 64)).toBe(textureField('terrazzo', 7, 64))
+    expect(textureField('terrazzo', 8, 64)).not.toBe(textureField('terrazzo', 7, 64))
   })
 })
