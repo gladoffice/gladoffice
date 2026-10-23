@@ -87,6 +87,9 @@
   onMount(() => {
     if (typeof dialog?.showModal === 'function') dialog.showModal()
     else dialog?.setAttribute('open', '')
+    // the search takes the focus where typing is at hand; a phone's keyboard stays closed
+    if (globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
+      dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
     load()
   })
   onDestroy(() => player.stop())
@@ -686,15 +689,18 @@
     background: var(--hover);
     color: var(--text);
   }
-  .ml-chip[aria-pressed='true'] {
-    border-color: var(--kind-music-accent);
-    background: var(--kind-music);
-    color: var(--text);
-  }
+  .ml-chip[aria-pressed='true'],
   .ml-chosen-chip {
     border-color: var(--kind-music-accent);
-    background: var(--kind-music);
-    color: var(--text);
+    background: var(--kind-music-accent);
+    color: var(--kind-music-on-accent);
+  }
+  .ml-chip[aria-pressed='true'] .ml-n {
+    color: inherit;
+  }
+  .ml-chip[aria-pressed='true'] .ml-badge {
+    background: var(--kind-music-on-accent);
+    color: var(--kind-music-accent);
   }
   .ml-chosen-chip svg {
     width: 12px;
@@ -818,8 +824,11 @@
     padding-inline-start: 28px;
   }
   .ml-style[aria-pressed='true'] {
-    background: var(--kind-music);
-    color: var(--text);
+    background: var(--kind-music-accent);
+    color: var(--kind-music-on-accent);
+  }
+  .ml-style[aria-pressed='true'] .ml-n {
+    color: inherit;
   }
   .ml-style-name {
     min-width: 0;
