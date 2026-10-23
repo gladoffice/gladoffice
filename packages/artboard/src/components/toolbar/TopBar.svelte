@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Command, Download, Play, Presentation, Redo2, Undo2 } from 'lucide'
+  import {
+    ChevronDown,
+    Command,
+    Download,
+    Play,
+    Presentation,
+    Redo2,
+    SquarePen,
+    Undo2,
+  } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
@@ -16,6 +25,7 @@
   import { startShow } from '../actions'
   import { toast } from '../overlays.svelte'
   import { saveMyTemplate, templateFromDeck } from '../panels/myTemplates.svelte'
+  import { annotate } from '../../annotate/state.svelte'
 
   /**
    * Top chrome bar: document name, history, save state and
@@ -132,6 +142,23 @@
       </button>
     {/if}
 
+    {#if annotate.available}
+      <!-- Annotate for AI (docs/spec/editors.md): only while an AI is reachable -->
+      <button
+        type="button"
+        title={t('Mark up this page for the AI')}
+        aria-label={t('Annotate for AI')}
+        aria-pressed={annotate.active}
+        data-annotate-open
+        onclick={() => annotate.toggle()}
+        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors {annotate.active
+          ? 'border-brand-300 bg-brand-50 text-brand-700'
+          : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+      >
+        <Icon icon={SquarePen} size={14} />
+        <span class="hidden lg:inline">{t('Annotate for AI')}</span>
+      </button>
+    {/if}
     <button
       type="button"
       title={t('Resize design')}

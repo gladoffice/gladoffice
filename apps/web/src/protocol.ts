@@ -37,6 +37,8 @@ export type ShellToEditor =
       templateLang?: string
       blank?: DesignBlank
       ai: boolean
+      /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
+      outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId: string
     }
@@ -56,6 +58,7 @@ export type ShellToEditor =
   | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean }
+  | { type: 'outside-ai'; names: string[] }
   | { type: 'dispose' }
 
 export type EditorToShell =

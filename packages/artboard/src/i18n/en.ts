@@ -2363,6 +2363,24 @@ export const en = {
     'Lay out this page with auto layout so it adapts to tablet and phone',
   'This page could not be converted without moving its design.':
     'This page could not be converted without moving its design.',
+  // ── annotate for AI (docs/spec/editors.md, Annotate for AI)
+  'Annotate for AI': 'Annotate for AI',
+  'Mark up this page for the AI': 'Mark up this page for the AI',
+  'Annotating · Esc to finish': 'Annotating · Esc to finish',
+  Marker: 'Marker',
+  Ellipse: 'Ellipse',
+  'Markup colour': 'Markup colour',
+  'Note for pin {n}': 'Note for pin {n}',
+  'Remove pin {n}': 'Remove pin {n}',
+  'Comment for the AI (optional)': 'Comment for the AI (optional)',
+  'Comment for the AI': 'Comment for the AI',
+  'Send to {name}': 'Send to {name}',
+  'Send to AI': 'Send to AI',
+  'Sent. Ask {name} to check your annotations.': 'Sent. Ask {name} to check your annotations.',
+  'The annotated picture could not be made. Try again.':
+    'The annotated picture could not be made. Try again.',
+  'Annotations on page {page}: marks {marks}, pins {pins}':
+    'Annotations on page {page}: marks {marks}, pins {pins}',
 }
 
 export type MessageKey = keyof typeof en

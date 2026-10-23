@@ -16,6 +16,7 @@ import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
+import { annotate } from './annotate/state.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
@@ -135,6 +136,7 @@ export interface ArtboardEditorHandle extends EditorHandle {
   setLang(lang: string): Promise<void>
   setTheme(theme: Theme): void
   setAi(available: boolean): void
+  setOutsideAi(names: string[]): void
 }
 
 const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
@@ -356,6 +358,18 @@ export async function mountEditor(
       if (title !== lastTitle) context.onTitle((lastTitle = title))
     },
     onKind: (kind) => context.onDocKind?.(kind),
+    // the dock sends an annotated page as the user's message (docs/spec/ai.md, Annotate for AI)
+    sendAnnotation:
+      context.agentHost && context.agentSessionId
+        ? ({ instruction, ...annotation }) =>
+            context.agentHost?.requestAgent({
+              requestId: crypto.randomUUID(),
+              sessionId: context.agentSessionId!,
+              intent: 'send',
+              instruction,
+              annotation,
+            })
+        : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
       if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))
@@ -383,6 +397,7 @@ export async function mountEditor(
     void unmount(app)
     closeOverlays()
     ui.reset()
+    annotate.reset()
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     editor.setDesignService(null)
     editor.setStylePicker(null)
@@ -520,9 +535,9 @@ export async function mountEditor(
     },
     setLang,
     setTheme,
-    setAi() {
-      // nothing to switch here: the shell's agent panel drives the agent surface, and
-      // "Generate semantic code" goes through `askAi`
-    },
+    // the shell's agent panel drives the agent surface, and "Generate semantic code"
+    // goes through `askAi`; annotate mode follows whether an AI is reachable
+    setAi: (available) => annotate.setApp(available),
+    setOutsideAi: (names) => annotate.setOutside(names),
   }
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
+  AgentImage,
   AgentToolDef,
   AgentToolCall,
   ToolExecution,
@@ -171,6 +172,17 @@ export interface AgentLaunchRequest {
   instruction?: string
   /** `compose` fills the composer; `send-preset` and `send` send at once. */
   intent: 'compose' | 'send-preset' | 'send'
+  /** With `send`: an annotated page (docs/spec/ai.md, Annotate for AI). */
+  annotation?: AgentLaunchAnnotation
+}
+/** The marks a user drew over a page, as the dock sends them. */
+export interface AgentLaunchAnnotation {
+  /** the model's text: the user's comment, then the marks as data (at most 96,000 characters) */
+  text: string
+  /** what the dock shows for the user's message (at most 4,096 characters) */
+  display: string
+  /** the annotated page, then the clean page */
+  images: AgentImage[]
 }
 /** One file the user attached to this run, read by an executing editor tool. */
 export interface AgentAttachmentRequest extends RunRequest {

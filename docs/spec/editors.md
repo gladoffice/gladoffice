@@ -1978,6 +1978,37 @@ puts the pen down` (`panels/DrawPanel.test.ts`), `the canvas cursor is the defau
 once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   (`shortcuts.test.ts`).
 
+### Annotate for AI (Design, Website & App, Slides)
+
+Marks for an AI drawn over the page ([ai.md](ai.md#annotate-for-ai-design-website--app-slides)
+has the rules and the payload).
+
+- **Entry:** "Annotate for AI" in the top bar (a pen-on-page icon; the label shows from
+  `lg` up), only while an AI is reachable. It toggles annotate mode; Esc, the bar's Done or
+  the button again leave it. Leaving keeps unsent marks for the next time (hidden
+  meanwhile); sent marks stay visible, faded.
+- **While annotating** the canvas shows a bar at its top centre: the chip text
+  "Annotating · Esc to finish", the tools (Marker, Rectangle, Ellipse, Pin; one is armed,
+  Marker first), the three colours (radio buttons named Red, Blue, Green), Clear, Done,
+  and below them the comment field, one note field per pin ("Note for pin {n}", with a
+  remove button) and Send. The canvas does not select or edit while annotating: a drag
+  draws the armed mark, a click with Pin places the next numbered pin and focuses its
+  note. The cursor is a crosshair over the page; buttons show the pointer. On a phone the
+  bar wraps under the top edge and stays within the canvas.
+- **Keyboard:** every control is reachable with Tab. Pin activated from the keyboard (not
+  a click) places a pin at the centre of the selected elements, or of the page, and
+  focuses its note. Esc in a field or on the canvas leaves annotate mode.
+- **Send** names its target: "Send to AI" for the in-app AI (it opens the dock with the
+  message), "Send to {name}" for an outside AI (the bridge's client names). With both,
+  the in-app AI is the target and the outside AI can still read the sent set. Send is
+  disabled until there is a mark or a pin. After an outside Send a toast says "Sent. Ask
+  {name} to check your annotations."
+- Marks are drawn in screen space over the page and follow zoom and pan; they are not in
+  the slide rail, thumbnails, the show, print or any export.
+- **Acceptance:** `the annotate bar arms tools, places pins with notes and leaves with
+Esc`, `the annotate button shows only while an AI is reachable`
+  (`annotate/AnnotateBar.test.ts`).
+
 ### Font width and variable axes (Design, Website & App, Slides)
 
 Variable fonts draw more than a weight: a family hosted with a width axis draws any
@@ -3949,23 +3980,23 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
 - **Bundles.** The Layout popover and the width switch load when first shown (dynamic
   imports); nothing is added to the initial JavaScript.
 - **Acceptance** (`packages/artboard/src/components/responsive/ops.test.ts`): `a desktop
-  change writes the element's own fields`, `a tablet change writes only the changed fields
-  through setOverride`, `resetting a field removes just that override`, `resetting an
-  element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
-  hidden into its override`, `reordering at a breakpoint writes order for the moved
-  siblings only`, `reordering at desktop moves the element in its group`, `turning auto
-  layout on converts the group: its row stays a row at desktop`, `a stack of children
-  becomes a column`, `turning auto
-  layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
-  as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
-  written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
-  page's phone override`, `swipe, accordion and line height are written at a breakpoint
-  only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
+change writes the element's own fields`, `a tablet change writes only the changed fields
+through setOverride`, `resetting a field removes just that override`, `resetting an
+element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
+hidden into its override`, `reordering at a breakpoint writes order for the moved
+siblings only`, `reordering at desktop moves the element in its group`, `turning auto
+layout on converts the group: its row stays a row at desktop`, `a stack of children
+becomes a column`, `turning auto
+layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
+as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
+written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
+page's phone override`, `swipe, accordion and line height are written at a breakpoint
+only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
   `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
-  sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
-  only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
-  a website at tablet and phone` (with the burger opening its menu), `an app offers its
-  phone sizes and a tablet`.
+sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
+only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+a website at tablet and phone` (with the burger opening its menu), `an app offers its
+phone sizes and a tablet`.
 
 ## Code & Text
 

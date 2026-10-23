@@ -4,6 +4,7 @@
  * editor launches (fire and forget) and run attachment reads (request and response).
  */
 import type {
+  AgentLaunchAnnotation,
   AgentAttachmentFile,
   AgentAttachmentRequest,
   AgentHostPort,
@@ -39,10 +40,51 @@ const failure = (code: 'invalid' | 'disposed' | 'timeout', message: string): Rep
 export function validLaunchInstruction(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 4096
 }
+/** Bounds of an annotated page (docs/spec/ai.md, Annotate for AI). */
+export const ANNOTATION_TEXT_MAX = 96_000
+const ANNOTATION_DISPLAY_MAX = 4096
+/** The per-image budget of tool pictures (`MAX_TOOL_IMAGE_BASE64` in agent-core). */
+const IMAGE_BASE64_MAX = 4 * 1024 * 1024
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
+/** An annotated page: its text, the line the dock shows, one or two PNG or JPEG pictures. */
+export function validLaunchAnnotation(value: unknown): value is AgentLaunchAnnotation {
+  return (
+    record(value) &&
+    keys(value, ['text', 'display', 'images']) &&
+    typeof value.text === 'string' &&
+    value.text.trim().length > 0 &&
+    value.text.length <= ANNOTATION_TEXT_MAX &&
+    typeof value.display === 'string' &&
+    value.display.trim().length > 0 &&
+    value.display.length <= ANNOTATION_DISPLAY_MAX &&
+    Array.isArray(value.images) &&
+    value.images.length > 0 &&
+    value.images.length <= 2 &&
+    value.images.every(
+      (image) =>
+        record(image) &&
+        keys(image, ['base64', 'mime']) &&
+        (image.mime === 'image/png' || image.mime === 'image/jpeg') &&
+        typeof image.base64 === 'string' &&
+        image.base64.length <= IMAGE_BASE64_MAX &&
+        BASE64.test(image.base64),
+    )
+  )
+}
 function launch(value: unknown): value is AgentLaunchRequest {
   return (
     record(value) &&
-    keys(value, ['sessionId', 'requestId', 'selectionId', 'presetId', 'instruction', 'intent']) &&
+    keys(value, [
+      'sessionId',
+      'requestId',
+      'selectionId',
+      'presetId',
+      'instruction',
+      'intent',
+      'annotation',
+    ]) &&
+    (value.annotation === undefined ||
+      (value.intent === 'send' && validLaunchAnnotation(value.annotation))) &&
     id(value.sessionId) &&
     id(value.requestId) &&
     ['compose', 'send-preset', 'send'].includes(value.intent as string) &&
