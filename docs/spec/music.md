@@ -390,9 +390,59 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 
 ### MusicXML
 
-To be written with the importer (owner rule, 2026-10-23: classical pieces must be
-faithful to the score note for note, so the import is lossless for everything the
-format expresses and reports the rest).
+The converter is deterministic: notes come exclusively from machine-readable scores.
+Real-score fixtures are never edited. Partwise 3.x/4.0, timewise and MXL are read
+without DOM APIs or network requests; zip-gate checks compressed inputs before
+inflation. Internal DTD declarations and nonstandard XML entities are refused.
+
+- Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
+  are numbered per staff in appearance order; a fifth voice is dropped and reported.
+  The temporary instrument mapping is epiano (`TODO(gm)`). One section `score`, form
+  `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
+- Written type, dots and time-modification determine duration; duration is checked.
+  Missing types use duration. Chords share a stem when timing agrees. Partial chord
+  ties are reported: a schema tie is kept only when all pitches continue.
+- Tuplets close by written duration, with normal-type (otherwise note type) as unit.
+  Nested/incomplete groups flatten with a report. Unwritable timing rounds to the
+  nearest 3-tick writable boundary outside supported tuplets; ties split durations,
+  gaps become rests and overlaps are reported. Tuplets retain fractional internal
+  offsets exactly when their group closes on the grid.
+  Every voice fills its bar. Cue notes become ordinary notes (reported); unpitched
+  notes become rests (reported). Multiple-rest layout is ignored when underlying
+  measures exist; absent measures are reported.
+- First key/time/tempo establishes global values. Later changes are bar fields;
+  mid-bar changes move to the next bar (reported). Conflicting part-local changes
+  use the first part's value (reported). Implicit short measures become partial bars.
+- Directions attach at their time or to the nearest following staff voice-1 event;
+  an explicit voice is retained. Directions between grace notes follow source order.
+  Displacement/collisions/missing following events are reported. Dynamics outside
+  pp–ff clamp; attacks become f and fp becomes p (reported). Staccatissimo maps to
+  staccato, marcato to accent (reported). Plain rit./accel. with one following
+  bar-start tempo becomes a ramp; ambiguous text/positions are reported.
+- Repeats, ending spans, navigation, pedal, wedges and articulations retain their
+  schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
+  Unsupported harmony details and other semantic elements are reported.
+- Dropped slurs, ornaments, arpeggiation, fingering, glissando, tremolo and lyrics
+  produce one report per source part, measure and feature kind. Reports retain
+  numeric source measure labels including zero; nonnumeric labels appear in text.
+- Pure presentation is ignored without reports: page/system layout and breaks,
+  stem direction, beams, fonts, colours, positions, clefs, accidental display,
+  part/staff grouping, credits and engraving metadata.
+- Export writes MusicXML 4.0 partwise with DOCTYPE, one part per track and minimum
+  integral divisions. Notes tracks retain repeats/navigation. Auto tracks use
+  arrange(), quantized to the grid, with chords on stems and ties across barlines;
+  they become plain notes. Unrepresentable sound settings and section/form
+  structure are reported. Import → export → import is deep-equal on feature fixtures
+  and two unedited CC0 OpenScore scores.
+- Whole-measure rests use the measure duration regardless of their displayed type.
+  Bar-end directions attach to the next bar's event at the same absolute time.
+  Dotted values and all supported tuplet ratios retain their written spelling.
+  Tempo ramps use a standard `other-direction` with text
+  `gladoffice:ramp:<bpm>:<bars>` beside a visible tempo-change word; MusicXML has no
+  standard field for an exact linear ramp over a number of bars.
+- Batch conversion writes native files beside inputs or to `--out`; `--report`
+  prints JSON lines. File/conversion errors identify the file, continue with the
+  others, and exit 1; approximations alone exit 0.
 
 ### MIDI
 
@@ -574,6 +624,19 @@ Ties across bars in the UI, the MCP/CLI `music` domain, AI composing beyond the 
 SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
+
+- `musicxml imports staves, voices, chords, grace, ties and tuplets losslessly`
+- `musicxml preserves bar changes, expression, navigation and harmony`
+- `musicxml reports unsupported semantics with source part and measure`
+- `musicxml fills and reports unwritable timing mechanically`
+- `musicxml reads timewise scores and guarded MXL containers`
+- `musicxml refuses malformed XML and forged zip bombs`
+- `musicxml exports auto tracks as quantized notes with barline ties`
+- `musicxml batch writes native files and JSON line reports`
+- `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6019054.mxl`
+- `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
+- `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
+- `musicxml reports fifth voices, nested tuplets, partial ties and ambiguous ramps`
 
 - `music file round-trips the sample score byte-identically`
 - `music file writes schema 1 unless a schema 2 feature is used`

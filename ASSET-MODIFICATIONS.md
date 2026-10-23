@@ -393,3 +393,20 @@ It applies to debug builds only (docs/spec/mobile.md, Local runs).
 asset that only the music editor loads (`apps/music/src/notation.ts`); its SHA-256 is in
 `tools/web-notices/font-provenance.json`. No glyph, name or metric is changed, so the
 Reserved Font Name is kept as it is.
+
+## MusicXML interoperability fixtures
+
+Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in
+`packages/music-core/tests/fixtures/musicxml/openscore/`. No notes, metadata or ZIP
+entries were edited, and no offline conversion was needed. OpenScore publishes the
+scores under CC0 1.0 Universal (the repository's
+[license](https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/LICENSE.txt)
+and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowledgement)).
+
+- `lc6019054.mxl`: **An Laura**, Corona Schröter, _25 Lieder_, no. 3.
+  Exact file: <https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schr%C3%B6ter,_Corona/25_Lieder/03_An_Laura/lc6019054.mxl>.
+- `lc6486443.mxl`: **Wandrers Nachtlied**, Franz Schubert, D.768, _4 Lieder_, Op.96, no. 3.
+  Exact file: <https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert,_Franz/4_Lieder,_Op.96/3_Wandrers_Nachtlied,_D.768/lc6486443.mxl>.
+
+The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
+not classical library content.

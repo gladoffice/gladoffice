@@ -1,0 +1,482 @@
+// SPDX-License-Identifier: Apache-2.0
+/** Score assembly: source-order parts, staff-local voices and shared bar context. */
+import {
+  barTicks,
+  defaultMaster,
+  defaultMix,
+  defaultParams,
+  sectionContexts,
+  timeVoice,
+  voiceEvents,
+  type Bar,
+  type InstrumentPreset,
+  type MusicDoc,
+  type TimeSig,
+  type Track,
+} from '../model'
+import { parseMusicFile, serialize } from '../file'
+import type { ImportResult, InterchangeNote } from './report'
+import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
+import {
+  appendChord,
+  close,
+  normalizeVoice,
+  readNote,
+  type RawNote,
+  type Report,
+} from './musicxml-notes'
+import {
+  readDirection,
+  readHarmony,
+  readKey,
+  readSound,
+  readTime,
+  type DirectionMark,
+  type DirectionResult,
+} from './musicxml-directions'
+
+function presetForPart(): InstrumentPreset {
+  // TODO(gm): replace with the shared score-instrument / MIDI program mapping.
+  return 'epiano'
+}
+interface SourcePart {
+  name: string
+  measures: Xml[]
+  staves: string[]
+  tracks: Map<string, Track>
+  voices: Map<string, Map<string, number>>
+}
+interface MeasureData {
+  notes: Map<string, Map<number, RawNote[]>>
+  directions: DirectionMark[]
+  report: Report
+}
+interface Change {
+  index: number
+  field: 'key' | 'timeSig' | 'tempo'
+  value: string | TimeSig | number
+  report: Report
+}
+
+export function importScore(root: Xml, options: { title?: string }): ImportResult {
+  if (!['score-partwise', 'score-timewise'].includes(root.name))
+    throw new Error('MusicXML: expected score-partwise or score-timewise')
+  const report: InterchangeNote[] = [],
+    reported = new Set<string>()
+  const reporter =
+    (part: string, measure?: Xml, index = 0): Report =>
+    (kind, what) => {
+      const label = measure?.attrs.number ?? String(index + 1)
+      const numeric = /^-?\d+(?:\.\d+)?$/.test(label) ? Number(label) : index + 1
+      const key = JSON.stringify([part, label, kind, what])
+      if (reported.has(key)) return
+      reported.add(key)
+      report.push({
+        kind,
+        part,
+        ...(measure ? { measure: numeric } : {}),
+        what: /^-?\d+(?:\.\d+)?$/.test(label) ? what : `[measure ${label}] ${what}`,
+      })
+    }
+  const definitions = children(child(root, 'part-list'), 'score-part')
+  const ids = definitions.map((p) => p.attrs.id)
+  if (ids.some((id) => !id) || new Set(ids).size !== ids.length)
+    throw new Error('MusicXML: part IDs must be present and unique')
+  if (!definitions.length) throw new Error('MusicXML: part-list has no score parts')
+  const sourcePartIds =
+    root.name === 'score-partwise'
+      ? children(root, 'part')
+      : children(root, 'measure').flatMap((m) => children(m, 'part'))
+  if (sourcePartIds.some((p) => !ids.includes(p.attrs.id)))
+    throw new Error('MusicXML: part is missing from part-list')
+  const parts: SourcePart[] = definitions.map((definition) => {
+    const id = definition.attrs.id!
+    const measures =
+      root.name === 'score-partwise'
+        ? children(
+            children(root, 'part').find((p) => p.attrs.id === id),
+            'measure',
+          )
+        : children(root, 'measure').map((m) => ({
+            ...m,
+            children: children(m, 'part').find((p) => p.attrs.id === id)?.children ?? [],
+          }))
+    const staves = new Set<string>(['1'])
+    for (const m of measures) {
+      for (const staff of descendants(m, 'staff')) staves.add(value(staff))
+      for (const count of descendants(m, 'staves'))
+        for (let s = 1; s <= Number(value(count)); s++) staves.add(String(s))
+    }
+    return {
+      name: value(definition, 'part-name') || id,
+      measures,
+      staves: [...staves].filter(Boolean).sort((a, b) => Number(a) - Number(b)),
+      tracks: new Map(),
+      voices: new Map(),
+    }
+  })
+  const title =
+    value(child(root, 'work'), 'work-title') ||
+    value(root, 'movement-title') ||
+    options.title ||
+    'Score'
+  const composer = children(child(root, 'identification'), 'creator')
+    .filter((c) => c.attrs.type === 'composer')
+    .map((c) => value(c))
+    .join('; ')
+  const bars: Bar[] = Array.from(
+    { length: Math.max(...parts.map((p) => p.measures.length)) },
+    () => ({ notes: {} }),
+  )
+  if (!bars.length) throw new Error('MusicXML: score has no measures')
+  const doc: MusicDoc = {
+    format: 'gladmusic',
+    schema: 2,
+    meta: { title, ...(composer ? { composer } : {}) },
+    global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
+    seed: 1,
+    sections: [{ id: 'score', name: title.slice(0, 80), bars }],
+    form: ['score'],
+    tracks: [],
+    master: defaultMaster(),
+  }
+  for (const part of parts)
+    for (const staff of part.staves) {
+      const preset = presetForPart()
+      const track: Track = {
+        id: `track${doc.tracks.length + 1}`,
+        name: part.staves.length > 1 ? `${part.name} ${staff}` : part.name,
+        kind: 'notes',
+        instrument: { preset, params: defaultParams(preset) },
+        mix: defaultMix(),
+      }
+      part.tracks.set(staff, track)
+      part.voices.set(staff, new Map())
+      doc.tracks.push(track)
+    }
+  const changes: Change[] = []
+  const rawParts: MeasureData[][] = []
+  const partials = new Map<number, { ticks: number; report: Report }>()
+  const ramps: { index: number; type: string; at: number; report: Report }[] = []
+  const setField = (bar: Bar, field: keyof Bar, v: unknown, r: Report) => {
+    if (bar[field] !== undefined && JSON.stringify(bar[field]) !== JSON.stringify(v)) {
+      r('approximated', `conflicting ${field}; first part's value used`)
+      return
+    }
+    Object.assign(bar, { [field]: v })
+  }
+  for (const part of parts) {
+    const measures: MeasureData[] = []
+    let divisions = 1,
+      meter: TimeSig = [4, 4],
+      transpose = 0
+    let activeEnding: number[] | undefined
+    for (let mi = 0; mi < bars.length; mi++) {
+      const measure = part.measures[mi],
+        bar = bars[mi]!
+      const r = reporter(part.name, measure, mi)
+      const data: MeasureData = { notes: new Map(), directions: [], report: r }
+      measures.push(data)
+      if (!measure) {
+        r('approximated', 'missing measure filled with rests')
+        continue
+      }
+      if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
+      let cursor = 0,
+        maxTime = 0
+      let nextMeter: TimeSig | undefined
+      const last = new Map<string, RawNote>()
+      const openTuplets = new Map<string, Set<string>>()
+      const addChange = (field: Change['field'], v: Change['value'], at = cursor) => {
+        const index = mi + (at > 1e-6 ? 1 : 0)
+        if (index !== mi) r('approximated', `mid-bar ${field} moved to next bar start`)
+        if (index >= bars.length) {
+          r('dropped', `${field} change after final bar`)
+          return
+        }
+        changes.push({ index, field, value: v, report: r })
+      }
+      const direction = (result: DirectionResult, at: number) => {
+        for (const mark of result.marks) {
+          const v = mark.voice ? (part.voices.get(mark.staff)?.get(mark.voice) ?? 1) : 1
+          mark.skipGrace = (data.notes.get(mark.staff)?.get(v) ?? []).filter(
+            (n) => n.event.grace && close(n.start, at),
+          ).length
+        }
+        data.directions.push(...result.marks)
+        if (result.tempo !== undefined) addChange('tempo', result.tempo, at)
+        if (result.ramp) ramps.push({ index: mi, at, type: result.ramp, report: r })
+        for (const [key, v] of Object.entries(result.fields)) setField(bar, key as keyof Bar, v, r)
+      }
+      for (const node of measure.children) {
+        if (node.name === 'attributes') {
+          if (child(node, 'divisions')) {
+            divisions = number(node, 'divisions')
+            if (!(divisions > 0)) throw new Error('MusicXML: divisions must be positive')
+          }
+          for (const key of children(node, 'key')) addChange('key', readKey(key, r))
+          for (const time of children(node, 'time')) {
+            const newMeter = readTime(time, r)
+            if (cursor > 1e-6) nextMeter = newMeter
+            else meter = newMeter
+            addChange('timeSig', newMeter)
+          }
+          const trans = child(node, 'transpose')
+          if (trans) {
+            transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
+            r('approximated', 'transposing instrument converted to sounding MIDI pitches')
+          }
+          for (const style of children(node, 'measure-style'))
+            for (const mark of style.children)
+              if (mark.name !== 'multiple-rest') r('dropped', `measure-style ${mark.name}`)
+          const multiple = descendants(node, 'multiple-rest')[0]
+          if (multiple && Number(value(multiple)) > part.measures.length - mi)
+            r('dropped', 'multiple-measure rest missing underlying measures')
+          for (const a of node.children)
+            if (
+              ![
+                'divisions',
+                'key',
+                'time',
+                'staves',
+                'clef',
+                'transpose',
+                'staff-details',
+                'measure-style',
+                'instruments',
+              ].includes(a.name)
+            )
+              r('dropped', `attributes ${a.name}`)
+        } else if (node.name === 'backup' || node.name === 'forward') {
+          cursor += ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
+          if (cursor < -1e-6) {
+            r('approximated', 'backup before measure start clamped')
+            cursor = 0
+          }
+          maxTime = Math.max(maxTime, cursor)
+        } else if (node.name === 'note') {
+          const staff = value(node, 'staff') || '1',
+            voice = value(node, 'voice') || '1'
+          const voiceMap = part.voices.get(staff)!
+          if (!voiceMap.has(voice)) voiceMap.set(voice, voiceMap.size + 1)
+          const voiceNo = voiceMap.get(voice)!
+          const raw = readNote(node, divisions, transpose, r, barTicks(meter))
+          const key = `${staff}:${voice}`
+          if (!child(node, 'chord')) {
+            const open = openTuplets.get(key) ?? new Set<string>()
+            for (const mark of descendants(node, 'tuplet')) {
+              const id = mark.attrs.number ?? '1'
+              if (mark.attrs.type === 'start') {
+                if (open.size && !open.has(id)) raw.nested = true
+                open.add(id)
+              }
+              if (open.size > 1) raw.nested = true
+              if (mark.attrs.type === 'stop') open.delete(id)
+            }
+            openTuplets.set(key, open)
+          }
+          raw.start = child(node, 'chord') ? (last.get(key)?.start ?? cursor) : cursor
+          if (voiceNo > 4) r('dropped', `voice ${voice} beyond four voices per staff`)
+          else {
+            if (!data.notes.has(staff)) data.notes.set(staff, new Map())
+            const voices = data.notes.get(staff)!
+            if (!voices.has(voiceNo)) voices.set(voiceNo, [])
+            if (child(node, 'chord')) appendChord(last.get(key), raw, r)
+            else {
+              voices.get(voiceNo)!.push(raw)
+              last.set(key, raw)
+            }
+          }
+          if (!child(node, 'chord')) cursor += raw.ticks
+          maxTime = Math.max(maxTime, cursor)
+        } else if (node.name === 'direction') {
+          const at = cursor + (number(node, 'offset') * 48) / divisions
+          direction(readDirection(node, at, r), at)
+        } else if (node.name === 'sound') {
+          const result: DirectionResult = { marks: [], fields: {} }
+          readSound(node, result, r)
+          direction(result, cursor)
+        } else if (node.name === 'harmony') {
+          const at = cursor + (number(node, 'offset') * 48) / divisions
+          const rawBeat = 1 + at / (192 / meter[1])
+          const beat = Math.max(1, Math.min(meter[0], Math.round(rawBeat)))
+          if (!close(rawBeat, beat))
+            r('approximated', 'off-beat harmony rounded to nearest whole beat')
+          const symbol = readHarmony(node, r)
+          if (symbol) {
+            bar.chords ??= []
+            const old = bar.chords.find((c) => c.beat === beat)
+            if (old && old.symbol !== symbol)
+              r('approximated', 'conflicting harmony; first part used')
+            else if (!old) bar.chords.push({ beat, symbol })
+          }
+        } else if (node.name === 'barline') {
+          const repeat = child(node, 'repeat')
+          if (repeat?.attrs.direction === 'forward') {
+            const target = node.attrs.location === 'left' ? bar : bars[mi + 1]
+            if (target) setField(target, 'repeatStart', true, r)
+            else r('dropped', 'forward repeat after final bar')
+          }
+          if (repeat?.attrs.direction === 'backward') {
+            const times = Number(repeat.attrs.times ?? 2)
+            const clamped = Math.max(2, Math.min(16, Math.round(times)))
+            if (!Number.isFinite(times)) throw new Error('MusicXML: invalid repeat count')
+            if (times !== clamped) r('approximated', 'repeat count clamped to 2–16')
+            const target = node.attrs.location === 'left' ? bars[mi - 1] : bar
+            if (target) setField(target, 'repeatEnd', clamped, r)
+            else r('dropped', 'backward repeat before first bar')
+          }
+          const ending = child(node, 'ending')
+          if (ending) {
+            const nums = (ending.attrs.number ?? '')
+              .split(/[, ]+/)
+              .filter(Boolean)
+              .flatMap((n) => {
+                const range = n.split('-').map(Number)
+                return range.length === 2
+                  ? Array.from(
+                      { length: Math.max(0, Math.min(16, range[1]!) - range[0]! + 1) },
+                      (_, i) => range[0]! + i,
+                    )
+                  : range
+              })
+              .filter((n) => Number.isInteger(n) && n >= 1 && n <= 16)
+            if (!nums.length) r('dropped', `unsupported ending number ${ending.attrs.number}`)
+            else if (ending.attrs.type === 'start') {
+              activeEnding = nums
+              if (node.attrs.location !== 'right') setField(bar, 'ending', nums, r)
+            }
+            if (ending.attrs.type === 'stop' || ending.attrs.type === 'discontinue') {
+              if (node.attrs.location === 'left' && activeEnding) delete bar.ending
+              activeEnding = undefined
+            }
+          }
+          for (const n of node.children)
+            if (
+              !['repeat', 'ending', 'bar-style', 'segno', 'coda', 'fermata', 'wavy-line'].includes(
+                n.name,
+              )
+            )
+              r('dropped', `barline ${n.name}`)
+          if (child(node, 'segno')) setField(bar, 'segno', true, r)
+          if (child(node, 'coda')) setField(bar, 'coda', true, r)
+          if (child(node, 'fermata')) r('dropped', 'barline fermata')
+          if (child(node, 'wavy-line')) r('dropped', 'barline wavy-line')
+        } else if (!['print'].includes(node.name)) r('dropped', node.name)
+      }
+      if (measure.attrs.implicit === 'yes' && maxTime > 0 && maxTime < barTicks(meter) - 1e-6) {
+        const ticks = Math.max(3, Math.round(maxTime / 3) * 3)
+        if (!close(ticks, maxTime)) r('approximated', 'pickup length rounded to notation grid')
+        const old = partials.get(mi)
+        if (old && old.ticks !== ticks)
+          r('approximated', 'conflicting pickup length; longest part used')
+        if (!old || old.ticks < ticks) partials.set(mi, { ticks, report: r })
+      }
+      if (nextMeter) meter = nextMeter
+    }
+    rawParts.push(measures)
+  }
+  const applied = new Set<string>()
+  for (const change of changes) {
+    const key = `${change.index}:${change.field}`
+    const old =
+      change.index === 0
+        ? doc.global[change.field === 'tempo' ? 'bpm' : change.field]
+        : bars[change.index]![change.field]
+    if (applied.has(key)) {
+      if (JSON.stringify(old) !== JSON.stringify(change.value))
+        change.report('approximated', `conflicting ${change.field}; first part's value used`)
+      continue
+    }
+    applied.add(key)
+    if (change.index === 0)
+      Object.assign(doc.global, { [change.field === 'tempo' ? 'bpm' : change.field]: change.value })
+    else Object.assign(bars[change.index]!, { [change.field]: change.value })
+  }
+  for (const [i, p] of partials)
+    if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
+      bars[i]!.partial = p.ticks
+  const uniqueRamps = ramps.filter(
+    (r, i) =>
+      ramps.findIndex(
+        (other) => other.index === r.index && other.at === r.at && other.type === r.type,
+      ) === i,
+  )
+  for (const ramp of uniqueRamps) {
+    const next = bars.findIndex((b, i) => i > ramp.index && b.tempo !== undefined)
+    const target = bars[next]?.tempo
+    const earlier = uniqueRamps.some(
+      (r) => r !== ramp && r.index >= ramp.index && (next < 0 || r.index < next),
+    )
+    const startBpm = bars
+      .slice(0, ramp.index + 1)
+      .reduce((bpm, b) => b.tempo ?? bpm, doc.global.bpm)
+    if (
+      ramp.at === 0 &&
+      next > ramp.index &&
+      target !== undefined &&
+      !earlier &&
+      (ramp.type === 'rit' ? target < startBpm : target > startBpm)
+    )
+      bars[ramp.index]!.ramp = { bpm: target, bars: next - ramp.index }
+    else ramp.report('dropped', 'ambiguous rit./accel. without one following bar-start tempo')
+  }
+  const contexts = sectionContexts(doc, doc.sections[0]!)
+  parts.forEach((part, pi) =>
+    rawParts[pi]!.forEach((data, mi) => {
+      const length = contexts[mi]!.ticks
+      for (const [staff, track] of part.tracks) {
+        const voices = data.notes.get(staff) ?? new Map<number, RawNote[]>()
+        const events = [1, ...[...voices.keys()].filter((v) => v !== 1).sort()].flatMap((v) =>
+          normalizeVoice(voices.get(v) ?? [], length, v, data.report),
+        )
+        bars[mi]!.notes[track.id] = events
+      }
+    }),
+  )
+  parts.forEach((part, pi) =>
+    rawParts[pi]!.forEach((data, mi) => {
+      for (const direction of data.directions) {
+        const track = part.tracks.get(direction.staff)
+        if (!track) {
+          direction.report('dropped', 'direction on missing staff')
+          continue
+        }
+        const voice = direction.voice
+          ? (part.voices.get(direction.staff)?.get(direction.voice) ?? 1)
+          : 1
+        let at = direction.at
+        let found = false
+        for (let bi = mi; bi < bars.length; bi++) {
+          const events = timeVoice(voiceEvents(bars[bi]!.notes[track.id]!, voice as 1 | 2 | 3 | 4))
+          let skipGrace = bi === mi ? direction.skipGrace : 0
+          const next = events.find((e) => {
+            if (e.start < at - 1e-6) return false
+            if (skipGrace && e.event.grace && close(e.start, at)) {
+              skipGrace--
+              return false
+            }
+            return true
+          })
+          if (next) {
+            if (!close(next.start, at))
+              direction.report('approximated', 'direction moved to nearest following voice event')
+            for (const [key, v] of Object.entries(direction.marks)) {
+              if (next.event[key as 'dyn'] !== undefined && next.event[key as 'dyn'] !== v)
+                direction.report('approximated', `colliding ${key}; last mark used`)
+              Object.assign(next.event, { [key]: v })
+            }
+            found = true
+            break
+          }
+          at -= contexts[bi]!.ticks
+        }
+        if (!found) direction.report('dropped', 'direction after final voice event')
+      }
+    }),
+  )
+  for (const bar of bars) bar.chords?.sort((a, b) => a.beat - b.beat)
+  // Validate against the native schema and choose its canonical schema version.
+  const normalized = parseMusicFile(serialize(doc))
+  return { doc: normalized, report }
+}
