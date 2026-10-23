@@ -135,13 +135,18 @@ Code art can be gorgeous when it commits to a medium:
 | `prompt`                     | exact prompt — required for `native` and `api`; a cut-out keeps its original's                                   |
 | `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code`                   |
 | `author`                     | the model that made the image                                                                                    |
-| `license`                    | default `CC0-1.0`                                                                                                |
+| `license`                    | default `CC0-1.0`; `MIT` for pictures rendered from code adapted from an MIT source (below)                      |
+| `credit`                     | the adapted source and its copyright, for `MIT` pictures, e.g. `TheGallery/nordlys (MIT, Copyright (c) 2026 Kyle Provost)` |
 | `createdAt`                  | `YYYY-MM-DD`                                                                                                     |
 | `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                              |
 | `description`                | optional alt-text style description                                                                              |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
-only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
+only CC0 or self-generated images go into the store, with one exception: a picture rendered by
+`art.mjs` from code adapted from an MIT-licensed source (the TheGallery sites,
+docs/spec/template-semantics.md, Imported website templates) is `license: "MIT"` with its
+`credit`, and its `source` in `assets/src` keeps the MIT notice
+(`art.mjs … --license MIT --credit "<site> (MIT, Copyright …)"`). NOTICE lists the source. API keys are never written to the manifest or logs.
 The picture library adds fields to the style pictures' records (section 11) and keeps its
 own record for every picture in `assets/library.json` (section 12).
 

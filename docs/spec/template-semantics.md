@@ -838,3 +838,165 @@ translation`, `a Simplified Chinese template gets a generated zh-TW translation`
   `shipped translations name existing texts, hosted fonts that draw them, and sizes no
 smaller than 70%`, `shipped zh-TW sizes name existing texts of a template with zh-TW, no
 smaller than 70%`, and `check` reports no overflow for the shipped translations.
+
+## Imported website templates (TheGallery)
+
+Owner decision, 2026-10-22: the 50 sites of TheGallery
+(https://github.com/GuyWithTwoCats/TheGallery, MIT, Copyright (c) 2026 Kyle Provost) become
+GladOffice website templates, faithful in look and motion, and editable: every text and
+picture can be changed and translated. The pilot is `betonbrut` and `nordlys`
+(2026-10-22); the study behind these rules is in `gallery-study/` next to the repository
+(`our-side.md`, one note per site).
+
+**Approach.** Each site is rebuilt with our own elements (text, shape, line, image, group)
+and our motion effects (docs/spec/motion.md). Nothing runs the site's code: there is no
+live-code element. What our elements cannot draw (a WebGL or canvas scene, SVG filters and
+patterns, CSS noise) becomes a picture rendered from code adapted from the site's own
+(`assets/src`, IMAGES.md §9). Techniques the gallery uses that the engine lacks are engine
+effects (motion.md), not per-template code; until they land the template uses the nearest
+built effect and its `notes` say where the planned one goes.
+
+**Identity.**
+
+- Id: `website-<site>-tg<NN>`. `<site>` is the site's folder name in TheGallery
+  (`betonbrut`); `<NN>` is its 1-based position, two digits, in the alphabetical list of
+  the 50 folders frozen in `packages/templates/tools/gallery/sites.json` (`betonbrut` is
+  07, `nordlys` 38). The list is never reordered and a number never reused, so the id is
+  the same however often a site is rebuilt. The display `name` is the cleaned brand
+  (below), in title case.
+- Category `website`; `author` the model that built the template (AUTHORING.md).
+- `styles`: 1-3 picker styles of what the pixels show (Styles and looks). Where none fits
+  the site's look, the nearest is used and `notes` says `new style: <description>`, to be
+  collected for stylepick. `looks`: as for every template, `long-scroll` is not needed
+  (the derived `scroll` already says so).
+- `source` (new, required on these templates, never on others): the credit, kept with the
+  template and never copied into documents (`docFromTemplate` takes only the pages):
+  `{ "collection": "TheGallery", "site": "<folder>", "url":
+"https://github.com/GuyWithTwoCats/TheGallery/tree/main/sites/<folder>", "license": "MIT",
+"copyright": "Copyright (c) 2026 Kyle Provost" }`.
+- `notes` (new, optional): authoring notes, a list of short English strings for the people
+  and agents who maintain the template, never shown in the app: planned effects
+  (`motion: <element ids> → <effect> (<what it does>)`), font gaps
+  (`font: <element ids> → <family or field> (<why>)`), what was dropped or made static.
+- Acceptance (`packages/templates/src/gallery-import.test.ts`): `an imported template
+credits its source and its id follows the frozen site list`, `source is only on
+gallery templates and notes are strings`.
+
+**Size and page split.**
+
+- `width` 1440, `height` 900 (the first screen), measured from the site at a 1440 × 900
+  viewport, so element positions are the site's own pixels.
+- The site's sections keep their order and are cut into 2-4 pages at its nav targets: each
+  page starts at a nav item's section, the hero and what precedes the first target open the
+  first page, and a nav item whose sections are too short for a page shares the page of
+  its neighbour. Each page is about 2000-4500 tall (2400-4500 for authored websites; a
+  site whose sections are short gives shorter pages rather than pages of filler); a page of
+  pinned stages that belong together (betonbrut's three works) may reach 6000. The validator allows
+  300-20000, but one long page is not used: nav links reach pages, not sections, until
+  in-page section links land; the motion budget is per page (motion.md, Budgets); and the
+  gallery card, thumbnails and translation size checks render whole pages.
+- The header and the footer repeat on every page (AUTHORING.md, Websites). A fixed header
+  sits at the top of each page; a footer that is the site's contact section closes every
+  page. Nav items link to the page holding their section; the brand links to the first
+  page. Once in-page section links exist, a nav item whose section is not at the top of
+  its page links to the section.
+- A pinned or scrubbed track (a 300vh sticky stage) collapses to its stage, one viewport,
+  followed by what comes after it; the scroll distance comes back with `pin-scrub`, which
+  extends the section in the export (motion.md 6.5).
+- A fixed full-screen backdrop (a canvas sky behind every section) becomes a picture at the
+  top of each page and behind each "clearing" section where the site lets it show; opaque
+  panels are shapes over it. `fixed-backdrop` replaces this when it lands.
+
+**Captured pictures.**
+
+- Only what native elements cannot draw is captured. Inline SVG geometry (paths, lines,
+  rectangles, circles, polygons, their gradients and text) is converted to shapes, lines and
+  texts (`tools/gallery`, below), so it can be restyled and drawn on with `draw-on`.
+  Text is never captured: it is hidden before a capture and rebuilt as text elements.
+- Moment: what a visitor sees once the signature has played: the final state of a
+  scrubbed sequence (betonbrut's cured concrete); for a living scene, the first screen a
+  few seconds after load, opening flourish included (nordlys: `t = 3 s`, the aurora's
+  opening surge at 0.8). The site's reduced-motion still is the fallback when the first
+  screen depends on chance. Events that come and go (a meteor, a pointer surge, a hover)
+  are left out. Layers the site moves on scroll (cut-outs, foreground ridges) are drawn
+  natively or captured apart on a transparent ground, so `scroll-parallax` can move them;
+  layers that only follow the pointer stay in the picture (nordlys' ridgelines).
+- Size: the element's size on the 1440 page × 1.5, at most 2400 px on the longest side
+  (a 1440 × 900 backdrop is 2160 × 1350). A texture repeated down every page is one picture
+  stretched over each page, at most 2400 px tall.
+- Format: WebP, with alpha for a layer; `art.mjs` steps the quality down until the file is
+  at most 400,000 bytes. Each template stays within 1.5 MB of pictures (IMAGES.md §5): the
+  pilot needs no exception. A site that does not fit uses 1 × captures and reuses one
+  picture across pages before anything else; going over needs an owner decision recorded
+  here.
+- Source: an HTML file in `assets/src/<asset>.html`, with `SPDX-License-Identifier: Apache-2.0`
+  and a comment naming the site and the file it adapts: a port of the site's shader to raw
+  WebGL, or the site's SVG snapshotted into a standalone page in its final state
+  (`gallery.mjs snapshot`). The record says `method: code`, `license: MIT`,
+  `credit: "TheGallery/<site> (MIT, Copyright (c) 2026 Kyle Provost)"` and its `source`
+  (IMAGES.md §9).
+
+**Content cleaning.** Before anything else, every text is checked (the site's plan file
+lists each replacement, so the cleaning is reviewable and repeatable):
+
+- Every credit to Claude is removed ("Built by Claude", "Designed & built by Claude",
+  "by Claude", "Claude" in a colophon); a colophon line that only said that goes.
+- Real brands, trademarks, product names and protected origin names (PDO and PGI names
+  such as Champagne or Roquefort) become invented ones that fit the copy.
+- Real organisations (a diocese, a professional order, an award, a registry, a tourism
+  business) become invented ones, or the line goes.
+- Real-sounding street addresses, postcodes with streets, phone numbers and domains become
+  invented: streets that do not exist in that city, phone numbers in a range the country
+  reserves for fiction (else all zeros after the area code), e-mail and web addresses on
+  `.example` (RFC 2606).
+- Records that look real (arXiv ids, DOIs, ISBNs, company and VAT numbers, registration
+  numbers, flight numbers of real airlines) become invented numbering that cannot collide
+  with a real one, or go.
+- Real people other than historical public figures are not named. Public-domain quotes stay,
+  with their credit.
+- Real cities, regions, natural sites, historical facts and generic terms stay (Marseille,
+  Tromsø, a calanque, béton brut).
+- Live data (a clock, a viewport-width counter, a live index) becomes plausible static text;
+  copy that describes live behaviour we do not carry ("the sky is computed live") is
+  rewritten to describe the page as it is.
+
+**Fonts.** The site's family when we host it; otherwise the closest hosted family and a
+`notes` entry (`fonts:fetch` adds missing Google families, docs/spec/fonts.md). Width and
+other variation axes (Archivo at `font-stretch: 125%`) wait for the `fontStretch` text
+field; until then the text uses the family at its normal width and `notes` names the
+elements and the value.
+
+**Motion.** The site's motion maps onto built effects: load and scroll reveals →
+`auto` entrances (`text-rise`, `rise`, `fade`, `wipe`), parallax → `scroll-parallax` with
+`depth`, line drawings → `draw-on`, counters → `count-up`, nav and card hovers → the hover
+set. Planned effects (`scroll-scrub`, `pin-scrub` with progress windows, `sticky-stack`,
+`h-scroll`, `fixed-backdrop`, `scroll-theme`, `scroll-fade`, `scroll-value`, `marquee`,
+`hover-tilt`) are written into `notes` against the element ids that should carry them.
+Pointer-driven and live behaviour (a cursor that moves a sky, a live clock) is not carried
+and `notes` says so.
+
+**Translations.** As for every template (Translations above): English, French, Simplified
+Chinese, Spanish, Japanese and Korean, Traditional Chinese generated. The template's
+language is the language of its body copy (both pilots: English). Words in another
+language that are names (brands, places, project and expedition names: BÉTON BRUT,
+NORDLYS, Mørketid) stay as they are in every translation; labels that carry meaning a
+reader needs are translated.
+
+**Attribution.** `NOTICE` has a TheGallery section with the MIT licence and its copyright
+line and lists what derives from it (templates, `assets/src` sources, effects that port its
+code); `ASSET-MODIFICATIONS.md` describes the changes (rebuilt as templates, content
+cleaned, pictures rendered from adapted code). IMAGES.md §9 allows these MIT pictures.
+
+**Tooling** (`packages/templates/tools/gallery/`, README there): `gallery.mjs` serves a
+site, takes viewport shots at scroll depths, extracts a draft template from the DOM (text
+runs with their boxes and computed styles, boxes and rules, inline SVG converted to native
+elements, a report of what needs hand work), snapshots an SVG into a standalone source,
+builds the multi-page template from the draft and the site's plan file
+(`tools/gallery/sites/<site>.json`: pages, section crops, replacements, fonts,
+metadata), and writes contact sheets comparing the original and our render at chosen
+scroll depths. The draft is a start: roles, motion, notes and the look are finished by
+hand and checked with `tools/render.mjs`, the validator and the contact sheets.
+Acceptance (`packages/templates/src/gallery-import.test.ts`): `an SVG path becomes a shape
+in its own box, arcs as curves`, `a hatch line is clipped to a convex clip path`,
+`sections are restacked into the plan's pages with the header and footer on each`,
+`replacements are applied to every text and run`.

@@ -510,7 +510,7 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
     ...extra,
   })
 
-  it('shader-bg is a loop on shapes with a known preset; axis effects are on text', () => {
+  it('shader-bg is a loop on shapes and pictures with a known preset; axis effects are on text', () => {
     expect(
       errorsOf(
         doc([
@@ -526,6 +526,32 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
           text('t', { animation: fx({ effect: 'axis-morph', params: { from: 'wght 100' } }) }),
           text('u', { animation: fx({ effect: 'axis-lens', trigger: 'hover' }) }),
           text('v', { animation: fx({ effect: 'axis-lens', trigger: 'loop' }) }),
+        ]),
+      ),
+    ).toEqual([])
+    // a picture with a shader: the shader live, the picture at rest (9.14, On a picture)
+    expect(
+      errorsOf(
+        doc([
+          {
+            id: 'still',
+            type: 'image',
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 250,
+            rotation: 0,
+            opacity: 1,
+            src: 'data:image/png;base64,iVBORw0KGgo=',
+            cropX: 0.5,
+            cropY: 0.5,
+            cropScale: 1,
+            radius: 0,
+            flipH: false,
+            flipV: false,
+            filters: { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0, hueRotate: 0 },
+            animation: fx({ effect: 'shader-bg', trigger: 'loop', duration: 20000 }),
+          },
         ]),
       ),
     ).toEqual([])

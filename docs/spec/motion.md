@@ -3303,7 +3303,7 @@ the viewport across pins inside that window.
 
 | Id               | On                                               | Params (defaults)                                                        | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). |
+| `scroll-scrub`   | any element                                      | `of` fade, `from` 0, `to` 0.5 (inside a pin: 1)                          | The entrance or emphasis `of` (its keyframes and parts, with its own easing) played by scroll: its time is the progress over the window from `from` to `to` of the band's passage, or of the pin's progress inside a pinned section. Scrolling back plays it back. An `of` that plays only through the runtime pieces (segments, masks, overlays) scrubs as `fade`. With `of: 'path'` and the animation's `path`, the element rides a path (a diver, a sun's arc). The effect's own parameters are written `of.` and their name (`'of.from': 'bottom'`, 9.24). |
 | `pin-scrub`      | a group (a section)                              | `length` 2 (viewports)                                                   | The section pins for `length` viewports (`dv`) while its children's scroll steps play in their slices. A picture sequence (kiln's pot, nimbus' skies) is pictures stacked in the section, each a `scroll-scrub` of `fade` in its own slice.                                                                                                                                                                                                                        |
 | `sticky-stack`   | each card (one element: a group holds its parts) | `gap` 40 (px at 1440 wide, scaled), `scale` 0.96, `dim` 0.08             | The band's cards, in order down the page, each stick `gap × index` below the viewport's top until the band ends (the window from `top − gap·index` for the band's bottom minus the card's bottom), so each next card slides over the one before; while the next one comes from the viewport's bottom to its place, the covered card scales to `scale` and darkens by `dim` (brightness).                                                                           |
 | `h-scroll`       | the track: an element wider than the page        | none                                                                     | Its band pins for the track's overflow (`d`, the track's right edge to the page's width less its left margin) and the track slides left by that overflow, one px a px of scroll. A track that fits the page does nothing.                                                                                                                                                                                                                                          |
@@ -3662,6 +3662,14 @@ WebGL is missing the gradient alone shows: never a blank shape.
   still frame (it is not motion), or the gradient.
 - **Video** (later): the frame renderer draws `artboardShader().still(plan, w, h, t)` at
   the sampler's `ph`.
+
+**On a picture** (2026-10-22, TheGallery import): `shader-bg` also runs on an image. The
+shader draws live over the picture's box exactly as on a shape, and at rest (static
+exports, thumbnails, reduced motion, no WebGL, PowerPoint) the element is the picture
+itself: no gradient and no still frame of the preset's, so a template can ship the site's
+own captured frame (nordlys' sky) as what every static export shows. The validator allows
+`shader-bg` on shapes and images. Acceptance (`motion-validate.test.ts`): `shader-bg is a
+loop on shapes and pictures with a known preset; axis effects are on text`.
 
 #### `turntable-3d`
 
@@ -4398,7 +4406,9 @@ hero (6.1).
 (so files written before keep their meaning). The effect it plays (`of`) takes every other
 parameter, and a parameter written `of.` and its name is the effect's even when the name
 is `from` or `to`: `{ of: 'wipe', from: 0, to: 0.6, 'of.from': 'right' }` wipes from the
-right, `{ of: 'colour-in', 'of.from': 'sepia' }` starts sepia. (Nested objects would need
+right, `{ of: 'colour-in', 'of.from': 'sepia' }` starts sepia. `of.` is the spelling to
+write; `of-` and the name (`'of-from'`, an earlier spelling the TheGallery imports used)
+is read the same way. (Nested objects would need
 a new parameter type in the file, the parser and the validator; a prefix keeps parameters
 flat.) The Animate panel still sets only `of`, `from` and `to`; templates write the rest.
 
@@ -4468,6 +4478,7 @@ the in-page links are in the page runtime, outside it.
 Acceptance (`animation/web4.test.ts`, `animation/scroll-dom.test.ts`,
 `export/html/runtime.test.ts`): `everything in the first viewport plays on load, also below
 the reveal line`, `a scrubbed effect's own parameters are written with of. before them`,
+`of- is read as of.`,
 `an in-page link to a section below a pin goes where the pin places it`, `old files read
 from and to as the window`, `before its window a scrubbed element shows its
 effect's first frame`, `a pin moves the elements below its section whatever their nesting`,
