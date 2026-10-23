@@ -929,7 +929,15 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   - Each size is kept per pane and per document kind in `localStorage`
     (`artboard:rail-width:<kind>`, `artboard:panel-width:<kind>`,
     `artboard:notes-height:<kind>`); a stored value is clamped, and storage that throws
-    falls back to the default.
+    falls back to the default. A document that changes kind in place (a template of
+    another kind) takes that kind's sizes (`a document that changes kind takes that
+    kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).
+  - The canvas keeps at least 240 px beside the panes and 120 px above the notes: each
+    pane shows its chosen size only as far as the window leaves room (the side panel
+    before the rail), also when the window shrinks; `aria-valuemax` and End are that
+    room, and a kept size larger than the room is shown smaller but not overwritten
+    (`the side panel and the rail never take the canvas: each is bounded by the room
+    left`, `End stops at the room the window leaves, and the handle says so`).
   - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
     options) fill the width with as many columns as fit, so a wider panel shows more
     tiles per row.
@@ -1970,6 +1978,10 @@ then draws or erases ink (docs/spec/parity/slides-replacement.md, rows 101–103
   closing it). Each clears `ui.pen` and an armed shape (`ui.drawShape`).
 - **While armed** the canvas shows a small chip, "Drawing · Esc to stop", with a Stop
   button, and a crosshair cursor; once the pen is down the cursor is the default again.
+- **Phones:** the Draw panel is a bottom sheet. While a pen, the eraser or a shape is
+  armed it has no scrim, so the canvas above it takes the strokes, and a stroke does not
+  close it (`with a pen armed the Draw sheet has no scrim and a stroke does not close it`,
+  `panels/PanelSheet.test.ts`). Closing the sheet still puts the pen down.
 - **V** is the select tool: with a pen, eraser, shape or Format Painter armed it puts it
   down (otherwise a typed V reaches a selected text box as before). The shortcuts
   dialog lists it.

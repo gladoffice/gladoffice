@@ -76,7 +76,7 @@
   }
   const targetWidth = $derived(
     vertical
-      ? ui.railWidth - RAIL_CHROME
+      ? ui.railShown - RAIL_CHROME
       : doc.width >= doc.height
         ? 96
         : Math.round((96 * doc.width * 1.2) / doc.height),
@@ -275,7 +275,7 @@
   aria-label={vertical ? t('Slides') : undefined}
   tabindex={vertical ? 0 : undefined}
   onkeydown={railKey}
-  style:width={vertical ? `${ui.railWidth}px` : undefined}
+  style:width={vertical ? `${ui.railShown}px` : undefined}
   class="artboard-scroll flex shrink-0 bg-surface {vertical
     ? 'flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
     : 'items-end gap-2 overflow-x-auto border-t border-ink-100 px-3 py-2'}"

@@ -20,7 +20,8 @@
 <section
   data-notes-pane
   class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
-  style:height={open ? `${ui.notesHeight}px` : undefined}
+  style:height={open ? `${ui.notesShown}px` : undefined}
+  bind:clientHeight={ui.notesMeasured}
   aria-label={t('Speaker notes')}
 >
   {#if open}
@@ -31,6 +32,7 @@
       axis="y"
       label={t('Resize speaker notes')}
       bind:value={ui.notesHeight}
+      max={ui.notesRoom}
       data-notes-resize
     />
   {/if}
