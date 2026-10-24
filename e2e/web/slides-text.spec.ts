@@ -102,9 +102,10 @@ test('shadow presets, outline types and fills on a shape', async ({ page }) => {
   await frame.locator('[data-outline="strokeCompound"] select').selectOption('dbl')
   await page.keyboard.press('Escape')
   await expect(shape.locator('path[data-compound="dbl"]')).toHaveCount(1)
-  // a texture fill
-  await frame.getByRole('button', { name: 'Picture or texture fill', exact: true }).click()
-  await frame.locator('[data-texture="wood"]').click()
+  // a texture fill (the Fill color popover's Texture tab, docs/spec/editors.md)
+  await frame.getByRole('button', { name: 'Fill color', exact: true }).click()
+  await frame.locator('[data-fill-tab="texture"]').click()
+  await frame.locator('[data-texture="terrazzo"]').click()
   await expect(shape.locator('pattern image')).toHaveCount(1)
   await page.keyboard.press('Escape')
 })

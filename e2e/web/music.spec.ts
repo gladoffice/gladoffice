@@ -72,7 +72,8 @@ test.describe('music AI', () => {
 test('music editor opens the sample, plays, edits a note and exports wav and mp3', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(240_000)
+  // the gapless MP3 export is WebAssembly: about 3.5 minutes in Firefox on a loaded machine
+  test.setTimeout(480_000)
   await openFile(page, sample)
   const music = await editor(page, 'music')
   await expect(music.locator('.music-title')).toHaveText('晨光 Morning Light')

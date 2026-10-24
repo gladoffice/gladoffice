@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
 // the HTML export full screen, in a sandboxed frame that loads nothing.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
 
 async function designReady(page: Page) {
@@ -70,6 +70,18 @@ async function linkTo(frame: FrameLocator, prefix: string, current: string) {
 // tall enough for the editor to show its page strip
 test.use({ viewport: { width: 1440, height: 900 } })
 
+/**
+ * The window Present fills: the page's viewport where the browser grants full screen as
+ * the window's size (Chromium); Firefox's headless full screen is its screen's size (1366
+ * × 768) and WebKit's grants none, so there it is the Present layer, which fills what it
+ * is given.
+ */
+async function windowOf(page: Page, present: Locator) {
+  const layer = (await present.boundingBox())!
+  if (test.info().project.name === 'chromium') return page.viewportSize()!
+  return { width: layer.x + layer.width, height: layer.y + layer.height }
+}
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -102,7 +114,7 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   expect(startFile).not.toBe('index.html')
   // full screen: the frame fills the window
   const box = (await shown.boundingBox())!
-  const viewport = page.viewportSize()!
+  const viewport = await windowOf(page, present)
   expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
   expect(box.height).toBeGreaterThanOrEqual(viewport.height - 1)
   // the page's own fonts are there
@@ -164,7 +176,7 @@ test('presenting an app shows its clickable prototype phone-sized', async ({ pag
 
   // a phone the document's shape, centred in the window
   const phone = (await frame.locator('[data-web-present-phone]').boundingBox())!
-  const viewport = page.viewportSize()!
+  const viewport = await windowOf(page, present)
   expect(Math.abs(phone.x + phone.width / 2 - viewport.width / 2)).toBeLessThan(2)
   expect(Math.abs(phone.y + phone.height / 2 - viewport.height / 2)).toBeLessThan(2)
   expect(phone.height).toBeLessThanOrEqual(viewport.height)

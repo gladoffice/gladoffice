@@ -4026,7 +4026,10 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   and fits the frame in the canvas. The
   preview width is the editor's view, not the document's: it is not saved, not undone and
   goes back to the document's width when another document opens. The switch shows the
-  breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone).
+  breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone). In a window
+  narrower than 640 px the switch is hidden, because the top bar has no room beside File,
+  Undo, Present and Export; the width handle stays (`web fits a phone and its File menu
+  opens inside the window`).
 - **Selection at another width.** Outlines follow the resolved boxes; there are no resize
   or rotate handles and a drag does not move anything (an element's place there is the
   layout's). Geometry is changed with the Layout and Position fields, which write the

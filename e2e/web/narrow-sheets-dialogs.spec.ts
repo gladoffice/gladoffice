@@ -111,6 +111,8 @@ test('Sheets phone Format Cells keeps every tab usable and applies a number form
 })
 
 test('Sheets phone insertion dialogs cancel without changing the workbook', async ({ page }) => {
+  // the Symbol and Icons pickers hold hundreds of buttons, each checked for reachability
+  test.setTimeout(480_000)
   const frame = await openSheet(page)
   const before = await workbook(
     frame,

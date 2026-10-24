@@ -279,7 +279,9 @@ test('text segments play in present mode and leave the text as it was', async ({
 test('thirty elements with the new effects animate without layout', async ({
   page,
   context,
+  browserName,
 }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'layout counts come from the Chromium DevTools protocol')
   test.setTimeout(180_000)
   const doc = createDocument({ name: 'Busy', width: 1920, height: 1080 })
   doc.kind = 'deck'

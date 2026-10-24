@@ -216,7 +216,12 @@ for (const native of [true, false])
     }
   })
 
-test('thirty elements animate at 60 fps without layout', async ({ page, context }, testInfo) => {
+test('thirty elements animate at 60 fps without layout', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName !== 'chromium', 'layout counts come from the Chromium DevTools protocol')
   test.setTimeout(120_000)
   const doc = createDocument({ name: 'Busy', width: 1920, height: 1080 })
   doc.kind = 'deck'
@@ -310,7 +315,11 @@ test('thirty elements animate at 60 fps without layout', async ({ page, context 
   expect(script).toBeLessThan(2)
 })
 
-test('batch 2 plays in the browser as the sampler says', async ({ page, context }, testInfo) => {
+test('batch 2 plays in the browser as the sampler says', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
   test.setTimeout(120_000)
   const doc = createDocument({ name: 'Batch 2', width: 1280, height: 720 })
   doc.kind = 'deck'
@@ -427,7 +436,8 @@ test('batch 2 plays in the browser as the sampler says', async ({ page, context 
         0,
       )
     expect(got.bar[1], where).toBeCloseTo(states.get(bar.id)?.inset?.[1] ?? 0, 0)
-    expect(got.d, where).toMatch(/^path\("M/)
+    // WebKit has no CSS `d`: a morphing outline shows its end (docs/spec/motion.md, shape-morph)
+    if (browserName !== 'webkit') expect(got.d, where).toMatch(/^path\("M/)
     expect(got.pieces, where).toBe(states.get(burst.id)?.pieces?.length ?? 0)
   }
 })

@@ -35,6 +35,16 @@ const MEDIABUNNY = readFileSync(
 // the test page reads the files back with Mediabunny's bundle, put in as an inline script
 test.use({ bypassCSP: true })
 
+// Playwright's WebKit has no WebCodecs VideoEncoder or MediaRecorder video, so its Export dialog
+// says "This browser cannot export video" (docs/spec/editors.md, Video export › Browsers);
+// only the GIF export runs there.
+test.beforeEach(({ browserName }) => {
+  test.skip(
+    browserName === 'webkit' && !/GIF/.test(test.info().title),
+    'WebKit in Playwright cannot export video',
+  )
+})
+
 /** a 4 × 4 PNG of one colour */
 function solidPng([r, g, b]: [number, number, number]): string {
   const chunk = (type: string, data: Buffer) => {

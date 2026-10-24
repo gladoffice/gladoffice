@@ -45,12 +45,15 @@ async function templateTile(frame: FrameLocator, name: string) {
   return tile
 }
 
+type SavedElement = { type: string; text?: string; src?: string; children?: SavedElement[] }
 type Saved = {
   kind?: string
-  pages: { elements: { type: string; text?: string; src?: string }[] }[]
+  pages: { elements: SavedElement[] }[]
 }
-const savedTexts = (doc: Saved, page: number) =>
-  doc.pages[page]!.elements.flatMap((e) => (e.type === 'text' && e.text ? [e.text] : []))
+// A template may nest the kept text inside its own groups, so walk the tree.
+const textsOf = (els: SavedElement[]): string[] =>
+  els.flatMap((e) => [...(e.type === 'text' && e.text ? [e.text] : []), ...textsOf(e.children ?? [])])
+const savedTexts = (doc: Saved, page: number) => textsOf(doc.pages[page]!.elements)
 
 test("applying a design template keeps a design's content", async ({ page }, testInfo) => {
   test.setTimeout(120_000)

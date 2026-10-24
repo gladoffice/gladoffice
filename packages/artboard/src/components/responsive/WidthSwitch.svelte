@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  /** a website's Desktop / Tablet / Phone, an app's phone sizes and tablet (editors.md) */
+  /**
+   * a website's Desktop / Tablet / Phone, an app's phone sizes and tablet (editors.md); hidden
+   * on a phone window, where the top bar has no room and the page's width handle stays
+   */
   import { Laptop, Monitor, Smartphone, Tablet } from 'lucide'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
@@ -27,7 +30,7 @@
 </script>
 
 <div
-  class="flex shrink-0 items-center gap-1 rounded-lg bg-ink-100 p-0.5"
+  class="hidden shrink-0 items-center gap-1 rounded-lg bg-ink-100 p-0.5 sm:flex"
   role="group"
   aria-label={t('Preview width')}
   data-width-switch

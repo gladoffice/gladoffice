@@ -137,8 +137,9 @@ test('fonts load only from our origin', async ({ page }) => {
     if (fontSite && url.startsWith(fontSite)) return
     if (!url.startsWith(new URL(page.url()).origin) && /^https?:/.test(url)) foreign.push(url)
   })
+  // WebKit's first Home load can hold its main thread for tens of seconds on a busy machine
   await useTemplate(page.locator('.templates-section').getByTestId('template-card').first(), {
-    timeout: 15_000,
+    timeout: 60_000,
   })
   await designReady(page)
   await page.waitForTimeout(1500)
