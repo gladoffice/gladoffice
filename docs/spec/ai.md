@@ -287,7 +287,7 @@ rewrite lands. The UI is in [editors.md](editors.md#annotate-for-ai-design-websi
   `{ pageId, pageIndex, page: { width, height }, comment, marks, pins }`, coordinates in
   page px (the document's own units, as `design_read` gives them).
   - A mark: `{ n, kind: 'pen' | 'rect' | 'ellipse', color, box }`, and a pen's `points`
-    (at most 64, evenly kept).
+    (at most 32, evenly kept).
   - A pin: `{ n, x, y, note }`.
   - Each mark and pin lists `elements`, the visible elements under it, topmost first:
     `{ id, type, name?, role?, text? }` (`text` at most 120 characters). Under a pin: the
