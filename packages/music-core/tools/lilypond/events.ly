@@ -304,6 +304,18 @@
        (glad-score-event ctx "end" '())
        (force-output glad-out)))))
 
+% articulate.ly rewrites music for MIDI playback (staccato notes shortened by
+% scaled durations and rests, trills and appoggiaturas written out), so a score
+% recorded through it would not be the written score.  Whenever a source defines
+% \articulate, it is replaced at once by a function that returns its music.
+#(define glad-written (define-music-function (music) (ly:music?) music))
+#(module-observe
+  (current-module)
+  (lambda (module)
+    (let ((v (module-local-variable module 'articulate)))
+      (if (and v (variable-bound? v) (not (eq? (variable-ref v) glad-written)))
+          (variable-set! v glad-written)))))
+
 % The grace functions as LilyPond defines them, plus a context property that
 % tells the recorder which kind of grace it is.  Overrides such as the slashed
 % flag are not applied in MIDI contexts, so they cannot tell it.

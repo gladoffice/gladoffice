@@ -832,6 +832,80 @@ export function eventsToMusicXml(
   }
   const laneId = (g: Group): string => `${g.voiceCtx}#${g.lane}`
 
+  // a LilyPond tuplet longer than one bracket (\tuplet 3/2 8 { … }, or a
+  // tupletSpannerDuration) is written as one bracket per `normal-notes` of its value
+  for (const list of partPieces.values()) {
+    for (const [voice, spans] of tupletSpans)
+      for (const [a, b] of spans) {
+        const inside = list.filter(
+          (g) =>
+            g.voiceCtx === voice &&
+            cmp(g.grace, ZERO) === 0 &&
+            cmp(a, g.at) <= 0 &&
+            cmp(g.at, b) < 0,
+        )
+        const first = inside[0]?.notes[0]
+        if (!first || eq(first.scale, q(1))) continue
+        const chunk = mul(writtenLength(first.log, 0), q(first.scale[0]))
+        const count = div(sub(b, a), chunk)
+        if (count[1] !== 1 || count[0] < 2) continue
+        const chunks: Group[][] = Array.from({ length: count[0] }, () => [])
+        let fits = true
+        for (const g of inside) {
+          const k = Math.floor(div(sub(g.at, a), chunk)[0] / div(sub(g.at, a), chunk)[1])
+          const chunkEnd = add(a, mul(chunk, q(k + 1)))
+          if (cmp(add(g.at, g.dur), chunkEnd) > 0) fits = false
+          chunks[k]?.push(g)
+        }
+        if (!fits) continue
+        for (const g of inside) for (const n of g.notes) n.tuplets = []
+        chunks.forEach((c, k) => {
+          if (!c.length) return
+          const chunkEnd = add(a, mul(chunk, q(k + 1)))
+          c[0]!.notes[0]!.tuplets.push('start')
+          const lastGroup = c[c.length - 1]!
+          if (eq(add(lastGroup.at, lastGroup.dur), chunkEnd))
+            lastGroup.notes[0]!.tuplets.push('stop')
+          else c[0]!.notes[0]!.tuplets.pop()
+        })
+      }
+  }
+
+  // brackets for scaled notes outside LilyPond tuplets (c8*2/3 d e): a run of one ratio
+  // closes after `normal-notes` of its first note's value, as a written tuplet would
+  for (const list of partPieces.values()) {
+    const byLane = new Map<string, Group[]>()
+    for (const g of list) byLane.set(laneId(g), [...(byLane.get(laneId(g)) ?? []), g])
+    for (const lane of byLane.values()) {
+      let open: { first: Group; end: Q; scale: Q } | undefined
+      for (const g of lane) {
+        if (cmp(g.grace, ZERO) !== 0) continue
+        const n = g.notes[0]!
+        const free = !eq(n.scale, q(1)) && !inTuplet(g) && !g.spelled && !n.measureRest
+        if (open && (!free || !eq(n.scale, open.scale) || cmp(g.at, open.end) >= 0))
+          open = undefined
+        if (!free) continue
+        if (!open) {
+          const end = add(g.at, mul(writtenLength(n.log, 0), q(n.scale[0])))
+          if (barAt(g.at) !== barAt(sub(end, q(1, 1 << 20)))) continue
+          open = { first: g, end, scale: n.scale }
+        }
+        const gEnd = add(g.at, g.dur)
+        if (cmp(gEnd, open.end) > 0) {
+          open = undefined
+          continue
+        }
+        if (eq(gEnd, open.end)) {
+          if (open.first !== g) {
+            open.first.notes[0]!.tuplets.push('start')
+            n.tuplets.push('stop')
+          }
+          open = undefined
+        }
+      }
+    }
+  }
+
   // ----- slur numbers per part -----
   for (const [, list] of partPieces) {
     const used = new Map<string, number>()
@@ -1297,6 +1371,33 @@ export function eventsToMusicXml(
     return x.join('')
   }
 
+  /**
+   * Time a voice skips (LilyPond spacers): a forward, or hidden rests in the rhythm of the
+   * neighbouring note when the gap is a tuplet value, so the voice's tuplet stays whole.
+   */
+  const gapXml = (gap: Q, voice: number, near: Group, multi: boolean): string => {
+    const staff = multi ? `<staff>${staffNo(near.notes[0]!.ev.staff)}</staff>` : ''
+    const scale = near.notes[0]!.scale
+    const forward = `<forward>${durationXml(gap)}<voice>${voice}</voice>${staff}</forward>`
+    if (spell(gap) || eq(scale, q(1))) return forward
+    // rests of the neighbouring note's own value, so a tuplet group keeps one unit
+    const unit = writtenLength(near.notes[0]!.log, 0)
+    const count = div(div(gap, scale), unit)
+    const values: [number, number][] | null =
+      count[1] === 1 && count[0] <= 32
+        ? Array.from({ length: count[0] }, (): [number, number] => [near.notes[0]!.log, 0])
+        : spell(div(gap, scale))
+    if (!values) return forward
+    const lengths = values.map(([log, dots]) => mul(writtenLength(log, dots), scale))
+    if (lengths.some((l) => mul(l, q(4 * den))[1] !== 1)) return forward
+    return values
+      .map(
+        ([log, dots], i) =>
+          `<note print-object="no"><rest/>${durationXml(lengths[i]!)}<voice>${voice}</voice><type>${TYPES[log]}</type>${'<dot/>'.repeat(dots)}<time-modification><actual-notes>${scale[1]}</actual-notes><normal-notes>${scale[0]}</normal-notes></time-modification>${staff}</note>`,
+      )
+      .join('')
+  }
+
   for (const part of parts) {
     out.push(`<part id="${partIds.get(part)}">`)
     const members = partMembers.get(part)!
@@ -1383,17 +1484,21 @@ export function eventsToMusicXml(
       const lanes = [...new Set(held.values())].sort((a, b) => a - b)
       for (const voice of lanes) {
         moveTo(bar.start)
+        let last: Group | undefined
         for (const g of barGroups) {
           if (held.get(laneId(g)) !== voice) continue
           if (cmp(g.at, cursor) > 0) {
-            const staff = multi ? `<staff>${staffNo(g.notes[0]!.ev.staff)}</staff>` : ''
-            out.push(
-              `<forward>${durationXml(sub(g.at, cursor))}<voice>${voice}</voice>${staff}</forward>`,
-            )
+            out.push(gapXml(sub(g.at, cursor), voice, last ?? g, multi))
             cursor = g.at
           }
           g.notes.forEach((n, i) => out.push(noteXml(g, n, i > 0, voice, part, multi)))
           cursor = add(g.at, g.dur)
+          last = g
+        }
+        // a voice that stops inside a tuplet rhythm (spacers) completes it with hidden rests
+        if (last && cmp(cursor, bar.end) < 0 && !spell(sub(bar.end, cursor))) {
+          out.push(gapXml(sub(bar.end, cursor), voice, last, multi))
+          cursor = bar.end
         }
       }
       // a bar whose voices stop early (spacer rests) still lasts to its end
