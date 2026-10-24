@@ -79,6 +79,8 @@ interface StaffInfo {
   group: string
   groupname: string
   trans: string
+  /** the first clef: "glyph/position/transposition" */
+  clef: string
 }
 interface Score {
   contexts: Map<string, { type: string; name: string; parent: string; order: number }>
@@ -124,6 +126,7 @@ function parse(text: string): Score[] {
         group: f.group ?? '',
         groupname: f.groupname ?? '',
         trans: f.trans ?? '',
+        clef: score.staves.get(cells[1]!)?.clef || f.clef || '',
       })
       continue
     }
@@ -368,6 +371,8 @@ interface Note {
   tuplets: ('start' | 'stop')[]
   wavy: ('start' | 'stop')[]
   arpeggio: boolean
+  /** the tuplet's unit when it is shorter than the note's own value (`normal-type`) */
+  normalLog?: number
 }
 /** Notes that sound together in one voice: a chord, a single note, a rest. */
 interface Group {
@@ -446,14 +451,43 @@ export function eventsToMusicXml(
   const noteStaves = new Set(
     events.filter((e) => ['note', 'rest', 'mmrest'].includes(e.kind)).map((e) => e.staff),
   )
-  const partStaves = [...noteStaves].sort((a, b) => ctxOrder(a) - ctxOrder(b))
-  if (!partStaves.length) throw new Error('LilyPond events: the score has no notes')
+  const noteStaffList = [...noteStaves].sort((a, b) => ctxOrder(a) - ctxOrder(b))
+  if (!noteStaffList.length) throw new Error('LilyPond events: the score has no notes')
+  /**
+   * A piano's staves make one part: a PianoStaff, or a GrandStaff whose staves have no
+   * names of their own and play one instrument; every other staff is its own part
+   * (an orchestral GrandStaff groups instruments, e.g. horns in F and in E-flat).
+   */
+  const keyboard = new Set<string>()
+  for (const [id, ctx] of score.contexts) {
+    if (ctx.type === 'PianoStaff') keyboard.add(id)
+    if (ctx.type !== 'GrandStaff') continue
+    const members = noteStaffList.map((m) => score.staves.get(m)).filter((i) => i?.group === id)
+    const one = (f: (i: StaffInfo) => string): boolean =>
+      new Set(members.map((i) => f(i!))).size <= 1
+    if (members.every((i) => !i!.name.trim()) && one((i) => i.trans) && one((i) => i.midi))
+      keyboard.add(id)
+  }
+  const partKey = (staff: string): string => {
+    const group = score.staves.get(staff)?.group ?? ''
+    return keyboard.has(group) ? group : staff
+  }
+  const parts: string[] = [...new Set(noteStaffList.map(partKey))]
+  const partMembers = new Map(
+    parts.map((p) => [p, noteStaffList.filter((s) => partKey(s) === p)] as const),
+  )
   /** staves without notes (Dynamics, global voices) give their marks to the staff above */
-  const partOf = (staff: string): string => {
+  const noteStaffOf = (staff: string): string => {
     if (noteStaves.has(staff)) return staff
     const order = ctxOrder(staff)
-    const above = partStaves.filter((s) => ctxOrder(s) < order)
-    return above[above.length - 1] ?? partStaves[0]!
+    const above = noteStaffList.filter((s) => ctxOrder(s) < order)
+    return above[above.length - 1] ?? noteStaffList[0]!
+  }
+  const partOf = (staff: string): string => partKey(noteStaffOf(staff))
+  /** the staff number inside its part, 1-based */
+  const staffNo = (staff: string): number => {
+    const own = noteStaffOf(staff)
+    return partMembers.get(partKey(own))!.indexOf(own) + 1
   }
 
   // ----- bars -----
@@ -688,17 +722,51 @@ export function eventsToMusicXml(
     }
   }
 
-  // split groups at bar lines (notes tie, rests do not; R gives one rest per bar)
+  // LilyPond tuplet spans per voice: only notes inside one are tuplet notes
+  const tupletSpans = new Map<string, [Q, Q][]>()
+  {
+    const open = new Map<string, Q[]>()
+    for (const e of events) {
+      if (e.kind !== 'tuplet') continue
+      const stack = open.get(e.voice) ?? []
+      open.set(e.voice, stack)
+      if (e.f.dir === 'start') stack.push(e.main)
+      else {
+        const start = stack.pop()
+        if (start) tupletSpans.set(e.voice, [...(tupletSpans.get(e.voice) ?? []), [start, e.main]])
+      }
+    }
+  }
+  const inTuplet = (g: Group): boolean =>
+    (tupletSpans.get(g.voiceCtx) ?? []).some(([a, b]) => cmp(a, g.at) <= 0 && cmp(g.at, b) < 0)
+
+  // split groups at bar lines (notes tie, rests do not; R gives one rest per bar), and
+  // write a scaled duration outside a tuplet (c8*7/8) as plain values of its length
   const pieces: Group[] = []
   for (const g of groups) {
     const gEnd = add(g.at, g.dur)
     const first = barAt(g.at)
-    if (cmp(g.dur, ZERO) === 0 || cmp(gEnd, bars[first]!.end) <= 0) {
+    const crosses = cmp(g.dur, ZERO) > 0 && cmp(gEnd, bars[first]!.end) > 0
+    const measureRest = g.notes[0]!.measureRest
+    let scale = g.notes[0]!.scale
+    if (!eq(scale, q(1)) && cmp(g.dur, ZERO) > 0 && !measureRest && !inTuplet(g)) {
+      const plain = spell(g.dur)
+      if (plain) {
+        scale = q(1)
+        if (plain.length === 1 && !crosses) {
+          for (const n of g.notes)
+            Object.assign(n, { log: plain[0]![0], dots: plain[0]![1], scale })
+          pieces.push(g)
+          continue
+        }
+        if (plain.length > 1) report('approximated', 'scaled duration written as tied plain values')
+      } else report('approximated', 'scaled duration kept as a time modification')
+    }
+    if (!crosses && eq(scale, g.notes[0]!.scale)) {
       pieces.push(g)
       continue
     }
-    const measureRest = g.notes[0]!.measureRest
-    if (!measureRest)
+    if (crosses && !measureRest)
       report(
         'approximated',
         g.notes[0]!.rest ? 'rest split at a bar line' : 'note split at a bar line and tied',
@@ -706,21 +774,22 @@ export function eventsToMusicXml(
     const cuts: Q[] = [g.at]
     for (let b = first; b < bars.length && cmp(bars[b]!.end, gEnd) < 0; b++) cuts.push(bars[b]!.end)
     cuts.push(gEnd)
-    const parts: Group[] = []
+    const split: Group[] = []
     for (let i = 0; i + 1 < cuts.length; i++) {
       const length = sub(cuts[i + 1]!, cuts[i]!)
-      const spelled = measureRest ? [null] : (spell(div(length, g.notes[0]!.scale)) ?? [null])
+      const spelled = measureRest ? [null] : (spell(div(length, scale)) ?? [null])
       if (!spelled[0] && !measureRest) report('approximated', 'note value without a written type')
       let at = cuts[i]!
       for (const s of spelled) {
-        const pieceLength = s ? mul(writtenLength(s[0], s[1]), g.notes[0]!.scale) : length
-        parts.push({
+        const pieceLength = s ? mul(writtenLength(s[0], s[1]), scale) : length
+        split.push({
           ...g,
           at,
           dur: pieceLength,
           spelled: s,
           notes: g.notes.map((n) => ({
             ...n,
+            scale,
             marks: new Set(n.marks),
             slurs: [...n.slurs],
             tuplets: [...n.tuplets],
@@ -730,7 +799,7 @@ export function eventsToMusicXml(
         at = add(at, pieceLength)
       }
     }
-    parts.forEach((p, i) => {
+    split.forEach((p, i) => {
       for (const n of p.notes) {
         if (i > 0) {
           n.marks.clear()
@@ -740,19 +809,19 @@ export function eventsToMusicXml(
           n.arpeggio = false
           if (!n.rest) n.tieStop = true
         }
-        if (i < parts.length - 1 && !n.rest) n.tieStart = true
+        if (i < split.length - 1 && !n.rest) n.tieStart = true
       }
     })
-    pieces.push(...parts)
+    pieces.push(...split)
   }
 
   // ----- lanes per part (a lane is a LilyPond voice, or its overlapping notes) -----
   const partPieces = new Map<string, Group[]>()
   for (const g of pieces) {
-    const staff = g.notes[0]!.ev.staff
-    const list = partPieces.get(staff) ?? []
+    const part = partKey(g.notes[0]!.ev.staff)
+    const list = partPieces.get(part) ?? []
     list.push(g)
-    partPieces.set(staff, list)
+    partPieces.set(part, list)
   }
   for (const list of partPieces.values()) {
     list.sort((a, b) =>
@@ -778,6 +847,90 @@ export function eventsToMusicXml(
   }
   const laneId = (g: Group): string => `${g.voiceCtx}#${g.lane}`
 
+  // a LilyPond tuplet longer than one bracket (\tuplet 3/2 8 { … }, or a
+  // tupletSpannerDuration) is written as one bracket per `normal-notes` of its value
+  for (const list of partPieces.values()) {
+    for (const [voice, spans] of tupletSpans)
+      for (const [a, b] of spans) {
+        const inside = list.filter(
+          (g) =>
+            g.voiceCtx === voice &&
+            cmp(g.grace, ZERO) === 0 &&
+            cmp(a, g.at) <= 0 &&
+            cmp(g.at, b) < 0,
+        )
+        const first = inside[0]?.notes[0]
+        if (!first || eq(first.scale, q(1))) continue
+        const chunk = mul(writtenLength(first.log, 0), q(first.scale[0]))
+        const count = div(sub(b, a), chunk)
+        if (count[1] !== 1 || count[0] < 2) continue
+        const chunks: Group[][] = Array.from({ length: count[0] }, () => [])
+        let fits = true
+        for (const g of inside) {
+          const k = Math.floor(div(sub(g.at, a), chunk)[0] / div(sub(g.at, a), chunk)[1])
+          const chunkEnd = add(a, mul(chunk, q(k + 1)))
+          if (cmp(add(g.at, g.dur), chunkEnd) > 0) fits = false
+          chunks[k]?.push(g)
+        }
+        if (!fits) continue
+        for (const g of inside) for (const n of g.notes) n.tuplets = []
+        chunks.forEach((c, k) => {
+          if (!c.length) return
+          const chunkEnd = add(a, mul(chunk, q(k + 1)))
+          c[0]!.notes[0]!.tuplets.push('start')
+          const lastGroup = c[c.length - 1]!
+          if (eq(add(lastGroup.at, lastGroup.dur), chunkEnd))
+            lastGroup.notes[0]!.tuplets.push('stop')
+          else c[0]!.notes[0]!.tuplets.pop()
+        })
+      }
+  }
+
+  // brackets for scaled notes outside LilyPond tuplets (c8*2/3 d e): a run of one ratio
+  // closes after `normal-notes` of a unit, the first note's value or a shorter one
+  // (written as `normal-type`), as a written tuplet would
+  for (const list of partPieces.values()) {
+    const byLane = new Map<string, Group[]>()
+    for (const g of list)
+      if (cmp(g.grace, ZERO) === 0) byLane.set(laneId(g), [...(byLane.get(laneId(g)) ?? []), g])
+    for (const lane of byLane.values()) {
+      const free = (g: Group): boolean => {
+        const n = g.notes[0]!
+        return !eq(n.scale, q(1)) && !inTuplet(g) && !g.spelled && !n.measureRest
+      }
+      for (let i = 0; i < lane.length; i++) {
+        const g = lane[i]!
+        if (!free(g)) continue
+        const n = g.notes[0]!
+        for (let shorter = 0; shorter < 4; shorter++) {
+          const unitLog = n.log + shorter
+          const end = add(g.at, mul(writtenLength(unitLog, 0), q(n.scale[0])))
+          if (barAt(g.at) !== barAt(sub(end, q(1, 1 << 20)))) break
+          let j = i
+          let closed = false
+          for (; j < lane.length; j++) {
+            const c = lane[j]!
+            if (cmp(c.at, end) >= 0 || !free(c) || !eq(c.notes[0]!.scale, n.scale)) break
+            const cEnd = add(c.at, c.dur)
+            if (cmp(cEnd, end) > 0) break
+            if (eq(cEnd, end)) {
+              closed = true
+              break
+            }
+          }
+          if (!closed) continue
+          if (j > i) {
+            n.tuplets.push('start')
+            lane[j]!.notes[0]!.tuplets.push('stop')
+          }
+          if (shorter)
+            for (const c of lane.slice(i, j + 1)) for (const m of c.notes) m.normalLog = unitLog
+          i = j
+          break
+        }
+      }
+    }
+  }
   // ----- slur numbers per part -----
   for (const [, list] of partPieces) {
     const used = new Map<string, number>()
@@ -811,13 +964,14 @@ export function eventsToMusicXml(
     at: Q
     seq: number
     xml: string
+    staff?: number
   }
   const directions = new Map<string, Direction[]>()
   const attributesAt = new Map<string, { at: Q; seq: number; xml: string }[]>()
   const addDirection = (staff: string, at: Q, seq: number, xml: string): void => {
     const part = partOf(staff)
     const list = directions.get(part) ?? []
-    list.push({ at, seq, xml })
+    list.push({ at, seq, xml, staff: staffNo(staff) })
     directions.set(part, list)
   }
   const direction = (types: string, placement = '', sound = ''): string =>
@@ -1015,7 +1169,7 @@ export function eventsToMusicXml(
   const soundTempo = (bpm: number | undefined): string =>
     bpm === undefined ? '' : `<sound tempo="${Math.round(bpm * 10000) / 10000}"/>`
   {
-    const firstPart = partStaves[0]!
+    const firstPart = noteStaffList[0]!
     const marks = new Map<string, Ev>()
     for (const e of events)
       if (e.kind === 'tempomark') {
@@ -1093,11 +1247,15 @@ export function eventsToMusicXml(
   const partIds = new Map<string, string>()
   const drumIds = new Map<string, Map<number, string>>()
   const groupCounts = new Map<string, number>()
-  partStaves.forEach((staff, i) => {
+  parts.forEach((part, i) => {
     const id = `P${i + 1}`
-    partIds.set(staff, id)
+    partIds.set(part, id)
+    const members = partMembers.get(part)!
+    const staff = members[0]!
     const info = score.staves.get(staff)
-    let name = info?.name.trim() ?? ''
+    let name = members.length > 1 ? (info?.groupname.trim() ?? '') : (info?.name.trim() ?? '')
+    if (members.length > 1 && !name)
+      name = members.map((m) => score.staves.get(m)?.name.trim()).find(Boolean) ?? 'Piano'
     if (!name && info?.groupname.trim()) {
       const n = (groupCounts.get(info.group) ?? 0) + 1
       groupCounts.set(info.group, n)
@@ -1106,7 +1264,7 @@ export function eventsToMusicXml(
     if (!name) name = score.contexts.get(staff)?.type === 'DrumStaff' ? 'Drums' : `Staff ${i + 1}`
     out.push(`<score-part id="${id}"><part-name>${esc(name)}</part-name>`)
     const drums = new Map<number, string>()
-    for (const g of partPieces.get(staff) ?? [])
+    for (const g of partPieces.get(part) ?? [])
       for (const n of g.notes) if (n.drum && !drums.has(n.key)) drums.set(n.key, n.drum)
     if (drums.size) {
       const ids = new Map<number, string>()
@@ -1120,7 +1278,7 @@ export function eventsToMusicXml(
         out.push(
           `<midi-instrument id="${id}-I${k}"><midi-channel>10</midi-channel><midi-unpitched>${k + 1}</midi-unpitched></midi-instrument>`,
         )
-      drumIds.set(staff, ids)
+      drumIds.set(part, ids)
     } else {
       const program = GM_NAMES.indexOf((info?.midi ?? '').trim().toLowerCase())
       if (program >= 0)
@@ -1140,6 +1298,18 @@ export function eventsToMusicXml(
       ? `<time><beats>${esc(beats)}</beats><beat-type>${esc(type)}</beat-type></time>`
       : ''
   }
+  const clefXml = (clef: string, number: number, multi: boolean): string => {
+    const [glyph = '', position = '', octave = '0'] = clef.split('/')
+    const n = multi ? ` number="${number}"` : ''
+    const change = Math.round(Number(octave) / 7)
+    const octaveXml = change ? `<clef-octave-change>${change}</clef-octave-change>` : ''
+    if (glyph.includes('percussion')) return `<clef${n}><sign>percussion</sign></clef>`
+    const sign = /clefs\.(G|F|C)/.exec(glyph)?.[1]
+    if (sign)
+      return `<clef${n}><sign>${sign}</sign><line>${3 + Number(position) / 2}</line>${octaveXml}</clef>`
+    // no \clef recorded: LilyPond's default, the treble clef
+    return `<clef${n}><sign>G</sign><line>2</line></clef>`
+  }
   const transXml = (trans: string): string => {
     if (!trans) return ''
     const [steps = 0, semis = 0] = trans.split('/').map(Number)
@@ -1148,7 +1318,14 @@ export function eventsToMusicXml(
     return `<transpose><diatonic>${steps - 7 * oct}</diatonic><chromatic>${semis - 12 * oct}</chromatic>${oct ? `<octave-change>${oct}</octave-change>` : ''}</transpose>`
   }
 
-  const noteXml = (g: Group, n: Note, chord: boolean, voice: number, staff: string): string => {
+  const noteXml = (
+    g: Group,
+    n: Note,
+    chord: boolean,
+    voice: number,
+    part: string,
+    multi: boolean,
+  ): string => {
     const x: string[] = ['<note>']
     if (n.grace)
       x.push(
@@ -1173,7 +1350,7 @@ export function eventsToMusicXml(
     if (n.tieStop) x.push('<tie type="stop"/>')
     if (n.tieStart) x.push('<tie type="start"/>')
     if (n.drum) {
-      const id = drumIds.get(staff)?.get(n.key)
+      const id = drumIds.get(part)?.get(n.key)
       if (id) x.push(`<instrument id="${id}"/>`)
     }
     x.push(`<voice>${voice}</voice>`)
@@ -1185,8 +1362,9 @@ export function eventsToMusicXml(
     }
     if (!eq(n.scale, q(1)) && !(n.measureRest && !g.spelled))
       x.push(
-        `<time-modification><actual-notes>${n.scale[1]}</actual-notes><normal-notes>${n.scale[0]}</normal-notes></time-modification>`,
+        `<time-modification><actual-notes>${n.scale[1]}</actual-notes><normal-notes>${n.scale[0]}</normal-notes>${n.normalLog !== undefined && TYPES[n.normalLog] ? `<normal-type>${TYPES[n.normalLog]}</normal-type>` : ''}</time-modification>`,
       )
+    if (multi) x.push(`<staff>${staffNo(n.ev.staff)}</staff>`)
     const notations: string[] = []
     if (n.tieStop) notations.push('<tied type="stop"/>')
     if (n.tieStart) notations.push('<tied type="start"/>')
@@ -1218,13 +1396,58 @@ export function eventsToMusicXml(
     return x.join('')
   }
 
-  for (const staff of partStaves) {
-    out.push(`<part id="${partIds.get(staff)}">`)
-    const list = partPieces.get(staff) ?? []
+  /**
+   * Time a voice skips (LilyPond spacers): a forward, or hidden rests in the rhythm of the
+   * neighbouring note when the gap is a tuplet value, so the voice's tuplet stays whole.
+   */
+  const gapXml = (
+    from: Q,
+    to: Q,
+    voice: number,
+    near: Group,
+    multi: boolean,
+    barStart: Q,
+  ): string => {
+    const staff = multi ? `<staff>${staffNo(near.notes[0]!.ev.staff)}</staff>` : ''
+    const forward = (length: Q): string =>
+      `<forward>${durationXml(length)}<voice>${voice}</voice>${staff}</forward>`
+    const gap = sub(to, from)
+    const n = near.notes[0]!
+    const scale = n.scale
+    if (spell(gap) || eq(scale, q(1))) return forward(gap)
+    // hidden rests of the neighbouring note's own value up to the end of its tuplet unit
+    // (counted from the bar start), so the group stays whole; a forward for the rest
+    const unit = writtenLength(n.log, 0)
+    const chunk = mul(unit, q(scale[0]))
+    const index = div(sub(from, barStart), chunk)
+    let fillTo = add(barStart, mul(chunk, q(Math.ceil(index[0] / index[1]))))
+    if (cmp(fillTo, from) <= 0 || cmp(fillTo, to) > 0) fillTo = to
+    const count = div(div(sub(fillTo, from), scale), unit)
+    const values: [number, number][] | null =
+      count[1] === 1 && count[0] <= 32
+        ? Array.from({ length: count[0] }, (): [number, number] => [n.log, 0])
+        : spell(div(sub(fillTo, from), scale))
+    if (!values) return forward(gap)
+    const lengths = values.map(([log, dots]) => mul(writtenLength(log, dots), scale))
+    if (lengths.some((l) => mul(l, q(4 * den))[1] !== 1)) return forward(gap)
+    const hidden = values
+      .map(
+        ([log, dots], i) =>
+          `<note print-object="no"><rest/>${durationXml(lengths[i]!)}<voice>${voice}</voice><type>${TYPES[log]}</type>${'<dot/>'.repeat(dots)}<time-modification><actual-notes>${scale[1]}</actual-notes><normal-notes>${scale[0]}</normal-notes></time-modification>${staff}</note>`,
+      )
+      .join('')
+    return hidden + (cmp(fillTo, to) < 0 ? forward(sub(to, fillTo)) : '')
+  }
+
+  for (const part of parts) {
+    out.push(`<part id="${partIds.get(part)}">`)
+    const members = partMembers.get(part)!
+    const multi = members.length > 1
+    const list = partPieces.get(part) ?? []
     /** voice numbers stay with a lane while it plays in consecutive bars */
     let numbers = new Map<string, number>()
-    const dirs = (directions.get(staff) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
-    const attrs = (attributesAt.get(staff) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
+    const dirs = (directions.get(part) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
+    const attrs = (attributesAt.get(part) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
     const firstTrans = list.find((g) => !g.notes[0]!.rest)?.notes[0]!.ev.trans ?? ''
     let trans = firstTrans
     let sig = ''
@@ -1250,8 +1473,11 @@ export function eventsToMusicXml(
       while (gi < list.length && (bi === bars.length - 1 || cmp(list[gi]!.at, bar.end) < 0))
         barGroups.push(list[gi++]!)
       const newTrans = barGroups.find((g) => !g.notes[0]!.rest)?.notes[0]!.ev.trans
-      if (bi === 0) head.push(transXml(firstTrans))
-      else if (newTrans !== undefined && newTrans !== trans) {
+      if (bi === 0) {
+        if (multi) head.push(`<staves>${members.length}</staves>`)
+        members.forEach((m, i) => head.push(clefXml(score.staves.get(m)?.clef ?? '', i + 1, multi)))
+        head.push(transXml(firstTrans))
+      } else if (newTrans !== undefined && newTrans !== trans) {
         head.push(
           transXml(newTrans) ||
             '<transpose><diatonic>0</diatonic><chromatic>0</chromatic></transpose>',
@@ -1278,7 +1504,12 @@ export function eventsToMusicXml(
       marks.sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
       for (const m of marks) {
         moveTo(max(m.at, bar.start))
-        out.push(m.xml)
+        const staff = 'staff' in m && multi ? `<staff>${m.staff}</staff>` : ''
+        out.push(
+          staff
+            ? m.xml.replace(/(<sound [^>]*\/>)?<\/direction>$/, `${staff}$1</direction>`)
+            : m.xml,
+        )
       }
       // voices: a lane keeps its number from the previous bar, others take the lowest free
       const ids = [...new Set(barGroups.map(laneId))]
@@ -1294,14 +1525,21 @@ export function eventsToMusicXml(
       const lanes = [...new Set(held.values())].sort((a, b) => a - b)
       for (const voice of lanes) {
         moveTo(bar.start)
+        let last: Group | undefined
         for (const g of barGroups) {
           if (held.get(laneId(g)) !== voice) continue
           if (cmp(g.at, cursor) > 0) {
-            out.push(`<forward>${durationXml(sub(g.at, cursor))}<voice>${voice}</voice></forward>`)
+            out.push(gapXml(cursor, g.at, voice, last ?? g, multi, bar.start))
             cursor = g.at
           }
-          g.notes.forEach((n, i) => out.push(noteXml(g, n, i > 0, voice, staff)))
+          g.notes.forEach((n, i) => out.push(noteXml(g, n, i > 0, voice, part, multi)))
           cursor = add(g.at, g.dur)
+          last = g
+        }
+        // a voice that stops inside a tuplet rhythm (spacers) completes it with hidden rests
+        if (last && cmp(cursor, bar.end) < 0 && !spell(sub(bar.end, cursor))) {
+          out.push(gapXml(cursor, bar.end, voice, last, multi, bar.start))
+          cursor = bar.end
         }
       }
       // a bar whose voices stop early (spacer rests) still lasts to its end
