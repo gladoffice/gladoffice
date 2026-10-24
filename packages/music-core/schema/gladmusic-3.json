@@ -64,7 +64,9 @@
                     "type": "string",
                     "enum": [
                       "dropped",
-                      "approximated"
+                      "approximated",
+                      "repaired",
+                      "differs"
                     ]
                   },
                   "part": {
@@ -91,6 +93,41 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "others": {
+              "maxItems": 16,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "edition": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "license": {
+                    "type": "string",
+                    "enum": [
+                      "CC0",
+                      "public-domain"
+                    ]
+                  }
+                },
+                "required": [
+                  "url",
+                  "license"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "record": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
             }
           },
           "required": [

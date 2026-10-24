@@ -31,7 +31,8 @@ import {
   type PieceReport,
   type StyleDefinition,
 } from './import-core'
-import { writeIndex } from './library-files'
+import { addClassical } from './classical'
+import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
 const DEFAULT_SOURCE = '../music-library'
@@ -140,13 +141,18 @@ function main(): void {
       a.id.localeCompare(b.id),
   )
 
-  const sizes = writeIndex({ authors, styles, pieces }, descriptions, library)
+  writeIndex({ authors, styles, pieces }, descriptions, library)
+  // the restored public-domain pieces (Classical pieces)
+  const classical = addClassical()
+  const index = readIndex(library)
+  const sizes = writeIndex(index.catalog, index.descriptions, library)
 
   // the report
   console.log(`Source: ${source}`)
   console.log(
     `Imported ${pieces.length}; dropped ${failing.length} failing, ${dropped.length} near-duplicates; renamed ${renames.length}.`,
   )
+  console.log(`Classical: ${classical.join(', ') || 'none'}`)
   for (const note of notes) console.log(`  note ${note}`)
   for (const entry of failing) console.log(`  failing ${entry.id}: ${entry.reason}`)
   for (const entry of dropped)

@@ -96,6 +96,46 @@ describe('music schema 3 file', () => {
     expect(parsed.sections[0]!.bars[1]!.tempoAt).toEqual([{ at: 96, bpm: 60 }])
   })
 
+  it('music file writes several sources and a repair record as schema 3', () => {
+    const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
+    doc.meta.source = {
+      url: 'https://example.org/main',
+      license: 'CC0',
+      deviations: [{ kind: 'dropped', part: 'Violin I', measure: 1, what: 'down-bow' }],
+    }
+    expect(serializeText(doc)).toContain('"schema": 2')
+    doc.meta.source.others = [
+      { url: 'https://example.org/reference', edition: 'Manuscript', license: 'public-domain' },
+    ]
+    doc.meta.source.record = 'https://example.org/repairs.json'
+    doc.meta.source.deviations.push(
+      { kind: 'repaired', measure: 1, what: 'from Violin II bar 2', explained: 'checked' },
+      { kind: 'differs', measure: 1, what: 'reference has a dotted rhythm' },
+    )
+    const text = serializeText(doc)
+    expect(text).toContain('"schema": 3')
+    const parsed = parseMusicFile(text)
+    expect(parsed.meta.source).toEqual(doc.meta.source)
+    expect(serializeText(parsed)).toBe(text)
+    for (const [field, change] of [
+      ['others', (s: Record<string, unknown>) => delete s.record],
+      ['record', (s: Record<string, unknown>) => delete s.others],
+    ] as const) {
+      const old = JSON.parse(text)
+      old.schema = 2
+      old.meta.source.deviations = old.meta.source.deviations.slice(0, 1)
+      change(old.meta.source)
+      expect(() => parseMusicFile(JSON.stringify(old))).toThrow(
+        new RegExp(`meta\\.source\\.${field}`),
+      )
+    }
+    const kinds = JSON.parse(text)
+    kinds.schema = 2
+    delete kinds.meta.source.others
+    delete kinds.meta.source.record
+    expect(() => parseMusicFile(JSON.stringify(kinds))).toThrow(/deviations\[1\]\.kind/)
+  })
+
   it('music parse refuses a schema 3 mark in a schema 2 file', () => {
     const doc = JSON.parse(serializeText(score([[n(60, 4, { dyn: 'p' }), n(62, 4), n(64, 2)]])))
     doc.sections[0].bars[0].notes.melody[1].slur = { start: [1] }
