@@ -206,10 +206,115 @@ schema 1 and is written as such.
   last ending; play stops after a bar with `fine`, or goes on at the next bar with
   `coda` after a bar with `toCoda`.
 
+### Schema 3: performance marks
+
+The marks classical sources write that change how notes are played or drawn
+(owner, 2026-10-24: they were dropped by the first MusicXML importer). Like schema 2,
+everything is optional and additive: a score that uses none of it is written exactly as
+before (schema 1 or 2), and only a score that uses a mark below is written as schema 3.
+
+```ts
+interface NoteEvent {
+  // … schema 1 and 2 …
+  // schema 3
+  dyn?: Dynamic // adds pppp ppp fff ffff and the accents sf sfz sffz fz rf rfz fp sfp sfpp fzp
+  slur?: { start?: number[]; end?: number[] } // slur numbers 1-16
+  hairpinText?: { text: string; dashes?: true } // the hairpin is written as words
+  trem?: { marks: 1 | 2 | 3 | 4; pair?: true; unmeasured?: true }
+  orn?: Ornament
+  tech?: 'pizz' | 'arco'
+  ottava?: '8va' | '8vb' | '15ma' | '15mb' | 'end'
+  words?: string[] // expression text written at this event
+  rehearsal?: string // a rehearsal mark
+}
+interface Ornament {
+  type: 'trill' | 'turn' | 'delayedTurn' | 'invertedTurn' | 'delayedInvertedTurn'
+    | 'mordent' | 'invertedMordent'
+  upper?: number // MIDI: the auxiliary above (trill, turns, inverted mordent)
+  lower?: number // MIDI: the auxiliary below (turns, mordent)
+  accUpper?: -2 | -1 | 0 | 1 | 2 // a written accidental above the sign (0: natural)
+  accLower?: -2 | -1 | 0 | 1 | 2 // below it
+  line?: true // a trill's wavy line, over the note and its tied continuation
+}
+interface Bar {
+  // … schema 2 …
+  tempoAt?: { at: number; bpm: number }[] // schema 3: tempo changes inside the bar, at ticks
+}
+```
+
+- **Extreme dynamics.** pppp 0.1, ppp 0.16, fff 1.15, ffff 1.3 continue the level
+  table (a level above 1 is louder than ff; MIDI caps the velocity at 127). Hairpins
+  without a target step within pp–ff as before; from outside it they step to the
+  nearest level inside.
+- **Accent dynamics** play a momentary level and recover: sf, sfz, fz, rf and rfz peak
+  at `max(0.85, level × 1.3)`, sffz at `max(1, level × 1.3)`, and the track's level
+  is unchanged after them; fp peaks at f (0.85), sfp, fzp and sfpp at the sf peak, and
+  the level becomes p (sfpp: pp) from that event on. The peak is the velocity of every
+  note of the track that starts with the marked event (all voices); the note's sound
+  then falls to the level after the mark (`recover = after / peak`) as
+  `recover + (1 − recover)·e^(−t / 0.12 s)`. A hairpin that ends at an accent ends one
+  level up or down as an unmarked end does; the accent sits on top.
+- **Slurs.** `slur.end` lists the slurs that end at this event, `slur.start` those
+  that begin; ends are taken before starts, so one note can end a slur and begin the
+  next with the same number. Numbers pair per track in written order, across voices,
+  bars and systems; slurs nest and may overlap. A start with no end is a check warning
+  (`slur-open`) and is drawn to the end of the score; an end with no start is ignored
+  for playback. In playback, every note of the slur's voice from its first to its last
+  note except the last is connected to the next one: instruments with a legato
+  transition play it (no new bow or breath attack), and the last note is played as
+  usual.
+- **Text crescendos.** `hairpinText` writes the hairpin that starts at this event as
+  words ("cresc.", "dim.", "molto cresc.", …) instead of a wedge, with a dashed line
+  to its end when `dashes` is set. It plays exactly as a hairpin; it needs `hairpin`
+  `cresc` or `dim` on the same event.
+- **Tremolo.** `trem.marks` slashes split a note into repeated notes of value
+  `max(base, 4) × 2^marks` (a quarter with one slash: eighths; a half with three:
+  32nds), keeping the event's tuplet ratio and its tie chain; `unmeasured` plays 32nds
+  whatever the slashes. `pair` makes a two-note tremolo with the voice's next event:
+  both events keep their sounding length (each half of the span) and are drawn at
+  twice their value; the span alternates the two at the same rate, starting with the
+  first. Repeated notes keep the note's level, accent and technique.
+- **Ornaments** are realised mechanically on the note and its tie chain. The step `s`
+  is the note value among 16th, 32nd, 64th and 128th whose length at the note's tempo
+  is closest to 1/13 s (on a log scale), never more than a quarter of the note.
+  - trill: from the upper note, alternating with the main note in steps of `s`, an even
+    number of notes, the last main note taking what is left (at least two notes);
+  - turn: upper, main, lower in steps of `s`, then the main note for the rest;
+    inverted turn: lower, main, upper, then main; a delayed turn (or delayed inverted
+    turn) holds the main note first and plays its four-note figure in the last `4s`;
+  - mordent: main, lower, then main for the rest; inverted mordent: main, upper, main.
+  `upper` and `lower` are stored, so playback never guesses a pitch; `accUpper` and
+  `accLower` only draw an accidental with the sign.
+- **pizz. and arco.** `tech` changes the track's technique from this event on, in play
+  order across bars and sections, until the next mark; a track starts arco. String
+  voices (violin, viola, cello, double bass, fiddle, string section) play pizzicato as
+  a pluck: the analysed arco spectrum, tilted to a plucked string's, with every partial
+  decaying exponentially (faster for higher partials and higher notes) and damped
+  80 ms after the written length. Other voices ignore it. No model data is added.
+- **8va and 8vb** (`ottava`) are drawing only: notes keep their sounding pitches, and
+  the staff shows them an octave (`15ma`/`15mb`: two) lower or higher under a bracket,
+  from this event to the track's next `end`.
+- **Mid-bar tempo changes** (`Bar.tempoAt`, `0 < at <` the bar's ticks, increasing)
+  change the tempo at that tick for the rest of the bar and hold, like a bar's `tempo`,
+  until the next change in the section; they end a running ramp.
+- **Expression text** (owner, 2026-10-24): `words?: string[]` keeps the written words
+  of a direction (dolce, espressivo, morendo, "II.", "Poco adagio", …; each at most
+  120 characters) on the event at its position and track, and `rehearsal?: string`
+  a rehearsal mark. Both views draw words in italics above the staff and rehearsal
+  marks in a box above the first staff of the part. Only a few words play:
+  - espressivo, cantabile, solo and en dehors (any word containing one of them,
+    ignoring case and accents: "molto espressivo", "espress.", "cantabile") raise the
+    track by +2 dB (× 1.259) from the event;
+  - marcato (not "non marcato") plays every note as if it carried an accent;
+  - each lasts until the track's next dynamic mark (`dyn`) or 8 bars of the
+    timeline, whichever comes first; a new word of the same kind restarts it.
+  Every other word is display only. "pizz." and "arco" are `tech`, and "cresc.",
+  "dim." and their variants are `hairpinText`, never `words`.
+
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
-`"format": "gladmusic"` and `"schema": 1` or `2`. It is not a `.glad` kind: `.glad` belongs to
+`"format": "gladmusic"` and `"schema": 1`, `2` or `3`. It is not a `.glad` kind: `.glad` belongs to
 the artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename.
 
@@ -219,13 +324,17 @@ offered as plain text to rename.
 - **Versions.** `serialize` writes the lowest schema that holds the score: 1 when it
   uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
   1 app refuses with its "unsupported schema version" message instead of a confusing
-  unknown key. The parser reads both; a file that says 1 but uses a schema 2 field is
-  refused with that field's path.
+  unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
+  refuses the same way. The parser reads all three; a file that says 1 but uses a
+  schema 2 field, or says 1 or 2 but uses a schema 3 field or value, is refused with
+  that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
-  unknown `format`, a `schema` other than 1 or 2, unknown track ids in `notes` or `patterns`,
+  unknown `format`, a `schema` other than 1, 2 or 3, unknown track ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a grace note that is a
-  rest, tied or starts a tuplet, a chord beat past its bar's time signature, a pattern
+  rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
+  `hairpinText` without a starting hairpin, a two-note tremolo with no following
+  event in its voice, `tempoAt` positions that are not increasing inside the bar, a chord beat past its bar's time signature, a pattern
   that does not fit its role, or a parameter name the preset does not have, all throw `MusicFileError` with the JSON path. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
@@ -234,9 +343,9 @@ offered as plain text to rename.
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 - The JSON Schema is generated from the same zod schema into
-  `packages/music-core/schema/gladmusic-2.json` (`bun run --filter @gladoffice/music-core
-schema`); a test fails when the committed file differs. `gladmusic-1.json` stays as
-  published for schema 1 and is no longer generated.
+  `packages/music-core/schema/gladmusic-3.json` (`bun run --filter @gladoffice/music-core
+schema`); a test fails when the committed file differs. `gladmusic-1.json` and
+  `gladmusic-2.json` stay as published for schemas 1 and 2 and are no longer generated.
 
 ## Op catalog
 
@@ -268,7 +377,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   cut, a shorter bar is padded with rests, drum steps are cut or padded. A new key does
   not move notes; `transpose` does (in each bar's own key).
 - `set_bar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
-repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?}`: `null` (or `false`)
+repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (or `false`)
   removes a field. A change of a bar's length re-fills the bars it now governs, as
   `set_global` does.
 - `add_tuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
@@ -283,8 +392,12 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?}`: `null` (or `false`)
 - `delete_voice {section, bar, track?, voice?}` removes a voice (default 2) of the bar.
 - `set_note`'s `chord` sets the other pitches of a chord (`null` or `[]` removes);
   `transpose` moves them with the note.
-- `set_expression {section, bar, note, dyn?, hairpin?, pedal?, art?}`: `null` removes a
-  mark; `art` replaces the list (`[]` clears it).
+- `set_expression {section, bar, note, dyn?, hairpin?, pedal?, art?, slur?, hairpinText?,
+trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` and
+  `words` replace the list (`[]` clears it). An `orn` without `upper`/`lower` takes the
+  neighbouring notes of the bar's key (the letter above or below, with the key
+  signature's accidental, or the written `accUpper`/`accLower`).
+- `transpose` moves an ornament's auxiliaries with its note.
 - `set_track_instrument` with a new preset starts from that preset's defaults; `params`
   must name the preset's parameters, within their ranges.
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
@@ -300,7 +413,8 @@ time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's
 (`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`), a form that is empty, a grace note with no note after it
-(`grace-dangling`, warning) and a hairpin with no end (`hairpin-open`, warning).
+(`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
+slur with no end (`slur-open`, warning).
 
 ## Arranger
 
@@ -310,7 +424,10 @@ signature and key) and an event list per track: `{ start, dur, pitches, vel, bar
 (`bar` is the bar's index in the expanded timeline). Notes tracks follow their bars per
 voice, joining tied notes of the same pitch only when the previous note ends exactly at
 the next onset (an underfull gap drops the pending tie), with tuplets, grace notes, articulations,
-dynamics and the pedal applied as in Schema 2. Times stay in beats; the arrangement's
+dynamics and the pedal applied as in Schema 2, and the marks of Schema 3: tremolos and
+ornaments become their realised notes, accents set `vel` to their peak and
+`recover`, pizzicato notes carry `pizz: true`, and a note slurred into the next one
+gives that one `from` (the previous pitch). Times stay in beats; the arrangement's
 `tempo` map (`{beat, seconds, spb}` segments from the tempo changes, ramps in 16th steps
 and fermatas) turns them into seconds: `secondsAt(arrangement, beat)` and
 `beatAt(arrangement, seconds)`. The renderer places every segment and note through it.
@@ -368,6 +485,10 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 - Master: `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing,
   so partial renders match full ones.
 - A render lasts until the last event's release ends plus the impulse length.
+- Schema 3 events: `pizz` renders the voice's pizzicato when it has one; `from` is
+  passed to the voice as the previous pitch, so a spectral sustained voice (strings,
+  winds, brass) enters at its sustain level with a 25 ms fade instead of its attack;
+  `recover` multiplies the note by `recover + (1 − recover)·e^(−t / 0.12 s)`.
 - `encodeWav(channels, sampleRate, bits: 16 | 24)`: RIFF/WAVE PCM, little-endian,
   clipped to ±1.
 
@@ -695,23 +816,44 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   notes become rests (reported). Multiple-rest layout is ignored when underlying
   measures exist; absent measures are reported.
 - First key/time/tempo establishes global values. Later changes are bar fields;
-  mid-bar changes move to the next bar (reported). Conflicting part-local changes
+  a mid-bar tempo becomes `tempoAt` at its tick (rounded to a whole tick, reported
+  only when it moves); mid-bar key and time changes move to the next bar (reported). Conflicting part-local changes
   use the first part's value (reported). Implicit short measures become partial bars.
-- Text "cresc."/"crescendo" and "dim."/"decresc." become `hairpin` cresc/dim (they
-  mean the same: to the next dynamic), reported as approximated (shown as a hairpin);
-  their dashes are reported as dropped. A hairpin end and a new hairpin on one event
+- Words containing "cresc." / "crescendo" or "dim." / "dimin." / "decresc." (as in
+  "molto cresc.", "[dim.]") become `hairpin` cresc/dim with `hairpinText` keeping the
+  words; dashes that start with them set `dashes`, and their stop is a hairpin `end`
+  at the following event. Words "pizz." / "pizzicato" and "arco" become `tech`. A
+  word that is only an accidental (♮ ♯ ♭, or Bravura's U+E260–E264) above the onset
+  of an ornamented note becomes that ornament's written accidental. Other words are
+  kept in `words`, rehearsal marks in `rehearsal`; both are exported back. A hairpin end and a new hairpin on one event
   keep the new one without a report (it ends the previous hairpin). Part names
   collapse whitespace.
 - Directions attach at their time or to the nearest following staff voice-1 event;
   an explicit voice is retained. Directions between grace notes follow source order.
-  Displacement/collisions/missing following events are reported. Dynamics outside
-  pp–ff clamp; attacks become f and fp becomes p (reported). Staccatissimo maps to
+  Displacement/collisions/missing following events are reported. Dynamics pppp–ffff
+  and the accents (sf, sfz, sffz, fz, rf, rfz, fp, sfp, sfpp, and fzp written as
+  other-dynamics) are kept; quieter or louder ones clamp to pppp/ffff and sfzp becomes
+  sfp (reported). Other-dynamics text that is not a dynamic is `words`; parentheses
+  around a dynamic are presentation. `<sound dynamics>` is the source program's
+  playback hint: it is compared with the written dynamic of its direction and reported
+  only when they disagree (its velocity, `dynamics × 0.9`, is not strictly between the
+  nominal velocities of the neighbouring levels, ppp 16 pp 33 p 49 mp 64 mf 80 f 96
+  ff 112 fff 126, or for an accent not above mf's), or when it stands without one. Staccatissimo maps to
   staccato, marcato to accent (reported). Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
   schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
-- Dropped slurs, ornaments, arpeggiation, fingering, glissando, tremolo and lyrics
+- Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,
+  inverted-turn, delayed-inverted-turn, mordent and inverted-mordent become `orn`;
+  their auxiliaries are the next letter above or below the written note, with the
+  alteration of a written accidental-mark, else of an earlier note of that letter and
+  octave in the measure on the staff, else of the key signature. A wavy-line that
+  starts on the trill sets `line`; one that stops later than the trilled note's tie
+  chain is reported. Tremolo marks become `trem` (single, unmeasured, and start/stop
+  pairs, whose 2:1 time modification is the pair's own and not a tuplet); an
+  octave-shift becomes `ottava` (MusicXML pitches already sound, so notes do not move).
+- Dropped arpeggiation, fingering, glissando, other ornaments and lyrics
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
 - Pure presentation is ignored without reports: page/system layout and breaks,
@@ -722,7 +864,12 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
   they become plain notes. Unrepresentable sound settings and section/form
   structure are reported. Import → export → import is deep-equal on feature fixtures
-  and two unedited CC0 OpenScore scores.
+  and two unedited CC0 OpenScore scores. Schema 3 marks are written back as MusicXML
+  has them: slurs with their numbers, the dynamics (fzp as other-dynamics), words with
+  dashes and a wedge-free stop, tremolo (a pair with its 2:1 time modification),
+  ornaments with accidental-marks and a wavy-line, pizz./arco words with
+  `<sound pizzicato>`, octave-shift (the pitches stay sounding), words, rehearsal
+  marks and mid-bar metronome marks at their offset.
 - Whole-measure rests use the measure duration regardless of their displayed type.
   Bar-end directions attach to the next bar's event at the same absolute time.
   Dotted values and all supported tuplet ratios retain their written spelling.
@@ -806,6 +953,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   measure is padded on import unless a meter event establishes its boundary. Export
   emits a redundant meter event after each partial bar, including at the end, so
   pickup and completing bars retain their explicit boundaries on re-import.
+  Schema 3 marks play from the arrangement: tremolo and ornament notes are notes,
+  accents are the note's velocity (its peak), and pizzicato switches the track's
+  channel to GM program 46 (Pizzicato Strings) for its notes and back after them.
 
 Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
@@ -938,7 +1088,14 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   Tempo marks use quarter-note BPM; ramps show rit. or accel. with a dashed line,
   continued over system breaks. Dynamics sit below, articulations and fermatas above;
   hairpins end at the next mark in any voice of that track, as in Schema 2, and continue
-  across systems. Pedal marks use Ped. and * at the event's onset (change shows both).
+  across systems. Schema 3 marks: slurs as curves from note to note in their voice
+  (above for stem-down and below for stem-up notes, nested ones further out, open ends
+  continued at system edges); `hairpinText` as italic words below with a dashed line to
+  the hairpin's end (continued over system breaks); new dynamics as their letters;
+  tremolo slashes on the stem (a pair: strokes between the two stems); ornament signs
+  above, with their accidental, and a trill's wavy line; pizz. and arco as text above;
+  8va/8vb brackets with notes drawn an octave lower/higher; mid-bar tempos above their
+  event; `words` in italics above and `rehearsal` boxed above the staff. Pedal marks use Ped. and * at the event's onset (change shows both).
   The melody view draws repeat barlines, volta brackets, segno, coda and jump texts.
 - **Bravura** is `bravura.woff2` from `@vexflow-fonts/bravura` (SIL OFL 1.1), bundled as a
   hashed asset of our own origin and loaded only when the music editor opens. VexFlow's
@@ -1083,7 +1240,9 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
 - `music_read {section?}`: the score as compact text (meta, global, form, tracks with
   their settings, each section's bar changes, chords and notes) plus the check issues.
   Notes use `C4/8 t3:2`, `C4+E4+G4/4`, `v2`, `(D5)/8 acciaccatura`, duration dots
-  (`4..`), ties and named expression marks. Pitch spelling follows the bar's key.
+  (`4..`), ties and named expression marks (schema 3: `slur=(1`, `slur=1)`,
+  `trem=3`, `orn=trill:D5`, `tech=pizz`, `ottava=8va`, `words="dolce"`, `rehearsal=A`,
+  and `hairpinText="cresc."`). Pitch spelling follows the bar's key.
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
   remains the single source for op fields.
 - `music_apply {ops}`: one batch of `applyMusicOps`, one undo step.
@@ -1158,6 +1317,33 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI retains the longer overlap and reports chord velocity merging`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
+- `music MIDI plays tremolos, ornaments, accents and pizzicato`
+- `music file writes schema 3 only for a schema 3 mark and round-trips every one`
+- `music parse refuses a schema 3 mark in a schema 2 file`
+- `music parse refuses an ornament without its auxiliary and stray tremolo pairs`
+- `music arrange plays extreme dynamics and accents with a recovery`
+- `music arrange connects slurred notes and leaves the last one alone`
+- `music arrange ramps a text crescendo like a hairpin`
+- `music arrange splits measured, unmeasured and paired tremolos`
+- `music arrange realises trills, turns and mordents from stored auxiliaries`
+- `music arrange switches pizzicato and arco in play order`
+- `music arrange places mid-bar tempo changes`
+- `music arrange raises espressivo and accents marcato until the next dynamic or 8 bars`
+- `music check reports an open slur`
+- `music ops set_expression sets and clears schema 3 marks`
+- `music ops transpose moves ornament auxiliaries`
+- `music synth plays pizzicato short and plucked`
+- `music synth enters slurred string notes without a new attack`
+- `music synth lets an accent fall back to the level after it`
+- `musicxml keeps slurs, nested and across bars, and exports them`
+- `musicxml keeps text crescendos with dashes and real wedges apart`
+- `musicxml keeps extreme and accent dynamics and cross-checks sound dynamics`
+- `musicxml keeps tremolos, ornaments with accidentals and wavy lines`
+- `musicxml keeps pizz., arco, octave shifts, words, rehearsal marks and mid-bar tempos`
+- `music notation draws slurs, nested and across systems`
+- `music notation draws text crescendos with dashes and keeps wedges`
+- `music notation draws tremolos, ornaments, techniques, ottavas, words and rehearsal marks`
+- `music surface reads schema 3 marks`
 - `music notation draws short notes, rests and double dots`
 - `music notation draws a bracketed triplet numbered 3`
 - `music notation draws grace groups before the main note`
