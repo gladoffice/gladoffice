@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Staff notation shared by the melody and expanded full score. Free of VexFlow. */
-import { eventPitches, timeVoice, type NoteEvent, type VoiceNo } from '@gladoffice/music-core'
+import {
+  DRUM_PRESETS,
+  VOICE_NUMBERS,
+  eventPitches,
+  timeVoice,
+  type InstrumentPreset,
+  type NoteEvent,
+  type VoiceNo,
+} from '@gladoffice/music-core'
 
 export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   /** MIDI pitches, ascending; null is a rest */
@@ -16,7 +24,40 @@ export const fromNote = ({ pitch, chord, vel: _vel, ...marks }: NoteEvent): Staf
 })
 export const isRest = (e: StaffEvent) => e.pitches === null && !e.perc?.length
 export const staffVoices = (events: StaffEvent[]): VoiceNo[] =>
-  ([1, 2, 3, 4] as const).filter((v) => events.some((e) => (e.voice ?? 1) === v))
+  VOICE_NUMBERS.filter((v) => events.some((e) => (e.voice ?? 1) === v))
+
+/** Where each drum preset sits on a percussion staff (VexFlow keys). */
+const KIT: Partial<Record<InstrumentPreset, string>> = {
+  kick: 'f/4',
+  kickDrum: 'f/4',
+  snare: 'c/5',
+  snareDrum: 'c/5',
+  hat: 'g/5/x2',
+  hiHat: 'g/5/x2',
+  ride: 'f/5/x2',
+  crash: 'a/5/x2',
+}
+/** Any other drum preset. */
+const OTHER_DRUM = 'e/5'
+export const kitKey = (preset: InstrumentPreset) => KIT[preset] ?? OTHER_DRUM
+export const isDrumPreset = (preset: InstrumentPreset) => DRUM_PRESETS.includes(preset)
+
+/**
+ * A notes track played by a drum voice (Schema 4): its General MIDI keys are drawn as
+ * strokes at the preset's place on the kit staff, all on one line.
+ */
+export const drumStroke =
+  (preset: InstrumentPreset) =>
+  (e: StaffEvent): StaffEvent =>
+    e.pitches === null
+      ? e
+      : {
+          ...e,
+          pitches: e.pitches.slice(0, 1),
+          perc: [kitKey(preset)],
+          // the one stroke is tied when any of the event's keys was
+          ...(Array.isArray(e.tie) ? { tie: e.tie.length > 0 || undefined } : {}),
+        }
 
 /** Placement and indices inside one voice, using the format core's tuplet/grace rules. */
 export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1) {

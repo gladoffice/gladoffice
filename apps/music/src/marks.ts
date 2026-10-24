@@ -5,6 +5,7 @@
  */
 import {
   ACCENT_DYNAMICS,
+  VOICE_NUMBERS,
   barEvents,
   sectionContexts,
   timeVoice,
@@ -57,7 +58,7 @@ function trackEvents(doc: MusicDoc, track: string): Located[] {
     const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
       const events = barEvents(doc, bar, track, contexts[b]!.ticks)
-      const timed = ([1, 2, 3, 4] as const).flatMap((voice) =>
+      const timed = VOICE_NUMBERS.flatMap((voice) =>
         timeVoice(voiceEvents(events, voice)).map((t) => ({ ...t, voice })),
       )
       timed.sort((x, y) => x.start - y.start || x.voice - y.voice || x.index - y.index)
