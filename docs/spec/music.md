@@ -912,16 +912,32 @@ MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only r
   corda pedals, arpeggios, articulations, text scripts, trill spans, tuplet spans,
   staff and group names, MIDI instrument and `instrumentTransposition`. Overrides do
   not reach MIDI contexts, so the recorder redefines `\acciaccatura`, `\appoggiatura`
-  and `\slashedGrace` to also set a context property naming the grace kind.
+  and `\slashedGrace` to also set a context property naming the grace kind. It also
+  records each staff's first clef, and keeps `\articulate` (articulate.ly) from
+  rewriting the music: that function shortens staccato notes into scaled notes and
+  rests and writes out trills for playback, so the recorder replaces it, whenever a
+  source defines it, with one that returns its music unchanged.
 - **Converter** (`tools/lilypond/events-to-musicxml.ts`, `eventsToMusicXml`): MusicXML 4.0
-  partwise, one part per Staff (named by its instrumentName, else its group's name and
-  index, else `Staff n`; a drum staff `Drums`); staves without notes (Dynamics, global
-  voices) give their marks to the staff above. `divisions` is the least common
+  partwise. A piano is one part with `<staves>`, clefs and `<staff>` on every note,
+  forward and direction: a PianoStaff, or a GrandStaff whose staves have no names of
+  their own and play one instrument. Every other Staff is its own part (named by its
+  instrumentName, else its group's name and index, else `Staff n`; a drum staff
+  `Drums`). Staves without notes (Dynamics, global voices) give their marks to the
+  staff above. `divisions` is the least common
   multiple that makes every onset and duration an integer. Measures come from the
-  timing records (a pickup is `implicit="yes"`, number 0); notes crossing a bar line
-  split with ties (reported). Voices are numbered per staff by Voice context; notes
-  that overlap inside one Voice context take another voice (reported). Chords,
-  `time-modification` from the scale factor with brackets from the tuplet spans,
+  timing records (a short bar is `implicit="yes"`, a pickup number 0; a cadenza
+  becomes bars of its meter, reported); notes crossing a bar line split with ties
+  (reported). Voices are numbered per part by Voice context and keep their number
+  while they play; notes that overlap inside one Voice context take another voice.
+  A scaled duration outside a LilyPond tuplet (`c8*7/8`) is not a tuplet: it is
+  written as the plain value of its length (a double-dotted 16th), tied values when
+  it needs several, and keeps a `time-modification` only when no plain spelling
+  exists. Tuplets get one bracket per `normal-notes` of their unit (a long
+  `\tuplet 3/2 8 { … }` becomes several), scaled runs such as `c8*2/3 d e` get
+  brackets the same way (with `normal-type` when the unit is shorter than the first
+  note), and a voice that skips part of a tuplet (spacers, or notes on the other
+  staff) gets hidden rests in the tuplet's rhythm up to the end of its unit, so the
+  importer sees whole groups. Chords,
   grace notes (`slash="yes"` for acciaccaturas and slashed graces), ties, slurs with
   numbers, articulations, ornaments, fermatas, `<arpeggiate/>` on every chord note,
   unpitched drums with `<instrument>`/`midi-unpitched`, `<transpose>` for transposing
@@ -937,14 +953,21 @@ MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only r
 - **Measured faithfulness** (2026-10-24, the 50 Mutopia pieces of the classical import,
   against the LilyPond MIDI each one was imported from; exact at the MIDI tick): the
   listener path converts 47 (three sources no longer compile with LilyPond 2.24). On
-  those 47 (90,794 notes) onset and pitch match for 98.2 % and durations for 94.9 %;
+  those 47 (90,794 notes) onset and pitch match for 98.2 % and durations for 93.2 %;
   the MIDI importer 97.0 % / 94.4 %; python-ly 12.7 % / 11.6 % (15 failures). Against
   LilyPond 2.24's own rendering of the same file every onset difference is explained:
   LilyPond plays grace notes before the beat and shortens the preceding note, shortens
   staccato and similar articulations, and plays a key struck in two voices at once a
-  single time; the remaining differences against the imported MIDI come from MIDI files
-  an older LilyPond rendered. Through the MusicXML importer 97.8 % / 94.4 % remain;
-  cross-staff tuplets are what it still flattens.
+  single time. The remaining differences against the imported MIDI come from MIDI files
+  an older LilyPond rendered and from one piece imported from `\articulate` playback
+  (Mozart K. 488 II), whose written durations are now kept. Through the MusicXML
+  importer 98.0 % / 93.3 % remain, with 224 reports off the harmless allowlist over
+  the 47 pieces: up-bow and down-bow (72, not kept by the model), dynamics and hairpins
+  that meet on one event (62), key changes inside a bar (18, from sources whose
+  unfolded global voice puts them there), conflicting written keys of transposing
+  parts (11), tuplets the model cannot group (13, e.g. five notes under one 2:3) with
+  their timing reports (23), 128th values below the grid, and tempo words without a
+  following tempo.
 
 ### MusicXML
 

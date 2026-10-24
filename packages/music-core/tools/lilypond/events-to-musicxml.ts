@@ -453,11 +453,24 @@ export function eventsToMusicXml(
   )
   const noteStaffList = [...noteStaves].sort((a, b) => ctxOrder(a) - ctxOrder(b))
   if (!noteStaffList.length) throw new Error('LilyPond events: the score has no notes')
-  /** a piano's staves (PianoStaff, GrandStaff) make one part; every other staff its own */
-  const KEYBOARD = ['PianoStaff', 'GrandStaff']
+  /**
+   * A piano's staves make one part: a PianoStaff, or a GrandStaff whose staves have no
+   * names of their own and play one instrument; every other staff is its own part
+   * (an orchestral GrandStaff groups instruments, e.g. horns in F and in E-flat).
+   */
+  const keyboard = new Set<string>()
+  for (const [id, ctx] of score.contexts) {
+    if (ctx.type === 'PianoStaff') keyboard.add(id)
+    if (ctx.type !== 'GrandStaff') continue
+    const members = noteStaffList.map((m) => score.staves.get(m)).filter((i) => i?.group === id)
+    const one = (f: (i: StaffInfo) => string): boolean =>
+      new Set(members.map((i) => f(i!))).size <= 1
+    if (members.every((i) => !i!.name.trim()) && one((i) => i.trans) && one((i) => i.midi))
+      keyboard.add(id)
+  }
   const partKey = (staff: string): string => {
     const group = score.staves.get(staff)?.group ?? ''
-    return KEYBOARD.includes(score.contexts.get(group)?.type ?? '') ? group : staff
+    return keyboard.has(group) ? group : staff
   }
   const parts: string[] = [...new Set(noteStaffList.map(partKey))]
   const partMembers = new Map(
@@ -1387,27 +1400,43 @@ export function eventsToMusicXml(
    * Time a voice skips (LilyPond spacers): a forward, or hidden rests in the rhythm of the
    * neighbouring note when the gap is a tuplet value, so the voice's tuplet stays whole.
    */
-  const gapXml = (gap: Q, voice: number, near: Group, multi: boolean): string => {
+  const gapXml = (
+    from: Q,
+    to: Q,
+    voice: number,
+    near: Group,
+    multi: boolean,
+    barStart: Q,
+  ): string => {
     const staff = multi ? `<staff>${staffNo(near.notes[0]!.ev.staff)}</staff>` : ''
-    const scale = near.notes[0]!.scale
-    const forward = `<forward>${durationXml(gap)}<voice>${voice}</voice>${staff}</forward>`
-    if (spell(gap) || eq(scale, q(1))) return forward
-    // rests of the neighbouring note's own value, so a tuplet group keeps one unit
-    const unit = writtenLength(near.notes[0]!.log, 0)
-    const count = div(div(gap, scale), unit)
+    const forward = (length: Q): string =>
+      `<forward>${durationXml(length)}<voice>${voice}</voice>${staff}</forward>`
+    const gap = sub(to, from)
+    const n = near.notes[0]!
+    const scale = n.scale
+    if (spell(gap) || eq(scale, q(1))) return forward(gap)
+    // hidden rests of the neighbouring note's own value up to the end of its tuplet unit
+    // (counted from the bar start), so the group stays whole; a forward for the rest
+    const unit = writtenLength(n.log, 0)
+    const chunk = mul(unit, q(scale[0]))
+    const index = div(sub(from, barStart), chunk)
+    let fillTo = add(barStart, mul(chunk, q(Math.ceil(index[0] / index[1]))))
+    if (cmp(fillTo, from) <= 0 || cmp(fillTo, to) > 0) fillTo = to
+    const count = div(div(sub(fillTo, from), scale), unit)
     const values: [number, number][] | null =
       count[1] === 1 && count[0] <= 32
-        ? Array.from({ length: count[0] }, (): [number, number] => [near.notes[0]!.log, 0])
-        : spell(div(gap, scale))
-    if (!values) return forward
+        ? Array.from({ length: count[0] }, (): [number, number] => [n.log, 0])
+        : spell(div(sub(fillTo, from), scale))
+    if (!values) return forward(gap)
     const lengths = values.map(([log, dots]) => mul(writtenLength(log, dots), scale))
-    if (lengths.some((l) => mul(l, q(4 * den))[1] !== 1)) return forward
-    return values
+    if (lengths.some((l) => mul(l, q(4 * den))[1] !== 1)) return forward(gap)
+    const hidden = values
       .map(
         ([log, dots], i) =>
           `<note print-object="no"><rest/>${durationXml(lengths[i]!)}<voice>${voice}</voice><type>${TYPES[log]}</type>${'<dot/>'.repeat(dots)}<time-modification><actual-notes>${scale[1]}</actual-notes><normal-notes>${scale[0]}</normal-notes></time-modification>${staff}</note>`,
       )
       .join('')
+    return hidden + (cmp(fillTo, to) < 0 ? forward(sub(to, fillTo)) : '')
   }
 
   for (const part of parts) {
@@ -1500,7 +1529,7 @@ export function eventsToMusicXml(
         for (const g of barGroups) {
           if (held.get(laneId(g)) !== voice) continue
           if (cmp(g.at, cursor) > 0) {
-            out.push(gapXml(sub(g.at, cursor), voice, last ?? g, multi))
+            out.push(gapXml(cursor, g.at, voice, last ?? g, multi, bar.start))
             cursor = g.at
           }
           g.notes.forEach((n, i) => out.push(noteXml(g, n, i > 0, voice, part, multi)))
@@ -1509,7 +1538,7 @@ export function eventsToMusicXml(
         }
         // a voice that stops inside a tuplet rhythm (spacers) completes it with hidden rests
         if (last && cmp(cursor, bar.end) < 0 && !spell(sub(bar.end, cursor))) {
-          out.push(gapXml(sub(bar.end, cursor), voice, last, multi))
+          out.push(gapXml(cursor, bar.end, voice, last, multi, bar.start))
           cursor = bar.end
         }
       }

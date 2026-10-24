@@ -154,6 +154,16 @@ describe('LilyPond events → MusicXML', () => {
     ])
   })
 
+  it('keeps the named staves of an orchestral GrandStaff as parts of their own', async () => {
+    const text = (await fixture('cross.tsv'))
+      .replace('\tPianoStaff\t', '\tGrandStaff\t')
+      .replace(/staff\tStaff1\tname=/, 'staff\tStaff1\tname=Horn in F')
+      .replace(/staff\tStaff6\tname=/, 'staff\tStaff6\tname=Horn in E-flat')
+    const root = readXml(eventsToMusicXml(text).xml)
+    const names = children(child(root, 'part-list'), 'score-part').map((p) => value(p, 'part-name'))
+    expect(names).toEqual(['Horn in F', 'Horn in E-flat'])
+  })
+
   it('writes grace notes by kind: slashed acciaccatura, appoggiatura, plain', async () => {
     const { root, doc, xml } = await convert('grace')
     // the grace slurs of \acciaccatura and \appoggiatura, numbered
@@ -315,6 +325,52 @@ describe('LilyPond events → MusicXML', () => {
       [72, 2 * Q, Q],
       [72, 3 * Q, Q / 4],
       [72, 3 * Q + Q / 2, Q / 2],
+    ])
+  })
+
+  it('writes tuplet groups the importer keeps whole: spacers, long spans, scaled runs', async () => {
+    const { root, doc, importReport } = await convert('groups')
+    const notes = notesOf(root)
+    // c8*2/3 s s: the skipped two thirds become hidden rests of the tuplet
+    const hidden = notes.filter((n) => n.attrs['print-object'] === 'no')
+    expect(hidden.map((n) => value(n, 'type'))).toEqual(['eighth', 'eighth'])
+    // \tuplet 3/2 8 { six 16ths }: two brackets; a4*2/3 b8*2/3: one with an eighth unit
+    const marks = notes
+      .filter((n) => child(n, 'pitch'))
+      .map(
+        (n) =>
+          children(child(n, 'notations'), 'tuplet')
+            .map((t) => t.attrs.type)
+            .join() + (value(child(n, 'time-modification'), 'normal-type') ? '/8' : ''),
+      )
+    expect(marks).toEqual([
+      '',
+      'start',
+      '',
+      'stop',
+      'start',
+      '',
+      'stop',
+      'start',
+      '',
+      'stop',
+      'start/8',
+      'stop/8',
+    ])
+    expect(importReport.filter((r) => !harmlessEntry(r))).toEqual([])
+    expect(flat(doc).map((n) => n.start)).toEqual([
+      0,
+      Q,
+      Q + 16,
+      Q + 32,
+      2 * Q,
+      2 * Q + 8,
+      2 * Q + 16,
+      2 * Q + 24,
+      2 * Q + 32,
+      2 * Q + 40,
+      3 * Q,
+      3 * Q + 32,
     ])
   })
 
