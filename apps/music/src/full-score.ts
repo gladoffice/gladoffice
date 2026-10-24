@@ -247,7 +247,9 @@ export function layoutFull(doc: MusicDoc, width: number): LaidSystem[] {
     key: t.key,
     timeSig: t.timeSig,
     ticks: t.beats * TICKS_PER_QUARTER,
-    marks: { tempo: contexts.get(t.section.id)![t.bar - 1]!.marks.tempo },
+    marks: (({ tempo, tempoAt }) => ({ tempo, ...(tempoAt ? { tempoAt } : {}) }))(
+      contexts.get(t.section.id)![t.bar - 1]!.marks,
+    ),
     endingStart: false,
     endingEnd: false,
     repeatPass: Math.max(t.repeatPass, t.pass + 1),

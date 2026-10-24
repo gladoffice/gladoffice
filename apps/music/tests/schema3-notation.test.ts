@@ -1,8 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Schema 3 marks in the editor (docs/spec/music.md, Schema 3 and Editor).
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { newScore, type Bar, type NoteEvent } from '@gladoffice/music-core'
 import { scoreText } from '../src/agent/surface'
+import { layoutFull } from '../src/full-score'
+import { layoutScore } from '../src/layout'
+import { drawSystem } from '../src/notation'
+
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    font: '',
+    measureText: (text: string) => ({
+      width: 8 * text.length,
+      actualBoundingBoxAscent: 8,
+      actualBoundingBoxDescent: 2,
+      actualBoundingBoxLeft: 0,
+      actualBoundingBoxRight: 8 * text.length,
+      fontBoundingBoxAscent: 10,
+      fontBoundingBoxDescent: 3,
+    }),
+  })) as unknown as HTMLCanvasElement['getContext']
+})
 
 const n = (
   pitch: number | null,
@@ -19,6 +37,22 @@ function score(bars: Bar[]) {
   doc.sections = [{ id: 'a', name: 'A', bars }]
   return doc
 }
+function render(doc: ReturnType<typeof score>, full = false, width = 2000) {
+  const systems = (full ? layoutFull : layoutScore)(doc, width)
+  const results = systems.map((s) => {
+    const target = document.createElement('div')
+    document.body.append(target)
+    return { target, bars: drawSystem(target, s.spec) }
+  })
+  return { systems, results, target: results[0]!.target, bars: results.flatMap((s) => s.bars) }
+}
+const views = (doc: ReturnType<typeof score>, check: (r: ReturnType<typeof render>) => void) => {
+  check(render(doc))
+  check(render(doc, true))
+}
+const all = (target: Element, selector: string) => [...target.querySelectorAll(selector)]
+const texts = (target: Element, selector: string) =>
+  all(target, selector).map((e) => e.textContent ?? '')
 
 describe('music schema 3 surface', () => {
   it('music surface reads schema 3 marks', () => {
@@ -56,5 +90,171 @@ describe('music schema 3 surface', () => {
       'tempoAt=[{"at":96,"bpm":60}]',
     ])
       expect(text).toContain(value)
+  })
+})
+
+describe('music schema 3 notation', () => {
+  it('music notation draws slurs, nested and across systems', () => {
+    // An outer slur 1 around an inner slur 2; a stem-down slur 3 above; slur 1 again
+    // from the note that ends the first one (ends before starts); a grace note slurred.
+    views(
+      score([
+        bar([
+          n(60, 8, { slur: { start: [1] } }),
+          n(62, 8, { slur: { start: [2] } }),
+          n(64, 8, { slur: { end: [2] } }),
+          n(65, 8, { slur: { end: [1], start: [1] } }),
+          n(67, 8, { slur: { end: [1] } }),
+          n(84, 8, { slur: { start: [3] } }),
+          n(83, 16, { grace: 'appoggiatura' }),
+          n(81, 4, { slur: { end: [3] } }),
+        ]),
+      ]),
+      ({ target }) => {
+        const slurs = all(target, '.vf-music-slur')
+        expect(slurs).toHaveLength(4)
+        for (const slur of slurs) expect(slur.querySelector('path')).not.toBeNull()
+        expect(slurs.map((s) => s.getAttribute('data-level')).sort()).toEqual(['0', '0', '0', '1'])
+        expect(slurs.map((s) => s.getAttribute('data-side'))).toEqual(
+          expect.arrayContaining(['below', 'above']),
+        )
+        expect(slurs.every((s) => !s.hasAttribute('data-open'))).toBe(true)
+      },
+    )
+    // A slur over four one-bar systems, across voices: started in voice 2, ended in voice 1.
+    const long = score([
+      bar([n(60, 1), n(55, 1, { voice: 2, slur: { start: [4] } })]),
+      bar([n(62, 1)]),
+      bar([n(64, 1)]),
+      bar([n(65, 1, { slur: { end: [4] } })]),
+      bar([n(67, 1, { slur: { start: [5] } })]),
+    ])
+    for (const full of [false, true]) {
+      const { results } = render(long, full, 230)
+      expect(results).toHaveLength(5)
+      const open = results.map(({ target }) =>
+        all(target, '.vf-music-slur').map((s) => s.getAttribute('data-open') ?? ''),
+      )
+      // a slur without an end runs to the end of the score
+      expect(open).toEqual([['end'], ['both'], ['both'], ['start'], ['end']])
+    }
+  })
+
+  it('music notation draws text crescendos with dashes and keeps wedges', () => {
+    const doc = score([
+      bar([
+        n(60, 4, { dyn: 'p', hairpin: 'cresc', hairpinText: { text: 'cresc.', dashes: true } }),
+        n(62, 4),
+        n(64, 4, { dyn: 'sfz' }),
+        n(65, 4, { hairpin: 'dim' }),
+      ]),
+      bar([
+        n(64, 4, { dyn: 'pppp', hairpin: 'dim', hairpinText: { text: 'molto dim.' } }),
+        n(62, 4, { dyn: 'fp' }),
+        n(60, 2, { hairpin: 'cresc', hairpinText: { text: 'cresc.', dashes: true } }),
+      ]),
+      bar([n(62, 1)]),
+      bar([n(64, 1, { dyn: 'ffff' })]),
+    ])
+    views(doc, ({ target }) => {
+      const text = all(target, '.vf-music-hairpin-text')
+      expect(texts(target, '.vf-music-hairpin-text text')).toEqual([
+        'cresc.',
+        'molto dim.',
+        'cresc.',
+      ])
+      expect(text[0]!.querySelector('path')?.getAttribute('stroke-dasharray')).toBeTruthy()
+      expect(text[1]!.querySelector('path')).toBeNull()
+      // only the real hairpin (bar 1, dim to bar 2) is a wedge
+      expect(all(target, '.vf-music-hairpin')).toHaveLength(1)
+      const letters = texts(target, '[data-track="melody"] .vf-annotation')
+      for (const dyn of ['p', 'sfz', 'pppp', 'fp', 'ffff']) expect(letters).toContain(dyn)
+    })
+    for (const full of [false, true]) {
+      const { results } = render(doc, full, 230)
+      expect(results).toHaveLength(4)
+      // the dashes go on over bar 3 without repeating the words, and stop at ffff
+      const third = results[2]!.target
+      expect(third.querySelector('.vf-music-hairpin-text path')).not.toBeNull()
+      expect(third.querySelector('.vf-music-hairpin-text text')).toBeNull()
+      expect(all(results[2]!.target, '.vf-music-hairpin')).toHaveLength(0)
+    }
+  })
+
+  it('music notation draws tremolos, ornaments, techniques, ottavas, words and rehearsal marks', () => {
+    const doc = score([
+      bar(
+        [
+          n(72, 4, {
+            trem: { marks: 3 },
+            tech: 'pizz',
+            words: ['dolce', 'espress.'],
+            rehearsal: 'A',
+          }),
+          n(60, 4, { trem: { marks: 2, pair: true } }),
+          n(64, 4),
+          n(67, 4, { orn: { type: 'trill', upper: 69, accUpper: 1, line: true }, tie: true }),
+        ],
+        { tempoAt: [{ at: 96, bpm: 60 }] },
+      ),
+      bar([
+        n(67, 4, { words: ['\ue5b8'] }),
+        n(65, 4, { orn: { type: 'delayedTurn', upper: 67, lower: 64, accLower: 0 } }),
+        n(65, 4, { orn: { type: 'mordent', lower: 64 } }),
+        n(65, 4, { orn: { type: 'invertedMordent', upper: 67 }, tech: 'arco' }),
+      ]),
+      bar([n(84, 4, { ottava: '8va' }), n(86, 4), n(84, 4, { ottava: 'end' }), n(84, 4)]),
+    ])
+    views(doc, ({ target, bars }) => {
+      const staff = target.querySelector('[data-track="melody"]')!
+      // single tremolo: three slashes on the stem
+      expect(staff.textContent!.split('').length - 1).toBeGreaterThanOrEqual(3)
+      // two-note tremolo: quarters drawn as halves, two strokes between the stems
+      const strokes = all(target, '.vf-music-tremolo')
+      expect(strokes).toHaveLength(1)
+      expect(strokes[0]!.querySelectorAll('path')).toHaveLength(2)
+      expect(bars[0]!.staves[0]!.events.map((e) => e.start)).toEqual([0, 48, 96, 144])
+      // ornaments with their accidentals and the trill's wavy line to the tied note
+      for (const glyph of ['', '', '', '', '', ''])
+        expect(target.textContent).toContain(glyph)
+      expect(target.querySelector('.vf-music-trill-line path')).not.toBeNull()
+      expect(texts(target, '.vf-music-technique text')).toEqual(['pizz.', 'arco'])
+      expect(texts(target, '.vf-music-words text')).toEqual(['dolce espress.', '\ue5b8'])
+      // a SMuFL glyph written as words is drawn in Bravura
+      const glyph = all(target, '.vf-music-words text')[1]!
+      expect(glyph.getAttribute('font-family')).toContain('Bravura')
+      expect(texts(target, '.vf-music-rehearsal text')).toEqual(['A'])
+      expect(
+        target.querySelector('.vf-music-rehearsal path, .vf-music-rehearsal rect'),
+      ).not.toBeNull()
+      expect(target.querySelector('.vf-music-tempo')!.textContent).toContain('60')
+      expect(texts(target, '.vf-music-ottava text')).toEqual(['8va'])
+      // the shifted notes are drawn an octave lower than the same pitch after the end
+      const third = bars[2]!.staves[0]!.events
+      expect(third[0]!.box.y).toBeGreaterThan(third[3]!.box.y + 20)
+      expect(third[2]!.box.y).toBeCloseTo(third[3]!.box.y, 0)
+      // marks above the staff do not overlap one another
+      const ys = all(
+        target,
+        '.vf-music-words text, .vf-music-technique text, .vf-music-rehearsal text',
+      )
+        .filter((t) => ['pizz.', 'dolce espress.', 'A'].includes(t.textContent ?? ''))
+        .map((t) => Number(t.getAttribute('y')))
+      expect(ys).toHaveLength(3)
+      expect(new Set(ys).size).toBe(3)
+    })
+    // an ottava continues over a system break
+    const long = score([
+      bar([n(84, 1, { ottava: '15ma' })]),
+      bar([n(86, 1)]),
+      bar([n(84, 1, { ottava: 'end' })]),
+    ])
+    for (const full of [false, true]) {
+      const { results } = render(long, full, 230)
+      expect(results).toHaveLength(3)
+      expect(texts(results[0]!.target, '.vf-music-ottava text')).toEqual(['15ma'])
+      expect(results[1]!.target.querySelector('.vf-music-ottava path')).not.toBeNull()
+      expect(results[2]!.target.querySelector('.vf-music-ottava')).toBeNull()
+    }
   })
 })
