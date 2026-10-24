@@ -239,20 +239,27 @@ test('a page-anchored top-and-bottom card over the body keeps its page Y and the
     })
     .toBeLessThan(4)
   // no body line runs under the card, and the text resumes right below it
-  // (measured in the editor frame's own coordinates)
-  const { card: c, lines } = await frame.locator('.editor-scroll .doc-page').evaluate((pm) => {
-    const cardEl = [...pm.querySelectorAll('.doc-textbox')].find((e) => e.textContent === 'Card')!
-    const r = cardEl.getBoundingClientRect()
-    const out: Array<{ top: number; bottom: number }> = []
-    for (const p of pm.querySelectorAll(':scope > p')) {
-      if (!p.textContent?.startsWith('Body line')) continue
-      const range = document.createRange()
-      range.selectNodeContents(p)
-      for (const l of range.getClientRects()) out.push({ top: l.top, bottom: l.bottom })
-    }
-    return { card: { top: r.top, bottom: r.bottom }, lines: out }
-  })
-  expect(lines.filter((l) => l.bottom > c.top + 1 && l.top < c.bottom - 1)).toEqual([])
+  // (measured in the editor frame's own coordinates; the text flows once the card is laid out)
+  const measure = () =>
+    frame.locator('.editor-scroll .doc-page').evaluate((pm) => {
+      const cardEl = [...pm.querySelectorAll('.doc-textbox')].find((e) => e.textContent === 'Card')!
+      const r = cardEl.getBoundingClientRect()
+      const out: Array<{ top: number; bottom: number }> = []
+      for (const p of pm.querySelectorAll(':scope > p')) {
+        if (!p.textContent?.startsWith('Body line')) continue
+        const range = document.createRange()
+        range.selectNodeContents(p)
+        for (const l of range.getClientRects()) out.push({ top: l.top, bottom: l.bottom })
+      }
+      return { card: { top: r.top, bottom: r.bottom }, lines: out }
+    })
+  await expect
+    .poll(async () => {
+      const { card: c, lines } = await measure()
+      return lines.filter((l) => l.bottom > c.top + 1 && l.top < c.bottom - 1).length
+    })
+    .toBe(0)
+  const { card: c, lines } = await measure()
   const below = lines.filter((l) => l.top >= c.bottom - 1).map((l) => l.top)
   expect(Math.min(...below) - c.bottom).toBeLessThan(40)
 })
