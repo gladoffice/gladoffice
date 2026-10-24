@@ -147,27 +147,46 @@ window` (`e2e/web/layout.spec.ts`).
 - **Create.** One compact card per category (icon, name, one-line description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text; seven across on a desktop.
-  - A tag on each card's bottom edge names the typical file types it opens:
-    `.docx .doc .odt`, `.xlsx .xls .csv`, `.pptx .ppt .glad` (a new deck saves as
-    `.glad`), `.pdf`, `.glad` (Design and Website & App), `.md .txt .html`. The tag comes from
-    the list of formats each editor opens (`editors` in `apps/web/src/file-kind.ts`): its
-    first few, then the format a new file saves as. A format moved to the front of that
-    list appears on the card. Acceptance: `each card names the typical formats its editor
-opens, and what a new file saves as`.
-  - A quiet line under the description names a few other formats the editor writes
-    ("Also exports: PDF · HTML · PNG"), apart from the open-format tag: Document PDF ·
-    HTML · PNG; Spreadsheet PDF · ODS; Presentation PDF · PNG · MP4 · HTML; Design PNG ·
-    JPG · PDF · SVG; Web & App HTML · PNG · PDF; PDF DOCX · PPTX · XLSX · PNG · TXT; Code
-    & Text DOCX. At most five, true to the editor's export menus and Save As formats,
-    never one the tag already names (`exports` on `homeCategories` in
-    `apps/web/src/file-kind.ts`). The label is translated; the format names are not.
-    Acceptance: `each card names a few other formats its editor writes, apart from the
-ones it opens` (`apps/web/tests/file-kind.test.ts`).
+  - **Format bubbles** (owner decision, 2026-10-23). Two rounded rectangles sit on each
+    card's bottom edge, one at the inline start and one at the inline end, and hang below
+    the card, the way the template count sits on its top edge. Each lists formats one per
+    line, as lower-case extensions (`.pptx`), under a small icon.
+    - **Start bubble, opens and saves** (Lucide `arrow-left-right`): the formats the
+      editor both opens and writes back (Save, Save As or Export), from the list each
+      editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
+      format a new file saves as, then the rest, leaving out what it only opens
+      (`openOnly`: templates, `.xlsb`, `.tsv`, the old `.gladoffice`). Document `.docx .doc
+.odt .docm .dotx .dotm .rtf`; Spreadsheet `.xlsx .xls .csv .ods .xlsm`; Presentation
+      `.pptx .ppt .glad .pptm .ppsx .odp` (a new deck saves as `.glad`); Design and Website
+      & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the other text formats
+      it lists.
+    - **End bubble, exports only** (Lucide `arrow-up-right`, mirrored in right-to-left
+      languages): formats the editor writes but does not open, true to its export menus
+      and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
+      `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
+      App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`. At
+      most five, never one the start bubble names. A category without such formats shows
+      only the start bubble.
+    - A bubble shows at most four lines: a longer list shows its first three and "+N",
+      the number of the others in the language's digits.
+    - Hovering a bubble shows a native title with the whole list: "Opens and saves these
+      formats: …" or "Exports to these formats: …". The same text is the bubble's
+      accessible text; its visible lines are hidden from screen readers. The labels are
+      translated; the format names are not.
+    - The bubbles are not buttons: the default cursor, no hover style or motion of their
+      own (they stay with their card), theme tokens only. The grid's row gap and the
+      space under it leave them room: at every width no bubble overlaps another card or
+      the template strip.
+    - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists the
+formats its editor opens and saves`, `each card's end bubble lists formats its editor
+only exports`, `a bubble shows at most four lines, ending a longer list with +N`;
+      (`e2e/web/layout.spec.ts`) `Home fits in <lang>` also checks that no bubble overlaps
+      another card or the template strip.
   - A tag on the top edge of Presentation, Design and Website & App counts their templates
     ("256 templates"): presentations; websites and app screens; every other category.
     The counts appear once the template catalogue has loaded, after the first paint.
-  - Acceptance: `each create card names its file types, and the template editors count
-their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
+  - Acceptance: `each create card names its file types in two bubbles, and the template
+editors count their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
 template opens in` (`apps/web/tests/template-counts.test.ts`).
   - **Design sizes.** The Design card opens a 1080 × 1080 design at once. A small size
     button on the card's inline-end corner opens a menu of common sizes: Instagram post

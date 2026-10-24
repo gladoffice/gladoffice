@@ -3,6 +3,7 @@
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import {
+    bubbleLines,
     dropFormats,
     homeCategories,
     kindForFile,
@@ -92,6 +93,17 @@
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
   let counts = $state<Partial<Record<string, number>>>({})
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
+  const formatList = $derived(
+    new Intl.ListFormat(htmlLang(currentLang()), { type: 'unit', style: 'short' }),
+  )
+  /** a card's format bubbles (docs/spec/shell.md, Format bubbles); an empty one is left out */
+  const bubbles = ({ opensAndSaves, exports }: (typeof homeCategories)[number]) =>
+    (
+      [
+        { id: 'opensAndSaves', label: 'formatsOpenSave', formats: opensAndSaves },
+        { id: 'exportsOnly', label: 'formatsExportOnly', formats: exports },
+      ] as const
+    ).filter((bubble) => bubble.formats.length)
   $effect(() => {
     const load = () => {
       idle = true
@@ -126,7 +138,7 @@
   <section class="create-section" aria-label={t('startNew')}>
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
-        {@const { id, kind, formats, exports } = category}
+        {@const { id, kind } = category}
         <div
           class="create-slot"
           class:has-sizes={id === 'design'}
@@ -141,9 +153,7 @@
             onfocus={() => prefetchEditor(kind, true)}
             ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
               >{t(`label_${id}`)}</span
-            ><span class="card-description">{t(`description_${id}`)}</span><span
-              class="card-exports">{t('alsoExports', { formats: exports.join(' · ') })}</span
-            ><span class="card-formats">{formats.join(' ')}</span>{#if counts[id]}<span
+            ><span class="card-description">{t(`description_${id}`)}</span>{#if counts[id]}<span
                 class="card-templates">{t('templateCount', { n: number.format(counts[id]) })}</span
               >{/if}</button
           >
@@ -154,6 +164,19 @@
                 createTab('design', undefined, undefined, true, undefined, blank)}
             />
           {/if}
+          {#each bubbles(category) as bubble (bubble.id)}
+            {@const { shown, more } = bubbleLines(bubble.formats)}
+            {@const label = t(bubble.label, { formats: formatList.format(bubble.formats) })}
+            <div class="card-formats {id}" data-formats={bubble.id} title={label}>
+              {@html icon(bubble.id)}<span class="visually-hidden">{label}</span><span
+                class="card-format-lines"
+                aria-hidden="true"
+                >{#each shown as format (format)}<span>{format}</span>{/each}{#if more}<span
+                    class="card-format-more">+{number.format(more)}</span
+                  >{/if}</span
+              >
+            </div>
+          {/each}
         </div>
       {/each}
     </div>

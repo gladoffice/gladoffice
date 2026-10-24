@@ -40,7 +40,7 @@ the project's own mark, provided by the owner.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
 
-Shell toolbar glyphs (including the language picker's `languages`) are vendored Lucide icons (ISC) as above, plus the GitHub mark (`mark-github-16`) from @primer/octicons 19.15.0 (MIT, `apps/web/src/vendor/octicons/`), used only to link to this project's repository.
+Shell toolbar glyphs (including the language picker's `languages`) and the arrows on Home's format bubbles (`arrow-left-right`, `arrow-up-right`) are vendored Lucide icons (ISC) as above, plus the GitHub mark (`mark-github-16`) from @primer/octicons 19.15.0 (MIT, `apps/web/src/vendor/octicons/`), used only to link to this project's repository.
 
 ## Modified by GladOffice: font identities
 
