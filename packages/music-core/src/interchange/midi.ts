@@ -16,7 +16,8 @@ import {
   type TimeSig,
   type Track,
 } from '../model'
-import type { ImportResult, InterchangeNote } from './report'
+import { applyImportMix, type MixUnit } from './import-mix'
+import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { GM_NAMES, drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import {
   attachPedal,
@@ -84,7 +85,7 @@ function keyBytes(key: string): number[] | undefined {
 }
 
 /** A score from a Standard MIDI File, type 0 or 1. */
-export function importMidi(bytes: Uint8Array, options: { title?: string } = {}): ImportResult {
+export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): ImportResult {
   const file = readMidi(bytes)
   const report: InterchangeNote[] = []
   const pending: { at: number; note: InterchangeNote }[] = []
@@ -429,7 +430,16 @@ export function importMidi(bytes: Uint8Array, options: { title?: string } = {}):
     throw new Error(
       `MIDI could not be notated in ${broken.track}, measure ${broken.bar}: ${broken.message}`,
     )
-  return { doc, report }
+  // the mix only, one unit per source track and channel (Default import mix)
+  const units = new Map<string, MixUnit>()
+  for (const track of doc.tracks) {
+    const key = /^midi-\d+-\d+/.exec(track.id)?.[0] ?? track.id
+    const unit = units.get(key)
+    if (unit) unit.tracks.push(track)
+    else units.set(key, { name: track.name, tracks: [track] })
+  }
+  const mix = options.defaultMix === false ? [] : applyImportMix([...units.values()])
+  return { doc, report, mix }
 }
 
 /** A score as a type 1 Standard MIDI File, auto tracks written out as notes. */

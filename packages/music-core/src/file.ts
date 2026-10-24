@@ -240,7 +240,7 @@ export const trackSchema = z.strictObject({
 
 export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
-  schema: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  schema: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   meta: z.strictObject({
     title: z.string().max(200),
     composer: z.string().max(200).optional(),
@@ -288,10 +288,11 @@ export const musicDocSchema = z.strictObject({
     driveDb: finite,
     gainDb: finite,
     limiter: z.boolean(),
+    compression: finite.optional(),
   }),
 })
 
-/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-3.json). */
+/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-4.json). */
 export function gladmusicJsonSchema(): Record<string, unknown> {
   return {
     $id: `https://gladoffice.com/schema/gladmusic-${SCHEMA_VERSION}.json`,
@@ -340,6 +341,11 @@ export function parseMusicFile(input: Uint8Array | string): MusicDoc {
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
   const doc = parsed.data as MusicDoc
+  if (doc.schema < 4) {
+    const path = schema4Path(doc)
+    if (path)
+      throw new MusicFileError(`needs schema 4 (the file says "schema": ${doc.schema})`, path)
+  }
   if (doc.schema < 3) {
     const path = schema3Path(doc)
     if (path)
@@ -435,9 +441,13 @@ export function schema3Path(doc: MusicDoc): string | undefined {
   return undefined
 }
 
+/** The JSON path of the schema 4 field the score uses, or undefined. */
+export const schema4Path = (doc: MusicDoc): string | undefined =>
+  doc.master.compression !== undefined ? 'master.compression' : undefined
+
 /** The lowest schema that holds the score (docs/spec/music.md, File format). */
 export const requiredSchema = (doc: MusicDoc): SchemaVersion =>
-  schema3Path(doc) ? 3 : schema2Path(doc) ? 2 : 1
+  schema4Path(doc) ? 4 : schema3Path(doc) ? 3 : schema2Path(doc) ? 2 : 1
 
 /** Tuplet groups close exactly; grace notes are notes, untied and outside a group's count. */
 function validateVoice(events: NoteEvent[], at: (index: number) => string): void {
@@ -826,6 +836,7 @@ function canonical(doc: MusicDoc): MusicDoc {
       driveDb: doc.master.driveDb,
       gainDb: doc.master.gainDb,
       limiter: doc.master.limiter,
+      ...(doc.master.compression !== undefined ? { compression: doc.master.compression } : {}),
     },
   }
 }

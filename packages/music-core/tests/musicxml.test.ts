@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { importMusicXml, exportMusicXml } from '../src/interchange/musicxml'
+import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
 import { checkScore } from '../src/check'
@@ -27,6 +27,12 @@ import {
   type MusicDoc,
 } from '../src/model'
 
+/**
+ * These tests are about notation, so they import without the default mix (tested in
+ * import-mix.test.ts): a round trip then compares notes, not the mix MusicXML cannot carry.
+ */
+const importMusicXml: typeof importWithMix = (input, options = {}) =>
+  importWithMix(input, { defaultMix: false, ...options })
 const fixture = (name: string) => readFile(new URL(`./fixtures/musicxml/${name}`, import.meta.url))
 const score = (body: string) =>
   `<?xml version="1.0"?><score-partwise version="4.0"><work><work-title>Feature study</work-title></work><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`
@@ -293,8 +299,13 @@ describe('MusicXML', () => {
         measure: 17,
         what: 'second ornament turn',
       })
+      // the default mix is printed as information, apart from the deviations
+      expect(lines).toContainEqual({
+        file: input,
+        mix: { track: 'Piano', pan: 0, gainDb: 0, reverbSend: 0.3, seat: 'solo; full level' },
+      })
       const saved = parseMusicFile(await readFile(join(dir, 'reports.gladmusic')))
-      expect(saved).toEqual((await importMusicXml(await fixture('reports.musicxml'))).doc)
+      expect(saved).toEqual((await importWithMix(await fixture('reports.musicxml'))).doc)
       const failed = spawnSync(
         'bun',
         [script, join(dir, 'missing.musicxml'), input, '--out', dir],

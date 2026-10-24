@@ -6,9 +6,10 @@
  * a full render.
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
-import { DRUM_PRESETS, effectiveParams, type Master, type MusicDoc, type Track } from '../model'
+import { DRUM_PRESETS, effectiveParams, type MusicDoc, type Track } from '../model'
 import { renderVoice, voiceSeconds } from './instruments'
 import { voiceOf } from './instruments/index'
+import { applyMaster, compressorFor } from './master'
 import { hash32, mulberry32 } from './prng'
 import { reverbPlan, reverberate } from './reverb'
 
@@ -197,17 +198,6 @@ export function renderLength(specs: SegmentSpec[], tail: number): number {
   return specs.reduce((end, s) => Math.max(end, s.start + s.length), 0) + tail
 }
 
-/** `× driveDb`, `tanh` when the limiter is on, `× gainDb`, in place. */
-export function applyMaster(master: Master, left: Float32Array, right: Float32Array): void {
-  const drive = dbToGain(master.driveDb)
-  const gain = dbToGain(master.gainDb)
-  for (const channel of [left, right])
-    for (let i = 0; i < channel.length; i++) {
-      const x = channel[i]! * drive
-      channel[i] = (master.limiter ? Math.tanh(x) : x) * gain
-    }
-}
-
 export interface RenderOptions {
   /** seconds; default 0 */
   from?: number
@@ -228,8 +218,10 @@ export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoB
   const specs = segmentSpecs(doc, arrangement, sr)
   const plan = reverbPlan(doc.master.reverb, sr)
   const total = renderLength(specs, plan.tail)
-  const s0 = Math.max(0, Math.round((options.from ?? 0) * sr))
+  const from = Math.max(0, Math.round((options.from ?? 0) * sr))
   const s1 = Math.min(total, options.to === undefined ? total : Math.round(options.to * sr))
+  // the compressor's detector runs from the piece's start, so a part needs the mix before it
+  const s0 = compressorFor(doc.master, sr) ? 0 : Math.min(from, s1)
   const n = Math.max(0, s1 - s0)
   const left = new Float32Array(n)
   const right = new Float32Array(n)
@@ -258,6 +250,8 @@ export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoB
   }
   if (doc.master.reverb.wet > 0)
     reverberate(plan, sendL, sendR, left, right, s0, doc.master.reverb.wet)
-  applyMaster(doc.master, left, right)
-  return { left, right, sampleRate: sr }
+  applyMaster(doc.master, left, right, sr)
+  if (s0 === from) return { left, right, sampleRate: sr }
+  const skip = Math.min(from, s1) - s0
+  return { left: left.slice(skip), right: right.slice(skip), sampleRate: sr }
 }

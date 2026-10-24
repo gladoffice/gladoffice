@@ -11,6 +11,7 @@ export {
   requiredSchema,
   schema2Path,
   schema3Path,
+  schema4Path,
   serialize,
   serializeText,
   validateReferences,
@@ -48,5 +49,6 @@ export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
 export { importMusicXml, exportMusicXml } from './interchange/musicxml'
 export { importMidi, exportMidi } from './interchange/midi'
-export type { ImportResult, InterchangeNote } from './interchange/report'
+export type { ImportOptions, ImportResult, InterchangeNote } from './interchange/report'
+export type { MixNote } from './interchange/import-mix'
 export { programForPreset, presetForProgram } from './interchange/gm'

@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises'
 import { renderScore, type MusicDoc, type StereoBuffer } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
-import { applyMaster } from '../../music-core/src/synth/render'
+import { applyMaster, compressorFor } from '../../music-core/src/synth/master'
 import { mulberry32 } from '../../music-core/src/synth/prng'
 
 setDataSource(
@@ -153,7 +153,7 @@ function mastered(raw: StereoBuffer, doc: MusicDoc, delta: number): StereoBuffer
   const scale = 10 ** (delta / 20)
   const left = Float32Array.from(raw.left, (x) => x * scale)
   const right = Float32Array.from(raw.right, (x) => x * scale)
-  applyMaster(doc.master, left, right)
+  applyMaster(doc.master, left, right, raw.sampleRate)
   return { left, right, sampleRate: raw.sampleRate }
 }
 
@@ -166,26 +166,41 @@ function commonGain(raw: StereoBuffer, doc: MusicDoc): { delta: number; metrics:
   const rawPeak = 10 ** (measure(raw).peakDb / 20)
   const wantedPeak = 10 ** (-0.65 / 20) / outputGain
   const peakInput = doc.master.limiter && wantedPeak < 1 ? Math.atanh(wantedPeak) : wantedPeak
+  // the compressor never lifts a sample above −1 dBFS, so the input peak still bounds the gain
+  const compressing = !!compressorFor(doc.master, raw.sampleRate)
   const peakDb =
     doc.master.limiter && wantedPeak >= 1
       ? Infinity
       : 20 * Math.log10(peakInput / (rawPeak * drive))
+  const quarter: StereoBuffer = {
+    left: compressing ? raw.left.filter((_, i) => i % 4 === 0) : raw.left,
+    right: compressing ? raw.right.filter((_, i) => i % 4 === 0) : raw.right,
+    sampleRate: raw.sampleRate / 4,
+  }
   let lo = Math.max(...doc.tracks.map((t) => -60 - t.mix.gainDb))
   let hi = Math.min(peakDb, ...doc.tracks.map((t) => 12 - t.mix.gainDb))
   for (let iteration = 0; iteration < 11; iteration++) {
     const db = (lo + hi) / 2
-    const scale = drive * 10 ** (db / 20)
-    let sum = 0
-    let count = 0
-    // This samples only the gain search. The acceptance gate below visits all samples.
-    for (const channel of [raw.left, raw.right])
-      for (let i = 0; i < channel.length; i += 32) {
-        const x = channel[i]! * scale
-        const value = (doc.master.limiter ? Math.tanh(x) : x) * outputGain
-        sum += value * value
-        count++
-      }
-    if (10 * Math.log10(sum / count) < -16.5) lo = db
+    let rms: number
+    if (compressing) {
+      // the compressor needs a continuous signal: master every 4th sample at a quarter of the
+      // rate (its time constants scale with it). The acceptance gate below visits all samples.
+      rms = measure(mastered(quarter, doc, db)).rmsDb
+    } else {
+      const scale = drive * 10 ** (db / 20)
+      let sum = 0
+      let count = 0
+      // This samples only the gain search. The acceptance gate below visits all samples.
+      for (const channel of [raw.left, raw.right])
+        for (let i = 0; i < channel.length; i += 32) {
+          const x = channel[i]! * scale
+          const value = (doc.master.limiter ? Math.tanh(x) : x) * outputGain
+          sum += value * value
+          count++
+        }
+      rms = 10 * Math.log10(sum / count)
+    }
+    if (rms < -16.5) lo = db
     else hi = db
   }
   const delta = Math.floor(((lo + hi) / 2) * 1000) / 1000
@@ -195,7 +210,7 @@ function commonGain(raw: StereoBuffer, doc: MusicDoc): { delta: number; metrics:
 export async function renderAndBalance(input: MusicDoc): Promise<Balanced> {
   const doc = structuredClone(input)
   await loadDataFor(doc)
-  const neutral = { ...doc.master, driveDb: 0, gainDb: 0, limiter: false }
+  const neutral = { ...doc.master, driveDb: 0, gainDb: 0, limiter: false, compression: 0 }
   // Uniform track gain scales both dry and reverb buses linearly, before the preserved
   // nonlinear master. Reuse the complete render for gain search instead of resynthesizing.
   let raw = renderScore({ ...doc, master: neutral })

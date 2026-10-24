@@ -9,8 +9,8 @@ import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 
 /** The newest schema this app writes and reads; schema 1 is still read and written. */
-export const SCHEMA_VERSION = 3
-export const SCHEMA_VERSIONS = [1, 2, 3] as const
+export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSIONS = [1, 2, 3, 4] as const
 export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number]
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -270,7 +270,11 @@ export interface Master {
   driveDb: number
   gainDb: number
   limiter: boolean
+  /** schema 4: the gentle bus compressor's amount, 0 (off) to 2; 1 when omitted */
+  compression?: number
 }
+/** The compressor's amount when a score does not store one (docs/spec/music.md, Schema 4). */
+export const DEFAULT_COMPRESSION = 1
 export interface Global {
   bpm: number
   key: string
@@ -749,6 +753,7 @@ export const MIX_RANGES = {
 export const MASTER_RANGES = {
   driveDb: { min: -24, max: 24 },
   gainDb: { min: -60, max: 12 },
+  compression: { min: 0, max: 2 },
 } as const
 export const BPM_RANGE = { min: 20, max: 300 } as const
 

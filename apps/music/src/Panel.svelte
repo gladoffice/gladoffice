@@ -2,6 +2,7 @@
 <script lang="ts">
   import {
     BPM_RANGE,
+    DEFAULT_COMPRESSION,
     MASTER_RANGES,
     MIX_RANGES,
     PRESET_GROUPS,
@@ -251,6 +252,7 @@
     </div>
   {:else if tab === 'master'}
     {@const reverb = doc.master.reverb}
+    {@const compression = doc.master.compression ?? DEFAULT_COMPRESSION}
     <div class="music-panel-body" role="tabpanel">
       <h3>{t('reverb')}</h3>
       {#each [['decay', 'reverbDecay', 0.05, REVERB_RANGES.decay], ['preDelayMs', 'reverbPreDelay', 1, REVERB_RANGES.preDelayMs], ['damping', 'reverbDamping', 0.01, REVERB_RANGES.damping], ['wet', 'reverbWet', 0.01, REVERB_RANGES.wet]] as const as [field, key, step, range] (field)}
@@ -293,6 +295,36 @@
         />
         <span>{t('limiter')}</span>
       </label>
+      <label class="music-check">
+        <input
+          type="checkbox"
+          checked={compression > 0}
+          onchange={(event) =>
+            apply([
+              {
+                op: 'set_master',
+                compression: (event.currentTarget as HTMLInputElement).checked
+                  ? DEFAULT_COMPRESSION
+                  : 0,
+              },
+            ])}
+        />
+        <span>{t('compression')}</span>
+      </label>
+      {#if compression > 0}
+        <label class="music-field">
+          <span>{t('compressionAmount')}</span>
+          <input
+            type="range"
+            min="0.1"
+            max={MASTER_RANGES.compression.max}
+            step="0.1"
+            value={compression}
+            onchange={(event) => apply([{ op: 'set_master', compression: number(event) }])}
+          />
+          <output>{fixed(compression, 0.1)}</output>
+        </label>
+      {/if}
     </div>
   {:else if tab === 'marks'}
     <MarksPanel {strings} target={markTarget} readOnly={marksReadOnly} run={runMarks} />
