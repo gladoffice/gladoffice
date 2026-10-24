@@ -15,6 +15,7 @@
  */
 import type { Random } from '../synth/prng'
 import { mix, noise, svf, type Signal } from './dsp'
+import { reverbPlan, reverberate } from '../synth/reverb'
 
 /** a noise band of an event: centre (Hz), level (dB), attack (ms), decay time constant (ms) */
 export type ModelBand = [f: number, db: number, attack: number, decay: number]
@@ -169,6 +170,12 @@ export interface TextureRecipe {
   /** crackle: grains per second and their decay (ms); 0 is a smooth texture */
   grains: number
   grain: number
+  /**
+   * crinkle: micro-transients per second in each frame (measured above 3 kHz); the bands
+   * from `crackleFrom` Hz up become sparse grains at that density, at the same level
+   */
+  crackle?: number[]
+  crackleFrom?: number
   /** events on top (the flick) */
   events: ModelEvent[]
   eventDb: number
@@ -186,15 +193,33 @@ function renderTexture(r: TextureRecipe, sr: number, rng: Random): Signal {
     crackle[i] = r.grains ? 0.35 + g : 1
     g *= kg
   }
+  // crinkle grains at the measured density, scaled to unit RMS so the band levels hold
+  const crinkle = new Float64Array(n)
+  if (r.crackle?.length) {
+    const tau = (r.grain / 1000) * sr
+    const k = Math.exp(-1 / tau)
+    let c = 0
+    for (let i = 0; i < n; i++) {
+      const density = Math.max(
+        1,
+        r.crackle[Math.min(r.crackle.length - 1, Math.floor((i / sr) * (1000 / r.frame)))]!,
+      )
+      if (rng.next() < density / sr) c += (rng.next() < 0.5 ? -1 : 1) * (0.5 + rng.next())
+      crinkle[i] =
+        (0.25 + Math.abs(c)) / Math.sqrt(0.0625 + (density * (r.grain / 1000) * 1.08) / 2)
+      c *= k
+    }
+  }
   r.bands.forEach((f, b) => {
     if (f >= sr * 0.47) return
     const band = bandNoise(n, sr, f, r.q, rng)
+    const sparse = r.crackle?.length && f >= (r.crackleFrom ?? 2000)
     for (let i = 0; i < n; i++) {
       const x = (i / sr) * (1000 / r.frame)
       const k = Math.min(r.frames.length - 1, Math.floor(x))
       const j = Math.min(r.frames.length - 1, k + 1)
       const db = r.frames[k]![b]! + (r.frames[j]![b]! - r.frames[k]![b]!) * (x - k)
-      out[i] = out[i]! + band[i]! * 10 ** (db / 20) * crackle[i]!
+      out[i] = out[i]! + band[i]! * 10 ** (db / 20) * (sparse ? crinkle[i]! : crackle[i]!)
     }
   })
   const events = renderEvents(
@@ -205,7 +230,96 @@ function renderTexture(r: TextureRecipe, sr: number, rng: Random): Signal {
   return mix(out, events, sr, 0, 10 ** (r.eventDb / 20))
 }
 
-export type Model = EventRecipe | CrowdRecipe | TextureRecipe
+// ── applause from synthesized claps ─────────────────────────────────────
+
+/** a clap type measured from single-clap recordings: its bands and their spread (dB) */
+export interface ClapTemplate {
+  bands: ModelBand[]
+  spread: number[]
+}
+
+export interface ClappersRecipe {
+  kind: 'clappers'
+  seconds: number
+  templates: ClapTemplate[]
+  clappers: number
+  /** claps per second, each clapper's own within [min, max] */
+  rate: [number, number]
+  /** a clap's timing jitter, as a share of the clapper's period */
+  jitter: number
+  /** the crowd's level, dB at 100 ms steps (the swell and the fade) */
+  level: number[]
+  /** the room: reverb decay (s) and its level (dB) */
+  room: number
+  roomDb: number
+  q: number
+  /** the crowd's colour against the claps' (the reference's room and microphone), dB per band */
+  eq?: number[]
+}
+
+/** one clap: a template's bands with this clap's variation, its spectrum shifted by `shift` octaves */
+export function renderClap(
+  t: ClapTemplate,
+  shift: number,
+  dark: number,
+  sr: number,
+  q: number,
+  rng: Random,
+  eq: number[] = [],
+): Signal {
+  const n = Math.round(0.08 * sr)
+  const out = new Float64Array(n)
+  t.bands.forEach(([f, db, a, d], k) => {
+    const fc = f * 2 ** shift
+    if (fc >= sr * 0.47) return
+    const vary = (rng.next() * 2 - 1) * (t.spread[k] ?? 0)
+    // a farther clapper loses its highs
+    const g =
+      10 ** ((db + (eq[k] ?? 0) + vary * 0.7 - dark * Math.max(0, Math.log2(fc / 1000))) / 20)
+    const band = bandNoise(n, sr, fc, q, rng)
+    for (let i = 0; i < n; i++) out[i] = out[i]! + band[i]! * g * envelopeAt(i, sr, a, d)
+  })
+  return out
+}
+
+function renderClappers(r: ClappersRecipe, sr: number, rng: Random): Signal {
+  const n = Math.round(r.seconds * sr)
+  const out = new Float64Array(n)
+  for (let c = 0; c < r.clappers; c++) {
+    const template = r.templates[Math.floor(rng.next() * r.templates.length)]!
+    const period = 1 / (r.rate[0] + rng.next() * (r.rate[1] - r.rate[0]))
+    const shift = (rng.next() * 2 - 1) * 0.2
+    const gain = 10 ** ((-8 * rng.next()) / 20)
+    const dark = 4 * rng.next()
+    // each starts within the first beat of the swell, and keeps its own beat with jitter
+    for (
+      let t = rng.next() * period;
+      t < r.seconds;
+      t += period * (1 + (rng.next() * 2 - 1) * r.jitter)
+    ) {
+      const level = 10 ** (at(r.level, t) / 20)
+      if (level < 0.02) continue
+      mix(
+        out,
+        renderClap(template, shift, dark, sr, r.q, rng, r.eq),
+        sr,
+        t,
+        gain * level * (0.7 + 0.6 * rng.next()),
+      )
+    }
+  }
+  // the room
+  if (r.roomDb > -60) {
+    const plan = reverbPlan({ decay: r.room, preDelayMs: 8, damping: 0.4, wet: 1 }, sr)
+    const left = new Float64Array(n)
+    const right = new Float64Array(n)
+    reverberate(plan, out, out, left, right, 0, 10 ** (r.roomDb / 20))
+    for (let i = 0; i < n; i++) out[i] = out[i]! + (left[i]! + right[i]!) / 2
+  }
+  return out
+}
+
+export type Model = EventRecipe | CrowdRecipe | TextureRecipe | ClappersRecipe
 
 /** a model's raw signal at `sr` (renderSfx finishes it as every sound) */
 export function renderModel(model: Model, sr: number, rng: Random): Signal {
@@ -213,5 +327,7 @@ export function renderModel(model: Model, sr: number, rng: Random): Signal {
     ? renderEvents(model, sr, rng)
     : model.kind === 'crowd'
       ? renderCrowd(model, sr, rng)
-      : renderTexture(model, sr, rng)
+      : model.kind === 'clappers'
+        ? renderClappers(model, sr, rng)
+        : renderTexture(model, sr, rng)
 }

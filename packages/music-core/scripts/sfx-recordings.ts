@@ -21,10 +21,10 @@ const CUTS: Record<
   { file: string; from: number; to: number; fadeIn: number; fadeOut: number }
 > = {
   applause: { file: '583130_6549161.ogg', from: 0.05, to: 3.25, fadeIn: 60, fadeOut: 1200 },
-  camera: { file: '338220_5450487.ogg', from: 0, to: 0.6, fadeIn: 2, fadeOut: 60 },
+  camera: { file: 'bigsoundbank-2394.flac', from: 0, to: 0.37, fadeIn: 2, fadeOut: 20 },
   'cash-register': { file: '452572_612689.ogg', from: 32.25, to: 33.95, fadeIn: 5, fadeOut: 250 },
   hammer: { file: '118341_1535323.ogg', from: 0.85, to: 1.49, fadeIn: 2, fadeOut: 60 },
-  'page-turn': { file: '136778_2207512.ogg', from: 0.55, to: 1.62, fadeIn: 30, fadeOut: 120 },
+  'page-turn': { file: 'bigsoundbank-2211.flac', from: 0.03, to: 1.3, fadeIn: 5, fadeOut: 100 },
 }
 
 const [dir, out] = process.argv.slice(2)

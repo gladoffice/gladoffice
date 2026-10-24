@@ -23,15 +23,30 @@ def events(id, seconds, rise, floor, q, mode_db, majors='', prune=45, extra=None
             e['modes'] = [[f, db, d] for f, db, d in m['modes']]
     if extra: ev = sorted(ev + extra, key=lambda e: e['t'])
     return {'kind': 'events', 'seconds': seconds, 'events': ev, 'q': q, 'modeDb': mode_db}
+# the clap types: Joseph SARDIN's single claps on BigSoundBank (sources/, CC0)
+sources = os.path.join(refs, 'sources')
+templates = json.loads(run('clapfit.py', *[os.path.join(sources, f'bigsoundbank-{n}.flac') for n in (1765, 1766, 1767)]))
+# the claps were recorded close in a dry room; the reference crowd through a phone in a small
+# room: its colour, measured as the half-octave difference of their long-term spectra
+# (two passes, applause rendered against the reference)
+EQ = [1.1, -0.7, -3.3, -3.5, -5.7, -3.8, 0.2, 2.7, 6.6, 6.3, -1.3, -0.3, 1.6, 0.3]
+for t in templates:
+    keep = [i for i, b in enumerate(t['bands']) if b[1] > -100]
+    t['bands'] = [t['bands'][i] for i in keep]
+    t['spread'] = [t['spread'][i] for i in keep]
+    t.pop('onsets'); t.pop('claps')
+crowd = json.loads(run('crowd.py', os.path.join(refs, 'applause.wav'), '40', '0.5', '10', '80', '0.5', '-12', '4', '--print'))
 models = {
-    'applause': json.loads(run('crowd.py', os.path.join(refs, 'applause.wav'), '40', '0.5', '10', '80', '0.5', '-12', '4', '--print')),
-    'camera': events('camera', 0.6, 4, -45, 3, 20),
+    'applause': {'kind': 'clappers', 'seconds': 3.2, 'templates': templates, 'clappers': 30, 'rate': [3, 6],
+                 'jitter': 0.08, 'level': crowd['level'], 'room': 0.6, 'roomDb': -10, 'q': 4, 'eq': EQ},
+    'camera': events('camera', 0.37, 6, -40, 3, 0),
     # the bell's partials measured by hand (frequency, level, decay, attack): the key and
     # the mechanism are fitted with the bell notched out
     'cash-register': events('cash-register', 1.7, 6, -40, 4, 30, prune=40, notch='1720.6,4323.5,4353.1,7611',
         extra=[{'t': 0.44, 'bands': [], 'modes': [[1720.6, 0, 780, 220], [1738.8, -20, 780, 220], [4323.5, 0, 170, 200], [4353.1, -2, 200, 80], [7611, 1, 60, 60], [7629.8, -3, 45, 30]]}]),
     'hammer': events('hammer', 0.637, 6, -40, 4, 0),
-    'page-turn': json.loads(run('texture.py', os.path.join(refs, 'page-turn.wav'), '1.07', '10', '4', '0', '3', '--print')),
+    # paper: band levels per 10 ms, with its crinkle (micro-transients above 3 kHz) per frame
+    'page-turn': json.loads(run('texture.py', os.path.join(refs, 'page-turn.wav'), '1.27', '10', '4', '0', '1.5', '--print', env=env(CRINKLE_DB=5, CRINKLE_FROM=4000))),
 }
 out = os.path.join(here, '..', '..', 'src', 'sfx', 'models.ts')
 c = lambda v: json.dumps(v, separators=(',', ':'))

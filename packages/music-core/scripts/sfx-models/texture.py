@@ -12,7 +12,17 @@ fr=np.fft.rfftfreq(n,1/sr)
 frames=[]
 for row in S:
     frames.append([round(float(10*np.log10(row[(fr>=fc/2**0.25)&(fr<fc*2**0.25)].sum()/n+1e-12)),0) for fc in BANDS])
-out={'kind':'texture','seconds':sec,'bands':BANDS,'frames':frames,'frame':frame_ms,'q':q,'grains':grains,'grain':grain,'events':[],'eventDb':0}
+# crinkle: micro-transients above 3 kHz per frame (peaks of the 0.5 ms envelope 8 dB over its 10 ms median)
+spec=np.fft.rfft(x); f_=np.fft.rfftfreq(len(x),1/sr); hp=np.fft.irfft(np.where(f_>3000,spec,0),len(x))
+w=max(1,int(sr*0.0005)); env=20*np.log10(np.sqrt(np.convolve(hp**2,np.ones(w)/w,'same'))+1e-9)
+med=np.array([np.median(env[max(0,i-int(sr*0.005)):i+int(sr*0.005)]) for i in range(0,len(env),w)])
+e2=env[::w]; pk=[i for i in range(1,len(e2)-1) if e2[i]>e2[i-1] and e2[i]>=e2[i+1] and e2[i]-med[i]>float(__import__("os").environ.get("CRINKLE_DB","8"))]
+crackle=[0]*len(frames)
+for i in pk:
+    k=int(i*w/hop)
+    if k<len(crackle): crackle[k]+=1
+crackle=[round(c*1000/frame_ms) for c in crackle]
+out={'kind':'texture','seconds':sec,'bands':BANDS,'frames':frames,'frame':frame_ms,'q':q,'grains':grains,'grain':grain,'events':[],'eventDb':0,'crackle':crackle,'crackleFrom':float(__import__('os').environ.get('CRINKLE_FROM','4000'))}
 if '--print' in sys.argv: print(json.dumps(out))
 else: json.dump(out,open('pt.json','w'))
 if '--print' not in sys.argv: print(len(frames),'frames x',len(BANDS))

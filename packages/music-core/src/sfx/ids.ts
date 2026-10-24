@@ -24,7 +24,7 @@ export const SFX = [
     id: 'camera',
     label: 'Camera',
     file: 'camera.wav',
-    seconds: 0.6,
+    seconds: 0.37,
     author: RECIPES,
   },
   {
@@ -55,7 +55,7 @@ export const SFX = [
     id: 'page-turn',
     label: 'Page turn',
     file: 'pageturn.wav',
-    seconds: 1.07,
+    seconds: 1.27,
     author: RECIPES,
   },
   { id: 'sparkle', label: 'Sparkle', file: 'sparkle.wav', seconds: 1.2, author: RECIPES },
