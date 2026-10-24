@@ -16,7 +16,8 @@ export const SFX = [
     label: 'Applause',
     file: 'applause.wav',
     seconds: 3.2,
-    author: RECIPES,
+    author: 'GPT 6.1 Sol xhigh',
+    source: 'AudioSea, Freesound 583130 (CC0); Joseph SARDIN, BigSoundBank 1765, 1766, 1767 (CC0)',
   },
   { id: 'arrow', label: 'Arrow', file: 'arrow.wav', seconds: 0.6, author: RECIPES },
   { id: 'breeze', label: 'Breeze', file: 'breeze.wav', seconds: 2, author: RECIPES },
@@ -82,6 +83,7 @@ export interface SfxInfo {
   file: string
   seconds: number
   author: string
+  source?: string
 }
 
 const BY_ID = new Map<string, SfxInfo>(SFX.map((s) => [s.id, s as SfxInfo]))

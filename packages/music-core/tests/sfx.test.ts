@@ -16,6 +16,7 @@ import {
 } from '../src/sfx'
 import { svf } from '../src/sfx/dsp'
 import { encodeWav } from '../src/wav'
+import { onsetsPerSecond } from '../scripts/sfx-models/score'
 
 const RATE = 44_100
 /** level, DC and fades, the same rules for every sound */
@@ -93,7 +94,26 @@ describe('sfx', { timeout: 300_000 }, () => {
   })
 
   it('every sound has an author', () => {
-    for (const s of SFX) expect(sfxInfo(s.id).author, s.id).toBe('Claude Opus 5.5')
+    for (const s of SFX)
+      expect(sfxInfo(s.id).author, s.id).toBe(
+        s.id === 'applause' ? 'GPT 6.1 Sol xhigh' : 'Claude Opus 5.5',
+      )
+  })
+
+  it('previewing applause produces a room texture with the measured prominent clap density', () => {
+    const x = renderSfx('applause', SFX_FILE_RATE)
+    // AudioSea's reference: 12.1875 prominent peaks/s with this unchanged detector.
+    const rate = onsetsPerSecond(x, SFX_FILE_RATE)
+    expect(rate).toBeGreaterThanOrEqual(12.1875 * 0.7)
+    expect(rate).toBeLessThanOrEqual(12.1875 * 1.3)
+    const energy = (a: ArrayLike<number>) => Array.from(a).reduce((s, v) => s + v * v, 0)
+    // A dense field stays audible between the prominent claps, including its room tail.
+    for (let at = 0.3; at < 2.7; at += 0.1) {
+      const e = energy(
+        x.subarray(Math.round(at * SFX_FILE_RATE), Math.round((at + 0.04) * SFX_FILE_RATE)),
+      )
+      expect(e / (0.04 * SFX_FILE_RATE)).toBeGreaterThan(1e-5)
+    }
   })
 
   it('the thud is clearly audible on laptop speakers and still heavy', () => {

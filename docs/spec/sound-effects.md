@@ -15,12 +15,12 @@ AI use; the label's artboard dictionary key is the label with the `|sound` conte
 (`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
-templates have `author` and pieces `meta.composer`): the recipe's writer, "Claude Opus 5.5".
+templates have `author` and pieces `meta.composer`): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
 Every sound is synthesized; five are analysed from reference recordings (Analysed recipes).
 
 | `id`             | Label          | File name        | Length | What it is                                                                                    |
 | ---------------- | -------------- | ---------------- | ------ | --------------------------------------------------------------------------------------------- |
-| `applause`       | Applause       | `applause.wav`   | 3.2 s  | 30 virtual clappers, each with its own clap type, tempo and place, in a room                  |
+| `applause`       | Applause       | `applause.wav`   | 3.2 s  | a fitted auditory texture of overlapping hand claps in a room                                 |
 | `arrow`          | Arrow          | `arrow.wav`      | 0.6 s  | a short rising whoosh, then a wooden thunk                                                    |
 | `breeze`         | Breeze         | `breeze.wav`     | 2.0 s  | soft filtered noise that rises and falls                                                      |
 | `camera`         | Camera         | `camera.wav`     | 0.37 s | a digital SLR's shutter (Nikon D70S): fitted clicks                                           |
@@ -82,14 +82,14 @@ turn) did not sound like the real thing. They were briefly replaced by CC0 recor
 recorded audio ships. The recordings are **reference recordings used for tuning** only:
 not in the repository, not in the product.
 
-| `id`            | Reference (recordist, CC0 1.0 or public domain as its page says)                                                                                                   | Cut           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| (clap types)    | Joseph SARDIN, "Applause #1, #2, #3" (one person clapping), BigSoundBank 1765, 1766, 1767, https://bigsoundbank.com/applause-1-s1765.html (and -2-s1766, -3-s1767) | every clap    |
-| `applause`      | AudioSea, https://freesound.org/people/AudioSea/sounds/583130/                                                                                                     | 0.05-3.25 s   |
-| `camera`        | Joseph SARDIN, "Trigger camera SLR type (Nikon D70S)", BigSoundBank 2394, https://bigsoundbank.com/trigger-of-camera-1-s2394.html                                  | 0-0.37 s      |
-| `cash-register` | kyles, https://freesound.org/people/kyles/sounds/452572/                                                                                                           | 32.25-33.95 s |
-| `hammer`        | Julien_Matthey, https://freesound.org/people/Julien_Matthey/sounds/118341/                                                                                         | 0.85-1.49 s   |
-| `page-turn`     | Joseph SARDIN, "Pages that turn #4", BigSoundBank 2211, https://bigsoundbank.com/pages-that-turn-4-s2211.html                                                      | 0.03-1.3 s    |
+| `id`            | Reference (recordist, CC0 1.0 or public domain as its page says)                                                                                               | Cut           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| (clap types)    | Joseph SARDIN, "Applause #1, #2, #3" (sparse clapping), BigSoundBank 1765, 1766, 1767, https://bigsoundbank.com/applause-1-s1765.html (and -2-s1766, -3-s1767) | every clap    |
+| `applause`      | AudioSea, https://freesound.org/people/AudioSea/sounds/583130/                                                                                                 | 0.05-3.25 s   |
+| `camera`        | Joseph SARDIN, "Trigger camera SLR type (Nikon D70S)", BigSoundBank 2394, https://bigsoundbank.com/trigger-of-camera-1-s2394.html                              | 0-0.37 s      |
+| `cash-register` | kyles, https://freesound.org/people/kyles/sounds/452572/                                                                                                       | 32.25-33.95 s |
+| `hammer`        | Julien_Matthey, https://freesound.org/people/Julien_Matthey/sounds/118341/                                                                                     | 0.85-1.49 s   |
+| `page-turn`     | Joseph SARDIN, "Pages that turn #4", BigSoundBank 2211, https://bigsoundbank.com/pages-that-turn-4-s2211.html                                                  | 0.03-1.3 s    |
 
 - **Method, reproducible:** `scripts/sfx-recordings.ts <sources> <out>` cuts and levels the
   downloaded sources (each sound's high-quality Freesound preview; kept on the owner's
@@ -103,39 +103,82 @@ not in the repository, not in the product.
     The cash register's bell is measured partials (1720.6 and 1738.8 Hz, 4323.5 and
     4353.1 Hz, 7611 and 7629.8 Hz, each with its level, attack and decay), the mechanism
     fitted with the bell notched out.
-  - _clappers_ (applause, owner's method 2026-10-24): three clap types measured from single
-    claps (`clapfit.py`: each half-octave band's peak level and fast decay, plus the body's
-    slower ring 15-60 ms after it, medians over 40-60 claps, with their spread); 30 virtual
-    clappers, each with a clap type, a spectral shift of up to a fifth of an octave, a tempo
-    of 3-6 claps a second with 8 % jitter, a level within 8 dB and a distance that darkens
-    its highs; each clap varies within the measured spread; the crowd follows the
-    reference's level per 100 ms (its swell and fade) and plays in a 0.6 s room (the
-    synthesizer's reverb, −10 dB). The claps were recorded dry and close, the reference
-    crowd through a phone in a small room: the measured colour difference (`eq`, dB per
-    band) is applied to every clap. Mono: the app plays one channel.
+  - _hand claps_ (`clapfit.py`, `clap.ts`, `claps.ts`): onset detection segments all
+    148 claps (48 / 60 / 40). Each clap is measured for onset rise, broad cavity centre/Q,
+    each cavity's filtered decay, direct decay, skin-noise colour and room decay. A shared 0.5–2 ms pressure excitation
+    feeds two broad resonant filters, with a short skin-noise decay, a minimum-phase
+    residual colour filter and measured early reflections. These recordings' fitted
+    cavities are lower than the usual 0.8–3 kHz: 543/1180, 407/1062 and 555/972 Hz;
+    Q is 1.58–7.20 (the resonators' amplitude decay is Q/(πf)). Per-type frequency
+    variation is drawn from the measured distribution; contact timing varies by 10 %.
+    No waveform or recorded impulse response is stored: colour coefficients are fitted
+    filters, excited by fresh seeded noise. Six scoring rounds, then stopped.
+  - _auditory texture_ (applause, `applausefit.py`, `applause.ts`): the reference passes
+    through 30 ERB-spaced bands from 50 Hz to 10 kHz. The analysis measures envelope
+    mean, variance, skew, kurtosis, cross-band correlations and power in 20 logarithmic
+    modulation bands from 0.5–200 Hz, removing the overall 100 ms swell/fade before
+    fitting. The compact approximation to [McDermott & Simoncelli (2011)](https://mcdermottlab.mit.edu/papers/McDermott_Simoncelli_2011_sound_texture_synthesis.pdf)
+    uses a Gaussian copula: six shared random modulation processes (72.8 % of covariance)
+    plus per-band residual processes, mapped through measured log-envelope quantiles.
+    Those quantiles carry the heavy-tailed marginal statistics. This is a stochastic
+    fit, not the original paper's complete iterative constraint solver. Fresh random
+    phases replace the reference's timing; only its slow swell/fade is retained.
+    A dense field of the new synthesized hand claps (320/s, with no person's repeated
+    beat) supplies the carrier phase/contact structure, with a 0.55 s room. Its ERB
+    envelopes are replaced by the fitted stochastic processes, and two offline gain
+    corrections match the actual TypeScript render. Three scoring rounds, then stopped.
   - _texture_ (page turn): noise in half-octave bands whose levels follow the reference's
     per 10 ms; above 4 kHz the noise is sparse crinkle grains (1.5 ms) at the density
     measured per frame (micro-transients above 3 kHz), so the slide, the flutter of the
     edge and the slap keep their crinkle.
-- `models.ts` holds measurements only (levels in dB, times in ms), about 23 KB of source in all.
+- `models.ts` holds the other four measurements. `claps.ts` and `applause-model.ts`
+  hold the new clap filters and auditory texture parameters: 25,080 bytes as JSON,
+  10,262 bytes gzip (25,303 bytes of TypeScript source). No audio is shipped.
+  Three uncached local Bun renders of the 3.2 s sound took 0.85–2.49 s at 22.05 kHz
+  (median 1.28 s), and 1.08–1.36 s at 44.1 kHz (median 1.32 s), on a busy machine.
+  Subsequent previews use the existing per-rate render cache.
+- Reproduce the analyses with Python (numpy, scipy, ffmpeg):
+  `clapfit.py <refs> <scratch>` and `applausefit.py <refs> <scratch>`.
+  `compare-claps.ts <scratch>` re-synthesizes every reference onset at its original level;
+  `clapfit.py --calibrate <scratch>` fits the residual colour from the rendered spectrum.
+  `compare.ts <refs> <scratch>` renders the shipped sounds;
+  `applausefit.py --calibrate <refs> <scratch>` fits ERB gains to that TypeScript output.
+  Individual measurements and full correlation/modulation matrices stay in scratch,
+  outside the repository. `build_models.py` rebuilds the other four sounds and retains
+  the separately tuned clap and applause tables.
+- Listening comparisons live outside the repository in `music-library/sfx-demos/compare/`:
+  `clap-{1765,1766,1767}-{real,ours}.mp3` preserve each reference's full onset timing;
+  `clap-{real,ours}.mp3` contain nine varied claps. Applause uses `applause-{real,ours}.mp3`;
+  the previous crowd render is retained as `applause-ours-v3.mp3`.
 - **Score** (`score.ts`, the instrument tools' measure): after equal RMS, the
   loudness-weighted mean over frames of the RMS difference of the log-mel spectra
   (`envelope`, dB) and of the MFCC 1-12 distance (`mfcc`), frames floored 60 dB under the
   reference's peak; `texture` adds the RMS difference of the two mean log-mel spectra (dB),
   the timbre without the timing. Lower is closer.
 
-Scores at the end of tuning (envelope dB / mfcc / texture dB, 2026-10-24; the applause also by an ear proxy, claps a
-second standing out above 1 kHz: ours 36.6, the reference 12.2; the hand-made recipes before
-them for comparison; independent white noise scores about 10-27 / 30-77 / 7-25):
+Scores after this focused attempt (envelope dB / MFCC / texture dB, 2026-10-24).
+The unchanged ear proxy counts peaks of the 2 ms RMS above 1 kHz, more than 6 dB
+above the surrounding 20 ms. Applause: ours **15.31/s**, reference **12.19/s** (+25.6 %;
+within ±30 %), texture **2.40 dB** (target ≤3). Earlier clappers: 36.56/s and texture
+4.86 dB. No listening verdict is inferred from these metrics; owner A/B review remains
+useful. Sparse-clap proxy values include quiet room reflections, so they are not clap
+onset counts (the detector segments about 2.5 actual claps/s):
 
-| `id`                           | Analysed recipe                                                              | Hand-made recipe before            |
-| ------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------- |
-| `applause`                     | 7.43 / 35.81 / 4.86 (clappers; the earlier crowd model: 5.92 / 24.54 / 2.24) | 6.5 / 31.6 / 4.1                   |
-| `camera`                       | 4.49 / 20.13 / 2.81 (against the new reference)                              | 29.6 / 60.8 / 24.9 (old reference) |
-| `cash-register`                | 6.68 / 30.20 / 4.79                                                          | 18.8 / 84.9 / 14.9                 |
-| `hammer`                       | 4.68 / 22.91 / 3.09                                                          | 29.1 / 76.5 / 27.1                 |
-| `clap` (one clap of type 1765) | 8.92 / 43.17 / 7.20                                                          | -                                  |
-| `page-turn`                    | 4.64 / 19.81 / 1.72 (against the new reference)                              | 16.7 / 63.4 / 12.9 (old reference) |
+| Single-clap reference | Onsets | Envelope / MFCC / texture | Prominent peaks/s ours / real |
+| --------------------- | ------ | ------------------------- | ----------------------------- |
+| 1765                  | 48     | 4.38 / 21.32 / 0.96       | 5.86 / 15.90                  |
+| 1766                  | 60     | 4.68 / 24.06 / 1.41       | 3.30 / 15.53                  |
+| 1767                  | 40     | 4.68 / 22.94 / 1.08       | 7.90 / 15.47                  |
+| Nine varied claps     | 9      | 5.00 / 26.10 / 2.33       | —                             |
+
+| `id`                       | Analysed recipe                                 | Hand-made recipe before            |
+| -------------------------- | ----------------------------------------------- | ---------------------------------- |
+| `applause`                 | 6.08 / 26.83 / 2.40 (auditory texture)          | 6.5 / 31.6 / 4.1                   |
+| `camera`                   | 4.49 / 20.13 / 2.81 (against the new reference) | 29.6 / 60.8 / 24.9 (old reference) |
+| `cash-register`            | 6.68 / 30.20 / 4.79                             | 18.8 / 84.9 / 14.9                 |
+| `hammer`                   | 4.68 / 22.91 / 3.09                             | 29.1 / 76.5 / 27.1                 |
+| `clap` (nine varied claps) | 5.00 / 26.10 / 2.33                             | -                                  |
+| `page-turn`                | 4.64 / 19.81 / 1.72 (against the new reference) | 16.7 / 63.4 / 12.9 (old reference) |
 
 ## Model
 
@@ -271,6 +314,8 @@ is recorded in TODO.md and not built.
 ## Acceptance (test names)
 
 - `sfx every sound renders deterministically` (music-core)
+- `a synthesized hand clap has a sharp broadband onset, a short body and little bass`
+- `previewing applause produces a room texture with the measured prominent clap density`
 - `sfx every sound is short and lasts its listed length`
 - `sfx every sound peaks under -1 dBFS, is normalised to the common loudness, has no DC
 offset and fades in and out without a click`

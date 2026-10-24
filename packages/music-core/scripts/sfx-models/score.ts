@@ -9,6 +9,27 @@
  * Lower is closer; equal signals score 0.
  */
 
+import { svf } from '../../src/sfx/dsp'
+
+/** claps a second, by ear: peaks of the 2 ms level above 1 kHz standing 6 dB over the 20 ms around */
+export function onsetsPerSecond(x: ArrayLike<number>, sr: number): number {
+  const hp = svf(Float64Array.from(x), sr, 'high', 1000)
+  const w = Math.round(0.002 * sr)
+  const level: number[] = []
+  for (let i = 0; i + w <= hp.length; i += w) {
+    let s = 0
+    for (let j = i; j < i + w; j++) s += hp[j]! * hp[j]!
+    level.push(10 * Math.log10(s / w + 1e-20))
+  }
+  let count = 0
+  for (let i = 5; i < level.length - 5; i++) {
+    const around = [...level.slice(i - 5, i), ...level.slice(i + 1, i + 6)].sort((a, b) => a - b)
+    if (level[i]! >= level[i - 1]! && level[i]! > level[i + 1]! && level[i]! - around[5]! > 6)
+      count++
+  }
+  return count / (x.length / sr)
+}
+
 /** In-place radix-2 complex FFT */
 function fft(re: Float64Array, im: Float64Array) {
   const n = re.length
