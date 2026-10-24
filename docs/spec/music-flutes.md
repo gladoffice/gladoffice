@@ -32,20 +32,15 @@ Acceptance tests in `tests/instruments/flutes.test.ts`:
 
 The family keeps its existing 30 ms per note-second rendering budget at 44.1 kHz.
 
-- `dizi keeps its acoustic voicing deterministic under pitch and breath changes`
-- `shakuhachi keeps its acoustic voicing deterministic under pitch and breath changes`
-- `quena keeps its acoustic voicing deterministic under pitch and breath changes`
-- `ney keeps its acoustic voicing deterministic under pitch and breath changes`
-
 Reference scope:
 
-| Preset       | Source and limits                                                                                                                                                                                                                                                                                              |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flute`      | University of Iowa MIS, Sonja Feig. Permission: "may be downloaded and used for any projects, without restrictions". Both vibrato and non-vibrato corpora are evaluated.                                                                                                                                       |
-| `dizi`       | Chen-Gia Tsai, JASA 131 (2012), doi:10.1121/1.4708325, and Tsai, Wolfe and Smith, SMAC 2003: odd membrane harmonics and a 4–7 kHz spectral emphasis. Numerical amplitudes are voicing choices. The Freesound candidates had unclear original provenance or conflicting attribution requests and were not used. |
-| `shakuhachi` | Castellengo (1993), flute timbre, and Wolfe and Smith, ASA 2000: delayed harmonic buildup, high-frequency air and open-bore/face radiation. Numerical amplitudes are voicing choices. Freesound synthtodd #588270 explicitly says "Creative Commons 0", but public retrieval returned HTTP 403.                |
-| `quena`      | Diaz and Mendes, DAFx 2015, _Analysis/Synthesis of the Andean Quena via Harmonic Band Wavelet Transform_: pitched modes plus stochastic residual. Numerical amplitudes are voicing choices. Freesound MarleneAyni #569392 explicitly says "Creative Commons 0", but public retrieval returned HTTP 403.        |
-| `ney`        | Benetos and Holzapfel, JASA 138 (2015), doi:10.1121/1.4930187, section III A: open air column and substantial noise. Numerical amplitudes are voicing choices. The isolated-note packs found were CC-BY or NC; eligible loops did not establish a usable isolated-note reference.                              |
+| Preset       | Source and limits                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flute`      | University of Iowa MIS, Sonja Feig. Permission: "may be downloaded and used for any projects, without restrictions". Both vibrato and non-vibrato corpora are evaluated.                                                                                                                                                                                                                                                                                                                                                                                  |
+| `dizi`       | Hypnotriod, Freesound [384940](https://freesound.org/people/Hypnotriod/sounds/384940/), [384944](https://freesound.org/people/Hypnotriod/sounds/384944/), [384941](https://freesound.org/people/Hypnotriod/sounds/384941/), [384954](https://freesound.org/people/Hypnotriod/sounds/384954/), [384961](https://freesound.org/people/Hypnotriod/sounds/384961/). Every own item page quotes "Creative Commons 0". Five natural labels, MIDI 67–86 (G4–D6), one observed dynamic. Filename octaves are one high; per-note pitch processing is undocumented. |
+| `shakuhachi` | --DeletedUser--, uploaded by SVGguru, [Commons A4 tone](https://commons.wikimedia.org/wiki/File:Shakuhachi-flute-440Hz.ogg): "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication." Only one measured pitch, MIDI 69. [synthtodd #588270](https://freesound.org/people/synthtodd/sounds/588270/) quotes "Creative Commons 0"; the room contains hanging gongs, so its pitch motion informs expression but its harmonics do not enter the timbre model.                                                      |
+| `quena`      | MarleneAyni, [Freesound #569392](https://freesound.org/people/MarleneAyni/sounds/569392/): "Creative Commons 0". Unprocessed reed quena, Zoom H4N. Fifteen detached G-scale notes, MIDI 67–91 (G4–G6), one observed dynamic. The two notes above the preset's existing upper limit remain useful for fitting and corpus evaluation; the playable range stays 55–88.                                                                                                                                                                                       |
+| `ney`        | avnonsen, [Freesound #440817](https://freesound.org/people/avnonsen/sounds/440817/): "Creative Commons 0". Seven stable single-note cuts, MIDI 57, 59, 60, 61, 65, 69, 78 (A3–F#5), with small bends/microtonal intonation, from a home-recorded solo phrase. Some cuts start at legato boundaries and have no isolated release.                                                                                                                                                                                                                          |
 
 Primary publications:
 
@@ -55,9 +50,29 @@ Primary publications:
 - <https://dafx.de/paper-archive/2015/DAFx-15_submission_74_v3.pdf>
 - <https://doi.org/10.1121/1.4930187>
 
-The four literature-based presets have no recording-based before/after score.
-Their demos compare current and previous synthesis without a clip labelled real.
-Their timbres remain approximations pending usable eligible reference recordings.
+The four non-concert flutes use the owner-approved CC0 recordings listed in
+`samples/free/_search/report.md` (2026-10-24). Dizi uses only Hypnotriod's five
+natural-note files (MIDI 67, 71, 74, 79, 86; the filenames label an octave too high),
+with no additional pitch-shifted corpus notes. Shakuhachi uses the Commons A4 tone
+for timbre and synthtodd's phrase for expressive pitch motion, avoiding its gong
+room as a timbre source. Quena uses the detached two-octave G scale; ney uses
+stable single-note cuts of the solo phrase, not phrase-sized training notes.
+
+Each has its own on-demand `models/flutes-<preset>.bin`, containing harmonic and
+breath envelopes only. Existing parameter names and ranges remain available.
+Brightness tilts the measured spectrum because these sources have only one
+dynamic layer. Dizi buzz controls the measured membrane overtones; shakuhachi's
+procedural pitch motion retains delayed vibrato and a gentle meri/kari onset.
+Scores compare the same corpus against HEAD and the rewritten voice; these are
+training-corpus fits, without claims about unrecorded pitches or dynamics.
+
+Additional acceptance tests:
+
+- `dizi decodes its fitted data and renders deterministically`
+- `shakuhachi decodes its fitted data and renders deterministically`
+- `quena decodes its fitted data and renders deterministically`
+- `ney decodes its fitted data and renders deterministically`
+- `shakuhachi pitch motion follows the depth and delay controls`
 
 The concert flute also exposes `embouchure` (0–1, default 1): 0 selects the
 focused tone of Iowa's non-vibrato session; 1 selects the projecting tone of its
@@ -82,6 +97,51 @@ No measured audio or excitation waveform is stored in either model.
 The additional `chiff` jet burst defaults to 0 because the measured onset already
 contains its breath transient; raising it adds a separately controlled attack burst.
 
-The literature-based shakuhachi and quena use half-rate internal synthesis and
-interpolation back to the host rate; harmonic generation excludes their internal
-Nyquist limit. Dizi retains the host rate for its brighter membrane spectrum.
+Rebuild the four additional corpora and models, using only the approved local files:
+
+```sh
+bun tools/analyze/flutes.ts corpus
+bun tools/analyze/flutes.ts models
+```
+
+The fitter reuses `analyseNote`. Dizi and shakuhachi retain the original 18-point
+peak fit because it measures closer for these stable notes; shakuhachi remeasures
+the held residual along its tracked pitch. Quena and ney use a tracked harmonic
+series, including slowly varying pitch that is not periodic vibrato, and a denser
+25-point envelope grid for short articulations and breath changes. Analysis-only silent padding prevents the
+general analyser's late-note background estimate from subtracting a sustained jet.
+The models store neither that padding nor recorded phases or waveform samples.
+A seven-value per-note search fits residual strength to the same corpus log-mel
+objective, keeping the gain that measures closest. The search stores only the
+resulting noise envelope levels.
+At runtime, the existing spectral engine interpolates the nearest measured pitches;
+brightness tilts their harmonic amplitudes around the existing default. Velocity
+adds a small spectral tilt, without claiming recorded dynamic layers. Noise is the
+measured residual, scaled by breath. Ney's denser harmonic model uses half-rate
+noise with interpolation-response compensation to stay within the render budget;
+its pitched spectrum remains at the host rate. The other three keep full-rate
+noise because it measures closer and already meets the budget. The existing linear release controls the
+pitched and noisy components together. The generated signal is normalised downward
+only if necessary to preserve headroom at extreme parameters.
+
+Three earlier theoretical assertions are replaced by recording-derived acceptance:
+the approved shakuhachi A4 tone has less steady noise than Iowa flute; the ney
+phrase has strong even harmonics; quena's register change is not a uniform doubling
+of harmonic power. Hann-windowed noise and demodulated harmonic measurements from
+these exact recordings now set the targets, rather than enforcing those assumptions.
+
+- `shakuhachi retains the recorded sustained breath level`
+- `ney follows the recorded even and odd harmonic balance`
+- `quena follows the recorded harmonic balance in both registers`
+
+All four sources have a single observed dynamic. The shakuhachi model's coverage
+is particularly narrow: other pitches extrapolate A4, and breathier playing is
+controlled procedurally. Ney's short cuts leave release and articulation uncertain.
+Dizi's 19-semitone span and quena's higher scale notes still leave unrecorded areas
+of their playable ranges. Same-corpus distances do not validate those areas.
+
+Listening configuration: external `b-plan/instruments/demos/world-flutes.json`.
+The comparison uses the owner's HEAD export at
+`samples/head-export/9683441320/packages/music-core`, not the older pre-realism synth.
+Outputs are the four `winds/<preset>-{real,ours,previous,phrase,phrase-previous}.mp3`
+sets in `music-library/instrument-demos-v2` and their existing JSON index.
