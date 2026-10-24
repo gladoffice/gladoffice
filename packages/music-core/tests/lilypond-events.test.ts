@@ -244,6 +244,33 @@ describe('LilyPond events → MusicXML', () => {
     ])
   })
 
+  it('splits a cadenza into bars of its meter and marks short bars implicit', async () => {
+    const { root, doc, report } = await convert('cadenza')
+    const measures = children(child(root, 'part'), 'measure').map(
+      (m) => `${m.attrs.number}${m.attrs.implicit ? '*' : ''}`,
+    )
+    expect(measures).toEqual(['1', '2', '2*', '3*', '4'])
+    expect(report.map((r) => r.what)).toEqual(['bar longer than its meter split into bars'])
+    expect(doc.sections[0]!.bars.map((b) => b.partial)).toEqual([
+      undefined,
+      undefined,
+      2 * Q,
+      2 * Q,
+      undefined,
+    ])
+    expect(flat(doc).map((n) => [n.pitches[0], n.start])).toEqual([
+      [60, 0],
+      [62, 4 * Q],
+      [64, 5 * Q],
+      [65, 6 * Q],
+      [67, 7 * Q],
+      [69, 8 * Q],
+      [71, 9 * Q],
+      [72, 10 * Q],
+      [74, 12 * Q],
+    ])
+  })
+
   it('takes <sound tempo> from the given MIDI tempo map', async () => {
     const text = await fixture('pickup.tsv')
     const { xml } = eventsToMusicXml(text, {

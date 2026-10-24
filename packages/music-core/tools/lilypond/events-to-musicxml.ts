@@ -428,7 +428,12 @@ export function eventsToMusicXml(
   const scores = parse(text)
   const score = scores[options.score ?? defaultScore(scores)]
   if (!score) throw new Error('LilyPond events: no score was recorded')
-  const events = score.events
+  // rests without a length are silent placeholders (\partCombine writes them)
+  const events = score.events.filter((e) => {
+    const lengthless = ['note', 'rest', 'mmrest'].includes(e.kind) && !e.f.dur
+    if (lengthless && e.kind === 'note') report('dropped', 'note without a length')
+    return !lengthless
+  })
   const key = (e: { main: Q; grace: Q }): string =>
     `${e.main[0]}/${e.main[1]}|${e.grace[0]}/${e.grace[1]}`
   const byMoment = (
@@ -498,12 +503,23 @@ export function eventsToMusicXml(
     }
   })
   while (starts.length > 1 && cmp(starts[starts.length - 1]!.start, end) >= 0) starts.pop()
-  const bars: Bar[] = starts.map((b, i) => ({
+  const timed: Bar[] = starts.map((b, i) => ({
     ...b,
     end: starts[i + 1]?.start ?? max(end, add(b.start, ZERO)),
   }))
-  const last = bars[bars.length - 1]!
+  const last = timed[timed.length - 1]!
   if (cmp(last.end, last.start) <= 0) last.end = add(last.start, last.nominal)
+  // a bar longer than its meter (a cadenza) becomes bars of the meter and a short rest
+  const bars: Bar[] = []
+  for (const bar of timed) {
+    let start = bar.start
+    while (cmp(bar.nominal, ZERO) > 0 && cmp(sub(bar.end, start), bar.nominal) > 0) {
+      bars.push({ ...bar, start, end: add(start, bar.nominal) })
+      start = add(start, bar.nominal)
+    }
+    if (!eq(start, bar.start)) report('approximated', 'bar longer than its meter split into bars')
+    bars.push({ ...bar, start })
+  }
   const barAt = (at: Q): number => {
     let lo = 0,
       hi = bars.length - 1
@@ -565,6 +581,8 @@ export function eventsToMusicXml(
       const k = `${e.staff}|${e.voice}|${key(e)}|${length[0]}/${length[1]}|${n.rest ? 'r' : 'n'}`
       const g = open.get(k)
       if (g && !n.rest) g.notes.push(n)
+      else if (g)
+        continue // the same rest twice in one voice
       else {
         const group: Group = {
           at: e.main,
@@ -1214,8 +1232,10 @@ export function eventsToMusicXml(
       di = 0,
       ai = 0
     bars.forEach((bar, bi) => {
-      const implicit = bi === 0 && cmp(sub(bar.end, bar.start), bar.nominal) < 0
-      out.push(`<measure number="${implicit ? 0 : bar.label}"${implicit ? ' implicit="yes"' : ''}>`)
+      // a short bar (a pickup, or a bar LilyPond's timing cuts short) is implicit
+      const implicit = cmp(sub(bar.end, bar.start), bar.nominal) < 0
+      const number = implicit && bi === 0 ? 0 : bar.label
+      out.push(`<measure number="${number}"${implicit ? ' implicit="yes"' : ''}>`)
       const head: string[] = []
       if (bi === 0) head.push(`<divisions>${den}</divisions>`)
       const startKeys: string[] = []
