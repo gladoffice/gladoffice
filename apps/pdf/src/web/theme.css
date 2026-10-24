@@ -31,6 +31,12 @@
   --color-blue-700: var(--accent-dark);
   --color-blue-800: var(--accent-dark);
   --color-blue-900: var(--accent-dark);
+  --color-red-400: var(--danger);
+  --color-red-600: var(--danger);
+  --color-red-700: var(--danger);
+  --color-green-600: var(--success);
+  --color-green-700: var(--success);
+  --color-amber-700: var(--warning);
   /* Edit-mode overlays (TextRunOverlay.css, AnnotationOutline.css). */
   --c-primary: var(--accent);
   --c-text-subtle: var(--text-muted);

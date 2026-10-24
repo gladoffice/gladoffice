@@ -1106,6 +1106,11 @@ original deck`, `a changed element keeps its place in the stacking order`.
   The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
   status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
   to stay light in the dark theme.
+  Search hits, the active hit outline, text and redaction selections, measurement
+  guides, page shadows and the no-colour checker use semantic tokens from
+  `packages/ui/src/tokens.css` in light, explicit dark and system dark themes.
+  Status palette classes map to semantic status tokens. Document colours, annotation
+  previews and text editing masks keep the document's own colours.
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
@@ -1152,6 +1157,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
   - `PDF error and success toasts and the danger button keep light text in both themes`
+  - `PDF find highlights follow semantic colours, the current hit and page zoom`
+  - `PDF text and redaction selections use semantic colours while markup keeps its colour`
+  - `PDF no-colour checker follows the theme and choosing a colour updates the swatch`
+  - `PDF chrome defines its semantic colours for light, dark and system themes`
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 

@@ -134,6 +134,12 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   click(screen.getByRole('button', { name: i18next.t('measure.calibrate') }));
   point(100);
   point(200);
+  expect(canvas.querySelector('polyline')).toHaveAttribute(
+    'stroke',
+    'var(--pdf-selection-outline)',
+  );
+  expect(canvas.querySelector('circle')).toHaveAttribute('fill', 'var(--pdf-selection-outline)');
+  expect(canvas.querySelector('circle')).toHaveAttribute('stroke', 'var(--surface)');
   input(screen.getByRole('spinbutton', { name: /Known/ }), '50');
   click(screen.getByRole('button', { name: 'Apply' }));
   point(100);

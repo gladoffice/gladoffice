@@ -150,7 +150,7 @@
 <div
   data-page={info.index}
   data-testid={`page-${info.index}`}
-  class="pdf-paper relative mx-auto bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]"
+  class="pdf-paper relative mx-auto bg-white shadow-(--pdf-page-shadow)"
   style:width={`${cssWidth}px`}
   style:height={`${cssHeight}px`}
 >

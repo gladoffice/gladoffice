@@ -206,13 +206,21 @@
               ]
                 .map((p) => `${p.x},${p.y}`)
                 .join(' ')}
-              fill={!calibrating && kind === 'area' ? '#2563eb22' : 'none'}
-              stroke="#2563eb"
+              fill={!calibrating && kind === 'area'
+                ? 'color-mix(in srgb, var(--pdf-selection-outline) 13%, transparent)'
+                : 'none'}
+              stroke="var(--pdf-selection-outline)"
               stroke-width="2"
               vector-effect="non-scaling-stroke"
             />
             {#each points as p}
-              <circle cx={p.x} cy={p.y} r={4} fill="#2563eb" stroke="white" />{/each}
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={4}
+                fill="var(--pdf-selection-outline)"
+                stroke="var(--surface)"
+              />{/each}
           </svg>
         </div>
       {/if}
