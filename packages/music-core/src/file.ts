@@ -215,7 +215,7 @@ export const barSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(16)
+    .max(64)
     .optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
@@ -449,6 +449,7 @@ export function schema4Path(doc: MusicDoc): string | undefined {
       const at = `sections[${s}].bars[${b}]`
       if (bar.partial !== undefined && bar.partial > barTicks(contexts[b]!.timeSig))
         return `${at}.partial`
+      if ((bar.tempoAt?.length ?? 0) > 16) return `${at}.tempoAt`
       for (const [trackId, events] of Object.entries(bar.notes))
         for (const [e, event] of events.entries()) {
           const here = `${at}.notes.${trackId}[${e}]`

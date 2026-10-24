@@ -357,6 +357,8 @@ interface Bar {
   (`0 < at <` the event's sounding length, in ticks from its start, increasing) instead
   of at an event's start, so a mark that no event starts with keeps its exact time. It
   plays as `pedal` does at that time and is drawn at that place under the staff.
+- **Stepped tempo changes.** A bar may hold up to 64 `tempoAt` changes (schema 3: 16),
+  so a MIDI rit. written as a tempo step every 16th keeps every step.
 - **Long bars.** `partial` may exceed the time signature's bar (at most 16 whole notes):
   a measure that a source writes longer than its time signature, as MuseScore's
   irregular measures, keeps every note and lasts as long as its notes do.
@@ -383,7 +385,7 @@ offered as plain text to rename.
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
   refuses the same way; 4 when it uses a schema 4 field or value (a voice above 4,
   staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, a `partial` longer than the
-  bar). The parser reads all four; a file that says a lower schema than a field or
+  bar, more than 16 `tempoAt` changes in a bar). The parser reads all four; a file that says a lower schema than a field or
   value it uses needs is refused with that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
   unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,

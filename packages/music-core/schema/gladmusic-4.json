@@ -925,7 +925,7 @@
                 },
                 "tempoAt": {
                   "minItems": 1,
-                  "maxItems": 16,
+                  "maxItems": 64,
                   "type": "array",
                   "items": {
                     "type": "object",
