@@ -49,7 +49,7 @@ export interface Issue {
   note?: number
   track?: string
   /** the voice, when it is not 1 */
-  voice?: 2 | 3 | 4
+  voice?: Exclude<VoiceNo, 1>
   beat?: number
   value?: number | string
   min?: number

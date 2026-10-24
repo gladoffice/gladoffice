@@ -251,12 +251,13 @@ function voiceNotes(
     const tied = tiedPitches(event)
     const pitches = eventPitches(event)
     const top = Math.max(...pitches)
-    for (const pitch of pitches)
+    for (const [i, pitch] of pitches.entries())
       out.push({
         start,
         dur,
         pitch,
-        vel: event.vel ?? 1,
+        // schema 4: each chord pitch may have its own velocity
+        vel: (i ? event.chordVel?.[i - 1] : undefined) ?? event.vel ?? 1,
         bar: index,
         event,
         voice,
@@ -277,6 +278,15 @@ function voiceNotes(
     let dur = Math.min(ticks / TICKS_PER_QUARTER, t.beats - at)
     const ratio = ticks / durationTicks(event.dur)
     marks.push({ at: begin, dur, event, voice, bar: index })
+    // schema 4: pedal marks inside the event, at their own time
+    for (const mark of event.pedalAt ?? [])
+      marks.push({
+        at: begin + mark.at / TICKS_PER_QUARTER,
+        dur: 0,
+        event: { pitch: null, dur: event.dur, pedal: mark.pedal },
+        voice,
+        bar: index,
+      })
     if (event.pitch === null) {
       graces = []
       continue
@@ -378,6 +388,10 @@ const WORD_EFFECTS: { kind: 'boost' | 'marcato'; test: RegExp }[] = [
   { kind: 'marcato', test: /^(?!.*\bnon\b).*\bmarcato\b/ },
 ]
 const BOOST = 1.259
+/** marcato's velocity factor (an accent: 1.3) */
+const MARCATO = 1.5
+/** the time between two pitches of a rolled chord */
+const ARPEGGIO_SECONDS = 0.03
 const WORD_BARS = 8
 const plain = (text: string) =>
   text
@@ -482,12 +496,21 @@ function notesEvents(
   }
   const out = notes
     .map((n): Pending => {
-      let dur = n.event.art?.includes('staccato') ? n.dur / 2 : n.dur
+      const art = n.event.art
+      let dur = art?.includes('staccatissimo')
+        ? n.dur / 4
+        : art?.includes('staccato')
+          ? n.dur / 2
+          : n.dur
       const stop = n.start + dur
       const held = pedal.find(([from, to]) => from < stop - EPS && stop < to - EPS)
       if (held) dur = held[1] - n.start
       const marcato = inSpan(words.marcato, n.start)
-      const accent = n.event.art?.includes('accent') || marcato ? 1.3 : 1
+      const accent = art?.includes('marcato')
+        ? MARCATO
+        : art?.includes('accent') || marcato
+          ? 1.3
+          : 1
       const boost = inSpan(words.boost, n.start) ? BOOST : 1
       const accentDyn = accentAt(n.start)
       let level = levelAt(dynamics, n.start)
@@ -595,7 +618,40 @@ function tremoloValue(event: NoteEvent): number {
 }
 
 /** Tremolos and ornaments become their notes (docs/spec/music.md, Schema 3). */
+/** Rolled chords (schema 4): each pitch 30 ms after the one before, ending together. */
+function roll(events: Pending[], tempo: TempoSegment[]): void {
+  const chords = new Map<NoteEvent, Pending[]>()
+  for (const n of events)
+    if (n.note.event.arp && !n.note.event.grace) {
+      const list = chords.get(n.note.event) ?? []
+      list.push(n)
+      chords.set(n.note.event, list)
+    }
+  for (const [event, list] of chords) {
+    // the same event may play more than once (repeats): roll each onset on its own
+    const onsets = new Map<number, Pending[]>()
+    for (const n of list) {
+      const key = Math.round(n.start * 1e6)
+      onsets.set(key, [...(onsets.get(key) ?? []), n])
+    }
+    for (const chord of onsets.values()) {
+      if (chord.length < 2) continue
+      chord.sort((a, b) =>
+        event.arp === 'down' ? b.note.pitch - a.note.pitch : a.note.pitch - b.note.pitch,
+      )
+      const first = chord[0]!
+      const spb = secondsFor({ tempo }, first.start, 1)
+      const step = Math.min(ARPEGGIO_SECONDS / spb, first.note.dur / 2 / (chord.length - 1))
+      chord.forEach((n, k) => {
+        n.start += k * step
+        n.dur -= k * step
+      })
+    }
+  }
+}
+
 function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
+  roll(events, tempo)
   const out: ArrangedEvent[] = []
   const consumed = new Set<Pending>()
   const piece = (n: Pending, [offset, length, pitch]: Piece, first: boolean): ArrangedEvent => {

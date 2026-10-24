@@ -96,9 +96,16 @@ const pitch = z
 const dur = z
   .union([durationSchema, z.string().regex(/^(1|2|4|8|16|32|64)\.{0,2}$/)])
   .describe('{base, dots?} or "4", "8.", "4..", "16", "32", "64" (whole = 1)')
-const voiceNo = z
-  .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-  .describe('voice of the track (default 1); note counts the events of this voice')
+const voiceLiterals = (from: number) =>
+  z.union(
+    VOICE_NUMBERS.filter((v) => v >= from).map((v) => z.literal(v)) as unknown as [
+      z.ZodLiteral<VoiceNo>,
+      z.ZodLiteral<VoiceNo>,
+    ],
+  )
+const voiceNo = voiceLiterals(1).describe(
+  'voice of the track, 1 to 8 (default 1); note counts the events of this voice',
+)
 const timeSig = z.tuple([
   z.number().int().min(1).max(16),
   z.union([z.literal(2), z.literal(4), z.literal(8)]),
@@ -211,12 +218,9 @@ const OP_SCHEMAS = {
       section: sectionRef,
       bar: barNo,
       track: trackRef.optional(),
-      voice: z
-        .union([z.literal(2), z.literal(3), z.literal(4)])
-        .optional()
-        .describe('default 2'),
+      voice: voiceLiterals(2).optional().describe('default 2'),
     })
-    .describe("Remove a voice (2 to 4) of a track's bar"),
+    .describe("Remove a voice (2 to 8) of a track's bar"),
   set_expression: z
     .strictObject({
       op: z.literal('set_expression'),
@@ -241,9 +245,11 @@ const OP_SCHEMAS = {
         .describe('sustain pedal at this event; null removes'),
       art: z
         .array(z.enum(ARTICULATIONS))
-        .max(4)
+        .max(6)
         .optional()
-        .describe('staccato, accent, tenuto, fermata: replaces the list; [] clears'),
+        .describe(
+          'staccato, accent, tenuto, fermata, staccatissimo, marcato: replaces the list; [] clears',
+        ),
       slur: slurSchema
         .nullable()
         .optional()

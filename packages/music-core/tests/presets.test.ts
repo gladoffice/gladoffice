@@ -94,7 +94,7 @@ describe('music presets', () => {
   })
 
   it('the schema file lists every preset', () => {
-    const path = fileURLToPath(new URL('../schema/gladmusic-3.json', import.meta.url))
+    const path = fileURLToPath(new URL('../schema/gladmusic-4.json', import.meta.url))
     const text = readFileSync(path, 'utf8')
     for (const preset of PRESET_NAMES) expect(text, preset).toContain(`"${preset}"`)
     expect(JSON.parse(text)).toEqual(gladmusicJsonSchema())

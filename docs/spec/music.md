@@ -167,7 +167,7 @@ schema 1 and is written as such.
   same length (piano chords). They sound as separate notes at full velocity; a tie joins
   each pitch to the same pitch of the voice's next event.
 - **Voices.** `voice: 2` to `4` puts an event in another voice of the track (MusicXML
-  piano parts use up to four per staff). Ops address a note by its voice (`voice`,
+  piano parts use up to four per staff; schema 4 allows up to 8). Ops address a note by its voice (`voice`,
   default 1) and its 1-based index in that voice. Ties join within a voice. The
   serializer writes a bar's events voice by voice.
 - **Pickup bars.** `partial` (ticks) makes a bar shorter than its time signature,
@@ -317,10 +317,60 @@ interface Bar {
     Every other word is display only. "pizz." and "arco" are `tech`, and "cresc.",
     "dim." and their variants are `hairpinText`, never `words`.
 
+### Schema 4: import fidelity
+
+What the classical imports lost in their second review (2026-10-24): marks and timings
+that sound, which schema 3 could not hold. As before, everything is optional and
+additive, and only a score that uses something below is written as schema 4.
+
+```ts
+interface NoteEvent {
+  // … schemas 1 to 3 …
+  // schema 4
+  voice?: 2 | 3 | 4 | 5 | 6 | 7 | 8 // voices 5 to 8
+  art?: (Articulation | 'staccatissimo' | 'marcato')[]
+  arp?: 'up' | 'down' // a rolled chord
+  chordVel?: number[] // 0-1: the velocity of each `chord` pitch, in its order
+  pedalAt?: { at: number; pedal: 'down' | 'up' | 'change' }[] // pedal marks inside the event
+}
+interface Bar {
+  // … schemas 2 and 3 …
+  partial?: number // schema 4: may be longer than the time signature's bar
+}
+```
+
+- **Voices 5 to 8.** A staff of a MusicXML source can hold more than four voices in a
+  measure (OMR output does, and so do some engravings); schema 4 keeps up to eight, so
+  no note is lost. They behave as voices 2 to 4 do.
+- **Staccatissimo** sounds a quarter of the written length (staccato: half);
+  **marcato** (the strong accent `^`) plays 1.5 × the velocity (accent: 1.3). Both are
+  drawn with their own signs, above or below the note as staccato and accent are.
+- **Arpeggio** (`arp`): the event's pitches start one after another, from the lowest
+  (`up`) or the highest (`down`), each 30 ms (at the note's tempo) after the one before,
+  the whole spread at most half of the event's sounding length; each pitch still ends
+  at the event's end. A chord of one pitch is not rolled. Both views draw a wavy line
+  before the chord (with an arrowhead at the top for `down`).
+- **Chord velocities** (`chordVel`): the velocity of each pitch in `chord`, in the same
+  order and of the same length; `vel` stays the velocity of `pitch`. A MIDI chord whose
+  notes have different velocities keeps them here instead of the highest one.
+- **Pedal inside an event** (`pedalAt`): a sustain pedal mark that falls inside an event
+  (`0 < at <` the event's sounding length, in ticks from its start, increasing) instead
+  of at an event's start, so a mark that no event starts with keeps its exact time. It
+  plays as `pedal` does at that time and is drawn at that place under the staff.
+- **Long bars.** `partial` may exceed the time signature's bar (at most 16 whole notes):
+  a measure that a source writes longer than its time signature, as MuseScore's
+  irregular measures, keeps every note and lasts as long as its notes do.
+
+A notes track whose preset is a drum voice (`drum` in the instrument table: the kit,
+hand drums, taiko, gong) holds General MIDI percussion keys as pitches (35 bass drum,
+38 snare, 42 hi-hat, 49 crash, 81 triangle, …), plays each with that one preset and is
+drawn with the percussion clef, each note at its preset's place on the full score's
+kit staff (all of a track's notes on one line). No schema change is needed for it.
+
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
-`"format": "gladmusic"` and `"schema": 1`, `2` or `3`. It is not a `.glad` kind: `.glad` belongs to
+`"format": "gladmusic"` and `"schema": 1`, `2`, `3` or `4`. It is not a `.glad` kind: `.glad` belongs to
 the artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename.
 
@@ -331,16 +381,19 @@ offered as plain text to rename.
   uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
   1 app refuses with its "unsupported schema version" message instead of a confusing
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
-  refuses the same way. The parser reads all three; a file that says 1 but uses a
-  schema 2 field, or says 1 or 2 but uses a schema 3 field or value, is refused with
-  that field's path.
+  refuses the same way; 4 when it uses a schema 4 field or value (a voice above 4,
+  staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, a `partial` longer than the
+  bar). The parser reads all four; a file that says a lower schema than a field or
+  value it uses needs is refused with that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
-  unknown `format`, a `schema` other than 1, 2 or 3, unknown track ids in `notes` or `patterns`,
+  unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
-  event in its voice, `tempoAt` positions that are not increasing inside the bar, a chord beat past its bar's time signature, a pattern
+  event in its voice, `tempoAt` positions that are not increasing inside the bar, a
+  `chordVel` whose length differs from `chord`'s, `pedalAt` positions that are not
+  increasing inside their event, a chord beat past its bar's time signature, a pattern
   that does not fit its role, or a parameter name the preset does not have, all throw `MusicFileError` with the JSON path. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
@@ -349,9 +402,10 @@ offered as plain text to rename.
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 - The JSON Schema is generated from the same zod schema into
-  `packages/music-core/schema/gladmusic-3.json` (`bun run --filter @gladoffice/music-core
-schema`); a test fails when the committed file differs. `gladmusic-1.json` and
-  `gladmusic-2.json` stay as published for schemas 1 and 2 and are no longer generated.
+  `packages/music-core/schema/gladmusic-4.json` (`bun run --filter @gladoffice/music-core
+schema`); a test fails when the committed file differs. `gladmusic-1.json`,
+  `gladmusic-2.json` and `gladmusic-3.json` stay as published for schemas 1 to 3 and
+  are no longer generated.
 
 ## Op catalog
 
@@ -797,8 +851,38 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   even with credit.
 - **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
   `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
-  (`{kind, part?, measure?, what, explained?}`); `explained` is filled in only by a
-  person who has checked that deviation.
+  (`{kind, part?, measure?, what, explained?}`); `explained` is filled in by a
+  person who has checked that deviation, or by the harmless-deviation rule below.
+- **Harmless deviations are explained by rule** (owner-delegated rule, 2026-10-24: the
+  owner delegated the decision to the coordinator, who decided yes). A deviation whose
+  kind cannot change any sounding pitch, onset or duration may be marked explained
+  automatically. Only the kinds on this allowlist qualify, matched on the report's
+  `what` (a leading `[measure …]` label aside); `explainHarmless(report)` in
+  `packages/music-core/src/interchange/report.ts` holds the same list and sets
+  `explained` to `harmless by rule: <reason> (owner-delegated rule, 2026-10-24)`:
+  - `note velocity clamped to 0–1`: a velocity limited to the range;
+  - `underfull voice padded with rests`, `voice gap filled with rests`: rests that pad
+    an underfull voice or fill a gap between its notes;
+  - `transposing instrument converted to sounding MIDI pitches`: written pitches of a
+    transposing instrument stored at the pitch they sound;
+  - `lyrics`, `fingering`: text and fingering numbers that are not kept;
+  - `MIDI meta event 0x… is not represented` for the meta events with no sound: text,
+    copyright, track and instrument names, lyrics, markers, cue points and the other
+    text types (0x01–0x0F), channel prefix (0x20), port (0x21) and sequencer-specific
+    data (0x7F);
+  - `sound dynamics N disagrees with <dynamic>`: a playback hint that only differs from
+    the written dynamic it stands with (one that agrees is not reported);
+  - `direction moved to nearest following voice event`: the placement of dynamics,
+    hairpins, words, rehearsal marks and octave lines (a moved pedal or technique mark
+    is reported as `pedal mark moved …` or `technique mark moved …` and is not on the
+    list).
+
+  Every other kind still needs a person. A test (`music import explains only harmless
+deviations by rule`) imports, for every kind on the list, a source that produces it
+  and the same source without the feature behind it, and checks that both play the same
+  pitches at the same onsets for the same durations; a kind added to the list without
+  such a pair fails it.
+
 - **A piece ships only with zero unexplained deviations.** OMR imports also need a
   page-by-page comparison of our rendering against the scan.
 - Hand-written fixtures are for unit tests of single format features only, never
@@ -812,7 +896,12 @@ without DOM APIs or network requests; zip-gate checks compressed inputs before
 inflation. Internal DTD declarations and nonstandard XML entities are refused.
 
 - Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
-  are numbered per staff in appearance order; a fifth voice is dropped and reported.
+  are numbered per staff and per measure: a source voice keeps the number it had in
+  the measures before when that is free (so ties and slurs stay in one voice), else
+  takes the lowest free one, and numbers above 4 are used only when a measure has
+  more than four voices on the staff (schema 4, up to 8; a ninth is dropped and
+  reported). A voice that moves between staves (cross-staff notes) is a voice of each
+  staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
   it), else its `midi-program` through `gm.ts`, else epiano. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
@@ -820,13 +909,30 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   Missing types use duration. Chords share a stem when timing agrees. Ties are kept
   per pitch: `tie: true` when every pitch is tied, else the list of tied pitches.
 - Tuplets close by written duration, with normal-type (otherwise note type) as unit.
-  Nested/incomplete groups flatten with a report. Unwritable timing rounds to the
+  A group whose notes are written partly on another staff (a cross-staff beam) is
+  completed with rests of the group in each staff, so its notes keep their exact times:
+  the group's span starts at the note marked `<tuplet type="start">`, else ends at the
+  note marked `stop`, else starts at its first note (the rests are reported as
+  `voice gap filled with rests`). Nested groups and groups that still cannot close
+  flatten with a report. Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. Cue notes become ordinary notes (reported); unpitched
-  notes become rests (reported). Multiple-rest layout is ignored when underlying
-  measures exist; absent measures are reported.
+  Every voice fills its bar. A measure whose notes (in any part) run past its time
+  signature lasts as long as they do (a long `partial`, schema 4; reported as
+  `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
+  note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
+  layout is ignored when underlying measures exist; absent measures are reported.
+- **Percussion.** Each unpitched instrument written on a staff becomes its own notes
+  track (named `<staff track> <instrument-name>` when the staff has several), as the
+  kit's drums are separate tracks: its notes take the instrument's General MIDI key
+  (`midi-unpitched` − 1, from the note's `<instrument>`, else the part's unpitched
+  instrument) as pitch, keeping their rhythm, grace notes, ties and marks, and the
+  track's preset is the drum voice for that key (`percussionPreset` in `gm.ts`: the
+  measured kick, snare and hi-hat first, then the channel 9 table: toms, crash, ride,
+  tambourine, cowbell, woodblock, triangle, …). An instrument with no key or no preset
+  for its key plays a woodblock (reported once per instrument). Dynamics and hairpins
+  of the staff apply to each of its instruments; rests follow the voice's instrument.
 - First key/time/tempo establishes global values. Later changes are bar fields;
   a mid-bar tempo becomes `tempoAt` at its tick (rounded to a whole tick, reported
   only when it moves); mid-bar key and time changes move to the next bar (reported). Conflicting part-local changes
@@ -840,9 +946,18 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   kept in `words`, rehearsal marks in `rehearsal`; both are exported back. A hairpin end and a new hairpin on one event
   keep the new one without a report (it ends the previous hairpin). Part names
   collapse whitespace.
-- Directions attach at their time or to the nearest following staff voice-1 event;
-  an explicit voice is retained. Directions between grace notes follow source order.
-  Displacement/collisions/missing following events are reported. Dynamics pppp–ffff
+- Directions attach to the event of their voice (voice 1 unless they name one) at
+  their time, else to an event of any voice of the staff that starts at that time,
+  else to the voice's next event (reported: `direction moved …`, or `pedal mark moved …`
+  / `technique mark moved …` for those marks). Directions between grace notes follow
+  source order. Collisions and missing following events are reported. The sustain
+  pedal belongs to the instrument: a pedal mark applies to every staff of its part,
+  at its exact time: where no event of a staff starts then, it goes into that staff's
+  voice-1 event that sounds then as `pedalAt` (schema 4), so it never moves. A pedal
+  stop and start at one time are a `change`; otherwise the later mark holds. A lift at
+  the very end of the score is not stored (the pedal lifts there anyway).
+  `<sound damper-pedal>` without a written pedal mark is one (`no` or 0 lifts, other
+  values press); written with one, it is the same mark's playback hint. Dynamics pppp–ffff
   and the accents (sf, sfz, sffz, fz, rf, rfz, fp, sfp, sfpp, and fzp written as
   other-dynamics) are kept; quieter or louder ones clamp to pppp/ffff and sfzp becomes
   sfp (reported). Other-dynamics text that is not a dynamic is `words`; parentheses
@@ -850,8 +965,11 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   playback hint: it is compared with the written dynamic of its direction and reported
   only when they disagree (its velocity, `dynamics × 0.9`, is not strictly between the
   nominal velocities of the neighbouring levels, ppp 16 pp 33 p 49 mp 64 mf 80 f 96
-  ff 112 fff 126, or for an accent not above mf's), or when it stands without one. Staccatissimo maps to
-  staccato, marcato to accent (reported). Plain rit./accel. with one following
+  ff 112 fff 126, or for an accent not above mf's), or when it stands without one.
+  Staccatissimo is kept; strong-accent and marcato become `marcato` (schema 4).
+  Arpeggiate becomes `arp` (`up`, or `down` from its direction) on the chord's event;
+  non-arpeggiate is reported. The `dynamics` attribute of a chord member that differs
+  from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
   schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
@@ -865,7 +983,7 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   chain is reported. Tremolo marks become `trem` (single, unmeasured, and start/stop
   pairs, whose 2:1 time modification is the pair's own and not a tuplet); an
   octave-shift becomes `ottava` (MusicXML pitches already sound, so notes do not move).
-- Dropped arpeggiation, fingering, glissando, other ornaments and lyrics
+- Dropped fingering, glissando, other ornaments and lyrics
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
 - Pure presentation is ignored without reports: page/system layout and breaks,
@@ -910,9 +1028,11 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   source tracks. GM programs and channels are zero-based in `gm.ts` (channel 9 is
   percussion); on that channel `presetForProgram` takes a drum key. One small preset
   table maps GM families and representative export programs, with epiano as fallback.
-- The first tempo is global; later tempos go on the containing bar. A tempo inside a
-  bar reports `tempo change mid-bar moved to the bar start`; the last change moved to
-  the same bar wins, with a report. Key changes use the same bar-start rule. Defaults
+- The first tempo is global; later tempos go on the containing bar: at its start as
+  `tempo`, inside it as `tempoAt` at the nearest whole tick (schema 3; reported only
+  when the tick moves it). Key changes go to the bar's start: a key change inside a
+  bar reports `key change mid-bar moved to the bar start`, and the last change moved to
+  the same bar wins, with a report. Defaults
   are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
   shortening the preceding bar (`partial`), reporting a mid-bar change. A shortened
   first bar with initial silence and notes before that change is a mechanically
@@ -931,12 +1051,14 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill
   those groups too. Notes use the largest writable durations, tied when split across
   groups or bar lines; rests fill every existing voice exactly.
-- Equal starts and ends become one chord (highest velocity wins if velocities differ,
-  with a report). Other overlaps use voices 1–4. A fifth overlap drops the shortest
-  complete interval; equal lengths drop the later interval. Sustain CC64 attaches to
-  the event (including a rest) whose start is nearest, earlier on ties, and reports a
-  move. Coincident pedal changes become `change` for up then down, otherwise the last
-  state wins and is reported. Other controllers, bend and aftertouch are reported once
+- Equal starts and ends become one chord; when its notes' velocities differ, `vel` is
+  the lowest pitch's and `chordVel` keeps the others' (schema 4), so nothing is
+  reported. Other overlaps use voices 1–8 (5 to 8: schema 4). A ninth overlap drops
+  the shortest complete interval; equal lengths drop the later interval. Sustain CC64
+  keeps its exact time: it goes on the event (of any voice, including a rest) that
+  starts at that time, else into the voice-1 event sounding then as `pedalAt`
+  (schema 4). Coincident pedal changes become `change` for up then down, otherwise
+  the last state wins and is reported. Other controllers, bend and aftertouch are reported once
   per source track/category. Sysex and unrepresented meta events are skipped and
   reported. Unclosed notes end at their source track's end and are reported; unmatched
   offs are reported. Repeated same-key ons pair with offs in arrival order.
@@ -978,16 +1100,17 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI imports tempo, meter, key changes and explicit pickups`
 - `music MIDI quantizes early and late notes and reports moved endpoints`
 - `music MIDI detects triplets and closes every tuplet group`
-- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
 - `music MIDI reports format losses and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
-- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 
@@ -1385,20 +1508,32 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music MIDI imports tempo, meter, key changes and explicit pickups`
 - `music MIDI quantizes early and late notes and reports moved endpoints`
 - `music MIDI detects triplets and closes every tuplet group`
-- `music MIDI combines chords, fills voices and drops the shortest fifth overlap`
+- `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
+- `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`
 - `music MIDI exports the unchanged morning-light file as a valid SMF`
 - `music MIDI exports arranged repeats, expressions, pedal and stepped tempo`
 - `music MIDI reports format losses and refuses exhausted melodic channels`
 - `music MIDI preserves partial triplet beats and completing bars`
 - `music MIDI handles silent files, collapsed notes and missing offs`
-- `music MIDI retains the longer overlap and reports chord velocity merging`
+- `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 - `music MIDI plays tremolos, ornaments, accents and pizzicato`
 - `music file writes schema 3 only for a schema 3 mark and round-trips every one`
+- `music file writes schema 4 only for a schema 4 field and round-trips every one`
+- `music parse refuses a schema 4 field in a schema 3 file and a chordVel of the wrong length`
+- `music arrange rolls arpeggios, shortens staccatissimo and accents marcato`
+- `music arrange plays chord velocities and pedal marks inside an event`
+- `music import explains only harmless deviations by rule`
+- `musicxml keeps more than four voices per staff and numbers voices per measure`
+- `musicxml imports unpitched percussion as drum tracks with General MIDI keys`
+- `musicxml lengthens an overfull measure instead of dropping notes`
+- `musicxml completes cross-staff tuplets with rests`
+- `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
+- `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
 - `music parse refuses a schema 3 mark in a schema 2 file`
 - `music parse refuses an ornament without its auxiliary and stray tremolo pairs`
 - `music arrange plays extreme dynamics and accents with a recovery`
@@ -1469,7 +1604,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
 - `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
 - `musicxml reads text crescendos as hairpins and lets a new hairpin end the last`
-- `musicxml reports fifth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
+- `musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
 
 - `worker render errors reject pending samples and playback without leaving rendering busy`
 - `the real render worker reports a zero-tempo failure and renders the corrected score`

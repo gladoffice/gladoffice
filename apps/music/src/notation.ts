@@ -288,6 +288,8 @@ export function staveNotes(
       accent: '\ue4a0',
       tenuto: '\ue4a4',
       fermata: '\ue4c0',
+      staccatissimo: '\ue4a6',
+      marcato: '\ue4ac',
     }
     for (const art of event.art ?? [])
       note.addModifier(new Articulation(arts[art]).setPosition(Modifier.Position.ABOVE), 0)
