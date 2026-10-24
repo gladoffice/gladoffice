@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Music (docs/spec/music.md): the sample score opens, plays, takes an edit and exports
-// WAV; the notation font comes from our own origin.
+// WAV and gapless MP3; the notation font comes from our own origin.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
@@ -69,7 +69,7 @@ test.describe('music AI', () => {
   })
 })
 
-test('music editor opens the sample, plays, edits a note and exports wav', async ({
+test('music editor opens the sample, plays, edits a note and exports wav and mp3', async ({
   page,
 }, testInfo) => {
   test.setTimeout(240_000)
@@ -177,6 +177,31 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
   expect(bytes.readUInt16LE(34)).toBe(16)
   const seconds = bytes.readUInt32LE(40) / (44_100 * 4)
   expect(Math.abs(seconds - 71.25)).toBeLessThan(0.625)
+
+  const mp3Download = page.waitForEvent('download')
+  await fileMenuItem(page, /^MP3/)
+  const mp3 = await mp3Download
+  const mp3Path = testInfo.outputPath('song.mp3')
+  await mp3.saveAs(mp3Path)
+  expect(mp3.suggestedFilename()).toBe('morning-light.mp3')
+  const mp3Bytes = await readFile(mp3Path)
+  const decoded = await page.evaluate(
+    async (values) => {
+      const context = new AudioContext({ sampleRate: 44100 })
+      try {
+        const audio = await context.decodeAudioData(Uint8Array.from(values).buffer)
+        return { seconds: audio.duration, channels: audio.numberOfChannels, samples: audio.length }
+      } finally {
+        await context.close()
+      }
+    },
+    [...mp3Bytes],
+  )
+  expect(decoded.channels).toBe(2)
+  expect(Math.abs(decoded.seconds - seconds)).toBeLessThan(0.001)
+  console.info(
+    `Chromium MP3: input ${seconds.toFixed(6)} s, decoded ${decoded.seconds.toFixed(6)} s (${decoded.samples} samples)`,
+  )
 })
 
 test('music editor makes no third-party requests', async ({ page, baseURL }) => {

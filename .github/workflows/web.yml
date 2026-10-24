@@ -37,6 +37,8 @@ jobs:
         run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - name: Build spreadsheet engine
         run: bun run --filter @gladoffice/xlsx-wasm build
+      - name: Test Music MP3 wrapper and fetch its locked notice sources
+        run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
       # Generated, not committed: the CLI suite and the browser fixture corpus read them.
       - name: Generate sheets fixtures
         run: bun run --filter @gladoffice/sheets fixtures

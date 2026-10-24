@@ -44,6 +44,8 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - run: bun run --filter @gladoffice/xlsx-wasm build
+      - name: Test Music MP3 wrapper and fetch its locked notice sources
+        run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
       - run: bun run --filter @gladoffice/sheets fixtures
       - run: bun run test:web:unit
       - run: bun run build:web
@@ -97,6 +99,8 @@ jobs:
         run: node apps/desktop/scripts/preflight.mjs
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - run: bun run --filter @gladoffice/xlsx-wasm build
+      - name: Test Music MP3 wrapper and fetch its locked notice sources
+        run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
       - name: Native desktop tests
         run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Desktop bundle

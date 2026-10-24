@@ -5,11 +5,8 @@ import { supportsOpus } from './opus-encode'
 
 export type AudioFormat = 'mp3' | 'ogg'
 
-/**
- * MP3 export is hidden until an encoder passes the evaluation (docs/spec/music.md, Audio
- * export): the code stays, the menu item and the format are off.
- */
-export const MP3_EXPORT_ENABLED = false
+/** The pinned WASM wrapper flushes audio and writes exact gapless trimming. */
+export const MP3_EXPORT_ENABLED = true
 
 export async function audioExportFormats(): Promise<AudioFormat[]> {
   if (typeof Worker === 'undefined') return []

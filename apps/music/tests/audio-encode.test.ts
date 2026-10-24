@@ -7,21 +7,22 @@ const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampl
 afterEach(() => vi.unstubAllGlobals())
 
 it('music audio exports only supported compressed formats', async () => {
-  // MP3 is hidden behind a flag that is off (docs/spec/music.md, Audio export)
-  expect(MP3_EXPORT_ENABLED).toBe(false)
+  expect(MP3_EXPORT_ENABLED).toBe(true)
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioEncoder', undefined)
-  expect(await audioExportFormats()).toEqual([])
+  expect(await audioExportFormats()).toEqual(['mp3'])
   const supported = vi.fn(async () => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   vi.stubGlobal('AudioData', class {})
-  expect(await audioExportFormats()).toEqual(['ogg'])
+  expect(await audioExportFormats()).toEqual(['mp3', 'ogg'])
   expect(supported).toHaveBeenCalledWith(
     expect.objectContaining({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 }),
   )
   supported.mockResolvedValue({ supported: false })
-  expect(await audioExportFormats()).toEqual([])
+  expect(await audioExportFormats()).toEqual(['mp3'])
   supported.mockRejectedValue(new Error('unsupported'))
+  expect(await audioExportFormats()).toEqual(['mp3'])
+  vi.stubGlobal('WebAssembly', undefined)
   expect(await audioExportFormats()).toEqual([])
   vi.stubGlobal('Worker', undefined)
   expect(await audioExportFormats()).toEqual([])

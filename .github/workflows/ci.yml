@@ -55,6 +55,7 @@ jobs:
           workspaces: |
             apps/sheets/native/xlsx-engine
             packages/xlsx-wasm/rust
+            tools/mp3-wasm
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -147,6 +148,9 @@ jobs:
 
       - name: Build spreadsheet engine
         run: bun run build:wasm
+
+      - name: Test Music MP3 wrapper and fetch its locked notice sources
+        run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
 
       - name: Test
         run: bun run test

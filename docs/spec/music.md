@@ -831,22 +831,27 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### Audio
 
-- **MP3 export is hidden** (owner decision, 2026-10-24): glint failed the evaluation
-  (truncated tail, wrong duration metadata). `MP3_EXPORT_ENABLED` in
-  `apps/music/src/audio-encode.ts` is `false`: the File menu shows no MP3… item,
-  `exportFormats` leaves out `mp3`, and Home's Music card does not list `.mp3`. The
-  encoder code stays for the next candidate (`rusty_mp3` is being evaluated). WAV and
-  Ogg (Opus) remain. Acceptance: `music audio exports only supported compressed formats`,
-  `music export menu writes every format through the shell`.
-- MP3 uses the MIT-licensed glint WebAssembly encoder: CBR 192 kbit/s, stereo,
-  44.1 kHz, dynamically imported only for MP3. Unused codecs and decoder exports
-  are removed with `prepare-mp3.mjs` (binaryen 123.0.0, development only). The pinned
-  upstream artifact and
-  license are recorded in `THIRD-PARTY-NOTICES.txt`.
-  [glint LICENSE](https://github.com/CrispStrobe/glint/blob/main/LICENSE) was checked;
-  [Shine COPYING](https://github.com/toots/shine/blob/master/COPYING) and
-  [lamejs LICENSE](https://github.com/zhuker/lamejs/blob/master/LICENSE) are LGPL and
-  excluded. No GPL or LGPL encoder is bundled.
+- MP3 export is enabled (owner decision, 2026-10-24) with `rusty_mp3` 1.0.2
+  (Apache-2.0), pinned in `tools/mp3-wasm/Cargo.lock`. Our Apache-2.0 Rust wrapper builds
+  the committed `apps/music/src/rusty_mp3.wasm`; the crate is unmodified. Export
+  uses stereo CBR 192 kbit/s and the rendered sample rate (44.1 or 48 kHz), loaded
+  only on MP3 export. Home's Music card lists `.wav .mp3 .ogg`.
+- The wrapper replaces non-finite PCM with zero and clamps finite PCM to ±1,
+  appends 2,304 silent samples per channel to flush the filterbank, then finalizes
+  before draining packets. Even a one-sample input has at least two audio frames.
+  It rewrites the Info frame's count to exclude the tag frame and adds a LAME-style
+  extension: 528 samples of encoder delay (measured 1,057 minus 529 decoder delay),
+  and end padding = audio frames × 1,152 − input samples − encoder delay. Both
+  fields use 12 bits. Decoders trim to the input length without losing the tail.
+  The encoder identifier denotes the tag format, not the LAME codec. No GPL or
+  LGPL encoder is bundled. Full dependency licenses are generated from Cargo.
+- Acceptance: `music mp3 sanitizes PCM without changing playback samples`,
+  `music mp3 flushes short inputs and rewrites gapless Info fields`,
+  `music mp3 produces deterministic bytes`,
+  `music mp3 decodes exact lengths and preserves the aligned tail in FFmpeg`,
+  `music editor opens the sample, plays, edits a note and exports wav and mp3`.
+  FFmpeg tests skip when it is absent; Chromium checks exported MP3 duration
+  within 1 ms of the WAV render.
 - Ogg Opus checks WebCodecs `AudioEncoder.isConfigSupported` for `opus`, stereo,
   48 kHz and 160 kbit/s. A 64-tap windowed-sinc polyphase filter resamples the
   synthesizer's 44.1 kHz output. The MIT Ogg muxer follows RFC 3533 and RFC 7845:
@@ -872,20 +877,23 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   | 64-tap resampler                      |          392 |
   | Ogg muxer                             |          657 |
   | Native Opus adapter                   |          967 |
-  | MP3 WASM host                         |          552 |
-  | MP3 WASM artifact (178,594 bytes raw) |       72,085 |
+  | MP3 WASM host                         |          356 |
+  | MP3 WASM artifact (135,863 bytes raw) |       57,159 |
 
-  The MP3 payload is about 71 KiB Brotli, loaded only on MP3 export. A real stereo
-  MP3 file was decoded with the installed ffmpeg; real Opus packets remuxed through
-  the Ogg writer decode to exactly the expected 9,600 stereo samples. ffmpeg is
-  only a local verification tool, never a dependency. Browser WebCodecs itself is
-  covered by a mocked adapter test; web builds and browser E2E are outside this job.
+  The MP3 WASM row is the repaired Rust build (2026-10-24, rustc 1.94.0,
+  no wasm-opt), about 56 KiB Brotli, loaded only on MP3 export. A 50 ms source at
+  44.1 and 48 kHz decodes in FFmpeg to exactly 2,205 and 2,400 stereo samples;
+  1 / 1,151 / 1,153-sample files also decode exactly without errors. The regression
+  measures 1,057 samples of untrimmed delay and checks the final source-aligned
+  audio. Chromium decoded the edited sample export to exactly 71.180000 s
+  (3,139,038 samples at 44.1 kHz), matching its WAV export. FFmpeg is only a
+  local verification tool, never an app dependency.
+  Real Opus packets remuxed through the Ogg writer decode to 9,600 stereo samples.
 
 ### Editor wiring
 
 - File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, Ogg (Opus)… (MP3… only when
-  `MP3_EXPORT_ENABLED`; see Audio).
+  MusicXML…, MIDI…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)….
   `exportFormats` exposes musicxml, mid, wav and supported compressed formats;
   `exportAs` captures bytes, and the menu writes through `context.exportFile`.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID and MIDI filters,
@@ -1283,6 +1291,6 @@ offset`, `<preset> starts and ends without a click`, `<preset> decays after the 
 - `music wav encodes 16-bit and 24-bit headers correctly`
 - `music surface applies ops as one undoable step`
 - `music surface undoes a run only while it is the latest change`
-- `music editor opens the sample, plays, edits a note and exports wav` (E2E, Chromium)
+- `music editor opens the sample, plays, edits a note and exports wav and mp3` (E2E, Chromium)
 - `music editor makes no third-party requests` (E2E: no jsDelivr font fetch)
 - `check-web-build keeps music out of the initial shell bundle`

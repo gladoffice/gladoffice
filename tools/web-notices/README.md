@@ -124,3 +124,7 @@ rebranded their internal CFF font names (commit `54bb3e4f`). FontTools compariso
 confirmed identical CFF bytes after replacing only the old internal font name,
 and identical copyright/license name records. Outlines and metrics did not
 change. These source bytes, rather than pre-rebrand font hashes, are recorded.
+
+The Music MP3 Worker also seeds `tools/mp3-wasm/Cargo.toml` when its module or
+WASM asset is shipped. Its locked rusty_mp3 dependency and the Rust standard
+library are included; our Apache-2.0 wrapper is covered by the root license.
