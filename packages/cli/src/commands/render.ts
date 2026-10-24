@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { resolveInput } from '../fs'
+import { assertAllowed, resolveInput, writeOutput } from '../fs'
 import { contactSheet } from '../formats/png'
 import { outputDirectory, parseScale, RENDERABLE, renderToPngs } from '../formats/render'
 import type { CommandDef } from '../registry'
@@ -60,7 +60,11 @@ export const renderCommand: CommandDef = {
     let bands: { top: number; left: number } | undefined
     if (flagBool(args, 'rulers'))
       for (const f of files) {
-        const ruled = addRulers(f.path, scale, flagBool(args, 'ruler-grid'))
+        const ruled = addRulers(
+          assertAllowed(f.path, ctx.env, 'write'),
+          scale,
+          flagBool(args, 'ruler-grid'),
+        )
         f.width = ruled.width
         f.height = ruled.height
         bands = { top: ruled.offsetY, left: ruled.offsetX }
@@ -78,8 +82,8 @@ export const renderCommand: CommandDef = {
         positive(flagString(args, 'cols'), DEFAULT_GRID_COLS, 'cols'),
         positive(flagString(args, 'tile'), DEFAULT_TILE_PX, 'tile'),
       )
-      const out = join(outDir, `${stem}-grid.png`)
-      writeFileSync(out, sheet.png)
+      const out = assertAllowed(join(outDir, `${stem}-grid.png`), ctx.env, 'write')
+      writeOutput(out, sheet.png)
       detail.grid = {
         path: out,
         width: sheet.width,
@@ -101,10 +105,14 @@ export const renderCommand: CommandDef = {
 /** The PNG at `path` again with rulers in points (`scale` px a point; Render, Rulers). */
 function addRulers(path: string, scale: number, grid: boolean) {
   const png = PNG.sync.read(readFileSync(path))
-  const ruled = withRulers(png, { pageWidth: png.width / scale, pageHeight: png.height / scale, grid })
+  const ruled = withRulers(png, {
+    pageWidth: png.width / scale,
+    pageHeight: png.height / scale,
+    grid,
+  })
   const out = new PNG({ width: ruled.width, height: ruled.height })
   out.data = Buffer.from(ruled.data.buffer, ruled.data.byteOffset, ruled.data.byteLength)
-  writeFileSync(path, PNG.sync.write(out))
+  writeOutput(path, PNG.sync.write(out))
   return ruled
 }
 
