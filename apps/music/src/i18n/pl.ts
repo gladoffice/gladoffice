@@ -20,6 +20,10 @@ export default {
   fullAutoHint:
     'Ścieżka {track} jest odtwarzana na podstawie symboli akordów i jej wzorca akompaniamentu. Zmień je w panelu „Ścieżki”.',
   scoreUnavailable: 'Nie udało się wyświetlić partytury. Odtwarzanie i edycja nadal działają.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Odtwarzanie',
   play: 'Odtwórz',

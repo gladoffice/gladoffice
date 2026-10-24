@@ -21,6 +21,10 @@ export default {
     'La pista {track} se reproduce a partir de los símbolos de acordes y su patrón de acompañamiento. Modifícalos en el panel «Pistas».',
   scoreUnavailable:
     'No se pudo mostrar la partitura. La reproducción y la edición siguen funcionando.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Reproducción',
   play: 'Reproducir',

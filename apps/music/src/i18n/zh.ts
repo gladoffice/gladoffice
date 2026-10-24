@@ -17,6 +17,10 @@ export default {
   fullReadOnly: '总谱为只读模式。切换到“旋律谱”以编辑音符。',
   fullAutoHint: '{track}根据和弦符号及其伴奏型演奏。请在“音轨”面板中修改和弦符号和伴奏型。',
   scoreUnavailable: '无法显示乐谱。仍可播放和编辑。',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: '播放',
   play: '播放',

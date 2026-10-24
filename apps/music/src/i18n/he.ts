@@ -19,6 +19,10 @@ export default {
   fullAutoHint:
     'הרצועה {track} מנוגנת לפי סימני האקורדים ותבנית הליווי שלה. ניתן לשנות אותם בחלונית ״רצועות״.',
   scoreUnavailable: 'לא ניתן להציג את הפרטיטורה. עדיין אפשר לנגן ולערוך.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'השמעה',
   play: 'נגן',

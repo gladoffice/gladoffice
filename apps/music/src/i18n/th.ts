@@ -19,6 +19,10 @@ export default {
   fullAutoHint:
     'แทร็ก {track} เล่นตามสัญลักษณ์คอร์ดและแพตเทิร์นของแทร็กนั้น เปลี่ยนได้ในแผง “แทร็ก”',
   scoreUnavailable: 'ไม่สามารถแสดงโน้ตเพลงได้ ยังเล่นและแก้ไขได้',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'การเล่น',
   play: 'เล่น',

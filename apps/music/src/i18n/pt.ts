@@ -21,6 +21,10 @@ export default {
     'A faixa {track} é reproduzida com base nos símbolos de acordes e no seu padrão de acompanhamento. Altere-os no painel “Faixas”.',
   scoreUnavailable:
     'Não foi possível exibir a partitura. A reprodução e a edição continuam funcionando.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Reprodução',
   play: 'Reproduzir',

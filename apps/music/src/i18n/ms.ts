@@ -20,6 +20,10 @@ export default {
   fullAutoHint:
     'Trek {track} dimainkan berdasarkan simbol kord dan corak iringannya. Ubah kedua-duanya dalam panel “Trek”.',
   scoreUnavailable: 'Skor tidak dapat dipaparkan. Main balik dan penyuntingan masih berfungsi.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Main balik',
   play: 'Main',

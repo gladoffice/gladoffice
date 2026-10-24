@@ -21,6 +21,10 @@ export default {
     '{track} wird anhand der Akkordsymbole und des zugehörigen Begleitmusters gespielt. Ändern Sie diese im Bereich „Spuren“.',
   scoreUnavailable:
     'Die Partitur konnte nicht angezeigt werden. Wiedergabe und Bearbeitung sind weiterhin möglich.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',

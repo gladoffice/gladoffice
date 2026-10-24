@@ -19,6 +19,10 @@ export default {
   fullAutoHint:
     '{track}はコード記号と伴奏パターンに基づいて演奏されます。「トラック」パネルで変更してください。',
   scoreUnavailable: '楽譜を表示できませんでした。再生と編集は引き続き利用できます。',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: '再生',
   play: '再生',

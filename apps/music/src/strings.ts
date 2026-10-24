@@ -20,6 +20,10 @@ export const en = {
   fullAutoHint:
     '{track} is played from the chord symbols and its pattern. Change them in the Tracks panel.',
   scoreUnavailable: 'The score could not be drawn. Playback and editing still work.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Playback',
   play: 'Play',

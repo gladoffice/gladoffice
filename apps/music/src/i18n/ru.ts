@@ -20,6 +20,10 @@ export default {
   fullAutoHint:
     'Дорожка «{track}» воспроизводится на основе обозначений аккордов и её паттерна аккомпанемента. Измените их на панели «Дорожки».',
   scoreUnavailable: 'Не удалось отобразить партитуру. Воспроизведение и редактирование доступны.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Воспроизведение',
   play: 'Воспроизвести',

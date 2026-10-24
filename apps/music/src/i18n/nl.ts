@@ -21,6 +21,10 @@ export default {
     '{track} wordt gespeeld op basis van de akkoordsymbolen en het bijbehorende begeleidingspatroon. Wijzig deze in het paneel ‘Sporen’.',
   scoreUnavailable:
     'De partituur kan niet worden weergegeven. Afspelen en bewerken blijven mogelijk.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Afspelen',
   play: 'Afspelen',

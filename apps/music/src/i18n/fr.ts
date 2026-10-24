@@ -21,6 +21,10 @@ export default {
     'La piste {track} est jouée à partir des symboles d’accords et de son motif d’accompagnement. Modifiez-les dans le panneau « Pistes ».',
   scoreUnavailable:
     'Impossible d’afficher la partition. La lecture et la modification restent possibles.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Lecture',
   play: 'Lire',

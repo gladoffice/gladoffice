@@ -19,6 +19,10 @@ export default {
   fullAutoHint:
     'Rãnh {track} được phát dựa trên các ký hiệu hợp âm và mẫu đệm của rãnh đó. Thay đổi chúng trong bảng “Rãnh”.',
   scoreUnavailable: 'Không thể hiển thị bản nhạc. Bạn vẫn có thể phát và chỉnh sửa.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'Phát nhạc',
   play: 'Phát',

@@ -6,7 +6,7 @@ import { createClassComponent } from 'svelte/legacy'
 import { newScore, type MusicDoc } from '@gladoffice/music-core'
 import MusicEditor from '../src/MusicEditor.svelte'
 import { MusicController } from '../src/controller.svelte'
-import type { Player } from '../src/player.svelte'
+import { Player } from '../src/player.svelte'
 import { en, type MusicStrings } from '../src/strings'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -58,7 +58,7 @@ function score(): MusicDoc {
   return doc
 }
 
-async function open(view: 'melody' | 'full' = 'melody', doc = score()) {
+async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedPlayer?: Player) {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -72,16 +72,18 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score()) {
   const host = document.body.appendChild(document.createElement('div'))
   const controller = new MusicController(doc)
   const play = vi.fn(async () => {})
-  const player = {
-    playing: false,
-    rendering: false,
-    duration: 12,
-    lastRender: null,
-    position: () => 0,
-    play,
-    stop: vi.fn(),
-    setLoop: vi.fn(),
-  } as unknown as Player
+  const player =
+    suppliedPlayer ??
+    ({
+      playing: false,
+      rendering: false,
+      duration: 12,
+      lastRender: null,
+      position: () => 0,
+      play,
+      stop: vi.fn(),
+      setLoop: vi.fn(),
+    } as unknown as Player)
   const component = createClassComponent({
     component: MusicEditor,
     target: host,
@@ -103,7 +105,9 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score()) {
   })
   mounted.push(component)
   flushSync()
-  await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull())
+  if (view === 'full' || doc.tracks.some((track) => track.kind === 'notes'))
+    await vi.waitFor(() => expect(host.querySelector('.music-bar-number')).not.toBeNull())
+  else await vi.waitFor(() => expect(host.querySelector('.music-loading')).toBeNull())
   const surface = host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, options: KeyboardEventInit = {}, target = surface) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options })
@@ -132,6 +136,48 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score()) {
 }
 
 describe('music editor interaction fixes', () => {
+  it('render errors follow the current dictionary and clear after correcting settings', async () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'running'
+        close() {}
+      },
+    )
+    const player = new Player()
+    try {
+      const { host, controller, update, button } = await open('melody', score(), player)
+      const broken = score()
+      broken.global.bpm = 0
+      player.render(broken, 0)
+      button(en.play).click()
+      await vi.waitFor(() =>
+        expect(host.querySelector('.music-message')?.textContent).toContain('Correct'),
+      )
+      const strings = { ...en, renderInvalidSettings: 'Correct settings in the current language.' }
+      update({ strings })
+      flushSync()
+      expect(host.querySelector('.music-message')?.textContent).toBe(strings.renderInvalidSettings)
+      player.render(controller.doc, 0)
+      await vi.waitFor(() => expect(player.rendering).toBe(false))
+      expect(host.querySelector('.music-message')).toBeNull()
+    } finally {
+      player.dispose()
+    }
+  })
+
+  it('auto-only melody view offers Full score instead of drawing missing staves', async () => {
+    const doc = newScore()
+    doc.tracks = doc.tracks.filter((track) => track.kind === 'auto')
+    const { host, button } = await open('melody', doc)
+    expect(host.querySelector('.music-score')?.textContent).toContain('Open Full score')
+    expect(host.querySelector('.music-system')).toBeNull()
+    button(en.viewFull).click()
+    flushSync()
+    await vi.waitFor(() => expect(host.querySelector('.music-system svg')).not.toBeNull())
+    expect(host.querySelector('.music-score')?.textContent).not.toContain('Open Full score')
+  })
+
   it('transposes selected notes by an octave with Ctrl or Command arrows only in melody view', async () => {
     const { controller, key, update } = await open()
     controller.select({ section: controller.doc.sections[0]!.id, bar: 1, note: 1 })

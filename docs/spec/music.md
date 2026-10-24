@@ -291,7 +291,10 @@ cached segments.
 - **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
   origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
   edit the next render replaces the buffer; playing continues from the same place, in the
-  loop too.
+  loop too. Render and Worker failures stop playback, clear the busy state, reject pending
+  sample requests and WAV exports, and show a message explaining how to retry; out-of-range
+  numeric settings block synthesis while the score stays open for correction.
+  Stop and disposal cancel Play even while it awaits audio activation or the first render.
 - **Selecting bars** (both views): a strip of bar numbers runs above each system. A click
   on a bar number, or on a bar's empty area (away from every staff; in the full score
   anywhere in the bar), selects that bar; Shift-click extends to a range; dragging along
@@ -329,6 +332,9 @@ read-only; the default, owner 2026-10-23) and **Melody score** (the notes tracks
 chord symbols, editable). The choice is remembered per document in this browser
 (`localStorage['gladoffice-music-view:<file id>']`, wrapped so a blocked storage only
 loses the memory).
+
+A score with only auto tracks has no melody systems; Melody score shows a short hint to
+open Full score, and its empty layout contains no non-finite widths.
 
 - Bars follow the form, repeats expanded (the arranger's timeline), so a section played
   twice is written twice; section names mark each pass.
@@ -428,6 +434,19 @@ SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
 
+- `worker render errors reject pending samples and playback without leaving rendering busy`
+- `the real render worker reports a zero-tempo failure and renders the corrected score`
+- `worker error and messageerror events reject pending consumers and allow a later render (error)`
+- `worker error and messageerror events reject pending consumers and allow a later render (messageerror)`
+- `invalid numeric settings block synthesis and recover after correction`
+- `WAV export rejects for a zero-tempo file while the score stays open for correction`
+- `render errors follow the current dictionary and clear after correcting settings`
+- `stop cancels Play waiting for its first render`
+- `stop and disposal cancel Play waiting for audio activation (stop)`
+- `stop and disposal cancel Play waiting for audio activation (dispose)`
+- `disposal rejects pending render consumers`
+- `auto-only scores have a finite empty melody layout`
+- `auto-only melody view offers Full score instead of drawing missing staves`
 - `transposes selected notes by an octave with Ctrl or Command arrows only in melody view`
 - `inserts at the next bar boundary without overwriting its first note`
 - `bar toolbar actions use the selected full-score bar and disable without a selection`

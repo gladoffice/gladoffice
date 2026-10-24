@@ -144,6 +144,7 @@ export function flowSystems(
 /** The melody score: one staff per notes track, in track order, as written. */
 export function layoutScore(doc: MusicDoc, width: number): LaidSystem[] {
   const tracks = notesTracks(doc)
+  if (!tracks.length) return []
   const bars: FlowBar[] = doc.sections.flatMap((section) =>
     section.bars.map((bar, i) => ({
       section: section.id,

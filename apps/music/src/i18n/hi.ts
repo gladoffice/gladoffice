@@ -20,6 +20,10 @@ export default {
   fullAutoHint:
     '{track} ट्रैक कॉर्ड चिह्नों और अपने पैटर्न के आधार पर बजाया जाता है। इन्हें “ट्रैक” पैनल में बदलें।',
   scoreUnavailable: 'स्वरलिपि दिखाई नहीं जा सकी। प्लेबैक और संपादन अब भी काम करते हैं।',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',

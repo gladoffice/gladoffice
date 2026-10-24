@@ -4,6 +4,7 @@
   import {
     barBeats,
     barTicks,
+    notesTracks,
     parseKey,
     staffPitch,
     timeline,
@@ -340,6 +341,9 @@
     <h1 class="music-title">{controller.doc.meta.title}</h1>
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
+    {/if}
+    {#if view === 'melody' && !notesTracks(controller.doc).length}
+      <p role="status">{t('noNotesTracks')}</p>
     {/if}
     {#each systems as system, index (index)}
       <div class="music-system" data-system={index}>

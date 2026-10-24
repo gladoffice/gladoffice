@@ -62,6 +62,7 @@
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
   let message = $state<MusicMessage | null>(null)
+  const statusMessage = $derived(player.error ?? message)
   let chord = $state<{
     section: string
     bar: number
@@ -298,7 +299,14 @@
 
   function togglePlay(): void {
     if (player.playing) player.stop()
-    else void player.play()
+    else
+      void player.play().catch((error) => {
+        if (!player.error)
+          message = {
+            key: 'renderFailed',
+            params: { reason: error instanceof Error ? error.message : String(error) },
+          }
+      })
   }
   function toggleLoop(): void {
     if (looping) {
@@ -643,7 +651,7 @@
     >
   </div>
 
-  {#if melodyIsEmpty(controller.doc)}
+  {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
     <div class="music-banner" role="status">
       <span>{t('emptyMelody')}</span>
       <button type="button" class="music-tool" onclick={() => void onOpenExample()}
@@ -684,7 +692,9 @@
             )}: ${describe(first)}`
           : t('hintSelect')}</span
     >
-    {#if message}<span class="music-message" role="status">{t(message.key, message.params)}</span>
+    {#if statusMessage}<span class="music-message" role="status"
+        >{t(statusMessage.key, statusMessage.params)}</span
+      >
     {:else if hint}<span class="music-hint" role="status">{hintText}</span>{/if}
     <span class="music-status-end">
       {#if controller.issues.length}

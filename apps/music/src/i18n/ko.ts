@@ -19,6 +19,10 @@ export default {
   fullAutoHint:
     '{track} 트랙은 코드 기호와 해당 트랙의 반주 패턴에 따라 연주됩니다. “트랙” 패널에서 변경하세요.',
   scoreUnavailable: '악보를 표시할 수 없습니다. 재생과 편집은 계속 사용할 수 있습니다.',
+  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
+  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  renderInvalidSettings:
+    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   // transport
   transport: '재생',
   play: '재생',
