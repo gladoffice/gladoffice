@@ -194,8 +194,8 @@ tiles for the textures); no source file of either project is included.
 
 Music MP3 export
 
-The MP3 encoder uses rusty_mp3 1.0.2 (Apache License 2.0), unmodified, from
+The MP3 encoder uses rusty_mp3 1.0.5 (Apache License 2.0), unmodified, from
 https://github.com/Remade-With-Rust/remade_ffmpeg_rs. GladOffice's Apache-2.0 wrapper
-flushes the tail and writes gapless delay/padding metadata. The LAME-style tag
-describes the metadata format; LAME is not included. Full dependency and Rust
-runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
+only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
+LAME-style tag describes the metadata format; LAME is not included. Full
+dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.

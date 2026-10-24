@@ -2,40 +2,17 @@
 //! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle.
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
-const FRAME_SAMPLES: usize = 1152;
-// Measured untrimmed chirp lag: 1,057 samples minus FFmpeg decoder delay 529.
-const ENCODER_DELAY: usize = 528;
-
 fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
-    let mut clean = Vec::with_capacity(pcm.len() + 2 * FRAME_SAMPLES * 2);
-    clean.extend(pcm.iter().map(|&value| {
-        if value.is_finite() {
-            value.clamp(-1.0, 1.0)
-        } else {
-            0.0
-        }
-    }));
-    // Upstream finish pads the last partial frame but does not flush its filterbank.
-    clean.resize(pcm.len() + 2 * FRAME_SAMPLES * 2, 0.0);
-    clean
-}
-
-fn rewrite_info(bytes: &mut [u8], audio_frames: usize, input_frames: usize) {
-    // Our only caller uses MPEG-1 stereo, CBR 192: Info at 4 + 32, flags = 3.
-    // The byte count already covers the complete stream; the frame count must
-    // exclude the metadata frame (FFmpeg libavformat/mp3dec.c).
-    bytes[44..48].copy_from_slice(&(audio_frames as u32).to_be_bytes());
-    let padding = audio_frames * FRAME_SAMPLES - input_frames - ENCODER_DELAY;
-    // LAME-style extension, 36 bytes. This identifies the layout, not the codec:
-    // rusty_mp3 is the encoder. FFmpeg recognizes the LAME prefix for trimming.
-    let extension = &mut bytes[52..88];
-    extension.fill(0);
-    extension[..9].copy_from_slice(b"LAMEr1.02");
-    extension[9] = 1; // revision 0, CBR
-    extension[20] = 192;
-    extension[21] = (ENCODER_DELAY >> 4) as u8;
-    extension[22] = ((ENCODER_DELAY & 15) << 4 | padding >> 8) as u8;
-    extension[23] = (padding & 255) as u8;
+    // Upstream silences NaN but clamps infinities and finite input to +/-8.
+    pcm.iter()
+        .map(|&value| {
+            if value.is_finite() {
+                value.clamp(-1.0, 1.0)
+            } else {
+                0.0
+            }
+        })
+        .collect()
 }
 
 fn encode(pcm: &[f32], rate: u32) -> Result<Vec<u8>, Error> {
@@ -44,21 +21,18 @@ fn encode(pcm: &[f32], rate: u32) -> Result<Vec<u8>, Error> {
         vbr_quality: None,
     });
     encoder.push_pcm_f32(&prepare_pcm(pcm), 2, rate)?;
-    // Upstream prepends the finalized Info frame at finish; drain only afterwards.
+    // Finish flushes the audio and completes the queued Info tag before we drain it.
     encoder.finish();
     let mut bytes = Vec::new();
-    let mut packets = 0;
     loop {
         match encoder.next_packet() {
             Ok(packet) => {
                 bytes.extend_from_slice(&packet);
-                packets += 1;
             }
             Err(Error::Eof) => break,
             Err(error) => return Err(error),
         }
     }
-    rewrite_info(&mut bytes, packets - 1, pcm.len() / 2);
     Ok(bytes)
 }
 
@@ -111,31 +85,82 @@ pub unsafe extern "C" fn free_mp3(handle: *mut Vec<u8>) {
 mod tests {
     use super::*;
 
+    const FRAME_SAMPLES: usize = 1152;
+    const ENCODER_DELAY: usize = 528;
+
     #[test]
-    fn sanitizes_and_flushes_stereo_pcm() {
+    fn sanitizes_stereo_pcm_without_adding_samples() {
         let input = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 2.0, -2.0, 0.25];
         let prepared = prepare_pcm(&input);
-        assert_eq!(&prepared[..6], &[0.0, 0.0, 0.0, 1.0, -1.0, 0.25]);
-        assert_eq!(prepared.len(), input.len() + 2 * FRAME_SAMPLES * 2);
-        assert!(prepared[6..].iter().all(|&value| value == 0.0));
+        assert_eq!(prepared, [0.0, 0.0, 0.0, 1.0, -1.0, 0.25]);
         assert!(input[0].is_nan());
     }
 
+    // CRC-16/ARC: the LAME tag and music checksums use reflected polynomial 0xA001.
+    fn crc16(data: &[u8]) -> u16 {
+        let mut crc = 0u16;
+        for &byte in data {
+            crc ^= u16::from(byte);
+            for _ in 0..8 {
+                crc = if crc & 1 == 0 {
+                    crc >> 1
+                } else {
+                    (crc >> 1) ^ 0xA001
+                };
+            }
+        }
+        crc
+    }
+
     #[test]
-    fn rewrites_frame_count_delay_and_padding() {
+    fn flushes_short_inputs_with_upstream_gapless_info() {
         for rate in [44100, 48000] {
             for length in [1, 1151, 1152, 1153, rate as usize / 20] {
-                let bytes = encode(&vec![0.0; length * 2], rate).unwrap();
+                let pcm: Vec<f32> = (0..length * 2)
+                    .map(|i| (i as f32 * 0.04).sin() * 0.5)
+                    .collect();
+                let bytes = encode(&pcm, rate).unwrap();
                 assert_eq!(&bytes[36..40], b"Info");
                 let frames = u32::from_be_bytes(bytes[44..48].try_into().unwrap()) as usize;
-                assert_eq!(frames, length.div_ceil(FRAME_SAMPLES) + 2);
+                assert_eq!(u32::from_be_bytes(bytes[40..44].try_into().unwrap()), 15);
+                let mut offset = 0;
+                let mut total_frames = 0;
+                let mut tag_size = 0;
+                while offset < bytes.len() {
+                    let header = rusty_mp3::header::FrameHeader::parse(
+                        bytes[offset..offset + 4].try_into().unwrap(),
+                    )
+                    .unwrap();
+                    assert_eq!(bytes[offset + 3] >> 6, 1, "every frame uses joint stereo");
+                    if total_frames == 0 {
+                        tag_size = header.frame_size();
+                    }
+                    offset += header.frame_size();
+                    total_frames += 1;
+                }
+                assert_eq!(offset, bytes.len());
+                assert_eq!(frames, total_frames - 1);
+                assert!(frames >= 2);
                 assert_eq!(
                     u32::from_be_bytes(bytes[48..52].try_into().unwrap()) as usize,
                     bytes.len()
                 );
-                assert_eq!(&bytes[52..61], b"LAMEr1.02");
-                let delay = (usize::from(bytes[73]) << 4) | usize::from(bytes[74] >> 4);
-                let padding = (usize::from(bytes[74] & 15) << 8) | usize::from(bytes[75]);
+                let extension = 36 + 120; // Info fields, TOC and quality precede LAME.
+                assert_eq!(&bytes[extension..extension + 9], b"LAMErusty");
+                let delay = (usize::from(bytes[extension + 21]) << 4)
+                    | usize::from(bytes[extension + 22] >> 4);
+                let padding = (usize::from(bytes[extension + 22] & 15) << 8)
+                    | usize::from(bytes[extension + 23]);
+                assert_eq!(
+                    u16::from_be_bytes(bytes[extension + 32..extension + 34].try_into().unwrap()),
+                    crc16(&bytes[tag_size..]),
+                    "music CRC",
+                );
+                assert_eq!(
+                    u16::from_be_bytes(bytes[extension + 34..extension + 36].try_into().unwrap()),
+                    crc16(&bytes[..extension + 34]),
+                    "tag CRC",
+                );
                 assert_eq!(delay, ENCODER_DELAY);
                 assert_eq!(padding, frames * FRAME_SAMPLES - length - delay);
                 assert!(padding < 4096);
@@ -146,6 +171,8 @@ mod tests {
     #[test]
     fn encodes_deterministically() {
         let pcm: Vec<f32> = (0..4410).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
-        assert_eq!(encode(&pcm, 44100).unwrap(), encode(&pcm, 44100).unwrap());
+        for rate in [44100, 48000] {
+            assert_eq!(encode(&pcm, rate).unwrap(), encode(&pcm, rate).unwrap());
+        }
     }
 }

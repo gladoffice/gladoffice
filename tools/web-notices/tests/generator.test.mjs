@@ -309,7 +309,7 @@ test('music MP3 notices include the pinned encoder and exclude the MIT wrapper',
     graph: { modules: { audio: ['apps/music/src/mp3-encode.ts'] } },
   })
   const text = readFileSync(result.output, 'utf8')
-  assert.match(text, /Rust\/WASM: rusty_mp3@1\.0\.2\nLicense: Apache-2\.0/)
+  assert.match(text, /Rust\/WASM: rusty_mp3@1\.0\.5\nLicense: Apache-2\.0/)
   const metadata = JSON.parse(
     execFileSync(
       'cargo',

@@ -90907,7 +90907,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Rust/WASM: rusty_mp3@1.0.2
+Rust/WASM: rusty_mp3@1.0.5
 License: Apache-2.0
 Source: https://github.com/Remade-With-Rust/remade_ffmpeg_rs
 Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.

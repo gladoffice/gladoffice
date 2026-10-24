@@ -12,6 +12,6 @@ dependencies = [
 
 [[package]]
 name = "rusty_mp3"
-version = "1.0.2"
+version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6979aa2b74e80006716545abb41dc3e4c2aeb4659dcdf297c5f8f12d6fe52907"
+checksum = "eda7c6c82285d2bc3f1e6aded40ca6f7572fe9eec77f18fb10efc1d03aed3877"

@@ -30,9 +30,9 @@ function info(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const tag = 36 // MPEG-1 stereo: header + side information
   expect(new TextDecoder().decode(bytes.subarray(tag, tag + 4))).toBe('Info')
-  expect(view.getUint32(tag + 4)).toBe(3) // frame and byte counts
-  const extension = tag + 16
-  expect(new TextDecoder().decode(bytes.subarray(extension, extension + 4))).toBe('LAME')
+  expect(view.getUint32(tag + 4)).toBe(15) // frame/byte counts, TOC and quality
+  const extension = tag + 120
+  expect(new TextDecoder().decode(bytes.subarray(extension, extension + 9))).toBe('LAMErusty')
   return {
     frames: view.getUint32(tag + 8),
     size: view.getUint32(tag + 12),
@@ -52,7 +52,7 @@ it('music mp3 encodes stereo audio into decodable CBR frames', async () => {
       expect(bytes[at + 1]! & 0xfe).toBe(0xfa)
       expect(bytes[at + 2]! >>> 4).toBe(11) // 192 kbit/s CBR
       expect((bytes[at + 2]! >>> 2) & 3).toBe(sampleRate === 44100 ? 0 : 1)
-      expect(bytes[at + 3]! >>> 6).toBeLessThan(3)
+      expect(bytes[at + 3]! >>> 6).toBe(1) // joint stereo, including the tag frame
       const length = Math.floor((144000 * 192) / sampleRate) + ((bytes[at + 2]! >>> 1) & 1)
       const side = at + 4
       const reservoir = (bytes[side]! << 1) | (bytes[side + 1]! >>> 7)
@@ -94,12 +94,11 @@ it('music mp3 sanitizes PCM without changing playback samples', async () => {
   expect(dirty.left).toEqual(original)
 })
 
-it('music mp3 flushes short inputs and rewrites gapless Info fields', async () => {
+it('music mp3 flushes short inputs with upstream gapless Info fields', async () => {
   for (const sampleRate of [44100, 48000]) {
     for (const length of [1, 1151, 1152, 1153, sampleRate / 20]) {
       const bytes = await encodeMp3(signal(length, sampleRate))
       const tag = info(bytes)
-      expect(tag.frames).toBe(Math.ceil(length / 1152) + 2)
       expect(tag.frames).toBeGreaterThanOrEqual(2)
       expect(tag.delay).toBe(528)
       expect(tag.padding).toBe(tag.frames * 1152 - length - 528)
@@ -120,9 +119,12 @@ function decode(bytes: Uint8Array) {
   const path = join(directory, 'audio.mp3')
   try {
     writeFileSync(path, bytes)
-    const result = spawnSync('ffmpeg', ['-v', 'error', '-i', path, '-f', 'f32le', 'pipe:1'], {
-      maxBuffer: 1024 * 1024,
-    })
+    // FFmpeg 8.0.1's automatic probe mistakes the 1152-sample 44.1 kHz chirp for VVC.
+    const result = spawnSync(
+      'ffmpeg',
+      ['-v', 'error', '-f', 'mp3', '-i', path, '-f', 'f32le', 'pipe:1'],
+      { maxBuffer: 1024 * 1024 },
+    )
     expect(result.status, result.stderr?.toString()).toBe(0)
     expect(result.stderr.toString()).toBe('')
     return new Float32Array(Uint8Array.from(result.stdout).buffer)
@@ -136,7 +138,7 @@ it.skipIf(!hasFfmpeg)(
   'music mp3 decodes exact lengths and preserves the aligned tail in FFmpeg',
   async () => {
     for (const sampleRate of [44100, 48000]) {
-      for (const length of [1, 1151, 1153, sampleRate / 20]) {
+      for (const length of [1, 1151, 1152, 1153, sampleRate / 20]) {
         const input = signal(length, sampleRate)
         const bytes = await encodeMp3(input)
         const output = decode(bytes)
@@ -147,7 +149,7 @@ it.skipIf(!hasFfmpeg)(
         if (length !== sampleRate / 20) continue
         // Ignore the extension's encoder signature to measure the untrimmed codec delay.
         const untrimmed = bytes.slice()
-        untrimmed.set(new TextEncoder().encode('rusty_mp3'), 52)
+        untrimmed.set(new TextEncoder().encode('rusty_mp3'), 36 + 120)
         const raw = decode(untrimmed)
         let bestLag = 0,
           bestError = Infinity
