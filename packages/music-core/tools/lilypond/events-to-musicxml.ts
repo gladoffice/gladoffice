@@ -593,18 +593,28 @@ export function eventsToMusicXml(
     list.push(g)
     groupsByVoice.set(g.voiceCtx, list)
   }
-  const groupAt = (voice: string, e: Ev): Group | undefined =>
-    groupsByVoice
-      .get(voice)
-      ?.find((g) => eq(g.at, e.main) && eq(g.grace, e.grace) && !g.notes[0]!.rest) ??
-    groupsByVoice.get(voice)?.find((g) => eq(g.at, e.main) && eq(g.grace, e.grace))
+  const groupsAt = new Map<string, Group[]>()
+  for (const g of groups) {
+    const k = `${g.voiceCtx}@${key({ main: g.at, grace: g.grace })}`
+    groupsAt.set(k, [...(groupsAt.get(k) ?? []), g])
+  }
+  /** the voice's chord or note at the event's moment, else its rest there */
+  const groupAt = (voice: string, e: Ev): Group | undefined => {
+    const list = groupsAt.get(`${voice}@${key(e)}`) ?? []
+    return list.find((g) => !g.notes[0]!.rest) ?? list[0]
+  }
+  /** the voice's last group that starts before the event */
   const groupBefore = (voice: string, e: Ev): Group | undefined => {
     const list = groupsByVoice.get(voice) ?? []
-    let found: Group | undefined
-    for (const g of list) if ((cmp(g.at, e.main) || cmp(g.grace, e.grace)) < 0) found = g
-    return found
+    let lo = 0,
+      hi = list.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if ((cmp(list[mid]!.at, e.main) || cmp(list[mid]!.grace, e.grace)) < 0) lo = mid + 1
+      else hi = mid
+    }
+    return list[lo - 1]
   }
-  const slurOpen = new Map<string, number>()
   for (const [k, list] of marksAt) {
     const voice = k.slice(0, k.indexOf('@'))
     for (const m of list) {
@@ -632,7 +642,6 @@ export function eventsToMusicXml(
       else if (m.kind === 'arpeggio') for (const n of pitched) n.arpeggio = true
       else {
         const id = `${m.kind}:${m.f.id ?? ''}`
-        slurOpen.set(id, (slurOpen.get(id) ?? 0) + (dir === 'start' ? 1 : -1))
         target.notes[0]!.slurs.push({
           type: dir === 'stop' ? 'stop' : 'start',
           id: `${voice}|${id}`,
@@ -719,7 +728,7 @@ export function eventsToMusicXml(
     pieces.push(...parts)
   }
 
-  // ----- lanes and voice numbers per part -----
+  // ----- lanes per part (a lane is a LilyPond voice, or its overlapping notes) -----
   const partPieces = new Map<string, Group[]>()
   for (const g of pieces) {
     const staff = g.notes[0]!.ev.staff
@@ -727,8 +736,7 @@ export function eventsToMusicXml(
     list.push(g)
     partPieces.set(staff, list)
   }
-  const voiceNumbers = new Map<string, Map<string, number>>()
-  for (const [staff, list] of partPieces) {
+  for (const list of partPieces.values()) {
     list.sort((a, b) =>
       byMoment(
         { main: a.at, grace: a.grace, seq: a.notes[0]!.ev.seq },
@@ -736,7 +744,6 @@ export function eventsToMusicXml(
       ),
     )
     const lanes = new Map<string, Q[]>() // voice ctx → end of each lane
-    const numbers = new Map<string, number>()
     for (const g of list) {
       const ends = lanes.get(g.voiceCtx) ?? []
       lanes.set(g.voiceCtx, ends)
@@ -749,12 +756,9 @@ export function eventsToMusicXml(
       }
       ends[lane] = max(ends[lane]!, add(g.at, g.dur))
       g.lane = lane
-      const id = `${g.voiceCtx}#${lane}`
-      if (!numbers.has(id)) numbers.set(id, numbers.size + 1)
     }
-    if (numbers.size > 4) report('approximated', `staff with ${numbers.size} voices`)
-    voiceNumbers.set(staff, numbers)
   }
+  const laneId = (g: Group): string => `${g.voiceCtx}#${g.lane}`
 
   // ----- slur numbers per part -----
   for (const [, list] of partPieces) {
@@ -1174,6 +1178,11 @@ export function eventsToMusicXml(
     for (const t of n.tuplets) notations.push(`<tuplet type="${t}" bracket="yes"/>`)
     const groupsXml: Record<string, string[]> = { articulations: [], technical: [], ornaments: [] }
     for (const m of n.marks) {
+      const [name, arg] = m.split(':')
+      if ((name === 'fingering' || name === 'string') && arg) {
+        groupsXml.technical!.push(`<${name}>${esc(arg)}</${name}>`)
+        continue
+      }
       const mapped = MARKS[m]
       if (!mapped) {
         report('dropped', `articulation ${m}`)
@@ -1194,7 +1203,8 @@ export function eventsToMusicXml(
   for (const staff of partStaves) {
     out.push(`<part id="${partIds.get(staff)}">`)
     const list = partPieces.get(staff) ?? []
-    const numbers = voiceNumbers.get(staff)!
+    /** voice numbers stay with a lane while it plays in consecutive bars */
+    let numbers = new Map<string, number>()
     const dirs = (directions.get(staff) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
     const attrs = (attributesAt.get(staff) ?? []).sort((a, b) => cmp(a.at, b.at) || a.seq - b.seq)
     const firstTrans = list.find((g) => !g.notes[0]!.rest)?.notes[0]!.ev.trans ?? ''
@@ -1250,14 +1260,22 @@ export function eventsToMusicXml(
         moveTo(max(m.at, bar.start))
         out.push(m.xml)
       }
-      // voices
-      const lanes = [
-        ...new Set(barGroups.map((g) => numbers.get(`${g.voiceCtx}#${g.lane}`)!)),
-      ].sort((a, b) => a - b)
+      // voices: a lane keeps its number from the previous bar, others take the lowest free
+      const ids = [...new Set(barGroups.map(laneId))]
+      const held = new Map(ids.filter((id) => numbers.has(id)).map((id) => [id, numbers.get(id)!]))
+      for (const id of ids) {
+        if (held.has(id)) continue
+        let v = 1
+        while ([...held.values()].includes(v)) v++
+        held.set(id, v)
+      }
+      numbers = held
+      if (held.size > 4) report('approximated', 'more than four voices in a bar')
+      const lanes = [...new Set(held.values())].sort((a, b) => a - b)
       for (const voice of lanes) {
         moveTo(bar.start)
         for (const g of barGroups) {
-          if (numbers.get(`${g.voiceCtx}#${g.lane}`) !== voice) continue
+          if (held.get(laneId(g)) !== voice) continue
           if (cmp(g.at, cursor) > 0) {
             out.push(`<forward>${durationXml(sub(g.at, cursor))}<voice>${voice}</voice></forward>`)
             cursor = g.at

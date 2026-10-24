@@ -142,6 +142,10 @@
          (cond ((string=? c "articulation-event")
                 (glad-text (glad-prop a 'articulation-type)))
                ((string=? c "tie-event") "tie")
+               ((string=? c "fingering-event")
+                (format #f "fingering:~a" (glad-text (glad-prop a 'digit))))
+               ((string=? c "string-number-event")
+                (format #f "string:~a" (glad-text (glad-prop a 'string-number))))
                ((member c '("slur-event" "phrasing-slur-event" "text-script-event"
                             "absolute-dynamic-event" "crescendo-event" "decrescendo-event"
                             "sustain-event" "sostenuto-event" "una-corda-event"
