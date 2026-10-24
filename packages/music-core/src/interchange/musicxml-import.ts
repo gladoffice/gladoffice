@@ -364,6 +364,9 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       }
       const laneOfNote = assignVoices(part, measure, data)
       if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
+      /** where the source's own `<duration>`s put the cursor: it decides a measure's length */
+      let source = 0,
+        sourceStart = 0
       let cursor = 0,
         maxTime = 0,
         noteEnd = 0
@@ -478,7 +481,10 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             )
               r('dropped', `attributes ${a.name}`)
         } else if (node.name === 'backup' || node.name === 'forward') {
-          cursor += ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
+          const move =
+            ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
+          cursor += move
+          source = Math.max(0, source + move)
           if (cursor < -1e-6) {
             r('approximated', 'backup before measure start clamped')
             cursor = 0
@@ -569,7 +575,16 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
           }
           if (!chord) cursor += raw.ticks
           maxTime = Math.max(maxTime, cursor)
-          noteEnd = Math.max(noteEnd, raw.start + raw.ticks)
+          if (!raw.event.grace) {
+            const ticks = child(node, 'duration')
+              ? (number(node, 'duration') * 48) / divisions
+              : raw.ticks
+            if (!chord) {
+              sourceStart = source
+              source += ticks
+            }
+            noteEnd = Math.max(noteEnd, sourceStart + ticks)
+          }
         } else if (node.name === 'direction') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
           direction(readDirection(node, at, r), at)

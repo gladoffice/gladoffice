@@ -920,8 +920,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. A measure whose notes (in any part) run past its time
-  signature lasts as long as they do (a long `partial`, schema 4; reported as
+  Every voice fills its bar. A measure whose notes (in any part, by their source
+  `<duration>`s) run past its time signature lasts as long as they do (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
