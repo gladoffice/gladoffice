@@ -847,7 +847,17 @@ MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only r
   [--midi <rendered.mid>] [--score <n>] <input.ly> --out <file.musicxml>` runs LilyPond
   with the recorder in a temporary directory and writes the MusicXML; the MusicXML
   importer then applies its usual rules.
-- **Measured faithfulness:** see the measurement paragraph below.
+- **Measured faithfulness** (2026-10-24, the 50 Mutopia pieces of the classical import,
+  against the LilyPond MIDI each one was imported from; exact at the MIDI tick): the
+  listener path converts 47 (three sources no longer compile with LilyPond 2.24). On
+  those 47 (90,794 notes) onset and pitch match for 98.2 % and durations for 94.9 %;
+  the MIDI importer 97.0 % / 94.4 %; python-ly 12.7 % / 11.6 % (15 failures). Against
+  LilyPond 2.24's own rendering of the same file every onset difference is explained:
+  LilyPond plays grace notes before the beat and shortens the preceding note, shortens
+  staccato and similar articulations, and plays a key struck in two voices at once a
+  single time; the remaining differences against the imported MIDI come from MIDI files
+  an older LilyPond rendered. Through the MusicXML importer 97.8 % / 94.4 % remain;
+  cross-staff tuplets are what it still flattens.
 
 ### MusicXML
 
