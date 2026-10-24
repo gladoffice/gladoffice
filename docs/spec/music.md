@@ -293,7 +293,7 @@ interface Bar {
   80 ms after the written length. Other voices ignore it. No model data is added.
 - **8va and 8vb** (`ottava`) are drawing only: notes keep their sounding pitches, and
   the staff shows them an octave (`15ma`/`15mb`: two) lower or higher under a bracket,
-  from this event to the track's next `end`.
+  from this event up to (not including) the track's next event marked `end`.
 - **Mid-bar tempo changes** (`Bar.tempoAt`, `0 < at <` the bar's ticks, increasing)
   change the tempo at that tick for the rest of the bar and hold, like a bar's `tempo`,
   until the next change in the section; they end a running ramp.

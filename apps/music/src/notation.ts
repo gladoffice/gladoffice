@@ -390,7 +390,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const top = staves[0]!.getYForLine(0)
     const right = bar.x + bar.width
     if (marks.tempo) above[0]!.push({ x0: bar.x, x1: bar.x + 110, y0: top - 100, y1: top - 30 })
-    if (marks.ending) above[0]!.push({ x0: bar.x, x1: right, y0: top - 100, y1: top - 30 })
+    if (marks.ending) above[0]!.push({ x0: bar.x, x1: right, y0: top - 134, y1: top - 30 })
     if (marks.segno || marks.coda)
       above[0]!.push({ x0: bar.x, x1: bar.x + 40, y0: top - 120, y1: top - 40 })
     if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: STAVE_Y - 22, y1: STAVE_Y - 4 })
@@ -653,11 +653,17 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   const baseAt = (s: number, x0: number, x1: number) => {
     let y = topLine(s) - 10
     for (const p of lines[s] ?? [])
-      if (near(p, x0, x1))
-        y = Math.min(
-          y,
-          p.note.getBoundingBox().getY() - 6 - (p.event.orn?.accUpper !== undefined ? 12 : 0),
-        )
+      if (near(p, x0, x1)) {
+        // A note's box includes its grace group, which VexFlow may report far off the
+        // staff; then the heads and the stem tip stand in for it, with room for marks.
+        let top = p.note.getBoundingBox().getY()
+        if (top < topLine(s) - 110) {
+          const heads = Math.min(...p.note.getYs())
+          const stem = p.note.hasStem() ? p.note.getStemExtents().topY : heads
+          top = Math.min(heads, stem) - (p.event.orn || p.event.art?.length ? 22 : 12)
+        }
+        y = Math.min(y, top - 6 - (p.event.orn?.accUpper !== undefined ? 12 : 0))
+      }
     return y
   }
   const belowAt = (s: number, x0: number, x1: number) => {
@@ -743,8 +749,24 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           context.setFont('serif', 14, 'bold', 'italic')
           x += from.note.getGlyphWidth() / 2 + context.measureText(from.event.dyn).width / 2 + 5
         }
-        context.setFont('serif', 12, 'normal', 'italic').fillText(text, x, y)
-        x += context.measureText(text).width + 4
+        context.setFont('serif', 12, 'normal', 'italic')
+        const width = context.measureText(text).width
+        // clear the stems and beams of low notes under the words
+        for (const p of lines.flat())
+          if (p.stave.getY() === at.stave.getY()) {
+            const px = p.note.getAbsoluteX()
+            if (px + 12 < x || px - 4 > x + width) continue
+            const box = p.note.getBoundingBox()
+            let bottom = box.getY() > at.stave.getY() - 200 ? box.getY() + box.getH() : 0
+            // a beamed stem reaches past the note's own box
+            if (p.note.hasStem()) {
+              const stem = p.note.getStemExtents()
+              bottom = Math.max(bottom, stem.topY, stem.baseY)
+            }
+            y = Math.max(y, bottom + 13)
+          }
+        context.fillText(text, x, y)
+        x += width + 4
       }
       if (dashes && lastX > x + 4)
         context
