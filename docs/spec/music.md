@@ -890,6 +890,61 @@ deviations by rule`) imports, for every kind on the list, a source that produces
 - Hand-written fixtures are for unit tests of single format features only, never
   library content.
 
+#### LilyPond sources
+
+Mutopia pieces are LilyPond sources. They are converted through LilyPond's own
+interpretation of the source, not through its quantised MIDI: this path replaces the
+MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only run
+(2.24); nothing of it is bundled.
+
+- **Recorder** (`packages/music-core/tools/lilypond/events.ly`, Apache-2.0, our own code): passed
+  with `-dinclude-settings`, the source is never edited. It adds Scheme performers to the
+  MIDI contexts (Voice, DrumVoice, CueVoice, Dynamics, and Score for timing), so it
+  records exactly the music of each score LilyPond turns into MIDI, and a score with
+  only `\layout` records nothing. One tab-separated line per event, with exact rational
+  moments (main and grace part, in whole notes) and the Staff and Voice context at the
+  event time (after `\change Staff`): notes (pitch, sounding MIDI key, written duration,
+  scale factor), rests, multi-measure rests, drum notes (General MIDI key through the
+  drum pitch table), timing changes (bar number, measure length, time signature,
+  measure position, so pickups and cadenzas are exact), keys, tempo (LilyPond's own
+  tempo and `\tempo` marks), dynamics, hairpins, slurs, ties, sustain/sostenuto/una
+  corda pedals, arpeggios, articulations, text scripts, trill spans, tuplet spans,
+  staff and group names, MIDI instrument and `instrumentTransposition`. Overrides do
+  not reach MIDI contexts, so the recorder redefines `\acciaccatura`, `\appoggiatura`
+  and `\slashedGrace` to also set a context property naming the grace kind.
+- **Converter** (`tools/lilypond/events-to-musicxml.ts`, `eventsToMusicXml`): MusicXML 4.0
+  partwise, one part per Staff (named by its instrumentName, else its group's name and
+  index, else `Staff n`; a drum staff `Drums`); staves without notes (Dynamics, global
+  voices) give their marks to the staff above. `divisions` is the least common
+  multiple that makes every onset and duration an integer. Measures come from the
+  timing records (a pickup is `implicit="yes"`, number 0); notes crossing a bar line
+  split with ties (reported). Voices are numbered per staff by Voice context; notes
+  that overlap inside one Voice context take another voice (reported). Chords,
+  `time-modification` from the scale factor with brackets from the tuplet spans,
+  grace notes (`slash="yes"` for acciaccaturas and slashed graces), ties, slurs with
+  numbers, articulations, ornaments, fermatas, `<arpeggiate/>` on every chord note,
+  unpitched drums with `<instrument>`/`midi-unpitched`, `<transpose>` for transposing
+  instruments, keys with mode, and directions (dynamics, wedges, pedals, words, tempo)
+  at their exact moment through `<forward>`/`<backup>`, also in the middle of a note.
+  `<sound tempo>` takes the tempo map of the LilyPond-rendered MIDI when given (a
+  `\midi` block's tempo is not visible elsewhere), else LilyPond's recorded tempo. What
+  cannot be carried (glissando, tremolo, una corda, unknown articulations) is reported.
+- **CLI** `scripts/lilypond-musicxml.ts` (`--lilypond <bin>`, `--lilypond-root <usr>`,
+  `--midi <rendered.mid>`, `--score <n>`, `<input.ly> --out <file.musicxml>`) runs
+  LilyPond with the recorder in a temporary directory and writes the MusicXML; the
+  MusicXML importer then applies its usual rules.
+- **Measured faithfulness** (2026-10-24, the 50 Mutopia pieces of the classical import,
+  against the LilyPond MIDI each one was imported from; exact at the MIDI tick): the
+  listener path converts 47 (three sources no longer compile with LilyPond 2.24). On
+  those 47 (90,794 notes) onset and pitch match for 98.2 % and durations for 94.9 %;
+  the MIDI importer 97.0 % / 94.4 %; python-ly 12.7 % / 11.6 % (15 failures). Against
+  LilyPond 2.24's own rendering of the same file every onset difference is explained:
+  LilyPond plays grace notes before the beat and shortens the preceding note, shortens
+  staccato and similar articulations, and plays a key struck in two voices at once a
+  single time; the remaining differences against the imported MIDI come from MIDI files
+  an older LilyPond rendered. Through the MusicXML importer 97.8 % / 94.4 % remain;
+  cross-staff tuplets are what it still flattens.
+
 ### MusicXML
 
 The converter is deterministic: notes come exclusively from machine-readable scores.
