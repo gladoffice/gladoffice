@@ -19,17 +19,27 @@ function body(name: string): PluckedModel {
 type Instrument = 'oud' | 'kora' | 'charango'
 // Oud body regions: E. Degirmenli, idil 104 (2023), 525-534,
 // https://doi.org/10.7816/idil-12-104-08 (120 Hz, 180-220 Hz and 700 Hz).
-// The model's widths, gains and string losses are assumptions, not measurements.
+// Above the three measured low notes, retain these warm radiation regions; the
+// widths and gains used in extrapolation remain assumptions, not measurements.
 // Kora: a skin soundtable over a calabash, documented by Grinnell's collection:
-// https://omeka-s.grinnell.edu/s/MusicalInstruments/item/632 . Its model's modal
-// frequencies and losses are assumptions. The nonlinear component is informed by
+// https://omeka-s.grinnell.edu/s/MusicalInstruments/item/632 . The body and loss are
+// fitted to the CC0 performance's cleanest plucks. Nonlinearity is informed by
 // J. Woodhouse, "The acoustics of a plucked harp string", JSV 523 (2022), 116669,
 // https://doi.org/10.1016/j.jsv.2021.116669 . The rectifying rattle is a heuristic,
 // not that paper's full geometric model or a measured kora response.
 const CALIBRATION = {
-  oud: { brightness: 0.45, decay: 1.8, tone: 125, body: 0.5 },
+  oud: { brightness: 0.45, decay: 3.5, tone: 125, body: 0.5 },
   kora: { brightness: 0.78, decay: 3.2, tone: 350, body: 0.35 },
   charango: { brightness: 0.94, decay: 2.4, tone: 900, body: 0.25 },
+}
+
+/** Time anchors of the measured correction to the string's two-stage pluck decay. */
+export const WORLD_ENVELOPE_TIMES = [0, 0.005, 0.015, 0.035, 0.07, 0.14, 0.28, 0.56, 1.12, 2.24]
+
+export interface MeasuredWorldModel extends PluckedModel {
+  /** Per register, dB correction at WORLD_ENVELOPE_TIMES; no waveform or phase. */
+  envelope: number[][]
+  reference: { licence: string; pitches: number[]; urls: string[] }
 }
 
 // Repeated notes reuse the same body response. Only the most recent response per
@@ -96,6 +106,25 @@ function note(v: VoiceInput, name: Instrument) {
     biquad(rattle, 'highpass', 1800, Math.SQRT1_2, sr)
     for (let i = 0; i < out.length; i++) out[i] = out[i]! + 8 * p.buzz! * rattle[i]!
   }
+  if (name !== 'charango') {
+    const envelope = (model as MeasuredWorldModel).envelope
+    const gainAt = (frame: number) =>
+      envelope[lo]![frame]! + (envelope[hi]![frame]! - envelope[lo]![frame]!) * fraction
+    // The coarse envelope follows measured attack and double decay. Beyond the last
+    // measured point the fitted string loop continues to ring, rather than looping audio.
+    for (let frame = 0; frame < WORLD_ENVELOPE_TIMES.length; frame++) {
+      const from = Math.round(WORLD_ENVELOPE_TIMES[frame]! * sr)
+      const next = WORLD_ENVELOPE_TIMES[frame + 1]
+      const to = next === undefined ? out.length : Math.round(next * sr)
+      let gain = 10 ** (gainAt(frame) / 20)
+      const step =
+        next === undefined ? 1 : 10 ** ((gainAt(frame + 1) - gainAt(frame)) / (20 * (to - from)))
+      for (let i = from; i < Math.min(to, out.length); i++) {
+        out[i] = out[i]! * gain
+        gain *= step
+      }
+    }
+  }
   // Defaults reproduce the fitted body. The existing controls change its broad
   // resonance relative to that reference; they do not add a second default body.
   if (p.tone !== calibrated.tone || p.body !== calibrated.body) {
@@ -112,16 +141,15 @@ function note(v: VoiceInput, name: Instrument) {
 export const WORLD = {
   oud: {
     group: 'plucked',
-    author: 'GPT 6 Astra high',
-    source:
-      'published acoustics: Emir Degirmenli (2023); body approximation, no reference recording',
+    author: 'GPT 6.1 Sol xhigh',
+    source: 'Freesound CC0, hammondman: real oud G2, A2 and C3 (HQ MP3 previews)',
     data: ['body-world-oud.json'],
     range: [40, 76],
     params: {
       brightness: { default: 0.45, min: 0.1, max: 0.9, step: 0.01, unit: '' },
-      decay: { default: 1.8, min: 0.4, max: 5, step: 0.1, unit: 's' },
+      decay: { default: 3.5, min: 0.4, max: 5, step: 0.1, unit: 's' },
       release: { default: 0.12, min: 0.02, max: 0.6, step: 0.01, unit: 's' },
-      detune: { default: 3, min: 0, max: 16, step: 0.5, unit: 'cents' },
+      detune: { default: 1, min: 0, max: 16, step: 0.5, unit: 'cents' },
       tone: { default: 125, min: 100, max: 250, step: 1, unit: 'Hz' },
       body: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
     },
@@ -130,16 +158,15 @@ export const WORLD = {
   },
   kora: {
     group: 'plucked',
-    author: 'GPT 6 Astra high',
-    source:
-      'published acoustics: J. Woodhouse (2022), harp-string nonlinearity; kora body approximation',
+    author: 'GPT 6.1 Sol xhigh',
+    source: 'Freesound CC0, nome_diva: Kora.wav with Ronan Mallejac (HQ MP3 preview)',
     data: ['body-world-kora.json'],
     range: [41, 77],
     params: {
       brightness: { default: 0.78, min: 0.1, max: 0.98, step: 0.01, unit: '' },
       decay: { default: 3.2, min: 0.5, max: 7, step: 0.1, unit: 's' },
       release: { default: 0.18, min: 0.02, max: 0.8, step: 0.01, unit: 's' },
-      buzz: { default: 0.12, min: 0, max: 0.5, step: 0.01, unit: '' },
+      buzz: { default: 0.06, min: 0, max: 0.5, step: 0.01, unit: '' },
       tone: { default: 350, min: 180, max: 650, step: 1, unit: 'Hz' },
       body: { default: 0.35, min: 0, max: 1, step: 0.01, unit: '' },
     },

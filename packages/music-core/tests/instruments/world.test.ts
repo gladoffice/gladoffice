@@ -3,7 +3,11 @@ import { expect, it } from 'vitest'
 import { dataOf } from '../../src/synth/data'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import type { PluckedModel } from '../../src/synth/instruments/commuted'
-import { WORLD } from '../../src/synth/instruments/world'
+import {
+  WORLD,
+  WORLD_ENVELOPE_TIMES,
+  type MeasuredWorldModel,
+} from '../../src/synth/instruments/world'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, peak, pitchOf, render, rms, rmsAt } from './family'
 
@@ -38,6 +42,27 @@ for (const name of ['oud', 'kora', 'charango'] as const) {
       const second = render(voice, midi, 0.7, 0.6, {}, 83)
       expect(first.every((sample, i) => Number.isFinite(sample) && sample === second[i])).toBe(true)
       expect(rms(first)).toBeGreaterThan(0.005)
+    }
+  })
+}
+
+for (const name of ['oud', 'kora'] as const) {
+  it(`${name} fitted CC0 registers drive deterministic audible notes`, () => {
+    const model = JSON.parse(
+      new TextDecoder().decode(dataOf(`body-world-${name}.json`)),
+    ) as MeasuredWorldModel
+    expect(model.reference.licence).toBe('Creative Commons 0')
+    expect(model.reference.pitches.length).toBeGreaterThanOrEqual(3)
+    expect(model.envelope.length).toBe(model.anchors.length)
+    for (const row of model.envelope) {
+      expect(row).toHaveLength(WORLD_ENVELOPE_TIMES.length)
+      expect(row.every(Number.isFinite)).toBe(true)
+    }
+    for (const midi of model.reference.pitches) {
+      expect(model.anchors).toContain(midi)
+      const first = render(WORLD[name], midi, 0.7, 0.6, {}, 83)
+      expect(first).toEqual(render(WORLD[name], midi, 0.7, 0.6, {}, 83))
+      expect(rmsAt(first, 0.02, 0.12)).toBeGreaterThan(0.005)
     }
   })
 }
