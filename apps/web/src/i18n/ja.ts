@@ -41,6 +41,8 @@ export default {
   action_music: '新しい曲',
   description_music: 'コードと楽器の音色で楽譜を演奏',
   untitled_music: '無題の曲',
+  musicLibrary: '音楽ライブラリ',
+  musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',
   untitled_docs: '無題のドキュメント',
   untitled_sheets: '無題のスプレッドシート',
   untitled_slides: '無題のプレゼンテーション',

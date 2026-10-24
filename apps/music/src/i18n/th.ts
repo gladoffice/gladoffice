@@ -26,6 +26,7 @@ export default {
   reportMeasure: 'ห้องเพลงที่ {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'และอีก {n} รายการ',
+  musicLibrary: 'คลังเพลง…',
   scoreLabel: 'โน้ตเพลงของ {title}',
   loadingScore: 'กำลังโหลดโน้ตเพลง…',
   scoreView: 'มุมมองโน้ตเพลง',

@@ -71,8 +71,30 @@ export interface ControlTemplate {
   height: number
   pages: number
 }
+/** A music library search: words, and filters each matched as any of its values. */
+export interface MusicLibraryRequest {
+  query?: string
+  style?: string[]
+  mood?: string[]
+  use?: string[]
+  instrument?: string[]
+  place?: string[]
+  tempo?: string[]
+  length?: string[]
+  loop?: boolean
+  limit: number
+}
 /** Home's create cards (docs/spec/shell.md, Create). */
-export const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code', 'music'] as const
+export const NEW_KINDS = [
+  'docs',
+  'sheets',
+  'slides',
+  'pdf',
+  'design',
+  'web',
+  'code',
+  'music',
+] as const
 export type NewKind = (typeof NEW_KINDS)[number]
 export interface SaveOutcome {
   saved: boolean
@@ -102,6 +124,10 @@ export interface WorkspaceControlHost {
   started(tabId: string, signal?: AbortSignal): Promise<string | undefined>
   recent(): Promise<ControlRecentFile[]>
   templates(query: string, limit: number): Promise<ControlTemplate[]>
+  /** The music library's search and filters (docs/spec/music-library.md, Agent tools). */
+  musicLibrary(request: MusicLibraryRequest): Promise<{ total: number; pieces: Json[] }>
+  /** A copy of a library piece in a new music tab; rejects with a `ControlError` for an unknown id. */
+  openMusicPiece(id: string, activate: boolean): Promise<string>
   /** The shell's save flow (docs/spec/shell.md, Saving), `format` chosen without asking. */
   save(
     tabId: string,
@@ -171,7 +197,9 @@ export class ControlError extends Error {
 // ---- the catalog ----
 
 type Schema = {
-  type: 'object' | 'string' | 'integer' | 'boolean'
+  type: 'object' | 'string' | 'integer' | 'boolean' | 'array'
+  items?: Schema
+  maxItems?: number
   description?: string
   properties?: Record<string, Schema>
   required?: string[]
@@ -226,6 +254,16 @@ const limit: Schema = {
   description: 'At most this many results (default 20).',
 }
 
+/** a list of words, optionally from a fixed set */
+const words = (description: string, values?: readonly string[]): Schema => ({
+  type: 'array',
+  maxItems: 50,
+  description,
+  items: values
+    ? { type: 'string', enum: values }
+    : { type: 'string', minLength: 1, maxLength: 64 },
+})
+
 const TOOLS: ToolSpec[] = [
   {
     name: 'tabs_list',
@@ -273,6 +311,51 @@ const TOOLS: ToolSpec[] = [
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       limit,
     },
+  },
+  {
+    name: 'music_library_search',
+    effect: 'read',
+    description:
+      'Find ready-made instrumental music in the music library (about 1,100 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
+    properties: {
+      query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
+      style: words(
+        'Style ids (lofi, celtic, k-pop…), groups (background, other, game, world) or regions (east-asia, europe, latin-america, africa…).',
+      ),
+      mood: words('Moods: warm, calm, playful, nostalgic, epic, tense…'),
+      use: words(
+        'Uses: background, video, slides, study, intro, outro, event, vlog, trailer, game, podcast, kids, ad, meditation, social-media, product-demo, animation.',
+      ),
+      instrument: words(
+        'Instruments: epiano, pluck, pad, bass, organ, bell, squareLead, stringPad, drums.',
+      ),
+      place: words('Countries and cultures: china, japan, korea, ireland, brazil, mexico, india…'),
+      tempo: words('slow (under 80 BPM), medium (80–119), fast (120 and up).', [
+        'slow',
+        'medium',
+        'fast',
+      ]),
+      length: words('short (under 30 s), medium (30–60 s), long (1–3 min), extended.', [
+        'short',
+        'medium',
+        'long',
+        'extended',
+      ]),
+      loop: { type: 'boolean', description: 'Only pieces that loop seamlessly.' },
+      limit,
+    },
+  },
+  {
+    name: 'music_library_open',
+    effect: 'edit',
+    description:
+      'Open a copy of a music library piece in a new music tab and wait until its editor has started; then tab_inspect and tab_execute (music_read, music_apply) edit it.',
+    properties: {
+      id: id('A piece id from music_library_search.'),
+      activate: { type: 'boolean', description: 'Show the new tab (default true).' },
+    },
+    required: ['id'],
+    bridgeOnly: ['activate'],
   },
   {
     name: 'document_new',
@@ -470,6 +553,16 @@ function problem(schema: Schema, value: unknown, path: string): string | undefin
       const property = schema.properties[name]
       if (!property) return `${path}.${name} is not an input of this tool.`
       const found = problem(property, child, `${path}.${name}`)
+      if (found) return found
+    }
+    return undefined
+  }
+  if (schema.type === 'array') {
+    if (!Array.isArray(value)) return `${path} must be a list.`
+    if (schema.maxItems !== undefined && value.length > schema.maxItems)
+      return `${path} has too many items.`
+    for (const [index, item] of value.entries()) {
+      const found = schema.items && problem(schema.items, item, `${path}[${index}]`)
       if (found) return found
     }
     return undefined
@@ -725,6 +818,26 @@ export function createWorkspaceControl(
           (input.limit as number | undefined) ?? 20,
         ),
       }
+    },
+    async music_library_search(input) {
+      const list = (name: string) => input[name] as string[] | undefined
+      return host.musicLibrary({
+        ...(typeof input.query === 'string' ? { query: input.query.trim() } : {}),
+        ...Object.fromEntries(
+          ['style', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
+            .filter((name) => list(name)?.length)
+            .map((name) => [name, list(name)]),
+        ),
+        ...(input.loop === true ? { loop: true } : {}),
+        limit: (input.limit as number | undefined) ?? 20,
+      }) as Promise<Json>
+    },
+    async music_library_open(input, signal) {
+      const tabId = await host.openMusicPiece(
+        input.id as string,
+        bridge && input.activate !== false,
+      )
+      return started(tabId, signal)
     },
     async document_new(input, signal) {
       const kind = input.kind as NewKind

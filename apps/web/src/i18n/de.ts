@@ -41,6 +41,8 @@ export default {
   action_music: 'Neuer Song',
   description_music: 'Partituren zum Abspielen, mit Akkorden und Instrumenten',
   untitled_music: 'Unbenannter Song',
+  musicLibrary: 'Musikbibliothek',
+  musicLibraryLoadFailed: 'Die Musikbibliothek konnte nicht geladen werden: {error}',
   untitled_docs: 'Unbenanntes Dokument',
   untitled_sheets: 'Unbenannte Tabelle',
   untitled_slides: 'Unbenannte Präsentation',

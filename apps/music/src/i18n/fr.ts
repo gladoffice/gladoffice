@@ -28,6 +28,7 @@ export default {
   reportMeasure: 'mesure {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'et {n} autres',
+  musicLibrary: 'Bibliothèque musicale…',
   scoreLabel: 'Partition de {title}',
   loadingScore: 'Chargement de la partition…',
   scoreView: 'Vue de la partition',

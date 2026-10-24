@@ -41,6 +41,8 @@ export default {
   action_music: 'เพลงใหม่',
   description_music: 'โน้ตเพลงสำหรับเล่น พร้อมคอร์ดและเครื่องดนตรี',
   untitled_music: 'เพลงไม่มีชื่อ',
+  musicLibrary: 'คลังเพลง',
+  musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',
   untitled_docs: 'เอกสารไม่มีชื่อ',
   untitled_sheets: 'สเปรดชีตไม่มีชื่อ',
   untitled_slides: 'งานนำเสนอไม่มีชื่อ',

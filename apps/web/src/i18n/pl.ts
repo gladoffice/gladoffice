@@ -42,6 +42,8 @@ export default {
   action_music: 'Nowy utwór',
   description_music: 'Partytury do odtwarzania z akordami i instrumentami',
   untitled_music: 'Utwór bez tytułu',
+  musicLibrary: 'Biblioteka muzyki',
+  musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',
   untitled_docs: 'Dokument bez tytułu',
   untitled_sheets: 'Arkusz bez tytułu',
   untitled_slides: 'Prezentacja bez tytułu',

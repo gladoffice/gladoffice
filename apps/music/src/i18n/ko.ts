@@ -27,6 +27,7 @@ export default {
   reportMeasure: '{n}번째 마디',
   reportLine: '{kind} — {location}: {what}',
   reportMore: '그 외 {n}개',
+  musicLibrary: '음악 라이브러리…',
   scoreLabel: '{title} 악보',
   loadingScore: '악보 불러오는 중…',
   scoreView: '악보 보기',

@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: Apache-2.0
+// The music library (docs/spec/music-library.md): search, filters, preview and Open, from
+// Home and from the music editor's File menu.
+import { expect, test, type Page } from '@playwright/test'
+import { editor, fileMenuItem } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  // count the preview's sources as they start: the sound itself cannot be heard here
+  await page.addInitScript(() => {
+    const started: number[] = []
+    Object.assign(window, { __previewStarts: started })
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      started.push(this.buffer?.duration ?? 0)
+      return start.apply(this, args)
+    }
+  })
+  await page.goto('/')
+})
+
+const starts = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __previewStarts: number[] }).__previewStarts)
+
+test('the music library searches, filters, previews and opens a piece', async ({ page }) => {
+  test.setTimeout(180_000)
+  const fetched: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/music/')) fetched.push(new URL(request.url()).pathname)
+  })
+  await page.getByRole('button', { name: 'Music library', exact: true }).click()
+  const library = page.locator('dialog.music-library')
+  await expect(library).toBeVisible()
+  await expect(page).toHaveURL(/#\/music-library$/)
+  const count = library.locator('.ml-count')
+  await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
+  const total = (await count.textContent())!.split(' of ')[0]
+  // the catalogue only, until a search
+  expect(fetched.some((path) => path.endsWith('/music/catalog.json'))).toBe(true)
+  expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(false)
+
+  // a country word finds the music of that place
+  await library.getByRole('searchbox', { name: 'Search music' }).fill('Irish')
+  await expect(count).not.toHaveText(new RegExp(`^${total} of`))
+  const rows = library.locator('.ml-rows > li')
+  // the 20 pieces of Irish styles first, before any that only mention the word
+  const styles = await rows.locator('.ml-col-style').allTextContents()
+  expect(styles.length).toBeGreaterThanOrEqual(20)
+  for (const style of styles.slice(0, 20))
+    expect(['Irish folk', 'Celtic (Irish and Scottish)']).toContain(style)
+  expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(true)
+  const irish = Number((await count.textContent())!.split(' ')[0])
+
+  // a filter chip narrows it; its chip removes it again
+  await library.getByRole('button', { name: /^Mood/ }).click()
+  await library.locator('.ml-popover .ml-chip').first().click()
+  await page.keyboard.press('Escape')
+  await expect(library).toBeVisible()
+  await expect(count).not.toHaveText(new RegExp(`^${irish} of`))
+  await library.getByRole('button', { name: /^Remove filter:/ }).click()
+  await expect(count).toHaveText(new RegExp(`^${irish} of`))
+  await library.getByRole('searchbox', { name: 'Search music' }).fill('')
+  await library.getByRole('button', { name: 'Loops', exact: true }).click()
+  await expect(rows.first().locator('.ml-loop')).toBeVisible()
+  await library.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(count).toHaveText(new RegExp(`^${total} of`))
+
+  // a style on the left
+  await library
+    .locator('nav')
+    .getByRole('button', { name: /^K-pop/ })
+    .click()
+  await expect(rows).toHaveCount(10)
+  await expect(rows.locator('.ml-col-style').first()).toHaveText('K-pop')
+
+  // ▶ plays; another row's ▶ switches to it
+  const first = rows.nth(0)
+  const second = rows.nth(1)
+  const firstName = (await first.locator('.ml-name-text').textContent())!
+  const secondName = (await second.locator('.ml-name-text').textContent())!
+  await first.getByRole('button', { name: `Play ${firstName}` }).click()
+  await expect(first.getByRole('button', { name: `Stop ${firstName}` })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect.poll(async () => (await starts(page)).length, { timeout: 30_000 }).toBeGreaterThan(0)
+  await second.getByRole('button', { name: `Play ${secondName}` }).click()
+  await expect(second.getByRole('button', { name: `Stop ${secondName}` })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(first.getByRole('button', { name: `Play ${firstName}` })).toBeVisible()
+  expect(fetched.filter((path) => path.includes('/music/pieces/')).length).toBe(2)
+  // the whole piece took over from its first seconds
+  await expect
+    .poll(async () => Math.max(...(await starts(page))), { timeout: 30_000 })
+    .toBeGreaterThan(30)
+
+  // Open: a copy in a new music tab, and the library is gone
+  await second
+    .getByRole('button', { name: `Open a copy of ${secondName} in the music editor` })
+    .click()
+  await expect(library).toBeHidden()
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-title')).toHaveText(secondName)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(secondName)
+})
+
+test("the music library opens from the music editor's File menu", async ({ page }) => {
+  await page.getByRole('button', { name: 'New Song' }).click()
+  await editor(page, 'music')
+  const address = new URL(page.url()).hash
+  await fileMenuItem(page, /^Music library/)
+  const library = page.locator('dialog.music-library')
+  await expect(library).toBeVisible()
+  await expect(page).toHaveURL(/#\/music-library$/)
+  await expect(library.locator('.ml-rows > li').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(library).toBeHidden()
+  await expect.poll(() => new URL(page.url()).hash).toBe(address)
+  await expect(page.locator('.editor-page[data-editor-kind="music"]')).toBeVisible()
+})

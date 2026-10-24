@@ -28,6 +28,7 @@ export default {
   reportMeasure: 'такт {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'и ещё {n}',
+  musicLibrary: 'Музыкальная библиотека…',
   scoreLabel: 'Партитура: {title}',
   loadingScore: 'Загрузка партитуры…',
   scoreView: 'Вид партитуры',

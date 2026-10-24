@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+// The import's rules (docs/spec/music-library.md, Import) on small scores.
+import { describe, expect, it } from 'vitest'
+import {
+  newScore,
+  parseMusicFile,
+  serialize,
+  serializeText,
+  type MusicDoc,
+  type NoteEvent,
+} from '@gladoffice/music-core'
+import {
+  authorName,
+  fingerprint,
+  gateReason,
+  instrumentsOf,
+  libraryFile,
+  nearDuplicates,
+  normalizeUse,
+  pieceEntry,
+  renameDuplicates,
+  secondsOf,
+  styleEntry,
+} from '../scripts/import-core'
+
+const quarter = (pitch: number | null): NoteEvent => ({ pitch, dur: { base: 4 } })
+
+/** a score whose melody plays `pitches` four to a bar, with `chords` one per bar */
+function score(pitches: number[], chords = ['C', 'Am', 'F', 'G'], title = 'Song'): MusicDoc {
+  const doc = newScore(title)
+  const bars = Math.max(chords.length, Math.ceil(pitches.length / 4))
+  doc.sections[0]!.bars = Array.from({ length: bars }, (_, i) => {
+    const notes = pitches.slice(i * 4, i * 4 + 4)
+    while (notes.length < 4) notes.push(null as unknown as number)
+    return {
+      chords: [{ beat: 1, symbol: chords[i % chords.length]! }],
+      notes: { melody: notes.map((pitch) => quarter(pitch ?? null)) },
+    }
+  })
+  return doc
+}
+const text = (doc: MusicDoc) => serializeText(doc)
+const ok = { ok: true, warnings: [], clippedSamples: 0 }
+const meta = { id: 'lofi-01', name: 'Song', description: 'A song.', style: 'lofi' }
+const tune = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 62]
+const otherTune = [72, 67, 64, 60, 62, 69, 65, 60, 59, 67, 74, 71, 72, 64, 55, 60]
+
+describe('import', () => {
+  it('import takes only pieces whose report is ok, clean and unclipped, and that parse and check', () => {
+    const good = text(score(tune))
+    expect(gateReason(ok, meta, good)).toHaveProperty('doc')
+    expect(gateReason(undefined, meta, good)).toEqual({ reason: 'no report' })
+    expect(gateReason({ ...ok, ok: false }, meta, good)).toEqual({ reason: 'report not ok' })
+    expect(gateReason({ ...ok, warnings: ['quiet'] }, meta, good)).toEqual({
+      reason: '1 warnings',
+    })
+    expect(gateReason({ ...ok, clippedSamples: 3 }, meta, good)).toEqual({
+      reason: 'clipped samples: 3',
+    })
+    expect(gateReason(ok, { ...meta, name: ' ' }, good)).toEqual({ reason: 'no name' })
+    expect(gateReason(ok, meta, '{"format":"gladmusic","schema":2}')).toMatchObject({
+      reason: expect.stringMatching(/^does not parse/),
+    })
+    // a bar one quarter short opens, but check reports it
+    const short = score(tune)
+    short.sections[0]!.bars[0]!.notes.melody!.pop()
+    expect(gateReason(ok, meta, text(short))).toEqual({ reason: 'check: bar-underfull' })
+  })
+
+  it('import names the author from the model and effort as templates do', () => {
+    expect(authorName('gpt-6-astra high')).toBe('GPT 6 Astra high')
+    expect(authorName('gpt-6-astra xhigh')).toBe('GPT 6 Astra xhigh')
+    expect(authorName('gpt-6.1-sol xhigh\n')).toBe('GPT 6.1 Sol xhigh')
+    const bytes = libraryFile(score(tune), 'Morning', 'GPT 6.1 Sol xhigh')
+    expect(parseMusicFile(bytes).meta).toEqual({ title: 'Morning', composer: 'GPT 6.1 Sol xhigh' })
+  })
+
+  it('import keeps one piece of each near-duplicate pair within a style', () => {
+    const a = fingerprint(score(tune))
+    const copy = fingerprint(score(tune.map((pitch) => pitch + 5)))
+    const other = fingerprint(score(otherTune, ['Dm', 'G', 'Em', 'A']))
+    const sameChords = fingerprint(score(otherTune.slice().reverse()))
+    const dropped = nearDuplicates([
+      { id: 'lofi-02', style: 'lofi', print: copy },
+      { id: 'lofi-01', style: 'lofi', print: a },
+      { id: 'lofi-03', style: 'lofi', print: other },
+      { id: 'jazz-01', style: 'jazz', print: copy },
+      { id: 'lofi-04', style: 'lofi', print: sameChords },
+    ])
+    // a transposed copy is the same melody; the earlier id stays
+    expect(dropped.map(({ id, like }) => [id, like])).toEqual([
+      ['lofi-02', 'lofi-01'],
+      ['lofi-04', 'lofi-01'],
+    ])
+    expect(dropped[0]!.melody).toBe(1)
+    // the same progression alone is enough
+    expect(dropped[1]!.melody).toBeLessThan(0.15)
+    expect(dropped[1]!.chords).toBeGreaterThanOrEqual(0.5)
+  })
+
+  it('import renames a later duplicate name to a distinct title, the same on every run', () => {
+    const pieces = [
+      { id: 'tango-03', name: 'Paper Boats' },
+      { id: 'ambient-01', name: 'Paper Boats' },
+      { id: 'lofi-07', name: 'paper boats ' },
+      { id: 'lofi-08', name: 'Rain' },
+    ]
+    const renames = renameDuplicates(pieces)
+    expect(renames.map((entry) => entry.id)).toEqual(['lofi-07', 'tango-03'])
+    const names = new Set(
+      pieces.map((p) => (renames.find((r) => r.id === p.id)?.to ?? p.name).trim().toLowerCase()),
+    )
+    expect(names.size).toBe(4)
+    for (const entry of renames) expect(entry.to).toMatch(/^Paper Boats \w+$/i)
+    expect(renameDuplicates([...pieces].reverse())).toEqual(renames)
+    // a new title never takes a name another piece already has
+    const taken = renameDuplicates([
+      { id: 'a', name: 'Glow' },
+      { id: 'b', name: 'Glow' },
+      ...['Reprise', 'Revisited', 'Variation', 'Encore', 'Echoes', 'Afterglow', 'Interlude'].map(
+        (word, i) => ({ id: `c${i}`, name: `Glow ${word}` }),
+      ),
+    ])
+    expect(taken).toEqual([{ id: 'b', from: 'Glow', to: 'Glow Refrain' }])
+  })
+
+  it('import computes instruments from the score and normalises uses', () => {
+    // epiano melody, pad, pluck arpeggio, bass, and kick, snare and hat as one value
+    expect(instrumentsOf(newScore())).toEqual(['epiano', 'pad', 'pluck', 'bass', 'drums'])
+    expect(['social', 'Social Media', 'product', 'demo', 'work', 'Vlog'].map(normalizeUse)).toEqual(
+      ['social-media', 'social-media', 'product-demo', 'product-demo', 'study', 'vlog'],
+    )
+    const doc = score(tune)
+    // four 4/4 bars at 100 BPM
+    expect(secondsOf(doc)).toBe(9.6)
+    const entry = pieceEntry(
+      doc,
+      {
+        ...meta,
+        moods: ['Warm', 'warm', 'calm'],
+        uses: ['social', 'social media'],
+        loopable: true,
+      },
+      2,
+      1234,
+    )
+    expect(entry).toMatchObject({
+      moods: ['warm', 'calm'],
+      uses: ['social-media'],
+      loop: true,
+      bpm: 100,
+      key: 'C major',
+      meter: '4/4',
+      author: 2,
+      bytes: 1234,
+    })
+    expect(styleEntry({ id: 'celtic', name: 'Celtic', group: 'world', region: 'Europe' })).toEqual({
+      id: 'celtic',
+      name: 'Celtic',
+      group: 'world',
+      region: 'europe',
+      places: ['ireland', 'scotland', 'celtic'],
+    })
+    expect(() => styleEntry({ id: 'new-world', name: 'New', group: 'world', region: 'X' })).toThrow(
+      /names no places/,
+    )
+  })
+
+  it('import writes files that parse and serialize to the same bytes', () => {
+    const bytes = libraryFile(score(tune), 'Morning', 'GPT 6 Astra high')
+    expect(serialize(parseMusicFile(bytes))).toEqual(bytes)
+  })
+})

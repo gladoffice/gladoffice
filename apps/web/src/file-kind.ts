@@ -334,6 +334,9 @@ export function galleryRoute(category?: string): string {
   return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'
 }
 
+/** The music library's address (docs/spec/music-library.md, Shell) */
+export const MUSIC_LIBRARY_ROUTE = '#/music-library'
+
 /**
  * The motion showcase's address (docs/spec/motion.md, 9.15): `showcase/motion` opens every
  * showcase document, `showcase/motion/<key>` one of them; anything else is not one.

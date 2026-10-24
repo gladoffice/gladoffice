@@ -27,6 +27,7 @@ export default {
   reportMeasure: 'maat {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'en nog {n}',
+  musicLibrary: 'Muziekbibliotheek…',
   scoreLabel: 'Partituur van {title}',
   loadingScore: 'Partituur laden…',
   scoreView: 'Partituurweergave',

@@ -27,6 +27,7 @@ export default {
   reportMeasure: 'बार {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'और {n} अन्य',
+  musicLibrary: 'संगीत लाइब्रेरी…',
   scoreLabel: '{title} की स्वरलिपि',
   loadingScore: 'स्वरलिपि लोड हो रही है…',
   scoreView: 'स्वरलिपि दृश्य',

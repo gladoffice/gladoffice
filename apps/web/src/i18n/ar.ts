@@ -41,6 +41,8 @@ export default {
   action_music: 'أغنية جديدة',
   description_music: 'مدونات موسيقية للعزف، مع تآلفات وآلات',
   untitled_music: 'أغنية بلا عنوان',
+  musicLibrary: 'مكتبة الموسيقى',
+  musicLibraryLoadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',
   untitled_docs: 'مستند بلا عنوان',
   untitled_sheets: 'جدول بيانات بلا عنوان',
   untitled_slides: 'عرض تقديمي بلا عنوان',

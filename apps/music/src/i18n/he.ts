@@ -26,6 +26,7 @@ export default {
   reportMeasure: 'תיבה {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'ועוד {n}',
+  musicLibrary: 'ספריית מוזיקה…',
   scoreLabel: 'הפרטיטורה של {title}',
   loadingScore: 'טוען את הפרטיטורה…',
   scoreView: 'תצוגת תווים',

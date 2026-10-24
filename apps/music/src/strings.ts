@@ -27,6 +27,7 @@ export const en = {
   reportMeasure: 'measure {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'and {n} more',
+  musicLibrary: 'Music library…',
   scoreLabel: 'Score of {title}',
   loadingScore: 'Loading the score…',
   scoreView: 'Score view',

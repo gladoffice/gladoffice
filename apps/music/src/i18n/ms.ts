@@ -27,6 +27,7 @@ export default {
   reportMeasure: 'bar {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'dan {n} lagi',
+  musicLibrary: 'Pustaka muzik…',
   scoreLabel: 'Skor {title}',
   loadingScore: 'Memuatkan skor…',
   scoreView: 'Paparan skor',

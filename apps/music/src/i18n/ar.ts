@@ -26,6 +26,7 @@ export default {
   reportMeasure: 'المازورة {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'و{n} عناصر إضافية',
+  musicLibrary: 'مكتبة الموسيقى…',
   scoreLabel: 'مدونة {title}',
   loadingScore: 'جارٍ تحميل المدونة…',
   scoreView: 'عرض المدونة الموسيقية',

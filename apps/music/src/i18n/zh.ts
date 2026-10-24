@@ -25,6 +25,7 @@ export default {
   reportMeasure: '第{n}小节',
   reportLine: '{kind} — {location}: {what}',
   reportMore: '另有{n}项',
+  musicLibrary: '音乐库…',
   scoreLabel: '{title}的乐谱',
   loadingScore: '正在加载乐谱…',
   scoreView: '乐谱视图',

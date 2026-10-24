@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The library for the agent tools (docs/spec/music-library.md, Agent tools): the view's
+ * search and filters, with names, descriptions and labels in the interface language.
+ */
+import type { LibraryPiece } from './catalog'
+import { filterPieces, resolveStyles, type Selection } from './facets'
+import type { LibraryFiles } from './files'
+import { buildSearchIndex, searchPieces } from './search'
+import { en, label, loadStrings, type LibraryKey } from './strings'
+
+export interface LibraryQuery {
+  query?: string
+  /** style ids, groups (`world`) or regions (`europe`) */
+  style?: string[]
+  mood?: string[]
+  use?: string[]
+  instrument?: string[]
+  place?: string[]
+  tempo?: string[]
+  length?: string[]
+  loop?: boolean
+  limit?: number
+}
+
+export interface LibraryResult {
+  id: string
+  name: string
+  description: string
+  style: string
+  styleName: string
+  places: string[]
+  moods: string[]
+  uses: string[]
+  instruments: string[]
+  loop: boolean
+  bpm: number
+  seconds: number
+  key: string
+  meter: string
+  author: string
+}
+
+export async function queryLibrary(
+  files: LibraryFiles,
+  lang: string,
+  request: LibraryQuery,
+): Promise<{ total: number; pieces: LibraryResult[] }> {
+  const [catalog, strings, search] = await Promise.all([
+    files.catalog(),
+    loadStrings(lang),
+    files.search(),
+  ])
+  const names = await files.names(lang, catalog.nameLangs).catch(() => null)
+  const labels = (key: string) =>
+    key in en ? [...new Set([en[key as LibraryKey], strings[key as LibraryKey]])] : []
+  const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
+  const words = request.query?.trim() ?? ''
+  const searched: LibraryPiece[] = words
+    ? searchPieces(
+        buildSearchIndex(catalog, {
+          labels,
+          descriptions: search.descriptions,
+          ...(names ? { names: names.pieces } : {}),
+        }),
+        words,
+      ).map((id) => byId.get(id)!)
+    : catalog.pieces
+  const selection: Selection = {
+    ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
+    ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
+    ...(request.use ? { use: request.use } : {}),
+    ...(request.instrument ? { instrument: request.instrument } : {}),
+    ...(request.place ? { place: request.place } : {}),
+    ...(request.tempo ? { tempo: request.tempo } : {}),
+    ...(request.length ? { length: request.length } : {}),
+    ...(request.loop ? { loop: ['loop'] } : {}),
+  }
+  // a style filter that names nothing finds nothing, rather than everything
+  if (request.style?.length && !selection.style?.length) return { total: 0, pieces: [] }
+  const found = filterPieces(catalog, selection, searched)
+  const styles = new Map(catalog.styles.map((style) => [style.id, style]))
+  return {
+    total: found.length,
+    pieces: found.slice(0, request.limit ?? 20).map((piece) => {
+      const style = styles.get(piece.style)
+      const own = names?.pieces[piece.id]
+      return {
+        id: piece.id,
+        name: own?.[0] ?? piece.name,
+        description: own?.[1] ?? search.descriptions[piece.id] ?? '',
+        style: piece.style,
+        styleName: label(strings, `style_${piece.style}`, style?.name ?? piece.style),
+        places: (style?.places ?? []).map((place) => label(strings, `place_${place}`, place)),
+        moods: piece.moods,
+        uses: piece.uses,
+        instruments: piece.instruments,
+        loop: piece.loop,
+        bpm: piece.bpm,
+        seconds: piece.seconds,
+        key: piece.key,
+        meter: piece.meter,
+        author: catalog.authors[piece.author] ?? '',
+      }
+    }),
+  }
+}

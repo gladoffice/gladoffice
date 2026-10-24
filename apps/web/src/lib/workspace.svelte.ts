@@ -58,6 +58,7 @@ import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
+import { openMusicLibrary } from './music-library.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
@@ -884,6 +885,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       void saveTab(tab, data.command === 'save-as')
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'palette') ui.paletteOpen = true
+    // the music editor's File › Music library (docs/spec/music-library.md, Shell)
+    else if (data.command === 'music-library') openMusicLibrary()
     else activate('home')
   }
 }

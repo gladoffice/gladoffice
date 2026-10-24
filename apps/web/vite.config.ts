@@ -20,6 +20,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
+import { writeMusicLibrary } from './config/music-library'
 import {
   allowTemplateImages,
   templateSiteBase,
@@ -63,6 +64,8 @@ const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
   resolve(repoRoot, n ? `dist-img${n}` : 'dist-img'),
 )
 const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
+// the music library's served files (docs/spec/music-library.md, Served files)
+const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -472,8 +475,10 @@ function staticOutput(): Plugin {
           pictures: !imagesUrls,
         })
         const styles = writeStylepickData(styleData.data(), templateSiteDir)
+        // the music library beside the templates (docs/spec/music-library.md, Served files)
+        const music = writeMusicLibrary(musicLibrary, resolve(templateSiteDir, 'music'))
         console.log(
-          `\nTemplate site for ${templatesUrl}: ${count + styles} files in ${templateSiteDir}`,
+          `\nTemplate site for ${templatesUrl}: ${count + styles + music} files in ${templateSiteDir}`,
         )
       }
       if (imagesUrls) {
@@ -666,7 +671,10 @@ function staticOutput(): Plugin {
           { pictures: !imagesUrls },
         )
         const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
-        console.log(`Templates: ${count + styles} files in ${resolve(outDir, ownTemplates)}`)
+        const music = writeMusicLibrary(musicLibrary, resolve(outDir, ownTemplates, 'music'))
+        console.log(
+          `Templates: ${count + styles} files and the music library's ${music} in ${resolve(outDir, ownTemplates)}`,
+        )
       }
       // The font files, when there is no font site: written last for the same reasons.
       if (!fontsUrl) {

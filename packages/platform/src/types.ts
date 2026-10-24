@@ -45,7 +45,7 @@ export interface EditorContext {
    */
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
-  request?(command: 'save' | 'save-as' | 'open' | 'home'): void
+  request?(command: 'save' | 'save-as' | 'open' | 'home' | 'music-library'): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
    * `background`: an AI output opens without taking the user away from the conversation.

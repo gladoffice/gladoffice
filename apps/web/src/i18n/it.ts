@@ -41,6 +41,8 @@ export default {
   action_music: 'Nuovo brano',
   description_music: 'Spartiti da suonare, con accordi e strumenti',
   untitled_music: 'Brano senza titolo',
+  musicLibrary: 'Libreria musicale',
+  musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',
   untitled_docs: 'Documento senza titolo',
   untitled_sheets: 'Foglio di calcolo senza titolo',
   untitled_slides: 'Presentazione senza titolo',

@@ -41,6 +41,8 @@ export default {
   action_music: 'Nueva canción',
   description_music: 'Partituras para tocar, con acordes e instrumentos',
   untitled_music: 'Canción sin título',
+  musicLibrary: 'Biblioteca de música',
+  musicLibraryLoadFailed: 'No se pudo cargar la biblioteca de música: {error}',
   untitled_docs: 'Documento sin título',
   untitled_sheets: 'Hoja de cálculo sin título',
   untitled_slides: 'Presentación sin título',

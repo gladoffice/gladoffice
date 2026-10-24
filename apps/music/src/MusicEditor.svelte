@@ -49,6 +49,7 @@
     onOpenExample,
     view,
     onView,
+    onMusicLibrary,
   }: {
     controller: MusicController
     player: Player
@@ -64,6 +65,7 @@
     /** the score view: the melody score (editable) or the full score (read-only) */
     view: 'melody' | 'full'
     onView: (view: 'melody' | 'full') => void
+    onMusicLibrary?: () => void
   } = $props()
   let hint = $state<{ key: 'fullReadOnly' | 'fullAutoHint'; track?: string } | null>(null)
 
@@ -514,6 +516,7 @@
             onSelect: () => void onExport('ogg'),
           },
           { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
+          ...(onMusicLibrary ? [{ label: t('musicLibrary'), onSelect: onMusicLibrary }] : []),
         ]}
       />
     </div>

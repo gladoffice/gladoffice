@@ -109,7 +109,10 @@ export type EditorToShell =
   | { type: 'export'; requestId: string; file: OfficeFile }
   /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
   | { type: 'new-document'; kind: EditorKind; file?: OfficeFile; background?: boolean }
-  | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
+  | {
+      type: 'command'
+      command: 'save' | 'save-as' | 'open' | 'home' | 'palette' | 'music-library'
+    }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */

@@ -42,6 +42,8 @@ export default {
   action_music: 'Nová skladba',
   description_music: 'Notové zápisy k přehrávání s akordy a nástroji',
   untitled_music: 'Nepojmenovaná skladba',
+  musicLibrary: 'Hudební knihovna',
+  musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',
   untitled_docs: 'Dokument bez názvu',
   untitled_sheets: 'Tabulka bez názvu',
   untitled_slides: 'Prezentace bez názvu',

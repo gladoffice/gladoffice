@@ -26,6 +26,7 @@ export default {
   reportMeasure: 'ô nhịp {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'và {n} mục khác',
+  musicLibrary: 'Thư viện nhạc…',
   scoreLabel: 'Bản nhạc của {title}',
   loadingScore: 'Đang tải bản nhạc…',
   scoreView: 'Chế độ xem bản nhạc',

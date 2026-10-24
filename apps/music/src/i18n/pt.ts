@@ -28,6 +28,7 @@ export default {
   reportMeasure: 'compasso {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'e mais {n}',
+  musicLibrary: 'Biblioteca musical…',
   scoreLabel: 'Partitura de {title}',
   loadingScore: 'Carregando a partitura…',
   scoreView: 'Visualização da partitura',

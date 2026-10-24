@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The music library's served data (docs/spec/music-library.md, Served files): what the
+ * import tool writes into `library/` and the browser, the agent tools and the tests read.
+ */
+
+export const STYLE_GROUPS = ['background', 'other', 'game', 'world'] as const
+export type StyleGroup = (typeof STYLE_GROUPS)[number]
+
+export interface LibraryStyle {
+  id: string
+  /** English; the shown name is the dictionary's `style_<id>` */
+  name: string
+  group: StyleGroup
+  /** a region slug (`east-asia`), world styles only */
+  region: string | null
+  /** place ids (`china`, `ireland`): countries and cultures, for search and the Country filter */
+  places: string[]
+}
+
+export interface LibraryPiece {
+  id: string
+  /** English; translated names are in `i18n/<lang>.json` */
+  name: string
+  style: string
+  /** index into `LibraryCatalog.authors` */
+  author: number
+  moods: string[]
+  uses: string[]
+  /** instrument presets of the score's tracks; kick, snare and hat are `drums` */
+  instruments: string[]
+  loop: boolean
+  bpm: number
+  /** the form's length at the score's tempo, without the reverb tail */
+  seconds: number
+  /** "C minor" */
+  key: string
+  /** "4/4" */
+  meter: string
+  /** the size of `pieces/<id>.gladmusic` */
+  bytes: number
+}
+
+export interface LibraryCatalog {
+  license: string
+  version: 1
+  /** "GPT 6 Astra high", … as templates write `author` */
+  authors: string[]
+  /** the languages with an `i18n/<lang>.json` of names and descriptions */
+  nameLangs: string[]
+  /** in display order: by group, then region, then name */
+  styles: LibraryStyle[]
+  /** in display order: by style, then name */
+  pieces: LibraryPiece[]
+}
+
+/** `search.json`: what only a search needs */
+export interface LibrarySearchData {
+  license: string
+  /** English description per piece id */
+  descriptions: Record<string, string>
+}
+
+/** `i18n/<lang>.json`: per piece id, [name, description] in that language */
+export interface LibraryNames {
+  license: string
+  pieces: Record<string, [string, string]>
+}
+
+/** The languages piece names and descriptions are translated into (template text languages). */
+export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const
+
+export const pieceFile = (id: string) => `pieces/${id}.gladmusic`

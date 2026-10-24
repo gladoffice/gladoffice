@@ -9,10 +9,12 @@ import {
   createWorkspaceControl,
   type ControlCaller,
   type ControlTabInfo,
+  type Json,
   type WorkspaceControl,
   type WorkspaceControlHost,
 } from '../control'
 import { homeCategories, kindForFile } from '../file-kind'
+import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
   activate,
@@ -60,6 +62,13 @@ function poll<T>(done: () => T | undefined, signal?: AbortSignal): Promise<T> {
     check()
   })
 }
+
+/** The music library's files, read once per page (docs/spec/music-library.md, Agent tools). */
+let libraryFiles: Promise<import('@gladoffice/music-library').LibraryFiles> | undefined
+const musicLibraryFiles = () =>
+  (libraryFiles ??= import('@gladoffice/music-library').then(
+    ({ LibraryFiles }) => new LibraryFiles(),
+  ))
 
 const conversing = (tab: Tab) => {
   const status = tab.agentSession?.snapshot.status
@@ -137,6 +146,32 @@ export function createWorkspaceControlHost(): WorkspaceControlHost {
           ...(tab ? { tabId: tab.id } : {}),
         }
       })
+    },
+    async musicLibrary(request) {
+      const [{ queryLibrary }, files] = await Promise.all([
+        import('@gladoffice/music-library'),
+        musicLibraryFiles(),
+      ])
+      const found = await queryLibrary(files, currentLang(), request)
+      return { total: found.total, pieces: found.pieces as unknown as Json[] }
+    },
+    async openMusicPiece(id, show) {
+      const files = await musicLibraryFiles()
+      const piece = (await files.catalog()).pieces.find((entry) => entry.id === id)
+      if (!piece)
+        throw new ControlError(
+          'invalid',
+          'There is no piece with this id; see music_library_search.',
+        )
+      const tab = createTab(
+        'music',
+        libraryPieceFile(piece.name, await files.piece(id)),
+        undefined,
+        show,
+      )
+      // as a template: the first save asks where
+      tab.saveAsFirst = true
+      return tab.id
     },
     async templates(query, limit) {
       const [{ templateLibrary }, { searchCatalog, loadCatalog, localized }] = await Promise.all([

@@ -28,6 +28,7 @@ export default {
   reportMeasure: 'battuta {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'e altri {n}',
+  musicLibrary: 'Libreria musicale…',
   scoreLabel: 'Spartito di {title}',
   loadingScore: 'Caricamento dello spartito…',
   scoreView: 'Visualizzazione della partitura',

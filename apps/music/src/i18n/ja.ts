@@ -28,6 +28,7 @@ export default {
   reportMeasure: '第{n}小節',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'ほか{n}件',
+  musicLibrary: '音楽ライブラリ…',
   scoreLabel: '{title}の楽譜',
   loadingScore: '楽譜を読み込み中…',
   scoreView: '楽譜表示',

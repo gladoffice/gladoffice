@@ -2,6 +2,7 @@
 // Shareable template links (docs/spec/shell.md, Home › Templates › Links).
 import { expect, it } from 'vitest'
 import {
+  MUSIC_LIBRARY_ROUTE,
   galleryRoute,
   readHashRoute,
   showcaseRoute,
@@ -39,4 +40,11 @@ it('the motion showcase has its own address', () => {
   expect(route('#/showcase/motionx')).toBeUndefined()
   expect(route('#/templates')).toBeUndefined()
   expect(route('#/home')).toBeUndefined()
+})
+
+it('the music library has its own address', () => {
+  const route = readHashRoute(MUSIC_LIBRARY_ROUTE)
+  expect(route).toBe('music-library')
+  expect(templateRoute(route)).toBeUndefined()
+  expect(showcaseRoute(route)).toBeUndefined()
 })

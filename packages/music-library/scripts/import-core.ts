@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The import's rules (docs/spec/music-library.md, Import), free of file access so tests
+ * run them on small scores: the gate, the author, near-duplicates, duplicate names and the
+ * facets computed from a score.
+ */
+import {
+  DRUM_PRESETS,
+  barBeats,
+  checkScore,
+  parseMusicFile,
+  serialize,
+  timeline,
+  type MusicDoc,
+} from '@gladoffice/music-core'
+import type { LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
+import { STYLE_GROUPS } from '../src/catalog'
+import { PLACELESS_WORLD_STYLES, STYLE_PLACES, slug } from '../src/places'
+
+/** what the generator wrote beside each piece */
+export interface PieceMeta {
+  id: string
+  name: string
+  description: string
+  style: string
+  moods?: string[]
+  uses?: string[]
+  loopable?: boolean
+  instruments?: string[]
+}
+export interface PieceReport {
+  ok?: boolean
+  warnings?: unknown[]
+  clippedSamples?: number
+}
+export interface StyleDefinition {
+  id: string
+  name: string
+  group: string
+  region?: string | null
+}
+
+/** Why a piece cannot be taken, or null when it passes (step 1, Gate). */
+export function gateReason(
+  report: PieceReport | undefined,
+  meta: Partial<PieceMeta> | undefined,
+  text: string | undefined,
+): { reason: string } | { doc: MusicDoc } {
+  if (!report) return { reason: 'no report' }
+  if (!report.ok) return { reason: 'report not ok' }
+  if (report.warnings?.length) return { reason: `${report.warnings.length} warnings` }
+  if (report.clippedSamples !== 0) return { reason: `clipped samples: ${report.clippedSamples}` }
+  if (!meta?.name?.trim()) return { reason: 'no name' }
+  if (text === undefined) return { reason: 'no score' }
+  let doc: MusicDoc
+  try {
+    doc = parseMusicFile(text)
+  } catch (error) {
+    return { reason: `does not parse: ${error instanceof Error ? error.message : String(error)}` }
+  }
+  const issues = checkScore(doc)
+  if (issues.length) return { reason: `check: ${issues.map((issue) => issue.code).join(', ')}` }
+  return { doc }
+}
+
+/** "gpt-6.1-sol xhigh" → "GPT 6.1 Sol xhigh", as templates write `author`. */
+export function authorName(model: string): string {
+  const [id = '', ...effort] = model.trim().split(/\s+/)
+  const name = id
+    .split('-')
+    .filter(Boolean)
+    .map((part) =>
+      part.toLowerCase() === 'gpt'
+        ? 'GPT'
+        : /^\d/.test(part)
+          ? part
+          : part[0]!.toUpperCase() + part.slice(1),
+    )
+    .join(' ')
+  return [name, ...effort].join(' ')
+}
+
+// ---- near-duplicates (the generator's tools/collect.py) ----
+
+const NOTE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+/** pitch class of a note or chord name ("Bb", "F#m7"), or null */
+function pitchClass(name: string): number | null {
+  const match = /^([A-G])([#b]?)/.exec(name)
+  if (!match) return null
+  return (NOTE[match[1]!]! + (match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0) + 12) % 12
+}
+const TICKS: Record<number, number> = { 1: 16, 2: 8, 4: 4, 8: 2, 16: 1 }
+
+export interface Fingerprint {
+  melody: Set<string>
+  chords: Set<string>
+}
+
+/**
+ * Melody: the notes track with the highest mean pitch, its notes along the form as
+ * (interval, duration in 16ths), 6-grams. Chords: (root relative to the key, quality)
+ * along the form, 4-chord windows.
+ */
+export function fingerprint(doc: MusicDoc): Fingerprint {
+  const sections = new Map(doc.sections.map((section) => [section.id, section]))
+  const tracks = new Map<string, [number, number][]>()
+  const chords: string[] = []
+  const tonic = pitchClass(doc.global.key)
+  for (const id of doc.form) {
+    const section = sections.get(id)
+    if (!section) continue
+    for (const bar of section.bars) {
+      for (const [track, events] of Object.entries(bar.notes))
+        for (const event of events) {
+          if (event.pitch === null) continue
+          const ticks = TICKS[event.dur.base]! * (event.dur.dots ? 1.5 : 1)
+          let list = tracks.get(track)
+          if (!list) tracks.set(track, (list = []))
+          list.push([event.pitch, ticks])
+        }
+      for (const chord of bar.chords ?? []) {
+        const root = pitchClass(chord.symbol)
+        if (root === null || tonic === null) continue
+        const quality = chord.symbol.replace(/^[A-G][#b]?/, '').split('/')[0]
+        chords.push(`${(root - tonic + 12) % 12}${quality}`)
+      }
+    }
+  }
+  const mean = (notes: [number, number][]) => notes.reduce((a, [p]) => a + p, 0) / notes.length
+  let melody: [number, number][] = []
+  for (const notes of tracks.values())
+    if (!melody.length || mean(notes) > mean(melody)) melody = notes
+  const steps = melody.slice(1).map(([pitch, ticks], i) => `${pitch - melody[i]![0]}/${ticks}`)
+  const grams = (items: string[], n: number) => {
+    const set = new Set<string>()
+    for (let i = 0; i + n <= items.length; i++) set.add(items.slice(i, i + n).join(' '))
+    return set
+  }
+  return { melody: grams(steps, 6), chords: grams(chords, 4) }
+}
+
+export function jaccard(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0
+  let shared = 0
+  for (const item of a) if (b.has(item)) shared++
+  return shared / (a.size + b.size - shared)
+}
+
+export const MELODY_SIMILAR = 0.15
+export const CHORDS_SIMILAR = 0.5
+
+export interface Dropped {
+  id: string
+  /** the piece it is too close to */
+  like: string
+  melody: number
+  chords: number
+}
+
+/**
+ * Within a style, in id order, a piece too close to one already kept is dropped (melody
+ * ≥ 0.15 or chords ≥ 0.5).
+ */
+export function nearDuplicates(
+  pieces: readonly { id: string; style: string; print: Fingerprint }[],
+): Dropped[] {
+  const kept = new Map<string, { id: string; print: Fingerprint }[]>()
+  const dropped: Dropped[] = []
+  for (const piece of [...pieces].sort((a, b) => a.id.localeCompare(b.id))) {
+    const same = kept.get(piece.style) ?? []
+    let match: Dropped | undefined
+    for (const other of same) {
+      const melody = jaccard(piece.print.melody, other.print.melody)
+      const chords = jaccard(piece.print.chords, other.print.chords)
+      if (melody >= MELODY_SIMILAR || chords >= CHORDS_SIMILAR) {
+        match = { id: piece.id, like: other.id, melody, chords }
+        break
+      }
+    }
+    if (match) dropped.push(match)
+    else kept.set(piece.style, [...same, piece])
+  }
+  return dropped
+}
+
+// ---- duplicate names ----
+
+export const RENAME_WORDS = [
+  'Reprise',
+  'Revisited',
+  'Variation',
+  'Encore',
+  'Echoes',
+  'Afterglow',
+  'Interlude',
+  'Refrain',
+] as const
+
+/** a small, stable hash of a string */
+function hash(text: string): number {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+const nameKey = (name: string) => name.trim().toLowerCase()
+
+/**
+ * Names compared trimmed and ignoring case, in id order: a later piece whose name is taken
+ * gets the first free `<name> <word>`, the words tried from a start its id's hash gives.
+ */
+export function renameDuplicates(
+  pieces: readonly { id: string; name: string }[],
+): { id: string; from: string; to: string }[] {
+  const taken = new Set<string>()
+  const renames: { id: string; from: string; to: string }[] = []
+  const sorted = [...pieces].sort((a, b) => a.id.localeCompare(b.id))
+  // every original name is reserved first, so a new title never takes a later piece's
+  const originals = new Set(sorted.map((piece) => nameKey(piece.name)))
+  for (const piece of sorted) {
+    const name = piece.name.trim()
+    if (!taken.has(nameKey(name))) {
+      taken.add(nameKey(name))
+      continue
+    }
+    const start = hash(piece.id) % RENAME_WORDS.length
+    let next: string | undefined
+    for (let round = 0; !next; round++)
+      for (let i = 0; i < RENAME_WORDS.length && !next; i++) {
+        const word = RENAME_WORDS[(start + i) % RENAME_WORDS.length]
+        const candidate = round ? `${name} ${word} ${round + 1}` : `${name} ${word}`
+        if (!taken.has(nameKey(candidate)) && !originals.has(nameKey(candidate))) next = candidate
+      }
+    taken.add(nameKey(next))
+    renames.push({ id: piece.id, from: name, to: next })
+  }
+  return renames
+}
+
+// ---- facets computed from a score and its meta ----
+
+const USE_ALIASES: Record<string, string> = {
+  social: 'social-media',
+  product: 'product-demo',
+  demo: 'product-demo',
+  work: 'study',
+}
+
+/** a use as its slug; `social` → `social-media`, `product`/`demo` → `product-demo`, `work` → `study` */
+export function normalizeUse(use: string): string {
+  const value = slug(use)
+  return USE_ALIASES[value] ?? value
+}
+
+/** each value once, in order */
+const unique = <T>(items: Iterable<T>): T[] => [...new Set(items)]
+
+/** the presets of the score's tracks, in track order; kick, snare and hat are `drums`, last */
+export function instrumentsOf(doc: MusicDoc): string[] {
+  const presets = doc.tracks.map((track) => track.instrument.preset as string)
+  const drums = presets.some((preset) => (DRUM_PRESETS as string[]).includes(preset))
+  return [
+    ...unique(presets.filter((preset) => !(DRUM_PRESETS as string[]).includes(preset))),
+    ...(drums ? ['drums'] : []),
+  ]
+}
+
+/** the form's length at the score's tempo, without the reverb tail, to 0.1 s */
+export function secondsOf(doc: MusicDoc): number {
+  const beats = timeline(doc).length * barBeats(doc.global.timeSig)
+  return Math.round((beats * 600) / doc.global.bpm) / 10
+}
+
+export function pieceEntry(
+  doc: MusicDoc,
+  meta: PieceMeta,
+  author: number,
+  bytes: number,
+): LibraryPiece {
+  return {
+    id: meta.id,
+    name: doc.meta.title,
+    style: meta.style,
+    author,
+    moods: unique((meta.moods ?? []).map((mood) => mood.trim().toLowerCase()).filter(Boolean)),
+    uses: unique((meta.uses ?? []).map(normalizeUse).filter(Boolean)),
+    instruments: instrumentsOf(doc),
+    loop: meta.loopable === true,
+    bpm: doc.global.bpm,
+    seconds: secondsOf(doc),
+    key: doc.global.key,
+    meter: doc.global.timeSig.join('/'),
+    bytes,
+  }
+}
+
+/** The score as the library serves it: its title and composer set, normalised. */
+export function libraryFile(doc: MusicDoc, name: string, author: string): Uint8Array {
+  return serialize({ ...doc, meta: { ...doc.meta, title: name, composer: author } })
+}
+
+/** A style for the catalogue; group and region from its definition, places from `STYLE_PLACES`. */
+export function styleEntry(definition: StyleDefinition): LibraryStyle {
+  if (!(STYLE_GROUPS as readonly string[]).includes(definition.group))
+    throw new Error(`Style ${definition.id}: unknown group ${definition.group}`)
+  const group = definition.group as StyleGroup
+  const places = [...(STYLE_PLACES[definition.id] ?? [])]
+  if (group === 'world' && !places.length && !PLACELESS_WORLD_STYLES.has(definition.id))
+    throw new Error(`World style ${definition.id} names no places (src/places.ts)`)
+  return {
+    id: definition.id,
+    name: definition.name,
+    group,
+    region: group === 'world' && definition.region ? slug(definition.region) : null,
+    places,
+  }
+}
+
+const REGION_ORDER = [
+  'east-asia',
+  'central-asia',
+  'south-asia',
+  'southeast-asia',
+  'middle-east',
+  'europe',
+  'africa',
+  'latin-america',
+  'north-america',
+  'oceania',
+  'global',
+]
+
+/** Styles in display order: by group, then region, then English name. */
+export function sortStyles(styles: LibraryStyle[]): LibraryStyle[] {
+  const rank = (style: LibraryStyle) => [
+    STYLE_GROUPS.indexOf(style.group),
+    style.region ? REGION_ORDER.indexOf(style.region) + 1 || REGION_ORDER.length + 1 : 0,
+  ]
+  return [...styles].sort((a, b) => {
+    const [ga, ra] = rank(a)
+    const [gb, rb] = rank(b)
+    return ga! - gb! || ra! - rb! || a.name.localeCompare(b.name, 'en')
+  })
+}

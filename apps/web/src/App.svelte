@@ -24,6 +24,7 @@
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
   import { ui } from './lib/ui.svelte'
+  import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
   import { notify } from './lib/notices.svelte'
   import { install } from './lib/install.svelte'
   import type { Component } from 'svelte'
@@ -54,6 +55,18 @@
       })
   })
 
+  // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
+  let MusicLibraryHost = $state<Component>()
+  $effect(() => {
+    if (!musicLibrary.open || MusicLibraryHost) return
+    import('./components/MusicLibraryHost.svelte')
+      .then((module) => (MusicLibraryHost = module.default))
+      .catch((error) => {
+        musicLibrary.open = false
+        notify(() => t('musicLibraryLoadFailed', { error: messageForError(error) }), true)
+      })
+  })
+
   $effect(() => {
     const tab = activeTab()
     document.title = tab ? `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice` : t('pageTitle')
@@ -77,6 +90,8 @@
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
+    // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
+    if (followMusicLibraryRoute(route, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
     const showcase = showcaseRoute(route)
     if (showcase) {
@@ -130,6 +145,7 @@
 <AiDialog bind:open={ui.aiOpen} />
 <AboutDialog bind:open={ui.aboutOpen} />
 {#if InstallDialog}<InstallDialog />{/if}
+{#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>

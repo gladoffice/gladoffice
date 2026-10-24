@@ -1,0 +1,267 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Music library
+
+A searchable, playable library of ready-made `.gladmusic` pieces (about 1,100 at launch,
+owner request 2026-10-23). A reader finds a piece by words or tags, listens to it in the
+browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
+composed by models; each names its author as templates do.
+
+## Package
+
+`packages/music-library` (Apache-2.0): the import tool, the served files, the catalogue, facet
+and search code, the preview player and the library view. The shell and the music editor
+reach it through small hooks only (Shell, below). It depends on `@gladoffice/music-core`
+and `@gladoffice/i18n`.
+
+| Path                       | What                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `scripts/import.ts`        | The import tool (`bun run --filter @gladoffice/music-library import`), repeatable      |
+| `scripts/translations.ts`  | Translation batches for piece names and descriptions (`extract`, `apply`, `status`)    |
+| `library/`                 | What is served, written by the import tool: pieces, catalogue, search data, names      |
+| `translations/<lang>.json` | Translated names and descriptions, written by `scripts/translations.ts apply`          |
+| `src/`                     | Catalogue types, facets, search, file URLs, preview player and Worker, the Svelte view |
+
+## Import
+
+`scripts/import.ts [--source <dir>]` reads the generator's output (default
+`../music-library`, outside the repository):
+`out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
+("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
+`styles-3.json`. It rewrites `library/` completely, so a second run with the same input
+gives the same bytes, and prints what it took, dropped and renamed.
+
+1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
+   `clippedSamples` is 0, its meta has a name, and the score passes `parseMusicFile` and
+   `checkScore` with no issue. Every other piece is dropped as failing, with the reason.
+2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
+   templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
+xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.
+3. **Near-duplicates.** Within a style, in id order, a piece whose melody similarity to
+   a piece already kept is at least 0.15, or whose chord similarity is at least 0.5, is
+   dropped. Melody: the notes track with the highest mean pitch, its notes along the form
+   as (interval to the previous note, duration in 16ths), Jaccard of their 6-gram sets.
+   Chords: the chord roots relative to the key with their quality, Jaccard of 4-chord
+   windows (the fingerprint of the generator's `tools/collect.py`).
+4. **Duplicate names.** Names are compared trimmed and ignoring case, over the whole
+   library, in id order. A later piece with a name already taken gets the first free
+   name of `<name> <word>` with the words, in order from a start the id's hash gives:
+   Reprise, Revisited, Variation, Encore, Echoes, Afterglow, Interlude, Refrain.
+5. **Normalised.** The file is written with `serialize`; `parseMusicFile` then
+   `serialize` gives the same bytes.
+
+### Facets
+
+Computed at import into the catalogue, or from catalogue fields with the same functions
+the browser uses:
+
+| Facet            | Values                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| style            | the style id (86 at launch)                                                                                  |
+| group            | `background`, `other`, `game`, `world` (from the style)                                                      |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                          |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                       |
+| mood             | the meta's moods, lower case                                                                                 |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study` |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                          |
+| loop             | the meta's `loopable`                                                                                        |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                        |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                    |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                    |
+| seconds          | the form's length at the score's tempo (no reverb tail), to 0.1 s                                            |
+
+**Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
+music (owner). Every world style names its places, each with a name and the word for its
+people or culture (`place_china` "China", `people_china` "Chinese"): `chinese-jiangnan`
+→ China; `celtic` → Ireland, Scotland, Celtic; `flamenco` → Spain, Andalusia; `mariachi`
+→ Mexico. Granularity follows what people search for: countries where a style belongs to
+one (Brazil, Japan), a well-known region or culture where it does not (Andes, Balkans,
+Celtic, Caribbean, West Africa, Sahara, Hawaii). A few styles outside the world group
+name places too (bossa nova → Brazil, reggae → Jamaica, east-asian → China, Japan,
+Korea).
+
+## Served files
+
+`library/` holds what the browser reads; no build turns any of it into a module:
+
+- `pieces/<id>.gladmusic`, one per piece;
+- `catalog.json`: for the list and the filters, every piece's id, name, style, author
+  (an index into `authors`), moods, uses, instruments, loop, BPM, seconds, key, meter and
+  file size, and the styles (id, English name, group, region, places) in display order;
+- `search.json`: the descriptions, which only a search needs;
+- `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
+  (the template text languages, template-semantics.md, Translations); zh-TW is generated
+  from zh with `tools/zh-tw.mjs`'s converter, never translated.
+
+Every build writes `library/` beside the template files, in their `music/` folder:
+`dist-tmpl/music/` on the template site (`https://tmpl0.gladoffice.com/music/`) with
+`GLADOFFICE_TEMPLATES_URL`, else `dist/templates/music/`. The template site's headers,
+its file limit and the service worker's template cache (stale-while-revalidate, so a
+piece played once plays again offline) apply as for templates (architecture.md,
+Templates). Dev servers and unit tests read the package's own `library/` (a `/@fs/` URL
+under a dev server). `musicLibraryUrl(path)` (`src/files.ts`) is the one place a build
+turns a library file into a URL.
+
+- The catalogue loads when the library opens; `search.json` and the reader's names file
+  load with the first non-empty search (the names file also when the interface language
+  has one, for the list); a piece loads when it is previewed or opened.
+- Budgets (Brotli quality 11, each file alone, `LIBRARY_BUDGETS` in
+  `scripts/budgets.mjs`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
+  `i18n/<lang>.json` below 128 KiB. Sized for about 2,000 pieces; never raised to fit
+  growth.
+- `check-web-build` fails when a chunk of either build holds library content (anything
+  under `packages/music-library/library/` or `translations/`), when the built site has
+  no `music/catalog.json`, or when a catalogue piece's file is missing, and prints the
+  sizes.
+
+## Library view
+
+A modal view over the page, at the address `#/music-library` (Back closes it). It opens
+from the Home Music card's **Music library** button (the card itself still makes a new
+score) and from the music editor's **File › Music library…**. The view's code is a chunk
+of its own, loaded on first open; nothing of it is in the initial shell.
+
+- **Top:** the title with the number of pieces shown, a search box, and under it the
+  filters: Mood, Use, Instrument and Country buttons, each opening a list of chips with
+  counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
+  bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
+- **Left:** All music, then the styles grouped by group (Background, Genres, Games,
+  World) and, inside World, by region, each with its count. Choosing a group, a region
+  or a style limits the list to it. On phones (below 720 px) the column becomes a
+  horizontal row of chips above the list.
+- **Rows:** ▶ preview, the name (a loop badge on loopable pieces), the style, up to three
+  mood tags, the length (m:ss), BPM, the author and **Open**. Rows are added 60 at a
+  time as the list scrolls.
+- **Filters** combine with AND across facets and OR within one; the style column is one
+  more facet. A value's count is the number of pieces it would show with the other
+  facets as they are.
+- **Search** runs over the names, descriptions, style names, places (names and people),
+  regions, moods, uses, instruments, mode, meter and author, in English and in the
+  interface language (its labels, and the piece names and descriptions of its names
+  file). Every word must match: a Latin word matches the start of a word, a word in a
+  script without spaces (Chinese, Japanese, Thai) matches anywhere. Results are ranked:
+  name before style and place, before tags, before description; ties keep the catalogue
+  order.
+- **Preview** plays in the browser with the music editor's synthesizer, in a Worker
+  (`MusicRenderer`): the first section(s), at least 6 s, render first and start playing,
+  then the whole piece replaces them at the same moment (a render of the first bars
+  equals the start of the full render). A spinner shows until sound starts. ▶ becomes ■
+  on the playing row; another row's ▶ switches to it; closing the view stops it.
+- **Open** fetches the piece and opens a copy in a new music tab, named after the
+  piece, not yet saved anywhere (its first save asks where, as a template does).
+- **Look:** theme tokens only, the music kind colour for accents; no movement on hover;
+  every button has the pointer cursor; all of it works with the keyboard (Tab order:
+  search, filters, styles, rows; Escape closes a filter list, then the view); usable at
+  390 px.
+- **Strings:** every interface string and every facet value (style, group, region,
+  place, mood, use, instrument, tempo, length) is a key of the package's dictionary
+  (`src/strings.ts`, 21 languages, `tools/i18n-untranslated.mjs` set
+  `packages/music-library/src/i18n`). Piece names and descriptions come from
+  `i18n/<lang>.json` when the interface language has one, else English. Authors (model
+  names), keys and meters are not translated.
+
+## Shell
+
+- Home's Music card has a **Music library** corner button (like Design's size button).
+- `#/music-library` opens the view over whatever is shown; closing it returns to the
+  address before. A page loaded at that address opens Home with the view.
+- The music editor's File menu has **Music library…**, which asks the shell
+  (`context.request('music-library')`).
+- Open uses the shell's `createTab('music', file)` with a fresh file id; the tab is
+  marked to save as a new file first.
+
+## Agent tools
+
+Two workspace control tools (agent-rpc.md, Workspace control), so the in-app dock and
+outside harnesses (MCP `live_music_library_search`, `live_music_library_open`) use the
+same library:
+
+- `music_library_search { query?, style?, mood?, use?, instrument?, place?, tempo?,
+length?, loop?, limit? }` (read): the view's search and filters (each facet a list of
+  values, OR within it); results `{ total, pieces: [{ id, name, description, style,
+styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }`,
+  names and descriptions in the interface language where translated. Without a query and
+  filters, the first pieces of the catalogue.
+- `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
+  tab and waits until the editor has started, `{ tabId, kind, title }`; then
+  `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
+
+## Translations
+
+Nobody translates in the coordinating session (AGENTS.md). Prepared for the translators:
+
+- the interface and facet strings: `node tools/i18n-untranslated.mjs --batches <dir>`
+  lists them per language; `--apply` one language at a time, then `tools/zh-tw.mjs`;
+- names and descriptions: `bun packages/music-library/scripts/translations.ts extract
+--lang <fr|zh|es|ja|ko> --out <dir>` writes batches (each piece's English name,
+  description, style and moods for context, and the rules); `apply <dir>` writes
+  `translations/<lang>.json`, rebuilds `library/i18n/` and generates zh-TW. A
+  translation keeps the English source's hash, so a renamed piece is offered again.
+
+## Acceptance (test names)
+
+Import (`packages/music-library/tests/import.test.ts`):
+
+- `import takes only pieces whose report is ok, clean and unclipped, and that parse and check`
+- `import names the author from the model and effort as templates do`
+- `import keeps one piece of each near-duplicate pair within a style`
+- `import renames a later duplicate name to a distinct title, the same on every run`
+- `import computes instruments from the score and normalises uses`
+- `import writes files that parse and serialize to the same bytes`
+
+Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
+
+- `tempo bands: slow below 80, medium 80 to 119, fast from 120 BPM`
+- `length bands: below 30 s, 30 to 60 s, up to 3 min, longer`
+- `filters combine with AND across facets and OR within one`
+- `a value's count follows the other facets`
+- `every world style names its places`
+- `every facet value in the catalogue has an English label`
+- `search matches names, descriptions, tags and places`
+- `search finds Chinese, Japanese, Korean, Irish and Brazilian music`
+- `search needs every word and ranks names first`
+- `search in the interface language matches its labels and names`
+
+Files (`packages/music-library/tests/catalog.test.ts`):
+
+- `the catalogue lists every piece file and nothing else`
+- `library files stay within their Brotli budgets`
+- `library URLs follow the template files in a build and the package otherwise`
+
+Translations (`packages/music-library/tests/translations.test.ts`):
+
+- `a translation is served only for the English it was made from, and zh-TW is generated`
+- `a finished batch entry is checked before it is applied`
+
+Preview (`packages/music-library/tests/preview.test.ts`):
+
+- `the preview's head render equals the start of the full render`
+- `a piece shorter than the head renders once`
+
+View (`packages/music-library/tests/view.test.ts`, jsdom):
+
+- `the library lists pieces with style, moods, length, BPM and author`
+- `a search narrows the list and a chip filters it`
+- `a style on the left limits the list`
+- `▶ previews a row and another row switches the preview`
+- `Open hands a copy of the piece to the host`
+
+Build (`tools/tests/check-web-build.test.mjs`, `apps/web/tests/template-site.test.ts`):
+
+- `music library content in a chunk fails the build check`
+- `a build without the music library files fails the build check`
+- `writes the music library beside the template files in either build mode`
+
+Shell and agent (`apps/web/tests/routes.test.ts`, `apps/web/tests/components/music-library.test.ts`,
+`apps/web/tests/control.test.ts`):
+
+- `the music library has its own address`
+- `opening the library adds its address, and closing it returns to where it was opened`
+- `Open makes a new music tab from a copy, in place of the library in the history`
+- `music_library_search finds pieces by words and facets`
+- `music_library_open opens a copy in a new music tab`
+
+End to end (`e2e/web/music-library.spec.ts`, Chromium):
+
+- `the music library searches, filters, previews and opens a piece`
+- `the music library opens from the music editor's File menu`

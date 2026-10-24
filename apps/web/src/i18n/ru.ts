@@ -41,6 +41,8 @@ export default {
   action_music: 'Новая композиция',
   description_music: 'Партитуры для воспроизведения с аккордами и инструментами',
   untitled_music: 'Композиция без названия',
+  musicLibrary: 'Музыкальная библиотека',
+  musicLibraryLoadFailed: 'Не удалось загрузить музыкальную библиотеку: {error}',
   untitled_docs: 'Документ без названия',
   untitled_sheets: 'Таблица без названия',
   untitled_slides: 'Презентация без названия',

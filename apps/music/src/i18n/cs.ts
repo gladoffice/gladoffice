@@ -27,6 +27,7 @@ export default {
   reportMeasure: 'takt {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'a ještě {n}',
+  musicLibrary: 'Hudební knihovna…',
   scoreLabel: 'Notový zápis: {title}',
   loadingScore: 'Načítání notového zápisu…',
   scoreView: 'Zobrazení partitury',

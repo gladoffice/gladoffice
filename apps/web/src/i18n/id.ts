@@ -41,6 +41,8 @@ export default {
   action_music: 'Lagu Baru',
   description_music: 'Partitur siap dimainkan, dengan akor dan instrumen',
   untitled_music: 'Lagu tanpa judul',
+  musicLibrary: 'Pustaka musik',
+  musicLibraryLoadFailed: 'Pustaka musik gagal dimuat: {error}',
   untitled_docs: 'Dokumen tanpa judul',
   untitled_sheets: 'Spreadsheet tanpa judul',
   untitled_slides: 'Presentasi tanpa judul',

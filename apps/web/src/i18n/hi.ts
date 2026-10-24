@@ -41,6 +41,8 @@ export default {
   action_music: 'नया गीत',
   description_music: 'कॉर्ड और वाद्यों के साथ बजाने के लिए स्वरलिपियाँ',
   untitled_music: 'बिना शीर्षक का गीत',
+  musicLibrary: 'संगीत लाइब्रेरी',
+  musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',
   untitled_docs: 'बिना शीर्षक का दस्तावेज़',
   untitled_sheets: 'बिना शीर्षक की स्प्रेडशीट',
   untitled_slides: 'बिना शीर्षक का प्रेज़ेंटेशन',

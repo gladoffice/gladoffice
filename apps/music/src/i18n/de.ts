@@ -30,6 +30,7 @@ export default {
   reportMeasure: 'Takt {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'und {n} weitere',
+  musicLibrary: 'Musikbibliothek…',
   scoreLabel: 'Partitur von {title}',
   loadingScore: 'Partitur wird geladen…',
   scoreView: 'Partituransicht',

@@ -20,6 +20,7 @@
     "@gladoffice/docs-core": "*",
     "@gladoffice/html2docx": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/stylepick": "*",

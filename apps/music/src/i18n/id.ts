@@ -26,6 +26,7 @@ export default {
   reportMeasure: 'birama {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'dan {n} lainnya',
+  musicLibrary: 'Pustaka musik…',
   scoreLabel: 'Partitur {title}',
   loadingScore: 'Memuat partitur…',
   scoreView: 'Tampilan partitur',

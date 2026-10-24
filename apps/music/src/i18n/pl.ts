@@ -27,6 +27,7 @@ export default {
   reportMeasure: 'takt {n}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'i jeszcze {n}',
+  musicLibrary: 'Biblioteka muzyki…',
   scoreLabel: 'Partytura: {title}',
   loadingScore: 'Wczytywanie partytury…',
   scoreView: 'Widok partytury',
