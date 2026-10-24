@@ -21,6 +21,8 @@ export default {
   done: 'Terminé',
   styles: 'Styles',
   allMusic: 'Tous les morceaux',
+  collection_classical: 'Chefs-d’œuvre classiques',
+  fromPublicDomain: '{composer} · d’après une partition du domaine public',
   columnName: 'Nom',
   columnStyle: 'Style',
   columnMood: 'Ambiance',

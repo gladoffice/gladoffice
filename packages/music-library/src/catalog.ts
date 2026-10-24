@@ -6,6 +6,9 @@
 
 export const STYLE_GROUPS = ['background', 'other', 'game', 'world'] as const
 export type StyleGroup = (typeof STYLE_GROUPS)[number]
+/** Collections across styles: `classical` is the Classical masterpieces */
+export const COLLECTIONS = ['classical'] as const
+export type Collection = (typeof COLLECTIONS)[number]
 
 export interface LibraryStyle {
   id: string
@@ -39,6 +42,8 @@ export interface LibraryPiece {
   meter: string
   /** the size of `pieces/<id>.gladmusic` */
   bytes: number
+  /** `classical`: a public-domain or CC0 classical import (Classical masterpieces) */
+  collection?: Collection
 }
 
 export interface LibraryCatalog {

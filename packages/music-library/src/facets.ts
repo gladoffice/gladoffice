@@ -36,6 +36,7 @@ export const FACETS = [
   'tempo',
   'length',
   'loop',
+  'collection',
 ] as const
 export type Facet = (typeof FACETS)[number]
 export type Selection = Partial<Record<Facet, readonly string[]>>
@@ -63,6 +64,8 @@ export function valuesOf(
       return [lengthBand(piece.seconds)]
     case 'loop':
       return piece.loop ? ['loop'] : []
+    case 'collection':
+      return piece.collection ? [piece.collection] : []
   }
 }
 

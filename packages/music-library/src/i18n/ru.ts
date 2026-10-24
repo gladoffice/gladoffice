@@ -21,6 +21,8 @@ export default {
   done: 'Готово',
   styles: 'Стили',
   allMusic: 'Вся музыка',
+  collection_classical: 'Классические шедевры',
+  fromPublicDomain: '{composer} · по партитуре из общественного достояния',
   columnName: 'Название',
   columnStyle: 'Стиль',
   columnMood: 'Настроение',

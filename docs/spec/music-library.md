@@ -93,7 +93,14 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
 
-### Facets
+### Classical masterpieces
+
+A collection of its own (owner, 2026-10-25): every piece whose `meta.source` is a
+classical import with CC0 or public-domain licences only (the Classical pieces gate)
+is in it; the import writes `collection: "classical"` on its catalogue entry. Pieces
+composed by models in a classical or baroque style are not. A piece of the collection
+keeps its period style (`baroque`, …) as its style; the collection is one more facet,
+`collection`, not a style.
 
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
@@ -112,6 +119,7 @@ the browser uses:
 | length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                    |
 | key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                    |
 | seconds          | the form's length at the score's tempo (no reverb tail), to 0.1 s                                            |
+| collection       | `classical` for the Classical masterpieces, else none                                                        |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -168,12 +176,15 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   filters: Mood, Use, Instrument and Country buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
-- **Left:** All music, then the styles grouped by group (Background, Genres, Games,
-  World) and, inside World, by region, each with its count. Choosing a group, a region
+- **Left:** All music, then **Classical masterpieces** (when the catalogue has any),
+  then the styles grouped by group (Background, Genres, Games, World) and, inside
+  World, by region, each with its count. Choosing the collection, a group, a region
   or a style limits the list to it. On phones (below 720 px) the column becomes a
   horizontal row of chips above the list.
 - **Rows:** ▶ preview, the name (a loop badge on loopable pieces), the style, up to three
-  mood tags, the length (m:ss), BPM, the author and **Open**. Rows are added 60 at a
+  mood tags, the length (m:ss), BPM, the author and **Open**. A piece of the Classical
+  masterpieces names its composer as its author and shows "From a public-domain
+  score" under its name; its style column keeps its period style. Rows are added 60 at a
   time as the list scrolls.
 - **Filters** combine with AND across facets and OR within one; the style column is one
   more facet. A value's count is the number of pieces it would show with the other
@@ -219,7 +230,7 @@ Two workspace control tools (agent-rpc.md, Workspace control), so the in-app doc
 outside harnesses (MCP `live_music_library_search`, `live_music_library_open`) use the
 same library:
 
-- `music_library_search { query?, style?, mood?, use?, instrument?, place?, tempo?,
+- `music_library_search { query?, style?, collection?, mood?, use?, instrument?, place?, tempo?,
 length?, loop?, limit? }` (read): the view's search and filters (each facet a list of
   values, OR within it); results `{ total, pieces: [{ id, name, description, style,
 styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }`,
@@ -357,6 +368,7 @@ Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.t
 - `a value's count follows the other facets`
 - `every world style names its places`
 - `every facet value in the catalogue has an English label`
+- `the Classical masterpieces hold the public-domain imports, not baroque-style originals`
 - `search matches names, descriptions, tags and places`
 - `search finds Chinese, Japanese, Korean, Irish and Brazilian music`
 - `search needs every word and ranks names first`
@@ -383,6 +395,7 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `a style on the left limits the list`
+- `Classical masterpieces on the left lists the Canon with its composer and source line`
 - `▶ previews a row and another row switches the preview`
 - `Open hands a copy of the piece to the host`
 

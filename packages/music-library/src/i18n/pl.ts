@@ -21,6 +21,8 @@ export default {
   done: 'Gotowe',
   styles: 'Style',
   allMusic: 'Wszystkie utwory',
+  collection_classical: 'Arcydzieła muzyki klasycznej',
+  fromPublicDomain: '{composer} · z partytury w domenie publicznej',
   columnName: 'Nazwa',
   columnStyle: 'Styl',
   columnMood: 'Nastrój',

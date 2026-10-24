@@ -21,6 +21,8 @@ export default {
   done: '完成',
   styles: '风格',
   allMusic: '全部音乐',
+  collection_classical: '古典名曲',
+  fromPublicDomain: '{composer} · 取自公有领域乐谱',
   columnName: '名称',
   columnStyle: '风格',
   columnMood: '情绪',

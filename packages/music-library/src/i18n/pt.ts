@@ -21,6 +21,8 @@ export default {
   done: 'Concluído',
   styles: 'Estilos',
   allMusic: 'Todas as músicas',
+  collection_classical: 'Obras-primas clássicas',
+  fromPublicDomain: '{composer} · de uma partitura em domínio público',
   columnName: 'Nome',
   columnStyle: 'Estilo',
   columnMood: 'Clima',

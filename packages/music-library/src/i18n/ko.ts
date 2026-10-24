@@ -21,6 +21,8 @@ export default {
   done: '완료',
   styles: '스타일',
   allMusic: '전체 음악',
+  collection_classical: '클래식 명곡',
+  fromPublicDomain: '{composer} · 퍼블릭 도메인 악보 기반',
   columnName: '이름',
   columnStyle: '스타일',
   columnMood: '분위기',
