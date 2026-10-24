@@ -105,6 +105,7 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
         pan: 'pan',
         reverbSend: 'reverbSend',
         driveDb: 'drive',
+        compression: 'compressionAmount',
         decay: 'reverbDecay',
         preDelayMs: 'reverbPreDelay',
         damping: 'reverbDamping',

@@ -47,7 +47,11 @@ for (const file of inputs) {
     const dir = out ?? dirname(file)
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, `${name}.gladmusic`), serialize(result.doc))
-    if (report) for (const note of result.report) console.log(JSON.stringify({ file, ...note }))
+    if (report) {
+      for (const note of result.report) console.log(JSON.stringify({ file, ...note }))
+      // the default mix: information, never a deviation (docs/spec/music.md, Default import mix)
+      for (const mix of result.mix) console.log(JSON.stringify({ file, mix }))
+    }
   } catch (error) {
     console.error(`${file}: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1

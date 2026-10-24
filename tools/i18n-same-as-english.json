@@ -246,6 +246,7 @@
   "apps/music/src/i18n|preset_woodblock": ["it", "nl"],
   "apps/music/src/i18n|preset_xylophone": ["fr", "vi"],
   "apps/music/src/i18n|rendering": ["it"],
+  "apps/music/src/i18n|reportMixLine": ["id"],
   "apps/music/src/i18n|reverb": ["id", "ms"],
   "apps/music/src/i18n|reverbPreDelay": ["id"],
   "apps/music/src/i18n|reverbSend": ["id", "ms"],

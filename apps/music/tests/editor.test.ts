@@ -138,6 +138,35 @@ async function open(view: 'melody' | 'full' = 'melody', doc = score(), suppliedP
 }
 
 describe('music editor interaction fixes', () => {
+  it('the master tab turns gentle compression off and on and sets its amount', async () => {
+    const { host, controller, button } = await open()
+    button(en.master).click()
+    flushSync()
+    const toggle = () =>
+      [...host.querySelectorAll<HTMLLabelElement>('label.music-check')]
+        .find((label) => label.textContent?.includes(en.compression))!
+        .querySelector('input')!
+    const amount = () =>
+      [...host.querySelectorAll<HTMLLabelElement>('label.music-field')]
+        .find((label) => label.textContent?.includes(en.compressionAmount))
+        ?.querySelector('input')
+    // on by default, stored nowhere
+    expect(toggle().checked).toBe(true)
+    expect(controller.doc.master.compression).toBeUndefined()
+    toggle().click()
+    flushSync()
+    expect(controller.doc.master.compression).toBe(0)
+    expect(amount()).toBeUndefined()
+    toggle().click()
+    flushSync()
+    expect(controller.doc.master.compression).toBeUndefined()
+    const slider = amount()!
+    slider.value = '0.5'
+    slider.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    expect(controller.doc.master.compression).toBe(0.5)
+  })
+
   it('render errors follow the current dictionary and clear after correcting settings', async () => {
     vi.stubGlobal(
       'AudioContext',

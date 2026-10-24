@@ -9,6 +9,7 @@ import {
   exportMusicXml,
   exportMidi,
   type InterchangeNote,
+  type MixNote,
   type ImportResult,
   parseMusicFile,
   serialize,
@@ -81,6 +82,7 @@ export async function mountEditor(
     (format) => (format.id !== 'mp3' && format.id !== 'ogg') || audioFormats.includes(format.id),
   )
   let initialReport: InterchangeNote[] = []
+  let initialMix: MixNote[] = []
   let importedName: string | undefined
   let deriveName = !original
   let doc: MusicDoc
@@ -90,6 +92,7 @@ export async function mountEditor(
         const result = await importScore(original)
         doc = result.doc
         initialReport = result.report
+        initialMix = result.mix
         importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
         original = undefined
       } else doc = parseMusicFile(original.bytes)
@@ -122,8 +125,8 @@ export async function mountEditor(
   }
   player.render(doc, 0)
 
-  async function showReport(report: InterchangeNote[]): Promise<void> {
-    if (!report.length) return
+  async function showReport(report: InterchangeNote[], mix: MixNote[] = []): Promise<void> {
+    if (!report.length && !mix.length) return
     const current = props.strings
     const lines = report.slice(0, 50).map((note) =>
       translate(current, 'reportLine', {
@@ -140,6 +143,20 @@ export async function mountEditor(
       }),
     )
     if (report.length > 50) lines.push(translate(current, 'reportMore', { n: report.length - 50 }))
+    // the default mix an import set: information, after the deviations
+    if (mix.length) {
+      if (lines.length) lines.push('')
+      lines.push(translate(current, 'reportMix'))
+      for (const note of mix)
+        lines.push(
+          translate(current, 'reportMixLine', {
+            part: note.track,
+            pan: note.pan.toFixed(2),
+            gain: note.gainDb.toFixed(1),
+            send: note.reverbSend.toFixed(2),
+          }),
+        )
+    }
     await context.platform.dialogs.alert(
       `${translate(current, 'interchangeReport')}\n\n${lines.join('\n')}`,
     )
@@ -234,7 +251,7 @@ export async function mountEditor(
           controller.replace(result.doc)
           context.onTitle(name)
         }
-        await showReport(result.report)
+        await showReport(result.report, result.mix)
       } catch (error) {
         if (!isPlatformCancellation(error))
           await context.platform.dialogs.alert(
@@ -274,9 +291,9 @@ export async function mountEditor(
   const app = mount(MusicEditor, { target: container, props })
   context.onTitle(name)
   if (importedName) context.onDirty(true)
-  if (initialReport.length) {
+  if (initialReport.length || initialMix.length) {
     flushSync()
-    void showReport(initialReport)
+    void showReport(initialReport, initialMix)
   }
 
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).

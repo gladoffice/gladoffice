@@ -38,6 +38,7 @@ import {
   ARTICULATIONS,
   BPM_RANGE,
   DURATION_BASES,
+  DEFAULT_COMPRESSION,
   MASTER_RANGES,
   MIX_RANGES,
   PRESET_NAMES,
@@ -452,6 +453,12 @@ const OP_SCHEMAS = {
       driveDb: z.number().min(MASTER_RANGES.driveDb.min).max(MASTER_RANGES.driveDb.max).optional(),
       gainDb: z.number().min(MASTER_RANGES.gainDb.min).max(MASTER_RANGES.gainDb.max).optional(),
       limiter: z.boolean().optional(),
+      compression: z
+        .number()
+        .min(MASTER_RANGES.compression.min)
+        .max(MASTER_RANGES.compression.max)
+        .optional()
+        .describe('the gentle bus compressor: 0 off, 1 the default, up to 2'),
       reverb: z
         .strictObject({
           decay: z.number().min(REVERB_RANGES.decay.min).max(REVERB_RANGES.decay.max).optional(),
@@ -461,7 +468,7 @@ const OP_SCHEMAS = {
         })
         .optional(),
     })
-    .describe('Master reverb, drive, gain and soft-clip limiter'),
+    .describe('Master reverb, drive, gain, soft-clip limiter and gentle compression'),
   set_meta: z
     .strictObject({
       op: z.literal('set_meta'),
@@ -1439,6 +1446,8 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
     case 'set_master': {
       const { op: _op, reverb, ...rest } = op
       Object.assign(doc.master, rest)
+      // the default is not stored, so the file stays as it was (schema 4 only when needed)
+      if (doc.master.compression === DEFAULT_COMPRESSION) delete doc.master.compression
       if (reverb) Object.assign(doc.master.reverb, reverb)
       return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
     }

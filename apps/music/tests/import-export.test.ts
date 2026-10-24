@@ -79,7 +79,23 @@ it('music imports notation into a new gladmusic tab and shows its report', async
     measure: i + 1,
     what: 'trill',
   }))
-  converters.importMusicXml.mockResolvedValue({ doc: score(), report })
+  const mix = [
+    {
+      track: 'Piano 1',
+      pan: 0.1,
+      gainDb: 0,
+      reverbSend: 0.3,
+      seat: 'solo, staff 1 of 2; full level',
+    },
+    {
+      track: 'Piano 2',
+      pan: -0.1,
+      gainDb: 0,
+      reverbSend: 0.3,
+      seat: 'solo, staff 2 of 2; full level',
+    },
+  ]
+  converters.importMusicXml.mockResolvedValue({ doc: score(), report, mix })
   const app = await editor()
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Sonata.mxl')])
   await app.click('Import…')
@@ -100,13 +116,16 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   expect(text).toContain('Dropped — Piano, measure 1: trill')
   expect(text).toContain('and 3 more')
   expect(text).not.toContain('measure 51:')
+  // the default mix follows the deviations, as information
+  expect(text.indexOf('Default mix')).toBeGreaterThan(text.indexOf('and 3 more'))
+  expect(text).toContain('Piano 2: pan -0.10, level 0.0 dB, reverb 0.30')
 })
 
 it.each(['musicxml', 'mxl', 'mid', 'midi'])(
   'music direct imports save gladmusic under the source basename with a fresh id',
   async (extension) => {
-    converters.importMusicXml.mockResolvedValue({ doc: score(), report: [] })
-    converters.importMidi.mockReturnValue({ doc: score(), report: [] })
+    converters.importMusicXml.mockResolvedValue({ doc: score(), report: [], mix: [] })
+    converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
     const { context, handle } = await editor(file(`Piece.${extension}`))
     const saved = await handle.save()
     expect(saved.name).toBe('Piece.gladmusic')
@@ -177,7 +196,7 @@ it('music import cancellation and failure preserve the current score', async () 
 })
 
 it('replaces the score when the host cannot open a new tab and displays export reports', async () => {
-  converters.importMidi.mockReturnValue({ doc: score(), report: [] })
+  converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
   converters.exportMidi.mockReturnValue({
     bytes: new Uint8Array([1]),
     report: [{ kind: 'approximated', what: 'velocity' }],

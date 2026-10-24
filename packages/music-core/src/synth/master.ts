@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The master chain (docs/spec/music.md, Synthesizer › Master and Schema 4: master
+ * compression): the gentle bus compressor, then `× driveDb`, `tanh` when the limiter is
+ * on, `× gainDb`.
+ *
+ * The compressor follows the approved reference, `ffmpeg acompressor threshold=-24dB
+ * ratio=3 attack=20 release=400 makeup=4dB` then `loudnorm`, at amount `a`: threshold
+ * −24 dBFS, ratio `1 + 2a`, a 9 dB soft knee, a stereo-linked RMS detector with ffmpeg's
+ * attack and release coefficients, and `12 × (1 − 1/ratio)` dB of makeup (8 dB at 3:1:
+ * the reference's 4 dB plus 4 dB standing in for its whole-file loudness stage).
+ * The detector state is rounded to a 32-bit float after every sample, so a render that
+ * continues from a stored state reproduces a full render exactly.
+ */
+import { DEFAULT_COMPRESSION, type Master } from '../model'
+
+export const COMPRESSOR = {
+  thresholdDb: -24,
+  kneeDb: 9,
+  attackMs: 20,
+  releaseMs: 400,
+  /** the input level (dB above the threshold) the makeup restores */
+  unityAboveDb: 12,
+} as const
+
+const dbToGain = (db: number) => 10 ** (db / 20)
+
+/** A running compressor: `step` returns the gain for one stereo sample. */
+export class Compressor {
+  /** the detector: smoothed power of the linked input, a 32-bit float */
+  level = 0
+  private readonly attack: number
+  private readonly release: number
+  private readonly slope: number
+  private readonly makeupDb: number
+  private readonly makeup: number
+  /** the power below which no gain reduction happens (the knee's start) */
+  private readonly quiet: number
+
+  constructor(amount: number, sampleRate: number) {
+    const ratio = 1 + 2 * amount
+    this.slope = 1 - 1 / ratio
+    this.makeupDb = COMPRESSOR.unityAboveDb * this.slope
+    this.makeup = dbToGain(this.makeupDb)
+    // ffmpeg's acompressor: the share of the way per sample is 4000 / (ms × rate)
+    this.attack = Math.min(1, 4000 / (COMPRESSOR.attackMs * sampleRate))
+    this.release = Math.min(1, 4000 / (COMPRESSOR.releaseMs * sampleRate))
+    this.quiet = 10 ** ((COMPRESSOR.thresholdDb - COMPRESSOR.kneeDb / 2) / 10)
+  }
+
+  step(left: number, right: number): number {
+    const linked = (Math.abs(left) + Math.abs(right)) / 2
+    const power = linked * linked
+    const level = this.level
+    this.level = Math.fround(level + (power - level) * (power > level ? this.attack : this.release))
+    if (this.level <= this.quiet) return this.makeup
+    const over = 10 * Math.log10(this.level) - COMPRESSOR.thresholdDb
+    const knee = COMPRESSOR.kneeDb
+    const reduction =
+      2 * over >= knee ? this.slope * over : (this.slope * (over + knee / 2) ** 2) / (2 * knee)
+    return dbToGain(this.makeupDb - reduction)
+  }
+}
+
+/** The compressor amount a master plays with; 0 means the stage is skipped. */
+export const compressionOf = (master: Master): number => master.compression ?? DEFAULT_COMPRESSION
+
+/** A compressor for the master, or null when it is off. */
+export const compressorFor = (master: Master, sampleRate: number): Compressor | null =>
+  compressionOf(master) > 0 ? new Compressor(compressionOf(master), sampleRate) : null
+
+/** The stage after the compressor: `× drive`, `tanh` when the limiter is on, `× gain`. */
+export function outputStage(master: Master): (x: number) => number {
+  const drive = dbToGain(master.driveDb)
+  const gain = dbToGain(master.gainDb)
+  return master.limiter ? (x) => Math.tanh(x * drive) * gain : (x) => x * drive * gain
+}
+
+/**
+ * The whole master over two channels in place, the compressor starting at rest at the
+ * first sample (the piece's start). With the compressor off this is the schema 3 chain.
+ */
+export function applyMaster(
+  master: Master,
+  left: Float32Array,
+  right: Float32Array,
+  sampleRate: number,
+): void {
+  const compressor = compressorFor(master, sampleRate)
+  if (!compressor) {
+    // the schema 3 chain, unchanged to the bit
+    const drive = dbToGain(master.driveDb)
+    const gain = dbToGain(master.gainDb)
+    for (const channel of [left, right])
+      for (let i = 0; i < channel.length; i++) {
+        const x = channel[i]! * drive
+        channel[i] = (master.limiter ? Math.tanh(x) : x) * gain
+      }
+    return
+  }
+  const out = outputStage(master)
+  for (let i = 0; i < left.length; i++) {
+    const l = left[i]!
+    const r = right[i]!
+    const g = compressor.step(l, r)
+    left[i] = out(l * g)
+    right[i] = out(r * g)
+  }
+}

@@ -1,0 +1,1566 @@
+{
+  "$id": "https://gladoffice.com/schema/gladmusic-4.json",
+  "title": "GladOffice music score (.gladmusic), schemas 1 to 4",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "gladmusic"
+    },
+    "schema": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 1
+        },
+        {
+          "type": "number",
+          "const": 2
+        },
+        {
+          "type": "number",
+          "const": 3
+        },
+        {
+          "type": "number",
+          "const": 4
+        }
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "composer": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "edition": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "license": {
+              "type": "string",
+              "enum": [
+                "CC0",
+                "public-domain"
+              ]
+            },
+            "deviations": {
+              "maxItems": 100000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "dropped",
+                      "approximated"
+                    ]
+                  },
+                  "part": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "measure": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "explained": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "what"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "url",
+            "license",
+            "deviations"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "global": {
+      "type": "object",
+      "properties": {
+        "bpm": {
+          "type": "number"
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "timeSig": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 2
+                },
+                {
+                  "type": "number",
+                  "const": 4
+                },
+                {
+                  "type": "number",
+                  "const": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "bpm",
+        "key",
+        "timeSig"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "sections": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "bars": {
+            "minItems": 1,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chords": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "beat": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 32
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "maxLength": 32
+                      }
+                    },
+                    "required": [
+                      "beat",
+                      "symbol"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "notes": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "maxItems": 256,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pitch": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 127
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "chord": {
+                          "minItems": 1,
+                          "maxItems": 15,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 127
+                          }
+                        },
+                        "dur": {
+                          "type": "object",
+                          "properties": {
+                            "base": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 4
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 8
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 16
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 32
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 64
+                                }
+                              ]
+                            },
+                            "dots": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "base"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tie": {
+                          "anyOf": [
+                            {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            {
+                              "minItems": 1,
+                              "maxItems": 16,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              }
+                            }
+                          ]
+                        },
+                        "vel": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "voice": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 2
+                            },
+                            {
+                              "type": "number",
+                              "const": 3
+                            },
+                            {
+                              "type": "number",
+                              "const": 4
+                            }
+                          ]
+                        },
+                        "tuplet": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 2,
+                              "maximum": 16
+                            },
+                            "m": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 16
+                            },
+                            "unit": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 4
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 8
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 16
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 32
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 64
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "m",
+                            "unit"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "grace": {
+                          "type": "string",
+                          "enum": [
+                            "acciaccatura",
+                            "appoggiatura"
+                          ]
+                        },
+                        "art": {
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "staccato",
+                              "accent",
+                              "tenuto",
+                              "fermata"
+                            ]
+                          }
+                        },
+                        "dyn": {
+                          "type": "string",
+                          "enum": [
+                            "pppp",
+                            "ppp",
+                            "pp",
+                            "p",
+                            "mp",
+                            "mf",
+                            "f",
+                            "ff",
+                            "fff",
+                            "ffff",
+                            "sf",
+                            "sfz",
+                            "sffz",
+                            "fz",
+                            "rf",
+                            "rfz",
+                            "fp",
+                            "sfp",
+                            "sfpp",
+                            "fzp"
+                          ]
+                        },
+                        "hairpin": {
+                          "type": "string",
+                          "enum": [
+                            "cresc",
+                            "dim",
+                            "end"
+                          ]
+                        },
+                        "pedal": {
+                          "type": "string",
+                          "enum": [
+                            "down",
+                            "up",
+                            "change"
+                          ]
+                        },
+                        "slur": {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "minItems": 1,
+                              "maxItems": 16,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 16
+                              }
+                            },
+                            "end": {
+                              "minItems": 1,
+                              "maxItems": 16,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 16
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "hairpinText": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "dashes": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "trem": {
+                          "type": "object",
+                          "properties": {
+                            "marks": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 3
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 4
+                                }
+                              ]
+                            },
+                            "pair": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "unmeasured": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "marks"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "orn": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "trill",
+                                "turn",
+                                "delayedTurn",
+                                "invertedTurn",
+                                "delayedInvertedTurn",
+                                "mordent",
+                                "invertedMordent"
+                              ]
+                            },
+                            "upper": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 127
+                            },
+                            "lower": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 127
+                            },
+                            "accUpper": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": -2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": -1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 0
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                }
+                              ]
+                            },
+                            "accLower": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": -2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": -1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 0
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                }
+                              ]
+                            },
+                            "line": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tech": {
+                          "type": "string",
+                          "enum": [
+                            "pizz",
+                            "arco"
+                          ]
+                        },
+                        "ottava": {
+                          "type": "string",
+                          "enum": [
+                            "8va",
+                            "8vb",
+                            "15ma",
+                            "15mb",
+                            "end"
+                          ]
+                        },
+                        "words": {
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "rehearsal": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        }
+                      },
+                      "required": [
+                        "pitch",
+                        "dur"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "patterns": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "const": "pad"
+                              },
+                              "low": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              }
+                            },
+                            "required": [
+                              "role",
+                              "low"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "const": "arp"
+                              },
+                              "low": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              },
+                              "rootLow": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              },
+                              "order": {
+                                "minItems": 1,
+                                "maxItems": 64,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 15
+                                }
+                              },
+                              "rate": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "const": 4
+                                  },
+                                  {
+                                    "type": "number",
+                                    "const": 8
+                                  },
+                                  {
+                                    "type": "number",
+                                    "const": 16
+                                  }
+                                ]
+                              },
+                              "velocities": {
+                                "minItems": 1,
+                                "maxItems": 64,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              }
+                            },
+                            "required": [
+                              "role",
+                              "low",
+                              "rootLow",
+                              "order",
+                              "rate",
+                              "velocities"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "const": "bass"
+                              },
+                              "low": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              },
+                              "hits": {
+                                "maxItems": 64,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "beat": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 32
+                                    },
+                                    "dur": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 32
+                                    },
+                                    "interval": {
+                                      "type": "integer",
+                                      "minimum": -24,
+                                      "maximum": 24
+                                    }
+                                  },
+                                  "required": [
+                                    "beat",
+                                    "dur",
+                                    "interval"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "role",
+                              "low",
+                              "hits"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "const": "drums"
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "maxItems": 128,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                }
+                              },
+                              "pitch": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 127
+                              }
+                            },
+                            "required": [
+                              "role",
+                              "steps"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "timeSig": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 16
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 2
+                        },
+                        {
+                          "type": "number",
+                          "const": 4
+                        },
+                        {
+                          "type": "number",
+                          "const": 8
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "partial": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3072
+                },
+                "tempo": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "ramp": {
+                  "type": "object",
+                  "properties": {
+                    "bpm": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "bars": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 512
+                    }
+                  },
+                  "required": [
+                    "bpm",
+                    "bars"
+                  ],
+                  "additionalProperties": false
+                },
+                "tempoAt": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3072
+                      },
+                      "bpm": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "at",
+                      "bpm"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "repeatStart": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "repeatEnd": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 16
+                },
+                "ending": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  }
+                },
+                "segno": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "jump": {
+                  "type": "string",
+                  "enum": [
+                    "dc",
+                    "ds"
+                  ]
+                },
+                "fine": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "toCoda": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "coda": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "patterns": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "const": "pad"
+                        },
+                        "low": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "low"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "const": "arp"
+                        },
+                        "low": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        },
+                        "rootLow": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        },
+                        "order": {
+                          "minItems": 1,
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15
+                          }
+                        },
+                        "rate": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 4
+                            },
+                            {
+                              "type": "number",
+                              "const": 8
+                            },
+                            {
+                              "type": "number",
+                              "const": 16
+                            }
+                          ]
+                        },
+                        "velocities": {
+                          "minItems": 1,
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "low",
+                        "rootLow",
+                        "order",
+                        "rate",
+                        "velocities"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "const": "bass"
+                        },
+                        "low": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        },
+                        "hits": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "beat": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 32
+                              },
+                              "dur": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 32
+                              },
+                              "interval": {
+                                "type": "integer",
+                                "minimum": -24,
+                                "maximum": 24
+                              }
+                            },
+                            "required": [
+                              "beat",
+                              "dur",
+                              "interval"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "low",
+                        "hits"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "const": "drums"
+                        },
+                        "steps": {
+                          "minItems": 1,
+                          "maxItems": 128,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "pitch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "steps"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bars"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "form": {
+      "minItems": 1,
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tracks": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notes",
+              "auto"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "pad",
+              "arp",
+              "bass",
+              "drums"
+            ]
+          },
+          "pattern": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "const": "pad"
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  }
+                },
+                "required": [
+                  "role",
+                  "low"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "const": "arp"
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "rootLow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "order": {
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15
+                    }
+                  },
+                  "rate": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 4
+                      },
+                      {
+                        "type": "number",
+                        "const": 8
+                      },
+                      {
+                        "type": "number",
+                        "const": 16
+                      }
+                    ]
+                  },
+                  "velocities": {
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "required": [
+                  "role",
+                  "low",
+                  "rootLow",
+                  "order",
+                  "rate",
+                  "velocities"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "const": "bass"
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  },
+                  "hits": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "beat": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 32
+                        },
+                        "dur": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 32
+                        },
+                        "interval": {
+                          "type": "integer",
+                          "minimum": -24,
+                          "maximum": 24
+                        }
+                      },
+                      "required": [
+                        "beat",
+                        "dur",
+                        "interval"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "role",
+                  "low",
+                  "hits"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "const": "drums"
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "maxItems": 128,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "pitch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 127
+                  }
+                },
+                "required": [
+                  "role",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "instrument": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "epiano",
+                  "pluck",
+                  "pad",
+                  "bass",
+                  "kick",
+                  "snare",
+                  "hat",
+                  "organ",
+                  "bell",
+                  "squareLead",
+                  "stringPad",
+                  "harpsichord",
+                  "celesta",
+                  "musicBox",
+                  "vibraphone",
+                  "marimba",
+                  "xylophone",
+                  "glockenspiel",
+                  "nylonGuitar",
+                  "steelGuitar",
+                  "cleanGuitar",
+                  "distortionGuitar",
+                  "fingerBass",
+                  "slapBass",
+                  "harp",
+                  "banjo",
+                  "mandolin",
+                  "ukulele",
+                  "oud",
+                  "kora",
+                  "charango",
+                  "sitar",
+                  "koto",
+                  "guzheng",
+                  "pipa",
+                  "violin",
+                  "cello",
+                  "erhu",
+                  "fiddle",
+                  "flute",
+                  "dizi",
+                  "shakuhachi",
+                  "quena",
+                  "ney",
+                  "clarinet",
+                  "saxophone",
+                  "harmonica",
+                  "trumpet",
+                  "brassSection",
+                  "frenchHorn",
+                  "trombone",
+                  "tuba",
+                  "accordion",
+                  "bandoneon",
+                  "bagpipe",
+                  "sawLead",
+                  "supersaw",
+                  "sub808",
+                  "fmBass",
+                  "choir",
+                  "clap",
+                  "shaker",
+                  "tambourine",
+                  "toms",
+                  "kickDrum",
+                  "snareDrum",
+                  "crash",
+                  "ride",
+                  "hiHat",
+                  "cowbell",
+                  "woodblock",
+                  "triangle",
+                  "congas",
+                  "bongos",
+                  "djembe",
+                  "cajon",
+                  "tabla",
+                  "taiko",
+                  "timpani",
+                  "gong",
+                  "steelpan",
+                  "piano",
+                  "viola",
+                  "doubleBass",
+                  "stringSection"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "preset",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          "mix": {
+            "type": "object",
+            "properties": {
+              "gainDb": {
+                "type": "number"
+              },
+              "pan": {
+                "type": "number"
+              },
+              "reverbSend": {
+                "type": "number"
+              },
+              "mute": {
+                "type": "boolean"
+              },
+              "solo": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "gainDb",
+              "pan",
+              "reverbSend",
+              "mute",
+              "solo"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "instrument",
+          "mix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "master": {
+      "type": "object",
+      "properties": {
+        "reverb": {
+          "type": "object",
+          "properties": {
+            "decay": {
+              "type": "number"
+            },
+            "preDelayMs": {
+              "type": "number"
+            },
+            "damping": {
+              "type": "number"
+            },
+            "wet": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "decay",
+            "preDelayMs",
+            "damping",
+            "wet"
+          ],
+          "additionalProperties": false
+        },
+        "driveDb": {
+          "type": "number"
+        },
+        "gainDb": {
+          "type": "number"
+        },
+        "limiter": {
+          "type": "boolean"
+        },
+        "compression": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "reverb",
+        "driveDb",
+        "gainDb",
+        "limiter"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "schema",
+    "meta",
+    "global",
+    "seed",
+    "sections",
+    "form",
+    "tracks",
+    "master"
+  ],
+  "additionalProperties": false
+}

@@ -26,7 +26,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 ```ts
 interface MusicDoc {
   format: 'gladmusic'
-  schema: 1 | 2 // 2 when the score uses anything of "Schema 2" below
+  schema: 1 | 2 | 3 | 4 // the lowest that holds the score ("Schema 2" to "Schema 4" below)
   meta: { title: string; composer?: string; source?: ScoreSource } // source: schema 2
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
@@ -91,6 +91,7 @@ interface Master {
   driveDb: number
   gainDb: number
   limiter: boolean
+  compression?: number // schema 4: the gentle bus compressor, 0 (off) to 2; 1 when omitted
 }
 ```
 
@@ -317,10 +318,62 @@ interface Bar {
     Every other word is display only. "pizz." and "arco" are `tech`, and "cresc.",
     "dim." and their variants are `hairpinText`, never `words`.
 
+### Schema 4: master compression
+
+Owner, 2026-10-24: the Canon's opening, a lone cello, sat about 11 dB below the body of
+the piece and was inaudible on laptop speakers. The master gets a gentle bus
+compressor, **on by default**, before the drive and the limiter.
+
+```ts
+interface Master {
+  // … schema 1 …
+  compression?: number // the compressor's amount, 0 (off) to 2; omitted: 1
+}
+```
+
+- **Default on, file unchanged.** A score without `compression` plays at amount 1, so
+  every existing file gets it without being rewritten. `compression` is stored only when
+  it differs from 1 (`set_master` with 1 removes it), so a score that keeps the default
+  is written exactly as before, as schema 1, 2 or 3. A score that stores it (turned off,
+  or another amount) is written as schema 4, which an app that reads up to schema 3
+  refuses with its "unsupported schema version" message instead of a confusing unknown
+  key; a file that says 1, 2 or 3 but has `master.compression` is refused with that
+  path. Amounts outside 0-2 open, and `check` reports them.
+- **The compressor** follows the approved reference chain,
+  `ffmpeg acompressor threshold=-24dB ratio=3 attack=20 release=400 makeup=4dB` then
+  `loudnorm`, at amount `a`:
+
+  | Parameter | Value                                                                                                                                                      |
+  | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | threshold | −24 dBFS                                                                                                                                                   |
+  | ratio     | `1 + 2a` (3:1 at 1)                                                                                                                                        |
+  | knee      | soft, 9 dB wide (ffmpeg's default knee 2.828, ±4.5 dB around the threshold)                                                                                |
+  | detector  | stereo-linked: the mean of \|L\| and \|R\|, squared and smoothed (RMS); one gain for both channels                                                         |
+  | attack    | 20 ms, release 400 ms, with ffmpeg's coefficients: each sample moves the detector by `min(1, 4000 / (ms × rate))` of the way (time constants 5 and 100 ms) |
+  | makeup    | `12 × (1 − 1/ratio)` dB (8 dB at 3:1)                                                                                                                      |
+
+  The makeup is the reference's 4 dB plus 4 dB that stands in for its loudness stage:
+  `loudnorm` measures a whole file first, which a live, partial or incremental render
+  cannot, so a signal 12 dB above the threshold (about −12 dBFS) passes at the same level
+  and quieter passages rise by up to 8 dB. Measured on 15 library pieces balanced with the
+  old chain to −16.5 dBFS RMS: with the compressor their RMS is −15.7 to −18.0 dBFS
+  (median −16.9) and their peaks moved by −4.5 to +2.8 dB, below 0 dBFS through the
+  limiter. There is no slower levelling stage: the compressor alone brings a quiet
+  opening close enough (Acceptance: the Canon-like test).
+
+- **Off** (`compression: 0`) skips the stage: the master is then bit-identical to the
+  schema 3 chain.
+- **Deterministic and exact in parts.** The detector starts at 0 at the piece's first
+  sample and is rounded to a 32-bit float after every sample. A partial render with the
+  compressor mixes and runs the detector from the piece's start, so it still equals the
+  slice of a full render; the incremental renderer continues the detector from its state
+  before the changed span and stops recomputing once that state equals the old one after
+  the span (Incremental rendering).
+
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
-`"format": "gladmusic"` and `"schema": 1`, `2` or `3`. It is not a `.glad` kind: `.glad` belongs to
+`"format": "gladmusic"` and `"schema": 1`, `2`, `3` or `4`. It is not a `.glad` kind: `.glad` belongs to
 the artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename.
 
@@ -331,11 +384,12 @@ offered as plain text to rename.
   uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
   1 app refuses with its "unsupported schema version" message instead of a confusing
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
-  refuses the same way. The parser reads all three; a file that says 1 but uses a
-  schema 2 field, or says 1 or 2 but uses a schema 3 field or value, is refused with
-  that field's path.
+  refuses the same way; 4 when it stores `master.compression`, which an app that reads
+  up to 3 refuses the same way. The parser reads all four; a file that says 1 but uses a
+  schema 2 field, says 1 or 2 but uses a schema 3 field or value, or says 1 to 3 but
+  stores `master.compression`, is refused with that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
-  unknown `format`, a `schema` other than 1, 2 or 3, unknown track ids in `notes` or `patterns`,
+  unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
@@ -349,9 +403,9 @@ offered as plain text to rename.
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 - The JSON Schema is generated from the same zod schema into
-  `packages/music-core/schema/gladmusic-3.json` (`bun run --filter @gladoffice/music-core
-schema`); a test fails when the committed file differs. `gladmusic-1.json` and
-  `gladmusic-2.json` stay as published for schemas 1 and 2 and are no longer generated.
+  `packages/music-core/schema/gladmusic-4.json` (`bun run --filter @gladoffice/music-core
+schema`); a test fails when the committed file differs. `gladmusic-1.json` to
+  `gladmusic-3.json` stay as published for schemas 1 to 3 and are no longer generated.
 
 ## Op catalog
 
@@ -488,8 +542,11 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
   energy as the reference's noise impulse had. It is linear and deterministic; a partial
   render runs it from the start, so it equals the slice of a full render. (An FFT
   convolution with a seeded noise impulse was tried first and took 5 s for the sample.)
-- Master: `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing,
-  so partial renders match full ones.
+- Master: the compressor (Schema 4: master compression; skipped at amount 0), then
+  `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing, so
+  partial renders match full ones. Preview, playback, WAV/MP3/Ogg export and the
+  library's preview Worker all render through this one chain (`renderScore` or
+  `MusicRenderer`).
 - A render lasts until the last event's release ends plus the impulse length.
 - Schema 3 events: `pizz` renders the voice's pizzicato when it has one; `from` is
   passed to the voice as the previous pitch, so a spectral sustained voice (strings,
@@ -762,8 +819,11 @@ per track × bar, keyed by their content (instrument, events relative to the bar
 seed). An update renders only new segments, applies the difference to the dry mix and
 adds the reverb of the changed part of the send (the reverb is linear; the difference's
 response is cut 1.5 × the decay after it ends, below −90 dB), then runs the master over
-the changed span only. A change of tempo, length or reverb rebuilds the mix from the
-cached segments.
+the changed span only. With the compressor on, the master continues the detector from
+its stored state before the span and goes on past the span's end until the detector's
+state equals the stored one (it then stays equal, so the rest of the output is
+unchanged), or to the end. A change of tempo, length or reverb rebuilds the mix from the
+cached segments; a change of a master setting runs the master over the whole piece.
 
 ## Interchange
 
@@ -775,13 +835,13 @@ the `.gladmusic` file. Importers and exporters live in `packages/music-core/src/
 everything it could not carry over exactly, by part and measure, so a converted piece
 shows where it deviates. Exporters write auto tracks out as notes (the arranger's events).
 
-| Function                                  | Formats                     |
-| ----------------------------------------- | --------------------------- |
-| `importMusicXml(text or bytes, {title?})` | `.musicxml`, `.xml`, `.mxl` |
-| `exportMusicXml(doc) → {text, report}`    | `.musicxml`                 |
-| `importMidi(bytes, {title?})`             | `.mid`, `.midi`             |
-| `exportMidi(doc) → {bytes, report}`       | `.mid`                      |
-| `encodeAudio(rendered, 'mp3' or 'ogg')`   | `.mp3`, `.ogg` (Opus)       |
+| Function                                               | Formats                     |
+| ------------------------------------------------------ | --------------------------- |
+| `importMusicXml(text or bytes, {title?, defaultMix?})` | `.musicxml`, `.xml`, `.mxl` |
+| `exportMusicXml(doc) → {text, report}`                 | `.musicxml`                 |
+| `importMidi(bytes, {title?, defaultMix?})`             | `.mid`, `.midi`             |
+| `exportMidi(doc) → {bytes, report}`                    | `.mid`                      |
+| `encodeAudio(rendered, 'mp3' or 'ogg')`                | `.mp3`, `.ogg` (Opus)       |
 
 ### Classical and public-domain imports
 
@@ -803,6 +863,58 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   page-by-page comparison of our rendering against the scan.
 - Hand-written fixtures are for unit tests of single format features only, never
   library content.
+
+### Default import mix
+
+Owner, 2026-10-24: with every imported part centred and dry, the Canon sounded odd. Both
+importers (`importMusicXml`, `importMidi`) set each track's `mix` from the parts'
+instruments and order, by the rules below (`packages/music-core/src/interchange/import-mix.ts`).
+It is **mix only**: notes, instruments and the master are never touched, and
+`{defaultMix: false}` keeps the old centred, dry mix with otherwise identical output.
+The rules are mechanical and deterministic: the same parts in the same order always get
+the same mix.
+
+- **Units.** A unit is one source instrument: a MusicXML part (all its staves) or a MIDI
+  track (one source track and channel; the drum tracks of channel 10 are one unit).
+- **Families**, from the part name first (English, Italian, German and French names and
+  their abbreviations), then the preset:
+  - _violin_, _viola_, _cello_, _double bass_: a bowed-string name (Violin, Vln., Violino,
+    Viola, Vla., Bratsche, Violoncello, Cello, Vc., Contrabass, Double Bass, Kontrabass,
+    Cb.) or the preset `violin`/`fiddle`, `viola`, `cello`, `doubleBass`; an unnamed
+    `stringSection` counts as violin;
+  - _voice_: the preset `choir`, or a voice name (Voice, Vocal, Soprano, Mezzo, Alto,
+    Contralto, Tenor, Baritone, Bass voice, Singer, Choir, Chorus, Canto, Stimme) on a
+    part whose preset is not a wind, plucked or bowed one;
+  - _keyboard_: the presets `piano`, `epiano`, `organ`, `harpsichord`, `celesta`,
+    `accordion`, `bandoneon`, `harp`;
+  - _percussion_: a percussion preset (drums, timpani, mallet-free kit pieces);
+  - every other unit is _other_.
+- **Pan** (−1 left, 1 right, as an audience hears the stage):
+
+  | Ensemble (units that are not percussion)                     | Pan                                                                                            |
+  | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+  | one unit (a piano solo, any solo)                            | centre; two or more staves spread from +0.1 (top) to −0.1 (bottom)                             |
+  | one keyboard and one voice or other soloist                  | the soloist centre; the keyboard's staves from +0.15 (top) to −0.15 (bottom), one staff centre |
+  | violins (in score order)                                     | one: −0.5; two: −0.5, +0.25; three: −0.5, 0, +0.5; more: evenly from −0.6 to +0.3              |
+  | violas                                                       | +0.55 (several: evenly from +0.45 to +0.65)                                                    |
+  | cellos                                                       | −0.2 (several: evenly from −0.3 to −0.1)                                                       |
+  | double basses                                                | +0.2 (several: evenly from +0.1 to +0.3)                                                       |
+  | other units of an ensemble (winds, voices, keyboards, other) | in score order, evenly from −0.4 to +0.4 (one: centre); a unit's staves ±0.1 around its place  |
+  | percussion                                                   | centre                                                                                         |
+
+  Strings take their seats in any ensemble (a string quartet, a string orchestra, the
+  strings of a mixed score); with only one string unit and nothing else, the solo rule
+  applies.
+
+- **Level.** With three or more units that are not percussion, the first is the melody
+  (0 dB), the last is the bass (−1 dB, so it does not mask the melody) and every inner
+  unit is −1.5 dB; with one or two, all are 0 dB. Every staff of a unit has its level.
+- **Reverb send** 0.3 on every track (the master's reverb as it is).
+- **Report.** The mix is information, not a deviation: `ImportResult.mix` lists
+  `{track, pan, gainDb, reverbSend, seat}` per track (`seat` says which rule placed it,
+  in English), apart from `report`, so it never enters `meta.source.deviations`. The
+  editor shows it after the report's deviations under "Default mix"; the batch
+  converter's `--report` prints it as JSON lines with `"mix"`.
 
 ### MusicXML
 
@@ -876,7 +988,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
   they become plain notes. Unrepresentable sound settings and section/form
   structure are reported. Import → export → import is deep-equal on feature fixtures
-  and two unedited CC0 OpenScore scores. Schema 3 marks are written back as MusicXML
+  and two unedited CC0 OpenScore scores (imported with `defaultMix: false`: MusicXML
+  does not carry the mix, and its export reports a mix as lost). Schema 3 marks are written back as MusicXML
   has them: slurs with their numbers, the dynamics (fzp as other-dynamics), words with
   dashes and a wedge-free stop, tremolo (a pair with its 2:1 time modification),
   ornaments with accidental-marks and a wavy-line, pizz./arco words with
@@ -1149,7 +1262,9 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   toolbar). A button whose label is hidden keeps its translated label as its accessible
   name (`aria-label`) and its translated tooltip.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
-  mute and solo; the master (reverb, drive, gain, limiter); song settings (title,
+  mute and solo; the master (reverb, drive, gain, limiter, and "Gentle compression" with
+  its amount, a slider shown while it is on; turning it off stores 0, turning it on
+  stores the default 1); song settings (title,
   composer, tempo, key, time signature); the Marks tab (Editing marks).
 - **Transport**: play, stop, loop, tempo. Playback renders in a module Worker (same
   origin, `worker-src 'self'`) and plays through one `AudioBufferSourceNode`. After an
@@ -1542,6 +1657,18 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `music arrange traverses bass patterns linearly for a long sustained chord`
 - `music sample has 27 bars and lasts the reference length within a beat`
 - `music synth renders deterministically for the same score and seed`
+- `music master compression brings a quiet solo opening within 3 to 5 dB of a loud ensemble`
+- `music master compression never clips with the limiter and keeps loud peaks`
+- `music master compression renders deterministically and equals partial and incremental renders`
+- `music master compression off is bit-identical to the schema 3 chain`
+- `music file writes schema 4 only for a stored compression and refuses it in schema 3`
+- `music ops set_master stores compression only when it is not the default`
+- `music import mix spreads a string quartet like the stage`
+- `music import mix keeps a solo piano centred and voice with piano close`
+- `music import mix seats mixed ensembles, lowers inner voices and the bass`
+- `music import mix never changes notes and is reported as information`
+- `music MIDI import gets the default mix per source track`
+- `the master tab turns gentle compression off and on and sets its amount`
 - `music synth partial render equals the matching slice of a full render`
 - `music synth keeps the sample's peak below 0 dBFS`
 - `music renderer re-renders only the changed track and bar`
