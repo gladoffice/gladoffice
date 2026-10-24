@@ -5,8 +5,11 @@
  * expanded form.
  */
 import {
+  BASIC_DYNAMICS,
   DYNAMIC_LEVELS,
   TICKS_PER_QUARTER,
+  accentLevels,
+  isAccentDynamic,
   barBeats,
   barEvents,
   durationTicks,
@@ -32,6 +35,12 @@ export interface ArrangedEvent {
   pitches: number[]
   vel: number
   bar: number
+  /** schema 3: the sound falls from `vel` to `vel × recover` (an accent dynamic) */
+  recover?: number
+  /** schema 3: played pizzicato */
+  pizz?: true
+  /** schema 3: slurred from this previous pitch */
+  from?: number
 }
 export interface TimelineBar {
   section: Section
@@ -210,23 +219,39 @@ interface Played {
   vel: number
   bar: number
   event: NoteEvent
+  voice: number
+  /** sounding over written length (a tuplet's m / n) */
+  ratio: number
+  /** the highest pitch of its event: an ornament plays on it */
+  top: boolean
 }
 /** A mark at a time: an event's dynamic, hairpin, pedal or fermata. */
 interface Mark {
   at: number
   dur: number
   event: NoteEvent
+  voice: number
+  /** the timeline bar */
+  bar: number
 }
 
 /** a 32nd, in beats: an acciaccatura's length */
 const ACCIACCATURA = 0.125
 
 /** The notes of one voice of one bar, one per pitch, grace notes placed, ties not yet joined. */
-function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: Mark[]) {
+function voiceNotes(
+  events: NoteEvent[],
+  t: TimelineBar,
+  index: number,
+  marks: Mark[],
+  voice: number,
+) {
   const out: (Played & { tie: boolean })[] = []
-  const play = (event: NoteEvent, start: number, dur: number) => {
+  const play = (event: NoteEvent, start: number, dur: number, ratio = 1) => {
     const tied = tiedPitches(event)
-    for (const pitch of eventPitches(event))
+    const pitches = eventPitches(event)
+    const top = Math.max(...pitches)
+    for (const pitch of pitches)
       out.push({
         start,
         dur,
@@ -234,6 +259,9 @@ function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: M
         vel: event.vel ?? 1,
         bar: index,
         event,
+        voice,
+        ratio,
+        top: pitch === top,
         tie: tied.includes(pitch),
       })
   }
@@ -247,7 +275,8 @@ function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: M
     }
     let begin = t.start + at
     let dur = Math.min(ticks / TICKS_PER_QUARTER, t.beats - at)
-    marks.push({ at: begin, dur, event })
+    const ratio = ticks / durationTicks(event.dur)
+    marks.push({ at: begin, dur, event, voice, bar: index })
     if (event.pitch === null) {
       graces = []
       continue
@@ -261,18 +290,19 @@ function voiceNotes(events: NoteEvent[], t: TimelineBar, index: number, marks: M
       graces.forEach((g, k) => {
         const len = wanted[k]! * scale
         play(g.event, begin, len)
-        marks.push({ at: begin, dur: len, event: g.event })
+        marks.push({ at: begin, dur: len, event: g.event, voice, bar: index })
         begin += len
         dur -= len
       })
       graces = []
     }
-    play(event, begin, dur)
+    play(event, begin, dur, ratio)
   }
   return out
 }
 
-const LEVELS = Object.values(DYNAMIC_LEVELS).sort((a, b) => a - b)
+/** hairpins without a target step within pp–ff (docs/spec/music.md, Schema 3) */
+const LEVELS = BASIC_DYNAMICS.map((d) => DYNAMIC_LEVELS[d]).sort((a, b) => a - b)
 const stepLevel = (level: number, kind: 'cresc' | 'dim') =>
   kind === 'cresc'
     ? (LEVELS.find((l) => l > level + EPS) ?? level)
@@ -297,13 +327,19 @@ function levels(marks: Mark[], end: number): LevelEntry[] {
     level = to
   }
   for (const { at, event } of marks) {
+    const accent = isAccentDynamic(event.dyn)
     if (open && (event.dyn || event.hairpin)) {
-      close(open, at, event.dyn && DYNAMIC_LEVELS[event.dyn])
+      close(open, at, event.dyn && !accent ? DYNAMIC_LEVELS[event.dyn as 'p'] : undefined)
       open = undefined
     }
     if (event.dyn) {
-      level = DYNAMIC_LEVELS[event.dyn]
-      out.push({ at, level })
+      const after = accent
+        ? accentLevels(event.dyn as 'sf', level).after
+        : DYNAMIC_LEVELS[event.dyn as 'p']
+      if (after !== undefined) {
+        level = after
+        out.push({ at, level })
+      }
     }
     if (event.hairpin === 'cresc' || event.hairpin === 'dim')
       open = { at, from: level, kind: event.hairpin }
@@ -336,13 +372,67 @@ function pedalSpans(marks: Mark[], end: number): [number, number][] {
   return spans
 }
 
+/** Effects of expression words (docs/spec/music.md, Schema 3). */
+const WORD_EFFECTS: { kind: 'boost' | 'marcato'; test: RegExp }[] = [
+  { kind: 'boost', test: /espress|cantabile|\bsolo\b|en dehors/ },
+  { kind: 'marcato', test: /^(?!.*\bnon\b).*\bmarcato\b/ },
+]
+const BOOST = 1.259
+const WORD_BARS = 8
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** Spans in which a word's effect holds: to the track's next dynamic or 8 bars on. */
+function wordSpans(marks: Mark[], bars: TimelineBar[], end: number) {
+  const spans: Record<'boost' | 'marcato', [number, number][]> = { boost: [], marcato: [] }
+  const dynamics = marks.filter((m) => m.event.dyn).map((m) => m.at)
+  for (const m of marks)
+    for (const word of m.event.words ?? [])
+      for (const effect of WORD_EFFECTS)
+        if (effect.test.test(plain(word))) {
+          const limit = bars[m.bar + WORD_BARS]?.start ?? end
+          const dyn = dynamics.find((at) => at > m.at + EPS) ?? Infinity
+          const list = spans[effect.kind]
+          // a new word of the same kind restarts it
+          const last = list.at(-1)
+          if (last && last[1] > m.at) last[1] = m.at
+          list.push([m.at, Math.min(limit, dyn)])
+        }
+  return spans
+}
+const inSpan = (spans: [number, number][], at: number) =>
+  spans.some(([a, b]) => a <= at + EPS && at < b - EPS)
+
+/** Slurs as [first onset, last onset] per voice, numbers paired in play order. */
+function slurSpans(marks: Mark[]): { voice: number; from: number; to: number }[] {
+  const open = new Map<number, Mark>()
+  const out: { voice: number; from: number; to: number }[] = []
+  for (const m of marks) {
+    for (const k of m.event.slur?.end ?? []) {
+      const start = open.get(k)
+      open.delete(k)
+      if (start && m.at > start.at + EPS) out.push({ voice: start.voice, from: start.at, to: m.at })
+    }
+    for (const k of m.event.slur?.start ?? []) open.set(k, m)
+  }
+  return out
+}
+
+/** A note before realisation: what tremolos and ornaments need. */
+interface Pending extends ArrangedEvent {
+  note: Played
+}
+
 function notesEvents(
   doc: MusicDoc,
   track: Track,
   bars: TimelineBar[],
   end: number,
   fermatas: [number, number][],
-): ArrangedEvent[] {
+): Pending[] {
   const notes: Played[] = []
   const marks: Mark[] = []
   /** tied notes by voice and pitch */
@@ -350,7 +440,7 @@ function notesEvents(
   bars.forEach((t, index) => {
     const events = barEvents(doc, barOf(t), track.id, t.beats * TICKS_PER_QUARTER)
     for (const voice of voicesIn(events)) {
-      for (const note of voiceNotes(voiceEvents(events, voice), t, index, marks)) {
+      for (const note of voiceNotes(voiceEvents(events, voice), t, index, marks, voice)) {
         const { tie, ...played } = note
         if (note.event.grace) {
           notes.push(played)
@@ -374,33 +464,220 @@ function notesEvents(
   for (const m of marks) if (m.event.art?.includes('fermata')) fermatas.push([m.at, m.at + m.dur])
   const dynamics = levels(marks, end)
   const pedal = pedalSpans(marks, end)
-  return notes
-    .map((n) => {
+  const words = wordSpans(marks, bars, end)
+  const slurs = slurSpans(marks)
+  /** accent dynamics by onset: they apply to every note of the track starting there */
+  const accents = new Map<number, NoteEvent['dyn']>()
+  for (const m of marks) if (isAccentDynamic(m.event.dyn)) accents.set(m.at, m.event.dyn)
+  const accentAt = (at: number) => {
+    for (const [time, dyn] of accents) if (Math.abs(time - at) < EPS) return dyn
+    return undefined
+  }
+  /** pizzicato spans: from a `tech` mark to the next one */
+  const techs = marks.filter((m) => m.event.tech)
+  const pizzAt = (at: number) => {
+    let pizz = false
+    for (const m of techs) if (m.at <= at + EPS) pizz = m.event.tech === 'pizz'
+    return pizz
+  }
+  const out = notes
+    .map((n): Pending => {
       let dur = n.event.art?.includes('staccato') ? n.dur / 2 : n.dur
       const stop = n.start + dur
       const held = pedal.find(([from, to]) => from < stop - EPS && stop < to - EPS)
       if (held) dur = held[1] - n.start
-      const accent = n.event.art?.includes('accent') ? 1.3 : 1
+      const marcato = inSpan(words.marcato, n.start)
+      const accent = n.event.art?.includes('accent') || marcato ? 1.3 : 1
+      const boost = inSpan(words.boost, n.start) ? BOOST : 1
+      const accentDyn = accentAt(n.start)
+      let level = levelAt(dynamics, n.start)
+      let recover: number | undefined
+      if (accentDyn && isAccentDynamic(accentDyn)) {
+        const before = levelAt(dynamics, n.start - 1e-6)
+        const { peak } = accentLevels(accentDyn, before)
+        recover = level / peak
+        level = peak
+      }
       return {
         start: n.start,
         dur,
         pitches: [n.pitch],
-        vel: n.vel * levelAt(dynamics, n.start) * accent,
+        vel: n.vel * level * accent * boost,
         bar: n.bar,
+        ...(recover !== undefined ? { recover } : {}),
+        ...(pizzAt(n.start) ? { pizz: true as const } : {}),
+        note: n,
       }
     })
     .sort((a, b) => a.start - b.start)
+  // a slurred note passes its pitch to the next note of its voice
+  for (const slur of slurs) {
+    const inside = out.filter(
+      (e) =>
+        e.note.voice === slur.voice &&
+        e.note.top &&
+        e.start >= slur.from - EPS &&
+        e.start <= slur.to + EPS,
+    )
+    for (let i = 1; i < inside.length; i++) {
+      const before = inside[i - 1]!
+      const here = inside[i]!
+      if (here.start > before.start + EPS) here.from = before.pitches[0]!
+    }
+  }
+  return out
+}
+
+/** The ornament step: the note value nearest 1/13 s at the note's tempo (beats). */
+function ornamentStep(tempo: TempoSegment[], at: number, dur: number): number {
+  const target = 1 / 13
+  let best = 0.125
+  let distance = Infinity
+  for (const beats of [0.25, 0.125, 0.0625, 0.03125]) {
+    const d = Math.abs(Math.log(secondsFor({ tempo }, at, beats) / target))
+    if (d < distance - 1e-12) {
+      distance = d
+      best = beats
+    }
+  }
+  return Math.min(best, dur / 4)
+}
+
+/** Pieces of a note: [offset, length, pitch] in beats. */
+type Piece = [number, number, number]
+
+function ornamentPieces(n: Pending, s: number): Piece[] | undefined {
+  const orn = n.note.event.orn
+  if (!orn || !n.note.top) return undefined
+  const main = n.note.pitch
+  const up = orn.upper ?? main
+  const low = orn.lower ?? main
+  const d = n.dur
+  const figure = (pitches: number[], step: number, at = 0): Piece[] =>
+    pitches.map((p, i) => [at + i * step, step, p])
+  switch (orn.type) {
+    case 'trill': {
+      let count = Math.max(2, Math.floor(d / s + 1e-9))
+      if (count % 2) count--
+      const step = Math.min(s, d / count)
+      return Array.from({ length: count }, (_, i): Piece => [
+        i * step,
+        i === count - 1 ? d - i * step : step,
+        i % 2 ? main : up,
+      ])
+    }
+    case 'turn':
+    case 'invertedTurn': {
+      const u = Math.min(s, d / 4)
+      const notes = orn.type === 'turn' ? [up, main, low] : [low, main, up]
+      return [...figure(notes, u), [3 * u, d - 3 * u, main]]
+    }
+    case 'delayedTurn':
+    case 'delayedInvertedTurn': {
+      const u = Math.min(s, d / 8)
+      const notes = orn.type === 'delayedTurn' ? [up, main, low, main] : [low, main, up, main]
+      return [[0, d - 4 * u, main], ...figure(notes, u, d - 4 * u)]
+    }
+    case 'mordent':
+    case 'invertedMordent': {
+      const u = Math.min(s, d / 3)
+      return [...figure([main, orn.type === 'mordent' ? low : up], u), [2 * u, d - 2 * u, main]]
+    }
+  }
+}
+
+/** The repeated note's value of a tremolo: max(base, 4) × 2^marks, 32nds unmeasured. */
+function tremoloValue(event: NoteEvent): number {
+  const trem = event.trem!
+  if (trem.unmeasured) return 32
+  const base = trem.pair ? event.dur.base / 2 : event.dur.base
+  return Math.max(base, 4) * 2 ** trem.marks
+}
+
+/** Tremolos and ornaments become their notes (docs/spec/music.md, Schema 3). */
+function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
+  const out: ArrangedEvent[] = []
+  const consumed = new Set<Pending>()
+  const piece = (n: Pending, [offset, length, pitch]: Piece, first: boolean): ArrangedEvent => {
+    const { note: _note, from, recover, ...rest } = n
+    return {
+      ...rest,
+      start: n.start + offset,
+      dur: length,
+      pitches: [pitch],
+      ...(first && recover !== undefined ? { recover } : {}),
+      ...(first && from !== undefined ? { from } : {}),
+    }
+  }
+  for (const n of events) {
+    if (consumed.has(n)) continue
+    const event = n.note.event
+    if (event.trem && !event.grace) {
+      const r = (4 / tremoloValue(event)) * n.note.ratio
+      if (event.trem.pair) {
+        const partners = events.filter(
+          (e) =>
+            e.note.voice === n.note.voice &&
+            e.note.event !== event &&
+            !e.note.event.grace &&
+            Math.abs(e.start - (n.start + n.note.dur)) < EPS,
+        )
+        if (partners.length) {
+          partners.forEach((p) => consumed.add(p))
+          const second = partners[0]!
+          const span = n.note.dur + second.note.dur
+          const count = Math.max(2, Math.round(span / r))
+          const step = span / count
+          for (let k = 0; k < count; k++)
+            if (k % 2 === 0) out.push(piece(n, [k * step, step, n.note.pitch], k === 0))
+            else
+              for (const p of partners)
+                out.push({ ...piece(p, [0, step, p.note.pitch], false), start: n.start + k * step })
+          continue
+        }
+      }
+      const count = Math.max(1, Math.round(n.dur / r))
+      const step = n.dur / count
+      for (let k = 0; k < count; k++) out.push(piece(n, [k * step, step, n.note.pitch], k === 0))
+      continue
+    }
+    const pieces = ornamentPieces(n, ornamentStep(tempo, n.start, n.dur))
+    if (pieces) {
+      pieces.forEach((p, k) => out.push(piece(n, p, k === 0)))
+      continue
+    }
+    const { note: _note, ...plain } = n
+    out.push(plain)
+  }
+  return out.sort((a, b) => a.start - b.start)
 }
 
 // ── the tempo map ─────────────────────────────────────────────────────
 
-/** BPM at the start and end of each written bar of a section (linear between). */
-function sectionTempo(doc: MusicDoc, section: Section): [number, number][] {
+/** BPM at the start and end of each written bar of a section (linear between), and its mid-bar changes. */
+function sectionTempo(
+  doc: MusicDoc,
+  section: Section,
+): [number, number, { beat: number; bpm: number }[]?][] {
   const contexts = sectionContexts(doc, section)
   const beats = contexts.map((c) => c.ticks / TICKS_PER_QUARTER)
   let bpm = doc.global.bpm
   let ramp: { from: number; to: number; total: number; done: number } | null = null
   return section.bars.map((bar, b) => {
+    const span = barSpan(bar, b)
+    if (bar.tempoAt?.length) {
+      const last = bar.tempoAt.at(-1)!.bpm
+      bpm = last
+      ramp = null
+      return [
+        span[0],
+        span[1],
+        bar.tempoAt.map((t) => ({ beat: t.at / TICKS_PER_QUARTER, bpm: t.bpm })),
+      ]
+    }
+    return span
+  })
+  function barSpan(bar: Bar, b: number): [number, number] {
     if (bar.tempo !== undefined) {
       bpm = bar.tempo
       ramp = null
@@ -419,7 +696,7 @@ function sectionTempo(doc: MusicDoc, section: Section): [number, number][] {
       ramp = null
     }
     return [first, last]
-  })
+  }
 }
 
 function tempoMap(
@@ -428,21 +705,26 @@ function tempoMap(
   end: number,
   fermatas: [number, number][],
 ): TempoSegment[] {
-  const bySection = new Map<Section, [number, number][]>()
+  const bySection = new Map<Section, ReturnType<typeof sectionTempo>>()
   const base: { beat: number; spb: number }[] = []
   for (const t of bars) {
     let tempo = bySection.get(t.section)
     if (!tempo) bySection.set(t.section, (tempo = sectionTempo(doc, t.section)))
-    const [from, to] = tempo[t.bar - 1]!
-    if (Math.abs(from - to) < EPS) base.push({ beat: t.start, spb: 60 / from })
+    const [from, to, mids] = tempo[t.bar - 1]!
+    const own: { beat: number; spb: number }[] = []
+    if (Math.abs(from - to) < EPS) own.push({ beat: t.start, spb: 60 / from })
     else
       for (let k = 0; k * STEP_BEATS < t.beats - EPS; k++) {
         const mid = Math.min(t.beats, (k + 0.5) * STEP_BEATS)
-        base.push({
+        own.push({
           beat: t.start + k * STEP_BEATS,
           spb: 60 / (from + ((to - from) * mid) / t.beats),
         })
       }
+    const cut = mids?.[0] ? t.start + mids[0].beat : Infinity
+    base.push(...own.filter((b) => b.beat < cut - EPS))
+    for (const m of mids ?? [])
+      if (m.beat < t.beats - EPS) base.push({ beat: t.start + m.beat, spb: 60 / m.bpm })
   }
   if (!base.length) base.push({ beat: 0, spb: 60 / doc.global.bpm })
   const cuts = [
@@ -630,12 +912,13 @@ export function arrange(doc: MusicDoc): Arrangement {
   const last = bars.at(-1)
   const totalBeats = last ? last.start + last.beats : 0
   const fermatas: [number, number][] = []
-  const tracks = doc.tracks.map((track) => ({
+  const pending = doc.tracks.map((track) =>
+    track.kind === 'notes' ? notesEvents(doc, track, bars, totalBeats, fermatas) : undefined,
+  )
+  const tempo = tempoMap(doc, bars, totalBeats, fermatas)
+  const tracks = doc.tracks.map((track, i) => ({
     track,
-    events:
-      track.kind === 'notes'
-        ? notesEvents(doc, track, bars, totalBeats, fermatas)
-        : autoEvents(doc, track, bars, spans),
+    events: pending[i] ? realise(pending[i], tempo) : autoEvents(doc, track, bars, spans),
   }))
   return {
     barBeats: barBeats(doc.global.timeSig),
@@ -644,6 +927,6 @@ export function arrange(doc: MusicDoc): Arrangement {
     bars,
     chords: spans,
     tracks,
-    tempo: tempoMap(doc, bars, totalBeats, fermatas),
+    tempo,
   }
 }

@@ -32,6 +32,7 @@ const bowed = (
     group: 'bowed',
     author: 'Claude Opus 5.5',
     source: `University of Iowa MIS, ${recording}`,
+    pizzicato: true,
     range,
     params: {
       brightness: { default: brightness, min: 0, max: 1, step: 0.01 },
@@ -89,6 +90,7 @@ export const SPECTRAL = {
       author: 'Claude Opus 5.5',
       source:
         'University of Iowa MIS, violin, viola, cello and double bass (as for the solo strings)',
+      pizzicato: true,
       range: [28, 103],
       params: {
         brightness: { default: 0.5, min: 0, max: 1, step: 0.01 },

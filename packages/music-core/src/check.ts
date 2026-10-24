@@ -35,6 +35,7 @@ export type IssueCode =
   | 'empty-form'
   | 'grace-dangling'
   | 'hairpin-open'
+  | 'slur-open'
 
 export interface Issue {
   severity: 'error' | 'warning'
@@ -93,6 +94,8 @@ export function checkScore(doc: MusicDoc): Issue[] {
   range(doc.global.bpm, BPM_RANGE, 'tempo', { scope: 'tempo' })
   /** an open hairpin per track, in written order */
   const hairpins = new Map<string, Issue>()
+  /** open slurs per track and number, in written order */
+  const slurs = new Map<string, Issue>()
   for (const section of doc.sections) {
     const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
@@ -168,6 +171,18 @@ export function checkScore(doc: MusicDoc): Issue[] {
         }
         marks.sort((x, y) => x.start - y.start)
         for (const { event, note, voice } of marks) {
+          for (const k of event.slur?.end ?? []) slurs.delete(`${trackId}:${k}`)
+          for (const k of event.slur?.start ?? [])
+            slurs.set(`${trackId}:${k}`, {
+              severity: 'warning',
+              code: 'slur-open',
+              message: `slur ${k} has no end`,
+              track: trackId,
+              note,
+              value: k,
+              ...at,
+              ...(voice !== 1 ? { voice } : {}),
+            })
           if (event.dyn || event.hairpin) hairpins.delete(trackId)
           if (event.hairpin === 'cresc' || event.hairpin === 'dim')
             hairpins.set(trackId, {
@@ -183,7 +198,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
       }
     })
   }
-  issues.push(...hairpins.values())
+  issues.push(...hairpins.values(), ...slurs.values())
   for (const track of doc.tracks) {
     const specs = paramSpecs(track.instrument.preset)
     for (const [name, value] of Object.entries(effectiveParams(track))) {

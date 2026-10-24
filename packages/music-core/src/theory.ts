@@ -102,6 +102,23 @@ export function spelledName(s: Spelled): string {
 }
 export const pitchName = (midi: number, key: KeyInfo) => spelledName(spell(midi, key))
 
+/**
+ * An ornament's auxiliary (docs/spec/music.md, Schema 3): the letter above (1) or below
+ * (-1) the note as the key spells it, with the key signature's accidental or `written`.
+ */
+export function ornamentNeighbor(
+  midi: number,
+  direction: 1 | -1,
+  key: KeyInfo,
+  written?: number,
+): number {
+  const s = spell(midi, key)
+  const total = s.letter + direction
+  const letter = ((total % 7) + 7) % 7
+  const octave = s.octave + Math.floor(total / 7)
+  return midiOf({ letter, octave, alt: written ?? keyAlt(key, letter) })
+}
+
 /** The pitch `steps` letters away, keeping the note's offset from the key signature. */
 export function diatonicStep(midi: number, steps: number, key: KeyInfo): number {
   const s = spell(midi, key)
