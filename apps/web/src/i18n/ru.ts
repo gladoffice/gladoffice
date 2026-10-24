@@ -291,7 +291,7 @@ export default {
   guideSteps_firefoxAndroid: 'Откройте меню (⋮) › Установить или Добавить на домашний экран.',
   guideTitle_firefoxWindows: 'Firefox в Windows',
   guideSteps_firefoxWindows:
-    'В Firefox 143 или новее нажмите значок «Добавить вкладку на панель задач» в конце адресной строки.',
+    'В Firefox 143 или новее (150 или новее для версии из Microsoft Store) нажмите значок «Добавить вкладку на панель задач» в конце адресной строки. Если значка нет, обновите Firefox.',
   guideTitle_firefox: 'Firefox на Mac или в Linux',
   guideSteps_firefox:
     'Firefox здесь не поддерживает установку веб-приложений. Чтобы установить GladOffice, откройте его в Chrome, Edge или Safari.',

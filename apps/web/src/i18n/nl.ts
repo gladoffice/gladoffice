@@ -291,7 +291,7 @@ export default {
   guideSteps_firefoxAndroid: 'Open het menu (⋮) › Installeren, of Toevoegen aan startscherm.',
   guideTitle_firefoxWindows: 'Firefox op Windows',
   guideSteps_firefoxWindows:
-    'Klik in Firefox 143 of nieuwer op het pictogram Tabblad aan taakbalk toevoegen aan het einde van de adresbalk.',
+    'Klik in Firefox 143 of nieuwer (150 of nieuwer voor de Microsoft Store-versie) op het pictogram Tabblad aan taakbalk toevoegen aan het einde van de adresbalk. Werk Firefox bij als het pictogram ontbreekt.',
   guideTitle_firefox: 'Firefox op een Mac of Linux',
   guideSteps_firefox:
     'Firefox kan hier geen webapps installeren. Open GladOffice in Chrome, Edge of Safari om de app te installeren.',

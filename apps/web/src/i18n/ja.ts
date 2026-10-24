@@ -293,7 +293,7 @@ export default {
     'メニュー（⋮） › 「インストール」、または「ホーム画面に追加」を選びます。',
   guideTitle_firefoxWindows: 'WindowsのFirefox',
   guideSteps_firefoxWindows:
-    'Firefox 143以降では、アドレスバーの右端にある「タスクバーに追加」アイコンをクリックします。',
+    'Firefox 143以降（Microsoft Store版は150以降）では、アドレスバーの右端にある「タスクバーに追加」アイコンをクリックします。アイコンがない場合は、Firefoxを更新してください。',
   guideTitle_firefox: 'MacまたはLinuxのFirefox',
   guideSteps_firefox:
     'この環境ではFirefoxでウェブアプリをインストールできません。GladOfficeをインストールするには、Chrome、Edge、Safariのいずれかで開いてください。',

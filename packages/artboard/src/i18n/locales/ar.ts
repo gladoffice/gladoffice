@@ -2338,10 +2338,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'توضيحات الصفحة {page} — العلامات: {marks}، الدبابيس: {pins}',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'العلامات كثيرة جدًا ولا يمكن إرسالها. احذف بعضها وحاول مجددًا.',
+  'Measured text': 'تم قياس النص',
+  'Found {count} pictures': 'الصور التي تم العثور عليها: {count}',
+  'Replaced a picture': 'تم استبدال صورة',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'انقر على موضع العنصر الرئيسي في الصورة، أو حرّك النقطة بمفاتيح الأسهم واضغط على Enter',
 } satisfies Record<MessageKey, string>

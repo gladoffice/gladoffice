@@ -2344,10 +2344,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'คำอธิบายประกอบในหน้า {page}: เครื่องหมาย {marks}, หมุด {pins}',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'มีเครื่องหมายมากเกินกว่าจะส่งได้ ลบบางส่วนแล้วลองอีกครั้ง',
+  'Measured text': 'วัดขนาดข้อความแล้ว',
+  'Found {count} pictures': 'พบ {count} ภาพ',
+  'Replaced a picture': 'แทนที่ภาพแล้ว',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ หรือเลื่อนจุดด้วยปุ่มลูกศรแล้วกด Enter',
 } satisfies Record<MessageKey, string>

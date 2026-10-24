@@ -2379,10 +2379,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Chú thích trên trang {page}: {marks} dấu, {pins} ghim',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'Có quá nhiều dấu để gửi. Hãy xóa bớt rồi thử lại.',
+  'Measured text': 'Đã đo văn bản',
+  'Found {count} pictures': 'Đã tìm thấy {count} ảnh',
+  'Replaced a picture': 'Đã thay một ảnh',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
 } satisfies Record<MessageKey, string>

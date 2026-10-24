@@ -2390,10 +2390,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Poznámky na stránce {page}: značky {marks}, špendlíky {pins}',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'Příliš mnoho značek k odeslání. Některé odstraňte a zkuste to znovu.',
+  'Measured text': 'Text změřen',
+  'Found {count} pictures': 'Nalezené obrázky: {count}',
+  'Replaced a picture': 'Obrázek nahrazen',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
 } satisfies Record<MessageKey, string>

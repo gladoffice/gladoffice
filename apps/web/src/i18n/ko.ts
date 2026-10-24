@@ -288,7 +288,7 @@ export default {
   guideSteps_firefoxAndroid: '메뉴(⋮) › 설치 또는 홈 화면에 추가를 선택하세요.',
   guideTitle_firefoxWindows: 'Windows의 Firefox',
   guideSteps_firefoxWindows:
-    'Firefox 143 이상에서는 주소 표시줄 끝의 작업 표시줄에 추가 아이콘을 클릭하세요.',
+    'Firefox 143 이상(Microsoft Store 버전은 150 이상)에서는 주소 표시줄 끝의 작업 표시줄에 추가 아이콘을 클릭하세요. 아이콘이 없으면 Firefox를 업데이트하세요.',
   guideTitle_firefox: 'Mac 또는 Linux의 Firefox',
   guideSteps_firefox:
     '이 환경에서는 Firefox로 웹 앱을 설치할 수 없습니다. GladOffice를 설치하려면 Chrome, Edge 또는 Safari에서 여세요.',

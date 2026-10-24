@@ -284,7 +284,7 @@ export const en = {
   guideSteps_firefoxAndroid: 'Open the menu (⋮) › Install, or Add to Home screen.',
   guideTitle_firefoxWindows: 'Firefox on Windows',
   guideSteps_firefoxWindows:
-    'In Firefox 143 or later, click the Add to taskbar icon at the end of the address bar.',
+    'In Firefox 143 or later (150 or later for the Microsoft Store version), click the Add to taskbar icon at the end of the address bar. If the icon is missing, update Firefox.',
   guideTitle_firefox: 'Firefox on a Mac or Linux',
   guideSteps_firefox:
     'Firefox cannot install web apps here. To install GladOffice, open it in Chrome, Edge or Safari.',

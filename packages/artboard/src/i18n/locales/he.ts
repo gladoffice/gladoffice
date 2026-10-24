@@ -2325,10 +2325,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'יש יותר מדי סימונים לשליחה. מחקו חלק מהם ונסו שוב.',
+  'Measured text': 'הטקסט נמדד',
+  'Found {count} pictures': 'נמצאו {count} תמונות',
+  'Replaced a picture': 'תמונה הוחלפה',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
 } satisfies Record<MessageKey, string>

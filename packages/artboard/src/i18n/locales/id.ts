@@ -2410,10 +2410,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi di halaman {page}: {marks} tanda, {pins} pin',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    'Terlalu banyak tanda untuk dikirim. Hapus sebagian lalu coba lagi.',
+  'Measured text': 'Teks telah diukur',
+  'Found {count} pictures': 'Menemukan {count} gambar',
+  'Replaced a picture': 'Satu gambar telah diganti',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    'Klik bagian gambar yang berisi subjek utamanya, atau geser titik dengan tombol panah lalu tekan Enter',
 } satisfies Record<MessageKey, string>

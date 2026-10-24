@@ -2375,10 +2375,10 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
   'Too many marks to send. Remove some and try again.':
-    'Too many marks to send. Remove some and try again.',
-  'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
+    '표시가 너무 많아 보낼 수 없습니다. 일부를 지우고 다시 시도하세요.',
+  'Measured text': '텍스트를 측정했습니다',
+  'Found {count} pictures': '사진 {count}개를 찾았습니다',
+  'Replaced a picture': '사진을 교체했습니다',
   'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+    '사진에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
 } satisfies Record<MessageKey, string>

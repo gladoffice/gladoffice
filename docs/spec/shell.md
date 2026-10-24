@@ -681,7 +681,8 @@ docs/spec/architecture.md). The shell shows how, without ever blocking the page.
   - Android (Chrome, Edge, Samsung Internet): ⋮ › Install app (or Add to Home screen);
   - Firefox for Android: ⋮ › Install (or Add to Home screen);
   - Firefox on Windows: the "Add to taskbar" icon in the address bar (Taskbar Tabs,
-    Firefox 143 and later);
+    Firefox 143 and later, 150 and later for the Microsoft Store build; the
+    guide names both and tells readers without the icon to update Firefox);
   - Firefox on a Mac or Linux: cannot install web apps; the guide says so plainly and
     suggests Chrome, Edge or Safari.
 - **Offline.** The guide says the installed app opens without a connection after the
