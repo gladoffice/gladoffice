@@ -216,7 +216,12 @@ for (const native of [true, false])
     }
   })
 
-test('thirty elements animate at 60 fps without layout', async ({ page, context }, testInfo) => {
+test('thirty elements animate at 60 fps without layout', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName !== 'chromium', 'layout counts come from the Chromium DevTools protocol')
   test.setTimeout(120_000)
   const doc = createDocument({ name: 'Busy', width: 1920, height: 1080 })
   doc.kind = 'deck'
