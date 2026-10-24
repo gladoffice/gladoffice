@@ -228,7 +228,7 @@ export default {
   instrument_stringPad: 'Dawai',
   instrument_drums: 'Drum',
   instrument_harpsichord: 'Harpsikord',
-  instrument_celesta: 'Celesta',
+  instrument_celesta: 'Selesta',
   instrument_musicBox: 'Kotak musik',
   instrument_vibraphone: 'Vibrafon',
   instrument_marimba: 'Marimba',
