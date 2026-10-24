@@ -873,9 +873,9 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   - `sound dynamics N disagrees with <dynamic>`: a playback hint that only differs from
     the written dynamic it stands with (one that agrees is not reported);
   - `direction moved to nearest following voice event`: the placement of dynamics,
-    hairpins, words, rehearsal marks and octave lines (a moved pedal or technique mark
-    is reported as `pedal mark moved …` or `technique mark moved …` and is not on the
-    list).
+    hairpins, words, rehearsal marks and octave lines (a moved pedal mark, technique
+    mark or ornament accidental is reported as `pedal mark moved …`, `technique mark
+moved …` or `ornament accidental moved …` and is not on the list).
 
   Every other kind still needs a person. A test (`music import explains only harmless
 deviations by rule`) imports, for every kind on the list, a source that produces it
@@ -949,7 +949,7 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - Directions attach to the event of their voice (voice 1 unless they name one) at
   their time, else to an event of any voice of the staff that starts at that time,
   else to the voice's next event (reported: `direction moved …`, or `pedal mark moved …`
-  / `technique mark moved …` for those marks). Directions between grace notes follow
+  / `technique mark moved …` / `ornament accidental moved …` for those marks). Directions between grace notes follow
   source order. Collisions and missing following events are reported. The sustain
   pedal belongs to the instrument: a pedal mark applies to every staff of its part,
   at its exact time: where no event of a staff starts then, it goes into that staff's
@@ -1009,6 +1009,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
+  `--explain-harmless` applies the harmless-deviation rule to the report (and so to
+  `deviations`) before it is written.
 - Batch conversion writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
   others, and exit 1; approximations alone exit 0.

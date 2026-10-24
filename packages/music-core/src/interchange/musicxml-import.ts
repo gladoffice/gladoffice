@@ -825,11 +825,14 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       }
       if (next) {
         if (!close(next.start, at)) {
+          // marks that can change sound are reported apart from mere placement
           const what = direction.marks.pedal
             ? 'pedal mark'
             : direction.marks.tech
               ? 'technique mark'
-              : 'direction'
+              : direction.marks.ornAcc !== undefined
+                ? 'ornament accidental'
+                : 'direction'
           direction.report('approximated', `${what} moved to nearest following voice event`)
         }
         for (const [key, v] of Object.entries(direction.marks)) {

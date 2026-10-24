@@ -8,3 +8,81 @@ export interface ImportResult {
   doc: MusicDoc
   report: InterchangeNote[]
 }
+
+/** The decision behind the harmless-deviation rule (docs/spec/music.md, Classical imports). */
+export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
+
+/**
+ * Deviation kinds that cannot change any sounding pitch, onset or duration, so they may
+ * be marked explained automatically. Every entry needs a with/without source pair in
+ * `tests/deviations.test.ts`, which checks that claim.
+ */
+export const HARMLESS: readonly {
+  id: string
+  kind: InterchangeNote['kind']
+  what: RegExp
+  reason: string
+}[] = [
+  {
+    id: 'velocity-clamped',
+    kind: 'approximated',
+    what: /^note velocity clamped to 0–1$/,
+    reason: 'a velocity limited to its range',
+  },
+  {
+    id: 'underfull-voice',
+    kind: 'approximated',
+    what: /^underfull voice padded with rests$/,
+    reason: 'rests pad an underfull voice',
+  },
+  {
+    id: 'voice-gap',
+    kind: 'approximated',
+    what: /^voice gap filled with rests$/,
+    reason: 'rests fill a gap between notes',
+  },
+  {
+    id: 'transposing',
+    kind: 'approximated',
+    what: /^transposing instrument converted to sounding MIDI pitches$/,
+    reason: 'written pitches stored at the pitch they sound',
+  },
+  { id: 'lyrics', kind: 'dropped', what: /^lyrics$/, reason: 'lyrics are text' },
+  { id: 'fingering', kind: 'dropped', what: /^fingering$/, reason: 'fingering is not sound' },
+  {
+    id: 'midi-meta',
+    kind: 'dropped',
+    what: /^MIDI meta event 0x(?:[1-9a-f]|20|21|7f) is not represented$/,
+    reason: 'a MIDI meta event with no sound',
+  },
+  {
+    id: 'sound-dynamics',
+    kind: 'dropped',
+    what: /^sound dynamics [\d.]+ disagrees with [a-z]+$/,
+    reason: 'a playback hint that differs from the written dynamic',
+  },
+  {
+    id: 'direction-moved',
+    kind: 'approximated',
+    what: /^direction moved to nearest following voice event$/,
+    reason: 'the placement of a dynamic, hairpin, words, rehearsal mark or octave line',
+  },
+]
+
+/** The allowlist entry a deviation matches, if any (a `[measure …]` label aside). */
+export function harmlessEntry(note: InterchangeNote): (typeof HARMLESS)[number] | undefined {
+  const what = note.what.replace(/^\[measure [^\]]*\] /, '')
+  return HARMLESS.find((h) => h.kind === note.kind && h.what.test(what))
+}
+
+/**
+ * The report with every allowlisted deviation explained by rule; others are unchanged
+ * and still need a person (docs/spec/music.md, Classical and public-domain imports).
+ */
+export function explainHarmless(report: InterchangeNote[]): InterchangeNote[] {
+  return report.map((note) => {
+    const entry = harmlessEntry(note)
+    if (!entry || note.explained !== undefined) return note
+    return { ...note, explained: `harmless by rule: ${entry.reason} (${HARMLESS_RULE})` }
+  })
+}

@@ -304,6 +304,19 @@ describe('MusicXML', () => {
       expect(failed.status).toBe(1)
       expect(failed.stderr).toContain('missing.musicxml')
       expect(parseMusicFile(await readFile(join(dir, 'reports.gladmusic')))).toEqual(saved)
+      // the harmless-deviation rule on request
+      const explained = execFileSync(
+        'bun',
+        [script, '--report', '--explain-harmless', input, '--out', dir],
+        { encoding: 'utf8' },
+      )
+        .trim()
+        .split('\n')
+        .map((s) => JSON.parse(s))
+      expect(explained.find((l) => l.what === 'lyrics').explained).toMatch(
+        /^harmless by rule: .*owner-delegated rule, 2026-10-24/,
+      )
+      expect(explained.find((l) => l.what === 'second ornament turn').explained).toBeUndefined()
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
