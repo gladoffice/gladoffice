@@ -7,6 +7,7 @@ import {
   bakedHints,
   combineFragments,
   decoGaps,
+  deliveredTranslation,
   finalVersions,
   groupDeliveryFiles,
   mergeFragment,
@@ -33,6 +34,9 @@ import {
   verifyTranslations,
 } from '../tools/import-delivery-core.mjs'
 import { authorProblem } from '../scripts/validate-core.mjs'
+import { navStateProblems } from '../scripts/validate-rules.mjs'
+import { readFamilies } from '../scripts/build-translations.mjs'
+import { needsFont } from '../scripts/translations-core.mjs'
 
 const T = 'packages/templates/templates/'
 const IMG = 'packages/templates/assets/img/'
@@ -826,5 +830,129 @@ describe('translations delivered with new templates (package B)', () => {
       /poster-old-g1.json: a translation of a template the batch does not deliver/,
     )
     expect(problems).toMatch(/fr\/poster-a-g30001.json: SHA-256 differs from Dot's ledger/)
+  })
+})
+
+describe('websites made before the nav-state rule (the nav step)', () => {
+  // a delivered two-page site: plain topbar links, the active one underlined and marked by
+  // a drawn line under it, as Dot's base had them
+  const link = (id: string, x: number, page: string, active: boolean) => ({
+    id,
+    type: 'text',
+    role: 'nav',
+    x,
+    y: 20,
+    width: 80,
+    height: 20,
+    fontSize: 14,
+    color: '#222222',
+    text: id,
+    link: { page },
+    ...(active ? { underline: true, fontWeight: 700 } : {}),
+  })
+  const site = () => ({
+    id: 'website-delivered-g30999',
+    category: 'website',
+    palette: ['#222222', '#c0392b', '#ffffff'],
+    pages: ['home', 'work'].map((pid) => ({
+      id: pid,
+      elements: [
+        {
+          id: 'bg',
+          type: 'shape',
+          shape: 'rect',
+          x: 0,
+          y: 0,
+          width: 1440,
+          height: 900,
+          fill: '#ffffff',
+        },
+        {
+          id: 'top',
+          type: 'group',
+          x: 0,
+          y: 0,
+          width: 1440,
+          height: 60,
+          children: [
+            link('nav-home', 100, 'home', pid === 'home'),
+            link('nav-work', 200, 'work', pid === 'work'),
+            {
+              id: 'active-line',
+              type: 'line',
+              x: pid === 'home' ? 100 : 200,
+              y: 42,
+              width: 80,
+              height: 0,
+              stroke: '#c0392b',
+              strokeWidth: 2,
+            },
+          ],
+        },
+      ],
+    })),
+  })
+
+  it('gives every topbar link a nav state the validator accepts, active only on its own page', async () => {
+    const { applyNavStates, readRaw } = await import('../tools/nav-states.mjs')
+    const t = site()
+    expect(navStateProblems(t).length).toBeGreaterThan(0)
+    const out = readRaw(JSON.stringify(t))
+    expect(applyNavStates(t, out)).toBeTruthy()
+    expect(navStateProblems(out)).toEqual([])
+    const top = (p: number) => out.pages[p].elements[1].children
+    expect(top(0).find((e: any) => e.id === 'nav-home').navState.active).toBe(true)
+    expect(top(0).find((e: any) => e.id === 'nav-work').navState.active).toBeUndefined()
+    expect(top(1).find((e: any) => e.id === 'nav-work').navState.active).toBe(true)
+    expect(top(0).some((e: any) => e.id === 'active-line')).toBe(false)
+  })
+})
+
+describe("Dot's translations of new templates (the translations step)", () => {
+  const families = readFamilies()
+  const template = {
+    id: 'presentation-tea-g30999',
+    pages: [
+      {
+        id: 'p1',
+        elements: [
+          { id: 'title', type: 'text', text: '三个问题', fontFamily: 'Noto Sans SC' },
+          { id: 'count', type: 'text', text: '3', fontFamily: 'Noto Sans SC' },
+          { id: 'note', type: 'text', text: '茶', fontFamily: 'Noto Sans SC' },
+        ],
+      },
+    ],
+  }
+
+  it('gives a text a hosted family that draws it where the one named cannot, as apply does', () => {
+    const tr = {
+      texts: { 'p1/title': 'Tres preguntas', 'p1/count': '3', 'p1/note': 'Té' },
+      fonts: { 'p1/note': 'Lora' },
+      sizes: { 'p1/title': 40 },
+    }
+    const r = deliveredTranslation(template, tr, 'es', 'zh', families)!
+    expect(r.hold).toBeUndefined()
+    const fonts = r.translation.fonts
+    expect(Object.keys(fonts).sort()).toEqual(['p1/count', 'p1/note', 'p1/title'])
+    // Dot's own choice stays where it draws the text
+    expect(fonts['p1/note']).toBe('Lora')
+    for (const [key, text] of Object.entries(tr.texts))
+      expect(needsFont(fonts[key], text, 'es', families), key).toBe(false)
+    expect(r.translation.texts).toEqual(tr.texts)
+    expect(r.translation.sizes).toEqual(tr.sizes)
+  })
+
+  it('leaves a translation whose fonts already draw every text unchanged', () => {
+    const tr = { texts: { 'p1/title': 'Tres preguntas' }, fonts: { 'p1/title': 'Noto Sans' } }
+    expect(deliveredTranslation(template, tr, 'es', 'zh', families)).toBeNull()
+  })
+
+  it('holds back a file without texts and a file in the template’s own language', () => {
+    const meta = { name: '三个问题', tags: ['茶'], description: '…' }
+    expect(deliveredTranslation(template, meta, 'es', 'zh', families)?.hold).toMatch(/no texts/)
+    const own = { texts: { 'p1/title': '三个问题。' } }
+    expect(deliveredTranslation(template, own, 'zh', 'zh', families)?.hold).toMatch(
+      /template's own language/,
+    )
   })
 })

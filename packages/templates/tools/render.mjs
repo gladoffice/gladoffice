@@ -11,7 +11,12 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { TEMPLATES_ROOT, inlineAssetsForRender, withRenderPage } from './lib/browser.mjs'
+import {
+  TEMPLATES_ROOT,
+  inlineAssetsForRender,
+  viewportOf,
+  withRenderPage,
+} from './lib/browser.mjs'
 import { DECO_CONFIDENT, inferTemplateDeco } from './infer-deco-core.mjs'
 
 const args = process.argv.slice(2)
@@ -56,7 +61,7 @@ await withRenderPage(
       const report = {}
       for (const i of pages) {
         // long web pages render at their full height
-        await page.setViewportSize({ width: t.width, height: t.pages[i].height ?? t.height })
+        await page.setViewportSize(viewportOf(t, i))
         await page.evaluate(
           ([tpl, idx, withRoles, withDeco]) =>
             window.__renderPage(tpl, idx, { roles: withRoles, deco: withDeco }),

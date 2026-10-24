@@ -34,6 +34,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
+import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
 import { completePaletteText } from './delivery/jobs-core.mjs'
 import { fileURLToPath } from 'node:url'
@@ -42,6 +43,7 @@ import {
   bakedHints,
   combineFragments,
   decoGaps,
+  deliveredTranslation,
   finalVersions,
   groupDeliveryFiles,
   hasSubject,
@@ -115,11 +117,13 @@ const STEPS = [
   ['looks', 'looks out of styles, old ids to their ids (stylepick template-id-map)'],
   ['ids', 'element ids unique within each page (later repeats renamed <id>-2 …)'],
   ['palette', 'colours of fills, strokes and text added to the palette'],
+  ['nav', 'nav states on website topbar links (tools/nav-states.mjs)'],
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
   ['revalidate', 'the validator on the annotated templates'],
   ['lang', 'language detection; und listed for a model'],
+  ['translations', 'Dot’s translations: fonts completed; files we do not ship held back'],
   ['restyle', 'old-standard checks: path lines, deco gaps, subjects, report lists'],
   ['sizes', 'translation sizes of relaid and translated templates (--fix-sizes), zh-tw.mjs'],
   ['library', 'picture library records (scripts/build-library.mjs)'],
@@ -688,6 +692,29 @@ const steps = {
     return `${fixed} palette(s) completed`
   },
 
+  async nav(state) {
+    // websites made before the nav-state rule (docs/spec/motion.md, 9.30): their topbar
+    // links get nav states and lose the drawn active markers, as tools/nav-states.mjs did
+    // for the catalogue; a website the rule already accepts is left alone
+    const { applyNavStates, readRaw } = await import('./nav-states.mjs')
+    let sites = 0
+    let markers = 0
+    for (const id of processedIds(state)) {
+      const path = templatePath(id)
+      const raw = readFileSync(path, 'utf8')
+      const t = JSON.parse(raw)
+      if (!navStateProblems(t).length) continue
+      const out = readRaw(raw)
+      const r = applyNavStates(t, out)
+      if (!r) continue
+      const indent = /\n( +)"/.exec(raw)?.[1].length ?? 2
+      writeFileSync(path, `${JSON.stringify(out, null, indent)}\n`)
+      sites++
+      markers += r.markers
+    }
+    return `${sites} website(s) given nav states, ${markers} active marker(s) removed`
+  },
+
   validate(state) {
     if (!processedIds(state).length) return 'no new or relaid templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
@@ -753,6 +780,44 @@ const steps = {
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `${k} ${v}`)
       .join(', ')}; ${und.length} und (a model names their language)`
+  },
+
+  async translations(state) {
+    // Dot's translations of new templates (package B): fonts completed as apply sets them;
+    // a file we do not ship (no texts, or the template's own language) is removed and
+    // listed in held-translations.tsv
+    const { readFamilies } = await import('../scripts/build-translations.mjs')
+    const families = readFamilies()
+    const held = []
+    let fixed = 0
+    for (const rel of state.deliveredTranslations ?? []) {
+      const [lang, id] = rel.split('/')
+      const path = join(PKG, 'translations', lang, `${id}.json`)
+      if (!existsSync(path)) continue
+      const tr = readJson(path)
+      const r = deliveredTranslation(
+        readJson(templatePath(id)),
+        tr,
+        lang,
+        state.langs?.[id],
+        families,
+      )
+      if (r?.hold) {
+        unlinkSync(path)
+        held.push([rel, r.hold])
+      } else if (r) {
+        writeJson(path, r.translation, 2)
+        fixed++
+      }
+    }
+    const gone = new Set(held.map(([rel]) => rel))
+    state.deliveredTranslations = state.deliveredTranslations.filter((rel) => !gone.has(rel))
+    state.heldTranslations = [...(state.heldTranslations ?? []), ...held]
+    writeFileSync(
+      join(state.work, 'held-translations.tsv'),
+      state.heldTranslations.map((r) => r.join('\t')).join('\n') + '\n',
+    )
+    return `${fixed} translation(s) given fonts that draw their texts; ${held.length} held back (held-translations.tsv)`
   },
 
   restyle(state) {

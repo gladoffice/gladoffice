@@ -338,6 +338,7 @@ Both review rounds are listed below. All seven were reproduced by Codex, confirm
 ## 需要你自己做
 
 - [ ] 模板站上线：在 Cloudflare 新建 Pages 项目，绑定 `tmpl0.gladoffice.com`，部署 `dist-tmpl/`；主站的部署构建设 `GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/`。每次先部署模板站，再部署主站。上线前在真实子域名上跑一次 `e2e/web/template-site.spec.ts`（`*.pages.dev` 预览地址是另一个 site，测不出真实情况）。
+- [ ] 第二个图片站 `img1` 上线（2026-10-24，Dot B 包导入后 `img0` 会超过 2 万个文件）：在 Cloudflare 新建 Pages 项目 `img1`，绑定 `img1.gladoffice.com`，部署 `dist-img1/`；部署构建改为 `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/`（顺序不能变：第 N 个地址就是第 N 号站）。部署顺序：先两个图片站，再模板站，再主站。B 包的 1,819 张图已改名为 `img1-…`（对照表 `packages/templates/reports/dot-b-picture-renames.json`，规格 `docs/spec/architecture.md`「Pictures site」）。
 - [ ] 首次推送（2026-10-18 你已决定：公开仓库，只推 `main`，模板图片和字体都移出 git，放进 GitHub Release 的包里）。推送前的准备已做完，见下。**你要做的**：在 GitHub 建一个空的公开仓库 `gladoffice/gladoffice`，确认 `gh auth status` 有写权限，然后叫我开始。之后由我按以下顺序做（详细步骤在 `../scratch-assets/RUNBOOK.md`）：
   1. 冻结：所有工作区干净，没有在跑的代理；完整备份 `git clone --mirror --no-local` 到 `backup-before-filter.git`。
   2. 把分支 `feat/assets-packs`（提交 `f23318aea`：`tools/packs/`、根目录 `packs.json`、CI 取包步骤、构建和校验检查、AGENTS.md 那一行）rebase 到 next；若图片或字体有增改，先 `bun run assets:pack` 再提交；合并进 next，main 快进。

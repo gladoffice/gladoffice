@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { brotliCompressSync } from 'node:zlib'
+import { promisify } from 'node:util'
+import { brotliCompress, constants } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE_NAME_LANGS } from '../scripts/translations-core.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL } from '../scripts/shelf-core.mjs'
 import { CATALOGUE_BUDGETS, categoryFileBudget } from '../scripts/catalog-files.mjs'
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url))
+const brotli = promisify(brotliCompress)
 const json = (file: string) => JSON.parse(read(file).toString())
 
 describe('category catalogue', () => {
@@ -61,21 +63,35 @@ describe('category catalogue', () => {
     }
   })
 
-  it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, () => {
-    // docs/spec/quality.md (Budgets): per category, each file alone, no ceiling over all
-    const bytes = (file: string) => brotliCompressSync(read(file)).length
-    expect(bytes('./index.json') + bytes('./shelf.json')).toBeLessThan(CATALOGUE_BUDGETS.summary)
-    for (const folder of ['catalog', 'search'])
-      for (const file of readdirSync(new URL(`./${folder}/`, import.meta.url))) {
-        const budget = categoryFileBudget(`${folder}/${file}`)
-        expect(budget, file).toBeDefined()
-        expect(bytes(`./${folder}/${file}`), file).toBeLessThan(budget!)
-      }
+  it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, async () => {
+    // docs/spec/quality.md (Budgets): per category, each file alone, no ceiling over all;
+    // compressed on the thread pool, several files at once, as check-web-build does
+    const bytes = async (file: string) => {
+      const data = read(file)
+      const out = await brotli(data, {
+        params: {
+          [constants.BROTLI_PARAM_QUALITY]: 11,
+          [constants.BROTLI_PARAM_SIZE_HINT]: data.length,
+        },
+      })
+      return out.length
+    }
+    const [index, shelf] = await Promise.all([bytes('./index.json'), bytes('./shelf.json')])
+    expect(index + shelf).toBeLessThan(CATALOGUE_BUDGETS.summary)
+    const files = ['catalog', 'search'].flatMap((folder) =>
+      readdirSync(new URL(`./${folder}/`, import.meta.url)).map((file) => `${folder}/${file}`),
+    )
+    const sizes = await Promise.all(files.map((path) => bytes(`./${path}`)))
+    files.forEach((path, i) => {
+      const budget = categoryFileBudget(path)
+      expect(budget, path).toBeDefined()
+      expect(sizes[i], path).toBeLessThan(budget!)
+    })
   })
 
   it('each kind of category file has its own budget', () => {
-    expect(categoryFileBudget('catalog/presentation.json')).toBe(256 * 1024)
-    expect(categoryFileBudget('catalog/presentation.zh-TW.json')).toBe(256 * 1024)
+    expect(categoryFileBudget('catalog/presentation.json')).toBe(500 * 1024)
+    expect(categoryFileBudget('catalog/presentation.zh-TW.json')).toBe(500 * 1024)
     expect(categoryFileBudget('search/presentation.json')).toBe(1024 * 1024)
     expect(categoryFileBudget('search/lexicon.zh-TW.json')).toBe(128 * 1024)
     expect(categoryFileBudget('search/looks.en.json')).toBe(128 * 1024)

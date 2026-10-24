@@ -458,7 +458,7 @@ test("each category's template data stays within its Brotli budget", () => {
   )
   assert.match(
     templateDataErrors(files({ 'catalog/poster.ja.json': catalogue })).join(),
-    /catalog\/poster\.ja\.json .* 256 KiB/,
+    /catalog\/poster\.ja\.json .* 500 KiB/,
   )
   assert.match(
     templateDataErrors(files({ 'search/lexicon.zh.json': shard })).join(),
