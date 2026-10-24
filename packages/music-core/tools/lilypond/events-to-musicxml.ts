@@ -1284,7 +1284,9 @@ export function eventsToMusicXml(
           cursor = add(g.at, g.dur)
         }
       }
-      if (!lanes.length) moveTo(bar.end)
+      // a bar whose voices stop early (spacer rests) still lasts to its end
+      if (cmp(cursor, bar.end) < 0 && bi < bars.length - 1) moveTo(bar.end)
+      else if (!lanes.length) moveTo(bar.end)
       out.push('</measure>')
     })
     out.push('</part>')
