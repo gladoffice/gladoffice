@@ -20,10 +20,12 @@ export default {
   fullAutoHint:
     'Дорожка «{track}» воспроизводится на основе обозначений аккордов и её паттерна аккомпанемента. Измените их на панели «Дорожки».',
   scoreUnavailable: 'Не удалось отобразить партитуру. Воспроизведение и редактирование доступны.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'В этой композиции есть только дорожки аккомпанемента. Откройте полную партитуру, чтобы увидеть их.',
+  renderFailed:
+    'Не удалось выполнить рендеринг музыки: {reason}. Заново откройте партитуру и повторите попытку.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Не удалось выполнить рендеринг музыки. Исправьте темп или параметры звука, указанные в списке проблем партитуры, и повторите попытку.',
   // transport
   transport: 'Воспроизведение',
   play: 'Воспроизвести',
@@ -63,23 +65,24 @@ export default {
   duplicateBar: 'Дублировать такт',
   delete: 'Удалить',
   deleteBar: 'Удалить такт',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Добавить/изменить аккорд',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: выбор нот; Alt+↑/↓: смена дорожки; C: добавить или изменить аккорд; Пробел: воспроизвести или остановить.',
   editChord: 'Изменить аккорд',
   hintSelect:
     'Щёлкните ноту, чтобы выбрать её; щёлкните паузу на нотном стане, чтобы вставить ноту на её место.',
   selectionInfo: '{section}, такт {bar}, нота {note}: {pitch}, {duration}',
   issueCount: 'Проблемы: {count}',
   shortDurationsLater: 'Тридцать вторые и шестьдесят четвёртые ноты пока недоступны.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'Длительность такта в шестнадцатых: {value} вместо {max}.',
+  issuePitchRange: 'Высота звука {value} вне диапазона инструмента «{preset}» ({min}–{max}).',
+  issueUnknownKey: 'Неизвестная тональность «{value}».',
+  issueParameterRange: '{parameter}: {value} вне диапазона {min}–{max}.',
+  issueEmptyForm:
+    'В порядке воспроизведения нет разделов. Добавьте раздел в панели «Настройки композиции».',
+  issueLocation: '{section}, такт {bar}',
+  issueNote: 'Нота {note}',
+  issueBeat: 'Доля {beat}',
   // refused edits
   crossesBarLine: 'Нота такой длительности не помещается до тактовой черты.',
   unknownChord:

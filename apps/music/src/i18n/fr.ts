@@ -21,10 +21,12 @@ export default {
     'La piste {track} est jouée à partir des symboles d’accords et de son motif d’accompagnement. Modifiez-les dans le panneau « Pistes ».',
   scoreUnavailable:
     'Impossible d’afficher la partition. La lecture et la modification restent possibles.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Ce morceau ne contient que des pistes d’accompagnement. Ouvrez « Conducteur » pour les voir.',
+  renderFailed:
+    'Impossible d’effectuer le rendu audio : {reason}. Rouvrez la partition et réessayez.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Impossible d’effectuer le rendu audio. Corrigez le tempo ou les réglages du son signalés dans les problèmes de la partition, puis réessayez.',
   // transport
   transport: 'Lecture',
   play: 'Lire',
@@ -64,23 +66,24 @@ export default {
   duplicateBar: 'Dupliquer la mesure',
   delete: 'Supprimer',
   deleteBar: 'Supprimer la mesure',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Ajouter/modifier un accord',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→ : sélectionner les notes ; Alt+↑/↓ : changer de piste ; C : ajouter ou modifier un accord ; Espace : lire ou arrêter.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Cliquez sur une note pour la sélectionner ; cliquez sur un silence de la portée pour y écrire une note.',
   selectionInfo: '{section}, mesure {bar}, note {note} : {pitch}, {duration}',
   issueCount: 'Problèmes : {count}',
   shortDurationsLater: 'Les triples et quadruples croches ne sont pas encore disponibles.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
+  issueBarLength: 'La mesure dure l’équivalent de {value} doubles croches au lieu de {max}.',
+  issuePitchRange: 'La hauteur {value} est hors de la tessiture de « {preset} » ({min}–{max}).',
+  issueUnknownKey: 'Tonalité « {value} » inconnue.',
+  issueParameterRange: '{parameter} : {value} est hors de la plage {min}–{max}.',
+  issueEmptyForm:
+    'L’ordre de lecture ne contient aucune section. Ajoutez-en une dans « Réglages du morceau ».',
+  issueLocation: '{section}, mesure {bar}',
   issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBeat: 'Temps {beat}',
   // refused edits
   crossesBarLine: 'Cette durée dépasse la barre de mesure.',
   unknownChord:

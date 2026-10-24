@@ -20,10 +20,11 @@ export default {
   fullAutoHint:
     'La traccia {track} viene riprodotta in base ai simboli degli accordi e al suo pattern di accompagnamento. Modificali nel pannello «Tracce».',
   scoreUnavailable: 'Impossibile visualizzare lo spartito. Puoi comunque riprodurlo e modificarlo.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Questo brano contiene solo tracce di accompagnamento. Apri “Partitura completa” per vederle.',
+  renderFailed: 'Impossibile eseguire il rendering audio: {reason}. Riapri lo spartito e riprova.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
   // transport
   transport: 'Riproduzione',
   play: 'Riproduci',
@@ -63,23 +64,24 @@ export default {
   duplicateBar: 'Duplica la battuta',
   delete: 'Elimina',
   deleteBar: 'Elimina la battuta',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Aggiungi/modifica accordo',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: seleziona le note; Alt+↑/↓: cambia traccia; C: aggiungi o modifica un accordo; Barra spaziatrice: riproduci o ferma.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Fai clic su una nota per selezionarla; fai clic su una pausa sul pentagramma per inserire una nota al suo posto.',
   selectionInfo: '{section}, battuta {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemi: {count}',
   shortDurationsLater: 'Biscrome e semibiscrome non sono ancora disponibili.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'La durata della battuta equivale a {value} semicrome anziché {max}.',
+  issuePitchRange: 'L’altezza {value} è fuori dall’estensione di “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Tonalità “{value}” sconosciuta.',
+  issueParameterRange: '{parameter}: {value} è fuori dall’intervallo {min}–{max}.',
+  issueEmptyForm:
+    'L’ordine di riproduzione non contiene sezioni. Aggiungi una sezione in “Impostazioni del brano”.',
+  issueLocation: '{section}, battuta {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Movimento {beat}',
   // refused edits
   crossesBarLine: 'Questa durata supera la stanghetta di battuta.',
   unknownChord:

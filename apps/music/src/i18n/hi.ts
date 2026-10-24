@@ -20,10 +20,10 @@ export default {
   fullAutoHint:
     '{track} ट्रैक कॉर्ड चिह्नों और अपने पैटर्न के आधार पर बजाया जाता है। इन्हें “ट्रैक” पैनल में बदलें।',
   scoreUnavailable: 'स्वरलिपि दिखाई नहीं जा सकी। प्लेबैक और संपादन अब भी काम करते हैं।',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks: 'इस गीत में केवल संगत ट्रैक हैं। उन्हें देखने के लिए “पूर्ण स्वरलिपि” खोलें।',
+  renderFailed: 'संगीत रेंडर नहीं हो सका: {reason}। स्वरलिपि दोबारा खोलकर फिर कोशिश करें।',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',
@@ -62,23 +62,23 @@ export default {
   duplicateBar: 'बार की प्रतिलिपि बनाएँ',
   delete: 'हटाएँ',
   deleteBar: 'बार हटाएँ',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'कॉर्ड जोड़ें/संपादित करें',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: नोट चुनें; Alt+↑/↓: ट्रैक बदलें; C: कॉर्ड जोड़ें या बदलें; Space: बजाएँ या रोकें।',
   editChord: 'कॉर्ड संपादित करें',
   hintSelect:
     'नोट चुनने के लिए उस पर क्लिक करें; स्टाफ़ पर किसी विराम की जगह नोट लिखने के लिए उस पर क्लिक करें।',
   selectionInfo: '{section}, बार {bar}, नोट {note}: {pitch}, {duration}',
   issueCount: 'समस्याएँ: {count}',
   shortDurationsLater: '1/32 और 1/64 नोट अभी उपलब्ध नहीं हैं।',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'बार की अवधि 1/16 नोट की इकाइयों में {value} है; अपेक्षित अवधि {max} है।',
+  issuePitchRange: 'पिच {value} “{preset}” की स्वर सीमा {min}–{max} से बाहर है।',
+  issueUnknownKey: 'अज्ञात स्केल “{value}”।',
+  issueParameterRange: '{parameter}: {value} मान {min}–{max} की सीमा से बाहर है।',
+  issueEmptyForm: 'बजाने के क्रम में कोई खंड नहीं है। “गीत की सेटिंग” में खंड जोड़ें।',
+  issueLocation: '{section}, बार {bar}',
+  issueNote: 'नोट {note}',
+  issueBeat: 'बीट {beat}',
   // refused edits
   crossesBarLine: 'इस अवधि का नोट बार लाइन से पहले नहीं समाएगा।',
   unknownChord:

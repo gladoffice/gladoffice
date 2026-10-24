@@ -21,10 +21,12 @@ export default {
     '{track} wird anhand der Akkordsymbole und des zugehörigen Begleitmusters gespielt. Ändern Sie diese im Bereich „Spuren“.',
   scoreUnavailable:
     'Die Partitur konnte nicht angezeigt werden. Wiedergabe und Bearbeitung sind weiterhin möglich.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Dieser Song enthält nur Begleitspuren. Öffnen Sie die Gesamtpartitur, um sie zu sehen.',
+  renderFailed:
+    'Die Musik konnte nicht gerendert werden: {reason}. Öffnen Sie die Partitur erneut und versuchen Sie es noch einmal.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Die Musik konnte nicht gerendert werden. Korrigieren Sie das Tempo oder die Klangeinstellungen, die unter den Partiturproblemen aufgeführt sind, und versuchen Sie es erneut.',
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',
@@ -64,23 +66,24 @@ export default {
   duplicateBar: 'Takt duplizieren',
   delete: 'Löschen',
   deleteBar: 'Takt löschen',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Akkord hinzufügen/bearbeiten',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: Noten auswählen; Alt+↑/↓: Spur wechseln; C: Akkord hinzufügen oder bearbeiten; Leertaste: abspielen oder stoppen.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Klicken Sie auf eine Note, um sie auszuwählen, oder auf eine Pause im Notensystem, um dort eine Note einzugeben.',
   selectionInfo: '{section}, Takt {bar}, Note {note}: {pitch}, {duration}',
   issueCount: 'Probleme: {count}',
   shortDurationsLater: 'Zweiunddreißigstel- und Vierundsechzigstelnoten sind noch nicht verfügbar.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
+  issueBarLength: 'Die Taktlänge beträgt {value} statt {max} Sechzehntel.',
+  issuePitchRange: 'Tonhöhe {value} liegt außerhalb des Tonumfangs von „{preset}“ ({min}–{max}).',
+  issueUnknownKey: 'Unbekannte Tonart „{value}“.',
+  issueParameterRange: '{parameter}: {value} liegt außerhalb des Bereichs {min}–{max}.',
+  issueEmptyForm:
+    'Die Wiedergabereihenfolge enthält keinen Abschnitt. Fügen Sie unter „Song-Einstellungen“ einen Abschnitt hinzu.',
+  issueLocation: '{section}, Takt {bar}',
   issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBeat: 'Zählzeit {beat}',
   // refused edits
   crossesBarLine: 'Dieser Notenwert reicht über den Taktstrich hinaus.',
   unknownChord:

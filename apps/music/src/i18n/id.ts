@@ -20,10 +20,11 @@ export default {
   fullAutoHint:
     'Trek {track} dimainkan berdasarkan simbol akor dan pola iringannya. Ubah keduanya di panel “Trek”.',
   scoreUnavailable: 'Partitur tidak dapat ditampilkan. Pemutaran dan pengeditan tetap berfungsi.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Lagu ini hanya memiliki trek pengiring. Buka “Partitur lengkap” untuk melihatnya.',
+  renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
   // transport
   transport: 'Pemutaran',
   play: 'Putar',
@@ -63,23 +64,24 @@ export default {
   duplicateBar: 'Gandakan birama',
   delete: 'Hapus',
   deleteBar: 'Hapus birama',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Tambah/edit akor',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: pilih not; Alt+↑/↓: ganti trek; C: tambah atau edit akor; Space: putar atau hentikan.',
   editChord: 'Edit akor',
   hintSelect:
     'Klik not untuk memilihnya; klik tanda istirahat pada paranada untuk menulis not di sana.',
   selectionInfo: '{section}, birama {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
   shortDurationsLater: 'Not 1/32 dan 1/64 belum tersedia.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'Panjang birama setara {value} not 1/16, seharusnya {max}.',
+  issuePitchRange: 'Tinggi nada {value} di luar rentang “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Tangga nada “{value}” tidak dikenal.',
+  issueParameterRange: '{parameter}: {value} di luar rentang {min}–{max}.',
+  issueEmptyForm:
+    'Urutan putar tidak berisi bagian apa pun. Tambahkan bagian di “Pengaturan lagu”.',
+  issueLocation: '{section}, birama {bar}',
+  issueNote: 'Not {note}',
+  issueBeat: 'Ketukan {beat}',
   // refused edits
   crossesBarLine: 'Durasi itu melewati garis birama.',
   unknownChord:

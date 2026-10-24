@@ -19,10 +19,11 @@ export default {
   fullAutoHint:
     '{track}はコード記号と伴奏パターンに基づいて演奏されます。「トラック」パネルで変更してください。',
   scoreUnavailable: '楽譜を表示できませんでした。再生と編集は引き続き利用できます。',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks: 'この曲には伴奏トラックしかありません。総譜を開くと表示できます。',
+  renderFailed:
+    '音声をレンダリングできませんでした：{reason}。楽譜を開き直して再試行してください。',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    '音声をレンダリングできませんでした。楽譜の問題一覧に表示されたテンポやサウンド設定を修正して、再試行してください。',
   // transport
   transport: '再生',
   play: '再生',
@@ -62,23 +63,23 @@ export default {
   duplicateBar: '小節を複製',
   delete: '削除',
   deleteBar: '小節を削除',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'コードを追加・編集',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→：音符を選択、Alt+↑/↓：トラックを切り替え、C：コードを追加・編集、Space：再生・停止。',
   editChord: 'コードを編集',
   hintSelect:
     '音符をクリックして選択します。五線上の休符をクリックすると、そこに音符を入力できます。',
   selectionInfo: '{section}、第{bar}小節、{note}番目の音符：{pitch}、{duration}',
   issueCount: '問題：{count}件',
   shortDurationsLater: '32分音符と64分音符はまだ使えません。',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: '小節の長さは16分音符{value}個分です（規定：{max}個分）。',
+  issuePitchRange: '音高{value}は「{preset}」の音域（{min}–{max}）外です。',
+  issueUnknownKey: '不明な調「{value}」です。',
+  issueParameterRange: '{parameter}：{value}は範囲{min}–{max}外です。',
+  issueEmptyForm: '演奏順序にセクションがありません。「曲の設定」でセクションを追加してください。',
+  issueLocation: '{section}、第{bar}小節',
+  issueNote: '音符{note}',
+  issueBeat: '第{beat}拍',
   // refused edits
   crossesBarLine: 'その長さでは小節線を越えてしまいます。',
   unknownChord:

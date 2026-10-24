@@ -21,10 +21,12 @@ export default {
     '{track} wordt gespeeld op basis van de akkoordsymbolen en het bijbehorende begeleidingspatroon. Wijzig deze in het paneel ‘Sporen’.',
   scoreUnavailable:
     'De partituur kan niet worden weergegeven. Afspelen en bewerken blijven mogelijk.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Dit nummer heeft alleen begeleidingssporen. Open “Volledige partituur” om ze te bekijken.',
+  renderFailed:
+    'De muziek kon niet worden gerenderd: {reason}. Open de partituur opnieuw en probeer het nogmaals.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'De muziek kon niet worden gerenderd. Corrigeer het tempo of de geluidsinstellingen die bij de partituurproblemen staan en probeer het opnieuw.',
   // transport
   transport: 'Afspelen',
   play: 'Afspelen',
@@ -64,23 +66,23 @@ export default {
   duplicateBar: 'Maat dupliceren',
   delete: 'Verwijderen',
   deleteBar: 'Maat verwijderen',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: noten selecteren; Alt+↑/↓: van spoor wisselen; C: akkoord toevoegen of bewerken; Spatiebalk: afspelen of stoppen.',
   editChord: 'Akkoord bewerken',
   hintSelect:
     'Klik op een noot om die te selecteren; klik op een rust op de notenbalk om daar een noot in te voeren.',
   selectionInfo: '{section}, maat {bar}, noot {note}: {pitch}, {duration}',
   issueCount: 'Problemen: {count}',
   shortDurationsLater: 'Tweeëndertigste en vierenzestigste noten zijn nog niet beschikbaar.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'De maat duurt {value} in plaats van {max} zestienden.',
+  issuePitchRange: 'Toonhoogte {value} valt buiten het bereik van “{preset}” ({min}–{max}).',
+  issueUnknownKey: 'Onbekende toonsoort “{value}”.',
+  issueParameterRange: '{parameter}: {value} valt buiten het bereik {min}–{max}.',
+  issueEmptyForm: 'De afspeelvolgorde bevat geen sectie. Voeg er een toe bij “Nummerinstellingen”.',
+  issueLocation: '{section}, maat {bar}',
+  issueNote: 'Noot {note}',
+  issueBeat: 'Tel {beat}',
   // refused edits
   crossesBarLine: 'Die nootduur past niet vóór de maatstreep.',
   unknownChord:

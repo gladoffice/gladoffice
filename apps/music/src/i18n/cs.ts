@@ -20,10 +20,12 @@ export default {
   fullAutoHint:
     'Stopa {track} se přehrává podle akordových značek a svého doprovodného vzoru. Změňte je v panelu „Stopy“.',
   scoreUnavailable: 'Notový zápis se nepodařilo vykreslit. Přehrávání a úpravy nadále fungují.',
-  noNotesTracks: 'This song has only accompaniment tracks. Open Full score to see them.',
-  renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
+  noNotesTracks:
+    'Tato skladba obsahuje pouze doprovodné stopy. Otevřete zobrazení „Úplná partitura“, kde je uvidíte.',
+  renderFailed:
+    'Zvuk se nepodařilo vygenerovat: {reason}. Otevřete partituru znovu a zkuste to ještě jednou.',
   renderInvalidSettings:
-    'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
+    'Zvuk se nepodařilo vygenerovat. Opravte tempo nebo nastavení zvuku uvedené v problémech partitury a zkuste to znovu.',
   // transport
   transport: 'Přehrávání',
   play: 'Přehrát',
@@ -62,23 +64,24 @@ export default {
   duplicateBar: 'Duplikovat takt',
   delete: 'Odstranit',
   deleteBar: 'Odstranit takt',
-  addEditChord: 'Add/Edit chord',
+  addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
+    '←/→: výběr not; Alt+↑/↓: přepnutí stopy; C: přidání nebo úprava akordu; Mezerník: přehrávání nebo zastavení.',
   editChord: 'Upravit akord',
   hintSelect:
     'Kliknutím na notu ji vyberete; kliknutím na pomlku v notové osnově místo ní zapíšete notu.',
   selectionInfo: '{section}, takt {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problémy: {count}',
   shortDurationsLater: 'Dvaatřicetinové a čtyřiašedesátinové noty zatím nejsou k dispozici.',
-  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
-  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
-  issueUnknownKey: 'Unknown key “{value}”.',
-  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
-  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
-  issueLocation: '{section}, bar {bar}',
-  issueNote: 'Note {note}',
-  issueBeat: 'Beat {beat}',
+  issueBarLength: 'Délka taktu v šestnáctinách je {value} místo {max}.',
+  issuePitchRange: 'Výška tónu {value} je mimo rozsah nástroje „{preset}“ ({min}–{max}).',
+  issueUnknownKey: 'Neznámá tónina „{value}“.',
+  issueParameterRange: '{parameter}: {value} je mimo rozsah {min}–{max}.',
+  issueEmptyForm:
+    'Pořadí přehrávání neobsahuje žádnou část. Přidejte ji v panelu „Nastavení skladby“.',
+  issueLocation: '{section}, takt {bar}',
+  issueNote: 'Nota {note}',
+  issueBeat: 'Doba {beat}',
   // refused edits
   crossesBarLine: 'Tato délka přesahuje taktovou čáru.',
   unknownChord:
