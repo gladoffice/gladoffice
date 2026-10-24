@@ -371,6 +371,8 @@ interface Note {
   tuplets: ('start' | 'stop')[]
   wavy: ('start' | 'stop')[]
   arpeggio: boolean
+  /** the tuplet's unit when it is shorter than the note's own value (`normal-type`) */
+  normalLog?: number
 }
 /** Notes that sound together in one voice: a chord, a single note, a rest. */
 interface Group {
@@ -872,40 +874,50 @@ export function eventsToMusicXml(
   }
 
   // brackets for scaled notes outside LilyPond tuplets (c8*2/3 d e): a run of one ratio
-  // closes after `normal-notes` of its first note's value, as a written tuplet would
+  // closes after `normal-notes` of a unit, the first note's value or a shorter one
+  // (written as `normal-type`), as a written tuplet would
   for (const list of partPieces.values()) {
     const byLane = new Map<string, Group[]>()
-    for (const g of list) byLane.set(laneId(g), [...(byLane.get(laneId(g)) ?? []), g])
+    for (const g of list)
+      if (cmp(g.grace, ZERO) === 0) byLane.set(laneId(g), [...(byLane.get(laneId(g)) ?? []), g])
     for (const lane of byLane.values()) {
-      let open: { first: Group; end: Q; scale: Q } | undefined
-      for (const g of lane) {
-        if (cmp(g.grace, ZERO) !== 0) continue
+      const free = (g: Group): boolean => {
         const n = g.notes[0]!
-        const free = !eq(n.scale, q(1)) && !inTuplet(g) && !g.spelled && !n.measureRest
-        if (open && (!free || !eq(n.scale, open.scale) || cmp(g.at, open.end) >= 0))
-          open = undefined
-        if (!free) continue
-        if (!open) {
-          const end = add(g.at, mul(writtenLength(n.log, 0), q(n.scale[0])))
-          if (barAt(g.at) !== barAt(sub(end, q(1, 1 << 20)))) continue
-          open = { first: g, end, scale: n.scale }
-        }
-        const gEnd = add(g.at, g.dur)
-        if (cmp(gEnd, open.end) > 0) {
-          open = undefined
-          continue
-        }
-        if (eq(gEnd, open.end)) {
-          if (open.first !== g) {
-            open.first.notes[0]!.tuplets.push('start')
-            n.tuplets.push('stop')
+        return !eq(n.scale, q(1)) && !inTuplet(g) && !g.spelled && !n.measureRest
+      }
+      for (let i = 0; i < lane.length; i++) {
+        const g = lane[i]!
+        if (!free(g)) continue
+        const n = g.notes[0]!
+        for (let shorter = 0; shorter < 4; shorter++) {
+          const unitLog = n.log + shorter
+          const end = add(g.at, mul(writtenLength(unitLog, 0), q(n.scale[0])))
+          if (barAt(g.at) !== barAt(sub(end, q(1, 1 << 20)))) break
+          let j = i
+          let closed = false
+          for (; j < lane.length; j++) {
+            const c = lane[j]!
+            if (cmp(c.at, end) >= 0 || !free(c) || !eq(c.notes[0]!.scale, n.scale)) break
+            const cEnd = add(c.at, c.dur)
+            if (cmp(cEnd, end) > 0) break
+            if (eq(cEnd, end)) {
+              closed = true
+              break
+            }
           }
-          open = undefined
+          if (!closed) continue
+          if (j > i) {
+            n.tuplets.push('start')
+            lane[j]!.notes[0]!.tuplets.push('stop')
+          }
+          if (shorter)
+            for (const c of lane.slice(i, j + 1)) for (const m of c.notes) m.normalLog = unitLog
+          i = j
+          break
         }
       }
     }
   }
-
   // ----- slur numbers per part -----
   for (const [, list] of partPieces) {
     const used = new Map<string, number>()
@@ -1337,7 +1349,7 @@ export function eventsToMusicXml(
     }
     if (!eq(n.scale, q(1)) && !(n.measureRest && !g.spelled))
       x.push(
-        `<time-modification><actual-notes>${n.scale[1]}</actual-notes><normal-notes>${n.scale[0]}</normal-notes></time-modification>`,
+        `<time-modification><actual-notes>${n.scale[1]}</actual-notes><normal-notes>${n.scale[0]}</normal-notes>${n.normalLog !== undefined && TYPES[n.normalLog] ? `<normal-type>${TYPES[n.normalLog]}</normal-type>` : ''}</time-modification>`,
       )
     if (multi) x.push(`<staff>${staffNo(n.ev.staff)}</staff>`)
     const notations: string[] = []

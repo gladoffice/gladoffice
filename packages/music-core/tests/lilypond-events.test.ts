@@ -155,7 +155,9 @@ describe('LilyPond events → MusicXML', () => {
   })
 
   it('writes grace notes by kind: slashed acciaccatura, appoggiatura, plain', async () => {
-    const { root, doc } = await convert('grace')
+    const { root, doc, xml } = await convert('grace')
+    // the grace slurs of \acciaccatura and \appoggiatura, numbered
+    expect(xml.match(/<slur type="(start|stop)" number="1"\/>/g)).toHaveLength(4)
     const graces = notesOf(root)
       .map((n) => child(n, 'grace'))
       .filter((g): g is Xml => g !== undefined)
@@ -327,6 +329,29 @@ describe('LilyPond events → MusicXML', () => {
     expect(xml).toContain('<sound tempo="90"/>')
     expect(xml).toMatch(/<forward><duration>3<\/duration><\/forward>\s*<sound tempo="60"\/>/)
   })
+})
+
+describe.skipIf(!process.env.GLADOFFICE_LILYPOND)('LilyPond recorder under \\articulate', () => {
+  it('records the written score, not the playback articulate.ly makes of it', async () => {
+    const workDir = await mkdtemp(join(tmpdir(), 'gladoffice-lilypond-test-'))
+    try {
+      const run = await runLilyPond({
+        lilypond: process.env.GLADOFFICE_LILYPOND!,
+        root: process.env.GLADOFFICE_LILYPOND_ROOT,
+        input: fileURLToPath(new URL('./fixtures/lilypond/articulate.ly', import.meta.url)),
+        workDir,
+      })
+      const notes = run.events.split('\n').filter((l) => l.startsWith('note\t'))
+      expect(notes.map((l) => /dur=([^\t]*)/.exec(l)![1])).toEqual([
+        '2/0/1/1',
+        '2/0/1/1',
+        '1/0/1/1',
+      ])
+      expect(run.events).toContain('type=staccato')
+    } finally {
+      await rm(workDir, { recursive: true, force: true })
+    }
+  }, 60_000)
 })
 
 /** Sounding notes of a MusicXML text: [onset in quarters, key] for every non-grace note start. */
