@@ -251,8 +251,8 @@ describe('delivery model jobs', () => {
       'a: process word "editable"',
       'a: bare language code "en"',
     ])
-    // words that look like a code are tags: AI, lo-fi, co-op
-    expect(checkTagsEn({ a: ['AI', 'ai', 'lo-fi', 'co-op', 'ar-SA'] }, ['a'])).toEqual([
+    // words that look like a code are tags: AI, lo-fi, co-op, French or
+    expect(checkTagsEn({ a: ['AI', 'ai', 'lo-fi', 'co-op', 'or', 'ar-SA'] }, ['a'])).toEqual([
       'a: duplicate "ai"',
       'a: bare language code "ar-SA"',
     ])
@@ -264,6 +264,12 @@ describe('delivery model jobs', () => {
         'a',
       ]),
     ).toEqual(['a zh: "poster!" is neither Chinese nor a Latin name'])
+    // a place name stays in its own Latin spelling, accents included
+    expect(
+      checkTagsI18n({ a: { zh: ['海报', '蓝色', 'Čičmany'], fr: ['affiche', 'bleu', 'calme'] } }, [
+        'a',
+      ]),
+    ).toEqual([])
     expect(checkLexicon({ blue: ['blau'], red: [] }, ['blue', 'red'])).toEqual([
       'red: needs 1-3 distinct trimmed terms',
     ])
