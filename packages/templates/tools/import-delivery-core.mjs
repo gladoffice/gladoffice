@@ -7,6 +7,7 @@
  */
 import { createHash } from 'node:crypto'
 import { parseWithOffsets } from './infer-roles-core.mjs'
+import { mapFont, needsFont, textElements } from '../scripts/translations-core.mjs'
 
 /*
  * A delivery's label: the numbered form `NNN` (deliveries 001–019) or a series label `A01`,
@@ -1140,4 +1141,36 @@ export function verifyTranslations(entries, summary, templates, ledger, later = 
   for (const rel of Object.keys(listed))
     if (!(rel in entries)) problems.push(`${rel}: in summary.json translations but not delivered`)
   return problems
+}
+
+/**
+ * What the import does with a translation Dot delivered with a new template (package B):
+ * `{ hold }` with the reason when the file is not a translation we ship (no `texts`, as
+ * Dot's name-and-tags files; or the template's own language, which a translation never
+ * restates); else the translation with its `fonts` completed as `translations.mjs apply`
+ * sets them (a hosted family wherever the one named, Dot's or the element's, cannot draw
+ * the text; Dot's choice kept where it can); null when nothing changes.
+ * @param {any} template
+ * @param {any} tr the delivered translation
+ * @param {string} lang the translation's language
+ * @param {string} templateLang the template's detected language
+ * @param {Record<string, any>} families the hosted font families
+ */
+export function deliveredTranslation(template, tr, lang, templateLang, families) {
+  if (typeof tr.texts !== 'object' || tr.texts === null) return { hold: 'no texts' }
+  if (lang === templateLang) return { hold: "the template's own language" }
+  const fonts = { ...tr.fonts }
+  let changed = false
+  for (const { key, el } of textElements(template)) {
+    const text = tr.texts[key]
+    if (typeof text !== 'string') continue
+    const family = fonts[key] ?? el.fontFamily
+    if (!needsFont(family, text, lang, families)) continue
+    fonts[key] = mapFont(family, lang, families)
+    changed = true
+  }
+  if (!changed) return null
+  // the order apply writes: texts, fonts, then the rest
+  const { texts, fonts: _, ...rest } = tr
+  return { translation: { texts, fonts, ...rest } }
 }

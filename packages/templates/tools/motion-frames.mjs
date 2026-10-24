@@ -21,7 +21,12 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { TEMPLATES_ROOT, inlineAssetsForRender, withRenderPage } from './lib/browser.mjs'
+import {
+  TEMPLATES_ROOT,
+  inlineAssetsForRender,
+  viewportOf,
+  withRenderPage,
+} from './lib/browser.mjs'
 
 const args = process.argv.slice(2)
 const opt = (k) => {
@@ -70,8 +75,9 @@ await withRenderPage(async (page) => {
     mkdirSync(frames, { recursive: true })
     const report = []
     for (let i = 0; i < t.pages.length; i++) {
-      const height = Math.min(t.pages[i].height ?? t.height, Math.round(t.width * 1.8))
-      await page.setViewportSize({ width: t.width, height })
+      const view = viewportOf(t, i)
+      const height = Math.min(view.height, Math.round(t.width * 1.8))
+      await page.setViewportSize({ width: view.width, height })
       const info = await page.evaluate(([tt, n]) => window.__playPage(tt, n), [t, i])
       // the automatic run, then each click step one after the other
       const starts = [0]

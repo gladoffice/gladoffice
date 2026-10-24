@@ -41,6 +41,15 @@ export async function withBrowser(fn, { deviceScaleFactor = 1 } = {}) {
   }
 }
 
+/**
+ * The viewport for page `index` of a template: the page's own height (long web pages) or
+ * the template's, in whole pixels as browsers want them, rounded up so nothing is cut.
+ */
+export const viewportOf = (t, index) => ({
+  width: Math.ceil(t.width),
+  height: Math.ceil(t.pages[index].height ?? t.height),
+})
+
 /** Boot (or reuse via GLADOFFICE_RENDER_URL) the artboard dev server and open render.html */
 export async function withRenderPage(fn, opts = {}) {
   let server = null

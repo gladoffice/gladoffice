@@ -408,10 +408,8 @@ function measureInPage(ids) {
 }
 
 async function renderAndMeasure(page, template, index, elementIds) {
-  await page.setViewportSize({
-    width: template.width,
-    height: template.pages[index].height ?? template.height,
-  })
+  const { viewportOf } = await import('./lib/browser.mjs')
+  await page.setViewportSize(viewportOf(template, index))
   await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [template, index])
   return page.evaluate(measureInPage, elementIds)
 }
