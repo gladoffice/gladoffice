@@ -25,6 +25,7 @@ import {
   normalizeVoice,
   readNote,
   type RawNote,
+  type ReadOrnament,
   type Report,
 } from './musicxml-notes'
 import {
@@ -171,7 +172,17 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
   const changes: Change[] = []
   const rawParts: MeasureData[][] = []
   const partials = new Map<number, { ticks: number; report: Report }>()
-  const ramps: { index: number; type: string; at: number; report: Report }[] = []
+  const ramps: {
+    index: number
+    type: string
+    at: number
+    report: Report
+    words: string
+    staff: string
+    directions: DirectionMark[]
+  }[] = []
+  /** mid-bar tempo changes by bar */
+  const tempoAt = new Map<number, { at: number; bpm: number; report: Report }[]>()
   const setField = (bar: Bar, field: keyof Bar, v: unknown, r: Report) => {
     if (bar[field] !== undefined && JSON.stringify(bar[field]) !== JSON.stringify(v)) {
       r('approximated', `conflicting ${field}; first part's value used`)
@@ -183,7 +194,12 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
     const measures: MeasureData[] = []
     let divisions = 1,
       meter: TimeSig = [4, 4],
-      transpose = 0
+      transpose = 0,
+      fifths = 0
+    /** staves whose text crescendo has dashes still running */
+    const openDashes = new Set<string>()
+    /** a trill whose wavy line is open, by staff: where its note ends */
+    const openWavy = new Map<string, { measure: number; end: number; tied: boolean }>()
     let activeEnding: number[] | undefined
     for (let mi = 0; mi < bars.length; mi++) {
       const measure = part.measures[mi],
@@ -198,10 +214,29 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
       let cursor = 0,
         maxTime = 0
+      /** the alteration of each letter and octave so far in the measure, by staff */
+      const accidentals = new Map<string, number>()
+      const keyAlter = (letter: string) => {
+        const order = fifths >= 0 ? 'FCGDAEB' : 'BEADGCF'
+        const count = Math.min(7, Math.abs(fifths))
+        return order.slice(0, count).includes(letter) ? Math.sign(fifths) : 0
+      }
       let nextMeter: TimeSig | undefined
       const last = new Map<string, RawNote>()
       const openTuplets = new Map<string, Set<string>>()
       const addChange = (field: Change['field'], v: Change['value'], at = cursor) => {
+        if (field === 'tempo' && at > 1e-6 && at < barTicks(meter) - 1e-6) {
+          // a mid-bar tempo stays at its tick (docs/spec/music.md, Schema 3)
+          const tick = Math.round(at)
+          if (!close(tick, at)) r('approximated', 'mid-bar tempo rounded to a whole tick')
+          const list = tempoAt.get(mi) ?? []
+          tempoAt.set(mi, list)
+          const same = list.find((t) => t.at === tick)
+          if (same && same.bpm !== v)
+            r('approximated', "conflicting tempo; first part's value used")
+          else if (!same) list.push({ at: tick, bpm: v as number, report: r })
+          return
+        }
         const index = mi + (at > 1e-6 ? 1 : 0)
         if (index !== mi) r('approximated', `mid-bar ${field} moved to next bar start`)
         if (index >= bars.length) {
@@ -211,6 +246,20 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
         changes.push({ index, field, value: v, report: r })
       }
       const direction = (result: DirectionResult, at: number) => {
+        const staff = result.staff ?? '1'
+        if (result.dashesStop && openDashes.delete(staff))
+          result.marks.push({
+            at,
+            staff,
+            voice: '',
+            skipGrace: 0,
+            marks: { hairpin: 'end' },
+            report: r,
+          })
+        for (const mark of result.marks)
+          if (mark.marks.hairpinText?.dashes) openDashes.add(mark.staff)
+          else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')
+            openDashes.delete(mark.staff)
         for (const mark of result.marks) {
           const v = mark.voice ? (part.voices.get(mark.staff)?.get(mark.voice) ?? 1) : 1
           mark.skipGrace = (data.notes.get(mark.staff)?.get(v) ?? []).filter(
@@ -219,7 +268,16 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
         }
         data.directions.push(...result.marks)
         if (result.tempo !== undefined) addChange('tempo', result.tempo, at)
-        if (result.ramp) ramps.push({ index: mi, at, type: result.ramp, report: r })
+        if (result.ramp)
+          ramps.push({
+            index: mi,
+            at,
+            type: result.ramp,
+            report: r,
+            words: result.rampWords ?? result.ramp,
+            staff,
+            directions: data.directions,
+          })
         for (const [key, v] of Object.entries(result.fields)) setField(bar, key as keyof Bar, v, r)
       }
       for (const node of measure.children) {
@@ -228,7 +286,10 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             divisions = number(node, 'divisions')
             if (!(divisions > 0)) throw new Error('MusicXML: divisions must be positive')
           }
-          for (const key of children(node, 'key')) addChange('key', readKey(key, r))
+          for (const key of children(node, 'key')) {
+            addChange('key', readKey(key, r))
+            fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
+          }
           for (const time of children(node, 'time')) {
             const newMeter = readTime(time, r)
             if (cursor > 1e-6) nextMeter = newMeter
@@ -274,7 +335,39 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
           const voiceMap = part.voices.get(staff)!
           if (!voiceMap.has(voice)) voiceMap.set(voice, voiceMap.size + 1)
           const voiceNo = voiceMap.get(voice)!
-          const raw = readNote(node, divisions, transpose, r, barTicks(meter))
+          const raw = readNote(
+            node,
+            divisions,
+            transpose,
+            r,
+            barTicks(meter),
+            (letter, octave) => accidentals.get(`${staff}:${letter}${octave}`) ?? keyAlter(letter),
+          )
+          const written = child(node, 'pitch')
+          if (written)
+            accidentals.set(
+              `${staff}:${value(written, 'step')}${number(written, 'octave')}`,
+              number(written, 'alter'),
+            )
+          if (raw.event.orn?.line)
+            openWavy.set(staff, {
+              measure: mi,
+              end: cursor + raw.ticks,
+              tied: !!raw.event.tie,
+            })
+          if (raw.wavyStop) {
+            const open = openWavy.get(staff)
+            openWavy.delete(staff)
+            const start = child(node, 'chord')
+              ? (last.get(`${staff}:${voice}`)?.start ?? cursor)
+              : cursor
+            if (
+              open &&
+              !open.tied &&
+              (mi > open.measure || (mi === open.measure && start > open.end + 1e-6))
+            )
+              r('approximated', "trill wavy line past its note's end drawn over the note")
+          }
           const key = `${staff}:${voice}`
           if (!child(node, 'chord')) {
             const open = openTuplets.get(key) ?? new Set<string>()
@@ -407,12 +500,35 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
       Object.assign(doc.global, { [change.field === 'tempo' ? 'bpm' : change.field]: change.value })
     else Object.assign(bars[change.index]!, { [change.field]: change.value })
   }
+  for (const [i, list] of tempoAt) {
+    const sorted = list.sort((a, b) => a.at - b.at)
+    const length = sectionContexts(doc, doc.sections[0]!)[i]!.ticks
+    const kept = sorted.filter((t) => t.at < length)
+    if (kept.length < sorted.length) sorted[0]!.report('dropped', 'tempo change after the bar end')
+    if (kept.length) bars[i]!.tempoAt = kept.map((t) => ({ at: t.at, bpm: t.bpm }))
+  }
   for (const [i, p] of partials)
     if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
       bars[i]!.partial = p.ticks
-  const uniqueRamps = ramps.filter(
+  // a rit. or accel. where the tempo changes at once: the change plays, the word is shown
+  const stepped = (ramp: (typeof ramps)[number]) =>
+    ramp.at < 1e-6
+      ? ramp.index > 0 && bars[ramp.index]!.tempo !== undefined
+      : (tempoAt.get(ramp.index) ?? []).some((t) => close(t.at, Math.round(ramp.at)))
+  for (const ramp of ramps)
+    if (stepped(ramp))
+      ramp.directions.push({
+        at: ramp.at,
+        staff: ramp.staff,
+        voice: '',
+        skipGrace: 0,
+        marks: { words: [ramp.words] },
+        report: ramp.report,
+      })
+  const gradual = ramps.filter((ramp) => !stepped(ramp))
+  const uniqueRamps = gradual.filter(
     (r, i) =>
-      ramps.findIndex(
+      gradual.findIndex(
         (other) => other.index === r.index && other.at === r.at && other.type === r.type,
       ) === i,
   )
@@ -476,6 +592,18 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
             if (!close(next.start, at))
               direction.report('approximated', 'direction moved to nearest following voice event')
             for (const [key, v] of Object.entries(direction.marks)) {
+              if (key === 'ornAcc') {
+                const orn = next.event.orn as ReadOrnament | undefined
+                if (!orn) {
+                  direction.report('dropped', 'accidental words without an ornament')
+                  continue
+                }
+                const field = orn.type === 'mordent' ? 'lower' : 'upper'
+                const natural = field === 'lower' ? orn.lowerNatural : orn.upperNatural
+                orn[field] = natural! + (v as number)
+                orn[field === 'lower' ? 'accLower' : 'accUpper'] = v as 0
+                continue
+              }
               const merged = mergeMark(key, next.event[key as 'dyn'] as unknown, v)
               if (merged === undefined)
                 direction.report('approximated', `colliding ${key}; last mark used`)

@@ -156,20 +156,98 @@ function harmonyXml(symbol: string): string {
   const alter = (s: string) => [...s].reduce((n, c) => n + (c === '#' ? 1 : -1), 0)
   return `<harmony><root><root-step>${match[1]}</root-step>${match[2] ? tag('root-alter', alter(match[2])) : ''}</root><kind text="${x(match[3]!)}">other</kind>${match[4] ? `<bass><bass-step>${match[4]}</bass-step>${match[5] ? tag('bass-alter', alter(match[5])) : ''}</bass>` : ''}</harmony>`
 }
-function eventDirections(e: NoteEvent, voice: number): string {
+/** How a hairpin `end` is written: after a text crescendo with dashes, as their stop. */
+type EndKind = 'dashes' | 'wedge'
+function eventDirections(e: NoteEvent, voice: number, end: EndKind | undefined): string {
   let out = ''
   const v = tag('voice', voice)
-  if (e.dyn) out += direction(`<dynamics><${e.dyn}/></dynamics>`, v)
-  if (e.hairpin)
+  if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
+  if (e.words?.length)
     out += direction(
-      `<wedge type="${{ cresc: 'crescendo', dim: 'diminuendo', end: 'stop' }[e.hairpin]}"/>`,
+      e.words.map((w) => tag('words', x(w))).join('</direction-type><direction-type>'),
       v,
     )
+  if (e.tech)
+    out += direction(
+      tag('words', e.tech === 'pizz' ? 'pizz.' : 'arco'),
+      v + sound(`pizzicato="${e.tech === 'pizz' ? 'yes' : 'no'}"`),
+    )
+  if (e.ottava)
+    out += direction(
+      e.ottava === 'end'
+        ? '<octave-shift type="stop"/>'
+        : `<octave-shift type="${e.ottava.endsWith('a') ? 'down' : 'up'}" size="${e.ottava.startsWith('15') ? 15 : 8}"/>`,
+      v,
+    )
+  if (e.dyn)
+    out += direction(
+      `<dynamics>${e.dyn === 'fzp' ? '<other-dynamics>fzp</other-dynamics>' : `<${e.dyn}/>`}</dynamics>`,
+      v,
+    )
+  if (e.hairpin === 'end' && end === 'dashes')
+    out += direction('<dashes type="stop" number="1"/>', v)
+  else if (e.hairpin === 'end') out += direction('<wedge type="stop"/>', v)
+  if ((e.hairpin === 'cresc' || e.hairpin === 'dim') && e.hairpinText)
+    out += direction(
+      `${tag('words', x(e.hairpinText.text))}${e.hairpinText.dashes ? '</direction-type><direction-type><dashes type="start" number="1"/>' : ''}`,
+      v,
+    )
+  else if (e.hairpin === 'cresc' || e.hairpin === 'dim')
+    out += direction(`<wedge type="${e.hairpin === 'cresc' ? 'crescendo' : 'diminuendo'}"/>`, v)
   if (e.pedal)
     out += direction(
       `<pedal type="${{ down: 'start', up: 'stop', change: 'change' }[e.pedal]}"/>`,
       v,
     )
+  return out
+}
+const ORNAMENT_TAGS: Record<NonNullable<NoteEvent['orn']>['type'], string> = {
+  trill: 'trill-mark',
+  turn: 'turn',
+  delayedTurn: 'delayed-turn',
+  invertedTurn: 'inverted-turn',
+  delayedInvertedTurn: 'delayed-inverted-turn',
+  mordent: 'mordent',
+  invertedMordent: 'inverted-mordent',
+}
+const ACCIDENTAL_NAMES: Record<number, string> = {
+  [-2]: 'flat-flat',
+  [-1]: 'flat',
+  0: 'natural',
+  1: 'sharp',
+  2: 'double-sharp',
+}
+/**
+ * An ornament with its auxiliaries as accidental-marks against the letter above or below
+ * the note as we spell it: visible when the score shows one, else hidden, so a re-import
+ * finds exactly the stored pitches.
+ */
+function ornamentsXml(e: NoteEvent, report: InterchangeNote[]): string {
+  const orn = e.orn
+  if (!orn || e.pitch === null) return ''
+  const letters = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
+  const naturals = [0, 2, 4, 5, 7, 9, 11]
+  const letter = letters[e.pitch % 12]!
+  const octave = Math.floor(e.pitch / 12) - 1
+  const natural = (direction: 1 | -1) => {
+    const total = letter + direction
+    return (octave + 1 + Math.floor(total / 7)) * 12 + naturals[(total + 7) % 7]!
+  }
+  let out = `<${ORNAMENT_TAGS[orn.type]}/>`
+  if (orn.line) out += '<wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>'
+  for (const [pitch, direction, shown] of [
+    [orn.upper, 1, orn.accUpper],
+    [orn.lower, -1, orn.accLower],
+  ] as const) {
+    if (pitch === undefined) continue
+    const alter = pitch - natural(direction)
+    const name = ACCIDENTAL_NAMES[alter]
+    if (!name) {
+      report.push({ kind: 'approximated', what: 'ornament auxiliary beyond a double accidental' })
+      continue
+    }
+    out += `<accidental-mark placement="${direction === 1 ? 'above' : 'below'}"${shown === undefined ? ' print-object="no"' : ''}>${name}</accidental-mark>`
+  }
   return out
 }
 function barDirections(bar: Bar, bpm: number, rampFrom: number): string {
@@ -224,8 +302,24 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       for (const voice of voicesIn(events))
         for (const e of timeVoice(voiceEvents(events, voice)))
           divisions = lcm(divisions, denominator(e.ticks / 48))
+      for (const t of bar.tempoAt ?? []) divisions = lcm(divisions, denominator(t.at / 48))
     }
     const units = (ticks: number) => Math.round((ticks * divisions) / 48)
+    // how each hairpin end is written, from the hairpin before it in time
+    const ends = new Map<NoteEvent, EndKind>()
+    let opening: NoteEvent | undefined
+    for (const { bar, ticks } of bars) {
+      const events = barEvents(doc, bar, track.id, ticks)
+      const timed = voicesIn(events)
+        .flatMap((v) => timeVoice(voiceEvents(events, v)))
+        .sort((a, b) => a.start - b.start)
+      for (const { event } of timed) {
+        if (event.hairpin === 'end')
+          ends.set(event, opening?.hairpinText?.dashes ? 'dashes' : 'wedge')
+        if (event.hairpin === 'cresc' || event.hairpin === 'dim') opening = event
+        else if (event.hairpin === 'end' || event.dyn) opening = undefined
+      }
+    }
     const measures = bars
       .map(({ bar, key, timeSig, ticks }, bi) => {
         let content = '<attributes>' + (bi === 0 ? tag('divisions', divisions) : '')
@@ -242,6 +336,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           bi === 0 ? doc.global.bpm : (bar.tempo ?? 0),
           bars.slice(0, bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
         )
+        for (const t of bar.tempoAt ?? [])
+          content += `<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${t.bpm}</per-minute></metronome></direction-type>${tag('offset', units(t.at))}${sound(`tempo="${t.bpm}"`)}</direction>`
         if (bar.repeatStart || bar.ending)
           content += `<barline location="left">${bar.ending ? `<ending number="${bar.ending.join(', ')}" type="start"/>` : ''}${bar.repeatStart ? '<repeat direction="forward"/>' : ''}</barline>`
         // Offset harmonies from bar start; they do not advance the MusicXML cursor.
@@ -258,8 +354,14 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           if (vi) content += `<backup>${tag('duration', units(ticks))}</backup>`
           const ve = voiceEvents(events, voice),
             timed = timeVoice(ve)
+          const pairs = new Set<NoteEvent>()
+          ve.forEach((e, ei) => {
+            if (!e.trem?.pair) return
+            const next = ve.slice(ei + 1).find((n) => !n.grace)
+            if (next) pairs.add(e).add(next)
+          })
           timed.forEach(({ event: e, ticks: duration }, ei) => {
-            content += eventDirections(e, voice)
+            content += eventDirections(e, voice, ends.get(e))
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
             const incoming =
@@ -279,6 +381,22 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 `<articulations>${arts.map((a) => `<${a}/>`).join('')}</articulations>`,
               )
             if (e.art?.includes('fermata')) notations.push('<fermata/>')
+            for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
+            for (const k of e.slur?.start ?? [])
+              notations.push(`<slur type="start" number="${k}"/>`)
+            const ornaments = ornamentsXml(e, report)
+            const tremolo = e.trem
+              ? `<tremolo type="${e.trem.pair ? 'start' : e.trem.unmeasured ? 'unmeasured' : 'single'}">${e.trem.marks}</tremolo>`
+              : pairs.has(e)
+                ? `<tremolo type="stop">${
+                    ve
+                      .slice(0, ei)
+                      .reverse()
+                      .find((n) => n.trem?.pair)?.trem?.marks ?? 3
+                  }</tremolo>`
+                : ''
+            if (ornaments || tremolo)
+              notations.push(`<ornaments>${ornaments}${tremolo}</ornaments>`)
             for (const [pi, pitch] of (pitches.length ? pitches : [null]).entries()) {
               content += `<note${e.vel !== undefined ? ` dynamics="${e.vel * 100}"` : ''}>`
               if (e.grace)
@@ -290,11 +408,16 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               const starts = pitch !== null && starting.includes(pitch)
               if (stops) content += '<tie type="stop"/>'
               if (starts) content += '<tie type="start"/>'
+              // a two-note tremolo is written at twice its sounding value, 2:1
+              const paired = pairs.has(e) && e.dur.base > 1
               content +=
                 tag('voice', voice) +
-                tag('type', TYPES[Math.log2(e.dur.base)]!) +
+                tag('type', TYPES[Math.log2(paired ? e.dur.base / 2 : e.dur.base)]!) +
                 '<dot/>'.repeat(e.dur.dots ?? 0)
-              if (group && !e.grace)
+              if (paired)
+                content +=
+                  '<time-modification><actual-notes>2</actual-notes><normal-notes>1</normal-notes></time-modification>'
+              else if (group && !e.grace)
                 content += `<time-modification><actual-notes>${group.tuplet.n}</actual-notes><normal-notes>${group.tuplet.m}</normal-notes><normal-type>${TYPES[Math.log2(group.tuplet.unit)]}</normal-type></time-modification>`
               const own = [
                 ...(stops ? ['<tied type="stop"/>'] : []),

@@ -2,6 +2,9 @@
 /** Note decoding and mechanical voice/grid normalization. */
 import {
   ARTICULATIONS,
+  ornamentNeeds,
+  type Ornament,
+  type OrnamentType,
   DURATION_BASES,
   durationTicks,
   durationFor,
@@ -13,7 +16,7 @@ import {
   type Tuplet,
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
-import { readDynamic } from './musicxml-directions'
+import { readDynamics } from './musicxml-directions'
 
 export type Report = (kind: 'dropped' | 'approximated', what: string) => void
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
@@ -27,7 +30,34 @@ export interface RawNote {
   nested?: boolean
   /** the pitches whose tie starts here */
   tied: number[]
+  /** a trill's wavy line stops on this note */
+  wavyStop?: boolean
+  /** the second note of a two-note tremolo */
+  tremStop?: boolean
 }
+/** An ornament as read: its auxiliaries before an accidental written as words (import only). */
+export type ReadOrnament = Ornament & { upperNatural?: number; lowerNatural?: number }
+const ORNAMENT_NAMES: Record<string, OrnamentType> = {
+  'trill-mark': 'trill',
+  turn: 'turn',
+  'delayed-turn': 'delayedTurn',
+  'inverted-turn': 'invertedTurn',
+  'delayed-inverted-turn': 'delayedInvertedTurn',
+  mordent: 'mordent',
+  'inverted-mordent': 'invertedMordent',
+}
+const ACCIDENTAL_ALTERS: Record<string, number> = {
+  natural: 0,
+  sharp: 1,
+  flat: -1,
+  'double-sharp': 2,
+  'sharp-sharp': 2,
+  'flat-flat': -2,
+  'double-flat': -2,
+}
+const LETTERS = 'CDEFGAB'
+/** The alteration a letter has at this point of the measure: earlier notes, else the key. */
+export type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
@@ -37,6 +67,7 @@ export function readNote(
   transpose: number,
   report: Report,
   measureTicks: number,
+  auxAlter: AuxAlter = () => 0,
 ): RawNote {
   const grace = child(node, 'grace')
   const rest = child(node, 'rest')
@@ -108,8 +139,89 @@ export function readNote(
   )
   if (tie && !grace && midi !== null) event.tie = true
   const notations = child(node, 'notations')
-  for (const dynamic of child(notations, 'dynamics')?.children ?? [])
-    event.dyn = readDynamic(dynamic.name, report)
+  const notated = readDynamics(child(notations, 'dynamics'), report)
+  if (notated.dyn) event.dyn = notated.dyn
+  if (notated.words.length) event.words = notated.words
+  const slurs = children(notations, 'slur')
+  const slurNumber = (t: Xml) => Math.max(1, Math.min(16, Number(t.attrs.number ?? 1) || 1))
+  const ends = [...new Set(slurs.filter((t) => t.attrs.type === 'stop').map(slurNumber))]
+  const starts = [...new Set(slurs.filter((t) => t.attrs.type === 'start').map(slurNumber))]
+  if (ends.length || starts.length)
+    event.slur = {
+      ...(starts.length ? { start: starts } : {}),
+      ...(ends.length ? { end: ends } : {}),
+    }
+  let wavyStop = false
+  let tremStop = false
+  for (const ornaments of children(notations, 'ornaments')) {
+    let line = false
+    const marks = children(ornaments, 'accidental-mark')
+    for (const mark of ornaments.children) {
+      const type = ORNAMENT_NAMES[mark.name]
+      if (type) {
+        if (event.orn) {
+          report('dropped', `second ornament ${mark.name}`)
+          continue
+        }
+        if (midi === null || grace) {
+          report('dropped', mark.name)
+          continue
+        }
+        const needs = ornamentNeeds(type)
+        const step = value(pitch, 'step')
+        const octave = number(pitch, 'octave')
+        const at = LETTERS.indexOf(step)
+        const neighbour = (direction: 1 | -1) => {
+          const total = at + direction
+          const letter = LETTERS[(total + 7) % 7]!
+          const o = octave + Math.floor(total / 7)
+          return { letter, natural: (o + 1) * 12 + stepPitch[letter]! + transpose, octave: o }
+        }
+        const orn: ReadOrnament = { type }
+        const written = (placement: 'above' | 'below') =>
+          marks.find((m) =>
+            needs.upper && needs.lower ? (m.attrs.placement ?? 'above') === placement : true,
+          )
+        for (const [direction, key] of [
+          [1, 'upper'],
+          [-1, 'lower'],
+        ] as const) {
+          if (!needs[key]) continue
+          const n = neighbour(direction)
+          const mark = written(direction === 1 ? 'above' : 'below')
+          const alter = mark ? ACCIDENTAL_ALTERS[value(mark)] : undefined
+          if (mark && alter === undefined) report('dropped', `accidental-mark ${value(mark)}`)
+          orn[key] = n.natural + (alter ?? auxAlter(n.letter, n.octave))
+          orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = n.natural
+          // a hidden accidental-mark only fixes the pitch (our export writes one)
+          if (alter !== undefined && mark!.attrs['print-object'] !== 'no')
+            orn[key === 'upper' ? 'accUpper' : 'accLower'] = alter as -1
+        }
+        event.orn = orn
+      } else if (mark.name === 'wavy-line') {
+        if (mark.attrs.type === 'start') line = true
+        if (mark.attrs.type === 'stop') wavyStop = true
+      } else if (mark.name === 'tremolo') {
+        const type = mark.attrs.type ?? 'single'
+        const count = Number(value(mark) || 3)
+        const marks = Math.max(1, Math.min(4, Math.round(count))) as 1 | 2 | 3 | 4
+        if (count !== marks) report('approximated', `tremolo of ${count} marks as ${marks}`)
+        if (midi === null || grace) report('dropped', 'tremolo')
+        else if (type === 'stop') tremStop = true
+        else if (type === 'single' || type === 'unmeasured' || type === 'start')
+          event.trem = {
+            marks,
+            ...(type === 'start' ? { pair: true as const } : {}),
+            ...(type === 'unmeasured' ? { unmeasured: true as const } : {}),
+          }
+        else report('dropped', `tremolo ${type}`)
+      } else if (mark.name !== 'accidental-mark') report('dropped', mark.name)
+    }
+    if (line) {
+      if (event.orn?.type === 'trill') event.orn.line = true
+      else report('dropped', 'wavy-line')
+    }
+  }
   const arts: NonNullable<NoteEvent['art']> = []
   for (const a of child(notations, 'articulations')?.children ?? []) {
     let art = a.name
@@ -123,11 +235,26 @@ export function readNote(
   if (child(notations, 'fermata')) arts.push('fermata')
   if (arts.length) event.art = [...new Set(arts)]
   for (const n of notations?.children ?? []) {
-    if (['articulations', 'fermata', 'tied', 'tuplet', 'dynamics'].includes(n.name)) continue
-    if (n.name === 'ornaments' || n.name === 'technical') {
+    if (
+      ['articulations', 'fermata', 'tied', 'tuplet', 'dynamics', 'slur', 'ornaments'].includes(
+        n.name,
+      )
+    )
+      continue
+    if (n.name === 'technical') {
       for (const mark of n.children) report('dropped', mark.name)
     } else report('dropped', n.name)
   }
+  // a two-note tremolo's 2:1 time modification is the tremolo's, not a tuplet
+  if ((event.trem?.pair || tremStop) && ratio?.n === 2 && ratio.m === 1 && dur.base <= 32) {
+    ratio = undefined
+    dur = { ...dur, base: (dur.base * 2) as Duration['base'] }
+    event.dur = dur
+  } else if (event.trem?.pair || tremStop)
+    report(
+      'approximated',
+      'two-note tremolo without a 2:1 time modification drawn at its sounding value',
+    )
   if (child(node, 'lyric')) report('dropped', 'lyrics')
   for (const n of node.children)
     if (
@@ -174,6 +301,8 @@ export function readNote(
     stop: tuplets.some((t) => t.attrs.type === 'stop'),
     nested: tuplets.filter((t) => t.attrs.type === 'start').length > 1,
     tied: tie && midi !== null && !grace ? [midi] : [],
+    ...(wavyStop ? { wavyStop } : {}),
+    ...(tremStop ? { tremStop } : {}),
   }
 }
 
@@ -213,8 +342,23 @@ export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
       delete e.art
       delete e.dyn
       delete e.hairpin
+      delete e.hairpinText
       delete e.pedal
       delete e.tuplet
+      delete e.orn
+      delete e.tech
+      delete e.ottava
+      delete e.words
+      delete e.rehearsal
+      if (e.slur?.start) {
+        // the slur starts on the first fragment and ends on the last
+        e.slur = e.slur.end ? { end: e.slur.end } : undefined
+        if (!e.slur) delete e.slur
+      }
+    }
+    if (i < durations.length - 1 && e.slur?.end && durations.length > 1) {
+      e.slur = e.slur.start ? { start: e.slur.start } : undefined
+      if (!e.slur) delete e.slur
     }
     if (event.pitch !== null && i < durations.length - 1) e.tie = true
     return e

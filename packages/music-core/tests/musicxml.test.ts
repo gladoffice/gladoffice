@@ -122,28 +122,24 @@ describe('MusicXML', () => {
   it('musicxml reports unsupported semantics with source part and measure', async () => {
     const { doc, report } = await importMusicXml(await fixture('reports.musicxml'))
     for (const what of [
-      'slur',
-      'trill-mark',
-      'turn',
-      'mordent',
-      'tremolo',
       'fingering',
       'arpeggiate',
       'glissando',
       'lyrics',
+      'second ornament turn',
+      'second ornament mordent',
     ])
       expect(report.filter((r) => r.what === what)).toEqual([
         { kind: 'dropped', part: 'Piano', measure: 17, what },
       ])
-    expect(report).toContainEqual({
-      kind: 'approximated',
-      part: 'Piano',
-      measure: 17,
-      what: 'ppp as pp',
-    })
+    for (const what of ['slur', 'trill-mark', 'tremolo', 'ppp as pp'])
+      expect(report.some((r) => r.what === what)).toBe(false)
     expect(doc.sections[0]?.bars[0]?.notes.track1?.[0]).toMatchObject({
-      dyn: 'pp',
+      dyn: 'ppp',
       art: ['staccato', 'accent'],
+      slur: { start: [1] },
+      orn: { type: 'trill', upper: 62 },
+      trem: { marks: 3 },
     })
     full(doc)
     await roundTrip(doc)
@@ -188,10 +184,13 @@ describe('MusicXML', () => {
     const { doc, report } = await importMusicXml(xml)
     const events = Object.values(doc.sections[0]!.bars[0]!.notes)[0]!
     expect(events.map((e) => e.hairpin)).toEqual(['cresc', 'dim', 'dim', undefined])
-    expect(report.filter((r) => r.what.includes('hairpin')).map((r) => r.what)).toEqual([
-      'text cresc. as a crescendo hairpin',
-      'text decresc. as a diminuendo hairpin',
+    expect(events.map((e) => e.hairpinText)).toEqual([
+      { text: 'cresc.' },
+      undefined,
+      { text: 'decresc.' },
+      undefined,
     ])
+    expect(report.filter((r) => r.what.includes('hairpin'))).toEqual([])
   })
 
   it('musicxml reports fifth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties', async () => {
@@ -292,7 +291,7 @@ describe('MusicXML', () => {
         kind: 'dropped',
         part: 'Piano',
         measure: 17,
-        what: 'slur',
+        what: 'second ornament turn',
       })
       const saved = parseMusicFile(await readFile(join(dir, 'reports.gladmusic')))
       expect(saved).toEqual((await importMusicXml(await fixture('reports.musicxml'))).doc)
@@ -390,4 +389,142 @@ describe('MusicXML', () => {
       await roundTrip(result.doc)
     },
   )
+})
+
+describe('MusicXML schema 3 marks', () => {
+  const pitch = (step: string, octave = 4, alter = 0) =>
+    `<pitch><step>${step}</step>${alter ? `<alter>${alter}</alter>` : ''}<octave>${octave}</octave></pitch>`
+  const q = (step: string, extra = '', octave = 4, alter = 0, type = 'quarter', duration = 12) =>
+    `<note>${pitch(step, octave, alter)}<duration>${duration}</duration><type>${type}</type>${extra}</note>`
+  const direction = (types: string, extra = '') =>
+    `<direction>${types
+      .split('|')
+      .map((t) => `<direction-type>${t}</direction-type>`)
+      .join('')}${extra}</direction>`
+  const events = (doc: MusicDoc, bar = 0) => Object.values(doc.sections[0]!.bars[bar]!.notes)[0]!
+
+  it('musicxml keeps slurs, nested and across bars, and exports them', async () => {
+    const slur = (type: string, number = 1) =>
+      `<notations><slur type="${type}" number="${number}"/></notations>`
+    const xml = score(
+      `<measure number="1">${attrs}${q('C', slur('start'))}${q('D', slur('start', 2))}${q('E', slur('stop', 2))}${q('F')}</measure><measure number="2">${q('G', slur('stop'))}${q('A', '<notations><slur type="start" number="1"/><slur type="stop" number="1"/></notations>')}${q('B')}${q('C', '', 5)}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.filter((r) => r.what.includes('slur'))).toEqual([])
+    expect(events(doc).map((e) => e.slur)).toEqual([
+      { start: [1] },
+      { start: [2] },
+      { end: [2] },
+      undefined,
+    ])
+    expect(events(doc, 1)[0]!.slur).toEqual({ end: [1] })
+    expect(events(doc, 1)[1]!.slur).toEqual({ start: [1], end: [1] })
+    await roundTrip(doc)
+  })
+
+  it('musicxml keeps text crescendos with dashes and real wedges apart', async () => {
+    const xml = score(
+      `<measure number="1">${attrs}${direction('<words>molto cresc.</words>|<dashes type="start" number="1"/>')}${q('C')}${q('D')}${q('E')}${direction('<dashes type="stop" number="1"/>|<dynamics><f/></dynamics>')}${q('F')}</measure><measure number="2">${direction('<wedge type="diminuendo"/>')}${q('G')}${q('A')}${direction('<wedge type="stop"/>')}${direction('<words>dim.</words>')}${q('B')}${direction('<dynamics><p/></dynamics>')}${q('C', '', 5)}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report).toEqual([])
+    const one = events(doc)
+    expect(one[0]).toMatchObject({
+      hairpin: 'cresc',
+      hairpinText: { text: 'molto cresc.', dashes: true },
+    })
+    expect(one[3]).toMatchObject({ hairpin: 'end', dyn: 'f' })
+    const two = events(doc, 1)
+    expect(two[0]).toMatchObject({ hairpin: 'dim' })
+    expect(two[0]!.hairpinText).toBeUndefined()
+    expect(two[2]).toMatchObject({ hairpin: 'dim', hairpinText: { text: 'dim.' } })
+    await roundTrip(doc)
+    expect(exportMusicXml(doc).text).toContain('<dashes type="stop"')
+  })
+
+  it('musicxml keeps extreme and accent dynamics and cross-checks sound dynamics', async () => {
+    const dyn = (inner: string, sound?: number) =>
+      direction(
+        `<dynamics>${inner}</dynamics>`,
+        sound === undefined ? '' : `<sound dynamics="${sound}"/>`,
+      )
+    const xml = score(
+      `<measure number="1">${attrs}${dyn('<ppp/>', 17.78)}${q('C')}${dyn('<ffff/>')}${q('D')}${dyn('<pppppp/>')}${q('E')}${dyn('<sf/>', 124.44)}${q('F')}</measure>` +
+        `<measure number="2">${dyn('<sfz/>')}${q('C')}${dyn('<rfz/>')}${q('D')}${dyn('<other-dynamics>fzp</other-dynamics>', 124.44)}${q('E')}${dyn('<sfpp/>')}${q('F')}</measure>` +
+        `<measure number="3">${dyn('<other-dynamics>(</other-dynamics><p/><other-dynamics>)</other-dynamics>', 54.44)}${q('C')}${dyn('<p/><other-dynamics> dolce</other-dynamics>', 82.22)}${q('D')}${dyn('<sfzp/>')}${q('E')}${direction('<words>x</words>', '<sound dynamics="60"/>')}${q('F')}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(events(doc).map((e) => e.dyn)).toEqual(['ppp', 'ffff', 'pppp', 'sf'])
+    expect(events(doc, 1).map((e) => e.dyn)).toEqual(['sfz', 'rfz', 'fzp', 'sfpp'])
+    expect(events(doc, 2).map((e) => e.dyn)).toEqual(['p', 'p', 'sfp', undefined])
+    expect(events(doc, 2)[1]!.words).toEqual(['dolce'])
+    expect(report.map((r) => [r.measure, r.kind, r.what])).toEqual([
+      [1, 'approximated', 'pppppp as pppp'],
+      [3, 'dropped', 'sound dynamics 82.22 disagrees with p'],
+      [3, 'approximated', 'sfzp as sfp'],
+      [3, 'dropped', 'sound dynamics without a written dynamic'],
+    ])
+    const again = await importMusicXml(exportMusicXml(doc).text)
+    expect(events(again.doc, 1).map((e) => e.dyn)).toEqual(['sfz', 'rfz', 'fzp', 'sfpp'])
+    expect(events(again.doc, 2)[1]!.words).toEqual(['dolce'])
+  })
+
+  it('musicxml keeps tremolos, ornaments with accidentals and wavy lines', async () => {
+    const orn = (inner: string) => `<notations><ornaments>${inner}</ornaments></notations>`
+    const g =
+      '<attributes><divisions>12</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>'
+    const pair = (step: string, type: string) =>
+      `<note>${pitch(step)}<duration>12</duration><type>half</type><time-modification><actual-notes>2</actual-notes><normal-notes>1</normal-notes></time-modification>${orn(`<tremolo type="${type}">3</tremolo>`)}</note>`
+    const xml = score(
+      `<measure number="1">${g}${q('C', orn('<tremolo type="single">1</tremolo>'))}${q('D', orn('<tremolo type="unmeasured">3</tremolo>'))}${pair('C', 'start')}${pair('E', 'stop')}</measure>` +
+        `<measure number="2">${q('E', orn('<trill-mark/><wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>'))}${q('E', orn('<trill-mark/><accidental-mark placement="above">natural</accidental-mark>'))}${q('D', orn('<turn/>'), 5)}${q('B', orn('<inverted-mordent/>'))}</measure>` +
+        `<measure number="3">${q('F', '<accidental>natural</accidental>')}${q('E', orn('<trill-mark/>'))}${q('A', orn('<mordent/>'))}${direction('<words>♮</words>')}${q('E', orn('<trill-mark/>'), 5)}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report).toEqual([])
+    const one = events(doc)
+    expect(one.map((e) => e.trem)).toEqual([
+      { marks: 1 },
+      { marks: 3, unmeasured: true },
+      { marks: 3, pair: true },
+      undefined,
+    ])
+    expect(one[2]).toMatchObject({ pitch: 60, dur: { base: 4 } })
+    expect(one[2]!.tuplet).toBeUndefined()
+    expect(one[3]).toMatchObject({ pitch: 64, dur: { base: 4 } })
+    expect(events(doc, 1).map((e) => e.orn)).toEqual([
+      { type: 'trill', upper: 66, line: true },
+      { type: 'trill', upper: 65, accUpper: 0 },
+      { type: 'turn', upper: 76, lower: 72 },
+      { type: 'invertedMordent', upper: 72 },
+    ])
+    // F natural earlier in the measure; the natural written as words above the last trill
+    expect(events(doc, 2).map((e) => e.orn)).toEqual([
+      undefined,
+      { type: 'trill', upper: 65 },
+      { type: 'mordent', lower: 67 },
+      { type: 'trill', upper: 77, accUpper: 0 },
+    ])
+    full(doc)
+    await roundTrip(doc)
+  })
+
+  it('musicxml keeps pizz., arco, octave shifts, words, rehearsal marks and mid-bar tempos', async () => {
+    const xml = score(
+      `<measure number="1">${attrs}${direction('<rehearsal>A</rehearsal>|<words>dolce</words>')}${direction('<words>pizz.</words>', '<sound pizzicato="yes"/>')}${q('C')}${q('D')}${direction('<metronome><beat-unit>quarter</beat-unit><per-minute>60</per-minute></metronome>', '<sound tempo="60"/>')}${direction('<octave-shift type="down" size="8" number="1"/>')}${q('E', '', 5)}${direction('<octave-shift type="stop" size="8" number="1"/>')}${q('F')}</measure>` +
+        `<measure number="2">${direction('<words>arco</words>')}${q('G')}${direction('<words>rit.</words>', '<sound tempo="50"/>')}${q('A')}${q('B')}${q('C', '', 5)}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report).toEqual([])
+    const one = events(doc)
+    expect(one[0]).toMatchObject({ tech: 'pizz', words: ['dolce'], rehearsal: 'A' })
+    expect(one[2]).toMatchObject({ ottava: '8va', pitch: 76 })
+    expect(one[3]).toMatchObject({ ottava: 'end' })
+    expect(events(doc, 1)[0]).toMatchObject({ tech: 'arco' })
+    expect(events(doc, 1)[1]).toMatchObject({ words: ['rit.'] })
+    expect(doc.sections[0]!.bars[0]!.tempoAt).toEqual([{ at: 96, bpm: 60 }])
+    expect(doc.sections[0]!.bars[1]!.tempoAt).toEqual([{ at: 48, bpm: 50 }])
+    expect(doc.sections[0]!.bars[1]!.ramp).toBeUndefined()
+    await roundTrip(doc)
+  })
 })

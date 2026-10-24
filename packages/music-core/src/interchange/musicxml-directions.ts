@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Directions, harmony and key/time values shared by import and export. */
-import { DYNAMICS, type Bar, type Dynamic, type NoteEvent, type TimeSig } from '../model'
+import {
+  DYNAMICS,
+  isAccentDynamic,
+  type Bar,
+  type Dynamic,
+  type NoteEvent,
+  type TimeSig,
+} from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { type Report } from './musicxml-notes'
 
@@ -66,16 +73,91 @@ export function readTime(node: Xml, report: Report): TimeSig {
   report('approximated', 'unsupported meter rounded to supported time signature')
   return [Math.max(1, Math.min(16, Math.round((beats * denominator) / type))), denominator]
 }
-export function readDynamic(name: string, report: Report): Dynamic {
+/** One dynamic mark (docs/spec/music.md, MusicXML): kept, clamped, or undefined (dropped). */
+function readDynamic(name: string, report: Report): Dynamic | undefined {
   if ((DYNAMICS as readonly string[]).includes(name)) return name as Dynamic
-  const dyn = /^p{3,}$/.test(name) ? 'pp' : /^f{3,}$/.test(name) ? 'ff' : name === 'fp' ? 'p' : 'f'
-  report('approximated', `${name} as ${dyn}`)
+  const dyn = /^p{5,}$/.test(name)
+    ? 'pppp'
+    : /^f{5,}$/.test(name)
+      ? 'ffff'
+      : name === 'sfzp'
+        ? 'sfp'
+        : undefined
+  if (dyn) report('approximated', `${name} as ${dyn}`)
+  else report('dropped', `dynamic ${name}`)
   return dyn
+}
+/**
+ * A `<dynamics>` element: its dynamic (the last one when there are several, reported)
+ * and the words written with it as other-dynamics (parentheses are presentation).
+ */
+export function readDynamics(
+  node: Xml | undefined,
+  report: Report,
+): { dyn?: Dynamic; words: string[] } {
+  const out: { dyn?: Dynamic; words: string[] } = { words: [] }
+  for (const mark of node?.children ?? []) {
+    let dyn: Dynamic | undefined
+    if (mark.name === 'other-dynamics') {
+      const text = value(mark).replace(/\s+/g, ' ').trim()
+      if (!text || /^[()[\]]+$/.test(text)) continue
+      if ((DYNAMICS as readonly string[]).includes(text)) dyn = text as Dynamic
+      else {
+        out.words.push(text)
+        continue
+      }
+    } else dyn = readDynamic(mark.name, report)
+    if (!dyn) continue
+    if (out.dyn && out.dyn !== dyn) report('approximated', 'simultaneous dyn marks; last used')
+    out.dyn = dyn
+  }
+  return out
+}
+/** Nominal velocities of the levels, as score programs write `<sound dynamics>` (× 0.9). */
+const NOMINAL: [string, number][] = [
+  ['pppp', 8],
+  ['ppp', 16],
+  ['pp', 33],
+  ['p', 49],
+  ['mp', 64],
+  ['mf', 80],
+  ['f', 96],
+  ['ff', 112],
+  ['fff', 126],
+  ['ffff', 127],
+]
+/** Whether a `<sound dynamics>` value agrees with the written dynamic. */
+export function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
+  const velocity = dynamics * 0.9
+  if (isAccentDynamic(dyn)) return velocity > 80
+  const i = NOMINAL.findIndex(([name]) => name === dyn)
+  const below = NOMINAL[i - 1]?.[1] ?? -Infinity
+  const above = NOMINAL[i + 1]?.[1] ?? Infinity
+  return velocity > below && velocity < above
+}
+/** Accidentals written as words (plain or Bravura's glyphs) and their alteration. */
+const ACCIDENTAL_WORDS: Record<string, number> = {
+  '♮': 0,
+  '♯': 1,
+  '♭': -1,
+  '\ue260': -1,
+  '\ue261': 0,
+  '\ue262': 1,
+  '\ue263': 2,
+  '\ue264': -2,
+}
+const CRESC = /\b(?:cresc(?:endo)?|dim(?:in(?:uendo)?)?|decresc(?:endo)?)\b\.?/i
+export type DirectionMarks = Pick<
+  NoteEvent,
+  'dyn' | 'hairpin' | 'pedal' | 'hairpinText' | 'tech' | 'ottava' | 'words' | 'rehearsal'
+> & {
+  /** an accidental written as words: the ornament's (import only) */
+  ornAcc?: number
 }
 export interface DirectionMark {
   at: number
   staff: string
-  marks: Pick<NoteEvent, 'dyn' | 'hairpin' | 'pedal'>
+  marks: DirectionMarks
   report: Report
   voice: string
   skipGrace: number
@@ -85,6 +167,11 @@ export interface DirectionResult {
   tempo?: number
   ramp?: 'rit' | 'accel'
   fields: Partial<Bar>
+  /** the dashes after a text crescendo stop here */
+  dashesStop?: boolean
+  staff?: string
+  /** the rit. or accel. as written */
+  rampWords?: string
 }
 /**
  * Two marks of one kind on one event: a hairpin that starts there also ends the one
@@ -92,79 +179,108 @@ export interface DirectionResult {
  */
 export function mergeMark<T>(key: string, before: T | undefined, next: T): T | undefined {
   if (before === undefined || before === next) return next
+  if (key === 'words') return [...(before as string[]), ...(next as string[])] as T
+  if (key === 'rehearsal') return `${before} ${next}` as T
   if (key === 'hairpin' && (before === 'end' || next === 'end'))
     return (before === 'end' ? next : before) as T
   return undefined
 }
 
 export function readDirection(node: Xml, at: number, report: Report): DirectionResult {
-  const result: DirectionResult = { marks: [], fields: {} }
+  const result: DirectionResult = { marks: [], fields: {}, staff: value(node, 'staff') || '1' }
   const marks: DirectionMark['marks'] = {}
   const set = <K extends keyof typeof marks>(key: K, v: NonNullable<(typeof marks)[K]>) => {
     const merged = mergeMark(key, marks[key], v)
     if (merged === undefined) report('approximated', `simultaneous ${key} marks; last used`)
     marks[key] = merged ?? v
   }
-  for (const type of children(node, 'direction-type'))
-    for (const mark of type.children) {
-      if (mark.name === 'dynamics')
-        for (const dynamic of mark.children) {
-          set('dyn', readDynamic(dynamic.name, report))
+  const types = children(node, 'direction-type').flatMap((t) => t.children)
+  const dashesStart = types.some((m) => m.name === 'dashes' && m.attrs.type === 'start')
+  let rampWords: string | undefined
+  for (const mark of types) {
+    if (mark.name === 'dynamics') {
+      const read = readDynamics(mark, report)
+      if (read.dyn) set('dyn', read.dyn)
+      if (read.words.length) set('words', read.words)
+    } else if (mark.name === 'wedge') {
+      const t = mark.attrs.type
+      if (mark.attrs.niente === 'yes')
+        report('approximated', 'niente hairpin uses the nearest supported dynamic level')
+      if (t === 'crescendo' || t === 'diminuendo' || t === 'stop')
+        set('hairpin', t === 'stop' ? 'end' : t === 'crescendo' ? 'cresc' : 'dim')
+      else if (t !== 'continue') report('dropped', `wedge ${t}`)
+    } else if (mark.name === 'pedal') {
+      const t = mark.attrs.type
+      if (['start', 'resume', 'sostenuto', 'stop', 'discontinue', 'change'].includes(t ?? '')) {
+        set(
+          'pedal',
+          t === 'stop' || t === 'discontinue' ? 'up' : t === 'change' ? 'change' : 'down',
+        )
+        if (t === 'sostenuto') report('approximated', 'sostenuto as sustain pedal')
+      } else if (t !== 'continue') report('dropped', `pedal ${t}`)
+    } else if (mark.name === 'segno' || mark.name === 'coda') result.fields[mark.name] = true
+    else if (mark.name === 'words') {
+      const words = value(mark).replace(/\s+/g, ' ').trim()
+      if (!words) continue
+      if (/^(rit(?:ardando)?|rall(?:entando)?)\.?$/i.test(words)) {
+        result.ramp = 'rit'
+        rampWords = words
+      } else if (/^accel(?:erando)?\.?$/i.test(words)) {
+        result.ramp = 'accel'
+        rampWords = words
+      } else if (CRESC.test(words)) {
+        const word = words.match(CRESC)![0]
+        const kind = /^cresc/i.test(word) ? 'cresc' : 'dim'
+        set('hairpin', kind)
+        marks.hairpinText = {
+          text: words.slice(0, 40),
+          ...(dashesStart ? { dashes: true as const } : {}),
         }
-      else if (mark.name === 'wedge') {
-        const t = mark.attrs.type
-        if (mark.attrs.niente === 'yes')
-          report('approximated', 'niente hairpin uses the nearest supported dynamic level')
-        if (t === 'crescendo' || t === 'diminuendo' || t === 'stop')
-          set('hairpin', t === 'stop' ? 'end' : t === 'crescendo' ? 'cresc' : 'dim')
-        else if (t !== 'continue') report('dropped', `wedge ${t}`)
-      } else if (mark.name === 'pedal') {
-        const t = mark.attrs.type
-        if (['start', 'resume', 'sostenuto', 'stop', 'discontinue', 'change'].includes(t ?? '')) {
-          set(
-            'pedal',
-            t === 'stop' || t === 'discontinue' ? 'up' : t === 'change' ? 'change' : 'down',
-          )
-          if (t === 'sostenuto') report('approximated', 'sostenuto as sustain pedal')
-        } else if (t !== 'continue') report('dropped', `pedal ${t}`)
-      } else if (mark.name === 'segno' || mark.name === 'coda') result.fields[mark.name] = true
-      else if (mark.name === 'words') {
-        const words = value(mark).replace(/\s+/g, ' ').trim()
-        if (/^(rit(?:ardando)?|rall(?:entando)?)\.?$/i.test(words)) result.ramp = 'rit'
-        else if (/^accel(?:erando)?\.?$/i.test(words)) result.ramp = 'accel'
-        else if (/^cresc(?:endo)?\.?$/i.test(words)) {
-          set('hairpin', 'cresc')
-          report('approximated', `text ${words} as a crescendo hairpin`)
-        } else if (/^(?:dim(?:inuendo)?|decresc(?:endo)?)\.?$/i.test(words)) {
-          set('hairpin', 'dim')
-          report('approximated', `text ${words} as a diminuendo hairpin`)
-        } else if (/D\.?\s*C\.?/i.test(words)) {
-          result.fields.jump = 'dc'
-          if (/fine/i.test(words)) report('dropped', 'al Fine text; requires a separate Fine mark')
-        } else if (/D\.?\s*S\.?/i.test(words)) result.fields.jump = 'ds'
-        else if (/^fine\.?$/i.test(words)) result.fields.fine = true
-        else if (/^to\s+coda\.?$/i.test(words)) result.fields.toCoda = true
-        else if (words) report('dropped', `words: ${words}`)
-      } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
-        const [, , bpm, bars] = value(mark).split(':')
-        result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
-      } else if (mark.name === 'metronome') {
-        const bpm = number(mark, 'per-minute')
-        const base = {
-          whole: 1,
-          half: 2,
-          quarter: 4,
-          eighth: 8,
-          '16th': 16,
-          '32nd': 32,
-          '64th': 64,
-        }[value(mark, 'beat-unit')]
-        if (bpm > 0 && base)
-          result.tempo = ((bpm * 4) / base) * (2 - 2 ** -children(mark, 'beat-unit-dot').length)
-        else report('dropped', 'unsupported metronome relation')
-      } else report('dropped', mark.name)
-    }
-  for (const sound of [...children(node, 'sound')]) readSound(sound, result, report)
+      } else if (/\bpizz(?:\.|icato\b)?/i.test(words)) set('tech', 'pizz')
+      else if (/^arco\b/i.test(words)) set('tech', 'arco')
+      else if (words in ACCIDENTAL_WORDS) marks.ornAcc = ACCIDENTAL_WORDS[words]
+      else if (/D\.?\s*C\.?/i.test(words)) {
+        result.fields.jump = 'dc'
+        if (/fine/i.test(words)) report('dropped', 'al Fine text; requires a separate Fine mark')
+      } else if (/D\.?\s*S\.?/i.test(words)) result.fields.jump = 'ds'
+      else if (/^fine\.?$/i.test(words)) result.fields.fine = true
+      else if (/^to\s+coda\.?$/i.test(words)) result.fields.toCoda = true
+      else set('words', [words.slice(0, 120)])
+    } else if (mark.name === 'rehearsal') {
+      const text = value(mark).replace(/\s+/g, ' ').trim()
+      if (text) set('rehearsal', text.slice(0, 20))
+    } else if (mark.name === 'octave-shift') {
+      const t = mark.attrs.type
+      const size = Number(mark.attrs.size ?? 8)
+      if (t === 'stop') set('ottava', 'end')
+      else if ((t === 'down' || t === 'up') && (size === 8 || size === 15))
+        set('ottava', t === 'down' ? (size === 8 ? '8va' : '15ma') : size === 8 ? '8vb' : '15mb')
+      else if (t !== 'continue') report('dropped', `octave-shift ${t} ${size}`)
+    } else if (mark.name === 'dashes') {
+      // dashes extend a text crescendo (or a rit.); they are drawn with it
+      if (mark.attrs.type === 'stop') result.dashesStop = true
+    } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
+      const [, , bpm, bars] = value(mark).split(':')
+      result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
+    } else if (mark.name === 'metronome') {
+      const bpm = number(mark, 'per-minute')
+      const base = {
+        whole: 1,
+        half: 2,
+        quarter: 4,
+        eighth: 8,
+        '16th': 16,
+        '32nd': 32,
+        '64th': 64,
+      }[value(mark, 'beat-unit')]
+      if (bpm > 0 && base)
+        result.tempo = ((bpm * 4) / base) * (2 - 2 ** -children(mark, 'beat-unit-dot').length)
+      else report('dropped', 'unsupported metronome relation')
+    } else report('dropped', mark.name)
+  }
+  for (const sound of [...children(node, 'sound')])
+    readSound(sound, result, report, marks.dyn ?? null)
+  if (rampWords) result.rampWords = rampWords
   if (Object.keys(marks).length)
     result.marks.push({
       at,
@@ -177,8 +293,25 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
   if (result.fields.ramp) delete result.ramp
   return result
 }
-export function readSound(sound: Xml, result: DirectionResult, report: Report): void {
+/**
+ * A `<sound>`: tempo and navigation; `dynamics` is the source program's playback hint,
+ * compared with the written dynamic (`written`: its direction's; null: none written;
+ * undefined: a sound outside a direction).
+ */
+export function readSound(
+  sound: Xml,
+  result: DirectionResult,
+  report: Report,
+  written?: Dynamic | null,
+): void {
   for (const [key, v] of Object.entries(sound.attrs)) {
+    if (key === 'dynamics') {
+      if (!written) report('dropped', 'sound dynamics without a written dynamic')
+      else if (!soundAgrees(written, Number(v)))
+        report('dropped', `sound dynamics ${v} disagrees with ${written}`)
+      continue
+    }
+    if (key === 'pizzicato') continue
     if (key === 'tempo') {
       const bpm = Number(v)
       if (!(bpm >= 1 && bpm <= 1000))
