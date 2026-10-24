@@ -373,7 +373,7 @@ const PROCESS_WORDS = new Set(
     ' ',
   ),
 )
-const LANG_CODE = /^[a-z]{2}(-[A-Za-z]{2,4})?$/
+const LANG_CODE = /^(?!(ai|or)$)[a-z]{2}(-([A-Z]{2}|[A-Z][a-z]{3}))?$/ // not the words "ai" and "or" (French for gold), not "lo-fi" or "co-op"
 
 /** a list of tags: `min`-`max` non-empty, trimmed strings, no case-insensitive duplicates */
 export function tagListProblems(where, list, { min = 3, max = 22, zh = false } = {}) {
@@ -414,7 +414,7 @@ export function checkTagsI18n(output, ids) {
     problems.push(...tagListProblems(`${id} zh`, o.zh, { max: 20, zh: true }))
     problems.push(...tagListProblems(`${id} fr`, o.fr, { max: 20 }))
     for (const tag of Array.isArray(o.zh) ? o.zh : [])
-      if (typeof tag === 'string' && !HAN.test(tag) && !/^[A-Za-z0-9 .&+-]+$/.test(tag))
+      if (typeof tag === 'string' && !HAN.test(tag) && !/^[\p{Script=Latin}0-9 .&+-]+$/u.test(tag))
         problems.push(`${id} zh: "${tag}" is neither Chinese nor a Latin name`)
   }
   return problems
