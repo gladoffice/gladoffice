@@ -843,10 +843,10 @@ MIDI path for Mutopia pieces. LilyPond is an external GPL program that we only r
   `<sound tempo>` takes the tempo map of the LilyPond-rendered MIDI when given (a
   `\midi` block's tempo is not visible elsewhere), else LilyPond's recorded tempo. What
   cannot be carried (glissando, tremolo, una corda, unknown articulations) is reported.
-- **CLI** `bun scripts/lilypond-musicxml.ts --lilypond <bin> [--lilypond-root <usr>]
-  [--midi <rendered.mid>] [--score <n>] <input.ly> --out <file.musicxml>` runs LilyPond
-  with the recorder in a temporary directory and writes the MusicXML; the MusicXML
-  importer then applies its usual rules.
+- **CLI** `scripts/lilypond-musicxml.ts` (`--lilypond <bin>`, `--lilypond-root <usr>`,
+  `--midi <rendered.mid>`, `--score <n>`, `<input.ly> --out <file.musicxml>`) runs
+  LilyPond with the recorder in a temporary directory and writes the MusicXML; the
+  MusicXML importer then applies its usual rules.
 - **Measured faithfulness** (2026-10-24, the 50 Mutopia pieces of the classical import,
   against the LilyPond MIDI each one was imported from; exact at the MIDI tick): the
   listener path converts 47 (three sources no longer compile with LilyPond 2.24). On
