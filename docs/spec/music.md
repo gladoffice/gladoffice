@@ -981,27 +981,34 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### Audio
 
-- MP3 export is enabled (owner decision, 2026-10-24) with `rusty_mp3` 1.0.2
+- MP3 export is enabled (owner decision, 2026-10-24) with `rusty_mp3` 1.0.5
   (Apache-2.0), pinned in `tools/mp3-wasm/Cargo.lock`. Our Apache-2.0 Rust wrapper builds
   the committed `apps/music/src/rusty_mp3.wasm`; the crate is unmodified. Export
   uses stereo CBR 192 kbit/s and the rendered sample rate (44.1 or 48 kHz), loaded
   only on MP3 export. Home's Music card lists `.wav .mp3 .ogg`.
-- The wrapper replaces non-finite PCM with zero and clamps finite PCM to ±1,
-  appends 2,304 silent samples per channel to flush the filterbank, then finalizes
-  before draining packets. Even a one-sample input has at least two audio frames.
-  It rewrites the Info frame's count to exclude the tag frame and adds a LAME-style
-  extension: 528 samples of encoder delay (measured 1,057 minus 529 decoder delay),
-  and end padding = audio frames × 1,152 − input samples − encoder delay. Both
-  fields use 12 bits. Decoders trim to the input length without losing the tail.
-  The encoder identifier denotes the tag format, not the LAME codec. No GPL or
-  LGPL encoder is bundled. Full dependency licenses are generated from Cargo.
+- The wrapper only replaces non-finite PCM with zero and clamps finite PCM to ±1
+  (upstream only silences NaN and allows amplitudes up to ±8), then encodes,
+  finishes and drains packets. Upstream `finish()` flushes the filterbank and
+  produces at least two audio frames even for 1 / 1,151 / 1,152 / 1,153-sample
+  inputs at 44.1 and 48 kHz. The first frame is an upstream Info tag with frame
+  count excluding the tag, a seek table and
+  the `LAMErusty` extension: 528 samples of encoder delay (measured 1,057 minus
+  529 decoder delay), end padding = audio frames × 1,152 − input samples − encoder
+  delay, and valid music/tag CRCs. Both delay and padding use 12 bits. Every
+  stereo frame uses joint stereo. Decoders trim to the input length without
+  losing the tail. The wrapper adds no silence and rewrites no tags. The encoder
+  identifier denotes the tag format, not the LAME codec. No GPL or LGPL encoder
+  is bundled. Full dependency licenses are generated from Cargo.
 - Acceptance: `music mp3 sanitizes PCM without changing playback samples`,
-  `music mp3 flushes short inputs and rewrites gapless Info fields`,
+  `music mp3 flushes short inputs with upstream gapless Info fields`,
   `music mp3 produces deterministic bytes`,
   `music mp3 decodes exact lengths and preserves the aligned tail in FFmpeg`,
   `music editor opens the sample, plays, edits a note and exports wav and mp3`.
   FFmpeg tests skip when it is absent; Chromium checks exported MP3 duration
   within 1 ms of the WAV render.
+  FFmpeg decoding selects the MP3 demuxer explicitly: FFmpeg 8.0.1's automatic
+  probe misidentifies the 1,152-sample 44.1 kHz chirp as VVC, although its MP3
+  demuxer decodes the file to exactly 1,152 samples.
 - Ogg Opus checks WebCodecs `AudioEncoder.isConfigSupported` for `opus`, stereo,
   48 kHz and 160 kbit/s. A 64-tap windowed-sinc polyphase filter resamples the
   synthesizer's 44.1 kHz output. The MIT Ogg muxer follows RFC 3533 and RFC 7845:
@@ -1028,14 +1035,15 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
   | Ogg muxer                             |          657 |
   | Native Opus adapter                   |          967 |
   | MP3 WASM host                         |          356 |
-  | MP3 WASM artifact (135,863 bytes raw) |       57,159 |
+  | MP3 WASM artifact (142,030 bytes raw) |       59,271 |
 
-  The MP3 WASM row is the repaired Rust build (2026-10-24, rustc 1.94.0,
-  no wasm-opt), about 56 KiB Brotli, loaded only on MP3 export. A 50 ms source at
+  The MP3 WASM row is the upstream 1.0.5 Rust build (2026-10-24, rustc 1.94.0,
+  no wasm-opt), about 58 KiB Brotli, loaded only on MP3 export. A 50 ms source at
   44.1 and 48 kHz decodes in FFmpeg to exactly 2,205 and 2,400 stereo samples;
-  1 / 1,151 / 1,153-sample files also decode exactly without errors. The regression
-  measures 1,057 samples of untrimmed delay and checks the final source-aligned
-  audio. Chromium decoded the edited sample export to exactly 71.180000 s
+  1 / 1,151 / 1,152 / 1,153-sample files also decode exactly without errors.
+  The regression measures 1,057 samples of untrimmed delay and checks the final
+  source-aligned audio. The earlier 1.0.2 Chromium run decoded the edited sample
+  to 71.180000 s
   (3,139,038 samples at 44.1 kHz), matching its WAV export. FFmpeg is only a
   local verification tool, never an app dependency.
   Real Opus packets remuxed through the Ogg writer decode to 9,600 stereo samples.

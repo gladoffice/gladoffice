@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** rusty_mp3 1.0.2 (Apache-2.0) with our gapless wrapper; see tools/mp3-wasm. */
+/** rusty_mp3 1.0.5 (Apache-2.0) with our PCM sanitizing wrapper; see tools/mp3-wasm. */
 import type { StereoBuffer } from '@gladoffice/music-core'
 
 type Mp3Codec = WebAssembly.Exports & {

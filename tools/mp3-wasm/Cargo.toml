@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-rusty_mp3 = "=1.0.2"
+rusty_mp3 = "=1.0.5"
 
 [profile.release]
 opt-level = "z"

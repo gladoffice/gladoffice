@@ -2,7 +2,7 @@
 
 # Music MP3 WASM
 
-The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.2 crate.
+The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate.
 Only stereo CBR 192 kbit/s is exposed, matching the Music export caller.
 The Rust crate has no runtime or build dependencies of its own.
 
@@ -17,19 +17,26 @@ bun run --filter @gladoffice/music test tests/audio-mp3.test.ts --maxWorkers 2
 The build runs `cargo build --locked --release --target wasm32-unknown-unknown -j 4`,
 then `wasm-opt -Oz` if available, and writes `apps/music/src/rusty_mp3.wasm`.
 No wasm-bindgen glue or runtime downloads from other origins are needed.
-The 2026-10-24 build used rustc 1.94.0 without wasm-opt: 135,863 bytes raw,
-57,159 bytes Brotli quality 11. The web notice generator includes the pinned
-crate's full license and the Rust standard library inventory. On a clean build
-machine, run the Rust test command first to fetch the locked source for the
+The 2026-10-24 build used rustc 1.94.0 without wasm-opt: 142,030 bytes raw,
+59,271 bytes Brotli quality 11 (previously 135,863 / 57,159 bytes with 1.0.2).
+The web notice generator includes the pinned crate's full license and the Rust
+standard library inventory. On a clean build machine, run the Rust test command
+first to fetch the locked source for the
 offline notice inventory; CI does this before the web build.
 
-The wrapper sanitizes PCM, appends 2,304 silent stereo frames, finishes before
-reading packets, then repairs the Info frame. The frame count excludes the
-metadata frame. The 36-byte LAME-style extension records encoder delay 528 and
-end padding `audio_frames * 1152 - input_frames - 528` (12 bits each).
-`LAMEr1.02` is a recognizable tag-layout signature, not a claim to use LAME.
-The 192 kbit/s Info frame has room for the extension without changing its size
-or any audio bytes; its existing whole-file byte count remains correct.
+The wrapper only sanitizes PCM (non-finite values become zero, finite values
+are clamped to ±1), then encodes, finishes and drains packets. Upstream 1.0.5
+only silences NaN and clamps other inputs, including infinities, to ±8, so this
+normalization remains necessary for our export contract. The wrapper adds no
+tail padding and rewrites no metadata.
+
+Upstream `finish()` flushes every input sample and completes the first Info
+frame, with at least two audio frames even for tiny inputs. The frame count
+excludes the metadata frame. A seek table precedes the 36-byte LAME-style
+extension, whose `LAMErusty` signature identifies the tag layout, not the codec.
+It records encoder delay 528, end padding
+`audio_frames * 1152 - input_frames - 528` (12 bits each), music length and valid
+music/tag CRCs. Every stereo frame, including the tag, uses joint stereo.
 
 The FFmpeg regression measures the untrimmed chirp alignment at both 44.1 and
 48 kHz: 1,057 samples, including FFmpeg's 529-sample decoder delay. It removes
@@ -37,10 +44,17 @@ only the extension signature to disable trimming for that measurement. With
 the signature restored, the test checks exact decoded sample counts, including
 a one-sample source, and the final 400 samples' error against the input.
 It uses real seekable MP3 files because FFmpeg pipe input omits end trimming.
+The decoder selects the MP3 demuxer explicitly: FFmpeg 8.0.1 misidentifies the
+1,152-sample 44.1 kHz chirp as VVC during automatic probing, while the MP3
+demuxer decodes all 1,152 samples correctly.
 FFmpeg is an optional verification tool; it is never shipped or used by the app.
 
-The Chromium Music export regression (2026-10-24, production preview on 4244)
+The earlier 1.0.2 Chromium Music export regression (2026-10-24, preview on 4244)
 measured 71.180000 seconds / 3,139,038 samples for both the WAV source and the
 MP3 decoded through `AudioContext.decodeAudioData`; all three Music E2E cases
 passed. The 44.1 and 48 kHz FFmpeg 50 ms cases decode to exactly 2,205 and 2,400
-samples respectively; 1 / 1,151 / 1,153-sample inputs decode exactly too.
+samples respectively; 1 / 1,151 / 1,152 / 1,153-sample inputs decode exactly too.
+
+For the 1.0.5 upgrade, Chromium E2E was not rerun: this fresh worktree has no
+production build or generated spreadsheet WASM, so it would require a full
+office build. The rebuilt Music WASM is verified by Rust, Music and FFmpeg tests.
