@@ -115,7 +115,8 @@ const look = (site: FrameLocator, id: string) =>
     }
   }, id)
 
-test.use({ viewport: { width: 1440, height: 900 } })
+// narrower than the 1440 px design, so the page is scaled and every position is in screen px, not page px
+test.use({ viewport: { width: 1280, height: 800 } })
 
 test('website Present scrubs, pins, stacks and follows in-page links', async ({
   page,

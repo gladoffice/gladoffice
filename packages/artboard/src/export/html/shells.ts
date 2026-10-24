@@ -426,8 +426,9 @@ const PAGE_RUNTIME = `
   var Y = {};
   // pins, sticking, scrubbing, values and page colours, when the page has them
   if (!R && typeof artboardScroll === 'function' && (T.scrub || T.pins)) {
-    var y0 = inner.getBoundingClientRect().top;
-    Array.prototype.forEach.call(inner.querySelectorAll('[id^="s-"]'), function (n) { Y[n.id] = n.getBoundingClientRect().top - y0; });
+    // screen px over the page's scale: page px, whatever the window's width is at load
+    var y0 = inner.getBoundingClientRect().top, k0 = frame.getBoundingClientRect().width / W || 1;
+    Array.prototype.forEach.call(inner.querySelectorAll('[id^="s-"]'), function (n) { Y[n.id] = (n.getBoundingClientRect().top - y0) / k0; });
     sc = artboardScroll(frame, artboardPlayer(inner, { auto: [], clicks: [] }), T, scrollMath);
   }
   function go(n, smooth) {
