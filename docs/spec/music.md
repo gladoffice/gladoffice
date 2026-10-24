@@ -1611,6 +1611,7 @@ SoundFont instruments, Firefox and WebKit E2E.
 - `musicxml completes cross-staff tuplets with rests`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
 - `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
+- `musicxml keeps the level when a level and an accent dynamic meet`
 - `music notation draws voices 5 to 8 like voices 3 and 4`
 - `music notation ties voices 5 to 8 across a bar line`
 - `music notation rolls a chord with a wavy line before it`
