@@ -296,14 +296,14 @@ describe('Standard MIDI File interchange', () => {
     expect(doc.global).toEqual({ bpm: 120, key: 'Bb major', timeSig: [4, 4] })
     const bars = doc.sections[0]!.bars
     expect(bars[0]!.partial).toBe(48)
-    expect(bars[1]!.tempo).toBeCloseTo(90, 3)
+    // the tempo inside bar 2 stays at its tick (schema 3 tempoAt)
+    expect(bars[1]!.tempo).toBeUndefined()
+    expect(bars[1]!.tempoAt).toHaveLength(1)
+    expect(bars[1]!.tempoAt![0]!.at).toBe(12)
+    expect(bars[1]!.tempoAt![0]!.bpm).toBeCloseTo(90, 3)
     expect(bars[1]!.key).toBe('E minor')
     expect(bars[2]!.timeSig).toEqual([3, 8])
-    expect(
-      report.some(
-        (r) => r.what === 'tempo change mid-bar moved to the bar start' && r.measure === 2,
-      ),
-    ).toBe(true)
+    expect(report.some((r) => /tempo/.test(r.what))).toBe(false)
     full(doc)
     expect(
       importMidi(smf([[...note(240, 480, 60)]])).doc.sections[0]!.bars[0]!.partial,
@@ -361,7 +361,7 @@ describe('Standard MIDI File interchange', () => {
     expect(played(doc).find((e) => e.pitch === 48)).toEqual({ start: 0, dur: 4, pitch: 48 })
     full(doc)
   })
-  it('music MIDI combines chords, fills voices and drops the shortest fifth overlap', () => {
+  it('music MIDI combines chords, fills eight voices and drops the shortest ninth overlap', () => {
     const { doc, report } = importMidi(
       smf(
         [
@@ -371,7 +371,11 @@ describe('Standard MIDI File interchange', () => {
             ...note(0, 960, 67),
             ...note(120, 1440, 69),
             ...note(240, 1920, 71),
-            ...note(360, 600, 72),
+            ...note(360, 720, 72),
+            ...note(480, 1800, 74),
+            ...note(600, 1680, 76),
+            ...note(600, 1560, 77),
+            ...note(600, 1440, 79),
           ],
         ],
         0,
@@ -379,11 +383,14 @@ describe('Standard MIDI File interchange', () => {
         3840,
       ),
     )
-    expect(played(doc).map((e) => e.pitch)).toEqual([60, 64, 67, 69, 71])
+    expect(played(doc).map((e) => e.pitch)).toEqual([60, 64, 67, 69, 71, 74, 76, 77, 79])
     expect(
       doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!.some((e) => e.chord?.includes(64)),
     ).toBe(true)
-    expect(report.some((r) => /four voices.*shortest/i.test(r.what))).toBe(true)
+    expect(
+      Math.max(...doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!.map((e) => e.voice ?? 1)),
+    ).toBe(8)
+    expect(report.some((r) => /eight voices.*shortest.*72/i.test(r.what))).toBe(true)
     expect(played(doc).find((e) => e.pitch === 60)!.dur).toBe(5)
     full(doc)
     const large = importMidi(
@@ -452,13 +459,46 @@ describe('Standard MIDI File interchange', () => {
     )
     const events = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!
     expect(events[0]!.pedal).toBe('down')
-    expect(events[2]!.pedal).toBe('up')
-    expect(played(doc)[0]).toEqual({ start: 0, dur: 2, pitch: 60 })
+    // the lift falls inside the third note and keeps its time
+    expect(events[2]!.pedal).toBeUndefined()
+    expect(events[2]!.pedalAt).toEqual([{ at: 4, pedal: 'up' }])
+    expect(played(doc)[0]!.dur).toBeCloseTo(2 + 4 / 48, 9)
     for (const category of ['controllers', 'pitch bend', 'aftertouch'])
       expect(report.filter((r) => r.kind === 'dropped' && r.what.includes(category))).toHaveLength(
         1,
       )
-    expect(report.some((r) => /pedal.*nearest event/i.test(r.what))).toBe(true)
+    expect(report.some((r) => /pedal/i.test(r.what))).toBe(false)
+    full(doc)
+  })
+  it('music MIDI keeps pedal and mid-bar tempo times exactly', () => {
+    const cc = (at: number, value: number): Wire => ({ at, data: [0xb0, 64, value] })
+    const { doc, report } = importMidi(
+      smf([
+        [
+          tempo(0, 100),
+          ...note(0, 960, 60),
+          ...note(240, 480, 64),
+          cc(240, 127),
+          cc(600, 0),
+          cc(600, 127),
+          tempo(720, 50),
+          tempo(1440, 60),
+          cc(1920, 0),
+        ],
+      ]),
+    )
+    expect(report).toEqual([
+      { kind: 'approximated', part: 'Track 1', what: 'GM Acoustic Grand Piano mapped to piano' },
+    ])
+    const bar = doc.sections[0]!.bars[0]!
+    const events = bar.notes[doc.tracks[0]!.id]!
+    // the press starts with the second voice's note; the lift and press inside the half note
+    expect(events.find((e) => e.pitch === 64)!.pedal).toBe('down')
+    expect(events[0]!.pedalAt).toEqual([{ at: 60, pedal: 'change' }])
+    expect(bar.tempoAt).toEqual([
+      { at: 72, bpm: 50 },
+      { at: 144, bpm: 60 },
+    ])
     full(doc)
   })
   it('music MIDI round-trips grid notes, tempo, meter and keys', () => {
@@ -630,7 +670,7 @@ describe('Standard MIDI File interchange', () => {
     full(result.doc)
   })
 
-  it('music MIDI retains the longer overlap and reports chord velocity merging', () => {
+  it('music MIDI retains the longer overlap and keeps chord velocities', () => {
     const { doc, report } = importMidi(
       smf(
         [
@@ -641,14 +681,19 @@ describe('Standard MIDI File interchange', () => {
             ...note(120, 1920, 64),
             ...note(240, 1920, 65),
             ...note(360, 1920, 67),
+            ...[69, 71, 72, 74].flatMap((p, i) => note(480, 1920 - 120 * i, p)),
           ],
         ],
         0,
       ),
     )
-    expect(played(doc).map((e) => e.pitch)).toEqual([62, 63, 64, 65, 67])
-    expect(report.some((r) => /chord velocities differ/.test(r.what))).toBe(true)
-    expect(arrange(doc).tracks[0]!.events.find((e) => e.pitches[0] === 62)!.vel).toBe(1)
+    expect(played(doc).map((e) => e.pitch)).toEqual([62, 63, 64, 65, 67, 69, 71, 72, 74])
+    expect(report.some((r) => /velocit/.test(r.what))).toBe(false)
+    const chord = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!.find((e) => e.pitch === 62)!
+    expect(chord).toMatchObject({ chord: [63], vel: 0.39, chordVel: [1] })
+    const events = arrange(doc).tracks[0]!.events
+    expect(events.find((e) => e.pitches[0] === 62)!.vel).toBe(0.39)
+    expect(events.find((e) => e.pitches[0] === 63)!.vel).toBe(1)
     full(doc)
   })
 

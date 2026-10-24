@@ -12,6 +12,7 @@ import {
   type Duration,
   type NoteEvent,
   type TimeSig,
+  type VoiceNo,
 } from '../model'
 import type { InterchangeNote } from './report'
 
@@ -62,8 +63,17 @@ interface Interval {
   start: number
   end: number
   pitches: number[]
-  vel: number
+  /** the velocity of each pitch */
+  vels: Map<number, number>
   voice: number
+}
+/** Voices a MIDI track may use (schema 4: up to 8). */
+const VOICES = 8
+
+/** The stem's velocity (its lowest pitch's) and, when the others differ, chordVel. */
+function chordVelocities(interval: Interval): Pick<NoteEvent, 'vel' | 'chordVel'> {
+  const [first, ...rest] = interval.pitches.map((p) => interval.vels.get(p)!)
+  return rest.some((v) => v !== first) ? { vel: first!, chordVel: rest } : { vel: first! }
 }
 
 export function notateMidi(
@@ -143,25 +153,27 @@ export function notateMidi(
     const duplicate = bucket.find((g) => g.pitches.includes(note.pitch))
     const group = duplicate ?? bucket.find((g) => g.pitches.length < 16)
     if (group) {
-      if (group.pitches.includes(note.pitch))
+      if (group.pitches.includes(note.pitch)) {
         report.push({
           kind: 'dropped',
           part,
           measure,
           what: `duplicate simultaneous note ${note.pitch}`,
         })
-      else group.pitches.push(note.pitch)
-      if (group.vel !== note.vel)
-        report.push({
-          kind: 'approximated',
-          part,
-          measure,
-          what: 'chord velocities differ; highest velocity used for the stem',
-        })
-      group.vel = Math.max(group.vel, note.vel)
+        group.vels.set(note.pitch, Math.max(group.vels.get(note.pitch)!, note.vel))
+      } else {
+        group.pitches.push(note.pitch)
+        group.vels.set(note.pitch, note.vel)
+      }
     } else {
       // A stem holds at most 16 pitches; further pitches use another voice.
-      const interval: Interval = { start, end, pitches: [note.pitch], vel: note.vel, voice: 0 }
+      const interval: Interval = {
+        start,
+        end,
+        pitches: [note.pitch],
+        vels: new Map([[note.pitch, note.vel]]),
+        voice: 0,
+      }
       bucket.push(interval)
       groups.set(id, bucket)
     }
@@ -173,7 +185,7 @@ export function notateMidi(
     active = active.filter((n) => n.end > interval.start)
     active.push(interval)
     kept.add(interval)
-    if (active.length <= 4) continue
+    if (active.length <= VOICES) continue
     // On equal lengths the later interval loses, preserving deterministic source order.
     const shortest = active.reduce((a, b) => (a.end - a.start < b.end - b.start ? a : b))
     kept.delete(shortest)
@@ -182,10 +194,10 @@ export function notateMidi(
       kind: 'dropped',
       part,
       measure: midiBarAt(bars, shortest.start) + 1,
-      what: `more than four voices; shortest overlap dropped (pitches ${shortest.pitches.join(', ')})`,
+      what: `more than eight voices; shortest overlap dropped (pitches ${shortest.pitches.join(', ')})`,
     })
   }
-  const ends = [0, 0, 0, 0]
+  const ends = Array<number>(VOICES).fill(0)
   const voiced = intervals.filter((n) => kept.has(n))
   for (const interval of voiced) {
     const voice = ends.findIndex((end) => end <= interval.start)
@@ -223,7 +235,7 @@ export function notateMidi(
         else regions.push({ start, end })
       }
     }
-    for (let voice = 1; voice <= 4; voice++) {
+    for (let voice = 1; voice <= VOICES; voice++) {
       const own = barIntervals.filter((n) => n.voice === voice)
       if (voice !== 1 && !own.length) continue
       for (const region of regions) {
@@ -242,11 +254,11 @@ export function notateMidi(
               ...(interval
                 ? {
                     ...(interval.pitches.length > 1 ? { chord: interval.pitches.slice(1) } : {}),
-                    vel: interval.vel,
+                    ...chordVelocities(interval),
                     ...(at < interval.end - 1e-8 ? { tie: true as const } : {}),
                   }
                 : {}),
-              ...(voice > 1 ? { voice: voice as 2 | 3 | 4 } : {}),
+              ...(voice > 1 ? { voice: voice as Exclude<VoiceNo, 1> } : {}),
             })
           }
         }
@@ -274,40 +286,62 @@ export function attachPedal(
   part: string,
   report: InterchangeNote[],
 ): void {
-  const starts = events
-    .flatMap((notes, b) =>
-      voicesIn(notes).flatMap((v) =>
-        timeVoice(voiceEvents(notes, v)).map((t) => ({
-          at: bars[b]!.start + t.start,
-          event: t.event,
-          measure: b + 1,
-        })),
-      ),
-    )
-    .sort((a, b) => a.at - b.at)
+  const timed = events.flatMap((notes, b) =>
+    voicesIn(notes).flatMap((v) =>
+      timeVoice(voiceEvents(notes, v)).map((t) => ({
+        at: bars[b]!.start + t.start,
+        ticks: t.ticks,
+        event: t.event,
+        voice: v,
+        measure: b + 1,
+      })),
+    ),
+  )
+  const starts = [...timed].sort((a, b) => a.at - b.at)
+  const end = bars.at(-1)!.start + bars.at(-1)!.ticks
+  const merge = (before: NoteEvent['pedal'], down: boolean, measure: number) => {
+    if (!before) return down ? 'down' : 'up'
+    if (before === 'up' && down) return 'change'
+    report.push({
+      kind: 'approximated',
+      part,
+      measure,
+      what: 'coincident pedal marks replaced by the last state',
+    })
+    return down ? 'down' : 'up'
+  }
   for (const mark of marks) {
+    // a lift at the very end changes nothing: the pedal lifts there anyway
+    if (!mark.down && mark.at >= end - 1e-8) continue
+    const exact = starts.find((s) => !s.event.grace && Math.abs(s.at - mark.at) < 1e-8)
+    if (exact) {
+      exact.event.pedal = merge(exact.event.pedal, mark.down, exact.measure)
+      continue
+    }
+    // inside a sounding voice-1 event: kept at its time (schema 4 `pedalAt`)
+    const inside = timed.find(
+      (s) => s.voice === 1 && !s.event.grace && s.at < mark.at && mark.at < s.at + s.ticks,
+    )
+    if (inside) {
+      const at = Math.round((mark.at - inside.at) * 1e6) / 1e6
+      const list = (inside.event.pedalAt ??= [])
+      const same = list.find((m) => Math.abs(m.at - at) < 1e-8)
+      if (same) same.pedal = merge(same.pedal, mark.down, inside.measure)
+      else {
+        list.push({ at, pedal: mark.down ? 'down' : 'up' })
+        list.sort((a, b) => a.at - b.at)
+      }
+      continue
+    }
     const nearest = starts.reduce((a, b) =>
       Math.abs(b.at - mark.at) < Math.abs(a.at - mark.at) ? b : a,
     )
-    if (Math.abs(nearest.at - mark.at) > 1e-8)
-      report.push({
-        kind: 'approximated',
-        part,
-        measure: nearest.measure,
-        what: 'pedal mark moved to the nearest event start',
-      })
-    const pedal = mark.down ? 'down' : 'up'
-    if (nearest.event.pedal) {
-      if (nearest.event.pedal === 'up' && mark.down) nearest.event.pedal = 'change'
-      else {
-        report.push({
-          kind: 'approximated',
-          part,
-          measure: nearest.measure,
-          what: 'coincident pedal marks replaced by the last state',
-        })
-        nearest.event.pedal = pedal
-      }
-    } else nearest.event.pedal = pedal
+    report.push({
+      kind: 'approximated',
+      part,
+      measure: nearest.measure,
+      what: 'pedal mark moved to the nearest event start',
+    })
+    nearest.event.pedal = merge(nearest.event.pedal, mark.down, nearest.measure)
   }
 }

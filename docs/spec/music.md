@@ -1057,8 +1057,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   the shortest complete interval; equal lengths drop the later interval. Sustain CC64
   keeps its exact time: it goes on the event (of any voice, including a rest) that
   starts at that time, else into the voice-1 event sounding then as `pedalAt`
-  (schema 4). Coincident pedal changes become `change` for up then down, otherwise
-  the last state wins and is reported. Other controllers, bend and aftertouch are reported once
+  (schema 4); a lift at or after the end of the score is not stored. Coincident pedal
+  changes become `change` for up then down, otherwise the last state wins and is
+  reported. Other controllers, bend and aftertouch are reported once
   per source track/category. Sysex and unrepresented meta events are skipped and
   reported. Unclosed notes end at their source track's end and are reported; unmatched
   offs are reported. Repeated same-key ons pair with offs in arrival order.
