@@ -606,10 +606,11 @@ export function renderVoice(
   vel: number,
   sr: number,
   rng: Random,
+  context?: import('./instruments/voice').VoiceContext,
 ): Float64Array {
   const n = Math.max(1, Math.ceil(voiceSeconds(preset, p, hold) * sr))
   const voice = classicVoice(preset) ?? voiceOf(preset)
-  if (voice) return renderFamilyVoice(voice, p, pitches, hold, vel, sr, n, rng)
+  if (voice) return renderFamilyVoice(voice, p, pitches, hold, vel, sr, n, rng, context)
   let out: Float64Array
   switch (preset) {
     case 'kick':
@@ -657,11 +658,12 @@ function renderFamilyVoice(
   sr: number,
   n: number,
   rng: Random,
+  context?: import('./instruments/voice').VoiceContext,
 ): Float64Array {
   const list = voice.drum ? [pitches[0] ?? 60] : pitches
   const out = new Float64Array(n)
   for (const midi of list) {
-    const one = voice.render({ f: mtof(midi), midi, hold, vel, p, sr, n, rng })
+    const one = voice.render({ f: mtof(midi), midi, hold, vel, p, sr, n, rng, ...context })
     const len = Math.min(n, one.length)
     for (let i = 0; i < len; i++) out[i] = out[i]! + one[i]!
   }

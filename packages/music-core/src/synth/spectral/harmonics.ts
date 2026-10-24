@@ -25,6 +25,7 @@ export function addHarmonicTables(
   at: number[],
   vibrato: Float64Array | null,
   baseW: number,
+  resolution = 48,
 ) {
   at = at.map(Math.round)
   const top = Math.max(...partials.map((partial) => Math.max(...partial.db)))
@@ -33,7 +34,7 @@ export function addHarmonicTables(
   )
   const size = Math.min(
     4096,
-    2 ** Math.ceil(Math.log2(Math.max(128, 2 * Math.max(...ks) + 2, 48 * bandwidth))),
+    2 ** Math.ceil(Math.log2(Math.max(128, 2 * Math.max(...ks) + 2, resolution * bandwidth))),
   )
   const mask = size - 1
   const a = new Float64Array(size)

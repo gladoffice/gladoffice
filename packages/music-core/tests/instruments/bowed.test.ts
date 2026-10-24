@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Bowed-string tuning, sustain, and audible character. */
 import { expect, it } from 'vitest'
+import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { dataOf } from '../../src/synth/data'
+import { decodeModel } from '../../src/synth/spectral/format'
+import { renderVoice } from '../../src/synth/instruments'
+import { mulberry32 } from '../../src/synth/prng'
+import { sample } from '../helpers'
+
 import { BOWED } from '../../src/synth/instruments/bowed'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { cents, checkFamily, pitchOf, render, rms, rmsAt } from './family'
+
+loadDataFromDisk()
 
 const SR = 44_100
 const steadyPitch = { vibratoDepth: 0, glide: 0 }
@@ -79,12 +88,52 @@ it('fiddle has a brighter spectrum, quicker attack, and more bow noise than viol
   expect(scratch('fiddle', fiddle)).toBeGreaterThan(1.5 * scratch('violin', violin))
 })
 
-it('erhu slides upward and settles within 80 ms', () => {
-  const x = render(BOWED.erhu, 69, 1, 1, { vibratoDepth: 0, noise: 0, glide: 70 })
-  const at = (from: number, length: number) =>
-    pitchOf(x.subarray(Math.round(from * SR), Math.round((from + length) * SR)), 440)
-  expect(cents(at(0.005, 0.04), 440)).toBeLessThan(-10)
-  expect(Math.abs(cents(at(0.08, 0.1), 440))).toBeLessThan(3)
+it('erhu model data decodes and renders deterministically', () => {
+  const bytes = dataOf('erhu.bin')
+  const model = decodeModel(bytes)
+  expect(bytes.length).toBeLessThanOrEqual(50 * 1024)
+  expect(model.kind).toBe('sustained')
+  expect(model.notes.length).toBeGreaterThanOrEqual(8)
+  expect(model.notes.every((note) => note.partials.length > 0)).toBe(true)
+  const a = render(BOWED.erhu, 65, 1, 0.6)
+  const b = render(BOWED.erhu, 65, 1, 0.6)
+  expect(a.every((value, i) => Number.isFinite(value) && value === b[i])).toBe(true)
+})
+
+const erhuNote = (midi: number, previousMidi?: number, glide = 0.12) => {
+  const p = Object.fromEntries(
+    Object.entries(BOWED.erhu.params).map(([key, spec]) => [key, spec.default]),
+  )
+  return renderVoice(
+    'erhu',
+    { ...p, vibratoDepth: 0, noise: 0, glide },
+    [midi],
+    0.5,
+    1,
+    SR,
+    mulberry32(1),
+    { previousMidi },
+  )
+}
+
+it('erhu legato slides from the preceding pitch in either direction', () => {
+  for (const [from, to] of [
+    [65, 69],
+    [72, 69],
+  ]) {
+    const x = erhuNote(to!, from!)
+    const early = pitchOf(x.subarray(Math.round(0.005 * SR), Math.round(0.035 * SR)), mtof(from!))
+    const late = pitchOf(x.subarray(Math.round(0.15 * SR), Math.round(0.25 * SR)), mtof(to!))
+    expect(Math.abs(cents(early, mtof(from!)))).toBeLessThan(95)
+    expect(Math.abs(cents(late, mtof(to!)))).toBeLessThan(4)
+  }
+})
+
+it('erhu isolated notes and zero glide start at their target pitch', () => {
+  for (const x of [erhuNote(69), erhuNote(69, 65, 0)]) {
+    const f = pitchOf(x.subarray(Math.round(0.01 * SR), Math.round(0.06 * SR)), 440)
+    expect(Math.abs(cents(f, 440))).toBeLessThan(4)
+  }
 })
 
 it('erhu emphasizes its nasal formant between one and one and a half kHz', () => {
@@ -147,3 +196,109 @@ it('erhu body resonance near 600 Hz stands above its 1 kHz dip', () => {
   // D4's second harmonic (587 Hz) against its third (880 Hz) and fourth (1175 Hz) sides of the dip
   expect(band(587)).toBeGreaterThan(2 * band(1000))
 })
+
+it('erhu interpolation keeps a fixed skin resonance between analysed pitches', async () => {
+  const { erhuBlend } = await import('../../src/synth/spectral/erhu')
+  const model = decodeModel(dataOf('erhu.bin'))
+  const testModel = {
+    ...model,
+    grid: [0, 100],
+    releaseGrid: [],
+    bands: [],
+    notes: [60, 72].map((midi) => ({
+      midi,
+      velocity: 0.6,
+      tuning: 0,
+      b: 0,
+      sustain: 1,
+      vibratoHz: 0,
+      vibratoCents: 0,
+      noise: [],
+      partials: Array.from({ length: 12 }, (_, i) => ({
+        k: i + 1,
+        cents: 0,
+        beatHz: 0,
+        beatDb: 0,
+        beatPhase: 0,
+        env: new Float64Array(2).fill(
+          -20 - 24 * Math.abs(Math.log2((mtof(midi) * (i + 1)) / mtof(84))),
+        ),
+      })),
+    })),
+  }
+  for (const midi of [63, 66, 69]) {
+    const note = erhuBlend(testModel, midi, 0)
+    const peak = note.partials.reduce((a, b) => (a.env[1]! > b.env[1]! ? a : b))
+    expect(peak.k).toBe(Math.round(mtof(84) / mtof(midi)))
+  }
+})
+
+it('erhu score carries legato context across bars and invalidates the next bar', async () => {
+  const { segmentSpecs } = await import('../../src/synth/render')
+  const { arrange } = await import('../../src/arrange')
+  const doc = erhuScore()
+  const specs = segmentSpecs(doc, arrange(doc), SR)
+  expect(specs[0]!.events[0]!.previousMidi).toBeUndefined()
+  expect(specs[1]!.events[0]!.previousMidi).toBe(65)
+  const changed = structuredClone(doc)
+  changed.sections[0]!.bars[0]!.notes.erhu![0]!.pitch = 67
+  const updated = segmentSpecs(changed, arrange(changed), SR)
+  expect(updated[1]!.key).not.toBe(specs[1]!.key)
+})
+
+it('erhu score clears legato context after rests and chords', async () => {
+  const { segmentSpecs } = await import('../../src/synth/render')
+  const { arrange } = await import('../../src/arrange')
+  const doc = erhuScore()
+  const arrangement = arrange(doc)
+  const events = arrangement.tracks[0]!.events
+  events[0]!.dur -= 0.25
+  expect(segmentSpecs(doc, arrangement, SR)[1]!.events[0]!.previousMidi).toBeUndefined()
+  events[0]!.dur += 0.25
+  events[0]!.pitches = [65, 69]
+  expect(segmentSpecs(doc, arrangement, SR)[1]!.events[0]!.previousMidi).toBeUndefined()
+  events[0]!.pitches = [65]
+  events[1]!.pitches = [69, 72]
+  expect(segmentSpecs(doc, arrangement, SR)[1]!.events[0]!.previousMidi).toBeUndefined()
+})
+
+it('erhu score partial and incremental renders match a fresh render', async () => {
+  const { MusicRenderer } = await import('../../src/synth/engine')
+  const { renderScore } = await import('../../src/synth/render')
+  const doc = erhuScore()
+  const renderer = new MusicRenderer(SR)
+  renderer.update(doc)
+  doc.sections[0]!.bars[0]!.notes.erhu![0]!.pitch = 67
+  const actual = renderer.update(doc)
+  const fresh = renderScore(doc)
+  expect(actual.stats.rendered).toBe(2)
+  expect(actual.left.every((value, i) => Math.abs(value - fresh.left[i]!) < 1e-6)).toBe(true)
+  const part = renderScore(doc, { from: 2, to: 2.6 })
+  expect(part.left.every((value, i) => value === fresh.left[2 * SR + i])).toBe(true)
+})
+
+function erhuScore() {
+  const doc = sample()
+  doc.global.bpm = 120
+  doc.tracks = [
+    {
+      ...doc.tracks.find((track) => track.kind === 'notes')!,
+      id: 'erhu',
+      kind: 'notes',
+      instrument: { preset: 'erhu', params: {} },
+      mix: { gainDb: 0, pan: 0, reverbSend: 0, mute: false, solo: false },
+    },
+  ]
+  doc.sections = [
+    {
+      id: 'erhu',
+      name: 'Erhu',
+      bars: [65, 69, 72].map((pitch) => ({
+        notes: { erhu: [{ pitch, dur: { base: 1 as const } }] },
+      })),
+    },
+  ]
+  doc.form = ['erhu']
+  doc.master.reverb.wet = 0
+  return doc
+}

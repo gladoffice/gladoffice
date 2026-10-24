@@ -12,7 +12,12 @@ export type Params = Record<string, number>
 
 export const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12)
 
-export interface VoiceInput {
+export interface VoiceContext {
+  /** Previous monophonic MIDI pitch, only when its held duration reaches this onset. */
+  previousMidi?: number
+}
+
+export interface VoiceInput extends VoiceContext {
   /** frequency in Hz of the pitch (of `midi`) */
   f: number
   /** the MIDI pitch; a drum may use it to choose a stroke */
@@ -43,6 +48,8 @@ export interface Voice {
   params: Record<string, ParamSpec>
   /** percussion: one render per event, never divided by the pitch count */
   drum?: true
+  /** Request explicit previous-pitch context for connected monophonic notes. */
+  legato?: true
   /** How long the event sounds, in seconds, for a note held `hold` seconds. */
   seconds(p: Params, hold: number): number
   /**
