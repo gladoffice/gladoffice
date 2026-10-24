@@ -13,7 +13,16 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
-import { fromNote, staffVoices, timeStaff, type StaffEvent } from './staff-events'
+import {
+  fromNote,
+  ottavaBar,
+  slurStep,
+  staffVoices,
+  timeOrder,
+  timeStaff,
+  trillOut,
+  type StaffEvent,
+} from './staff-events'
 
 export const MARGIN = 16
 const CLEF_KEY = 44
@@ -175,6 +184,10 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
   if (row.length) systems.push(row)
   const tieIn: NonNullable<StaffSpec['tieInVoices']>[] = staves.map(() => [])
   const hairpinIn: StaffSpec['hairpinIn'][] = staves.map(() => undefined)
+  const hairpinTextIn: StaffSpec['hairpinTextIn'][] = staves.map(() => undefined)
+  const slurIn: number[][] = staves.map(() => [])
+  const ottavaIn: StaffSpec['ottavaIn'][] = staves.map(() => undefined)
+  const trillIn: NonNullable<StaffSpec['trillIn']>[] = staves.map(() => [])
   return systems.map((row, s) => {
     const widths = row.map((b, i) => natural(b) + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
@@ -216,6 +229,10 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
         tieIn: tieIn[k]!.includes(1),
         tieInVoices: [...tieIn[k]!],
         hairpinIn: hairpinIn[k],
+        hairpinTextIn: hairpinTextIn[k],
+        slurIn: [...slurIn[k]!],
+        ottavaIn: ottavaIn[k],
+        trillIn: [...trillIn[k]!],
       })),
     }
     for (const b of row)
@@ -226,13 +243,19 @@ export function flowSystems(bars: FlowBar[], staves: StaffSpec[], width: number)
               .filter((t) => !t.event.grace)
               .at(-1)?.event.tie,
         )
-        const timed = staffVoices(events)
-          .flatMap((v) => timeStaff(events, v))
-          .sort((a, b) => a.start - b.start)
-        for (const { event: e } of timed) {
-          if (e.dyn || e.hairpin) hairpinIn[k] = undefined
-          if (e.hairpin === 'cresc' || e.hairpin === 'dim') hairpinIn[k] = e.hairpin
+        for (const { event: e } of timeOrder(events)) {
+          if (e.dyn || e.hairpin) {
+            hairpinIn[k] = undefined
+            hairpinTextIn[k] = undefined
+          }
+          if (e.hairpin === 'cresc' || e.hairpin === 'dim') {
+            hairpinIn[k] = e.hairpin
+            if (e.hairpinText) hairpinTextIn[k] = e.hairpinText.dashes ? 'dashes' : 'plain'
+          }
         }
+        for (const e of events) slurIn[k] = slurStep(slurIn[k]!, e)
+        ottavaIn[k] = ottavaBar(events, ottavaIn[k]).out
+        trillIn[k] = staffVoices(events).filter((v) => trillOut(events, v, trillIn[k]!.includes(v)))
       })
     return { spec, bars: row, key: JSON.stringify(spec) }
   })
