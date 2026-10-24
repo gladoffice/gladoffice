@@ -59,6 +59,19 @@ describe('gladmusic file', () => {
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(gladmusicJsonSchema())
   })
 
+  it('music parse rejects duplicate chord beats with the bar path', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.chords = [
+      { beat: 1, symbol: 'C' },
+      { beat: 3, symbol: 'G' },
+      { beat: 1, symbol: 'F' },
+    ]
+    expect(() => parseMusicFile(serialize(doc))).toThrow(MusicFileError)
+    expect(() => parseMusicFile(serialize(doc))).toThrow(
+      'sections[0].bars[0].chords: duplicate chord beats are not allowed in a bar',
+    )
+  })
+
   it('opens a score whose bars are not full, for check to report', () => {
     const doc = sample()
     doc.sections[1]!.bars[0]!.notes.melody!.pop()

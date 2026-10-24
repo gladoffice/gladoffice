@@ -71,7 +71,7 @@ export function chordSpans(doc: MusicDoc, bars: TimelineBar[]): ChordSpan[] {
   const end = bars.length * barBeats(doc.global.timeSig)
   const spans: ChordSpan[] = []
   for (const t of bars)
-    for (const slot of barOf(t).chords ?? []) {
+    for (const slot of [...(barOf(t).chords ?? [])].sort((a, b) => a.beat - b.beat)) {
       const start = t.start + (slot.beat - 1) * beatUnit
       if (spans.length) spans[spans.length - 1]!.end = start
       spans.push({ start, end, chord: parseChord(slot.symbol) ?? null })
@@ -97,6 +97,7 @@ function notesEvents(doc: MusicDoc, track: Track, bars: TimelineBar[]): Arranged
     for (const note of barEvents(doc, barOf(t), track.id)) {
       if (at >= length) break
       const dur = Math.min(durationTicks(note.dur) * TICK_BEATS, length - at)
+      if (tied && tied.event.start + tied.event.dur !== t.start + at) tied = null
       if (note.pitch !== null && tied && tied.pitch === note.pitch) {
         tied.event.dur += dur
       } else if (note.pitch !== null) {
@@ -220,7 +221,9 @@ function autoEvents(
         const p = part.pattern
         if (p.role !== 'bass') continue
         const root = lowestAtOrAbove(chord.bass, p.low)
-        for (let rep = span.start; rep < part.end; rep += length)
+        const lastHit = Math.max(0, ...p.hits.map((hit) => hit.beat))
+        const firstRep = Math.max(0, Math.ceil((part.start - span.start - lastHit - 1e-9) / length))
+        for (let rep = span.start + firstRep * length; rep < part.end; rep += length)
           for (const hit of p.hits) {
             const at = rep + hit.beat
             if (at >= part.start - 1e-9 && at < part.end - 1e-9 && at < span.end - 1e-9)

@@ -13,7 +13,7 @@ import {
   type OpCatalogBody,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
-import { durationSchema, patternSchema } from './file'
+import { MAX_BARS, MAX_FORM, MAX_SECTIONS, durationSchema, patternSchema } from './file'
 import {
   BPM_RANGE,
   MASTER_RANGES,
@@ -145,7 +145,7 @@ const OP_SCHEMAS = {
         .regex(/^[A-Za-z0-9_-]{1,40}$/)
         .optional(),
       after: sectionRef.optional().describe('place after this section (default: last)'),
-      bars: z.number().int().min(1).max(64).optional().describe('empty bars (default 4)'),
+      bars: z.number().int().min(1).max(MAX_BARS).optional().describe('empty bars (default 4)'),
       inForm: z.boolean().optional().describe('append to the form (default true)'),
     })
     .describe('Add a section of empty bars'),
@@ -168,7 +168,7 @@ const OP_SCHEMAS = {
     })
     .describe('Copy a section right after itself, with a new id'),
   set_form: z
-    .strictObject({ op: z.literal('set_form'), form: z.array(sectionRef).min(1).max(256) })
+    .strictObject({ op: z.literal('set_form'), form: z.array(sectionRef).min(1).max(MAX_FORM) })
     .describe('The play order: section ids, repeats allowed'),
   set_global: z
     .strictObject({
@@ -652,6 +652,8 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
     }
     case 'add_bar': {
       const section = findSection(doc, op.section)
+      if (section.bars.length >= MAX_BARS)
+        throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
       const at = op.at ?? section.bars.length + 1
       if (at > section.bars.length + 1)
         throw new OpError(`at ${at} out of range (1-${section.bars.length + 1})`, 'out_of_range', {
@@ -670,10 +672,22 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
     case 'duplicate_bar': {
       const section = findSection(doc, op.section)
       const bar = findBar(section, op.bar)
+      if (section.bars.length >= MAX_BARS)
+        throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
       section.bars.splice(op.bar, 0, clone(bar))
       return `${section.name}: bar ${op.bar} duplicated`
     }
     case 'add_section': {
+      if (doc.sections.length >= MAX_SECTIONS)
+        throw rejected(
+          `a score keeps at most ${MAX_SECTIONS} sections; delete a section first`,
+          op.op,
+        )
+      if (op.inForm !== false && doc.form.length >= MAX_FORM)
+        throw rejected(
+          `a score keeps at most ${MAX_FORM} form entries; shorten the form or use inForm: false`,
+          op.op,
+        )
       const taken = doc.sections.map((s) => s.id)
       if (op.id && taken.includes(op.id)) throw rejected(`section id "${op.id}" is taken`, op.op)
       const id = op.id ?? uniqueId(op.name, taken)
@@ -695,6 +709,16 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
     }
     case 'duplicate_section': {
       const section = findSection(doc, op.section)
+      if (doc.sections.length >= MAX_SECTIONS)
+        throw rejected(
+          `a score keeps at most ${MAX_SECTIONS} sections; delete a section first`,
+          op.op,
+        )
+      if (op.inForm !== false && doc.form.length >= MAX_FORM)
+        throw rejected(
+          `a score keeps at most ${MAX_FORM} form entries; shorten the form or use inForm: false`,
+          op.op,
+        )
       const id = uniqueId(
         section.id,
         doc.sections.map((s) => s.id),

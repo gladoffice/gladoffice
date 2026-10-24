@@ -19,6 +19,10 @@ import {
   type Track,
 } from './model'
 
+export const MAX_BARS = 512
+export const MAX_SECTIONS = 64
+export const MAX_FORM = 256
+
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127)
 const vel = z.number().min(0).max(1)
@@ -70,6 +74,10 @@ const overridesSchema = z.record(z.string(), patternSchema.nullable())
 export const barSchema = z.strictObject({
   chords: z
     .array(z.strictObject({ beat: z.number().int().min(1).max(32), symbol: z.string().max(32) }))
+    .refine(
+      (chords) => new Set(chords.map((c) => c.beat)).size === chords.length,
+      'duplicate chord beats are not allowed in a bar',
+    )
     .optional(),
   notes: z.record(z.string(), z.array(noteEventSchema).max(256)),
   patterns: overridesSchema.optional(),
@@ -80,7 +88,7 @@ const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, 'must be 1-40 letters, digi
 export const sectionSchema = z.strictObject({
   id,
   name: z.string().max(80),
-  bars: z.array(barSchema).min(1).max(512),
+  bars: z.array(barSchema).min(1).max(MAX_BARS),
   patterns: overridesSchema.optional(),
 })
 
@@ -116,8 +124,8 @@ export const musicDocSchema = z.strictObject({
     ]),
   }),
   seed: z.number().int().min(0).max(0xffffffff),
-  sections: z.array(sectionSchema).min(1).max(64),
-  form: z.array(z.string()).min(1).max(256),
+  sections: z.array(sectionSchema).min(1).max(MAX_SECTIONS),
+  form: z.array(z.string()).min(1).max(MAX_FORM),
   tracks: z.array(trackSchema).min(1).max(32),
   master: z.strictObject({
     reverb: z.strictObject({ decay: finite, preDelayMs: finite, damping: finite, wet: finite }),

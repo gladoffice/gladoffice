@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { applyMusicOps, arrange, checkScore, type MusicDoc } from '../src'
+import {
+  MAX_BARS,
+  applyMusicOps,
+  arrange,
+  checkScore,
+  newScore,
+  parseMusicFile,
+  serialize,
+  type ArrangedEvent,
+  type MusicDoc,
+} from '../src'
 import { sample } from './helpers'
 
 const events = (doc: MusicDoc, id: string) =>
@@ -69,6 +79,132 @@ describe('music arrange', () => {
     expect(melody.find((e) => e.start === 69.5)).toMatchObject({ dur: 2.5, pitches: [76] })
     // the low melody plays only in A'
     expect(events(sample(), 'low')[0]).toMatchObject({ start: 72, pitches: [66] })
+  })
+
+  it('music arrange preserves harmony changes from unsorted chord entries', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars = [
+      {
+        chords: [
+          { beat: 3, symbol: 'G' },
+          { beat: 1, symbol: 'C' },
+        ],
+        notes: {},
+      },
+    ]
+    const parsed = parseMusicFile(serialize(doc))
+    const before = structuredClone(parsed)
+    expect(checkScore(parsed)).toEqual([])
+    const arrangement = arrange(parsed)
+    expect(arrangement.chords.map((s) => [s.start, s.end, s.chord?.symbol])).toEqual([
+      [0, 2, 'C'],
+      [2, 4, 'G'],
+    ])
+    expect(
+      arrangement.tracks
+        .find((t) => t.track.id === 'pad')!
+        .events.map((e) => [e.start, e.dur, e.pitches]),
+    ).toEqual([
+      [0, 2, [60, 64, 67]],
+      [2, 2, [59, 62, 67]],
+    ])
+    expect(parsed).toEqual(before)
+  })
+
+  it('music arrange drops a tie across an underfull bar without moving the next note', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars = [
+      { notes: { melody: [{ pitch: 60, dur: { base: 4 }, tie: true }] } },
+      { notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } },
+    ]
+    const parsed = parseMusicFile(serialize(doc))
+    expect(checkScore(parsed).map((issue) => issue.code)).toContain('bar-underfull')
+    expect(events(parsed, 'melody')).toEqual([
+      { start: 0, dur: 1, pitches: [60], vel: 1, bar: 0 },
+      { start: 4, dur: 4, pitches: [60], vel: 1, bar: 1 },
+    ])
+  })
+
+  it('music arrange keeps the sample bass events unchanged', () => {
+    // Morning Light's four-hit rhythm in bars 3-24, then the G/A split bar.
+    const roots = [
+      38, 45, 47, 42, 43, 38, 43, 45, 47, 43, 38, 45, 47, 43, 40, 45, 38, 45, 47, 42, 43, 38,
+    ]
+    const expected: ArrangedEvent[] = roots.flatMap((root, i) => {
+      const bar = i + 2
+      return [
+        { start: bar * 4, dur: 1.5, pitches: [root], vel: 1, bar },
+        { start: bar * 4 + 1.5, dur: 0.5, pitches: [root], vel: 1, bar },
+        { start: bar * 4 + 2, dur: 1, pitches: [root], vel: 1, bar },
+        { start: bar * 4 + 3, dur: 1, pitches: [root + 7], vel: 1, bar },
+      ]
+    })
+    expected.push(
+      { start: 96, dur: 1.5, pitches: [43], vel: 1, bar: 24 },
+      { start: 97.5, dur: 0.5, pitches: [43], vel: 1, bar: 24 },
+      { start: 98, dur: 1.5, pitches: [45], vel: 1, bar: 24 },
+      { start: 99.5, dur: 0.5, pitches: [45], vel: 1, bar: 24 },
+    )
+    expect(events(sample(), 'bass')).toEqual(expected)
+  })
+
+  it('music arrange preserves bass hits from earlier repetitions and mid-bar chords', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars = [
+      { chords: [{ beat: 3, symbol: 'C' }], notes: {} },
+      { notes: {} },
+      { notes: {} },
+    ]
+    doc.tracks.find((t) => t.id === 'bass')!.pattern = {
+      role: 'bass',
+      low: 36,
+      hits: [
+        { beat: 0, dur: 1, interval: 0 },
+        { beat: 6, dur: 1, interval: 7 },
+        { beat: 9, dur: 1, interval: 12 },
+      ],
+    }
+    expect(events(parseMusicFile(serialize(doc)), 'bass')).toEqual([
+      { start: 2, dur: 1, pitches: [36], vel: 1, bar: 0 },
+      { start: 6, dur: 1, pitches: [36], vel: 1, bar: 1 },
+      { start: 8, dur: 1, pitches: [43], vel: 1, bar: 2 },
+      { start: 10, dur: 1, pitches: [36], vel: 1, bar: 2 },
+      { start: 11, dur: 1, pitches: [48], vel: 1, bar: 2 },
+    ])
+  })
+
+  it('music arrange traverses bass patterns linearly for a long sustained chord', () => {
+    const doc = newScore()
+    doc.sections = Array.from({ length: 16 }, (_, i) => ({
+      id: `s${i}`,
+      name: `Section ${i}`,
+      bars: Array.from({ length: MAX_BARS }, () => ({ notes: {} })),
+    }))
+    doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol: 'C' }]
+    doc.form = doc.sections.map((s) => s.id)
+    const parsed = parseMusicFile(serialize(doc))
+    const pattern = parsed.tracks.find((t) => t.id === 'bass')!.pattern!
+    if (pattern.role !== 'bass') throw new Error('expected the default bass pattern')
+    const iterate = pattern.hits[Symbol.iterator].bind(pattern.hits)
+    let repetitions = 0
+    // Count real pattern traversals without depending on machine speed.
+    pattern.hits[Symbol.iterator] = () => {
+      repetitions++
+      return iterate()
+    }
+    const arrangement = arrange(parsed)
+    const bass = arrangement.tracks.find((t) => t.track.id === 'bass')!.events
+    expect(arrangement.bars).toHaveLength(doc.sections.length * MAX_BARS)
+    expect(arrangement.chords).toHaveLength(1)
+    expect(bass).toHaveLength(arrangement.bars.length * pattern.hits.length)
+    expect(bass[0]).toMatchObject({ start: 0, dur: 1.5, pitches: [48], bar: 0 })
+    expect(bass.at(-1)).toMatchObject({
+      start: arrangement.totalBeats - 1,
+      dur: 1,
+      pitches: [55],
+      bar: arrangement.bars.length - 1,
+    })
+    expect(repetitions).toBeLessThanOrEqual(arrangement.bars.length * 2)
   })
 
   it('music check reports underfull bars, unknown chords and notes out of range', () => {
