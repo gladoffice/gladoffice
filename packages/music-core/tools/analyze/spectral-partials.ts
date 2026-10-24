@@ -60,9 +60,10 @@ export function fitPartials(
   maxHz: number,
   maxK = 255,
   prominence = 10,
+  initialB = 0,
 ): { f0: number; b: number; peaks: Peak[] } {
   let f0 = nominal
-  let b = 0
+  let b = initialB
   let peaks: Peak[]
   for (let count = 4; ; count = Math.min(maxK, count * 2)) {
     peaks = []
@@ -97,7 +98,14 @@ export function fitPartials(
         const intercept = (sy - slope * sx) / sw
         if (intercept > 0) {
           f0 = Math.sqrt(intercept)
-          b = Math.max(0, slope / intercept)
+          const fitted = Math.max(0, slope / intercept)
+          b =
+            initialB > 0
+              ? Math.max(
+                  initialB * (count < 8 ? 0.7 : 0.5),
+                  Math.min(initialB * (count < 8 ? 1.4 : 2), fitted),
+                )
+              : fitted
         }
       } else f0 = Math.sqrt(sy / sw)
     }

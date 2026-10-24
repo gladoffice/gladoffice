@@ -8,6 +8,7 @@
  * weights from a Hann STFT of the same size, so a level means the same on both sides.
  */
 import type { Random } from '../prng'
+import { fftKernel } from './kernel'
 
 export const NOISE_SIZE = 512
 export const NOISE_HOP = NOISE_SIZE / 2
@@ -39,6 +40,10 @@ function plan(n: number): FftPlan {
 export function fft(re: Float64Array, im: Float64Array, inverse = false) {
   const n = re.length
   const { reverse, cos, sin } = plan(n)
+  if (n <= 4096) {
+    fftKernel(re, im, reverse, cos, sin, inverse)
+    return
+  }
   for (let i = 1; i < n; i++) {
     const j = reverse[i]!
     if (i < j) {
@@ -95,7 +100,7 @@ export function bandWeights(centres: number[], size: number, sr: number): Float6
  */
 export const HANN_POWER = (3 * NOISE_SIZE) / 8
 
-const weightCache = new Map<string, { weights: Float64Array[]; from: number[]; to: number[] }>()
+const weightCache = new Map<string, { from: number[]; to: number[] }>()
 /** Unit phasors for random phases: 4096 steps are plenty for noise. */
 const PHASES = 4096
 const PHASE_COS = Float64Array.from({ length: PHASES }, (_, i) =>
@@ -117,6 +122,7 @@ export function addShapedNoise(
   level: (band: number, at: number) => number,
   end: number,
   rng: Random,
+  stablePhases = false,
 ) {
   const size = NOISE_SIZE
   const hop = NOISE_HOP
@@ -131,22 +137,21 @@ export function addShapedNoise(
       for (let k = 0; k < w.length; k++) if (w[k]! > 0) last = k
       return last + 1
     })
-    weightCache.set(key, (cached = { weights, from, to }))
+    weightCache.set(key, (cached = { from, to }))
   }
-  const { weights, from, to } = cached
+  const { from, to } = cached
   let window = windowCache.get(size)
   if (!window)
     windowCache.set(
       size,
-      (window = Float64Array.from({ length: size }, (_, i) =>
-        Math.sqrt(0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size)),
+      (window = Float64Array.from(
+        { length: size },
+        (_, i) => Math.sqrt(0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size)) / size,
       )),
     )
   const bins = size / 2 + 1
   const re = new Float64Array(size)
   const im = new Float64Array(size)
-  const amp = new Float64Array(bins)
-  const gains = new Float64Array(centres.length)
   // half spectra (bins 1..N/2-1) of two frames: one inverse FFT makes both, the first as
   // the real part and the second as the imaginary part
   const spectra = [0, 1].map(() => ({ re: new Float64Array(bins), im: new Float64Array(bins) }))
@@ -154,7 +159,8 @@ export function addShapedNoise(
   // √Hann at half overlap the windows' squares sum to one, so the variance is S/N
   const scale = Math.sqrt(size)
   // phases from a xorshift generator seeded by the event's rng (cheaper per bin)
-  let state = ((rng.next() * 4294967296) >>> 0) | 1
+  const seed = ((rng.next() * 4294967296) >>> 0) | 1
+  let state = seed
 
   /** The random-phase half spectrum of the frame starting at `start`; false if silent. */
   const frame = (start: number, into: { re: Float64Array; im: Float64Array }) => {
@@ -163,31 +169,29 @@ export function addShapedNoise(
     if (start >= Math.min(end, out.length)) return false
     const centre = Math.max(0, start + size / 2)
     let any = false
+    // Each bin belongs to exactly one band. Calculate one amplitude per band rather
+    // than accumulating powers and taking a square root separately at every bin.
     for (let b = 0; b < centres.length; b++) {
       const db = level(b, centre)
-      gains[b] = db > -200 ? 10 ** (db / 10) : 0
-      if (gains[b]) any = true
+      if (db <= -200 && !stablePhases) continue
+      const amplitude = 10 ** (db / 20) * scale
+      if (amplitude > 0) any = true
+      const lo = Math.max(1, from[b]!)
+      const hi = Math.min(bins - 1, to[b]!)
+      for (let k = lo; k < hi; k++) {
+        // Piano layers consume every bin, including silent ones, so a disappearing
+        // noise band cannot change the other bands' phases during a velocity morph.
+        let phaseState = state
+        phaseState ^= phaseState << 13
+        phaseState ^= phaseState >>> 17
+        phaseState ^= phaseState << 5
+        state = phaseState
+        const phase = (phaseState >>> 20) & (PHASES - 1)
+        into.re[k] = amplitude * PHASE_COS[phase]!
+        into.im[k] = amplitude * PHASE_SIN[phase]!
+      }
     }
-    if (!any) return false
-    amp.fill(0)
-    for (let b = 0; b < centres.length; b++) {
-      const g = gains[b]!
-      if (!g) continue
-      const w = weights[b]!
-      for (let k = from[b]!; k < to[b]!; k++) amp[k] = amp[k]! + w[k]! * g
-    }
-    for (let k = 1; k < bins - 1; k++) {
-      if (!amp[k]) continue
-      const a = Math.sqrt(amp[k]!) * scale
-      // xorshift32: the top 12 bits pick the phase
-      state ^= state << 13
-      state ^= state >>> 17
-      state ^= state << 5
-      const phase = (state >>> 20) & (PHASES - 1)
-      into.re[k] = a * PHASE_COS[phase]!
-      into.im[k] = a * PHASE_SIN[phase]!
-    }
-    return true
+    return any
   }
 
   // frames start half a frame early so the first one fades in at sample 0
@@ -206,12 +210,12 @@ export function addShapedNoise(
       im[size - k] = b.re[k]! - a.im[k]!
     }
     fft(re, im, true)
-    for (let i = 0; i < size; i++) {
-      const w = window[i]! / size
-      const at = start + i
-      if (at >= 0 && at < out.length) out[at] = out[at]! + re[i]! * w
-      const next = at + hop
-      if (next >= 0 && next < out.length) out[next] = out[next]! + im[i]! * w
-    }
+    const firstLo = Math.max(0, -start)
+    const firstHi = Math.min(size, out.length - start)
+    for (let i = firstLo; i < firstHi; i++) out[start + i] = out[start + i]! + re[i]! * window[i]!
+    const next = start + hop
+    const secondLo = Math.max(0, -next)
+    const secondHi = Math.min(size, out.length - next)
+    for (let i = secondLo; i < secondHi; i++) out[next + i] = out[next + i]! + im[i]! * window[i]!
   }
 }

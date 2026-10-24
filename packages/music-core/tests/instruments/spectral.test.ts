@@ -4,18 +4,187 @@ import { expect, it } from 'vitest'
 import { SPECTRAL } from '../../src/synth/instruments/spectral'
 import { mtof } from '../../src/synth/instruments/voice'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
+import { dataOf } from '../../src/synth/data'
+import { decodeModel } from '../../src/synth/spectral/format'
+import { renderSpectral } from '../../src/synth/spectral/voice'
+import { mulberry32 } from '../../src/synth/prng'
 import { fitPartials, longSpectrum } from '../../tools/analyze/spectral-partials'
+import { distance as canonicalDistance } from '../../tools/analyze/score'
+import { distance as diagnosticDistance } from '../../tools/analyze/spectral-distance'
 import { cents, checkFamily, pitchOf, render, rmsAt } from './family'
 
 const SR = 44_100
 
 loadDataFromDisk()
+
+it('piano model data decodes and renders deterministically', () => {
+  const bytes = dataOf('piano.bin')
+  const model = decodeModel(bytes)
+  expect(bytes.length).toBeLessThanOrEqual(50 * 1024)
+  expect(model.kind).toBe('decaying')
+  expect(model.notes.length).toBeGreaterThan(80)
+  expect(model.calibration?.keys?.pitches).toEqual(Array.from({ length: 88 }, (_, i) => 21 + i))
+  expect(model.calibration?.keys?.levels.length).toBe(88 * 3 * 6)
+  for (const midi of [24, 61, 105]) {
+    const a = render(SPECTRAL.piano, midi, 0.4, 0.45)
+    const b = render(SPECTRAL.piano, midi, 0.4, 0.45)
+    expect(a.every((v, i) => Number.isFinite(v) && v === b[i])).toBe(true)
+  }
+})
+
+it('long and attack diagnostics preserve the canonical spectral distance', () => {
+  const real = Float64Array.from(
+    { length: SR / 2 },
+    (_, i) =>
+      Math.exp(-i / SR) *
+      (Math.sin((2 * Math.PI * 220 * i) / SR) + 0.3 * Math.sin((2 * Math.PI * 445 * i) / SR)),
+  )
+  const ours = real.map((value, i) => value * (1 + 0.2 * Math.sin(i / 500)))
+  for (const seconds of [0.15, 0.5]) {
+    const expected = canonicalDistance(ours, real, seconds)
+    const actual = diagnosticDistance(ours, real, seconds)
+    expect(actual.envelope).toBeCloseTo(expected.envelope, 8)
+    expect(actual.mfcc).toBeCloseTo(expected.mfcc, 8)
+  }
+})
+
+it('piano undamped treble keeps ringing after key release', () => {
+  for (const midi of [90, 96, 105]) {
+    const released = render(SPECTRAL.piano, midi, 0.1, 0.6)
+    const held = render(SPECTRAL.piano, midi, 3, 0.6)
+    expect(released.length / SR).toBeGreaterThan(3)
+    expect(rmsAt(released, 0.7, 1.2), `MIDI ${midi}`).toBeGreaterThan(0.95 * rmsAt(held, 0.7, 1.2))
+  }
+})
+
+it('piano damper decay is independent of the allocated tail length', () => {
+  const voice = SPECTRAL.piano
+  const p = Object.fromEntries(
+    Object.entries(voice.params).map(([key, spec]) => [key, spec.default]),
+  )
+  const hold = 0.15
+  const note = (seconds: number) =>
+    voice.render({
+      f: mtof(60),
+      midi: 60,
+      vel: 0.6,
+      hold,
+      p,
+      sr: SR,
+      n: Math.ceil(seconds * SR),
+      rng: mulberry32(1),
+    })
+  const short = note(hold + 1.5 * p.release! + 0.01)
+  const long = note(voice.seconds(p, hold))
+  let error = 0
+  let power = 0
+  for (let i = 0; i < 0.5 * SR; i++) {
+    error += (short[i]! - long[i]!) ** 2
+    power += short[i]! ** 2
+  }
+  expect(Math.sqrt(error / power)).toBeLessThan(1e-6)
+})
+
+it('inaudible spectral modes fade out instead of holding their storage floor', () => {
+  const audio = renderSpectral(
+    {
+      calibration: {
+        pitches: [69],
+        times: [0],
+        frequencies: [440],
+        levels: Float64Array.from([6, 6, 6]),
+      },
+      kind: 'decaying',
+      grid: [0, 100, 200, 400, 1000],
+      releaseGrid: [],
+      bands: [1000],
+      notes: [
+        {
+          midi: 69,
+          velocity: 1,
+          tuning: 0,
+          b: 0,
+          sustain: -1,
+          vibratoHz: 0,
+          vibratoCents: 0,
+          noise: [Float64Array.from([-127.5, -127.5, -127.5, -127.5, -127.5])],
+          partials: [
+            {
+              k: 1,
+              cents: 0,
+              beatHz: 0,
+              beatDb: 0,
+              beatPhase: 0,
+              env: Float64Array.from([-20, -20, -20, -127.5, -127.5]),
+            },
+          ],
+        },
+      ],
+    },
+    { midi: 69, f: 440, vel: 1, hold: 2, p: {}, sr: SR, n: SR, rng: mulberry32(1) },
+  )
+  expect(rmsAt(audio, 0.1, 0.15)).toBeGreaterThan(0.06)
+  expect(rmsAt(audio, 0.33, 0.36)).toBeLessThan(1e-9)
+})
+
+it('piano velocity morphs smoothly between recorded dynamics', () => {
+  const midi = 48
+  const centres = [0.3, 0.45, 0.6, 0.8, 1].map((velocity) =>
+    centroid(render(SPECTRAL.piano, midi, 0.6, velocity)),
+  )
+  for (const [lo, middle, hi] of [
+    [0, 1, 2],
+    [2, 3, 4],
+  ]) {
+    expect(centres[middle!]!).toBeGreaterThan(centres[lo!]!)
+    expect(centres[middle!]!).toBeLessThan(centres[hi!]!)
+  }
+  for (const velocity of [0.45, 0.6, 0.8]) {
+    const a = render(SPECTRAL.piano, midi, 0.4, velocity - 0.0001)
+    const b = render(SPECTRAL.piano, midi, 0.4, velocity + 0.0001)
+    let error = 0
+    let power = 0
+    for (let i = 0; i < SR / 2; i++) {
+      error += (a[i]! - b[i]!) ** 2
+      power += a[i]! ** 2
+    }
+    expect(Math.sqrt(error / power), `velocity ${velocity}`).toBeLessThan(0.02)
+  }
+})
+it('piano chromatic interpolation has no discontinuities at analysed keys', () => {
+  for (const midi of [36, 60, 84, 99]) {
+    const a = render(SPECTRAL.piano, midi - 0.0001, 0.3, 0.6)
+    const b = render(SPECTRAL.piano, midi + 0.0001, 0.3, 0.6)
+    let error = 0
+    let power = 0
+    for (let i = 0; i < 0.3 * SR; i++) {
+      error += (a[i]! - b[i]!) ** 2
+      power += a[i]! ** 2
+    }
+    expect(Math.sqrt(error / power), `MIDI ${midi}`).toBeLessThan(0.02)
+  }
+})
+
+it('long diagnostics count silence after a short render without changing its level', () => {
+  const short = Float64Array.from({ length: SR / 4 }, (_, i) =>
+    Math.sin((2 * Math.PI * 220 * i) / SR),
+  )
+  const padded = new Float64Array(SR)
+  padded.set(short)
+  const actual = diagnosticDistance(short, padded, 1, true)
+  expect(actual.envelope).toBeLessThan(1e-10)
+  expect(actual.mfcc).toBeLessThan(1e-10)
+})
+
 // A piano's stiff strings stretch its partials, so a periodicity pitch tracker reads the
 // low bass sharp and jumps an octave on some top notes, as it does on the recordings: the
 // shared check runs where it is meaningful and the tests below measure the partials.
 checkFamily('spectral', SPECTRAL, {
   budget: 40,
   sustained: ['violin', 'viola', 'cello', 'doubleBass', 'fiddle', 'stringSection'],
+  // Equal-temperament tracking is checked with stretch disabled; the default grand
+  // tuning has its own test against the measured treble stretch below.
+  pitchParams: { piano: { stretch: 0 } },
   // as a pitch tracker would on the recordings: the top violin notes' few partials drown in
   // their bow noise, and the cello's and bass's lowest fundamentals are weak
   pitchNotes: {
@@ -77,7 +246,7 @@ it('piano decay stretches the sound and releasing a key damps it', () => {
 
 it('piano is in tune by its loud low partials across the range', () => {
   for (const midi of [22, 27, 33, 40, 50, 61, 71, 83, 95, 105]) {
-    const x = render(SPECTRAL.piano, midi, 2)
+    const x = render(SPECTRAL.piano, midi, 2, 1, { stretch: 0 })
     const size = 1 << 17
     const db = longSpectrum(x, Math.round(0.05 * SR), SR, size)
     const { peaks } = fitPartials(db, SR / size, mtof(midi), 18_000, 8)
@@ -92,9 +261,9 @@ it('piano is in tune by its loud low partials across the range', () => {
   }
 })
 
-it('piano stretch keeps the recorded piano’s tuning', () => {
-  const plain = render(SPECTRAL.piano, 105, 1)
-  const stretched = render(SPECTRAL.piano, 105, 1, 1, { stretch: 1 })
+it('piano default keeps the recorded grand’s stretched tuning', () => {
+  const plain = render(SPECTRAL.piano, 105, 1, 1, { stretch: 0 })
+  const stretched = render(SPECTRAL.piano, 105, 1)
   const at = (x: Float64Array) => pitchOf(x.subarray(Math.round(0.06 * SR)), mtof(105))
   expect(cents(at(stretched), at(plain))).toBeGreaterThan(15)
 })

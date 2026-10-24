@@ -2,9 +2,10 @@
 /**
  * The spectral voice (docs/spec/music.md, Realism): resynthesizes a note from the
  * analysed notes nearest in pitch and dynamic. Their partial and noise envelopes are
- * blended in dB, then each partial is a rotation-recurrence sine whose level moves in
- * exponential segments between grid points (one power per segment, none per sample), with
- * its beating as a second rotation; the noise residual is shaped noise (noise.ts). Releasing the key damps a decaying instrument (or plays the analysed
+ * blended in dB. Piano modes use damped recurrences with exact AM sidebands; held
+ * harmonic spectra use moving band-limited tables. Both have exponential envelopes.
+ * The residual is shaped noise (noise.ts). Releasing the key damps a decaying instrument
+ * (or plays the analysed
  * release of a held one). Randomness (partial phases, noise) comes only from the event's
  * `rng`.
  */
@@ -19,6 +20,9 @@ import {
   type SpectralNote,
 } from './format'
 import { modelOf } from './models'
+import { calibrationFor, keyCalibration } from './calibration'
+import { copyBlock, oscillatorBlock } from './kernel'
+import { addHarmonicTables } from './harmonics'
 import { addShapedNoise } from './noise'
 
 /** Grid time (ms) after which the `decay` parameter stretches the envelope. */
@@ -44,6 +48,7 @@ export interface BlendedPartial {
   beatHz: number
   beatDb: number
   beatPhase: number
+  phase?: number
 }
 
 export interface BlendedNote {
@@ -115,11 +120,51 @@ export function blend(model: SpectralModel, midi: number, position: number): Ble
     (a, b) => a - b,
   )
   const partials: BlendedPartial[] = []
+  const layers = [...new Set(near.map(({ note }) => note.velocity))].map((velocity) =>
+    near.filter(({ note }) => note.velocity === velocity),
+  )
+  const angular = (
+    value: (note: SpectralNote) => number | undefined,
+    strength = (_note: SpectralNote) => 1,
+  ) => {
+    const angles: { angle: number; weight: number }[] = []
+    for (const layer of layers) {
+      const present = layer.filter(({ note }) => value(note) !== undefined)
+      if (!present.length) continue
+      const first = value(present[0]!.note)!
+      const total = present.reduce((sum, corner) => sum + corner.weight * strength(corner.note), 0)
+      if (!total) continue
+      const angle =
+        first +
+        present.reduce((sum, corner) => {
+          const delta = value(corner.note)! - first
+          return (
+            sum +
+            (corner.weight * strength(corner.note) * Math.atan2(Math.sin(delta), Math.cos(delta))) /
+              total
+          )
+        }, 0)
+      angles.push({ angle, weight: total })
+    }
+    if (!angles.length) return 0
+    const first = angles[0]!.angle
+    const total = angles.reduce((sum, item) => sum + item.weight, 0)
+    return (
+      first +
+      angles.reduce((sum, item) => {
+        const delta = item.angle - first
+        return sum + (item.weight * Math.atan2(Math.sin(delta), Math.cos(delta))) / total
+      }, 0)
+    )
+  }
   for (const k of ks) {
     const env = new Float64Array(g)
     const release = r ? new Float64Array(r) : undefined
     let cents = 0
     let centsWeight = 0
+    let hasPhase = false
+    let beatDb = 0
+    let beatHzSum = 0
     near.forEach(({ note, weight }, c) => {
       const p = note.partials.find((q) => q.k === k)
       for (let j = 0; j < g; j++)
@@ -131,17 +176,33 @@ export function blend(model: SpectralModel, midi: number, position: number): Ble
       if (p) {
         cents += weight * p.cents
         centsWeight += weight
+        const beatWeight = weight * p.beatDb
+        beatDb += beatWeight
+        beatHzSum += beatWeight * p.beatHz
+        if (p.phase !== undefined) {
+          hasPhase = true
+        }
       }
     })
-    const beat = top.note.partials.find((q) => q.k === k)
     partials.push({
       k,
       cents: centsWeight ? cents / centsWeight : 0,
       env,
       release,
-      beatHz: beat?.beatHz ?? 0,
-      beatDb: beat?.beatDb ?? 0,
-      beatPhase: beat?.beatPhase ?? 0,
+      beatHz: beatDb ? beatHzSum / beatDb : 0,
+      beatDb,
+      beatPhase: beatDb
+        ? angular(
+            (note) => {
+              const partial = note.partials.find((p) => p.k === k)
+              return partial?.beatDb ? partial.beatPhase : undefined
+            },
+            (note) => note.partials.find((p) => p.k === k)?.beatDb ?? 0,
+          )
+        : 0,
+      ...(hasPhase
+        ? { phase: angular((note) => note.partials.find((p) => p.k === k)?.phase) }
+        : {}),
     })
   }
   const noise = model.bands.map((_, band) => {
@@ -156,7 +217,7 @@ export function blend(model: SpectralModel, midi: number, position: number): Ble
     near.reduce((s, { note, weight }) => s + weight * f(note), 0)
   return {
     tuning: mix((n) => n.tuning),
-    b: Math.exp(mix((n) => Math.log(Math.max(1e-7, n.b)))),
+    b: model.kind === 'sustained' ? 0 : Math.exp(mix((n) => Math.log(Math.max(1e-7, n.b)))),
     sustain: top.note.sustain,
     vibratoHz: mix((n) => n.vibratoHz),
     vibratoCents: mix((n) => n.vibratoCents),
@@ -187,6 +248,9 @@ function breakpoints(
   floor: number,
 ): { at: number[]; db: number[] } {
   const g = times.length
+  // A dropped grid point means silence. Keep that separate from an unclipped damper
+  // slope, otherwise a vanished high mode hangs at the storage floor for seconds.
+  if (sustain < 0) env = env.map((db) => (db <= floor ? -160 : db))
   // the free envelope at sample t, held at the sustain point for a held instrument
   const level = (t: number): number => {
     if (sustain >= 0 && t >= times[sustain]!) return env[sustain]!
@@ -205,7 +269,7 @@ function breakpoints(
   const db: number[] = []
   const push = (t: number, v: number) => {
     at.push(t)
-    db.push(v <= floor ? SILENT_DB : v)
+    db.push(sustain < 0 ? v : v <= floor ? SILENT_DB : v)
   }
   const useRelease = release && releaseTimes.length > 1
   for (let j = 0; j < g && times[j]! < Math.min(holdN, n); j++) push(times[j]!, level(times[j]!))
@@ -232,25 +296,18 @@ function breakpoints(
 
 // ── synthesis ─────────────────────────────────────────────────────────
 
-/** One partial's oscillator: a sine by rotation, its level and its beat by rotation. */
+/** One partial: phase, beat and exponential envelope, advanced segment by segment. */
 interface Oscillator {
   w0: number
-  cw: number
-  sw: number
-  c: number
-  s: number
-  /** beat depth (0: none) and its rotation */
+  phase: number
+  beatW: number
+  beatPhase: number
   m: number
-  bcw: number
-  bsw: number
-  bc: number
-  bs: number
-  /** level now and its factor per sample in the current segment */
   a: number
   g: number
-  /** level breakpoints (dB) on the shared breakpoint times, and the sample it ends at */
   db: number[]
   end: number
+  raw: boolean
 }
 
 function oscillator(
@@ -263,34 +320,36 @@ function oscillator(
   db: number[],
   n: number,
   sr: number,
+  floor: number,
+  raw: boolean,
 ): Oscillator {
-  const w0 = (2 * Math.PI * hz) / sr
   const ratio = 10 ** (beatDb / 10)
-  const bw = (2 * Math.PI * beatHz) / sr
-  // nothing after the segment that ends past the last audible breakpoint
   let last = -1
-  for (let j = 0; j < db.length; j++) if (db[j]! > SILENT_DB) last = j
+  for (let j = 0; j < db.length; j++) if (db[j]! > (raw ? floor : SILENT_DB)) last = j
+  let end = at[Math.min(at.length - 1, last + 1)] ?? 0
+  if (raw && last >= 0 && last + 1 < db.length && db[last + 1]! < db[last]!)
+    end =
+      at[last]! + ((at[last + 1]! - at[last]!) * (floor - db[last]!)) / (db[last + 1]! - db[last]!)
   return {
-    w0,
-    cw: Math.cos(w0),
-    sw: Math.sin(w0),
-    c: Math.cos(phase),
-    s: Math.sin(phase),
+    w0: (2 * Math.PI * hz) / sr,
+    phase,
+    beatW: (2 * Math.PI * beatHz) / sr,
+    beatPhase,
     m: beatHz > 0 ? (ratio - 1) / (ratio + 1) : 0,
-    bcw: Math.cos(bw),
-    bsw: Math.sin(bw),
-    bc: Math.cos(beatPhase),
-    bs: Math.sin(beatPhase),
     a: 0,
     g: 1,
     db,
-    end: Math.min(n, Math.round(at[Math.min(at.length - 1, last + 1)] ?? 0)),
+    end: Math.min(n, Math.round(end)),
+    raw,
   }
 }
 
 /**
- * Adds one oscillator over [from, to). With a vibrato its rotation is set again at every
- * block boundary from the block's frequency ratio.
+ * A damped sinusoid obeys y[n+1] = 2g cos(w)y[n] - g²y[n-1]. Bake the exponential
+ * envelope into this recurrence: one multiply pair per sample instead of rotating two
+ * phasors and multiplying a separate envelope. Reinitialise at envelope/vibrato boundaries
+ * from the accumulated phase, avoiding long-term recurrence drift near DC and Nyquist.
+ * AM beating is exactly its carrier plus two sidebands, not a block approximation.
  */
 function run(
   out: Float64Array,
@@ -299,171 +358,66 @@ function run(
   to: number,
   vibrato: Float64Array | null,
 ) {
-  let { c, s, bc, bs, a, cw, sw } = o
-  const { w0, m, bcw, bsw, g } = o
-  for (let i = from; i < to; i++) {
-    if (vibrato && (i === from || (i & (BLOCK - 1)) === 0)) {
-      const w = w0 * vibrato[i >> BLOCK_BITS]!
-      cw = Math.cos(w)
-      sw = Math.sin(w)
-    }
-    out[i] = out[i]! + a * s * (1 + m * bc)
-    const nc = c * cw - s * sw
-    s = s * cw + c * sw
-    c = nc
-    const nb = bc * bcw - bs * bsw
-    bs = bs * bcw + bc * bsw
-    bc = nb
-    a *= g
+  const g = o.g
+  const gg = g * g
+  let { phase, beatPhase, a } = o
+  for (let lo = from; lo < to;) {
+    const hi = vibrato ? Math.min(to, ((lo >> BLOCK_BITS) + 1) * BLOCK) : Math.min(to, lo + 4096)
+    const count = hi - lo
+    const w = o.w0 * (vibrato?.[lo >> BLOCK_BITS] ?? 1)
+    const c = 2 * g * Math.cos(w)
+    const y = a * Math.sin(phase)
+    const previous = (a / g) * Math.sin(phase - w)
+    const wp = w + o.beatW
+    const wm = w - o.beatW
+    const side = a * o.m * 0.5
+    oscillatorBlock(
+      out,
+      lo,
+      hi,
+      c,
+      gg,
+      y,
+      previous,
+      2 * g * Math.cos(wp),
+      side * Math.sin(phase + beatPhase),
+      (side / g) * Math.sin(phase + beatPhase - wp),
+      2 * g * Math.cos(wm),
+      side * Math.sin(phase - beatPhase),
+      (side / g) * Math.sin(phase - beatPhase - wm),
+      !!o.m,
+    )
+    phase = (phase + w * count) % (2 * Math.PI)
+    beatPhase = (beatPhase + o.beatW * count) % (2 * Math.PI)
+    a *= g ** count
+    lo = hi
   }
-  Object.assign(o, { c, s, bc, bs, a })
+  o.phase = phase
+  o.beatPhase = beatPhase
+  o.a = a
 }
 
-/** Adds two oscillators over [from, to) in one pass (half the memory traffic). */
-function runPair(
-  out: Float64Array,
-  p: Oscillator,
-  q: Oscillator,
-  from: number,
-  to: number,
-  vibrato: Float64Array | null,
-) {
-  let { c: pc, s: ps, bc: pbc, bs: pbs, a: pa, cw: pcw, sw: psw } = p
-  let { c: qc, s: qs, bc: qbc, bs: qbs, a: qa, cw: qcw, sw: qsw } = q
-  const { w0: pw, m: pm, bcw: pbcw, bsw: pbsw, g: pg } = p
-  const { w0: qw, m: qm, bcw: qbcw, bsw: qbsw, g: qg } = q
-  for (let i = from; i < to; i++) {
-    if (vibrato && (i === from || (i & (BLOCK - 1)) === 0)) {
-      const r = vibrato[i >> BLOCK_BITS]!
-      pcw = Math.cos(pw * r)
-      psw = Math.sin(pw * r)
-      qcw = Math.cos(qw * r)
-      qsw = Math.sin(qw * r)
-    }
-    out[i] = out[i]! + pa * ps * (1 + pm * pbc) + qa * qs * (1 + qm * qbc)
-    const pnc = pc * pcw - ps * psw
-    ps = ps * pcw + pc * psw
-    pc = pnc
-    const qnc = qc * qcw - qs * qsw
-    qs = qs * qcw + qc * qsw
-    qc = qnc
-    const pnb = pbc * pbcw - pbs * pbsw
-    pbs = pbs * pbcw + pbc * pbsw
-    pbc = pnb
-    const qnb = qbc * qbcw - qbs * qbsw
-    qbs = qbs * qbcw + qbc * qbsw
-    qbc = qnb
-    pa *= pg
-    qa *= qg
-  }
-  Object.assign(p, { c: pc, s: ps, bc: pbc, bs: pbs, a: pa })
-  Object.assign(q, { c: qc, s: qs, bc: qbc, bs: qbs, a: qa })
-}
-
-/**
- * Adds the oscillators, segment by segment of the shared breakpoint times `at`: each level
- * moves exponentially between its breakpoints; with a vibrato every oscillator's frequency
- * follows the per-block ratio.
- */
+/** Adds partials on the shared envelope times; silent tails do no oscillator work. */
 function addPartials(
   out: Float64Array,
   oscillators: Oscillator[],
   at: number[],
   vibrato: Float64Array | null,
 ) {
-  const level = (db: number) => 10 ** (Math.max(db, -160) / 20)
+  const level = (db: number) => (db <= SILENT_DB ? 0 : 10 ** (Math.max(db, -160) / 20))
   for (let j = 0; j + 1 < at.length; j++) {
     const lo = Math.round(at[j]!)
     const hi = Math.min(out.length, Math.round(at[j + 1]!))
     if (hi <= lo) continue
-    const active = oscillators.filter((o) => o.end > lo)
-    if (!active.length) break
-    for (const o of active) {
+    for (const o of oscillators) {
+      const to = Math.min(hi, o.end)
+      if (to <= lo) continue
       const len = Math.round(at[j + 1]!) - lo
-      o.a = o.db[j]! <= SILENT_DB ? 0 : level(o.db[j]!)
-      const next = o.db[j + 1]! <= SILENT_DB ? 0 : level(o.db[j + 1]!)
-      // into or out of silence: a straight fall to −160 dB or rise from it
-      o.g = (Math.max(next, 1e-8) / Math.max(o.a, 1e-8)) ** (1 / len)
-      if (!o.a) o.a = 1e-8
-    }
-    for (let k = 0; k < active.length; k += 2) {
-      const p = active[k]!
-      const q = active[k + 1]
-      const pTo = Math.min(hi, p.end)
-      if (!q) {
-        if (pTo > lo) run(out, p, lo, pTo, vibrato)
-        continue
-      }
-      const qTo = Math.min(hi, q.end)
-      const both = Math.min(pTo, qTo)
-      if (both > lo) runPair(out, p, q, lo, both, vibrato)
-      if (pTo > both) run(out, p, Math.max(lo, both), pTo, vibrato)
-      if (qTo > both) run(out, q, Math.max(lo, both), qTo, vibrato)
-    }
-  }
-}
-
-/**
- * Adds exact harmonics `ks` (their oscillators give the levels): one rotation for the
- * fundamental at `w0` radians per sample from `phase`, sin(kψ) by the recurrence
- * sin((k+1)ψ) = 2 cos ψ sin(kψ) − sin((k−1)ψ); with a vibrato the rotation follows the
- * per-block ratio.
- */
-function addHarmonics(
-  out: Float64Array,
-  ks: number[],
-  oscillators: Oscillator[],
-  at: number[],
-  vibrato: Float64Array | null,
-  w0: number,
-  phase: number,
-) {
-  const top = Math.max(...ks)
-  const amp = new Float64Array(top + 1)
-  const gain = new Float64Array(top + 1)
-  const level = (db: number) => (db <= SILENT_DB ? 0 : 10 ** (Math.max(db, -160) / 20))
-  const end = Math.min(out.length, Math.max(...oscillators.map((o) => o.end)))
-  let cw = Math.cos(w0)
-  let sw = Math.sin(w0)
-  let c = Math.cos(phase)
-  let s = Math.sin(phase)
-  for (let j = 0; j + 1 < at.length; j++) {
-    const lo = Math.round(at[j]!)
-    const hi = Math.min(end, Math.round(at[j + 1]!))
-    if (hi <= lo) continue
-    const len = Math.round(at[j + 1]!) - lo
-    amp.fill(0)
-    gain.fill(1)
-    ks.forEach((k, i) => {
-      const o = oscillators[i]!
-      if (o.end <= lo) return
-      const a = level(o.db[j]!)
-      const next = level(o.db[j + 1]!)
-      amp[k] = Math.max(a, 1e-8)
-      gain[k] = (Math.max(next, 1e-8) / amp[k]!) ** (1 / len)
-    })
-    for (let i = lo; i < hi; i++) {
-      if (vibrato && (i === lo || (i & (BLOCK - 1)) === 0)) {
-        const w = w0 * vibrato[i >> BLOCK_BITS]!
-        cw = Math.cos(w)
-        sw = Math.sin(w)
-      }
-      const twoC = 2 * c
-      let previous = 0
-      let current = s
-      let sum = amp[1]! * current
-      amp[1] = amp[1]! * gain[1]!
-      for (let k = 2; k <= top; k++) {
-        const next = twoC * current - previous
-        previous = current
-        current = next
-        sum += amp[k]! * current
-        amp[k] = amp[k]! * gain[k]!
-      }
-      out[i] = out[i]! + sum
-      const nc = c * cw - s * sw
-      s = s * cw + c * sw
-      c = nc
+      o.a = o.raw ? Math.max(1e-30, 10 ** (o.db[j]! / 20)) : Math.max(level(o.db[j]!), 1e-8)
+      o.g = o.raw
+        ? 10 ** ((o.db[j + 1]! - o.db[j]!) / (20 * len))
+        : (Math.max(level(o.db[j + 1]!), 1e-8) / o.a) ** (1 / len)
+      run(out, o, lo, to, vibrato)
     }
   }
 }
@@ -502,22 +456,58 @@ function levelAt(
   cursor: number[],
   band: number,
   t: number,
+  raw = false,
 ): number {
   let j = cursor[band]!
   while (j + 2 < at.length && t > at[j + 1]!) j++
   cursor[band] = j
-  const [t0, t1] = [at[j]!, at[j + 1] ?? at[j]!]
-  const [d0, d1] = [db[j]!, db[j + 1] ?? db[j]!]
-  if (d0 <= SILENT_DB && d1 <= SILENT_DB) return -Infinity
+  const t0 = at[j]!
+  const t1 = at[j + 1] ?? t0
+  const d0 = db[j]!
+  const d1 = db[j + 1] ?? d0
+  if (!raw && d0 <= SILENT_DB && d1 <= SILENT_DB) return -Infinity
   const u = t1 > t0 ? Math.max(0, Math.min(1, (t - t0) / (t1 - t0))) : 0
-  return Math.max(d0, -160) + u * (Math.max(d1, -160) - Math.max(d0, -160))
+  return raw
+    ? d0 + u * (d1 - d0)
+    : Math.max(d0, -160) + u * (Math.max(d1, -160) - Math.max(d0, -160))
 }
 
 /** One note of `model` (see the module comment). */
-export function renderSpectral(model: SpectralModel, v: VoiceInput): Float64Array {
+export function renderSpectral(
+  model: SpectralModel,
+  v: VoiceInput,
+  undampedFrom = Infinity,
+  noiseGain = 1,
+): Float64Array {
   const { f, midi, hold, vel, p, sr, n, rng } = v
   const out = new Float64Array(n)
-  const note = blend(model, midi, dynamicPosition(model, vel, p.brightness ?? 0.5))
+  const position = dynamicPosition(model, vel, p.brightness ?? 0.5)
+  const note = blend(model, midi, position)
+  const keys = model.calibration && keyCalibration(model.calibration, midi, position)
+  if (keys) {
+    note.b = keys.b
+    note.tuning = keys.tuning
+    for (const partial of note.partials)
+      if (partial.k <= 6)
+        partial.env = partial.env.map((db) =>
+          db <= note.floor ? db : db + keys.levels[partial.k - 1]!,
+        )
+  }
+  const calibration = model.calibration ? calibrationFor(model.calibration, midi, position) : null
+  if (calibration) {
+    for (const partial of note.partials)
+      partial.env.forEach((db, j) => {
+        if (db <= note.floor) return
+        partial.env[j] =
+          db + calibration(model.grid[j]!, f * partial.k * Math.sqrt(1 + note.b * partial.k ** 2))
+      })
+    note.noise.forEach((env, band) =>
+      env.forEach((db, j) => {
+        if (db <= note.floor + PARTIAL_RANGE_DB - NOISE_RANGE_DB) return
+        env[j] = db + calibration(model.grid[j]!, model.bands[band]!)
+      }),
+    )
+  }
   const decay = p.decay ?? 1
   const stretch = (ms: number) =>
     ((ms <= DECAY_FROM_MS ? ms : DECAY_FROM_MS + (ms - DECAY_FROM_MS) * decay) / 1000) * sr
@@ -561,16 +551,31 @@ export function renderSpectral(model: SpectralModel, v: VoiceInput): Float64Arra
   // every partial's breakpoints fall at the same times
   let sharedAt: number[] | null = null
   const oscillators: Oscillator[] = []
-  const harmonic = note.b === 0 && note.partials.every((q) => q.cents === 0 && !q.beatDb)
   const kept: number[] = []
+  // A piano morph must keep the same oscillator/noise phases when a neighbouring layer
+  // contributes an extra partial. Bowed voices keep their original phase sequence.
+  const phases =
+    undampedFrom < Infinity
+      ? Float64Array.from({ length: 255 }, () => rng.next() * 2 * Math.PI)
+      : null
+  const partialTop = Math.max(...note.partials.map((partial) => Math.max(...partial.env)))
+  const partialFloor = partialTop - 55
   for (const [i, partial] of note.partials.entries()) {
     const hz = f * partial.k * ratios[i]! * scale
-    const phase = rng.next() * 2 * Math.PI
+    const randomPhase = phases?.[partial.k - 1] ?? rng.next() * 2 * Math.PI
+    const phase = partial.phase ?? randomPhase
     if (hz >= sr * 0.47) continue
+    // Keep consuming phases for omitted partials, so their removal leaves the noise and
+    // every remaining oscillator unchanged. Interpolation can otherwise retain dozens
+    // of partials that are below both neighbouring recordings' useful signal.
+    if (Math.max(...partial.env) < partialFloor) continue
     kept.push(partial.k)
     // dampers: bass strings ring on longer, high partials damp faster, the top has none
     const damper =
-      (releaseS * (midi >= UNDAMPED_FROM ? 3 : 1 + Math.max(0, (55 - midi) / 30))) / (1 + hz / 3000)
+      midi >= undampedFrom
+        ? Infinity
+        : (releaseS * (midi >= UNDAMPED_FROM ? 3 : 1 + Math.max(0, (55 - midi) / 30))) /
+          (1 + hz / 3000)
     const { at, db } = breakpoints(
       times,
       partial.env,
@@ -585,49 +590,73 @@ export function renderSpectral(model: SpectralModel, v: VoiceInput): Float64Arra
     )
     if (!sharedAt) sharedAt = at
     oscillators.push(
-      oscillator(hz, phase, partial.beatHz, partial.beatDb, partial.beatPhase, at, db, n, sr),
+      oscillator(
+        hz,
+        phase,
+        partial.beatHz,
+        partial.beatDb,
+        partial.beatPhase,
+        at,
+        db,
+        n,
+        sr,
+        note.floor,
+        sustain < 0,
+      ),
     )
   }
-  // a held note's partials are exact harmonics: one rotation and the Chebyshev recurrence
-  if (sharedAt)
-    if (harmonic)
-      addHarmonics(
-        out,
-        kept,
-        oscillators,
-        sharedAt,
-        vibrato,
-        (2 * Math.PI * f * scale) / sr,
-        rng.next() * 2 * Math.PI,
-      )
+  if (sharedAt) {
+    if (model.kind === 'sustained' && note.partials.every((partial) => !partial.beatDb))
+      addHarmonicTables(out, oscillators, kept, sharedAt, vibrato, (2 * Math.PI * f * scale) / sr)
     else addPartials(out, oscillators, sharedAt, vibrato)
-  const noise = note.noise.map((env) =>
-    breakpoints(
-      times,
-      env,
-      undefined,
-      new Float64Array(0),
-      sustain,
-      holdN,
-      n,
-      releaseS,
+  }
+  if (noiseGain > 0) {
+    const noise = note.noise.map((env) =>
+      breakpoints(
+        times,
+        env,
+        undefined,
+        new Float64Array(0),
+        sustain,
+        holdN,
+        n,
+        midi >= undampedFrom ? Infinity : releaseS,
+        sr,
+        note.floor + PARTIAL_RANGE_DB - NOISE_RANGE_DB,
+      ),
+    )
+    const noiseFloor = note.floor + PARTIAL_RANGE_DB - NOISE_RANGE_DB
+    let noiseEnd = 0
+    for (const { at, db } of noise) {
+      let last = -1
+      for (let j = 0; j < db.length; j++)
+        if (db[j]! > (sustain < 0 ? noiseFloor : SILENT_DB)) last = j
+      if (last < 0) continue
+      let end = at[Math.min(at.length - 1, last + 1)]!
+      if (sustain < 0 && last + 1 < db.length && db[last + 1]! < db[last]!)
+        end =
+          at[last]! +
+          ((at[last + 1]! - at[last]!) * (noiseFloor - db[last]!)) / (db[last + 1]! - db[last]!)
+      noiseEnd = Math.max(noiseEnd, end)
+    }
+    const cursor = noise.map(() => 0)
+    const noiseDb = 20 * Math.log10(noiseGain)
+    addShapedNoise(
+      out,
+      model.bands,
       sr,
-      note.floor + PARTIAL_RANGE_DB - NOISE_RANGE_DB,
-    ),
-  )
-  let noiseEnd = 0
-  for (const { at, db } of noise)
-    for (let j = 0; j < db.length; j++)
-      if (db[j]! > SILENT_DB) noiseEnd = Math.max(noiseEnd, at[Math.min(at.length - 1, j + 1)]!)
-  const cursor = noise.map(() => 0)
-  addShapedNoise(
-    out,
-    model.bands,
-    sr,
-    (band, t) => levelAt(noise[band]!, cursor, band, t),
-    noiseEnd,
-    rng,
-  )
+      (band, t) => {
+        const db = levelAt(noise[band]!, cursor, band, t, sustain < 0)
+        return sustain < 0 && db <= noiseFloor ? -Infinity : db + noiseDb
+      },
+      noiseEnd,
+      rng,
+      sustain < 0,
+    )
+  } else {
+    // Keep the event RNG sequence of the following independent player unchanged.
+    rng.next()
+  }
   // a click-free start and end
   const fadeIn = Math.min(n, Math.max(1, Math.round(FADE_IN_S * sr)))
   for (let i = 0; i < fadeIn; i++) out[i] = out[i]! * (i / fadeIn)
@@ -642,6 +671,10 @@ export interface SpectralVoiceOptions {
   params: Record<string, ParamSpec>
   author: string
   source: string
+  /** A piano's damperless treble; these strings follow their free decay after release. */
+  undampedFrom?: number
+  /** Tail allocation for undamped strings (Voice.seconds has no pitch argument). */
+  ringSeconds?: number
 }
 
 /** A preset voice resynthesized from the model file `models/<model>.bin`. */
@@ -650,8 +683,10 @@ export function spectralVoice(model: string, options: SpectralVoiceOptions): Voi
     ...options,
     data: [`${model}.bin`],
     seconds: (p: Params, hold: number) =>
-      Math.min(hold, 30) + 1.5 * (p.release ?? 0.3) + FADE_OUT_S,
-    render: (v: VoiceInput) => renderSpectral(modelOf(model), v),
+      Math.min(hold, 30) +
+      Math.max(options.ringSeconds ?? 0, 1.5 * (p.release ?? 0.3)) +
+      FADE_OUT_S,
+    render: (v: VoiceInput) => renderSpectral(modelOf(model), v, options.undampedFrom),
   }
 }
 
@@ -668,7 +703,8 @@ const ENSEMBLE_MS = 32
  * A section of players from spectral models: the part whose range holds the note, played
  * by `players` players. A third of them are rendered, each detuned by up to ±`spread`
  * cents, entering up to `timing` seconds late, at a slightly different level and with
- * their own vibrato, bow noise and partial phases; the others are ensemble copies of those
+ * their own vibrato and partial phases; one shared bow-noise field has the same total
+ * power as the independent fields. The others are ensemble copies of those
  * through slowly swinging delays (8-30 ms, so each drifts a few cents and enters late),
  * which costs little. All are summed at the level of one player.
  */
@@ -693,12 +729,17 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
       for (let k = 0; k < rendered; k++) {
         const delay = Math.min(length - 1, Math.round(rng.next() * (v.p.timing ?? 0.02) * sr))
         const cents = (2 * rng.next() - 1) * (v.p.spread ?? 6)
-        const one = renderSpectral(model, {
-          ...v,
-          f: v.f * 2 ** (cents / 1200),
-          hold: Math.max(0.05, v.hold - delay / sr),
-          n: length - delay,
-        })
+        const one = renderSpectral(
+          model,
+          {
+            ...v,
+            f: v.f * 2 ** (cents / 1200),
+            hold: Math.max(0.05, v.hold - delay / sr),
+            n: length - delay,
+          },
+          Infinity,
+          k === 0 ? Math.sqrt(rendered) : 0,
+        )
         const source = new Float64Array(length)
         source.set(one, delay)
         sources.push(source)
@@ -710,21 +751,23 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
         const base = (0.008 + 0.02 * rng.next()) * sr
         const swing = (0.0005 + 0.0015 * rng.next()) * sr
         const w = (2 * Math.PI * (0.15 + 0.5 * rng.next())) / sr
-        const cw = Math.cos(w)
-        const sw = Math.sin(w)
-        let c = 1
-        let sn = 0
         const gain = (0.75 + 0.2 * rng.next()) * scale
-        for (let i = 0; i < v.n; i++) {
-          const at = i - base - swing * sn
-          const j = Math.floor(at)
-          if (j >= 0 && j + 1 < length) {
-            const u = at - j
-            out[i] = out[i]! + gain * (source[j]! + u * (source[j + 1]! - source[j]!))
+        for (let from = 0; from < v.n; from += 256) {
+          const to = Math.min(v.n, from + 256)
+          let at = from - base - swing * Math.sin(w * from)
+          const increment = 1 - (swing * (Math.sin(w * to) - Math.sin(w * from))) / (to - from)
+          if (at >= 0 && at + increment * (to - from) + 1 < length) {
+            copyBlock(out, source, from, to, at, increment, gain, 1)
+          } else {
+            for (let i = from; i < to; i++) {
+              const j = Math.floor(at)
+              if (j >= 0 && j + 1 < length) {
+                const u = at - j
+                out[i] = out[i]! + gain * (source[j]! + u * (source[j + 1]! - source[j]!))
+              }
+              at += increment
+            }
           }
-          const nc = c * cw - sn * sw
-          sn = sn * cw + c * sw
-          c = nc
         }
       }
       return out

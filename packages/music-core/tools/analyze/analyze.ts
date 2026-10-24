@@ -15,7 +15,7 @@
  * lowest, and the highest; `--kind sustained` is for bowed and wind instruments (the note holds while the
  * key is down and has a recorded release).
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   GRID_MS,
@@ -23,14 +23,16 @@ import {
   SILENT_DB,
   bandCentres,
   encodeModel,
+  decodeModel,
   notePeak,
   type SpectralModel,
   type SpectralNote,
   type SpectralPartial,
 } from '../../src/synth/spectral/format'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
-import { SR, VELOCITY, corpusAudio, corpusIndex, type CorpusNote } from './audio'
+import { SR, VELOCITY, corpusIndex, type CorpusNote } from './audio'
 import { noiseBands } from './spectral-noise'
+import { spectralAudio } from './spectral-audio'
 import {
   amplitudeDb,
   demodulate,
@@ -58,6 +60,12 @@ const HARMONIC_CENTS = 30
 export interface AnalyseOptions {
   kind: 'decaying' | 'sustained'
   grid?: number[]
+  /** Preserve the hammer's partial phases instead of starting them at random. */
+  phases?: boolean
+  keepDb?: number
+  base?: SpectralModel
+  bHint?: number
+  cache?: string
 }
 
 /**
@@ -155,7 +163,7 @@ export function analyseNote(
   while (size < 2 * length && size < 1 << 18) size <<= 1
   const spectrum = longSpectrum(x, from, length, size)
   const nominal = mtof(midi)
-  const fit = fitPartials(spectrum, SR / size, nominal, MAX_HZ)
+  const fit = fitPartials(spectrum, SR / size, nominal, MAX_HZ, 255, 10, options.bHint)
   const { f0 } = fit
   // a bowed or blown note's partials are locked to exact harmonics: B is 0, and a peak far
   // from its harmonic is noise, not a partial
@@ -188,14 +196,19 @@ export function analyseNote(
   // the noise around it along
   const spacing = Math.min(f0, MAX_BANDWIDTH)
   const residual = Float64Array.from(x)
-  const measured: { k: number; hz: number; db: Float64Array }[] = []
+  const measured: { k: number; hz: number; db: Float64Array; phase: number }[] = []
   for (const peak of peaks) {
     const z = demodulate(x, peak.hz, spacing, SR, phase)
     subtract(residual, z, peak.hz, SR, phase)
+    const phaseAt = Math.min(x.length - 1, start + Math.round(SR / spacing))
     measured.push({
       k: peak.k,
       hz: peak.hz,
       db: amplitudeDb(z, start, SR).map((v) => v + gainDb),
+      phase:
+        Math.atan2(z.im[phaseAt]!, z.re[phaseAt]!) +
+        (2 * Math.PI * peak.hz * start) / SR +
+        Math.PI / 2,
     })
   }
   // the demodulation's lowpass (three boxes of 1 / spacing) smears this many ms
@@ -218,7 +231,7 @@ export function analyseNote(
     for (let j = 0; j < grid.length; j++) if (grid[j]! <= releaseAt - 50) sustain = j
   }
 
-  const partials: SpectralPartial[] = measured.map(({ k, hz, db }) => {
+  const partials: SpectralPartial[] = measured.map(({ k, hz, db, phase }) => {
     const env = sampleGrid(db, grid, resolution)
     extendPastEnd(env, grid, db)
     let release: Float64Array | undefined
@@ -251,6 +264,7 @@ export function analyseNote(
       beatHz: strong ? beat.hz : 0,
       beatDb: strong ? Math.min(25, beat.amplitude) : 0,
       beatPhase: strong ? beat.phase : 0,
+      ...(options.phases ? { phase } : {}),
     }
   })
   const first = peaks.find((p) => p.k === 1)
@@ -266,7 +280,7 @@ export function analyseNote(
     noise: [],
   }
   const top = notePeak(note)
-  note.partials = partials.filter((p) => Math.max(...p.env) >= top - KEEP_DB)
+  note.partials = partials.filter((p) => Math.max(...p.env) >= top - (options.keepDb ?? KEEP_DB))
   const noise = noiseBands(residual, start, SR, BANDS)
   note.noise = noise.db.map((db) => {
     const resolution = noise.resolution
@@ -299,14 +313,40 @@ export function analyse(
   }
   for (const c of notes) {
     const began = performance.now()
-    const note = analyseNote(corpusAudio(instrument, c), c.midi, VELOCITY[c.dynamic], options)
+    const cache = options.cache ? join(options.cache, `${c.dynamic}-${c.midi}.bin`) : undefined
+    const previous =
+      options.base?.notes.find(
+        (note) => note.midi === c.midi && note.velocity === VELOCITY[c.dynamic],
+      ) ?? (cache && existsSync(cache) ? decodeModel(readFileSync(cache)).notes[0] : undefined)
+    const neighbours = options.base?.notes
+      .filter((note) => note.velocity === VELOCITY[c.dynamic])
+      .sort((a, b) => a.midi - b.midi)
+    const upper = neighbours?.find((note) => note.midi >= c.midi) ?? neighbours?.at(-1)
+    const lower = neighbours?.filter((note) => note.midi <= c.midi).at(-1) ?? neighbours?.[0]
+    const mix =
+      lower && upper && lower.midi !== upper.midi
+        ? (c.midi - lower.midi) / (upper.midi - lower.midi)
+        : 0
+    const bHint =
+      lower && upper
+        ? Math.exp(
+            Math.log(Math.max(1e-7, lower.b)) * (1 - mix) + Math.log(Math.max(1e-7, upper.b)) * mix,
+          )
+        : undefined
+    const note =
+      previous ??
+      analyseNote(spectralAudio(instrument, c), c.midi, VELOCITY[c.dynamic], { ...options, bHint })
+    if (cache && !previous) {
+      mkdirSync(dirname(cache), { recursive: true })
+      writeFileSync(cache, encodeModel({ ...model, notes: [note] }))
+    }
     model.notes.push(note)
     log(
       `${c.dynamic} ${c.midi}: B ${note.b.toExponential(2)}, ${note.partials.length} partials` +
         (note.vibratoCents
           ? `, vibrato ${note.vibratoHz.toFixed(1)} Hz ±${note.vibratoCents.toFixed(0)} cents`
           : '') +
-        ` (${Math.round(performance.now() - began)} ms)`,
+        (previous ? ' (reused)' : ` (${Math.round(performance.now() - began)} ms)`),
     )
   }
   return model
@@ -331,7 +371,19 @@ function main(argv: string[]) {
       only ? only.includes(n.midi) : (n.midi - lowest) % every === 0 || n.midi === highest,
     )
     .sort((a, b) => a.midi - b.midi || VELOCITY[a.dynamic] - VELOCITY[b.dynamic])
-  const model = analyse(instrument, notes, { kind }, console.log)
+  const base = option('base')
+  const model = analyse(
+    instrument,
+    notes,
+    {
+      kind,
+      phases: argv.includes('--phases'),
+      keepDb: Number(option('keep-db') ?? KEEP_DB),
+      cache: option('cache'),
+      ...(base ? { base: decodeModel(readFileSync(base)) } : {}),
+    },
+    console.log,
+  )
   const bytes = encodeModel(model)
   const out = option('out') ?? join(import.meta.dirname, '../../models', `${name}.bin`)
   mkdirSync(dirname(out), { recursive: true })

@@ -20,10 +20,16 @@
  *     [and its release envelope when the release grid is not empty]
  *     then per band its envelope
  *
+ * Version 6 adds a u8 carrier phase (2π/256) after each partial's deviation and
+ * optionally appends a PNEQ spectral correction with a PKEY table (calibration.ts).
+ * The held string models remain version 5.
+ *
  * An envelope (see envelopeBytes) holds levels from 0 to −127.5 dB, the first to 0.5 dB and
  * the rest as whole-dB steps in nibbles; grid points past the stored ones are silent
  * (SILENT_DB).
  */
+
+import { decodeCalibration, encodeCalibration, type SpectralCalibration } from './calibration'
 
 export const SILENT_DB = -127.5
 
@@ -47,6 +53,8 @@ export interface SpectralPartial {
   beatHz: number
   beatDb: number
   beatPhase: number
+  /** Measured sine phase at the attack (piano models); absent on the held models. */
+  phase?: number
 }
 
 export interface SpectralNote {
@@ -73,6 +81,7 @@ export interface SpectralModel {
   /** noise band centres (Hz) */
   bands: number[]
   notes: SpectralNote[]
+  calibration?: SpectralCalibration
 }
 
 /**
@@ -158,7 +167,10 @@ export function encodeModel(model: SpectralModel): Uint8Array {
     bytes.push(...b)
   }
   for (const c of MAGIC) bytes.push(c.charCodeAt(0))
-  u8(VERSION)
+  const phases = model.notes.some((note) =>
+    note.partials.some((partial) => partial.phase !== undefined),
+  )
+  u8(phases || model.calibration ? 6 : VERSION)
   u8(model.kind === 'sustained' ? 1 : 0)
   u8(model.grid.length)
   model.grid.forEach(u16)
@@ -181,6 +193,7 @@ export function encodeModel(model: SpectralModel): Uint8Array {
     for (const p of partials) {
       u8(p.k)
       bytes.push(Math.max(-128, Math.min(127, Math.round(p.cents * 2))) & 255)
+      if (phases) u8((((((p.phase ?? 0) / (2 * Math.PI)) % 1) + 1) % 1) * 256)
       const depth = Math.min(255, Math.round(p.beatDb / 0.1))
       u8(p.beatHz > 0 ? depth : 0)
       if (p.beatHz > 0 && depth > 0) {
@@ -196,6 +209,7 @@ export function encodeModel(model: SpectralModel): Uint8Array {
     for (const band of note.noise)
       bytes.push(...envelopeBytes(band, notePeak(note) - NOISE_RANGE_DB))
   }
+  if (model.calibration) bytes.push(...encodeCalibration(model.calibration))
   return Uint8Array.from(bytes)
 }
 
@@ -239,7 +253,8 @@ export function decodeModel(data: Uint8Array): SpectralModel {
   const magic = String.fromCharCode(u8(), u8(), u8(), u8())
   if (magic !== MAGIC) throw new ModelFormatError('spectral model: bad magic')
   const version = u8()
-  if (version !== VERSION) throw new ModelFormatError(`spectral model: version ${version}`)
+  if (version !== VERSION && version !== 6)
+    throw new ModelFormatError(`spectral model: version ${version}`)
   const kind = u8() === 1 ? 'sustained' : 'decaying'
   const grid = times()
   const releaseGrid = times()
@@ -255,12 +270,22 @@ export function decodeModel(data: Uint8Array): SpectralModel {
     const partials = Array.from({ length: u8() }, (): SpectralPartial => {
       const k = u8()
       const cents = i8() / 2
+      const phase = version === 6 ? (u8() / 256) * 2 * Math.PI : undefined
       const beatDb = u8() * 0.1
       const beatHz = beatDb ? u8() * 0.05 : 0
       const beatPhase = beatDb ? (u8() / 256) * 2 * Math.PI : 0
       const env = envelope(grid.length)
       const release = releaseGrid.length ? envelope(releaseGrid.length) : undefined
-      return { k, cents, env, release, beatHz, beatDb, beatPhase }
+      return {
+        k,
+        cents,
+        env,
+        release,
+        beatHz,
+        beatDb,
+        beatPhase,
+        ...(phase === undefined ? {} : { phase }),
+      }
     })
     const noise = bands.map(() => envelope(grid.length))
     return {
@@ -275,6 +300,9 @@ export function decodeModel(data: Uint8Array): SpectralModel {
       noise,
     }
   })
-  if (at !== data.length) throw new ModelFormatError('spectral model: trailing bytes')
-  return { kind, grid, releaseGrid, bands, notes }
+  const calibration =
+    version === 6 && at < data.length ? decodeCalibration(data.subarray(at)) : undefined
+  if (!calibration && at !== data.length)
+    throw new ModelFormatError('spectral model: trailing bytes')
+  return { kind, grid, releaseGrid, bands, notes, ...(calibration ? { calibration } : {}) }
 }
