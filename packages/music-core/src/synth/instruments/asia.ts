@@ -1,106 +1,113 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Sitar, koto, guzheng and pipa (docs/spec/music.md, Instrument families). */
 import { dataOf } from '../data'
-import { excitation, pluck, stringLoop, type PluckedModel } from './commuted'
 import type { Random } from '../prng'
+import { modelOf } from '../spectral/models'
+import { blend, renderSpectral } from '../spectral/voice'
 import { fadeIn, highpass1, release, type Params, type Voice, type VoiceInput } from './voice'
 
-interface AcousticModel extends PluckedModel {
-  bodyBands: number[]
+type AsianPluck = 'koto' | 'guzheng' | 'pipa'
+
+/** Measured envelopes carry the body at the defaults; these modes shape its control. */
+export interface AsianBody {
+  modes: number[][]
+  /** Acoustic decay estimates for unrecorded tails and registers. */
+  decay: number[][]
+  range: [number, number]
+  /** Per-key cents removed from the resynthesized string's perceived pitch. */
+  first: number
+  pitch: number[]
 }
 
-const models: Partial<Record<'koto' | 'guzheng' | 'pipa', AcousticModel>> = {}
-// One response per instrument; a different note or timbre replaces the previous one.
-const responses: Partial<
-  Record<'koto' | 'guzheng' | 'pipa', { key: string; samples: Float64Array }>
-> = {}
-function acousticModel(name: 'koto' | 'guzheng' | 'pipa') {
-  return (models[name] ??= JSON.parse(
-    new TextDecoder().decode(dataOf(`body-${name}.json`)),
-  ) as AcousticModel)
+const bodies: Partial<Record<AsianPluck, AsianBody>> = {}
+const bodyOf = (name: AsianPluck) =>
+  (bodies[name] ??= JSON.parse(new TextDecoder().decode(dataOf(`body-${name}.json`))) as AsianBody)
+
+const FIT = {
+  koto: { brightness: 0.6, decay: 2.6, body: 0.45, position: 0.16 },
+  guzheng: { brightness: 0.85, decay: 4.4, body: 0.3, position: 0.1 },
+  pipa: { brightness: 0.95, decay: 1.3, body: 0.25, position: 0.08 },
+}
+
+const responseDb = (body: AsianBody, hz: number) =>
+  body.modes.reduce((sum, [centre, q, gain]) => {
+    const distance = q! * (hz / centre! - centre! / hz)
+    return sum + gain! / (1 + distance * distance)
+  }, 0)
+
+function registerDecay(body: AsianBody, midi: number) {
+  const upper = body.decay.findIndex((row) => row[0]! >= midi)
+  if (upper === 0) return body.decay[0]![1]!
+  if (upper < 0) return body.decay.at(-1)![1]!
+  const a = body.decay[upper - 1]!
+  const b = body.decay[upper]!
+  return a[1]! + ((midi - a[0]!) / (b[0]! - a[0]!)) * (b[1]! - a[1]!)
 }
 
 /**
- * A procedural bridge/pick response commuted in front of the string. The parameter
- * tables are acoustic estimates (sources and assumptions in tools/analyze/asia.ts),
- * not recording fits. Body resonances keep their frequencies when the note changes.
+ * The approved CC0 plucks as harmonic/noise envelopes, not sampled waveforms. Measured
+ * string dispersion and two-stage decays survive resynthesis. The fixed body modes
+ * colour the body control; outside the measured range their response and the published
+ * register-loss estimates guide extrapolation (sources in tools/analyze/asia.ts).
  */
-function acousticPluck(v: VoiceInput, name: 'koto' | 'guzheng' | 'pipa') {
-  const { f, midi, sr, n, p, vel, rng, hold } = v
-  const model = acousticModel(name)
-  const key = [midi, vel, sr, p.body, p.brightness].join('/')
-  if (responses[name]?.key !== key) {
-    const shaped = {
-      ...model,
-      bands: model.bands.map((rows) =>
-        rows.map((row) => row.map((db, b) => db + 2 * p.body! * model.bodyBands[b]!)),
-      ),
-      detail: model.detail.map((db) => 2 * p.body! * db),
-    }
-    responses[name] = {
-      key,
-      samples: excitation(shaped, midi, vel, sr, Math.round(0.045 * sr), 8 * (p.brightness! - 0.6)),
+function acousticPluck(v: VoiceInput, name: AsianPluck) {
+  const { f, midi, sr, n, p, rng, hold } = v
+  const body = bodyOf(name)
+  const model = modelOf(`asia-${name}`)
+  const fit = FIT[name]
+  const note = blend(model, midi, 0)
+  const anchor = Math.max(body.range[0], Math.min(body.range[1], midi))
+  const anchorHz = f * 2 ** ((anchor - midi) / 12)
+  const colour = (hz: number, recordedHz: number) =>
+    12 * (p.brightness! - fit.brightness) * Math.max(-1, Math.log2(hz / 1000)) +
+    2 * (p.body! - fit.body) * responseDb(body, hz) +
+    (anchor === midi ? 0 : responseDb(body, hz) - responseDb(body, recordedHz))
+  for (const partial of note.partials) {
+    // The measured pluck already contains its comb: only the control's change is added.
+    const comb = (at: number) => Math.abs(Math.sin(Math.PI * partial.k * at)) + 0.08
+    const position = 20 * Math.log10(comb(p.pluckPosition!) / comb(fit.position))
+    const db = colour(f * partial.k, anchorHz * partial.k) + position
+    partial.env = partial.env.map((level) => (level <= note.floor ? level : level + db))
+    if (name === 'guzheng') {
+      partial.beatDb *= p.detune! / 3
+      partial.beatHz *= p.detune! / 3
     }
   }
-  const ex = responses[name]!.samples
+  note.noise = note.noise.map((env, band) =>
+    env.map((level) => level + colour(model.bands[band]!, model.bands[band]!)),
+  )
   const stop = name === 'pipa' ? pipaHold(p, hold) : Math.min(hold, p.decay!)
   const wheel = name === 'pipa' && p.tremolo! > 0
-  const drive = new Float64Array(wheel ? n : ex.length + Math.ceil(sr / f))
-  // The two wavefronts leaving the pick travel different distances to the bridge.
-  const strike = (start: number, gain: number, position: number) => {
-    const delay = (sr * position) / f
-    const whole = Math.floor(delay)
-    const frac = delay - whole
-    for (let i = 0; i < ex.length && start + i < drive.length; i++) {
-      const reflected =
-        (i >= whole ? (1 - frac) * ex[i - whole]! : 0) + (i > whole ? frac * ex[i - whole - 1]! : 0)
-      drive[start + i] = drive[start + i]! + gain * (ex[i]! - reflected)
-    }
-    // Include the last reflected samples so each excitation has zero total area.
-    for (let i = ex.length; i < ex.length + whole + 1 && start + i < drive.length; i++) {
-      const reflected = (ex[i - whole] ?? 0) * (1 - frac) + (ex[i - whole - 1] ?? 0) * frac
-      drive[start + i] = drive[start + i]! - gain * reflected
-    }
-  }
-  strike(0, 1, p.pluckPosition!)
+  const key = Math.max(0, Math.min(body.pitch.length - 1, midi - body.first))
+  const lower = Math.floor(key)
+  const correction =
+    body.pitch[lower]! +
+    (key - lower) * (body.pitch[Math.min(lower + 1, body.pitch.length - 1)]! - body.pitch[lower]!)
+  const out = renderSpectral(
+    model,
+    {
+      ...v,
+      f: f * 2 ** (-correction / 1200),
+      hold: wheel ? Math.max(stop, p.decay!) : stop,
+      p: {
+        decay: (p.decay! / fit.decay) * (registerDecay(body, midi) / registerDecay(body, anchor)),
+        release: p.release!,
+      },
+    },
+    Infinity,
+    1,
+    { note },
+  )
   if (wheel) {
+    const stroke = out.slice()
     const interval = sr / p.tremoloRate!
-    for (let stroke = 1; stroke * interval < stop * sr; stroke++) {
-      // Five fingers have different contact points, strengths and timing. All
-      // variation comes from this event, and the same string keeps vibrating.
-      const start = Math.round((stroke + 0.035 * (rng.next() - 0.5)) * interval)
+    for (let k = 1; k * interval < stop * sr; k++) {
+      const at = Math.round((k + 0.035 * (rng.next() - 0.5)) * interval)
       const gain = p.tremolo! * (0.8 + 0.3 * rng.next())
-      const position = p.pluckPosition! * (0.92 + 0.16 * rng.next())
-      strike(start, gain, position)
+      for (let j = at; j < n; j++) out[j] = out[j]! + gain * stroke[j - at]!
     }
-  }
-  const upper = model.loop.findIndex((row) => row[0]! >= midi)
-  const i = upper < 0 ? model.loop.length - 2 : Math.max(0, upper - 1)
-  const lo = model.loop[i]!
-  const hi = model.loop[i + 1]!
-  const mix = Math.max(0, Math.min(1, (midi - lo[0]!) / (hi[0]! - lo[0]!)))
-  const value = (k: number) => lo[k]! + mix * (hi[k]! - lo[k]!)
-  const defaults = { koto: 2.6, guzheng: 4.4, pipa: 1.3 }
-  const t60 = (value(1) * p.decay!) / defaults[name]
-  const a = value(2)
-  const b = -a + (value(3) + a) * (1.4 - 0.8 * p.brightness!)
-  const out = new Float64Array(n)
-  const loop = stringLoop(f, sr, t60, a, b)
-  pluck(out, loop, drive, Math.round(stop * sr), stringLoop(f, sr, 0.08, a, b).g)
-  if (name === 'guzheng' && p.detune! > 0) {
-    const second = new Float64Array(n)
-    const hz = f * 2 ** (p.detune! / 1200)
-    pluck(
-      second,
-      stringLoop(hz, sr, t60 * 0.72, a, b),
-      drive,
-      Math.round(stop * sr),
-      stringLoop(hz, sr, 0.08, a, b).g,
-    )
-    for (let j = 0; j < n; j++) out[j] = out[j]! + 0.17 * second[j]!
   }
   highpass1(out, 20, sr)
-  fadeIn(out, sr, 0.0005)
   let peak = 0
   for (const sample of out) peak = Math.max(peak, Math.abs(sample))
   const gain = peak > 0 ? 0.75 / peak : 0
@@ -240,8 +247,9 @@ export const ASIA = {
   koto: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Ando (1986); Coaldrake (2012)',
-    data: ['body-koto.json'],
+    source:
+      'Freesound CC0: zacate, The Koto (#714936, provenance unspecified); Mondschein90, Koto Hit (#175672, DSK Asian DreamZ)',
+    data: ['body-koto.json', 'asia-koto.bin'],
     range: [43, 91],
     params: {
       brightness: { default: 0.6, min: 0, max: 1, step: 0.01, unit: '' },
@@ -256,8 +264,9 @@ export const ASIA = {
   guzheng: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Zhang et al. (2019); Yang and Tsai (2013)',
-    data: ['body-guzheng.json'],
+    source:
+      'Freesound CC0: Pufermufin, LOVELY CHINESE GUZHENG PLUCKED (#396868, microphone recording)',
+    data: ['body-guzheng.json', 'asia-guzheng.bin'],
     range: [38, 91],
     params: {
       brightness: { default: 0.85, min: 0, max: 1, step: 0.01, unit: '' },
@@ -273,8 +282,9 @@ export const ASIA = {
   pipa: {
     group: 'plucked',
     author: 'GPT 6.1 Sol xhigh',
-    source: 'published acoustics: Chen and Huang (2011)',
-    data: ['body-pipa.json'],
+    source:
+      'Freesound CC0: selfdestructbutton, lil pipa riff (#569572, GarageBand); register extrapolation after Chen and Huang (2011)',
+    data: ['body-pipa.json', 'asia-pipa.bin'],
     range: [45, 89],
     params: {
       brightness: { default: 0.95, min: 0, max: 1, step: 0.01, unit: '' },
