@@ -215,11 +215,12 @@ test('music toolbar buttons are never blank at 390 px', async ({ page }) => {
   const blank = await buttons.evaluateAll((all) =>
     all
       .filter((button) => {
-        const shown = [...button.querySelectorAll('svg, span')].some((child) => {
-          const box = child.getBoundingClientRect()
-          return box.width > 0 && box.height > 0 && getComputedStyle(child).visibility !== 'hidden'
+        // innerText leaves out labels hidden by display: none
+        const icon = [...button.querySelectorAll('svg')].some((svg) => {
+          const box = svg.getBoundingClientRect()
+          return box.width > 0 && box.height > 0 && getComputedStyle(svg).visibility !== 'hidden'
         })
-        return !shown && !button.closest('[hidden]')
+        return !icon && !button.innerText.trim()
       })
       .map((button) => button.getAttribute('aria-label') || button.title || button.outerHTML),
   )
