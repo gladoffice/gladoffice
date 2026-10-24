@@ -394,7 +394,7 @@ describe.skipIf(!process.env.GLADOFFICE_LILYPOND)('LilyPond recorder under \\art
       const run = await runLilyPond({
         lilypond: process.env.GLADOFFICE_LILYPOND!,
         root: process.env.GLADOFFICE_LILYPOND_ROOT,
-        input: fileURLToPath(new URL('./fixtures/lilypond/articulate.ly', import.meta.url)),
+        input: fileURLToPath(new URL('./fixtures/lilypond/under-articulate.ly', import.meta.url)),
         workDir,
       })
       const notes = run.events.split('\n').filter((l) => l.startsWith('note\t'))
