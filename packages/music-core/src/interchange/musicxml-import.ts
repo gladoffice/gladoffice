@@ -677,10 +677,11 @@ export function importScore(root: Xml, options: { title?: string }): ImportResul
           r('approximated', 'conflicting pickup length; longest part used')
         if (!old || old.ticks < ticks) partials.set(mi, { ticks, report: r })
       }
-      // a measure whose notes run past its time signature lasts as long as they do
-      if (noteEnd > barTicks(meter) + 1e-6) {
+      // A measure whose notes run past its time signature lasts as long as they do; less
+      // than a 64th over is the rounding of the source's divisions (as in tuplets).
+      if (noteEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
-        const ticks = Math.ceil(noteEnd / 3 - 1e-6) * 3
+        const ticks = Math.round(noteEnd / 3) * 3
         const old = overfull.get(mi)
         if (!old || old.ticks < ticks)
           overfull.set(mi, { ticks, report: r, declared: measure.attrs.implicit === 'yes' })

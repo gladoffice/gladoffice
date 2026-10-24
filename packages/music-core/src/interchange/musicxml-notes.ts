@@ -410,7 +410,7 @@ function tupletGroup(
   const t = raw[i]!.ratio!
   const writtenLength = (t.n * 192) / t.unit
   const span = (writtenLength * t.m) / t.n
-  if (!(t.n >= 2 && t.n <= 16 && t.m >= 1 && t.m <= 16 && t.n !== t.m)) return undefined
+  if (!(t.n >= 2 && t.n <= 32 && t.m >= 1 && t.m <= 32 && t.n !== t.m)) return undefined
   const members: RawNote[] = []
   let end = i
   let last: RawNote | undefined

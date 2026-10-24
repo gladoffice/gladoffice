@@ -65,6 +65,15 @@ describe('music schema 4 file', () => {
     expect(serializeText(score([[n(60, 1), n(48, 1, { voice: 5 })]])), 'a fifth voice').toContain(
       '"schema": 4',
     )
+    const run = (count: number) => [
+      n(72, 32, { tuplet: { n: count, m: 12, unit: 32 } }),
+      ...Array.from({ length: count - 1 }, () => n(74, 32)),
+      n(60, 4),
+      n(null, 4),
+      n(null, 8),
+    ]
+    expect(serializeText(score([run(15)]))).toContain('"schema": 2')
+    expect(serializeText(score([run(17)]))).toContain('"schema": 4')
     const steps = Array.from({ length: 17 }, (_, i) => ({ at: 6 + 6 * i, bpm: 100 - i }))
     expect(serializeText(score([[n(60, 1)]], [{ tempoAt: steps.slice(0, 16) }]))).toContain(
       '"schema": 3',

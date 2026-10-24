@@ -60,8 +60,8 @@ const timeSigSchema = z.tuple([
 const bpmSchema = z.number().min(1).max(1000)
 export const tupletSchema = z
   .strictObject({
-    n: z.number().int().min(2).max(16),
-    m: z.number().int().min(1).max(16),
+    n: z.number().int().min(2).max(32),
+    m: z.number().int().min(1).max(32),
     unit: durationBase,
   })
   .refine((t) => t.n !== t.m, 'n and m must differ')
@@ -456,6 +456,7 @@ export function schema4Path(doc: MusicDoc): string | undefined {
           const key = EVENT_V4.find((k) => event[k] !== undefined)
           if (key) return `${here}.${key}`
           if ((event.voice ?? 1) > 4) return `${here}.voice`
+          if (event.tuplet && (event.tuplet.n > 16 || event.tuplet.m > 16)) return `${here}.tuplet`
           if (event.art?.some((a) => SCHEMA4_ARTICULATIONS.includes(a))) return `${here}.art`
         }
     }

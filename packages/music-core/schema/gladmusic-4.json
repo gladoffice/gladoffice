@@ -323,12 +323,12 @@
                             "n": {
                               "type": "integer",
                               "minimum": 2,
-                              "maximum": 16
+                              "maximum": 32
                             },
                             "m": {
                               "type": "integer",
                               "minimum": 1,
-                              "maximum": 16
+                              "maximum": 32
                             },
                             "unit": {
                               "anyOf": [

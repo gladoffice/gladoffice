@@ -357,6 +357,7 @@ interface Bar {
   (`0 < at <` the event's sounding length, in ticks from its start, increasing) instead
   of at an event's start, so a mark that no event starts with keeps its exact time. It
   plays as `pedal` does at that time and is drawn at that place under the staff.
+- **Larger tuplets.** `n` and `m` go up to 32 (schema 2: 16), as Liszt's 17:12 runs.
 - **Stepped tempo changes.** A bar may hold up to 64 `tempoAt` changes (schema 3: 16),
   so a MIDI rit. written as a tempo step every 16th keeps every step.
 - **Long bars.** `partial` may exceed the time signature's bar (at most 16 whole notes):
@@ -385,7 +386,7 @@ offered as plain text to rename.
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
   refuses the same way; 4 when it uses a schema 4 field or value (a voice above 4,
   staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, a `partial` longer than the
-  bar, more than 16 `tempoAt` changes in a bar). The parser reads all four; a file that says a lower schema than a field or
+  bar, more than 16 `tempoAt` changes in a bar, a tuplet above 16). The parser reads all four; a file that says a lower schema than a field or
   value it uses needs is refused with that field's path.
 - `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
   unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,
@@ -976,7 +977,8 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
   Every voice fills its bar. A measure whose notes (in any part, by their source
-  `<duration>`s) run past its time signature lasts as long as they do (a long `partial`, schema 4; reported as
+  `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
+  (to the nearest 64th; less is the rounding of the source's divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
