@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/agent-editors.md, Render, Rulers; Design critic, Overlay.
+import { describe, expect, it } from 'vitest'
+import {
+  markIssues,
+  rulerBands,
+  rulerSteps,
+  SEVERITY_COLORS,
+  withRulers,
+  type RgbaImage,
+} from '../src/rulers'
+
+function blank(width: number, height: number): RgbaImage {
+  return { data: new Uint8ClampedArray(width * height * 4).fill(255), width, height }
+}
+
+const px = (img: RgbaImage, x: number, y: number) => {
+  const i = (y * img.width + x) * 4
+  return [img.data[i], img.data[i + 1], img.data[i + 2]]
+}
+
+describe('rulers', () => {
+  it('rulers label page units at nice steps and fit the picture limits', () => {
+    // a 1920 px slide drawn 1568 px wide: majors at least 70 picture px apart
+    const { major, minor } = rulerSteps(1568 / 1920, 1920)
+    expect([100, 200, 500]).toContain(major)
+    expect(major * (1568 / 1920)).toBeGreaterThanOrEqual(70)
+    expect(minor === undefined || Number.isInteger(minor)).toBe(true)
+    // a PDF page at 2 px a point
+    expect(rulerSteps(2, 842).major).toBe(50)
+    const bands = rulerBands(1920, 1080)
+    expect(bands.top).toBeLessThan(30)
+    expect(bands.left).toBeLessThan(70)
+  })
+
+  it('rulers draw a band with ticks and digits and an optional grid', () => {
+    const page = blank(400, 200)
+    const plain = withRulers(page, { pageWidth: 800, pageHeight: 400 })
+    expect(plain.width).toBe(400 + plain.offsetX)
+    expect(plain.height).toBe(200 + plain.offsetY)
+    expect(plain.ratio).toBe(0.5)
+    // the page is copied unchanged
+    expect(px(plain, plain.offsetX + 50, plain.offsetY + 50)).toEqual([255, 255, 255])
+    // digits are drawn in the top band: some ink there
+    let ink = 0
+    for (let y = 0; y < plain.offsetY; y++)
+      for (let x = plain.offsetX; x < plain.width; x++) if (px(plain, x, y)[0]! < 120) ink++
+    expect(ink).toBeGreaterThan(20)
+    const gridded = withRulers(page, { pageWidth: 800, pageHeight: 400, grid: true })
+    const { major } = rulerSteps(0.5, 800)
+    const gx = gridded.offsetX + Math.round(major * 0.5)
+    expect(px(gridded, gx, gridded.offsetY + 100)).not.toEqual([255, 255, 255])
+    expect(px(plain, gx, plain.offsetY + 100)).toEqual([255, 255, 255])
+  })
+
+  it('marks box each finding in its severity colour with a numbered tag', () => {
+    const img = withRulers(blank(400, 200), { pageWidth: 400, pageHeight: 200 })
+    markIssues(img, [{ n: 3, box: [100, 100, 80, 40], severity: 'error' }])
+    // the box's bottom edge
+    expect(px(img, img.offsetX + 140, img.offsetY + 139)).toEqual([...SEVERITY_COLORS.error])
+  })
+})

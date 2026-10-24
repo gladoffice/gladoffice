@@ -146,6 +146,8 @@ export interface EditorHandle {
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void
   setAi?(available: boolean): void
+  /** The outside AIs connected through the browser bridge, by name (docs/spec/ai.md, Annotate for AI). */
+  setOutsideAi?(names: string[]): void
   /**
    * The editor's own Undo and Redo, as its toolbar runs them (docs/spec/agent-rpc.md,
    * Workspace control); false when there was nothing to undo or redo.

@@ -151,6 +151,41 @@ describe('the exported deck', () => {
   })
 })
 
+describe('the exported deck with sounds (docs/spec/sound-effects.md)', () => {
+  it("plays a slide's and an effect's sound only after a gesture", async () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [0, 1].map((i) => ({
+        markup: `<div data-el-id="e${i}">x</div>`,
+        height: 600,
+        sound: 'coin',
+      })),
+      timelines: [
+        { auto: [fade('e0', { sound: 'pop' })], clicks: [] },
+        { auto: [fade('e1', { sound: 'pop' })], clicks: [] },
+      ],
+      sounds: { coin: 'sounds/coin.wav', pop: 'sounds/pop.wav' },
+    })
+    const played: string[] = []
+    const { window } = run(html, undefined, (w) => {
+      ;(w as unknown as { Audio: unknown }).Audio = function (this: object, src: string) {
+        return { play: () => (played.push(src), Promise.resolve()) }
+      }
+    })
+    const later = () => new Promise((r) => setTimeout(r, 30))
+    // the first slide at load: no gesture yet, silent
+    await later()
+    expect(played).toEqual([])
+    key(window, 'ArrowRight')
+    await later()
+    expect(played).toEqual(['sounds/coin.wav', 'sounds/pop.wav'])
+    key(window, 'ArrowLeft')
+    await later()
+    expect(played).toEqual(['sounds/coin.wav', 'sounds/pop.wav'])
+  })
+})
+
 describe('the exported website', () => {
   it('scrolled to the end, elements low on the page reveal too', async () => {
     const timeline: Timeline = { auto: [fade('low')], clicks: [] }

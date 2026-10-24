@@ -44,6 +44,7 @@ import { pathLength, pathPoints } from './effects/path'
 import { simulatedScroll, type Pin } from './scroll'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
 import { pressGroups, pressOrigin } from './press'
+import { isEffectSound, soundKey } from '../sound/sounds'
 
 export interface Step {
   id: string
@@ -121,6 +122,12 @@ export interface Step {
   drag?: true
   /** a press: the elements whose press plays it, its own among them (press.ts, 9.18) */
   on?: string[]
+  /**
+   * the key of the sound it plays when it starts (docs/spec/sound-effects.md, sound/sounds.ts
+   * soundKey); a By Paragraph build's later paragraphs, a group's members and a chart's
+   * parts carry it but never play it
+   */
+  sound?: string
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -606,6 +613,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   for (const { id, a, n, el } of found) {
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: a.delay }
     if (n > 0) step.index = n
+    // a sound plays as an automatic or a click step starts (docs/spec/sound-effects.md)
+    if ((a.trigger === 'auto' || a.trigger === 'click') && isEffectSound(a.sound))
+      step.sound = soundKey(a.sound)
     if (a.effect === 'path' && a.path) step.path = a.path
     source.set(step, { el, a })
     if (a.trigger === 'scroll' && SCRUBBED.has(a.effect)) {
@@ -719,6 +729,9 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       .filter((s) => s.kf?.some((f) => CLIPS.some((p) => f[p])))
       .map((s) => s.id),
   )
+  // an effect sounds once: never again on its later paragraphs, members or chart parts
+  for (const s of [...timeline.auto, ...timeline.clicks.flat()])
+    if (s.more || s.member || s.chartPart) delete s.sound
   const camera = [
     ...cameraSteps(page, ctx, groupEnd(timeline.auto), clipped),
     ...transitionSteps(page, ctx),

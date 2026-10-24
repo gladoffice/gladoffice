@@ -25,6 +25,8 @@
   import CommandPalette from './components/CommandPalette.svelte'
   import { ui } from './lib/ui.svelte'
   import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
+  import { pageBridge } from './lib/page-bridge.svelte'
+  import type { ShellToEditor } from './protocol'
   import { notify } from './lib/notices.svelte'
   import { install } from './lib/install.svelte'
   import type { Component } from 'svelte'
@@ -84,6 +86,11 @@
   })
   $effect(() => {
     const message = { type: 'ai', available: ai.available } as const
+    untrack(() => broadcast(message))
+  })
+  // annotate mode is offered while an outside AI is connected (docs/spec/ai.md, Annotate for AI)
+  $effect(() => {
+    const message: ShellToEditor = { type: 'outside-ai', names: [...pageBridge.clients] }
     untrack(() => broadcast(message))
   })
 

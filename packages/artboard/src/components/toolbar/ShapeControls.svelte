@@ -143,6 +143,19 @@
       },
       { transient: true },
     )}
+  texture={s.fillImage?.texture ? s.fillImage : null}
+  onTexture={(image, transient) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        // a texture replaces a pattern or picture fill; the fill stays the colour under it
+        delete el.fillPattern
+        if (image) el.fillImage = image
+        else delete el.fillImage
+      },
+      { transient },
+    )}
 />
 <PictureFillPopover {els} {ids} />
 <Popover width={264}>

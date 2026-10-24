@@ -512,3 +512,31 @@
     flex: none;
   }
 }
+
+/* Annotate for AI (docs/spec/editors.md): marks over the page, never in the document */
+.artboard-annotate-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.artboard-annotate-layer[data-active] {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.artboard-annotate-layer[data-faded] {
+  opacity: 0.45;
+}
+
+.artboard-annotate-pin-number {
+  font: 700 12px/1 var(--font-sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}

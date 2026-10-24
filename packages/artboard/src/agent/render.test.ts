@@ -4,7 +4,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
-import { createDocument, createPage } from '../utils/factory'
+import { ruledRatio } from '@gladoffice/platform/agent-render'
+import { createDocument, createPage, createShape, createText } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
 
 const drawn = vi.hoisted(() => [] as { number?: number; scale?: number; width: number }[])
@@ -22,12 +23,23 @@ vi.mock('../export/rasterize', () => ({
     return { width: Math.round(width * opts.scale!), height: Math.round(height * opts.scale!) }
   },
 }))
+const ruled = vi.hoisted(() => [] as { width: number; height: number; grid?: boolean; marks?: unknown[] }[])
 vi.mock('@gladoffice/platform/agent-render', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform/agent-render')>()),
   canvasImage: async (canvas: { width: number }) => ({
     base64: btoa(`w${canvas.width}`),
     mime: 'image/png',
   }),
+  // jsdom has no pixels: the rulers add their bands to the size only
+  ruledCanvas: (
+    canvas: { width: number; height: number },
+    width: number,
+    height: number,
+    opts: { grid?: boolean; marks?: unknown[] } = {},
+  ) => {
+    ruled.push({ width, height, ...opts })
+    return { width: canvas.width + 60, height: canvas.height + 24 }
+  },
 }))
 
 function open() {
@@ -49,21 +61,34 @@ async function render(input: Record<string, unknown>): Promise<Reply<ToolExecuti
 }
 
 beforeEach(() => {
+  ruled.length = 0
   drawn.length = 0
   fontSets.length = 0
 })
 
 describe('artboard render', () => {
   it('render draws the current slide at the default size', async () => {
-    const result = value(await render({}))
+    const result = value(await render({ rulers: false }))
     expect(drawn).toEqual([{ width: 1920, number: 2, scale: 1568 / 1920 }])
     expect(result.images).toEqual([{ base64: btoa('w1568'), mime: 'image/png' }])
     expect(result.output).toContain('page 1: 1920×1080 px drawn at 1568×882')
     expect(result.mutated).toBeUndefined()
   })
 
+  it('render draws rulers by default and leaves them out on request', async () => {
+    const result = value(await render({ grid: true }))
+    // the page is drawn smaller by the left band, so the picture keeps its long side
+    expect(drawn[0]!.scale).toBeCloseTo(ruledRatio(1920, 1080, 1))
+    expect(drawn[0]!.scale).toBeLessThan(1568 / 1920)
+    expect(ruled).toEqual([{ width: 1920, height: 1080, grid: true, marks: undefined }])
+    expect(result.output).toMatch(/rulers in page px/)
+    ruled.length = 0
+    value(await render({ rulers: false }))
+    expect(ruled).toEqual([])
+  })
+
   it('render draws the listed pages at the asked scale', async () => {
-    const result = value(await render({ pages: [0, 2], scale: 0.5 }))
+    const result = value(await render({ pages: [0, 2], scale: 0.5, rulers: false }))
     expect(drawn.map((d) => d.number)).toEqual([1, 3])
     expect(drawn[0]!.scale).toBeCloseTo(784 / 1920)
     expect(result.images).toHaveLength(2)
@@ -103,5 +128,41 @@ describe('artboard render', () => {
     } finally {
       editor.closeMasterView()
     }
+  })
+
+  it('design_check returns findings and an overlay picture', async () => {
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    doc.pages[0]!.elements = [
+      Object.assign(createShape({ x: 100, y: 100, width: 300, height: 100 }), { id: 'a' }),
+      Object.assign(createShape({ x: 102, y: 260, width: 300, height: 100 }), { id: 'b' }),
+      Object.assign(createText({ text: 'Fine print', fontSize: 14, y: 600 }), { id: 'tiny' }),
+    ]
+    doc.pages.push(createPage())
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 'k', attachmentIds: [] }))
+    const call = (input: Record<string, unknown>) =>
+      agent.execute({ runId: 'k', call: { id: 'c', name: 'design_check', input } })
+    const plain = value(await call({}))
+    const out = JSON.parse(plain.output) as {
+      valid: boolean
+      issues: { n: number; check: string; ids: string[]; box: number[]; fix: string }[]
+      counts: Record<string, number>
+    }
+    expect(out.valid).toBe(true)
+    expect(out.issues.map((i) => i.check)).toEqual(expect.arrayContaining(['small-text', 'misaligned']))
+    expect(out.issues[0]!.n).toBe(1)
+    expect(plain.images).toBeUndefined()
+    // only the grounds behind the text were drawn, small, one a page
+    expect(drawn.map((d) => d.number)).toEqual([1, 2])
+    for (const d of drawn) expect(d.scale).toBeCloseTo(640 / 1920)
+    expect(ruled).toEqual([])
+    const drawnCheck = value(await call({ overlay: true }))
+    // one picture: only the first page has issues, with every issue marked
+    expect(drawnCheck.images).toHaveLength(1)
+    expect(ruled).toHaveLength(1)
+    expect(ruled[0]!.marks).toHaveLength(out.issues.length)
+    expect(await call({ pages: [5] })).toMatchObject({ ok: false, code: 'invalid' })
   })
 })

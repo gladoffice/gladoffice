@@ -11,6 +11,7 @@
 
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 
 export type Fill = string | GradientFill
 
@@ -42,6 +43,49 @@ export interface BackgroundImage {
   tile?: { width: number; height: number }
   /** 0 (opaque) to 1 */
   transparency?: number
+  /** a procedural texture: how `src` was made (docs/spec/editors.md, Shades and procedural textures) */
+  texture?: TextureSpec
+}
+
+export const TEXTURE_KINDS = [
+  'paper',
+  'fibre',
+  'concrete',
+  'linen',
+  'wood',
+  'metal',
+  'noise',
+  'terrazzo',
+  'halftone',
+  'riso',
+] as const
+export type TextureKind = (typeof TEXTURE_KINDS)[number]
+export type TextureBlend = 'normal' | 'multiply' | 'overlay'
+
+/** a procedural texture's settings; the same settings always make the same tile */
+export interface TextureSpec {
+  kind: TextureKind
+  /** integer 0–9999 */
+  seed: number
+  /** 0.25–4: the tile is 256 × scale × the design scale px */
+  scale: number
+  /** 0–1: how strongly the marks show */
+  contrast: number
+  /** the marks' colour and the ground's; absent: white to black, tinted by `base` */
+  colors?: [ink: string, ground: string]
+  blend: TextureBlend
+  /** 0–1: the texture over `base` */
+  opacity: number
+  /** the colour under the texture when it was made; 'transparent' gives a translucent tile */
+  base: string
+}
+
+/** a ramp of shades made from one colour (docs/spec/editors.md, Shades) */
+export interface ColorRamp {
+  /** the colour it was made from (one of `colors`) */
+  base: string
+  /** darkest first */
+  colors: string[]
 }
 
 /** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3) */
@@ -316,6 +360,20 @@ export interface ElementAnimation {
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
+  /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
+  sound?: EffectSound
+}
+
+/**
+ * A sound an effect or a page's transition plays (docs/spec/sound-effects.md): a built-in
+ * sound's id (`@gladoffice/music-core/sfx`), or one an opened file brought, kept as it came
+ */
+export type EffectSound = SfxId | ImportedSound
+
+/** a sound from an opened file: its file name and its bytes as a `data:audio/…;base64,` URL */
+export interface ImportedSound {
+  name: string
+  src: string
 }
 
 /** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
@@ -1328,6 +1386,11 @@ export interface Page {
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
   transition?: PageTransition
+  /**
+   * the sound played when the page appears in the show, with or without a transition
+   * (PowerPoint's transition sound; docs/spec/sound-effects.md)
+   */
+  transitionSound?: EffectSound
   /** what the user set on the page by hand ('transition'), which a style leaves; never in
    * templates (docs/spec/template-semantics.md, Visual styles) */
   custom?: string[]
@@ -1422,6 +1485,8 @@ export interface ArtboardDocument {
   template?: string
   /** the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9) */
   motion?: DocMotion
+  /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
+  ramps?: ColorRamp[]
   createdAt: number
   updatedAt: number
 }

@@ -208,6 +208,14 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'makeRamp',
+    [{ op: 'makeRamp', color: '#c8323c', steps: 5 }],
+    () =>
+      expect(editor.doc.ramps).toEqual([
+        { base: '#c8323c', colors: expect.arrayContaining(['#c8323c']) },
+      ]),
+  ],
+  [
     'updateElement locked',
     [{ op: 'updateElement', id: 'a', set: { locked: true } }],
     () => expect(el('a').locked).toBe(true),
@@ -380,6 +388,23 @@ const CASES: [string, unknown[], () => void][] = [
         expect(p.transition).toEqual({ effect: 'push', duration: 800 })
         expect(p.advanceAfter).toBe(3000)
       }
+    },
+  ],
+  [
+    'slide ops set and clear transition and effect sounds',
+    [
+      { op: 'setTransition', page: 0, effect: 'none', sound: 'applause' },
+      { op: 'setTransition', page: 1, effect: 'fade', sound: 'coin', all: true },
+      { op: 'setTransition', page: 2, effect: 'fade', sound: null },
+      { op: 'addAnimation', id: 'a', effect: 'fade', sound: 'pop' },
+      { op: 'setAnimation', id: 'a', index: 0, sound: 'thud' },
+      { op: 'addAnimation', id: 'b', effect: 'zoom', sound: 'laser' },
+      { op: 'setAnimation', id: 'b', index: 1, sound: null },
+    ],
+    () => {
+      expect(doc().pages.map((p) => p.transitionSound)).toEqual(['coin', 'coin', undefined])
+      expect(el('a').animation?.sound).toBe('thud')
+      expect(effectsOf(el('b')).map((a) => a.sound)).toEqual([undefined, undefined])
     },
   ],
   [

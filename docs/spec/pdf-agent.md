@@ -320,6 +320,6 @@ a fake page loop):
 - `PDF agent OCR leaves pages with text alone and checks its languages`
 - `PDF agent OCR stops between pages when the run is stopped`
 
-Mount (`apps/pdf/tests/app/mount.test.tsx`):
+Mount (`apps/pdf/tests/app/mount.test.ts`):
 
 - `offers attachment tools only when the shell can read run attachments`

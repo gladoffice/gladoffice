@@ -84,6 +84,8 @@ export interface OpRecord {
   ids?: string[]
   /** addAnimation: the new effect's index on its element */
   index?: number
+  /** makeRamp: the shades, darkest first */
+  colors?: string[]
 }
 
 export interface Located {

@@ -728,7 +728,10 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
   })
 
   it('a file without a motion policy reads as system and saves without one (docs/spec/motion.md, 9.27)', () => {
-    const doc = { ...createDocument({ name: 'Site', width: 1440, height: 900 }), kind: 'site' as const }
+    const doc = {
+      ...createDocument({ name: 'Site', width: 1440, height: 900 }),
+      kind: 'site' as const,
+    }
     doc.motion = { seed: 'abc' }
     const text = serializeDoc(doc)
     const back = parseGladOfficeFile(text)
@@ -747,6 +750,52 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(parseGladOfficeFile(JSON.stringify(bad)).motion).toEqual({ seed: 'abc' })
     bad.motion = { policy: 3 }
     expect(parseGladOfficeFile(JSON.stringify(bad)).motion).toBeUndefined()
+  })
+
+  it('a glad file keeps transition and effect sounds and drops malformed ones', () => {
+    const doc = createDocument({ name: 'Sounds', width: 800, height: 600 })
+    const box = createShape({})
+    const wav = 'data:audio/wav;base64,UklGRg=='
+    box.animation = {
+      effect: 'fade',
+      duration: 500,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      sound: 'applause',
+    }
+    box.animations = [
+      {
+        effect: 'pulse',
+        duration: 500,
+        delay: 0,
+        trigger: 'click',
+        order: 1,
+        sound: { name: 'ding.wav', src: wav },
+      },
+    ]
+    doc.pages[0].elements.push(box)
+    doc.pages[0].transitionSound = 'coin'
+    doc.pages.push({ ...createPage(), transitionSound: { name: 'old.wav', src: wav } })
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0].transitionSound).toBe('coin')
+    expect(back.pages[1].transitionSound).toEqual({ name: 'old.wav', src: wav })
+    expect(back.pages[0].elements[0].animation?.sound).toBe('applause')
+    expect(back.pages[0].elements[0].animations?.[0].sound).toEqual({ name: 'ding.wav', src: wav })
+
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].transitionSound = 'explosion'
+    raw.pages[1].transitionSound = { name: 'x.wav', src: 'https://example.com/x.wav' }
+    raw.pages[0].elements[0].animation.sound = 42
+    raw.pages[0].elements[0].animations[0].sound = { name: '', src: wav }
+    const bad = parseGladOfficeFile(JSON.stringify(raw))
+    expect(bad.pages[0].transitionSound).toBeUndefined()
+    expect(bad.pages[1].transitionSound).toBeUndefined()
+    // the effects stay; only their sounds go
+    expect(bad.pages[0].elements[0].animation).toMatchObject({ effect: 'fade' })
+    expect(bad.pages[0].elements[0].animation?.sound).toBeUndefined()
+    expect(bad.pages[0].elements[0].animations?.[0]).toMatchObject({ effect: 'pulse' })
+    expect(bad.pages[0].elements[0].animations?.[0].sound).toBeUndefined()
   })
 
   it('transition params survive the parser; malformed ones are dropped (docs/spec/motion.md, 9.12)', () => {
@@ -836,11 +885,17 @@ describe('.glad auto layout (docs/spec/auto-layout.md)', () => {
   }
 
   it('auto layout survives a save and load', () => {
-    const raw = withGroup({ autoLayout, responsive: { phone: { autoLayout: { direction: 'column' }, collapse: true } } })
+    const raw = withGroup({
+      autoLayout,
+      responsive: { phone: { autoLayout: { direction: 'column' }, collapse: true } },
+    })
     raw.pages[0].autoLayout = { ...autoLayout, direction: 'column' }
     const doc = parseGladOfficeFile(JSON.stringify(raw))
     const back = parseGladOfficeFile(serializeDoc(doc))
-    const g = back.pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown> & { children: { layout?: unknown }[] }
+    const g = back.pages[0].elements.find((e) => e.id === 'g') as unknown as Record<
+      string,
+      unknown
+    > & { children: { layout?: unknown }[] }
     expect(g.autoLayout).toEqual(autoLayout)
     expect(g.responsive).toEqual({ phone: { autoLayout: { direction: 'column' }, collapse: true } })
     expect(g.children[0]!.layout).toEqual({ width: 'fill', grow: 2 })
@@ -849,7 +904,9 @@ describe('.glad auto layout (docs/spec/auto-layout.md)', () => {
 
   it('invalid auto layout is dropped and the group stays absolute', () => {
     const raw = withGroup({ autoLayout: { ...autoLayout, gap: -1 } })
-    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown>
+    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find(
+      (e) => e.id === 'g',
+    ) as unknown as Record<string, unknown>
     expect(g.autoLayout).toBeUndefined()
     expect([g.width, g.height]).toEqual([600, 100])
   })
@@ -858,9 +915,14 @@ describe('.glad auto layout (docs/spec/auto-layout.md)', () => {
     const raw = withGroup({
       autoLayout,
       layout: { width: 'stretchy', grow: 1 },
-      responsive: { phone: { hidden: true, colour: 'red', fontSize: -3 }, desktop: { hidden: true } },
+      responsive: {
+        phone: { hidden: true, colour: 'red', fontSize: -3 },
+        desktop: { hidden: true },
+      },
     })
-    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find((e) => e.id === 'g') as unknown as Record<string, unknown>
+    const g = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements.find(
+      (e) => e.id === 'g',
+    ) as unknown as Record<string, unknown>
     expect(g.responsive).toEqual({ phone: { hidden: true } })
     expect(g.layout).toEqual({ grow: 1 })
   })

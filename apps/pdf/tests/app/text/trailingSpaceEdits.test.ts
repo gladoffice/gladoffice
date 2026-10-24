@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../engine/helpers/pdfium';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -20,11 +20,11 @@ beforeEach(async () => {
   setFallbackFontSource({
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
   });
-  await useDocumentStore.getState().openBytes({ name: 'chromium.pdf', bytes: FIXTURE });
+  await documentStore.getState().openBytes({ name: 'chromium.pdf', bytes: FIXTURE });
   await enterEditMode();
   readPage(editorStore, 1);
 });
-afterEach(() => useDocumentStore.getState().close());
+afterEach(() => documentStore.getState().close());
 
 /** Type the new text the way the editor overlay commits it: one command per keystroke. */
 function typeSteps(steps: string[]): void {

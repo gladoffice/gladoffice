@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Form field authoring through the form commands (docs/spec/pdf-agent.md). */
 import { formActions } from '@/app/forms/formActions';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import {
   FIELD,
   FIELD_FLAG,
@@ -42,7 +42,7 @@ const flagProperties = {
 };
 
 function doc() {
-  const current = useDocumentStore.getState().doc;
+  const current = documentStore.getState().doc;
   if (!current || current.isDisposed) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
   return current;
 }

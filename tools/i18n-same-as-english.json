@@ -1746,5 +1746,46 @@
     "vi",
     "id",
     "ms"
-  ]
+  ],
+  "packages/artboard/src/i18n/locales|{name}: {width} × {height} px": [
+    "ko",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/artboard/src/i18n/locales|{width} px": [
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/artboard/src/i18n/locales|Desktop": ["de", "it", "nl", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Ellipse": ["fr", "de"],
+  "packages/artboard/src/i18n/locales|Laptop": ["de", "nl", "pl", "id"],
+  "packages/artboard/src/i18n/locales|Linen": ["id", "ms"],
+  "packages/artboard/src/i18n/locales|Multiply": ["id"],
+  "packages/artboard/src/i18n/locales|Original": ["fr", "de", "es", "pt"],
+  "packages/artboard/src/i18n/locales|Tablet": ["de", "pt", "it", "nl", "pl", "cs", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Terrazzo": ["fr", "de", "it", "nl"],
+  "packages/artboard/src/i18n/locales|texture": ["fr", "it"],
+  "packages/artboard/src/i18n/locales|Overlay": ["id"]
 }

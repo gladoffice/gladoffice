@@ -9,9 +9,9 @@ import {
   readPermissions,
   unlockOwner,
 } from '@/engine/pdfium/security';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { printPages } from '@/app/document/print';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import en from '@/locales/en.json';
 import { initI18n } from '@/app/i18n';
 import { writeFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ beforeEach(async () => {
   print = vi.fn();
   drawn = [];
   frames = [];
-  useUiStore.setState({ errorDialog: null });
+  uiStore.setState({ errorDialog: null });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     putImageData(image: { width: number; height: number }) {
       drawn.push(image);
@@ -67,7 +67,7 @@ beforeEach(async () => {
   });
 });
 afterEach(() => {
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   document.querySelectorAll('[data-testid="print-frame"]').forEach((frame) => frame.remove());
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -77,8 +77,8 @@ async function restricted(permissions: number) {
   encryptDocument(doc, { userPassword: 'reader', ownerPassword: 'owner', permissions });
   const bytes = doc.save();
   doc.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'restricted.pdf', bytes }, 'reader');
-  return useDocumentStore.getState().doc!;
+  await documentStore.getState().openBytes({ name: 'restricted.pdf', bytes }, 'reader');
+  return documentStore.getState().doc!;
 }
 
 describe('PDF print permission audit', () => {
@@ -86,7 +86,7 @@ describe('PDF print permission audit', () => {
     const doc = await restricted(PERMISSION.COPY);
     expect(readPermissions(doc).print).toBe(false);
     expect(await printPages([0], 150)).toBe(false);
-    expect(useUiStore.getState().errorDialog).not.toBeNull();
+    expect(uiStore.getState().errorDialog).not.toBeNull();
     expect(drawn).toHaveLength(0);
     expect(print).not.toHaveBeenCalled();
   });
@@ -96,7 +96,7 @@ describe('PDF print permission audit', () => {
     expect(readPermissions(doc).print).toBe(true);
     expect(readPermissions(doc).printHighQuality).toBe(false);
     expect(await printPages([0], 300)).toBe(false);
-    expect(useUiStore.getState().errorDialog).not.toBeNull();
+    expect(uiStore.getState().errorDialog).not.toBeNull();
     expect(drawn).toHaveLength(0);
     expect(print).not.toHaveBeenCalled();
   });
@@ -113,14 +113,14 @@ describe('PDF print permission audit', () => {
   it('owner unlock permits high-quality printing without changing source security', async () => {
     const doc = await restricted(PERMISSION.COPY);
     expect(unlockOwner(doc, 'owner')).toBe(true);
-    const before = useDocumentStore.getState().file!.bytes;
+    const before = documentStore.getState().file!.bytes;
     const permissions = readPermissions(doc);
     expect(await printPages([0], 300)).toBe(true);
     expect(print).toHaveBeenCalledOnce();
-    expect(useDocumentStore.getState().file!.bytes).toBe(before);
+    expect(documentStore.getState().file!.bytes).toBe(before);
     expect(readPermissions(doc)).toEqual(permissions);
     await expect(PdfDocument.open(doc.save())).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it.each(['close', 'revision', 'failed-open'] as const)(
@@ -133,11 +133,11 @@ describe('PDF print permission audit', () => {
         expect(frames[0]?.contentDocument?.images[0]?.onload).toBeTypeOf('function'),
       );
       const img = frames[0]!.contentDocument!.images[0]!;
-      if (change === 'close') useDocumentStore.getState().close();
-      else if (change === 'revision') useDocumentStore.getState().bump();
+      if (change === 'close') documentStore.getState().close();
+      else if (change === 'revision') documentStore.getState().bump();
       else
         await expect(
-          useDocumentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
+          documentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
         ).rejects.toThrow();
       img.dispatchEvent(new Event('load'));
       expect(await pending).toBe(false);
@@ -159,7 +159,7 @@ describe('PDF print permission audit', () => {
   });
 
   it('a print request while another renders is refused; the running one prints', async () => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'two-pages.pdf', bytes: await makeFixture('two-pages') });
     const older = printPages([0, 1], 96);
@@ -177,18 +177,18 @@ describe('PDF print permission audit', () => {
     await vi.waitFor(() =>
       expect(frames[0]?.contentDocument?.images[0]?.onload).toBeTypeOf('function'),
     );
-    useDocumentStore.getState().close();
+    documentStore.getState().close();
     expect(await pending).toBe(false);
     expect(print).not.toHaveBeenCalled();
     expect(frames[0]!.isConnected).toBe(false);
   });
 
   it('mixed-size selections keep each paper size and selected order', async () => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'mixed.pdf', bytes: await makeFixture('two-pages') });
-    insertBlankPage(useDocumentStore.getState().doc!, 2, { width: 360, height: 500 });
-    useDocumentStore.getState().bump();
+    insertBlankPage(documentStore.getState().doc!, 2, { width: 360, height: 500 });
+    documentStore.getState().bump();
     expect(await printPages([1, 2, 0], 96)).toBe(true);
     const output = frames[0]!.contentDocument!;
     const sheets = [...output.querySelectorAll<HTMLElement>('[data-print-page]')];
@@ -224,7 +224,7 @@ describe('PDF print permission audit', () => {
   it('source close cleans a completed request even if afterprint never arrives', async () => {
     await restricted(PERMISSION.PRINT);
     expect(await printPages([0], 150)).toBe(true);
-    useDocumentStore.getState().close();
+    documentStore.getState().close();
     expect(frames[0]!.isConnected).toBe(false);
   });
 
@@ -235,7 +235,7 @@ describe('PDF print permission audit', () => {
     });
     expect(await printPages([0], 150)).toBe(false);
     expect(frames[0]!.isConnected).toBe(false);
-    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    expect(uiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
   });
 
   it('a late afterprint from an older request never removes a newer frame', async () => {
@@ -253,7 +253,7 @@ describe('PDF print permission audit', () => {
 
   it('printing rejects an active open intent while the old document remains visible', async () => {
     await restricted(PERMISSION.PRINT);
-    useDocumentStore.setState({ loading: true });
+    documentStore.setState({ loading: true });
     expect(await printPages([0], 150)).toBe(false);
     expect(print).not.toHaveBeenCalled();
     expect(drawn).toHaveLength(0);

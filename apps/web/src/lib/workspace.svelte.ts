@@ -59,6 +59,7 @@ import { theme } from './theme.svelte'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
+import { pageBridge } from './page-bridge.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
@@ -961,6 +962,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
       ai: ai.available,
+      outsideAi: [...pageBridge.clients],
     } satisfies ShellToEditor,
     location.origin,
     [port],
@@ -1025,6 +1027,7 @@ export async function mountInPage(
       } else if (message.type === 'saved') handle?.saved?.(message.file)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available)
+      else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
       else if (message.type === 'focus') handle?.focus?.()
       // the editor prints itself; printing this page would print the shell
@@ -1072,6 +1075,7 @@ export async function mountInPage(
     if (disposed) return handle.dispose()
     handle.setTheme?.(theme.effective)
     endpoint.ready()
+    if (pageBridge.clients.length) handle.setOutsideAi?.([...pageBridge.clients])
     const formats = handle.saveFormats?.()
     if (formats) receiveMounted({ type: 'save-formats', formats })
     receiveMounted({ type: 'mounted' })

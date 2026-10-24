@@ -70,7 +70,8 @@ export {
   mergeCells,
   setCellText,
 } from './utils/table'
-export { textureFill } from './utils/textures'
+export { textureFill } from './textures/procedural'
+export { addRamp, makeRamp } from './utils/ramp'
 export { warpDrawn, warpGlyphwise } from './text/warp'
 export { applyTheme, THEMES } from './utils/theme'
 export { textCopies } from './keep/copies'

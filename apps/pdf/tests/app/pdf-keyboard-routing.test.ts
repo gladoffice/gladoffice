@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+import '../engine/helpers/pdfium';
+import { fireEvent, within } from '@testing-library/dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
+import { viewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { createBlankDocument } from '@/engine/pdfium/create';
+let stop: () => void;
+function setup() {
+  document.body.innerHTML = `
+    <div data-testid="page-stage" tabindex="0"></div>
+    <div data-testid="pages-panel">
+      <button data-testid="thumb-0">First</button>
+      <button data-testid="thumb-2">Third</button>
+    </div>
+    <input aria-label="Field" />
+    <button>Action</button>`;
+  stop = listenKeyboardShortcuts();
+  return within(document.body);
+}
+beforeEach(async () => {
+  await documentStore
+    .getState()
+    .openBytes({ name: 'keys.pdf', bytes: await createBlankDocument(4) });
+  viewStore.setState({ currentPage: 0, facing: true, tool: 'hand' });
+  uiStore.setState({ dialog: null });
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+});
+afterEach(() => {
+  stop();
+  document.body.replaceChildren();
+  documentStore.getState().close();
+  vi.restoreAllMocks();
+});
+it('PDF keyboard routing navigates rows and moves focused thumbnails through the real hook', () => {
+  const view = setup();
+  const first = view.getByTestId('thumb-0');
+  first.focus();
+  fireEvent.keyDown(first, { key: 'ArrowDown' });
+  expect(viewStore.getState().currentPage).toBe(2);
+  expect(view.getByTestId('thumb-2')).toHaveFocus();
+  expect(viewStore.getState().selectedPages).toEqual([2]);
+  const stage = view.getByTestId('page-stage');
+  fireEvent.keyDown(stage, { key: 'PageDown' });
+  expect(stage.scrollTop).toBe(540);
+});
+it('PDF keyboard navigation respects form, editor, dialog and button ownership', () => {
+  const view = setup();
+  fireEvent.keyDown(view.getByRole('textbox'), { key: 'ArrowRight' });
+  fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'ArrowRight', isComposing: true });
+  fireEvent.keyDown(view.getByRole('button', { name: 'Action' }), { key: ' ' });
+  expect(viewStore.getState().currentPage).toBe(0);
+  expect(view.getByTestId('page-stage').scrollTop).toBe(0);
+  uiStore.getState().openDialog('print');
+  fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'ArrowRight' });
+  expect(viewStore.getState().currentPage).toBe(0);
+});
+
+it('PDF global print retains its existing shortcut while a form field is focused', () => {
+  const view = setup();
+  fireEvent.keyDown(view.getByRole('textbox'), { key: 'p', ctrlKey: true });
+  expect(uiStore.getState().dialog?.kind).toBe('print');
+});

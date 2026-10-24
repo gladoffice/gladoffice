@@ -20,7 +20,7 @@ import {
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import i18n, { t } from 'i18next';
 import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
@@ -68,7 +68,7 @@ export async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
 }
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
-  const ui = useUiStore.getState();
+  const ui = uiStore.getState();
   // never under another operation's overlay, which this one's end would clear
   if (ui.busy) return null;
   ui.setBusy(label);
@@ -79,7 +79,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
     ui.showError(t('dialogs.error.title'), errorMessage(e));
     return null;
   } finally {
-    useUiStore.getState().setBusy(null);
+    uiStore.getState().setBusy(null);
   }
 }
 
@@ -90,15 +90,15 @@ async function withCancellableBusy<T>(
 ): Promise<T | null> {
   return withBusy(label, async () => {
     const controller = new AbortController();
-    useUiStore.getState().setBusyCancel(() => {
+    uiStore.getState().setBusyCancel(() => {
       controller.abort();
-      useUiStore.getState().setBusyCancel(null);
+      uiStore.getState().setBusyCancel(null);
     });
     return fn({
       signal: controller.signal,
       onProgress: (page, total) => {
         if (!controller.signal.aborted)
-          useUiStore.getState().setBusyDetail(t('convert.pageProgress', { page, total }));
+          uiStore.getState().setBusyDetail(t('convert.pageProgress', { page, total }));
       },
     });
   });
@@ -142,7 +142,7 @@ export const convertActions = {
       }),
     );
     if (!result || !source.isCurrent()) return false;
-    if (result.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
+    if (result.scanned) uiStore.getState().toast('info', t('convert.scannedNotice'));
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
       await (dest.deliver ?? saveAs)(`${source.name}.${target}`, result.bytes, [
@@ -163,7 +163,7 @@ export const convertActions = {
     if (!source) return false;
     const files = await readDocument('toImages', async (doc) => {
       const out: Record<string, Uint8Array> = {};
-      const ui = useUiStore.getState();
+      const ui = uiStore.getState();
       await renderPages(
         doc,
         opts.pages,
@@ -217,12 +217,12 @@ export const convertActions = {
     if (!source) return false;
     const images = await readDocument('extractImages', (doc) =>
       extractImages(doc, pages, (done, total) =>
-        useUiStore.getState().setBusyDetail(`${done} / ${total}`),
+        uiStore.getState().setBusyDetail(`${done} / ${total}`),
       ),
     );
     if (!images || !source.isCurrent()) return false;
     if (!images.length) {
-      useUiStore.getState().toast('info', t('convert.noImages'));
+      uiStore.getState().toast('info', t('convert.noImages'));
       return false;
     }
     if (images.length === 1) {
@@ -271,7 +271,7 @@ export const convertActions = {
           assets: browserOcrAssets(),
           ...(opts.guard?.assertCurrent ? { beforePage: opts.guard.assertCurrent } : {}),
           onProgress: (p) => {
-            useUiStore
+            uiStore
               .getState()
               .setBusyDetail(
                 `${p.status} · ${p.page + 1} (${p.done + 1}/${p.total}) ${Math.round(p.progress * 100)}%`,

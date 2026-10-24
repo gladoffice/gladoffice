@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { createContext } from 'svelte'
+import type { AgentImage } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 import type { SemanticRequest } from '../export/semantic'
@@ -145,6 +146,16 @@ export interface EditorStorage {
 
 /** What the host provides to the editor: templates, storage and commands it owns. */
 export interface EditorConfig {
+  /**
+   * hand an annotated page to the in-app AI (docs/spec/ai.md, Annotate for AI): the dock
+   * sends it as the user's message; absent without an agent host
+   */
+  sendAnnotation?: (annotation: {
+    instruction: string
+    text: string
+    display: string
+    images: AgentImage[]
+  }) => void
   /** template catalog shown in the Templates panel; the panel is empty without it */
   templates?: TemplateLibrary
   /**

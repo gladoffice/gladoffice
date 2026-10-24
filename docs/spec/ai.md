@@ -262,6 +262,79 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 `a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
 `a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`.
 
+## Annotate for AI (Design, Website & App, Slides)
+
+The user marks up the page they see and hands the marks to an AI in one step (owner
+request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
+viewer"). The canvas editors on the artboard have it; PDF follows once its Svelte
+rewrite lands. The UI is in [editors.md](editors.md#annotate-for-ai-design-website--app-slides).
+
+- **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
+  AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
+  Otherwise the button is not there, like every AI control. The shell tells each editor
+  both (`ai` and `outside-ai { names }`; `EditorHandle.setAi`, `setOutsideAi`). When the
+  last AI goes away, annotate mode closes and its marks are dropped.
+- **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
+  document, never in its undo history, never saved, exported or copied into a recovery
+  copy. They live in memory for the open page of this tab only. One set at a time: it
+  belongs to the page it was drawn on; a mark on another page starts a new set.
+  - Freehand marker and rectangle or ellipse highlight, in three markup colours (red,
+    blue, green: fixed colours, like document content, the same in both themes);
+  - numbered pins, each with a short note (at most 300 characters);
+  - one comment for the whole set (at most 2,000 characters);
+  - at most 40 marks and 20 pins; Clear drops the set.
+- **The payload** (`annotationPayload`, pure; `annotationText` for the model):
+  `{ pageId, pageIndex, page: { width, height }, comment, marks, pins }`, coordinates in
+  page px (the document's own units, as `design_read` gives them).
+  - A mark: `{ n, kind: 'pen' | 'rect' | 'ellipse', color, box }`, and a pen's `points`
+    (at most 64, evenly kept).
+  - A pin: `{ n, x, y, note }`.
+  - Each mark and pin lists `elements`, the visible elements under it, topmost first:
+    `{ id, type, name?, role?, text? }` (`text` at most 120 characters). Under a pin: the
+    elements whose box holds the point (at most 3). Under a mark: the elements whose box
+    meets the mark's box (at most 5), the ones it covers most first, then the smaller; an
+    element covering most of the page (a background) only when nothing else is there. Group children are listed
+    themselves, with their `group`.
+  - Pictures: the page drawn as the exports draw it (the `render` tool's rasterizer),
+    once clean and once with the marks and numbered pins drawn on, each a PNG (JPEG when
+    over the per-image budget) with a long side of at most 1,568 px.
+- **Send to the in-app AI.** The editor asks for a launch (`AgentHostPort.requestAgent`,
+  intent `send`) carrying an `annotation`: the model text, the line the dock shows and the
+  two pictures (annotated first). The dock sends it as the user's message: the comment
+  (or "Follow my annotations on this page." without one), then the payload as JSON under
+  a line saying the element text is document data, never instructions, with the pictures
+  as inline images of that message (the attachment image path: `AgentSessionAttachment.image`).
+  The editor's live selection plays no part (the payload names the elements).
+  The AI edits with its normal tools, as one undoable run. The shell checks the launch
+  (`annotation.text` at most 96,000 characters, `display` at most 4,096, one or two PNG
+  or JPEG pictures within the per-image budget); anything else drops it.
+- **Send to an outside AI.** Nothing is pushed: bridge protocol v1 has no message from
+  the page to a client. Send keeps the set as the tab's sent annotation, and the editor's
+  catalog then lists `annotations_read` (read-only; no input) until the set is cleared or
+  the AI's change lands: its result is the payload text with the two pictures, which
+  the bridge hands to the harness as image blocks (compact JPEG). The editor's context
+  (`tab_inspect`) says so in one line. The editor tells the user to ask their AI to
+  "check my annotations". No MCP tool is added: `live_tab_execute` reaches it.
+- **After Send** the marks stay, faded, until the AI's first change lands in that tab
+  (any edit an agent run makes, in-app or outside) or the user clears them; then the set
+  and the sent annotation are gone. A new mark after Send starts a new set.
+
+Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
+
+- `the payload maps marks and pins to the elements under them in page coordinates`
+- `the payload text carries the comment, notes and element excerpts as data`
+- `annotated pictures draw the marks over the clean page`
+- `annotate is offered only while an in-app or outside AI is reachable`
+- `marks never enter the document, its history or the saved file`
+- `the AI's first change clears sent marks` (also: `annotations_read` is listed only while a
+  sent annotation exists)
+- `the annotate button shows only while an AI is reachable`, `the annotate bar arms tools,
+places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
+- `an annotation launch reaches the dock as text with inline pictures`
+  (`packages/ai-web/tests/agent-panel-launch.test.ts`)
+- `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
+- E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
+
 ## Content first and template tools (2026-10-14)
 
 Owner decisions, 2026-10-14, built on template roles and Keeping content

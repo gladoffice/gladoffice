@@ -2,12 +2,28 @@
 // @vitest-environment jsdom
 // The show (docs/spec/editors.md, Slide timings: Rehearse Timings).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
+
+/** what the show asked to play (no Web Audio in jsdom) */
+const played = vi.hoisted(() => [] as unknown[])
+vi.mock('../../sound/player', () => ({
+  createSoundPlayer: () => {
+    const player = {
+      muted: false,
+      play: (sound: unknown) => {
+        if (!player.muted && sound) played.push(sound)
+      },
+      prepare: () => undefined,
+      close: () => undefined,
+    }
+    return player
+  },
+}))
 
 afterEach(() => {
   ui.presenting = false
@@ -57,6 +73,61 @@ describe('present mode', () => {
     document.dispatchEvent(new Event('fullscreenchange'))
     flushSync()
     expect(overlays.dialog).toBeNull()
+    void unmount(app)
+  })
+
+  it('the show plays the transition sound going forward, not back, and not when muted', async () => {
+    played.length = 0
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    const pop = createShape({
+      animation: {
+        effect: 'fade',
+        duration: 100,
+        delay: 0,
+        trigger: 'click',
+        order: 1,
+        sound: 'pop',
+      },
+    })
+    doc.pages = [
+      createPage(),
+      { ...createPage(), transitionSound: 'coin' as const, elements: [pop] },
+      createPage(),
+    ]
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    const app = mount(PresentMode, {
+      target: document.body.appendChild(document.createElement('div')),
+    })
+    flushSync()
+    const key = (k: string) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
+      flushSync()
+    }
+    key('ArrowRight')
+    expect(played).toEqual(['coin'])
+    // the click plays the effect, and its sound as it starts
+    key('ArrowRight')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(played).toEqual(['coin', 'pop'])
+    key('ArrowRight')
+    key('ArrowLeft')
+    expect(played).toEqual(['coin', 'pop'])
+    key('ArrowLeft')
+    key('ArrowRight')
+    expect(played).toEqual(['coin', 'pop', 'coin'])
+    const mute = document.querySelector<HTMLButtonElement>('[data-show-mute]')!
+    expect(mute.getAttribute('aria-pressed')).toBe('false')
+    mute.click()
+    flushSync()
+    expect(mute.getAttribute('aria-pressed')).toBe('true')
+    key('ArrowLeft')
+    key('ArrowRight')
+    expect(played).toEqual(['coin', 'pop', 'coin'])
+    // unmuted for the next show
+    mute.click()
+    flushSync()
     void unmount(app)
   })
 })

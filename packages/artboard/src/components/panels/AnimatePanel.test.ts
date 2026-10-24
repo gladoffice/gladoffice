@@ -6,7 +6,11 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape, createText } from '../../utils/factory'
+import { previewSound } from '../../sound/player'
 import AnimatePanel from './AnimatePanel.svelte'
+
+// sounds never really play here: the preview button's calls are recorded
+vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
 
 // the first render waits for the panel's lazy chunk (the picker and its previews)
 vi.setConfig({ testTimeout: 30_000 })
@@ -251,4 +255,77 @@ it('every kind that animates offers the motion policy', async () => {
     expect(document.querySelectorAll('[data-motion-policy] input[type="radio"]')).toHaveLength(3)
     pane.unmount()
   }
+})
+
+it('the sound menu lists none and every sound sorted by label', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  editor.loadDoc(doc)
+  editor.select([])
+  const pane = render(AnimatePanel)
+  await settled()
+  const menu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
+  const labels = [...menu.options].map((o) => o.textContent)
+  expect(labels[0]).toBe('None')
+  expect(labels).toHaveLength(23)
+  const names = labels.slice(1) as string[]
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
+  expect(names).toContain('Cash register')
+  // a page with an imported sound shows it as the file's
+  editor.mapDocument((d) => {
+    d.pages[0]!.transitionSound = { name: 'bell.wav', src: 'data:audio/wav;base64,UklGRg==' }
+  })
+  await settled()
+  expect(menu.selectedOptions[0]?.textContent).toBe('bell.wav (from the file)')
+  pane.unmount()
+})
+
+it('the preview button plays the chosen sound and picking plays nothing', async () => {
+  vi.mocked(previewSound).mockClear()
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [createShape({ id: 's' })]
+  editor.loadDoc(doc)
+  editor.select([])
+  const pane = render(AnimatePanel)
+  await settled()
+  const preview = () =>
+    document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound-preview]')!
+  expect(preview().disabled).toBe(true)
+  const menu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
+  menu.value = 'coin'
+  await fireEvent.change(menu)
+  expect(editor.page.transitionSound).toBe('coin')
+  expect(previewSound).not.toHaveBeenCalled()
+  // who made it: the recipe's author
+  const credit = () =>
+    document.querySelector('[data-sound-picker] [data-sound-credit]')?.textContent
+  expect(credit()).toBe('By Claude Opus 5.5')
+  menu.value = 'applause'
+  await fireEvent.change(menu)
+  expect(credit()).toBe('By Claude Opus 5.5')
+  menu.value = 'coin'
+  await fireEvent.change(menu)
+  await fireEvent.click(preview())
+  expect(previewSound).toHaveBeenCalledWith('coin')
+  // one undo step each, and None removes it
+  editor.undo()
+  editor.undo()
+  editor.undo()
+  expect(editor.page.transitionSound).toBeUndefined()
+  pane.unmount()
+
+  // an effect's sound, after its duration and delay
+  editor.select(['s'])
+  const again = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
+  await settled()
+  const effectMenu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
+  effectMenu.value = 'pop'
+  await fireEvent.change(effectMenu)
+  expect(editor.page.elements[0]!.animation?.sound).toBe('pop')
+  effectMenu.value = ''
+  await fireEvent.change(effectMenu)
+  expect(editor.page.elements[0]!.animation?.sound).toBeUndefined()
+  expect(previewSound).toHaveBeenCalledTimes(1)
+  again.unmount()
 })

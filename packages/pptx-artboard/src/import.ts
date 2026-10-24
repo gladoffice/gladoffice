@@ -65,6 +65,7 @@ import {
   type LinkTarget,
   type Paragraph,
   type PictureElement as PptxPicture,
+  type OpenedPptx,
   type Slide,
   type SlideAnimation,
   type SlideElement,
@@ -95,6 +96,7 @@ import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart, toBase64 } from './media'
 import { normalizedTimingXml, readMediaTiming } from './media-timing'
+import { readEffectSounds, readTransitionSound } from './sounds'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import {
@@ -1441,15 +1443,19 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
  * The main sequence as artboard entrance animations: each click starts a step; a
  * step's delay counts from the start of the step before it in the same group.
  */
-function importAnimations(slide: Slide, ctx: SlideContext) {
+function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx) {
   let order = 0
   let prev: { start: number; end: number } | null = null
   const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+  // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
+  const sounds = readEffectSounds(opened, slide, readable.bodySuffix)
+  let at = -1
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
   /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
   const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
   for (const a of getSlideAnimations(readable)) {
+    at += 1
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
       order += 1
@@ -1501,6 +1507,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
       }
       const params = charted ? undefined : animationParams(a)
       if (params) animation.params = params
+      const sound = sounds[at]
+      if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
       if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
@@ -1756,7 +1764,7 @@ export async function importPptx(
       elements.push(el)
     }
     glueConnectors(ctx, elements)
-    importAnimations(slide, ctx)
+    importAnimations(slide, ctx, opened)
     for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
       const el = ctx.bySpid.get(spid)
       if (el?.type === 'media' && loop) el.loop = true
@@ -1771,6 +1779,8 @@ export async function importPptx(
     if (getSlideHidden(slide)) page.hidden = true
     const t = transition(slide)
     if (t) page.transition = t
+    const sound = readTransitionSound(opened, slide)
+    if (sound !== undefined) page.transitionSound = sound
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after

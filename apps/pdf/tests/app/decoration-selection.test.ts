@@ -12,9 +12,9 @@ import {
   insertObject,
 } from '@/engine/pdfium/objects';
 import { extractPageText } from '@/engine/pdfium/text';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import {
   attachToCurrentDocument,
   currentDocumentBytes,
@@ -34,16 +34,16 @@ const watermark = {
   pages: [0, 1],
 };
 afterEach(() => {
-  useDocumentStore.getState().close();
-  useUiStore.getState().setBusy(null);
+  documentStore.getState().close();
+  uiStore.getState().setBusy(null);
 });
 
 it('PDF applied watermark and header-footer groups can be selected and removed after later edits', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'decorated.pdf', bytes: await makeFixture('two-pages') });
   expect(await decorationActions.watermark(watermark)).toBe(true);
-  const watermarkId = readDecorationGroups(useDocumentStore.getState().doc!)[0]!.id;
+  const watermarkId = readDecorationGroups(documentStore.getState().doc!)[0]!.id;
   expect(
     await decorationActions.headerFooter({
       header: { left: 'Header' },
@@ -53,7 +53,7 @@ it('PDF applied watermark and header-footer groups can be selected and removed a
       pages: [0, 1],
     }),
   ).toBe(true);
-  expect(readDecorationGroups(useDocumentStore.getState().doc!)[0]!.id).toBe(watermarkId);
+  expect(readDecorationGroups(documentStore.getState().doc!)[0]!.id).toBe(watermarkId);
   expect(
     await runDocumentOp('laterDrawing', (doc) => {
       insertObject(
@@ -77,10 +77,10 @@ it('PDF applied watermark and header-footer groups can be selected and removed a
     new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: 'Later body edit' }),
   );
   const beforeRemoval = await currentDocumentBytes();
-  const history = useHistoryStore.getState().past.length;
+  const history = historyStore.getState().past.length;
   expect(await decorationActions.remove(watermarkId)).toBe(true);
-  expect(useHistoryStore.getState().past).toHaveLength(history + 1);
-  const doc = useDocumentStore.getState().doc!;
+  expect(historyStore.getState().past).toHaveLength(history + 1);
+  const doc = documentStore.getState().doc!;
   expect(extractPageText(doc, 0)).toContain('Later body edit');
   expect(extractPageText(doc, 0)).toContain('Header');
   expect(extractPageText(doc, 0)).not.toContain('DRAFT');
@@ -91,19 +91,19 @@ it('PDF applied watermark and header-footer groups can be selected and removed a
       doc.m.FPDFPageObj_GetType(doc.m.FPDFPage_GetObject(doc.page(0), i)),
     ),
   ).toContain(2);
-  const afterRemoval = useDocumentStore.getState().file!.bytes;
+  const afterRemoval = documentStore.getState().file!.bytes;
   expect(await undoDocumentOp()).toBe(true);
-  expect(useDocumentStore.getState().file!.bytes).toEqual(beforeRemoval);
-  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Later body edit');
-  expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(2);
+  expect(documentStore.getState().file!.bytes).toEqual(beforeRemoval);
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Later body edit');
+  expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(2);
   expect(await redoDocumentOp()).toBe(true);
-  expect(useDocumentStore.getState().file!.bytes).toEqual(afterRemoval);
+  expect(documentStore.getState().file!.bytes).toEqual(afterRemoval);
 });
 
 it.each(['watermark', 'header-footer'] as const)(
   'PDF decoration removal undo restores only the removed group and preserves unrelated content (%s)',
   async (kind) => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'decorated.pdf', bytes: await makeFixture('two-pages') });
     expect(await decorationActions.watermark(watermark)).toBe(true);
@@ -116,33 +116,33 @@ it.each(['watermark', 'header-footer'] as const)(
         pages: [0, 1],
       }),
     ).toBe(true);
-    const groups = readDecorationGroups(useDocumentStore.getState().doc!);
+    const groups = readDecorationGroups(documentStore.getState().doc!);
     const chosen = groups.find((group) => group.kind === kind)!;
-    const before = useDocumentStore.getState().file!.bytes;
+    const before = documentStore.getState().file!.bytes;
     expect(await decorationActions.remove(chosen.id)).toBe(true);
-    expect(readDecorationGroups(useDocumentStore.getState().doc!)).toEqual(
+    expect(readDecorationGroups(documentStore.getState().doc!)).toEqual(
       groups.filter((group) => group.id !== chosen.id),
     );
-    const after = useDocumentStore.getState().file!.bytes;
+    const after = documentStore.getState().file!.bytes;
     expect(await undoDocumentOp()).toBe(true);
-    expect(useDocumentStore.getState().file!.bytes).toEqual(before);
-    expect(readDecorationGroups(useDocumentStore.getState().doc!)).toEqual(groups);
+    expect(documentStore.getState().file!.bytes).toEqual(before);
+    expect(readDecorationGroups(documentStore.getState().doc!)).toEqual(groups);
     expect(await redoDocumentOp()).toBe(true);
-    expect(useDocumentStore.getState().file!.bytes).toEqual(after);
-    const history = useHistoryStore.getState().past.length;
+    expect(documentStore.getState().file!.bytes).toEqual(after);
+    const history = historyStore.getState().past.length;
     expect(await decorationActions.remove(chosen.id)).toBe(false);
-    expect(useHistoryStore.getState().past).toHaveLength(history);
+    expect(historyStore.getState().past).toHaveLength(history);
   },
 );
 
 it.each(['cancel', 'permission', 'document'] as const)(
   'PDF decoration selection rechecks permission and cancels stale or disposed work (%s)',
   async (reason) => {
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'decorated.pdf', bytes: await makeFixture('two-pages') });
     await decorationActions.watermark(watermark);
-    const owner = useDocumentStore.getState().doc!;
+    const owner = documentStore.getState().doc!;
     const id = readDecorationGroups(owner)[0]!.id;
     const abort = new AbortController();
     let allowed = true;
@@ -153,12 +153,12 @@ it.each(['cancel', 'permission', 'document'] as const)(
     });
     if (reason === 'cancel') abort.abort();
     if (reason === 'permission') allowed = false;
-    if (reason === 'document') useDocumentStore.getState().close();
+    if (reason === 'document') documentStore.getState().close();
     expect(await operation).toBe(false);
     if (reason !== 'document') {
-      expect(useDocumentStore.getState().doc).toBe(owner);
+      expect(documentStore.getState().doc).toBe(owner);
       expect(readDecorationGroups(owner)[0]!.id).toBe(id);
-      expect(useHistoryStore.getState().past).toHaveLength(1);
-    } else expect(useHistoryStore.getState().past).toHaveLength(0);
+      expect(historyStore.getState().past).toHaveLength(1);
+    } else expect(historyStore.getState().past).toHaveLength(0);
   },
 );

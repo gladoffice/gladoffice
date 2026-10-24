@@ -13,8 +13,8 @@ import {
   type AnnotationSpec,
 } from '@/engine/pdfium/annots';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 
 const cache = new Map<string, AnnotationInfo[]>();
@@ -70,7 +70,7 @@ export const annotationActions = {
     index: number,
     guard: DocumentOpGuard = {},
   ): Promise<string | null> {
-    const state = useDocumentStore.getState();
+    const state = documentStore.getState();
     if (!state.doc || state.doc.isDisposed) return null;
     const target = pageAnnotations(state.doc, pageIndex, state.pageRevisions[pageIndex] ?? 0).find(
       (a) => a.index === index,
@@ -93,13 +93,13 @@ export const annotationActions = {
       guard,
     );
     if (!ok || !name) return null;
-    const current = useDocumentStore.getState();
+    const current = documentStore.getState();
     const found =
       current.doc &&
       pageAnnotations(current.doc, pageIndex, current.pageRevisions[pageIndex] ?? 0).find(
         (a) => a.name === name,
       );
-    if (found) useAnnotationStore.getState().select({ pageIndex, index: found.index, name });
+    if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
     return found ? name : null;
   },
 
@@ -110,7 +110,7 @@ export const annotationActions = {
     select = true,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = useAnnotationStore.getState().author;
+    const author = annotationStore.getState().author;
     let name = '';
     const ok = await runDocumentOp(
       'annotate',
@@ -121,12 +121,12 @@ export const annotationActions = {
       guard,
     );
     if (ok && select && name) {
-      const doc = useDocumentStore.getState().doc;
-      const revision = useDocumentStore.getState().pageRevisions[pageIndex] ?? 0;
+      const doc = documentStore.getState().doc;
+      const revision = documentStore.getState().pageRevisions[pageIndex] ?? 0;
       const found = doc
         ? pageAnnotations(doc, pageIndex, revision).find((a) => a.name === name)
         : undefined;
-      if (found) useAnnotationStore.getState().select({ pageIndex, index: found.index, name });
+      if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
     }
     return ok;
   },
@@ -136,7 +136,7 @@ export const annotationActions = {
     items: { pageIndex: number; spec: AnnotationSpec }[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = useAnnotationStore.getState().author;
+    const author = annotationStore.getState().author;
     return runDocumentOp(
       'annotate',
       (doc) => {
@@ -166,7 +166,7 @@ export const annotationActions = {
       (doc) => deleteAnnotation(doc, pageIndex, index),
       guard,
     );
-    if (ok) useAnnotationStore.getState().select(null);
+    if (ok) annotationStore.getState().select(null);
     return ok;
   },
 
@@ -176,7 +176,7 @@ export const annotationActions = {
     contents: string,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = useAnnotationStore.getState().author;
+    const author = annotationStore.getState().author;
     return runDocumentOp(
       'annotate',
       (doc) => {
@@ -189,21 +189,21 @@ export const annotationActions = {
 
 /** Re-find the selected annotation after a document swap (indices may shift). */
 export function reconcileSelection(): void {
-  const { selected } = useAnnotationStore.getState();
-  const doc = useDocumentStore.getState().doc;
+  const { selected } = annotationStore.getState();
+  const doc = documentStore.getState().doc;
   if (!selected || !doc) return;
-  const revision = useDocumentStore.getState().pageRevisions[selected.pageIndex] ?? 0;
+  const revision = documentStore.getState().pageRevisions[selected.pageIndex] ?? 0;
   const found = pageAnnotations(doc, selected.pageIndex, revision).find(
     (a) => a.name === selected.name,
   );
-  if (!found) useAnnotationStore.getState().select(null);
+  if (!found) annotationStore.getState().select(null);
   else if (found.index !== selected.index)
-    useAnnotationStore.getState().select({ ...selected, index: found.index });
+    annotationStore.getState().select({ ...selected, index: found.index });
 }
 
-useDocumentStore.subscribe((state, prev) => {
+documentStore.subscribe((state, prev) => {
   if (state.doc !== prev.doc) {
-    if (!state.doc) useAnnotationStore.getState().select(null);
+    if (!state.doc) annotationStore.getState().select(null);
     else reconcileSelection();
   }
 });

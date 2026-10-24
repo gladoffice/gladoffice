@@ -1,1 +1,18 @@
 import '@testing-library/jest-dom/vitest';
+
+if (!HTMLElement.prototype.showPopover)
+  HTMLElement.prototype.showPopover = function () {
+    this.style.display = 'block';
+  };
+if (!HTMLElement.prototype.hidePopover)
+  HTMLElement.prototype.hidePopover = function () {
+    this.style.display = 'none';
+  };
+if (!HTMLDialogElement.prototype.showModal)
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+if (!HTMLDialogElement.prototype.close)
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };

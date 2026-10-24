@@ -204,6 +204,13 @@ export function textureTile(
   const { base, draw } = DRAW[values.kind]
   const size = Math.max(4, Math.round(base * values.scale))
   const body = draw(size, createRng(seed), colour, values.strength)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`
+  // the marks again one tile away on every side: a mark cut by an edge goes on across it,
+  // so the tile is seamless (docs/spec/editors.md, Shades and procedural textures)
+  const around = [-size, 0, size]
+    .flatMap((x) => [-size, 0, size].map((y) => [x, y]))
+    .filter(([x, y]) => x || y)
+    .map(([x, y]) => `<use href="#t" x="${x}" y="${y}"/>`)
+    .join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><g id="t">${body}</g>${around}</svg>`
   return { src: `data:image/svg+xml,${encodeSvg(svg)}`, tile: { width: size, height: size } }
 }

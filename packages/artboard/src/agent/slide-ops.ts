@@ -12,6 +12,7 @@ import {
   transitionToAll,
 } from '../animation/effects'
 import { listedSteps, moveStep } from '../animation/timeline'
+import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
 import { applyLayout, layoutsOf } from '../layouts/layouts'
@@ -77,6 +78,11 @@ const motionPath = z
   .max(4000)
   .regex(/^M[\d\s.,MLCZmlcz-]*$/)
   .describe('effect path: SVG path data (M, L, C, Z) in page px from where the element is')
+/** a built-in sound (docs/spec/sound-effects.md); null removes it */
+const sound = z
+  .enum(SFX_IDS as [SfxId, ...SfxId[]])
+  .nullable()
+  .describe('a sound it plays as it starts (null: none)')
 const timing = {
   trigger: z
     .enum(['auto', 'click'])
@@ -86,6 +92,7 @@ const timing = {
   delay: z.number().min(0).max(10000).optional().describe('ms'),
   path: motionPath.optional(),
   byParagraph: z.boolean().optional().describe('a text box builds paragraph by paragraph'),
+  sound: sound.optional(),
 }
 const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
 
@@ -102,7 +109,13 @@ export const SLIDE_OP_SCHEMAS = {
         .nullable()
         .optional()
         .describe('advance by itself after this many ms; null: on a click only'),
-      all: z.boolean().optional().describe('then give every page this transition and timing'),
+      sound: sound
+        .optional()
+        .describe('the sound played as the page appears, also with effect none (null: none)'),
+      all: z
+        .boolean()
+        .optional()
+        .describe('then give every page this transition, sound and timing'),
     })
     .describe("A page's transition in the show, and when it advances"),
   addAnimation: z
@@ -240,6 +253,7 @@ type SlideOp = {
 
 type Timing = Partial<Pick<ElementAnimation, 'trigger' | 'duration' | 'delay' | 'path'>> & {
   byParagraph?: boolean
+  sound?: SfxId | null
 }
 
 /** an effect with its timing changed, checked against its element */
@@ -249,6 +263,8 @@ function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): Ele
   if (t.duration !== undefined) next.duration = t.duration
   if (t.delay !== undefined) next.delay = t.delay
   if (t.path !== undefined) next.path = t.path
+  if (t.sound === null) delete next.sound
+  else if (t.sound !== undefined) next.sound = t.sound
   if (t.byParagraph !== undefined) {
     if (!text) throw new OpError('byParagraph is for text boxes')
     if (t.byParagraph) next.byParagraph = true
@@ -277,6 +293,8 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       setTransition(page, op.effect, op.duration)
       if (op.advanceAfter === null) delete page.advanceAfter
       else if (op.advanceAfter !== undefined) page.advanceAfter = Math.round(op.advanceAfter)
+      if (op.sound === null) delete page.transitionSound
+      else if (op.sound !== undefined) page.transitionSound = op.sound
       if (op.all) transitionToAll(doc, page)
       return { op: op.op, page: page.id }
     }

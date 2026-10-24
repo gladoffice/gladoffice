@@ -3,7 +3,7 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
 import { PdfError } from '@/engine/errors';
 import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -150,7 +150,7 @@ export function executePdfTextOperation(
   operation: PdfTextOperation,
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<boolean> {
-  const { password } = useDocumentStore.getState();
+  const { password } = documentStore.getState();
   return runBytesOp(
     'editText',
     (bytes) => replaceText(bytes, operation, password, guard.assertCurrent),
@@ -162,7 +162,7 @@ export function executePdfRedaction(
   operation: PdfTextOperation,
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<boolean> {
-  const { password } = useDocumentStore.getState();
+  const { password } = documentStore.getState();
   return runBytesOp(
     'redactApply',
     async (bytes) => {

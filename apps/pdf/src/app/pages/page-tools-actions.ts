@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { documentStore } from '@/app/stores/documentStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
-import { useUiStore } from '@/app/stores/uiStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { getPlatform } from '@/platform';
 import { errorMessage } from '@/app/error-message';
 import { t } from 'i18next';
@@ -17,7 +17,7 @@ export interface PageToolGuard {
 }
 
 export function capturePageTool(guard: PageToolGuard = {}, output = false): () => void {
-  const state = useDocumentStore.getState();
+  const state = documentStore.getState();
   const owner = guard.document ?? state.doc;
   const generation = state.sourceGeneration;
   return () => {
@@ -26,8 +26,8 @@ export function capturePageTool(guard: PageToolGuard = {}, output = false): () =
       owner.isDisposed ||
       guard.signal?.aborted ||
       guard.canApply?.() === false ||
-      useDocumentStore.getState().sourceGeneration !== generation ||
-      useDocumentStore.getState().doc !== owner
+      documentStore.getState().sourceGeneration !== generation ||
+      documentStore.getState().doc !== owner
     )
       throw new DocumentOpCancelled();
     const permissions = readPermissions(owner);
@@ -43,7 +43,7 @@ export async function openPageToolResult(
   create: (bytes: Uint8Array, password?: string, signal?: AbortSignal) => Promise<Uint8Array>,
   guard: PageToolGuard = {},
 ): Promise<boolean> {
-  const ui = useUiStore.getState();
+  const ui = uiStore.getState();
   if (ui.busy) return false;
   const cancellation = new AbortController();
   const cancel = () => cancellation.abort();
@@ -55,7 +55,7 @@ export async function openPageToolResult(
     assertCurrent();
     const host = getPlatform();
     if (!host.openNew) return false;
-    const source = useDocumentStore.getState();
+    const source = documentStore.getState();
     const name = (source.file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
     ui.setBusy(label);
     ui.setBusyCancel(cancel);
@@ -73,6 +73,6 @@ export async function openPageToolResult(
     return false;
   } finally {
     guard.signal?.removeEventListener('abort', cancel);
-    if (started && useUiStore.getState().busy === label) ui.setBusy(null);
+    if (started && uiStore.getState().busy === label) ui.setBusy(null);
   }
 }

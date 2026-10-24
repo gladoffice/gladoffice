@@ -53,6 +53,7 @@
   import type {
     AnimationEffect,
     CanvasElement,
+    EffectSound,
     ElementAnimation,
     ElementType,
     MotionPolicy,
@@ -64,6 +65,7 @@
   import Icon from '../ui/Icon.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'
+  import SoundPicker from './SoundPicker.svelte'
 
   /**
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
@@ -274,6 +276,14 @@
     editEffects((effects) => {
       if (effects[at]) effects[at] = { ...effects[at]!, ...p }
     })
+  /** the edited effect's sound (docs/spec/sound-effects.md, UI); none removes it */
+  const setSound = (sound: EffectSound | undefined) =>
+    editEffects((effects) => {
+      const e = effects[at]
+      if (!e) return
+      if (sound === undefined) delete e.sound
+      else e.sound = sound
+    })
   const remove = (i: number) => {
     editEffects((effects) => effects.splice(i, 1))
     current = Math.max(0, i - 1)
@@ -325,6 +335,13 @@
     })
 
   const transition = $derived(page.transition)
+  /** sounds are for presentations, and stay editable wherever one is set */
+  const sounds = $derived(category === 'presentation')
+  const setTransitionSound = (sound: EffectSound | undefined) =>
+    editPage((p) => {
+      if (sound === undefined) delete p.transitionSound
+      else p.transitionSound = sound
+    })
   const transitionRows = $derived(transitionsFor(category))
   const pickTransition = (effect: 'none' | TransitionEffect) =>
     editPage((p) => setTransition(p, effect))
@@ -522,6 +539,9 @@
           onCommit={(delay) => patch({ delay })}
         />
       </div>
+      {#if (anim.trigger === 'auto' || anim.trigger === 'click') && (sounds || anim.sound)}
+        <SoundPicker value={anim.sound} onChange={setSound} />
+      {/if}
       {#if row?.params?.length}
         {#await motionUi then m}
           <m.MotionParams {row} params={anim.params} onChange={setParam} />
@@ -663,6 +683,10 @@
             />
           {/await}
         {/if}
+      {/if}
+      {#if sounds || page.transitionSound}
+        <!-- PowerPoint's transition sound: also without a transition -->
+        <SoundPicker value={page.transitionSound} onChange={setTransitionSound} />
       {/if}
       <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->
       <label class="flex items-center justify-between gap-2" data-advance-after>

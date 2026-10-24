@@ -3,9 +3,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { encryptDocument } from '@/engine/pdfium/security';
@@ -17,11 +17,11 @@ let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 async function setup(decorated = false) {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   if (decorated)
@@ -39,7 +39,7 @@ async function setup(decorated = false) {
 const execute = (name: string, input: Record<string, unknown>) =>
   surface!.execute({ runId: 'run', call: { id: name, name, input } });
 async function saved<T>(read: (doc: PdfDocument) => T): Promise<T> {
-  const doc = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const doc = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     return read(doc);
   } finally {
@@ -59,14 +59,14 @@ it('PDF search and navigation use current helpers without file mutations', async
   const output = JSON.parse(result.ok ? result.value.output : '{}');
   expect(output.items).toEqual([expect.objectContaining({ page: 1, count: 8 })]);
   expect(await execute('pdf_navigate', { page: 1 })).toMatchObject({ ok: true });
-  expect(useViewStore.getState().scrollTarget?.page).toBe(0);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
-  expect(useDocumentStore.getState().dirty).toBe(false);
+  expect(viewStore.getState().scrollTarget?.page).toBe(0);
+  expect(historyStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().dirty).toBe(false);
 });
 
 it('PDF metadata and decoration tools edit through the normal commands and undo as one run', async () => {
   await setup(true);
-  const group = readDecorationGroups(useDocumentStore.getState().doc!)[0]!;
+  const group = readDecorationGroups(documentStore.getState().doc!)[0]!;
   for (const [name, input] of [
     ['pdf_metadata_set', { values: { title: 'Agent title' } }],
     ['pdf_decoration_remove', { groupId: group.id }],
@@ -82,7 +82,7 @@ it('PDF metadata and decoration tools edit through the normal commands and undo 
   expect(text).not.toContain('ORIGINAL MARK');
   expect(text).toContain('AGENT MARK');
   expect(text).toContain('Agent header');
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual([
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual([
     undefined,
     'run',
     'run',
@@ -93,7 +93,7 @@ it('PDF metadata and decoration tools edit through the normal commands and undo 
   expect(await surface!.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(await saved((doc) => extractPageText(doc, 0))).toContain('ORIGINAL MARK');
   expect(await saved((doc) => readMetadata(doc).title)).not.toBe('Agent title');
-  expect(readDecorationGroups(useDocumentStore.getState().doc!)).toHaveLength(1);
+  expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(1);
 });
 
 it('PDF additional tool gates cannot be widened by provider arguments', async () => {
@@ -101,7 +101,7 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
   encryptDocument(source, { userPassword: 'user', ownerPassword: 'owner', permissions: 0 });
   const bytes = source.save();
   source.dispose();
-  await useDocumentStore.getState().openBytes({ name: 'locked.pdf', bytes }, 'user');
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes }, 'user');
   surface = createPdfAgentSurface();
   const context = await surface.inspect({});
   expect(context.ok && context.value.manifest.tools).toEqual([]);
@@ -117,6 +117,6 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
       wholeWord: false,
     }),
   ).toMatchObject({ ok: false });
-  expect(useDocumentStore.getState().dirty).toBe(false);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().dirty).toBe(false);
+  expect(historyStore.getState().past).toHaveLength(0);
 });

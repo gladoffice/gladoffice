@@ -34,6 +34,7 @@
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/music-core": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",

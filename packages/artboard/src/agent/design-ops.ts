@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import { effectsOf } from '../animation/effects'
 import { listedSteps } from '../animation/timeline'
+import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
 import type {
   ArtboardDocument,
@@ -35,6 +36,7 @@ import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
+import { addRamp } from '../utils/ramp'
 import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
@@ -84,7 +86,7 @@ export interface ElementSummary {
   shape?: string
   src?: string
   link?: unknown
-  animations?: ElementAnimation[]
+  animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
   shadow?: Shadow
   glow?: unknown
   softEdge?: number
@@ -105,6 +107,7 @@ export interface PageSummary {
   background: Fill
   backgroundPicture?: string
   transition?: Page['transition']
+  transitionSound?: ReturnType<typeof soundSummary>
   advanceAfter?: number
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
@@ -146,7 +149,14 @@ function summarize(el: CanvasElement): ElementSummary {
     ...(el.locked ? { locked: true } : {}),
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
-    ...(effectsOf(el).length ? { animations: effectsOf(el) } : {}),
+    // a sound shows as its id, an imported one by its name (never its bytes)
+    ...(effectsOf(el).length
+      ? {
+          animations: effectsOf(el).map((a) =>
+            a.sound ? { ...a, sound: soundSummary(a.sound) } : a,
+          ),
+        }
+      : {}),
   }
   const fx = el as Partial<Record<'shadow' | 'glow' | 'softEdge' | 'reflection', never>>
   for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
@@ -235,6 +245,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       background: p.background,
       ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),
       ...(p.transition ? { transition: p.transition } : {}),
+      ...(p.transitionSound ? { transitionSound: soundSummary(p.transitionSound) } : {}),
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
       ...animationSteps(p),
       fields: pf,
@@ -660,6 +671,15 @@ const OP_SCHEMAS = {
   renameDocument: z
     .object({ op: z.literal('renameDocument'), name: z.string().trim().min(1).max(200) })
     .describe("Rename the document: its tab title and a never-saved document's file name"),
+  makeRamp: z
+    .object({
+      op: z.literal('makeRamp'),
+      color,
+      steps: z.number().int().min(5).max(9).optional().describe('default 7'),
+    })
+    .describe(
+      "Shades of a colour (cool darks, warm lights) added to the document's palette; the record's colors, darkest first, are the steps",
+    ),
   ...ARRANGE_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
@@ -697,8 +717,8 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'format',
-    summary: 'effects, picture fill and links',
-    ops: ['setEffects', 'setImageFill', 'setLink'],
+    summary: 'effects, picture fill, links and shades',
+    ops: ['setEffects', 'setImageFill', 'setLink', 'makeRamp'],
   },
   {
     name: 'tables',
@@ -945,6 +965,8 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       doc.name = op.name
       return { op: op.op }
     }
+    case 'makeRamp':
+      return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord

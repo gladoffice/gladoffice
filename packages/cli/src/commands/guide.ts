@@ -34,7 +34,7 @@ export const guideCommand: CommandDef = {
   summary:
     "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief or AI prompt.",
   usage:
-    'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
+    'guide <slides|docs|sheets|design|text> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
     { name: 'prompt', description: 'guide style: print the AI style prompt instead of the brief' },
     {
@@ -72,6 +72,10 @@ export const guideCommand: CommandDef = {
           suggestion: 'run `gladoffice guide slides|docs|sheets|design|text`',
         },
       )
+    }
+    if (domain === 'design' && topic === 'check') {
+      const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
+      return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
     }
     if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
       const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')

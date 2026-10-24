@@ -428,7 +428,10 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       return true
     },
     /** Explicit host preset action; unrelated composer work is never consumed. */
-    async sendPreset(input: Pick<SendInput, 'text' | 'selectionId'>) {
+    /** `displayText` and inline picture `attachments`: an annotated page (ai.md, Annotate for AI). */
+    async sendPreset(
+      input: Pick<SendInput, 'text' | 'selectionId' | 'displayText' | 'attachments'>,
+    ) {
       if (blocked() || state.preparingAttachments || !state.session.access.available)
         return undefined
       hintOnce()
@@ -437,6 +440,8 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         const result = await session.send({
           text: input.text,
           ...(input.selectionId ? { selectionId: input.selectionId } : {}),
+          ...(input.displayText ? { displayText: input.displayText } : {}),
+          ...(input.attachments?.length ? { attachments: input.attachments } : {}),
         })
         if (!result.accepted) emit({ notice: 'requestFailed' })
         return result

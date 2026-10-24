@@ -18,6 +18,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor    |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view   |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate |
+| [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI      |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations          |
 | [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites            |
 | [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)     |
@@ -85,8 +86,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
   artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
   separate later step.
 - **Editor isolation.**
-  - React islands (GenOffice Docs and Sheets, and gladoffice-pdf)
-    run in same-origin iframes. This keeps their global CSS and `window.*` bridges
+  - Docs, Sheets, PDF, Design and Slides run in same-origin editor frames. This keeps their global CSS and `window.*` bridges
     contained.
   - Svelte editors mount directly in the shell page. Docs keeps its existing iframe
     during phase 6b while embedded fonts, metrics, note formatting and document CSS

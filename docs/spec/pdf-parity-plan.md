@@ -18,6 +18,9 @@ Current paths beginning with `app/`, `engine/`, or `web/` are relative to
 
 ## Findings and feature boundaries
 
+This table retains the audit snapshot paths. Live PDF UI files now use `.svelte`
+and component tests use `.ts` (see the completed rewrite below).
+
 None of the 28 is only a missing test at this snapshot. Four have the principal
 operation or detector already present and mainly need an exposed command and
 lifecycle integration: PDF-030, PDF-051, PDF-117, and PDF-128. Many others can reuse
@@ -80,13 +83,104 @@ document undo. Ordinary edits must preserve the existing signed-document save
 path in `app/document/saveDocument.ts`; visual signatures and certificate signing
 remain separate.
 
-New UI uses Svelte 5 and explicit live language/permission/host props. The existing
-PDF React island can mount those components through one small PDF-local adapter
-until its root is rewritten. Do not copy React UI into new feature implementations
-or make a complete PDF root rewrite a prerequisite for these 24 features. The
-suite build already loads the Svelte plugin; PDF's own `vitest.config.ts` currently
-loads only React, and its `typecheck` script is only `tsc`. P00 must supply real
-Svelte compilation and checking before any new component is considered tested.
+The PDF UI uses Svelte 5 and explicit live language/permission/host props. The
+root mounts children directly; local Vitest and typechecking compile Svelte.
+
+### React to Svelte rewrite
+
+Completed through B6b: the whole PDF UI uses Svelte 5 with the same
+behaviour: features, keyboard handling, focus, aria, i18n, theme, undo, save paths
+(signed incremental saves included), AI tools and OCR. The editor still runs in the
+shell's editor frame; engine code, workers, the document model and
+`saveDocument.ts` keep their logic, only the UI layer and its glue change.
+
+Shared pieces: `web-svelte/reactive.ts` reads the stores (`watch(store).current`)
+and the UI language (`t`, `lang`) reactively; `web-svelte/Icon.svelte` draws
+`lucide` icons; ribbon and sidebar tips use the shared ScreenTips
+(`@gladoffice/ui/screentip`). Radix gives way to native elements: `<dialog>` for
+modals, top-layer popovers for the busy overlay and toasts so they stay above an
+open modal, and small Svelte menus for the ribbon dropdowns, the page context menu
+and the font list. A converted component keeps its path with a `.svelte` extension.
+
+Completed batches, leaves first. The temporary component adapter was removed in B6b:
+
+1. B1: shared pieces; toasts, busy overlay, welcome screen, status bar, find bar,
+   and the XFA warning host. Busy and toast popovers reset the browser's default
+   box styles; toast gaps pass clicks through. Page input follows the current
+   page without navigating on unchanged blur. Find retains its 150 ms debounce
+   on query, options and document revision, plus focus and keyboard navigation.
+   Acceptance: `PDF unchanged page-input blur preserves fractional scroll while changes and Enter navigate`,
+   `PDF Find wraps narrow controls and preserves keyboard search navigation`,
+   `PDF Find searches real text again after query, option and document changes`,
+   `PDF busy progress stays above dialogs and cancels the operation`,
+   `PDF welcome actions ask the host to create and open documents`,
+   `PDF error and success toasts and the danger button keep light text in both themes`,
+   `mounted XFA host accepts the current save request and removes its modal`.
+2. B2: dialogs (modal chrome, form controls, the dialog host, every dialog,
+   password and error dialogs). B2a converts the first 23 dialogs and their shared
+   controls; B2b completes the remaining dialog chrome. Native modals
+   preserve accessible descriptions, autofocus, launcher focus restoration and
+   dismissal on Escape, close-button or backdrop clicks (not padding clicks).
+   Password/Error dialogs use the native top layer so they cover an open modal.
+   Acceptance: `PDF modal closes on Escape, the close button and a backdrop click but not on its padding`,
+   `PDF modal focuses its first control and returns focus to the launcher on close`,
+   `PDF insert dialog inserts blank pages and selected file pages with undo`,
+   `PDF compare dialog reports real page differences and switches previews`,
+   `PDF measure dialog calibrates points and saves an undoable measurement`,
+   `PDF batch dialog reorders files and exports processed PDFs`,
+   `PDF sign dialog loads an ID with Enter and certifies the document`,
+   `PDF password dialog retries an encrypted file and error dialog dismisses its message`.
+3. B3: side panels (the left panel and its five panels, the properties panels).
+   Keep thumbnail render queues and bitmap release, page selection and reordering,
+   bookmark scan cancellation, annotation/form edits and mobile properties focus.
+   The page action menu uses an auto popover, viewport-clamped pointer or anchor
+   positioning, enabled-item keyboard navigation and focus restoration on close.
+   Acceptance: `PDF action menu moves through enabled items with arrow keys and runs the chosen one`,
+   `PDF action menu closes on Escape and returns focus to its launcher`.
+4. B4: ribbon and toolbar (buttons, menus, File menu, font list, tabs, toolbar hooks).
+   Use native popovers for action menus and the font picker, sharing start-aligned,
+   viewport-clamped positioning and restoring trigger focus on close. Preserve
+   the contextual Edit tab, collapsed command state, selection actions and AI entry.
+   Acceptance: `PDF font picker closes on Escape before editor shortcuts and restores trigger focus`,
+   `PDF ribbon action menu keeps trigger state and keyboard dismissal`.
+5. B5: page stage and its overlays (text, annotation, form, link, find and draw
+   layers, page view and stage, the text and image editing overlays, marquee).
+   B5a converts the six page layers; B6a removes their temporary wrappers. Form
+   drafts keep their field identity, async commit ordering and
+   focus registration; selection and stamp guards still reject stale documents.
+   Acceptance: `PDF page links preserve zoomed hit boxes and navigate their targets`,
+   `PDF find highlights follow the current hit and page zoom`,
+   `PDF annotations move, resize and edit with undo through page hit boxes`,
+   `PDF drawing previews commit shapes and ink and finish polygons from the keyboard`,
+   `PDF form choices and text drafts retain their values through field refreshes`.
+   B5b preserves text caret painting, IME commits, repaint masks, wrap timing,
+   spellcheck and drag gestures. Image pointer capture replaces `react-rnd`,
+   keeping four corner handles, parent bounds and the separate minimum hit area.
+   B6a removes the temporary overlay entries; clipboard listeners expose a plain
+   cleanup function.
+   Acceptance: `PDF text overlay commits IME once and restores real PDF text through undo and redo`,
+   `PDF text overlay preserves caret focus and live spellcheck while blocking native formatting and history`,
+   `PDF text overlay keeps its typing mask until the painted page catches up`,
+   `PDF marquee selects intersecting text and an empty gesture preserves the selection`,
+   `PDF annotation outline explains uneditable text at rotated bounds and switches language live`,
+   `PDF image cancellation releases capture and restores the uncommitted preview`,
+   `PDF text overlay remeasures its width when document fonts finish loading`,
+   `PDF text overlay follows the document spellcheck language on a live UI switch`.
+6. B6a converts `PageView`, `PageStage` and `CommentedPageStage`, removes the
+   temporary layer and editor-overlay entries. Preserve bitmap queue priorities,
+   120 ms zoom debounce, repaint counters, virtualization, facing-page geometry,
+   reading-position restore, pointer cancellation and comment/decorations guards.
+   Native decoration reads retain their document, page index, revision, active,
+   editing and tool dependencies; unrelated store updates do not repeat them.
+   Existing stage, comment, decoration and reading-control tests mount Svelte.
+   Acceptance: `PDF stage wheel zoom keeps the old bitmap until repaint and releases offscreen canvases`,
+   `PDF decoration native reads ignore unrelated store updates and follow page revisions`.
+7. B6b: `App.svelte` mounts directly from `web/index.ts`. Plain shortcut listeners
+   return cleanup functions, installed while the root or editing session is active.
+   Stores use `zustand/vanilla`; the adapter and all PDF React dependencies are removed.
+   Capture-phase keydown and beforeinput still block editing during text-font loads.
+   Acceptance: `PDF root blocks keys and beforeinput while text fonts load and resumes afterward`,
+   `PDF root installs editing shortcuts only while editing and removes them on disposal`.
 
 All new chrome uses shared theme tokens; page content, signature pixels and
 separator strokes retain document colors in both themes. New strings require a
@@ -108,11 +202,11 @@ One agent owns each role in its own worktree. Workers can proceed in parallel on
 their exclusive files; they supply exact mount/prop patches to the integration
 owner. Existing shared files are never edited concurrently.
 
-**Integration owner I** exclusively owns `app/App.tsx`, `web/index.ts`,
-`web/platform.ts`, `app/hooks/useFileActions.ts`, `app/stores/{viewStore,uiStore}.ts`,
-`app/components/dialogs/Dialogs.tsx`, `app/components/ribbon/{Ribbon,FileMenu}.tsx`,
-all existing `app/components/ribbon/tabs/*.tsx`, and `app/components/stage/PageView.tsx`.
-I also owns the narrow shell changes listed in P01, the PDF Svelte adapter/config,
+**Integration owner I** exclusively owns `app/App.svelte`, `web/index.ts`,
+`web/platform.ts`, `app/hooks/fileActions.ts`, `app/stores/{viewStore,uiStore}.ts`,
+`app/components/dialogs/Dialogs.svelte`, `app/components/ribbon/{Ribbon,FileMenu}.svelte`,
+all existing `app/components/ribbon/tabs/*.svelte`, and `app/components/stage/PageView.svelte`.
+I also owns the narrow shell changes listed in P01, the PDF Svelte config,
 and any package export addition. Existing CSS integration is I's responsibility;
 feature workers use separate PDF-local token-based styles. `documentStore.ts`,
 `runDocumentOp.ts`, `saveDocument.ts` and `editorSession.ts` remain shared authority:
@@ -123,10 +217,8 @@ under `e2e/web`. Existing shared browser specs need not be edited by feature wor
 
 ### P00 — component and host prerequisite, owner I
 
-Add **new** `app/components/SvelteFeature.tsx` and
-`web-svelte/component-props.svelte.ts`, following the existing Docs shallow-props
-bridge pattern. Configure `apps/pdf/vitest.config.ts` and PDF typechecking to
-compile/check real Svelte components; add only necessary package/config changes.
+The root now mounts Svelte directly; the temporary adapter is removed.
+`apps/pdf/vitest.config.ts` and PDF typechecking compile/check real Svelte components.
 Do not deep-proxy opaque document or PDFium identities. Add a framework-free
 `@gladoffice/ui/cutout` subpath in `packages/ui/package.json` for the existing pure
 module if no equivalent export has been added by then. Do not import the shared
@@ -180,7 +272,7 @@ Acceptance in **new** `app/pdf-file-commands.test.ts`,
 ### P02 — sidebar, night display and ribbon collapse, owner V
 
 Three commits, one owner. Exclusive existing file:
-`app/components/panels/LeftPanel.tsx`. Add **new**
+`app/components/panels/LeftPanel.svelte`. Add **new**
 `app/preferences/view-preferences.ts`, `web-svelte/SidebarResize.svelte`,
 `web-svelte/ViewControls.svelte`, and `web-svelte/view-controls.css`.
 I wires store, ribbon and page-canvas classes. Reuse current panel contents.
@@ -199,8 +291,8 @@ Acceptance in **new** `app/view-preferences.test.ts`,
 ### P03 — facing layout, navigation and reading position, owner S
 
 Three dependent commits: row geometry, keyboard routing, then persistence.
-Exclusive existing files: `app/components/stage/PageStage.tsx`,
-`app/components/panels/PagesPanel.tsx`, `app/hooks/useKeyboardShortcuts.ts`.
+Exclusive existing files: `app/components/stage/PageStage.svelte`,
+`app/components/panels/PagesPanel.svelte`, `app/hooks/keyboardShortcuts.ts`.
 Add **new** `app/view/{spread,keyboard-navigation,reading-position}.ts`.
 I wires store and controls. Facing layout measures both page widths and the taller
 page per row, updates fit/virtualization/scroll targets, and shares geometry with
@@ -224,7 +316,7 @@ Acceptance in **new** `app/spread.test.ts`, `app/pdf-navigation.test.ts`,
 
 ### P04 — generated heading outline, owner O
 
-Exclusive existing file: `app/components/panels/BookmarksPanel.tsx`.
+Exclusive existing file: `app/components/panels/BookmarksPanel.svelte`.
 Add **new** `engine/pdfium/heading-lines.ts` and
 `app/navigation/heading-outline.ts`. Reuse `withTextPage` and PDFium character/font
 geometry; do not instantiate the whole text editor to scan headings. Preserve
@@ -263,7 +355,7 @@ Acceptance in **new** `app/comment-margin-layout.test.ts`,
 
 Three commits sharing one image-session adapter. Exclusive existing files:
 `app/editor/hooks/{useSelectionActions,useToolbarController}.ts` and
-`app/editor/components/ImageHandle.tsx`. Add **new**
+`app/editor/components/ImageHandle.svelte`. Add **new**
 `app/editor/image-edit-session.ts`, `engine/text/util/image-bake.ts`,
 `web-svelte/{ImageCrop,ImageCutout,ImageOpacity}.svelte`, and
 `web-svelte/image-edits.css`. A necessary composite command belongs to M in a
@@ -296,8 +388,8 @@ coverage rather than relying only on mocked pointer calls.
 ### P07 — signature image cleanup and field placement, owner F
 
 First commit cleanup; second targeted field placement. Exclusive existing files:
-`app/components/dialogs/QuickSignDialog.tsx` and
-`app/components/stage/FormLayer.tsx`. Add **new**
+`app/components/dialogs/QuickSignDialog.svelte` and
+`app/components/stage/FormLayer.svelte`. Add **new**
 `app/forms/signature-placement.ts`, `engine/pdfium/visual-signatures.ts`,
 `web-svelte/SignatureImageOptions.svelte`. F also owns P08 so field rendering and
 focus changes cannot race another worker. I wires the target-carrying dialog entry.
@@ -414,7 +506,7 @@ distinct from the existing range/file Split dialog; output opens through P01.
 ### P14 — select and remove applied decorations, owner D
 
 Exclusive existing files: `engine/pdfium/decorations.ts` and
-`app/components/dialogs/{WatermarkDialog,HeaderFooterDialog}.tsx`.
+`app/components/dialogs/{WatermarkDialog,HeaderFooterDialog}.svelte`.
 Add **new** `engine/pdfium/decoration-groups.ts`,
 `app/document/decoration-actions.ts`, and
 `web-svelte/DecorationSelection.svelte`. I mounts selection from PageView.
@@ -574,7 +666,7 @@ Now the saved receipt is handled by whether the document is signed:
 
 Replaying commands on a reopened copy, or keeping the original and rebuilding each
 save, were rejected: both need a second document and redo work the live document
-already holds. Acceptance: `tests/app/save-undo.test.tsx` › `PDF Save keeps the text
+already holds. Acceptance: `tests/app/save-undo.test.ts` › `PDF Save keeps the text
 history of an unsigned document so Undo after Save restores the text and the next
 Save writes it`, `PDF Save of a signed document appends an incremental update,
 restarts the text history and says so`, `PDF Save of a signed document without text
@@ -611,9 +703,9 @@ before adding tests or updating the separate ledger; do not rebuild working feat
 | 047                | Shell Home owns recents/open/drop; PDF Welcome owns New/Open in an empty tab. `pdf-shell-lifecycle.spec.ts` tests recents and tab retention. P01 covers the missing New route; retain a direct drop/welcome flow rather than reinstating a second recents store.                                   |
 | 049                | The suite owns the PWA update prompt. Require an actual update lifecycle check with a PDF edit preserved; do not add a second PDF updater.                                                                                                                                                         |
 | 059                | `pdf-open.spec.ts` already asserts total count and that clicking the second thumbnail updates the page input to 2. Add direct page-input edits, invalid input, boundaries and page-count updates rather than repeat thumbnail navigation.                                                          |
-| 068                | `useKeyboardShortcuts.ts` implements selected-page-text copy. Add clipboard output and editable-field focus assertions; a find/search test is not copy coverage.                                                                                                                                   |
+| 068                | `keyboardShortcuts.ts` implements selected-page-text copy. Add clipboard output and editable-field focus assertions; a find/search test is not copy coverage.                                                                                                                                   |
 | 069, 070           | `pdf-convert.spec.ts` explicitly presses Ctrl/Cmd+P, opens Print, invokes print and asserts two page images. PDF-070 already has direct browser evidence in source; no duplicate shortcut test is needed. Extend PDF-069 with current/custom output-page assertions; default all-pages is covered. |
-| 079, 080           | `AnnotationProperties.tsx` and current color controls exist; `pdf-review.spec.ts` changes note contents and saves. It does not exhaust stroke/fill/opacity/width/size or the picker choices. Test the resulting annotation values.                                                                 |
+| 079, 080           | `AnnotationProperties.svelte` and current color controls exist; `pdf-review.spec.ts` changes note contents and saves. It does not exhaust stroke/fill/opacity/width/size or the picker choices. Test the resulting annotation values.                                                                 |
 | 089, 090           | Text move/delete commands and editor interaction exist. Current `pdf-edit.spec.ts` proves replacement/redaction, not these two actions; add saved text/geometry plus undo.                                                                                                                         |
 | 093, 094, 095, 098 | Existing insert, image handles, matrix/transform and delete commands are separate from P06's new pixel edits. Add real image-object save/undo routes rather than accepting `ReplaceImageCommand` mock tests as complete UI evidence.                                                               |
 | 103, 104           | `pdf-review.spec.ts` already types and places a visual signature and verifies a saved stamp. Draw/image/color plus saved-signature reuse/delete still need direct assertions; combine with P07 fixtures without confusing them with digital signing in `pdf-signatures.spec.ts`.                   |
@@ -627,9 +719,8 @@ The following are concrete engineering prerequisites, not reasons to reduce scop
    a generated file when a document is already open; current Home/palette PDF
    actions open a picker. P01 must establish new-tab routing before P12/P13 can
    claim their existing source stays open and their result opens for editing.
-2. **Svelte test/type support.** PDF's local configuration is React-only today.
-   New `.svelte` files without the P00 compile/check path would provide false
-   validation. Keep config/package edits narrowly owned and reviewed.
+2. **Svelte test/type support.** Complete: local tests and typechecking compile
+   Svelte components, including the root. Keep config/package edits narrowly owned.
 3. **Encrypted reverse boundary.** `engine/pdfdoc/reorder.ts` explicitly rejects
    encrypted PDFs, while other current operations support encrypted files.
    GenOffice's encrypted documents were view-only, so this is not evidence that

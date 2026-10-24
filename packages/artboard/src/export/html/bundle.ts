@@ -24,6 +24,9 @@ import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, flowMarkup } from './flow'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
+import { sfxWav } from '@gladoffice/music-core/sfx'
+import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
+import type { EffectSound } from '../../types'
 
 export { resolveKind }
 
@@ -76,6 +79,16 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
   return lines.join('\n')
 }
 
+/** where a sound goes in the export: `sounds/<id>.wav`, an imported one `sounds/file-<hash>.<ext>` */
+function soundPath(key: string, sound: EffectSound): string {
+  if (typeof sound === 'string') return `sounds/${sound}.wav`
+  const type = /^data:audio\/([a-z0-9.+-]+)/i.exec(sound.src)?.[1]?.toLowerCase() ?? 'wav'
+  const ext =
+    { mpeg: 'mp3', 'x-wav': 'wav', wave: 'wav', ogg: 'ogg', mp4: 'm4a' }[type] ??
+    (/^[a-z0-9]+$/.test(type) ? type : 'wav')
+  return `sounds/${key.replace(':', '-')}.${ext}`
+}
+
 /**
  * The file each page is exported to, in page order: a deck is one `index.html`, a website
  * `index.html` then one file per page name, an app `screen-<n>-<name>.html`.
@@ -125,6 +138,13 @@ export function buildHtmlFiles(
       ? doc.pages.flatMap((p, i) => (p.hidden ? [] : [i]))
       : doc.pages.map((_, i) => i)
     const index = new Map(shown.map((i, n) => [doc.pages[i].id, `#${n + 1}`]))
+    // the sounds the shown slides play, each written once (docs/spec/sound-effects.md)
+    const sounds: Record<string, string> = {}
+    for (const [key, sound] of documentSounds({ pages: shown.map((i) => doc.pages[i]) })) {
+      const path = soundPath(key, sound)
+      files.set(path, typeof sound === 'string' ? sfxWav(sound) : dataUrlBytes(sound.src))
+      sounds[key] = path
+    }
     files.set(
       'index.html',
       deckHtml({
@@ -135,12 +155,14 @@ export function buildHtmlFiles(
         width: doc.width,
         pause,
         ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
+        ...(Object.keys(sounds).length ? { sounds } : {}),
         timelines: shown.map((i) => timelines[i]),
         slides: shown.map((i) => {
           const p = doc.pages[i]
           return {
             markup: renderPageMarkup(source, i, (id) => index.get(id) ?? null, fileFor),
             height: pageHeight(doc, p),
+            ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
             transition: p.transition
               ? transitionAnimation(
                   p.transition.effect,
@@ -187,7 +209,9 @@ export function buildHtmlFiles(
           app: kind === 'app',
           motion: {
             pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
-            sticks: (t.scrub ?? []).filter((s) => s.stick).map((s) => ({ id: s.id, from: s.stick![0] })),
+            sticks: (t.scrub ?? [])
+              .filter((s) => s.stick)
+              .map((s) => ({ id: s.id, from: s.stick![0] })),
           },
         })
         markups[i] = f.markup
@@ -205,7 +229,8 @@ export function buildHtmlFiles(
           fonts: withFonts,
           css: css[i]!,
           background:
-            (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) && isPlainColor(p.background)
+            (kind === 'site' || (kind === 'app' && p.autoLayout && !exact)) &&
+            isPlainColor(p.background)
               ? fillToCss(p.background)
               : undefined,
           mode: kind,
@@ -218,7 +243,9 @@ export function buildHtmlFiles(
           pause,
           // the document's motion policy (docs/spec/motion.md, 9.27)
           ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
-          ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) ? { responsive: true } : {}),
+          ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout)
+            ? { responsive: true }
+            : {}),
         }),
       )
     })

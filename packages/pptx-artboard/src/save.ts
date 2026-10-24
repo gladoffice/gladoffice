@@ -409,9 +409,13 @@ async function writeNewPage(
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
   if (animated.length) writeTiming(opened, index, animated, notice)
-  if (page.transition)
-    writeTransition(opened, index, page.transition, (effect) =>
-      notice.push({ page: index, kind: 'animation-effect', element: effect }),
+  if (page.transition || page.transitionSound)
+    writeTransition(
+      opened,
+      index,
+      page.transition,
+      (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
+      page.transitionSound,
     )
   if (page.advanceAfter !== undefined)
     setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
@@ -692,9 +696,13 @@ export async function savePptxOnto(
       live.bodySuffix = timing
       live.structureDirty = true
     }
-    if (!same(page.transition, old.transition))
-      writeTransition(opened, index, page.transition, (effect) =>
-        notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    if (!same(page.transition, old.transition) || !same(page.transitionSound, old.transitionSound))
+      writeTransition(
+        opened,
+        index,
+        page.transition,
+        (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
+        page.transitionSound,
       )
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)

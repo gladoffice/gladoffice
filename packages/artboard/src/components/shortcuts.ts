@@ -21,6 +21,7 @@ import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
 import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './responsive/actions'
 import { t } from '../i18n'
+import { annotate } from '../annotate/state.svelte'
 
 function isTypingTarget(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null
@@ -68,7 +69,8 @@ export function bindShortcuts(
     if (ui.presenting || ui.presenter || ui.dialog) return
 
     if (e.key === 'Escape') {
-      if (ui.painter) ui.painter = null
+      if (annotate.active) annotate.close()
+      else if (ui.painter) ui.painter = null
       else if (ui.drawShape || ui.pen) ui.putToolsDown()
       else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()

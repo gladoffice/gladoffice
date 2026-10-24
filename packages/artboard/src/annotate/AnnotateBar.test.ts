@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Annotate for AI in the editor (docs/spec/editors.md): the button, the bar and Send.
+import type { AgentLaunchRequest, Platform } from '@gladoffice/platform'
+import { fireEvent } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { mountEditor, type ArtboardEditorContext } from '../mount'
+import { editor } from '../store/editorStore.svelte'
+import { annotate } from './state.svelte'
+
+// drawing the page needs a browser: the pictures are stand-ins here
+vi.mock('./draw', () => ({
+  annotationImages: vi.fn(async () => ({
+    annotated: { base64: 'QUFB', mime: 'image/png' },
+    clean: { base64: 'QkJC', mime: 'image/png' },
+  })),
+}))
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+  // jsdom has no PointerEvent: a mouse event carries the same fields the layer reads
+  globalThis.PointerEvent ??= MouseEvent as never
+})
+
+afterEach(() => {
+  document.body.replaceChildren()
+})
+
+async function open(over: Partial<ArtboardEditorContext> = {}) {
+  const el = document.createElement('div')
+  document.body.appendChild(el)
+  const handle = await mountEditor(el, {
+    platform: {
+      settings: { get: async (_: string, d: unknown) => d, set: async () => {} },
+    } as never as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    blank: { width: 1000, height: 800 },
+    ...over,
+  })
+  flushSync()
+  return handle
+}
+const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
+
+it('the annotate button shows only while an AI is reachable', async () => {
+  const handle = await open()
+  expect($('[data-annotate-open]')).toBeNull()
+  handle.setAi(true)
+  flushSync()
+  expect($('[data-annotate-open]')).not.toBeNull()
+  handle.setAi(false)
+  flushSync()
+  expect($('[data-annotate-open]')).toBeNull()
+  // an outside AI connected through the bridge: Send names it
+  handle.setOutsideAi(['Claude Code'])
+  flushSync()
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  expect($('[data-annotate-bar]')).not.toBeNull()
+  expect($('[data-annotate-send]')!.textContent).toContain('Send to Claude Code')
+  expect($<HTMLButtonElement>('[data-annotate-send]')!.disabled).toBe(true)
+  // it goes away with the last AI
+  handle.setOutsideAi([])
+  flushSync()
+  expect($('[data-annotate-bar]')).toBeNull()
+  expect($('[data-annotate-open]')).toBeNull()
+  handle.dispose()
+})
+
+it('the annotate bar arms tools, places pins with notes and leaves with Esc', async () => {
+  const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
+  const handle = await open({ agentSessionId: 's1', agentHost: { requestAgent } })
+  handle.setAi(true)
+  flushSync()
+  const history = editor.past.length
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  const layer = $('[data-annotate-layer]')!
+  expect(layer.hasAttribute('data-active')).toBe(true)
+  // Marker is armed first; Rectangle arms itself
+  expect($('[data-annotate-tool="pen"]')!.getAttribute('aria-pressed')).toBe('true')
+  await fireEvent.click($('[data-annotate-tool="rect"]')!, { detail: 1 })
+  flushSync()
+  expect($('[data-annotate-tool="rect"]')!.getAttribute('aria-pressed')).toBe('true')
+  // a drag draws the highlight in page px (the page sits at the pan offset, at the zoom)
+  const at = (x: number, y: number) => ({
+    clientX: editor.pan.x + x * editor.zoom,
+    clientY: editor.pan.y + y * editor.zoom,
+    button: 0,
+  })
+  await fireEvent.pointerDown(layer, at(100, 100))
+  await fireEvent.pointerMove(layer, at(300, 250))
+  await fireEvent.pointerUp(layer, at(300, 250))
+  flushSync()
+  expect(annotate.set!.marks).toHaveLength(1)
+  expect(annotate.set!.marks[0]!.box.x).toBeCloseTo(100)
+  expect(annotate.set!.marks[0]!.box.width).toBeCloseTo(200)
+  expect(layer.querySelector('[data-mark="rect"]')).not.toBeNull()
+  // Pin from the keyboard: at the centre of the page, its note focused
+  await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
+  flushSync()
+  await tick()
+  await tick()
+  expect(annotate.set!.pins[0]).toMatchObject({ x: 500, y: 400 })
+  const note = $<HTMLInputElement>('[data-pin-note="1"]')!
+  expect(document.activeElement).toBe(note)
+  await fireEvent.input(note, { target: { value: 'bigger' } })
+  // a click with Pin places the next one
+  await fireEvent.pointerDown(layer, at(50, 60))
+  flushSync()
+  expect(annotate.set!.pins).toHaveLength(2)
+  expect(layer.querySelectorAll('[data-pin]')).toHaveLength(2)
+  await fireEvent.input($('[data-annotate-comment]')!, { target: { value: 'Tidy this up' } })
+  // Send: the dock gets the launch with the text and both pictures
+  const send = $<HTMLButtonElement>('[data-annotate-send]')!
+  expect(send.textContent).toContain('Send to AI')
+  await fireEvent.click(send)
+  await vi.waitFor(() => expect(requestAgent).toHaveBeenCalledOnce())
+  const request = requestAgent.mock.calls[0]![0]
+  expect(request).toMatchObject({ sessionId: 's1', intent: 'send', instruction: 'Tidy this up' })
+  expect(request.annotation!.images.map((image) => image.base64)).toEqual(['QUFB', 'QkJC'])
+  expect(request.annotation!.text).toMatch(/^Tidy this up\n/)
+  expect(request.annotation!.text).toContain('"note":"bigger"')
+  expect(request.annotation!.display).toContain('Annotations on page 1: marks 1, pins 2')
+  flushSync()
+  // the marks stay, faded; nothing reached the document or its history
+  expect($('[data-annotate-bar]')).toBeNull()
+  expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(true)
+  expect(editor.past.length).toBe(history)
+  // Esc leaves annotate mode
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  await fireEvent.keyDown($('[data-annotate-comment]')!, { key: 'Escape' })
+  flushSync()
+  expect(annotate.active).toBe(false)
+  expect($('[data-annotate-bar]')).toBeNull()
+  handle.dispose()
+  expect(annotate.set).toBeNull()
+})

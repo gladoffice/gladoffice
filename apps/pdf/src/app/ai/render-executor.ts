@@ -12,8 +12,8 @@ import {
   renderTool,
 } from '@gladoffice/platform/agent-render';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { renderPage } from '@/engine/pdfium/render';
 import { PdfAgentFailure } from './page-executor';
 
@@ -36,14 +36,14 @@ export async function renderPdfPages(
   assertCurrent: () => void,
 ): Promise<ToolExecution> {
   const scale = renderScale(input);
-  const { pages } = useDocumentStore.getState();
-  const current = Math.min(useViewStore.getState().currentPage, pages.length - 1);
+  const { pages } = documentStore.getState();
+  const current = Math.min(viewStore.getState().currentPage, pages.length - 1);
   const indexes = renderPages(input, pages.length, Math.max(0, current), 1);
   // text typed in edit mode lands first, as for pdf_read_pages
   assertCurrent();
   await currentDocumentBytes();
   assertCurrent();
-  const { doc } = useDocumentStore.getState();
+  const { doc } = documentStore.getState();
   if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
   const images: AgentImage[] = [];
   const sizes: string[] = [];

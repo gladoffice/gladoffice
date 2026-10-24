@@ -6,8 +6,8 @@ import { addDisplayedText } from '../engine/helpers/page-tools';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
 
@@ -15,11 +15,11 @@ let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   vi.restoreAllMocks();
 });
 async function setup(options: { selection?: boolean; bytes?: Uint8Array } = {}) {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'text.pdf', bytes: options.bytes ?? (await makeFixture('text')) });
   surface = createPdfAgentSurface();
@@ -38,7 +38,7 @@ async function setup(options: { selection?: boolean; bytes?: Uint8Array } = {}) 
 const execute = (name: string, input: Record<string, unknown> = {}) =>
   surface!.execute({ runId: 'run', call: { id: name, name, input } });
 async function savedText(): Promise<string> {
-  const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
   try {
     return extractPageText(saved, 0);
   } finally {
@@ -62,7 +62,7 @@ it('PDF selected-text replacement uses real editor commands and preserves text o
     ok: true,
   });
   expect(await savedText()).toBe('Hello Checked PDF');
-  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['run', 'run']);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run', 'run']);
 });
 
 it('PDF selected-text redaction removes only captured content from saved PDF bytes', async () => {
@@ -78,27 +78,27 @@ it('PDF selected-text redaction removes only captured content from saved PDF byt
 });
 
 it('PDF text replacement rejects ambiguous same-text targets without a source mutation', async () => {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await runDocumentOp('duplicate text', (doc) => {
     addDisplayedText(doc, 0, 'Hello GladOffice PDF', 40, 300);
   });
-  const bytes = useDocumentStore.getState().file!.bytes;
+  const bytes = documentStore.getState().file!.bytes;
   await setup({ bytes });
-  const before = useDocumentStore.getState().file;
+  const before = documentStore.getState().file;
   expect(
     await execute('pdf_text_replace', { page: 1, find: 'One True', replacement: 'Wrong' }),
   ).toMatchObject({ ok: false, code: 'unsupported' });
-  expect(useDocumentStore.getState().file).toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(documentStore.getState().file).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it.each(['replace', 'redact'] as const)(
   'PDF scoped %s cannot commit after the run is stopped during isolated reopen',
   async (kind) => {
     await setup({ selection: true });
-    const before = useDocumentStore.getState().file;
+    const before = documentStore.getState().file;
     const open = PdfDocument.open;
     let stopped: Promise<unknown> | undefined;
     vi.spyOn(PdfDocument, 'open').mockImplementation(async (...args) => {
@@ -113,8 +113,8 @@ it.each(['replace', 'redact'] as const)(
       ),
     ).toMatchObject({ ok: false });
     await stopped;
-    expect(useDocumentStore.getState().file).toBe(before);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
+    expect(documentStore.getState().file).toBe(before);
+    expect(historyStore.getState().past).toHaveLength(0);
   },
 );
 
@@ -123,17 +123,17 @@ async function signedText(): Promise<Uint8Array> {
   return signDocument(await makeFixture('text'), { id, pageIndex: 0 });
 }
 function signatureIntact(): boolean {
-  const { doc, file } = useDocumentStore.getState();
+  const { doc, file } = documentStore.getState();
   return verifySignatures(doc!, file!.bytes)[0]?.intact === true;
 }
 
 it('PDF agent redaction refuses a signed source with a message', async () => {
   await setup({ bytes: await signedText() });
-  const before = useDocumentStore.getState().file;
+  const before = documentStore.getState().file;
   const reply = await execute('pdf_redact_text', { page: 1, find: 'True' });
   expect(reply).toMatchObject({ ok: false, code: 'unsupported' });
   expect(!reply.ok && reply.message).toMatch(/signed PDF/);
-  expect(useDocumentStore.getState().file).toBe(before);
+  expect(documentStore.getState().file).toBe(before);
   expect(signatureIntact()).toBe(true);
 });
 
@@ -151,6 +151,6 @@ it("PDF agent edits keep a signed source's signature", async () => {
     ok: true,
     value: { mutated: true },
   });
-  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(1);
+  expect(documentStore.getState().pages[0]!.rotation).toBe(1);
   expect(signatureIntact()).toBe(true);
 });

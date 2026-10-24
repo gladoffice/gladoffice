@@ -97,3 +97,37 @@ it('host RPC accepts instruction launches and rejects unknown fields', () => {
     f.server.receive({ type: 'agent-host-launch', sessionId: 'source', request: bad })
   expect(f.host.requestAgent).toHaveBeenCalledOnce()
 })
+it('the shell drops an annotation launch out of bounds', () => {
+  const f = fixture()
+  const annotation = {
+    text: 'Tidy this up\n\n```json\n{}\n```',
+    display: 'Tidy this up',
+    images: [
+      { base64: 'QUFB', mime: 'image/png' as const },
+      { base64: 'QkJD', mime: 'image/jpeg' as const },
+    ],
+  }
+  const send = {
+    sessionId: 'source',
+    requestId: 'annotated',
+    intent: 'send' as const,
+    instruction: 'Tidy this up',
+    annotation,
+  }
+  f.client.host.requestAgent(send)
+  expect(f.host.requestAgent).toHaveBeenCalledWith(send)
+  const image = annotation.images[0]!
+  for (const bad of [
+    { ...send, intent: 'compose' },
+    { ...send, annotation: { ...annotation, text: 'x'.repeat(96_001) } },
+    { ...send, annotation: { ...annotation, display: ' ' } },
+    { ...send, annotation: { ...annotation, images: [] } },
+    { ...send, annotation: { ...annotation, images: [image, image, image] } },
+    { ...send, annotation: { ...annotation, images: [{ ...image, mime: 'image/svg+xml' }] } },
+    { ...send, annotation: { ...annotation, images: [{ ...image, base64: 'not base64!' }] } },
+    { ...send, annotation: { ...annotation, images: [{ ...image, url: 'https://x' }] } },
+    { ...send, annotation: { ...annotation, extra: 1 } },
+  ])
+    f.server.receive({ type: 'agent-host-launch', sessionId: 'source', request: bad })
+  expect(f.host.requestAgent).toHaveBeenCalledOnce()
+})

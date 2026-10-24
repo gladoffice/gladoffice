@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import {
   currentDocumentBytes,
   editorStore,
@@ -19,18 +19,18 @@ const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'))
 
 describe('editor session', () => {
   beforeAll(async () => {
-    await useDocumentStore.getState().openBytes({ name: 'subset-fonts.pdf', bytes: ORIGINAL });
+    await documentStore.getState().openBytes({ name: 'subset-fonts.pdf', bytes: ORIGINAL });
   });
 
   it('attaches to the viewer document, edits, and reports dirtiness', async () => {
     await enterEditMode();
     expect(isEditorAttached()).toBe(true);
-    expect(useViewStore.getState().tool).toBe('edit');
-    expect(useViewStore.getState().tab).toBe('edit');
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(viewStore.getState().tab).toBe('edit');
 
     const page = readPage(editorStore, 0);
     const fox = page.runs.find((r) => r.text.includes('quick brown fox'))!;
-    const before = useDocumentStore.getState().pageRevisions[0];
+    const before = documentStore.getState().pageRevisions[0];
     editorStore.dispatch(
       new EditTextCommand({
         pageIndex: 0,
@@ -38,8 +38,8 @@ describe('editor session', () => {
         nextText: fox.text.replace('dog', 'cat'),
       }),
     );
-    expect(useDocumentStore.getState().dirty).toBe(true);
-    expect(useDocumentStore.getState().pageRevisions[0]).toBeGreaterThan(before!);
+    expect(documentStore.getState().dirty).toBe(true);
+    expect(documentStore.getState().pageRevisions[0]).toBeGreaterThan(before!);
 
     const bytes = await currentDocumentBytes();
     const reopened = await PdfDocument.open(bytes!);
@@ -49,13 +49,13 @@ describe('editor session', () => {
 
   it('survives a save (document replaced) and detaches on close', async () => {
     const bytes = (await currentDocumentBytes())!;
-    await useDocumentStore.getState().replaceBytes(bytes);
+    await documentStore.getState().replaceBytes(bytes);
     // The subscription re-attaches to the replaced document while editing.
     await new Promise((r) => setTimeout(r, 50));
     expect(isEditorAttached()).toBe(true);
     exitEditMode();
-    expect(useViewStore.getState().tool).toBe('hand');
-    useDocumentStore.getState().close();
+    expect(viewStore.getState().tool).toBe('hand');
+    documentStore.getState().close();
     expect(isEditorAttached()).toBe(false);
     expect(editorStore.document).toBeNull();
   });

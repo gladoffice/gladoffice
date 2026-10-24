@@ -18,6 +18,11 @@ export interface CheckIssue {
   part?: string
   /** an op for `apply` that fixes the finding */
   suggest?: Record<string, unknown>
+  /** design critic: the number of its box in the overlay, the elements, the box (page px) and a fix */
+  mark?: number
+  ids?: string[]
+  box?: number[]
+  fix?: string
 }
 
 export type IssueDraft = Omit<CheckIssue, 'id'>

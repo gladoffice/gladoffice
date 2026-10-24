@@ -7,7 +7,9 @@
   "description": "GladOffice music: score model, .gladmusic format, op catalog, check, arranger, synthesizer and WAV encoder (DOM-free)",
   "exports": {
     ".": "./src/index.ts",
-    "./engine": "./src/synth/engine.ts"
+    "./engine": "./src/synth/engine.ts",
+    "./sfx": "./src/sfx/index.ts",
+    "./sfx-ids": "./src/sfx/ids.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

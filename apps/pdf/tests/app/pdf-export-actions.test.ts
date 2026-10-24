@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { setPlatform, type Platform } from '@/platform';
-import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
-import { useUiStore } from '@/app/stores/uiStore';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
 import { convertActions } from '@/app/convert/convertActions';
 import { pageActions } from '@/app/document/pageActions';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -34,18 +34,18 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn() });
-  useUiStore.setState({ errorDialog: null, toasts: [], busy: null });
+  uiStore.setState({ errorDialog: null, toasts: [], busy: null });
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  useDocumentStore.getState().close();
+  documentStore.getState().close();
   for (const doc of documents.splice(0)) if (!doc.isDisposed) doc.dispose();
 });
 async function openText() {
-  await useDocumentStore
+  await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('text') });
-  const doc = useDocumentStore.getState().doc!;
+  const doc = documentStore.getState().doc!;
   documents.push(doc);
   return doc;
 }
@@ -56,7 +56,7 @@ async function editText() {
     author: 'Example Author',
     custom: { Audit: 'retained' },
   });
-  useDocumentStore.getState().bump();
+  documentStore.getState().bump();
   await attachToCurrentDocument();
   const page = readPage(editorStore, 0);
   const run = page.runs.find((item) => item.text.includes('Hello'))!;
@@ -76,8 +76,8 @@ describe('PDF export action audit', () => {
     const [name, bytes] = saveAs.mock.calls[0]!;
     expect(name).toBe('source.txt');
     expect(new TextDecoder().decode(bytes)).toContain('Hello edited PDF');
-    expect(useDocumentStore.getState().doc).toBe(source);
-    expect(useDocumentStore.getState().dirty).toBe(true);
+    expect(documentStore.getState().doc).toBe(source);
+    expect(documentStore.getState().dirty).toBe(true);
     expect(editorStore.history.size()).toEqual(history);
     expect(readMetadata(source)).toEqual(metadata);
   });
@@ -97,10 +97,10 @@ describe('PDF export action audit', () => {
       expect(output.pageCount).toBe(1);
       expect(extractPageText(output, 0)).toContain('Hello edited PDF');
       expect(await currentDocumentBytes()).toEqual(before);
-      expect(useDocumentStore.getState().doc).toBe(source);
-      expect(useDocumentStore.getState().dirty).toBe(true);
+      expect(documentStore.getState().doc).toBe(source);
+      expect(documentStore.getState().dirty).toBe(true);
       expect(editorStore.history.size()).toEqual(history);
-      expect(useHistoryStore.getState().past).toHaveLength(0);
+      expect(historyStore.getState().past).toHaveLength(0);
       expect(readMetadata(source)).toMatchObject({
         title: 'Source title',
         author: 'Example Author',
@@ -119,7 +119,7 @@ describe('PDF export action audit', () => {
       author: 'Example Author',
       custom: { Audit: 'retained' },
     });
-    expect(useDocumentStore.getState().dirty).toBe(true);
+    expect(documentStore.getState().dirty).toBe(true);
     expect(saveAs).not.toHaveBeenCalled();
   });
 
@@ -130,15 +130,15 @@ describe('PDF export action audit', () => {
       ownerPassword: 'owner',
       permissions: PERMISSION.PRINT,
     });
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'restricted.pdf', bytes: original.save() }, 'reader');
-    const restricted = useDocumentStore.getState().doc!;
+    const restricted = documentStore.getState().doc!;
     expect(readPermissions(restricted).copy).toBe(false);
     expect(isOwnerUnlocked(restricted)).toBe(false);
     expect(await convertActions.toText()).toBe(false);
     expect(saveAs).not.toHaveBeenCalled();
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it('owner-unlocked copy permission permits text export without removing source security', async () => {
@@ -148,14 +148,14 @@ describe('PDF export action audit', () => {
       ownerPassword: 'owner',
       permissions: PERMISSION.PRINT,
     });
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'restricted.pdf', bytes: original.save() }, 'reader');
-    const restricted = useDocumentStore.getState().doc!;
+    const restricted = documentStore.getState().doc!;
     expect(unlockOwner(restricted, 'owner')).toBe(true);
     expect(await convertActions.toText()).toBe(true);
     expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toContain('Hello GladOffice PDF');
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it('a pending read result is discarded when the source revision changes', async () => {
@@ -174,7 +174,7 @@ describe('PDF export action audit', () => {
     });
     await entered;
     writeMetadata(source, { title: 'Changed during export' });
-    useDocumentStore.getState().bump();
+    documentStore.getState().bump();
     finish();
     expect(await pending).toBeNull();
     expect(readMetadata(source).title).toBe('Changed during export');
@@ -189,7 +189,7 @@ describe('PDF export action audit', () => {
         ownerPassword: 'owner',
         permissions: PERMISSION.PRINT,
       });
-      await useDocumentStore
+      await documentStore
         .getState()
         .openBytes({ name: 'restricted.pdf', bytes: original.save() }, 'reader');
       expect(
@@ -206,10 +206,10 @@ describe('PDF export action audit', () => {
       ownerPassword: 'owner',
       permissions: PERMISSION.COPY,
     });
-    await useDocumentStore
+    await documentStore
       .getState()
       .openBytes({ name: 'restricted.pdf', bytes: original.save() }, 'reader');
-    const source = useDocumentStore.getState().doc!;
+    const source = documentStore.getState().doc!;
     const before = await currentDocumentBytes();
     expect(await pageActions.split({ every: 1 })).toBe(true);
     const [name, bytes] = saveAs.mock.calls[0]!;
@@ -220,9 +220,9 @@ describe('PDF export action audit', () => {
     documents.push(output);
     expect(extractPageText(output, 0)).toContain('Hello GladOffice PDF');
     expect(await currentDocumentBytes()).toEqual(before);
-    expect(useDocumentStore.getState().doc).toBe(source);
-    expect(useDocumentStore.getState().password).toBe('reader');
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().doc).toBe(source);
+    expect(documentStore.getState().password).toBe('reader');
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it('page splitting cannot export after its source is replaced during a snapshot', async () => {
@@ -230,7 +230,7 @@ describe('PDF export action audit', () => {
     const replacement = await PdfDocument.open(await makeFixture('blank'));
     documents.push(replacement);
     const pending = pageActions.split({ every: 1 });
-    useDocumentStore.setState({
+    documentStore.setState({
       doc: replacement,
       file: { name: 'replacement.pdf', bytes: replacement.save() },
       synced: true,
@@ -245,22 +245,22 @@ describe('PDF export action audit', () => {
     documents.push(replacement);
     const pending = convertActions.toText();
     // The source changes while readDocument awaits its current-byte snapshot.
-    useDocumentStore.setState({
+    documentStore.setState({
       doc: replacement,
       file: { name: 'replacement.pdf', bytes: replacement.save() },
       synced: true,
     });
     expect(await pending).toBe(false);
     expect(saveAs).not.toHaveBeenCalled();
-    expect(useDocumentStore.getState().doc).toBe(replacement);
-    expect(useDocumentStore.getState().dirty).toBe(false);
+    expect(documentStore.getState().doc).toBe(replacement);
+    expect(documentStore.getState().dirty).toBe(false);
   });
 
   it.each(['text', 'extract', 'split'] as const)(
     '%s export rejects a pending open intent before reading the visible old source',
     async (kind) => {
       await openText();
-      useDocumentStore.setState({ loading: true });
+      documentStore.setState({ loading: true });
       const result =
         kind === 'text'
           ? await convertActions.toText()
@@ -288,10 +288,10 @@ describe('PDF export action audit', () => {
     });
     await started;
     await expect(
-      useDocumentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
+      documentStore.getState().openBytes({ name: 'broken.pdf', bytes: new Uint8Array([1]) }),
     ).rejects.toThrow();
-    expect(useDocumentStore.getState().doc).toBe(source);
-    expect(useDocumentStore.getState().loading).toBe(false);
+    expect(documentStore.getState().doc).toBe(source);
+    expect(documentStore.getState().loading).toBe(false);
     finish();
     expect(await pending).toBeNull();
   });
