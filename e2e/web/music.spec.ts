@@ -123,7 +123,7 @@ test('music editor opens the sample, plays, edits a note and exports wav', async
 
   // export: a 16-bit stereo WAV as long as the piece
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Export as WAV \(16-bit\)/)
+  await fileMenuItem(page, /^WAV \(16-bit\)/)
   const wav = await download
   const path = testInfo.outputPath('song.wav')
   await wav.saveAs(path)

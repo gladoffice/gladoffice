@@ -8,8 +8,6 @@ export default {
   openExample: 'Otevřít ukázkovou skladbu',
   emptyMelody:
     'Tato skladba zatím nemá melodii. Chcete-li ji napsat, přepněte na „Notový zápis melodie“ a klikněte na pomlku v notové osnově.',
-  exportWav16: 'Exportovat jako WAV (16 bitů)…',
-  exportWav24: 'Exportovat jako WAV (24 bitů)…',
   importScore: 'Importovat…',
   exportGroup: 'Export',
   exportMusicXml: 'MusicXML…',

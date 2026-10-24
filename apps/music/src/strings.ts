@@ -9,8 +9,6 @@ export const en = {
   openExample: 'Open the example song',
   emptyMelody:
     'This song has no melody yet. Switch to Melody score and click a rest on the staff to write one.',
-  exportWav16: 'Export as WAV (16-bit)…',
-  exportWav24: 'Export as WAV (24-bit)…',
   importScore: 'Import…',
   exportGroup: 'Export',
   exportMusicXml: 'MusicXML…',

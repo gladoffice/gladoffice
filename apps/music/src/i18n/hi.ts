@@ -8,8 +8,6 @@ export default {
   openExample: 'उदाहरण गीत खोलें',
   emptyMelody:
     'इस गीत में अभी कोई धुन नहीं है। धुन लिखने के लिए “धुन की स्वरलिपि” पर जाएँ और स्टाफ़ पर मौजूद किसी विराम चिह्न पर क्लिक करें।',
-  exportWav16: 'WAV (16-बिट) के रूप में निर्यात करें…',
-  exportWav24: 'WAV (24-बिट) के रूप में निर्यात करें…',
   importScore: 'आयात करें…',
   exportGroup: 'निर्यात',
   exportMusicXml: 'MusicXML…',

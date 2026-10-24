@@ -8,8 +8,6 @@ export default {
   openExample: 'Buka lagu contoh',
   emptyMelody:
     'Lagu ini belum mempunyai melodi. Tukar kepada “Skor melodi” dan klik tanda rehat pada baluk untuk menulis melodi.',
-  exportWav16: 'Eksport sebagai WAV (16-bit)…',
-  exportWav24: 'Eksport sebagai WAV (24-bit)…',
   importScore: 'Import…',
   exportGroup: 'Eksport',
   exportMusicXml: 'MusicXML…',

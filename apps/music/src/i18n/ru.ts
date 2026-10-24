@@ -8,8 +8,6 @@ export default {
   openExample: 'Открыть пример композиции',
   emptyMelody:
     'В этой композиции ещё нет мелодии. Переключитесь в режим «Ноты мелодии» и щёлкните по паузе на нотном стане, чтобы написать мелодию.',
-  exportWav16: 'Экспорт в WAV (16 бит)…',
-  exportWav24: 'Экспорт в WAV (24 бита)…',
   importScore: 'Импорт…',
   exportGroup: 'Экспорт',
   exportMusicXml: 'MusicXML…',

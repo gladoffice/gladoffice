@@ -8,8 +8,6 @@ export default {
   openExample: '예제 곡 열기',
   emptyMelody:
     '이 곡에는 아직 멜로디가 없습니다. “멜로디 악보”로 전환하고 오선보의 쉼표를 클릭하여 멜로디를 입력하세요.',
-  exportWav16: 'WAV(16비트)로 내보내기…',
-  exportWav24: 'WAV(24비트)로 내보내기…',
   importScore: '가져오기…',
   exportGroup: '내보내기',
   exportMusicXml: 'MusicXML…',

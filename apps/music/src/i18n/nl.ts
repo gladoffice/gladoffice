@@ -8,8 +8,6 @@ export default {
   openExample: 'Voorbeeldnummer openen',
   emptyMelody:
     'Dit nummer heeft nog geen melodie. Schakel over naar ‘Melodiepartituur’ en klik op een rust op de notenbalk om een melodie te schrijven.',
-  exportWav16: 'Exporteren als WAV (16-bit)…',
-  exportWav24: 'Exporteren als WAV (24-bit)…',
   importScore: 'Importeren…',
   exportGroup: 'Exporteren',
   exportMusicXml: 'MusicXML…',

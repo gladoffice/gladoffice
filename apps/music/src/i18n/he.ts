@@ -8,8 +8,6 @@ export default {
   openExample: 'פתיחת השיר לדוגמה',
   emptyMelody:
     'לשיר הזה עדיין אין מנגינה. כדי לכתוב מנגינה, יש לעבור אל “תווי המנגינה” וללחוץ על סימן הפסקה בחמשה.',
-  exportWav16: 'ייצוא כ־WAV (16 סיביות)…',
-  exportWav24: 'ייצוא כ־WAV (24 סיביות)…',
   importScore: 'ייבוא…',
   exportGroup: 'ייצוא',
   exportMusicXml: 'MusicXML…',

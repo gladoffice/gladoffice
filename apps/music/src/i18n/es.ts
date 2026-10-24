@@ -8,8 +8,6 @@ export default {
   openExample: 'Abrir la canción de ejemplo',
   emptyMelody:
     'Esta canción aún no tiene melodía. Cambia a «Partitura de la melodía» y haz clic en un silencio del pentagrama para escribir una melodía.',
-  exportWav16: 'Exportar como WAV (16 bits)…',
-  exportWav24: 'Exportar como WAV (24 bits)…',
   importScore: 'Importar…',
   exportGroup: 'Exportar',
   exportMusicXml: 'MusicXML…',

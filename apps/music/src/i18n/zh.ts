@@ -7,8 +7,6 @@ export default {
   notMusic: '无法将“{name}”作为乐谱打开：{reason}',
   openExample: '打开示例乐曲',
   emptyMelody: '这首乐曲还没有旋律。切换到“旋律谱”，点击五线谱上的休止符即可编写旋律。',
-  exportWav16: '导出为WAV（16位）…',
-  exportWav24: '导出为WAV（24位）…',
   importScore: '导入…',
   exportGroup: '导出',
   exportMusicXml: 'MusicXML…',

@@ -8,8 +8,6 @@ export default {
   openExample: 'Ouvrir le morceau d’exemple',
   emptyMelody:
     'Ce morceau n’a pas encore de mélodie. Passez à « Partition de la mélodie » et cliquez sur un silence sur la portée pour en écrire une.',
-  exportWav16: 'Exporter en WAV (16 bits)…',
-  exportWav24: 'Exporter en WAV (24 bits)…',
   importScore: 'Importer…',
   exportGroup: 'Exporter',
   exportMusicXml: 'MusicXML…',

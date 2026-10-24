@@ -8,8 +8,6 @@ export default {
   openExample: 'Apri il brano di esempio',
   emptyMelody:
     'Questo brano non ha ancora una melodia. Passa a «Partitura della melodia» e fai clic su una pausa nel pentagramma per scrivere una melodia.',
-  exportWav16: 'Esporta come WAV (16 bit)…',
-  exportWav24: 'Esporta come WAV (24 bit)…',
   importScore: 'Importa…',
   exportGroup: 'Esporta',
   exportMusicXml: 'MusicXML…',

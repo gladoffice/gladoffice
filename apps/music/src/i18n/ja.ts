@@ -8,8 +8,6 @@ export default {
   openExample: 'サンプル曲を開く',
   emptyMelody:
     'この曲にはまだメロディーがありません。「メロディー譜」に切り替え、五線譜上の休符をクリックしてメロディーを入力してください。',
-  exportWav16: 'WAV（16ビット）で書き出し…',
-  exportWav24: 'WAV（24ビット）で書き出し…',
   importScore: '読み込み…',
   exportGroup: '書き出し',
   exportMusicXml: 'MusicXML…',

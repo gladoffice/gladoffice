@@ -8,8 +8,6 @@ export default {
   openExample: 'เปิดเพลงตัวอย่าง',
   emptyMelody:
     'เพลงนี้ยังไม่มีทำนอง ให้สลับไปที่ “โน้ตทำนอง” แล้วคลิกตัวหยุดบนบรรทัดห้าเส้นเพื่อเขียนทำนอง',
-  exportWav16: 'ส่งออกเป็น WAV (16 บิต)…',
-  exportWav24: 'ส่งออกเป็น WAV (24 บิต)…',
   importScore: 'นำเข้า…',
   exportGroup: 'ส่งออก',
   exportMusicXml: 'MusicXML…',

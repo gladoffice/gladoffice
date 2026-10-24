@@ -8,8 +8,6 @@ export default {
   openExample: 'فتح الأغنية النموذجية',
   emptyMelody:
     'لا تحتوي هذه الأغنية على لحن بعد. انتقل إلى «مدونة اللحن» وانقر على علامة سكتة على المدرج الموسيقي لكتابة لحن.',
-  exportWav16: 'تصدير بصيغة WAV ‏(16 بت)…',
-  exportWav24: 'تصدير بصيغة WAV ‏(24 بت)…',
   importScore: 'استيراد…',
   exportGroup: 'تصدير',
   exportMusicXml: 'MusicXML…',

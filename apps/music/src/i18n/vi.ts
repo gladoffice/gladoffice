@@ -8,8 +8,6 @@ export default {
   openExample: 'Mở bài hát mẫu',
   emptyMelody:
     'Bài hát này chưa có giai điệu. Chuyển sang “Bản nhạc giai điệu” và nhấp vào một dấu lặng trên khuông nhạc để viết giai điệu.',
-  exportWav16: 'Xuất dưới dạng WAV (16-bit)…',
-  exportWav24: 'Xuất dưới dạng WAV (24-bit)…',
   importScore: 'Nhập…',
   exportGroup: 'Xuất',
   exportMusicXml: 'MusicXML…',
