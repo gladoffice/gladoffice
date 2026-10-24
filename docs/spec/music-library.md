@@ -74,6 +74,13 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
   near-duplicate detection nor renaming applies; a name already taken is an error.
+- **Track names.** `trackNames` in the meta (track id → name) renames tracks for
+  presentation only; notes and mix stay as they are. Every rename is listed in the
+  repair record's `presentation`, with the old and new name, so the record shows it is
+  not a note change. The Canon's first track, Violin I played on piano, shows as
+  "Piano (Violin I)" (owner, 2026-10-25); the other parts keep their names.
+- **Names.** The Canon is "Pachelbel's Canon" (owner, 2026-10-25); its translated names
+  use each language's established name for the piece.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
   and leaves every other piece as it is.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
@@ -340,6 +347,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `classical pieces are in the catalogue with their composer as author`
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
+- `the Canon is Pachelbel's Canon and its piano track keeps Violin I in its name`
 
 Facets and search (`packages/music-library/tests/facets.test.ts`, `search.test.ts`):
 

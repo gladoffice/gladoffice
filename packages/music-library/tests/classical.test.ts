@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryCatalog } from '../src/catalog'
-import { classicalMetas, classicalProblems } from '../scripts/classical'
+import { classicalMetas, classicalProblems, renameTracks } from '../scripts/classical'
 
 const PACKAGE = join(import.meta.dirname, '..')
 const ID = 'classical-pachelbel-canon'
@@ -102,13 +102,13 @@ describe('classical pieces', () => {
     expect(bars).toHaveLength(CADENCE + 1)
     for (let bar = 1; bar < CADENCE; bar++) {
       if (bar > 4)
-        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Violin I'))
+        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Piano (Violin I)'))
       if (bar > 8)
-        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Violin I'))
+        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Piano (Violin I)'))
       expect(events(bar, 'Cello'), `cello ${bar}`).toEqual(events(((bar - 1) % 4) + 1, 'Cello'))
     }
     // the cadence as the manuscript and Seiffert print it: one note, then rests
-    for (const part of ['Violin I', 'Violin II', 'Violin III', 'Cello']) {
+    for (const part of ['Piano (Violin I)', 'Violin II', 'Violin III', 'Cello']) {
       const [first, ...rest] = events(CADENCE, part)
       expect(first![0], part).not.toBeNull()
       expect(
@@ -143,6 +143,28 @@ describe('classical pieces', () => {
         if (lowest(bar, 'Continuo LH', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
     expect([...new Set(differ)]).toEqual([...[...muted].sort((a, b) => a - b), 113])
     expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
+  })
+
+  it("the Canon is Pachelbel's Canon and its piano track keeps Violin I in its name", () => {
+    const doc = canon()
+    expect(doc.meta.title).toBe("Pachelbel's Canon")
+    expect(doc.tracks.map((track) => track.name)).toEqual([
+      'Piano (Violin I)',
+      'Violin II',
+      'Violin III',
+      'Cello',
+      'Continuo RH',
+      'Continuo LH',
+    ])
+    expect(doc.tracks[0]!.instrument.preset).toBe('piano')
+    // a presentation change in the record, not a note change
+    const presentation = (record as unknown as { presentation: unknown[] }).presentation
+    expect(presentation).toEqual([
+      expect.objectContaining({ track: 'track1', from: 'Violin I', to: 'Piano (Violin I)' }),
+    ])
+    const meta = classicalMetas().find((m) => m.id === ID)!
+    const unnamed = { ...meta, trackNames: { track1: 'Something else' } }
+    expect(() => renameTracks(canon(), unnamed, record)).toThrow(/presentation/)
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {

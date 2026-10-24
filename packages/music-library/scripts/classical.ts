@@ -25,6 +25,39 @@ export const CLASSICAL_SOURCE = '../music-library/classical'
 export interface ClassicalMeta extends PieceMeta {
   /** the `.gladmusic` path under the classical source folder */
   from: string
+  /** track id → the name the library shows (presentation only; Classical pieces, Track names) */
+  trackNames?: Record<string, string>
+}
+
+/** A presentation change the repair record lists: a track shown under another name. */
+interface Presentation {
+  track: string
+  from: string
+  to: string
+}
+
+/**
+ * The score with `trackNames` applied; each rename must be in the record's `presentation`
+ * with the source's old name, so the record shows it is not a note change.
+ */
+export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown): MusicDoc {
+  const renames = Object.entries(meta.trackNames ?? {})
+  if (!renames.length) return doc
+  const listed = ((record as { presentation?: Presentation[] }).presentation ?? []).filter(
+    (entry) => entry && typeof entry.track === 'string',
+  )
+  for (const [id, name] of renames) {
+    const track = doc.tracks.find((t) => t.id === id)
+    if (!track) throw new Error(`${meta.id}: trackNames names no track ${id}`)
+    if (!listed.some((e) => e.track === id && e.from === track.name && e.to === name))
+      throw new Error(`${meta.id}: the record's presentation does not list ${id} → "${name}"`)
+  }
+  return {
+    ...doc,
+    tracks: doc.tracks.map((track) =>
+      meta.trackNames?.[track.id] ? { ...track, name: meta.trackNames[track.id]! } : track,
+    ),
+  }
 }
 
 /** Why a classical score cannot ship, or none (Classical pieces, Gate). */
@@ -69,9 +102,13 @@ export function addClassical(
     if (!styleOrder.has(meta.style)) throw new Error(`${meta.id}: unknown style ${meta.style}`)
     if (taken.has(meta.name.trim().toLowerCase()))
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
-    if (!existsSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`)))
-      throw new Error(`${meta.id}: no repair record`)
-    const doc = parseMusicFile(readFileSync(join(source, meta.from)))
+    const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
+    if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
+    const doc = renameTracks(
+      parseMusicFile(readFileSync(join(source, meta.from))),
+      meta,
+      JSON.parse(readFileSync(recordFile, 'utf8')),
+    )
     const problems = classicalProblems(doc)
     if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
     ready.push({ meta, doc, composer: doc.meta.composer!.trim() })
