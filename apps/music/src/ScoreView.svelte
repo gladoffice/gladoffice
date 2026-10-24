@@ -314,7 +314,8 @@
     const s = cursor?.system ?? -1
     if (s >= 0 && s !== shownSystem) {
       shownSystem = s
-      targets[s]?.parentElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      // the cursor also shows while Play waits for sound (jsdom has no scrollIntoView)
+      targets[s]?.parentElement?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
     }
   })
 

@@ -54,6 +54,7 @@ export const en = {
   loopTooltip: 'Loop the selected bars, or the whole song when no bar is selected',
   barN: 'Bar {n}',
   position: 'Position',
+  preparingSound: 'Preparing sound…',
   tempo: 'Tempo',
   rendering: 'Rendering…',
   ready: 'Ready',

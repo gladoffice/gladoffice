@@ -53,6 +53,7 @@ export default {
   loopTooltip: 'Phát lặp lại các ô nhịp đã chọn hoặc toàn bộ bài hát nếu không chọn ô nhịp nào',
   barN: 'Ô nhịp {n}',
   position: 'Vị trí',
+  preparingSound: 'Đang chuẩn bị âm thanh…',
   tempo: 'Nhịp độ',
   rendering: 'Đang kết xuất…',
   ready: 'Sẵn sàng',

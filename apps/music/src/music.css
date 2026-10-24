@@ -110,6 +110,22 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+.music-spinner {
+  animation: music-spin 0.9s linear infinite;
+}
+.music-play svg.music-spinner path {
+  fill: none;
+}
+@keyframes music-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-spinner {
+    animation: none;
+  }
+}
 .music-clock {
   min-width: 88px;
   padding: 0 var(--space-2);

@@ -57,6 +57,7 @@ export default {
     '選択した小節をループ再生します。小節が選択されていない場合は曲全体をループ再生します',
   barN: '第{n}小節',
   position: '再生位置',
+  preparingSound: 'サウンドを準備中…',
   tempo: 'テンポ',
   rendering: 'レンダリング中…',
   ready: '準備完了',

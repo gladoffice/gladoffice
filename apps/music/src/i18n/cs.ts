@@ -57,6 +57,7 @@ export default {
   loopTooltip: 'Přehrávat ve smyčce vybrané takty nebo celou skladbu, pokud není vybrán žádný takt',
   barN: 'Takt {n}',
   position: 'Pozice',
+  preparingSound: 'Příprava zvuku…',
   tempo: 'Tempo',
   rendering: 'Generování zvuku…',
   ready: 'Připraveno',

@@ -58,6 +58,7 @@ export default {
     'Odtwarzaj w pętli zaznaczone takty lub cały utwór, jeśli żaden takt nie jest zaznaczony',
   barN: 'Takt {n}',
   position: 'Pozycja',
+  preparingSound: 'Przygotowywanie dźwięku…',
   tempo: 'Tempo',
   rendering: 'Renderowanie…',
   ready: 'Gotowe',

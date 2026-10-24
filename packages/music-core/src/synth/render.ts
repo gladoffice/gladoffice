@@ -51,16 +51,17 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   for (const { track, events } of arrangement.tracks) {
     const params = effectiveParams(track)
     const legato = voiceOf(track.instrument.preset)?.legato
-    const byBar = new Map<number, typeof events>()
-    for (const event of events) {
+    const byBar = new Map<number, number[]>()
+    events.forEach((event, i) => {
       const list = byBar.get(event.bar)
-      if (list) list.push(event)
-      else byBar.set(event.bar, [event])
-    }
+      if (list) list.push(i)
+      else byBar.set(event.bar, [i])
+    })
     for (const [bar, list] of byBar) {
       const barStart = arrangement.bars[bar]!.start
-      const placed = list.map((e) => {
-        const previous = legato ? events[events.indexOf(e) - 1] : undefined
+      const placed = list.map((i) => {
+        const e = events[i]!
+        const previous = legato ? events[i - 1] : undefined
         // legato instruments glide from the previous note when it reaches this one (in beats,
         // so tempo changes do not matter)
         const connected =
@@ -105,6 +106,13 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   }
   return specs
 }
+
+/** The segments by start, track order within one start: the order a mix adds them in. */
+export const byStart = (specs: SegmentSpec[]): SegmentSpec[] =>
+  specs
+    .map((spec, i) => ({ spec, i }))
+    .sort((a, b) => a.spec.start - b.spec.start || a.i - b.i)
+    .map(({ spec }) => spec)
 
 const DRUMS = new Set<string>(DRUM_PRESETS)
 

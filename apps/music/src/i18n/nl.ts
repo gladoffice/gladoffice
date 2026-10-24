@@ -59,6 +59,7 @@ export default {
     'De geselecteerde maten herhalen, of het hele nummer als er geen maat is geselecteerd',
   barN: 'Maat {n}',
   position: 'Positie',
+  preparingSound: 'Geluid voorbereiden…',
   tempo: 'Tempo',
   rendering: 'Renderen…',
   ready: 'Gereed',

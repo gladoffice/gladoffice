@@ -462,7 +462,8 @@
     `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
   let now = $state(0)
   $effect(() => {
-    if (!player.playing) {
+    void player.at
+    if (!player.playing || player.waiting) {
       now = player.position()
       return
     }
@@ -577,17 +578,23 @@
       <button
         type="button"
         class="music-tool music-play"
+        class:busy={player.waiting}
         aria-pressed={player.playing}
-        title={`${player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
+        aria-busy={player.waiting}
+        title={`${player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')} (${t('spaceKey')})`}
         onclick={togglePlay}
       >
-        {#if player.playing}
+        {#if player.waiting}
+          <svg class="music-spinner" viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5" /></svg
+          >
+        {:else if player.playing}
           <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" /></svg
           >
         {:else}
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
         {/if}
-        <span>{player.playing ? t('stop') : t('play')}</span>
+        <span>{player.waiting ? t('preparingSound') : player.playing ? t('stop') : t('play')}</span>
       </button>
       <button
         type="button"

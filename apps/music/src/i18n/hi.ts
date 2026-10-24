@@ -55,6 +55,7 @@ export default {
   loopTooltip: 'चुने गए बारों को लूप में बजाएँ या कोई बार न चुने जाने पर पूरे गीत को लूप में बजाएँ',
   barN: 'बार {n}',
   position: 'स्थिति',
+  preparingSound: 'ध्वनि तैयार हो रही है…',
   tempo: 'लय',
   rendering: 'रेंडर हो रहा है…',
   ready: 'तैयार',

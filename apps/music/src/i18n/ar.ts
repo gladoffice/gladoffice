@@ -53,6 +53,7 @@ export default {
   loopTooltip: 'تكرار تشغيل الموازير المحددة، أو الأغنية كاملة إذا لم يتم تحديد أي مازورة',
   barN: 'المازورة {n}',
   position: 'الموضع',
+  preparingSound: 'جارٍ تحضير الصوت…',
   tempo: 'السرعة',
   rendering: 'جارٍ توليد الصوت…',
   ready: 'جاهز',

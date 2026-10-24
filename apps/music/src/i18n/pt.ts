@@ -59,6 +59,7 @@ export default {
     'Repetir continuamente os compassos selecionados ou a música inteira quando nenhum compasso estiver selecionado',
   barN: 'Compasso {n}',
   position: 'Posição',
+  preparingSound: 'Preparando o som…',
   tempo: 'Andamento',
   rendering: 'Renderizando…',
   ready: 'Pronto',

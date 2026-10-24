@@ -54,6 +54,7 @@ export default {
   loopTooltip: '선택한 마디를 반복 재생합니다. 선택한 마디가 없으면 곡 전체를 반복 재생합니다',
   barN: '{n}번째 마디',
   position: '위치',
+  preparingSound: '사운드 준비 중…',
   tempo: '템포',
   rendering: '렌더링 중…',
   ready: '준비 완료',

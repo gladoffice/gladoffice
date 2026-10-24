@@ -60,6 +60,7 @@ export default {
     'Lire en boucle les mesures sélectionnées, ou tout le morceau si aucune mesure n’est sélectionnée',
   barN: 'Mesure {n}',
   position: 'Position',
+  preparingSound: 'Préparation du son…',
   tempo: 'Tempo',
   rendering: 'Rendu en cours…',
   ready: 'Prêt',

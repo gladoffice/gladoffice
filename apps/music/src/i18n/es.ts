@@ -59,6 +59,7 @@ export default {
     'Reproducir en bucle los compases seleccionados o toda la canción si no hay ningún compás seleccionado',
   barN: 'Compás {n}',
   position: 'Posición',
+  preparingSound: 'Preparando audio…',
   tempo: 'Tempo',
   rendering: 'Generando audio…',
   ready: 'Listo',
