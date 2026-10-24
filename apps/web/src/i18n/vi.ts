@@ -172,7 +172,8 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
-  alsoExports: 'Định dạng xuất khác: {formats}',
+  formatsOpenSave: 'Mở và lưu ở các định dạng sau: {formats}',
+  formatsExportOnly: 'Xuất sang các định dạng sau: {formats}',
   templateGallery: 'Tất cả mẫu',
   close: 'Đóng',
   importStripLabel: 'Giới thiệu về tệp PowerPoint này',
@@ -295,7 +296,7 @@ export default {
   guideSteps_firefoxAndroid: 'Mở menu (⋮) › Cài đặt hoặc Thêm vào màn hình chính.',
   guideTitle_firefoxWindows: 'Firefox trên Windows',
   guideSteps_firefoxWindows:
-    'Trong Firefox 143 trở lên, nhấp vào biểu tượng Thêm vào thanh tác vụ ở cuối thanh địa chỉ.',
+    'Trong Firefox 143 trở lên (150 trở lên với phiên bản từ Microsoft Store), nhấp vào biểu tượng Thêm vào thanh tác vụ ở cuối thanh địa chỉ. Nếu không thấy biểu tượng, hãy cập nhật Firefox.',
   guideTitle_firefox: 'Firefox trên máy Mac hoặc Linux',
   guideSteps_firefox:
     'Firefox không thể cài đặt ứng dụng web trên hệ thống này. Để cài đặt GladOffice, hãy mở trong Chrome, Edge hoặc Safari.',

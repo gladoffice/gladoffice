@@ -45,7 +45,7 @@
   {#if editor.activePanel}
     <div
       data-side-panel
-      style:width={`${ui.panelWidth}px`}
+      style:width={`${ui.panelShown}px`}
       class="flex min-h-0 flex-col border-e border-ink-100 bg-surface"
     >
       <PanelContent id={editor.activePanel} />
@@ -55,6 +55,7 @@
       {kind}
       label={t('Resize side panel')}
       bind:value={ui.panelWidth}
+      max={ui.panelRoom}
       data-panel-resize
     />
   {/if}

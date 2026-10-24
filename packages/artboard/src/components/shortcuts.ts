@@ -79,6 +79,13 @@ export function bindShortcuts(
       return
     }
 
+    // annotate mode (docs/spec/editors.md, Annotate for AI): the canvas neither selects
+    // nor edits; saving and zoom still work
+    if (annotate.active) {
+      if (!mod || e.altKey || isTypingTarget(e.target)) return
+      if (!['s', '=', '+', '-', '0'].includes(e.key.toLowerCase())) return
+    }
+
     // ── Slide Show › Start, as PowerPoint: F5 from the beginning, Shift+F5 from here
     // (Ctrl too, as PowerPoint for the web); on a Mac ⌘Return and ⌘⇧Return below
     const deck = resolveKind(editor.doc) === 'deck'

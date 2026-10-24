@@ -173,7 +173,8 @@ export default {
   untitled_web: 'Laman web tanpa tajuk',
   templates: 'Templat',
   templateCount: '{n} templat',
-  alsoExports: 'Format eksport lain: {formats}',
+  formatsOpenSave: 'Membuka dan menyimpan dalam format berikut: {formats}',
+  formatsExportOnly: 'Mengeksport ke format berikut: {formats}',
   templateGallery: 'Semua templat',
   close: 'Tutup',
   importStripLabel: 'Tentang fail PowerPoint ini',
@@ -296,7 +297,7 @@ export default {
   guideSteps_firefoxAndroid: 'Buka menu (⋮) › Pasang, atau Tambah ke skrin utama.',
   guideTitle_firefoxWindows: 'Firefox pada Windows',
   guideSteps_firefoxWindows:
-    'Dalam Firefox 143 atau lebih baharu, klik ikon Tambah ke bar tugas di hujung bar alamat.',
+    'Dalam Firefox 143 atau lebih baharu (150 atau lebih baharu untuk versi Microsoft Store), klik ikon Tambah ke bar tugas di hujung bar alamat. Jika ikon tiada, kemas kini Firefox.',
   guideTitle_firefox: 'Firefox pada Mac atau Linux',
   guideSteps_firefox:
     'Firefox tidak dapat memasang apl web pada sistem ini. Untuk memasang GladOffice, buka dalam Chrome, Edge atau Safari.',

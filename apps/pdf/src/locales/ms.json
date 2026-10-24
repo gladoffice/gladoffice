@@ -897,6 +897,7 @@
     "expandRibbon": "Kembangkan reben",
     "facingPages": "Halaman berhadapan",
     "headingOutline": "Tajuk",
-    "subheadings": "Subtajuk"
+    "subheadings": "Subtajuk",
+    "pageLabel": "Halaman {{page}}"
   }
 }

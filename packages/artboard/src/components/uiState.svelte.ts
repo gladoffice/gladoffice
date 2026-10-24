@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
-import { NOTES, RAIL, SIDE_PANEL } from './panels/paneSize'
+import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
@@ -72,6 +72,22 @@ class UiState {
   railWidth = $state(RAIL.default)
   panelWidth = $state(SIDE_PANEL.default)
   notesHeight = $state(NOTES.default)
+  /** the room the window leaves each pane, px: the editor measures it (Editor.svelte) */
+  railRoom = $state(Infinity)
+  panelRoom = $state(Infinity)
+  notesRoom = $state(Infinity)
+  /** the speaker notes' measured height, px (NotesPane.svelte) */
+  notesMeasured = $state(0)
+  /** the sizes the panes show: the sizes chosen, within that room */
+  get railShown() {
+    return shownSize(RAIL, this.railWidth, this.railRoom)
+  }
+  get panelShown() {
+    return shownSize(SIDE_PANEL, this.panelWidth, this.panelRoom)
+  }
+  get notesShown() {
+    return shownSize(NOTES, this.notesHeight, this.notesRoom)
+  }
 
   /**
    * Back to a fresh editor, when it closes: the shared state must not carry a mode, a

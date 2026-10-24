@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
+  bubbleLines,
   dropFormats,
   homeCategories,
   editorKinds,
@@ -134,39 +135,68 @@ describe('Home categories', () => {
     expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
   })
 
-  it('each card names the typical formats its editor opens, and what a new file saves as', () => {
-    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.formats.join(' ')]))).toEqual({
-      docs: '.docx .doc .odt',
-      sheets: '.xlsx .xls .csv',
-      slides: '.pptx .ppt .glad',
+  it("each card's start bubble lists the formats its editor opens and saves", () => {
+    const lists = Object.fromEntries(homeCategories.map((c) => [c.id, c.opensAndSaves.join(' ')]))
+    expect(lists).toMatchObject({
+      docs: '.docx .doc .odt .docm .dotx .dotm .rtf',
+      sheets: '.xlsx .xls .csv .ods .xlsm',
+      slides: '.pptx .ppt .glad .pptm .ppsx .odp',
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
-      code: '.md .txt .html',
-      music: '.gladmusic .musicxml .mid',
+      music: '.gladmusic .mid .musicxml .mxl',
     })
+    expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
-    for (const { kind, formats } of homeCategories)
-      for (const format of formats) expect([kind, 'design']).toContain(fileKind(`file${format}`))
+    for (const { kind, opensAndSaves } of homeCategories)
+      for (const format of opensAndSaves)
+        expect([kind, 'design']).toContain(fileKind(`file${format}`))
+    // what an editor only opens stays off the card
+    for (const format of ['.xltx', '.xltm', '.xlsb', '.tsv', '.potx', '.gladoffice', '.midi'])
+      for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain(format)
   })
 
-  it('each card names a few other formats its editor writes, apart from the ones it opens', () => {
-    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.exports.join(' · ')]))).toEqual({
-      docs: 'PDF · HTML · PNG',
-      sheets: 'PDF · ODS',
-      slides: 'PDF · PNG · MP4 · HTML',
-      design: 'PNG · JPG · PDF · SVG',
-      web: 'HTML · PNG · PDF',
-      pdf: 'DOCX · PPTX · XLSX · PNG · TXT',
-      code: 'DOCX',
-      music: 'WAV · MP3 · Ogg Opus',
+  it("each card's end bubble lists formats its editor only exports", () => {
+    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.exports.join(' ')]))).toEqual({
+      docs: '.pdf .html .png',
+      sheets: '.pdf',
+      slides: '.pdf .html .mp4 .png',
+      design: '.png .jpg .pdf .svg',
+      web: '.html .png .pdf',
+      pdf: '.docx .pptx .xlsx .png .txt',
+      code: '.docx',
+      music: '.wav .ogg',
     })
-    for (const { exports, formats } of homeCategories) {
-      expect(exports.length).toBeGreaterThan(0)
+    for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)
-      // never one the open-format tag already names
-      for (const format of exports) expect(formats).not.toContain(`.${format.toLowerCase()}`)
+      // never one the start bubble already names
+      for (const format of exports) expect(opensAndSaves).not.toContain(format)
     }
+  })
+
+  it('a bubble shows at most four lines, ending a longer list with +N', () => {
+    expect(bubbleLines([])).toEqual({ shown: [], more: 0 })
+    expect(bubbleLines(['.pdf'])).toEqual({ shown: ['.pdf'], more: 0 })
+    expect(bubbleLines(['.a', '.b', '.c', '.d'])).toEqual({
+      shown: ['.a', '.b', '.c', '.d'],
+      more: 0,
+    })
+    expect(bubbleLines(['.a', '.b', '.c', '.d', '.e'])).toEqual({
+      shown: ['.a', '.b', '.c'],
+      more: 2,
+    })
+    const slides = homeCategories.find((c) => c.id === 'slides')!
+    expect(bubbleLines(slides.opensAndSaves)).toEqual({
+      shown: ['.pptx', '.ppt', '.glad'],
+      more: 3,
+    })
+    // every bubble on Home fits in four lines
+    for (const { opensAndSaves, exports } of homeCategories)
+      for (const list of [opensAndSaves, exports]) {
+        const { shown, more } = bubbleLines(list)
+        expect(shown.length + (more ? 1 : 0)).toBeLessThanOrEqual(4)
+        expect(shown.length + more).toBe(list.length)
+      }
   })
 
   it('the drop zone names one format for each editor', () => {

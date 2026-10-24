@@ -9,7 +9,7 @@ import type { ToolExecution } from '@gladoffice/platform'
 import { canvasImage } from '@gladoffice/platform/agent-render'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { loadTextFonts } from '../keep/measure'
-import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { pageHeight } from '../utils/pages'
 import {
   critiqueDesign,
@@ -77,32 +77,48 @@ export function sampleGround(
   const y1 = Math.min(pixels.height, Math.ceil((box[1] + box[3]) * ratio))
   if (x1 <= x0 || y1 <= y0) return undefined
   const stride = Math.max(1, Math.floor(Math.sqrt(((x1 - x0) * (y1 - y0)) / 4000)))
-  const lums: number[] = []
+  const px: { lum: number; rgb: [number, number, number] }[] = []
   for (let y = y0; y < y1; y += stride)
     for (let x = x0; x < x1; x += stride) {
       const i = (y * pixels.width + x) * 4
       const d = pixels.data
-      lums.push(0.2126 * LINEAR[d[i]!]! + 0.7152 * LINEAR[d[i + 1]!]! + 0.0722 * LINEAR[d[i + 2]!]!)
+      const rgb: [number, number, number] = [d[i]!, d[i + 1]!, d[i + 2]!]
+      px.push({ lum: 0.2126 * LINEAR[rgb[0]]! + 0.7152 * LINEAR[rgb[1]]! + 0.0722 * LINEAR[rgb[2]]!, rgb })
     }
-  lums.sort((a, b) => a - b)
-  const mean = lums.reduce((s, v) => s + v, 0) / lums.length
-  const std = Math.sqrt(lums.reduce((s, v) => s + (v - mean) ** 2, 0) / lums.length)
-  return {
-    lo: lums[Math.floor(lums.length * 0.1)]!,
-    hi: lums[Math.min(lums.length - 1, Math.floor(lums.length * 0.9))]!,
-    std,
-  }
+  px.sort((a, b) => a.lum - b.lum)
+  const mean = px.reduce((s, v) => s + v.lum, 0) / px.length
+  const std = Math.sqrt(px.reduce((s, v) => s + (v.lum - mean) ** 2, 0) / px.length)
+  const lo = px[Math.floor(px.length * 0.1)]!
+  const hi = px[Math.min(px.length - 1, Math.floor(px.length * 0.9))]!
+  // the colours too: text is composited over them as it is drawn
+  return { lo: lo.lum, hi: hi.lum, loRgb: lo.rgb, hiRgb: hi.rgb, std }
 }
 
 /**
- * The page with its text transparent: what stands behind each text. The text stays, so an
- * auto-layout page keeps its layout.
+ * The page with its glyphs transparent: what stands behind each text. Text boxes keep
+ * their backgrounds, run highlights and opacity, and an auto-layout page its layout.
  */
-function withoutText(page: Page): Page {
+export function groundPage(page: Page): Page {
+  const clear = (el: TextElement): TextElement => {
+    const { shadow: _shadow, strokeColor: _stroke, strokeWidth: _width, ...rest } = el
+    return {
+      ...rest,
+      color: 'transparent',
+      ...(el.bulletColor ? { bulletColor: 'transparent' } : {}),
+      ...(el.paragraphs
+        ? {
+            paragraphs: el.paragraphs.map((p) => ({
+              ...p,
+              runs: p.runs.map((r) => (r.color ? { ...r, color: 'transparent' } : r)),
+            })),
+          }
+        : {}),
+    }
+  }
   const strip = (els: CanvasElement[]): CanvasElement[] =>
     els.map((el) =>
       el.type === 'text'
-        ? { ...el, opacity: 0 }
+        ? clear(el)
         : el.type === 'group'
           ? { ...el, children: strip(el.children) }
           : el,
@@ -126,7 +142,7 @@ async function groundSampler(
       const page = doc.pages[index]!
       const height = pageHeight(doc, page)
       const ratio = Math.min(1, GROUND_LONG_SIDE / Math.max(doc.width, height))
-      const canvas = await rasterizePageToCanvas(withoutText(page), doc.width, height, {
+      const canvas = await rasterizePageToCanvas(groundPage(page), doc.width, height, {
         scale: ratio,
         number: index + 1,
         fonts,

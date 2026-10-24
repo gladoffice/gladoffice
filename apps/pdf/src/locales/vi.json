@@ -897,6 +897,7 @@
     "expandRibbon": "Mở rộng dải băng",
     "facingPages": "Trang đối diện",
     "headingOutline": "Tiêu đề",
-    "subheadings": "Tiêu đề phụ"
+    "subheadings": "Tiêu đề phụ",
+    "pageLabel": "Trang {{page}}"
   }
 }

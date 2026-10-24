@@ -37,6 +37,7 @@ import { MASKS } from '../utils/mask'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
 import { addRamp } from '../utils/ramp'
+import { parseColor } from '../utils/color'
 import { isShapeId } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
@@ -966,6 +967,8 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       return { op: op.op }
     }
     case 'makeRamp':
+      if (!parseColor(op.color))
+        throw new OpError(`"${op.color}" is not a colour shades can be made from`)
       return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord

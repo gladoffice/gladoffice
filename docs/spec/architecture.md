@@ -343,12 +343,15 @@ when the page finished loading before the call`). The desktop app registers none
     (`convert/<module>/*.gz`) and the OCR files (`pdf/tessdata/<hash>/<lang>.traineddata.gz`,
     the folder named by the hash of all of them), answer from the cache without a
     request (cache first). The converter's other files (`manifest.json`, `runner.html`,
-    `runner.js`, `parts.json`, `soffice.js`, ...) come from the network first and from
-    the cache offline. As for build files, the host's fallback page never takes the
-    place of a missing file.
+    `runner.js`, `parts.json`, `soffice.js`, ...) come from the network first, and from
+    the cache offline or when the host answers with an error. As for build files, the
+    host's fallback page never takes the place of a missing file; for the converter
+    frame (`runner.html`, HTML itself) a page that does not load `runner.js` is that
+    fallback.
   - The worker knows the converter folders and the OCR folder of its release; on
     activation it deletes the cached files of any other (a new converter package or
-    new OCR data), and keeps the rest.
+    new OCR data), and keeps the rest. A cached `convert/manifest.json` that names a
+    deleted module goes with it, so offline a format is never offered without its files.
   - tesseract.js keeps no copy of its own (`cacheMethod: 'none'`), so the language data
     is stored once, packed.
   - The About dialog shows how much these caches hold ("Offline files for older formats
@@ -363,7 +366,9 @@ immutable` (`/convert/*.gz`, `/pdf/tessdata/*`), detaching the site-wide `no-cac
 pieces on first use and serves them offline without a request`, `serves the converter's
 other files from the network first and from the cache offline`, `keeps OCR language
 files across releases and drops another release's OCR folder and converter modules`,
-    `never caches the host's fallback page in place of a converter piece`;
+    `never caches the host's fallback page in place of a converter piece`, `answers the
+converter's other files from the cache when the host answers with an error`, `never
+caches the host's fallback page in place of the converter frame`;
     (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter and OCR
 caches`; (`apps/web/tests/static-headers.test.ts`) `hashed converter pieces and OCR
 files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc

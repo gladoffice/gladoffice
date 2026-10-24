@@ -2442,4 +2442,11 @@ export default {
     'Nie udało się utworzyć obrazu z adnotacjami. Spróbuj ponownie.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Adnotacje na stronie {page}: oznaczenia {marks}, pinezki {pins}',
+  'Too many marks to send. Remove some and try again.':
+    'Za dużo oznaczeń do wysłania. Usuń część i spróbuj ponownie.',
+  'Measured text': 'Zmierzono tekst',
+  'Found {count} pictures': 'Znalezione obrazy: {count}',
+  'Replaced a picture': 'Zastąpiono obraz',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Kliknij główny obiekt na obrazie lub przesuń punkt klawiszami strzałek i naciśnij Enter',
 } satisfies Record<MessageKey, string>

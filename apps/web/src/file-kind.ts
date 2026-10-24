@@ -29,29 +29,38 @@ export const DESIGN_SIZE_MIN = 50
 export const DESIGN_SIZE_MAX = 8000
 /**
  * What each editor opens. The first `typical` extensions are the ones people know it
- * by, and Home's card names them (docs/spec/shell.md): put a format first to show it
- * there. `saves` is the format a new document saves as when it is not one of those.
- * Display names and actions live in the shell dictionaries under each kind.
+ * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
+ * format first to show it there. `saves` is the format a new document saves as when it
+ * is not one of those. `openOnly` are formats it opens but never writes back, which the
+ * card's "opens and saves" bubble leaves out. Display names and actions live in the
+ * shell dictionaries under each kind.
  */
 export const editors: Record<
   EditorKind,
-  { extensions: string[]; typical: number; saves?: string }
+  { extensions: string[]; typical: number; saves?: string; openOnly?: string[] }
 > = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
   docs: { extensions: ['docx', 'doc', 'odt', 'docm', 'dotx', 'dotm', 'rtf'], typical: 3 },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
+  // csv saves through Export CSV; xlsb and tsv open as new xlsx copies
   sheets: {
     extensions: ['xlsx', 'xls', 'csv', 'ods', 'xlsm', 'xltx', 'xltm', 'xlsb', 'tsv'],
     typical: 3,
+    openOnly: ['xltx', 'xltm', 'xlsb', 'tsv'],
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
-  slides: { extensions: ['pptx', 'ppt', 'pptm', 'ppsx', 'potx', 'odp'], typical: 2, saves: 'glad' },
+  slides: {
+    extensions: ['pptx', 'ppt', 'pptm', 'ppsx', 'potx', 'odp'],
+    typical: 2,
+    saves: 'glad',
+    openOnly: ['potx'],
+  },
   pdf: { extensions: ['pdf'], typical: 1 },
   // .gladoffice is the format's name before GladOffice (docs/spec/editors.md, Design)
-  design: { extensions: ['glad', 'gladoffice'], typical: 1 },
+  design: { extensions: ['glad', 'gladoffice'], typical: 1, openOnly: ['gladoffice'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     typical: 3,
@@ -81,68 +90,93 @@ export const editors: Record<
     ],
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
-  music: { extensions: ['gladmusic', 'musicxml', 'mid', 'mxl', 'midi'], typical: 3 },
+  music: {
+    extensions: ['gladmusic', 'mid', 'musicxml', 'mxl', 'midi'],
+    typical: 3,
+    openOnly: ['midi'],
+  },
 }
 
 /**
  * Home's create cards, in the spec's order. A category is an editor, or an editor
  * opened on a particular blank: Website & App is the design editor on a website canvas.
- * The tag on each card names its editor's typical formats (`cardFormats`).
+ * The two bubbles on each card's bottom edge list `opensAndSaves` and `exports`
+ * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
   id: EditorKind | 'web'
   kind: EditorKind
   blank?: DesignBlank
-  /** the typical file types it opens, on the card's tag */
-  formats: string[]
-  /** other formats its editor writes (export menus, Save As), on the card's own line */
+  /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
+  opensAndSaves: string[]
+  /** formats its editor writes but does not open (export menus, Save As), on the end bubble */
   exports: string[]
 }[] = [
-  { id: 'docs', kind: 'docs', formats: cardFormats('docs'), exports: ['PDF', 'HTML', 'PNG'] },
-  { id: 'sheets', kind: 'sheets', formats: cardFormats('sheets'), exports: ['PDF', 'ODS'] },
+  {
+    id: 'docs',
+    kind: 'docs',
+    opensAndSaves: opensAndSaves('docs'),
+    exports: ['.pdf', '.html', '.png'],
+  },
+  { id: 'sheets', kind: 'sheets', opensAndSaves: opensAndSaves('sheets'), exports: ['.pdf'] },
   {
     id: 'slides',
     kind: 'slides',
-    formats: cardFormats('slides'),
-    exports: ['PDF', 'PNG', 'MP4', 'HTML'],
+    opensAndSaves: opensAndSaves('slides'),
+    exports: ['.pdf', '.html', '.mp4', '.png'],
   },
   {
     id: 'design',
     kind: 'design',
-    formats: cardFormats('design'),
-    exports: ['PNG', 'JPG', 'PDF', 'SVG'],
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.png', '.jpg', '.pdf', '.svg'],
   },
   {
     id: 'web',
     kind: 'design',
     blank: { kind: 'site', width: 1440, height: 1024 },
-    formats: cardFormats('design'),
-    exports: ['HTML', 'PNG', 'PDF'],
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.html', '.png', '.pdf'],
   },
   {
     id: 'pdf',
     kind: 'pdf',
-    formats: cardFormats('pdf'),
-    exports: ['DOCX', 'PPTX', 'XLSX', 'PNG', 'TXT'],
+    opensAndSaves: opensAndSaves('pdf'),
+    exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
-  { id: 'code', kind: 'code', formats: cardFormats('code'), exports: ['DOCX'] },
-  {
-    id: 'music',
-    kind: 'music',
-    formats: cardFormats('music'),
-    exports: ['WAV', 'MP3', 'Ogg Opus'],
-  },
+  { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
+  // MP3 stays out while its export is hidden (docs/spec/music.md, Audio export)
+  { id: 'music', kind: 'music', opensAndSaves: opensAndSaves('music'), exports: ['.wav', '.ogg'] },
 ]
+
+/** A bubble's most lines: a longer list shows `BUBBLE_LINES - 1` formats and "+N". */
+export const BUBBLE_LINES = 4
+
+/** The formats a bubble shows, and how many it leaves to its "+N" line (0: none). */
+export function bubbleLines(formats: string[]): { shown: string[]; more: number } {
+  if (formats.length <= BUBBLE_LINES) return { shown: formats, more: 0 }
+  const shown = formats.slice(0, BUBBLE_LINES - 1)
+  return { shown, more: formats.length - shown.length }
+}
 
 /** Home's drop zone names each editor's first format: DOCX, XLSX, PPTX, PDF, GLAD, MD, GLADMUSIC */
 export const dropFormats = editorKinds.map((kind) => editors[kind].extensions[0].toUpperCase())
 
-/** an editor's typical formats, then the format its new files save as, each once */
-function cardFormats(kind: EditorKind): string[] {
-  const { extensions, typical, saves } = editors[kind]
-  return [...new Set([...extensions.slice(0, typical), ...(saves ? [saves] : [])])].map(
-    (ext) => `.${ext}`,
-  )
+/**
+ * The formats an editor opens and writes back: its typical ones, then the format its new
+ * files save as, then the rest, each once and without those it only opens.
+ */
+function opensAndSaves(kind: EditorKind): string[] {
+  const { extensions, typical, saves, openOnly = [] } = editors[kind]
+  return [
+    ...new Set([
+      ...extensions.slice(0, typical),
+      ...(saves ? [saves] : []),
+      ...extensions.slice(typical),
+    ]),
+  ]
+    .filter((ext) => !openOnly.includes(ext))
+    .map((ext) => `.${ext}`)
 }
 
 // Formats that are binary by definition, even when a short sample looks like text.

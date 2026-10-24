@@ -173,7 +173,8 @@ export default {
   untitled_web: 'Sito web senza titolo',
   templates: 'Modelli',
   templateCount: '{n} modelli',
-  alsoExports: 'Esporta anche: {formats}',
+  formatsOpenSave: 'Apre e salva questi formati: {formats}',
+  formatsExportOnly: 'Esporta in questi formati: {formats}',
   templateGallery: 'Tutti i modelli',
   close: 'Chiudi',
   importStripLabel: 'Informazioni su questo file PowerPoint',
@@ -298,7 +299,7 @@ export default {
   guideSteps_firefoxAndroid: 'Apri il menu (⋮) › Installa oppure Aggiungi alla schermata Home.',
   guideTitle_firefoxWindows: 'Firefox su Windows',
   guideSteps_firefoxWindows:
-    'In Firefox 143 o versioni successive, fai clic sull’icona “Aggiungi alla barra delle applicazioni” alla fine della barra degli indirizzi.',
+    'In Firefox 143 o versioni successive (150 o versioni successive per la versione di Microsoft Store), fai clic sull’icona “Aggiungi alla barra delle applicazioni” alla fine della barra degli indirizzi. Se l’icona non compare, aggiorna Firefox.',
   guideTitle_firefox: 'Firefox su Mac o Linux',
   guideSteps_firefox:
     'Qui Firefox non può installare app web. Per installare GladOffice, aprilo in Chrome, Edge o Safari.',

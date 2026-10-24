@@ -170,7 +170,8 @@ export default {
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',
-  alsoExports: 'अन्य निर्यात प्रारूप: {formats}',
+  formatsOpenSave: 'इन स्वरूपों में खोलता और सहेजता है: {formats}',
+  formatsExportOnly: 'इन स्वरूपों में निर्यात करता है: {formats}',
   templateGallery: 'सभी टेम्पलेट',
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',
@@ -294,7 +295,7 @@ export default {
   guideSteps_firefoxAndroid: 'मेन्यू (⋮) › इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।',
   guideTitle_firefoxWindows: 'Windows पर Firefox',
   guideSteps_firefoxWindows:
-    'Firefox 143 या बाद के संस्करण में, पता बार के अंत में “टास्कबार में जोड़ें” आइकॉन पर क्लिक करें।',
+    'Firefox 143 या बाद के संस्करण में (Microsoft Store वाले संस्करण के लिए 150 या बाद का संस्करण), पता बार के अंत में “टास्कबार में जोड़ें” आइकॉन पर क्लिक करें। आइकॉन न दिखे तो Firefox अपडेट करें।',
   guideTitle_firefox: 'Mac या Linux पर Firefox',
   guideSteps_firefox:
     'यहाँ Firefox से वेब ऐप इंस्टॉल नहीं किए जा सकते। GladOffice इंस्टॉल करने के लिए इसे Chrome, Edge या Safari में खोलें।',

@@ -162,7 +162,8 @@ export default {
   untitled_web: '未命名网站',
   templates: '模板',
   templateCount: '{n}个模板',
-  alsoExports: '还可导出：{formats}',
+  formatsOpenSave: '可打开和保存以下格式：{formats}',
+  formatsExportOnly: '可导出为以下格式：{formats}',
   templateGallery: '全部模板',
   close: '关闭',
   importStripLabel: '关于此PowerPoint文件',
@@ -272,7 +273,8 @@ export default {
   guideTitle_firefoxAndroid: 'Android版Firefox',
   guideSteps_firefoxAndroid: '打开菜单（⋮） › 安装，或添加到主屏幕。',
   guideTitle_firefoxWindows: 'Windows上的Firefox',
-  guideSteps_firefoxWindows: '在Firefox 143或更高版本中，点击地址栏末尾的“添加到任务栏”图标。',
+  guideSteps_firefoxWindows:
+    '在Firefox 143或更高版本（Microsoft Store版需150或更高版本）中，点击地址栏末尾的“添加到任务栏”图标。如果没有该图标，请更新Firefox。',
   guideTitle_firefox: 'Mac或Linux上的Firefox',
   guideSteps_firefox:
     'Firefox在此系统上无法安装网页应用。要安装GladOffice，请用Chrome、Edge或Safari打开。',

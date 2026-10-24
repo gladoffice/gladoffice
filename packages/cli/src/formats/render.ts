@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, resolve } from 'node:path'
-import { assertAllowed, readInput, type PathContext } from '../fs'
+import { assertAllowed, readInput, writeOutput, type PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
 
@@ -47,7 +47,7 @@ export function outputDirectory(spec: string | undefined, ctx: PathContext): str
 /** One PNG per page of a PDF, rasterized with PDFium. Files are `<stem>-NN.png`, NN 1-based, in `outDir`. */
 export async function renderToPngs(
   path: string,
-  _ctx: PathContext,
+  ctx: PathContext,
   opts: RenderOptions,
 ): Promise<RenderedFile[]> {
   const ext = extname(path).slice(1).toLowerCase()
@@ -66,8 +66,12 @@ export async function renderToPngs(
   mkdirSync(opts.outDir, { recursive: true })
   const stem = basename(path, extname(path))
   return pages.map((p) => {
-    const out = join(opts.outDir, `${stem}-${String(p.index + 1).padStart(2, '0')}.png`)
-    writeFileSync(out, p.png)
+    const out = assertAllowed(
+      join(opts.outDir, `${stem}-${String(p.index + 1).padStart(2, '0')}.png`),
+      ctx.env,
+      'write',
+    )
+    writeOutput(out, p.png)
     return { page: p.index, path: out, width: p.width, height: p.height }
   })
 }

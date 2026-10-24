@@ -152,7 +152,7 @@
       <span class="text-ink-500">{label}</span>
       <span class="tabular-nums text-ink-400">{Math.round(value * 10) / 10}</span>
     </div>
-    <GestureSlider {value} {min} {max} {step} {onChange} />
+    <GestureSlider {value} {min} {max} {step} {onChange} {label} />
   </div>
 {/snippet}
 

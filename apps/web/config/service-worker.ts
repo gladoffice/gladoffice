@@ -60,7 +60,17 @@ const SITES_ONLY = new URL(self.location.href).searchParams.has('sites');
 // gets a clear failure instead of a wrong MIME type (docs/spec/architecture.md, A release
 // removes the previous release's lazy chunks).
 function withoutFallbackPage(url, response) {
-  if (url.pathname.endsWith('.html') || !(response.headers.get('content-type') || '').toLowerCase().startsWith('text/html')) return response;
+  if (url.pathname.endsWith('.html') || !isHtml(response)) return response;
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+function isHtml(response) {
+  return (response.headers.get('content-type') || '').toLowerCase().startsWith('text/html');
+}
+// The converter frame (convert/<module>/runner.html) is HTML too: the fallback page is
+// told apart by not loading runner.js, and never takes the frame's place.
+async function withoutFallbackFrame(url, response) {
+  if (!url.href.startsWith(CONVERT) || !url.pathname.endsWith('.html') || !response.ok || !isHtml(response)) return response;
+  if ((await response.clone().text()).includes('runner.js')) return response;
   return new Response(null, { status: 404, statusText: 'Not Found' });
 }
 let warned = false;
@@ -85,9 +95,9 @@ function fromFileSite(event, name, strategy) {
   const cache = caches.open(name).catch(() => { void warnCacheUnavailable(); });
   const cached = () => cache.then(open => open && open.match(request)).catch(() => undefined);
   let stored = Promise.resolve();
-  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(answer => {
+  const network = () => fetch(request, { mode: 'cors', credentials: 'omit' }).then(async answer => {
     const url = new URL(request);
-    const response = url.origin === SCOPE.origin ? withoutFallbackPage(url, answer) : answer;
+    const response = url.origin === SCOPE.origin ? await withoutFallbackFrame(url, withoutFallbackPage(url, answer)) : answer;
     if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
@@ -97,7 +107,11 @@ function fromFileSite(event, name, strategy) {
   let answer;
   if (strategy === 'cache-first') answer = cached().then(hit => hit || network());
   else if (strategy === 'network-first')
-    answer = network().catch(error => cached().then(hit => { if (hit) return hit; throw error; }));
+    // offline, or the host answers with an error (or its fallback page): the cached copy
+    answer = network().then(
+      response => response.ok ? response : cached().then(hit => hit || response),
+      error => cached().then(hit => { if (hit) return hit; throw error; }),
+    );
   else {
     const fresh = network();
     event.waitUntil(fresh.then(() => stored, () => {}));
@@ -119,7 +133,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   // The converter modules and OCR data of another release are gone from the server;
   // whatever this release still uses stays.
   if (!SITES_ONLY) {
-    await prune(names, CONVERT_CACHE, url => !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
+    await prune(names, CONVERT_CACHE, (url, cache) => url === CONVERT + 'manifest.json' ? currentModules(cache, url) : !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
     await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
   }
 })()));
@@ -127,8 +141,16 @@ async function prune(names, name, keep) {
   if (!names.includes(name)) return;
   try {
     const cache = await caches.open(name);
-    for (const request of await cache.keys()) if (!keep(request.url)) await cache.delete(request);
+    for (const request of await cache.keys()) if (!(await keep(request.url, cache))) await cache.delete(request);
   } catch { /* an old entry left behind costs space, never correctness */ }
+}
+// A kept module list must name only this release's modules: offline, one naming a
+// pruned module would offer a converter whose files are gone.
+async function currentModules(cache, url) {
+  try {
+    const list = await (await cache.match(url)).json();
+    return Object.values(list.modules || {}).every(folder => CONVERTER.includes(new URL(folder, SCOPE).href));
+  } catch { return false; }
 }
 self.addEventListener('message', event => {
   if (event.data?.type === 'APPLY_UPDATE') self.skipWaiting();

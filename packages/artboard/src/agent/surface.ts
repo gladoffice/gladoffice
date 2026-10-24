@@ -10,7 +10,7 @@ import {
 import type { TemplateLibrary } from '../components/config'
 import { resolveKind } from '../export/html/kind'
 import { catalogCategories, loadCatalog, searchCatalog } from '../gallery/catalogSearch'
-import { locale } from '../i18n'
+import { locale, t } from '../i18n'
 import { fetchTemplate } from '../gallery/templateCache'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
@@ -531,7 +531,7 @@ export function createArtboardAgentSurface(
           }
           return {
             output: json({ pictures: hits }),
-            summary: `Found ${hits.length} pictures`,
+            summary: t('Found {count} pictures', { count: hits.length }),
           }
         }
         case 'picture_replace': {
@@ -543,7 +543,10 @@ export function createArtboardAgentSurface(
           const target = locate(store.documentNow, id)
           if (!target || target.el.type !== 'image')
             return rejected({ error: `no image element "${id}"` }, 'Rejected')
+          const stopped = () =>
+            rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
           const [found] = await lib.search(name, { n: 1 })
+          if (run.signal.aborted) return stopped()
           if (!found || found.name !== name)
             return rejected(
               { error: `no library picture "${name}": use a name from picture_search` },
@@ -551,15 +554,20 @@ export function createArtboardAgentSurface(
             )
           let src: string
           try {
-            const response = await fetch(lib.url(name))
+            const response = await fetch(lib.url(name), { signal: run.signal })
             if (!response.ok) throw new Error(`HTTP ${response.status}`)
             src = await dataUrl(await response.blob())
           } catch (error) {
+            if (run.signal.aborted) return stopped()
             return rejected(
               { error: `the picture could not be loaded: ${(error as Error).message}` },
               'Picture unavailable',
             )
           }
+          // a Stop while the picture loaded, or the frame gone meanwhile: nothing to replace
+          if (run.signal.aborted) return stopped()
+          if (locate(store.documentNow, id)?.el.type !== 'image')
+            return rejected({ error: `no image element "${id}"` }, 'Rejected')
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
@@ -575,7 +583,7 @@ export function createArtboardAgentSurface(
             delete el.stretch
           })
           edit(run.id, () => install(next))
-          return edited({ applied: true, id, picture: name }, 'Replaced a picture')
+          return edited({ applied: true, id, picture: name }, t('Replaced a picture'))
         }
         case 'design_check':
           return designCheck(store.documentNow, input)

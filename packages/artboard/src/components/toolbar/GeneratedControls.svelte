@@ -97,6 +97,7 @@
           min={0.5}
           max={4}
           step={0.25}
+          label={t('Line weight')}
           onChange={(v) => edit({ strokeWidth: v }, true)}
         />
       </div>

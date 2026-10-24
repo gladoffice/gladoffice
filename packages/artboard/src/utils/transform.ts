@@ -58,6 +58,57 @@ export function pagePlacement(page: Page, id: string): Placement | null {
   return walk(page.elements, 0, 0, 0, [], false)
 }
 
+/**
+ * Every element of the page with its page-space placement, in paint order (a group
+ * before its children), in one walk: what `pagePlacement` gives for each id.
+ * `skip` leaves an element and its children out (e.g. hidden ones).
+ */
+export function pagePlacements(
+  page: Page,
+  skip: (el: CanvasElement) => boolean = () => false,
+): { el: CanvasElement; place: Placement; group?: string }[] {
+  const out: { el: CanvasElement; place: Placement; group?: string }[] = []
+  const walk = (
+    els: CanvasElement[],
+    originX: number,
+    originY: number,
+    accRotation: number,
+    pivots: { center: { x: number; y: number }; rotation: number }[],
+    group: string | undefined,
+  ) => {
+    for (const el of els) {
+      if (skip(el)) continue
+      const raw = { x: el.x + originX, y: el.y + originY, width: el.width, height: el.height }
+      let center = rectCenter(raw)
+      for (const p of pivots) center = rotatePoint(center, p.center, p.rotation)
+      out.push({
+        el,
+        place: {
+          x: center.x - el.width / 2,
+          y: center.y - el.height / 2,
+          width: el.width,
+          height: el.height,
+          rotation: accRotation + el.rotation,
+          ancestorRotation: accRotation,
+          nested: group !== undefined,
+        },
+        ...(group !== undefined ? { group } : {}),
+      })
+      if (el.type === 'group')
+        walk(
+          el.children,
+          raw.x,
+          raw.y,
+          accRotation + el.rotation,
+          el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots,
+          el.id,
+        )
+    }
+  }
+  walk(page.elements, 0, 0, 0, [], undefined)
+  return out
+}
+
 /** Convert a page-space delta into an element's parent-local delta */
 export function deltaToLocal(dx: number, dy: number, ancestorRotation: number) {
   if (!ancestorRotation) return { dx, dy }

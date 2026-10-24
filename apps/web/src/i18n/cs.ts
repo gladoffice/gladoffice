@@ -174,7 +174,8 @@ export default {
   untitled_web: 'Web bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',
-  alsoExports: 'Další formáty exportu: {formats}',
+  formatsOpenSave: 'Otevírá a ukládá soubory v těchto formátech: {formats}',
+  formatsExportOnly: 'Exportuje do těchto formátů: {formats}',
   templateGallery: 'Všechny šablony',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
@@ -298,7 +299,7 @@ export default {
   guideSteps_firefoxAndroid: 'Otevřete nabídku (⋮) › Instalovat nebo Přidat na plochu.',
   guideTitle_firefoxWindows: 'Firefox v systému Windows',
   guideSteps_firefoxWindows:
-    'V prohlížeči Firefox 143 nebo novějším klikněte na ikonu „Přidat panel na systémový hlavní panel“ na konci adresního řádku.',
+    'V prohlížeči Firefox 143 nebo novějším (150 nebo novějším u verze z Microsoft Store) klikněte na ikonu „Přidat panel na systémový hlavní panel“ na konci adresního řádku. Pokud ikona chybí, aktualizujte Firefox.',
   guideTitle_firefox: 'Firefox na počítači Mac nebo v systému Linux',
   guideSteps_firefox:
     'Firefox zde webové aplikace instalovat neumí. Chcete-li nainstalovat GladOffice, otevřete ho v prohlížeči Chrome, Edge nebo Safari.',

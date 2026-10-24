@@ -8,14 +8,18 @@
   import { getEditorConfig } from '../components/config'
   import { toast } from '../components/overlays.svelte'
   import Icon from '../components/ui/Icon.svelte'
+  import { preview } from '../components/responsive/preview.svelte'
+  import { pageHeight } from '../utils/pages'
+  import { aabbOf } from '../utils/geometry'
+  import { pagePlacement } from '../utils/transform'
   import { annotate, type AnnotateTool } from './state.svelte'
   import {
-    annotationPayload,
-    annotationText,
+    fittedAnnotation,
     DEFAULT_INSTRUCTION,
     MARK_COLORS,
     MAX_COMMENT,
     MAX_NOTE,
+    type AnnotationView,
     type MarkColor,
   } from './payload'
 
@@ -45,10 +49,24 @@
       ? null
       : new Intl.ListFormat(locale.current, { type: 'unit' }).format(annotate.outside),
   )
-  const set = $derived(
-    annotate.set?.pageId === editor.page.id && !annotate.faded ? annotate.set : null,
+  /** a website's or app's preview: the page as the canvas draws it at that width */
+  const view = $derived.by((): AnnotationView | undefined =>
+    preview.active && preview.layout
+      ? {
+          page: preview.layout.page,
+          width: preview.width,
+          height: preview.layout.height,
+          breakpoint: preview.bp,
+        }
+      : undefined,
   )
+  const set = $derived(annotate.faded ? null : annotate.setOn(editor.page.id, view?.width))
   const ready = $derived(annotate.ready && !!set && !sending)
+
+  // Slide Master view edits the masters, not the slides an AI is sent: annotating ends
+  $effect(() => {
+    if (editor.masterView) annotate.close()
+  })
 
   // a new pin's note takes the focus
   $effect(() => {
@@ -60,21 +78,34 @@
     })
   })
 
-  /** Pin from the keyboard: at the centre of the selection, or of the page. */
+  /** Pin from the keyboard: at the centre of the selection, or of the page, as drawn. */
   const keyboardPin = () => {
-    const els = editor.selectedElements
-    const box = els.length
-      ? els.reduce(
-          (r, el) => ({
-            x0: Math.min(r.x0, el.x),
-            y0: Math.min(r.y0, el.y),
-            x1: Math.max(r.x1, el.x + el.width),
-            y1: Math.max(r.y1, el.y + el.height),
+    const page = view?.page ?? editor.page
+    const boxes = editor.selection
+      .map((id) => pagePlacement(page, id))
+      .filter((place) => !!place)
+      .map((place) => aabbOf(place))
+    const box = boxes.length
+      ? boxes.reduce(
+          (r, b) => ({
+            x0: Math.min(r.x0, b.x),
+            y0: Math.min(r.y0, b.y),
+            x1: Math.max(r.x1, b.x + b.width),
+            y1: Math.max(r.y1, b.y + b.height),
           }),
           { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity },
         )
-      : { x0: 0, y0: 0, x1: editor.doc.width, y1: editor.doc.height }
-    annotate.addPin(editor.page.id, { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 })
+      : {
+          x0: 0,
+          y0: 0,
+          x1: view?.width ?? editor.doc.width,
+          y1: view?.height ?? pageHeight(editor.doc, editor.page),
+        }
+    annotate.addPin(
+      editor.page.id,
+      { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 },
+      view?.width,
+    )
   }
 
   const pick = (tool: AnnotateTool, e: MouseEvent) => {
@@ -89,12 +120,19 @@
     const doc = editor.documentNow
     const pageIndex = doc.pages.findIndex((p) => p.id === current.pageId)
     if (pageIndex < 0) return
+    // drawn at another preview width than the canvas shows now: not this view's marks
+    if (current.width !== view?.width) return
+    const shown = view
+    const fitted = fittedAnnotation(doc, pageIndex, current, shown)
+    if (!fitted) {
+      toast(t('Too many marks to send. Remove some and try again.'))
+      return
+    }
+    const { payload, text } = fitted
     sending = true
     try {
-      const payload = annotationPayload(doc, pageIndex, current)
-      const text = annotationText(payload)
       const { annotationImages } = await import('./draw')
-      const { annotated, clean } = await annotationImages(doc, pageIndex, current)
+      const { annotated, clean } = await annotationImages(doc, pageIndex, current, shown)
       const images = [annotated, clean]
       const counts = t('Annotations on page {page}: marks {marks}, pins {pins}', {
         marks: payload.marks.length,
@@ -227,7 +265,7 @@
       maxlength={MAX_COMMENT}
       data-annotate-comment
       value={set?.comment ?? ''}
-      oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value)}></textarea>
+      oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value, view?.width)}></textarea>
     <button
       type="button"
       class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"

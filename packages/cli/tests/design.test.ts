@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
@@ -383,6 +383,25 @@ describe('gladoffice design', () => {
     // a page without findings has no overlay
     const one = await run(['design', 'check', file, '--page', '0', '--json'])
     expect(one.json().detail.files).toBeUndefined()
+  })
+
+  it('design check never writes an overlay through a link out of the allowed roots', async () => {
+    const root = tempDir()
+    const outside = join(tempDir(), 'sentinel.txt')
+    writeFileSync(outside, 'keep me')
+    const file = await blank(root, '1920x1080')
+    const added = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'text', id: 'out', text: 'Quarterly results', x: 1750, y: 600, width: 400, fontSize: 40 } },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const overlay = join(root, 'overlay')
+    mkdirSync(overlay)
+    symlinkSync(outside, join(overlay, 'poster-check-p0.png'))
+    const env = { ...process.env, GLADOFFICE_ALLOWED_ROOTS: root }
+    const r = await run(['design', 'check', file, '--overlay', overlay, '--json'], { env })
+    expect(r.code).not.toBe(0)
+    expect(r.stdout + r.stderr).toMatch(/outside GLADOFFICE_ALLOWED_ROOTS/)
+    expect(readFileSync(outside, 'utf8')).toBe('keep me')
   })
 
   it('checks a design with the template validator', async () => {

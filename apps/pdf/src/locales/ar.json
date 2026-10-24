@@ -897,6 +897,7 @@
     "expandRibbon": "توسيع الشريط",
     "facingPages": "صفحات متقابلة",
     "headingOutline": "العناوين",
-    "subheadings": "العناوين الفرعية"
+    "subheadings": "العناوين الفرعية",
+    "pageLabel": "صفحة {{page}}"
   }
 }

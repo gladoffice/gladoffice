@@ -52,6 +52,12 @@ export function remapPageLinks(
     })
 }
 
+/** a page's sticky call to action (`responsive.*.ctaBar`) following its elements' new ids, in place */
+export function remapCtaBar(page: Page, ids: Map<string, string>): void {
+  for (const o of Object.values(page.responsive ?? {}))
+    if (o?.ctaBar) o.ctaBar = ids.get(o.ctaBar) ?? o.ctaBar
+}
+
 /** every element of a page, including group children */
 export function forEachElement(page: Page, fn: (el: CanvasElement) => void): void {
   visit(page.elements, fn)

@@ -2441,4 +2441,11 @@ export default {
     'Gambar beranotasi tidak dapat dihasilkan. Cuba lagi.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi pada halaman {page}: {marks} tanda, {pins} pin',
+  'Too many marks to send. Remove some and try again.':
+    'Terlalu banyak tanda untuk dihantar. Padam sebahagiannya dan cuba lagi.',
+  'Measured text': 'Teks telah diukur',
+  'Found {count} pictures': '{count} gambar ditemui',
+  'Replaced a picture': 'Satu gambar telah diganti',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'Klik pada subjek dalam gambar, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
 } satisfies Record<MessageKey, string>

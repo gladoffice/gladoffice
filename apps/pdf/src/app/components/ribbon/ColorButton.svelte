@@ -25,8 +25,8 @@
 >
   <span
     class="h-3.5 w-3.5 rounded-sm border border-slate-400"
-    style:background={value ??
-      'linear-gradient(45deg,#ddd 25%,#fff 25%,#fff 50%,#ddd 50%,#ddd 75%,#fff 75%)'}
+    class:no-colour={value === null}
+    style:background={value ?? ''}
   ></span>
   <span class="whitespace-nowrap">{label}</span>
   <input
@@ -38,3 +38,17 @@
     oninput={(event) => onChange(event.currentTarget.value)}
   />
 </label>
+
+<style>
+  .no-colour {
+    background: linear-gradient(
+      45deg,
+      var(--checker-a) 25%,
+      var(--checker-b) 25%,
+      var(--checker-b) 50%,
+      var(--checker-a) 50%,
+      var(--checker-a) 75%,
+      var(--checker-b) 75%
+    );
+  }
+</style>

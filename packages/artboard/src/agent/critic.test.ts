@@ -12,6 +12,7 @@ import {
   type CriticCheck,
   type CriticOptions,
 } from './critic'
+import { groundPage, sampleGround } from './design-check'
 
 function doc(kind: DocKind, elements: CanvasElement[], size: [number, number] = [1920, 1080], background = '#ffffff') {
   const d = createDocument({ width: size[0], height: size[1] })
@@ -101,6 +102,74 @@ describe('design critic', () => {
     const card = createShape({ id: 'card', x: 50, y: 50, width: 800, height: 300, fill: '#1d2939' })
     const onCard = text({ id: 'on', text: 'White on navy', color: '#ffffff', fontSize: 16, width: 400 })
     expect(only(critique(doc('site', [card, onCard], [1440, 900])), 'contrast')).toEqual([])
+  })
+
+  it('contrast keeps colour alpha and composites element opacity in sRGB', () => {
+    // half-transparent black on white is about 4.0:1: below AA for 16 px text
+    const faint = text({ id: 'faint', text: 'Faint body', color: '#00000080', fontSize: 16, width: 400 })
+    expect(only(critique(doc('site', [faint], [1440, 900])), 'contrast').map((i) => i.ids[0])).toEqual(['faint'])
+    // black at 60 % draws #666666 on white, about 5.7:1, measured against the drawn white ground
+    const soft = text({ id: 'soft', text: 'Soft body', color: '#000000', fontSize: 16, width: 400, opacity: 0.6 })
+    const white = { lo: 1, hi: 1, std: 0 }
+    expect(only(critique(doc('site', [soft], [1440, 900]), { ground: () => white }), 'contrast')).toEqual([])
+  })
+
+  it('contrast holds each run to its own size and weight', () => {
+    const mixed = text({
+      id: 'mixed',
+      text: 'Heading\nBody text in grey',
+      fontSize: 16,
+      width: 800,
+      paragraphs: [
+        { runs: [{ text: 'Heading', fontSize: 48, color: '#000000' }] },
+        { runs: [{ text: 'Body text in grey', color: '#8a8a8a' }] },
+      ],
+    })
+    expect(only(critique(doc('site', [mixed], [1440, 900])), 'contrast').map((i) => i.ids[0])).toEqual(['mixed'])
+  })
+
+  it('a round shape hides only the text inside its outline', () => {
+    const corner = text({ id: 'corner', text: 'Hello', x: 105, y: 105, width: 100, height: 20, fontSize: 16 })
+    const circle = createShape({ id: 'circle', shapeId: 'ellipse', x: 100, y: 100, width: 500, height: 500, fill: '#123456' })
+    const hidden = critique(doc('site', [corner, circle], [1440, 900])).filter((i) => i.ids.includes('circle'))
+    expect(hidden).toEqual([])
+    // a rectangle over it still hides it
+    const box = createShape({ id: 'box', x: 100, y: 100, width: 500, height: 500, fill: '#123456' })
+    expect(critique(doc('site', [corner, box], [1440, 900])).filter((i) => i.ids.includes('box')).map((i) => i.check)).toContain('overlap')
+  })
+
+  it('text in a rotated group is placed where the rotation draws it', () => {
+    const child = text({ id: 'child', text: 'abcdefghij', x: 450, y: 0, width: 200, fontSize: 16 })
+    const group = {
+      id: 'g',
+      type: 'group' as const,
+      x: 500,
+      y: 200,
+      width: 400,
+      height: 200,
+      rotation: 180,
+      opacity: 1,
+      children: [child],
+    }
+    expect(only(critique(doc('design', [group], [1000, 800])), 'off-page')).toEqual([])
+  })
+
+  it('the ground behind text keeps text backgrounds and drops only the glyphs', () => {
+    const boxed = text({
+      id: 'boxed',
+      text: 'On black',
+      color: '#ffffff',
+      backgroundColor: '#000000',
+      shadow: { color: '#000000', blur: 4, x: 0, y: 2 },
+      paragraphs: [{ runs: [{ text: 'On black', color: '#ff0000', highlight: '#00ff00' }] }],
+    })
+    const [ground] = groundPage(doc('site', [boxed]).pages[0]!).elements as (typeof boxed)[]
+    expect(ground).toMatchObject({ backgroundColor: '#000000', opacity: boxed.opacity, color: 'transparent' })
+    expect(ground!.shadow).toBeUndefined()
+    expect(ground!.paragraphs![0]!.runs[0]).toMatchObject({ color: 'transparent', highlight: '#00ff00' })
+    // the sample keeps the ground's colour, not only its luminance
+    const red = { data: new Uint8ClampedArray([255, 0, 0, 255]), width: 1, height: 1 }
+    expect(sampleGround(red, 1, [0, 0, 1, 1])).toMatchObject({ loRgb: [255, 0, 0], hiRgb: [255, 0, 0] })
   })
 
   it("small-text uses the kind's minimum", () => {

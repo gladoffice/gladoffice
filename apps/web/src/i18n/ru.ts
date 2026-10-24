@@ -173,7 +173,8 @@ export default {
   untitled_web: 'Сайт без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',
-  alsoExports: 'Также экспортирует: {formats}',
+  formatsOpenSave: 'Открывает и сохраняет в этих форматах: {formats}',
+  formatsExportOnly: 'Экспортирует в эти форматы: {formats}',
   templateGallery: 'Все шаблоны',
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',
@@ -297,7 +298,7 @@ export default {
   guideSteps_firefoxAndroid: 'Откройте меню (⋮) › Установить или Добавить на домашний экран.',
   guideTitle_firefoxWindows: 'Firefox в Windows',
   guideSteps_firefoxWindows:
-    'В Firefox 143 или новее нажмите значок «Добавить вкладку на панель задач» в конце адресной строки.',
+    'В Firefox 143 или новее (150 или новее для версии из Microsoft Store) нажмите значок «Добавить вкладку на панель задач» в конце адресной строки. Если значка нет, обновите Firefox.',
   guideTitle_firefox: 'Firefox на Mac или в Linux',
   guideSteps_firefox:
     'Firefox здесь не поддерживает установку веб-приложений. Чтобы установить GladOffice, откройте его в Chrome, Edge или Safari.',

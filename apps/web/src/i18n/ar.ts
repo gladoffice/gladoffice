@@ -167,7 +167,8 @@ export default {
   untitled_web: 'موقع بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',
-  alsoExports: 'يصدّر أيضًا: {formats}',
+  formatsOpenSave: 'يفتح الملفات ويحفظها بهذه التنسيقات: {formats}',
+  formatsExportOnly: 'يصدّر إلى هذه التنسيقات: {formats}',
   templateGallery: 'كل القوالب',
   close: 'إغلاق',
   importStripLabel: 'حول ملف PowerPoint هذا',
@@ -287,7 +288,7 @@ export default {
   guideSteps_firefoxAndroid: 'افتح القائمة (⋮) › تثبيت، أو إضافة إلى الشاشة الرئيسية.',
   guideTitle_firefoxWindows: 'Firefox على Windows',
   guideSteps_firefoxWindows:
-    'في Firefox 143 أو أحدث، انقر على رمز «إضافة إلى شريط المهام» في نهاية شريط العناوين.',
+    'في Firefox 143 أو أحدث (150 أو أحدث لنسخة Microsoft Store)، انقر على رمز «إضافة إلى شريط المهام» في نهاية شريط العناوين. إذا لم يظهر الرمز، حدّث Firefox.',
   guideTitle_firefox: 'Firefox على Mac أو Linux',
   guideSteps_firefox:
     'لا يستطيع Firefox تثبيت تطبيقات الويب على هذا النظام. لتثبيت GladOffice، افتحه في Chrome أو Edge أو Safari.',

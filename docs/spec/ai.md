@@ -287,7 +287,7 @@ rewrite lands. The UI is in [editors.md](editors.md#annotate-for-ai-design-websi
   `{ pageId, pageIndex, page: { width, height }, comment, marks, pins }`, coordinates in
   page px (the document's own units, as `design_read` gives them).
   - A mark: `{ n, kind: 'pen' | 'rect' | 'ellipse', color, box }`, and a pen's `points`
-    (at most 64, evenly kept).
+    (at most 32, evenly kept).
   - A pin: `{ n, x, y, note }`.
   - Each mark and pin lists `elements`, the visible elements under it, topmost first:
     `{ id, type, name?, role?, text? }` (`text` at most 120 characters). Under a pin: the
@@ -603,6 +603,9 @@ their page roles` (CLI).
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
   (`a template file's images outside the allowed roots are refused`).
+  PDF rendering checks each page, ruled page and contact sheet output path before
+  writing it with `writeOutput`; checking only the output directory is insufficient.
+  An output symlink outside the allowed roots is refused without changing its target.
 - **Audit log.** Every command appends one JSON line to `cli-audit.jsonl` in gladoffice's
   config folder (`gladofficeConfigDir`; `GLADOFFICE_CONFIG_DIR` overrides it, as for the skill
   ledger). `GLADOFFICE_AUDIT_LOG` moves or disables it
@@ -645,6 +648,9 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply clears coordinate-dependent unsupported caches after inserting rows`
 - `sheet apply clears coordinate-dependent unsupported caches after inserting columns`
 - `a locked CLI output keeps the original intact and explains how to save`
+- `render refuses a page symlink outside the allowed roots without changing its target`
+- `render refuses a ruled page symlink outside the allowed roots without changing its target`
+- `render refuses a grid symlink outside the allowed roots without changing its target`
 - `text apply keeps untouched terminators after a long deletion and another edit`
 - `text apply keeps the surviving repeated line's own terminator`
 - `text apply keeps unchanged diff context terminators after a long deletion`

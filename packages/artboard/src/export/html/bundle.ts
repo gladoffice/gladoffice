@@ -11,7 +11,8 @@ import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
 import { textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
-import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
+import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../../types'
+import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
@@ -107,6 +108,29 @@ export function htmlPageFiles(doc: Pick<ArtboardDocument, 'pages'>, kind: DocKin
  * declare the language of the document's text, else `uiLang` (docs/spec/editors.md, HTML
  * export language).
  */
+/** the page with each element hidden on desktop but shown at a breakpoint drawn (not hidden) */
+function shownSomewhere(page: Page): Page {
+  const shown = (el: CanvasElement) =>
+    overrideAt(el.responsive, 'tablet').hidden === false || overrideAt(el.responsive, 'phone').hidden === false
+  let changed = false
+  const visit = (els: CanvasElement[]): CanvasElement[] =>
+    els.map((el) => {
+      let out = el
+      if (el.hidden && shown(el)) {
+        out = { ...el }
+        delete out.hidden
+        changed = true
+      }
+      if (out.type === 'group') {
+        const kids = visit(out.children)
+        if (kids !== out.children) out = { ...out, children: kids }
+      }
+      return out
+    })
+  const elements = visit(page.elements)
+  return changed ? { ...page, elements } : page
+}
+
 export function buildHtmlFiles(
   source: ArtboardDocument,
   kind = resolveKind(source),
@@ -118,6 +142,8 @@ export function buildHtmlFiles(
   responsive?: { menu: string },
   /** "Exact layout": the fixed export even for pages with auto layout (docs/spec/auto-layout.md) */
   exact = false,
+  /** the menu button's label in the document's language (any auto-layout page's menu) */
+  menu = responsive?.menu,
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -182,9 +208,13 @@ export function buildHtmlFiles(
     // an app's links carry the transition the next screen arrives with (docs/spec/motion.md,
     // 9.12); each screen's CSS has the forms its links bring
     const arrivals = doc.pages.map(() => new Set<string>())
+    // a page laid out by CSS draws what any breakpoint shows: an element hidden on desktop
+    // and shown below it is in its markup (its CSS hides it on desktop)
+    const flowing = (p: (typeof doc.pages)[number]) => !exact && (kind === 'site' || kind === 'app') && !!p.autoLayout
+    const drawn = source.pages.some(flowing) ? { ...source, pages: source.pages.map((p) => (flowing(p) ? shownSomewhere(p) : p)) } : source
     const markups = doc.pages.map((_, i) =>
       renderPageMarkup(
-        source,
+        drawn,
         i,
         (id, via) => {
           const file = fileOf.get(id)
@@ -205,7 +235,7 @@ export function buildHtmlFiles(
         const t = timelines[i]!
         const f = flowMarkup(p, doc.width, markups[i]!, {
           rtl: language.dir === 'rtl',
-          menu: responsive?.menu,
+          menu,
           app: kind === 'app',
           motion: {
             pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
@@ -345,8 +375,11 @@ export async function exportHtmlFiles(
   const loops = ready.pages.some((p) => buildTimeline(p, pageContext(ready, p)).loops?.length)
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = loops ? await textIn(lang, 'Pause') : undefined
-  const flow = responsive && kind === 'site' ? { menu: await textIn(lang, 'Menu') } : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact)
+  // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)
+  const css = (kind === 'site' || kind === 'app') && (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
+  const menu = css ? await textIn(lang, 'Menu') : undefined
+  const flow = responsive && kind === 'site' ? { menu: menu! } : undefined
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu)
 }
 
 /**

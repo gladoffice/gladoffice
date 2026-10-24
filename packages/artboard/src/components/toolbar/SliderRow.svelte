@@ -26,5 +26,5 @@
     <span class="font-medium text-ink-600">{label}</span>
     <span class="tabular-nums text-ink-400">{display}</span>
   </div>
-  <GestureSlider {value} {min} {max} {step} {onChange} />
+  <GestureSlider {value} {min} {max} {step} {onChange} {label} />
 </div>

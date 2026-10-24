@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
@@ -58,6 +58,33 @@ describe('gladoffice render', () => {
     expect(grid.tiles).toHaveLength(2)
     expect(r.json().summary).toContain('a contact sheet')
   })
+
+  it.skipIf(process.platform === 'win32').each([
+    ['page', [], 'report-01.png'],
+    ['ruled page', ['--rulers', '--ruler-grid'], 'report-01.png'],
+    ['grid', ['--grid'], 'report-grid.png'],
+  ] as const)(
+    'render refuses a %s symlink outside the allowed roots without changing its target',
+    async (_kind, flags, name) => {
+      const root = tempDir()
+      const outside = join(tempDir(), 'sentinel.txt')
+      writeFileSync(outside, 'keep me')
+      const pdf = writeMinimalPdf(join(root, 'report.pdf'))
+      const shots = join(root, 'shots')
+      mkdirSync(shots)
+      symlinkSync(outside, join(shots, name))
+      const r = await run(['render', pdf, '--out', shots, ...flags, '--json'], {
+        env: { ...process.env, GLADOFFICE_ALLOWED_ROOTS: root },
+      })
+      expect(r.code, r.stdout + r.stderr).not.toBe(0)
+      expect(r.json()).toMatchObject({
+        message: expect.stringContaining('outside GLADOFFICE_ALLOWED_ROOTS'),
+        error: 'outside_allowed_roots',
+        suggestion: 'use a path under one of detail.allowed_roots',
+      })
+      expect(readFileSync(outside, 'utf8')).toBe('keep me')
+    },
+  )
 
   it('answers unsupported for anything but PDF, and needs --out', async () => {
     const dir = tempDir()

@@ -2404,4 +2404,11 @@ export default {
     '注釈付き画像を作成できませんでした。もう一度お試しください。',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '{page}ページの注釈：マーク{marks}個、ピン{pins}個',
+  'Too many marks to send. Remove some and try again.':
+    'マークが多すぎて送信できません。いくつか削除して、もう一度お試しください。',
+  'Measured text': 'テキストを計測しました',
+  'Found {count} pictures': '{count}件の画像が見つかりました',
+  'Replaced a picture': '画像を置き換えました',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
 } satisfies Record<MessageKey, string>

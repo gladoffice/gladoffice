@@ -2352,4 +2352,11 @@ export default {
     'לא ניתן היה ליצור את התמונה עם הסימונים. נסה שוב.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
+  'Too many marks to send. Remove some and try again.':
+    'יש יותר מדי סימונים לשליחה. מחקו חלק מהם ונסו שוב.',
+  'Measured text': 'הטקסט נמדד',
+  'Found {count} pictures': 'נמצאו {count} תמונות',
+  'Replaced a picture': 'תמונה הוחלפה',
+  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+    'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
 } satisfies Record<MessageKey, string>

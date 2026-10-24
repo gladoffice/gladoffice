@@ -897,6 +897,7 @@
     "expandRibbon": "Развернуть ленту",
     "facingPages": "Развороты",
     "headingOutline": "Заголовки",
-    "subheadings": "Подзаголовки"
+    "subheadings": "Подзаголовки",
+    "pageLabel": "Страница {{page}}"
   }
 }

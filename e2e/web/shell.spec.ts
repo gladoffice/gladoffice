@@ -8,18 +8,42 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-test('each create card names its file types, and the template editors count their templates', async ({
+test('each create card names its file types in two bubbles, and the template editors count their templates', async ({
   page,
 }) => {
   await page.goto('/')
+  const slot = (id: string) =>
+    page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
+  const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
+    slot(id).locator(`.card-formats[data-formats="${which}"]`)
+  const lines = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
+    bubble(id, which).locator('.card-format-lines > span')
+  await expect(lines('slides', 'opensAndSaves')).toHaveText(['.pptx', '.ppt', '.glad', '+3'])
+  await expect(lines('slides', 'exportsOnly')).toHaveText(['.pdf', '.html', '.mp4', '.png'])
+  await expect(lines('docs', 'opensAndSaves')).toHaveText(['.docx', '.doc', '.odt', '+4'])
+  await expect(lines('pdf', 'opensAndSaves')).toHaveText(['.pdf'])
+  // the native title names the whole list, and it is the bubble's accessible text
+  await expect(bubble('slides', 'opensAndSaves')).toHaveAttribute(
+    'title',
+    'Opens and saves these formats: .pptx, .ppt, .glad, .pptm, .ppsx, .odp',
+  )
+  await expect(bubble('docs', 'exportsOnly')).toHaveAttribute(
+    'title',
+    'Exports to these formats: .pdf, .html, .png',
+  )
+  await expect(bubble('slides', 'exportsOnly').locator('.visually-hidden')).toHaveText(
+    'Exports to these formats: .pdf, .html, .mp4, .png',
+  )
+  await expect(lines('music', 'opensAndSaves')).toHaveText(['.gladmusic', '.mid', '.musicxml', '.mxl'])
+  await expect(lines('music', 'exportsOnly')).toHaveText(['.wav', '.ogg'])
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
+  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
+  // not buttons: the default cursor
+  expect(
+    await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
+  ).toBe('default')
+  await expect(page.locator('.card-exports')).toHaveCount(0)
   const card = (id: string) => page.locator(`.create-card[data-kind="${id}"]`)
-  await expect(card('docs').locator('.card-formats')).toHaveText('.docx .doc .odt')
-  await expect(card('slides').locator('.card-formats')).toHaveText('.pptx .ppt .glad')
-  await expect(card('code').locator('.card-formats')).toHaveText('.md .txt .html')
-  await expect(card('music').locator('.card-formats')).toHaveText('.gladmusic')
-  await expect(page.locator('.create-card .card-formats')).toHaveCount(8)
-  await expect(card('docs').locator('.card-exports')).toHaveText('Also exports: PDF · HTML · PNG')
-  await expect(page.locator('.create-card .card-exports')).toHaveCount(8)
   for (const id of ['slides', 'design', 'web'])
     await expect(card(id).locator('.card-templates')).toHaveText(/^[\d,]+ templates$/)
   await expect(page.locator('.create-card .card-templates')).toHaveCount(3)

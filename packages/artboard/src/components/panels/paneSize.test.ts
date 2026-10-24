@@ -2,7 +2,17 @@
 // @vitest-environment jsdom
 // The resizable panes' sizes (docs/spec/editors.md, Resizable panes).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NOTES, RAIL, SIDE_PANEL, clampSize, readSize, writeSize } from './paneSize'
+import {
+  CANVAS_MIN_WIDTH,
+  NOTES,
+  RAIL,
+  SIDE_PANEL,
+  clampSize,
+  readSize,
+  rowRoom,
+  shownSize,
+  writeSize,
+} from './paneSize'
 
 afterEach(() => {
   localStorage.clear()
@@ -55,5 +65,26 @@ describe('pane sizes', () => {
     expect(() => writeSize(RAIL, 'deck', 300)).not.toThrow()
     expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
     expect(readSize(NOTES, 'deck')).toBe(NOTES.default)
+  })
+
+  it('the side panel and the rail never take the canvas: each is bounded by the room left', () => {
+    // a 1024 px editor: 68 px of icon rail, then panel + rail + canvas in 956 px
+    const room = rowRoom(956, SIDE_PANEL.max, RAIL.max)
+    const panel = shownSize(SIDE_PANEL, SIDE_PANEL.max, room.panel)
+    const rail = shownSize(RAIL, RAIL.max, room.rail)
+    expect(956 - panel - rail).toBeGreaterThanOrEqual(CANVAS_MIN_WIDTH)
+    expect(rail).toBeGreaterThanOrEqual(RAIL.min)
+    // sizes that fit are shown as chosen
+    const roomy = rowRoom(1800, 300, 196)
+    expect([shownSize(SIDE_PANEL, 300, roomy.panel), shownSize(RAIL, 196, roomy.rail)]).toEqual([
+      300, 196,
+    ])
+    // a pane that is not shown leaves its room to the other
+    expect(rowRoom(956, null, RAIL.max).rail).toBe(956 - CANVAS_MIN_WIDTH)
+  })
+
+  it('a shown size never drops below the pane minimum', () => {
+    expect(shownSize(NOTES, 400, 30)).toBe(NOTES.min)
+    expect(shownSize(NOTES, 112, Infinity)).toBe(112)
   })
 })
