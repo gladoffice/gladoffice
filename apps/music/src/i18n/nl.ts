@@ -60,12 +60,23 @@ export default {
   duplicateBar: 'Maat dupliceren',
   delete: 'Verwijderen',
   deleteBar: 'Maat verwijderen',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Akkoord bewerken',
   hintSelect:
     'Klik op een noot om die te selecteren; klik op een rust op de notenbalk om daar een noot in te voeren.',
   selectionInfo: '{section}, maat {bar}, noot {note}: {pitch}, {duration}',
   issueCount: 'Problemen: {count}',
   shortDurationsLater: 'Tweeëndertigste en vierenzestigste noten zijn nog niet beschikbaar.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Die nootduur past niet vóór de maatstreep.',
   unknownChord:

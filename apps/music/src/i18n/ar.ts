@@ -57,11 +57,22 @@ export default {
   duplicateBar: 'تكرار المازورة',
   delete: 'حذف',
   deleteBar: 'حذف المازورة',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'تحرير التآلف',
   hintSelect: 'انقر على نوتة لتحديدها؛ وانقر على سكتة في المدرج لكتابة نوتة مكانها.',
   selectionInfo: '{section}، المازورة {bar}، النوتة {note}: {pitch}، {duration}',
   issueCount: 'المشكلات: {count}',
   shortDurationsLater: 'نوتات 1/32 و1/64 غير متاحة بعد.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'هذه المدة لا تتسع قبل خط المازورة.',
   unknownChord:

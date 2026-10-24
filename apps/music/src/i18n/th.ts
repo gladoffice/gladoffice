@@ -57,11 +57,22 @@ export default {
   duplicateBar: 'ทำสำเนาห้องเพลง',
   delete: 'ลบ',
   deleteBar: 'ลบห้องเพลง',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'แก้ไขคอร์ด',
   hintSelect: 'คลิกโน้ตเพื่อเลือก คลิกตัวหยุดบนบรรทัดห้าเส้นเพื่อใส่โน้ตที่ตำแหน่งนั้น',
   selectionInfo: '{section}, ห้องเพลงที่ {bar}, โน้ตตัวที่ {note}: {pitch}, {duration}',
   issueCount: 'ปัญหา: {count}',
   shortDurationsLater: 'ยังไม่รองรับโน้ตตัวเขบ็ตสามชั้นและสี่ชั้น',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'ความยาวนี้เกินพื้นที่ก่อนเส้นกั้นห้อง',
   unknownChord:

@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+/** Place an opened music overlay inside the viewport, above its anchor when needed. */
+export function fitOverlay(node: HTMLElement, anchor: { x: number; y: number; gap?: number }) {
+  const place = () => {
+    const rect = node.getBoundingClientRect()
+    const width = Math.min(rect.width, window.innerWidth - 16)
+    const height = Math.min(rect.height, window.innerHeight - 16)
+    const gap = anchor.gap ?? 0
+    const below = anchor.y + gap
+    const top = below + height <= window.innerHeight - 8 ? below : anchor.y - gap - height
+    node.style.left = `${Math.max(8, Math.min(anchor.x, window.innerWidth - 8 - width))}px`
+    node.style.top = `${Math.max(8, Math.min(top, window.innerHeight - 8 - height))}px`
+  }
+  const observer = new ResizeObserver(place)
+  observer.observe(node)
+  window.addEventListener('resize', place)
+  place()
+  return {
+    update(next: typeof anchor) {
+      anchor = next
+      place()
+    },
+    destroy() {
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+    },
+  }
+}

@@ -59,12 +59,23 @@ export default {
   duplicateBar: 'Gandakan birama',
   delete: 'Hapus',
   deleteBar: 'Hapus birama',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Edit akor',
   hintSelect:
     'Klik not untuk memilihnya; klik tanda istirahat pada paranada untuk menulis not di sana.',
   selectionInfo: '{section}, birama {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
   shortDurationsLater: 'Not 1/32 dan 1/64 belum tersedia.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Durasi itu melewati garis birama.',
   unknownChord:

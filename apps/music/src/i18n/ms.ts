@@ -58,11 +58,22 @@ export default {
   duplicateBar: 'Gandakan bar',
   delete: 'Padam',
   deleteBar: 'Padam bar',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Sunting kord',
   hintSelect: 'Klik not untuk memilihnya; klik tanda rehat pada baluk untuk menulis not di situ.',
   selectionInfo: '{section}, bar {bar}, not {note}: {pitch}, {duration}',
   issueCount: 'Masalah: {count}',
   shortDurationsLater: 'Not 1/32 dan 1/64 belum tersedia.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Nilai not itu tidak muat sebelum garis bar.',
   unknownChord:

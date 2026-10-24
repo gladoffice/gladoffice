@@ -57,11 +57,22 @@ export default {
   duplicateBar: 'Nhân đôi ô nhịp',
   delete: 'Xóa',
   deleteBar: 'Xóa ô nhịp',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Chỉnh sửa hợp âm',
   hintSelect: 'Nhấp vào nốt để chọn; nhấp vào dấu lặng trên khuông nhạc để thêm nốt tại đó.',
   selectionInfo: '{section}, ô nhịp {bar}, nốt {note}: {pitch}, {duration}',
   issueCount: 'Vấn đề: {count}',
   shortDurationsLater: 'Nốt móc ba và nốt móc tư hiện chưa khả dụng.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Trường độ đó vượt quá vạch nhịp.',
   unknownChord:

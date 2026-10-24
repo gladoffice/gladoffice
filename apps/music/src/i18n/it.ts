@@ -59,12 +59,23 @@ export default {
   duplicateBar: 'Duplica la battuta',
   delete: 'Elimina',
   deleteBar: 'Elimina la battuta',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Fai clic su una nota per selezionarla; fai clic su una pausa sul pentagramma per inserire una nota al suo posto.',
   selectionInfo: '{section}, battuta {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemi: {count}',
   shortDurationsLater: 'Biscrome e semibiscrome non sono ancora disponibili.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Questa durata supera la stanghetta di battuta.',
   unknownChord:

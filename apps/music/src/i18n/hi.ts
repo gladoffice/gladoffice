@@ -58,12 +58,23 @@ export default {
   duplicateBar: 'बार की प्रतिलिपि बनाएँ',
   delete: 'हटाएँ',
   deleteBar: 'बार हटाएँ',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'कॉर्ड संपादित करें',
   hintSelect:
     'नोट चुनने के लिए उस पर क्लिक करें; स्टाफ़ पर किसी विराम की जगह नोट लिखने के लिए उस पर क्लिक करें।',
   selectionInfo: '{section}, बार {bar}, नोट {note}: {pitch}, {duration}',
   issueCount: 'समस्याएँ: {count}',
   shortDurationsLater: '1/32 और 1/64 नोट अभी उपलब्ध नहीं हैं।',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'इस अवधि का नोट बार लाइन से पहले नहीं समाएगा।',
   unknownChord:

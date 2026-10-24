@@ -60,12 +60,23 @@ export default {
   duplicateBar: 'Dupliquer la mesure',
   delete: 'Supprimer',
   deleteBar: 'Supprimer la mesure',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Cliquez sur une note pour la sélectionner ; cliquez sur un silence de la portée pour y écrire une note.',
   selectionInfo: '{section}, mesure {bar}, note {note} : {pitch}, {duration}',
   issueCount: 'Problèmes : {count}',
   shortDurationsLater: 'Les triples et quadruples croches ne sont pas encore disponibles.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Cette durée dépasse la barre de mesure.',
   unknownChord:

@@ -60,12 +60,23 @@ export default {
   duplicateBar: 'Duplicar el compás',
   delete: 'Eliminar',
   deleteBar: 'Eliminar el compás',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Editar el acorde',
   hintSelect:
     'Haz clic en una nota para seleccionarla; haz clic en un silencio del pentagrama para escribir una nota en su lugar.',
   selectionInfo: '{section}, compás {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
   shortDurationsLater: 'Las fusas y semifusas aún no están disponibles.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Esa duración no cabe antes de la línea divisoria.',
   unknownChord:

@@ -60,12 +60,23 @@ export default {
   duplicateBar: 'Takt duplizieren',
   delete: 'Löschen',
   deleteBar: 'Takt löschen',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Klicken Sie auf eine Note, um sie auszuwählen, oder auf eine Pause im Notensystem, um dort eine Note einzugeben.',
   selectionInfo: '{section}, Takt {bar}, Note {note}: {pitch}, {duration}',
   issueCount: 'Probleme: {count}',
   shortDurationsLater: 'Zweiunddreißigstel- und Vierundsechzigstelnoten sind noch nicht verfügbar.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Dieser Notenwert reicht über den Taktstrich hinaus.',
   unknownChord:

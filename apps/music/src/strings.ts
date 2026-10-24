@@ -59,9 +59,20 @@ export const en = {
   delete: 'Delete',
   deleteBar: 'Delete the bar',
   editChord: 'Edit the chord',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   hintSelect: 'Click a note to select it; click a rest on the staff to write a note there.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
   issueCount: 'Issues: {count}',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   shortDurationsLater: '32nd and 64th notes are not available yet.',
   // refused edits
   crossesBarLine: 'That length does not fit before the bar line.',
@@ -191,6 +202,10 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 export type MusicStrings = Record<MusicKey, string>
+export interface MusicMessage {
+  key: MusicKey
+  params?: Params
+}
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')
 

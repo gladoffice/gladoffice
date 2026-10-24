@@ -57,11 +57,22 @@ export default {
   duplicateBar: 'שכפול התיבה',
   delete: 'מחיקה',
   deleteBar: 'מחיקת התיבה',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'עריכת האקורד',
   hintSelect: 'לחצו על תו כדי לבחור בו; לחצו על הפסקה בחמשה כדי לכתוב שם תו.',
   selectionInfo: '{section}, תיבה {bar}, תו {note}: {pitch}, {duration}',
   issueCount: 'בעיות: {count}',
   shortDurationsLater: 'חלקי שלושים ושתיים וחלקי שישים וארבע עדיין אינם זמינים.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'משך זה לא נכנס לפני קו התיבה.',
   unknownChord:

@@ -14,7 +14,7 @@
   import { cursorX, layoutScore, xForTick, type LaidSystem } from './layout'
   import type { BarRange } from './loop'
   import type { DrawnBar, DrawnStaff } from './notation'
-  import { trackName } from './names'
+  import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
@@ -41,11 +41,11 @@
     onBarMenu: (section: string, bar: number, at: { x: number; y: number }) => void
     /** a rest clicked on the staff becomes this pitch */
     onFill: (address: Address, pitch: number) => void
-    onFailure: (message: string) => void
+    onFailure: (key: MusicKey) => void
     /** the melody score (editable) or the full score (every track, read-only) */
     view: 'melody' | 'full'
     /** a click on the read-only full score: what to tell the user */
-    onReadOnly: (message: string) => void
+    onReadOnly: (track?: string) => void
     /** the selected bars and the looped ones, by place in the shown score */
     bars: BarRange | null
     loopBars: BarRange | null
@@ -109,7 +109,7 @@
         notation = loaded
         ready = true
       } catch (error) {
-        onFailure(t('scoreUnavailable'))
+        onFailure('scoreUnavailable')
         console.warn(error)
       }
     })()
@@ -224,11 +224,7 @@
       onBar(place, event.shiftKey)
       host.focus()
       const track = controller.doc.tracks.find((t) => t.id === staff.track)
-      onReadOnly(
-        track?.kind === 'notes'
-          ? t('fullReadOnly')
-          : t('fullAutoHint', { track: track ? trackName(track, strings) : t('role_drums') }),
-      )
+      onReadOnly(track?.kind === 'notes' ? undefined : (track?.id ?? 'drums'))
       return
     }
     if (y < chordTop(bar) + 22) {
@@ -330,12 +326,15 @@
   const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
 </script>
 
+<!-- The application surface accepts score keyboard commands. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="music-score"
   bind:this={host}
-  tabindex="-1"
+  tabindex="0"
   role="application"
   aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
+  title={t('keyboardShortcuts')}
 >
   <div class="music-paper" bind:this={paper}>
     <h1 class="music-title">{controller.doc.meta.title}</h1>
@@ -380,7 +379,7 @@
                 style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
                 title={issuesByBar
                   .get(`${bar.section}:${bar.bar}`)!
-                  .map((i) => i.message)
+                  .map((i) => formatIssue(i, controller.doc, strings))
                   .join('\n')}
               ></span>
             {/if}
@@ -434,6 +433,11 @@
               style:width="{bar.width}px"
               aria-label={t('barN', { n: place + 1 })}
               aria-pressed={inRange(bars, place)}
+              onclick={(event) => {
+                if (event.detail !== 0) return
+                onBar(place, event.shiftKey)
+                host.focus()
+              }}
               onpointerdown={(event) => {
                 if (event.button !== 0) return
                 event.preventDefault()

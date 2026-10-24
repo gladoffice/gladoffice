@@ -75,6 +75,8 @@ Decisions taken while building (change them if you disagree):
   sample's ending has G and A in one bar. A chord lasts until the next chord, across bar
   lines; a bar without a chord at beat 1 continues the previous chord. An unknown symbol
   is "no chord" for the accompaniment and an error in `check`.
+  Chord entries may be stored in any order; the arranger orders them by beat, and the
+  file gate rejects duplicate chord beats within a bar.
 - **Pattern overrides.** An auto track's pattern can be overridden per section and per
   bar (bar over section over track); `null` silences the track there. This expresses the
   sample's intro without drums, its busier B section and its ending with one kick.
@@ -123,6 +125,9 @@ offered as plain text to rename.
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
+- A score has at most 512 bars per section, 64 sections and 256 form entries;
+  structural ops reject growth past these shared file limits atomically, including
+  the form entry appended when a section is added or duplicated.
 - The JSON Schema is generated from the same zod schema into
   `packages/music-core/schema/gladmusic-1.json` (`bun run --filter @gladoffice/music-core
 schema`); a test fails when the committed file differs.
@@ -161,7 +166,8 @@ first notes track. A pitch is a MIDI number or a note name (`"F#5"`); a duration
 
 ## Check
 
-`checkScore(doc) → Issue[]` (`{ severity, code, message, section?, bar?, track? }`), for the
+`checkScore(doc) → Issue[]` (`{ severity, code, message, section?, bar?, track?, note?,
+beat?, value?, min?, max?, preset?, scope?, parameter? }`), for the
 UI and phase 2's `music_check`: bars under- or over-full (`bar-underfull`,
 `bar-overfull`), notes outside the instrument's range (`out-of-range`), unknown chord
 symbols (`unknown-chord`), parameters out of range (`param-range`), a form that is empty.
@@ -170,7 +176,9 @@ symbols (`unknown-chord`), parameters out of range (`param-range`), a form that 
 
 `arrange(doc)` expands the form into a flat timeline (beats are quarter notes) and an
 event list per track: `{ start, dur, pitches, vel, bar }` (`bar` is the bar's index in the
-expanded form). Notes tracks follow their bars, joining tied notes of the same pitch.
+expanded form). Notes tracks follow their bars, joining tied notes of the same pitch
+only when the previous event ends exactly at the next onset; an underfull gap drops
+the pending tie and preserves the next note's onset and duration.
 Auto tracks follow the chord timeline and their effective pattern in each bar:
 
 - `pad {low}`: one event per chord span, every chord tone at its lowest MIDI pitch at or
@@ -180,7 +188,8 @@ Auto tracks follow the chord timeline and their effective pattern in each bar:
   order restarting at each chord.
 - `bass {low, hits: [{beat, dur, interval}]}`: per chord span the root at or above `low`
   plus `interval` semitones, at `beat` within each bar-long stretch of the span, for hits
-  that fall inside the span.
+  that fall inside the span; each bar skips repetitions whose hits cannot reach it,
+  so a long sustained chord does not cause quadratic pattern traversal.
 - `drums {steps, pitch?}`: one 16th-note step per entry (a velocity, 0 is off), relative
   to the bar; `steps` has the bar's tick count.
 
@@ -261,12 +270,21 @@ cached segments.
   brief's list was one off). 1 (64th) and 2 (32nd) are not in phase 1 and show a hint.
   `.` toggles the dot, `0` and Delete make a rest, N inserts a copy of the selected note
   after it and selects it. Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
+  The score is in the Tab order; Alt+↑/↓ switches notes tracks at the same musical
+  position, and ←/→ starts or moves note selection across bars. Shortcuts run only on
+  the score surface or editor body; native controls keep Space and Enter activation.
+  N at a bar boundary inserts before the existing next bar's first event, using the
+  same push/cut rule as insertion inside a bar.
 - **Insert**: clicking a rest on the staff turns it into a note at the clicked pitch
   (the key signature's accidental applies); N steps on.
 - **Chords**: clicking above a bar opens its chord editor at that beat, with the diatonic
   chords of the key as suggestions; an unknown symbol is refused with a message.
+  The toolbar's Add/Edit chord button and C open the selected bar and beat (beat 1
+  for a bar selection); Escape closes the editor and returns focus to the score.
 - **Bars and sections**: add, duplicate and delete from the toolbar and the bar's context
   menu; add, rename and delete sections; edit the form.
+  Bar toolbar actions use the explicitly selected bar in either view and are disabled
+  without one; the full score remains read-only for notes and chords.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
   mute and solo; the master (reverb, drive, gain, limiter); song settings (title,
   composer, tempo, key, time signature).
@@ -293,7 +311,14 @@ playback inside the loop`.
   centred and is left out of it; beat 1 of a bar with no note is where the notes start.
   Test: `at beat 1 of every bar the cursor is at the bar first note, in both views`.
 - **Check**: issues are listed under the score and their bars are marked.
+  Issues carry structured code parameters and keep English fallback text for agent
+  callers; both issue tooltips use the current dictionary, including locations and
+  numeric ranges. Existing warnings, chord errors and full-score hints also follow
+  live language changes. Overlays clamp to an 8 px viewport margin, flip above their
+  anchor when needed and scroll internally when taller than the viewport.
 - **Theme and language**: chrome takes the tokens and `--kind-music*`; 21 languages, live.
+  Selection, cursor, loop, bar-number, issue and chord-hover feedback use semantic
+  light/dark tokens; the paper, notation ink and paper edge stay fixed.
 - **AI**: phase 1 has no AI control of its own; the shell's agent dock reaches the editor
   through its agent surface. `setAi` is kept for the controls phase 2 adds.
 
@@ -403,16 +428,37 @@ SoundFont instruments, Firefox and WebKit E2E.
 
 ## Acceptance (test names)
 
+- `transposes selected notes by an octave with Ctrl or Command arrows only in melody view`
+- `inserts at the next bar boundary without overwriting its first note`
+- `bar toolbar actions use the selected full-score bar and disable without a selection`
+- `keyboard users switch tracks and add or edit a chord at the selected beat`
+- `native controls keep Space and Enter while score Space toggles playback`
+- `chord editors and context menus flip and clamp inside the viewport`
+- `music check exposes structured issue values, ranges and locations`
+- `issue tooltips format codes and locations using the current dictionary`
+- `existing warnings, chord errors and full-score hints follow live language changes`
+- `music feedback overlays use shared light and dark tokens while paper stays fixed`
 - `music file round-trips the sample score byte-identically`
 - `music parse rejects unknown schema versions and malformed bars`
+- `music parse rejects duplicate chord beats with the bar path`
 - `music schema file matches the zod schema`
 - `music ops keep every bar exactly full`
 - `music ops transpose diatonically within the key`
 - `music ops reject an unknown chord symbol with the op index and usage`
 - `music ops are atomic`
+- `music ops enforce bar limits atomically and round-trip at capacity`
+- `music ops enforce section limits atomically and round-trip at capacity`
+- `music ops enforce implicit form growth atomically and round-trip at capacity`
+- `music ops enforce the form limit atomically and round-trip at capacity`
+- `music ops allow adding a section with the maximum bar count`
 - `music check reports underfull bars, unknown chords and notes out of range`
 - `music arrange expands auto tracks from chords and patterns`
+- `music arrange preserves harmony changes from unsorted chord entries`
 - `music arrange joins tied notes across a bar line`
+- `music arrange drops a tie across an underfull bar without moving the next note`
+- `music arrange keeps the sample bass events unchanged`
+- `music arrange preserves bass hits from earlier repetitions and mid-bar chords`
+- `music arrange traverses bass patterns linearly for a long sustained chord`
 - `music sample has 27 bars and lasts the reference length within a beat`
 - `music synth renders deterministically for the same score and seed`
 - `music synth partial render equals the matching slice of a full render`

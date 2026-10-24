@@ -59,11 +59,22 @@ export default {
   duplicateBar: 'Powiel takt',
   delete: 'Usuń',
   deleteBar: 'Usuń takt',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Edytuj akord',
   hintSelect: 'Kliknij nutę, aby ją zaznaczyć; kliknij pauzę na pięciolinii, aby wstawić tam nutę.',
   selectionInfo: '{section}, takt {bar}, nuta {note}: {pitch}, {duration}',
   issueCount: 'Problemy: {count}',
   shortDurationsLater: 'Trzydziestodwójki i sześćdziesięcioczwórki nie są jeszcze dostępne.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Ta wartość rytmiczna wykracza poza kreskę taktową.',
   unknownChord:

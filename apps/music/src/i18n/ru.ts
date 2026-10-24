@@ -59,12 +59,23 @@ export default {
   duplicateBar: 'Дублировать такт',
   delete: 'Удалить',
   deleteBar: 'Удалить такт',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Изменить аккорд',
   hintSelect:
     'Щёлкните ноту, чтобы выбрать её; щёлкните паузу на нотном стане, чтобы вставить ноту на её место.',
   selectionInfo: '{section}, такт {bar}, нота {note}: {pitch}, {duration}',
   issueCount: 'Проблемы: {count}',
   shortDurationsLater: 'Тридцать вторые и шестьдесят четвёртые ноты пока недоступны.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Нота такой длительности не помещается до тактовой черты.',
   unknownChord:

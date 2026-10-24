@@ -57,11 +57,22 @@ export default {
   duplicateBar: '마디 복제',
   delete: '삭제',
   deleteBar: '마디 삭제',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: '코드 편집',
   hintSelect: '음표를 클릭하면 선택됩니다. 보표의 쉼표를 클릭하면 그 자리에 음표를 입력합니다.',
   selectionInfo: '{section}, {bar}번째 마디, {note}번째 음표: {pitch}, {duration}',
   issueCount: '문제: {count}개',
   shortDurationsLater: '32분음표와 64분음표는 아직 사용할 수 없습니다.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: '이 길이는 마디선을 넘습니다.',
   unknownChord:

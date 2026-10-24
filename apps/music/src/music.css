@@ -9,14 +9,6 @@
   --music-paper: #ffffff;
   --music-ink: #000000;
   --music-paper-edge: rgb(0 0 0 / 12%);
-  --music-select: rgb(25 113 194 / 22%);
-  --music-select-edge: #1971c2;
-  --music-cursor: #e8590c;
-  --music-loop: #2f9e44;
-  --music-loop-band: rgb(47 158 68 / 10%);
-  --music-bar-number: #868e96;
-  --music-issue: rgb(224 49 49 / 55%);
-  --music-chord-hover: rgb(25 113 194 / 12%);
 
   display: flex;
   flex-direction: column;
@@ -511,6 +503,10 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+  box-sizing: border-box;
+  max-width: calc(100dvw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
 }
 .music-popover {
   width: 280px;

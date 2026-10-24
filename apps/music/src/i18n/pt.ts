@@ -60,12 +60,23 @@ export default {
   duplicateBar: 'Duplicar o compasso',
   delete: 'Excluir',
   deleteBar: 'Excluir o compasso',
+  addEditChord: 'Add/Edit chord',
+  keyboardShortcuts:
+    'Left/Right: select notes; Alt+Up/Down: switch tracks; C: add or edit a chord; Space: play or stop.',
   editChord: 'Editar o acorde',
   hintSelect:
     'Clique em uma nota para selecioná-la; clique em uma pausa na pauta para inserir uma nota nessa posição.',
   selectionInfo: '{section}, compasso {bar}, nota {note}: {pitch}, {duration}',
   issueCount: 'Problemas: {count}',
   shortDurationsLater: 'Fusas e semifusas ainda não estão disponíveis.',
+  issueBarLength: 'The bar holds {value} of {max} sixteenths.',
+  issuePitchRange: 'Pitch {value} is outside {preset}’s range {min}–{max}.',
+  issueUnknownKey: 'Unknown key “{value}”.',
+  issueParameterRange: '{parameter}: {value} is outside {min}–{max}.',
+  issueEmptyForm: 'The play order contains no section. Add a section in Song settings.',
+  issueLocation: '{section}, bar {bar}',
+  issueNote: 'Note {note}',
+  issueBeat: 'Beat {beat}',
   // refused edits
   crossesBarLine: 'Essa duração não cabe antes da barra de compasso.',
   unknownChord:
