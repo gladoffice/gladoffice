@@ -51,9 +51,14 @@ const bandLimited = (amps: number[], f: number, sr: number) =>
   wavetable(amps.slice(0, Math.max(1, Math.ceil(sr / 2 / f) - 1)))
 
 /** How long the event sounds, in seconds, for a note held `hold` seconds. */
-export function voiceSeconds(preset: InstrumentPreset, p: Params, hold: number): number {
+export function voiceSeconds(
+  preset: InstrumentPreset,
+  p: Params,
+  hold: number,
+  pizz = false,
+): number {
   const voice = classicVoice(preset) ?? voiceOf(preset)
-  if (voice) return voice.seconds(p, hold)
+  if (voice) return ((pizz && voice.pizzicato) || voice).seconds(p, hold)
   switch (preset) {
     case 'bass':
       return hold * 0.95 + p.release!
@@ -608,7 +613,7 @@ export function renderVoice(
   rng: Random,
   context?: import('./instruments/voice').VoiceContext,
 ): Float64Array {
-  const n = Math.max(1, Math.ceil(voiceSeconds(preset, p, hold) * sr))
+  const n = Math.max(1, Math.ceil(voiceSeconds(preset, p, hold, !!context?.pizz) * sr))
   const voice = classicVoice(preset) ?? voiceOf(preset)
   if (voice) return renderFamilyVoice(voice, p, pitches, hold, vel, sr, n, rng, context)
   let out: Float64Array
@@ -663,7 +668,8 @@ function renderFamilyVoice(
   const list = voice.drum ? [pitches[0] ?? 60] : pitches
   const out = new Float64Array(n)
   for (const midi of list) {
-    const one = voice.render({ f: mtof(midi), midi, hold, vel, p, sr, n, rng, ...context })
+    const render = (context?.pizz && voice.pizzicato?.render) || voice.render
+    const one = render({ f: mtof(midi), midi, hold, vel, p, sr, n, rng, ...context })
     const len = Math.min(n, one.length)
     for (let i = 0; i < len; i++) out[i] = out[i]! + one[i]!
   }

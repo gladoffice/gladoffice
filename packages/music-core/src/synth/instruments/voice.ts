@@ -15,6 +15,8 @@ export const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12)
 export interface VoiceContext {
   /** Previous monophonic MIDI pitch, only when its held duration reaches this onset. */
   previousMidi?: number
+  /** Played pizzicato (docs/spec/music.md, Schema 3): voices with `pizzicato` pluck. */
+  pizz?: boolean
 }
 
 export interface VoiceInput extends VoiceContext {
@@ -50,6 +52,8 @@ export interface Voice {
   drum?: true
   /** Request explicit previous-pitch context for connected monophonic notes. */
   legato?: true
+  /** A string's pizzicato: plucked instead of bowed. */
+  pizzicato?: Pick<Voice, 'seconds' | 'render'>
   /** How long the event sounds, in seconds, for a note held `hold` seconds. */
   seconds(p: Params, hold: number): number
   /**

@@ -684,4 +684,46 @@ describe('Standard MIDI File interchange', () => {
       .map((t) => t.find((e) => (e.status & 0xf0) === 0xc0)!.status & 15)
     expect(channels).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15])
   })
+
+  it('music MIDI plays tremolos, ornaments, accents and pizzicato', () => {
+    const doc = score([
+      {
+        notes: {
+          p: [
+            n(60, 4, { trem: { marks: 1 }, tech: 'pizz' }),
+            n(64, 4, { orn: { type: 'mordent', lower: 62 } }),
+            n(67, 4, { dyn: 'p' }),
+            n(69, 4, { dyn: 'sf', tech: 'arco' }),
+          ],
+        },
+      },
+    ])
+    doc.tracks[0]!.instrument = { preset: 'violin', params: defaultParams('violin') }
+    const wire = readWire(exportMidi(doc).bytes)
+    const ons = wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0x90).map((e) => [
+      e.at,
+      e.data[0],
+      e.data[1],
+    ])
+    // two repeated eighths, a mordent of 32nds, then p and the sf peak
+    expect(ons).toEqual([
+      [0, 60, 127],
+      [240, 60, 127],
+      [480, 64, 127],
+      [540, 62, 127],
+      [600, 64, 127],
+      [960, 67, 51],
+      [1440, 69, 108],
+    ])
+    const programs = wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0xc0).map((e) => [
+      e.at,
+      e.data[0],
+    ])
+    // the violin's program, pizzicato strings for the first beat, then the violin again
+    expect(programs).toEqual([
+      [0, 40],
+      [0, 45],
+      [1440, 40],
+    ])
+  })
 })

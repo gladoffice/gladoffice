@@ -4,6 +4,6 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gladmusicJsonSchema } from '../src/file'
 
-const target = fileURLToPath(new URL('../schema/gladmusic-2.json', import.meta.url))
+const target = fileURLToPath(new URL('../schema/gladmusic-3.json', import.meta.url))
 writeFileSync(target, `${JSON.stringify(gladmusicJsonSchema(), null, 2)}\n`)
 console.log(`wrote ${target}`)

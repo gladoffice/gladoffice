@@ -433,6 +433,9 @@ export function importMidi(bytes: Uint8Array, options: { title?: string } = {}):
 }
 
 /** A score as a type 1 Standard MIDI File, auto tracks written out as notes. */
+/** GM Pizzicato Strings, zero-based */
+const PIZZICATO = 45
+
 export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: InterchangeNote[] } {
   const arr = arrange(doc)
   const report: InterchangeNote[] = []
@@ -546,6 +549,11 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
           if (note.grace) notation.add('grace notes')
           if (note.dyn || note.hairpin) notation.add('dynamics and hairpins')
           if (note.art?.length) notation.add('articulations')
+          if (note.slur) notation.add('slurs')
+          if (note.orn || note.trem) notation.add('ornaments and tremolos')
+          if (note.tech) notation.add('pizzicato and arco')
+          if (note.words || note.rehearsal || note.ottava || note.hairpinText)
+            notation.add('expression text, rehearsal marks and octave lines')
         }
         if (notation.size)
           report.push({
@@ -583,9 +591,16 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
         part: track.name,
         what: 'track mix settings (gain, pan, reverb, mute and solo)',
       })
+    const program = programForPreset(track.instrument.preset)
+    let pizzicato = false
     for (const event of events) {
       const start = tick(event.start, track.name),
         end = Math.max(start + 1, tick(event.start + event.dur, track.name))
+      // pizzicato plays as GM Pizzicato Strings (docs/spec/music.md, MIDI)
+      if (!isDrum && !!event.pizz !== pizzicato) {
+        pizzicato = !!event.pizz
+        wire.push({ at: start, order: 3, data: [0xc0 | channel, pizzicato ? PIZZICATO : program] })
+      }
       const vel = Math.max(1, Math.min(127, Math.round(event.vel * 127)))
       for (const pitch of event.pitches) {
         const key = isDrum ? (drumKeyForPreset(track.instrument.preset) ?? pitch) : pitch

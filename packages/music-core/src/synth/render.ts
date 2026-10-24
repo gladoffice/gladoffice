@@ -23,7 +23,16 @@ export interface SegmentSpec {
   start: number
   /** samples the segment lasts */
   length: number
-  events: { offset: number; hold: number; pitches: number[]; vel: number; previousMidi?: number }[]
+  events: {
+    offset: number
+    hold: number
+    pitches: number[]
+    vel: number
+    previousMidi?: number
+    /** schema 3 */
+    pizz?: true
+    recover?: number
+  }[]
   params: Record<string, number>
 }
 
@@ -54,13 +63,21 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         // legato instruments glide from the previous note when it reaches this one (in beats,
         // so tempo changes do not matter)
         const connected =
+          e.from === undefined &&
           previous &&
           e.pitches.length === 1 &&
           previous.pitches.length === 1 &&
           previous.start < e.start &&
           previous.start + previous.dur >= e.start - 1e-9
+        const pizz: true | undefined =
+          e.pizz && voiceOf(track.instrument.preset)?.pizzicato ? true : undefined
         return {
           ...(connected ? { previousMidi: previous.pitches[0]! } : {}),
+          ...(e.from !== undefined && e.pitches.length === 1 && !pizz
+            ? { previousMidi: e.from }
+            : {}),
+          ...(pizz ? { pizz } : {}),
+          ...(e.recover !== undefined && e.recover !== 1 ? { recover: e.recover } : {}),
           offset: Math.round(secondsFor(arrangement, barStart, e.start - barStart) * sr),
           hold: secondsFor(arrangement, e.start, e.dur),
           pitches: e.pitches,
@@ -69,7 +86,9 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
       })
       const length = Math.max(
         ...placed.map(
-          (e) => e.offset + Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold) * sr),
+          (e) =>
+            e.offset +
+            Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold, !!e.pizz) * sr),
         ),
       )
       const key = JSON.stringify([track.instrument.preset, params, sr, doc.seed, placed])
@@ -88,6 +107,9 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
 
 const DRUMS = new Set<string>(DRUM_PRESETS)
 
+/** seconds: the time constant of an accent's fall to the level after it */
+const RECOVER_SECONDS = 0.12
+
 /** Rendered voices by content, so a repeated note or drum hit renders once. */
 const voices = new Map<string, Float32Array>()
 let voiceSamples = 0
@@ -105,7 +127,7 @@ function voiceFor(
 ): Float32Array {
   const preset = spec.track.instrument.preset
   const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${DRUMS.has(preset) ? `:${event.offset}` : ''}`
-  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}`
+  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}${event.pizz ? '|pizz' : ''}${event.recover === undefined ? '' : `|recover:${event.recover}`}`
   const cached = voices.get(key)
   if (cached) return cached
   const rendered = Float32Array.from(
@@ -117,9 +139,18 @@ function voiceFor(
       event.vel,
       sr,
       mulberry32(hash32(content, seed)),
-      { previousMidi: event.previousMidi },
+      { previousMidi: event.previousMidi, ...(event.pizz ? { pizz: true } : {}) },
     ),
   )
+  if (event.recover !== undefined) {
+    // an accent dynamic: from its peak back to the level after it
+    const k = Math.exp(-1 / (RECOVER_SECONDS * sr))
+    let fall = 1
+    for (let i = 0; i < rendered.length; i++) {
+      rendered[i] = rendered[i]! * (event.recover + (1 - event.recover) * fall)
+      fall *= k
+    }
+  }
   if (voiceSamples + rendered.length > VOICE_BUDGET) {
     voices.clear()
     voiceSamples = 0

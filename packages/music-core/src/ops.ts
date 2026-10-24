@@ -24,8 +24,17 @@ import {
   patternSchema,
   pedalSchema,
   rampSchema,
+  slurSchema,
+  hairpinTextSchema,
+  tremoloSchema,
+  ornamentSchema,
+  techniqueSchema,
+  ottavaSchema,
+  wordsSchema,
+  rehearsalSchema,
 } from './file'
 import {
+  ornamentNeeds,
   ARTICULATIONS,
   BPM_RANGE,
   DURATION_BASES,
@@ -66,6 +75,7 @@ import {
 } from './model'
 import {
   diatonicStep,
+  ornamentNeighbor,
   keyName,
   parseChord,
   parseKey,
@@ -215,7 +225,12 @@ const OP_SCHEMAS = {
       note: noteNo,
       track: trackRef.optional(),
       voice: voiceNo.optional(),
-      dyn: dynamicSchema.nullable().optional().describe('pp p mp mf f ff; null removes'),
+      dyn: dynamicSchema
+        .nullable()
+        .optional()
+        .describe(
+          'pppp to ffff, or an accent: sf sfz sffz fz rf rfz fp sfp sfpp fzp; null removes',
+        ),
       hairpin: hairpinSchema
         .nullable()
         .optional()
@@ -229,8 +244,43 @@ const OP_SCHEMAS = {
         .max(4)
         .optional()
         .describe('staccato, accent, tenuto, fermata: replaces the list; [] clears'),
+      slur: slurSchema
+        .nullable()
+        .optional()
+        .describe('slur numbers that start and end here, e.g. {"start":[1]}; null removes'),
+      hairpinText: hairpinTextSchema
+        .nullable()
+        .optional()
+        .describe(
+          'write this event\'s cresc/dim hairpin as words, e.g. {"text":"cresc.","dashes":true}',
+        ),
+      trem: tremoloSchema
+        .nullable()
+        .optional()
+        .describe(
+          'tremolo slashes {marks 1-4, pair? (with the next note), unmeasured?}; null removes',
+        ),
+      orn: ornamentSchema
+        .nullable()
+        .optional()
+        .describe(
+          "trill, turn, delayedTurn, invertedTurn, delayedInvertedTurn, mordent, invertedMordent; upper/lower default to the key's neighbours; null removes",
+        ),
+      tech: techniqueSchema
+        .nullable()
+        .optional()
+        .describe('pizz or arco from here on; null removes'),
+      ottava: ottavaSchema
+        .nullable()
+        .optional()
+        .describe('8va 8vb 15ma 15mb start a drawn octave shift, end stops it; null removes'),
+      words: wordsSchema
+        .or(z.array(z.string()).max(0))
+        .optional()
+        .describe('expression text (dolce, espressivo, marcato…): replaces the list; [] clears'),
+      rehearsal: rehearsalSchema.nullable().optional().describe('a rehearsal mark; null removes'),
     })
-    .describe("An event's dynamic, hairpin, pedal and articulations"),
+    .describe("An event's dynamic, hairpin, pedal, articulations and other marks"),
   set_chord: z
     .strictObject({
       op: z.literal('set_chord'),
@@ -265,6 +315,16 @@ const OP_SCHEMAS = {
         .nullable()
         .optional()
         .describe('BPM from this bar'),
+      tempoAt: z
+        .array(
+          z.strictObject({
+            at: z.number().int().min(1),
+            bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max),
+          }),
+        )
+        .nullable()
+        .optional()
+        .describe('tempo changes inside the bar: ticks from its start (192 a whole) and BPM'),
       ramp: rampSchema
         .nullable()
         .optional()
@@ -977,6 +1037,8 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
             event.pitch = move(event.pitch)
             if (event.chord) event.chord = event.chord.map(move)
             if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
+            if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
+            if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
             moved++
           }
           list.save()
@@ -1074,7 +1136,38 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       checkNote(list.events, op.note)
       const event = list.events[op.note - 1]!
       const marks = event as unknown as Record<string, unknown>
-      for (const key of ['dyn', 'hairpin', 'pedal'] as const) {
+      if (op.orn) {
+        const needs = ornamentNeeds(op.orn.type)
+        if (event.pitch === null) throw rejected('a rest has no ornament', op.op)
+        const key = barKey(list.context)
+        marks.orn = {
+          type: op.orn.type,
+          ...(needs.upper
+            ? { upper: op.orn.upper ?? ornamentNeighbor(event.pitch, 1, key, op.orn.accUpper) }
+            : {}),
+          ...(needs.lower
+            ? { lower: op.orn.lower ?? ornamentNeighbor(event.pitch, -1, key, op.orn.accLower) }
+            : {}),
+          ...(op.orn.accUpper !== undefined ? { accUpper: op.orn.accUpper } : {}),
+          ...(op.orn.accLower !== undefined ? { accLower: op.orn.accLower } : {}),
+          ...(op.orn.line && op.orn.type === 'trill' ? { line: true } : {}),
+        }
+      } else if (op.orn === null) delete marks.orn
+      if (op.words !== undefined) {
+        if (op.words.length) marks.words = [...op.words]
+        else delete marks.words
+      }
+      for (const key of [
+        'dyn',
+        'hairpin',
+        'pedal',
+        'slur',
+        'hairpinText',
+        'trem',
+        'tech',
+        'ottava',
+        'rehearsal',
+      ] as const) {
         const value = op[key]
         if (value === undefined) continue
         if (value === null) delete marks[key]
@@ -1086,7 +1179,26 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         else delete event.art
       }
       list.save()
-      const set = (['dyn', 'hairpin', 'pedal', 'art'] as const).filter((k) => op[k] !== undefined)
+      if (event.hairpinText && event.hairpin !== 'cresc' && event.hairpin !== 'dim')
+        throw rejected('hairpinText needs a hairpin "cresc" or "dim" on the event', op.op)
+      if (event.trem && (event.pitch === null || event.grace))
+        throw rejected('a tremolo needs a note that takes time', op.op)
+      const set = (
+        [
+          'dyn',
+          'hairpin',
+          'pedal',
+          'art',
+          'slur',
+          'hairpinText',
+          'trem',
+          'orn',
+          'tech',
+          'ottava',
+          'words',
+          'rehearsal',
+        ] as const
+      ).filter((k) => op[k] !== undefined)
       return `${section.name} bar ${op.bar} note ${op.note}: ${set.join(', ') || 'no change'}`
     }
     case 'set_bar': {
@@ -1107,6 +1219,7 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       put('timeSig', op.timeSig && [op.timeSig[0], op.timeSig[1]])
       put('tempo', op.tempo)
       put('ramp', op.ramp && { bpm: op.ramp.bpm, bars: op.ramp.bars })
+      put('tempoAt', op.tempoAt && op.tempoAt.map((t) => ({ at: t.at, bpm: t.bpm })))
       put('repeatStart', op.repeatStart)
       put('repeatEnd', op.repeatEnd)
       put('ending', op.ending && [...new Set(op.ending)].sort((x, y) => x - y))

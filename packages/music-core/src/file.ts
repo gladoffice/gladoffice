@@ -6,8 +6,12 @@
 import { z } from 'zod'
 import {
   ARTICULATIONS,
+  BASIC_DYNAMICS,
   DURATION_BASES,
   DYNAMICS,
+  ORNAMENTS,
+  OTTAVAS,
+  ornamentNeeds,
   PRESET_NAMES,
   SCHEMA_VERSION,
   SCHEMA_VERSIONS,
@@ -65,6 +69,43 @@ export const dynamicSchema = z.enum(DYNAMICS)
 export const hairpinSchema = z.enum(['cresc', 'dim', 'end'])
 export const pedalSchema = z.enum(['down', 'up', 'change'])
 export const graceSchema = z.enum(['acciaccatura', 'appoggiatura'])
+const slurNumbers = z
+  .array(z.number().int().min(1).max(16))
+  .min(1)
+  .max(16)
+  .refine((list) => new Set(list).size === list.length, 'slur numbers are listed once')
+export const slurSchema = z.strictObject({
+  start: slurNumbers.optional(),
+  end: slurNumbers.optional(),
+})
+export const hairpinTextSchema = z.strictObject({
+  text: z.string().min(1).max(40),
+  dashes: z.literal(true).optional(),
+})
+export const tremoloSchema = z.strictObject({
+  marks: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  pair: z.literal(true).optional(),
+  unmeasured: z.literal(true).optional(),
+})
+const writtenAlter = z.union([
+  z.literal(-2),
+  z.literal(-1),
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+])
+export const ornamentSchema = z.strictObject({
+  type: z.enum(ORNAMENTS),
+  upper: midi.optional(),
+  lower: midi.optional(),
+  accUpper: writtenAlter.optional(),
+  accLower: writtenAlter.optional(),
+  line: z.literal(true).optional(),
+})
+export const techniqueSchema = z.enum(['pizz', 'arco'])
+export const ottavaSchema = z.enum(OTTAVAS)
+export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
+export const rehearsalSchema = z.string().min(1).max(20)
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
   bars: z.number().int().min(1).max(512),
@@ -83,6 +124,14 @@ export const noteEventSchema = z.strictObject({
   dyn: dynamicSchema.optional(),
   hairpin: hairpinSchema.optional(),
   pedal: pedalSchema.optional(),
+  slur: slurSchema.optional(),
+  hairpinText: hairpinTextSchema.optional(),
+  trem: tremoloSchema.optional(),
+  orn: ornamentSchema.optional(),
+  tech: techniqueSchema.optional(),
+  ottava: ottavaSchema.optional(),
+  words: wordsSchema.optional(),
+  rehearsal: rehearsalSchema.optional(),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -137,6 +186,20 @@ export const barSchema = z.strictObject({
     .optional(),
   tempo: bpmSchema.optional(),
   ramp: rampSchema.optional(),
+  tempoAt: z
+    .array(
+      z.strictObject({
+        at: z
+          .number()
+          .int()
+          .min(1)
+          .max(16 * 192),
+        bpm: bpmSchema,
+      }),
+    )
+    .min(1)
+    .max(16)
+    .optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
   ending: z.array(z.number().int().min(1).max(16)).min(1).max(16).optional(),
@@ -177,7 +240,7 @@ export const trackSchema = z.strictObject({
 
 export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
-  schema: z.union([z.literal(1), z.literal(2)]),
+  schema: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   meta: z.strictObject({
     title: z.string().max(200),
     composer: z.string().max(200).optional(),
@@ -217,7 +280,7 @@ export const musicDocSchema = z.strictObject({
   }),
 })
 
-/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-2.json). */
+/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-3.json). */
 export function gladmusicJsonSchema(): Record<string, unknown> {
   return {
     $id: `https://gladoffice.com/schema/gladmusic-${SCHEMA_VERSION}.json`,
@@ -266,6 +329,11 @@ export function parseMusicFile(input: Uint8Array | string): MusicDoc {
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
   const doc = parsed.data as MusicDoc
+  if (doc.schema < 3) {
+    const path = schema3Path(doc)
+    if (path)
+      throw new MusicFileError(`needs schema 3 (the file says "schema": ${doc.schema})`, path)
+  }
   if (doc.schema === 1) {
     const path = schema2Path(doc)
     if (path) throw new MusicFileError('needs schema 2 (the file says "schema": 1)', path)
@@ -320,8 +388,38 @@ export function schema2Path(doc: MusicDoc): string | undefined {
   return undefined
 }
 
+const EVENT_V3: (keyof NoteEvent)[] = [
+  'slur',
+  'hairpinText',
+  'trem',
+  'orn',
+  'tech',
+  'ottava',
+  'words',
+  'rehearsal',
+]
+
+/** The JSON path of the first schema 3 feature the score uses, or undefined. */
+export function schema3Path(doc: MusicDoc): string | undefined {
+  for (const [s, section] of doc.sections.entries())
+    for (const [b, bar] of section.bars.entries()) {
+      const at = `sections[${s}].bars[${b}]`
+      if (bar.tempoAt !== undefined) return `${at}.tempoAt`
+      for (const [trackId, events] of Object.entries(bar.notes))
+        for (const [e, event] of events.entries()) {
+          const here = `${at}.notes.${trackId}[${e}]`
+          const key = EVENT_V3.find((k) => event[k] !== undefined)
+          if (key) return `${here}.${key}`
+          if (event.dyn && !(BASIC_DYNAMICS as readonly string[]).includes(event.dyn))
+            return `${here}.dyn`
+        }
+    }
+  return undefined
+}
+
 /** The lowest schema that holds the score (docs/spec/music.md, File format). */
-export const requiredSchema = (doc: MusicDoc): SchemaVersion => (schema2Path(doc) ? 2 : 1)
+export const requiredSchema = (doc: MusicDoc): SchemaVersion =>
+  schema3Path(doc) ? 3 : schema2Path(doc) ? 2 : 1
 
 /** Tuplet groups close exactly; grace notes are notes, untied and outside a group's count. */
 function validateVoice(events: NoteEvent[], at: (index: number) => string): void {
@@ -414,6 +512,14 @@ export function validateReferences(doc: MusicDoc): void {
           `${barAt}.partial`,
         )
       checkOverrides(bar.patterns, barAt)
+      const length = bar.partial ?? barTicks(contexts[b]!.timeSig)
+      bar.tempoAt?.forEach((change, i) => {
+        if (change.at >= length || (i > 0 && change.at <= bar.tempoAt![i - 1]!.at))
+          throw new MusicFileError(
+            "tempoAt positions increase and lie inside the bar's ticks",
+            `${barAt}.tempoAt[${i}]`,
+          )
+      })
       for (const chord of bar.chords ?? [])
         if (chord.beat > beats)
           throw new MusicFileError(
@@ -437,9 +543,48 @@ export function validateReferences(doc: MusicDoc): void {
             )
           if (event.chord && event.pitch === null)
             throw new MusicFileError('a rest has no chord', `${barAt}.notes.${trackId}[${e}].chord`)
+          const here = `${barAt}.notes.${trackId}[${e}]`
+          if (event.orn) {
+            const needs = ornamentNeeds(event.orn.type)
+            if (event.pitch === null)
+              throw new MusicFileError('a rest has no ornament', `${here}.orn`)
+            if (needs.upper !== (event.orn.upper !== undefined))
+              throw new MusicFileError(
+                needs.upper
+                  ? `a ${event.orn.type} needs its upper auxiliary`
+                  : `a ${event.orn.type} has no upper auxiliary`,
+                `${here}.orn`,
+              )
+            if (needs.lower !== (event.orn.lower !== undefined))
+              throw new MusicFileError(
+                needs.lower
+                  ? `a ${event.orn.type} needs its lower auxiliary`
+                  : `a ${event.orn.type} has no lower auxiliary`,
+                `${here}.orn`,
+              )
+            if (event.orn.line && event.orn.type !== 'trill')
+              throw new MusicFileError('only a trill has a wavy line', `${here}.orn.line`)
+          }
+          if (event.hairpinText && event.hairpin !== 'cresc' && event.hairpin !== 'dim')
+            throw new MusicFileError(
+              'hairpinText needs a hairpin "cresc" or "dim" on the same event',
+              `${here}.hairpinText`,
+            )
+          if (event.trem && (event.pitch === null || event.grace))
+            throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
         })
         for (const voice of VOICE_NUMBERS) {
           const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
+          const own = voiceEvents(events, voice)
+          own.forEach((event, i) => {
+            if (!event.trem?.pair) return
+            const next = own.slice(i + 1).find((n) => !n.grace)
+            if (!next || next.pitch === null || next.trem?.pair)
+              throw new MusicFileError(
+                'a two-note tremolo needs a following note in its voice and bar',
+                `${barAt}.notes.${trackId}[${indices[i]}].trem`,
+              )
+          })
           validateVoice(
             voiceEvents(events, voice),
             (i) => `${barAt}.notes.${trackId}[${indices[i]}]`,
@@ -480,6 +625,47 @@ function canonical(doc: MusicDoc): MusicDoc {
     ...(e.dyn ? { dyn: e.dyn } : {}),
     ...(e.hairpin ? { hairpin: e.hairpin } : {}),
     ...(e.pedal ? { pedal: e.pedal } : {}),
+    ...(e.slur
+      ? {
+          slur: {
+            ...(e.slur.start ? { start: [...e.slur.start] } : {}),
+            ...(e.slur.end ? { end: [...e.slur.end] } : {}),
+          },
+        }
+      : {}),
+    ...(e.hairpinText
+      ? {
+          hairpinText: {
+            text: e.hairpinText.text,
+            ...(e.hairpinText.dashes ? { dashes: true as const } : {}),
+          },
+        }
+      : {}),
+    ...(e.trem
+      ? {
+          trem: {
+            marks: e.trem.marks,
+            ...(e.trem.pair ? { pair: true as const } : {}),
+            ...(e.trem.unmeasured ? { unmeasured: true as const } : {}),
+          },
+        }
+      : {}),
+    ...(e.orn
+      ? {
+          orn: {
+            type: e.orn.type,
+            ...(e.orn.upper !== undefined ? { upper: e.orn.upper } : {}),
+            ...(e.orn.lower !== undefined ? { lower: e.orn.lower } : {}),
+            ...(e.orn.accUpper !== undefined ? { accUpper: e.orn.accUpper } : {}),
+            ...(e.orn.accLower !== undefined ? { accLower: e.orn.accLower } : {}),
+            ...(e.orn.line ? { line: true as const } : {}),
+          },
+        }
+      : {}),
+    ...(e.tech ? { tech: e.tech } : {}),
+    ...(e.ottava ? { ottava: e.ottava } : {}),
+    ...(e.words ? { words: [...e.words] } : {}),
+    ...(e.rehearsal !== undefined ? { rehearsal: e.rehearsal } : {}),
   })
   // voice by voice, each in its order
   const voiced = (events: NoteEvent[]) =>
@@ -526,6 +712,7 @@ function canonical(doc: MusicDoc): MusicDoc {
     ...(b.partial !== undefined ? { partial: b.partial } : {}),
     ...(b.tempo !== undefined ? { tempo: b.tempo } : {}),
     ...(b.ramp ? { ramp: { bpm: b.ramp.bpm, bars: b.ramp.bars } } : {}),
+    ...(b.tempoAt ? { tempoAt: b.tempoAt.map((t) => ({ at: t.at, bpm: t.bpm })) } : {}),
     ...(b.segno ? { segno: b.segno } : {}),
     ...(b.coda ? { coda: b.coda } : {}),
     ...(b.repeatStart ? { repeatStart: b.repeatStart } : {}),

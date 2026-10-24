@@ -34,6 +34,10 @@ const PITCH_MS = 100
 const PITCH_PARTIALS = 8
 const FADE_IN_S = 0.001
 const FADE_OUT_S = 0.01
+/** a slurred note's crossfade in from the previous one */
+const LEGATO_FADE_S = 0.025
+/** seconds a pizzicato sounds past its written length before the finger damps it */
+const PIZZ_DAMP_S = 0.08
 /** Samples per vibrato step (the partial frequencies are updated once per block). */
 const BLOCK_BITS = 6
 const BLOCK = 1 << BLOCK_BITS
@@ -493,6 +497,18 @@ export function renderSpectral(
   const out = new Float64Array(n)
   const position = dynamicPosition(model, vel, p.brightness ?? 0.5)
   const note = options?.note ?? blend(model, midi, position)
+  // slurred into from the previous note (docs/spec/music.md, Schema 3): a held instrument
+  // enters at its sustain level, without its attack
+  const legato = v.previousMidi !== undefined && model.kind === 'sustained' && note.sustain > 0
+  if (legato) {
+    const flat = (env: Float64Array) => {
+      const copy = Float64Array.from(env)
+      copy.fill(env[note.sustain]!, 0, note.sustain)
+      return copy
+    }
+    for (const partial of note.partials) partial.env = flat(partial.env)
+    note.noise = note.noise.map(flat)
+  }
   const keys = model.calibration && keyCalibration(model.calibration, midi, position)
   if (keys) {
     note.b = keys.b
@@ -678,12 +694,61 @@ export function renderSpectral(
     rng.next()
   }
   // a click-free start and end
-  const fadeIn = Math.min(n, Math.max(1, Math.round(FADE_IN_S * sr)))
+  const fadeIn = Math.min(n, Math.max(1, Math.round((legato ? LEGATO_FADE_S : FADE_IN_S) * sr)))
   for (let i = 0; i < fadeIn; i++) out[i] = out[i]! * (i / fadeIn)
   const fadeOut = Math.min(n, Math.max(1, Math.round(FADE_OUT_S * sr)))
   for (let i = 0; i < fadeOut; i++) out[n - 1 - i] = out[n - 1 - i]! * (i / fadeOut)
   return out
 }
+
+/**
+ * A pizzicato from a bowed model (docs/spec/music.md, Schema 3): the analysed arco
+ * spectrum at the sustain point, tilted towards a plucked string's, every partial an
+ * exponentially decaying sinusoid (faster for higher partials and higher notes), damped
+ * over PIZZ_DAMP_S after the written length. No data beyond the arco model.
+ */
+export function renderPizzicato(model: SpectralModel, v: VoiceInput): Float64Array {
+  const { f, midi, hold, vel, p, sr, n, rng } = v
+  const out = new Float64Array(n)
+  const note = blend(model, midi, dynamicPosition(model, vel, p.brightness ?? 0.5))
+  const at = Math.max(0, note.sustain)
+  const t60 = Math.max(0.25, Math.min(3, 0.25 + (84 - midi) * 0.045))
+  let energy = 0
+  const partials: { w: number; a: number; r: number }[] = []
+  for (const partial of note.partials) {
+    const hz = f * partial.k * 2 ** (partial.cents / 1200)
+    if (hz >= sr * 0.45 || partial.k > 40) continue
+    const db = partial.env[at]!
+    if (db <= note.floor) continue
+    const a = 10 ** (db / 20) * partial.k ** -0.6
+    const decay = t60 / (1 + 0.35 * (partial.k - 1))
+    partials.push({ w: (2 * Math.PI * hz) / sr, a, r: Math.exp(-6.91 / (decay * sr)) })
+    energy += a * a
+  }
+  const gain = energy > 0 ? 0.45 / Math.sqrt(energy / 2) : 0
+  for (const { w, a, r } of partials) {
+    const phase = rng.next() * 2 * Math.PI
+    const c = 2 * r * Math.cos(w)
+    const rr = r * r
+    // a damped sinusoid by its two-term recurrence
+    let y1 = (a * gain * Math.sin(phase - w)) / r
+    let y0 = a * gain * Math.sin(phase)
+    for (let i = 0; i < n; i++) {
+      out[i] = out[i]! + y0
+      const next = c * y0 - rr * y1
+      y1 = y0
+      y0 = next
+    }
+  }
+  const damp = Math.round(hold * sr)
+  const len = Math.max(1, Math.round(PIZZ_DAMP_S * sr))
+  for (let i = damp; i < n; i++) out[i] = out[i]! * Math.max(0, 1 - (i - damp) / len)
+  const fadeIn = Math.min(n, Math.max(1, Math.round(0.002 * sr)))
+  for (let i = 0; i < fadeIn; i++) out[i] = out[i]! * (i / fadeIn)
+  return out
+}
+
+const pizzSeconds = (_p: Params, hold: number) => Math.min(hold, 30) + PIZZ_DAMP_S
 
 export interface SpectralVoiceOptions {
   group: PresetGroup
@@ -695,12 +760,23 @@ export interface SpectralVoiceOptions {
   undampedFrom?: number
   /** Tail allocation for undamped strings (Voice.seconds has no pitch argument). */
   ringSeconds?: number
+  /** a bowed string that can play pizzicato */
+  pizzicato?: true
 }
 
 /** A preset voice resynthesized from the model file `models/<model>.bin`. */
 export function spectralVoice(model: string, options: SpectralVoiceOptions): Voice {
+  const { pizzicato, ...rest } = options
   return {
-    ...options,
+    ...rest,
+    ...(pizzicato
+      ? {
+          pizzicato: {
+            seconds: pizzSeconds,
+            render: (v: VoiceInput) => renderPizzicato(modelOf(model), v),
+          },
+        }
+      : {}),
     data: [`${model}.bin`],
     seconds: (p: Params, hold: number) =>
       Math.min(hold, 30) +
@@ -730,14 +806,40 @@ const ENSEMBLE_MS = 32
  */
 export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions): Voice {
   const sorted = [...parts].sort((a, b) => a.from - b.from)
+  const { pizzicato, ...rest } = options
+  const partOf = (midi: number) => sorted.filter((q) => midi >= q.from).at(-1) ?? sorted[0]!
   return {
-    ...options,
+    ...rest,
+    ...(pizzicato
+      ? {
+          pizzicato: {
+            seconds: (p: Params, hold: number) => pizzSeconds(p, hold) + 0.02,
+            // three players, entering up to 20 ms apart, a few cents apart
+            render: (v: VoiceInput) => {
+              const model = modelOf(partOf(v.midi).model)
+              const out = new Float64Array(v.n)
+              for (let k = 0; k < 3; k++) {
+                const delay = Math.round(v.rng.next() * 0.02 * v.sr)
+                const cents = (2 * v.rng.next() - 1) * (v.p.spread ?? 6)
+                const one = renderPizzicato(model, {
+                  ...v,
+                  f: v.f * 2 ** (cents / 1200),
+                  n: Math.max(1, v.n - delay),
+                })
+                for (let i = 0; i < one.length; i++)
+                  out[i + delay] = out[i + delay]! + one[i]! / Math.sqrt(3)
+              }
+              return out
+            },
+          },
+        }
+      : {}),
     data: sorted.map((part) => `${part.model}.bin`),
     seconds: (p: Params, hold: number) =>
       Math.min(hold, 30) + 1.5 * (p.release ?? 0.3) + (p.timing ?? 0.02) + ENSEMBLE_MS / 1000,
     render: (v: VoiceInput) => {
       const { sr, rng } = v
-      const part = sorted.filter((q) => v.midi >= q.from).at(-1) ?? sorted[0]!
+      const part = partOf(v.midi)
       const model = modelOf(part.model)
       const players = Math.max(1, Math.round(v.p.players ?? 6))
       const rendered = Math.ceil(players / 3)

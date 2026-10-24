@@ -10,6 +10,7 @@ export {
   parseMusicFile,
   requiredSchema,
   schema2Path,
+  schema3Path,
   serialize,
   serializeText,
   validateReferences,

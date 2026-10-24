@@ -9,8 +9,8 @@ import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 
 /** The newest schema this app writes and reads; schema 1 is still read and written. */
-export const SCHEMA_VERSION = 2
-export const SCHEMA_VERSIONS = [1, 2] as const
+export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSIONS = [1, 2, 3] as const
 export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number]
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -22,20 +22,112 @@ export interface Duration {
 }
 export const ARTICULATIONS = ['staccato', 'accent', 'tenuto', 'fermata'] as const
 export type Articulation = (typeof ARTICULATIONS)[number]
-export const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
+/** Schema 2's dynamics; the schema 3 ones follow. */
+export const BASIC_DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
+export const LEVEL_DYNAMICS = ['pppp', 'ppp', ...BASIC_DYNAMICS, 'fff', 'ffff'] as const
+/** Dynamics that play a momentary level (docs/spec/music.md, Schema 3). */
+export const ACCENT_DYNAMICS = [
+  'sf',
+  'sfz',
+  'sffz',
+  'fz',
+  'rf',
+  'rfz',
+  'fp',
+  'sfp',
+  'sfpp',
+  'fzp',
+] as const
+export const DYNAMICS = [...LEVEL_DYNAMICS, ...ACCENT_DYNAMICS] as const
 export type Dynamic = (typeof DYNAMICS)[number]
-/** The velocity scale of each dynamic (docs/spec/music.md, Schema 2). */
-export const DYNAMIC_LEVELS: Record<Dynamic, number> = {
+export type LevelDynamic = (typeof LEVEL_DYNAMICS)[number]
+export type AccentDynamic = (typeof ACCENT_DYNAMICS)[number]
+export const isAccentDynamic = (d: Dynamic | undefined): d is AccentDynamic =>
+  (ACCENT_DYNAMICS as readonly string[]).includes(d ?? '')
+/** The velocity scale of each level dynamic (docs/spec/music.md, Schema 2 and 3). */
+export const DYNAMIC_LEVELS: Record<LevelDynamic, number> = {
+  pppp: 0.1,
+  ppp: 0.16,
   pp: 0.25,
   p: 0.4,
   mp: 0.55,
   mf: 0.7,
   f: 0.85,
   ff: 1,
+  fff: 1.15,
+  ffff: 1.3,
+}
+/** An accent's peak from the level before it, and the level after it (undefined: unchanged). */
+export function accentLevels(dyn: AccentDynamic, before: number): { peak: number; after?: number } {
+  const sf = Math.max(0.85, before * 1.3)
+  switch (dyn) {
+    case 'sffz':
+      return { peak: Math.max(1, before * 1.3) }
+    case 'fp':
+      return { peak: 0.85, after: DYNAMIC_LEVELS.p }
+    case 'sfp':
+    case 'fzp':
+      return { peak: sf, after: DYNAMIC_LEVELS.p }
+    case 'sfpp':
+      return { peak: sf, after: DYNAMIC_LEVELS.pp }
+    default:
+      return { peak: sf }
+  }
 }
 export type Hairpin = 'cresc' | 'dim' | 'end'
 export type Pedal = 'down' | 'up' | 'change'
 export type GraceKind = 'acciaccatura' | 'appoggiatura'
+/** Slurs that end and start at an event, by number (docs/spec/music.md, Schema 3). */
+export interface SlurMarks {
+  start?: number[]
+  end?: number[]
+}
+export interface HairpinText {
+  text: string
+  dashes?: true
+}
+export interface Tremolo {
+  marks: 1 | 2 | 3 | 4
+  /** a two-note tremolo with the voice's next event */
+  pair?: true
+  unmeasured?: true
+}
+export const ORNAMENTS = [
+  'trill',
+  'turn',
+  'delayedTurn',
+  'invertedTurn',
+  'delayedInvertedTurn',
+  'mordent',
+  'invertedMordent',
+] as const
+export type OrnamentType = (typeof ORNAMENTS)[number]
+export type WrittenAlter = -2 | -1 | 0 | 1 | 2
+export interface Ornament {
+  type: OrnamentType
+  /** MIDI pitch of the auxiliary above */
+  upper?: number
+  /** MIDI pitch of the auxiliary below */
+  lower?: number
+  /** a written accidental above the sign; 0 is a natural */
+  accUpper?: WrittenAlter
+  accLower?: WrittenAlter
+  /** a trill's wavy line */
+  line?: true
+}
+/** Which auxiliaries an ornament plays. */
+export const ornamentNeeds = (type: OrnamentType): { upper: boolean; lower: boolean } => ({
+  upper: type !== 'mordent',
+  lower: type !== 'trill' && type !== 'invertedMordent',
+})
+export type Technique = 'pizz' | 'arco'
+export const OTTAVAS = ['8va', '8vb', '15ma', '15mb', 'end'] as const
+export type Ottava = (typeof OTTAVAS)[number]
+export interface TempoAt {
+  /** ticks from the bar's start */
+  at: number
+  bpm: number
+}
 /** n notes of `unit` in the time of m, starting at the event that carries it */
 export interface Tuplet {
   n: number
@@ -63,6 +155,16 @@ export interface NoteEvent {
   hairpin?: Hairpin
   /** the sustain pedal at this event's start */
   pedal?: Pedal
+  // schema 3
+  slur?: SlurMarks
+  hairpinText?: HairpinText
+  trem?: Tremolo
+  orn?: Ornament
+  tech?: Technique
+  ottava?: Ottava
+  /** expression text written at this event */
+  words?: string[]
+  rehearsal?: string
 }
 export interface ChordSlot {
   /** 1-based whole beat of the bar */
@@ -119,6 +221,8 @@ export interface Bar {
   partial?: number
   tempo?: number
   ramp?: TempoRamp
+  /** schema 3: tempo changes inside the bar */
+  tempoAt?: TempoAt[]
   repeatStart?: true
   /** how many times the passage plays */
   repeatEnd?: number

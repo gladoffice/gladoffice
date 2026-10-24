@@ -13,6 +13,7 @@ import {
   GraceNote,
   GraceNoteGroup,
   Modifier,
+  Ornament,
   PedalMarking,
   Repetition,
   StaveHairpin,
@@ -20,6 +21,7 @@ import {
   Volta,
   BarlineType,
   Beam,
+  Curve,
   Dot,
   Font,
   Formatter,
@@ -28,6 +30,7 @@ import {
   StaveConnector,
   StaveNote,
   StaveTie,
+  Tremolo,
   VexFlow,
   Voice,
 } from 'vexflow/core'
@@ -37,10 +40,22 @@ import {
   durationTicks,
   spell,
   type KeyInfo,
+  type OrnamentType,
   type TimeSig,
   type VoiceNo,
+  type WrittenAlter,
 } from '@gladoffice/music-core'
-import { isRest, staffVoices, timeStaff, type Clef, type StaffEvent } from './staff-events'
+import {
+  hasTrillLine,
+  isRest,
+  OTTAVA_SHIFT,
+  ottavaBar,
+  staffVoices,
+  timeStaff,
+  type Clef,
+  type OttavaLine,
+  type StaffEvent,
+} from './staff-events'
 
 import type { BarMarks, RampSpan } from './layout'
 
@@ -90,6 +105,14 @@ export interface StaffSpec {
   tieIn: boolean
   tieInVoices?: VoiceNo[]
   hairpinIn?: 'cresc' | 'dim'
+  /** the running hairpin is written as words: plain, or with a dashed line */
+  hairpinTextIn?: 'plain' | 'dashes'
+  /** slur numbers open at the system's start */
+  slurIn?: number[]
+  /** an ottava line running on into the system */
+  ottavaIn?: OttavaLine
+  /** voices whose trill line runs on into the system over a tie */
+  trillIn?: VoiceNo[]
   /** the staff's own id when it is not the track's (the kit, a grand staff's lower half) */
   staff?: string
   /** false: no name at the system's start (a grand staff's lower half) */
@@ -148,6 +171,14 @@ const BELOW = 152
 
 export const systemHeight = (staves: number) => STAVE_Y + (staves - 1) * STAFF_GAP + BELOW
 
+/** A drawn mark's box, y down. */
+interface Rect {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
+}
+
 const DURATIONS: Record<number, string> = {
   1: 'w',
   2: 'h',
@@ -170,13 +201,51 @@ function keyOf(midi: number, key: KeyInfo): string {
   return `${'cdefgab'[s.letter]}${accidental}/${s.octave}`
 }
 
-/** One bar of one staff as VexFlow notes; a bar that is one rest is a whole-measure rest. */
+/**
+ * VexFlow's ornament names. Its `mordent` is the short trill (an inverted mordent, upper
+ * auxiliary) and its `mordentInverted` the mordent with the stroke (lower auxiliary).
+ */
+const ORNAMENT_CODES: Record<OrnamentType, string> = {
+  trill: 'tr',
+  turn: 'turn',
+  delayedTurn: 'turn',
+  invertedTurn: 'turnInverted',
+  delayedInvertedTurn: 'turnInverted',
+  mordent: 'mordentInverted',
+  invertedMordent: 'mordent',
+}
+const ACCIDENTAL_CODES: Record<WrittenAlter, string> = {
+  [-2]: 'bb',
+  [-1]: 'b',
+  0: 'n',
+  1: '#',
+  2: '##',
+}
+
+/** Indexes of the events drawn at twice their value: both notes of a two-note tremolo. */
+export function tremoloPairs(events: StaffEvent[]): Set<number> {
+  const doubled = new Set<number>()
+  events.forEach((e, i) => {
+    if (!e.trem?.pair || e.grace) return
+    const next = events.findIndex((other, j) => j > i && !other.grace)
+    if (next < 0) return
+    doubled.add(i)
+    doubled.add(next)
+  })
+  return doubled
+}
+
+/**
+ * One bar of one staff as VexFlow notes; a bar that is one rest is a whole-measure rest.
+ * `shifts` moves each event's drawn pitches by semitones (an ottava line over it).
+ */
 export function staveNotes(
   events: StaffEvent[],
   clef: Clef,
   key: KeyInfo,
   barTicks: number,
   partial = false,
+  shifts: number[] = [],
 ): StaveNote[] {
   const fullRest =
     !partial &&
@@ -184,23 +253,30 @@ export function staveNotes(
     isRest(events[0]!) &&
     durationTicks(events[0]!.dur) === barTicks
   const lines = clef === 'percussion' ? 'treble' : clef
-  return events.map((event) => {
+  const doubled = tremoloPairs(events)
+  return events.map((event, i) => {
     const rest = isRest(event)
+    // A two-note tremolo is drawn at twice its value; the formatter keeps its own ticks.
+    const twice = doubled.has(i) && event.dur.base > 1
+    const base = twice ? event.dur.base / 2 : event.dur.base
     const keys = fullRest
       ? [REST_KEYS[clef].whole]
       : rest
         ? [event.dur.base === 1 ? REST_KEYS[clef].whole : REST_KEYS[clef].other]
         : event.perc?.length
           ? event.perc
-          : event.pitches!.map((p) => keyOf(p, key))
+          : event.pitches!.map((p) => keyOf(p + (shifts[i] ?? 0), key))
     const options = {
       autoStem: true,
       keys,
-      duration: fullRest ? 'wr' : `${DURATIONS[event.dur.base]}${rest ? 'r' : ''}`,
+      duration: fullRest ? 'wr' : `${DURATIONS[base]}${rest ? 'r' : ''}`,
       dots: fullRest ? 0 : (event.dur.dots ?? 0),
       clef: lines,
       alignCenter: fullRest,
       ...(fullRest ? { durationOverride: new Fraction(barTicks, TICKS_PER_WHOLE) } : {}),
+      ...(twice
+        ? { durationOverride: new Fraction(durationTicks(event.dur), TICKS_PER_WHOLE) }
+        : {}),
     }
     const note = event.grace
       ? new GraceNote({ ...options, slash: event.grace === 'acciaccatura' })
@@ -215,6 +291,16 @@ export function staveNotes(
     }
     for (const art of event.art ?? [])
       note.addModifier(new Articulation(arts[art]).setPosition(Modifier.Position.ABOVE), 0)
+    if (event.orn && !rest) {
+      const ornament = new Ornament(ORNAMENT_CODES[event.orn.type])
+      if (event.orn.type === 'delayedTurn' || event.orn.type === 'delayedInvertedTurn')
+        ornament.setDelayed(true)
+      if (event.orn.accUpper !== undefined)
+        ornament.setUpperAccidental(ACCIDENTAL_CODES[event.orn.accUpper])
+      if (event.orn.accLower !== undefined)
+        ornament.setLowerAccidental(ACCIDENTAL_CODES[event.orn.accLower])
+      note.addModifier(ornament, 0)
+    }
     if (event.dyn)
       note.addModifier(
         new Annotation(event.dyn)
@@ -240,14 +326,22 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     index: number
     voice: VoiceNo
     stave: Stave
+    /** the bar has several voices on this staff: stems follow the voice */
+    multi: boolean
   }
   const lines: Placed[][] = spec.staves.map(() => [])
   const drawn: DrawnBar[] = []
-  const group = (name: string, draw: () => void) => {
-    context.openGroup(name)
+  const group = (name: string, draw: () => void, data: Record<string, string> = {}) => {
+    const g = context.openGroup(name) as SVGGElement | undefined
+    for (const [k, v] of Object.entries(data)) g?.setAttribute(`data-${k}`, v)
     draw()
     context.closeGroup()
   }
+  /** Marks above each staff, so later ones stack over earlier ones instead of colliding. */
+  const above: Rect[][] = spec.staves.map(() => [])
+  const ottava = spec.staves.map((staff) => staff.ottavaIn)
+  const pairs: [Placed, Placed][] = []
+  const firstStaves: Stave[] = []
   for (const bar of spec.bars) {
     const key = bar.key ?? spec.key,
       timeSig = bar.timeSig ?? spec.timeSig
@@ -292,6 +386,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       }
       return stave.setContext(context)
     })
+    if (!firstStaves.length) firstStaves.push(...staves)
+    const top = staves[0]!.getYForLine(0)
+    const right = bar.x + bar.width
+    if (marks.tempo) above[0]!.push({ x0: bar.x, x1: bar.x + 110, y0: top - 100, y1: top - 30 })
+    if (marks.ending) above[0]!.push({ x0: bar.x, x1: right, y0: top - 134, y1: top - 30 })
+    if (marks.segno || marks.coda)
+      above[0]!.push({ x0: bar.x, x1: bar.x + 40, y0: top - 120, y1: top - 40 })
+    if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: STAVE_Y - 22, y1: STAVE_Y - 4 })
     const notesX = Math.max(...staves.map((stave) => stave.getNoteStartX()))
     for (const stave of staves) stave.setNoteStartX(notesX).draw()
     // Jump texts may coexist (D.S. al Fine, for example), so draw each explicitly.
@@ -359,6 +461,9 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         .draw()
     }
     const parts = spec.staves.map((staff, s) => {
+      const lines8 = ottavaBar(bar.events[s]!, ottava[s])
+      ottava[s] = lines8.out
+      const multi = staffVoices(bar.events[s]!).length > 1
       const voices = staffVoices(bar.events[s]!).flatMap((v) => {
         const timed = timeStaff(bar.events[s]!, v)
         // A dangling grace is a check warning; it has no main note to attach to.
@@ -370,12 +475,19 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           key,
           barTicks,
           bar.partial,
+          staff.clef === 'percussion'
+            ? []
+            : timed.map((t) => {
+                const line = lines8.at.get(t.event)
+                return line ? OTTAVA_SHIFT[line] : 0
+              }),
         )
         const placed = timed.map((t, i): Placed => ({
           ...t,
           note: notes[i]!,
           voice: v,
           stave: staves[s]!,
+          multi,
         }))
         const main = placed.filter((p) => !p.event.grace)
         let grace: StaveNote[] = []
@@ -387,8 +499,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
             grace = []
           }
         }
-        if (staffVoices(bar.events[s]!).length > 1)
-          for (const p of main) p.note.setStemDirection(v % 2 ? 1 : -1)
+        if (multi) for (const p of main) p.note.setStemDirection(v % 2 ? 1 : -1)
+        // A two-note tremolo: both stems one way, strokes between them, its own beam.
+        const own: [Placed, Placed][] = []
+        main.forEach((p, i) => {
+          if (p.event.trem?.pair && main[i + 1]) own.push([p, main[i + 1]!])
+        })
+        const paired = new Set(own.flat())
+        for (const [a, b] of own) b.note.setStemDirection(a.note.getStemDirection())
         const tuplets = main
           .filter((p) => p.event.tuplet)
           .map((p) => {
@@ -406,12 +524,16 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           .setMode(Voice.Mode.SOFT)
           .addTickables(main.map((p) => p.note))
         const beams = Beam.generateBeams(
-          main.map((p) => p.note),
+          main.filter((p) => !paired.has(p)).map((p) => p.note),
           {
             groups: Beam.getDefaultBeamGroups(signature),
-            maintainStemDirections: staffVoices(bar.events[s]!).length > 1,
+            maintainStemDirections: multi,
           },
         )
+        for (const [a, b] of own)
+          if (Number(a.note.getDuration()) >= 8 && Number(b.note.getDuration()) >= 8)
+            beams.push(new Beam([a.note, b.note], !multi))
+        pairs.push(...own)
         for (const tuplet of tuplets) tuplet.setBracketed(true)
         return [{ voice, placed, beams, tuplets, v }]
       })
@@ -449,6 +571,10 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         const g = context.openGroup('music-voice') as SVGGElement | undefined
         g?.setAttribute('data-voice', String(v.v))
         v.voice.draw(context, staves[s]!)
+        // Drawn apart from the note so its box (hit-testing) stays the note's own.
+        for (const p of v.placed)
+          if (p.event.trem && !p.event.trem.pair && !isRest(p.event))
+            new Tremolo(p.event.trem.marks).setNote(p.note).setIndex(0).setContext(context).draw()
         for (const beam of v.beams) beam.setContext(context).draw()
         for (const tuplet of v.tuplets) tuplet.setContext(context).draw()
         context.closeGroup()
@@ -513,6 +639,339 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       .setContext(context)
       .draw()
   }
+  const lastBar = spec.bars.at(-1)
+  /** where continued marks start and end at the system's edges */
+  const systemStart = drawn[0]?.notesX ?? 0
+  const systemEnd = lastBar ? lastBar.x + lastBar.width - 4 : 0
+  const topLine = (s: number) => firstStaves[s]?.getYForLine(0) ?? STAVE_Y + s * STAFF_GAP
+  const bottomLine = (s: number) => firstStaves[s]?.getYForLine(4) ?? topLine(s) + 40
+  const near = (p: Placed, x0: number, x1: number) => {
+    const x = p.note.getAbsoluteX()
+    return x + 14 >= x0 && x - 4 <= x1
+  }
+  /** The baseline just above the staff and the notes (with their marks) over x0-x1. */
+  const baseAt = (s: number, x0: number, x1: number) => {
+    let y = topLine(s) - 10
+    for (const p of lines[s] ?? [])
+      if (near(p, x0, x1)) {
+        // A note's box includes its grace group, which VexFlow may report far off the
+        // staff; then the heads and the stem tip stand in for it, with room for marks.
+        let top = p.note.getBoundingBox().getY()
+        if (top < topLine(s) - 110) {
+          const heads = Math.min(...p.note.getYs())
+          const stem = p.note.hasStem() ? p.note.getStemExtents().topY : heads
+          top = Math.min(heads, stem) - (p.event.orn || p.event.art?.length ? 22 : 12)
+        }
+        y = Math.min(y, top - 6 - (p.event.orn?.accUpper !== undefined ? 12 : 0))
+      }
+    return y
+  }
+  const belowAt = (s: number, x0: number, x1: number) => {
+    let y = bottomLine(s) + 56
+    for (const p of lines[s] ?? [])
+      if (near(p, x0, x1)) {
+        const box = p.note.getBoundingBox()
+        y = Math.max(y, box.getY() + box.getH() + 16)
+      }
+    return y
+  }
+  /** The lowest baseline at or above `base` where a mark h high fits among the others. */
+  const place = (s: number, x0: number, x1: number, h: number, base: number) => {
+    let y = base
+    for (;;) {
+      const hit = above[s]!.find((r) => r.x0 < x1 && x0 < r.x1 && r.y0 < y && y - h < r.y1)
+      if (!hit) break
+      y = hit.y0 - 2
+    }
+    above[s]!.push({ x0, x1, y0: y - h, y1: y })
+    return y
+  }
+  const textAbove = (
+    s: number,
+    name: string,
+    text: string,
+    x: number,
+    style: 'normal' | 'italic' | 'boxed',
+  ) => {
+    // Imported words may be SMuFL glyphs (U+E000-U+F8FF): those are drawn in Bravura.
+    const glyphs = /^[\ue000-\uf8ff\s]+$/u.test(text)
+    const font = () =>
+      glyphs
+        ? context.setFont('Bravura', 20)
+        : style === 'boxed'
+          ? context.setFont('serif', 14, 'bold')
+          : context.setFont('serif', 12, 'normal', style)
+    context.save()
+    font()
+    const width = context.measureText(text).width
+    context.restore()
+    const boxed = style === 'boxed'
+    const y = place(
+      s,
+      x - (boxed ? 4 : 0),
+      x + width + (boxed ? 4 : 0),
+      boxed ? 22 : 14,
+      baseAt(s, x, x + width),
+    )
+    group(name, () => {
+      context.save()
+      if (boxed)
+        context
+          .beginPath()
+          .moveTo(x - 4, y - 17)
+          .lineTo(x + width + 4, y - 17)
+          .lineTo(x + width + 4, y + 4)
+          .lineTo(x - 4, y + 4)
+          .closePath()
+          .stroke()
+      font()
+      context.fillText(text, x, y - (boxed ? 2 : 0))
+      context.restore()
+    })
+  }
+  /** Words below the staff for a hairpin, then a dashed line to its end. */
+  const textHairpin = (
+    at: Placed,
+    text: string | undefined,
+    from: Placed | undefined,
+    lastX: number,
+    dashes: boolean,
+  ) =>
+    group('music-hairpin-text', () => {
+      // The wedge's centre line; beside a dynamic, that dynamic's baseline.
+      let y = at.stave.getY() + at.stave.getHeight() + 29
+      let x = from ? from.note.getAbsoluteX() : at.stave.getNoteStartX()
+      context.save()
+      if (from && text) {
+        if (from.event.dyn) {
+          const dyn = from.note.getModifiersByType('Annotation')[0]
+          if (dyn) y = Math.max(y, dyn.getY())
+          context.setFont('serif', 14, 'bold', 'italic')
+          x += from.note.getGlyphWidth() / 2 + context.measureText(from.event.dyn).width / 2 + 5
+        }
+        context.setFont('serif', 12, 'normal', 'italic')
+        const width = context.measureText(text).width
+        // clear the stems and beams of low notes under the words
+        for (const p of lines.flat())
+          if (p.stave.getY() === at.stave.getY()) {
+            const px = p.note.getAbsoluteX()
+            if (px + 12 < x || px - 4 > x + width) continue
+            const box = p.note.getBoundingBox()
+            let bottom = box.getY() > at.stave.getY() - 200 ? box.getY() + box.getH() : 0
+            // a beamed stem reaches past the note's own box
+            if (p.note.hasStem()) {
+              const stem = p.note.getStemExtents()
+              bottom = Math.max(bottom, stem.topY, stem.baseY)
+            }
+            y = Math.max(y, bottom + 13)
+          }
+        context.fillText(text, x, y)
+        x += width + 4
+      }
+      if (dashes && lastX > x + 4)
+        context
+          .setLineDash([4, 3])
+          .beginPath()
+          .moveTo(x, y - 4)
+          .lineTo(lastX, y - 4)
+          .stroke()
+      context.restore()
+    })
+  /** Slurs: below stem-up notes, above stem-down (and mixed) ones, nested ones further out. */
+  const drawSlurs = (s: number, pieces: { from?: Placed; to?: Placed }[]) => {
+    const sideOf = (piece: { from?: Placed; to?: Placed }): 1 | -1 => {
+      const ends = [piece.from, piece.to].filter((p): p is Placed => !!p)
+      if (!ends.length) return -1
+      // With several voices the first voice's slurs go above, the second's below.
+      if (ends[0]!.multi) return ends[0]!.note.getStemDirection() === 1 ? -1 : 1
+      return ends.every((p) => p.note.getStemDirection() === 1) ? 1 : -1
+    }
+    const stemSide = (p: Placed, dir: number) =>
+      p.note.hasStem() && p.note.getStemDirection() === -dir
+    const anchor = (p: Placed, dir: number) => {
+      if (stemSide(p, dir))
+        return { x: p.note.getStemX(), y: p.note.getStemExtents().topY + dir * 4 }
+      const ys = p.note.getYs()
+      return {
+        x: p.note.getAbsoluteX() + p.note.getGlyphWidth() / 2,
+        y: (dir > 0 ? Math.max(...ys) : Math.min(...ys)) + dir * (p.event.grace ? 5 : 7),
+      }
+    }
+    const reach = (p: Placed, dir: number) => {
+      const ys = p.note.getYs()
+      let y = (dir > 0 ? Math.max(...ys) : Math.min(...ys)) + dir * 5
+      if (stemSide(p, dir))
+        y = dir * Math.max(dir * y, dir * (p.note.getStemExtents().topY + dir * 3))
+      return y
+    }
+    const shapes = pieces.map((piece) => {
+      const dir = sideOf(piece)
+      const a = piece.from && anchor(piece.from, dir),
+        b = piece.to && anchor(piece.to, dir)
+      const edge = a?.y ?? b?.y ?? (dir < 0 ? topLine(s) - 12 : bottomLine(s) + 12)
+      const start = a ?? { x: systemStart, y: edge }
+      const end = b ?? { x: systemEnd, y: start.y }
+      return { piece, dir, start, end, level: 0 }
+    })
+    const span = (shape: (typeof shapes)[number]) => shape.end.x - shape.start.x
+    const bySpan = shapes.slice().sort((a, b) => span(a) - span(b))
+    for (const shape of bySpan)
+      for (const inner of bySpan)
+        if (
+          inner !== shape &&
+          inner.dir === shape.dir &&
+          span(inner) < span(shape) &&
+          inner.start.x >= shape.start.x - 1 &&
+          inner.end.x <= shape.end.x + 1
+        )
+          shape.level = Math.max(shape.level, inner.level + 1)
+    for (const { piece, dir, start, end, level } of shapes) {
+      const length = end.x - start.x
+      if (length <= 2) continue
+      const lift = level * 5
+      const y0 = start.y + dir * lift,
+        y1 = end.y + dir * lift
+      let height = Math.min(22, Math.max(8, length * 0.08)) + level * 6
+      const voices = [piece.from?.voice, piece.to?.voice].filter((v) => v !== undefined)
+      for (const p of lines[s] ?? []) {
+        if (p.event.grace || (voices.length && !voices.includes(p.voice))) continue
+        const t = (p.note.getAbsoluteX() + p.note.getGlyphWidth() / 2 - start.x) / length
+        if (t <= 0.02 || t >= 0.98) continue
+        const need = (reach(p, dir) - (y0 + (y1 - y0) * t)) * dir
+        const at = Math.min(0.85, Math.max(0.15, t))
+        height = Math.max(height, need / (3 * at * (1 - at)) + level * 4)
+      }
+      const host = (piece.from ?? piece.to ?? lines[s]?.[0])?.note
+      if (!host) continue
+      const grace = !!(piece.from?.event.grace || piece.to?.event.grace)
+      group(
+        'music-slur',
+        () =>
+          new Curve(host, undefined, {
+            thickness: grace ? 1.5 : 2,
+            xShift: 0,
+            yShift: 0,
+            cps: [
+              { x: 0, y: Math.min(60, height) },
+              { x: 0, y: Math.min(60, height) },
+            ],
+          })
+            .setContext(context)
+            .renderCurve({ firstX: start.x, firstY: y0, lastX: end.x, lastY: y1, direction: dir }),
+        {
+          level: String(level),
+          side: dir < 0 ? 'above' : 'below',
+          ...(!piece.from || !piece.to
+            ? { open: !piece.from && !piece.to ? 'both' : piece.from ? 'end' : 'start' }
+            : {}),
+        },
+      )
+    }
+  }
+  /** A trill's wavy line from its sign over the note's tie chain, continued at the edges. */
+  const drawTrillLines = (s: number, line: Placed[]) => {
+    const wavy = (x0: number, x1: number, y: number) => {
+      if (x1 <= x0 + 4) return
+      above[s]!.push({ x0, x1, y0: y - 5, y1: y + 5 })
+      group('music-trill-line', () => {
+        context.beginPath().moveTo(x0, y)
+        for (let x = x0 + 1.5; x <= x1; x += 1.5)
+          context.lineTo(x, y - 2.5 * Math.sin(((x - x0) / 6) * 2 * Math.PI))
+        context.stroke()
+      })
+    }
+    const incoming = spec.staves[s]!.trillIn ?? []
+    for (const v of [1, 2, 3, 4] as const) {
+      const own = line.filter((p) => p.voice === v && !p.event.grace)
+      if (!own.length) continue
+      let run: { x: number; y: number } | undefined
+      let tied = incoming.includes(v)
+      if (tied)
+        run = {
+          x: systemStart,
+          y: Math.min(topLine(s) - 12, baseAt(s, systemStart, systemStart + 20)),
+        }
+      for (const p of own) {
+        if (run && (!tied || hasTrillLine(p.event))) {
+          wavy(run.x, p.note.getAbsoluteX() - 6, run.y)
+          run = undefined
+        }
+        if (hasTrillLine(p.event)) {
+          const sign = p.note.getModifiersByType('Ornament')[0]
+          run = sign
+            ? { x: sign.getX() + sign.getWidth() + 2, y: sign.getY() - 4 }
+            : { x: p.note.getAbsoluteX() + 12, y: topLine(s) - 12 }
+        }
+        tied = !!p.event.tie
+      }
+      const last = own.at(-1)!
+      if (run)
+        wavy(
+          run.x,
+          tied
+            ? systemEnd
+            : Math.min(systemEnd, last.note.getAbsoluteX() + last.note.getGlyphWidth() + 14),
+          run.y,
+        )
+    }
+  }
+  /** An 8va/15ma bracket above (8vb/15mb below), its words only where it starts. */
+  const drawOttava = (s: number, kind: OttavaLine, from?: Placed, to?: Placed) => {
+    const below = kind === '8vb' || kind === '15mb'
+    const x0 = from ? from.note.getAbsoluteX() - 2 : systemStart
+    // A line that ends at the system's first note has nothing left to draw here.
+    if (!from && to && to.note.getAbsoluteX() - 6 < x0 + 12) return
+    const x1 = to ? Math.max(x0 + 12, to.note.getAbsoluteX() - 6) : systemEnd
+    context.save().setFont('serif', 12, 'bold', 'italic')
+    const width = from ? context.measureText(kind).width + 4 : 0
+    context.restore()
+    const y = below ? belowAt(s, x0, x1) : place(s, x0, x1, 16, baseAt(s, x0, x1))
+    group('music-ottava', () => {
+      context.save()
+      if (from) context.setFont('serif', 12, 'bold', 'italic').fillText(kind, x0, y)
+      const lineY = y - 5
+      context
+        .setLineDash([5, 4])
+        .beginPath()
+        .moveTo(x0 + width, lineY)
+        .lineTo(x1, lineY)
+      if (to) context.lineTo(x1, lineY + (below ? -10 : 10))
+      context.stroke()
+      context.restore()
+    })
+  }
+  /** A two-note tremolo's strokes between the stems (between the heads without stems). */
+  const drawTremoloPair = ([a, b]: [Placed, Placed]) =>
+    group('music-tremolo', () => {
+      const marks = a.event.trem!.marks
+      const up = a.note.getStemDirection() === 1 ? 1 : -1
+      const beams = Math.max(0, Math.log2(Number(a.note.getDuration()) || 4) - 2)
+      let x0: number, x1: number, y0: number, y1: number, inset: number
+      if (a.note.hasStem() && b.note.hasStem()) {
+        x0 = a.note.getStemX() + (beams ? 0 : 4)
+        x1 = b.note.getStemX() - (beams ? 0 : 4)
+        y0 = a.note.getStemExtents().topY
+        y1 = b.note.getStemExtents().topY
+        inset = beams ? beams * 8 + 2 : 6
+      } else {
+        x0 = a.note.getAbsoluteX() + a.note.getGlyphWidth() + 4
+        x1 = b.note.getAbsoluteX() - 4
+        y0 = Math.min(...a.note.getYs()) - 8 - marks * 8
+        y1 = Math.min(...b.note.getYs()) - 8 - marks * 8
+        inset = 0
+      }
+      for (let k = 0; k < marks; k++) {
+        const d = up * (inset + k * 8)
+        context
+          .beginPath()
+          .moveTo(x0, y0 + d)
+          .lineTo(x1, y1 + d)
+          .lineTo(x1, y1 + d + 4)
+          .lineTo(x0, y0 + d + 4)
+          .closePath()
+          .fill()
+      }
+    })
   lines.forEach((line, s) => {
     for (const v of [1, 2, 3, 4] as const) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
@@ -522,16 +981,45 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         if (p.event.tie && !isRest(p.event)) drawTie(p, own[i + 1])
       })
     }
+    // Slurs pair by number in written order across voices and bars; ends before starts.
+    const placedOf = new Map(line.map((p) => [p.event, p]))
+    const pieces: { from?: Placed; to?: Placed }[] = []
+    const open = new Map<number, Placed | undefined>(
+      (spec.staves[s]!.slurIn ?? []).map((n) => [n, undefined]),
+    )
+    for (const bar of spec.bars)
+      for (const e of bar.events[s] ?? []) {
+        const p = e.slur && placedOf.get(e)
+        if (!p) continue
+        for (const n of e.slur!.end ?? [])
+          if (open.has(n)) {
+            pieces.push({ from: open.get(n), to: p })
+            open.delete(n)
+          }
+        for (const n of e.slur!.start ?? []) open.set(n, p)
+      }
+    for (const from of open.values()) pieces.push({ from })
+    drawSlurs(s, pieces)
     // Hairpin endpoints follow time across all voices, with continuations at system edges.
     const ordered = line
       .slice()
       .sort((a, b) => a.stave.getX() - b.stave.getX() || a.start - b.start || a.voice - b.voice)
     let hairpin = spec.staves[s]!.hairpinIn
+    let words = hairpin ? spec.staves[s]!.hairpinTextIn : undefined
     let opening: Placed | undefined
     const hair = (end?: Placed) => {
       const first = opening ?? ordered.find((p) => !p.event.grace),
         last = end ?? ordered.at(-1)
       if (!hairpin || !first || !last) return
+      const lastX = end
+        ? end.note.getAbsoluteX() - (end.event.dyn ? 10 : 0)
+        : last.stave.getX() + last.stave.getWidth() - 5
+      // A text crescendo: its words where it starts, then dashes to its end.
+      if (words) {
+        if (opening || words === 'dashes')
+          textHairpin(first, opening?.event.hairpinText?.text, opening, lastX, words === 'dashes')
+        return
+      }
       const h = new StaveHairpin(
         { firstNote: first.note, lastNote: last.note },
         hairpin === 'cresc' ? StaveHairpin.type.CRESC : StaveHairpin.type.DECRESC,
@@ -543,9 +1031,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           firstX: opening
             ? first.note.getAbsoluteX() + (first.event.dyn ? 12 : 0)
             : first.stave.getNoteStartX(),
-          lastX: end
-            ? end.note.getAbsoluteX() - (end.event.dyn ? 10 : 0)
-            : last.stave.getX() + last.stave.getWidth() - 5,
+          lastX,
           firstY: first.stave.getY() + first.stave.getHeight(),
           lastY: last.stave.getY() + last.stave.getHeight(),
           staffHeight: first.stave.getHeight(),
@@ -556,12 +1042,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       if (p.event.dyn || p.event.hairpin) {
         if (hairpin) hair(p)
         hairpin = undefined
+        words = undefined
         opening = undefined
       }
       if (p.event.hairpin === 'cresc' || p.event.hairpin === 'dim') {
         hairpin = p.event.hairpin
+        words = p.event.hairpinText ? (p.event.hairpinText.dashes ? 'dashes' : 'plain') : undefined
         opening = p
-      }
+      } else if (p.event.hairpinText) textHairpin(p, p.event.hairpinText.text, p, 0, false)
       if (p.event.pedal)
         group('music-pedal', () => {
           // A one-mark TEXT group anchors at the onset, including up and change.
@@ -575,6 +1063,46 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         })
     }
     if (hairpin) hair()
+    drawTrillLines(s, line)
+    // Ottava brackets from their start to the next end (or a new line) of the staff.
+    let ottavaLine = spec.staves[s]!.ottavaIn
+    let ottavaFrom: Placed | undefined
+    for (const p of ordered)
+      if (p.event.ottava) {
+        if (ottavaLine) drawOttava(s, ottavaLine, ottavaFrom, p)
+        ottavaLine = p.event.ottava === 'end' ? undefined : p.event.ottava
+        ottavaFrom = p
+      }
+    if (ottavaLine) drawOttava(s, ottavaLine, ottavaFrom)
+    for (const p of ordered) {
+      const x = p.note.getAbsoluteX() - 2
+      if (p.event.tech)
+        textAbove(s, 'music-technique', p.event.tech === 'pizz' ? 'pizz.' : 'arco', x, 'normal')
+      if (p.event.words?.length) textAbove(s, 'music-words', p.event.words.join(' '), x, 'italic')
+      if (p.event.rehearsal) textAbove(s, 'music-rehearsal', p.event.rehearsal, x, 'boxed')
+    }
+  })
+  for (const pair of pairs) drawTremoloPair(pair)
+  // Mid-bar tempos above the first staff, at the first event at or after their tick.
+  spec.bars.forEach((bar, b) => {
+    for (const { at, bpm } of bar.marks?.tempoAt ?? []) {
+      const events = (drawn[b]?.staves ?? [])
+        .flatMap((staff) => staff.events)
+        .filter((e) => e.ticks > 0 && e.start >= at)
+      if (!events.length) continue
+      const start = Math.min(...events.map((e) => e.start))
+      const x = Math.min(...events.filter((e) => e.start === start).map((e) => e.x)) - 2
+      const text = ` = ${bpm}`
+      context.save().setFont('serif', 13, 'bold')
+      const width = 12 + context.measureText(text).width
+      context.restore()
+      const y = place(0, x, x + width, 26, baseAt(0, x, x + width))
+      group('music-tempo', () => {
+        context.save().setFont('Bravura', 22).fillText('', x, y)
+        context.setFont('serif', 13, 'bold').fillText(text, x + 12, y)
+        context.restore()
+      })
+    }
   })
   return drawn
 }
