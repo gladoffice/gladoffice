@@ -73,14 +73,17 @@ export function renderRatio(width: number, height: number, scale: number): numbe
 
 /**
  * `renderRatio` for a picture that gets rulers: the page is drawn smaller by the ruler
- * bands, so the picture keeps the long side the ratio aims at.
+ * bands (the left one across, the top one down), so the whole picture keeps within the
+ * long side the ratio aims at, whichever side the bands make the longer.
  */
 export function ruledRatio(width: number, height: number, scale: number): number {
   const ratio = renderRatio(width, height, scale)
-  const bands = rulerBands(width, height)
-  const long = Math.max(1, width, height)
-  const band = width >= height ? bands.left : bands.top
-  return Math.min(ratio, Math.max(0.05, (long * ratio - band) / long))
+  const { top, left } = rulerBands(width, height)
+  const target = Math.max(1, width, height) * ratio
+  // half a px to spare: the canvas rounds the page's drawn size
+  const across = (target - left - 0.5) / Math.max(1, width)
+  const down = (target - top - 0.5) / Math.max(1, height)
+  return Math.min(ratio, Math.max(0.05, Math.min(across, down)))
 }
 
 export const RULERS_SCHEMA = {
